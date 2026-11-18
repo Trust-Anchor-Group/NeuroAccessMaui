@@ -646,7 +646,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string ScreenContactsChat = "screen_contacts_chat";
 
-    /// <summary>Namespaces the chat heading by opaque peer identity.</summary>
+    /// <summary>Namespaces the chat heading by the chat address of the person or group the chat is with.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string LabelContactsChatPeer = "label_contacts_chat_peer";
 
@@ -666,12 +666,12 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string ControlContactsChatScroll = "control_contacts_chat_scroll";
 
-    /// <summary>Namespaces outgoing message groups by their first persisted message identifier.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/Controls/MessageFrame.cs.</remarks>
+    /// <summary>Namespaces sent message bubbles by the message's persisted object ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string ItemContactsChatSent = "item_contacts_chat_sent";
 
-    /// <summary>Namespaces incoming message groups by their first persisted message identifier.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/Controls/MessageFrame.cs.</remarks>
+    /// <summary>Namespaces received message bubbles by the message's persisted object ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string ItemContactsChatReceived = "item_contacts_chat_received";
 
     /// <summary>Identifies an identity access petition.</summary>
@@ -1134,6 +1134,222 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
     public const string ButtonContactsMycardMyid = "button_contacts_mycard_myid";
 
+    /// <summary>Identifies the Chats tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ScreenMainChats = "screen_main_chats";
+
+    /// <summary>Identifies opening the contacts from Chats.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsContacts = "button_main_chats_contacts";
+
+    /// <summary>Identifies starting a new chat or group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsNew = "button_main_chats_new";
+
+    /// <summary>Identifies the chats' scrolling region.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ControlMainChatsScroll = "control_main_chats_scroll";
+
+    /// <summary>Identifies searching the chats.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string InputMainChatsSearch = "input_main_chats_search";
+
+    /// <summary>Identifies showing all chats.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsAll = "button_main_chats_all";
+
+    /// <summary>Identifies showing only unread chats.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsUnread = "button_main_chats_unread";
+
+    /// <summary>Identifies showing only groups' chats.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsGroups = "button_main_chats_groups";
+
+    /// <summary>Namespaces declining group invites by group address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsDecline = "button_main_chats_decline";
+
+    /// <summary>Namespaces joining invited groups by group address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsJoin = "button_main_chats_join";
+
+    /// <summary>Namespaces contact request rows in Chats by the requester's chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ItemMainChatsRequest = "item_main_chats_request";
+
+    /// <summary>Identifies why no chats are shown.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string LabelMainChatsEmpty = "label_main_chats_empty";
+
+    /// <summary>Identifies starting a chat when there are none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ButtonMainChatsEmptyNew = "button_main_chats_empty_new";
+
+    /// <summary>Namespaces chat rows by the conversation's chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
+    public const string ItemMainChatsChat = "item_main_chats_chat";
+
+    /// <summary>Identifies the sheet of what can be done with a chat.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/ChatActionsPopup.cs.</remarks>
+    public const string PopupChatsActions = "popup_chats_actions";
+
+    /// <summary>Identifies pinning or unpinning a chat.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/ChatActionsPopup.cs.</remarks>
+    public const string ButtonChatsActionsPin = "button_chats_actions_pin";
+
+    /// <summary>Identifies muting or unmuting a chat.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/ChatActionsPopup.cs.</remarks>
+    public const string ButtonChatsActionsMute = "button_chats_actions_mute";
+
+    /// <summary>Identifies marking a chat as read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/ChatActionsPopup.cs.</remarks>
+    public const string ButtonChatsActionsRead = "button_chats_actions_read";
+
+    /// <summary>Identifies deleting a chat from the phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/ChatActionsPopup.cs.</remarks>
+    public const string ButtonChatsActionsDelete = "button_chats_actions_delete";
+
+    /// <summary>Identifies the sheet for a new chat or group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/NewChatPopup.cs.</remarks>
+    public const string PopupChatsNew = "popup_chats_new";
+
+    /// <summary>Identifies starting a chat with one person.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/NewChatPopup.cs.</remarks>
+    public const string ButtonChatsNewChat = "button_chats_new_chat";
+
+    /// <summary>Identifies making a group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Chats/NewChatPopup.cs.</remarks>
+    public const string ButtonChatsNewGroup = "button_chats_new_group";
+
+    /// <summary>Identifies opening the chat partner's card from the chat header.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatPeer = "button_contacts_chat_peer";
+
+    /// <summary>Identifies whether the chat partner is online or writing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string LabelContactsChatStatus = "label_contacts_chat_status";
+
+    /// <summary>Identifies the note that the chat has no messages.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string LabelContactsChatEmpty = "label_contacts_chat_empty";
+
+    /// <summary>Identifies going to the latest message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatLatest = "button_contacts_chat_latest";
+
+    /// <summary>Identifies cancelling a reply or a correction.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatCancelcontext = "button_contacts_chat_cancelcontext";
+
+    /// <summary>Identifies opening or closing what can be shared.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatAttach = "button_contacts_chat_attach";
+
+    /// <summary>Identifies showing or hiding the formatting bar.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormat = "button_contacts_chat_format";
+
+    /// <summary>Identifies bold formatting.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatBold = "button_contacts_chat_format_bold";
+
+    /// <summary>Identifies italic formatting.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatItalic = "button_contacts_chat_format_italic";
+
+    /// <summary>Identifies strikethrough formatting.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatStrike = "button_contacts_chat_format_strike";
+
+    /// <summary>Identifies code formatting.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatCode = "button_contacts_chat_format_code";
+
+    /// <summary>Identifies adding a link.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatLink = "button_contacts_chat_format_link";
+
+    /// <summary>Identifies a bulleted list.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatBullets = "button_contacts_chat_format_bullets";
+
+    /// <summary>Identifies a numbered list.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatNumbers = "button_contacts_chat_format_numbers";
+
+    /// <summary>Identifies a quote.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatQuote = "button_contacts_chat_format_quote";
+
+    /// <summary>Identifies a code block.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatFormatCodeblock = "button_contacts_chat_format_codeblock";
+
+    /// <summary>Identifies what can be shared in the chat.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ControlContactsChatShare = "control_contacts_chat_share";
+
+    /// <summary>Identifies sharing photos.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatSharePhotos = "button_contacts_chat_share_photos";
+
+    /// <summary>Identifies sharing a photo from the camera.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatShareCamera = "button_contacts_chat_share_camera";
+
+    /// <summary>Identifies sharing a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatShareContact = "button_contacts_chat_share_contact";
+
+    /// <summary>Identifies sharing the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatShareMyid = "button_contacts_chat_share_myid";
+
+    /// <summary>Identifies sharing a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatShareContract = "button_contacts_chat_share_contract";
+
+    /// <summary>Identifies sharing a payment.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatSharePayment = "button_contacts_chat_share_payment";
+
+    /// <summary>Identifies sharing a token.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatShareToken = "button_contacts_chat_share_token";
+
+    /// <summary>Identifies sharing a thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatShareThing = "button_contacts_chat_share_thing";
+
+    /// <summary>Identifies the menu of a message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ControlContactsChatMenu = "control_contacts_chat_menu";
+
+    /// <summary>Identifies when a message was sent, delivered or received.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string LabelContactsChatMenuInfo = "label_contacts_chat_menu_info";
+
+    /// <summary>Identifies replying to a message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatMenuReply = "button_contacts_chat_menu_reply";
+
+    /// <summary>Identifies copying a message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatMenuCopy = "button_contacts_chat_menu_copy";
+
+    /// <summary>Identifies correcting a message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatMenuEdit = "button_contacts_chat_menu_edit";
+
+    /// <summary>Identifies forwarding a message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatMenuForward = "button_contacts_chat_menu_forward";
+
+    /// <summary>Identifies deleting a message from the phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string ButtonContactsChatMenuDelete = "button_contacts_chat_menu_delete";
+
     /// <summary>Identifies the list of the user's contracts, shown as the Contracts tab and as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ScreenContractsList = "screen_contracts_list";
@@ -1166,6 +1382,10 @@ public static class AutomationIds
         ControlOnboardingProfileIdentity,
         ItemContactsExportContact,
         ItemContactsImportCard,
+        ButtonMainChatsDecline,
+        ButtonMainChatsJoin,
+        ItemMainChatsRequest,
+        ItemMainChatsChat,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

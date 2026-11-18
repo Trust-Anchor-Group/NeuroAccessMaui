@@ -1,10 +1,12 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Chat;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
 using Waher.Networking.XMPP;
 using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
@@ -17,15 +19,6 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 	public partial class ConversationItem : ObservableObject
 	{
 		private const int maxUnreadShown = 99;
-
-		private static readonly (string Background, string Text)[] avatarTints =
-		[
-			("#D5E6E2", "#085E50"),
-			("#DCE5F1", "#24519C"),
-			("#FBE3D2", "#A84700"),
-			("#ECDFF7", "#722FAD"),
-			("#E6E8EA", "#444A4F")
-		];
 
 		private readonly Func<ConversationItem, Task> open;
 		private readonly Func<ConversationItem, Task> showActions;
@@ -55,19 +48,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			else
 				this.Title = Conversation.Address.Value;
 
-			this.Initials = this.IsNotes ? ServiceRef.Localizer[nameof(AppResources.ChatMe)] : InitialsOf(this.Title);
-
-			if (this.IsNotes)
-			{
-				this.AvatarBackground = Color.FromArgb("#0A715F");
-				this.AvatarText = Color.FromArgb("#FCFCFC");
-			}
-			else
-			{
-				int Tint = (int)((uint)StringComparer.OrdinalIgnoreCase.GetHashCode(this.Address) % (uint)avatarTints.Length);
-				this.AvatarBackground = Color.FromArgb(avatarTints[Tint].Background);
-				this.AvatarText = Color.FromArgb(avatarTints[Tint].Text);
-			}
+			this.AvatarInitials = this.IsNotes ? ServiceRef.Localizer[nameof(AppResources.ChatMe)].Value : null;
 
 			if (string.IsNullOrEmpty(Conversation.LastPreview))
 				this.Preview = this.IsNotes ? ServiceRef.Localizer[nameof(AppResources.ContactsMeDescription)] : string.Empty;
@@ -106,21 +87,21 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		public bool IsGroup => this.Conversation.Kind == ConversationKind.Group;
 
 		/// <summary>
-		/// If the avatar shows letters. A group's shows a group icon.
+		/// The icon on the avatar: a group icon for a group's chat, else none, and the avatar shows initials.
 		/// </summary>
-		public bool ShowsInitials => !this.IsGroup;
+		public Geometry? AvatarIcon => this.IsGroup ? KitIcons.Group : null;
+
+		/// <summary>
+		/// The tint of the avatar: teal for the user's own notes, as on the user's own row in the contacts, purple for
+		/// groups, and else null, so the tint is picked from the chat address.
+		/// </summary>
+		public Tint? AvatarTint => this.IsNotes ? Tint.Teal : this.IsGroup ? Tint.Purple : (Tint?)null;
 
 		/// <summary>
 		/// The person's photo, or the user's own on their notes, if there is one. The avatar shows initials otherwise.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasPhoto))]
 		private ImageSource? photo;
-
-		/// <summary>
-		/// If there is a photo to show.
-		/// </summary>
-		public bool HasPhoto => this.Photo is not null;
 
 		/// <summary>
 		/// The name shown for the chat.
@@ -128,19 +109,9 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		public string Title { get; }
 
 		/// <summary>
-		/// The letters in the avatar.
+		/// What the avatar shows instead of initials made from the name: "Me" on the user's own notes, else null.
 		/// </summary>
-		public string Initials { get; }
-
-		/// <summary>
-		/// The avatar's background.
-		/// </summary>
-		public Color AvatarBackground { get; }
-
-		/// <summary>
-		/// The colour of the avatar's letters.
-		/// </summary>
-		public Color AvatarText { get; }
+		public string? AvatarInitials { get; }
 
 		/// <summary>
 		/// If the app has checked the person's ID.
@@ -290,21 +261,6 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			this.onlineAvailability = Current;
 			this.ShowsOnlineStatus = Current is not null;
 			this.OnPropertyChanged(nameof(this.OnlineColor));
-		}
-
-		/// <summary>
-		/// The first letters of the first two words of a name.
-		/// </summary>
-		private static string InitialsOf(string Name)
-		{
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-			return Words.Length switch
-			{
-				0 => "?",
-				1 => Words[0][..1].ToUpper(CultureInfo.CurrentCulture),
-				_ => (Words[0][..1] + Words[1][..1]).ToUpper(CultureInfo.CurrentCulture)
-			};
 		}
 
 		/// <summary>

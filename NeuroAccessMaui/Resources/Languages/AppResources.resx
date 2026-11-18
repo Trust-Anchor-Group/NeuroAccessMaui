@@ -6833,4 +6833,13 @@ Document read. You can move your iPhone.</value>
   <data name="ContactCopyIdNumber" xml:space="preserve">
     <value>Copy ID number</value>
   </data>
+  <data name="ChatsFilterGroups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="ChatsNoGroups" xml:space="preserve">
+    <value>You're in no groups yet.</value>
+  </data>
+  <data name="ChatsNewChatOrGroup" xml:space="preserve">
+    <value>New chat or group</value>
+  </data>
 </root>

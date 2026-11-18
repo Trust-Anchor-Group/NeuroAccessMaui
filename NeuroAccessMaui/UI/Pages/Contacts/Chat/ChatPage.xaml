@@ -7,34 +7,52 @@
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.Chat"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  xmlns:md="clr-namespace:NeuroAccessMaui.UI.Controls.Markdown"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.Chat">
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsChat}">
 
 	<VisualElement.Resources>
-		<!-- The time and checks on the accent bubbles of sent messages -->
-		<Color x:Key="ChatOnAccentMeta">#E0FFFFFF</Color>
-		<!-- The chat behind an open message menu, dimmed with the text colour -->
-		<Color x:Key="ChatDim">#73181F25</Color>
+		<!-- The time, edited and checks on the accent bubbles of sent messages: the text colour on the accent, a little
+			 quieter -->
+		<Style x:Key="OnAccentMeta"
+			   TargetType="Label">
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeXs}" />
+			<Setter Property="Opacity"
+					Value="0.88" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+		</Style>
 
-		<Style x:Key="ChatIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
+		<!-- A row in the menu of a message: an icon and a word -->
+		<Style x:Key="MenuLabel"
+			   TargetType="Label">
 			<Setter Property="VerticalOptions"
 					Value="Center" />
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeLg}" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentPrimaryWL}" />
+		</Style>
+
+		<!-- One of the things that can be shared: an icon on a tint over a word -->
+		<Style x:Key="ShareLabel"
+			   TargetType="Label">
+			<Setter Property="HorizontalTextAlignment"
+					Value="Center" />
+			<Setter Property="FontFamily"
+					Value="HaasGroteskMedium" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeCaption}" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentPrimaryWL}" />
 		</Style>
 
 		<!-- A message from the other party: on the left, on a card with a line around it. Swiping it right replies. -->
@@ -49,9 +67,9 @@
 									   CommandParameter="{Binding .}"
 									   SemanticProperties.Description="{l:Localize ChatReply}">
 							<Grid WidthRequest="56">
-								<Path Data="M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 6 6v5"
-									  Stroke="{DynamicResource ContentSecondaryWL}"
-									  Style="{StaticResource ChatIcon}" />
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 6 6v5"
+									  Stroke="{DynamicResource ContentSecondaryWL}" />
 							</Grid>
 						</SwipeItemView>
 					</SwipeItems>
@@ -62,8 +80,9 @@
 							HorizontalOptions="Start"
 							Padding="{Binding BubblePadding}"
 							StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+							AutomationId="{Binding ObjectId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsChatReceived}}}"
+							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+							Stroke="{DynamicResource SurfaceDividerWL}">
 						<Border.StrokeShape>
 							<RoundRectangle CornerRadius="{Binding Corners}" />
 						</Border.StrokeShape>
@@ -78,30 +97,60 @@
 						</Border.Behaviors>
 						<VerticalStackLayout Spacing="2">
 							<!-- In a group: who wrote, above the first message of a run -->
-							<Label Text="{Binding SenderName}"
+							<Label Margin="{Binding SenderMargin}"
 								   IsVisible="{Binding ShowsSender}"
-								   Margin="{Binding SenderMargin}"
 								   FontFamily="HaasGroteskMedium"
-								   FontSize="13"
+								   FontSize="{StaticResource FontSizeCaption}"
 								   LineBreakMode="TailTruncation"
 								   MaxLines="1"
-								   TextColor="{Binding SenderColor}" />
-							<md:MarkdownView Model="{Binding Model}"
-											 Mode="Inline"
-											 Density="Compact"
+								   Text="{Binding SenderName}"
+								   TextColor="{DynamicResource ContentSecondaryWL}">
+								<!-- The sender's name has the colour of their avatar's tint, from the theme, so it follows light and
+									 dark mode -->
+								<Label.Triggers>
+									<DataTrigger Binding="{Binding SenderTint}"
+												 TargetType="Label"
+												 Value="{x:Static kit:Tint.Teal}">
+										<Setter Property="TextColor" Value="{DynamicResource TintTealContentWL}" />
+									</DataTrigger>
+									<DataTrigger Binding="{Binding SenderTint}"
+												 TargetType="Label"
+												 Value="{x:Static kit:Tint.Blue}">
+										<Setter Property="TextColor" Value="{DynamicResource TintBlueContentWL}" />
+									</DataTrigger>
+									<DataTrigger Binding="{Binding SenderTint}"
+												 TargetType="Label"
+												 Value="{x:Static kit:Tint.Orange}">
+										<Setter Property="TextColor" Value="{DynamicResource TintOrangeContentWL}" />
+									</DataTrigger>
+									<DataTrigger Binding="{Binding SenderTint}"
+												 TargetType="Label"
+												 Value="{x:Static kit:Tint.Purple}">
+										<Setter Property="TextColor" Value="{DynamicResource TintPurpleContentWL}" />
+									</DataTrigger>
+									<DataTrigger Binding="{Binding SenderTint}"
+												 TargetType="Label"
+												 Value="{x:Static kit:Tint.Grey}">
+										<Setter Property="TextColor" Value="{DynamicResource TintGreyContentWL}" />
+									</DataTrigger>
+								</Label.Triggers>
+							</Label>
+							<md:MarkdownView Density="Compact"
 											 ImageSubtitle="{Binding ImageSubtitle}"
-											 LinkCommand="{Binding LinkCommand}" />
+											 LinkCommand="{Binding LinkCommand}"
+											 Mode="Inline"
+											 Model="{Binding Model}" />
 							<HorizontalStackLayout HorizontalOptions="End"
 												   Margin="{Binding MetaMargin}"
 												   Spacing="4">
-								<Label Text="{l:Localize ChatEdited}"
-									   IsVisible="{Binding IsEdited}"
+								<Label IsVisible="{Binding IsEdited}"
 									   FontFamily="HaasGroteskRegular"
-									   FontSize="12"
+									   FontSize="{StaticResource FontSizeXs}"
+									   Text="{l:Localize ChatEdited}"
 									   TextColor="{DynamicResource ContentSecondaryWL}" />
-								<Label Text="{Binding TimeText}"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="12"
+								<Label FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeXs}"
+									   Text="{Binding TimeText}"
 									   TextColor="{DynamicResource ContentSecondaryWL}" />
 							</HorizontalStackLayout>
 						</VerticalStackLayout>
@@ -110,7 +159,7 @@
 			</SwipeView>
 		</DataTemplate>
 
-		<!-- A message the user sent: on the right, white on the accent colour, with whether it was delivered -->
+		<!-- A message the user sent: on the right, on the accent colour, with whether it was delivered -->
 		<DataTemplate x:Key="SentTemplate"
 					  x:DataType="viewmodel:ChatMessageItem">
 			<SwipeView BackgroundColor="Transparent"
@@ -122,9 +171,9 @@
 									   CommandParameter="{Binding .}"
 									   SemanticProperties.Description="{l:Localize ChatReply}">
 							<Grid WidthRequest="56">
-								<Path Data="M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 6 6v5"
-									  Stroke="{DynamicResource ContentSecondaryWL}"
-									  Style="{StaticResource ChatIcon}" />
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 6 6v5"
+									  Stroke="{DynamicResource ContentSecondaryWL}" />
 							</Grid>
 						</SwipeItemView>
 					</SwipeItems>
@@ -136,6 +185,7 @@
 							HorizontalOptions="End"
 							Padding="{Binding BubblePadding}"
 							StrokeThickness="0"
+							AutomationId="{Binding ObjectId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsChatSent}}}"
 							BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}">
 						<Border.StrokeShape>
 							<RoundRectangle CornerRadius="{Binding Corners}" />
@@ -150,53 +200,50 @@
 											   ShouldMakeChildrenInputTransparent="False" />
 						</Border.Behaviors>
 						<VerticalStackLayout Spacing="2">
-							<md:MarkdownView Model="{Binding Model}"
-											 Mode="Inline"
-											 Density="Compact"
-											 Tone="OnAccent"
+							<md:MarkdownView Density="Compact"
 											 ImageSubtitle="{Binding ImageSubtitle}"
-											 LinkCommand="{Binding LinkCommand}" />
+											 LinkCommand="{Binding LinkCommand}"
+											 Mode="Inline"
+											 Model="{Binding Model}"
+											 Tone="OnAccent" />
 							<HorizontalStackLayout HorizontalOptions="End"
 												   Margin="{Binding MetaMargin}"
 												   Spacing="4">
-								<Label Text="{l:Localize ChatEdited}"
-									   IsVisible="{Binding IsEdited}"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="12"
-									   TextColor="{StaticResource ChatOnAccentMeta}" />
+								<Label IsVisible="{Binding IsEdited}"
+									   Text="{l:Localize ChatEdited}"
+									   Style="{StaticResource OnAccentMeta}" />
 								<Label Text="{Binding TimeText}"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="12"
-									   TextColor="{StaticResource ChatOnAccentMeta}" />
-								<Grid IsVisible="{Binding ShowsStatus}"
-									  WidthRequest="18"
+									   Style="{StaticResource OnAccentMeta}" />
+								<Grid VerticalOptions="Center"
 									  HeightRequest="14"
-									  VerticalOptions="Center"
+									  WidthRequest="18"
+									  IsVisible="{Binding ShowsStatus}"
+									  Opacity="0.88"
 									  SemanticProperties.Description="{Binding StatusText}">
 									<!-- One check: sent -->
-									<Path Data="M5,12 L10,17 L20,7"
-										  Aspect="Uniform"
-										  Stroke="{StaticResource ChatOnAccentMeta}"
-										  StrokeThickness="2"
-										  StrokeLineCap="Round"
-										  StrokeLineJoin="Round"
+									<Path HorizontalOptions="Center"
+										  VerticalOptions="Center"
+										  HeightRequest="10"
 										  WidthRequest="12"
-										  HeightRequest="10"
-										  HorizontalOptions="Center"
-										  VerticalOptions="Center"
-										  IsVisible="{Binding ShowsSentCheck}" />
-									<!-- Two checks: delivered -->
-									<Path Data="M2,12 L7,17 L17,7 M12,16 L13,17 L23,7"
+										  IsVisible="{Binding ShowsSentCheck}"
 										  Aspect="Uniform"
-										  Stroke="{StaticResource ChatOnAccentMeta}"
-										  StrokeThickness="2"
+										  Data="M5,12 L10,17 L20,7"
+										  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
 										  StrokeLineCap="Round"
 										  StrokeLineJoin="Round"
-										  WidthRequest="17"
-										  HeightRequest="10"
-										  HorizontalOptions="Center"
+										  StrokeThickness="{StaticResource MediumStrokeThickness}" />
+									<!-- Two checks: delivered -->
+									<Path HorizontalOptions="Center"
 										  VerticalOptions="Center"
-										  IsVisible="{Binding ShowsDeliveredCheck}" />
+										  HeightRequest="10"
+										  WidthRequest="17"
+										  IsVisible="{Binding ShowsDeliveredCheck}"
+										  Aspect="Uniform"
+										  Data="M2,12 L7,17 L17,7 M12,16 L13,17 L23,7"
+										  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+										  StrokeLineCap="Round"
+										  StrokeLineJoin="Round"
+										  StrokeThickness="{StaticResource MediumStrokeThickness}" />
 								</Grid>
 							</HorizontalStackLayout>
 						</VerticalStackLayout>
@@ -212,11 +259,13 @@
 				<Border HorizontalOptions="Center"
 						Padding="12,4"
 						StrokeThickness="0"
-						StrokeShape="RoundRectangle 12"
 						BackgroundColor="{DynamicResource MarkdownChipWL}">
-					<Label Text="{Binding Text}"
-						   FontFamily="HaasGroteskMedium"
-						   FontSize="13"
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+					</Border.StrokeShape>
+					<Label FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeCaption}"
+						   Text="{Binding Text}"
 						   TextColor="{DynamicResource ContentSecondaryWL}"
 						   SemanticProperties.HeadingLevel="Level2" />
 				</Border>
@@ -224,9 +273,9 @@
 		</DataTemplate>
 
 		<viewmodel:ChatItemTemplateSelector x:Key="ChatItemTemplates"
-											SentTemplate="{StaticResource SentTemplate}"
+											DayTemplate="{StaticResource DayTemplate}"
 											ReceivedTemplate="{StaticResource ReceivedTemplate}"
-											DayTemplate="{StaticResource DayTemplate}" />
+											SentTemplate="{StaticResource SentTemplate}" />
 	</VisualElement.Resources>
 
 	<Grid x:Name="Root"
@@ -235,93 +284,58 @@
 
 		<!-- Header: back, and who the chat is with. Tapping the name opens their card. -->
 		<Grid Grid.Row="0"
-			  ColumnDefinitions="48,*"
-			  Padding="8,10,16,10"
-			  ColumnSpacing="2">
-			<controls:TemplatedButton Grid.Column="0"
-									  VerticalOptions="Center"
-									  Command="{Binding GoBackCommand}"
-									  SemanticProperties.Description="{l:Localize Back}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
-					  InputTransparent="True">
-					<Path Data="M15 18l-6-6 6-6"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource ChatIcon}" />
-				</Grid>
-			</controls:TemplatedButton>
+			  ColumnDefinitions="Auto,*"
+			  Padding="8"
+			  ColumnSpacing="8"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<kit:HeaderButton Grid.Column="0"
+							  Command="{Binding GoBackCommand}"
+							  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatBack}"
+							  Icon="{x:Static kit:KitIcons.Back}"
+							  SemanticProperties.Description="{l:Localize Back}" />
 
 			<controls:TemplatedButton Grid.Column="1"
 									  HorizontalOptions="Start"
 									  Command="{Binding OpenContactCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatPeer}"
 									  SemanticProperties.Description="{Binding FriendlyName}">
-				<Grid ColumnDefinitions="40,*"
+				<Grid ColumnDefinitions="Auto,*"
 					  ColumnSpacing="10"
-					  MinimumHeightRequest="48">
-					<Grid WidthRequest="40"
-						  HeightRequest="40"
-						  VerticalOptions="Center"
-						  InputTransparent="True">
-						<Border StrokeThickness="0"
-								StrokeShape="RoundRectangle 20"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}">
-							<Grid>
-								<Label Text="{Binding Initials}"
-									   IsVisible="{Binding ShowsInitials}"
-									   HorizontalOptions="Center"
-									   VerticalOptions="Center"
-									   FontFamily="SpaceGroteskSemiBold"
-									   FontSize="15"
-									   TextColor="{DynamicResource ContentAccessWL}" />
-								<!-- A group's avatar: a group icon -->
-								<Path Data="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5"
-									  IsVisible="{Binding IsGroup}"
-									  Stroke="{DynamicResource ContentAccessWL}"
-									  Style="{StaticResource ChatIcon}" />
-							</Grid>
-						</Border>
-						<!-- The other party's photo, if their phone shares one -->
-						<Border IsVisible="{Binding HasPhoto}"
-								StrokeThickness="0"
-								StrokeShape="RoundRectangle 20">
-							<Image Aspect="AspectFill"
-								   Source="{Binding Photo}" />
-						</Border>
-						<Border HorizontalOptions="End"
-								VerticalOptions="End"
-								WidthRequest="12"
-								HeightRequest="12"
-								IsVisible="{Binding IsOnline}"
-								StrokeThickness="2"
-								Stroke="{DynamicResource SurfaceBackgroundWL}"
-								StrokeShape="RoundRectangle 6"
-								BackgroundColor="{DynamicResource TnPSuccessFigureWL}" />
-					</Grid>
+					  MinimumHeightRequest="48"
+					  InputTransparent="True">
+					<kit:Avatar ColorKey="{Binding BareJid}"
+								Icon="{Binding AvatarIcon}"
+								Initials="{Binding AvatarInitials}"
+								Name="{Binding FriendlyName}"
+								Photo="{Binding Photo}"
+								ShowsStatus="{Binding IsOnline}"
+								Size="Small"
+								StatusColor="{DynamicResource TnPSuccessFigureWL}"
+								Tint="{Binding AvatarTint}" />
 					<VerticalStackLayout Grid.Column="1"
-										 VerticalOptions="Center"
-										 InputTransparent="True">
-						<Label Text="{Binding FriendlyName}"
+										 VerticalOptions="Center">
+						<Label AutomationId="{Binding BareJid, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContactsChatPeer}}}"
 							   FontFamily="HaasGroteskMedium"
-							   FontSize="17"
+							   FontSize="{StaticResource FontSizeLg}"
 							   LineBreakMode="TailTruncation"
 							   MaxLines="1"
+							   Text="{Binding FriendlyName}"
 							   TextColor="{DynamicResource ContentPrimaryWL}"
 							   SemanticProperties.HeadingLevel="Level1" />
-						<Label Text="{Binding Subtitle}"
-							   IsVisible="{Binding HasSubtitle}"
+						<Label IsVisible="{Binding HasSubtitle}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelContactsChatStatus}"
 							   FontFamily="HaasGroteskRegular"
-							   FontSize="13"
+							   FontSize="{StaticResource FontSizeCaption}"
 							   LineBreakMode="TailTruncation"
 							   MaxLines="1"
+							   Text="{Binding Subtitle}"
 							   TextColor="{DynamicResource ContentSecondaryWL}">
 							<Label.Triggers>
 								<DataTrigger Binding="{Binding IsRemoteTyping}"
 											 TargetType="Label"
 											 Value="True">
-									<Setter Property="TextColor"
-											Value="{DynamicResource ContentAccessWL}" />
-									<Setter Property="FontFamily"
-											Value="HaasGroteskMedium" />
+									<Setter Property="TextColor" Value="{DynamicResource ContentAccessWL}" />
+									<Setter Property="FontFamily" Value="HaasGroteskMedium" />
 								</DataTrigger>
 							</Label.Triggers>
 						</Label>
@@ -331,7 +345,7 @@
 
 			<BoxView Grid.ColumnSpan="2"
 					 VerticalOptions="End"
-					 Margin="-8,0,-16,-10"
+					 Margin="-8,0,-8,-8"
 					 HeightRequest="1"
 					 Color="{DynamicResource SurfaceDividerWL}" />
 		</Grid>
@@ -339,12 +353,13 @@
 		<!-- Messages -->
 		<Grid Grid.Row="1">
 			<CollectionView x:Name="MessageList"
-							ItemsSource="{Binding Items}"
 							ItemTemplate="{StaticResource ChatItemTemplates}"
+							AutomationId="{x:Static automation:AutomationIds.ControlContactsChatScroll}"
 							ItemSizingStrategy="MeasureAllItems"
+							ItemsSource="{Binding Items}"
 							ItemsUpdatingScrollMode="KeepItemsInView"
-							SelectionMode="None"
-							Scrolled="MessageList_Scrolled">
+							Scrolled="MessageList_Scrolled"
+							SelectionMode="None">
 				<CollectionView.ItemsLayout>
 					<LinearItemsLayout ItemSpacing="0"
 									   Orientation="Vertical" />
@@ -355,27 +370,19 @@
 				</CollectionView.Footer>
 			</CollectionView>
 
-			<VerticalStackLayout VerticalOptions="Center"
-								 Padding="32"
-								 Spacing="8"
-								 IsVisible="{Binding IsEmpty}">
-				<Label Text="{l:Localize ChatEmptyTitle}"
-					   HorizontalTextAlignment="Center"
-					   FontFamily="SpaceGroteskBold"
-					   FontSize="20"
-					   TextColor="{DynamicResource ContentPrimaryWL}" />
-				<Label Text="{Binding EmptyText}"
-					   HorizontalTextAlignment="Center"
-					   FontFamily="HaasGroteskRegular"
-					   FontSize="15"
-					   TextColor="{DynamicResource ContentSecondaryWL}" />
-			</VerticalStackLayout>
+			<kit:EmptyState VerticalOptions="Center"
+							Margin="16"
+							IsVisible="{Binding IsEmpty}"
+							AutomationId="{x:Static automation:AutomationIds.LabelContactsChatEmpty}"
+							Body="{Binding EmptyText}"
+							Icon="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+							Title="{l:Localize ChatEmptyTitle}" />
 
 			<ActivityIndicator VerticalOptions="Center"
 							   HorizontalOptions="Center"
 							   IsVisible="{Binding IsLoading}"
-							   IsRunning="{Binding IsLoading}"
-							   Color="{DynamicResource ContentPrimaryWL}" />
+							   Color="{DynamicResource ContentPrimaryWL}"
+							   IsRunning="{Binding IsLoading}" />
 
 			<!-- Back to the latest message, with a dot when new messages have arrived -->
 			<controls:TemplatedButton VerticalOptions="End"
@@ -383,26 +390,32 @@
 									  Margin="0,0,12,8"
 									  IsVisible="{Binding ShowsScrollToLatest}"
 									  Command="{Binding ScrollToLatestCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatLatest}"
 									  SemanticProperties.Description="{l:Localize ChatScrollToLatest}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
+				<Grid HeightRequest="48"
+					  WidthRequest="48"
 					  InputTransparent="True">
 					<Border StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
-							StrokeShape="RoundRectangle 24"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}">
-						<Path Data="M6 9l6 6 6-6"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
+							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+							Stroke="{DynamicResource SurfaceDividerWL}">
+						<Border.StrokeShape>
+							<Ellipse />
+						</Border.StrokeShape>
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="M6 9l6 6 6-6"
+							  Stroke="{DynamicResource ContentPrimaryWL}" />
 					</Border>
-					<Border HorizontalOptions="End"
-							VerticalOptions="Start"
-							WidthRequest="12"
+					<Border VerticalOptions="Start"
+							HorizontalOptions="End"
 							HeightRequest="12"
+							WidthRequest="12"
 							IsVisible="{Binding HasUnseenMessages}"
 							StrokeThickness="0"
-							StrokeShape="RoundRectangle 6"
-							BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}" />
+							BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}">
+						<Border.StrokeShape>
+							<Ellipse />
+						</Border.StrokeShape>
+					</Border>
 				</Grid>
 			</controls:TemplatedButton>
 		</Grid>
@@ -416,66 +429,64 @@
 			<HorizontalStackLayout HorizontalOptions="End"
 								   Padding="0,0,4,0"
 								   Spacing="5">
-				<Path Data="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6"
+				<Path Style="{StaticResource KitLineIcon}"
+					  Data="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6"
 					  Stroke="{DynamicResource ContentSecondaryWL}"
-					  Style="{StaticResource ChatIcon}"
-					  Scale="0.67"
-					  Margin="-4" />
-				<Label Text="{l:Localize ChatPreview}"
-					   VerticalOptions="Center"
+					  kit:LineIcon.Size="16" />
+				<Label VerticalOptions="Center"
 					   FontFamily="HaasGroteskMedium"
-					   FontSize="12"
+					   FontSize="{StaticResource FontSizeXs}"
+					   Text="{l:Localize ChatPreview}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</HorizontalStackLayout>
 			<Border HorizontalOptions="End"
 					Padding="12,8,12,8"
 					MaximumWidthRequest="320"
-					StrokeThickness="1.5"
 					StrokeDashArray="4,3"
-					Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
+					StrokeThickness="1.5"
 					BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-					StrokeShape="RoundRectangle 18,18,18,6">
+					Stroke="{DynamicResource ButtonAccessPrimarybgWL}">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="{x:Static viewmodel:ChatMessageItem.SentTailCorners}" />
+				</Border.StrokeShape>
 				<ScrollView MaximumHeightRequest="180">
-					<md:MarkdownView Model="{Binding PreviewModel}"
+					<md:MarkdownView Density="Compact"
 									 Mode="Inline"
-									 Density="Compact" />
+									 Model="{Binding PreviewModel}" />
 				</ScrollView>
 			</Border>
 		</VerticalStackLayout>
 
 		<!-- The message being corrected or replied to -->
 		<Grid Grid.Row="3"
-			  ColumnDefinitions="4,*,48"
+			  ColumnDefinitions="4,*,Auto"
 			  Padding="16,8,8,0"
 			  ColumnSpacing="10"
 			  IsVisible="{Binding HasContext}">
 			<BoxView Grid.Column="0"
 					 WidthRequest="4"
-					 CornerRadius="2"
+					 CornerRadius="{DynamicResource SmallCornerRadius}"
 					 Color="{DynamicResource ButtonAccessPrimarybgWL}" />
 			<VerticalStackLayout Grid.Column="1"
 								 VerticalOptions="Center">
-				<Label Text="{Binding ContextTitle}"
-					   FontFamily="HaasGroteskMedium"
-					   FontSize="13"
+				<Label FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   Text="{Binding ContextTitle}"
 					   TextColor="{DynamicResource ContentAccessWL}" />
-				<Label Text="{Binding ContextText}"
-					   FontFamily="HaasGroteskRegular"
-					   FontSize="14"
+				<Label FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeSm}"
 					   LineBreakMode="TailTruncation"
 					   MaxLines="1"
+					   Text="{Binding ContextText}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
 			<controls:TemplatedButton Grid.Column="2"
 									  Command="{Binding CancelContextCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatCancelcontext}"
 									  SemanticProperties.Description="{l:Localize Cancel}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
-					  InputTransparent="True">
-					<Path Data="M17 7L7 17M7 7l10 10"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource ChatIcon}" />
-				</Grid>
+				<Path Style="{StaticResource KitLineIcon}"
+					  Data="M17 7L7 17M7 7l10 10"
+					  Stroke="{DynamicResource ContentPrimaryWL}" />
 			</controls:TemplatedButton>
 		</Grid>
 
@@ -493,53 +504,56 @@
 			<controls:TemplatedButton Grid.Column="0"
 									  VerticalOptions="End"
 									  Command="{Binding AttachCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatAttach}"
 									  SemanticProperties.Description="{l:Localize ChatAttach}">
 				<controls:TemplatedButton.Triggers>
 					<DataTrigger Binding="{Binding IsShareTrayOpen}"
 								 TargetType="controls:TemplatedButton"
 								 Value="True">
-						<Setter Property="SemanticProperties.Description"
-								Value="{l:Localize ChatCloseShare}" />
+						<Setter Property="SemanticProperties.Description" Value="{l:Localize ChatCloseShare}" />
 					</DataTrigger>
 				</controls:TemplatedButton.Triggers>
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
+				<Grid HeightRequest="48"
+					  WidthRequest="48"
 					  InputTransparent="True">
 					<Border IsVisible="{Binding IsShareTrayOpen, Converter={StaticResource InvertedBoolConverter}}"
 							StrokeThickness="0"
-							StrokeShape="RoundRectangle 24"
 							BackgroundColor="{DynamicResource MarkdownChipWL}">
-						<Path Data="M12 5v14M5 12h14"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
+						<Border.StrokeShape>
+							<Ellipse />
+						</Border.StrokeShape>
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="M12 5v14M5 12h14"
+							  Stroke="{DynamicResource ContentPrimaryWL}" />
 					</Border>
 					<Border IsVisible="{Binding IsShareTrayOpen}"
 							StrokeThickness="0"
-							StrokeShape="RoundRectangle 24"
 							BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}">
-						<Path Data="M17 7L7 17M7 7l10 10"
-							  Stroke="White"
-							  StrokeThickness="2.2"
-							  Style="{StaticResource ChatIcon}" />
+						<Border.StrokeShape>
+							<Ellipse />
+						</Border.StrokeShape>
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="M17 7L7 17M7 7l10 10"
+							  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}" />
 					</Border>
 				</Grid>
 			</controls:TemplatedButton>
 
 			<Border Grid.Column="1"
-					MinimumHeightRequest="48"
 					Padding="16,0,0,0"
+					MinimumHeightRequest="48"
 					StrokeThickness="1"
-					Stroke="{DynamicResource SurfaceDividerWL}"
 					BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-					StrokeShape="RoundRectangle 24">
+					Stroke="{DynamicResource SurfaceDividerWL}">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="{DynamicResource PillCornerRadius}" />
+				</Border.StrokeShape>
 				<Border.Triggers>
 					<DataTrigger Binding="{Binding IsComposerFocused}"
 								 TargetType="Border"
 								 Value="True">
-						<Setter Property="Stroke"
-								Value="{DynamicResource ButtonAccessPrimarybgWL}" />
-						<Setter Property="StrokeThickness"
-								Value="1.5" />
+						<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+						<Setter Property="StrokeThickness" Value="1.5" />
 					</DataTrigger>
 				</Border.Triggers>
 				<Grid ColumnDefinitions="*,48">
@@ -547,55 +561,57 @@
 							Grid.Column="0"
 							VerticalOptions="Center"
 							MaximumHeightRequest="140"
-							Text="{Binding MarkdownInput}"
-							Placeholder="{l:Localize Message}"
 							AutoSize="TextChanges"
-							Keyboard="Chat"
-							FontFamily="HaasGroteskRegular"
-							FontSize="16"
+							AutomationId="{x:Static automation:AutomationIds.InputContactsChatMessage}"
 							BackgroundColor="Transparent"
-							TextColor="{DynamicResource ContentPrimaryWL}"
-							PlaceholderColor="{DynamicResource ContentSecondaryWL}"
 							Focused="Composer_Focused"
+							FontFamily="HaasGroteskRegular"
+							FontSize="{StaticResource FontSizeLg}"
+							Keyboard="Chat"
+							Placeholder="{l:Localize Message}"
+							PlaceholderColor="{DynamicResource ContentSecondaryWL}"
+							Text="{Binding MarkdownInput}"
+							TextColor="{DynamicResource ContentPrimaryWL}"
 							Unfocused="Composer_Unfocused" />
 					<controls:TemplatedButton Grid.Column="1"
 											  VerticalOptions="End"
 											  Command="{Binding ToggleFormatBarCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormat}"
 											  SemanticProperties.Description="{l:Localize ChatShowFormatting}">
 						<controls:TemplatedButton.Triggers>
 							<DataTrigger Binding="{Binding IsFormatBarOpen}"
 										 TargetType="controls:TemplatedButton"
 										 Value="True">
-								<Setter Property="SemanticProperties.Description"
-										Value="{l:Localize ChatHideFormatting}" />
+								<Setter Property="SemanticProperties.Description" Value="{l:Localize ChatHideFormatting}" />
 							</DataTrigger>
 						</controls:TemplatedButton.Triggers>
-						<Border WidthRequest="48"
-								HeightRequest="48"
+						<Border HeightRequest="48"
+								WidthRequest="48"
 								InputTransparent="True"
 								StrokeThickness="0"
-								BackgroundColor="Transparent"
-								StrokeShape="RoundRectangle 24">
+								BackgroundColor="Transparent">
+							<Border.StrokeShape>
+								<Ellipse />
+							</Border.StrokeShape>
 							<Border.Triggers>
 								<DataTrigger Binding="{Binding IsFormatBarOpen}"
 											 TargetType="Border"
 											 Value="True">
-									<Setter Property="BackgroundColor"
-											Value="{DynamicResource TnPSuccessbgWL}" />
+									<Setter Property="BackgroundColor" Value="{DynamicResource TnPSuccessbgWL}" />
 								</DataTrigger>
 							</Border.Triggers>
-							<Label Text="Aa"
-								   HorizontalOptions="Center"
+							<Label HorizontalOptions="Center"
 								   VerticalOptions="Center"
+								   FontAutoScalingEnabled="False"
 								   FontFamily="SpaceGroteskSemiBold"
-								   FontSize="17"
+								   FontSize="{StaticResource FontSizeXl}"
+								   Text="Aa"
 								   TextColor="{DynamicResource ContentSecondaryWL}">
 								<Label.Triggers>
 									<DataTrigger Binding="{Binding IsFormatBarOpen}"
 												 TargetType="Label"
 												 Value="True">
-										<Setter Property="TextColor"
-												Value="{DynamicResource ContentAccessWL}" />
+										<Setter Property="TextColor" Value="{DynamicResource ContentAccessWL}" />
 									</DataTrigger>
 								</Label.Triggers>
 							</Label>
@@ -607,152 +623,137 @@
 			<controls:TemplatedButton Grid.Column="2"
 									  VerticalOptions="End"
 									  Command="{Binding SendCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatSend}"
 									  SemanticProperties.Description="{l:Localize Send}">
 				<controls:TemplatedButton.Triggers>
-					<Trigger Property="IsEnabled" TargetType="controls:TemplatedButton" Value="False">
+					<Trigger Property="IsEnabled"
+							 TargetType="controls:TemplatedButton"
+							 Value="False">
 						<Setter Property="Opacity" Value="0.4" />
 					</Trigger>
 				</controls:TemplatedButton.Triggers>
-				<Border WidthRequest="48"
-						HeightRequest="48"
+				<Border HeightRequest="48"
+						WidthRequest="48"
 						InputTransparent="True"
 						StrokeThickness="0"
-						BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-						StrokeShape="RoundRectangle 24">
-					<Path Data="M12 19V5M5 12l7-7 7 7"
-						  Stroke="White"
-						  StrokeThickness="2.2"
-						  Style="{StaticResource ChatIcon}" />
+						BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}">
+					<Border.StrokeShape>
+						<Ellipse />
+					</Border.StrokeShape>
+					<Path Style="{StaticResource KitLineIcon}"
+						  Data="M12 19V5M5 12l7-7 7 7"
+						  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}" />
 				</Border>
 			</controls:TemplatedButton>
 		</Grid>
 
-		<!-- Formatting bar, above the keyboard. It scrolls sideways. -->
+		<!-- Formatting bar, above the keyboard. It scrolls sideways. The letters are pictures of the formatting, so they
+			 don't grow with the phone's text size; the buttons say what they do. -->
 		<ScrollView Grid.Row="5"
 					IsVisible="{Binding IsFormatBarOpen}"
-					Orientation="Horizontal"
-					HorizontalScrollBarVisibility="Never">
+					HorizontalScrollBarVisibility="Never"
+					Orientation="Horizontal">
 			<HorizontalStackLayout Padding="8,0,8,6"
 								   Spacing="4">
 				<controls:TemplatedButton CommandParameter="Bold"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatBold}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatBold}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Label Text="B"
-							   HorizontalOptions="Center"
-							   VerticalOptions="Center"
-							   FontFamily="HaasGroteskBold"
-							   FontSize="18"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
-					</Grid>
+					<Label HorizontalOptions="Center"
+						   VerticalOptions="Center"
+						   FontAutoScalingEnabled="False"
+						   FontFamily="HaasGroteskBold"
+						   FontSize="{StaticResource FontSizeXl}"
+						   InputTransparent="True"
+						   Text="B"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="Italic"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatItalic}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatItalic}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Label Text="I"
-							   HorizontalOptions="Center"
-							   VerticalOptions="Center"
-							   FontAttributes="Italic"
-							   FontSize="18"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
-					</Grid>
+					<Label HorizontalOptions="Center"
+						   VerticalOptions="Center"
+						   FontAttributes="Italic"
+						   FontAutoScalingEnabled="False"
+						   FontSize="{StaticResource FontSizeXl}"
+						   InputTransparent="True"
+						   Text="I"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="Strikethrough"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatStrike}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatStrikethrough}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Label Text="S"
-							   HorizontalOptions="Center"
-							   VerticalOptions="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="18"
-							   TextDecorations="Strikethrough"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
-					</Grid>
+					<Label HorizontalOptions="Center"
+						   VerticalOptions="Center"
+						   FontAutoScalingEnabled="False"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeXl}"
+						   InputTransparent="True"
+						   Text="S"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   TextDecorations="Strikethrough" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="Code"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatCode}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatCode}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M8 8l-4 4 4 4M16 8l4 4-4 4"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
-					</Grid>
+					<Path Style="{StaticResource KitLineIcon}"
+						  Data="M8 8l-4 4 4 4M16 8l4 4-4 4"
+						  Stroke="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="Link"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatLink}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatLink}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
-					</Grid>
+					<Path Style="{StaticResource KitLineIcon}"
+						  Data="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+						  Stroke="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="BulletList"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatBullets}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatBulletList}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M9 6h11M9 12h11M9 18h11M4.5 6h0.01M4.5 12h0.01M4.5 18h0.01"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
-					</Grid>
+					<Path Style="{StaticResource KitLineIcon}"
+						  Data="M9 6h11M9 12h11M9 18h11M4.5 6h0.01M4.5 12h0.01M4.5 18h0.01"
+						  Stroke="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="NumberedList"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatNumbers}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatNumberedList}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M10 6h10M10 12h10M10 18h10M4 4.5l1.5-1V9M3.5 14.5c0.4-1 2.6-1 2.6 0.4 0 1-2.6 2-2.6 3.1h2.7"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
-					</Grid>
+					<Path Style="{StaticResource KitLineIcon}"
+						  Data="M10 6h10M10 12h10M10 18h10M4 4.5l1.5-1V9M3.5 14.5c0.4-1 2.6-1 2.6 0.4 0 1-2.6 2-2.6 3.1h2.7"
+						  Stroke="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="Quote"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatQuote}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatQuote}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M10 7H5v5h5zM10 12c0 3-1.5 5-4.5 6M19 7h-5v5h5zM19 12c0 3-1.5 5-4.5 6"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
-					</Grid>
+					<Path Style="{StaticResource KitLineIcon}"
+						  Data="M10 7H5v5h5zM10 12c0 3-1.5 5-4.5 6M19 7h-5v5h5zM19 12c0 3-1.5 5-4.5 6"
+						  Stroke="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 				<controls:TemplatedButton CommandParameter="CodeBlock"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatFormatCodeblock}"
 										  Clicked="FormatButton_Clicked"
 										  SemanticProperties.Description="{l:Localize ChatFormatCodeBlock}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 10l-2 2 2 2M15 10l2 2-2 2"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatIcon}" />
-					</Grid>
+					<Path Style="{StaticResource KitLineIcon}"
+						  Data="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 10l-2 2 2 2M15 10l2 2-2 2"
+						  Stroke="{DynamicResource ContentPrimaryWL}" />
 				</controls:TemplatedButton>
 			</HorizontalStackLayout>
 		</ScrollView>
 
-		<!-- What can be shared, in place of the keyboard -->
+		<!-- What can be shared, in place of the keyboard. It is as high as the keyboard, and grows when large text needs it. -->
 		<Grid Grid.Row="6"
 			  RowDefinitions="Auto,*"
 			  Padding="16,16,16,20"
-			  HeightRequest="288"
 			  RowSpacing="12"
+			  MinimumHeightRequest="288"
 			  IsVisible="{Binding IsShareTrayOpen}"
+			  AutomationId="{x:Static automation:AutomationIds.ControlContactsChatShare}"
 			  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
 			  SemanticProperties.Description="{l:Localize ChatShareTitle}">
 			<BoxView Grid.RowSpan="2"
@@ -767,21 +768,24 @@
 				<controls:TemplatedButton Grid.Column="0"
 										  Command="{Binding ShareCommand}"
 										  CommandParameter="Photos"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatSharePhotos}"
 										  SemanticProperties.Description="{l:Localize Photos}">
 					<Border MinimumHeightRequest="56"
 							InputTransparent="True"
 							StrokeThickness="0"
-							BackgroundColor="{DynamicResource MarkdownChipWL}"
-							StrokeShape="RoundRectangle 16">
+							BackgroundColor="{DynamicResource MarkdownChipWL}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+						</Border.StrokeShape>
 						<HorizontalStackLayout HorizontalOptions="Center"
 											   Spacing="10">
-							<Path Data="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4 M21 17l-5-5L5 20"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-							<Label Text="{l:Localize Photos}"
-								   VerticalOptions="Center"
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4 M21 17l-5-5L5 20"
+								  Stroke="{DynamicResource ContentAccessWL}" />
+							<Label VerticalOptions="Center"
 								   FontFamily="HaasGroteskMedium"
-								   FontSize="15"
+								   FontSize="{StaticResource FontSizeMd}"
+								   Text="{l:Localize Photos}"
 								   TextColor="{DynamicResource ContentPrimaryWL}" />
 						</HorizontalStackLayout>
 					</Border>
@@ -789,21 +793,24 @@
 				<controls:TemplatedButton Grid.Column="1"
 										  Command="{Binding ShareCommand}"
 										  CommandParameter="Camera"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatShareCamera}"
 										  SemanticProperties.Description="{l:Localize ChatShareCamera}">
 					<Border MinimumHeightRequest="56"
 							InputTransparent="True"
 							StrokeThickness="0"
-							BackgroundColor="{DynamicResource MarkdownChipWL}"
-							StrokeShape="RoundRectangle 16">
+							BackgroundColor="{DynamicResource MarkdownChipWL}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+						</Border.StrokeShape>
 						<HorizontalStackLayout HorizontalOptions="Center"
 											   Spacing="10">
-							<Path Data="M3 8h4l2-3h6l2 3h4v12H3z M12 9a4 4 0 1 1 0 8a4 4 0 1 1 0-8"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-							<Label Text="{l:Localize ChatShareCamera}"
-								   VerticalOptions="Center"
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="M3 8h4l2-3h6l2 3h4v12H3z M12 9a4 4 0 1 1 0 8a4 4 0 1 1 0-8"
+								  Stroke="{DynamicResource ContentAccessWL}" />
+							<Label VerticalOptions="Center"
 								   FontFamily="HaasGroteskMedium"
-								   FontSize="15"
+								   FontSize="{StaticResource FontSizeMd}"
+								   Text="{l:Localize ChatShareCamera}"
 								   TextColor="{DynamicResource ContentPrimaryWL}" />
 						</HorizontalStackLayout>
 					</Border>
@@ -811,210 +818,166 @@
 			</Grid>
 
 			<FlexLayout Grid.Row="1"
-						Wrap="Wrap"
 						AlignContent="Start"
-						AlignItems="Start">
-				<controls:TemplatedButton FlexLayout.Basis="33.33%"
-										  Command="{Binding ShareCommand}"
+						AlignItems="Start"
+						Wrap="Wrap">
+				<controls:TemplatedButton Command="{Binding ShareCommand}"
 										  CommandParameter="Contact"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatShareContact}"
+										  FlexLayout.Basis="33.33%"
 										  SemanticProperties.Description="{l:Localize ChatShareContact}">
 					<VerticalStackLayout Padding="4,6"
-										 MinimumHeightRequest="88"
 										 Spacing="8"
+										 MinimumHeightRequest="88"
 										 InputTransparent="True">
-						<Border HorizontalOptions="Center"
-								WidthRequest="52"
-								HeightRequest="52"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 26">
-							<Path Data="M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8 M4 21a8 8 0 0 1 16 0"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-						</Border>
+						<kit:Avatar HorizontalOptions="Center"
+									Icon="M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8 M4 21a8 8 0 0 1 16 0"
+									Size="ExtraLarge"
+									Tint="Teal" />
 						<Label Text="{l:Localize ChatShareContact}"
-							   HorizontalTextAlignment="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="13"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
+							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
 				</controls:TemplatedButton>
-				<controls:TemplatedButton FlexLayout.Basis="33.33%"
-										  IsVisible="{Binding CanShareMyId}"
+				<controls:TemplatedButton IsVisible="{Binding CanShareMyId}"
 										  Command="{Binding ShareCommand}"
 										  CommandParameter="MyId"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatShareMyid}"
+										  FlexLayout.Basis="33.33%"
 										  SemanticProperties.Description="{l:Localize ChatShareMyId}">
 					<VerticalStackLayout Padding="4,6"
-										 MinimumHeightRequest="88"
 										 Spacing="8"
+										 MinimumHeightRequest="88"
 										 InputTransparent="True">
-						<Border HorizontalOptions="Center"
-								WidthRequest="52"
-								HeightRequest="52"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 26">
-							<Path Data="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M9 9a2 2 0 1 1 0 4a2 2 0 1 1 0-4 M6 16a3 3 0 0 1 6 0 M14 10h4 M14 14h4"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-						</Border>
+						<kit:Avatar HorizontalOptions="Center"
+									Icon="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M9 9a2 2 0 1 1 0 4a2 2 0 1 1 0-4 M6 16a3 3 0 0 1 6 0 M14 10h4 M14 14h4"
+									Size="ExtraLarge"
+									Tint="Teal" />
 						<Label Text="{l:Localize ChatShareMyId}"
-							   HorizontalTextAlignment="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="13"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
+							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
 				</controls:TemplatedButton>
-				<controls:TemplatedButton FlexLayout.Basis="33.33%"
-										  Command="{Binding ShareCommand}"
+				<controls:TemplatedButton Command="{Binding ShareCommand}"
 										  CommandParameter="Contract"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatShareContract}"
+										  FlexLayout.Basis="33.33%"
 										  SemanticProperties.Description="{l:Localize MarkdownContract}">
 					<VerticalStackLayout Padding="4,6"
-										 MinimumHeightRequest="88"
 										 Spacing="8"
+										 MinimumHeightRequest="88"
 										 InputTransparent="True">
-						<Border HorizontalOptions="Center"
-								WidthRequest="52"
-								HeightRequest="52"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 26">
-							<Path Data="M14 3H6v18h12V7l-4-4z M14 3v4h4 M9 13h6 M9 17h6"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-						</Border>
+						<kit:Avatar HorizontalOptions="Center"
+									Icon="M14 3H6v18h12V7l-4-4z M14 3v4h4 M9 13h6 M9 17h6"
+									Size="ExtraLarge"
+									Tint="Teal" />
 						<Label Text="{l:Localize MarkdownContract}"
-							   HorizontalTextAlignment="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="13"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
+							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
 				</controls:TemplatedButton>
-				<controls:TemplatedButton FlexLayout.Basis="33.33%"
-										  IsVisible="{Binding CanSharePayment}"
+				<controls:TemplatedButton IsVisible="{Binding CanSharePayment}"
 										  Command="{Binding ShareCommand}"
 										  CommandParameter="Payment"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatSharePayment}"
+										  FlexLayout.Basis="33.33%"
 										  SemanticProperties.Description="{l:Localize Payment}">
 					<VerticalStackLayout Padding="4,6"
-										 MinimumHeightRequest="88"
 										 Spacing="8"
+										 MinimumHeightRequest="88"
 										 InputTransparent="True">
-						<Border HorizontalOptions="Center"
-								WidthRequest="52"
-								HeightRequest="52"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 26">
-							<Path Data="M7 17L17 7 M9 7h8v8"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-						</Border>
+						<kit:Avatar HorizontalOptions="Center"
+									Icon="M7 17L17 7 M9 7h8v8"
+									Size="ExtraLarge"
+									Tint="Teal" />
 						<Label Text="{l:Localize Payment}"
-							   HorizontalTextAlignment="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="13"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
+							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
 				</controls:TemplatedButton>
-				<controls:TemplatedButton FlexLayout.Basis="33.33%"
-										  Command="{Binding ShareCommand}"
+				<controls:TemplatedButton Command="{Binding ShareCommand}"
 										  CommandParameter="Token"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatShareToken}"
+										  FlexLayout.Basis="33.33%"
 										  SemanticProperties.Description="{l:Localize MarkdownToken}">
 					<VerticalStackLayout Padding="4,6"
-										 MinimumHeightRequest="88"
 										 Spacing="8"
+										 MinimumHeightRequest="88"
 										 InputTransparent="True">
-						<Border HorizontalOptions="Center"
-								WidthRequest="52"
-								HeightRequest="52"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 26">
-							<Path Data="M12 2l8.5 5v10L12 22l-8.5-5V7z"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-						</Border>
+						<kit:Avatar HorizontalOptions="Center"
+									Icon="M12 2l8.5 5v10L12 22l-8.5-5V7z"
+									Size="ExtraLarge"
+									Tint="Teal" />
 						<Label Text="{l:Localize MarkdownToken}"
-							   HorizontalTextAlignment="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="13"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
+							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
 				</controls:TemplatedButton>
-				<controls:TemplatedButton FlexLayout.Basis="33.33%"
-										  Command="{Binding ShareCommand}"
+				<controls:TemplatedButton Command="{Binding ShareCommand}"
 										  CommandParameter="Thing"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatShareThing}"
+										  FlexLayout.Basis="33.33%"
 										  SemanticProperties.Description="{l:Localize Thing}">
 					<VerticalStackLayout Padding="4,6"
-										 MinimumHeightRequest="88"
 										 Spacing="8"
+										 MinimumHeightRequest="88"
 										 InputTransparent="True">
-						<Border HorizontalOptions="Center"
-								WidthRequest="52"
-								HeightRequest="52"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 26">
-							<Path Data="M9 7h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource ChatIcon}" />
-						</Border>
+						<kit:Avatar HorizontalOptions="Center"
+									Icon="M9 7h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"
+									Size="ExtraLarge"
+									Tint="Teal" />
 						<Label Text="{l:Localize Thing}"
-							   HorizontalTextAlignment="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="13"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
+							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
 				</controls:TemplatedButton>
 			</FlexLayout>
 		</Grid>
 
-		<!-- The menu of a message: the chat dims, the message is lifted, and the menu opens next to it -->
+		<!-- The menu of a message: the chat dims, the message is lifted, and the menu opens next to it. The dim is the theme's
+			 scrim twice, behind the layer and on the box that closes the menu, which comes close to how dim the chat was
+			 before. -->
 		<Grid x:Name="MenuLayer"
 			  Grid.RowSpan="7"
 			  IsVisible="False"
+			  BackgroundColor="{DynamicResource SurfaceSpecialScrim}"
 			  Opacity="0">
-			<BoxView Color="{StaticResource ChatDim}"
+			<BoxView Color="{DynamicResource SurfaceSpecialScrim}"
 					 SemanticProperties.Description="{l:Localize Close}">
 				<BoxView.GestureRecognizers>
 					<TapGestureRecognizer Command="{Binding CloseMenuCommand}" />
 				</BoxView.GestureRecognizers>
 			</BoxView>
 			<AbsoluteLayout x:Name="MenuCanvas"
-							InputTransparent="True"
-							CascadeInputTransparent="False">
+							CascadeInputTransparent="False"
+							InputTransparent="True">
 				<ContentView x:Name="LiftedHost"
 							 AbsoluteLayout.LayoutBounds="0,0,1,AutoSize"
 							 AbsoluteLayout.LayoutFlags="WidthProportional"
 							 InputTransparent="True" />
 				<Border x:Name="MenuCard"
-						AbsoluteLayout.LayoutBounds="0,0,250,AutoSize"
 						Padding="0,6"
 						StrokeThickness="0"
+						AbsoluteLayout.LayoutBounds="0,0,250,AutoSize"
+						AutomationId="{x:Static automation:AutomationIds.ControlContactsChatMenu}"
 						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-						StrokeShape="RoundRectangle 18"
 						SemanticProperties.Description="{l:Localize ChatMessageActions}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource BubbleCornerRadius}" />
+					</Border.StrokeShape>
 					<Border.Shadow>
-						<Shadow Brush="Black"
-								Offset="0,12"
+						<Shadow Brush="{DynamicResource SurfaceShadowColorWL}"
 								Radius="32"
-								Opacity="0.24" />
+								Offset="0,12" />
 					</Border.Shadow>
 					<VerticalStackLayout>
 						<HorizontalStackLayout Padding="16,8,16,10"
 											   Spacing="8"
 											   IsVisible="{Binding MenuHasInfo}">
-							<Path Data="M2 12l5 5L17 7M12 16l1 1L23 7"
-								  IsVisible="{Binding MenuShowsDelivered}"
+							<Path IsVisible="{Binding MenuShowsDelivered}"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="M2 12l5 5L17 7M12 16l1 1L23 7"
 								  Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
-								  StrokeThickness="2.2"
-								  Style="{StaticResource ChatIcon}"
-								  Scale="0.67"
-								  Margin="-4" />
-							<Label Text="{Binding MenuInfo}"
-								   VerticalOptions="Center"
+								  kit:LineIcon.Size="16" />
+							<Label VerticalOptions="Center"
+								   AutomationId="{x:Static automation:AutomationIds.LabelContactsChatMenuInfo}"
 								   FontFamily="HaasGroteskRegular"
-								   FontSize="13"
+								   FontSize="{StaticResource FontSizeCaption}"
+								   Text="{Binding MenuInfo}"
 								   TextColor="{DynamicResource ContentSecondaryWL}" />
 						</HorizontalStackLayout>
 						<BoxView HeightRequest="1"
@@ -1023,96 +986,87 @@
 
 						<controls:TemplatedButton IsVisible="{Binding MenuCanReply}"
 												  Command="{Binding ReplyToMenuItemCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatMenuReply}"
 												  SemanticProperties.Description="{l:Localize ChatReply}">
 							<Grid ColumnDefinitions="24,*"
 								  Padding="16,0"
-								  MinimumHeightRequest="48"
 								  ColumnSpacing="14"
+								  MinimumHeightRequest="48"
 								  InputTransparent="True">
-								<Path Data="M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 6 6v5"
-									  Stroke="{DynamicResource ContentSecondaryWL}"
-									  Style="{StaticResource ChatIcon}" />
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 6 6v5"
+									  Stroke="{DynamicResource ContentSecondaryWL}" />
 								<Label Grid.Column="1"
 									   Text="{l:Localize ChatReply}"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="16"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
+									   Style="{StaticResource MenuLabel}" />
 							</Grid>
 						</controls:TemplatedButton>
 						<controls:TemplatedButton Command="{Binding CopyMenuItemCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatMenuCopy}"
 												  SemanticProperties.Description="{l:Localize MarkdownCopy}">
 							<Grid ColumnDefinitions="24,*"
 								  Padding="16,0"
-								  MinimumHeightRequest="48"
 								  ColumnSpacing="14"
+								  MinimumHeightRequest="48"
 								  InputTransparent="True">
-								<Path Data="M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
-									  Stroke="{DynamicResource ContentSecondaryWL}"
-									  Style="{StaticResource ChatIcon}" />
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
+									  Stroke="{DynamicResource ContentSecondaryWL}" />
 								<Label Grid.Column="1"
 									   Text="{l:Localize MarkdownCopy}"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="16"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
+									   Style="{StaticResource MenuLabel}" />
 							</Grid>
 						</controls:TemplatedButton>
 						<controls:TemplatedButton IsVisible="{Binding MenuCanEdit}"
 												  Command="{Binding EditMenuItemCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatMenuEdit}"
 												  SemanticProperties.Description="{l:Localize ChatEdit}">
 							<Grid ColumnDefinitions="24,*"
 								  Padding="16,0"
-								  MinimumHeightRequest="48"
 								  ColumnSpacing="14"
+								  MinimumHeightRequest="48"
 								  InputTransparent="True">
-								<Path Data="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"
-									  Stroke="{DynamicResource ContentSecondaryWL}"
-									  Style="{StaticResource ChatIcon}" />
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"
+									  Stroke="{DynamicResource ContentSecondaryWL}" />
 								<Label Grid.Column="1"
 									   Text="{l:Localize ChatEdit}"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="16"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
+									   Style="{StaticResource MenuLabel}" />
 							</Grid>
 						</controls:TemplatedButton>
 						<controls:TemplatedButton Command="{Binding ForwardMenuItemCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatMenuForward}"
 												  SemanticProperties.Description="{l:Localize ChatForward}">
 							<Grid ColumnDefinitions="24,*"
 								  Padding="16,0"
-								  MinimumHeightRequest="48"
 								  ColumnSpacing="14"
+								  MinimumHeightRequest="48"
 								  InputTransparent="True">
-								<Path Data="M15 14l5-5-5-5 M20 9H10a6 6 0 0 0-6 6v5"
-									  Stroke="{DynamicResource ContentSecondaryWL}"
-									  Style="{StaticResource ChatIcon}" />
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M15 14l5-5-5-5 M20 9H10a6 6 0 0 0-6 6v5"
+									  Stroke="{DynamicResource ContentSecondaryWL}" />
 								<Label Grid.Column="1"
 									   Text="{l:Localize ChatForward}"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="16"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
+									   Style="{StaticResource MenuLabel}" />
 							</Grid>
 						</controls:TemplatedButton>
 						<BoxView Margin="0,4"
 								 HeightRequest="1"
 								 Color="{DynamicResource SurfaceDividerWL}" />
 						<controls:TemplatedButton Command="{Binding DeleteMenuItemCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonContactsChatMenuDelete}"
 												  SemanticProperties.Description="{l:Localize ChatDeleteFromPhone}">
 							<Grid ColumnDefinitions="24,*"
 								  Padding="16,0"
-								  MinimumHeightRequest="48"
 								  ColumnSpacing="14"
+								  MinimumHeightRequest="48"
 								  InputTransparent="True">
-								<Path Data="M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v6 M14 11v6"
-									  Stroke="{DynamicResource TnPDangerContentWL}"
-									  Style="{StaticResource ChatIcon}" />
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6 M10 11v6 M14 11v6"
+									  Stroke="{DynamicResource TnPDangerContentWL}" />
 								<Label Grid.Column="1"
 									   Text="{l:Localize ChatDeleteFromPhone}"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="16"
+									   Style="{StaticResource MenuLabel}"
 									   TextColor="{DynamicResource TnPDangerContentWL}" />
 							</Grid>
 						</controls:TemplatedButton>

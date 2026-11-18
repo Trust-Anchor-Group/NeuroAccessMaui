@@ -16,6 +16,7 @@ using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet.Tokens;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Controls.Markdown;
 using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.Pages.Contacts.ContactCard;
@@ -92,7 +93,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 				string.IsNullOrEmpty(Args?.FriendlyName) ? this.bareJid : Args.FriendlyName;
 
 			this.friendlyName = Name;
-			this.Initials = GetInitials(Name, this.isSelfChat);
 			this.LinkCommand = new AsyncRelayCommand<string>(this.OpenLinkAsync);
 			this.ActionsCommand = new RelayCommand<ChatMessageItem>(this.OpenMenu);
 			this.ReplyCommand = new RelayCommand<ChatMessageItem>(this.StartReply);
@@ -125,21 +125,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		private string friendlyName;
 
 		/// <summary>
-		/// Initials on the avatar.
-		/// </summary>
-		public string Initials { get; }
-
-		/// <summary>
 		/// The photo on the avatar, if the other party's phone shares one, or the user's own on their notes.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasPhoto))]
 		private ImageSource? photo;
-
-		/// <summary>
-		/// If the avatar shows a photo.
-		/// </summary>
-		public bool HasPhoto => this.Photo is not null;
 
 		/// <summary>
 		/// If the chat holds notes to yourself, which stay on the phone.
@@ -152,9 +141,21 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		public bool IsGroup => this.isGroup;
 
 		/// <summary>
-		/// If the avatar in the header shows letters. A group's shows a group icon.
+		/// What the avatar in the header shows instead of initials made from the name: "Me" on the user's own notes, else
+		/// null.
 		/// </summary>
-		public bool ShowsInitials => !this.isGroup;
+		public string? AvatarInitials => this.isSelfChat ? ServiceRef.Localizer[nameof(AppResources.ChatMe)].Value : null;
+
+		/// <summary>
+		/// The icon on the avatar in the header: a group icon for a group's chat, else none, and the avatar shows initials.
+		/// </summary>
+		public Microsoft.Maui.Controls.Shapes.Geometry? AvatarIcon => this.isGroup ? KitIcons.Group : null;
+
+		/// <summary>
+		/// The tint of the avatar in the header: teal for the user's own notes, purple for groups, and else null, so the tint
+		/// is picked from the chat address, as in the list of chats.
+		/// </summary>
+		public Tint? AvatarTint => this.isSelfChat ? Tint.Teal : this.isGroup ? Tint.Purple : (Tint?)null;
 
 		/// <summary>
 		/// The rows of the chat: messages and days.
@@ -746,23 +747,25 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 				ImageSubtitle = Sender + ", " + ChatMessageItem.FormatMoment(Message.Created),
 				IsInGroup = this.isGroup,
 				SenderName = Message.SenderName,
-				SenderColor = SenderColorOf(Message.SenderName)
+				SenderTint = SenderTintOf(Message.SenderAddress, Message.SenderName)
 			};
 		}
 
 		/// <summary>
-		/// The colour of a sender's name in a group: the same one each time for the same name.
+		/// The tint of a sender's name in a group: the one their chat address picks, as on their avatar everywhere else, or
+		/// the one their name picks when the group doesn't tell the address. The page turns it into a colour from the theme.
 		/// </summary>
-		private static Color SenderColorOf(string? Name)
+		/// <param name="Address">The sender's chat address, if known.</param>
+		/// <param name="Name">The sender's name in the group.</param>
+		/// <returns>The tint, or null if the sender is unknown.</returns>
+		private static Tint? SenderTintOf(string? Address, string? Name)
 		{
-			if (string.IsNullOrEmpty(Name))
-				return Colors.Gray;
+			string? Key = string.IsNullOrEmpty(Address) ? Name : Address;
+			if (string.IsNullOrEmpty(Key))
+				return null;
 
-			int i = (int)((uint)StringComparer.Ordinal.GetHashCode(Name) % (uint)senderColors.Length);
-			return Color.FromArgb(senderColors[i]);
+			return AvatarPalette.TintFor(Key);
 		}
-
-		private static readonly string[] senderColors = ["#085E50", "#24519C", "#A84700", "#722FAD", "#444A4F"];
 
 		/// <summary>
 		/// Works out which messages start and end a run of messages, so bubbles get their spacing and corners, and removes
@@ -1956,28 +1959,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		}
 
 		#endregion
-
-		/// <summary>
-		/// Initials of a name: the first letters of its first two words, or the name itself if it is short, such as "Me".
-		/// </summary>
-		private static string GetInitials(string Name, bool Whole)
-		{
-			Name = Name.Trim();
-
-			if (Whole && Name.Length <= 3)
-				return Name;
-
-			if (Name.Contains('@'))
-				return Name.Length > 0 ? char.ToUpper(Name[0], CultureInfo.CurrentCulture).ToString() : string.Empty;
-
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-			StringBuilder Result = new();
-
-			foreach (string Word in Words.Take(2))
-				Result.Append(char.ToUpper(Word[0], CultureInfo.CurrentCulture));
-
-			return Result.ToString();
-		}
 
 		#region ILinkableView
 

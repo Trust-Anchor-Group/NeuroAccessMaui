@@ -266,24 +266,39 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// <summary>
 		/// Creates the row of a message again, from the list's own template, so it looks exactly like the row in the list.
 		/// </summary>
+		/// <remarks>
+		/// The copy gets no automation id, so the message keeps a single one, on its row in the list.
+		/// </remarks>
 		private View? CreateLiftedRow(ChatMessageItem Item)
 		{
 			if (this.Resources.TryGetValue("ChatItemTemplates", out object? Value) && Value is DataTemplateSelector Selector &&
 				Selector.SelectTemplate(Item, this.MessageList)?.CreateContent() is View Row)
 			{
+				Border? Bubble = Row.FindByName<Border>("Bubble");
+
+				if (Bubble is not null)
+				{
+					Bubble.RemoveBinding(Element.AutomationIdProperty);
+					Bubble.ClearValue(Element.AutomationIdProperty);
+				}
+
 				Row.BindingContext = Item;
 				Row.InputTransparent = true;
 
-				if (Row.FindByName<Border>("Bubble") is Border Bubble)
+				if (Bubble is not null)
 				{
 					Bubble.AnchorX = Item.IsSent ? 1 : 0;
-					Bubble.Shadow = new Shadow()
+
+					// The shadow takes the theme's shadow colour, which is clear in dark mode, as for other raised cards.
+					if (AppStyles.TryGetResource<Color>("SurfaceShadowColorWL") is Color Shade)
 					{
-						Brush = Colors.Black,
-						Offset = new Point(0, 10),
-						Radius = 28,
-						Opacity = 0.28f
-					};
+						Bubble.Shadow = new Shadow()
+						{
+							Brush = new SolidColorBrush(Shade),
+							Offset = new Point(0, 10),
+							Radius = 28
+						};
+					}
 				}
 
 				return Row;

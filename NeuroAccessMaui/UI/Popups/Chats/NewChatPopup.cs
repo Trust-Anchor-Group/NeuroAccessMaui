@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Automation;
 
 namespace NeuroAccessMaui.UI.Popups.Chats
 {
@@ -18,11 +19,17 @@ namespace NeuroAccessMaui.UI.Popups.Chats
 		/// </summary>
 		public NewChatPopup()
 		{
+			this.AutomationId = AutomationIds.PopupChatsNew;
+
 			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.ChatsNew)], null));
 
-			this.Add(CreateCard(
-				this.CreateChoice(personIcon, nameof(AppResources.GroupsNewChat), NewChatChoice.Chat),
-				this.CreateChoice(groupIcon, nameof(AppResources.GroupsNewGroup), NewChatChoice.Group)));
+			View Chat = this.CreateChoice(personIcon, nameof(AppResources.GroupsNewChat), NewChatChoice.Chat);
+			Chat.AutomationId = AutomationIds.ButtonChatsNewChat;
+
+			View Group = this.CreateChoice(groupIcon, nameof(AppResources.GroupsNewGroup), NewChatChoice.Group);
+			Group.AutomationId = AutomationIds.ButtonChatsNewGroup;
+
+			this.Add(CreateCard(Chat, Group));
 		}
 
 		/// <summary>

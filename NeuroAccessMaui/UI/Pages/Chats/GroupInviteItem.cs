@@ -17,6 +17,11 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		public ChatGroup Group { get; } = Group;
 
 		/// <summary>
+		/// The group's chat address, which keys the invite's buttons for automation.
+		/// </summary>
+		public string GroupAddress => this.Group.Address.Value;
+
+		/// <summary>
 		/// The invite as a sentence: who invited the user to which group.
 		/// </summary>
 		public string Text { get; } = ServiceRef.Localizer[nameof(AppResources.GroupsInvitedYou), InviterName, Group.Name];

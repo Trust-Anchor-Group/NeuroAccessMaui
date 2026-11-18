@@ -11,10 +11,12 @@
 	<s:Double x:Key="SmallCornerRadius">4</s:Double>
 	<s:Double x:Key="MediumCornerRadius">8</s:Double>
 	<s:Double x:Key="LargeCornerRadius">16</s:Double>
-	<!-- Corner radii of the app's design: icon tiles, chips and slim bars; buttons and inputs; cards; bottom sheets. -->
+	<!-- Corner radii of the app's design: icon tiles, chips and slim bars; buttons and inputs; chat bubbles and their menu; cards; pill-shaped fields and chips; bottom sheets. -->
 	<s:Double x:Key="TileCornerRadius">12</s:Double>
 	<s:Double x:Key="ButtonCornerRadius">14</s:Double>
+	<s:Double x:Key="BubbleCornerRadius">18</s:Double>
 	<s:Double x:Key="CardCornerRadius">20</s:Double>
+	<s:Double x:Key="PillCornerRadius">24</s:Double>
 	<s:Double x:Key="SheetCornerRadius">28</s:Double>
 	<s:Double x:Key="ThinStrokeThickness">1</s:Double>
 	<s:Double x:Key="MediumStrokeThickness">2</s:Double>

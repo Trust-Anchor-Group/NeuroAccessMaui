@@ -7,393 +7,268 @@
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Chats"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:contacts="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.MyContacts"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Chats">
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenMainChats}">
 
 	<VisualElement.Resources>
-		<Style x:Key="ChatsIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
+		<!-- A small icon after a chat's name: verified, pinned or muted -->
+		<Style x:Key="NameIcon"
+			   TargetType="Path"
+			   BasedOn="{StaticResource KitLineIcon}">
 			<Setter Property="VerticalOptions"
 					Value="Center" />
-		</Style>
-
-		<Style x:Key="ChipBorder"
-			   TargetType="Border">
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-			<Setter Property="MinimumHeightRequest"
-					Value="36" />
-			<Setter Property="Padding"
-					Value="14,6" />
-			<Setter Property="InputTransparent"
-					Value="True" />
-			<Setter Property="StrokeThickness"
-					Value="1" />
 			<Setter Property="Stroke"
-					Value="{DynamicResource SurfaceDividerWL}" />
-			<Setter Property="BackgroundColor"
-					Value="{DynamicResource SurfaceElevation1WL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 18" />
-		</Style>
-
-		<Style x:Key="ChipLabel"
-			   TargetType="Label">
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-			<Setter Property="FontFamily"
-					Value="HaasGroteskMedium" />
-			<Setter Property="FontSize"
-					Value="14" />
-			<Setter Property="TextColor"
-					Value="{DynamicResource ContentPrimaryWL}" />
+					Value="{DynamicResource ContentSecondaryWL}" />
 		</Style>
 	</VisualElement.Resources>
 
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Header: the title, the contacts, and a new chat -->
-		<Grid Grid.Row="0"
-			  ColumnDefinitions="*,Auto"
-			  ColumnSpacing="8"
-			  Padding="16,12,16,8">
-			<Label Text="{l:Localize ChatsTitle}"
-				   VerticalOptions="Center"
-				   FontFamily="SpaceGroteskBold"
-				   FontSize="32"
-				   TextColor="{DynamicResource ContentPrimaryWL}"
-				   SemanticProperties.HeadingLevel="Level1" />
-
-			<HorizontalStackLayout Grid.Column="1"
-								   Spacing="8">
-				<controls:TemplatedButton Command="{Binding OpenContactsCommand}"
-										  SemanticProperties.Description="{l:Localize Contacts}">
-					<Border WidthRequest="48"
-							HeightRequest="48"
-							InputTransparent="True"
-							StrokeThickness="0"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 14">
-						<Path Data="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ChatsIcon}" />
-					</Border>
-				</controls:TemplatedButton>
-				<controls:TemplatedButton Command="{Binding NewCommand}"
-										  SemanticProperties.Description="{l:Localize ChatsNew}">
-					<Border MinimumHeightRequest="48"
-							Padding="14,0,16,0"
-							InputTransparent="True"
-							StrokeThickness="0"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 14">
-						<HorizontalStackLayout Spacing="8"
-											   VerticalOptions="Center">
-							<Path Data="M4 20h4L19 9l-4-4L4 16v4z"
-								  Stroke="{DynamicResource ContentPrimaryWL}"
-								  Style="{StaticResource ChatsIcon}" />
-							<Label Text="{l:Localize ChatsNew}"
-								   VerticalOptions="Center"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="16"
-								   TextColor="{DynamicResource ContentPrimaryWL}" />
-						</HorizontalStackLayout>
-					</Border>
-				</controls:TemplatedButton>
-			</HorizontalStackLayout>
-		</Grid>
+		<!-- The title, the contacts, and a new chat or group -->
+		<kit:PageHeader Grid.Row="0"
+						Title="{l:Localize ChatsTitle}">
+			<kit:PageHeader.TrailingContent>
+				<HorizontalStackLayout Spacing="8">
+					<kit:HeaderButton Command="{Binding OpenContactsCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainChatsContacts}"
+									  Icon="{x:Static kit:KitIcons.Group}"
+									  SemanticProperties.Description="{l:Localize Contacts}" />
+					<kit:HeaderButton Command="{Binding NewCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainChatsNew}"
+									  Icon="M4 20l1-4 11-11 3 3-11 11z M14 7l3 3"
+									  IsPrimary="True"
+									  SemanticProperties.Description="{l:Localize ChatsNewChatOrGroup}" />
+				</HorizontalStackLayout>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
 		<CollectionView Grid.Row="1"
-						ItemsSource="{Binding Items}"
+						AutomationId="{x:Static automation:AutomationIds.ControlMainChatsScroll}"
 						ItemSizingStrategy="MeasureAllItems"
+						ItemsSource="{Binding Items}"
 						SelectionMode="None">
 			<CollectionView.Header>
 				<VerticalStackLayout Padding="16,0,16,8"
-									 Spacing="14">
+									 Spacing="12">
 					<!-- Search -->
-					<Border MinimumHeightRequest="48"
-							Padding="14,0"
+					<Border Padding="12,0"
+							MinimumHeightRequest="48"
 							StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
 							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 14">
+							Stroke="{DynamicResource SurfaceDividerWL}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+						</Border.StrokeShape>
 						<Grid ColumnDefinitions="Auto,*"
 							  ColumnSpacing="10">
-							<Path Data="M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M20 20l-3.5-3.5"
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="M11 4.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z M16 16l4 4"
 								  Stroke="{DynamicResource ContentSecondaryWL}"
-								  Style="{StaticResource ChatsIcon}" />
+								  kit:LineIcon.Size="20" />
 							<Entry Grid.Column="1"
 								   VerticalOptions="Center"
-								   Text="{Binding SearchText}"
-								   Placeholder="{l:Localize ChatsSearch}"
-								   FontFamily="HaasGroteskRegular"
-								   FontSize="16"
+								   AutomationId="{x:Static automation:AutomationIds.InputMainChatsSearch}"
 								   BackgroundColor="Transparent"
-								   TextColor="{DynamicResource ContentPrimaryWL}"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   Placeholder="{l:Localize ChatsSearch}"
 								   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
 								   ReturnType="Search"
+								   Text="{Binding SearchText}"
+								   TextColor="{DynamicResource ContentPrimaryWL}"
 								   SemanticProperties.Description="{l:Localize ChatsSearch}" />
 						</Grid>
 					</Border>
 
-					<!-- Filters: all chats, or only unread ones -->
-					<HorizontalStackLayout Spacing="8">
-						<controls:TemplatedButton MinimumHeightRequest="48"
-												  Command="{Binding SelectFilterCommand}"
-												  CommandParameter="False"
-												  SemanticProperties.Description="{l:Localize All}">
-							<Border Style="{StaticResource ChipBorder}">
-								<Border.Triggers>
-									<DataTrigger Binding="{Binding ShowsUnreadOnly}"
-												 TargetType="Border"
-												 Value="False">
-										<Setter Property="BackgroundColor"
-												Value="{DynamicResource TnPSuccessbgWL}" />
-										<Setter Property="Stroke"
-												Value="{DynamicResource TnPSuccessbgWL}" />
-									</DataTrigger>
-								</Border.Triggers>
-								<Label Text="{l:Localize All}"
-									   Style="{StaticResource ChipLabel}">
-									<Label.Triggers>
-										<DataTrigger Binding="{Binding ShowsUnreadOnly}"
-													 TargetType="Label"
-													 Value="False">
-											<Setter Property="TextColor"
-													Value="{DynamicResource ContentAccessWL}" />
-										</DataTrigger>
-									</Label.Triggers>
-								</Label>
-							</Border>
-						</controls:TemplatedButton>
-						<controls:TemplatedButton MinimumHeightRequest="48"
-												  Command="{Binding SelectFilterCommand}"
-												  CommandParameter="True"
-												  SemanticProperties.Description="{Binding UnreadChipText}">
-							<Border Style="{StaticResource ChipBorder}">
-								<Border.Triggers>
-									<DataTrigger Binding="{Binding ShowsUnreadOnly}"
-												 TargetType="Border"
-												 Value="True">
-										<Setter Property="BackgroundColor"
-												Value="{DynamicResource TnPSuccessbgWL}" />
-										<Setter Property="Stroke"
-												Value="{DynamicResource TnPSuccessbgWL}" />
-									</DataTrigger>
-								</Border.Triggers>
-								<Label Text="{Binding UnreadChipText}"
-									   Style="{StaticResource ChipLabel}">
-									<Label.Triggers>
-										<DataTrigger Binding="{Binding ShowsUnreadOnly}"
-													 TargetType="Label"
+					<!-- Filters: all chats, only unread ones, or only groups. The one that is on is filled. -->
+					<ScrollView HorizontalScrollBarVisibility="Never"
+								Orientation="Horizontal">
+						<HorizontalStackLayout Spacing="8">
+							<controls:TemplatedButton Command="{Binding SelectFilterCommand}"
+													  CommandParameter="All"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonMainChatsAll}"
+													  SemanticProperties.Description="{Binding AllChipDescription}">
+								<Border VerticalOptions="Center"
+										InputTransparent="True"
+										Style="{StaticResource ListCardChipBorder}">
+									<Border.Triggers>
+										<DataTrigger Binding="{Binding IsAllSelected}"
+													 TargetType="Border"
 													 Value="True">
-											<Setter Property="TextColor"
-													Value="{DynamicResource ContentAccessWL}" />
+											<Setter Property="BackgroundColor" Value="{DynamicResource ButtonNeutralPrimarybg}" />
+											<Setter Property="Stroke" Value="{DynamicResource ButtonNeutralPrimarybg}" />
 										</DataTrigger>
-									</Label.Triggers>
-								</Label>
-							</Border>
-						</controls:TemplatedButton>
-					</HorizontalStackLayout>
+									</Border.Triggers>
+									<Label Text="{l:Localize All}"
+										   Style="{StaticResource ListCardChipLabel}">
+										<Label.Triggers>
+											<DataTrigger Binding="{Binding IsAllSelected}"
+														 TargetType="Label"
+														 Value="True">
+												<Setter Property="TextColor" Value="{DynamicResource ButtonNeutralPrimaryContent}" />
+											</DataTrigger>
+										</Label.Triggers>
+									</Label>
+								</Border>
+							</controls:TemplatedButton>
+							<controls:TemplatedButton Command="{Binding SelectFilterCommand}"
+													  CommandParameter="Unread"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonMainChatsUnread}"
+													  SemanticProperties.Description="{Binding UnreadChipDescription}">
+								<Border VerticalOptions="Center"
+										InputTransparent="True"
+										Style="{StaticResource ListCardChipBorder}">
+									<Border.Triggers>
+										<DataTrigger Binding="{Binding IsUnreadSelected}"
+													 TargetType="Border"
+													 Value="True">
+											<Setter Property="BackgroundColor" Value="{DynamicResource ButtonNeutralPrimarybg}" />
+											<Setter Property="Stroke" Value="{DynamicResource ButtonNeutralPrimarybg}" />
+										</DataTrigger>
+									</Border.Triggers>
+									<Label Text="{Binding UnreadChipText}"
+										   Style="{StaticResource ListCardChipLabel}">
+										<Label.Triggers>
+											<DataTrigger Binding="{Binding IsUnreadSelected}"
+														 TargetType="Label"
+														 Value="True">
+												<Setter Property="TextColor" Value="{DynamicResource ButtonNeutralPrimaryContent}" />
+											</DataTrigger>
+										</Label.Triggers>
+									</Label>
+								</Border>
+							</controls:TemplatedButton>
+							<controls:TemplatedButton Command="{Binding SelectFilterCommand}"
+													  CommandParameter="Groups"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonMainChatsGroups}"
+													  SemanticProperties.Description="{Binding GroupsChipDescription}">
+								<Border VerticalOptions="Center"
+										InputTransparent="True"
+										Style="{StaticResource ListCardChipBorder}">
+									<Border.Triggers>
+										<DataTrigger Binding="{Binding IsGroupsSelected}"
+													 TargetType="Border"
+													 Value="True">
+											<Setter Property="BackgroundColor" Value="{DynamicResource ButtonNeutralPrimarybg}" />
+											<Setter Property="Stroke" Value="{DynamicResource ButtonNeutralPrimarybg}" />
+										</DataTrigger>
+									</Border.Triggers>
+									<Label Text="{l:Localize ChatsFilterGroups}"
+										   Style="{StaticResource ListCardChipLabel}">
+										<Label.Triggers>
+											<DataTrigger Binding="{Binding IsGroupsSelected}"
+														 TargetType="Label"
+														 Value="True">
+												<Setter Property="TextColor" Value="{DynamicResource ButtonNeutralPrimaryContent}" />
+											</DataTrigger>
+										</Label.Triggers>
+									</Label>
+								</Border>
+							</controls:TemplatedButton>
+						</HorizontalStackLayout>
+					</ScrollView>
 
 					<!-- Group invites: who invited the user, Decline and Join -->
-					<VerticalStackLayout IsVisible="{Binding ShowsInvites}"
-										 Spacing="8"
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding ShowsInvites}"
 										 BindableLayout.ItemsSource="{Binding Invites}">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="viewmodel:GroupInviteItem">
 								<Border Padding="16,14"
 										StrokeThickness="1"
-										Stroke="{DynamicResource SurfaceDividerWL}"
 										BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-										StrokeShape="RoundRectangle 20">
-									<VerticalStackLayout Spacing="12">
-										<Grid ColumnDefinitions="48,*"
+										Stroke="{DynamicResource SurfaceDividerWL}">
+									<Border.StrokeShape>
+										<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+									</Border.StrokeShape>
+									<VerticalStackLayout Spacing="8">
+										<Grid ColumnDefinitions="Auto,*"
 											  ColumnSpacing="12">
-											<Border WidthRequest="48"
-													HeightRequest="48"
-													VerticalOptions="Center"
-													StrokeThickness="0"
-													BackgroundColor="#ECDFF7"
-													StrokeShape="RoundRectangle 24">
-												<Path Data="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5"
-													  Stroke="#722FAD"
-													  Style="{StaticResource ChatsIcon}" />
-											</Border>
+											<kit:Avatar Icon="{x:Static kit:KitIcons.Group}"
+														IsTile="True"
+														Size="Small"
+														Tint="Purple" />
 											<Label Grid.Column="1"
-												   Text="{Binding Text}"
 												   VerticalOptions="Center"
 												   FontFamily="HaasGroteskMedium"
-												   FontSize="15"
+												   FontSize="{StaticResource FontSizeLg}"
 												   LineBreakMode="WordWrap"
+												   Text="{Binding Text}"
 												   TextColor="{DynamicResource ContentPrimaryWL}" />
 										</Grid>
-										<Grid ColumnDefinitions="*,*"
-											  ColumnSpacing="8">
-											<controls:TemplatedButton Command="{Binding DeclineGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ChatsViewModel}}, x:DataType=viewmodel:ChatsViewModel}"
-																	  CommandParameter="{Binding .}"
-																	  SemanticProperties.Description="{l:Localize GroupsDecline}">
-												<Border MinimumHeightRequest="48"
-														InputTransparent="True"
-														StrokeThickness="0"
-														BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-														StrokeShape="RoundRectangle 14">
-													<Label Text="{l:Localize GroupsDecline}"
-														   HorizontalOptions="Center"
-														   VerticalOptions="Center"
-														   FontFamily="HaasGroteskMedium"
-														   FontSize="16"
-														   TextColor="{DynamicResource ContentAccessWL}" />
-												</Border>
-											</controls:TemplatedButton>
-											<controls:TemplatedButton Grid.Column="1"
-																	  Command="{Binding JoinGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ChatsViewModel}}, x:DataType=viewmodel:ChatsViewModel}"
-																	  CommandParameter="{Binding .}"
-																	  SemanticProperties.Description="{l:Localize GroupsJoin}">
-												<Border MinimumHeightRequest="48"
-														InputTransparent="True"
-														StrokeThickness="0"
-														BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-														StrokeShape="RoundRectangle 14">
-													<Label Text="{l:Localize GroupsJoin}"
-														   HorizontalOptions="Center"
-														   VerticalOptions="Center"
-														   FontFamily="HaasGroteskMedium"
-														   FontSize="16"
-														   TextColor="White" />
-												</Border>
-											</controls:TemplatedButton>
-										</Grid>
+										<HorizontalStackLayout HorizontalOptions="End"
+															   Spacing="8">
+											<controls:TextButton Command="{Binding DeclineGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ChatsViewModel}}, x:DataType=viewmodel:ChatsViewModel}"
+																 CommandParameter="{Binding .}"
+																 Style="{DynamicResource TransparentTextButton}"
+																 AutomationId="{Binding GroupAddress, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonMainChatsDecline}}}"
+																 LabelData="{l:Localize GroupsDecline}" />
+											<controls:TextButton Command="{Binding JoinGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ChatsViewModel}}, x:DataType=viewmodel:ChatsViewModel}"
+																 CommandParameter="{Binding .}"
+																 Style="{DynamicResource FilledTextButton}"
+																 AutomationId="{Binding GroupAddress, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonMainChatsJoin}}}"
+																 LabelData="{l:Localize GroupsJoin}" />
+										</HorizontalStackLayout>
 									</VerticalStackLayout>
 								</Border>
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
 
-					<!-- Contact requests -->
-					<VerticalStackLayout IsVisible="{Binding ShowsRequests}"
-										 Spacing="8">
-						<HorizontalStackLayout Padding="8,0"
-											   Spacing="8">
-							<Label Text="{l:Localize ContactRequests}"
-								   VerticalOptions="Center"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="14"
-								   TextColor="{DynamicResource ContentSecondaryWL}"
-								   SemanticProperties.HeadingLevel="Level2" />
-							<Border VerticalOptions="Center"
-									MinimumWidthRequest="22"
-									Padding="6,1"
-									StrokeThickness="0"
-									BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-									StrokeShape="RoundRectangle 11">
-								<Label Text="{Binding RequestCount}"
-									   HorizontalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="12"
-									   TextColor="White" />
-							</Border>
-						</HorizontalStackLayout>
-						<Border StrokeThickness="1"
-								Stroke="{DynamicResource SurfaceDividerWL}"
-								BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-								StrokeShape="RoundRectangle 20">
-							<VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="contacts:ContactRequestItem">
-										<controls:TemplatedButton Command="{Binding ReviewRequestCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ChatsViewModel}}, x:DataType=viewmodel:ChatsViewModel}"
-																  CommandParameter="{Binding .}"
-																  SemanticProperties.Description="{Binding Name}"
-																  SemanticProperties.Hint="{l:Localize ContactWantsToAddYou}">
-											<Grid ColumnDefinitions="44,*,Auto"
-												  Padding="16,12"
-												  MinimumHeightRequest="72"
-												  ColumnSpacing="12"
-												  InputTransparent="True">
-												<Border WidthRequest="44"
-														HeightRequest="44"
-														VerticalOptions="Center"
-														StrokeThickness="0"
-														BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-														StrokeShape="RoundRectangle 22">
-													<Label Text="{Binding Initials}"
-														   HorizontalOptions="Center"
-														   VerticalOptions="Center"
-														   FontFamily="SpaceGroteskSemiBold"
-														   FontSize="16"
-														   TextColor="{DynamicResource ContentAccessWL}" />
-												</Border>
-												<VerticalStackLayout Grid.Column="1"
-																	 VerticalOptions="Center">
-													<Label Text="{Binding Name}"
-														   FontFamily="HaasGroteskMedium"
-														   FontSize="16"
-														   LineBreakMode="TailTruncation"
-														   TextColor="{DynamicResource ContentPrimaryWL}" />
-													<Label Text="{l:Localize ContactWantsToAddYou}"
-														   FontFamily="HaasGroteskRegular"
-														   FontSize="14"
-														   TextColor="{DynamicResource ContentSecondaryWL}" />
-												</VerticalStackLayout>
-												<Border Grid.Column="2"
-														VerticalOptions="Center"
-														MinimumHeightRequest="48"
-														Padding="16,0"
-														StrokeThickness="0"
-														BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-														StrokeShape="RoundRectangle 14">
-													<Label Text="{l:Localize ContactReview}"
-														   VerticalOptions="Center"
-														   FontFamily="HaasGroteskMedium"
-														   FontSize="15"
-														   TextColor="{DynamicResource ContentAccessWL}" />
-												</Border>
-											</Grid>
-										</controls:TemplatedButton>
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</VerticalStackLayout>
-						</Border>
+					<!-- Contact requests, waiting for an answer -->
+					<VerticalStackLayout Spacing="4"
+										 IsVisible="{Binding ShowsRequests}">
+						<kit:SectionHeader Count="{Binding RequestCount}"
+										   Title="{l:Localize ContactRequests}" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}"
+											 controls:ListCard.IsEnabled="True">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="contacts:ContactRequestItem">
+									<kit:ListRow Command="{Binding ReviewRequestCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ChatsViewModel}}, x:DataType=viewmodel:ChatsViewModel}"
+												 CommandParameter="{Binding .}"
+												 Accessory="Chevron"
+												 AutomationId="{Binding ChatAddress, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainChatsRequest}}}"
+												 CardPosition="{Binding CardPosition}"
+												 IsVerified="{Binding IsVerified}"
+												 Subtitle="{l:Localize ContactWantsToAddYou}"
+												 Title="{Binding Name}">
+										<kit:ListRow.Leading>
+											<kit:Avatar ColorKey="{Binding ChatAddress}"
+														Name="{Binding Name}" />
+										</kit:ListRow.Leading>
+									</kit:ListRow>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
 					</VerticalStackLayout>
 
-					<ActivityIndicator IsVisible="{Binding IsLoading}"
-									   IsRunning="{Binding IsLoading}"
-									   HorizontalOptions="Center"
-									   Color="{DynamicResource ContentPrimaryWL}" />
+					<ActivityIndicator HorizontalOptions="Center"
+									   IsVisible="{Binding IsLoading}"
+									   Color="{DynamicResource ContentPrimaryWL}"
+									   IsRunning="{Binding IsLoading}" />
 
-					<Label Text="{Binding EmptyText}"
-						   IsVisible="{Binding IsEmpty}"
-						   Margin="8,24"
-						   HorizontalTextAlignment="Center"
-						   FontFamily="HaasGroteskRegular"
-						   FontSize="16"
-						   LineBreakMode="WordWrap"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
+					<kit:EmptyState IsVisible="{Binding IsEmpty}"
+									ActionAutomationId="{x:Static automation:AutomationIds.ButtonMainChatsEmptyNew}"
+									ActionCommand="{Binding NewCommand}"
+									ActionText="{Binding EmptyActionText}"
+									AutomationId="{x:Static automation:AutomationIds.LabelMainChatsEmpty}"
+									Icon="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+									Title="{Binding EmptyText}" />
 				</VerticalStackLayout>
 			</CollectionView.Header>
 
-			<!-- A chat: avatar with online status, name, last message, time, unread count, pinned and muted. A tap opens it, a
-				 long press shows what can be done with it. -->
+			<!-- A chat: avatar with online status, name, verified, pinned and muted, last message, time and unread count. The
+				 chats are drawn as one card. A tap opens the chat, a long press shows what can be done with it. -->
 			<CollectionView.ItemTemplate>
 				<DataTemplate x:DataType="viewmodel:ConversationItem">
 					<Grid x:Name="Row"
 						  Margin="16,0"
+						  AutomationId="{Binding Address, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainChatsChat}}}"
 						  SemanticProperties.Description="{Binding AccessibleDescription}">
 						<Grid.Behaviors>
 							<mct:TouchBehavior BindingContext="{Binding Source={x:Reference Row}, Path=BindingContext, x:DataType=Grid}"
@@ -401,140 +276,92 @@
 											   LongPressCommand="{Binding ShowActionsCommand}"
 											   PressedOpacity="0.6" />
 						</Grid.Behaviors>
-						<controls:ListCardSegment Position="{Binding CardPosition}"
+						<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+												  DividerInset="76"
 												  FillColor="{DynamicResource SurfaceElevation1WL}"
-												  StrokeColor="{DynamicResource SurfaceDividerWL}"
-												  DividerInset="76" />
-						<Grid ColumnDefinitions="48,*"
-							  Padding="16,12"
-							  MinimumHeightRequest="74"
+												  Position="{Binding CardPosition}"
+												  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+						<Grid Padding="16,12"
+							  ColumnDefinitions="Auto,*"
 							  ColumnSpacing="12"
+							  MinimumHeightRequest="76"
 							  InputTransparent="True">
-							<Grid WidthRequest="48"
-								  HeightRequest="48"
-								  VerticalOptions="Center">
-								<Border StrokeThickness="0"
-										BackgroundColor="{Binding AvatarBackground}"
-										StrokeShape="RoundRectangle 24">
-									<Grid>
-										<Label Text="{Binding Initials}"
-											   IsVisible="{Binding ShowsInitials}"
-											   HorizontalOptions="Center"
-											   VerticalOptions="Center"
-											   FontFamily="SpaceGroteskSemiBold"
-											   FontSize="16"
-											   TextColor="{Binding AvatarText}" />
-										<Path Data="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5"
-											  IsVisible="{Binding IsGroup}"
-											  Stroke="{Binding AvatarText}"
-											  Style="{StaticResource ChatsIcon}" />
-									</Grid>
-								</Border>
-								<!-- The person's photo, if there is one -->
-								<Border IsVisible="{Binding HasPhoto}"
-										StrokeThickness="0"
-										StrokeShape="RoundRectangle 24">
-									<Image Aspect="AspectFill"
-										   Source="{Binding Photo}" />
-								</Border>
-								<Border HorizontalOptions="End"
-										VerticalOptions="End"
-										WidthRequest="14"
-										HeightRequest="14"
-										IsVisible="{Binding ShowsOnlineStatus}"
-										StrokeThickness="2"
-										Stroke="{DynamicResource SurfaceElevation1WL}"
-										BackgroundColor="{Binding OnlineColor}"
-										StrokeShape="RoundRectangle 7" />
-							</Grid>
+							<kit:Avatar ColorKey="{Binding Address}"
+										Icon="{Binding AvatarIcon}"
+										Initials="{Binding AvatarInitials}"
+										Name="{Binding Title}"
+										Photo="{Binding Photo}"
+										ShowsStatus="{Binding ShowsOnlineStatus}"
+										Size="Large"
+										StatusColor="{Binding OnlineColor}"
+										Tint="{Binding AvatarTint}" />
 							<Grid Grid.Column="1"
 								  RowDefinitions="Auto,Auto"
 								  ColumnDefinitions="*,Auto"
-								  ColumnSpacing="8"
+								  VerticalOptions="Center"
 								  RowSpacing="2"
-								  VerticalOptions="Center">
+								  ColumnSpacing="8">
 								<HorizontalStackLayout Spacing="6">
-									<Label Text="{Binding Title}"
-										   FontFamily="HaasGroteskMedium"
-										   FontSize="16"
+									<Label FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeLg}"
 										   LineBreakMode="TailTruncation"
 										   MaxLines="1"
+										   Text="{Binding Title}"
 										   TextColor="{DynamicResource ContentPrimaryWL}" />
-									<Path Data="M12 2l8 3v6.5c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5V5l8-3z M8 12l3 3 5-6"
-										  VerticalOptions="Center"
-										  WidthRequest="16"
-										  HeightRequest="16"
-										  IsVisible="{Binding IsVerified}"
-										  Aspect="Uniform"
+									<Path IsVisible="{Binding IsVerified}"
+										  Style="{StaticResource NameIcon}"
+										  Data="{x:Static kit:KitIcons.Verified}"
 										  Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
-										  StrokeThickness="2" />
-									<Path Data="M9 4h6l-1 6 3 3H7l3-3-1-6z M12 16v5"
-										  VerticalOptions="Center"
-										  WidthRequest="14"
-										  HeightRequest="14"
-										  IsVisible="{Binding IsPinned}"
-										  Aspect="Uniform"
-										  Stroke="{DynamicResource ContentSecondaryWL}"
-										  StrokeThickness="2" />
-									<Path Data="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8 M3 3l18 18"
-										  VerticalOptions="Center"
-										  WidthRequest="15"
-										  HeightRequest="15"
-										  IsVisible="{Binding IsMuted}"
-										  Aspect="Uniform"
-										  Stroke="{DynamicResource ContentSecondaryWL}"
-										  StrokeThickness="2" />
+										  kit:LineIcon.Size="16" />
+									<Path IsVisible="{Binding IsPinned}"
+										  Style="{StaticResource NameIcon}"
+										  Data="M9 4h6l-1 6 3 3H7l3-3-1-6z M12 16v5"
+										  kit:LineIcon.Size="16" />
+									<Path IsVisible="{Binding IsMuted}"
+										  Style="{StaticResource NameIcon}"
+										  Data="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8 M3 3l18 18"
+										  kit:LineIcon.Size="16" />
 								</HorizontalStackLayout>
 								<Label Grid.Column="1"
-									   Text="{Binding TimeText}"
 									   VerticalOptions="Center"
 									   FontFamily="HaasGroteskRegular"
-									   FontSize="13"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="NoWrap"
+									   Text="{Binding TimeText}"
 									   TextColor="{DynamicResource ContentSecondaryWL}">
 									<Label.Triggers>
 										<DataTrigger Binding="{Binding HasUnread}"
 													 TargetType="Label"
 													 Value="True">
-											<Setter Property="TextColor"
-													Value="{DynamicResource ContentAccessWL}" />
-											<Setter Property="FontFamily"
-													Value="HaasGroteskMedium" />
+											<Setter Property="TextColor" Value="{DynamicResource ContentAccessWL}" />
+											<Setter Property="FontFamily" Value="HaasGroteskMedium" />
 										</DataTrigger>
 									</Label.Triggers>
 								</Label>
 								<Label Grid.Row="1"
-									   Text="{Binding Preview}"
 									   IsVisible="{Binding HasPreview}"
 									   FontFamily="HaasGroteskRegular"
-									   FontSize="14"
+									   FontSize="{StaticResource FontSizeSm}"
 									   LineBreakMode="TailTruncation"
 									   MaxLines="1"
+									   Text="{Binding Preview}"
 									   TextColor="{DynamicResource ContentSecondaryWL}">
 									<Label.Triggers>
 										<DataTrigger Binding="{Binding HasUnread}"
 													 TargetType="Label"
 													 Value="True">
-											<Setter Property="TextColor"
-													Value="{DynamicResource ContentPrimaryWL}" />
+											<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+											<Setter Property="FontFamily" Value="HaasGroteskMedium" />
 										</DataTrigger>
 									</Label.Triggers>
 								</Label>
-								<Border Grid.Row="1"
-										Grid.Column="1"
-										HorizontalOptions="End"
-										VerticalOptions="Center"
-										MinimumWidthRequest="22"
-										Padding="6,1"
-										IsVisible="{Binding HasUnread}"
-										StrokeThickness="0"
-										BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-										StrokeShape="RoundRectangle 11">
-									<Label Text="{Binding UnreadText}"
-										   HorizontalOptions="Center"
-										   FontFamily="HaasGroteskMedium"
-										   FontSize="12"
-										   TextColor="White" />
-								</Border>
+								<controls:Badge Grid.Row="1"
+												Grid.Column="1"
+												HorizontalOptions="End"
+												VerticalOptions="Center"
+												IsVisible="{Binding HasUnread}"
+												Style="{StaticResource KitCountBadge}"
+												Text="{Binding UnreadText}" />
 							</Grid>
 						</Grid>
 					</Grid>

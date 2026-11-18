@@ -23,14 +23,17 @@ Dynamic key sources:
 | ItemContactsImportCard | Card UID in the file, or the UID of the contact it updates |
 | ItemContactsCardDetail | Opaque key made for each detail row when the card is shown |
 | InputContactsEditPhone / ButtonContactsEditRemovephone, InputContactsEditEmail / ButtonContactsEditRemoveemail | Opaque key made for each phone number or email address when the page opens or the field is added |
-| LabelContactsChatPeer | Opaque peer legal identity |
-| ItemContactsChatSent / Received | First persisted message's ObjectId in the direction group |
+| LabelContactsChatPeer | Chat address (bare JID) of the person or group |
+| ItemContactsChatSent / Received | The message's persisted ObjectId |
+| ItemMainChatsChat | The conversation's chat address |
+| ItemMainChatsRequest | Requester's chat address |
+| ButtonMainChatsJoin / Decline | The invited group's chat address |
 | ControlKycProcessPage | Current page's schema ID |
 | InputKycProcessField | Identity-property mapping, composite `BDATE`, or unmapped schema ID |
 | LabelKycSummaryValue | Summary identity-property mapping |
 | ControlOnboardingProfileIdentity | Actual profile state and opaque legal identity ID (automation builds only) |
 
-For example, `AutomationIds.ForKey(AutomationIds.ItemSettingsLanguageOption, "sv")` produces `item_settings_language_option_key_7376`. `AutomationKeyExtension` converts any bound key with `ToString()`, leaves an unbound or empty key unidentified and never writes back to the view model. Message frames use their persisted ID; no message contents enter their technical identifiers.
+For example, `AutomationIds.ForKey(AutomationIds.ItemSettingsLanguageOption, "sv")` produces `item_settings_language_option_key_7376`. `AutomationKeyExtension` converts any bound key with `ToString()`, leaves an unbound or empty key unidentified and never writes back to the view model. Message bubbles use their message's persisted ID; no message contents enter their technical identifiers.
 
 `tests/scripts/validate-automation-contract.ps1` checks ownership, declarations, dynamic namespaces, references and retired-ID reuse. The unit suite validates the actual localization resources separately. Every fixed identifier requires exactly one owner. The KYC status screen checks its shared-shell heading text and uses IDs for its title and actions.
 

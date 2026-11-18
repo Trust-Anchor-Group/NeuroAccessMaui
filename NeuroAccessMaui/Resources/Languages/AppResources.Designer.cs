@@ -20495,5 +20495,32 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ContactCopyIdNumber", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Groups.
+        /// </summary>
+        public static string ChatsFilterGroups {
+            get {
+                return ResourceManager.GetString("ChatsFilterGroups", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're in no groups yet..
+        /// </summary>
+        public static string ChatsNoGroups {
+            get {
+                return ResourceManager.GetString("ChatsNoGroups", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New chat or group.
+        /// </summary>
+        public static string ChatsNewChatOrGroup {
+            get {
+                return ResourceManager.GetString("ChatsNewChatOrGroup", resourceCulture);
+            }
+        }
     }
 }

@@ -27,6 +27,21 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 	/// </summary>
 	public partial class ChatsViewModel : BaseViewModel
 	{
+		/// <summary>
+		/// The filter that shows all chats.
+		/// </summary>
+		public const string AllFilter = "All";
+
+		/// <summary>
+		/// The filter that shows only chats with unread messages.
+		/// </summary>
+		public const string UnreadFilter = "Unread";
+
+		/// <summary>
+		/// The filter that shows only groups' chats.
+		/// </summary>
+		public const string GroupsFilter = "Groups";
+
 		private readonly List<ConversationItem> all = [];
 		private int loading;
 		private bool loadAgain;
@@ -54,7 +69,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		/// <summary>
 		/// If the group invites show: when there are any, and the whole list is shown.
 		/// </summary>
-		public bool ShowsInvites => this.Invites.Count > 0 && !this.ShowsUnreadOnly && string.IsNullOrWhiteSpace(this.SearchText);
+		public bool ShowsInvites => this.Invites.Count > 0 && this.IsAllSelected && string.IsNullOrWhiteSpace(this.SearchText);
 
 		/// <summary>
 		/// The text the chats are searched for.
@@ -63,12 +78,48 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		private string searchText = string.Empty;
 
 		/// <summary>
-		/// If only chats with unread messages are shown.
+		/// Which chats are shown: <see cref="AllFilter"/>, <see cref="UnreadFilter"/> or <see cref="GroupsFilter"/>.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsAllSelected))]
+		[NotifyPropertyChangedFor(nameof(IsUnreadSelected))]
+		[NotifyPropertyChangedFor(nameof(IsGroupsSelected))]
 		[NotifyPropertyChangedFor(nameof(ShowsRequests))]
 		[NotifyPropertyChangedFor(nameof(ShowsInvites))]
-		private bool showsUnreadOnly;
+		[NotifyPropertyChangedFor(nameof(AllChipDescription))]
+		[NotifyPropertyChangedFor(nameof(UnreadChipDescription))]
+		[NotifyPropertyChangedFor(nameof(GroupsChipDescription))]
+		private string filter = AllFilter;
+
+		/// <summary>
+		/// If all chats are shown.
+		/// </summary>
+		public bool IsAllSelected => this.Filter == AllFilter;
+
+		/// <summary>
+		/// If only chats with unread messages are shown.
+		/// </summary>
+		public bool IsUnreadSelected => this.Filter == UnreadFilter;
+
+		/// <summary>
+		/// If only groups' chats are shown.
+		/// </summary>
+		public bool IsGroupsSelected => this.Filter == GroupsFilter;
+
+		/// <summary>
+		/// What screen readers say for the chip that shows all chats, with whether it is on.
+		/// </summary>
+		public string AllChipDescription => DescribeChip(ServiceRef.Localizer[nameof(AppResources.All)], this.IsAllSelected);
+
+		/// <summary>
+		/// What screen readers say for the chip that shows only unread chats, with whether it is on.
+		/// </summary>
+		public string UnreadChipDescription => DescribeChip(this.UnreadChipText, this.IsUnreadSelected);
+
+		/// <summary>
+		/// What screen readers say for the chip that shows only groups' chats, with whether it is on.
+		/// </summary>
+		public string GroupsChipDescription => DescribeChip(ServiceRef.Localizer[nameof(AppResources.ChatsFilterGroups)], this.IsGroupsSelected);
 
 		/// <summary>
 		/// If the chats are being loaded the first time.
@@ -89,15 +140,23 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		private string emptyText = string.Empty;
 
 		/// <summary>
+		/// The text of the action under the empty list, which starts a new chat, when the user has no chats at all. Otherwise
+		/// null, and no action shows.
+		/// </summary>
+		[ObservableProperty]
+		private string? emptyActionText;
+
+		/// <summary>
 		/// The text of the chip that shows only unread chats, with how many there are.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(UnreadChipDescription))]
 		private string unreadChipText = string.Empty;
 
 		/// <summary>
 		/// If the contact requests show: when there are any, and the whole list is shown.
 		/// </summary>
-		public bool ShowsRequests => this.Requests.Count > 0 && !this.ShowsUnreadOnly && string.IsNullOrWhiteSpace(this.SearchText);
+		public bool ShowsRequests => this.Requests.Count > 0 && this.IsAllSelected && string.IsNullOrWhiteSpace(this.SearchText);
 
 		/// <summary>
 		/// The number of requests waiting, as shown on their heading.
@@ -265,7 +324,10 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 
 			foreach (ConversationItem Item in this.all)
 			{
-				if (this.ShowsUnreadOnly && !Item.HasUnread)
+				if (this.IsUnreadSelected && !Item.HasUnread)
+					continue;
+
+				if (this.IsGroupsSelected && !Item.IsGroup)
 					continue;
 
 				if (Search.Length > 0 && Item.SearchText.IndexOf(Search, StringComparison.CurrentCultureIgnoreCase) < 0)
@@ -290,10 +352,14 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 
 			if (Search.Length > 0)
 				this.EmptyText = ServiceRef.Localizer[nameof(AppResources.ChatsNoMatches)];
-			else if (this.ShowsUnreadOnly)
+			else if (this.IsUnreadSelected)
 				this.EmptyText = ServiceRef.Localizer[nameof(AppResources.ChatsNoUnread)];
+			else if (this.IsGroupsSelected)
+				this.EmptyText = ServiceRef.Localizer[nameof(AppResources.ChatsNoGroups)];
 			else
 				this.EmptyText = ServiceRef.Localizer[nameof(AppResources.ChatsEmpty)];
+
+			this.EmptyActionText = Search.Length == 0 && this.IsAllSelected ? ServiceRef.Localizer[nameof(AppResources.ChatsNew)].Value : null;
 
 			this.OnPropertyChanged(nameof(this.ShowsRequests));
 			this.OnPropertyChanged(nameof(this.ShowsInvites));
@@ -327,13 +393,24 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		}
 
 		/// <summary>
-		/// Shows all chats, or only the ones with unread messages.
+		/// A filter chip's text, as screen readers say it: with "selected" after it when the chip is on.
 		/// </summary>
-		/// <param name="UnreadOnly">If only unread chats are shown, as text.</param>
-		[RelayCommand]
-		private void SelectFilter(string? UnreadOnly)
+		/// <param name="Text">The chip's text.</param>
+		/// <param name="Selected">If the chip is on.</param>
+		/// <returns>The spoken text.</returns>
+		private static string DescribeChip(string Text, bool Selected)
 		{
-			this.ShowsUnreadOnly = string.Equals(UnreadOnly, bool.TrueString, StringComparison.OrdinalIgnoreCase);
+			return Selected ? ServiceRef.Localizer[nameof(AppResources.MainTabSelected), Text] : Text;
+		}
+
+		/// <summary>
+		/// Shows all chats, only the ones with unread messages, or only groups' chats.
+		/// </summary>
+		/// <param name="Key">The filter: <see cref="AllFilter"/>, <see cref="UnreadFilter"/> or <see cref="GroupsFilter"/>.</param>
+		[RelayCommand]
+		private void SelectFilter(string? Key)
+		{
+			this.Filter = Key is UnreadFilter or GroupsFilter ? Key : AllFilter;
 			this.ApplyFilter();
 		}
 

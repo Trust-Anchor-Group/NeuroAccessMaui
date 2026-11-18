@@ -6929,4 +6929,13 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContactCopyIdNumber" xml:space="preserve">
     <value>Copiar número do ID</value>
   </data>
+  <data name="ChatsFilterGroups" xml:space="preserve">
+    <value>Grupos</value>
+  </data>
+  <data name="ChatsNoGroups" xml:space="preserve">
+    <value>Você ainda não está em nenhum grupo.</value>
+  </data>
+  <data name="ChatsNewChatOrGroup" xml:space="preserve">
+    <value>Nova conversa ou grupo</value>
+  </data>
 </root>

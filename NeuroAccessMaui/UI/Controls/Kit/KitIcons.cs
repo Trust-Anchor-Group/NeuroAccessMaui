@@ -86,6 +86,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry IdCard = Parse("M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M10 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M6.5 16a3.5 3.5 0 0 1 7 0 M15 10h3 M15 14h3");
 
 		/// <summary>
+		/// Two people, for groups and contacts.
+		/// </summary>
+		public static readonly Geometry Group = Parse("M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

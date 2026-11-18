@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Automation;
 
 namespace NeuroAccessMaui.UI.Popups.Chats
 {
@@ -26,24 +27,34 @@ namespace NeuroAccessMaui.UI.Popups.Chats
 		/// <param name="HasUnread">If the chat has unread messages.</param>
 		public ChatActionsPopup(string Title, bool IsPinned, bool IsMuted, bool HasUnread)
 		{
+			this.AutomationId = AutomationIds.PopupChatsActions;
+
 			this.Add(this.CreateHeader(Title, null));
 
-			List<View> Rows =
-			[
-				IsPinned ?
-					this.CreateChoice(pinIcon, nameof(AppResources.ChatsUnpin), null, false, ChatAction.Unpin) :
-					this.CreateChoice(pinIcon, nameof(AppResources.ChatsPin), null, false, ChatAction.Pin),
-				IsMuted ?
-					this.CreateChoice(bellIcon, nameof(AppResources.ChatsUnmute), null, false, ChatAction.Unmute) :
-					this.CreateChoice(muteIcon, nameof(AppResources.ChatsMute), nameof(AppResources.ChatsMuteHint), false, ChatAction.Mute)
-			];
+			View Pin = IsPinned ?
+				this.CreateChoice(pinIcon, nameof(AppResources.ChatsUnpin), null, false, ChatAction.Unpin) :
+				this.CreateChoice(pinIcon, nameof(AppResources.ChatsPin), null, false, ChatAction.Pin);
+			Pin.AutomationId = AutomationIds.ButtonChatsActionsPin;
+
+			View Mute = IsMuted ?
+				this.CreateChoice(bellIcon, nameof(AppResources.ChatsUnmute), null, false, ChatAction.Unmute) :
+				this.CreateChoice(muteIcon, nameof(AppResources.ChatsMute), nameof(AppResources.ChatsMuteHint), false, ChatAction.Mute);
+			Mute.AutomationId = AutomationIds.ButtonChatsActionsMute;
+
+			List<View> Rows = [Pin, Mute];
 
 			if (HasUnread)
-				Rows.Add(this.CreateChoice(readIcon, nameof(AppResources.ChatsMarkRead), null, false, ChatAction.MarkRead));
+			{
+				View Read = this.CreateChoice(readIcon, nameof(AppResources.ChatsMarkRead), null, false, ChatAction.MarkRead);
+				Read.AutomationId = AutomationIds.ButtonChatsActionsRead;
+				Rows.Add(Read);
+			}
 
 			this.Add(CreateCard([.. Rows]));
-			this.Add(CreateCard(this.CreateChoice(deleteIcon, nameof(AppResources.ChatsDelete), nameof(AppResources.ChatsDeleteHint), true,
-				ChatAction.Delete)));
+
+			View Delete = this.CreateChoice(deleteIcon, nameof(AppResources.ChatsDelete), nameof(AppResources.ChatsDeleteHint), true, ChatAction.Delete);
+			Delete.AutomationId = AutomationIds.ButtonChatsActionsDelete;
+			this.Add(CreateCard(Delete));
 		}
 
 		/// <summary>

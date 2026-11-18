@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Chat;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Controls.Markdown;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
@@ -107,9 +108,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		public string? SenderName { get; init; }
 
 		/// <summary>
-		/// In a group: the colour of the sender's name.
+		/// In a group: the tint of the sender's name, the one their address picks for their avatar. The page shows the tint's
+		/// content colour from the theme. Null shows the quiet text colour.
 		/// </summary>
-		public Color SenderColor { get; init; } = Colors.Gray;
+		public Tint? SenderTint { get; init; }
 
 		/// <summary>
 		/// If the sender's name shows above the bubble: in a group, on the first message of a run from someone else.
@@ -142,6 +144,12 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// Room around the message: more above the first message of a run.
 		/// </summary>
 		public Thickness Spacing => this.IsFirstInGroup ? new Thickness(12, 10, 12, 0) : new Thickness(12, 2, 12, 0);
+
+		/// <summary>
+		/// The corners of a sent bubble that ends a run of messages, with its tail at the bottom on the sender's side. The
+		/// preview of the text being written has this shape.
+		/// </summary>
+		public static CornerRadius SentTailCorners => new(cornerRadius, cornerRadius, cornerRadius, tailRadius);
 
 		/// <summary>
 		/// The corners of the bubble. On the sender's side, a message that follows another of the same run has a joined top
