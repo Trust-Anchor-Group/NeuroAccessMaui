@@ -1,25 +1,17 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Controls;
 
 namespace NeuroAccessMaui.UI.Pages.Groups
 {
 	/// <summary>
-	/// A person who can be added to a group: a row to tick in the list, and a chip once chosen.
+	/// A person who can be added to a group: a row to tick in the list, and a chip once chosen. The rows are drawn as one
+	/// card.
 	/// </summary>
-	public partial class GroupPersonItem : ObservableObject
+	public partial class GroupPersonItem : ObservableObject, IListCardItem
 	{
-		private static readonly (string Background, string Text)[] avatarTints =
-		[
-			("#D5E6E2", "#085E50"),
-			("#DCE5F1", "#24519C"),
-			("#FBE3D2", "#A84700"),
-			("#ECDFF7", "#722FAD"),
-			("#E6E8EA", "#444A4F")
-		];
-
 		private readonly Action<GroupPersonItem> toggle;
 
 		/// <summary>
@@ -33,11 +25,6 @@ namespace NeuroAccessMaui.UI.Pages.Groups
 			this.Address = Address;
 			this.Name = Name;
 			this.toggle = Toggle;
-			this.Initials = InitialsOf(Name);
-
-			int Tint = (int)((uint)StringComparer.OrdinalIgnoreCase.GetHashCode(Address) % (uint)avatarTints.Length);
-			this.AvatarBackground = Color.FromArgb(avatarTints[Tint].Background);
-			this.AvatarText = Color.FromArgb(avatarTints[Tint].Text);
 		}
 
 		/// <summary>
@@ -56,19 +43,10 @@ namespace NeuroAccessMaui.UI.Pages.Groups
 		public string FirstName => this.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? this.Name;
 
 		/// <summary>
-		/// The letters in the avatar.
+		/// Where the row sits among the people, which are drawn as one card.
 		/// </summary>
-		public string Initials { get; }
-
-		/// <summary>
-		/// The avatar's background.
-		/// </summary>
-		public Color AvatarBackground { get; }
-
-		/// <summary>
-		/// The colour of the avatar's letters.
-		/// </summary>
-		public Color AvatarText { get; }
+		[ObservableProperty]
+		private ListCardPosition cardPosition = ListCardPosition.Only;
 
 		/// <summary>
 		/// If the person is chosen.
@@ -96,21 +74,6 @@ namespace NeuroAccessMaui.UI.Pages.Groups
 		private void Toggle()
 		{
 			this.toggle(this);
-		}
-
-		/// <summary>
-		/// The first letters of the first two words of a name.
-		/// </summary>
-		private static string InitialsOf(string Name)
-		{
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-			return Words.Length switch
-			{
-				0 => "?",
-				1 => Words[0][..1].ToUpper(CultureInfo.CurrentCulture),
-				_ => (Words[0][..1] + Words[1][..1]).ToUpper(CultureInfo.CurrentCulture)
-			};
 		}
 	}
 }

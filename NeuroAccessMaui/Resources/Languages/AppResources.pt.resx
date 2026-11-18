@@ -864,9 +864,6 @@
   <data name="GroupsHistoryNote" xml:space="preserve">
     <value>As mensagens do grupo ficam guardadas por um tempo no servidor do seu provedor, para que os membros que estavam ausentes possam se atualizar.</value>
   </data>
-  <data name="GroupsInfoTitle" xml:space="preserve">
-    <value>Grupo</value>
-  </data>
   <data name="GroupsInvitedYou" xml:space="preserve">
     <value>{0} convidou você para {1}</value>
   </data>

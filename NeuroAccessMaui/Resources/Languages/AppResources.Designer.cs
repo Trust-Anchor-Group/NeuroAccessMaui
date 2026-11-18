@@ -5902,15 +5902,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Group.
-        /// </summary>
-        public static string GroupsInfoTitle {
-            get {
-                return ResourceManager.GetString("GroupsInfoTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} invited you to {1}.
         /// </summary>
         public static string GroupsInvitedYou {

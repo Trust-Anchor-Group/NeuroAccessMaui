@@ -6,31 +6,14 @@
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Groups.NewGroup"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:groups="clr-namespace:NeuroAccessMaui.UI.Pages.Groups"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Groups.NewGroup">
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenGroupsNew}">
 
 	<VisualElement.Resources>
-		<Style x:Key="GroupIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-		</Style>
-
 		<Style x:Key="FieldLabel"
 			   TargetType="Label">
 			<Setter Property="Margin"
@@ -38,21 +21,9 @@
 			<Setter Property="FontFamily"
 					Value="HaasGroteskMedium" />
 			<Setter Property="FontSize"
-					Value="14" />
+					Value="{StaticResource FontSizeSm}" />
 			<Setter Property="TextColor"
 					Value="{DynamicResource ContentSecondaryWL}" />
-		</Style>
-
-		<Style x:Key="Card"
-			   TargetType="Border">
-			<Setter Property="StrokeThickness"
-					Value="1" />
-			<Setter Property="Stroke"
-					Value="{DynamicResource SurfaceDividerWL}" />
-			<Setter Property="BackgroundColor"
-					Value="{DynamicResource SurfaceElevation1WL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 20" />
 		</Style>
 
 		<Style x:Key="FieldFrame"
@@ -67,8 +38,9 @@
 					Value="{DynamicResource SurfaceDividerWL}" />
 			<Setter Property="BackgroundColor"
 					Value="{DynamicResource SurfaceElevation1WL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 14" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+			</Setter>
 		</Style>
 
 		<Style x:Key="FieldEntry"
@@ -78,7 +50,7 @@
 			<Setter Property="FontFamily"
 					Value="HaasGroteskRegular" />
 			<Setter Property="FontSize"
-					Value="16" />
+					Value="{StaticResource FontSizeLg}" />
 			<Setter Property="BackgroundColor"
 					Value="Transparent" />
 			<Setter Property="TextColor"
@@ -86,45 +58,37 @@
 			<Setter Property="PlaceholderColor"
 					Value="{DynamicResource ContentSecondaryWL}" />
 		</Style>
+
+		<!-- A choice of who can join: a round mark, filled when chosen, and the words -->
+		<Style x:Key="ChoiceLabel"
+			   TargetType="Label">
+			<Setter Property="VerticalOptions"
+					Value="Center" />
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeLg}" />
+			<Setter Property="LineBreakMode"
+					Value="WordWrap" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentPrimaryWL}" />
+		</Style>
 	</VisualElement.Resources>
 
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Header: close and title -->
-		<Grid Grid.Row="0"
-			  ColumnDefinitions="48,*,48"
-			  Padding="16,12,16,8"
-			  ColumnSpacing="8">
-			<controls:TemplatedButton Grid.Column="0"
-									  Command="{Binding GoBackCommand}"
-									  SemanticProperties.Description="{l:Localize Close}">
-				<Border WidthRequest="48"
-						HeightRequest="48"
-						InputTransparent="True"
-						StrokeThickness="0"
-						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-						StrokeShape="RoundRectangle 14">
-					<Path Data="M18 6L6 18M6 6l12 12"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource GroupIcon}" />
-				</Border>
-			</controls:TemplatedButton>
-			<Label Grid.Column="1"
-				   VerticalOptions="Center"
-				   HorizontalTextAlignment="Center"
-				   FontFamily="SpaceGroteskBold"
-				   FontSize="22"
-				   LineBreakMode="TailTruncation"
-				   Text="{Binding Title}"
-				   TextColor="{DynamicResource ContentPrimaryWL}"
-				   SemanticProperties.HeadingLevel="Level1" />
-		</Grid>
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonGroupsNewBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{Binding Title}" />
 
 		<CollectionView Grid.Row="1"
-						ItemsSource="{Binding People}"
+						AutomationId="{x:Static automation:AutomationIds.ControlGroupsNewScroll}"
 						ItemSizingStrategy="MeasureAllItems"
-						SelectionMode="None">
+						ItemsSource="{Binding People}"
+						SelectionMode="None"
+						controls:ListCard.IsEnabled="True">
 			<CollectionView.Header>
 				<VerticalStackLayout Padding="16,4,16,8"
 									 Spacing="16">
@@ -137,71 +101,67 @@
 							<Entry Keyboard="Text"
 								   Text="{Binding GroupName}"
 								   Style="{StaticResource FieldEntry}"
+								   AutomationId="{x:Static automation:AutomationIds.InputGroupsNewName}"
 								   SemanticProperties.Description="{l:Localize GroupsName}" />
 						</Border>
 					</VerticalStackLayout>
 
 					<!-- Who can join -->
 					<Border IsVisible="{Binding IsNewGroup}"
-							Style="{StaticResource Card}">
+							StrokeThickness="{StaticResource ThinStrokeThickness}"
+							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+							Stroke="{DynamicResource SurfaceDividerWL}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+						</Border.StrokeShape>
 						<VerticalStackLayout>
-							<Label Margin="16,12,16,2"
-								   Text="{l:Localize GroupsWhoCanJoin}"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="14"
-								   TextColor="{DynamicResource ContentSecondaryWL}"
-								   SemanticProperties.HeadingLevel="Level2" />
+							<Label Text="{l:Localize GroupsWhoCanJoin}"
+								   Style="{StaticResource ListRowGroupLabel}" />
 							<controls:TemplatedButton Command="{Binding SelectJoinRuleCommand}"
 													  CommandParameter="False"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsNewMembersonly}"
 													  SemanticProperties.Description="{l:Localize GroupsOnlyPeopleYouAdd}">
-								<Grid ColumnDefinitions="24,*"
+								<Grid ColumnDefinitions="Auto,*"
 									  Padding="16,10"
-									  MinimumHeightRequest="56"
 									  ColumnSpacing="12"
+									  MinimumHeightRequest="56"
 									  InputTransparent="True">
-									<Grid WidthRequest="22"
+									<Grid VerticalOptions="Center"
 										  HeightRequest="22"
-										  VerticalOptions="Center">
+										  WidthRequest="22">
 										<Ellipse Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
 												 StrokeThickness="2" />
 										<Ellipse Margin="5"
-												 Fill="{DynamicResource ButtonAccessPrimarybgWL}"
-												 IsVisible="{Binding IsMembersOnly}" />
+												 IsVisible="{Binding IsMembersOnly}"
+												 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
 									</Grid>
 									<Label Grid.Column="1"
-										   VerticalOptions="Center"
-										   FontFamily="HaasGroteskRegular"
-										   FontSize="16"
 										   Text="{l:Localize GroupsOnlyPeopleYouAdd}"
-										   TextColor="{DynamicResource ContentPrimaryWL}" />
+										   Style="{StaticResource ChoiceLabel}" />
 								</Grid>
 							</controls:TemplatedButton>
-							<BoxView Margin="16,0"
-									 HeightRequest="1"
-									 Color="{DynamicResource SurfaceDividerWL}" />
+							<BoxView Style="{StaticResource ListCardRowDivider}" />
 							<controls:TemplatedButton Command="{Binding SelectJoinRuleCommand}"
 													  CommandParameter="True"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsNewInvitelink}"
 													  SemanticProperties.Description="{l:Localize GroupsAnyoneWithLink}">
-								<Grid ColumnDefinitions="24,*"
+								<Grid ColumnDefinitions="Auto,*"
 									  Padding="16,10"
-									  MinimumHeightRequest="56"
 									  ColumnSpacing="12"
+									  MinimumHeightRequest="56"
 									  InputTransparent="True">
-									<Grid WidthRequest="22"
+									<Grid VerticalOptions="Center"
 										  HeightRequest="22"
-										  VerticalOptions="Center">
+										  WidthRequest="22">
 										<Ellipse Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
 												 StrokeThickness="2" />
 										<Ellipse Margin="5"
-												 Fill="{DynamicResource ButtonAccessPrimarybgWL}"
-												 IsVisible="{Binding IsInviteLink}" />
+												 IsVisible="{Binding IsInviteLink}"
+												 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
 									</Grid>
 									<Label Grid.Column="1"
-										   VerticalOptions="Center"
-										   FontFamily="HaasGroteskRegular"
-										   FontSize="16"
 										   Text="{l:Localize GroupsAnyoneWithLink}"
-										   TextColor="{DynamicResource ContentPrimaryWL}" />
+										   Style="{StaticResource ChoiceLabel}" />
 								</Grid>
 							</controls:TemplatedButton>
 						</VerticalStackLayout>
@@ -209,51 +169,38 @@
 
 					<!-- The people chosen, as chips that can be removed -->
 					<VerticalStackLayout Spacing="8">
-						<Label Text="{Binding SelectedText}"
-							   Style="{StaticResource FieldLabel}"
-							   SemanticProperties.HeadingLevel="Level2" />
+						<kit:SectionHeader Title="{Binding SelectedText}" />
 						<FlexLayout IsVisible="{Binding HasSelected}"
-									Wrap="Wrap"
 									AlignItems="Start"
 									JustifyContent="Start"
+									Wrap="Wrap"
 									BindableLayout.ItemsSource="{Binding Selected}">
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="groups:GroupPersonItem">
 									<Border Margin="0,0,8,8"
 											Padding="4,0,0,0"
 											StrokeThickness="0"
-											BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-											StrokeShape="RoundRectangle 24">
+											BackgroundColor="{DynamicResource TintTealbgWL}">
+										<Border.StrokeShape>
+											<RoundRectangle CornerRadius="{DynamicResource PillCornerRadius}" />
+										</Border.StrokeShape>
 										<HorizontalStackLayout Spacing="6">
-											<Border WidthRequest="32"
-													HeightRequest="32"
-													VerticalOptions="Center"
-													StrokeThickness="0"
-													BackgroundColor="{Binding AvatarBackground}"
-													StrokeShape="RoundRectangle 16">
-												<Label Text="{Binding Initials}"
-													   HorizontalOptions="Center"
-													   VerticalOptions="Center"
-													   FontFamily="SpaceGroteskSemiBold"
-													   FontSize="12"
-													   TextColor="{Binding AvatarText}" />
-											</Border>
-											<Label Text="{Binding FirstName}"
-												   VerticalOptions="Center"
+											<kit:Avatar ColorKey="{Binding Address}"
+														Name="{Binding Name}"
+														Size="Small" />
+											<Label VerticalOptions="Center"
 												   FontFamily="HaasGroteskMedium"
-												   FontSize="14"
-												   TextColor="{DynamicResource ContentAccessWL}" />
+												   FontSize="{StaticResource FontSizeSm}"
+												   Text="{Binding FirstName}"
+												   TextColor="{DynamicResource TintTealContentWL}" />
 											<controls:TemplatedButton Command="{Binding RemoveSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:NewGroupViewModel}}, x:DataType=viewmodel:NewGroupViewModel}"
 																	  CommandParameter="{Binding .}"
+																	  AutomationId="{Binding Address, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonGroupsNewRemove}}}"
 																	  SemanticProperties.Description="{Binding RemoveText}">
-												<Grid WidthRequest="48"
-													  HeightRequest="48"
-													  InputTransparent="True">
-													<Path Data="M18 6L6 18M6 6l12 12"
-														  Stroke="{DynamicResource ContentAccessWL}"
-														  Style="{StaticResource GroupIcon}"
-														  Scale="0.75" />
-												</Grid>
+												<Path Style="{StaticResource KitLineIcon}"
+													  Data="M18 6L6 18M6 6l12 12"
+													  Stroke="{DynamicResource TintTealContentWL}"
+													  kit:LineIcon.Size="18" />
 											</controls:TemplatedButton>
 										</HorizontalStackLayout>
 									</Border>
@@ -261,112 +208,83 @@
 							</BindableLayout.ItemTemplate>
 						</FlexLayout>
 						<Label Margin="8,0,0,0"
-							   Text="{Binding LimitText}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelGroupsNewLimit}"
 							   FontFamily="HaasGroteskRegular"
-							   FontSize="14"
+							   FontSize="{StaticResource FontSizeSm}"
 							   LineBreakMode="WordWrap"
+							   Text="{Binding LimitText}"
 							   TextColor="{DynamicResource ContentSecondaryWL}" />
 					</VerticalStackLayout>
 
 					<!-- Search among the contacts -->
-					<Border MinimumHeightRequest="48"
-							Padding="14,0"
-							StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 14">
+					<Border Style="{StaticResource FieldFrame}">
 						<Grid ColumnDefinitions="Auto,*"
 							  ColumnSpacing="10">
-							<Path Data="M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M20 20l-3.5-3.5"
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="M11 4.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z M16 16l4 4"
 								  Stroke="{DynamicResource ContentSecondaryWL}"
-								  Style="{StaticResource GroupIcon}" />
+								  kit:LineIcon.Size="20" />
 							<Entry Grid.Column="1"
-								   Text="{Binding SearchText}"
 								   Placeholder="{l:Localize GroupsAddPeopleTitle}"
 								   ReturnType="Search"
+								   Text="{Binding SearchText}"
 								   Style="{StaticResource FieldEntry}"
+								   AutomationId="{x:Static automation:AutomationIds.InputGroupsNewSearch}"
 								   SemanticProperties.Description="{l:Localize GroupsAddPeopleTitle}" />
 						</Grid>
 					</Border>
 
-					<ActivityIndicator IsVisible="{Binding IsLoading}"
-									   IsRunning="{Binding IsLoading}"
-									   HorizontalOptions="Center"
-									   Color="{DynamicResource ContentPrimaryWL}" />
+					<ActivityIndicator HorizontalOptions="Center"
+									   IsVisible="{Binding IsLoading}"
+									   Color="{DynamicResource ContentPrimaryWL}"
+									   IsRunning="{Binding IsLoading}" />
 
-					<Label Text="{l:Localize GroupsNoPeople}"
-						   IsVisible="{Binding IsEmpty}"
-						   Margin="8,16"
-						   HorizontalTextAlignment="Center"
-						   FontFamily="HaasGroteskRegular"
-						   FontSize="16"
-						   LineBreakMode="WordWrap"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
+					<kit:EmptyState IsVisible="{Binding IsEmpty}"
+									AutomationId="{x:Static automation:AutomationIds.LabelGroupsNewEmpty}"
+									Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 9a2.5 2.5 0 1 1 0 5 M16 14.5a5 5 0 0 1 6 4.5"
+									Title="{l:Localize GroupsNoPeople}" />
 				</VerticalStackLayout>
 			</CollectionView.Header>
 
-			<!-- A contact: tick, avatar and name -->
+			<!-- A contact: a tick, the avatar and the name. The contacts are drawn as one card. -->
 			<CollectionView.ItemTemplate>
 				<DataTemplate x:DataType="groups:GroupPersonItem">
-					<Grid Padding="16,2">
-						<controls:TemplatedButton Command="{Binding ToggleCommand}"
-												  SemanticProperties.Description="{Binding Name}"
-												  SemanticProperties.Hint="{Binding StateText}">
-							<Border Padding="16,8"
-									MinimumHeightRequest="60"
-									InputTransparent="True"
-									StrokeThickness="1"
-									Stroke="{DynamicResource SurfaceDividerWL}"
-									BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-									StrokeShape="RoundRectangle 16">
-								<Grid ColumnDefinitions="24,40,*"
-									  ColumnSpacing="12">
-									<Border WidthRequest="24"
-											HeightRequest="24"
-											VerticalOptions="Center"
-											StrokeThickness="2"
-											Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
-											BackgroundColor="Transparent"
-											StrokeShape="RoundRectangle 6">
-										<Border.Triggers>
-											<DataTrigger Binding="{Binding IsSelected}"
-														 TargetType="Border"
-														 Value="True">
-												<Setter Property="BackgroundColor"
-														Value="{DynamicResource ButtonAccessPrimarybgWL}" />
-											</DataTrigger>
-										</Border.Triggers>
-										<Path Data="M6 12l4 4 8-8"
-											  IsVisible="{Binding IsSelected}"
-											  Stroke="White"
-											  Style="{StaticResource GroupIcon}"
-											  Scale="0.7" />
-									</Border>
-									<Border Grid.Column="1"
-											WidthRequest="40"
-											HeightRequest="40"
-											VerticalOptions="Center"
-											StrokeThickness="0"
-											BackgroundColor="{Binding AvatarBackground}"
-											StrokeShape="RoundRectangle 20">
-										<Label Text="{Binding Initials}"
-											   HorizontalOptions="Center"
-											   VerticalOptions="Center"
-											   FontFamily="SpaceGroteskSemiBold"
-											   FontSize="15"
-											   TextColor="{Binding AvatarText}" />
-									</Border>
-									<Label Grid.Column="2"
-										   VerticalOptions="Center"
-										   FontFamily="HaasGroteskMedium"
-										   FontSize="16"
-										   LineBreakMode="TailTruncation"
-										   Text="{Binding Name}"
-										   TextColor="{DynamicResource ContentPrimaryWL}" />
-								</Grid>
-							</Border>
-						</controls:TemplatedButton>
-					</Grid>
+					<kit:ListRow Margin="16,0"
+								 Command="{Binding ToggleCommand}"
+								 AutomationId="{Binding Address, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemGroupsNewPerson}}}"
+								 CardPosition="{Binding CardPosition}"
+								 DividerInset="104"
+								 Title="{Binding Name}"
+								 TrailingDescription="{Binding StateText}">
+						<kit:ListRow.Leading>
+							<HorizontalStackLayout Spacing="12">
+								<Border VerticalOptions="Center"
+										HeightRequest="24"
+										WidthRequest="24"
+										StrokeThickness="{StaticResource MediumStrokeThickness}"
+										Stroke="{DynamicResource ButtonAccessPrimarybgWL}">
+									<Border.StrokeShape>
+										<RoundRectangle CornerRadius="{DynamicResource SmallCornerRadius}" />
+									</Border.StrokeShape>
+									<Border.Triggers>
+										<DataTrigger Binding="{Binding IsSelected}"
+													 TargetType="Border"
+													 Value="True">
+											<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+										</DataTrigger>
+									</Border.Triggers>
+									<Path IsVisible="{Binding IsSelected}"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="M6 12l4 4 8-8"
+										  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+										  kit:LineIcon.Size="18" />
+								</Border>
+								<kit:Avatar ColorKey="{Binding Address}"
+											Name="{Binding Name}"
+											Size="Small" />
+							</HorizontalStackLayout>
+						</kit:ListRow.Leading>
+					</kit:ListRow>
 				</DataTemplate>
 			</CollectionView.ItemTemplate>
 
@@ -376,7 +294,7 @@
 			</CollectionView.Footer>
 		</CollectionView>
 
-		<!-- Create the group, or add the people chosen -->
+		<!-- Create the group, or add the people chosen: the page's one main action -->
 		<Grid Grid.Row="2"
 			  Padding="16,12,16,20"
 			  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
@@ -384,39 +302,18 @@
 					 Margin="-16,-12,-16,0"
 					 HeightRequest="1"
 					 Color="{DynamicResource SurfaceDividerWL}" />
-			<controls:TemplatedButton Command="{Binding CreateCommand}"
-									  SemanticProperties.Description="{Binding ButtonText}">
-				<controls:TemplatedButton.Triggers>
-					<Trigger Property="IsEnabled"
-							 TargetType="controls:TemplatedButton"
-							 Value="False">
-						<Setter Property="Opacity"
-								Value="0.4" />
-					</Trigger>
-				</controls:TemplatedButton.Triggers>
-				<Border MinimumHeightRequest="52"
-						InputTransparent="True"
-						StrokeThickness="0"
-						BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-						StrokeShape="RoundRectangle 14">
-					<Grid>
-						<Label HorizontalOptions="Center"
+			<controls:TextButton IsVisible="{Binding IsWorking, Converter={StaticResource InvertedBoolConverter}}"
+								 Command="{Binding CreateCommand}"
+								 Style="{DynamicResource FilledTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonGroupsNewCreate}"
+								 LabelData="{Binding ButtonText}" />
+			<ActivityIndicator HorizontalOptions="Center"
 							   VerticalOptions="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="16"
-							   Text="{Binding ButtonText}"
-							   TextColor="White"
-							   IsVisible="{Binding IsWorking, Converter={StaticResource InvertedBoolConverter}}" />
-						<ActivityIndicator HorizontalOptions="Center"
-										   VerticalOptions="Center"
-										   WidthRequest="24"
-										   HeightRequest="24"
-										   IsVisible="{Binding IsWorking}"
-										   IsRunning="{Binding IsWorking}"
-										   Color="White" />
-					</Grid>
-				</Border>
-			</controls:TemplatedButton>
+							   HeightRequest="24"
+							   WidthRequest="24"
+							   IsVisible="{Binding IsWorking}"
+							   Color="{DynamicResource ContentPrimaryWL}"
+							   IsRunning="{Binding IsWorking}" />
 		</Grid>
 	</Grid>
 </base:BaseContentPage>

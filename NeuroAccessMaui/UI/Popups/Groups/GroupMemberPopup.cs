@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Automation;
 
 namespace NeuroAccessMaui.UI.Popups.Groups
 {
@@ -26,23 +27,33 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 		/// <param name="CanRemove">If the user can remove the member from the group.</param>
 		public GroupMemberPopup(string Name, bool CanMessage, bool CanViewContact, bool CanMakeAdmin, bool CanRemove)
 		{
+			this.AutomationId = AutomationIds.PopupGroupsMember;
+
 			this.Add(this.CreateHeader(Name, null));
 
 			List<View> Rows = [];
 
 			if (CanMessage)
-				Rows.Add(this.CreateChoice(messageIcon, ServiceRef.Localizer[nameof(AppResources.Message)].Value, null, false, GroupMemberAction.Message));
+			{
+				View Message = this.CreateChoice(messageIcon, ServiceRef.Localizer[nameof(AppResources.Message)].Value, null, false, GroupMemberAction.Message);
+				Message.AutomationId = AutomationIds.ButtonGroupsMemberMessage;
+				Rows.Add(Message);
+			}
 
 			if (CanViewContact)
 			{
-				Rows.Add(this.CreateChoice(contactIcon, ServiceRef.Localizer[nameof(AppResources.GroupsViewContact)].Value, null, false,
-					GroupMemberAction.ViewContact));
+				View Contact = this.CreateChoice(contactIcon, ServiceRef.Localizer[nameof(AppResources.GroupsViewContact)].Value, null, false,
+					GroupMemberAction.ViewContact);
+				Contact.AutomationId = AutomationIds.ButtonGroupsMemberContact;
+				Rows.Add(Contact);
 			}
 
 			if (CanMakeAdmin)
 			{
-				Rows.Add(this.CreateChoice(adminIcon, ServiceRef.Localizer[nameof(AppResources.GroupsMakeAdmin)].Value,
-					ServiceRef.Localizer[nameof(AppResources.GroupsMakeAdminHint)].Value, false, GroupMemberAction.MakeAdmin));
+				View Admin = this.CreateChoice(adminIcon, ServiceRef.Localizer[nameof(AppResources.GroupsMakeAdmin)].Value,
+					ServiceRef.Localizer[nameof(AppResources.GroupsMakeAdminHint)].Value, false, GroupMemberAction.MakeAdmin);
+				Admin.AutomationId = AutomationIds.ButtonGroupsMemberAdmin;
+				Rows.Add(Admin);
 			}
 
 			if (Rows.Count > 0)
@@ -50,8 +61,10 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 
 			if (CanRemove)
 			{
-				this.Add(CreateCard(this.CreateChoice(removeIcon, ServiceRef.Localizer[nameof(AppResources.GroupsRemoveFromGroup)].Value, null, true,
-					GroupMemberAction.Remove)));
+				View Remove = this.CreateChoice(removeIcon, ServiceRef.Localizer[nameof(AppResources.GroupsRemoveFromGroup)].Value, null, true,
+					GroupMemberAction.Remove);
+				Remove.AutomationId = AutomationIds.ButtonGroupsMemberRemove;
+				this.Add(CreateCard(Remove));
 			}
 		}
 

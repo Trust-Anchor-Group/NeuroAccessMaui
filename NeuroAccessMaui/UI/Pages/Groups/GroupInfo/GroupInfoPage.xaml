@@ -6,30 +6,13 @@
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Groups.GroupInfo"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Groups.GroupInfo">
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenGroupsInfo}">
 
 	<VisualElement.Resources>
-		<Style x:Key="GroupIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-		</Style>
-
 		<Style x:Key="Card"
 			   TargetType="Border">
 			<Setter Property="StrokeThickness"
@@ -38,22 +21,12 @@
 					Value="{DynamicResource SurfaceDividerWL}" />
 			<Setter Property="BackgroundColor"
 					Value="{DynamicResource SurfaceElevation1WL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 20" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+			</Setter>
 		</Style>
 
-		<Style x:Key="SectionLabel"
-			   TargetType="Label">
-			<Setter Property="Margin"
-					Value="8,0,0,8" />
-			<Setter Property="FontFamily"
-					Value="HaasGroteskMedium" />
-			<Setter Property="FontSize"
-					Value="14" />
-			<Setter Property="TextColor"
-					Value="{DynamicResource ContentSecondaryWL}" />
-		</Style>
-
+		<!-- One of the quick actions: an icon over a word, on the second button's colour -->
 		<Style x:Key="ActionTile"
 			   TargetType="Border">
 			<Setter Property="Margin"
@@ -65,9 +38,10 @@
 			<Setter Property="StrokeThickness"
 					Value="0" />
 			<Setter Property="BackgroundColor"
-					Value="{DynamicResource TnPSuccessbgWL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 16" />
+					Value="{DynamicResource ButtonAccessSecondarybgWL}" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+			</Setter>
 		</Style>
 
 		<Style x:Key="ActionLabel"
@@ -77,425 +51,279 @@
 			<Setter Property="FontFamily"
 					Value="HaasGroteskMedium" />
 			<Setter Property="FontSize"
-					Value="14" />
+					Value="{StaticResource FontSizeSm}" />
 			<Setter Property="TextColor"
-					Value="{DynamicResource ContentAccessWL}" />
+					Value="{DynamicResource ButtonAccessSecondaryContentWL}" />
 		</Style>
 
-		<Style x:Key="Chip"
+		<Style x:Key="DangerButton"
 			   TargetType="Border">
-			<Setter Property="Margin"
-					Value="4" />
 			<Setter Property="Padding"
-					Value="12,5" />
+					Value="16,0" />
+			<Setter Property="MinimumHeightRequest"
+					Value="48" />
 			<Setter Property="StrokeThickness"
 					Value="0" />
-			<Setter Property="BackgroundColor"
-					Value="{DynamicResource MarkdownChipWL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 15" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+			</Setter>
 		</Style>
 
-		<Style x:Key="RowLabel"
+		<Style x:Key="DangerLabel"
 			   TargetType="Label">
 			<Setter Property="VerticalOptions"
 					Value="Center" />
 			<Setter Property="FontFamily"
-					Value="HaasGroteskRegular" />
+					Value="HaasGroteskMedium" />
 			<Setter Property="FontSize"
-					Value="16" />
+					Value="{StaticResource FontSizeMd}" />
 			<Setter Property="LineBreakMode"
 					Value="WordWrap" />
 			<Setter Property="TextColor"
-					Value="{DynamicResource ContentPrimaryWL}" />
+					Value="{DynamicResource TintRedContentWL}" />
 		</Style>
 	</VisualElement.Resources>
 
-	<ScrollView BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
-		<VerticalStackLayout Padding="16,12,16,32"
-							 Spacing="16">
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-			<!-- Header: back, title and edit -->
-			<Grid ColumnDefinitions="48,*,48">
-				<controls:TemplatedButton Grid.Column="0"
-										  Command="{Binding GoBackCommand}"
-										  SemanticProperties.Description="{l:Localize Back}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M15 18l-6-6 6-6"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource GroupIcon}" />
-					</Grid>
-				</controls:TemplatedButton>
-				<Label Grid.Column="1"
-					   VerticalOptions="Center"
-					   HorizontalTextAlignment="Center"
-					   FontFamily="SpaceGroteskBold"
-					   FontSize="22"
-					   Text="{l:Localize GroupsInfoTitle}"
-					   TextColor="{DynamicResource ContentPrimaryWL}"
-					   SemanticProperties.HeadingLevel="Level1" />
-				<controls:TemplatedButton Grid.Column="2"
-										  IsVisible="{Binding IsOwner}"
-										  Command="{Binding EditCommand}"
-										  SemanticProperties.Description="{l:Localize GroupsEdit}">
-					<Grid WidthRequest="48"
-						  HeightRequest="48"
-						  InputTransparent="True">
-						<Path Data="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource GroupIcon}" />
-					</Grid>
-				</controls:TemplatedButton>
-			</Grid>
+		<!-- Back, and Edit for the owner. The group's name below is the page's heading. -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoBack}"
+						BackCommand="{Binding GoBackCommand}">
+			<kit:PageHeader.TrailingContent>
+				<kit:HeaderButton IsVisible="{Binding IsOwner}"
+								  Command="{Binding EditCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoEdit}"
+								  Icon="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"
+								  SemanticProperties.Description="{l:Localize GroupsEdit}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
-			<Label IsVisible="{Binding IsFound, Converter={StaticResource InvertedBoolConverter}}"
-				   Margin="8,24"
-				   HorizontalTextAlignment="Center"
-				   FontFamily="HaasGroteskRegular"
-				   FontSize="16"
-				   LineBreakMode="WordWrap"
-				   Text="{l:Localize GroupsNotFound}"
-				   TextColor="{DynamicResource ContentSecondaryWL}" />
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,4,16,32"
+								 Spacing="16">
 
-			<VerticalStackLayout Spacing="16"
-								 IsVisible="{Binding IsFound}">
+				<kit:EmptyState IsVisible="{Binding IsFound, Converter={StaticResource InvertedBoolConverter}}"
+								AutomationId="{x:Static automation:AutomationIds.LabelGroupsInfoNotfound}"
+								Icon="{x:Static kit:KitIcons.Group}"
+								Title="{l:Localize GroupsNotFound}" />
 
-				<!-- What the group is: its name, description, who can join and the user's role -->
-				<Border Padding="20,24,20,20"
-						Style="{StaticResource Card}">
-					<VerticalStackLayout Spacing="10">
-						<Border HorizontalOptions="Center"
-								WidthRequest="96"
-								HeightRequest="96"
-								StrokeThickness="0"
-								BackgroundColor="#ECDFF7"
-								StrokeShape="RoundRectangle 48">
-							<Path Data="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5"
-								  Stroke="#722FAD"
-								  Style="{StaticResource GroupIcon}"
-								  Scale="1.8" />
-						</Border>
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsFound}">
+
+					<!-- What the group is: its name, description, who can join and the user's role -->
+					<VerticalStackLayout Spacing="8">
+						<kit:Avatar HorizontalOptions="Center"
+									Icon="{x:Static kit:KitIcons.Group}"
+									Size="Hero"
+									Tint="Purple" />
 						<Label HorizontalTextAlignment="Center"
+							   AutomationId="{x:Static automation:AutomationIds.LabelGroupsInfoName}"
 							   FontFamily="SpaceGroteskBold"
-							   FontSize="26"
+							   FontSize="{StaticResource FontSize5xl}"
 							   LineBreakMode="WordWrap"
 							   Text="{Binding Name}"
 							   TextColor="{DynamicResource ContentPrimaryWL}"
-							   SemanticProperties.HeadingLevel="Level2" />
+							   SemanticProperties.HeadingLevel="Level1" />
 						<Label HorizontalTextAlignment="Center"
 							   IsVisible="{Binding HasDescription}"
 							   FontFamily="HaasGroteskRegular"
-							   FontSize="15"
+							   FontSize="{StaticResource FontSizeMd}"
 							   LineBreakMode="WordWrap"
 							   Text="{Binding Description}"
 							   TextColor="{DynamicResource ContentPrimaryWL}" />
 						<FlexLayout AlignItems="Center"
 									JustifyContent="Center"
 									Wrap="Wrap">
-							<Border Style="{StaticResource Chip}">
-								<Label FontFamily="HaasGroteskMedium"
-									   FontSize="14"
-									   Text="{Binding JoinRuleText}"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-							</Border>
-							<Border IsVisible="{Binding HasRole}"
-									BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-									Style="{StaticResource Chip}">
-								<Label FontFamily="HaasGroteskMedium"
-									   FontSize="14"
-									   Text="{Binding RoleText}"
-									   TextColor="{DynamicResource ContentAccessWL}" />
-							</Border>
+							<kit:StatusChip Margin="4"
+											Text="{Binding JoinRuleText}"
+											Tint="Grey" />
+							<kit:StatusChip Margin="4"
+											IsVisible="{Binding HasRole}"
+											AutomationId="{x:Static automation:AutomationIds.LabelGroupsInfoRole}"
+											Text="{Binding RoleText}"
+											Tint="Teal" />
 						</FlexLayout>
 					</VerticalStackLayout>
-				</Border>
 
-				<!-- Left: the group is no longer active -->
-				<Border IsVisible="{Binding IsLeft}"
-						Padding="16,14"
-						Style="{StaticResource Card}">
-					<Label FontFamily="HaasGroteskRegular"
-						   FontSize="16"
-						   LineBreakMode="WordWrap"
-						   Text="{l:Localize GroupsLeftNote}"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
-				</Border>
+					<!-- Left: the group is no longer active -->
+					<kit:InfoBanner IsVisible="{Binding IsLeft}"
+									AutomationId="{x:Static automation:AutomationIds.LabelGroupsInfoLeft}"
+									Text="{l:Localize GroupsLeftNote}" />
 
-				<!-- What can be done: add people, share the invite link and mute -->
-				<FlexLayout IsVisible="{Binding IsActive}"
-							Margin="-4,0"
-							AlignItems="Stretch"
-							Direction="Row">
-					<controls:TemplatedButton FlexLayout.Basis="0"
-											  FlexLayout.Grow="1"
-											  IsVisible="{Binding CanAddPeople}"
-											  Command="{Binding AddPeopleCommand}"
-											  SemanticProperties.Description="{l:Localize GroupsAddPeopleTitle}">
-						<Border InputTransparent="True"
-								Style="{StaticResource ActionTile}">
-							<VerticalStackLayout VerticalOptions="Center"
-												 Spacing="6">
-								<Path Data="M10 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M3 21a7 7 0 0 1 14 0 M19 8v6 M16 11h6"
-									  Stroke="{DynamicResource ContentAccessWL}"
-									  Style="{StaticResource GroupIcon}" />
-								<Label Text="{l:Localize GroupsAddPeopleTitle}"
-									   Style="{StaticResource ActionLabel}" />
-							</VerticalStackLayout>
-						</Border>
-					</controls:TemplatedButton>
-					<controls:TemplatedButton FlexLayout.Basis="0"
-											  FlexLayout.Grow="1"
-											  IsVisible="{Binding CanShareLink}"
-											  Command="{Binding ShareLinkCommand}"
-											  SemanticProperties.Description="{l:Localize GroupsInviteLink}">
-						<Border InputTransparent="True"
-								Style="{StaticResource ActionTile}">
-							<VerticalStackLayout VerticalOptions="Center"
-												 Spacing="6">
-								<Path Data="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
-									  Stroke="{DynamicResource ContentAccessWL}"
-									  Style="{StaticResource GroupIcon}" />
-								<Label Text="{l:Localize GroupsInviteLink}"
-									   Style="{StaticResource ActionLabel}" />
-							</VerticalStackLayout>
-						</Border>
-					</controls:TemplatedButton>
-					<controls:TemplatedButton FlexLayout.Basis="0"
-											  FlexLayout.Grow="1"
-											  Command="{Binding ToggleMuteCommand}"
-											  SemanticProperties.Description="{Binding MuteText}">
-						<Border InputTransparent="True"
-								Style="{StaticResource ActionTile}">
-							<VerticalStackLayout VerticalOptions="Center"
-												 Spacing="6">
-								<Path Data="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8 M3 3l18 18"
-									  Stroke="{DynamicResource ContentAccessWL}"
-									  Style="{StaticResource GroupIcon}" />
-								<Label Text="{Binding MuteText}"
-									   Style="{StaticResource ActionLabel}" />
-							</VerticalStackLayout>
-						</Border>
-					</controls:TemplatedButton>
-				</FlexLayout>
+					<!-- What can be done: add people, share the invite link and mute -->
+					<FlexLayout Margin="-4,0"
+								IsVisible="{Binding IsActive}"
+								AlignItems="Stretch"
+								Direction="Row">
+						<controls:TemplatedButton IsVisible="{Binding CanAddPeople}"
+												  Command="{Binding AddPeopleCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoAdd}"
+												  FlexLayout.Basis="0"
+												  FlexLayout.Grow="1"
+												  SemanticProperties.Description="{l:Localize GroupsAddPeopleTitle}">
+							<Border InputTransparent="True"
+									Style="{StaticResource ActionTile}">
+								<VerticalStackLayout VerticalOptions="Center"
+													 Spacing="4">
+									<Path Style="{StaticResource KitLineIcon}"
+										  Data="M10 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M3 21a7 7 0 0 1 14 0 M19 8v6 M16 11h6"
+										  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+										  kit:LineIcon.Size="22" />
+									<Label Text="{l:Localize GroupsAddPeopleTitle}"
+										   Style="{StaticResource ActionLabel}" />
+								</VerticalStackLayout>
+							</Border>
+						</controls:TemplatedButton>
+						<controls:TemplatedButton IsVisible="{Binding CanShareLink}"
+												  Command="{Binding ShareLinkCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoLink}"
+												  FlexLayout.Basis="0"
+												  FlexLayout.Grow="1"
+												  SemanticProperties.Description="{l:Localize GroupsInviteLink}">
+							<Border InputTransparent="True"
+									Style="{StaticResource ActionTile}">
+								<VerticalStackLayout VerticalOptions="Center"
+													 Spacing="4">
+									<Path Style="{StaticResource KitLineIcon}"
+										  Data="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"
+										  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+										  kit:LineIcon.Size="22" />
+									<Label Text="{l:Localize GroupsInviteLink}"
+										   Style="{StaticResource ActionLabel}" />
+								</VerticalStackLayout>
+							</Border>
+						</controls:TemplatedButton>
+						<controls:TemplatedButton Command="{Binding ToggleMuteCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoMute}"
+												  FlexLayout.Basis="0"
+												  FlexLayout.Grow="1"
+												  SemanticProperties.Description="{Binding MuteText}">
+							<Border InputTransparent="True"
+									Style="{StaticResource ActionTile}">
+								<VerticalStackLayout VerticalOptions="Center"
+													 Spacing="4">
+									<Path Style="{StaticResource KitLineIcon}"
+										  Data="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8 M3 3l18 18"
+										  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+										  kit:LineIcon.Size="22" />
+									<Label Text="{Binding MuteText}"
+										   Style="{StaticResource ActionLabel}" />
+								</VerticalStackLayout>
+							</Border>
+						</controls:TemplatedButton>
+					</FlexLayout>
 
-				<!-- The members -->
-				<VerticalStackLayout>
-					<Label Text="{Binding MembersTitle}"
-						   Style="{StaticResource SectionLabel}"
-						   SemanticProperties.HeadingLevel="Level2" />
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Members}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="viewmodel:GroupMemberItem">
-								<Grid>
-									<controls:ListCardSegment Position="{Binding CardPosition}"
-															  FillColor="{DynamicResource SurfaceElevation1WL}"
-															  StrokeColor="{DynamicResource SurfaceDividerWL}"
-															  DividerInset="72" />
-									<Grid ColumnDefinitions="*,Auto"
-										  Padding="0,0,12,0">
-										<controls:TemplatedButton Grid.Column="0"
-																  Command="{Binding OpenCommand}"
-																  SemanticProperties.Description="{Binding AccessibleDescription}">
-											<Grid ColumnDefinitions="44,*,Auto"
-												  Padding="16,10,4,10"
-												  MinimumHeightRequest="66"
-												  ColumnSpacing="12"
-												  InputTransparent="True">
-												<Border WidthRequest="44"
-														HeightRequest="44"
-														VerticalOptions="Center"
-														StrokeThickness="0"
-														BackgroundColor="{Binding AvatarBackground}"
-														StrokeShape="RoundRectangle 22">
-													<Label Text="{Binding Initials}"
-														   HorizontalOptions="Center"
-														   VerticalOptions="Center"
-														   FontFamily="SpaceGroteskSemiBold"
-														   FontSize="15"
-														   TextColor="{Binding AvatarText}" />
-												</Border>
-												<VerticalStackLayout Grid.Column="1"
-																	 VerticalOptions="Center">
-													<Label Text="{Binding Name}"
-														   FontFamily="HaasGroteskMedium"
-														   FontSize="16"
-														   LineBreakMode="TailTruncation"
-														   TextColor="{DynamicResource ContentPrimaryWL}" />
-													<Label IsVisible="{Binding CanAddContact}"
-														   Text="{l:Localize GroupsNotInContacts}"
-														   FontFamily="HaasGroteskRegular"
-														   FontSize="14"
-														   TextColor="{DynamicResource ContentSecondaryWL}" />
-												</VerticalStackLayout>
-												<Border Grid.Column="2"
-														VerticalOptions="Center"
-														Padding="10,3"
-														IsVisible="{Binding HasRole}"
-														StrokeThickness="0"
-														BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-														StrokeShape="RoundRectangle 12">
-													<Label Text="{Binding RoleText}"
-														   FontFamily="HaasGroteskMedium"
-														   FontSize="13"
-														   TextColor="{DynamicResource ContentAccessWL}" />
-												</Border>
-											</Grid>
-										</controls:TemplatedButton>
-										<controls:TemplatedButton Grid.Column="1"
-																  VerticalOptions="Center"
-																  IsVisible="{Binding CanAddContact}"
-																  Command="{Binding AddContactCommand}"
-																  SemanticProperties.Description="{l:Localize ContactAdd}">
-											<Border MinimumHeightRequest="48"
-													MinimumWidthRequest="48"
-													Padding="16,0"
-													InputTransparent="True"
-													StrokeThickness="0"
-													BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-													StrokeShape="RoundRectangle 14">
-												<Label Text="{l:Localize ContactAdd}"
-													   VerticalOptions="Center"
-													   FontFamily="HaasGroteskMedium"
-													   FontSize="15"
-													   TextColor="{DynamicResource ContentAccessWL}" />
-											</Border>
-										</controls:TemplatedButton>
+					<!-- The members, in one card. A member who isn't in the user's contacts can be added. -->
+					<VerticalStackLayout Spacing="8">
+						<kit:SectionHeader Title="{Binding MembersTitle}" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Members}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:GroupMemberItem">
+									<Grid>
+										<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+																  DividerInset="72"
+																  FillColor="{DynamicResource SurfaceElevation1WL}"
+																  Position="{Binding CardPosition}"
+																  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+										<Grid ColumnDefinitions="*,Auto"
+											  Padding="0,0,12,0">
+											<kit:ListRow Command="{Binding OpenCommand}"
+														 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemGroupsInfoMember}}}"
+														 Subtitle="{Binding ContactNote}"
+														 Title="{Binding Name}"
+														 TrailingDescription="{Binding RoleText}">
+												<kit:ListRow.Leading>
+													<kit:Avatar ColorKey="{Binding ColorKey}"
+																Initials="{Binding AvatarInitials}"
+																Name="{Binding Name}"
+																Tint="{Binding AvatarTint}" />
+												</kit:ListRow.Leading>
+												<kit:ListRow.TrailingContent>
+													<kit:StatusChip IsVisible="{Binding HasRole}"
+																	Text="{Binding RoleText}"
+																	Tint="Teal" />
+												</kit:ListRow.TrailingContent>
+											</kit:ListRow>
+											<controls:TextButton Grid.Column="1"
+																 VerticalOptions="Center"
+																 IsVisible="{Binding CanAddContact}"
+																 Command="{Binding AddContactCommand}"
+																 Style="{DynamicResource TransparentTextButton}"
+																 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonGroupsInfoAddcontact}}}"
+																 LabelData="{l:Localize ContactAdd}" />
+										</Grid>
 									</Grid>
-								</Grid>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-				</VerticalStackLayout>
-
-				<!-- Settings: the user's name, notifications, and who can add people -->
-				<VerticalStackLayout IsVisible="{Binding IsActive}">
-					<Label Text="{l:Localize Settings}"
-						   Style="{StaticResource SectionLabel}"
-						   SemanticProperties.HeadingLevel="Level2" />
-					<Border Padding="0,4"
-							Style="{StaticResource Card}">
-						<VerticalStackLayout>
-							<controls:TemplatedButton Command="{Binding ChangeMyNameCommand}"
-													  SemanticProperties.Description="{l:Localize GroupsYourName}"
-													  SemanticProperties.Hint="{Binding MyName}">
-								<Grid ColumnDefinitions="*,Auto"
-									  Padding="16,8"
-									  MinimumHeightRequest="60"
-									  ColumnSpacing="12"
-									  InputTransparent="True">
-									<VerticalStackLayout VerticalOptions="Center">
-										<Label Text="{l:Localize GroupsYourName}"
-											   Style="{StaticResource RowLabel}" />
-										<Label Text="{Binding MyName}"
-											   FontFamily="HaasGroteskRegular"
-											   FontSize="14"
-											   LineBreakMode="TailTruncation"
-											   TextColor="{DynamicResource ContentSecondaryWL}" />
-									</VerticalStackLayout>
-									<Path Grid.Column="1"
-										  Data="M9 6l6 6-6 6"
-										  Stroke="{DynamicResource ContentSecondaryWL}"
-										  Style="{StaticResource GroupIcon}" />
-								</Grid>
-							</controls:TemplatedButton>
-							<BoxView Margin="16,0"
-									 HeightRequest="1"
-									 Color="{DynamicResource SurfaceDividerWL}" />
-							<Grid ColumnDefinitions="*,Auto"
-								  Padding="16,4"
-								  MinimumHeightRequest="60"
-								  ColumnSpacing="12">
-								<Label Text="{l:Localize Notifications}"
-									   Style="{StaticResource RowLabel}" />
-								<Switch Grid.Column="1"
-										VerticalOptions="Center"
-										MinimumHeightRequest="48"
-										MinimumWidthRequest="48"
-										IsToggled="{Binding NotificationsOn, Mode=TwoWay}"
-										OnColor="{DynamicResource ButtonAccessPrimarybgWL}"
-										SemanticProperties.Description="{l:Localize Notifications}" />
-							</Grid>
-							<BoxView Margin="16,0"
-									 HeightRequest="1"
-									 IsVisible="{Binding IsOwner}"
-									 Color="{DynamicResource SurfaceDividerWL}" />
-							<Grid ColumnDefinitions="*,Auto"
-								  Padding="16,4"
-								  MinimumHeightRequest="60"
-								  ColumnSpacing="12"
-								  IsVisible="{Binding IsOwner}">
-								<Label Text="{l:Localize GroupsMembersCanAdd}"
-									   Style="{StaticResource RowLabel}" />
-								<Switch Grid.Column="1"
-										VerticalOptions="Center"
-										MinimumHeightRequest="48"
-										MinimumWidthRequest="48"
-										IsToggled="{Binding MembersCanAdd, Mode=TwoWay}"
-										OnColor="{DynamicResource ButtonAccessPrimarybgWL}"
-										SemanticProperties.Description="{l:Localize GroupsMembersCanAdd}" />
-							</Grid>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
-					</Border>
-				</VerticalStackLayout>
-
-				<!-- Leave the group, and for the owner, delete it for everyone -->
-				<Border IsVisible="{Binding IsActive}"
-						Padding="0,4"
-						Style="{StaticResource Card}">
-					<VerticalStackLayout>
-						<controls:TemplatedButton Command="{Binding LeaveCommand}"
-												  SemanticProperties.Description="{l:Localize GroupsLeave}">
-							<Grid ColumnDefinitions="24,*"
-								  Padding="16,10"
-								  MinimumHeightRequest="56"
-								  ColumnSpacing="14"
-								  InputTransparent="True">
-								<Path Data="M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10"
-									  Stroke="{DynamicResource TnPDangerContentWL}"
-									  Style="{StaticResource GroupIcon}" />
-								<Label Grid.Column="1"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="16"
-									   Text="{l:Localize GroupsLeave}"
-									   TextColor="{DynamicResource TnPDangerContentWL}" />
-							</Grid>
-						</controls:TemplatedButton>
-						<BoxView Margin="54,0,0,0"
-								 HeightRequest="1"
-								 IsVisible="{Binding IsOwner}"
-								 Color="{DynamicResource SurfaceDividerWL}" />
-						<controls:TemplatedButton IsVisible="{Binding IsOwner}"
-												  Command="{Binding DeleteForEveryoneCommand}"
-												  SemanticProperties.Description="{l:Localize GroupsDeleteForEveryone}">
-							<Grid ColumnDefinitions="24,*"
-								  Padding="16,10"
-								  MinimumHeightRequest="56"
-								  ColumnSpacing="14"
-								  InputTransparent="True">
-								<Path Data="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
-									  Stroke="{DynamicResource TnPDangerContentWL}"
-									  Style="{StaticResource GroupIcon}" />
-								<Label Grid.Column="1"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="16"
-									   Text="{l:Localize GroupsDeleteForEveryone}"
-									   TextColor="{DynamicResource TnPDangerContentWL}" />
-							</Grid>
-						</controls:TemplatedButton>
 					</VerticalStackLayout>
-				</Border>
 
-				<Label Margin="8,0"
-					   FontFamily="HaasGroteskRegular"
-					   FontSize="14"
-					   LineBreakMode="WordWrap"
-					   Text="{l:Localize GroupsHistoryNote}"
-					   TextColor="{DynamicResource ContentSecondaryWL}" />
+					<!-- Settings: the user's name, notifications, and who can add people -->
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding IsActive}">
+						<kit:SectionHeader Title="{l:Localize Settings}" />
+						<Border Style="{StaticResource Card}">
+							<VerticalStackLayout>
+								<kit:ListRow Command="{Binding ChangeMyNameCommand}"
+											 Accessory="Chevron"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoMyname}"
+											 Subtitle="{Binding MyName}"
+											 Title="{l:Localize GroupsYourName}" />
+								<BoxView Style="{StaticResource ListCardRowDivider}" />
+								<kit:ListRow Accessory="Switch"
+											 AutomationId="{x:Static automation:AutomationIds.InputGroupsInfoNotifications}"
+											 IsToggled="{Binding NotificationsOn, Mode=TwoWay}"
+											 Title="{l:Localize Notifications}" />
+								<VerticalStackLayout IsVisible="{Binding IsOwner}">
+									<BoxView Style="{StaticResource ListCardRowDivider}" />
+									<kit:ListRow Accessory="Switch"
+												 AutomationId="{x:Static automation:AutomationIds.InputGroupsInfoMemberscanadd}"
+												 IsToggled="{Binding MembersCanAdd, Mode=TwoWay}"
+												 Title="{l:Localize GroupsMembersCanAdd}" />
+								</VerticalStackLayout>
+							</VerticalStackLayout>
+						</Border>
+					</VerticalStackLayout>
+
+					<!-- Leave the group, and for the owner, delete it for everyone: sized to their text, in the danger colour -->
+					<FlexLayout IsVisible="{Binding IsActive}"
+								AlignItems="Center"
+								JustifyContent="Start"
+								Wrap="Wrap">
+						<controls:TemplatedButton Margin="0,0,8,8"
+												  Command="{Binding LeaveCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoLeave}"
+												  SemanticProperties.Description="{l:Localize GroupsLeave}">
+							<Border InputTransparent="True"
+									BackgroundColor="{DynamicResource TintRedbgWL}"
+									Style="{StaticResource DangerButton}">
+								<Label Text="{l:Localize GroupsLeave}"
+									   Style="{StaticResource DangerLabel}" />
+							</Border>
+						</controls:TemplatedButton>
+						<controls:TemplatedButton Margin="0,0,8,8"
+												  IsVisible="{Binding IsOwner}"
+												  Command="{Binding DeleteForEveryoneCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoDelete}"
+												  SemanticProperties.Description="{l:Localize GroupsDeleteForEveryone}">
+							<Border InputTransparent="True"
+									Style="{StaticResource DangerButton}">
+								<Label Text="{l:Localize GroupsDeleteForEveryone}"
+									   Style="{StaticResource DangerLabel}" />
+							</Border>
+						</controls:TemplatedButton>
+					</FlexLayout>
+
+					<Label Margin="8,0"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeSm}"
+						   LineBreakMode="WordWrap"
+						   Text="{l:Localize GroupsHistoryNote}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+				</VerticalStackLayout>
 			</VerticalStackLayout>
-		</VerticalStackLayout>
-	</ScrollView>
+		</ScrollView>
+	</Grid>
 </base:BaseContentPage>

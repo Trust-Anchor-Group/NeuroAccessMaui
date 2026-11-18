@@ -1,27 +1,18 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 {
 	/// <summary>
 	/// A member in the list on the group page: their name, their role, and if they are in the user's contacts.
 	/// </summary>
-	public partial class GroupMemberItem : ObservableObject
+	public partial class GroupMemberItem : ObservableObject, IListCardItem
 	{
-		private static readonly (string Background, string Text)[] avatarTints =
-		[
-			("#D5E6E2", "#085E50"),
-			("#DCE5F1", "#24519C"),
-			("#FBE3D2", "#A84700"),
-			("#ECDFF7", "#722FAD"),
-			("#E6E8EA", "#444A4F")
-		];
-
 		private readonly Func<GroupMemberItem, Task> open;
 		private readonly Func<GroupMemberItem, Task> addContact;
 
@@ -51,21 +42,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			else
 				this.Name = Member.Address;
 
-			if (IsMe)
-			{
-				this.Initials = ServiceRef.Localizer[nameof(AppResources.ChatMe)];
-				this.AvatarBackground = Color.FromArgb("#0A715F");
-				this.AvatarText = Color.FromArgb("#FCFCFC");
-			}
-			else
-			{
-				this.Initials = InitialsOf(this.Name);
-
-				int Tint = (int)((uint)StringComparer.OrdinalIgnoreCase.GetHashCode(Member.Address.Length > 0 ? Member.Address : Member.Name) %
-					(uint)avatarTints.Length);
-				this.AvatarBackground = Color.FromArgb(avatarTints[Tint].Background);
-				this.AvatarText = Color.FromArgb(avatarTints[Tint].Text);
-			}
+			this.AvatarInitials = IsMe ? ServiceRef.Localizer[nameof(AppResources.ChatMe)].Value : null;
 		}
 
 		/// <summary>
@@ -94,19 +71,26 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 		public string Name { get; }
 
 		/// <summary>
-		/// The letters in the avatar.
+		/// What the avatar shows instead of initials made from the name: "Me" for the user, else null.
 		/// </summary>
-		public string Initials { get; }
+		public string? AvatarInitials { get; }
 
 		/// <summary>
-		/// The avatar's background.
+		/// The tint of the avatar: teal for the user, as on the user's own row in the contacts, else null, so the tint is
+		/// picked from <see cref="ColorKey"/>.
 		/// </summary>
-		public Color AvatarBackground { get; }
+		public Tint? AvatarTint => this.IsMe ? Tint.Teal : (Tint?)null;
 
 		/// <summary>
-		/// The colour of the avatar's letters.
+		/// The stable key the avatar's tint is picked from: the member's chat address, so a person has the same colour as in
+		/// the contacts and chats, or their name in the group when the address isn't known.
 		/// </summary>
-		public Color AvatarText { get; }
+		public string ColorKey => this.Member.Address.Length > 0 ? this.Member.Address : this.Member.Name;
+
+		/// <summary>
+		/// The row's stable key: the member's chat address. It is empty when the group doesn't tell the address.
+		/// </summary>
+		public string RowKey => this.Member.Address;
 
 		/// <summary>
 		/// The member's role, if they are an owner or an admin.
@@ -134,23 +118,9 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 		public bool CanAddContact => !this.IsMe && !this.IsContact && !string.IsNullOrEmpty(this.Address);
 
 		/// <summary>
-		/// The member as a screen reader reads them.
+		/// The line under the name: that the member isn't in the user's contacts, when they can be added. Otherwise null.
 		/// </summary>
-		public string AccessibleDescription
-		{
-			get
-			{
-				List<string> Parts = [this.Name];
-
-				if (this.HasRole)
-					Parts.Add(this.RoleText);
-
-				if (this.CanAddContact)
-					Parts.Add(ServiceRef.Localizer[nameof(AppResources.GroupsNotInContacts)]);
-
-				return string.Join(", ", Parts);
-			}
-		}
+		public string? ContactNote => this.CanAddContact ? ServiceRef.Localizer[nameof(AppResources.GroupsNotInContacts)].Value : null;
 
 		/// <summary>
 		/// Where the row is in the card of members, for its corners and divider.
@@ -174,21 +144,6 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 		private Task AddContactAsync()
 		{
 			return this.addContact(this);
-		}
-
-		/// <summary>
-		/// The first letters of the first two words of a name.
-		/// </summary>
-		private static string InitialsOf(string Name)
-		{
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-			return Words.Length switch
-			{
-				0 => "?",
-				1 => Words[0][..1].ToUpper(CultureInfo.CurrentCulture),
-				_ => (Words[0][..1] + Words[1][..1]).ToUpper(CultureInfo.CurrentCulture)
-			};
 		}
 	}
 }

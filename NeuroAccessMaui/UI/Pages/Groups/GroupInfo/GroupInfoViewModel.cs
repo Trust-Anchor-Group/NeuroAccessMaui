@@ -398,8 +398,8 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			try
 			{
 				string[]? Texts = await GroupTextEditPopup.ShowAsync(ServiceRef.Localizer[nameof(AppResources.GroupsEdit)].Value,
-					(ServiceRef.Localizer[nameof(AppResources.GroupsName)].Value, this.group.Name),
-					(ServiceRef.Localizer[nameof(AppResources.Description)].Value, this.group.Description));
+					("name", ServiceRef.Localizer[nameof(AppResources.GroupsName)].Value, this.group.Name),
+					("description", ServiceRef.Localizer[nameof(AppResources.Description)].Value, this.group.Description));
 
 				if (Texts is null || Texts.Length < 2)
 					return;
@@ -461,7 +461,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			try
 			{
 				string[]? Texts = await GroupTextEditPopup.ShowAsync(ServiceRef.Localizer[nameof(AppResources.GroupsYourName)].Value,
-					(ServiceRef.Localizer[nameof(AppResources.GroupsYourName)].Value, this.group.MyName));
+					("myname", ServiceRef.Localizer[nameof(AppResources.GroupsYourName)].Value, this.group.MyName));
 
 				if (Texts is null || Texts.Length == 0 || string.Equals(Texts[0], this.group.MyName, StringComparison.Ordinal))
 					return;

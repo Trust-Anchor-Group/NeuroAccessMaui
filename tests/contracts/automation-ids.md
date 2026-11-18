@@ -28,6 +28,10 @@ Dynamic key sources:
 | ItemMainChatsChat | The conversation's chat address |
 | ItemMainChatsRequest | Requester's chat address |
 | ButtonMainChatsJoin / Decline | The invited group's chat address |
+| ItemGroupsInfoMember / ButtonGroupsInfoAddcontact | Member's chat address |
+| ItemGroupsNewPerson / ButtonGroupsNewRemove | Person's chat address |
+| InputGroupsEditField | Field key: name, description or myname |
+| ItemGroupsSharedGroup | The group's chat address |
 | ControlKycProcessPage | Current page's schema ID |
 | InputKycProcessField | Identity-property mapping, composite `BDATE`, or unmapped schema ID |
 | LabelKycSummaryValue | Summary identity-property mapping |

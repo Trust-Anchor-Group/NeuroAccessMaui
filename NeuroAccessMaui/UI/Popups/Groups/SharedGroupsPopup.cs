@@ -1,6 +1,7 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Groups;
+using NeuroAccessMaui.UI.Automation;
 
 namespace NeuroAccessMaui.UI.Popups.Groups
 {
@@ -20,6 +21,8 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 		/// <param name="Groups">The groups.</param>
 		public SharedGroupsPopup(string ContactName, IReadOnlyList<ChatGroup> Groups)
 		{
+			this.AutomationId = AutomationIds.PopupGroupsShared;
+
 			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.GroupsSharedTitle), ContactName].Value, null));
 
 			List<View> Rows = [];
@@ -30,7 +33,11 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 					ServiceRef.Localizer[nameof(AppResources.GroupsOneMember)].Value :
 					ServiceRef.Localizer[nameof(AppResources.GroupsMemberCount), Group.MemberCount].Value;
 
-				Rows.Add(this.CreateRow(groupIcon, Group.Name, Subtitle, false, null, () => this.result.TrySetResult(Group)));
+				View Row = this.CreateRow(groupIcon, Group.Name, Subtitle, false, null, () => this.result.TrySetResult(Group));
+				if (!string.IsNullOrEmpty(Group.Address.Value))
+					Row.AutomationId = AutomationIds.ForKey(AutomationIds.ItemGroupsSharedGroup, Group.Address.Value);
+
+				Rows.Add(Row);
 			}
 
 			if (Rows.Count > 0)

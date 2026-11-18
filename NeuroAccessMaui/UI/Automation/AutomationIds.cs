@@ -1350,6 +1350,162 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string ButtonContactsChatMenuDelete = "button_contacts_chat_menu_delete";
 
+    /// <summary>Identifies a group's page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ScreenGroupsInfo = "screen_groups_info";
+
+    /// <summary>Identifies returning from a group's page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoBack = "button_groups_info_back";
+
+    /// <summary>Identifies editing the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoEdit = "button_groups_info_edit";
+
+    /// <summary>Identifies the note that the group is not on the phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string LabelGroupsInfoNotfound = "label_groups_info_notfound";
+
+    /// <summary>Identifies the group's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string LabelGroupsInfoName = "label_groups_info_name";
+
+    /// <summary>Identifies the user's role in the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string LabelGroupsInfoRole = "label_groups_info_role";
+
+    /// <summary>Identifies the note that the user has left the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string LabelGroupsInfoLeft = "label_groups_info_left";
+
+    /// <summary>Identifies adding people to the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoAdd = "button_groups_info_add";
+
+    /// <summary>Identifies sharing the group's invite link.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoLink = "button_groups_info_link";
+
+    /// <summary>Identifies muting or unmuting the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoMute = "button_groups_info_mute";
+
+    /// <summary>Namespaces group members by chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ItemGroupsInfoMember = "item_groups_info_member";
+
+    /// <summary>Namespaces adding group members to the contacts by chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoAddcontact = "button_groups_info_addcontact";
+
+    /// <summary>Identifies changing the user's name in the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoMyname = "button_groups_info_myname";
+
+    /// <summary>Identifies the switch for the group's notifications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string InputGroupsInfoNotifications = "input_groups_info_notifications";
+
+    /// <summary>Identifies the switch that lets members add people.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string InputGroupsInfoMemberscanadd = "input_groups_info_memberscanadd";
+
+    /// <summary>Identifies leaving the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoLeave = "button_groups_info_leave";
+
+    /// <summary>Identifies deleting the group for everyone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/GroupInfo/GroupInfoPage.xaml.</remarks>
+    public const string ButtonGroupsInfoDelete = "button_groups_info_delete";
+
+    /// <summary>Identifies the page that makes a group or adds people to it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ScreenGroupsNew = "screen_groups_new";
+
+    /// <summary>Identifies returning from making a group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ButtonGroupsNewBack = "button_groups_new_back";
+
+    /// <summary>Identifies the new group page's scrolling region.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ControlGroupsNewScroll = "control_groups_new_scroll";
+
+    /// <summary>Identifies the new group's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string InputGroupsNewName = "input_groups_new_name";
+
+    /// <summary>Identifies letting only people the user adds join.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ButtonGroupsNewMembersonly = "button_groups_new_membersonly";
+
+    /// <summary>Identifies letting anyone with the invite link join.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ButtonGroupsNewInvitelink = "button_groups_new_invitelink";
+
+    /// <summary>Namespaces removing chosen people by chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ButtonGroupsNewRemove = "button_groups_new_remove";
+
+    /// <summary>Identifies how many people can still be added.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string LabelGroupsNewLimit = "label_groups_new_limit";
+
+    /// <summary>Identifies searching the contacts to add.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string InputGroupsNewSearch = "input_groups_new_search";
+
+    /// <summary>Identifies the note that there are no contacts to add.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string LabelGroupsNewEmpty = "label_groups_new_empty";
+
+    /// <summary>Namespaces people who can be added by chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ItemGroupsNewPerson = "item_groups_new_person";
+
+    /// <summary>Identifies making the group or adding the people chosen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Groups/NewGroup/NewGroupPage.xaml.</remarks>
+    public const string ButtonGroupsNewCreate = "button_groups_new_create";
+
+    /// <summary>Identifies the sheet of what can be done with a member.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupMemberPopup.cs.</remarks>
+    public const string PopupGroupsMember = "popup_groups_member";
+
+    /// <summary>Identifies messaging a member.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupMemberPopup.cs.</remarks>
+    public const string ButtonGroupsMemberMessage = "button_groups_member_message";
+
+    /// <summary>Identifies opening a member's contact card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupMemberPopup.cs.</remarks>
+    public const string ButtonGroupsMemberContact = "button_groups_member_contact";
+
+    /// <summary>Identifies making a member an admin.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupMemberPopup.cs.</remarks>
+    public const string ButtonGroupsMemberAdmin = "button_groups_member_admin";
+
+    /// <summary>Identifies removing a member from the group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupMemberPopup.cs.</remarks>
+    public const string ButtonGroupsMemberRemove = "button_groups_member_remove";
+
+    /// <summary>Identifies the sheet that edits group texts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupTextEditPopup.cs.</remarks>
+    public const string PopupGroupsEdit = "popup_groups_edit";
+
+    /// <summary>Namespaces the fields of the group text sheet by field key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupTextEditPopup.cs.</remarks>
+    public const string InputGroupsEditField = "input_groups_edit_field";
+
+    /// <summary>Identifies saving group texts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/GroupTextEditPopup.cs.</remarks>
+    public const string ButtonGroupsEditSave = "button_groups_edit_save";
+
+    /// <summary>Identifies the sheet of groups shared with a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/SharedGroupsPopup.cs.</remarks>
+    public const string PopupGroupsShared = "popup_groups_shared";
+
+    /// <summary>Namespaces shared groups by group address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/SharedGroupsPopup.cs.</remarks>
+    public const string ItemGroupsSharedGroup = "item_groups_shared_group";
+
     /// <summary>Identifies the list of the user's contracts, shown as the Contracts tab and as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ScreenContractsList = "screen_contracts_list";
@@ -1386,6 +1542,12 @@ public static class AutomationIds
         ButtonMainChatsJoin,
         ItemMainChatsRequest,
         ItemMainChatsChat,
+        ItemGroupsInfoMember,
+        ButtonGroupsInfoAddcontact,
+        ButtonGroupsNewRemove,
+        ItemGroupsNewPerson,
+        InputGroupsEditField,
+        ItemGroupsSharedGroup,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

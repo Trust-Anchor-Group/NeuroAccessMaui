@@ -864,9 +864,6 @@
   <data name="GroupsHistoryNote" xml:space="preserve">
     <value>Gruppmeddelanden sparas en tid på din leverantörs server, så att medlemmar som varit borta kan läsa ikapp.</value>
   </data>
-  <data name="GroupsInfoTitle" xml:space="preserve">
-    <value>Grupp</value>
-  </data>
   <data name="GroupsInvitedYou" xml:space="preserve">
     <value>{0} bjöd in dig till {1}</value>
   </data>
