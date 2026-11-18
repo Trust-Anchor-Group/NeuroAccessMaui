@@ -2,7 +2,6 @@ using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Controls;
-using NeuroAccessMaui.UI.Popups.Contacts;
 
 namespace NeuroAccessMaui.UI.Popups.Groups
 {
@@ -10,7 +9,7 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 	/// A sheet with one or more text fields and a Save button, such as for the user's name in a group, or a group's name and
 	/// description. The first field must not be empty.
 	/// </summary>
-	public sealed class GroupTextEditPopup : ContactSheetPopup
+	public sealed class GroupTextEditPopup : BottomSheetPopup
 	{
 		private readonly TaskCompletionSource<string[]?> result = new();
 		private readonly List<Entry> entries = [];

@@ -690,6 +690,9 @@
   <data name="ContactNew" xml:space="preserve">
     <value>New contact</value>
   </data>
+  <data name="ContactNewEventsCount" xml:space="preserve">
+    <value>{0} new</value>
+  </data>
   <data name="ContactNoChatAddress" xml:space="preserve">
     <value>This ID has no chat address, so it can&apos;t be added as a contact.</value>
   </data>

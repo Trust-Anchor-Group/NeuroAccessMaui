@@ -15,7 +15,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 	/// Shows a request from someone who wants to add the user: who they are, what accepting means, and Accept, Not now, or
 	/// Block or report.
 	/// </summary>
-	public sealed class ContactRequestPopup : ContactSheetPopup
+	public sealed class ContactRequestPopup : BottomSheetPopup
 	{
 		private readonly ContactRequest request;
 

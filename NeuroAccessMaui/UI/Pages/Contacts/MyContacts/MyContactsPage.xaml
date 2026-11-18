@@ -6,182 +6,105 @@
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.MyContacts"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.MyContacts">
-
-	<VisualElement.Resources>
-		<Style x:Key="ContactsIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-		</Style>
-
-		<Style x:Key="SectionLabel"
-			   TargetType="Label">
-			<Setter Property="FontFamily"
-					Value="HaasGroteskMedium" />
-			<Setter Property="FontSize"
-					Value="14" />
-			<Setter Property="TextColor"
-					Value="{DynamicResource ContentSecondaryWL}" />
-		</Style>
-	</VisualElement.Resources>
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsList}">
 
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Header: back, the title, and in the contacts Add and the menu -->
-		<Grid Grid.Row="0"
-			  ColumnDefinitions="104,*,104"
-			  Padding="16,12,16,8">
-			<controls:TemplatedButton Grid.Column="0"
-									  HorizontalOptions="Start"
-									  Command="{Binding GoBackCommand}"
-									  SemanticProperties.Description="{l:Localize Back}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
-					  InputTransparent="True">
-					<Path Data="M15 18l-6-6 6-6"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource ContactsIcon}" />
-				</Grid>
-			</controls:TemplatedButton>
+		<!-- Back, the title, and in the contacts Add and the menu -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsListBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{Binding Description}">
+			<kit:PageHeader.TrailingContent>
+				<HorizontalStackLayout Spacing="8"
+									   IsVisible="{Binding IsViewMode}">
+					<kit:HeaderButton Command="{Binding ShowMenuCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsListMenu}"
+									  Icon="M12 4a1 1 0 1 1 0 2a1 1 0 1 1 0-2z M12 11a1 1 0 1 1 0 2a1 1 0 1 1 0-2z M12 18a1 1 0 1 1 0 2a1 1 0 1 1 0-2z"
+									  SemanticProperties.Description="{l:Localize ContactsMore}" />
+					<kit:HeaderButton Command="{Binding AddContactCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsListAdd}"
+									  Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M19 8v6 M16 11h6"
+									  IsPrimary="True"
+									  SemanticProperties.Description="{l:Localize ContactAddTitle}" />
+				</HorizontalStackLayout>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
-			<Label Grid.Column="1"
-				   Text="{Binding Description}"
-				   HorizontalTextAlignment="Center"
-				   VerticalOptions="Center"
-				   FontFamily="SpaceGroteskBold"
-				   FontSize="22"
-				   LineBreakMode="TailTruncation"
-				   MaxLines="2"
-				   TextColor="{DynamicResource ContentPrimaryWL}"
-				   SemanticProperties.HeadingLevel="Level1" />
-
-			<HorizontalStackLayout Grid.Column="2"
-								   HorizontalOptions="End"
-								   Spacing="8"
-								   IsVisible="{Binding IsViewMode}">
-				<controls:TemplatedButton Command="{Binding AddContactCommand}"
-										  SemanticProperties.Description="{l:Localize ContactAddTitle}">
-					<Border WidthRequest="48"
-							HeightRequest="48"
-							InputTransparent="True"
-							StrokeThickness="0"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 14">
-						<Path Data="M12 5v14M5 12h14"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  Style="{StaticResource ContactsIcon}" />
-					</Border>
-				</controls:TemplatedButton>
-				<controls:TemplatedButton Command="{Binding ShowMenuCommand}"
-										  SemanticProperties.Description="{l:Localize ContactsMore}">
-					<Border WidthRequest="48"
-							HeightRequest="48"
-							InputTransparent="True"
-							StrokeThickness="0"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 14">
-						<Path Data="M12 5h0.01M12 12h0.01M12 19h0.01"
-							  Stroke="{DynamicResource ContentPrimaryWL}"
-							  StrokeThickness="4"
-							  Style="{StaticResource ContactsIcon}" />
-					</Border>
-				</controls:TemplatedButton>
-			</HorizontalStackLayout>
-		</Grid>
-
-		<CollectionView x:Name="ContactList"
-						Grid.Row="1"
-						ItemsSource="{Binding FilteredContacts}"
+		<CollectionView Grid.Row="1"
+						AutomationId="{x:Static automation:AutomationIds.ControlContactsListScroll}"
 						IsGrouped="True"
 						ItemSizingStrategy="MeasureAllItems"
+						ItemsSource="{Binding FilteredContacts}"
 						SelectionMode="None">
 			<CollectionView.Header>
-				<VerticalStackLayout Padding="16,0,16,8"
-									 Spacing="14">
+				<VerticalStackLayout Padding="16,0,16,4"
+									 Spacing="12">
 					<!-- Search -->
-					<Border MinimumHeightRequest="48"
-							Padding="14,0"
-							StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
+					<Border Padding="14,0"
+							MinimumHeightRequest="48"
 							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 14">
+							Stroke="{DynamicResource SurfaceDividerWL}"
+							StrokeShape="RoundRectangle 14"
+							StrokeThickness="1">
 						<Grid ColumnDefinitions="Auto,*"
 							  ColumnSpacing="10">
-							<Path Data="M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14z M20 20l-3.5-3.5"
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="M11 4.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z M16 16l4 4"
 								  Stroke="{DynamicResource ContentSecondaryWL}"
-								  Style="{StaticResource ContactsIcon}" />
+								  kit:LineIcon.Size="20" />
 							<Entry Grid.Column="1"
 								   VerticalOptions="Center"
-								   Text="{Binding SearchText}"
-								   Placeholder="{l:Localize ContactSearch}"
-								   FontFamily="HaasGroteskRegular"
-								   FontSize="16"
+								   AutomationId="{x:Static automation:AutomationIds.InputContactsListSearch}"
 								   BackgroundColor="Transparent"
-								   TextColor="{DynamicResource ContentPrimaryWL}"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   Placeholder="{l:Localize ContactSearch}"
 								   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
 								   ReturnType="Search"
+								   Text="{Binding SearchText}"
+								   TextColor="{DynamicResource ContentPrimaryWL}"
 								   SemanticProperties.Description="{l:Localize ContactSearch}" />
 						</Grid>
 					</Border>
 
-					<!-- Filters -->
-					<ScrollView IsVisible="{Binding IsViewMode}"
-								Orientation="Horizontal"
-								HorizontalScrollBarVisibility="Never">
-						<HorizontalStackLayout Spacing="8"
-											   BindableLayout.ItemsSource="{Binding Chips}">
+					<!-- Filters. The one that is on is filled. -->
+					<ScrollView HorizontalScrollBarVisibility="Never"
+								IsVisible="{Binding IsViewMode}"
+								Orientation="Horizontal">
+						<HorizontalStackLayout BindableLayout.ItemsSource="{Binding Chips}"
+											   Spacing="8">
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="viewmodel:ContactFilterChip">
-									<controls:TemplatedButton MinimumHeightRequest="48"
-															  Command="{Binding SelectChipCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
+									<controls:TemplatedButton Command="{Binding SelectChipCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
 															  CommandParameter="{Binding .}"
 															  SemanticProperties.Description="{Binding Text}">
 										<Border VerticalOptions="Center"
-												MinimumHeightRequest="36"
-												Padding="14,6"
 												InputTransparent="True"
-												StrokeThickness="1"
-												Stroke="{DynamicResource SurfaceDividerWL}"
-												BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-												StrokeShape="RoundRectangle 18">
+												Style="{StaticResource ListCardChipBorder}">
 											<Border.Triggers>
 												<DataTrigger Binding="{Binding IsSelected}"
 															 TargetType="Border"
 															 Value="True">
 													<Setter Property="BackgroundColor"
-															Value="{DynamicResource TnPSuccessbgWL}" />
+															Value="{DynamicResource ButtonNeutralPrimarybg}" />
 													<Setter Property="Stroke"
-															Value="{DynamicResource TnPSuccessbgWL}" />
+															Value="{DynamicResource ButtonNeutralPrimarybg}" />
 												</DataTrigger>
 											</Border.Triggers>
-											<Label Text="{Binding Text}"
-												   VerticalOptions="Center"
-												   FontFamily="HaasGroteskMedium"
-												   FontSize="14"
-												   TextColor="{DynamicResource ContentPrimaryWL}">
+											<Label Style="{StaticResource ListCardChipLabel}"
+												   Text="{Binding Text}">
 												<Label.Triggers>
 													<DataTrigger Binding="{Binding IsSelected}"
 																 TargetType="Label"
 																 Value="True">
 														<Setter Property="TextColor"
-																Value="{DynamicResource ContentAccessWL}" />
+																Value="{DynamicResource ButtonNeutralPrimaryContent}" />
 													</DataTrigger>
 												</Label.Triggers>
 											</Label>
@@ -195,299 +118,106 @@
 					<!-- Picking: scan a code, or no one in particular -->
 					<controls:TextButton IsVisible="{Binding CanScanQrCode}"
 										 Command="{Binding ScanQrCodeCommand}"
-										 LabelData="{l:Localize ScanQRCode}"
-										 Style="{DynamicResource FilledTextButton}" />
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListScan}"
+										 LabelData="{l:Localize ScanQRCode}" />
 					<controls:TextButton IsVisible="{Binding AllowAnonymous}"
 										 Command="{Binding AnonymousCommand}"
-										 LabelData="{Binding AnonymousText}"
-										 Style="{DynamicResource FilledTextButton}" />
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListAnonymous}"
+										 LabelData="{Binding AnonymousText}" />
 
-					<!-- Me: your card, and a chat with yourself -->
-					<Border IsVisible="{Binding ShowsMe}"
-							Padding="16,8,8,8"
-							StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 20">
-						<Grid ColumnDefinitions="*,48,48"
-							  ColumnSpacing="4">
-							<controls:TemplatedButton Grid.Column="0"
-													  Command="{Binding OpenMyCardCommand}"
-													  SemanticProperties.Description="{l:Localize ChatMe}"
-													  SemanticProperties.Hint="{l:Localize ProfileTitle}">
-								<Grid ColumnDefinitions="44,*"
-									  MinimumHeightRequest="56"
-									  ColumnSpacing="12"
-									  InputTransparent="True">
-									<Grid WidthRequest="44"
-										  HeightRequest="44"
-										  VerticalOptions="Center">
-										<Border StrokeThickness="0"
-												BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-												StrokeShape="RoundRectangle 22">
-											<Label Text="{l:Localize ChatMe}"
-												   HorizontalOptions="Center"
-												   VerticalOptions="Center"
-												   FontFamily="SpaceGroteskSemiBold"
-												   FontSize="15"
-												   TextColor="White" />
-										</Border>
-										<!-- The user's own photo, if they have chosen one -->
-										<Border IsVisible="{Binding HasMyPhoto}"
-												StrokeThickness="0"
-												StrokeShape="RoundRectangle 22">
-											<Image Aspect="AspectFill"
-												   Source="{Binding MyPhoto}" />
-										</Border>
-									</Grid>
-									<VerticalStackLayout Grid.Column="1"
-														 VerticalOptions="Center">
-										<Label Text="{l:Localize ChatMe}"
-											   FontFamily="HaasGroteskMedium"
-											   FontSize="16"
-											   TextColor="{DynamicResource ContentPrimaryWL}" />
-										<Label Text="{l:Localize ContactsMeDescription}"
-											   FontFamily="HaasGroteskRegular"
-											   FontSize="14"
-											   LineBreakMode="WordWrap"
-											   TextColor="{DynamicResource ContentSecondaryWL}" />
-									</VerticalStackLayout>
-								</Grid>
-							</controls:TemplatedButton>
-							<controls:TemplatedButton Grid.Column="1"
-													  VerticalOptions="Center"
-													  Command="{Binding OpenMyChatCommand}"
-													  SemanticProperties.Description="{l:Localize ContactMessageYourself}">
-								<Grid WidthRequest="48"
-									  HeightRequest="48"
-									  InputTransparent="True">
-									<Path Data="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
-										  Stroke="{DynamicResource ContentPrimaryWL}"
-										  Style="{StaticResource ContactsIcon}" />
-								</Grid>
-							</controls:TemplatedButton>
-							<controls:TemplatedButton Grid.Column="2"
-													  VerticalOptions="Center"
-													  IsVisible="{Binding HasMyId}"
-													  Command="{Binding ViewMyIdCommand}"
-													  SemanticProperties.Description="{l:Localize ContactAddShowCode}">
-								<Grid WidthRequest="48"
-									  HeightRequest="48"
-									  InputTransparent="True">
-									<Path Data="M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z M14 14h3v3h-3z M20 14v1 M14 20h1 M18 18h3v3"
-										  Stroke="{DynamicResource ContentPrimaryWL}"
-										  Style="{StaticResource ContactsIcon}" />
-								</Grid>
-							</controls:TemplatedButton>
-						</Grid>
-					</Border>
+					<!-- Me: your own card. The chat with yourself is in Chats, and your code is under Add. -->
+					<kit:ListRow IsVisible="{Binding ShowsMe}"
+								 Command="{Binding OpenMyCardCommand}"
+								 Accessory="Chevron"
+								 AutomationId="{x:Static automation:AutomationIds.ItemContactsListMe}"
+								 CardPosition="Only"
+								 Subtitle="{l:Localize ProfileTitle}"
+								 Title="{l:Localize ChatMe}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Initials="{l:Localize ChatMe}"
+										Photo="{Binding MyPhoto}"
+										Tint="Teal" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
 
 					<!-- Requests, waiting for an answer -->
 					<VerticalStackLayout IsVisible="{Binding ShowsRequests}"
-										 Spacing="8">
-						<HorizontalStackLayout Padding="8,0"
-											   Spacing="8">
-							<Label Text="{l:Localize ContactRequests}"
-								   VerticalOptions="Center"
-								   Style="{StaticResource SectionLabel}"
-								   SemanticProperties.HeadingLevel="Level2" />
-							<Border VerticalOptions="Center"
-									MinimumWidthRequest="22"
-									Padding="6,1"
-									StrokeThickness="0"
-									BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-									StrokeShape="RoundRectangle 11">
-								<Label Text="{Binding RequestCount}"
-									   HorizontalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="12"
-									   TextColor="White" />
-							</Border>
-						</HorizontalStackLayout>
-						<Border StrokeThickness="1"
-								Stroke="{DynamicResource SurfaceDividerWL}"
-								BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-								StrokeShape="RoundRectangle 20">
-							<VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="viewmodel:ContactRequestItem">
-										<controls:TemplatedButton Command="{Binding ReviewRequestCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
-																  CommandParameter="{Binding .}"
-																  SemanticProperties.Description="{Binding Name}">
-											<Grid ColumnDefinitions="44,*,Auto"
-												  Padding="16,12"
-												  MinimumHeightRequest="72"
-												  ColumnSpacing="12"
-												  InputTransparent="True">
-												<Border WidthRequest="44"
-														HeightRequest="44"
-														VerticalOptions="Center"
-														StrokeThickness="0"
-														BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-														StrokeShape="RoundRectangle 22">
-													<Label Text="{Binding Initials}"
-														   HorizontalOptions="Center"
-														   VerticalOptions="Center"
-														   FontFamily="SpaceGroteskSemiBold"
-														   FontSize="16"
-														   TextColor="{DynamicResource ContentAccessWL}" />
-												</Border>
-												<VerticalStackLayout Grid.Column="1"
-																	 VerticalOptions="Center">
-													<HorizontalStackLayout Spacing="6">
-														<Label Text="{Binding Name}"
-															   FontFamily="HaasGroteskMedium"
-															   FontSize="16"
-															   LineBreakMode="TailTruncation"
-															   TextColor="{DynamicResource ContentPrimaryWL}" />
-														<Path Data="M12 2l8 3v6.5c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5V5l8-3z M8 12l3 3 5-6"
-															  VerticalOptions="Center"
-															  WidthRequest="16"
-															  HeightRequest="16"
-															  IsVisible="{Binding IsVerified}"
-															  Aspect="Uniform"
-															  Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
-															  StrokeThickness="2"
-															  SemanticProperties.Description="{l:Localize ContactIdVerified}" />
-													</HorizontalStackLayout>
-													<Label Text="{l:Localize ContactWantsToAddYou}"
-														   FontFamily="HaasGroteskRegular"
-														   FontSize="14"
-														   TextColor="{DynamicResource ContentSecondaryWL}" />
-												</VerticalStackLayout>
-												<Border Grid.Column="2"
-														VerticalOptions="Center"
-														MinimumHeightRequest="48"
-														Padding="16,0"
-														StrokeThickness="0"
-														BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-														StrokeShape="RoundRectangle 14">
-													<Label Text="{l:Localize ContactReview}"
-														   VerticalOptions="Center"
-														   FontFamily="HaasGroteskMedium"
-														   FontSize="15"
-														   TextColor="{DynamicResource ContentAccessWL}" />
-												</Border>
-											</Grid>
-										</controls:TemplatedButton>
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</VerticalStackLayout>
-						</Border>
+										 Spacing="4">
+						<kit:SectionHeader Count="{Binding RequestCount}"
+										   Title="{l:Localize ContactRequests}" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}"
+											 controls:ListCard.IsEnabled="True">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:ContactRequestItem">
+									<kit:ListRow Command="{Binding ReviewRequestCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
+												 CommandParameter="{Binding .}"
+												 Accessory="Chevron"
+												 AutomationId="{Binding ChatAddress, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsListRequest}}}"
+												 CardPosition="{Binding CardPosition}"
+												 IsVerified="{Binding IsVerified}"
+												 Subtitle="{l:Localize ContactWantsToAddYou}"
+												 Title="{Binding Name}">
+										<kit:ListRow.Leading>
+											<kit:Avatar ColorKey="{Binding ChatAddress}"
+														Name="{Binding Name}" />
+										</kit:ListRow.Leading>
+									</kit:ListRow>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
 					</VerticalStackLayout>
 
-					<Label IsVisible="{Binding ShowContactsMissing}"
-						   Text="{l:Localize NoContactsFound}"
-						   HorizontalTextAlignment="Center"
-						   Margin="0,24,0,0"
-						   FontFamily="HaasGroteskRegular"
-						   FontSize="16"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
+					<kit:EmptyState IsVisible="{Binding ShowContactsMissing}"
+									ActionAutomationId="{x:Static automation:AutomationIds.ButtonContactsListEmptyAdd}"
+									ActionCommand="{Binding AddContactCommand}"
+									ActionText="{Binding EmptyActionText}"
+									Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 9a2.5 2.5 0 1 1 0 5 M16 14.5a5 5 0 0 1 6 4.5"
+									Title="{l:Localize NoContactsFound}" />
 
 					<ActivityIndicator HorizontalOptions="Center"
 									   IsVisible="{Binding IsLoading}"
-									   IsRunning="{Binding IsLoading}"
-									   Color="{DynamicResource ContentPrimaryWL}" />
+									   Color="{DynamicResource ContentPrimaryWL}"
+									   IsRunning="{Binding IsLoading}" />
 				</VerticalStackLayout>
 			</CollectionView.Header>
 
 			<!-- A letter heading for the contacts below it -->
 			<CollectionView.GroupHeaderTemplate>
 				<DataTemplate x:DataType="viewmodel:GroupedContacts">
-					<Label Text="{Binding Group}"
-						   Padding="24,10,24,6"
-						   Style="{StaticResource SectionLabel}"
-						   SemanticProperties.HeadingLevel="Level2" />
+					<Label Margin="16,8,16,0"
+						   Style="{StaticResource ListRowGroupLabel}"
+						   Text="{Binding Group}" />
 				</DataTemplate>
 			</CollectionView.GroupHeaderTemplate>
 
-			<!-- A contact: avatar with online status, name, verified, and a line about them -->
+			<!-- A contact: avatar with online status, name, verified, a line about them, and new events. The contacts under
+				 one letter are drawn as one card. -->
 			<CollectionView.ItemTemplate>
 				<DataTemplate x:DataType="viewmodel:ContactInfoModel">
-					<Grid Padding="16,2">
-						<controls:TemplatedButton Command="{Binding SelectContactCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
-												  CommandParameter="{Binding .}"
-												  SemanticProperties.Description="{Binding FriendlyName}"
-												  SemanticProperties.Hint="{Binding Subtitle}">
-							<Border Padding="16,10"
-									MinimumHeightRequest="72"
-									InputTransparent="True"
-									StrokeThickness="1"
-									Stroke="{DynamicResource SurfaceDividerWL}"
-									BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-									StrokeShape="RoundRectangle 16">
-								<Grid ColumnDefinitions="44,*,Auto"
-									  ColumnSpacing="12">
-									<Grid WidthRequest="44"
-										  HeightRequest="44"
-										  VerticalOptions="Center">
-										<Border StrokeThickness="0"
-												BackgroundColor="{Binding AvatarBackground}"
-												StrokeShape="RoundRectangle 22">
-											<Label Text="{Binding Initials}"
-												   HorizontalOptions="Center"
-												   VerticalOptions="Center"
-												   FontFamily="SpaceGroteskSemiBold"
-												   FontSize="16"
-												   TextColor="{Binding AvatarText}" />
-										</Border>
-										<!-- The person's photo, if their phone shares one -->
-										<Border IsVisible="{Binding HasPhoto}"
-												StrokeThickness="0"
-												StrokeShape="RoundRectangle 22">
-											<Image Aspect="AspectFill"
-												   Source="{Binding Photo}" />
-										</Border>
-										<Border HorizontalOptions="End"
-												VerticalOptions="End"
-												WidthRequest="12"
-												HeightRequest="12"
-												IsVisible="{Binding ShowsOnlineStatus}"
-												StrokeThickness="2"
-												Stroke="{DynamicResource SurfaceElevation1WL}"
-												BackgroundColor="{Binding ConnectionColor}"
-												StrokeShape="RoundRectangle 6" />
-									</Grid>
-									<VerticalStackLayout Grid.Column="1"
-														 VerticalOptions="Center">
-										<HorizontalStackLayout Spacing="6">
-											<Label Text="{Binding FriendlyName}"
-												   FontFamily="HaasGroteskMedium"
-												   FontSize="16"
-												   LineBreakMode="TailTruncation"
-												   TextColor="{DynamicResource ContentPrimaryWL}" />
-											<Path Data="M12 2l8 3v6.5c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5V5l8-3z M8 12l3 3 5-6"
-												  VerticalOptions="Center"
-												  WidthRequest="16"
-												  HeightRequest="16"
-												  IsVisible="{Binding IsVerified}"
-												  Aspect="Uniform"
-												  Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
-												  StrokeThickness="2" />
-										</HorizontalStackLayout>
-										<Label Text="{Binding Subtitle}"
-											   IsVisible="{Binding HasSubtitle}"
-											   FontFamily="HaasGroteskRegular"
-											   FontSize="14"
-											   LineBreakMode="TailTruncation"
-											   TextColor="{DynamicResource ContentSecondaryWL}" />
-									</VerticalStackLayout>
-									<Border Grid.Column="2"
-											VerticalOptions="Center"
-											Padding="8,2"
-											IsVisible="{Binding HasEvents}"
-											StrokeThickness="0"
-											BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-											StrokeShape="RoundRectangle 11">
-										<Label Text="{Binding NrEvents}"
-											   FontFamily="HaasGroteskMedium"
-											   FontSize="12"
-											   TextColor="White" />
-									</Border>
-								</Grid>
-							</Border>
-						</controls:TemplatedButton>
-					</Grid>
+					<kit:ListRow Margin="16,0"
+								 Command="{Binding SelectContactCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
+								 CommandParameter="{Binding .}"
+								 AutomationId="{Binding LegalId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsListContact}}}"
+								 CardPosition="{Binding CardPosition}"
+								 IsVerified="{Binding IsVerified}"
+								 Subtitle="{Binding Subtitle}"
+								 Title="{Binding FriendlyName}"
+								 TrailingDescription="{Binding EventsDescription}">
+						<kit:ListRow.Leading>
+							<kit:Avatar ColorKey="{Binding ColorKey}"
+										Name="{Binding FriendlyName}"
+										Photo="{Binding Photo}"
+										ShowsStatus="{Binding ShowsOnlineStatus}"
+										StatusColor="{Binding ConnectionColor}" />
+						</kit:ListRow.Leading>
+						<kit:ListRow.TrailingContent>
+							<controls:Badge IsVisible="{Binding HasEvents}"
+											Style="{StaticResource KitCountBadge}"
+											Text="{Binding NrEvents}" />
+						</kit:ListRow.TrailingContent>
+					</kit:ListRow>
 				</DataTemplate>
 			</CollectionView.ItemTemplate>
 

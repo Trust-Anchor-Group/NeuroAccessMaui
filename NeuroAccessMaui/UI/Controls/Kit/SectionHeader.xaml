@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Name="ThisSection"
+			 x:Class="NeuroAccessMaui.UI.Controls.Kit.SectionHeader"
+			 x:DataType="kit:SectionHeader"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+	<!-- The heading of a part of a page, an optional count, and an optional action such as "See all" -->
+	<Grid ColumnDefinitions="Auto,Auto,*,Auto"
+		  Padding="4,0"
+		  ColumnSpacing="8"
+		  MinimumHeightRequest="32">
+		<Label Grid.Column="0"
+			   VerticalOptions="Center"
+			   FontFamily="SpaceGroteskSemiBold"
+			   FontSize="{StaticResource FontSize2xl}"
+			   LineBreakMode="WordWrap"
+			   Text="{Binding Title, Source={x:Reference ThisSection}}"
+			   TextColor="{DynamicResource ContentPrimaryWL}"
+			   SemanticProperties.HeadingLevel="Level2" />
+
+		<Label Grid.Column="1"
+			   VerticalOptions="Center"
+			   IsVisible="{Binding HasCount, Source={x:Reference ThisSection}}"
+			   FontFamily="HaasGroteskRegular"
+			   FontSize="{StaticResource FontSizeSm}"
+			   Text="{Binding Count, Source={x:Reference ThisSection}}"
+			   TextColor="{DynamicResource ContentSecondaryWL}" />
+
+		<controls:TemplatedButton x:Name="ActionButton"
+								  Grid.Column="3"
+								  VerticalOptions="Center"
+								  IsVisible="{Binding HasAction, Source={x:Reference ThisSection}}"
+								  Command="{Binding ActionCommand, Source={x:Reference ThisSection}}"
+								  SemanticProperties.Description="{Binding ActionText, Source={x:Reference ThisSection}}">
+			<Label Padding="4,0"
+				   VerticalOptions="Center"
+				   FontFamily="HaasGroteskMedium"
+				   FontSize="{StaticResource FontSizeMd}"
+				   InputTransparent="True"
+				   Text="{Binding ActionText, Source={x:Reference ThisSection}}"
+				   TextColor="{DynamicResource ContentAccessWL}" />
+		</controls:TemplatedButton>
+	</Grid>
+</ContentView>

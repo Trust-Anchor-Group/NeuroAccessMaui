@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Name="ThisHeader"
+			 x:Class="NeuroAccessMaui.UI.Controls.Kit.PageHeader"
+			 x:DataType="kit:PageHeader"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+	<!-- Back, the title, and the page's own actions. The title wraps rather than being cut off with large text. -->
+	<Grid ColumnDefinitions="Auto,*,Auto"
+		  Padding="16,12,16,8"
+		  ColumnSpacing="8">
+		<kit:HeaderButton x:Name="BackButton"
+						  Grid.Column="0"
+						  IsVisible="{Binding HasBack, Source={x:Reference ThisHeader}}"
+						  Command="{Binding BackCommand, Source={x:Reference ThisHeader}}"
+						  Icon="{x:Static kit:KitIcons.Back}"
+						  SemanticProperties.Description="{Binding BackDescription, Source={x:Reference ThisHeader}}" />
+
+		<Label x:Name="TitleLabel"
+			   Grid.Column="1"
+			   VerticalOptions="Center"
+			   FontFamily="SpaceGroteskBold"
+			   FontSize="{StaticResource FontSize6xl}"
+			   LineBreakMode="WordWrap"
+			   Text="{Binding Title, Source={x:Reference ThisHeader}}"
+			   TextColor="{DynamicResource ContentPrimaryWL}"
+			   SemanticProperties.HeadingLevel="Level1" />
+
+		<ContentView Grid.Column="2"
+					 VerticalOptions="Center"
+					 HorizontalOptions="End"
+					 Content="{Binding TrailingContent, Source={x:Reference ThisHeader}}" />
+	</Grid>
+</ContentView>

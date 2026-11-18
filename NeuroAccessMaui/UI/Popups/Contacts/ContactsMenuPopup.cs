@@ -6,7 +6,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 	/// <summary>
 	/// The menu of the contacts list: import a contact file, share contacts as a file, and see blocked people.
 	/// </summary>
-	public sealed class ContactsMenuPopup : ContactSheetPopup
+	public sealed class ContactsMenuPopup : BottomSheetPopup
 	{
 		private readonly TaskCompletionSource<ContactsMenuChoice?> result = new();
 

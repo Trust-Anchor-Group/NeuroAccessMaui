@@ -490,7 +490,7 @@
 		<controls:TaskView Grid.Row="1" Task="{Binding LoadTask}">
 			<controls:TaskView.RunningView>
 				<ActivityIndicator IsRunning="True"
-								   Color="{DynamicResource PrimaryWL}"
+								   Color="{DynamicResource ContentPrimaryWL}"
 								   HorizontalOptions="Center"
 								   VerticalOptions="Center" />
 			</controls:TaskView.RunningView>
@@ -650,7 +650,7 @@
 								<Grid Padding="0,8,0,16">
 									<ActivityIndicator IsRunning="{Binding IsLoadingMore}"
 													   IsVisible="{Binding IsLoadingMore}"
-													   Color="{DynamicResource PrimaryWL}"
+													   Color="{DynamicResource ContentPrimaryWL}"
 													   HorizontalOptions="Center" />
 									<!-- Under the filter chips, so it never covers them -->
 									<Label IsVisible="{Binding ShowNoEvents}"

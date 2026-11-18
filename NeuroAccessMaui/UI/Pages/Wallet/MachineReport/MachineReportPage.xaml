@@ -18,7 +18,7 @@
 
 		<controls:TaskView x:Name="Body" Grid.Row="1" Task="{Binding ReportTask}">
 			<controls:TaskView.RunningView>
-				<ActivityIndicator IsRunning="True" Color="{DynamicResource PrimaryWL}" HorizontalOptions="Center" VerticalOptions="Center"/>
+				<ActivityIndicator IsRunning="True" Color="{DynamicResource ContentPrimaryWL}" HorizontalOptions="Center" VerticalOptions="Center"/>
 			</controls:TaskView.RunningView>
 			<controls:TaskView.ErrorView>
 				<VerticalStackLayout Padding="16" Spacing="{DynamicResource MediumSpacing}" VerticalOptions="Center">

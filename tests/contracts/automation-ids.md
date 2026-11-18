@@ -18,6 +18,7 @@ Dynamic key sources:
 | LabelIdentityCardFieldname / Fieldvalue | Property schema key |
 | ItemApplicationsCatalogTemplate / LabelApplicationsCatalogTemplatename / Templatetype | Source.ItemId |
 | ItemContactsListContact / ButtonContactsListDetails / Chat | Opaque legal identity |
+| ItemContactsListRequest | Requester's chat address |
 | LabelContactsChatPeer | Opaque peer legal identity |
 | ItemContactsChatSent / Received | First persisted message's ObjectId in the direction group |
 | ControlKycProcessPage | Current page's schema ID |
@@ -29,6 +30,6 @@ For example, `AutomationIds.ForKey(AutomationIds.ItemSettingsLanguageOption, "sv
 
 `tests/scripts/validate-automation-contract.ps1` checks ownership, declarations, dynamic namespaces, references and retired-ID reuse. The unit suite validates the actual localization resources separately. Every fixed identifier requires exactly one owner. The KYC status screen checks its shared-shell heading text and uses IDs for its title and actions.
 
-Every ID is emitted in every build: fixed IDs with `{x:Static automation:AutomationIds.Name}`, keyed IDs with the `AutomationKey` or `KycFieldKey` converters. The only automation-only metadata is `ControlOnboardingProfileIdentity`, set by `UiAutomation/OnboardingPage.Automation.cs`, which shows the profile's identity state on existing onboarding chrome and never changes account state. The `UiAutomation/**` folder, which also holds the fixed-photo KYC camera, compiles only with `EnableUiAutomation=true`.
+Every ID is emitted in every build: fixed IDs with `{x:Static automation:AutomationIds.Name}`, keyed IDs with the `AutomationKey` or `KycFieldKey` converters. The shared controls in `NeuroAccessMaui/UI/Controls/Kit/` take IDs for their inner parts on properties that end in `AutomationId`, such as `BackAutomationId` on `PageHeader`, and pass them on with `KitAutomation.Forward`. The page that sets such a property owns the ID, and the check counts it like an `AutomationId` attribute. The only automation-only metadata is `ControlOnboardingProfileIdentity`, set by `UiAutomation/OnboardingPage.Automation.cs`, which shows the profile's identity state on existing onboarding chrome and never changes account state. The `UiAutomation/**` folder, which also holds the fixed-photo KYC camera, compiles only with `EnableUiAutomation=true`.
 
 Metadata does not make a scenario pass or substitute for native rendering checks. Android and iOS require actual device verification, especially for composite controls, animated identity cards, hidden focused OTP entry and dynamic contact/chat controls.

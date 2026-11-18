@@ -76,7 +76,8 @@ foreach ($SourceFile in $SourceFiles) {
         try { $Document = [System.Xml.Linq.XDocument]::Parse($Source) }
         catch { $Problems.Add("Invalid XAML: $RelativePath"); continue }
         $Metadata = @($Document.Descendants() | ForEach-Object {
-            $_.Attributes() | Where-Object { $_.Name.LocalName -eq 'AutomationId' }
+            # Shared kit controls take ids for their inner parts on properties such as BackAutomationId.
+            $_.Attributes() | Where-Object { $_.Name.LocalName -ceq 'AutomationId' -or $_.Name.LocalName.EndsWith('AutomationId', [System.StringComparison]::Ordinal) }
         })
         foreach ($Attribute in $Metadata) {
             $Value = $Attribute.Value

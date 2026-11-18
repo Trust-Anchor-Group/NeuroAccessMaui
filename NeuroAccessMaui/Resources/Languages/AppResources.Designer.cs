@@ -3058,6 +3058,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} new.
+        /// </summary>
+        public static string ContactNewEventsCount {
+            get {
+                return ResourceManager.GetString("ContactNewEventsCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This ID has no chat address, so it can't be added as a contact..
         /// </summary>
         public static string ContactNoChatAddress {

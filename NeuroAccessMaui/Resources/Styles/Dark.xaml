@@ -175,4 +175,17 @@
 	<Color x:Key="MarkdownChipWL">#3a3a3d</Color>
 	<!-- Chat bubbles of messages the user sent -->
 	<Color x:Key="ChatBubbleSentWL">#1b3a30</Color>
+	<!-- Tints: a light background with a darker colour on it, for avatars, icon tiles, chips and banners -->
+	<Color x:Key="TintTealbgWL">#17382f</Color>
+	<Color x:Key="TintTealContentWL">#6fdcb1</Color>
+	<Color x:Key="TintBluebgWL">#1c2b42</Color>
+	<Color x:Key="TintBlueContentWL">#9cc3f7</Color>
+	<Color x:Key="TintOrangebgWL">#3b291b</Color>
+	<Color x:Key="TintOrangeContentWL">#f6b37f</Color>
+	<Color x:Key="TintPurplebgWL">#30254a</Color>
+	<Color x:Key="TintPurpleContentWL">#cbb1f2</Color>
+	<Color x:Key="TintGreybgWL">#38393b</Color>
+	<Color x:Key="TintGreyContentWL">#d3d4d6</Color>
+	<Color x:Key="TintRedbgWL">#46222a</Color>
+	<Color x:Key="TintRedContentWL">#ffa3ad</Color>
 </ResourceDictionary>

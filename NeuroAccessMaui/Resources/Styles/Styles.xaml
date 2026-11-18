@@ -18,6 +18,8 @@
 	<!-- Type scale: use these keys for FontSize instead of literal values. -->
 	<s:Double x:Key="FontSize2xs">10</s:Double>
 	<s:Double x:Key="FontSizeXs">12</s:Double>
+	<!-- Times, counts and status chips. -->
+	<s:Double x:Key="FontSizeCaption">13</s:Double>
 	<s:Double x:Key="FontSizeSm">14</s:Double>
 	<s:Double x:Key="FontSizeMd">15</s:Double>
 	<s:Double x:Key="FontSizeLg">16</s:Double>

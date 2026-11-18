@@ -1,13 +1,12 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.UI.Popups.Contacts;
 
 namespace NeuroAccessMaui.UI.Popups.Chats
 {
 	/// <summary>
 	/// What the New button in Chats starts: a chat with one person, or a new group.
 	/// </summary>
-	public sealed class NewChatPopup : ContactSheetPopup
+	public sealed class NewChatPopup : BottomSheetPopup
 	{
 		private const string personIcon = "M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M4 21a8 8 0 0 1 16 0";
 		private const string groupIcon = "M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5";

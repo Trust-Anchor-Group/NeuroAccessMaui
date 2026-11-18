@@ -1,14 +1,13 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Groups;
-using NeuroAccessMaui.UI.Popups.Contacts;
 
 namespace NeuroAccessMaui.UI.Popups.Groups
 {
 	/// <summary>
 	/// The groups the user is in together with a contact, shown from the contact's card. Tapping one picks it.
 	/// </summary>
-	public sealed class SharedGroupsPopup : ContactSheetPopup
+	public sealed class SharedGroupsPopup : BottomSheetPopup
 	{
 		private const string groupIcon = "M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5";
 

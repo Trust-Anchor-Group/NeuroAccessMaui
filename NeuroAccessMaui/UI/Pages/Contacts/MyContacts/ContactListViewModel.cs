@@ -15,7 +15,7 @@ using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.UI.Toasts;
-using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contacts.ContactCard;
 using NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup;
 using NeuroAccessMaui.UI.Pages.Contacts.EditContact;
@@ -104,6 +104,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowsMe))]
 		[NotifyPropertyChangedFor(nameof(ShowsRequests))]
+		[NotifyPropertyChangedFor(nameof(EmptyActionText))]
 		private bool isViewMode;
 
 		/// <summary>
@@ -160,6 +161,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowsMe))]
 		[NotifyPropertyChangedFor(nameof(ShowsRequests))]
+		[NotifyPropertyChangedFor(nameof(EmptyActionText))]
 		private string? searchText;
 
 		/// <summary>
@@ -178,21 +180,25 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			!string.IsNullOrEmpty(ServiceRef.XmppService.BareJid);
 
 		/// <summary>
-		/// If the user has an ID to show from their row.
-		/// </summary>
-		public bool HasMyId => ServiceRef.TagProfile.LegalIdentity is not null;
-
-		/// <summary>
 		/// The user's own photo, on the Me row, if they have chosen one.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasMyPhoto))]
 		private ImageSource? myPhoto;
 
 		/// <summary>
-		/// If the user has a photo of their own.
+		/// The action offered when no contacts show: adding one, in the contacts and when not searching. When picking a
+		/// contact, or when a search finds no one, there is none.
 		/// </summary>
-		public bool HasMyPhoto => this.MyPhoto is not null;
+		public string? EmptyActionText
+		{
+			get
+			{
+				if (!this.IsViewMode || !string.IsNullOrWhiteSpace(this.SearchText))
+					return null;
+
+				return ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)];
+			}
+		}
 
 		/// <summary>
 		/// If the requests show: in the contacts, when there are any, and the filter shows them.
@@ -462,7 +468,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			foreach (char Group in Groups.Keys.OrderBy(Letter => Letter == '#' ? char.MaxValue : Letter))
 			{
 				IEnumerable<ContactInfoModel> Sorted = Groups[Group].OrderBy(Row => Row.FriendlyName, StringComparer.CurrentCultureIgnoreCase);
-				this.FilteredContacts.Add(new GroupedContacts(Group, Sorted));
+				GroupedContacts Contacts = new(Group, Sorted);
+
+				// The contacts under one letter are drawn as one card.
+				ListCard.UpdatePositions(Contacts);
+				this.FilteredContacts.Add(Contacts);
 			}
 
 			this.ShowContactsMissing = this.FilteredContacts.Count == 0 && Key != ContactFilterChip.RequestsKey;
@@ -504,23 +514,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		#region The user's own row
 
 		/// <summary>
-		/// Opens notes to yourself: a chat with your own address, kept on the phone.
-		/// </summary>
-		[RelayCommand]
-		private async Task OpenMyChatAsync()
-		{
-			string BareJid = ServiceRef.XmppService.BareJid;
-			if (string.IsNullOrEmpty(BareJid))
-				return;
-
-			ChatNavigationArgs Args = new(ServiceRef.TagProfile.LegalIdentity?.Id, BareJid, ServiceRef.Localizer[nameof(AppResources.ChatMe)]);
-			await ServiceRef.NavigationService.GoToAsync(nameof(ChatPage), Args, BackMethod.Inherited, BareJid);
-		}
-
-		/// <summary>
 		/// Shows the user's own ID, with the code others scan to add them.
 		/// </summary>
-		[RelayCommand]
 		private async Task ViewMyIdAsync()
 		{
 			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;

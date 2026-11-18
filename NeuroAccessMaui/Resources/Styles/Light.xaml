@@ -121,7 +121,7 @@
 	<Color x:Key="ContentPay">#a84700</Color>
 	<Color x:Key="ContentPrimaryWL">#181f25</Color>
 	<Color x:Key="ContentPrimaryInverted">#f5f6f7</Color>
-	<Color x:Key="ContentSecondaryWL">#9e181f25</Color>
+	<Color x:Key="ContentSecondaryWL">#5d6266</Color>
 	<Color x:Key="ContentWhitefixed">#f5f6f7</Color>
 	<Color x:Key="InputFieldsAccentContentAccessWL">#0a715f</Color>
 	<Color x:Key="InputFieldsAccentContentAssets">#2756a6</Color>
@@ -175,4 +175,17 @@
 	<Color x:Key="MarkdownChipWL">#e8ebed</Color>
 	<!-- Chat bubbles of messages the user sent -->
 	<Color x:Key="ChatBubbleSentWL">#dcebe7</Color>
+	<!-- Tints: a light background with a darker colour on it, for avatars, icon tiles, chips and banners -->
+	<Color x:Key="TintTealbgWL">#d5e6e2</Color>
+	<Color x:Key="TintTealContentWL">#085e50</Color>
+	<Color x:Key="TintBluebgWL">#dce5f1</Color>
+	<Color x:Key="TintBlueContentWL">#24519c</Color>
+	<Color x:Key="TintOrangebgWL">#fbe3d2</Color>
+	<Color x:Key="TintOrangeContentWL">#a84700</Color>
+	<Color x:Key="TintPurplebgWL">#ecdff7</Color>
+	<Color x:Key="TintPurpleContentWL">#722fad</Color>
+	<Color x:Key="TintGreybgWL">#e6e8ea</Color>
+	<Color x:Key="TintGreyContentWL">#444a4f</Color>
+	<Color x:Key="TintRedbgWL">#fbe3e6</Color>
+	<Color x:Key="TintRedContentWL">#a81123</Color>
 </ResourceDictionary>

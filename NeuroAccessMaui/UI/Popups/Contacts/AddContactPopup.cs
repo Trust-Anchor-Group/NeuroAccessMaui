@@ -6,7 +6,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 	/// <summary>
 	/// A sheet with the ways to add a contact: scan their code, show your own code, import a contact file, or type it in.
 	/// </summary>
-	public sealed class AddContactPopup : ContactSheetPopup
+	public sealed class AddContactPopup : BottomSheetPopup
 	{
 		private readonly TaskCompletionSource<AddContactChoice?> result = new();
 

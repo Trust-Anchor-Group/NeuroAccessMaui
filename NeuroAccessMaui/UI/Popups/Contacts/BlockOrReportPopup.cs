@@ -6,7 +6,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 	/// <summary>
 	/// A sheet for blocking someone, or reporting them to the server as well.
 	/// </summary>
-	public sealed class BlockOrReportPopup : ContactSheetPopup
+	public sealed class BlockOrReportPopup : BottomSheetPopup
 	{
 		private const string blockIcon = "M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M5.6 5.6l12.8 12.8";
 		private const string reportIcon = "M5 21V4 M5 4h11l-2 4 2 4H5";

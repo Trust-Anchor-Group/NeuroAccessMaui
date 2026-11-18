@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Name="ThisEmptyState"
+			 x:Class="NeuroAccessMaui.UI.Controls.Kit.EmptyState"
+			 x:DataType="kit:EmptyState"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+	<!-- A dashed outline where the list would be, saying why it is empty and what to do -->
+	<Border Style="{StaticResource ListCardEmptyBorder}"
+			StrokeShape="RoundRectangle 20">
+		<VerticalStackLayout Spacing="8">
+			<kit:Avatar HorizontalOptions="Center"
+						Icon="{Binding Icon, Source={x:Reference ThisEmptyState}}"
+						Size="ExtraLarge"
+						Tint="Grey" />
+
+			<Label HorizontalTextAlignment="Center"
+				   FontFamily="SpaceGroteskSemiBold"
+				   FontSize="{StaticResource FontSizeXl}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding Title, Source={x:Reference ThisEmptyState}}"
+				   TextColor="{DynamicResource ContentPrimaryWL}"
+				   SemanticProperties.HeadingLevel="Level2" />
+
+			<Label HorizontalTextAlignment="Center"
+				   IsVisible="{Binding HasBody, Source={x:Reference ThisEmptyState}}"
+				   FontFamily="HaasGroteskRegular"
+				   FontSize="{StaticResource FontSizeMd}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding Body, Source={x:Reference ThisEmptyState}}"
+				   TextColor="{DynamicResource ContentSecondaryWL}" />
+
+			<controls:TextButton x:Name="ActionButton"
+								 HorizontalOptions="Center"
+								 Margin="0,8,0,0"
+								 IsVisible="{Binding HasAction, Source={x:Reference ThisEmptyState}}"
+								 Command="{Binding ActionCommand, Source={x:Reference ThisEmptyState}}"
+								 Style="{DynamicResource FilledTextButton}"
+								 LabelData="{Binding ActionText, Source={x:Reference ThisEmptyState}}" />
+		</VerticalStackLayout>
+	</Border>
+</ContentView>

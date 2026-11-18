@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-					xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+					xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls">
 
 	<!-- Lists drawn as one card, with thin dividers between the rows (template picker, My Tokens) -->
 	<Style x:Key="ListCardBorder"
@@ -397,6 +398,78 @@
 				Value="1" />
 		<Setter Property="VerticalOptions"
 				Value="Center" />
+	</Style>
+
+	<!-- A line icon from the app's design: drawn as it is on a 24 by 24 grid with a 2 unit stroke and round ends. Set
+		 kit:LineIcon.Size to draw it smaller. Icons are decorative, so screen readers skip them; the control they sit in
+		 carries the spoken name. -->
+	<Style x:Key="KitLineIcon"
+		   ApplyToDerivedTypes="False"
+		   TargetType="Path">
+		<Setter Property="WidthRequest"
+				Value="24" />
+		<Setter Property="HeightRequest"
+				Value="24" />
+		<Setter Property="Aspect"
+				Value="None" />
+		<Setter Property="StrokeThickness"
+				Value="2" />
+		<Setter Property="StrokeLineCap"
+				Value="Round" />
+		<Setter Property="StrokeLineJoin"
+				Value="Round" />
+		<Setter Property="HorizontalOptions"
+				Value="Center" />
+		<Setter Property="VerticalOptions"
+				Value="Center" />
+		<Setter Property="InputTransparent"
+				Value="True" />
+		<Setter Property="AutomationProperties.IsInAccessibleTree"
+				Value="False" />
+	</Style>
+
+	<!-- A count of new things, such as unread messages, in the main colour -->
+	<Style x:Key="KitCountBadge"
+		   ApplyToDerivedTypes="False"
+		   TargetType="controls:Badge">
+		<Setter Property="MinimumWidthRequest"
+				Value="22" />
+		<Setter Property="MinimumHeightRequest"
+				Value="22" />
+		<Setter Property="CornerRadius"
+				Value="11" />
+		<Setter Property="TextMargin"
+				Value="6,1" />
+		<Setter Property="IsIndicator"
+				Value="False" />
+		<Setter Property="StrokeThickness"
+				Value="0" />
+		<Setter Property="InputTransparent"
+				Value="True" />
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+		<Setter Property="FontFamily"
+				Value="HaasGroteskMedium" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeXs}" />
+	</Style>
+
+	<!-- A heading inside a list card, such as the first letter of the names below it -->
+	<Style x:Key="ListRowGroupLabel"
+		   ApplyToDerivedTypes="False"
+		   TargetType="Label">
+		<Setter Property="Padding"
+				Value="16,10,16,2" />
+		<Setter Property="FontFamily"
+				Value="SpaceGroteskBold" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeCaption}" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentSecondaryWL}" />
+		<Setter Property="SemanticProperties.HeadingLevel"
+				Value="Level2" />
 	</Style>
 
 	<!-- A thin line between rows of a card that isn't drawn with list card segments -->

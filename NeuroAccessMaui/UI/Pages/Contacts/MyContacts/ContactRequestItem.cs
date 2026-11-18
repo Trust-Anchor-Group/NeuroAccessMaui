@@ -1,4 +1,6 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.UI.Controls;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 {
@@ -6,8 +8,14 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 	/// A row for someone who wants to add the user, waiting at the top of the contacts list.
 	/// </summary>
 	/// <param name="Request">The request.</param>
-	public sealed class ContactRequestItem(ContactRequest Request)
+	public sealed partial class ContactRequestItem(ContactRequest Request) : ObservableObject, IListCardItem
 	{
+		/// <summary>
+		/// Where the row sits among the requests, which are drawn as one card.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition cardPosition = ListCardPosition.Only;
+
 		/// <summary>
 		/// The request.
 		/// </summary>
@@ -19,21 +27,13 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		public string Name => this.Request.Name;
 
 		/// <summary>
+		/// Their chat address, which also picks the colour of their avatar.
+		/// </summary>
+		public string ChatAddress => this.Request.ChatAddress;
+
+		/// <summary>
 		/// If they shared an ID that the app has checked.
 		/// </summary>
 		public bool IsVerified => this.Request.IsVerified;
-
-		/// <summary>
-		/// The initials on the avatar.
-		/// </summary>
-		public string Initials
-		{
-			get
-			{
-				string[] Words = this.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-				string Result = string.Concat(Words.Take(2).Select(Word => char.ToUpperInvariant(Word[0])));
-				return Result.Length > 0 ? Result : "?";
-			}
-		}
 	}
 }

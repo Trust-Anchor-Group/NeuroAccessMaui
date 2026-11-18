@@ -9,6 +9,7 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contacts.VCard;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Popups.Xmpp.RemoveSubscription;
@@ -24,10 +25,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 	/// <summary>
 	/// Contact Information model, including related notification information.
 	/// </summary>
-	public partial class ContactInfoModel : INotifyPropertyChanged, IUniqueItem
+	public partial class ContactInfoModel : INotifyPropertyChanged, IUniqueItem, IListCardItem
 	{
 		private readonly ContactInfo? contact;
 		private NotificationEvent[] events;
+		private ListCardPosition cardPosition = ListCardPosition.Only;
 
 		private readonly ICommand toggleSubscriptionCommand;
 
@@ -70,26 +72,34 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			this.SearchText = string.Join(' ', new[] { Card.DisplayName, this.Organization ?? string.Empty }
 				.Concat(Parsed.Emails.Select(Email => Email.Value))
 				.Concat(Parsed.Telephones.Select(Phone => Phone.Value)));
-			this.Initials = InitialsOf(Card.DisplayName);
-
-			int Tint = (int)((uint)StringComparer.OrdinalIgnoreCase.GetHashCode(Card.Uid) % (uint)avatarTints.Length);
-			this.AvatarBackground = Color.FromArgb(avatarTints[Tint].Background);
-			this.AvatarText = Color.FromArgb(avatarTints[Tint].Text);
 		}
-
-		private static readonly (string Background, string Text)[] avatarTints =
-		[
-			("#D5E6E2", "#085E50"),
-			("#DCE5F1", "#24519C"),
-			("#FBE3D2", "#A84700"),
-			("#ECDFF7", "#722FAD"),
-			("#E6E8EA", "#444A4F")
-		];
 
 		/// <summary>
 		/// The person's contact card, if the row is a person in the contacts.
 		/// </summary>
 		public Contact? Card { get; }
+
+		/// <summary>
+		/// Where the row sits among the contacts under the same letter, which are drawn as one card.
+		/// </summary>
+		public ListCardPosition CardPosition
+		{
+			get => this.cardPosition;
+			set
+			{
+				if (this.cardPosition == value)
+					return;
+
+				this.cardPosition = value;
+				this.OnPropertyChanged(nameof(this.CardPosition));
+			}
+		}
+
+		/// <summary>
+		/// The stable key the avatar's tint is picked from: the chat address, as in chats and requests, so a person keeps
+		/// their colour everywhere, or else the contact card, identity or name.
+		/// </summary>
+		public string? ColorKey => this.BareJid?.Value ?? this.Card?.Uid ?? this.LegalId?.Value ?? this.FriendlyName;
 
 		/// <summary>
 		/// The person's organization, if any.
@@ -100,21 +110,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// Text a search matches: name, organization, email addresses and phone numbers.
 		/// </summary>
 		public string SearchText { get; } = string.Empty;
-
-		/// <summary>
-		/// The initials on the avatar.
-		/// </summary>
-		public string Initials { get; } = string.Empty;
-
-		/// <summary>
-		/// The avatar's tint.
-		/// </summary>
-		public Color AvatarBackground { get; } = Colors.LightGray;
-
-		/// <summary>
-		/// The colour of the initials on the avatar.
-		/// </summary>
-		public Color AvatarText { get; } = Colors.Black;
 
 		/// <summary>
 		/// The person's photo, if there is one. The avatar shows initials otherwise.
@@ -217,16 +212,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			}
 		}
 
-		/// <summary>
-		/// The initials of a name: the first letters of its first two words.
-		/// </summary>
-		private static string InitialsOf(string Name)
-		{
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-			string Result = string.Concat(Words.Take(2).Select(Word => char.ToUpper(Word[0], System.Globalization.CultureInfo.CurrentCulture)));
-			return Result.Length > 0 ? Result : "?";
-		}
-
 		/// <inheritdoc/>
 		public string UniqueName => this.contact?.ThingNotificationCategoryKey ?? string.Empty;
 
@@ -314,6 +299,20 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// Number of events associated with contact.
 		/// </summary>
 		public int NrEvents => this.events?.Length ?? 0;
+
+		/// <summary>
+		/// What screen readers say for the count of new events, or null when there are none.
+		/// </summary>
+		public string? EventsDescription
+		{
+			get
+			{
+				if (!this.HasEvents)
+					return null;
+
+				return ServiceRef.Localizer[nameof(AppResources.ContactNewEventsCount), this.NrEvents];
+			}
+		}
 
 		/// <summary>
 		/// A color representing the current connection state of the contact.
@@ -554,6 +553,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			this.OnPropertyChanged(nameof(this.Events));
 			this.OnPropertyChanged(nameof(this.HasEvents));
 			this.OnPropertyChanged(nameof(this.NrEvents));
+			this.OnPropertyChanged(nameof(this.EventsDescription));
 		}
 
 		/// <summary>

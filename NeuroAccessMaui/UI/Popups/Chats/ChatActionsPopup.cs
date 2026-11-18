@@ -1,6 +1,5 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.UI.Popups.Contacts;
 
 namespace NeuroAccessMaui.UI.Popups.Chats
 {
@@ -8,7 +7,7 @@ namespace NeuroAccessMaui.UI.Popups.Chats
 	/// What can be done with a chat in the list of chats, shown on a long press: pin or unpin it, mute or unmute it, mark it
 	/// as read, or delete it from this phone.
 	/// </summary>
-	public sealed class ChatActionsPopup : ContactSheetPopup
+	public sealed class ChatActionsPopup : BottomSheetPopup
 	{
 		private const string pinIcon = "M9 4h6l-1 6 3 3H7l3-3-1-6z M12 16v5";
 		private const string muteIcon = "M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8 M3 3l18 18";

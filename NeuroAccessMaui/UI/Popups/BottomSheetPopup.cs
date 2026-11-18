@@ -6,13 +6,13 @@ using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.UI.Controls;
 
-namespace NeuroAccessMaui.UI.Popups.Contacts
+namespace NeuroAccessMaui.UI.Popups
 {
 	/// <summary>
-	/// A sheet that rises from the bottom, for contacts: adding someone, answering a request, blocking or reporting. It has a
+	/// A sheet that rises from the bottom, such as for adding a contact, answering a request or a menu of actions. It has a
 	/// handle, an optional title with a close button, and content that scrolls. Every tappable row is at least 48 high.
 	/// </summary>
-	public abstract class ContactSheetPopup : BasicPopup
+	public abstract class BottomSheetPopup : BasicPopup
 	{
 		private readonly VerticalStackLayout content;
 		private bool closing;
@@ -20,7 +20,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 		/// <summary>
 		/// Creates the sheet.
 		/// </summary>
-		protected ContactSheetPopup()
+		protected BottomSheetPopup()
 		{
 			this.Placement = PopupPlacement.Bottom;
 			this.PopupMargin = new Thickness(0);
@@ -66,7 +66,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 		/// Shows a sheet, sliding up from the bottom.
 		/// </summary>
 		/// <param name="Sheet">The sheet.</param>
-		protected static Task ShowSheetAsync(ContactSheetPopup Sheet)
+		protected static Task ShowSheetAsync(BottomSheetPopup Sheet)
 		{
 			PopupOptions Options = new()
 			{
@@ -123,9 +123,9 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			{
 				Text = Title,
 				FontFamily = "SpaceGroteskBold",
-				FontSize = 24,
 				LineBreakMode = LineBreakMode.WordWrap
 			};
+			TitleLabel.SetDynamicResource(Label.FontSizeProperty, "FontSize4xl");
 			TitleLabel.SetDynamicResource(Label.TextColorProperty, "ContentPrimaryWL");
 			SemanticProperties.SetHeadingLevel(TitleLabel, SemanticHeadingLevel.Level1);
 
@@ -137,7 +137,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			};
 
 			if (!string.IsNullOrEmpty(Subtitle))
-				Texts.Add(CreateText(Subtitle, 15, true));
+				Texts.Add(CreateText(Subtitle, "FontSizeMd", true));
 
 			Grid Header = new()
 			{
@@ -206,7 +206,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			};
 			Tile.SetDynamicResource(VisualElement.BackgroundColorProperty, Danger ? "TnPDangerbgWL" : "TnPSuccessbgWL");
 
-			Label TitleLabel = CreateText(Title, 16, false);
+			Label TitleLabel = CreateText(Title, "FontSizeLg", false);
 			TitleLabel.FontFamily = "HaasGroteskMedium";
 			if (Danger)
 				TitleLabel.SetDynamicResource(Label.TextColorProperty, "TnPDangerContentWL");
@@ -219,7 +219,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			};
 
 			if (!string.IsNullOrEmpty(Subtitle))
-				Texts.Add(CreateText(Subtitle, 14, true));
+				Texts.Add(CreateText(Subtitle, "FontSizeSm", true));
 
 			Grid Row = new()
 			{
@@ -287,21 +287,37 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 		}
 
 		/// <summary>
-		/// A label, in the primary or secondary text colour.
+		/// A label, in the primary or quiet text colour.
 		/// </summary>
 		/// <param name="Text">The text.</param>
 		/// <param name="Size">The font size.</param>
-		/// <param name="Secondary">If the text is in the secondary colour.</param>
+		/// <param name="Secondary">If the text is in the quiet colour.</param>
 		/// <returns>The label.</returns>
+		/// <remarks>Prefer the overload that takes a type scale key.</remarks>
 		protected static Label CreateText(string Text, double Size, bool Secondary)
+		{
+			Label Label = CreateText(Text, "FontSizeMd", Secondary);
+			Label.FontSize = Size;
+
+			return Label;
+		}
+
+		/// <summary>
+		/// A label, in the primary or quiet text colour, sized from the type scale.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		/// <param name="SizeKey">The type scale key of the font size, such as <c>FontSizeSm</c>.</param>
+		/// <param name="Secondary">If the text is in the quiet colour.</param>
+		/// <returns>The label.</returns>
+		protected static Label CreateText(string Text, string SizeKey, bool Secondary)
 		{
 			Label Label = new()
 			{
 				Text = Text,
 				FontFamily = "HaasGroteskRegular",
-				FontSize = Size,
 				LineBreakMode = LineBreakMode.WordWrap
 			};
+			Label.SetDynamicResource(Label.FontSizeProperty, SizeKey);
 			Label.SetDynamicResource(Label.TextColorProperty, Secondary ? "ContentSecondaryWL" : "ContentPrimaryWL");
 
 			return Label;

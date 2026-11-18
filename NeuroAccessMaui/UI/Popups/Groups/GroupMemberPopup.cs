@@ -1,6 +1,5 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.UI.Popups.Contacts;
 
 namespace NeuroAccessMaui.UI.Popups.Groups
 {
@@ -8,7 +7,7 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 	/// What can be done with a member of a group, shown when the member is tapped on the group page: message them, view
 	/// their contact, make them an admin, or remove them from the group.
 	/// </summary>
-	public sealed class GroupMemberPopup : ContactSheetPopup
+	public sealed class GroupMemberPopup : BottomSheetPopup
 	{
 		private const string messageIcon = "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z";
 		private const string contactIcon = "M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M4 21a8 8 0 0 1 16 0";

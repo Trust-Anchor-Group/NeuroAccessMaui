@@ -618,6 +618,38 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ButtonContactsListChat = "button_contacts_list_chat";
 
+    /// <summary>Identifies adding a contact from the contacts header.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string ButtonContactsListAdd = "button_contacts_list_add";
+
+    /// <summary>Identifies the contacts menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string ButtonContactsListMenu = "button_contacts_list_menu";
+
+    /// <summary>Identifies searching the contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string InputContactsListSearch = "input_contacts_list_search";
+
+    /// <summary>Identifies scanning a code when picking a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string ButtonContactsListScan = "button_contacts_list_scan";
+
+    /// <summary>Identifies picking no one in particular.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string ButtonContactsListAnonymous = "button_contacts_list_anonymous";
+
+    /// <summary>Identifies the user's own row at the top of the contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string ItemContactsListMe = "item_contacts_list_me";
+
+    /// <summary>Namespaces contact request rows by the requester's chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string ItemContactsListRequest = "item_contacts_list_request";
+
+    /// <summary>Identifies adding a contact when the contacts list is empty.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string ButtonContactsListEmptyAdd = "button_contacts_list_emptyadd";
+
     /// <summary>Identifies the chat page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string ScreenContactsChat = "screen_contacts_chat";
@@ -689,6 +721,7 @@ public static class AutomationIds
         ItemContactsListContact,
         ButtonContactsListDetails,
         ButtonContactsListChat,
+        ItemContactsListRequest,
         LabelContactsChatPeer,
         ItemContactsChatSent,
         ItemContactsChatReceived,

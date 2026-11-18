@@ -44,7 +44,7 @@
 		<controls:TaskView Task="{Binding RecentTokensTask}">
 			<controls:TaskView.RunningView>
 				<ActivityIndicator IsRunning="True"
-								   Color="{DynamicResource PrimaryWL}"
+								   Color="{DynamicResource ContentPrimaryWL}"
 								   HorizontalOptions="Center"
 								   Margin="0,16" />
 			</controls:TaskView.RunningView>
