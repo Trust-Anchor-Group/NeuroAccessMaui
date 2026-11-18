@@ -1,4 +1,3 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
@@ -25,7 +24,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 		/// The name others see.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(Initials))]
+		[NotifyPropertyChangedFor(nameof(FallbackInitials))]
 		private string name = string.Empty;
 
 		/// <summary>
@@ -66,22 +65,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 			Attachment.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false) ?? false;
 
 		/// <summary>
-		/// The letters shown when there is no photo.
+		/// What the avatar shows while the name is empty: "Me". Otherwise null, and the avatar shows the name's initials.
 		/// </summary>
-		public string Initials
-		{
-			get
-			{
-				string[] Words = this.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-				return Words.Length switch
-				{
-					0 => ServiceRef.Localizer[nameof(AppResources.ChatMe)],
-					1 => Words[0][..1].ToUpper(CultureInfo.CurrentCulture),
-					_ => (Words[0][..1] + Words[^1][..1]).ToUpper(CultureInfo.CurrentCulture)
-				};
-			}
-		}
+		public string? FallbackInitials => string.IsNullOrWhiteSpace(this.Name) ? ServiceRef.Localizer[nameof(AppResources.ChatMe)].Value : null;
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()

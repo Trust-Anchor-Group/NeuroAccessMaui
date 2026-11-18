@@ -2410,15 +2410,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contact.
-        /// </summary>
-        public static string ContactCardTitle {
-            get {
-                return ResourceManager.GetString("ContactCardTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Chat address.
         /// </summary>
         public static string ContactChatAddress {
@@ -2451,15 +2442,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContactCopied {
             get {
                 return ResourceManager.GetString("ContactCopied", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Contact details.
-        /// </summary>
-        public static string ContactDetailsHeader {
-            get {
-                return ResourceManager.GetString("ContactDetailsHeader", resourceCulture);
             }
         }
         
@@ -3315,15 +3297,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContactRequestWantsToAddYou {
             get {
                 return ResourceManager.GetString("ContactRequestWantsToAddYou", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Review.
-        /// </summary>
-        public static string ContactReview {
-            get {
-                return ResourceManager.GetString("ContactReview", resourceCulture);
             }
         }
         
@@ -20484,6 +20457,42 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ConnectionBarConnectedAgain {
             get {
                 return ResourceManager.GetString("ConnectionBarConnectedAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expanded.
+        /// </summary>
+        public static string Expanded {
+            get {
+                return ResourceManager.GetString("Expanded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Collapsed.
+        /// </summary>
+        public static string Collapsed {
+            get {
+                return ResourceManager.GetString("Collapsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy chat address.
+        /// </summary>
+        public static string ContactCopyChatAddress {
+            get {
+                return ResourceManager.GetString("ContactCopyChatAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy ID number.
+        /// </summary>
+        public static string ContactCopyIdNumber {
+            get {
+                return ResourceManager.GetString("ContactCopyIdNumber", resourceCulture);
             }
         }
     }

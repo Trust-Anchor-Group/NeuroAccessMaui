@@ -7,29 +7,12 @@
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.EditContact"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls">
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsEdit}">
 
 	<VisualElement.Resources>
-		<Style x:Key="FieldIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-		</Style>
-
 		<Style x:Key="FieldLabel"
 			   TargetType="Label">
 			<Setter Property="Margin"
@@ -37,7 +20,21 @@
 			<Setter Property="FontFamily"
 					Value="HaasGroteskMedium" />
 			<Setter Property="FontSize"
-					Value="14" />
+					Value="{StaticResource FontSizeSm}" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentSecondaryWL}" />
+		</Style>
+
+		<Style x:Key="FieldHint"
+			   TargetType="Label">
+			<Setter Property="Margin"
+					Value="4,6,0,0" />
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeSm}" />
+			<Setter Property="LineBreakMode"
+					Value="WordWrap" />
 			<Setter Property="TextColor"
 					Value="{DynamicResource ContentSecondaryWL}" />
 		</Style>
@@ -54,8 +51,9 @@
 					Value="{DynamicResource SurfaceDividerWL}" />
 			<Setter Property="BackgroundColor"
 					Value="{DynamicResource SurfaceElevation1WL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 14" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+			</Setter>
 		</Style>
 
 		<Style x:Key="FieldEntry"
@@ -65,7 +63,7 @@
 			<Setter Property="FontFamily"
 					Value="HaasGroteskRegular" />
 			<Setter Property="FontSize"
-					Value="16" />
+					Value="{StaticResource FontSizeLg}" />
 			<Setter Property="BackgroundColor"
 					Value="Transparent" />
 			<Setter Property="TextColor"
@@ -73,60 +71,36 @@
 			<Setter Property="PlaceholderColor"
 					Value="{DynamicResource ContentSecondaryWL}" />
 		</Style>
+
+		<!-- Add a phone number or an email address: a plus and the words, in the teal text colour -->
+		<Style x:Key="AddLabel"
+			   TargetType="Label">
+			<Setter Property="VerticalOptions"
+					Value="Center" />
+			<Setter Property="FontFamily"
+					Value="HaasGroteskMedium" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeMd}" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentAccessWL}" />
+		</Style>
 	</VisualElement.Resources>
 
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Header: back, title and save -->
-		<Grid Grid.Row="0"
-			  ColumnDefinitions="48,*,Auto"
-			  Padding="16,12,16,8"
-			  ColumnSpacing="8">
-			<controls:TemplatedButton Grid.Column="0"
-									  Command="{Binding GoBackCommand}"
-									  SemanticProperties.Description="{l:Localize Back}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
-					  InputTransparent="True">
-					<Path Data="M15 18l-6-6 6-6"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource FieldIcon}" />
-				</Grid>
-			</controls:TemplatedButton>
-			<Label Grid.Column="1"
-				   VerticalOptions="Center"
-				   HorizontalTextAlignment="Center"
-				   FontFamily="SpaceGroteskBold"
-				   FontSize="22"
-				   LineBreakMode="TailTruncation"
-				   Text="{Binding Title}"
-				   TextColor="{DynamicResource ContentPrimaryWL}"
-				   SemanticProperties.HeadingLevel="Level1" />
-			<controls:TemplatedButton Grid.Column="2"
-									  Command="{Binding SaveCommand}"
-									  SemanticProperties.Description="{l:Localize ContactSave}">
-				<controls:TemplatedButton.Triggers>
-					<Trigger Property="IsEnabled" TargetType="controls:TemplatedButton" Value="False">
-						<Setter Property="Opacity" Value="0.4" />
-					</Trigger>
-				</controls:TemplatedButton.Triggers>
-				<Border Padding="16,0"
-						MinimumHeightRequest="48"
-						MinimumWidthRequest="48"
-						InputTransparent="True"
-						StrokeThickness="0"
-						BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-						StrokeShape="RoundRectangle 24">
-					<Label VerticalOptions="Center"
-						   HorizontalTextAlignment="Center"
-						   FontFamily="HaasGroteskMedium"
-						   FontSize="16"
-						   Text="{l:Localize ContactSave}"
-						   TextColor="White" />
-				</Border>
-			</controls:TemplatedButton>
-		</Grid>
+		<!-- Back, the title, and Save -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsEditBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{Binding Title}">
+			<kit:PageHeader.TrailingContent>
+				<controls:TextButton Command="{Binding SaveCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonContactsEditSave}"
+									 LabelData="{l:Localize ContactSave}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
 		<ScrollView Grid.Row="1">
 			<VerticalStackLayout Padding="16,8,16,32"
@@ -138,18 +112,15 @@
 						   Style="{StaticResource FieldLabel}" />
 					<Border Style="{StaticResource FieldFrame}">
 						<Entry Keyboard="Email"
-							   Text="{Binding ChatAddress}"
 							   Placeholder="name@example.com"
+							   Text="{Binding ChatAddress}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditChataddress}"
 							   SemanticProperties.Description="{l:Localize ContactChatAddress}"
 							   SemanticProperties.Hint="{l:Localize ContactChatAddressHint}" />
 					</Border>
-					<Label Margin="4,6,0,0"
-						   Text="{l:Localize ContactChatAddressHint}"
-						   FontFamily="HaasGroteskRegular"
-						   FontSize="14"
-						   LineBreakMode="WordWrap"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
+					<Label Text="{l:Localize ContactChatAddressHint}"
+						   Style="{StaticResource FieldHint}" />
 				</VerticalStackLayout>
 
 				<!-- Name -->
@@ -160,6 +131,7 @@
 						<Entry Keyboard="Text"
 							   Text="{Binding FullName}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditName}"
 							   SemanticProperties.Description="{l:Localize Name}" />
 					</Border>
 				</VerticalStackLayout>
@@ -172,26 +144,24 @@
 										 Spacing="8">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="viewmodel:ContactValueItem">
-								<Grid ColumnDefinitions="*,48"
+								<Grid ColumnDefinitions="*,Auto"
 									  ColumnSpacing="4">
 									<Border Style="{StaticResource FieldFrame}">
 										<Entry Keyboard="Telephone"
 											   Text="{Binding Text}"
 											   Style="{StaticResource FieldEntry}"
+											   AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputContactsEditPhone}}}"
 											   SemanticProperties.Description="{l:Localize PhoneNr}" />
 									</Border>
 									<controls:TemplatedButton Grid.Column="1"
 															  VerticalOptions="Center"
 															  Command="{Binding RemovePhoneCommand, Source={RelativeSource AncestorType={x:Type viewmodel:EditContactViewModel}}, x:DataType=viewmodel:EditContactViewModel}"
 															  CommandParameter="{Binding .}"
+															  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContactsEditRemovephone}}}"
 															  SemanticProperties.Description="{l:Localize ContactRemovePhone}">
-										<Grid WidthRequest="48"
-											  HeightRequest="48"
-											  InputTransparent="True">
-											<Path Data="M17 7L7 17M7 7l10 10"
-												  Stroke="{DynamicResource ContentSecondaryWL}"
-												  Style="{StaticResource FieldIcon}" />
-										</Grid>
+										<Path Style="{StaticResource KitLineIcon}"
+											  Data="M17 7L7 17M7 7l10 10"
+											  Stroke="{DynamicResource ContentSecondaryWL}" />
 									</controls:TemplatedButton>
 								</Grid>
 							</DataTemplate>
@@ -199,18 +169,17 @@
 					</VerticalStackLayout>
 					<controls:TemplatedButton HorizontalOptions="Start"
 											  Command="{Binding AddPhoneCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsEditAddphone}"
 											  SemanticProperties.Description="{l:Localize ContactAddPhone}">
-						<HorizontalStackLayout MinimumHeightRequest="48"
+						<HorizontalStackLayout Padding="4,0"
 											   Spacing="8"
+											   MinimumHeightRequest="48"
 											   InputTransparent="True">
-							<Path Data="M12 5v14M5 12h14"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource FieldIcon}" />
-							<Label VerticalOptions="Center"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="15"
-								   Text="{l:Localize ContactAddPhone}"
-								   TextColor="{DynamicResource ContentAccessWL}" />
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="M12 5v14M5 12h14"
+								  Stroke="{DynamicResource ContentAccessWL}" />
+							<Label Text="{l:Localize ContactAddPhone}"
+								   Style="{StaticResource AddLabel}" />
 						</HorizontalStackLayout>
 					</controls:TemplatedButton>
 				</VerticalStackLayout>
@@ -223,26 +192,24 @@
 										 Spacing="8">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="viewmodel:ContactValueItem">
-								<Grid ColumnDefinitions="*,48"
+								<Grid ColumnDefinitions="*,Auto"
 									  ColumnSpacing="4">
 									<Border Style="{StaticResource FieldFrame}">
 										<Entry Keyboard="Email"
 											   Text="{Binding Text}"
 											   Style="{StaticResource FieldEntry}"
+											   AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputContactsEditEmail}}}"
 											   SemanticProperties.Description="{l:Localize ContactEmail}" />
 									</Border>
 									<controls:TemplatedButton Grid.Column="1"
 															  VerticalOptions="Center"
 															  Command="{Binding RemoveEmailCommand, Source={RelativeSource AncestorType={x:Type viewmodel:EditContactViewModel}}, x:DataType=viewmodel:EditContactViewModel}"
 															  CommandParameter="{Binding .}"
+															  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContactsEditRemoveemail}}}"
 															  SemanticProperties.Description="{l:Localize ContactRemoveEmail}">
-										<Grid WidthRequest="48"
-											  HeightRequest="48"
-											  InputTransparent="True">
-											<Path Data="M17 7L7 17M7 7l10 10"
-												  Stroke="{DynamicResource ContentSecondaryWL}"
-												  Style="{StaticResource FieldIcon}" />
-										</Grid>
+										<Path Style="{StaticResource KitLineIcon}"
+											  Data="M17 7L7 17M7 7l10 10"
+											  Stroke="{DynamicResource ContentSecondaryWL}" />
 									</controls:TemplatedButton>
 								</Grid>
 							</DataTemplate>
@@ -250,18 +217,17 @@
 					</VerticalStackLayout>
 					<controls:TemplatedButton HorizontalOptions="Start"
 											  Command="{Binding AddEmailCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsEditAddemail}"
 											  SemanticProperties.Description="{l:Localize ContactAddEmail}">
-						<HorizontalStackLayout MinimumHeightRequest="48"
+						<HorizontalStackLayout Padding="4,0"
 											   Spacing="8"
+											   MinimumHeightRequest="48"
 											   InputTransparent="True">
-							<Path Data="M12 5v14M5 12h14"
-								  Stroke="{DynamicResource ContentAccessWL}"
-								  Style="{StaticResource FieldIcon}" />
-							<Label VerticalOptions="Center"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="15"
-								   Text="{l:Localize ContactAddEmail}"
-								   TextColor="{DynamicResource ContentAccessWL}" />
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="M12 5v14M5 12h14"
+								  Stroke="{DynamicResource ContentAccessWL}" />
+							<Label Text="{l:Localize ContactAddEmail}"
+								   Style="{StaticResource AddLabel}" />
 						</HorizontalStackLayout>
 					</controls:TemplatedButton>
 				</VerticalStackLayout>
@@ -275,6 +241,7 @@
 							   Placeholder="{l:Localize ContactStreet}"
 							   Text="{Binding Street}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditStreet}"
 							   SemanticProperties.Description="{l:Localize ContactStreet}" />
 					</Border>
 					<Grid ColumnDefinitions="2*,3*"
@@ -285,6 +252,7 @@
 								   Placeholder="{l:Localize ContactPostalCode}"
 								   Text="{Binding PostalCode}"
 								   Style="{StaticResource FieldEntry}"
+								   AutomationId="{x:Static automation:AutomationIds.InputContactsEditPostalcode}"
 								   SemanticProperties.Description="{l:Localize ContactPostalCode}" />
 						</Border>
 						<Border Grid.Column="1"
@@ -293,6 +261,7 @@
 								   Placeholder="{l:Localize City}"
 								   Text="{Binding City}"
 								   Style="{StaticResource FieldEntry}"
+								   AutomationId="{x:Static automation:AutomationIds.InputContactsEditCity}"
 								   SemanticProperties.Description="{l:Localize City}" />
 						</Border>
 					</Grid>
@@ -301,6 +270,7 @@
 							   Placeholder="{l:Localize Country}"
 							   Text="{Binding Country}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditCountry}"
 							   SemanticProperties.Description="{l:Localize Country}" />
 					</Border>
 				</VerticalStackLayout>
@@ -313,6 +283,7 @@
 						<Entry Keyboard="Text"
 							   Text="{Binding Organization}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditOrganization}"
 							   SemanticProperties.Description="{l:Localize ContactOrganization}" />
 					</Border>
 				</VerticalStackLayout>
@@ -323,6 +294,7 @@
 						<Entry Keyboard="Text"
 							   Text="{Binding Role}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditRole}"
 							   SemanticProperties.Description="{l:Localize Role}" />
 					</Border>
 				</VerticalStackLayout>
@@ -336,6 +308,7 @@
 							   Placeholder="{l:Localize ContactBirthdayFormat}"
 							   Text="{Binding Birthday}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditBirthday}"
 							   SemanticProperties.Description="{l:Localize ContactBirthday}" />
 					</Border>
 				</VerticalStackLayout>
@@ -348,14 +321,11 @@
 						<Entry Keyboard="Text"
 							   Text="{Binding Labels}"
 							   Style="{StaticResource FieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputContactsEditLabels}"
 							   SemanticProperties.Description="{l:Localize ContactLabels}" />
 					</Border>
-					<Label Margin="4,6,0,0"
-						   FontFamily="HaasGroteskRegular"
-						   FontSize="14"
-						   LineBreakMode="WordWrap"
-						   Text="{l:Localize ContactLabelsHint}"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
+					<Label Text="{l:Localize ContactLabelsHint}"
+						   Style="{StaticResource FieldHint}" />
 				</VerticalStackLayout>
 
 				<!-- Notes -->
@@ -366,9 +336,10 @@
 							Style="{StaticResource FieldFrame}">
 						<Editor MinimumHeightRequest="96"
 								AutoSize="TextChanges"
+								AutomationId="{x:Static automation:AutomationIds.InputContactsEditNotes}"
 								BackgroundColor="Transparent"
 								FontFamily="HaasGroteskRegular"
-								FontSize="16"
+								FontSize="{StaticResource FontSizeLg}"
 								Keyboard="Text"
 								Text="{Binding Notes}"
 								TextColor="{DynamicResource ContentPrimaryWL}"

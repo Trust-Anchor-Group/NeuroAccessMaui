@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Automation;
 
 namespace NeuroAccessMaui.UI.Popups.Contacts
 {
@@ -19,17 +20,27 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 		/// <param name="Name">The person's name.</param>
 		public BlockOrReportPopup(string Name)
 		{
+			this.AutomationId = AutomationIds.PopupContactsBlock;
+
 			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.ContactBlockOrReportTitle), Name], null));
 
-			this.Add(CreateCard(
-				this.CreateChoice(blockIcon, ServiceRef.Localizer[nameof(AppResources.ContactBlockName), Name],
-					ServiceRef.Localizer[nameof(AppResources.ContactBlockHint)], BlockChoice.Block),
-				this.CreateChoice(reportIcon, ServiceRef.Localizer[nameof(AppResources.ContactReportSpam)],
-					ServiceRef.Localizer[nameof(AppResources.ContactReportHint)], BlockChoice.ReportSpam),
-				this.CreateChoice(reportIcon, ServiceRef.Localizer[nameof(AppResources.ContactReportAbuse)],
-					ServiceRef.Localizer[nameof(AppResources.ContactReportHint)], BlockChoice.ReportAbuse),
-				this.CreateChoice(reportIcon, ServiceRef.Localizer[nameof(AppResources.ContactReportOther)],
-					ServiceRef.Localizer[nameof(AppResources.ContactReportHint)], BlockChoice.ReportOther)));
+			View Block = this.CreateChoice(blockIcon, ServiceRef.Localizer[nameof(AppResources.ContactBlockName), Name],
+				ServiceRef.Localizer[nameof(AppResources.ContactBlockHint)], BlockChoice.Block);
+			Block.AutomationId = AutomationIds.ButtonContactsBlockBlock;
+
+			View Spam = this.CreateChoice(reportIcon, ServiceRef.Localizer[nameof(AppResources.ContactReportSpam)],
+				ServiceRef.Localizer[nameof(AppResources.ContactReportHint)], BlockChoice.ReportSpam);
+			Spam.AutomationId = AutomationIds.ButtonContactsBlockSpam;
+
+			View Abuse = this.CreateChoice(reportIcon, ServiceRef.Localizer[nameof(AppResources.ContactReportAbuse)],
+				ServiceRef.Localizer[nameof(AppResources.ContactReportHint)], BlockChoice.ReportAbuse);
+			Abuse.AutomationId = AutomationIds.ButtonContactsBlockAbuse;
+
+			View Other = this.CreateChoice(reportIcon, ServiceRef.Localizer[nameof(AppResources.ContactReportOther)],
+				ServiceRef.Localizer[nameof(AppResources.ContactReportHint)], BlockChoice.ReportOther);
+			Other.AutomationId = AutomationIds.ButtonContactsBlockOther;
+
+			this.Add(CreateCard(Block, Spam, Abuse, Other));
 		}
 
 		/// <summary>

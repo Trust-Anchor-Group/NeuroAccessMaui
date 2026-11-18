@@ -13,6 +13,7 @@ using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Contacts.EditContact;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
@@ -69,22 +70,17 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 		public bool HasSubtitle => !string.IsNullOrEmpty(this.Subtitle);
 
 		/// <summary>
-		/// Initials on the avatar, when the contact has no photo.
+		/// The stable key the avatar's tint is picked from: the chat address, as in the contacts list and chats, so a person
+		/// keeps the same colour everywhere.
 		/// </summary>
 		[ObservableProperty]
-		private string initials = string.Empty;
+		private string colorKey = string.Empty;
 
 		/// <summary>
 		/// The contact's photo, if their card has one.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasPhoto))]
 		private ImageSource? photo;
-
-		/// <summary>
-		/// If the contact has a photo.
-		/// </summary>
-		public bool HasPhoto => this.Photo is not null;
 
 		/// <summary>
 		/// If the app has checked the contact's ID.
@@ -112,10 +108,16 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 		public bool HasPresence => !string.IsNullOrEmpty(this.PresenceText);
 
 		/// <summary>
-		/// The colour of the online status dot.
+		/// The colour of the online status dot on the avatar.
 		/// </summary>
 		[ObservableProperty]
-		private Color presenceColor = Colors.Transparent;
+		private Color? presenceColor;
+
+		/// <summary>
+		/// The tint of the chip that says the contact's online status: teal when online, orange when away, red when busy.
+		/// </summary>
+		[ObservableProperty]
+		private Tint presenceTint = Tint.Teal;
 
 		/// <summary>
 		/// Labels the user has given the contact.
@@ -175,13 +177,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 		/// A note under the switch for seeing the contact online, such as that the request waits for them.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasSeeOnlineHint))]
 		private string seeOnlineHint = string.Empty;
-
-		/// <summary>
-		/// If there is a note under the switch for seeing the contact online.
-		/// </summary>
-		public bool HasSeeOnlineHint => !string.IsNullOrEmpty(this.SeeOnlineHint);
 
 		/// <summary>
 		/// If the contact sees when the user is online.
@@ -205,19 +201,21 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 		/// A note under the switch for letting the contact see the user online, when it can't be turned on.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasLetSeeOnlineHint))]
 		private string letSeeOnlineHint = string.Empty;
-
-		/// <summary>
-		/// If there is a note under the switch for letting the contact see the user online.
-		/// </summary>
-		public bool HasLetSeeOnlineHint => !string.IsNullOrEmpty(this.LetSeeOnlineHint);
 
 		/// <summary>
 		/// If the technical details show.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(TechnicalStateText))]
 		private bool isTechnicalExpanded;
+
+		/// <summary>
+		/// If the technical details show, as screen readers say it: expanded or collapsed.
+		/// </summary>
+		public string TechnicalStateText => this.IsTechnicalExpanded ?
+			ServiceRef.Localizer[nameof(AppResources.Expanded)] :
+			ServiceRef.Localizer[nameof(AppResources.Collapsed)];
 
 		/// <summary>
 		/// The contact's chat address, shown only in the technical details.
@@ -388,7 +386,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 				LegalIdentity? Identity = Contact.LegalIdentity;
 
 				this.Name = Contact.DisplayName;
-				this.Initials = InitialsOf(Contact.DisplayName);
+				this.ColorKey = ColorKeyOf(Contact);
 				this.IsVerified = Contact.IsVerified;
 				this.IsBlocked = Contact.IsBlocked;
 				this.CanChat = Contact.CanChat;
@@ -463,17 +461,20 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 						case Availability.Chat:
 							this.PresenceText = ServiceRef.Localizer[nameof(AppResources.ChatOnline)];
 							this.PresenceColor = AppColors.TnPSuccessFigure;
+							this.PresenceTint = Tint.Teal;
 							break;
 
 						case Availability.Away:
 						case Availability.ExtendedAway:
 							this.PresenceText = ServiceRef.Localizer[nameof(AppResources.ContactAway)];
 							this.PresenceColor = AppColors.TnPWarningContent;
+							this.PresenceTint = Tint.Orange;
 							break;
 
 						case Availability.DoNotDisturb:
 							this.PresenceText = ServiceRef.Localizer[nameof(AppResources.ContactBusy)];
 							this.PresenceColor = AppColors.TnPDangerContent;
+							this.PresenceTint = Tint.Red;
 							break;
 
 						default:
@@ -605,19 +606,21 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 		}
 
 		/// <summary>
-		/// The initials of a name: the first letters of its first two words.
+		/// The key the avatar's tint is picked from, in the same order as on the contacts list: the chat address, the card's
+		/// unique ID, the ID number, and last the name.
 		/// </summary>
-		private static string InitialsOf(string Name)
+		private static string ColorKeyOf(Contact Contact)
 		{
-			StringBuilder Result = new();
+			if (!string.IsNullOrEmpty(Contact.ChatAddress?.Value))
+				return Contact.ChatAddress.Value;
 
-			foreach (string Word in Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2))
-			{
-				if (char.IsLetterOrDigit(Word[0]))
-					Result.Append(char.ToUpper(Word[0], CultureInfo.CurrentCulture));
-			}
+			if (!string.IsNullOrEmpty(Contact.Uid))
+				return Contact.Uid;
 
-			return Result.Length > 0 ? Result.ToString() : "?";
+			if (!string.IsNullOrEmpty(Contact.LegalId?.Value))
+				return Contact.LegalId.Value;
+
+			return Contact.DisplayName;
 		}
 
 		private static ImageSource? PhotoOf(VCard Card)

@@ -474,9 +474,6 @@
   <data name="ContactBusy" xml:space="preserve">
     <value>Ocupado</value>
   </data>
-  <data name="ContactCardTitle" xml:space="preserve">
-    <value>Contacto</value>
-  </data>
   <data name="ContactChatAddress" xml:space="preserve">
     <value>Dirección de chat</value>
   </data>
@@ -488,9 +485,6 @@
   </data>
   <data name="ContactCopied" xml:space="preserve">
     <value>Copiado</value>
-  </data>
-  <data name="ContactDetailsHeader" xml:space="preserve">
-    <value>Datos de contacto</value>
   </data>
   <data name="ContactDiscard" xml:space="preserve">
     <value>Descartar</value>
@@ -776,9 +770,6 @@
   </data>
   <data name="ContactRequestWantsToAddYou" xml:space="preserve">
     <value>{0} quiere añadirte</value>
-  </data>
-  <data name="ContactReview" xml:space="preserve">
-    <value>Revisar</value>
   </data>
   <data name="ContactSave" xml:space="preserve">
     <value>Guardar</value>
@@ -6925,5 +6916,17 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ConnectionBarConnectedAgain" xml:space="preserve">
     <value>Conectado de nuevo</value>
+  </data>
+  <data name="Expanded" xml:space="preserve">
+    <value>Expandido</value>
+  </data>
+  <data name="Collapsed" xml:space="preserve">
+    <value>Contraído</value>
+  </data>
+  <data name="ContactCopyChatAddress" xml:space="preserve">
+    <value>Copiar dirección de chat</value>
+  </data>
+  <data name="ContactCopyIdNumber" xml:space="preserve">
+    <value>Copiar número de ID</value>
   </data>
 </root>

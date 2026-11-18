@@ -6,264 +6,149 @@
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.Export"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.Export">
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsExport}">
 
 	<VisualElement.Resources>
-		<Style x:Key="ExportIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-		</Style>
-
-		<!-- A contact: chosen or not, with its name, and if it is blocked -->
+		<!-- A contact: a tick, the avatar, the name, and if it is blocked. The whole row chooses it or leaves it out. -->
 		<DataTemplate x:Key="ContactTemplate"
 					  x:DataType="viewmodel:ExportContactItem">
-			<Grid Padding="16,0">
-				<controls:TemplatedButton Command="{Binding ToggleCommand}"
-										  SemanticProperties.Description="{Binding AccessibleText}">
-					<Grid ColumnDefinitions="48,40,*"
-						  Padding="0,8,12,8"
-						  MinimumHeightRequest="64"
-						  ColumnSpacing="10"
-						  InputTransparent="True"
-						  BackgroundColor="{DynamicResource SurfaceElevation1WL}">
-						<Border Grid.Column="0"
-								HorizontalOptions="Center"
-								VerticalOptions="Center"
-								WidthRequest="24"
+			<kit:ListRow Margin="16,0"
+						 Command="{Binding ToggleCommand}"
+						 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsExportContact}}}"
+						 CardPosition="{Binding CardPosition}"
+						 DividerInset="104"
+						 Subtitle="{Binding BlockedText}"
+						 Title="{Binding Name}"
+						 TrailingDescription="{Binding SelectionText}">
+				<kit:ListRow.Leading>
+					<HorizontalStackLayout Spacing="12">
+						<Border VerticalOptions="Center"
 								HeightRequest="24"
+								WidthRequest="24"
 								StrokeThickness="2"
-								Stroke="{DynamicResource SurfaceDividerWL}"
-								BackgroundColor="Transparent"
-								StrokeShape="RoundRectangle 6">
+								Stroke="{DynamicResource InputFieldsSurfaceStrokeInactive}">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource SmallCornerRadius}" />
+							</Border.StrokeShape>
 							<Border.Triggers>
 								<DataTrigger Binding="{Binding IsSelected}"
 											 TargetType="Border"
 											 Value="True">
-									<Setter Property="Stroke"
-											Value="{DynamicResource ButtonAccessPrimarybgWL}" />
-									<Setter Property="BackgroundColor"
-											Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+									<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+									<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
 								</DataTrigger>
 							</Border.Triggers>
-							<Path Data="M5 12l4.5 4.5L19 7"
-								  IsVisible="{Binding IsSelected}"
-								  Stroke="White"
-								  StrokeThickness="2.4"
-								  Style="{StaticResource ExportIcon}"
-								  Scale="0.75"
-								  Margin="-4" />
+							<Path IsVisible="{Binding IsSelected}"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="M5 12l4.5 4.5L19 7"
+								  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+								  kit:LineIcon.Size="18" />
 						</Border>
-						<Border Grid.Column="1"
-								VerticalOptions="Center"
-								WidthRequest="40"
-								HeightRequest="40"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 20">
-							<Label Text="{Binding Initials}"
-								   HorizontalOptions="Center"
-								   VerticalOptions="Center"
-								   FontFamily="SpaceGroteskSemiBold"
-								   FontSize="15"
-								   TextColor="{DynamicResource ContentAccessWL}" />
-						</Border>
-						<VerticalStackLayout Grid.Column="2"
-											 VerticalOptions="Center"
-											 Spacing="2">
-							<Label Text="{Binding Name}"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="16"
-								   LineBreakMode="TailTruncation"
-								   MaxLines="1"
-								   TextColor="{DynamicResource ContentPrimaryWL}" />
-							<Label Text="{l:Localize ContactExportBlocked}"
-								   IsVisible="{Binding IsBlocked}"
-								   FontFamily="HaasGroteskRegular"
-								   FontSize="14"
-								   TextColor="{DynamicResource TnPDangerContentWL}" />
-						</VerticalStackLayout>
-					</Grid>
-				</controls:TemplatedButton>
-				<BoxView VerticalOptions="End"
-						 Margin="98,0,0,0"
-						 HeightRequest="1"
-						 Color="{DynamicResource SurfaceDividerWL}" />
-			</Grid>
+						<kit:Avatar ColorKey="{Binding ColorKey}"
+									Name="{Binding Name}"
+									Size="Small" />
+					</HorizontalStackLayout>
+				</kit:ListRow.Leading>
+			</kit:ListRow>
 		</DataTemplate>
 	</VisualElement.Resources>
 
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Header: back, the page's title, and choosing all or none -->
-		<Grid Grid.Row="0"
-			  ColumnDefinitions="48,*,Auto"
-			  Padding="8,10,8,10"
-			  ColumnSpacing="4">
-			<controls:TemplatedButton Grid.Column="0"
-									  VerticalOptions="Center"
-									  Command="{Binding GoBackCommand}"
-									  SemanticProperties.Description="{l:Localize Back}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
-					  InputTransparent="True">
-					<Path Data="M15 18l-6-6 6-6"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource ExportIcon}" />
-				</Grid>
-			</controls:TemplatedButton>
-			<Label Grid.Column="1"
-				   Text="{l:Localize ContactExportTitle}"
-				   VerticalOptions="Center"
-				   FontFamily="SpaceGroteskBold"
-				   FontSize="22"
-				   LineBreakMode="TailTruncation"
-				   TextColor="{DynamicResource ContentPrimaryWL}"
-				   SemanticProperties.HeadingLevel="Level1" />
-			<controls:TemplatedButton Grid.Column="2"
-									  VerticalOptions="Center"
-									  IsVisible="{Binding HasContacts}"
-									  Command="{Binding SelectAllCommand}"
-									  SemanticProperties.Description="{Binding SelectAllText}">
-				<Grid MinimumWidthRequest="48"
-					  MinimumHeightRequest="48"
-					  Padding="8,0"
-					  InputTransparent="True">
-					<Label Text="{Binding SelectAllText}"
+		<!-- Back, the page's title, and choosing all or none -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsExportBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{l:Localize ContactExportTitle}">
+			<kit:PageHeader.TrailingContent>
+				<controls:TemplatedButton IsVisible="{Binding HasContacts}"
+										  Command="{Binding SelectAllCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsExportSelectall}"
+										  SemanticProperties.Description="{Binding SelectAllText}">
+					<Label Padding="8,0"
 						   VerticalOptions="Center"
 						   FontFamily="HaasGroteskMedium"
-						   FontSize="15"
+						   FontSize="{StaticResource FontSizeMd}"
+						   InputTransparent="True"
+						   Text="{Binding SelectAllText}"
 						   TextColor="{DynamicResource ContentAccessWL}" />
-				</Grid>
-			</controls:TemplatedButton>
-		</Grid>
+				</controls:TemplatedButton>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
-		<!-- What goes with the contacts, and the contacts -->
+		<!-- What goes with the contacts, and the contacts, in one card -->
 		<CollectionView Grid.Row="1"
 						IsVisible="{Binding HasContacts}"
-						ItemsSource="{Binding Items}"
 						ItemTemplate="{StaticResource ContactTemplate}"
-						SelectionMode="None">
+						AutomationId="{x:Static automation:AutomationIds.ControlContactsExportScroll}"
+						ItemSizingStrategy="MeasureAllItems"
+						ItemsSource="{Binding Items}"
+						SelectionMode="None"
+						controls:ListCard.IsEnabled="True">
 			<CollectionView.Header>
 				<VerticalStackLayout Padding="16,4,16,12">
-					<Border StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
-							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 20">
-						<VerticalStackLayout>
-							<Grid ColumnDefinitions="*,Auto"
-								  Padding="16,8"
-								  MinimumHeightRequest="56"
-								  ColumnSpacing="12">
-								<Label Text="{l:Localize ContactExportIncludePhotos}"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="16"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<Switch Grid.Column="1"
-										VerticalOptions="Center"
-										IsToggled="{Binding IncludePhotos, Mode=TwoWay}"
-										OnColor="{DynamicResource ButtonAccessPrimarybgWL}"
-										SemanticProperties.Description="{l:Localize ContactExportIncludePhotos}" />
-							</Grid>
-							<BoxView Margin="16,0,0,0"
-									 HeightRequest="1"
-									 Color="{DynamicResource SurfaceDividerWL}" />
-							<Grid ColumnDefinitions="*,Auto"
-								  Padding="16,8"
-								  MinimumHeightRequest="56"
-								  ColumnSpacing="12">
-								<Label Text="{l:Localize ContactExportIncludeNotes}"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="16"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<Switch Grid.Column="1"
-										VerticalOptions="Center"
-										IsToggled="{Binding IncludeNotes, Mode=TwoWay}"
-										OnColor="{DynamicResource ButtonAccessPrimarybgWL}"
-										SemanticProperties.Description="{l:Localize ContactExportIncludeNotes}" />
-							</Grid>
-						</VerticalStackLayout>
-					</Border>
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportPhotos}"
+								 CardPosition="First"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludePhotos, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludePhotos}" />
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportNotes}"
+								 CardPosition="Last"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludeNotes, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludeNotes}" />
 				</VerticalStackLayout>
 			</CollectionView.Header>
+			<CollectionView.Footer>
+				<BoxView HeightRequest="16"
+						 Color="Transparent" />
+			</CollectionView.Footer>
 		</CollectionView>
 
 		<!-- No contacts to export -->
-		<Label Grid.Row="1"
-			   Margin="32"
-			   Text="{l:Localize ContactExportNone}"
-			   IsVisible="{Binding IsEmpty}"
-			   VerticalOptions="Center"
-			   HorizontalTextAlignment="Center"
-			   FontFamily="HaasGroteskRegular"
-			   FontSize="16"
-			   TextColor="{DynamicResource ContentSecondaryWL}" />
+		<kit:EmptyState Grid.Row="1"
+						VerticalOptions="Center"
+						Margin="16"
+						IsVisible="{Binding IsEmpty}"
+						AutomationId="{x:Static automation:AutomationIds.LabelContactsExportEmpty}"
+						Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 9a2.5 2.5 0 1 1 0 5 M16 14.5a5 5 0 0 1 6 4.5"
+						Title="{l:Localize ContactExportNone}" />
 
 		<ActivityIndicator Grid.Row="1"
 						   VerticalOptions="Center"
 						   HorizontalOptions="Center"
 						   IsVisible="{Binding IsLoading}"
-						   IsRunning="{Binding IsLoading}"
-						   Color="{DynamicResource ContentPrimaryWL}" />
+						   Color="{DynamicResource ContentPrimaryWL}"
+						   IsRunning="{Binding IsLoading}" />
 
-		<!-- Sharing the file -->
-		<VerticalStackLayout Grid.Row="2"
-							 Padding="16,14,16,20"
-							 Spacing="10"
-							 IsVisible="{Binding HasContacts}"
-							 BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
-			<BoxView Margin="-16,-14,-16,0"
+		<!-- Sharing the file, the page's one main action -->
+		<Grid Grid.Row="2"
+			  Padding="16,12,16,20"
+			  IsVisible="{Binding HasContacts}"
+			  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+			<BoxView VerticalOptions="Start"
+					 Margin="-16,-12,-16,0"
 					 HeightRequest="1"
 					 Color="{DynamicResource SurfaceDividerWL}" />
-			<controls:TemplatedButton Command="{Binding ShareCommand}"
-									  SemanticProperties.Description="{Binding ShareText}">
-				<controls:TemplatedButton.Triggers>
-					<Trigger Property="IsEnabled" TargetType="controls:TemplatedButton" Value="False">
-						<Setter Property="Opacity" Value="0.4" />
-					</Trigger>
-				</controls:TemplatedButton.Triggers>
-				<Border MinimumHeightRequest="52"
-						Padding="16,12"
-						InputTransparent="True"
-						StrokeThickness="0"
-						BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-						StrokeShape="RoundRectangle 14">
-					<Grid>
-						<Label Text="{Binding ShareText}"
-							   IsVisible="{Binding IsSharing, Converter={StaticResource InvertedBoolConverter}}"
-							   HorizontalTextAlignment="Center"
+			<controls:TextButton IsVisible="{Binding IsSharing, Converter={StaticResource InvertedBoolConverter}}"
+								 Command="{Binding ShareCommand}"
+								 Style="{DynamicResource FilledTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContactsExportShare}"
+								 LabelData="{Binding ShareText}" />
+			<ActivityIndicator HorizontalOptions="Center"
 							   VerticalOptions="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="16"
-							   TextColor="White" />
-						<ActivityIndicator HorizontalOptions="Center"
-										   VerticalOptions="Center"
-										   HeightRequest="24"
-										   WidthRequest="24"
-										   IsVisible="{Binding IsSharing}"
-										   IsRunning="{Binding IsSharing}"
-										   Color="White" />
-					</Grid>
-				</Border>
-			</controls:TemplatedButton>
-		</VerticalStackLayout>
+							   HeightRequest="24"
+							   WidthRequest="24"
+							   IsVisible="{Binding IsSharing}"
+							   Color="{DynamicResource ContentPrimaryWL}"
+							   IsRunning="{Binding IsSharing}" />
+		</Grid>
 	</Grid>
 </base:BaseContentPage>

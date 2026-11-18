@@ -18,8 +18,11 @@ Dynamic key sources:
 | LabelIdentityCardFieldname / Fieldvalue | Property schema key |
 | ItemApplicationsCatalogTemplate / LabelApplicationsCatalogTemplatename / Templatetype | Source.ItemId |
 | ItemContactsListContact | Contact card UID, or the stored contact's object ID in a list a caller passes in |
-| ButtonContactsListDetails / Chat | Opaque legal identity |
 | ItemContactsListRequest | Requester's chat address |
+| ItemContactsExportContact | Contact card UID, or the stored contact's object ID |
+| ItemContactsImportCard | Card UID in the file, or the UID of the contact it updates |
+| ItemContactsCardDetail | Opaque key made for each detail row when the card is shown |
+| InputContactsEditPhone / ButtonContactsEditRemovephone, InputContactsEditEmail / ButtonContactsEditRemoveemail | Opaque key made for each phone number or email address when the page opens or the field is added |
 | LabelContactsChatPeer | Opaque peer legal identity |
 | ItemContactsChatSent / Received | First persisted message's ObjectId in the direction group |
 | ControlKycProcessPage | Current page's schema ID |

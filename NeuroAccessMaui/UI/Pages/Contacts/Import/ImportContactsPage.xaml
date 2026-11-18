@@ -6,298 +6,186 @@
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.Import"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.Import">
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsImport}">
 
 	<VisualElement.Resources>
-		<Style x:Key="ImportIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-		</Style>
-
-		<!-- A card in the file: chosen or not, with its name and what importing it does -->
+		<!-- A card in the file: a tick, the avatar, the name, and what importing it does. A card with nothing new can't be
+			 chosen, and is dimmed. -->
 		<DataTemplate x:Key="CardTemplate"
 					  x:DataType="viewmodel:ImportContactItem">
-			<Grid Padding="16,0">
-				<controls:TemplatedButton IsEnabled="{Binding CanSelect}"
-										  Command="{Binding ToggleCommand}"
-										  SemanticProperties.Description="{Binding AccessibleText}">
-					<Grid ColumnDefinitions="48,40,*"
-						  Padding="0,8,12,8"
-						  MinimumHeightRequest="64"
-						  ColumnSpacing="10"
-						  InputTransparent="True"
-						  BackgroundColor="{DynamicResource SurfaceElevation1WL}">
-						<Border Grid.Column="0"
-								HorizontalOptions="Center"
-								VerticalOptions="Center"
-								WidthRequest="24"
+			<kit:ListRow Margin="16,0"
+						 IsEnabled="{Binding CanSelect}"
+						 Command="{Binding ToggleCommand}"
+						 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsImportCard}}}"
+						 CardPosition="{Binding CardPosition}"
+						 DividerInset="104"
+						 Subtitle="{Binding StatusText}"
+						 Title="{Binding Name}"
+						 TrailingDescription="{Binding SelectionText}">
+				<kit:ListRow.Triggers>
+					<Trigger Property="IsEnabled"
+							 TargetType="kit:ListRow"
+							 Value="False">
+						<Setter Property="Opacity" Value="0.6" />
+					</Trigger>
+				</kit:ListRow.Triggers>
+				<kit:ListRow.Leading>
+					<HorizontalStackLayout Spacing="12">
+						<Border VerticalOptions="Center"
 								HeightRequest="24"
+								WidthRequest="24"
 								StrokeThickness="2"
-								Stroke="{DynamicResource SurfaceDividerWL}"
-								BackgroundColor="Transparent"
-								StrokeShape="RoundRectangle 6">
+								Stroke="{DynamicResource InputFieldsSurfaceStrokeInactive}">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource SmallCornerRadius}" />
+							</Border.StrokeShape>
 							<Border.Triggers>
 								<DataTrigger Binding="{Binding IsSelected}"
 											 TargetType="Border"
 											 Value="True">
-									<Setter Property="Stroke"
-											Value="{DynamicResource ButtonAccessPrimarybgWL}" />
-									<Setter Property="BackgroundColor"
-											Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+									<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+									<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
 								</DataTrigger>
 							</Border.Triggers>
-							<Path Data="M5 12l4.5 4.5L19 7"
-								  IsVisible="{Binding IsSelected}"
-								  Stroke="White"
-								  StrokeThickness="2.4"
-								  Style="{StaticResource ImportIcon}"
-								  Scale="0.75"
-								  Margin="-4" />
+							<Path IsVisible="{Binding IsSelected}"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="M5 12l4.5 4.5L19 7"
+								  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+								  kit:LineIcon.Size="18" />
 						</Border>
-						<Border Grid.Column="1"
-								VerticalOptions="Center"
-								WidthRequest="40"
-								HeightRequest="40"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 20">
-							<Label Text="{Binding Initials}"
-								   HorizontalOptions="Center"
-								   VerticalOptions="Center"
-								   FontFamily="SpaceGroteskSemiBold"
-								   FontSize="15"
-								   TextColor="{DynamicResource ContentAccessWL}" />
-						</Border>
-						<VerticalStackLayout Grid.Column="2"
-											 VerticalOptions="Center"
-											 Spacing="2">
-							<Label Text="{Binding Name}"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="16"
-								   LineBreakMode="TailTruncation"
-								   MaxLines="1"
-								   TextColor="{DynamicResource ContentPrimaryWL}">
-								<Label.Triggers>
-									<DataTrigger Binding="{Binding CanSelect}"
-												 TargetType="Label"
-												 Value="False">
-										<Setter Property="TextColor"
-												Value="{DynamicResource ContentSecondaryWL}" />
-									</DataTrigger>
-								</Label.Triggers>
-							</Label>
-							<Label Text="{Binding StatusText}"
-								   FontFamily="HaasGroteskRegular"
-								   FontSize="14"
-								   LineBreakMode="WordWrap"
-								   TextColor="{DynamicResource ContentSecondaryWL}">
-								<Label.Triggers>
-									<DataTrigger Binding="{Binding IsUpdate}"
-												 TargetType="Label"
-												 Value="True">
-										<Setter Property="TextColor"
-												Value="{DynamicResource TnPWarningContentWL}" />
-									</DataTrigger>
-								</Label.Triggers>
-							</Label>
-						</VerticalStackLayout>
-					</Grid>
-				</controls:TemplatedButton>
-				<BoxView VerticalOptions="End"
-						 Margin="98,0,0,0"
-						 HeightRequest="1"
-						 Color="{DynamicResource SurfaceDividerWL}" />
-			</Grid>
+						<kit:Avatar ColorKey="{Binding ColorKey}"
+									Name="{Binding Name}"
+									Size="Small" />
+					</HorizontalStackLayout>
+				</kit:ListRow.Leading>
+			</kit:ListRow>
 		</DataTemplate>
 	</VisualElement.Resources>
 
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Header: back, and the page's title -->
-		<Grid Grid.Row="0"
-			  ColumnDefinitions="48,*,48"
-			  Padding="8,10,8,10">
-			<controls:TemplatedButton Grid.Column="0"
-									  VerticalOptions="Center"
-									  Command="{Binding GoBackCommand}"
-									  SemanticProperties.Description="{l:Localize Back}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
-					  InputTransparent="True">
-					<Path Data="M15 18l-6-6 6-6"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource ImportIcon}" />
-				</Grid>
-			</controls:TemplatedButton>
-			<Label Grid.Column="1"
-				   Text="{l:Localize ContactImportTitle}"
-				   VerticalOptions="Center"
-				   HorizontalTextAlignment="Center"
-				   FontFamily="SpaceGroteskBold"
-				   FontSize="22"
-				   TextColor="{DynamicResource ContentPrimaryWL}"
-				   SemanticProperties.HeadingLevel="Level1" />
-		</Grid>
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsImportBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{l:Localize ContactImportTitle}" />
 
-		<!-- The file, how many cards it has, and the cards -->
+		<!-- The file, how many cards it has, and the cards, in one card -->
 		<CollectionView Grid.Row="1"
 						IsVisible="{Binding HasCards}"
-						ItemsSource="{Binding Items}"
 						ItemTemplate="{StaticResource CardTemplate}"
-						SelectionMode="None">
+						AutomationId="{x:Static automation:AutomationIds.ControlContactsImportScroll}"
+						ItemSizingStrategy="MeasureAllItems"
+						ItemsSource="{Binding Items}"
+						SelectionMode="None"
+						controls:ListCard.IsEnabled="True">
 			<CollectionView.Header>
 				<VerticalStackLayout Padding="16,4,16,12"
 									 Spacing="14">
 					<Border Padding="16,14"
 							StrokeThickness="1"
-							Stroke="{DynamicResource SurfaceDividerWL}"
 							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-							StrokeShape="RoundRectangle 20">
-						<Grid ColumnDefinitions="48,*"
-							  ColumnSpacing="14">
-							<Border WidthRequest="48"
-									HeightRequest="48"
-									StrokeThickness="0"
-									BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-									StrokeShape="RoundRectangle 14">
-								<Path Data="M14 3H6v18h12V7l-4-4z M14 3v4h4"
-									  Stroke="{DynamicResource ContentAccessWL}"
-									  Style="{StaticResource ImportIcon}" />
-							</Border>
+							Stroke="{DynamicResource SurfaceDividerWL}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+						</Border.StrokeShape>
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<kit:Avatar Icon="M14 3H6v18h12V7l-4-4z M14 3v4h4"
+										IsTile="True"
+										Size="Small"
+										Tint="Teal" />
 							<VerticalStackLayout Grid.Column="1"
 												 VerticalOptions="Center"
 												 Spacing="2">
-								<Label Text="{Binding FileName}"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="16"
+								<Label FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeLg}"
 									   LineBreakMode="MiddleTruncation"
 									   MaxLines="1"
+									   Text="{Binding FileName}"
 									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<Label Text="{Binding FoundText}"
+								<Label AutomationId="{x:Static automation:AutomationIds.LabelContactsImportFound}"
 									   FontFamily="HaasGroteskRegular"
-									   FontSize="14"
+									   FontSize="{StaticResource FontSizeSm}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding FoundText}"
 									   TextColor="{DynamicResource ContentSecondaryWL}" />
 							</VerticalStackLayout>
 						</Grid>
 					</Border>
 
-					<FlexLayout Wrap="Wrap"
-								AlignItems="Start"
-								JustifyContent="Start">
-						<Border Margin="0,0,8,8"
-								Padding="12,5"
-								IsVisible="{Binding HasNew}"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-								StrokeShape="RoundRectangle 15">
-							<Label Text="{Binding NewText}"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="14"
-								   TextColor="{DynamicResource ContentAccessWL}" />
-						</Border>
-						<Border Margin="0,0,8,8"
-								Padding="12,5"
-								IsVisible="{Binding HasUpdated}"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource TnPWarningbgWL}"
-								StrokeShape="RoundRectangle 15">
-							<Label Text="{Binding UpdatedText}"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="14"
-								   TextColor="{DynamicResource TnPWarningContentWL}" />
-						</Border>
-						<Border Margin="0,0,8,8"
-								Padding="12,5"
-								IsVisible="{Binding HasUnchanged}"
-								StrokeThickness="0"
-								BackgroundColor="{DynamicResource MarkdownChipWL}"
-								StrokeShape="RoundRectangle 15">
-							<Label Text="{Binding UnchangedText}"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="14"
-								   TextColor="{DynamicResource ContentSecondaryWL}" />
-						</Border>
+					<!-- How many cards are new, change a contact, or change nothing, in words on their tints -->
+					<FlexLayout AlignItems="Start"
+								JustifyContent="Start"
+								Wrap="Wrap">
+						<kit:StatusChip Margin="0,0,8,8"
+										IsVisible="{Binding HasNew}"
+										Text="{Binding NewText}"
+										Tint="Teal" />
+						<kit:StatusChip Margin="0,0,8,8"
+										IsVisible="{Binding HasUpdated}"
+										Text="{Binding UpdatedText}"
+										Tint="Orange" />
+						<kit:StatusChip Margin="0,0,8,8"
+										IsVisible="{Binding HasUnchanged}"
+										Text="{Binding UnchangedText}"
+										Tint="Grey" />
 					</FlexLayout>
 
-					<Label Text="{Binding SkippedText}"
-						   IsVisible="{Binding HasSkipped}"
+					<Label IsVisible="{Binding HasSkipped}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelContactsImportSkipped}"
 						   FontFamily="HaasGroteskRegular"
-						   FontSize="14"
+						   FontSize="{StaticResource FontSizeSm}"
 						   LineBreakMode="WordWrap"
+						   Text="{Binding SkippedText}"
 						   TextColor="{DynamicResource ContentSecondaryWL}" />
 				</VerticalStackLayout>
 			</CollectionView.Header>
+			<CollectionView.Footer>
+				<BoxView HeightRequest="16"
+						 Color="Transparent" />
+			</CollectionView.Footer>
 		</CollectionView>
 
 		<ActivityIndicator Grid.Row="1"
 						   VerticalOptions="Center"
 						   HorizontalOptions="Center"
 						   IsVisible="{Binding IsReading}"
-						   IsRunning="{Binding IsReading}"
-						   Color="{DynamicResource ContentPrimaryWL}" />
+						   Color="{DynamicResource ContentPrimaryWL}"
+						   IsRunning="{Binding IsReading}" />
 
-		<!-- Imported contacts aren't verified, and the import button -->
+		<!-- Imported contacts aren't verified, and Import, the page's one main action -->
 		<VerticalStackLayout Grid.Row="2"
-							 Padding="16,14,16,20"
+							 Padding="16,12,16,20"
 							 Spacing="10"
 							 IsVisible="{Binding HasCards}"
 							 BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
-			<BoxView Margin="-16,-14,-16,0"
+			<BoxView Margin="-16,-12,-16,0"
 					 HeightRequest="1"
 					 Color="{DynamicResource SurfaceDividerWL}" />
-			<Label Text="{l:Localize ContactImportNotVerified}"
-				   FontFamily="HaasGroteskRegular"
-				   FontSize="14"
+			<Label FontFamily="HaasGroteskRegular"
+				   FontSize="{StaticResource FontSizeSm}"
 				   LineBreakMode="WordWrap"
+				   Text="{l:Localize ContactImportNotVerified}"
 				   TextColor="{DynamicResource ContentSecondaryWL}" />
-			<controls:TemplatedButton Command="{Binding ImportCommand}"
-									  SemanticProperties.Description="{Binding ImportText}">
-				<controls:TemplatedButton.Triggers>
-					<Trigger Property="IsEnabled" TargetType="controls:TemplatedButton" Value="False">
-						<Setter Property="Opacity" Value="0.4" />
-					</Trigger>
-				</controls:TemplatedButton.Triggers>
-				<Border MinimumHeightRequest="52"
-						Padding="16,12"
-						InputTransparent="True"
-						StrokeThickness="0"
-						BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-						StrokeShape="RoundRectangle 14">
-					<Grid>
-						<Label Text="{Binding ImportText}"
-							   IsVisible="{Binding IsImporting, Converter={StaticResource InvertedBoolConverter}}"
-							   HorizontalTextAlignment="Center"
-							   VerticalOptions="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="16"
-							   TextColor="White" />
-						<ActivityIndicator HorizontalOptions="Center"
-										   VerticalOptions="Center"
-										   HeightRequest="24"
-										   WidthRequest="24"
-										   IsVisible="{Binding IsImporting}"
-										   IsRunning="{Binding IsImporting}"
-										   Color="White" />
-					</Grid>
-				</Border>
-			</controls:TemplatedButton>
+			<Grid>
+				<controls:TextButton IsVisible="{Binding IsImporting, Converter={StaticResource InvertedBoolConverter}}"
+									 Command="{Binding ImportCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonContactsImportImport}"
+									 LabelData="{Binding ImportText}" />
+				<ActivityIndicator HorizontalOptions="Center"
+								   VerticalOptions="Center"
+								   HeightRequest="24"
+								   WidthRequest="24"
+								   IsVisible="{Binding IsImporting}"
+								   Color="{DynamicResource ContentPrimaryWL}"
+								   IsRunning="{Binding IsImporting}" />
+			</Grid>
 		</VerticalStackLayout>
 	</Grid>
 </base:BaseContentPage>

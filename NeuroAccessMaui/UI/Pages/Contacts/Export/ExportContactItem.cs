@@ -1,17 +1,16 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.UI.Controls;
 using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 {
 	/// <summary>
-	/// A contact, as a row on the export page, which the user can choose to export or not.
+	/// A contact, as a row on the export page, which the user can choose to export or not. The rows are drawn as one card.
 	/// </summary>
-	public sealed partial class ExportContactItem : ObservableObject
+	public sealed partial class ExportContactItem : ObservableObject, IListCardItem
 	{
 		private readonly Action selectionChanged;
 
@@ -25,7 +24,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 			this.Contact = Contact;
 			this.selectionChanged = SelectionChanged;
 			this.Name = Contact.DisplayName;
-			this.Initials = GetInitials(Contact.DisplayName);
 			this.isSelected = !Contact.IsBlocked;
 		}
 
@@ -40,9 +38,16 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 		public string Name { get; }
 
 		/// <summary>
-		/// Initials shown on the avatar.
+		/// The row's stable key: the contact card's unique ID, or the stored contact's object ID.
 		/// </summary>
-		public string Initials { get; }
+		public string? RowKey => string.IsNullOrEmpty(this.Contact.Uid) ? this.Contact.ObjectId : this.Contact.Uid;
+
+		/// <summary>
+		/// The stable key the avatar's tint is picked from: the chat address, as on the contacts list, so a person keeps the
+		/// same colour everywhere.
+		/// </summary>
+		public string ColorKey => !string.IsNullOrEmpty(this.Contact.ChatAddress?.Value) ? this.Contact.ChatAddress.Value :
+			!string.IsNullOrEmpty(this.Contact.Uid) ? this.Contact.Uid : this.Name;
 
 		/// <summary>
 		/// If the user has blocked the contact.
@@ -50,29 +55,29 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 		public bool IsBlocked => this.Contact.IsBlocked;
 
 		/// <summary>
+		/// The line under the name: that the contact is blocked, if they are.
+		/// </summary>
+		public string? BlockedText => this.IsBlocked ? ServiceRef.Localizer[nameof(AppResources.ContactExportBlocked)].Value : null;
+
+		/// <summary>
+		/// Where the row sits among the contacts, which are drawn as one card.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition cardPosition = ListCardPosition.Only;
+
+		/// <summary>
 		/// If the contact is to be exported.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(AccessibleText))]
+		[NotifyPropertyChangedFor(nameof(SelectionText))]
 		private bool isSelected;
 
 		/// <summary>
-		/// The row, as read by a screen reader: the name, if the contact is blocked, and if it is chosen.
+		/// If the contact is chosen, as a screen reader reads it after the name.
 		/// </summary>
-		public string AccessibleText
-		{
-			get
-			{
-				string Text = this.Name;
-
-				if (this.IsBlocked)
-					Text += ", " + ServiceRef.Localizer[nameof(AppResources.ContactExportBlocked)];
-
-				return Text + ", " + (this.IsSelected ?
-					ServiceRef.Localizer[nameof(AppResources.ContactImportSelected)] :
-					ServiceRef.Localizer[nameof(AppResources.ContactImportNotSelected)]);
-			}
-		}
+		public string SelectionText => this.IsSelected ?
+			ServiceRef.Localizer[nameof(AppResources.ContactImportSelected)] :
+			ServiceRef.Localizer[nameof(AppResources.ContactImportNotSelected)];
 
 		/// <summary>
 		/// Chooses the contact, or leaves it out.
@@ -86,16 +91,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 		partial void OnIsSelectedChanged(bool value)
 		{
 			this.selectionChanged();
-		}
-
-		/// <summary>
-		/// The initials of a name: the first letters of its first two words.
-		/// </summary>
-		private static string GetInitials(string Name)
-		{
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-			string Result = string.Concat(Words.Take(2).Select(Word => char.ToUpper(Word[0], CultureInfo.CurrentCulture)));
-			return Result.Length == 0 ? "?" : Result;
 		}
 	}
 }

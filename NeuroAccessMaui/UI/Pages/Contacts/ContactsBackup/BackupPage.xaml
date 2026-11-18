@@ -7,29 +7,12 @@
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls">
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsBackup}">
 
 	<VisualElement.Resources>
-		<Style x:Key="BackupIcon"
-			   TargetType="Path">
-			<Setter Property="Aspect"
-					Value="None" />
-			<Setter Property="WidthRequest"
-					Value="24" />
-			<Setter Property="HeightRequest"
-					Value="24" />
-			<Setter Property="StrokeThickness"
-					Value="2" />
-			<Setter Property="StrokeLineCap"
-					Value="Round" />
-			<Setter Property="StrokeLineJoin"
-					Value="Round" />
-			<Setter Property="HorizontalOptions"
-					Value="Center" />
-			<Setter Property="VerticalOptions"
-					Value="Center" />
-		</Style>
-
 		<Style x:Key="Card"
 			   TargetType="Border">
 			<Setter Property="StrokeThickness"
@@ -38,20 +21,9 @@
 					Value="{DynamicResource SurfaceDividerWL}" />
 			<Setter Property="BackgroundColor"
 					Value="{DynamicResource SurfaceElevation1WL}" />
-			<Setter Property="StrokeShape"
-					Value="RoundRectangle 20" />
-		</Style>
-
-		<Style x:Key="SectionLabel"
-			   TargetType="Label">
-			<Setter Property="Margin"
-					Value="8,0,0,8" />
-			<Setter Property="FontFamily"
-					Value="HaasGroteskMedium" />
-			<Setter Property="FontSize"
-					Value="14" />
-			<Setter Property="TextColor"
-					Value="{DynamicResource ContentSecondaryWL}" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+			</Setter>
 		</Style>
 
 		<Style x:Key="BodyText"
@@ -59,7 +31,7 @@
 			<Setter Property="FontFamily"
 					Value="HaasGroteskRegular" />
 			<Setter Property="FontSize"
-					Value="15" />
+					Value="{StaticResource FontSizeMd}" />
 			<Setter Property="LineBreakMode"
 					Value="WordWrap" />
 			<Setter Property="TextColor"
@@ -70,46 +42,25 @@
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Header: back and title -->
-		<Grid Grid.Row="0"
-			  ColumnDefinitions="48,*,48"
-			  Padding="16,12,16,8"
-			  ColumnSpacing="8">
-			<controls:TemplatedButton Grid.Column="0"
-									  Command="{Binding GoBackCommand}"
-									  SemanticProperties.Description="{l:Localize Back}">
-				<Grid WidthRequest="48"
-					  HeightRequest="48"
-					  InputTransparent="True">
-					<Path Data="M15 18l-6-6 6-6"
-						  Stroke="{DynamicResource ContentPrimaryWL}"
-						  Style="{StaticResource BackupIcon}" />
-				</Grid>
-			</controls:TemplatedButton>
-			<Label Grid.Column="1"
-				   VerticalOptions="Center"
-				   HorizontalTextAlignment="Center"
-				   FontFamily="SpaceGroteskBold"
-				   FontSize="22"
-				   LineBreakMode="TailTruncation"
-				   Text="{l:Localize ContactBackupTitle}"
-				   TextColor="{DynamicResource ContentPrimaryWL}"
-				   SemanticProperties.HeadingLevel="Level1" />
-		</Grid>
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsBackupBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{l:Localize ContactBackupTitle}" />
 
 		<ScrollView Grid.Row="1">
 			<VerticalStackLayout Padding="16,8,16,32"
-								 Spacing="18">
+								 Spacing="16">
 
 				<!-- What is kept, where, and what for -->
 				<Border Padding="16"
 						Style="{StaticResource Card}">
-					<Grid ColumnDefinitions="24,*"
-						  ColumnSpacing="14">
-						<Path VerticalOptions="Start"
-							  Data="M12 3l8 3v6c0 4.5-3.4 8.2-8 9.5-4.6-1.3-8-5-8-9.5V6l8-3z M9 12l2 2 4-4"
-							  Stroke="{DynamicResource ContentAccessWL}"
-							  Style="{StaticResource BackupIcon}" />
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="12">
+						<kit:Avatar VerticalOptions="Start"
+									Icon="M12 3l8 3v6c0 4.5-3.4 8.2-8 9.5-4.6-1.3-8-5-8-9.5V6l8-3z M9 12l2 2 4-4"
+									IsTile="True"
+									Size="Small"
+									Tint="Teal" />
 						<VerticalStackLayout Grid.Column="1"
 											 Spacing="8">
 							<Label Text="{l:Localize ContactBackupExplanation}"
@@ -124,141 +75,86 @@
 				</Border>
 
 				<!-- The switch, when the contacts were last backed up, and back up now -->
-				<Border Padding="16,4"
-						Style="{StaticResource Card}">
-					<VerticalStackLayout>
-						<Grid ColumnDefinitions="*,Auto"
-							  MinimumHeightRequest="64"
-							  ColumnSpacing="12">
-							<VerticalStackLayout VerticalOptions="Center"
-												 Padding="0,8">
-								<Label FontFamily="HaasGroteskMedium"
-									   FontSize="16"
-									   LineBreakMode="WordWrap"
-									   Text="{l:Localize ContactBackupSwitch}"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<Label FontFamily="HaasGroteskRegular"
-									   FontSize="14"
-									   LineBreakMode="WordWrap"
-									   Text="{Binding LastBackupText}"
-									   TextColor="{DynamicResource ContentSecondaryWL}" />
-							</VerticalStackLayout>
-							<Switch Grid.Column="1"
-									VerticalOptions="Center"
-									MinimumHeightRequest="48"
-									MinimumWidthRequest="48"
-									IsToggled="{Binding IsEnabled, Mode=TwoWay}"
-									OnColor="{DynamicResource ButtonAccessPrimarybgWL}"
-									SemanticProperties.Description="{l:Localize ContactBackupSwitch}" />
-						</Grid>
-						<BoxView HeightRequest="1"
-								 Color="{DynamicResource SurfaceDividerWL}" />
-						<controls:TemplatedButton Command="{Binding BackupNowCommand}"
-												  SemanticProperties.Description="{l:Localize ContactBackupNow}">
-							<controls:TemplatedButton.Triggers>
-								<Trigger Property="IsEnabled"
-										 TargetType="controls:TemplatedButton"
-										 Value="False">
-									<Setter Property="Opacity"
-											Value="0.4" />
-								</Trigger>
-							</controls:TemplatedButton.Triggers>
-							<Grid ColumnDefinitions="24,*"
-								  Padding="0,10"
-								  MinimumHeightRequest="56"
-								  ColumnSpacing="14"
-								  InputTransparent="True">
-								<Path Data="M12 15V3 M7 8l5-5 5 5 M5 14v6h14v-6"
-									  Stroke="{DynamicResource ContentAccessWL}"
-									  Style="{StaticResource BackupIcon}" />
-								<Label Grid.Column="1"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="16"
-									   LineBreakMode="WordWrap"
-									   Text="{l:Localize ContactBackupNow}"
-									   TextColor="{DynamicResource ContentAccessWL}" />
-							</Grid>
-						</controls:TemplatedButton>
-					</VerticalStackLayout>
-				</Border>
+				<VerticalStackLayout>
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsBackupEnabled}"
+								 CardPosition="First"
+								 DividerInset="16"
+								 IsToggled="{Binding IsEnabled, Mode=TwoWay}"
+								 Subtitle="{Binding LastBackupText}"
+								 Title="{l:Localize ContactBackupSwitch}" />
+					<kit:ListRow Command="{Binding BackupNowCommand}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContactsBackupNow}"
+								 CardPosition="Last"
+								 Title="{l:Localize ContactBackupNow}">
+						<kit:ListRow.Triggers>
+							<Trigger Property="IsEnabled"
+									 TargetType="kit:ListRow"
+									 Value="False">
+								<Setter Property="Opacity" Value="0.45" />
+							</Trigger>
+						</kit:ListRow.Triggers>
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="M12 15V3 M7 8l5-5 5 5 M5 14v6h14v-6"
+										IsTile="True"
+										Size="Small"
+										Tint="Teal" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
+				</VerticalStackLayout>
 
 				<!-- Restore: what the backup holds, and restore -->
-				<VerticalStackLayout>
-					<Label Text="{l:Localize ContactBackupRestoreTitle}"
-						   Style="{StaticResource SectionLabel}"
-						   SemanticProperties.HeadingLevel="Level2" />
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize ContactBackupRestoreTitle}" />
 					<Border Padding="16"
 							Style="{StaticResource Card}">
 						<VerticalStackLayout Spacing="12">
-							<Label Text="{Binding BackupText}"
+							<Label AutomationId="{x:Static automation:AutomationIds.LabelContactsBackupStatus}"
+								   Text="{Binding BackupText}"
 								   Style="{StaticResource BodyText}" />
-							<ActivityIndicator IsVisible="{Binding IsWorking}"
-											   IsRunning="{Binding IsWorking}"
-											   HorizontalOptions="Center"
-											   Color="{DynamicResource ContentPrimaryWL}" />
-							<controls:TemplatedButton IsVisible="{Binding HasBackup}"
-													  Command="{Binding RestoreCommand}"
-													  SemanticProperties.Description="{l:Localize ContactBackupRestore}">
-								<controls:TemplatedButton.Triggers>
-									<Trigger Property="IsEnabled"
-											 TargetType="controls:TemplatedButton"
-											 Value="False">
-										<Setter Property="Opacity"
-												Value="0.4" />
-									</Trigger>
-								</controls:TemplatedButton.Triggers>
-								<Border Padding="16,10"
-										MinimumHeightRequest="48"
-										InputTransparent="True"
-										StrokeThickness="0"
-										BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-										StrokeShape="RoundRectangle 14">
-									<Label HorizontalTextAlignment="Center"
-										   VerticalOptions="Center"
-										   FontFamily="HaasGroteskMedium"
-										   FontSize="16"
-										   LineBreakMode="WordWrap"
-										   Text="{l:Localize ContactBackupRestore}"
-										   TextColor="White" />
-								</Border>
-							</controls:TemplatedButton>
+							<ActivityIndicator HorizontalOptions="Center"
+											   IsVisible="{Binding IsWorking}"
+											   Color="{DynamicResource ContentPrimaryWL}"
+											   IsRunning="{Binding IsWorking}" />
+							<controls:TextButton HorizontalOptions="Start"
+												 IsVisible="{Binding HasBackup}"
+												 Command="{Binding RestoreCommand}"
+												 Style="{DynamicResource FilledTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonContactsBackupRestore}"
+												 LabelData="{l:Localize ContactBackupRestore}" />
 						</VerticalStackLayout>
 					</Border>
 				</VerticalStackLayout>
 
-				<!-- Delete the backup -->
-				<Border IsVisible="{Binding HasBackup}"
-						Padding="0,4"
-						Style="{StaticResource Card}">
-					<controls:TemplatedButton Command="{Binding DeleteCommand}"
-											  SemanticProperties.Description="{l:Localize ContactBackupDelete}">
-						<controls:TemplatedButton.Triggers>
-							<Trigger Property="IsEnabled"
-									 TargetType="controls:TemplatedButton"
-									 Value="False">
-								<Setter Property="Opacity"
-										Value="0.4" />
-							</Trigger>
-						</controls:TemplatedButton.Triggers>
-						<Grid ColumnDefinitions="24,*"
-							  Padding="16,10"
-							  MinimumHeightRequest="56"
-							  ColumnSpacing="14"
-							  InputTransparent="True">
-							<Path Data="M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3"
-								  Stroke="{DynamicResource TnPDangerContentWL}"
-								  Style="{StaticResource BackupIcon}" />
-							<Label Grid.Column="1"
-								   VerticalOptions="Center"
-								   FontFamily="HaasGroteskMedium"
-								   FontSize="16"
-								   LineBreakMode="WordWrap"
-								   Text="{l:Localize ContactBackupDelete}"
-								   TextColor="{DynamicResource TnPDangerContentWL}" />
-						</Grid>
-					</controls:TemplatedButton>
-				</Border>
+				<!-- Delete the backup: sized to its text, in the danger colour -->
+				<controls:TemplatedButton HorizontalOptions="Start"
+										  IsVisible="{Binding HasBackup}"
+										  Command="{Binding DeleteCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsBackupDelete}"
+										  SemanticProperties.Description="{l:Localize ContactBackupDelete}">
+					<controls:TemplatedButton.Triggers>
+						<Trigger Property="IsEnabled"
+								 TargetType="controls:TemplatedButton"
+								 Value="False">
+							<Setter Property="Opacity" Value="0.45" />
+						</Trigger>
+					</controls:TemplatedButton.Triggers>
+					<Border Padding="16,0"
+							MinimumHeightRequest="48"
+							InputTransparent="True"
+							StrokeThickness="0"
+							BackgroundColor="{DynamicResource TintRedbgWL}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+						</Border.StrokeShape>
+						<Label VerticalOptions="Center"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{l:Localize ContactBackupDelete}"
+							   TextColor="{DynamicResource TintRedContentWL}" />
+					</Border>
+				</controls:TemplatedButton>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

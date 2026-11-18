@@ -474,9 +474,6 @@
   <data name="ContactBusy" xml:space="preserve">
     <value>Upptagen</value>
   </data>
-  <data name="ContactCardTitle" xml:space="preserve">
-    <value>Kontakt</value>
-  </data>
   <data name="ContactChatAddress" xml:space="preserve">
     <value>Chattadress</value>
   </data>
@@ -488,9 +485,6 @@
   </data>
   <data name="ContactCopied" xml:space="preserve">
     <value>Kopierat</value>
-  </data>
-  <data name="ContactDetailsHeader" xml:space="preserve">
-    <value>Kontaktuppgifter</value>
   </data>
   <data name="ContactDiscard" xml:space="preserve">
     <value>Släng</value>
@@ -776,9 +770,6 @@
   </data>
   <data name="ContactRequestWantsToAddYou" xml:space="preserve">
     <value>{0} vill lägga till dig</value>
-  </data>
-  <data name="ContactReview" xml:space="preserve">
-    <value>Granska</value>
   </data>
   <data name="ContactSave" xml:space="preserve">
     <value>Spara</value>
@@ -6925,5 +6916,17 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ConnectionBarConnectedAgain" xml:space="preserve">
     <value>Ansluten igen</value>
+  </data>
+  <data name="Expanded" xml:space="preserve">
+    <value>Utfälld</value>
+  </data>
+  <data name="Collapsed" xml:space="preserve">
+    <value>Hopfälld</value>
+  </data>
+  <data name="ContactCopyChatAddress" xml:space="preserve">
+    <value>Kopiera chattadress</value>
+  </data>
+  <data name="ContactCopyIdNumber" xml:space="preserve">
+    <value>Kopiera ID-nummer</value>
   </data>
 </root>

@@ -610,14 +610,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ItemContactsListContact = "item_contacts_list_contact";
 
-    /// <summary>Namespaces contact details actions by opaque legal identity.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
-    public const string ButtonContactsListDetails = "button_contacts_list_details";
-
-    /// <summary>Namespaces contact chat actions by opaque legal identity.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
-    public const string ButtonContactsListChat = "button_contacts_list_chat";
-
     /// <summary>Identifies adding a contact from the contacts header.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ButtonContactsListAdd = "button_contacts_list_add";
@@ -750,12 +742,409 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Apps/AppsPage.xaml.</remarks>
     public const string ButtonMainAppsIdentity = "button_main_apps_identity";
 
+    /// <summary>Identifies closing a bottom sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/BottomSheetPopup.cs.</remarks>
+    public const string ButtonSharedSheetClose = "button_shared_sheet_close";
+
+    /// <summary>Identifies the sheet with the ways to add a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/AddContactPopup.cs.</remarks>
+    public const string PopupContactsAdd = "popup_contacts_add";
+
+    /// <summary>Identifies scanning a contact's code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/AddContactPopup.cs.</remarks>
+    public const string ButtonContactsAddScan = "button_contacts_add_scan";
+
+    /// <summary>Identifies showing the user's own code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/AddContactPopup.cs.</remarks>
+    public const string ButtonContactsAddShowcode = "button_contacts_add_showcode";
+
+    /// <summary>Identifies importing a contact file.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/AddContactPopup.cs.</remarks>
+    public const string ButtonContactsAddImport = "button_contacts_add_import";
+
+    /// <summary>Identifies typing a contact in.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/AddContactPopup.cs.</remarks>
+    public const string ButtonContactsAddTypein = "button_contacts_add_typein";
+
+    /// <summary>Identifies the contacts menu sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactsMenuPopup.cs.</remarks>
+    public const string PopupContactsMenu = "popup_contacts_menu";
+
+    /// <summary>Identifies importing contacts from the menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactsMenuPopup.cs.</remarks>
+    public const string ButtonContactsMenuImport = "button_contacts_menu_import";
+
+    /// <summary>Identifies exporting contacts from the menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactsMenuPopup.cs.</remarks>
+    public const string ButtonContactsMenuExport = "button_contacts_menu_export";
+
+    /// <summary>Identifies showing blocked people from the menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactsMenuPopup.cs.</remarks>
+    public const string ButtonContactsMenuBlocked = "button_contacts_menu_blocked";
+
+    /// <summary>Identifies opening the contacts backup from the menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactsMenuPopup.cs.</remarks>
+    public const string ButtonContactsMenuBackup = "button_contacts_menu_backup";
+
+    /// <summary>Identifies the sheet with a contact request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
+    public const string PopupContactsRequest = "popup_contacts_request";
+
+    /// <summary>Identifies the requester's verified ID chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
+    public const string LabelContactsRequestVerified = "label_contacts_request_verified";
+
+    /// <summary>Identifies accepting a contact request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
+    public const string ButtonContactsRequestAccept = "button_contacts_request_accept";
+
+    /// <summary>Identifies answering a contact request later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
+    public const string ButtonContactsRequestNotnow = "button_contacts_request_notnow";
+
+    /// <summary>Identifies blocking or reporting the requester.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
+    public const string ButtonContactsRequestBlock = "button_contacts_request_block";
+
+    /// <summary>Identifies the sheet for blocking or reporting someone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/BlockOrReportPopup.cs.</remarks>
+    public const string PopupContactsBlock = "popup_contacts_block";
+
+    /// <summary>Identifies blocking without a report.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/BlockOrReportPopup.cs.</remarks>
+    public const string ButtonContactsBlockBlock = "button_contacts_block_block";
+
+    /// <summary>Identifies blocking and reporting spam.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/BlockOrReportPopup.cs.</remarks>
+    public const string ButtonContactsBlockSpam = "button_contacts_block_spam";
+
+    /// <summary>Identifies blocking and reporting abuse.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/BlockOrReportPopup.cs.</remarks>
+    public const string ButtonContactsBlockAbuse = "button_contacts_block_abuse";
+
+    /// <summary>Identifies blocking and reporting something else.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/BlockOrReportPopup.cs.</remarks>
+    public const string ButtonContactsBlockOther = "button_contacts_block_other";
+
+    /// <summary>Identifies a contact's card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ScreenContactsCard = "screen_contacts_card";
+
+    /// <summary>Identifies the contact card's scrolling region.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ControlContactsCardScroll = "control_contacts_card_scroll";
+
+    /// <summary>Identifies returning from a contact card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardBack = "button_contacts_card_back";
+
+    /// <summary>Identifies editing the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardEdit = "button_contacts_card_edit";
+
+    /// <summary>Identifies the contact's name on the card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string LabelContactsCardName = "label_contacts_card_name";
+
+    /// <summary>Identifies the contact's verified ID chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string LabelContactsCardVerified = "label_contacts_card_verified";
+
+    /// <summary>Identifies the contact's online status chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string LabelContactsCardPresence = "label_contacts_card_presence";
+
+    /// <summary>Identifies the blocked chip on a contact card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string LabelContactsCardBlocked = "label_contacts_card_blocked";
+
+    /// <summary>Identifies opening the chat with the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardMessage = "button_contacts_card_message";
+
+    /// <summary>Identifies paying the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardPay = "button_contacts_card_pay";
+
+    /// <summary>Identifies starting a contract from a contact card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardContract = "button_contacts_card_contract";
+
+    /// <summary>Identifies sharing the contact as a file.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardShare = "button_contacts_card_share";
+
+    /// <summary>Identifies the switch for seeing when the contact is online.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string InputContactsCardSeesonline = "input_contacts_card_seesonline";
+
+    /// <summary>Identifies the switch for letting the contact see when the user is online.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string InputContactsCardLetsseeonline = "input_contacts_card_letsseeonline";
+
+    /// <summary>Identifies opening the groups shared with the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardGroups = "button_contacts_card_groups";
+
+    /// <summary>Identifies showing or hiding the contact's technical details.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardTechnical = "button_contacts_card_technical";
+
+    /// <summary>Identifies the contact's chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string LabelContactsCardChataddress = "label_contacts_card_chataddress";
+
+    /// <summary>Identifies copying the contact's chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardCopyaddress = "button_contacts_card_copyaddress";
+
+    /// <summary>Identifies the contact's ID number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string LabelContactsCardLegalid = "label_contacts_card_legalid";
+
+    /// <summary>Identifies copying the contact's ID number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardCopyid = "button_contacts_card_copyid";
+
+    /// <summary>Identifies blocking or unblocking the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardBlock = "button_contacts_card_block";
+
+    /// <summary>Identifies removing the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ButtonContactsCardRemove = "button_contacts_card_remove";
+
+    /// <summary>Identifies the contacts backup page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactsBackup/BackupPage.xaml.</remarks>
+    public const string ScreenContactsBackup = "screen_contacts_backup";
+
+    /// <summary>Identifies returning from the contacts backup.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactsBackup/BackupPage.xaml.</remarks>
+    public const string ButtonContactsBackupBack = "button_contacts_backup_back";
+
+    /// <summary>Identifies the switch that turns the contacts backup on.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactsBackup/BackupPage.xaml.</remarks>
+    public const string InputContactsBackupEnabled = "input_contacts_backup_enabled";
+
+    /// <summary>Identifies backing the contacts up now.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactsBackup/BackupPage.xaml.</remarks>
+    public const string ButtonContactsBackupNow = "button_contacts_backup_now";
+
+    /// <summary>Identifies what the contacts backup holds.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactsBackup/BackupPage.xaml.</remarks>
+    public const string LabelContactsBackupStatus = "label_contacts_backup_status";
+
+    /// <summary>Identifies restoring the contacts backup.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactsBackup/BackupPage.xaml.</remarks>
+    public const string ButtonContactsBackupRestore = "button_contacts_backup_restore";
+
+    /// <summary>Identifies deleting the contacts backup.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactsBackup/BackupPage.xaml.</remarks>
+    public const string ButtonContactsBackupDelete = "button_contacts_backup_delete";
+
+    /// <summary>Identifies the page that edits or adds a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string ScreenContactsEdit = "screen_contacts_edit";
+
+    /// <summary>Identifies returning from editing a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string ButtonContactsEditBack = "button_contacts_edit_back";
+
+    /// <summary>Identifies saving the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string ButtonContactsEditSave = "button_contacts_edit_save";
+
+    /// <summary>Identifies a new contact's chat address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditChataddress = "input_contacts_edit_chataddress";
+
+    /// <summary>Identifies the contact's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditName = "input_contacts_edit_name";
+
+    /// <summary>Identifies adding a phone number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string ButtonContactsEditAddphone = "button_contacts_edit_addphone";
+
+    /// <summary>Identifies adding an email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string ButtonContactsEditAddemail = "button_contacts_edit_addemail";
+
+    /// <summary>Namespaces the rows of contact details on a contact card by an opaque per-row key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/ContactCard/ContactCardPage.xaml.</remarks>
+    public const string ItemContactsCardDetail = "item_contacts_card_detail";
+
+    /// <summary>Namespaces a contact's phone number fields by an opaque per-field key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditPhone = "input_contacts_edit_phone";
+
+    /// <summary>Namespaces removing a phone number by an opaque per-field key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string ButtonContactsEditRemovephone = "button_contacts_edit_removephone";
+
+    /// <summary>Namespaces a contact's email address fields by an opaque per-field key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditEmail = "input_contacts_edit_email";
+
+    /// <summary>Namespaces removing an email address by an opaque per-field key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string ButtonContactsEditRemoveemail = "button_contacts_edit_removeemail";
+
+    /// <summary>Identifies the contact's street.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditStreet = "input_contacts_edit_street";
+
+    /// <summary>Identifies the contact's postal code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditPostalcode = "input_contacts_edit_postalcode";
+
+    /// <summary>Identifies the contact's city.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditCity = "input_contacts_edit_city";
+
+    /// <summary>Identifies the contact's country.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditCountry = "input_contacts_edit_country";
+
+    /// <summary>Identifies the contact's organization.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditOrganization = "input_contacts_edit_organization";
+
+    /// <summary>Identifies the contact's role.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditRole = "input_contacts_edit_role";
+
+    /// <summary>Identifies the contact's birthday.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditBirthday = "input_contacts_edit_birthday";
+
+    /// <summary>Identifies the contact's labels.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditLabels = "input_contacts_edit_labels";
+
+    /// <summary>Identifies the user's notes about the contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/EditContact/EditContactPage.xaml.</remarks>
+    public const string InputContactsEditNotes = "input_contacts_edit_notes";
+
+    /// <summary>Identifies the page that exports contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string ScreenContactsExport = "screen_contacts_export";
+
+    /// <summary>Identifies returning from exporting contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string ButtonContactsExportBack = "button_contacts_export_back";
+
+    /// <summary>Identifies choosing all contacts or none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string ButtonContactsExportSelectall = "button_contacts_export_selectall";
+
+    /// <summary>Identifies the export page's scrolling region.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string ControlContactsExportScroll = "control_contacts_export_scroll";
+
+    /// <summary>Identifies the switch that includes photos in the export.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string InputContactsExportPhotos = "input_contacts_export_photos";
+
+    /// <summary>Identifies the switch that includes notes in the export.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string InputContactsExportNotes = "input_contacts_export_notes";
+
+    /// <summary>Namespaces contacts to export by contact card UID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string ItemContactsExportContact = "item_contacts_export_contact";
+
+    /// <summary>Identifies the note that there are no contacts to export.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string LabelContactsExportEmpty = "label_contacts_export_empty";
+
+    /// <summary>Identifies sharing the exported contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string ButtonContactsExportShare = "button_contacts_export_share";
+
+    /// <summary>Identifies the page that imports a contact file.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Import/ImportContactsPage.xaml.</remarks>
+    public const string ScreenContactsImport = "screen_contacts_import";
+
+    /// <summary>Identifies returning from importing contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Import/ImportContactsPage.xaml.</remarks>
+    public const string ButtonContactsImportBack = "button_contacts_import_back";
+
+    /// <summary>Identifies the import page's scrolling region.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Import/ImportContactsPage.xaml.</remarks>
+    public const string ControlContactsImportScroll = "control_contacts_import_scroll";
+
+    /// <summary>Identifies how many cards the file has.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Import/ImportContactsPage.xaml.</remarks>
+    public const string LabelContactsImportFound = "label_contacts_import_found";
+
+    /// <summary>Identifies the note about cards that were skipped.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Import/ImportContactsPage.xaml.</remarks>
+    public const string LabelContactsImportSkipped = "label_contacts_import_skipped";
+
+    /// <summary>Namespaces cards to import by the card UID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Import/ImportContactsPage.xaml.</remarks>
+    public const string ItemContactsImportCard = "item_contacts_import_card";
+
+    /// <summary>Identifies importing the chosen cards.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Import/ImportContactsPage.xaml.</remarks>
+    public const string ButtonContactsImportImport = "button_contacts_import_import";
+
+    /// <summary>Identifies the user's own card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ScreenContactsMycard = "screen_contacts_mycard";
+
+    /// <summary>Identifies returning from the user's own card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ButtonContactsMycardBack = "button_contacts_mycard_back";
+
+    /// <summary>Identifies saving the user's own card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ButtonContactsMycardSave = "button_contacts_mycard_save";
+
+    /// <summary>Identifies the name others see.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string InputContactsMycardName = "input_contacts_mycard_name";
+
+    /// <summary>Identifies choosing a photo.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ButtonContactsMycardChoosephoto = "button_contacts_mycard_choosephoto";
+
+    /// <summary>Identifies taking a photo.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ButtonContactsMycardTakephoto = "button_contacts_mycard_takephoto";
+
+    /// <summary>Identifies using the photo in the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ButtonContactsMycardIdphoto = "button_contacts_mycard_idphoto";
+
+    /// <summary>Identifies removing the photo.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ButtonContactsMycardRemovephoto = "button_contacts_mycard_removephoto";
+
+    /// <summary>Identifies the switch that shares the name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string InputContactsMycardSharename = "input_contacts_mycard_sharename";
+
+    /// <summary>Identifies the switch that shares the photo.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string InputContactsMycardSharephoto = "input_contacts_mycard_sharephoto";
+
+    /// <summary>Identifies showing the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyCard/MyCardPage.xaml.</remarks>
+    public const string ButtonContactsMycardMyid = "button_contacts_mycard_myid";
+
     /// <summary>Identifies the list of the user's contracts, shown as the Contracts tab and as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ScreenContractsList = "screen_contracts_list";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
+        ItemContactsCardDetail,
+        InputContactsEditPhone,
+        ButtonContactsEditRemovephone,
+        InputContactsEditEmail,
+        ButtonContactsEditRemoveemail,
         ButtonKycImageCapture,
         ImageKycFieldPreview,
         ItemSettingsLanguageOption,
@@ -767,8 +1156,6 @@ public static class AutomationIds
         LabelApplicationsCatalogTemplatename,
         LabelApplicationsCatalogTemplatetype,
         ItemContactsListContact,
-        ButtonContactsListDetails,
-        ButtonContactsListChat,
         ItemContactsListRequest,
         LabelContactsChatPeer,
         ItemContactsChatSent,
@@ -777,6 +1164,8 @@ public static class AutomationIds
         InputKycProcessField,
         LabelKycSummaryValue,
         ControlOnboardingProfileIdentity,
+        ItemContactsExportContact,
+        ItemContactsImportCard,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
@@ -869,6 +1258,8 @@ public static class AutomationIds
         "identity_application_",
         "screen_kyc_process",
         "label_kyc_status_heading",
+        "button_contacts_list_details",
+        "button_contacts_list_chat",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

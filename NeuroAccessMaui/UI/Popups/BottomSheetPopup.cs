@@ -1,9 +1,11 @@
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Popups;
+using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 
@@ -15,6 +17,10 @@ namespace NeuroAccessMaui.UI.Popups
 	/// </summary>
 	public abstract class BottomSheetPopup : BasicPopup
 	{
+		private const string closeIcon = "M18 6L6 18M6 6l12 12";
+
+		private static readonly PathGeometryConverter geometryConverter = new();
+
 		private readonly VerticalStackLayout content;
 		private bool closing;
 
@@ -40,21 +46,25 @@ namespace NeuroAccessMaui.UI.Popups
 
 			this.content = new VerticalStackLayout { Spacing = 14 };
 
-			BoxView Handle = new()
+			// The handle is a short pill, rounded with the smallest radius token.
+			Border Handle = new()
 			{
 				WidthRequest = 40,
 				HeightRequest = 4,
-				CornerRadius = 2,
+				StrokeThickness = 0,
+				StrokeShape = KitShapes.Rounded("SmallCornerRadius"),
 				HorizontalOptions = LayoutOptions.Center
 			};
-			Handle.SetDynamicResource(BoxView.ColorProperty, "SurfaceDividerWL");
+			Handle.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceDividerWL");
 			AutomationProperties.SetIsInAccessibleTree(Handle, false);
 			this.content.Add(Handle);
+
+			double SheetRadius = KitShapes.Radius("SheetCornerRadius");
 
 			Border Sheet = new()
 			{
 				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(KitShapes.Radius("SheetCornerRadius"), KitShapes.Radius("SheetCornerRadius"), 0, 0) },
+				StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(SheetRadius, SheetRadius, 0, 0) },
 				Padding = new Thickness(16, 12, 16, 28),
 				Content = new ScrollView { Content = this.content }
 			};
@@ -67,6 +77,7 @@ namespace NeuroAccessMaui.UI.Popups
 		/// Shows a sheet, sliding up from the bottom.
 		/// </summary>
 		/// <param name="Sheet">The sheet.</param>
+		/// <returns>A task that completes when the sheet has been pushed.</returns>
 		protected static Task ShowSheetAsync(BottomSheetPopup Sheet)
 		{
 			PopupOptions Options = new()
@@ -91,6 +102,7 @@ namespace NeuroAccessMaui.UI.Popups
 		/// Closes the sheet once, then runs an action.
 		/// </summary>
 		/// <param name="Then">What to do after the sheet has closed, if anything.</param>
+		/// <returns>A task that completes when the sheet has closed and the action has run.</returns>
 		protected async Task CloseAsync(Func<Task>? Then = null)
 		{
 			if (this.closing)
@@ -157,35 +169,28 @@ namespace NeuroAccessMaui.UI.Popups
 		}
 
 		/// <summary>
-		/// A close button, 48 by 48.
+		/// A close button: the shared square header button, 48 by 48.
 		/// </summary>
 		/// <returns>The button.</returns>
 		protected View CreateCloseButton()
 		{
-			Border Circle = new()
-			{
-				WidthRequest = 48,
-				HeightRequest = 48,
-				StrokeThickness = 0,
-				StrokeShape = KitShapes.Rounded("ButtonCornerRadius"),
-				InputTransparent = true,
-				Content = CreateIcon("M18 6L6 18M6 6l12 12", "ContentPrimaryWL")
-			};
-			Circle.SetDynamicResource(VisualElement.BackgroundColorProperty, "MarkdownChipWL");
-
-			TemplatedButton Button = new()
+			// The tap goes through a command, which the button keeps. The button's Clicked event only keeps weak references to
+			// its handlers, so a handler that captures this sheet could be collected before the tap.
+			HeaderButton Button = new()
 			{
 				VerticalOptions = LayoutOptions.Start,
-				Content = Circle
+				Icon = ParseIcon(closeIcon),
+				Command = new AsyncRelayCommand(() => this.CloseAsync())
 			};
+			Button.AutomationId = AutomationIds.ButtonSharedSheetClose;
 			SemanticProperties.SetDescription(Button, ServiceRef.Localizer[nameof(AppResources.Close)]);
-			Button.Clicked += async (Sender, e) => await this.CloseAsync();
 
 			return Button;
 		}
 
 		/// <summary>
-		/// A row with an icon on a tint, a title, a line below it, and an action.
+		/// A row with an icon on a tinted tile, a title, a line below it, and an action. The row is at least 72 high and
+		/// grows with the text.
 		/// </summary>
 		/// <param name="IconData">The icon, as stroke path data in a 24 by 24 box.</param>
 		/// <param name="Title">The title.</param>
@@ -196,16 +201,13 @@ namespace NeuroAccessMaui.UI.Popups
 		/// <returns>The row.</returns>
 		protected View CreateRow(string IconData, string Title, string? Subtitle, bool Danger, Func<Task>? Action, Action? Selected = null)
 		{
-			Border Tile = new()
+			Avatar Tile = new()
 			{
-				WidthRequest = 48,
-				HeightRequest = 48,
-				StrokeThickness = 0,
-				StrokeShape = KitShapes.Rounded("ButtonCornerRadius"),
-				VerticalOptions = LayoutOptions.Center,
-				Content = CreateIcon(IconData, Danger ? "TnPDangerContentWL" : "ContentAccessWL")
+				Icon = ParseIcon(IconData),
+				IsTile = true,
+				Size = AvatarSize.Small,
+				Tint = Danger ? Tint.Red : Tint.Teal
 			};
-			Tile.SetDynamicResource(VisualElement.BackgroundColorProperty, Danger ? "TnPDangerbgWL" : "TnPSuccessbgWL");
 
 			Label TitleLabel = CreateText(Title, "FontSizeLg", false);
 			TitleLabel.FontFamily = "HaasGroteskMedium";
@@ -229,7 +231,7 @@ namespace NeuroAccessMaui.UI.Popups
 					new ColumnDefinition(GridLength.Auto),
 					new ColumnDefinition(GridLength.Star)
 				},
-				ColumnSpacing = 14,
+				ColumnSpacing = 12,
 				Padding = new Thickness(16, 12),
 				MinimumHeightRequest = 72,
 				InputTransparent = true
@@ -254,7 +256,7 @@ namespace NeuroAccessMaui.UI.Popups
 		}
 
 		/// <summary>
-		/// A card that holds rows, with lines between them.
+		/// A card that holds rows, with lines between them that start where the row titles do.
 		/// </summary>
 		/// <param name="Rows">The rows.</param>
 		/// <returns>The card.</returns>
@@ -266,7 +268,8 @@ namespace NeuroAccessMaui.UI.Popups
 			{
 				if (i > 0)
 				{
-					BoxView Line = new() { HeightRequest = 1, Margin = new Thickness(78, 0, 0, 0) };
+					// The line starts after the row's padding, its 40 wide tile and the space after it.
+					BoxView Line = new() { HeightRequest = 1, Margin = new Thickness(68, 0, 0, 0) };
 					Line.SetDynamicResource(BoxView.ColorProperty, "SurfaceDividerWL");
 					Stack.Add(Line);
 				}
@@ -288,13 +291,35 @@ namespace NeuroAccessMaui.UI.Popups
 		}
 
 		/// <summary>
+		/// A button with text, sized to its text unless it is placed to fill its space, in one of the shared text button
+		/// styles.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		/// <param name="StyleKey">The style, such as <c>FilledTextButton</c> for the sheet's main action, or
+		/// <c>TransparentTextButton</c> for a second one.</param>
+		/// <param name="Command">What a tap does.</param>
+		/// <returns>The button.</returns>
+		protected static TextButton CreateButton(string Text, string StyleKey, ICommand Command)
+		{
+			TextButton Button = new()
+			{
+				LabelData = Text,
+				Command = Command
+			};
+			Button.SetDynamicResource(VisualElement.StyleProperty, StyleKey);
+			SemanticProperties.SetDescription(Button, Text);
+
+			return Button;
+		}
+
+		/// <summary>
 		/// A label, in the primary or quiet text colour.
 		/// </summary>
 		/// <param name="Text">The text.</param>
 		/// <param name="Size">The font size.</param>
 		/// <param name="Secondary">If the text is in the quiet colour.</param>
 		/// <returns>The label.</returns>
-		/// <remarks>Prefer the overload that takes a type scale key.</remarks>
+		/// <remarks>Prefer the overload that takes a type scale key, so the size follows the theme.</remarks>
 		protected static Label CreateText(string Text, double Size, bool Secondary)
 		{
 			Label Label = CreateText(Text, "FontSizeMd", Secondary);
@@ -325,7 +350,7 @@ namespace NeuroAccessMaui.UI.Popups
 		}
 
 		/// <summary>
-		/// A 24 by 24 stroke icon.
+		/// A 24 by 24 line icon, drawn as the shared controls draw theirs.
 		/// </summary>
 		/// <param name="Data">The path data, in a 24 by 24 box.</param>
 		/// <param name="ColorKey">The colour's resource key.</param>
@@ -334,20 +359,23 @@ namespace NeuroAccessMaui.UI.Popups
 		{
 			Microsoft.Maui.Controls.Shapes.Path Icon = new()
 			{
-				Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString(Data)!,
-				Aspect = Stretch.None,
-				WidthRequest = 24,
-				HeightRequest = 24,
-				StrokeThickness = 2,
-				StrokeLineCap = PenLineCap.Round,
-				StrokeLineJoin = PenLineJoin.Round,
-				HorizontalOptions = LayoutOptions.Center,
-				VerticalOptions = LayoutOptions.Center
+				Data = ParseIcon(Data)
 			};
-			Icon.SetDynamicResource(Microsoft.Maui.Controls.Shapes.Shape.StrokeProperty, ColorKey);
+			Icon.SetDynamicResource(VisualElement.StyleProperty, "KitLineIcon");
+			Icon.SetDynamicResource(Shape.StrokeProperty, ColorKey);
 			AutomationProperties.SetIsInAccessibleTree(Icon, false);
 
 			return Icon;
+		}
+
+		/// <summary>
+		/// Parses icon path data.
+		/// </summary>
+		/// <param name="Data">The path data, in SVG path syntax on a 24 by 24 grid.</param>
+		/// <returns>The geometry.</returns>
+		protected static Geometry ParseIcon(string Data)
+		{
+			return (Geometry)geometryConverter.ConvertFromInvariantString(Data)!;
 		}
 	}
 }

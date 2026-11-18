@@ -1,11 +1,12 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
 using Waher.Networking.XMPP.Abuse;
 using Waher.Networking.XMPP.Contracts;
 
@@ -26,6 +27,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 		public ContactRequestPopup(ContactRequest Request)
 		{
 			this.request = Request;
+			this.AutomationId = AutomationIds.PopupContactsRequest;
 
 			Grid Top = new() { ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto) } };
 			Top.Add(this.CreateCloseButton(), 1, 0);
@@ -43,18 +45,28 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			{
 				Text = ServiceRef.Localizer[nameof(AppResources.ContactRequestWantsToAddYou), Request.Name],
 				FontFamily = "SpaceGroteskBold",
-				FontSize = 24,
 				HorizontalTextAlignment = TextAlignment.Center,
 				LineBreakMode = LineBreakMode.WordWrap
 			};
+			Title.SetDynamicResource(Label.FontSizeProperty, "FontSize4xl");
 			Title.SetDynamicResource(Label.TextColorProperty, "ContentPrimaryWL");
 			SemanticProperties.SetHeadingLevel(Title, SemanticHeadingLevel.Level1);
 			Who.Add(Title);
 
 			if (Request.IsVerified)
-				Who.Add(CreateVerifiedChip());
+			{
+				StatusChip Verified = new()
+				{
+					Text = ServiceRef.Localizer[nameof(AppResources.ContactIdVerified)],
+					Tint = Tint.Teal,
+					Icon = KitIcons.Verified,
+					HorizontalOptions = LayoutOptions.Center
+				};
+				Verified.AutomationId = AutomationIds.LabelContactsRequestVerified;
+				Who.Add(Verified);
+			}
 
-			Label Explanation = CreateText(ServiceRef.Localizer[nameof(AppResources.ContactRequestExplanation)], 16, false);
+			Label Explanation = CreateText(ServiceRef.Localizer[nameof(AppResources.ContactRequestExplanation)], "FontSizeLg", false);
 			Explanation.HorizontalTextAlignment = TextAlignment.Center;
 			Who.Add(Explanation);
 
@@ -76,22 +88,28 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			if (Facts.Count > 0)
 				this.Add(CreateFactsCard(Facts));
 
-			Grid Buttons = new()
-			{
-				ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) },
-				ColumnSpacing = 10
-			};
-			Buttons.Add(this.CreateButton(ServiceRef.Localizer[nameof(AppResources.ContactRequestNotNow)], false, () => this.CloseAsync()), 0, 0);
-			Buttons.Add(this.CreateButton(ServiceRef.Localizer[nameof(AppResources.ContactRequestAccept)], true, () => this.CloseAsync(this.AcceptAsync)), 1, 0);
-			this.Add(Buttons);
+			// Accept is the one main action, and fills the width. Not now and Block or report are sized to their text.
+			TextButton Accept = CreateButton(ServiceRef.Localizer[nameof(AppResources.ContactRequestAccept)], "FilledTextButton",
+				new AsyncRelayCommand(() => this.CloseAsync(this.AcceptAsync)));
+			Accept.AutomationId = AutomationIds.ButtonContactsRequestAccept;
+			this.Add(Accept);
 
-			this.Add(this.CreateBlockLink());
+			TextButton NotNow = CreateButton(ServiceRef.Localizer[nameof(AppResources.ContactRequestNotNow)], "TransparentTextButton",
+				new AsyncRelayCommand(() => this.CloseAsync()));
+			NotNow.HorizontalOptions = LayoutOptions.Center;
+			NotNow.AutomationId = AutomationIds.ButtonContactsRequestNotnow;
+			this.Add(NotNow);
+
+			View BlockLink = this.CreateBlockLink();
+			BlockLink.AutomationId = AutomationIds.ButtonContactsRequestBlock;
+			this.Add(BlockLink);
 		}
 
 		/// <summary>
 		/// Shows a request.
 		/// </summary>
 		/// <param name="Request">The request.</param>
+		/// <returns>A task that completes when the sheet has been shown.</returns>
 		public static Task ShowAsync(ContactRequest Request)
 		{
 			return ShowSheetAsync(new ContactRequestPopup(Request));
@@ -121,79 +139,23 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactBlocked), this.request.Name]);
 		}
 
+		/// <summary>
+		/// The person's photo, or their initials on the tint their chat address picks, as everywhere else in the app.
+		/// </summary>
 		private static View CreateAvatar(ContactRequest Request)
 		{
-			Border Avatar = new()
+			Avatar Avatar = new()
 			{
-				WidthRequest = 88,
-				HeightRequest = 88,
-				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = 44 },
+				Name = Request.Name,
+				ColorKey = Request.ChatAddress,
+				Size = AvatarSize.Hero,
 				HorizontalOptions = LayoutOptions.Center
 			};
-			Avatar.SetDynamicResource(VisualElement.BackgroundColorProperty, "TnPSuccessbgWL");
-			AutomationProperties.SetIsInAccessibleTree(Avatar, false);
 
 			if (!string.IsNullOrEmpty(Request.PhotoFile) && File.Exists(Request.PhotoFile))
-			{
-				Avatar.Content = new Microsoft.Maui.Controls.Image
-				{
-					Source = ImageSource.FromFile(Request.PhotoFile),
-					Aspect = Aspect.AspectFill
-				};
-			}
-			else
-			{
-				Label Initials = new()
-				{
-					Text = InitialsOf(Request.Name),
-					FontFamily = "SpaceGroteskSemiBold",
-					FontSize = 30,
-					HorizontalOptions = LayoutOptions.Center,
-					VerticalOptions = LayoutOptions.Center
-				};
-				Initials.SetDynamicResource(Label.TextColorProperty, "ContentAccessWL");
-				Avatar.Content = Initials;
-			}
+				Avatar.Photo = ImageSource.FromFile(Request.PhotoFile);
 
 			return Avatar;
-		}
-
-		private static View CreateVerifiedChip()
-		{
-			Microsoft.Maui.Controls.Shapes.Path Shield = new()
-			{
-				Data = (Geometry)new PathGeometryConverter().ConvertFromInvariantString("M12 2l8 3v6.5c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5V5l8-3z M8 12l3 3 5-6")!,
-				Aspect = Stretch.Uniform,
-				WidthRequest = 16,
-				HeightRequest = 16,
-				StrokeThickness = 2,
-				StrokeLineCap = PenLineCap.Round,
-				StrokeLineJoin = PenLineJoin.Round,
-				VerticalOptions = LayoutOptions.Center
-			};
-			Shield.SetDynamicResource(Microsoft.Maui.Controls.Shapes.Shape.StrokeProperty, "ContentAccessWL");
-
-			Label Text = new()
-			{
-				Text = ServiceRef.Localizer[nameof(AppResources.ContactIdVerified)],
-				FontFamily = "HaasGroteskMedium",
-				FontSize = 14,
-				VerticalOptions = LayoutOptions.Center
-			};
-			Text.SetDynamicResource(Label.TextColorProperty, "ContentAccessWL");
-
-			Border Chip = new()
-			{
-				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = 15 },
-				Padding = new Thickness(12, 5),
-				HorizontalOptions = LayoutOptions.Center,
-				Content = new HorizontalStackLayout { Spacing = 6, Children = { Shield, Text } }
-			};
-			Chip.SetDynamicResource(VisualElement.BackgroundColorProperty, "TnPSuccessbgWL");
-
-			return Chip;
 		}
 
 		private static View CreateFact(string Label, string Value)
@@ -202,7 +164,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			{
 				Padding = new Thickness(16, 10),
 				Spacing = 2,
-				Children = { CreateText(Label, 14, true), CreateText(Value, 16, false) }
+				Children = { CreateText(Label, "FontSizeSm", true), CreateText(Value, "FontSizeLg", false) }
 			};
 
 			return Fact;
@@ -227,7 +189,7 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			Border Card = new()
 			{
 				StrokeThickness = 1,
-				StrokeShape = new RoundRectangle { CornerRadius = 20 },
+				StrokeShape = KitShapes.Rounded("CardCornerRadius"),
 				Content = Stack
 			};
 			Card.SetDynamicResource(Border.StrokeProperty, "SurfaceDividerWL");
@@ -236,61 +198,31 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			return Card;
 		}
 
-		private View CreateButton(string Text, bool Primary, Func<Task> Action)
-		{
-			Label Caption = new()
-			{
-				Text = Text,
-				FontFamily = "HaasGroteskMedium",
-				FontSize = 16,
-				HorizontalTextAlignment = TextAlignment.Center,
-				VerticalTextAlignment = TextAlignment.Center,
-				LineBreakMode = LineBreakMode.WordWrap
-			};
-			Caption.SetDynamicResource(Label.TextColorProperty, Primary ? "ButtonAccessPrimaryContentWL" : "ContentAccessWL");
-
-			Border Body = new()
-			{
-				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = 14 },
-				Padding = new Thickness(12, 8),
-				MinimumHeightRequest = 52,
-				InputTransparent = true,
-				Content = Caption
-			};
-			Body.SetDynamicResource(VisualElement.BackgroundColorProperty, Primary ? "ButtonAccessPrimarybgWL" : "TnPSuccessbgWL");
-
-			// A command, which the button keeps. The button's Clicked event only keeps weak references to its handlers, so a
-			// handler that captures the action could be collected before the tap.
-			TemplatedButton Button = new()
-			{
-				Content = Body,
-				Command = new AsyncRelayCommand(Action)
-			};
-			SemanticProperties.SetDescription(Button, Text);
-
-			return Button;
-		}
-
 		private View CreateBlockLink()
 		{
 			Label Caption = new()
 			{
 				Text = ServiceRef.Localizer[nameof(AppResources.ContactBlockOrReport)],
 				FontFamily = "HaasGroteskMedium",
-				FontSize = 16,
+				Padding = new Thickness(12, 0),
 				HorizontalTextAlignment = TextAlignment.Center,
-				VerticalTextAlignment = TextAlignment.Center
+				VerticalTextAlignment = TextAlignment.Center,
+				VerticalOptions = LayoutOptions.Center,
+				LineBreakMode = LineBreakMode.WordWrap,
+				InputTransparent = true
 			};
+			Caption.SetDynamicResource(Label.FontSizeProperty, "FontSizeMd");
 			Caption.SetDynamicResource(Label.TextColorProperty, "TnPDangerContentWL");
 
+			// A command, which the button keeps. The button's Clicked event only keeps weak references to its handlers, so a
+			// handler that captures this sheet could be collected before the tap.
 			TemplatedButton Button = new()
 			{
-				MinimumHeightRequest = 48,
-				Content = new Grid { MinimumHeightRequest = 48, InputTransparent = true, Children = { Caption } }
+				HorizontalOptions = LayoutOptions.Center,
+				Content = Caption,
+				Command = new AsyncRelayCommand(() => this.CloseAsync(this.BlockOrReportAsync))
 			};
 			SemanticProperties.SetDescription(Button, Caption.Text);
-			Button.Clicked += async (Sender, e) => await this.CloseAsync(this.BlockOrReportAsync);
 
 			return Button;
 		}
@@ -341,16 +273,6 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 
 			string Text = string.Join(", ", Fields);
 			return Text.Length > 0 ? char.ToUpper(Text[0], CultureInfo.CurrentCulture) + Text[1..] : Text;
-		}
-
-		/// <summary>
-		/// The initials of a name: the first letters of its first two words.
-		/// </summary>
-		private static string InitialsOf(string Name)
-		{
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-			string Result = string.Concat(Words.Take(2).Select(Word => char.ToUpperInvariant(Word[0])));
-			return Result.Length > 0 ? Result : "?";
 		}
 	}
 }

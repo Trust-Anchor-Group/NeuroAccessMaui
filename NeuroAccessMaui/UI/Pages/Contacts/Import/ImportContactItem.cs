@@ -1,16 +1,17 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.UI.Controls;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 {
 	/// <summary>
-	/// A card in a contact file, as a row on the import page, which the user can choose to import or not.
+	/// A card in a contact file, as a row on the import page, which the user can choose to import or not. The rows are
+	/// drawn as one card.
 	/// </summary>
-	public sealed partial class ImportContactItem : ObservableObject
+	public sealed partial class ImportContactItem : ObservableObject, IListCardItem
 	{
 		private readonly Action selectionChanged;
 
@@ -24,7 +25,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 			this.Item = Item;
 			this.selectionChanged = SelectionChanged;
 			this.Name = Item.Name;
-			this.Initials = GetInitials(Item.Name);
 			this.StatusText = GetStatus(Item);
 			this.isSelected = this.CanSelect;
 		}
@@ -40,19 +40,38 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 		public string Name { get; }
 
 		/// <summary>
-		/// Initials shown on the avatar.
+		/// The row's stable key: the card's unique ID, or that of the contact it updates.
 		/// </summary>
-		public string Initials { get; }
+		public string? RowKey => !string.IsNullOrEmpty(this.Item.Card.Uid) ? this.Item.Card.Uid : this.Item.Existing?.Uid;
+
+		/// <summary>
+		/// The stable key the avatar's tint is picked from: the chat address of the contact the card updates, as on the
+		/// contacts list, else the card's unique ID, else the name.
+		/// </summary>
+		public string ColorKey
+		{
+			get
+			{
+				if (this.Item.Existing is { } Existing && !string.IsNullOrEmpty(Existing.ChatAddress?.Value))
+					return Existing.ChatAddress.Value;
+
+				if (!string.IsNullOrEmpty(this.Item.Card.Uid))
+					return this.Item.Card.Uid;
+
+				return this.Name;
+			}
+		}
+
+		/// <summary>
+		/// Where the row sits among the cards, which are drawn as one card.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition cardPosition = ListCardPosition.Only;
 
 		/// <summary>
 		/// What importing the card does: a new contact, the changes to a contact, or nothing.
 		/// </summary>
 		public string StatusText { get; }
-
-		/// <summary>
-		/// If importing the card changes a contact the user has.
-		/// </summary>
-		public bool IsUpdate => this.Item.Kind == ContactImportKind.Update;
 
 		/// <summary>
 		/// If the card can be imported. A card with nothing new can't.
@@ -63,14 +82,15 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 		/// If the card is to be imported.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(AccessibleText))]
+		[NotifyPropertyChangedFor(nameof(SelectionText))]
 		private bool isSelected;
 
 		/// <summary>
-		/// The row, as read by a screen reader: the name, what importing it does, and if it is chosen.
+		/// If the card is chosen, as a screen reader reads it after what importing it does.
 		/// </summary>
-		public string AccessibleText => this.Name + ", " + this.StatusText + ", " +
-			(this.IsSelected ? ServiceRef.Localizer[nameof(AppResources.ContactImportSelected)] : ServiceRef.Localizer[nameof(AppResources.ContactImportNotSelected)]);
+		public string SelectionText => this.IsSelected ?
+			ServiceRef.Localizer[nameof(AppResources.ContactImportSelected)] :
+			ServiceRef.Localizer[nameof(AppResources.ContactImportNotSelected)];
 
 		/// <summary>
 		/// Chooses the card, or leaves it out.
@@ -140,16 +160,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 		{
 			if ((Changes & Field) != 0)
 				Parts.Add(ServiceRef.Localizer[Key]);
-		}
-
-		/// <summary>
-		/// The initials of a name: the first letters of its first two words.
-		/// </summary>
-		private static string GetInitials(string Name)
-		{
-			string[] Words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-			string Result = string.Concat(Words.Take(2).Select(Word => char.ToUpper(Word[0], CultureInfo.CurrentCulture)));
-			return Result.Length == 0 ? "?" : Result;
 		}
 	}
 }

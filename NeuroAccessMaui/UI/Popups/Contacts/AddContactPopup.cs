@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Automation;
 
 namespace NeuroAccessMaui.UI.Popups.Contacts
 {
@@ -15,20 +16,30 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 		/// </summary>
 		public AddContactPopup()
 		{
+			this.AutomationId = AutomationIds.PopupContactsAdd;
+
 			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
 				ServiceRef.Localizer[nameof(AppResources.ContactAddSubtitle)]));
 
-			this.Add(CreateCard(
-				this.CreateChoice("M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16",
-					nameof(AppResources.ContactAddScan), nameof(AppResources.ContactAddScanHint), AddContactChoice.ScanCode),
-				this.CreateChoice("M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z M14 14h3v3h-3z M20 14v1 M14 20h1 M18 18h3v3",
-					nameof(AppResources.ContactAddShowCode), nameof(AppResources.ContactAddShowCodeHint), AddContactChoice.ShowMyCode),
-				this.CreateChoice("M14 3H6v18h12V7l-4-4z M14 3v4h4 M12 11v6 M9 14l3 3 3-3",
-					nameof(AppResources.ContactAddImport), nameof(AppResources.ContactAddImportHint), AddContactChoice.ImportFile),
-				this.CreateChoice("M4 20h4L19 9l-4-4L4 16v4z",
-					nameof(AppResources.ContactAddTypeIn), nameof(AppResources.ContactAddTypeInHint), AddContactChoice.TypeIn)));
+			View Scan = this.CreateChoice("M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16",
+				nameof(AppResources.ContactAddScan), nameof(AppResources.ContactAddScanHint), AddContactChoice.ScanCode);
+			Scan.AutomationId = AutomationIds.ButtonContactsAddScan;
 
-			Label Note = CreateText(ServiceRef.Localizer[nameof(AppResources.ContactAddNote)], 14, true);
+			View ShowCode = this.CreateChoice("M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z M14 14h3v3h-3z M20 14v1 M14 20h1 M18 18h3v3",
+				nameof(AppResources.ContactAddShowCode), nameof(AppResources.ContactAddShowCodeHint), AddContactChoice.ShowMyCode);
+			ShowCode.AutomationId = AutomationIds.ButtonContactsAddShowcode;
+
+			View Import = this.CreateChoice("M14 3H6v18h12V7l-4-4z M14 3v4h4 M12 11v6 M9 14l3 3 3-3",
+				nameof(AppResources.ContactAddImport), nameof(AppResources.ContactAddImportHint), AddContactChoice.ImportFile);
+			Import.AutomationId = AutomationIds.ButtonContactsAddImport;
+
+			View TypeIn = this.CreateChoice("M4 20h4L19 9l-4-4L4 16v4z",
+				nameof(AppResources.ContactAddTypeIn), nameof(AppResources.ContactAddTypeInHint), AddContactChoice.TypeIn);
+			TypeIn.AutomationId = AutomationIds.ButtonContactsAddTypein;
+
+			this.Add(CreateCard(Scan, ShowCode, Import, TypeIn));
+
+			Label Note = CreateText(ServiceRef.Localizer[nameof(AppResources.ContactAddNote)], "FontSizeSm", true);
 			Note.Margin = new Thickness(4, 0);
 			this.Add(Note);
 		}
