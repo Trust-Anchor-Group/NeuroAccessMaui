@@ -9,7 +9,8 @@
 					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls">
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 	<!--
 	<Shell.TitleView>
 		<Grid Padding="10">
@@ -35,58 +36,54 @@
 		</Grid>
 	</Shell.TitleView> -->
 	<Grid x:Name="TheMainGrid" AutomationId="{x:Static automation:AutomationIds.ScreenMainHome}"
-		  RowDefinitions="auto, *, auto, auto"
+		  RowDefinitions="auto, *, auto, auto, auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<controls:Background Grid.RowSpan="4" />
+		<controls:Background Grid.RowSpan="5" />
 
-		<!-- Top Buttons -->
+		<!-- Your picture, which opens Profile and settings; the greeting; and notifications, with the unread count -->
 		<Grid Grid.Row="0"
-			  Margin="16,8,16,0"
-			  RowSpacing="{DynamicResource MediumSpacing}"
-			  RowDefinitions="auto,auto"
-			  ColumnDefinitions="auto, *,auto">
+			  ColumnDefinitions="Auto,*,Auto"
+			  Margin="16,16,16,0"
+			  ColumnSpacing="12">
+			<controls:TemplatedButton VerticalOptions="Center"
+									  Command="{Binding ShowSettingsCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeSettings}"
+									  SemanticProperties.Description="{l:Localize HomeProfileAndSettings}">
+				<kit:Avatar ColorKey="{Binding ProfileColorKey}"
+							Name="{Binding ProfileName}"
+							Photo="{Binding ProfilePhoto}"
+							Size="Large" />
+			</controls:TemplatedButton>
 
-			<controls:SvgButton Command="{Binding ShowSettingsCommand}" AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeSettings}"
-								SvgSource="cog.svg"
-								Style="{DynamicResource IconButton}" />
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   FontFamily="SpaceGroteskBold"
+				   FontSize="{StaticResource FontSize6xl}"
+				   LineBreakMode="WordWrap"
+				   SemanticProperties.HeadingLevel="Level1"
+				   Text="{Binding Greeting}"
+				   TextColor="{DynamicResource ContentPrimaryWL}" />
 
 			<Grid Grid.Column="2"
-				  HorizontalOptions="End">
-				<controls:SvgButton Command="{Binding OpenNotificationsCommand}"
-									AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNotifications}"
-									SvgSource="notifications.svg"
-									Style="{DynamicResource IconButton}" />
-				<controls:Badge Text="{Binding UnreadNotificationCount}"
-								IsVisible="{Binding HasUnreadNotifications}"
-								BackgroundColor="{DynamicResource TnPDangerFigureWL}"
-								TextColor="{DynamicResource TnPNeutralv750ContentWL}"
-								FontFamily="HaasGroteskRegular"
-								FontSize="{StaticResource FontSizeSm}"
-								TextMargin="4,2"
-								Stroke="{DynamicResource SurfaceElevation2WL}"
-								InputTransparent="True"
+				  VerticalOptions="Center">
+				<kit:HeaderButton Command="{Binding OpenNotificationsCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNotifications}"
+								  Icon="{x:Static kit:KitIcons.Notifications}"
+								  SemanticProperties.Description="{Binding NotificationsDescription}" />
+				<!-- The button's spoken name says the count, so screen readers skip the badge -->
+				<controls:Badge VerticalOptions="Start"
 								HorizontalOptions="End"
-								VerticalOptions="Start"
-								TranslationX="10"
-								TranslationY="-6" />
+								Margin="0,-6,-6,0"
+								IsVisible="{Binding HasUnreadNotifications}"
+								Style="{StaticResource KitCountBadge}"
+								AutomationProperties.IsInAccessibleTree="False"
+								BackgroundColor="{DynamicResource TnPDangerFigureWL}"
+								Stroke="{DynamicResource SurfaceBackgroundWL}"
+								StrokeThickness="{StaticResource MediumStrokeThickness}"
+								Text="{Binding UnreadNotificationCount}"
+								TextColor="{DynamicResource TnPNeutralv750ContentWL}" />
 			</Grid>
-
-			<!-- TODO: Enable when implemented
-			<controls:ImageButton
-				Grid.Row="0"
-				Grid.Column="1"
-				HorizontalOptions="End"
-				PathData="{x:Static ui:Geometries.NotificationIconPath}"
-				Style="{DynamicResource IconButton}"/>
-
-			<controls:ImageButton
-				Grid.Row="1"
-				Grid.Column="1"
-				HorizontalOptions="End"
-				PathData="{x:Static ui:Geometries.HistoryIconPath}"
-				Style="{DynamicResource IconButton}"/>
-			-->
 		</Grid>
 
 		<!-- Logo and Missing ID Box-->
@@ -180,9 +177,25 @@
 						  IsVisible="False" />
 		<!-- TODO: Bind to HasBranding-->
 
+		<!-- Everything that was under Apps: contacts, applications, things, tokens and the rest -->
+		<kit:ListRow Grid.Row="3"
+					 Margin="16,0,16,8"
+					 Command="{Binding ViewAppsCommand}"
+					 Accessory="Chevron"
+					 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeMore}"
+					 CardPosition="Only"
+					 Title="{l:Localize HomeMoreInApp}">
+			<kit:ListRow.Leading>
+				<kit:Avatar Icon="{x:Static kit:KitIcons.Apps}"
+							IsTile="True"
+							Size="Small"
+							Tint="Grey" />
+			</kit:ListRow.Leading>
+		</kit:ListRow>
+
 		<Grid HorizontalOptions="Fill"
 			  ColumnDefinitions="*, *"
-			  Grid.Row="3"
+			  Grid.Row="4"
 			  Margin="{DynamicResource SmallMargins}">
 
 			<!-- Scan QR Button -->

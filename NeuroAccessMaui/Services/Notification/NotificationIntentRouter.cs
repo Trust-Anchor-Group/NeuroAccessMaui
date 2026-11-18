@@ -10,7 +10,6 @@ using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Main.Settings;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
-using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
@@ -97,7 +96,7 @@ namespace NeuroAccessMaui.Services.Notification
 			{
 				// Invites are answered at the top of Chats; a group the user is in opens its chat.
 				if (Group.Status == GroupStatus.Invited)
-					await ServiceRef.NavigationService.GoToAsync(nameof(MainPage), new MainNavigationArgs() { TargetTabKey = "chats" });
+					await ServiceRef.NavigationService.GoToAsync(nameof(MainPage), new MainNavigationArgs() { TargetTabKey = MainTabKeys.Chats });
 				else
 					await ServiceRef.NavigationService.GoToAsync(nameof(ChatPage), new ChatNavigationArgs(null, Group.Address.Value, Group.Name));
 
@@ -205,7 +204,8 @@ namespace NeuroAccessMaui.Services.Notification
 
 		private static Task GoToMyContractsAsync()
 		{
-			return ServiceRef.NavigationService.GoToAsync(nameof(MyContractsPage), new MyContractsNavigationArgs(ContractsListMode.Contracts));
+			// The user's contracts are a tab of the main page, opened the way the other tabs are.
+			return ServiceRef.NavigationService.GoToAsync(nameof(MainPage), new MainNavigationArgs() { TargetTabKey = MainTabKeys.Contracts });
 		}
 
 		private async Task<NotificationRouteResult> RouteTokenAsync(NotificationIntent Intent, CancellationToken CancellationToken)
@@ -222,7 +222,7 @@ namespace NeuroAccessMaui.Services.Notification
 		{
 			MainNavigationArgs args = new()
 			{
-				TargetTabKey = "wallet"
+				TargetTabKey = MainTabKeys.Wallet
 			};
 
 			await ServiceRef.NavigationService.GoToAsync(nameof(MainPage), args);

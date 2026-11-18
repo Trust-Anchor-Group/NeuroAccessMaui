@@ -1467,6 +1467,28 @@ namespace NeuroAccessMaui.Services.Xmpp
 				}));
 		}
 
+		/// <inheritdoc/>
+		public async Task ReconnectNowAsync()
+		{
+			CancellationTokenSource? Activation = this.activationCancellation;
+			if (Activation is null || Activation.IsCancellationRequested)
+				return;
+
+			// Unlike the timer, a user asking to try again does not wait for the connection to have been down a while.
+			await this.RunClientCallbackAsync(Activation.Token, async () =>
+			{
+				XmppClient? Client = this.xmppClient;
+				if (Client is not null && !Client.Disposed && ServiceRef.NetworkService.IsOnline && Client.State != XmppState.Connected)
+				{
+					this.xmppLastStateChange = DateTime.Now;
+					await Client.Reconnect();
+				}
+			});
+		}
+
+		/// <inheritdoc/>
+		public bool RetriesAutomatically => this.reconnectTimer is not null;
+
 		private async Task RunClientCallbackAsync(CancellationToken Token, Func<Task> Callback)
 		{
 			await this.clientSemaphore.WaitAsync(Token);

@@ -6884,4 +6884,46 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="MarkdownTaskNotDone" xml:space="preserve">
     <value>Sin hacer</value>
   </data>
+  <data name="MainTabScan" xml:space="preserve">
+    <value>Escanear</value>
+  </data>
+  <data name="MainTabWithCount" xml:space="preserve">
+    <value>{0}, {1} nuevos</value>
+  </data>
+  <data name="MainTabSelected" xml:space="preserve">
+    <value>{0}, seleccionada</value>
+  </data>
+  <data name="HomeGreeting" xml:space="preserve">
+    <value>Hola, {0}</value>
+  </data>
+  <data name="HomeGreetingNoName" xml:space="preserve">
+    <value>Hola</value>
+  </data>
+  <data name="HomeProfileAndSettings" xml:space="preserve">
+    <value>Perfil y ajustes</value>
+  </data>
+  <data name="HomeNotificationsUnread" xml:space="preserve">
+    <value>Notificaciones, {0} sin leer</value>
+  </data>
+  <data name="HomeMoreInApp" xml:space="preserve">
+    <value>Más en la app</value>
+  </data>
+  <data name="ConnectionBarOffline" xml:space="preserve">
+    <value>Sin internet. Se muestra lo que está guardado en este teléfono.</value>
+  </data>
+  <data name="ConnectionBarConnecting" xml:space="preserve">
+    <value>Conectando</value>
+  </data>
+  <data name="ConnectionBarUnreachable" xml:space="preserve">
+    <value>No se puede conectar con {0}. Se volverá a intentar pronto.</value>
+  </data>
+  <data name="ConnectionBarTryNow" xml:space="preserve">
+    <value>Intentar ahora</value>
+  </data>
+  <data name="MainTabNeedsYou" xml:space="preserve">
+    <value>{0}, {1} te necesitan</value>
+  </data>
+  <data name="ConnectionBarConnectedAgain" xml:space="preserve">
+    <value>Conectado de nuevo</value>
+  </data>
 </root>

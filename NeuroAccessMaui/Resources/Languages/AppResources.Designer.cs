@@ -20360,5 +20360,131 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("MarkdownTaskNotDone", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan.
+        /// </summary>
+        public static string MainTabScan {
+            get {
+                return ResourceManager.GetString("MainTabScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1} new.
+        /// </summary>
+        public static string MainTabWithCount {
+            get {
+                return ResourceManager.GetString("MainTabWithCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, selected.
+        /// </summary>
+        public static string MainTabSelected {
+            get {
+                return ResourceManager.GetString("MainTabSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hi, {0}.
+        /// </summary>
+        public static string HomeGreeting {
+            get {
+                return ResourceManager.GetString("HomeGreeting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hi.
+        /// </summary>
+        public static string HomeGreetingNoName {
+            get {
+                return ResourceManager.GetString("HomeGreetingNoName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Profile and settings.
+        /// </summary>
+        public static string HomeProfileAndSettings {
+            get {
+                return ResourceManager.GetString("HomeProfileAndSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notifications, {0} unread.
+        /// </summary>
+        public static string HomeNotificationsUnread {
+            get {
+                return ResourceManager.GetString("HomeNotificationsUnread", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More in the app.
+        /// </summary>
+        public static string HomeMoreInApp {
+            get {
+                return ResourceManager.GetString("HomeMoreInApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No internet. Showing what is saved on this phone..
+        /// </summary>
+        public static string ConnectionBarOffline {
+            get {
+                return ResourceManager.GetString("ConnectionBarOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connecting.
+        /// </summary>
+        public static string ConnectionBarConnecting {
+            get {
+                return ResourceManager.GetString("ConnectionBarConnecting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't reach {0}. Trying again soon..
+        /// </summary>
+        public static string ConnectionBarUnreachable {
+            get {
+                return ResourceManager.GetString("ConnectionBarUnreachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try now.
+        /// </summary>
+        public static string ConnectionBarTryNow {
+            get {
+                return ResourceManager.GetString("ConnectionBarTryNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1} need you.
+        /// </summary>
+        public static string MainTabNeedsYou {
+            get {
+                return ResourceManager.GetString("MainTabNeedsYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connected again.
+        /// </summary>
+        public static string ConnectionBarConnectedAgain {
+            get {
+                return ResourceManager.GetString("ConnectionBarConnectedAgain", resourceCulture);
+            }
+        }
     }
 }

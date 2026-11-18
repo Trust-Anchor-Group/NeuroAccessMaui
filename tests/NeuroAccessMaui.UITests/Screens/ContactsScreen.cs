@@ -13,7 +13,7 @@ internal sealed class ContactsScreen
 	internal void OpenList()
 	{
 		this.Ui.Find(AutomationIds.ScreenMainHome);
-		this.Ui.Text(this.Text["Apps"]).Click();
+		this.Ui.Click(AutomationIds.ButtonMainHomeMore, AutomationIds.ScreenMainHome);
 		this.Ui.Find(AutomationIds.ScreenMainApps);
 		this.Ui.Click(AutomationIds.ButtonMainAppsContacts, AutomationIds.ScreenMainApps);
 		this.Ui.Find(AutomationIds.ScreenContactsList);

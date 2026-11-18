@@ -59,6 +59,18 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task UnloadFast();
 
 		/// <summary>
+		/// Tries to connect to the server again now, if the connection is down and the phone is online, instead of waiting
+		/// for the next automatic attempt.
+		/// </summary>
+		Task ReconnectNowAsync();
+
+		/// <summary>
+		/// If the app tries to connect again on its own while the connection is down. It stops trying, for example, after the
+		/// server refused the account.
+		/// </summary>
+		bool RetriesAutomatically { get; }
+
+		/// <summary>
 		/// An event that triggers whenever the connection state to the XMPP server changes.
 		/// </summary>
 		event EventHandlerAsync<XmppState> ConnectionStateChanged;

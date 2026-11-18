@@ -141,7 +141,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ScreenMainHome = "screen_main_home";
 
-    /// <summary>Identifies button main home settings.</summary>
+    /// <summary>Identifies the user's picture on Home, which opens Profile and settings.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeSettings = "button_main_home_settings";
 
@@ -705,6 +705,54 @@ public static class AutomationIds
     /// <summary>Identifies opening Home notifications.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeNotifications = "button_main_home_notifications";
+
+    /// <summary>Identifies the main page that hosts the tabs, the connection bar and the tab bar.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainPage.xaml.</remarks>
+    public const string ScreenMainTabs = "screen_main_tabs";
+
+    /// <summary>Identifies the connection bar above the tabs.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainPage.xaml.</remarks>
+    public const string ControlMainTabsConnection = "control_main_tabs_connection";
+
+    /// <summary>Identifies the connection bar's action that tries to reach the server again now.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainPage.xaml.</remarks>
+    public const string ButtonMainTabsRetry = "button_main_tabs_retry";
+
+    /// <summary>Identifies the Home tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
+    public const string ButtonMainTabsHome = "button_main_tabs_home";
+
+    /// <summary>Identifies the Wallet tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
+    public const string ButtonMainTabsWallet = "button_main_tabs_wallet";
+
+    /// <summary>Identifies the Scan tab, which opens the scanner.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
+    public const string ButtonMainTabsScan = "button_main_tabs_scan";
+
+    /// <summary>Identifies the Contracts tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
+    public const string ButtonMainTabsContracts = "button_main_tabs_contracts";
+
+    /// <summary>Identifies the Chats tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
+    public const string ButtonMainTabsChats = "button_main_tabs_chats";
+
+    /// <summary>Identifies the Home row that opens everything that was under Apps.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeMore = "button_main_home_more";
+
+    /// <summary>Identifies leaving the applications hub.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Apps/AppsPage.xaml.</remarks>
+    public const string ButtonMainAppsBack = "button_main_apps_back";
+
+    /// <summary>Identifies showing the user's ID from the applications hub.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Apps/AppsPage.xaml.</remarks>
+    public const string ButtonMainAppsIdentity = "button_main_apps_identity";
+
+    /// <summary>Identifies the list of the user's contracts, shown as the Contracts tab and as a page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ScreenContractsList = "screen_contracts_list";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {

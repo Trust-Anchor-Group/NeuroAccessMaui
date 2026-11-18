@@ -49,9 +49,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.Apps
 		/// </summary>
 		public Style BetaButtonStyle => this.HasBetaFeatures ? AppStyles.NeuroIconButton : AppStyles.NeuroIconButtonDisabled;
 
-		[ObservableProperty]
-		private bool showBottomNavigation = true;
-
 		/// <summary>
 		/// Subscribes to profile property changes.
 		/// </summary>
@@ -262,32 +259,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.Apps
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
-			}
-		}
-
-		[RelayCommand]
-		private async Task ShowWalletBottombar()
-		{
-			if (!ServiceRef.TagProfile.HasBetaFeatures)
-			{
-				await this.ShowComingSoonPopup();
-			}
-			else
-			{
-				await this.ShowWallet();
-			}
-		}
-
-		[RelayCommand]
-		public async Task ViewMainPage()
-		{
-			try
-			{
-				await ServiceRef.NavigationService.PopToRootAsync();
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 

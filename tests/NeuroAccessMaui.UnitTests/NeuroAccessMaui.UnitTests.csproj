@@ -14,5 +14,11 @@
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/TintKeys.cs" Link="Kit/Sources/TintKeys.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/AvatarPalette.cs" Link="Kit/Sources/AvatarPalette.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/AvatarInitials.cs" Link="Kit/Sources/AvatarInitials.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/ConnectionBarState.cs" Link="Kit/Sources/ConnectionBarState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabSpokenName.cs" Link="Navigation/Sources/TabSpokenName.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabTextScaleLimit.cs" Link="Navigation/Sources/TabTextScaleLimit.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainTabKeys.cs" Link="Navigation/Sources/MainTabKeys.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainConnectionStatus.cs" Link="Navigation/Sources/MainConnectionStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainServerState.cs" Link="Navigation/Sources/MainServerState.cs" />
   </ItemGroup>
 </Project>

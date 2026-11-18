@@ -27,6 +27,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Generic;
 using System.Threading;
 using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services.Profiles;
 
 namespace NeuroAccessMaui.UI.Pages.Main
 {
@@ -59,6 +60,116 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 			Application.Current.RequestedThemeChanged += (_, __) =>
 				OnPropertyChanged(nameof(BannerUri));
+
+			// Until the user's card is read, the greeting uses the first name in the user's ID.
+			string? LegalFirstName = ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName];
+			this.ProfileName = LegalFirstName;
+			this.Greeting = GreetingFor(FirstWord(LegalFirstName));
+		}
+
+		/// <summary>
+		/// The greeting at the top of the page, with the user's first name when it is known.
+		/// </summary>
+		[ObservableProperty]
+		private string greeting = string.Empty;
+
+		/// <summary>
+		/// The user's name, whose initials the picture that opens Profile shows when there is no photo.
+		/// </summary>
+		[ObservableProperty]
+		private string? profileName;
+
+		/// <summary>
+		/// The user's photo on the picture that opens Profile, or null to show the initials.
+		/// </summary>
+		[ObservableProperty]
+		private ImageSource? profilePhoto;
+
+		/// <summary>
+		/// The file of the photo in <see cref="ProfilePhoto"/>, so the photo is only replaced when it changed.
+		/// </summary>
+		private string? profilePhotoPath;
+
+		/// <summary>
+		/// The stable key that picks the colour of the user's picture: the user's chat address, as for other people.
+		/// </summary>
+		public string? ProfileColorKey
+		{
+			get
+			{
+				string? Account = ServiceRef.TagProfile.Account;
+				string? Domain = ServiceRef.TagProfile.Domain;
+
+				return string.IsNullOrEmpty(Account) || string.IsNullOrEmpty(Domain) ? null : Account + "@" + Domain;
+			}
+		}
+
+		/// <summary>
+		/// What screen readers say for the notifications button, with the number of unread notifications.
+		/// </summary>
+		public string NotificationsDescription => this.UnreadNotificationCount > 0
+			? ServiceRef.Localizer[nameof(AppResources.HomeNotificationsUnread), this.UnreadNotificationCount]
+			: ServiceRef.Localizer[nameof(AppResources.Notifications)];
+
+		/// <summary>
+		/// Reads the user's card, for the picture that opens Profile and the greeting.
+		/// </summary>
+		private async Task LoadProfileHeaderAsync()
+		{
+			try
+			{
+				MyProfile Profile = await ProfileService.GetAsync();
+				string? LegalFirstName = ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName];
+				string? CardName = string.IsNullOrWhiteSpace(Profile.Name) ? null : Profile.Name;
+				string? PhotoPath = Profile.Photo is null ? null : await PhotoCache.StoreAsync(Profile.Photo);
+
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					this.ProfileName = CardName ?? LegalFirstName;
+					this.Greeting = GreetingFor(FirstWord(CardName) ?? FirstWord(LegalFirstName));
+
+					if (PhotoPath != this.profilePhotoPath)
+					{
+						this.profilePhotoPath = PhotoPath;
+						this.ProfilePhoto = PhotoPath is null ? null : ImageSource.FromFile(PhotoPath);
+					}
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		private void ProfileService_Changed(object? Sender, EventArgs Args)
+		{
+			_ = this.LoadProfileHeaderAsync();
+		}
+
+		/// <summary>
+		/// Gets the greeting for a first name.
+		/// </summary>
+		/// <param name="FirstName">The user's first name, or null if it is not known.</param>
+		/// <returns>The greeting.</returns>
+		private static string GreetingFor(string? FirstName)
+		{
+			return FirstName is null
+				? ServiceRef.Localizer[nameof(AppResources.HomeGreetingNoName)]
+				: ServiceRef.Localizer[nameof(AppResources.HomeGreeting), FirstName];
+		}
+
+		/// <summary>
+		/// Gets the first word of a name.
+		/// </summary>
+		/// <param name="Name">The name.</param>
+		/// <returns>The first word, or null if the name is empty.</returns>
+		private static string? FirstWord(string? Name)
+		{
+			if (string.IsNullOrWhiteSpace(Name))
+				return null;
+
+			string[] Words = Name.Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries);
+			return Words.Length > 0 ? Words[0] : null;
 		}
 
 		public override Task<string> Title => Task.FromResult(ContactInfo.GetFriendlyName(ServiceRef.TagProfile.LegalIdentity));
@@ -66,6 +177,10 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		public override async Task OnAppearingAsync()
 		{
 			await base.OnAppearingAsync();
+
+			// The header does not wait for the connection below, since the user's card is stored on the phone.
+			ProfileService.Changed += this.ProfileService_Changed;
+			_ = this.LoadProfileHeaderAsync();
 
 			try
 			{
@@ -146,6 +261,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				this.reviewEventSubscribed = false;
 			}
 			this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
+			ProfileService.Changed -= this.ProfileService_Changed;
 			return base.OnDisappearingAsync();
 		}
 
@@ -172,6 +288,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		private async Task XmppService_LegalIdentityChanged(object? Sender, EventArgs e)
 		{
 			await this.LoadLatestIdentityDecisionAsync();
+			await this.LoadProfileHeaderAsync();
 		}
 
 		public override async Task OnInitializeAsync()
@@ -268,6 +385,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		partial void OnUnreadNotificationCountChanged(int value)
 		{
 			this.OnPropertyChanged(nameof(this.HasUnreadNotifications));
+			this.OnPropertyChanged(nameof(this.NotificationsDescription));
 		}
 
 		private async Task LoadLatestIdentityDecisionAsync()

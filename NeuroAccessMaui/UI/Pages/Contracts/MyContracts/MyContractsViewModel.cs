@@ -97,6 +97,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		private bool isRefreshing;
 
 		/// <summary>
+		/// If the title bar has a button that closes the list. A host that shows the list as part of its own page, such as
+		/// the Contracts tab, turns it off.
+		/// </summary>
+		[ObservableProperty]
+		private bool showsCloseAction = true;
+
+		/// <summary>
 		/// Creates an instance of the <see cref="MyContractsViewModel"/> class.
 		/// </summary>
 		/// <param name="Args">Navigation arguments.</param>

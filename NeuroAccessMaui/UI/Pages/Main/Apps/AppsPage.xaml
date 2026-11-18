@@ -12,28 +12,21 @@
 						xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 						xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main.Apps"
 						xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-						xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters">
-	<!-- Main Grid-->
-	<Grid RowDefinitions="auto, *, auto">
-		<Grid Margin="16,8,16,16" ColumnDefinitions="*, auto, *">
-			<!--
-			<controls:SvgButton
-					Command="{Binding ViewMainPageCommand}"
-					SvgSource="close.svg"
-					Style="{DynamicResource IconButton}"
-					HorizontalOptions="Start"/>
-			-->
+						xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
+						xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+	<!-- Main Grid. The page opens from Home, so it has Back instead of a tab bar. -->
+	<Grid RowDefinitions="Auto,*">
+		<kit:PageHeader BackAutomationId="{x:Static automation:AutomationIds.ButtonMainAppsBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{l:Localize Apps}">
+			<kit:PageHeader.TrailingContent>
+				<kit:HeaderButton Command="{Binding ShowIdCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonMainAppsIdentity}"
+								  Icon="{x:Static kit:KitIcons.IdCard}"
+								  SemanticProperties.Description="{l:Localize ShowIDShort}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
-			<Label Style="{DynamicResource PageTitleLabel}" Text="{l:Localize Apps}" HorizontalOptions="Start" Grid.Column="0"/>
-
-			<controls:SvgButton
-				Command="{Binding ShowIdCommand}"
-				Grid.Column="2"
-				SvgSource="id_icon.svg"
-				Style="{DynamicResource IconButton}"
-				HorizontalOptions="End"/>
-		</Grid>
-		
 		<ScrollView x:Name="MainContent" Margin="{DynamicResource SmallLeftRightMargins}" Grid.Row="1">
 			<VerticalStackLayout Margin="0">
 				<!-- Apps -->
@@ -144,13 +137,15 @@
 		<!-- Info Toast for missing wallet -->
 		<!-- TODO Remove this once wallet functionality is improved -->
 		<Border x:Name="ComingSoonPopup"
-				Grid.RowSpan="3"
+				Grid.RowSpan="2"
 				VerticalOptions="Center"
 				BackgroundColor="{DynamicResource TnPNeutralv750bgWL}"
 				Padding="{DynamicResource MediumMargins}"
 				Margin="{DynamicResource LargeLeftRightMargins}"
-				StrokeShape="RoundRectangle 16,16,16,16"
 				IsVisible="False">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+			</Border.StrokeShape>
 			<Border.Shadow>
 				<Shadow Brush="{DynamicResource SurfaceShadowColorWL}" Offset="0,4"/>
 			</Border.Shadow>
@@ -172,19 +167,5 @@
 					   TextColor="{DynamicResource TnPNeutralv750ContentWL}"/>
 			</Grid>
 		</Border>
-
-		<!-- Bottom Bar -->
-		<controls:BottomBar Style="{DynamicResource BottomBar}"
-							SelectedIcon="Right"
-							LeftIcon="home.svg"
-							CenterIcon="wallet.svg"
-							RightIcon="apps.svg"
-							LeftLabelText="{l:Localize Home}"
-							CenterLabelText="{l:Localize Wallet}"
-							RightLabelText="{l:Localize Apps}"
-							LeftCommand="{Binding ViewMainPageCommand}"
-							CenterCommand="{Binding ShowWalletBottombarCommand}"
-							IsVisible="{Binding ShowBottomNavigation}"
-							Grid.Row="2"/>
 	</Grid>
 </base:BaseContentPage>

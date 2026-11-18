@@ -3,123 +3,122 @@
 					  x:DataType="viewmodel:MainViewModel"
 					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:tabs="clr-namespace:NeuroAccessMaui.UI.Controls.Tabs"
 					  ui:SafeArea.Mode="Top">
 
-		<base:BaseContentPage.Resources>
-			<ResourceDictionary>
-				<mct:IsNotNullConverter x:Key="IsNotNull" />
-				<DataTemplate x:Key="MainPageBottomTabTemplate"
-							  x:DataType="controls:TabDefinition">
-					<Grid VerticalOptions="Center"
-						  HorizontalOptions="Center"
-						  Padding="0">
-					<VerticalStackLayout Spacing="2"
-										 HorizontalOptions="Center"
-										 VerticalOptions="Center">
-						<Grid HorizontalOptions="Center">
-							<Border x:Name="IconBorder"
-									HeightRequest="32"
-									WidthRequest="56"
-									StrokeShape="RoundRectangle 16"
-									BackgroundColor="{DynamicResource NavMenuBody1WL}">
-								<controls:SvgView x:Name="Icon"
-												  HeightRequest="24"
-												  WidthRequest="24"
-												  HorizontalOptions="Center"
-												  VerticalOptions="Center"
-												  Source="{Binding Icon}"
-												  TintColor="{DynamicResource NavMenuContentInactiveWL}" />
-							</Border>
-							<!-- The number of unread messages, on the Chats tab -->
-							<Border HorizontalOptions="End"
-									VerticalOptions="Start"
-									Margin="0,-6,0,0"
-									MinimumWidthRequest="20"
-									HeightRequest="20"
-									Padding="5,0"
-									IsVisible="{Binding BadgeCount, Converter={StaticResource IsNotNull}}"
-									StrokeThickness="0"
-									BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-									StrokeShape="RoundRectangle 10">
-								<Label Text="{Binding BadgeCount}"
-									   HorizontalOptions="Center"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="11"
-									   TextColor="White" />
-							</Border>
-						</Grid>
-							<Label x:Name="Label"
-								   Text="{Binding Title}"
-							   HorizontalOptions="Center"
-							   VerticalOptions="Center"
-							   FontFamily="SpaceGroteskBold"
-							   FontSize="{StaticResource FontSizeSm}"
-							   TextColor="{DynamicResource NavMenuContentInactiveWL}" />
-					</VerticalStackLayout>
-						<Grid.Triggers>
-							<DataTrigger TargetType="Grid"
-										 Binding="{Binding IsSelected}"
-										 Value="True">
-								<Setter TargetName="IconBorder"
-										Property="Border.BackgroundColor"
-										Value="{DynamicResource NavMenubgActiveWL}" />
-								<Setter TargetName="Icon"
-										Property="controls:SvgView.TintColor"
-										Value="{DynamicResource NavMenuContentActiveWL}" />
-								<Setter TargetName="Label"
-										Property="Label.TextColor"
-										Value="{DynamicResource NavMenuContentActiveWL}" />
-							</DataTrigger>
-							<DataTrigger TargetType="Grid"
-										 Binding="{Binding IsSelected}"
-										 Value="False">
-								<Setter TargetName="IconBorder"
-										Property="Border.BackgroundColor"
-										Value="{DynamicResource NavMenuBody1WL}" />
-								<Setter TargetName="Icon"
-										Property="controls:SvgView.TintColor"
-										Value="{DynamicResource NavMenuContentInactiveWL}" />
-								<Setter TargetName="Label"
-										Property="Label.TextColor"
-										Value="{DynamicResource NavMenuContentInactiveWL}" />
-							</DataTrigger>
-							<DataTrigger TargetType="Grid"
-										 Binding="{Binding IsProminent}"
-										 Value="True">
-								<Setter TargetName="IconBorder"
-										Property="Border.WidthRequest"
-										Value="64" />
-							</DataTrigger>
-						</Grid.Triggers>
+	<base:BaseContentPage.Resources>
+		<ResourceDictionary>
+			<!-- One tab: its icon on a pill, its count, and its name. The selected tab has a tinted pill, and Scan a filled
+				 teal pill. The tab bar host makes the whole tab one button with the tab's spoken name. -->
+			<DataTemplate x:Key="MainTabTemplate"
+						  x:DataType="controls:TabDefinition">
+				<Grid RowDefinitions="Auto,Auto"
+					  VerticalOptions="Center"
+					  Padding="0,4"
+					  RowSpacing="4"
+					  MinimumHeightRequest="64">
+					<Grid HorizontalOptions="Center">
+						<Border x:Name="TabPill"
+								HeightRequest="32"
+								WidthRequest="56"
+								StrokeThickness="0">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+							</Border.StrokeShape>
+							<Path x:Name="TabIcon"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{Binding IconData}"
+								  Stroke="{DynamicResource ContentSecondaryWL}" />
+						</Border>
+
+						<!-- The count, on Contracts and Chats. It hides itself without a count. The spoken name says it, so
+							 screen readers skip it. -->
+						<controls:Badge VerticalOptions="Start"
+										HorizontalOptions="End"
+										Margin="0,-6,2,0"
+										Style="{StaticResource KitCountBadge}"
+										AutomationProperties.IsInAccessibleTree="False"
+										Text="{Binding BadgeText}" />
 					</Grid>
-					
+
+					<!-- Grows with the phone's text size up to 1.2 times, and wraps rather than being cut off -->
+					<Label x:Name="TabTitle"
+						   Grid.Row="1"
+						   HorizontalOptions="Center"
+						   HorizontalTextAlignment="Center"
+						   tabs:TabTextScale.FontSize="{StaticResource FontSizeCaption}"
+						   AutomationProperties.IsInAccessibleTree="False"
+						   FontFamily="HaasGroteskMedium"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding Title}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+
+					<Grid.Triggers>
+						<DataTrigger Binding="{Binding IsSelected}"
+									 TargetType="Grid"
+									 Value="True">
+							<Setter TargetName="TabPill" Property="Border.BackgroundColor" Value="{DynamicResource ButtonAccessSecondarybgWL}" />
+							<Setter TargetName="TabIcon" Property="Path.Stroke" Value="{DynamicResource ContentAccessWL}" />
+							<Setter TargetName="TabTitle" Property="Label.TextColor" Value="{DynamicResource ContentAccessWL}" />
+							<Setter TargetName="TabTitle" Property="Label.FontFamily" Value="HaasGroteskBold" />
+						</DataTrigger>
+						<DataTrigger Binding="{Binding IsProminent}"
+									 TargetType="Grid"
+									 Value="True">
+							<Setter TargetName="TabPill" Property="Border.HeightRequest" Value="36" />
+							<Setter TargetName="TabPill" Property="Border.WidthRequest" Value="60" />
+							<Setter TargetName="TabPill" Property="Border.BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+							<Setter TargetName="TabIcon" Property="Path.Stroke" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+							<Setter TargetName="TabTitle" Property="Label.TextColor" Value="{DynamicResource ContentAccessWL}" />
+							<Setter TargetName="TabTitle" Property="Label.FontFamily" Value="HaasGroteskBold" />
+						</DataTrigger>
+					</Grid.Triggers>
+				</Grid>
 			</DataTemplate>
 		</ResourceDictionary>
 	</base:BaseContentPage.Resources>
 
-	<Grid RowDefinitions="*,Auto"
-		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}"
-		  Padding="0,0,0,0">
+	<!-- The connection bar takes its own row above the tabs, so it never covers a page; then the tabs' pages, and the
+		 tab bar -->
+	<Grid RowDefinitions="Auto,*,Auto"
+		  AutomationId="{x:Static automation:AutomationIds.ScreenMainTabs}"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<kit:ConnectionBar Grid.Row="0"
+						   Margin="16,8,16,0"
+						   AutomationId="{x:Static automation:AutomationIds.ControlMainTabsConnection}"
+						   RetryAutomationId="{x:Static automation:AutomationIds.ButtonMainTabsRetry}"
+						   RetryCommand="{Binding RetryConnectionCommand}"
+						   RetryText="{l:Localize ConnectionBarTryNow}"
+						   State="{Binding ConnectionState}"
+						   Text="{Binding ConnectionText}" />
 
 		<controls:ViewSwitcher x:Name="ContentSwitcher"
-							   SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" CacheViews="True" />
+							   Grid.Row="1"
+							   CacheViews="True"
+							   SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" />
 
-		<Border x:Name="BottomBar" 
-			Grid.Row="1"
-			Style="{DynamicResource BottomBarBorder}"
-			Padding="8">
-			<controls:TabNavigationHost SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
+		<!-- The side and bottom edges of the line sit just outside the screen, so only the top line and corners show -->
+		<Border x:Name="TabBar"
+				Grid.Row="2"
+				Margin="-1,0,-1,-1"
+				Padding="4,8,4,14"
+				BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+				Stroke="{DynamicResource SurfaceDividerWL}"
+				StrokeThickness="{StaticResource ThinStrokeThickness}">
+			<controls:TabNavigationHost AnimationStyle="FadeScale"
+										ItemTemplate="{StaticResource MainTabTemplate}"
 										ItemsSource="{Binding Tabs}"
-										ItemTemplate="{StaticResource MainPageBottomTabTemplate}"
+										SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}"
 										TabPlacement="Bottom"
-										TouchEffectType="Scale"
-										AnimationStyle="FadeScale" />
+										TouchEffectType="Scale" />
 		</Border>
 	</Grid>
 </base:BaseContentPage>

@@ -46,6 +46,46 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Offline = Parse("M3 3l18 18 M8.5 16.5a5 5 0 0 1 7 0 M5 13a10 10 0 0 1 5.2-2.8 M19 13a10 10 0 0 0-2.5-1.8 M2 9.5a15 15 0 0 1 4.6-3 M22 9.5A15 15 0 0 0 11 5.1 M12 20h.01");
 
 		/// <summary>
+		/// A house, for the Home tab.
+		/// </summary>
+		public static readonly Geometry Home = Parse("M3 11l9-7 9 7v9h-6v-6H9v6H3z");
+
+		/// <summary>
+		/// A wallet, for the Wallet tab.
+		/// </summary>
+		public static readonly Geometry Wallet = Parse("M6 6h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M3 10h18");
+
+		/// <summary>
+		/// A scan frame, for scanning a code.
+		/// </summary>
+		public static readonly Geometry Scan = Parse("M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M7 12h10");
+
+		/// <summary>
+		/// A document with lines, for the Contracts tab.
+		/// </summary>
+		public static readonly Geometry Contracts = Parse("M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h4");
+
+		/// <summary>
+		/// A speech bubble, for the Chats tab.
+		/// </summary>
+		public static readonly Geometry Chats = Parse("M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z");
+
+		/// <summary>
+		/// A bell, for notifications.
+		/// </summary>
+		public static readonly Geometry Notifications = Parse("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4");
+
+		/// <summary>
+		/// A two by two grid, for everything else in the app.
+		/// </summary>
+		public static readonly Geometry Apps = Parse("M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z");
+
+		/// <summary>
+		/// An ID card, for showing the user's ID.
+		/// </summary>
+		public static readonly Geometry IdCard = Parse("M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M10 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M6.5 16a3.5 3.5 0 0 1 7 0 M15 10h3 M15 14h3");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

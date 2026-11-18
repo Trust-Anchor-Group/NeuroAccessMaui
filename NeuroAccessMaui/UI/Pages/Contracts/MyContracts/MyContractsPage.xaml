@@ -11,7 +11,8 @@
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.MyContracts"
 					  xmlns:objectmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels"
-					  xmlns:contracts="clr-namespace:NeuroAccessMaui.Services.Contracts">
+					  xmlns:contracts="clr-namespace:NeuroAccessMaui.Services.Contracts"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation">
 
 	<VisualElement.Resources>
 		<!-- A template in a list of contracts: its first letter on a tile, its name, and share -->
@@ -406,9 +407,11 @@
 													TemplateRowTemplate="{StaticResource TemplateRowTemplate}" />
 	</VisualElement.Resources>
 
-	<!-- Built like the template picker: a title bar, the search, and the contracts as list cards -->
-	<controls:IdentityFlowShell Title="{Binding Title}"
-								ShowLeadingAction="True"
+	<!-- Built like the template picker: a title bar, the search, and the contracts as list cards. Template lists replace
+		 this with a picker of their own, so the screen id names lists of contracts only. -->
+	<controls:IdentityFlowShell AutomationId="{x:Static automation:AutomationIds.ScreenContractsList}"
+								Title="{Binding Title}"
+								ShowLeadingAction="{Binding ShowsCloseAction}"
 								LeadingActionCommand="{Binding GoBackCommand}"
 								LeadingActionDescription="{l:Localize Close}">
 		<controls:IdentityFlowShell.BodyContent>
