@@ -53,6 +53,12 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// The letter.
 		/// </summary>
 		public char Group { get; }
+
+		/// <summary>
+		/// Where the letter sits in the one card that holds all contacts: at the top for the first letter, inside it for
+		/// the rest.
+		/// </summary>
+		public ListCardPosition HeaderPosition { get; set; } = ListCardPosition.First;
 	}
 
 	/// <summary>
@@ -353,6 +359,27 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			}
 		}
 
+		/// <summary>
+		/// Places the letters and contacts in one card: the first letter at its top, the last contact at its bottom, and
+		/// dividers only between contacts under the same letter.
+		/// </summary>
+		/// <param name="Letters">The letters, in the order they are shown.</param>
+		private static void PlaceInOneCard(List<GroupedContacts> Letters)
+		{
+			for (int i = 0; i < Letters.Count; i++)
+			{
+				GroupedContacts Letter = Letters[i];
+				Letter.HeaderPosition = i == 0 ? ListCardPosition.First : ListCardPosition.Middle;
+
+				for (int j = 0; j < Letter.Count; j++)
+				{
+					bool IsLast = i == Letters.Count - 1 && j == Letter.Count - 1;
+					Letter[j].CardPosition = IsLast ? ListCardPosition.Last : ListCardPosition.Middle;
+					Letter[j].ShowsDivider = j > 0;
+				}
+			}
+		}
+
 		private static NotificationEvent[] EventsOf(CaseInsensitiveString? ChatAddress)
 		{
 			if (string.IsNullOrEmpty(ChatAddress) ||
@@ -465,15 +492,18 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 			this.FilteredContacts.Clear();
 
+			List<GroupedContacts> Letters = [];
+
 			foreach (char Group in Groups.Keys.OrderBy(Letter => Letter == '#' ? char.MaxValue : Letter))
 			{
 				IEnumerable<ContactInfoModel> Sorted = Groups[Group].OrderBy(Row => Row.FriendlyName, StringComparer.CurrentCultureIgnoreCase);
-				GroupedContacts Contacts = new(Group, Sorted);
-
-				// The contacts under one letter are drawn as one card.
-				ListCard.UpdatePositions(Contacts);
-				this.FilteredContacts.Add(Contacts);
+				Letters.Add(new GroupedContacts(Group, Sorted));
 			}
+
+			PlaceInOneCard(Letters);
+
+			foreach (GroupedContacts Letter in Letters)
+				this.FilteredContacts.Add(Letter);
 
 			this.ShowContactsMissing = this.FilteredContacts.Count == 0 && Key != ContactFilterChip.RequestsKey;
 		}

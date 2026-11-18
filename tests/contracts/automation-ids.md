@@ -17,7 +17,8 @@ Dynamic key sources:
 | DevItemPlatformCatalogScenario | Subject and scenario keys |
 | LabelIdentityCardFieldname / Fieldvalue | Property schema key |
 | ItemApplicationsCatalogTemplate / LabelApplicationsCatalogTemplatename / Templatetype | Source.ItemId |
-| ItemContactsListContact / ButtonContactsListDetails / Chat | Opaque legal identity |
+| ItemContactsListContact | Contact card UID, or the stored contact's object ID in a list a caller passes in |
+| ButtonContactsListDetails / Chat | Opaque legal identity |
 | ItemContactsListRequest | Requester's chat address |
 | LabelContactsChatPeer | Opaque peer legal identity |
 | ItemContactsChatSent / Received | First persisted message's ObjectId in the direction group |

@@ -52,7 +52,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			this.MinimumHeightRequest = 24;
 			this.Padding = new Thickness(10, 2);
 			this.StrokeThickness = 0;
-			this.StrokeShape = new RoundRectangle { CornerRadius = 12 };
+			this.StrokeShape = KitShapes.Rounded("TileCornerRadius");
 
 			this.label = new Label
 			{

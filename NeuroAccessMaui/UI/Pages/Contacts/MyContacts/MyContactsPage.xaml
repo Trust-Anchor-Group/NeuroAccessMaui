@@ -183,12 +183,18 @@
 				</VerticalStackLayout>
 			</CollectionView.Header>
 
-			<!-- A letter heading for the contacts below it -->
+			<!-- A letter heading for the contacts below it, inside the one card that holds all contacts -->
 			<CollectionView.GroupHeaderTemplate>
 				<DataTemplate x:DataType="viewmodel:GroupedContacts">
-					<Label Margin="16,8,16,0"
-						   Style="{StaticResource ListRowGroupLabel}"
-						   Text="{Binding Group}" />
+					<Grid Margin="16,0">
+						<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+												  FillColor="{DynamicResource SurfaceElevation1WL}"
+												  Position="{Binding HeaderPosition}"
+												  ShowsDivider="False"
+												  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+						<Label Style="{StaticResource ListRowGroupLabel}"
+							   Text="{Binding Group}" />
+					</Grid>
 				</DataTemplate>
 			</CollectionView.GroupHeaderTemplate>
 
@@ -199,9 +205,10 @@
 					<kit:ListRow Margin="16,0"
 								 Command="{Binding SelectContactCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
 								 CommandParameter="{Binding .}"
-								 AutomationId="{Binding LegalId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsListContact}}}"
+								 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsListContact}}}"
 								 CardPosition="{Binding CardPosition}"
 								 IsVerified="{Binding IsVerified}"
+								 ShowsDivider="{Binding ShowsDivider}"
 								 Subtitle="{Binding Subtitle}"
 								 Title="{Binding FriendlyName}"
 								 TrailingDescription="{Binding EventsDescription}">

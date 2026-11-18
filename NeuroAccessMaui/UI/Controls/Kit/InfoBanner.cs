@@ -104,7 +104,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		{
 			this.Padding = new Thickness(14, 12);
 			this.StrokeThickness = 0;
-			this.StrokeShape = new RoundRectangle { CornerRadius = 16 };
+			this.StrokeShape = KitShapes.Rounded("LargeCornerRadius");
 
 			this.iconPath = new Microsoft.Maui.Controls.Shapes.Path
 			{

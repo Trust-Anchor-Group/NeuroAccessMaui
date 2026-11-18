@@ -307,8 +307,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			this.root.WidthRequest = Side;
 			this.root.HeightRequest = Side;
 
-			double Radius = this.IsTile ? TileRadius(Size) : Side / 2;
-			this.shape.StrokeShape = new RoundRectangle { CornerRadius = Radius };
+			this.shape.StrokeShape = this.IsTile ? KitShapes.Rounded(TileRadiusKey(Size)) : new RoundRectangle { CornerRadius = Side / 2 };
 
 			this.initialsLabel.SetDynamicResource(Label.FontSizeProperty, InitialsFontSizeKey(Size));
 
@@ -343,18 +342,18 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// The corner radius of an icon tile of a size.
+		/// The radius token of an icon tile of a size.
 		/// </summary>
 		/// <param name="Value">The size.</param>
-		/// <returns>The radius.</returns>
-		private static double TileRadius(AvatarSize Value)
+		/// <returns>The token.</returns>
+		private static string TileRadiusKey(AvatarSize Value)
 		{
 			return Value switch
 			{
-				AvatarSize.Large => 14,
-				AvatarSize.ExtraLarge => 16,
-				AvatarSize.Hero => 24,
-				_ => 12
+				AvatarSize.Large => "ButtonCornerRadius",
+				AvatarSize.ExtraLarge => "LargeCornerRadius",
+				AvatarSize.Hero => "CardCornerRadius",
+				_ => "TileCornerRadius"
 			};
 		}
 

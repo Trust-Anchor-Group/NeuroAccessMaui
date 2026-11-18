@@ -606,7 +606,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ButtonContactsListBack = "button_contacts_list_back";
 
-    /// <summary>Namespaces contact rows by opaque legal identity.</summary>
+    /// <summary>Namespaces contact rows by contact card UID.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ItemContactsListContact = "item_contacts_list_contact";
 

@@ -437,7 +437,7 @@
 		<Setter Property="MinimumHeightRequest"
 				Value="22" />
 		<Setter Property="CornerRadius"
-				Value="11" />
+				Value="{StaticResource TileCornerRadius}" />
 		<Setter Property="TextMargin"
 				Value="6,1" />
 		<Setter Property="IsIndicator"

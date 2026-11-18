@@ -10,9 +10,10 @@
 		<!-- The row's part of the card, when the row sits in a list drawn as one card -->
 		<controls:ListCardSegment x:Name="Segment"
 								  IsVisible="False"
-								  CornerRadius="20"
+								  CornerRadius="{StaticResource CardCornerRadius}"
 								  DividerInset="{Binding DividerInset, Source={x:Reference ThisRow}}"
 								  FillColor="{DynamicResource SurfaceElevation1WL}"
+								  ShowsDivider="{Binding ShowsDivider, Source={x:Reference ThisRow}}"
 								  StrokeColor="{DynamicResource SurfaceDividerWL}" />
 
 		<!-- Leading picture, title and subtitle, trailing text or content, and the accessory. The row grows with the text.

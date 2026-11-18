@@ -30,6 +30,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		private readonly ContactInfo? contact;
 		private NotificationEvent[] events;
 		private ListCardPosition cardPosition = ListCardPosition.Only;
+		private bool showsDivider = true;
 
 		private readonly ICommand toggleSubscriptionCommand;
 
@@ -80,7 +81,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		public Contact? Card { get; }
 
 		/// <summary>
-		/// Where the row sits among the contacts under the same letter, which are drawn as one card.
+		/// Where the row sits in the contacts, which are drawn as one card with the letters inside.
 		/// </summary>
 		public ListCardPosition CardPosition
 		{
@@ -94,6 +95,28 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 				this.OnPropertyChanged(nameof(this.CardPosition));
 			}
 		}
+
+		/// <summary>
+		/// If the card draws a divider above the row. The first contact under a letter has none, since the letter is above it.
+		/// </summary>
+		public bool ShowsDivider
+		{
+			get => this.showsDivider;
+			set
+			{
+				if (this.showsDivider == value)
+					return;
+
+				this.showsDivider = value;
+				this.OnPropertyChanged(nameof(this.ShowsDivider));
+			}
+		}
+
+		/// <summary>
+		/// The stable record key that names the row for automation: the contact card's unique ID, or the stored contact's
+		/// object ID for a list a caller passes in.
+		/// </summary>
+		public string? RowKey => this.Card?.Uid ?? this.contact?.ObjectId;
 
 		/// <summary>
 		/// The stable key the avatar's tint is picked from: the chat address, as in chats and requests, so a person keeps

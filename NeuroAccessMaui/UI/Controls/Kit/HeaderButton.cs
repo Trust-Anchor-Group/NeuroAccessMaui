@@ -47,7 +47,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				MinimumHeightRequest = MinimumTouchSize,
 				MinimumWidthRequest = MinimumTouchSize,
 				StrokeThickness = 1,
-				StrokeShape = new RoundRectangle { CornerRadius = 14 },
+				StrokeShape = KitShapes.Rounded("ButtonCornerRadius"),
 				InputTransparent = true,
 				Content = this.iconPath
 			};

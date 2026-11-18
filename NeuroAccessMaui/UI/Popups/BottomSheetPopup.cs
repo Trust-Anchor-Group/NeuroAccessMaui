@@ -5,6 +5,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Popups
 {
@@ -53,7 +54,7 @@ namespace NeuroAccessMaui.UI.Popups
 			Border Sheet = new()
 			{
 				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(28, 28, 0, 0) },
+				StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(KitShapes.Radius("SheetCornerRadius"), KitShapes.Radius("SheetCornerRadius"), 0, 0) },
 				Padding = new Thickness(16, 12, 16, 28),
 				Content = new ScrollView { Content = this.content }
 			};
@@ -166,7 +167,7 @@ namespace NeuroAccessMaui.UI.Popups
 				WidthRequest = 48,
 				HeightRequest = 48,
 				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = 14 },
+				StrokeShape = KitShapes.Rounded("ButtonCornerRadius"),
 				InputTransparent = true,
 				Content = CreateIcon("M18 6L6 18M6 6l12 12", "ContentPrimaryWL")
 			};
@@ -200,7 +201,7 @@ namespace NeuroAccessMaui.UI.Popups
 				WidthRequest = 48,
 				HeightRequest = 48,
 				StrokeThickness = 0,
-				StrokeShape = new RoundRectangle { CornerRadius = 14 },
+				StrokeShape = KitShapes.Rounded("ButtonCornerRadius"),
 				VerticalOptions = LayoutOptions.Center,
 				Content = CreateIcon(IconData, Danger ? "TnPDangerContentWL" : "ContentAccessWL")
 			};
@@ -276,7 +277,7 @@ namespace NeuroAccessMaui.UI.Popups
 			Border Card = new()
 			{
 				StrokeThickness = 1,
-				StrokeShape = new RoundRectangle { CornerRadius = 20 },
+				StrokeShape = KitShapes.Rounded("CardCornerRadius"),
 				Padding = new Thickness(0),
 				Content = Stack
 			};

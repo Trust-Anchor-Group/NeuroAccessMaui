@@ -116,6 +116,15 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			propertyChanged: OnCardPositionChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="ShowsDivider"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty ShowsDividerProperty = BindableProperty.Create(
+			nameof(ShowsDivider),
+			typeof(bool),
+			typeof(ListRow),
+			true);
+
+		/// <summary>
 		/// Identifies the <see cref="DividerInset"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty DividerInsetProperty = BindableProperty.Create(
@@ -223,6 +232,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		{
 			get => (ListCardPosition?)this.GetValue(CardPositionProperty);
 			set => this.SetValue(CardPositionProperty, value);
+		}
+
+		/// <summary>
+		/// If the card draws a divider above the row when it is not the first. Turn it off for the first row under a
+		/// heading inside the card.
+		/// </summary>
+		public bool ShowsDivider
+		{
+			get => (bool)this.GetValue(ShowsDividerProperty);
+			set => this.SetValue(ShowsDividerProperty, value);
 		}
 
 		/// <summary>

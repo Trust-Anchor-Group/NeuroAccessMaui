@@ -1,5 +1,4 @@
 using System.Windows.Input;
-using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 
@@ -75,7 +74,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			{
 				Padding = new Thickness(12, 8),
 				MinimumHeightRequest = TemplatedButton.MinimumTouchSize,
-				StrokeShape = new RoundRectangle { CornerRadius = 12 }
+				StrokeShape = KitShapes.Rounded("TileCornerRadius")
 			};
 
 			this.RetryText = ServiceRef.Localizer[nameof(AppResources.TryAgain)];

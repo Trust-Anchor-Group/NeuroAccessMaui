@@ -65,6 +65,16 @@ namespace NeuroAccessMaui.UI.Controls
 			propertyChanged: OnAppearanceChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="ShowsDivider"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty ShowsDividerProperty = BindableProperty.Create(
+			nameof(ShowsDivider),
+			typeof(bool),
+			typeof(ListCardSegment),
+			true,
+			propertyChanged: OnAppearanceChanged);
+
+		/// <summary>
 		/// Initializes a new instance of the <see cref="ListCardSegment"/> class.
 		/// </summary>
 		public ListCardSegment()
@@ -119,6 +129,16 @@ namespace NeuroAccessMaui.UI.Controls
 		{
 			get => (double)this.GetValue(DividerInsetProperty);
 			set => this.SetValue(DividerInsetProperty, value);
+		}
+
+		/// <summary>
+		/// If the divider is drawn above the row when it is not the first. Turn it off for a row right under a heading
+		/// inside the card, such as the first contact under a letter.
+		/// </summary>
+		public bool ShowsDivider
+		{
+			get => (bool)this.GetValue(ShowsDividerProperty);
+			set => this.SetValue(ShowsDividerProperty, value);
 		}
 
 		private static void OnAppearanceChanged(BindableObject Bindable, object OldValue, object NewValue)
@@ -178,7 +198,7 @@ namespace NeuroAccessMaui.UI.Controls
 			Canvas.DrawRoundRect(Shape, Fill);
 			Canvas.DrawRoundRect(Shape, Stroke);
 
-			if (!IsTop)
+			if (!IsTop && this.ShowsDivider)
 			{
 				float Inset = (float)Math.Clamp(this.DividerInset, 0, ViewWidth);
 				Canvas.DrawLine(Inset, HalfStroke, Width - HalfStroke, HalfStroke, Stroke);

@@ -7,8 +7,10 @@
 			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 	<!-- A dashed outline where the list would be, saying why it is empty and what to do -->
-	<Border Style="{StaticResource ListCardEmptyBorder}"
-			StrokeShape="RoundRectangle 20">
+	<Border Style="{StaticResource ListCardEmptyBorder}">
+		<Border.StrokeShape>
+			<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+		</Border.StrokeShape>
 		<VerticalStackLayout Spacing="8">
 			<kit:Avatar HorizontalOptions="Center"
 						Icon="{Binding Icon, Source={x:Reference ThisEmptyState}}"
