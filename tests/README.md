@@ -47,7 +47,7 @@ Use dedicated test devices and accounts. An APK installed by Appium must embed i
 
 ```powershell
 $env:NEUROACCESS_TEST_DEVICE_ID = 'emulator-5554'
-$env:NEUROACCESS_TEST_APP_PATH = 'C:\build\com.tag.NeuroAccess.apk'   # optional when already installed
+$env:NEUROACCESS_TEST_APP_PATH = 'C:\build\com.tag.NeuroAccess.automation-Signed.apk'   # optional when already installed
 pwsh -File tests/scripts/run-tests.ps1 -Suite UI -Platform android -Filter 'TestCategory=Smoke'
 ```
 
@@ -99,7 +99,7 @@ Normal builds use the device camera. The automation build returns a fixed JPEG f
 dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net10.0-android -c Debug -p:EnableUiAutomation=true
 ```
 
-The APK is under `NeuroAccessMaui/bin/UiAutomation/Debug/net10.0-android/`. The build also adds an onboarding marker that shows the profile's identity state, which the replacement scenario reads. Everything else, including QR scanning and the backend, is the real app. Release builds and publishing refuse `EnableUiAutomation=true`. The automation build keeps the app's package ID, so install it only on test devices.
+The APK is under `NeuroAccessMaui/bin/UiAutomation/Debug/net10.0-android/`. The build also adds an onboarding marker that shows the profile's identity state, which the replacement scenario reads. Everything else, including QR scanning and the backend, is the real app. Release builds and publishing refuse `EnableUiAutomation=true`. On Android the automation build installs as its own app, `com.tag.NeuroAccess.automation` named "Neuro-Access Automation", next to the real app, and it has no push notifications because `google-services.json` is left out. The UI tests target that package by default; set `APP_ID` to `com.tag.NeuroAccess` to run them against a normal build.
 
 `KycCamera` runs on either build: with the normal build, grant camera permission first.
 

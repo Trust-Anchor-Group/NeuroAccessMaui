@@ -11,7 +11,7 @@ The five JSON matrices under `android/config/matrices/` configure hardware profi
 On a Linux/macOS device host with Bash, PowerShell 7, Android SDK tools on PATH, .NET and an already running Appium server:
 
 ```powershell
-$env:NEUROACCESS_TEST_APP_PATH = '/build/com.tag.NeuroAccess.apk'
+$env:NEUROACCESS_TEST_APP_PATH = '/build/com.tag.NeuroAccess.automation-Signed.apk'
 $env:NEUROACCESS_TEST_ALLOW_RESET = 'true'
 pwsh -File tests/scripts/run-android-profiles.ps1 -Matrix tests/infrastructure/vm/android/config/matrices/smoke/64-bit/device-profiles-x86_64.json
 ```

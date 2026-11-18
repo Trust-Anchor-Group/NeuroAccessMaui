@@ -7,7 +7,7 @@
     <Parameter name="ENABLED" value="false" />
     <Parameter name="PLATFORM" value="Android" />
     <Parameter name="APPIUM_URL" value="http://127.0.0.1:4723" />
-    <Parameter name="APP_ID" value="com.tag.NeuroAccess" />
+    <Parameter name="APP_ID" value="com.tag.NeuroAccess.automation" />
     <Parameter name="LANGUAGE_CODE" value="en" />
     <Parameter name="SYSTEM_PORT" value="8200" />
     <Parameter name="SYSTEM_PORT_A" value="8200" />

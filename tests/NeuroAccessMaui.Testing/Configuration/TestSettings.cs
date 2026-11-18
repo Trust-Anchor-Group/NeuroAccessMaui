@@ -70,7 +70,7 @@ internal sealed class TestSettings
 	}
 
 	internal bool IsAndroid => this.Platform == "Android";
-	internal string AppId => this.Get("APP_ID", this.IsAndroid ? "com.tag.NeuroAccess" : "com.trustanchorgroup.NeuroAccess");
+	internal string AppId => this.Get("APP_ID", this.IsAndroid ? "com.tag.NeuroAccess.automation" : "com.trustanchorgroup.NeuroAccess");
 	internal string DeviceId => this.Required("DEVICE_ID");
 	internal Uri Server => this.GetUri("APPIUM_URL", false, "http://127.0.0.1:4723");
 	internal string Language => this.Get("LANGUAGE_CODE", "en");

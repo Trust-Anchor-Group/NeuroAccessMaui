@@ -61,6 +61,8 @@ Before working in an area, read the relevant parts of its guide in `docs/`: `arc
 
 These rules are mandatory for every line you write or change. Several of them differ from common .NET defaults (PascalCase locals and parameters, no `var`, no `_` on fields), so do not fall back on habits from other codebases. Where existing code breaks a rule, follow the rule in the lines you touch and leave untouched code as it is.
 
+One exception keeps merges from the test-suite work clean: files under `tests/` and `DevTestPlatform/`, and the automation files in `NeuroAccessMaui/UI/Automation/` and `NeuroAccessMaui/UiAutomation/`, keep the style they arrived in, and additions to those files follow that file's own style. Everything else follows the rules below.
+
 ### Naming
 
 | Symbol | Style | Example |
