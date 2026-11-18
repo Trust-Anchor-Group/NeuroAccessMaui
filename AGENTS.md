@@ -32,7 +32,7 @@ dotnet test NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj
 dotnet test IdApp.Cv.Test/IdApp.Cv.Test.csproj
 dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj
 
-# Automation id contract check.
+# Automation id contract check. Windows PowerShell works too: powershell -ExecutionPolicy Bypass -File ...
 pwsh -File tests/scripts/validate-automation-contract.ps1
 ```
 

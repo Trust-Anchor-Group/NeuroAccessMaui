@@ -1,10 +1,13 @@
 [CmdletBinding()]
 param(
-    [string]$RepositoryRoot = (Join-Path $PSScriptRoot '../..')
+    [string]$RepositoryRoot
 )
 
 Set-StrictMode -Version Latest
-$ContractRoot = (Resolve-Path -LiteralPath $RepositoryRoot -ErrorAction Stop).Path
+# Windows PowerShell 5.1 leaves $PSScriptRoot empty in parameter defaults and does not load System.Xml.Linq.
+if ([string]::IsNullOrEmpty($RepositoryRoot)) { $RepositoryRoot = Join-Path $PSScriptRoot '../..' }
+Add-Type -AssemblyName System.Xml.Linq
+$ContractRoot = (Resolve-Path -LiteralPath $RepositoryRoot -ErrorAction Stop).Path.TrimEnd('\', '/')
 $CatalogPath = Join-Path $ContractRoot 'NeuroAccessMaui/UI/Automation/AutomationIds.cs'
 $CatalogSource = Get-Content -LiteralPath $CatalogPath -Raw -ErrorAction Stop
 $Problems = [System.Collections.Generic.List[string]]::new()
@@ -61,7 +64,7 @@ $SourceFiles = @(foreach ($SourceRoot in @('NeuroAccessMaui', 'DevTestPlatform')
         Where-Object { $_.Extension -in @('.xaml', '.cs') -and $_.FullName -notmatch '[\\/](bin|obj)[\\/]' }
 })
 foreach ($SourceFile in $SourceFiles) {
-    $RelativePath = [System.IO.Path]::GetRelativePath($ContractRoot, $SourceFile.FullName).Replace('\', '/')
+    $RelativePath = $SourceFile.FullName.Substring($ContractRoot.Length + 1).Replace('\', '/')
     $Source = Get-Content -LiteralPath $SourceFile.FullName -Raw -ErrorAction Stop
     if ([string]::IsNullOrEmpty($Source) -or $SourceFile.FullName -eq $CatalogPath) { continue }
     foreach ($Reference in [regex]::Matches($Source, '\bAutomationIds\.(?<symbol>\w+)')) {
