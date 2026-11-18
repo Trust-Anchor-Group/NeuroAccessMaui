@@ -99,6 +99,12 @@ Always pass `-f`. Without it the build covers every target framework, including 
 
 In Visual Studio, open `NeuroAccessMaui.sln`, set `NeuroAccessMaui` as the startup project, pick a target in the run menu and press F5.
 
+The repository also holds [DevTestPlatform](DevTestPlatform/README.md), a developer catalog that shows the app's current UI in controlled visual scenarios. It has its own package (`com.tag.neuroaccess.devtestplatform`), icon and splash screen, so it installs alongside the app. It targets Android only:
+
+```sh
+dotnet build DevTestPlatform/DevTestPlatform.csproj -t:Run -f net10.0-android
+```
+
 > [!NOTE]
 > Push notifications use Firebase, and its config files are not in the repository. To get push working, put your own `google-services.json` (Android) or `GoogleService-Info.plist` (iOS) in the `NeuroAccessMaui/` folder. The project only includes them when they exist. Both are git-ignored, so never commit them.
 
@@ -112,7 +118,10 @@ The unit tests are plain .NET projects and do not need the MAUI workloads.
 ```sh
 dotnet test NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj
 dotnet test IdApp.Cv.Test/IdApp.Cv.Test.csproj
+dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj
 ```
+
+The UI tests drive the app on a device or emulator through Appium. [tests/README.md](tests/README.md) describes how to prepare a host, build the automation variant of the app and run them.
 
 ## Repository layout
 
@@ -124,7 +133,9 @@ dotnet test IdApp.Cv.Test/IdApp.Cv.Test.csproj
 | [`NeuroAccess.Nfc/`](NeuroAccess.Nfc) | NFC tag interfaces and reading of passport and ID card chips |
 | [`IdApp.Cv/`](IdApp.Cv) | Image processing library |
 | [`NeuroAccessMaui.Generator/`](NeuroAccessMaui.Generator) | Source generator behind `[ObservableTaskCommand]` |
-| [`NeuroAccess.Nfc.Test/`](NeuroAccess.Nfc.Test), [`IdApp.Cv.Test/`](IdApp.Cv.Test) | MSTest unit tests |
+| [`NeuroAccess.Nfc.Test/`](NeuroAccess.Nfc.Test), [`IdApp.Cv.Test/`](IdApp.Cv.Test) | MSTest unit tests for the libraries |
+| [`tests/`](tests) | App unit tests, Appium UI tests, shared test support, scripts and device infrastructure |
+| [`DevTestPlatform/`](DevTestPlatform) | Developer catalog app that previews the app's UI |
 | [`docs/`](docs) | Developer documentation |
 | [`Translation/`](Translation) | Script that generates the translated resource files |
 | [`plans/`](plans) | Requirements, design and task notes from earlier feature work |
@@ -151,6 +162,7 @@ flowchart LR
 - **Navigation.** `NavigationService` and `CustomShell` replace MAUI's own navigation. Together they own the page stack, popups, toasts and hardware back handling.
 - **Networking.** The app talks to the broker mostly over XMPP, using the `Waher.Networking.XMPP` libraries and their extensions for legal identities, smart contracts, eDaler and Neuro-Features.
 - **Broker-driven content.** KYC processes and branding are published by the broker and loaded at runtime, then cached on the device.
+- **Automation ids.** [`AutomationIds.cs`](NeuroAccessMaui/UI/Automation/AutomationIds.cs) owns the technical ids of the app's views, and DevTestPlatform's own controls use `dev_` ids. [Automation metadata](tests/contracts/automation-ids.md) describes ownership, dynamic keys, platform selectors and the automation build.
 
 ### Built with
 
@@ -174,6 +186,9 @@ flowchart LR
 | [KYC](docs/kyc.md) | Dynamic KYC processes, document scanning, and how brokers publish templates |
 | [Branding](docs/branding.md) | Broker-delivered colors and images |
 | [Contributing](docs/contributing.md) | Branches, pull requests, the changelog and translations |
+| [Tests](tests/README.md) | Unit and UI tests, the automation build, run configuration and reports |
+| [VM infrastructure](tests/infrastructure/vm/readme.md) | Remote emulators and device matrices |
+| [DevTestPlatform](DevTestPlatform/README.md) | The developer catalog and its preview behavior |
 | [Changelog](CHANGELOG.md) | Notable changes per release |
 
 The [docs index](docs/README.md) groups the same guides by audience.

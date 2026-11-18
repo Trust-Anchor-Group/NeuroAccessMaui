@@ -30,6 +30,10 @@ dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net10.0-android
 # Unit tests.
 dotnet test NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj
 dotnet test IdApp.Cv.Test/IdApp.Cv.Test.csproj
+dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj
+
+# Automation id contract check.
+pwsh -File tests/scripts/validate-automation-contract.ps1
 ```
 
 ## Where things live
@@ -46,7 +50,9 @@ dotnet test IdApp.Cv.Test/IdApp.Cv.Test.csproj
 | `NeuroAccess.Nfc/`, `IdApp.Cv/` | Plain .NET libraries for NFC and image processing |
 | `NeuroAccessMaui.Camera/`, `NeuroAccessMaui.OCR/` | Camera and OCR libraries |
 | `NeuroAccessMaui.Generator/` | Source generator behind `[ObservableTaskCommand]` |
-| `NeuroAccess.Nfc.Test/`, `IdApp.Cv.Test/` | MSTest projects |
+| `NeuroAccess.Nfc.Test/`, `IdApp.Cv.Test/` | MSTest projects for the libraries |
+| `NeuroAccessMaui/UI/Automation/` | `AutomationIds.cs`, the single catalog of automation ids, and the markup extensions that set them |
+| `tests/` | App unit tests, UI tests, shared test support and test scripts. See `tests/README.md` |
 | `docs/` | Developer docs |
 
 Before working in an area, read the relevant parts of its guide in `docs/`: `architecture.md`, `services.md`, `navigation.md`, `animations.md`, `notifications.md`, `onboarding.md`, `kyc.md` or `branding.md`.
@@ -189,11 +195,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc.References
 
 Add unit tests wherever they help verify a change. They do not need asking first. When you add them:
 
-- Use MSTest (the `MSTest` package) in `NeuroAccess.Nfc.Test` or `IdApp.Cv.Test`, which target `net10.0` without MAUI. A source file with no MAUI dependencies can be linked in with `<Compile Include="..." Link="..." />`.
+- Use MSTest (the `MSTest` package) in `NeuroAccess.Nfc.Test` or `IdApp.Cv.Test` for the libraries, and in `tests/NeuroAccessMaui.UnitTests` for the app. They target `net10.0` without MAUI. A source file with no MAUI dependencies can be linked in with `<Compile Include="..." Link="..." />`.
+- `tests/NeuroAccessMaui.UITests` holds the UI tests. `tests/NeuroAccessMaui.Testing` is shared test support, not a runnable suite or an app dependency. `tests/README.md` describes how the tests are organized and run.
 - Test classes have `[TestClass]`, end in `Tests`, and cover one logical area each.
 - Test methods have `[TestMethod]`, are `public void` or `public async Task`, and are named `Test_NN_Description`, with a two-digit number in the class. Insert between existing tests with a letter, as in `Test_03a_...`. Example: `Test_01_BuildStableKeyName_DatabaseKey_NormalizesPath`.
 - Mocks go in a `Mocks/` folder, start with `Mock`, and are simple in-memory or dictionary-backed implementations. Avoid mocking frameworks unless the complexity demands one.
 - Helpers are `private static` methods in the test class that uses them, not shared helper classes. Duplicate small helpers when that keeps tests self-contained.
+- Exception: `tests/NeuroAccessMaui.UITests` uses page objects. `Screens/` wraps the controls of one area of the app, `Workflows/` composes screens into multi-screen journeys, and `Infrastructure/` holds the driver session, `MobileUi` and the per-platform classes.
+- Give every control a UI test needs an automation id from `NeuroAccessMaui/UI/Automation/AutomationIds.cs`, following `tests/contracts/automation-ids.md`, and run the contract check.
 
 ## Git and pull requests
 
