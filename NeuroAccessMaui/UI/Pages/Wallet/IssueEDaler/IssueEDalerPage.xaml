@@ -23,7 +23,7 @@
 									  Style="{DynamicResource ImageOnlyButton}"
 									  PathData="{x:Static ui:Geometries.BackButtonPath}" />
 
-				<Label Text="{l:Localize EDalerNote}"
+				<Label Text="{l:Localize Payment}"
 					   Style="{DynamicResource PageTitleLabel}" />
 
 				<Border Style="{DynamicResource BorderSet}">

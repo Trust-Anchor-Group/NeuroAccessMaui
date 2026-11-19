@@ -88,6 +88,7 @@ using NeuroAccessMaui.UI.Pages.Utility;
 using NeuroAccessMaui.UI.Pages.Utility.Images;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.AccountEvent;
+using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
 using NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.EDalerReceived;
 using NeuroAccessMaui.UI.Pages.Wallet.EmbeddedLayout;
@@ -99,6 +100,7 @@ using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance;
+using NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt;
 using NeuroAccessMaui.UI.Pages.Wallet.PendingPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.RequestPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.SellEDaler;
@@ -327,15 +329,16 @@ namespace NeuroAccessMaui.UI
 
 			// Wallet
 			Builder.Services.AddTransient<AccountEventPage, AccountEventViewModel>();
+			Builder.Services.AddTransient<AddMoneyPage, AddMoneyViewModel>();
 			Builder.Services.AddTransient<BuyEDalerPage, BuyEDalerViewModel>();
 			Builder.Services.AddTransient<EDalerReceivedPage, EDalerReceivedViewModel>();
 			Builder.Services.AddTransient<IssueEDalerPage, EDalerUriViewModel>();
 			Builder.Services.AddTransient<MachineReportPage, MachineReportViewModel>();
 			Builder.Services.AddTransient<MachineVariablesPage, MachineVariablesViewModel>();
 			Builder.Services.AddTransient<MyTokensPage, MyTokensViewModel>();
-			Builder.Services.AddTransient<MyEDalerWalletPage, MyWalletViewModel>();
 			Builder.Services.AddTransient<PaymentPage, EDalerUriViewModel>();
 			Builder.Services.AddTransient<PaymentAcceptancePage, EDalerUriViewModel>();
+			Builder.Services.AddTransient<PaymentReceiptPage, PaymentReceiptViewModel>();
 			Builder.Services.AddTransient<PendingPaymentPage, EDalerUriViewModel>();
 			Builder.Services.AddTransient<RequestPaymentPage, RequestPaymentViewModel>();
 			Builder.Services.AddTransient<SellEDalerPage, SellEDalerViewModel>();

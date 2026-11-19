@@ -106,6 +106,51 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry SwitchCamera = Parse("M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z M9 13a3 3 0 0 1 5.6-1.5 M15 13a3 3 0 0 1-5.6 1.5 M14.6 9.5v2h-2 M9.4 16.5v-2h2");
 
 		/// <summary>
+		/// A plus, for adding.
+		/// </summary>
+		public static readonly Geometry Add = Parse("M12 5v14 M5 12h14");
+
+		/// <summary>
+		/// A bank, for cashing out.
+		/// </summary>
+		public static readonly Geometry Bank = Parse("M3 10l9-6 9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 20h18");
+
+		/// <summary>
+		/// An arrow pointing down, for asking someone to pay.
+		/// </summary>
+		public static readonly Geometry ArrowDown = Parse("M12 5v14 M5 12l7 7 7-7");
+
+		/// <summary>
+		/// A clock, for something that waits, such as a payment waiting to be picked up.
+		/// </summary>
+		public static readonly Geometry Clock = Parse("M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M12 7v5l3 2");
+
+		/// <summary>
+		/// A question mark in a circle, for explaining a page.
+		/// </summary>
+		public static readonly Geometry Help = Parse("M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14 M12 17.5h.01");
+
+		/// <summary>
+		/// A check mark, for something done.
+		/// </summary>
+		public static readonly Geometry Check = Parse("M5 12l5 5 9-10");
+
+		/// <summary>
+		/// Two sheets, for copying.
+		/// </summary>
+		public static readonly Geometry Copy = Parse("M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3");
+
+		/// <summary>
+		/// An arrow up and to the right, for sending money.
+		/// </summary>
+		public static readonly Geometry SendMoney = Parse("M7 17L17 7 M9 7h8v8");
+
+		/// <summary>
+		/// An arrow down and to the left, for asking someone to pay.
+		/// </summary>
+		public static readonly Geometry RequestMoney = Parse("M17 7L7 17 M15 17H7V9");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

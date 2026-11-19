@@ -7067,4 +7067,220 @@ Document read. You can move your iPhone.</value>
   <data name="ScanCodeInvitation" xml:space="preserve">
     <value>An invitation</value>
   </data>
+  <data name="WalletAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="WalletAddMoney" xml:space="preserve">
+    <value>Add money</value>
+  </data>
+  <data name="WalletCashOut" xml:space="preserve">
+    <value>Cash out</value>
+  </data>
+  <data name="WalletCashOutAmount" xml:space="preserve">
+    <value>Cash out {0}</value>
+  </data>
+  <data name="WalletBalance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="WalletWhatIsIt" xml:space="preserve">
+    <value>What is the wallet?</value>
+  </data>
+  <data name="WalletExplanation" xml:space="preserve">
+    <value>Your wallet holds your money and your tokens. You can add money with a payment service, send money to people, ask people to pay you, and cash out.</value>
+  </data>
+  <data name="WalletReservedExplanation" xml:space="preserve">
+    <value>Money in a payment code you made stays in your balance until the person uses the code. Until then it shows as waiting to be picked up, and it can't be cashed out. If the code expires first, nothing is taken. Reserved money is held for a payment you agreed to, and can't be used until that payment is done.</value>
+  </data>
+  <data name="WalletTokensLoading" xml:space="preserve">
+    <value>Loading tokens</value>
+  </data>
+  <data name="WalletTokensOffline" xml:space="preserve">
+    <value>Your tokens show here when you are online.</value>
+  </data>
+  <data name="WalletHistoryLoading" xml:space="preserve">
+    <value>Loading payments</value>
+  </data>
+  <data name="WalletHistoryLoadFailed" xml:space="preserve">
+    <value>Your payments couldn't be loaded.</value>
+  </data>
+  <data name="WalletHistoryOffline" xml:space="preserve">
+    <value>Your payments show here when you are online.</value>
+  </data>
+  <data name="WalletPaymentWaiting" xml:space="preserve">
+    <value>Waiting to be picked up</value>
+  </data>
+  <data name="WalletPaymentUnreadable" xml:space="preserve">
+    <value>This payment can't be opened.</value>
+  </data>
+  <data name="WalletPayWith" xml:space="preserve">
+    <value>Pay with</value>
+  </data>
+  <data name="WalletServicesLoading" xml:space="preserve">
+    <value>Loading payment services</value>
+  </data>
+  <data name="WalletServicesLoadFailed" xml:space="preserve">
+    <value>The payment services couldn't be loaded.</value>
+  </data>
+  <data name="WalletAddMoneyOffline" xml:space="preserve">
+    <value>Connect to the internet to add money with a payment service.</value>
+  </data>
+  <data name="WalletAddMoneyNoServices" xml:space="preserve">
+    <value>No payment service can add money to your wallet yet. You can still ask someone to pay you.</value>
+  </data>
+  <data name="WalletServiceUsesContract" xml:space="preserve">
+    <value>You fill in and sign a purchase contract</value>
+  </data>
+  <data name="WalletAskSomeone" xml:space="preserve">
+    <value>Ask someone to pay you</value>
+  </data>
+  <data name="WalletAskSomeoneHint" xml:space="preserve">
+    <value>Make a code or link a person can pay</value>
+  </data>
+  <data name="WalletAddMoneyHowItWorks" xml:space="preserve">
+    <value>The payment service opens a page to take the payment. When it's done, come back here and the money is in your wallet.</value>
+  </data>
+  <data name="WalletAddMoneyWaiting" xml:space="preserve">
+    <value>Finish the payment on the page that opened. This page shows when the money is in your wallet.</value>
+  </data>
+  <data name="WalletMoneyAdded" xml:space="preserve">
+    <value>{0} was added to your wallet.</value>
+  </data>
+  <data name="WalletAddMoneyFailed" xml:space="preserve">
+    <value>The payment didn't go through.</value>
+  </data>
+  <data name="WalletDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="WalletAmountInvalid" xml:space="preserve">
+    <value>Enter an amount, such as 12.50.</value>
+  </data>
+  <data name="WalletAmountNotPositive" xml:space="preserve">
+    <value>Enter an amount above zero.</value>
+  </data>
+  <data name="WalletAmountTooManyDecimals" xml:space="preserve">
+    <value>Use at most {0} decimals.</value>
+  </data>
+  <data name="WalletAmountTooMuch" xml:space="preserve">
+    <value>That's more than you have available.</value>
+  </data>
+  <data name="WalletAvailable" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="WalletPayOutTo" xml:space="preserve">
+    <value>Pay out to</value>
+  </data>
+  <data name="WalletPayOutPick" xml:space="preserve">
+    <value>Pick where the money goes.</value>
+  </data>
+  <data name="WalletConfirmWithPin" xml:space="preserve">
+    <value>You confirm with your PIN.</value>
+  </data>
+  <data name="WalletCashOutOffline" xml:space="preserve">
+    <value>Connect to the internet to cash out.</value>
+  </data>
+  <data name="WalletCashOutNoServices" xml:space="preserve">
+    <value>No payment service can cash out your wallet yet.</value>
+  </data>
+  <data name="WalletCashOutWaiting" xml:space="preserve">
+    <value>The payment service is paying out the money. This page shows when it's done.</value>
+  </data>
+  <data name="WalletCashedOut" xml:space="preserve">
+    <value>{0} was paid out.</value>
+  </data>
+  <data name="WalletCashOutFailed" xml:space="preserve">
+    <value>The money couldn't be paid out. If it left your wallet, it is put back.</value>
+  </data>
+  <data name="WalletMade" xml:space="preserve">
+    <value>Made</value>
+  </data>
+  <data name="WalletPendingInfo" xml:space="preserve">
+    <value>The money is taken from your wallet when {0} uses the code. Until then it stays in your balance, but you can't cash it out. If the code expires first, nothing is taken.</value>
+  </data>
+  <data name="WalletShowCode" xml:space="preserve">
+    <value>Show code</value>
+  </data>
+  <data name="WalletSendAgain" xml:space="preserve">
+    <value>Send it again</value>
+  </data>
+  <data name="WalletAcceptTitle" xml:space="preserve">
+    <value>Accept this payment?</value>
+  </data>
+  <data name="WalletPaysWithCode" xml:space="preserve">
+    <value>Pays you with a code</value>
+  </data>
+  <data name="WalletCodeMade" xml:space="preserve">
+    <value>Code made</value>
+  </data>
+  <data name="WalletAcceptInfo" xml:space="preserve">
+    <value>Accepting moves the money into your wallet. You need a connection.</value>
+  </data>
+  <data name="WalletCodeExpired" xml:space="preserve">
+    <value>This code has expired, so it can't be accepted.</value>
+  </data>
+  <data name="WalletAcceptOffline" xml:space="preserve">
+    <value>You need a connection to accept the payment.</value>
+  </data>
+  <data name="WalletPaymentAccepted" xml:space="preserve">
+    <value>The money is in your wallet.</value>
+  </data>
+  <data name="WalletPaymentNotAccepted" xml:space="preserve">
+    <value>The payment couldn't be accepted.</value>
+  </data>
+  <data name="WalletPaymentNotSent" xml:space="preserve">
+    <value>The payment couldn't be sent.</value>
+  </data>
+  <data name="WalletBalanceAfter" xml:space="preserve">
+    <value>Balance after</value>
+  </data>
+  <data name="WalletCopyTransaction" xml:space="preserve">
+    <value>Copy transaction number</value>
+  </data>
+  <data name="WalletOpenChat" xml:space="preserve">
+    <value>Open chat with {0}</value>
+  </data>
+  <data name="WalletPaid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="WalletPaidSummary" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="WalletReservedAmount" xml:space="preserve">
+    <value>Reserved: {0}</value>
+  </data>
+  <data name="WalletWaitingAmount" xml:space="preserve">
+    <value>Waiting to be picked up: {0}</value>
+  </data>
+  <data name="WalletBalanceLoading" xml:space="preserve">
+    <value>Loading balance</value>
+  </data>
+  <data name="WalletBalanceOffline" xml:space="preserve">
+    <value>Your balance shows when you are online.</value>
+  </data>
+  <data name="WalletBalanceLoadFailed" xml:space="preserve">
+    <value>Your balance couldn't be loaded.</value>
+  </data>
+  <data name="WalletNeedsId" xml:space="preserve">
+    <value>Payment services need an approved ID.</value>
+  </data>
+  <data name="WalletIdNeedsCountry" xml:space="preserve">
+    <value>Payment services need a country in your ID.</value>
+  </data>
+  <data name="WalletAccountDisabled" xml:space="preserve">
+    <value>Your account has been turned off, so payment services can't be used.</value>
+  </data>
+  <data name="WalletCodeAlreadyUsed" xml:space="preserve">
+    <value>This code has already been used.</value>
+  </data>
+  <data name="WalletNotEnoughMoney" xml:space="preserve">
+    <value>There isn't enough money in the wallet that pays.</value>
+  </data>
+  <data name="WalletPaymentCancelled" xml:space="preserve">
+    <value>The payment was cancelled.</value>
+  </data>
+  <data name="WalletPendingExpiredInfo" xml:space="preserve">
+    <value>This code expired before it was picked up. Nothing was taken from your wallet.</value>
+  </data>
+  <data name="WalletSendAgainOffline" xml:space="preserve">
+    <value>You need a connection to send it again.</value>
+  </data>
 </root>

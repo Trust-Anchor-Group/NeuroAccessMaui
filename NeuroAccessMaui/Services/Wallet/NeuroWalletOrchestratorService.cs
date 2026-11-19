@@ -10,6 +10,7 @@ using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
+using NeuroAccessMaui.UI.Pages.Main;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.IssueEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
@@ -17,6 +18,8 @@ using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance;
+using NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt;
+using NeuroAccessMaui.UI.Pages.Wallet.SendPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.TokenDetails;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
@@ -51,8 +54,7 @@ namespace NeuroAccessMaui.Services.Wallet
 		}
 
 		/// <inheritdoc/>
-		public bool AreTokensEnabled =>
-			ServiceRef.TagProfile.HasBetaFeatures && !string.IsNullOrEmpty(ServiceRef.TagProfile.NeuroFeaturesJid);
+		public bool AreTokensEnabled => !string.IsNullOrEmpty(ServiceRef.TagProfile.NeuroFeaturesJid);
 
 		/// <inheritdoc/>
 		public override Task Load(bool isResuming, CancellationToken CancellationToken)
@@ -180,6 +182,45 @@ namespace NeuroAccessMaui.Services.Wallet
 			}
 		}
 
+		/// <inheritdoc/>
+		public async Task SendMoneyAsync()
+		{
+			try
+			{
+				// The recipient and the amount are set on the send page. Only the currency is known here.
+				Balance Balance = ServiceRef.XmppService.CurrentEDalerBalance ?? await ServiceRef.XmppService.GetEDalerBalance();
+
+				if (!EDalerUri.TryParse("edaler:cu=" + Balance.Currency, out EDalerUri Parsed))
+					return;
+
+				TaskCompletionSource<string?> UriToSend = new();
+				TaskCompletionSource<string?> MessageToSend = new();
+				EDalerUriNavigationArgs Args = new(Parsed, string.Empty, UriToSend, MessageToSend);
+				await ServiceRef.NavigationService.GoToAsync(nameof(SendPaymentPage), Args, BackMethod.Pop);
+
+				// Both are null if the user left the send page without paying.
+				string? Uri = await UriToSend.Task;
+				string? Message = await MessageToSend.Task;
+				if (string.IsNullOrEmpty(Uri))
+					return;
+
+				EDaler.Transaction Transaction = await ServiceRef.XmppService.SendEDalerUri(Uri);
+
+				await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction, Message), BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+
+				// The server says why, such as too little money in the wallet.
+				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex));
+				if (Reason is null)
+					await ServiceRef.UiService.DisplayException(Ex);
+				else
+					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Reason);
+			}
+		}
+
 		/// <summary>
 		/// Reports the tokens the user created, once no more have arrived for a moment. A single token opens when the toast
 		/// is tapped, and several open My Tokens.
@@ -274,13 +315,9 @@ namespace NeuroAccessMaui.Services.Wallet
 		{
 			try
 			{
-				Balance Balance = await ServiceRef.XmppService.GetEDalerBalance();
-				(decimal PendingAmount, string PendingCurrency, PendingPayment[] PendingPayments) = await ServiceRef.XmppService.GetPendingEDalerPayments();
-				(AccountEvent[] Events, bool More) = await ServiceRef.XmppService.GetEDalerAccountEvents(Constants.BatchSizes.AccountEventBatchSize);
-
-				WalletNavigationArgs e = new(Balance, PendingAmount, PendingCurrency, PendingPayments, Events, More);
-
-				await ServiceRef.NavigationService.GoToAsync(nameof(MyEDalerWalletPage), e);
+				// The wallet is a tab of the main page, opened the way the other tabs are.
+				MainNavigationArgs Args = new() { TargetTabKey = MainTabKeys.Wallet };
+				await ServiceRef.NavigationService.GoToAsync(nameof(MainPage), Args);
 			}
 			catch (Exception ex)
 			{

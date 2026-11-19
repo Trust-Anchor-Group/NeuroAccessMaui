@@ -1,169 +1,212 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Text;
-using System.Xml;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EDaler;
 using EDaler.Events;
 using EDaler.Uris;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Notification;
-using NeuroAccessMaui.Services.Notification.Wallet;
 using NeuroAccessMaui.Services.UI;
-using NeuroAccessMaui.Services.Wallet;
 using NeuroAccessMaui.Services.Wallet.Tokens;
-using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.MVVM;
-using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
-using NeuroAccessMaui.UI.Pages.Contracts;
-using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
-using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
-using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
-using NeuroAccessMaui.UI.Pages.Main.Apps;
-using NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler;
+using NeuroAccessMaui.UI.Pages.Wallet.AccountEvent;
+using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
 using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
+using NeuroAccessMaui.UI.Pages.Wallet.PendingPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.RequestPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.SellEDaler;
-using NeuroAccessMaui.UI.Pages.Wallet.SendPayment;
-using NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders;
 using NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory;
-using NeuroAccessMaui.UI.Popups.Transaction;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
-using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
-using Waher.Script.Constants;
-using Waher.Script.Functions.ComplexNumbers;
-using NeuroAccessMaui.Services.Authentication;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 {
 	/// <summary>
-	/// ViewModel for the Wallet page, handling balance display, buy flow, and related navigation.
+	/// View model of the Wallet tab: the balance and what can be done with it, the tokens, and the latest payments.
 	/// </summary>
+	/// <remarks>
+	/// Payment codes the user made are kept on the phone, so they are shown first and also offline. Their total is still
+	/// part of the balance the server reports, since the server holds nothing for a code until it is used, so it is shown
+	/// on its own line. Money the server reserves is shown on another line.
+	/// </remarks>
 	public partial class WalletViewModel : XmppViewModel
 	{
 		/// <summary>
 		/// How many of the most recent tokens the Tokens section shows.
 		/// </summary>
-		private const int RecentTokenCount = 3;
+		private const int recentTokenCount = 3;
 
 		/// <summary>
-		/// How long the Tokens section waits after a token is added or removed before it refreshes, so a burst of changes
-		/// is loaded once.
+		/// How many of the latest payments the History section shows, after the payment codes waiting to be picked up.
 		/// </summary>
-		private static readonly TimeSpan tokensRefreshDelay = TimeSpan.FromSeconds(1);
+		private const int historyEventCount = 4;
 
-		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
+		/// <summary>
+		/// How long the sections wait after a change before they load again, so a burst of changes is loaded once.
+		/// </summary>
+		private static readonly TimeSpan refreshDelay = TimeSpan.FromSeconds(1);
+
+		/// <summary>
+		/// How long the History section waits for the payment codes on the phone before it goes on without them.
+		/// </summary>
+		private static readonly TimeSpan pendingWait = TimeSpan.FromSeconds(2);
+
 		private CancellationTokenSource? tokensRefreshCancel;
+		private CancellationTokenSource? historyRefreshCancel;
 		private DateTime lastTokenEvent;
-
-		#region Observable Properties
+		private DateTime lastHistoryEvent;
+		private int historyVersion;
+		private bool isHistoryLoading;
+		private bool hasHistoryLoaded;
+		private bool hasHistoryFailed;
+		private string? pendingCurrency;
 
 		/// <summary>
-		/// Last fetched balance. Changing this notifies <see cref="BalanceDecimal"/>.
+		/// Creates the view model of the Wallet tab.
+		/// </summary>
+		public WalletViewModel()
+			: base()
+		{
+			this.GetBalanceTask.StateChanged += this.GetBalanceTask_StateChanged;
+			this.RecentTokensTask.StateChanged += this.RecentTokensTask_StateChanged;
+		}
+
+		#region Balance
+
+		/// <summary>
+		/// The last balance received from the server, or null before the first one.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(BalanceDecimal))]
-		[NotifyPropertyChangedFor(nameof(BalanceString))]
-		[NotifyPropertyChangedFor(nameof(ReservedDecimal))]
-		[NotifyPropertyChangedFor(nameof(ReservedString))]
-		[NotifyPropertyChangedFor(nameof(HasReserved))]
+		[NotifyPropertyChangedFor(nameof(BalanceText))]
 		[NotifyPropertyChangedFor(nameof(Currency))]
-		Balance? fetchedBalance;
+		[NotifyPropertyChangedFor(nameof(HasReserved))]
+		[NotifyPropertyChangedFor(nameof(ReservedText))]
+		[NotifyPropertyChangedFor(nameof(WaitingText))]
+		[NotifyPropertyChangedFor(nameof(BalanceDescription))]
+		private Balance? fetchedBalance;
 
 		/// <summary>
-		/// Indicates if the balance is currently refreshing.
+		/// The total of the payment codes the user made that wait to be picked up.
 		/// </summary>
 		[ObservableProperty]
-		private bool isRefreshingBalance;
+		[NotifyPropertyChangedFor(nameof(HasPending))]
+		[NotifyPropertyChangedFor(nameof(WaitingText))]
+		private decimal pendingTotal;
 
 		/// <summary>
-		/// The last known update time of the balance.
+		/// If the page is opened on its own, with a back button, rather than as a tab of the main page. The main page sets
+		/// it to false.
 		/// </summary>
 		[ObservableProperty]
-		private DateTime? balanceUpdated = ServiceRef.TagProfile.LastEDalerBalanceUpdate;
-
-		/// <summary>
-		/// Gets or sets a value indicating whether the bottom navigation bar should be visible.
-		/// </summary>
-		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HeaderBackCommand))]
 		private bool showBottomNavigation = true;
 
-		#endregion
-
-		#region Computed Properties
-
 		/// <summary>
-		/// Currency of current balance.
+		/// If the user pulled the page down to load it again.
 		/// </summary>
-		public string Currency => this.FetchedBalance?.Currency ?? "NC";
+		[ObservableProperty]
+		private bool isRefreshing;
 
 		/// <summary>
-		/// Exposes the current balance as a decimal.
-		/// </summary>
-		public decimal BalanceDecimal => this.FetchedBalance?.Amount ?? ServiceRef.TagProfile.LastEDalerBalanceDecimal;
-
-		/// <summary>
-		/// Balance formatted with currency.
-		/// </summary>
-		public string BalanceString => this.BalanceDecimal + " " + this.Currency;
-
-		/// <summary>
-		/// Reserved amount.
-		/// </summary>
-		public decimal ReservedDecimal => this.FetchedBalance?.Reserved ?? -1;
-
-		/// <summary>
-		/// Reserved formatted.
-		/// </summary>
-		public string ReservedString => this.ReservedDecimal == -1
-			? ServiceRef.Localizer[nameof(AppResources.UnknownPleaseRefresh)]
-			: this.ReservedDecimal + " " + this.Currency;
-
-		/// <summary>
-		/// If there is a reserved amount. Only show once balance fetch is complete.
-		/// </summary>
-		public bool HasReserved => (this.ReservedDecimal > 0 || this.ReservedDecimal == -1) && this.GetBalanceTask.IsSucceeded;
-
-		#endregion
-
-		#region Tasks & Refresh Policy
-
-		/// <summary>
-		/// Wraps the balance fetch operation for async UI binding.
+		/// Loads the balance.
 		/// </summary>
 		public ObservableTask<bool> GetBalanceTask { get; } = new();
 
 		/// <summary>
-		/// Loads the token totals per currency, shown in the Tokens section.
+		/// The wallet's currency, or an empty string before the balance is known.
 		/// </summary>
-		public ObservableTask TokenTotalsTask { get; } = new();
+		public string Currency => this.FetchedBalance?.Currency ?? string.Empty;
 
 		/// <summary>
-		/// Loads the most recent tokens, and exposes the loading, error and loaded states of the Tokens section.
+		/// The balance the server reports, without the currency. It includes the payment codes waiting to be picked up.
 		/// </summary>
-		public ObservableTask RecentTokensTask { get; } = new();
+		public string BalanceText => AmountFormat.Format(this.FetchedBalance?.Amount ?? 0, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// If the server reserves money for the wallet.
+		/// </summary>
+		public bool HasReserved => (this.FetchedBalance?.Reserved ?? 0) > 0;
+
+		/// <summary>
+		/// The amount the server reserves, with its label.
+		/// </summary>
+		public string ReservedText => ServiceRef.Localizer[nameof(AppResources.WalletReservedAmount),
+			AmountFormat.FormatWithCurrency(this.FetchedBalance?.Reserved ?? 0, this.Currency, CultureInfo.CurrentCulture)].Value;
+
+		/// <summary>
+		/// If payment codes the user made wait to be picked up.
+		/// </summary>
+		public bool HasPending => this.PendingTotal > 0;
+
+		/// <summary>
+		/// The total of the payment codes waiting to be picked up, with its label.
+		/// </summary>
+		public string WaitingText => ServiceRef.Localizer[nameof(AppResources.WalletWaitingAmount),
+			AmountFormat.FormatWithCurrency(this.PendingTotal, string.IsNullOrEmpty(this.pendingCurrency) ? this.Currency : this.pendingCurrency,
+				CultureInfo.CurrentCulture)].Value;
+
+		/// <summary>
+		/// What screen readers say for the balance.
+		/// </summary>
+		public string BalanceDescription => ServiceRef.Localizer[nameof(AppResources.WalletBalance)].Value + ", " +
+			AmountFormat.FormatWithCurrency(this.FetchedBalance?.Amount ?? 0, this.Currency, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// What the balance card shows: the balance once it is known, or that it is loading, offline or failed.
+		/// </summary>
+		public WalletLoadState BalanceState => WalletLoadStates.Evaluate(this.GetBalanceTask.IsRunning || this.GetBalanceTask.IsPending,
+			this.FetchedBalance is not null, this.GetBalanceTask.IsFailed, this.IsConnected, this.FetchedBalance is null ? 0 : 1);
+
+		/// <summary>
+		/// If the balance card shows the balance.
+		/// </summary>
+		public bool ShowsBalance => this.BalanceState == WalletLoadState.Loaded;
+
+		/// <summary>
+		/// If the balance card shows that the balance is loading.
+		/// </summary>
+		public bool ShowsBalanceLoading => this.BalanceState == WalletLoadState.Loading;
+
+		/// <summary>
+		/// If the balance card shows that the balance shows when the phone is online.
+		/// </summary>
+		public bool ShowsBalanceOffline => this.BalanceState == WalletLoadState.Offline;
+
+		/// <summary>
+		/// If the balance card shows that the balance couldn't be loaded.
+		/// </summary>
+		public bool ShowsBalanceFailed => this.BalanceState is WalletLoadState.Failed or WalletLoadState.Empty;
+
+		/// <summary>
+		/// The back command of the header, when the page is opened on its own. The Wallet tab has no back button.
+		/// </summary>
+		public IAsyncRelayCommand? HeaderBackCommand => this.ShowBottomNavigation ? this.GoBackCommand : null;
 
 		#endregion
 
 		#region Tokens
 
 		/// <summary>
-		/// If the Tokens section is shown.
+		/// If the Tokens section is shown: when the server offers tokens.
 		/// </summary>
 		public bool AreTokensEnabled => ServiceRef.NeuroWalletOrchestratorService.AreTokensEnabled;
 
 		/// <summary>
-		/// Token totals per currency.
+		/// Loads the token totals, which give the number of tokens.
 		/// </summary>
-		public ObservableCollection<TokenTotalItem> TokenTotals { get; } = [];
+		public ObservableTask TokenTotalsTask { get; } = new();
+
+		/// <summary>
+		/// Loads the most recent tokens.
+		/// </summary>
+		public ObservableTask RecentTokensTask { get; } = new();
 
 		/// <summary>
 		/// The most recent tokens.
@@ -171,20 +214,88 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		public ObservableCollection<TokenItem> RecentTokens { get; } = [];
 
 		/// <summary>
-		/// If there are token totals to show.
+		/// The number of tokens in the wallet, shown after the section's title, or null when it isn't known.
 		/// </summary>
-		public bool HasTokenTotals => this.TokenTotals.Count > 0;
-
-		/// <summary>
-		/// If the wallet has no tokens.
-		/// </summary>
-		public bool HasNoTokens => this.RecentTokens.Count == 0;
+		[ObservableProperty]
+		private string? tokenCountText;
 
 		/// <summary>
 		/// Text shown when the Tokens section couldn't be loaded.
 		/// </summary>
 		[ObservableProperty]
 		private string? tokensErrorText;
+
+		/// <summary>
+		/// What the Tokens section shows.
+		/// </summary>
+		public WalletLoadState TokensState => WalletLoadStates.Evaluate(this.RecentTokensTask.IsRunning || this.RecentTokensTask.IsPending,
+			this.RecentTokensTask.IsSucceeded || this.RecentTokens.Count > 0, this.RecentTokensTask.IsFailed || this.RecentTokensTask.IsCanceled,
+			this.IsConnected, this.RecentTokens.Count);
+
+		/// <summary>
+		/// If the Tokens section shows that it is loading.
+		/// </summary>
+		public bool ShowsTokensLoading => this.TokensState == WalletLoadState.Loading;
+
+		/// <summary>
+		/// If the Tokens section shows the tokens.
+		/// </summary>
+		public bool ShowsTokens => this.TokensState == WalletLoadState.Loaded;
+
+		/// <summary>
+		/// If the Tokens section shows that there are no tokens.
+		/// </summary>
+		public bool ShowsTokensEmpty => this.TokensState == WalletLoadState.Empty;
+
+		/// <summary>
+		/// If the Tokens section shows that the tokens couldn't be loaded.
+		/// </summary>
+		public bool ShowsTokensFailed => this.TokensState == WalletLoadState.Failed;
+
+		/// <summary>
+		/// If the Tokens section shows that the phone is offline.
+		/// </summary>
+		public bool ShowsTokensOffline => this.TokensState == WalletLoadState.Offline;
+
+		#endregion
+
+		#region History
+
+		/// <summary>
+		/// The payment codes waiting to be picked up, then the latest payments.
+		/// </summary>
+		public ObservableCollection<WalletHistoryItem> HistoryItems { get; } = [];
+
+		/// <summary>
+		/// What the History section shows.
+		/// </summary>
+		public WalletLoadState HistoryState => WalletLoadStates.Evaluate(this.isHistoryLoading, this.hasHistoryLoaded, this.hasHistoryFailed,
+			this.IsConnected, this.HistoryItems.Count);
+
+		/// <summary>
+		/// If the History section shows that it is loading.
+		/// </summary>
+		public bool ShowsHistoryLoading => this.HistoryState == WalletLoadState.Loading;
+
+		/// <summary>
+		/// If the History section shows the payments.
+		/// </summary>
+		public bool ShowsHistory => this.HistoryState == WalletLoadState.Loaded;
+
+		/// <summary>
+		/// If the History section shows that there are no payments.
+		/// </summary>
+		public bool ShowsHistoryEmpty => this.HistoryState == WalletLoadState.Empty;
+
+		/// <summary>
+		/// If the History section shows that the payments couldn't be loaded.
+		/// </summary>
+		public bool ShowsHistoryFailed => this.HistoryState == WalletLoadState.Failed;
+
+		/// <summary>
+		/// If the History section shows that the phone is offline.
+		/// </summary>
+		public bool ShowsHistoryOffline => this.HistoryState == WalletLoadState.Offline;
 
 		#endregion
 
@@ -205,8 +316,13 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		public override async Task OnAppearingAsync()
 		{
 			await base.OnAppearingAsync();
-			// Re-load on appearing.
+
 			this.GetBalanceTask.Load(this.LoadBalanceAsync);
+
+			if (!this.hasHistoryLoaded && !this.isHistoryLoading)
+				this.LoadHistory(false);
+			else if (this.lastHistoryEvent != ServiceRef.XmppService.LastEDalerEvent)
+				this.ScheduleHistoryRefresh();
 
 			this.OnPropertyChanged(nameof(this.AreTokensEnabled));
 
@@ -229,32 +345,44 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			ServiceRef.XmppService.NeuroFeatureAdded -= this.Wallet_TokensChanged;
 			ServiceRef.XmppService.NeuroFeatureRemoved -= this.Wallet_TokensChanged;
 			ServiceRef.TokenUnreadTracker.UnreadChanged -= this.TokenUnreadTracker_UnreadChanged;
+			this.GetBalanceTask.StateChanged -= this.GetBalanceTask_StateChanged;
+			this.RecentTokensTask.StateChanged -= this.RecentTokensTask_StateChanged;
 
 			this.tokensRefreshCancel?.Cancel();
+			this.historyRefreshCancel?.Cancel();
 			this.TokenTotalsTask.Cancel();
 			this.RecentTokensTask.Cancel();
 
 			await base.OnDisposeAsync();
 		}
 
-		#endregion
-
-		#region Property Change Logic
-
 		/// <inheritdoc/>
-		protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+		protected override void OnPropertyChanged(PropertyChangedEventArgs Args)
 		{
-			base.OnPropertyChanged(e);
+			base.OnPropertyChanged(Args);
 
-			if (e.PropertyName == nameof(this.IsConnected))
+			if (Args.PropertyName == nameof(this.IsConnected))
 			{
-				this.BuyEdalerCommand.NotifyCanExecuteChanged();
-				this.SendEdalerCommand.NotifyCanExecuteChanged();
+				this.SendMoneyCommand.NotifyCanExecuteChanged();
+				this.NotifyBalanceState();
+				this.NotifyTokensState();
+				this.NotifyHistoryState();
 
-				// A Tokens section that failed while offline loads again once connected.
-				if (this.IsConnected && this.AreTokensEnabled && (this.RecentTokensTask.IsFailed || this.RecentTokensTask.IsCanceled))
-					this.LoadTokens();
+				if (this.IsConnected)
+				{
+					// Sections that could not load while offline load again once connected.
+					if (this.FetchedBalance is null && !this.GetBalanceTask.IsRunning)
+						this.GetBalanceTask.Load(this.LoadBalanceAsync);
+
+					if (this.AreTokensEnabled && (this.RecentTokensTask.IsFailed || this.RecentTokensTask.IsCanceled))
+						this.LoadTokens();
+
+					if (this.hasHistoryFailed && !this.isHistoryLoading)
+						this.LoadHistory(this.HistoryItems.Count > 0);
+				}
 			}
+			else if (Args.PropertyName == nameof(this.FetchedBalance))
+				this.NotifyBalanceState();
 		}
 
 		#endregion
@@ -262,106 +390,39 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		#region Commands
 
 		/// <summary>
-		/// Initiates the Buy eDaler flow. Disabled if not connected.
+		/// Shows what the wallet is for.
 		/// </summary>
-		[RelayCommand(AllowConcurrentExecutions = false, CanExecute = nameof(IsConnected))]
-		private async Task BuyEdaler()
+		[RelayCommand]
+		private async Task ExplainAsync()
 		{
 			try
 			{
-				IBuyEDalerServiceProvider[] ServiceProviders = await ServiceRef.XmppService.GetServiceProvidersForBuyingEDalerAsync();
-				Balance Balance = await GetBalanceAsync();
+				await WalletExplainerPopup.ShowAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
 
-				// 2. If no providers, navigate to RequestPaymentPage.
-				if (ServiceProviders.Length == 0)
-				{
-					EDalerBalanceNavigationArgs Args = new(Balance);
-					await ServiceRef.NavigationService.GoToAsync(nameof(RequestPaymentPage), Args, BackMethod.CurrentPage);
-					return;
-				}
+		/// <summary>
+		/// Loads the balance again, after it failed.
+		/// </summary>
+		[RelayCommand]
+		private void ReloadBalance()
+		{
+			this.GetBalanceTask.Load(this.LoadBalanceAsync);
+		}
 
-				// 3. Compose list of providers for selection UI.
-				List<IBuyEDalerServiceProvider> ServiceProviders2 = [];
-				ServiceProviders2.AddRange(ServiceProviders);
-				ServiceProviders2.Add(new EmptyBuyEDalerServiceProvider());
-
-				// Todo: Change to ServiceProviders2 IF you want to include from user. We now have a button for "Request" on wallet page.
-				ServiceProvidersNavigationArgs SelectionArgs = new(
-					ServiceProviders.ToArray(),
-					ServiceRef.Localizer[nameof(AppResources.BuyEDaler)],
-					ServiceRef.Localizer[nameof(AppResources.SelectServiceProviderBuyEDaler)]
-				);
-
-				await ServiceRef.NavigationService.GoToAsync(nameof(ServiceProvidersPage), SelectionArgs, BackMethod.Pop);
-				if (SelectionArgs.ServiceProvider is null)
-					return;
-
-				IBuyEDalerServiceProvider? ServiceProvider = (IBuyEDalerServiceProvider?)(await SelectionArgs.ServiceProvider.Task);
-				if (ServiceProvider is null)
-					return;
-
-				// 4. User authentication if required.
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ApplyForOrganizationalId))
-					return;
-
-				// 5. No ID: go to RequestPaymentPage.
-				if (string.IsNullOrEmpty(ServiceProvider.Id))
-				{
-					EDalerBalanceNavigationArgs Args = new(Balance);
-					await ServiceRef.NavigationService.GoToAsync(nameof(RequestPaymentPage), Args, BackMethod.CurrentPage);
-				}
-				// 6. No contract template: manual amount input flow.
-				else if (string.IsNullOrEmpty(ServiceProvider.BuyEDalerTemplateContractId))
-				{
-					TaskCompletionSource<decimal?> Result = new();
-					BuyEDalerNavigationArgs Args = new(Balance?.Currency, Result);
-
-					await ServiceRef.NavigationService.GoToAsync(nameof(BuyEDalerPage), Args, BackMethod.CurrentPage);
-
-					decimal? Amount = await Result.Task;
-					if (!Amount.HasValue)
-						return;
-
-					if (Amount.Value > 0)
-					{
-						PaymentTransaction Transaction = await ServiceRef.XmppService.InitiateBuyEDaler(
-							ServiceProvider.Id, ServiceProvider.Type, Amount.Value, Balance?.Currency);
-
-						Amount = await Transaction.Wait();
-
-						if (Amount.HasValue && Amount.Value > 0)
-						{
-						ServiceRef.TagProfile.HasWallet = true;
-				}
-					}
-				}
-				// 7. Contract-based buy flow.
-				else
-				{
-					CreationAttributesEventArgs e2 = await ServiceRef.XmppService.GetNeuroFeatureCreationAttributes();
-					Dictionary<CaseInsensitiveString, object> Parameters = new()
-					{
-						{ "Visibility", "CreatorAndParts" },
-						{ "Role", "Buyer" },
-						{ "Currency", Balance?.Currency ?? e2.Currency },
-						{ "TrustProvider", e2.TrustProviderId }
-					};
-
-					await ServiceRef.ContractOrchestratorService.OpenContract(
-						ServiceProvider.BuyEDalerTemplateContractId,
-						ServiceRef.Localizer[nameof(AppResources.BuyEDaler)],
-						Parameters
-					);
-
-					OptionsTransaction OptionsTransaction =
-						await ServiceRef.XmppService.InitiateBuyEDalerGetOptions(ServiceProvider.Id, ServiceProvider.Type);
-
-					IDictionary<CaseInsensitiveString, object>[] Options = await OptionsTransaction.Wait();
-
-					// Show contract options if UI is in a contract page.
-					if (ServiceRef.NavigationService.CurrentPage is IContractOptionsPage ContractOptionsPage)
-						MainThread.BeginInvokeOnMainThread(async () => await ContractOptionsPage.ShowContractOptions(Options));
-				}
+		/// <summary>
+		/// Opens Add money, where the user picks a payment service or asks someone to pay.
+		/// </summary>
+		[RelayCommand]
+		private async Task AddMoneyAsync()
+		{
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(AddMoneyPage), new EDalerBalanceNavigationArgs(this.FetchedBalance), BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
@@ -371,39 +432,14 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		}
 
 		/// <summary>
-		/// Command to initiate sending eDaler to another user.
+		/// Opens Cash out, where the user moves money out of the wallet through a payment service.
 		/// </summary>
-		[RelayCommand(AllowConcurrentExecutions = false, CanExecute = nameof(IsConnected))]
-		private async Task SendEdaler()
+		[RelayCommand]
+		private async Task CashOutAsync()
 		{
 			try
 			{
-				// Prepare a base eDaler URI with current currency. Recipient & amount will be set on SendPaymentPage.
-				Balance Balance = await GetBalanceAsync();
-				StringBuilder Sb = new();
-				Sb.Append("edaler:");
-				Sb.Append("cu=");
-				Sb.Append(Balance.Currency);
-
-				if (!EDalerUri.TryParse(Sb.ToString(), out EDalerUri Parsed))
-					return;
-
-				TaskCompletionSource<string?> UriToSend = new();
-				TaskCompletionSource<string?> MessageToSend = new();
-				EDalerUriNavigationArgs Args = new(Parsed, string.Empty, UriToSend, MessageToSend);
-				await ServiceRef.NavigationService.GoToAsync(nameof(SendPaymentPage), Args, BackMethod.Pop);
-
-				string? Uri = await UriToSend.Task; // User composed URI. Null if cancelled.
-				string? Message = await MessageToSend.Task; // Optional message.
-				if (string.IsNullOrEmpty(Uri))
-					return;
-
-				// Automatically claim/process the payment (execute transfer) directly.
-				// await ServiceRef.NeuroWalletOrchestratorService.OpenEDalerUri(Uri);
-				EDaler.Transaction Transaction = await ServiceRef.XmppService.SendEDalerUri(Uri);
-
-				PaymentSuccessPopup Popup = new(Transaction, Message);
-				await ServiceRef.PopupService.PushAsync(Popup);
+				await ServiceRef.NavigationService.GoToAsync(nameof(SellEDalerPage), new EDalerBalanceNavigationArgs(this.FetchedBalance), BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
@@ -412,44 +448,30 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			}
 		}
 
-		[RelayCommand]
-		public async Task ViewMainPage()
+		/// <summary>
+		/// Lets the user pay someone, and shows the receipt when the payment went through. Disabled while offline.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false, CanExecute = nameof(IsConnected))]
+		private Task SendMoneyAsync()
 		{
-			try
-			{
-				if (Application.Current?.MainPage?.Navigation != null)
-					await Application.Current.MainPage.Navigation.PopToRootAsync();
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
+			return ServiceRef.NeuroWalletOrchestratorService.SendMoneyAsync();
 		}
 
+		/// <summary>
+		/// Lets the user make a code or link that someone can pay.
+		/// </summary>
 		[RelayCommand]
-		public async Task ViewApps()
-		{
-			try
-			{
-				await ServiceRef.NavigationService.GoToAsync(nameof(AppsPage));
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
-		}
-
-		[RelayCommand]
-		public async Task ViewRequestPayment()
+		private async Task RequestMoneyAsync()
 		{
 			try
 			{
 				EDalerBalanceNavigationArgs Args = new(this.FetchedBalance);
-				await ServiceRef.NavigationService.GoToAsync(nameof(RequestPaymentPage), Args);
+				await ServiceRef.NavigationService.GoToAsync(nameof(RequestPaymentPage), Args, BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
 			}
 		}
 
@@ -457,16 +479,24 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		/// Creates tokens from a token creation template.
 		/// </summary>
 		[RelayCommand]
-		private Task CreateToken()
+		private async Task CreateTokenAsync()
 		{
-			return ServiceRef.NeuroWalletOrchestratorService.CreateTokenAsync();
+			try
+			{
+				await ServiceRef.NeuroWalletOrchestratorService.CreateTokenAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
 		}
 
 		/// <summary>
 		/// Opens the full list of tokens.
 		/// </summary>
 		[RelayCommand]
-		private async Task SeeAllTokens()
+		private async Task SeeAllTokensAsync()
 		{
 			try
 			{
@@ -489,14 +519,14 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		}
 
 		/// <summary>
-		/// Command to navigate to transaction history page.
+		/// Opens the full history of payments.
 		/// </summary>
 		[RelayCommand]
-		private async Task OpenTransactionHistory()
+		private async Task OpenTransactionHistoryAsync()
 		{
 			try
 			{
-				await ServiceRef.NavigationService.GoToAsync(nameof(TransactionHistoryPage));
+				await ServiceRef.NavigationService.GoToAsync(nameof(TransactionHistoryPage), BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
@@ -505,13 +535,77 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			}
 		}
 
+		/// <summary>
+		/// Loads the History section again, after it failed.
+		/// </summary>
+		[RelayCommand]
+		private void ReloadHistory()
+		{
+			this.LoadHistory(false);
+		}
+
+		/// <summary>
+		/// Opens a payment of the History section: a payment code waiting to be picked up, or a payment that came in or went
+		/// out.
+		/// </summary>
+		/// <param name="Item">The row that was tapped.</param>
+		[RelayCommand]
+		private async Task OpenHistoryItemAsync(WalletHistoryItem? Item)
+		{
+			try
+			{
+				if (Item?.Pending is PendingPaymentItem Pending)
+					await OpenPendingPaymentAsync(Pending);
+				else if (Item?.Event is AccountEventItem Event)
+					await ServiceRef.NavigationService.GoToAsync(nameof(AccountEventPage), new AccountEventNavigationArgs(Event), BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Loads the balance, the tokens and the history again, when the user pulls the page down.
+		/// </summary>
+		[RelayCommand]
+		private async Task RefreshAsync()
+		{
+			try
+			{
+				this.GetBalanceTask.Refresh();
+				this.LoadHistory(this.HistoryItems.Count > 0);
+
+				if (this.AreTokensEnabled)
+				{
+					if (this.RecentTokensTask.IsSucceeded)
+						this.ScheduleTokensRefresh();
+					else
+						this.LoadTokens();
+				}
+
+				await this.GetBalanceTask.WaitCurrentAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			finally
+			{
+				// The wait may end off the main thread.
+				MainThread.BeginInvokeOnMainThread(() => this.IsRefreshing = false);
+			}
+		}
+
 		#endregion
 
-		#region Private Methods
+		#region Balance loading
 
 		/// <summary>
 		/// Shows the current balance. A balance already received over the current connection is shown without asking the
-		/// server, since the server sends every change. A refresh the user asks for always asks the server.
+		/// server, since the server sends every change. While offline, the last balance received since the app started is
+		/// shown. A refresh the user asks for always asks the server.
 		/// </summary>
 		/// <param name="Ctx">Task context</param>
 		private async Task LoadBalanceAsync(TaskContext<bool> Ctx)
@@ -520,36 +614,343 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 
 			if (KnownBalance is not null)
 			{
-				MainThread.BeginInvokeOnMainThread(() => this.FetchedBalance = KnownBalance);
+				await MainThread.InvokeOnMainThreadAsync(() => this.FetchedBalance = KnownBalance);
 				return;
 			}
 
-			ServiceRef.LogService.LogDebug("Refreshing Edaler...");
+			Balance? LastBalance = ServiceRef.XmppService.LastEDalerBalance;
+			if (LastBalance is not null && this.FetchedBalance is null)
+				await MainThread.InvokeOnMainThreadAsync(() => this.FetchedBalance = LastBalance);
 
 			if (!await ServiceRef.XmppService.WaitForConnectedState(Constants.Timeouts.XmppConnect))
 				return;
 
 			Balance CurrentBalance = await ServiceRef.XmppService.GetEDalerBalance();
 
-			MainThread.BeginInvokeOnMainThread(() =>
-			{
-				this.FetchedBalance = CurrentBalance;
-				this.BalanceUpdated = DateTime.Now;
-				ServiceRef.TagProfile.LastEDalerBalanceDecimal = this.BalanceDecimal;
-				ServiceRef.TagProfile.LastEDalerBalanceUpdate = DateTime.Now;
-			});
-
-			ServiceRef.LogService.LogDebug("Refreshing Edaler Completed");
+			await MainThread.InvokeOnMainThreadAsync(() => this.ShowBalance(CurrentBalance));
 		}
 
 		/// <summary>
-		/// Gets the balance, from the current connection when it is known there, or else from the server.
+		/// Shows a balance, and stores its amount for the other wallet pages. Called on the main thread.
 		/// </summary>
-		/// <returns>The balance.</returns>
-		private static async Task<Balance> GetBalanceAsync()
+		/// <param name="Balance">The balance.</param>
+		private void ShowBalance(Balance Balance)
 		{
-			return ServiceRef.XmppService.CurrentEDalerBalance ?? await ServiceRef.XmppService.GetEDalerBalance();
+			this.FetchedBalance = Balance;
+			ServiceRef.TagProfile.LastEDalerBalanceDecimal = Balance.Amount;
+			ServiceRef.TagProfile.LastEDalerBalanceUpdate = DateTime.Now;
 		}
+
+		/// <summary>
+		/// Shows a new balance from the server, and loads the history again, since a payment changed it.
+		/// </summary>
+		/// <param name="Sender">The sender of the event.</param>
+		/// <param name="Args">The new balance.</param>
+		private async Task Wallet_BalanceUpdated(object? Sender, BalanceEventArgs Args)
+		{
+			await MainThread.InvokeOnMainThreadAsync(() => this.ShowBalance(Args.Balance));
+			this.ScheduleHistoryRefresh();
+		}
+
+		/// <summary>
+		/// Tells the page that the balance card's state may have changed.
+		/// </summary>
+		private void NotifyBalanceState()
+		{
+			this.OnPropertyChanged(nameof(this.BalanceState));
+			this.OnPropertyChanged(nameof(this.ShowsBalance));
+			this.OnPropertyChanged(nameof(this.ShowsBalanceLoading));
+			this.OnPropertyChanged(nameof(this.ShowsBalanceOffline));
+			this.OnPropertyChanged(nameof(this.ShowsBalanceFailed));
+		}
+
+		private void GetBalanceTask_StateChanged(object? Sender, ObservableTaskStatus State)
+		{
+			MainThread.BeginInvokeOnMainThread(this.NotifyBalanceState);
+		}
+
+		#endregion
+
+		#region History loading
+
+		/// <summary>
+		/// Opens a payment code waiting to be picked up. A code that has expired can't be read as a code any more, so it is
+		/// opened from what the phone keeps about it.
+		/// </summary>
+		/// <param name="Pending">The payment code.</param>
+		private static async Task OpenPendingPaymentAsync(PendingPaymentItem Pending)
+		{
+			if (ServiceRef.XmppService.TryParseEDalerUri(Pending.Uri, out EDalerUri Uri, out string Reason))
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(PendingPaymentPage), new EDalerUriNavigationArgs(Uri, Pending.FriendlyName),
+					BackMethod.Pop);
+			}
+			else if (WalletEntryDisplay.HasExpired(Pending.Expires, DateTime.Now))
+				await ServiceRef.NavigationService.GoToAsync(nameof(PendingPaymentPage), new EDalerUriNavigationArgs(Pending), BackMethod.Pop);
+			else
+			{
+				ServiceRef.LogService.LogWarning("Unable to read the code of a payment waiting to be picked up.",
+					new KeyValuePair<string, object?>("Reason", Reason));
+				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					ServiceRef.Localizer[nameof(AppResources.WalletPaymentUnreadable)]);
+			}
+		}
+
+		/// <summary>
+		/// Loads the History section.
+		/// </summary>
+		/// <param name="Quietly">If the rows already shown stay while the section loads, rather than the loading state.</param>
+		private void LoadHistory(bool Quietly)
+		{
+			int Version = Interlocked.Increment(ref this.historyVersion);
+
+			if (!Quietly)
+			{
+				this.isHistoryLoading = true;
+				this.NotifyHistoryState();
+			}
+
+			_ = this.LoadHistoryAsync(Version);
+		}
+
+		/// <summary>
+		/// Loads the History section: first the payment codes kept on the phone, which also works offline, then the latest
+		/// payments from the server, and then the codes again. A code that was used in between is then shown once, as a
+		/// payment.
+		/// </summary>
+		/// <param name="Version">The number of this load. A newer load replaces what this one shows.</param>
+		private async Task LoadHistoryAsync(int Version)
+		{
+			try
+			{
+				string? WalletCurrency = this.FetchedBalance?.Currency ?? ServiceRef.XmppService.LastEDalerBalance?.Currency;
+
+				(decimal Amount, string Currency, EDaler.PendingPayment[] Payments)? Early = await TryGetPendingQuicklyAsync();
+				if (Early.HasValue)
+				{
+					List<WalletHistoryItem> EarlyItems = await this.BuildHistoryAsync(Early.Value.Payments, [], WalletCurrency);
+
+					await MainThread.InvokeOnMainThreadAsync(() =>
+					{
+						if (Version != this.historyVersion)
+							return;
+
+						this.ShowPendingTotal(Early.Value.Amount, Early.Value.Currency);
+
+						// Rows already shown are kept until the payments are loaded.
+						if (this.HistoryItems.Count == 0)
+							this.ShowHistory(EarlyItems);
+					});
+				}
+
+				if (!await ServiceRef.XmppService.WaitForConnectedState(Constants.Timeouts.XmppConnect))
+					throw new TimeoutException();
+
+				DateTime LastEvent = ServiceRef.XmppService.LastEDalerEvent;
+				(EDaler.AccountEvent[] Events, bool _) = await ServiceRef.XmppService.GetEDalerAccountEvents(historyEventCount);
+				(decimal PendingAmount, string PendingCurrency, EDaler.PendingPayment[] Payments) = await ServiceRef.XmppService.GetPendingEDalerPayments();
+				List<WalletHistoryItem> Items = await this.BuildHistoryAsync(Payments, Events, WalletCurrency);
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					if (Version != this.historyVersion)
+						return;
+
+					this.lastHistoryEvent = LastEvent;
+					this.ShowPendingTotal(PendingAmount, PendingCurrency);
+					this.ShowHistory(Items);
+					this.isHistoryLoading = false;
+					this.hasHistoryLoaded = true;
+					this.hasHistoryFailed = false;
+					this.NotifyHistoryState();
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					if (Version != this.historyVersion)
+						return;
+
+					this.isHistoryLoading = false;
+					this.hasHistoryFailed = true;
+					this.NotifyHistoryState();
+				});
+			}
+		}
+
+		/// <summary>
+		/// Gets the payment codes kept on the phone, without waiting long. Before the first balance of a session, getting them
+		/// needs the server, and then the History section goes on without them.
+		/// </summary>
+		/// <returns>The total, its currency and the codes, or null if they couldn't be read in time.</returns>
+		private static async Task<(decimal Amount, string Currency, EDaler.PendingPayment[] Payments)?> TryGetPendingQuicklyAsync()
+		{
+			try
+			{
+				Task<(decimal, string, EDaler.PendingPayment[])> Pending = ServiceRef.XmppService.GetPendingEDalerPayments();
+				Task Finished = await Task.WhenAny(Pending, Task.Delay(pendingWait));
+
+				if (Finished != Pending)
+				{
+					_ = Pending.ContinueWith(LogFault, TaskContinuationOptions.OnlyOnFaulted);
+					return null;
+				}
+
+				return await Pending;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Logs the error of a task that was left to finish on its own.
+		/// </summary>
+		/// <param name="Faulted">The task.</param>
+		private static void LogFault(Task Faulted)
+		{
+			if (Faulted.Exception is not null)
+				ServiceRef.LogService.LogException(Faulted.Exception);
+		}
+
+		/// <summary>
+		/// Shows the total of the payment codes waiting to be picked up. Called on the main thread.
+		/// </summary>
+		/// <param name="Amount">The total.</param>
+		/// <param name="Currency">Its currency.</param>
+		private void ShowPendingTotal(decimal Amount, string? Currency)
+		{
+			this.pendingCurrency = Currency;
+			this.PendingTotal = Amount;
+			this.OnPropertyChanged(nameof(this.WaitingText));
+		}
+
+		/// <summary>
+		/// Shows the rows of the History section. Called on the main thread.
+		/// </summary>
+		/// <param name="Items">The rows.</param>
+		private void ShowHistory(List<WalletHistoryItem> Items)
+		{
+			this.HistoryItems.Clear();
+
+			foreach (WalletHistoryItem Item in Items)
+				this.HistoryItems.Add(Item);
+
+			this.NotifyHistoryState();
+		}
+
+		/// <summary>
+		/// Makes the rows of the History section: the payment codes waiting to be picked up first, then the latest payments.
+		/// A code that is also among the payments has been used, and is shown only as the payment.
+		/// </summary>
+		/// <param name="Payments">Payment codes waiting to be picked up.</param>
+		/// <param name="Events">The latest payments, newest first.</param>
+		/// <param name="WalletCurrency">The wallet's currency, if known.</param>
+		/// <returns>The rows.</returns>
+		private async Task<List<WalletHistoryItem>> BuildHistoryAsync(EDaler.PendingPayment[] Payments, EDaler.AccountEvent[] Events,
+			string? WalletCurrency)
+		{
+			Dictionary<string, string> FriendlyNames = [];
+			HashSet<Guid> Used = [.. Events.Select(Paid => Paid.TransactionId)];
+			SortedDictionary<CaseInsensitiveString, NotificationEvent[]> NotificationEvents =
+				ServiceRef.NotificationService.GetEventsByCategory(NotificationEventType.Wallet);
+			List<WalletHistoryItem> Items = new(Payments.Length + Events.Length);
+			DateTime Now = DateTime.Now;
+
+			foreach (EDaler.PendingPayment Payment in Payments)
+			{
+				if (Used.Contains(Payment.Id))
+					continue;
+
+				string FriendlyName = await GetFriendlyNameAsync(Payment.To, FriendlyNames);
+				Items.Add(WalletHistoryItem.FromPending(new PendingPaymentItem(Payment, FriendlyName), Now));
+			}
+
+			foreach (EDaler.AccountEvent Event in Events)
+			{
+				string FriendlyName = await GetFriendlyNameAsync(Event.Remote, FriendlyNames);
+
+				if (!NotificationEvents.TryGetValue(Event.TransactionId.ToString(), out NotificationEvent[]? CategoryEvents))
+					CategoryEvents = [];
+
+				AccountEventItem EventItem = new(Event, WalletCurrency, FriendlyName, CategoryEvents);
+
+				// A payment shown on the visible tab has been seen, so its notifications are cleared.
+				if (this.IsAppearing)
+					_ = EventItem.New;
+
+				Items.Add(WalletHistoryItem.FromEvent(EventItem, Now));
+			}
+
+			return Items;
+		}
+
+		/// <summary>
+		/// Gets the name of the other party of a payment, looking up each party once.
+		/// </summary>
+		/// <param name="Remote">The other party.</param>
+		/// <param name="FriendlyNames">Names already looked up.</param>
+		/// <returns>The name.</returns>
+		private static async Task<string> GetFriendlyNameAsync(string Remote, Dictionary<string, string> FriendlyNames)
+		{
+			if (!FriendlyNames.TryGetValue(Remote, out string? FriendlyName))
+			{
+				FriendlyName = await ContactInfo.GetFriendlyName(Remote);
+				FriendlyNames[Remote] = FriendlyName;
+			}
+
+			return FriendlyName;
+		}
+
+		/// <summary>
+		/// Loads the History section again shortly, keeping the rows shown. Repeated calls are merged.
+		/// </summary>
+		private void ScheduleHistoryRefresh()
+		{
+			CancellationTokenSource Cancel = new();
+			Interlocked.Exchange(ref this.historyRefreshCancel, Cancel)?.Cancel();
+
+			_ = this.RefreshHistoryAfterDelayAsync(Cancel.Token);
+		}
+
+		/// <summary>
+		/// Waits for changes to settle, then loads the History section again.
+		/// </summary>
+		/// <param name="Cancel">Cancelled when a newer refresh replaces this one.</param>
+		private async Task RefreshHistoryAfterDelayAsync(CancellationToken Cancel)
+		{
+			try
+			{
+				await Task.Delay(refreshDelay, Cancel);
+				await MainThread.InvokeOnMainThreadAsync(() => this.LoadHistory(this.HistoryItems.Count > 0));
+			}
+			catch (OperationCanceledException)
+			{
+				// A newer refresh replaced this one.
+			}
+		}
+
+		/// <summary>
+		/// Tells the page that the History section's state may have changed.
+		/// </summary>
+		private void NotifyHistoryState()
+		{
+			this.OnPropertyChanged(nameof(this.HistoryState));
+			this.OnPropertyChanged(nameof(this.ShowsHistoryLoading));
+			this.OnPropertyChanged(nameof(this.ShowsHistory));
+			this.OnPropertyChanged(nameof(this.ShowsHistoryEmpty));
+			this.OnPropertyChanged(nameof(this.ShowsHistoryFailed));
+			this.OnPropertyChanged(nameof(this.ShowsHistoryOffline));
+		}
+
+		#endregion
+
+		#region Token loading
 
 		/// <summary>
 		/// Loads the Tokens section through its tasks, which show the loading and error states.
@@ -561,7 +962,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		}
 
 		/// <summary>
-		/// Loads the token totals. When they can't be loaded, the totals chips are left out.
+		/// Loads the token totals, to count the tokens. When they can't be loaded, the count is left out.
 		/// </summary>
 		/// <param name="Context">Task context.</param>
 		private async Task LoadTokenTotalsAsync(TaskContext<int> Context)
@@ -588,13 +989,13 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				await MainThread.InvokeOnMainThreadAsync(() =>
-					this.TokensErrorText = TokenErrors.ToMessage(Ex) ?? ServiceRef.Localizer[nameof(AppResources.TokensLoadFailed)]);
+					this.TokensErrorText = TokenErrors.ToMessage(Ex) ?? ServiceRef.Localizer[nameof(AppResources.TokensLoadFailed)].Value);
 				throw;
 			}
 		}
 
 		/// <summary>
-		/// Waits for the connection to the Neuron.
+		/// Waits for the connection to the server.
 		/// </summary>
 		/// <exception cref="TimeoutException">If the app couldn't connect.</exception>
 		private static async Task WaitForTokenConnectionAsync()
@@ -603,44 +1004,49 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 				throw new TimeoutException();
 		}
 
+		/// <summary>
+		/// Gets the token totals per currency from the server.
+		/// </summary>
+		/// <returns>The totals.</returns>
 		private static async Task<TokenTotal[]> FetchTokenTotalsAsync()
 		{
 			await WaitForTokenConnectionAsync();
 
-			TokenTotalsEventArgs e = await ServiceRef.XmppService.GetNeuroFeatureTotals();
-			if (!e.Ok)
-				throw e.StanzaError ?? new Exception(e.ErrorText);
+			TokenTotalsEventArgs Args = await ServiceRef.XmppService.GetNeuroFeatureTotals();
+			if (!Args.Ok)
+				throw Args.StanzaError ?? new Exception(Args.ErrorText);
 
-			return e.Totals ?? [];
+			return Args.Totals ?? [];
 		}
 
+		/// <summary>
+		/// Gets the most recent tokens from the server.
+		/// </summary>
+		/// <returns>The tokens, newest first.</returns>
 		private static async Task<Token[]> FetchRecentTokensAsync()
 		{
 			await WaitForTokenConnectionAsync();
 			await ServiceRef.TokenUnreadTracker.EnsureLoadedAsync();
 
-			TokensEventArgs e = await ServiceRef.XmppService.GetNeuroFeatures(0, RecentTokenCount);
-			if (!e.Ok)
-				throw e.StanzaError ?? new Exception(e.ErrorText);
+			TokensEventArgs Args = await ServiceRef.XmppService.GetNeuroFeatures(0, recentTokenCount);
+			if (!Args.Ok)
+				throw Args.StanzaError ?? new Exception(Args.ErrorText);
 
-			return e.Tokens ?? [];
+			return Args.Tokens ?? [];
 		}
 
 		/// <summary>
-		/// Shows token totals. Called on the main thread.
+		/// Counts the tokens from their totals. Called on the main thread.
 		/// </summary>
 		/// <param name="Totals">Totals per currency.</param>
 		private void SetTokenTotals(TokenTotal[] Totals)
 		{
-			this.TokenTotals.Clear();
+			int Count = 0;
 
 			foreach (TokenTotal Total in Totals)
-			{
-				if (Total.NrTokens > 0)
-					this.TokenTotals.Add(new TokenTotalItem(Total));
-			}
+				Count += Total.NrTokens;
 
-			this.OnPropertyChanged(nameof(this.HasTokenTotals));
+			this.TokenCountText = Count > 0 ? Count.ToString(CultureInfo.CurrentCulture) : null;
 		}
 
 		/// <summary>
@@ -661,7 +1067,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 				});
 			}
 
-			this.OnPropertyChanged(nameof(this.HasNoTokens));
+			this.NotifyTokensState();
 		}
 
 		/// <summary>
@@ -675,11 +1081,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			_ = this.RefreshTokensQuietlyAsync(Cancel.Token);
 		}
 
+		/// <summary>
+		/// Waits for changes to settle, then loads the tokens and their totals again, keeping the rows shown.
+		/// </summary>
+		/// <param name="Cancel">Cancelled when a newer refresh replaces this one.</param>
 		private async Task RefreshTokensQuietlyAsync(CancellationToken Cancel)
 		{
 			try
 			{
-				await Task.Delay(tokensRefreshDelay, Cancel);
+				await Task.Delay(refreshDelay, Cancel);
 
 				if (this.RecentTokensTask.IsFailed || this.RecentTokensTask.IsCanceled)
 				{
@@ -714,7 +1124,25 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			}
 		}
 
-		private Task Wallet_TokensChanged(object? Sender, TokenEventArgs e)
+		/// <summary>
+		/// Tells the page that the Tokens section's state may have changed.
+		/// </summary>
+		private void NotifyTokensState()
+		{
+			this.OnPropertyChanged(nameof(this.TokensState));
+			this.OnPropertyChanged(nameof(this.ShowsTokensLoading));
+			this.OnPropertyChanged(nameof(this.ShowsTokens));
+			this.OnPropertyChanged(nameof(this.ShowsTokensEmpty));
+			this.OnPropertyChanged(nameof(this.ShowsTokensFailed));
+			this.OnPropertyChanged(nameof(this.ShowsTokensOffline));
+		}
+
+		private void RecentTokensTask_StateChanged(object? Sender, ObservableTaskStatus State)
+		{
+			MainThread.BeginInvokeOnMainThread(this.NotifyTokensState);
+		}
+
+		private Task Wallet_TokensChanged(object? Sender, TokenEventArgs Args)
 		{
 			if (this.AreTokensEnabled)
 				this.ScheduleTokensRefresh();
@@ -736,20 +1164,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 						break;
 					}
 				}
-			});
-		}
-
-		/// <summary>
-		/// Handles balance update events from the wallet service.
-		/// </summary>
-		private async Task Wallet_BalanceUpdated(object? sender, BalanceEventArgs e)
-		{
-			await MainThread.InvokeOnMainThreadAsync(() =>
-			{
-				this.FetchedBalance = e.Balance;
-				this.BalanceUpdated = DateTime.Now;
-				ServiceRef.TagProfile.LastEDalerBalanceDecimal = this.BalanceDecimal;
-				ServiceRef.TagProfile.LastEDalerBalanceUpdate = DateTime.Now;
 			});
 		}
 

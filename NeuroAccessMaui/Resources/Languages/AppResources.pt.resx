@@ -7163,4 +7163,220 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ScanCodeInvitation" xml:space="preserve">
     <value>Um convite</value>
   </data>
+  <data name="WalletAdd" xml:space="preserve">
+    <value>Adicionar</value>
+  </data>
+  <data name="WalletAddMoney" xml:space="preserve">
+    <value>Adicionar dinheiro</value>
+  </data>
+  <data name="WalletCashOut" xml:space="preserve">
+    <value>Sacar</value>
+  </data>
+  <data name="WalletCashOutAmount" xml:space="preserve">
+    <value>Sacar {0}</value>
+  </data>
+  <data name="WalletBalance" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+  <data name="WalletWhatIsIt" xml:space="preserve">
+    <value>O que é a carteira?</value>
+  </data>
+  <data name="WalletExplanation" xml:space="preserve">
+    <value>Sua carteira guarda seu dinheiro e seus tokens. Você pode adicionar dinheiro com um serviço de pagamento, enviar dinheiro para outras pessoas, pedir que paguem você e sacar.</value>
+  </data>
+  <data name="WalletReservedExplanation" xml:space="preserve">
+    <value>O dinheiro de um código de pagamento que você criou continua no seu saldo até que a pessoa use o código. Até lá, ele aparece como aguardando o recebimento e não pode ser sacado. Se o código expirar antes, nada é cobrado. O dinheiro reservado fica retido para um pagamento que você aceitou e não pode ser usado até esse pagamento terminar.</value>
+  </data>
+  <data name="WalletTokensLoading" xml:space="preserve">
+    <value>Carregando tokens</value>
+  </data>
+  <data name="WalletTokensOffline" xml:space="preserve">
+    <value>Seus tokens aparecem aqui quando você está online.</value>
+  </data>
+  <data name="WalletHistoryLoading" xml:space="preserve">
+    <value>Carregando pagamentos</value>
+  </data>
+  <data name="WalletHistoryLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar seus pagamentos.</value>
+  </data>
+  <data name="WalletHistoryOffline" xml:space="preserve">
+    <value>Seus pagamentos aparecem aqui quando você está online.</value>
+  </data>
+  <data name="WalletPaymentWaiting" xml:space="preserve">
+    <value>Aguardando o recebimento</value>
+  </data>
+  <data name="WalletPaymentUnreadable" xml:space="preserve">
+    <value>Não é possível abrir este pagamento.</value>
+  </data>
+  <data name="WalletPayWith" xml:space="preserve">
+    <value>Pagar com</value>
+  </data>
+  <data name="WalletServicesLoading" xml:space="preserve">
+    <value>Carregando serviços de pagamento</value>
+  </data>
+  <data name="WalletServicesLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar os serviços de pagamento.</value>
+  </data>
+  <data name="WalletAddMoneyOffline" xml:space="preserve">
+    <value>Conecte-se à internet para adicionar dinheiro com um serviço de pagamento.</value>
+  </data>
+  <data name="WalletAddMoneyNoServices" xml:space="preserve">
+    <value>Nenhum serviço de pagamento pode adicionar dinheiro à sua carteira ainda. Você ainda pode pedir que alguém pague você.</value>
+  </data>
+  <data name="WalletServiceUsesContract" xml:space="preserve">
+    <value>Você preenche e assina um contrato de compra</value>
+  </data>
+  <data name="WalletAskSomeone" xml:space="preserve">
+    <value>Pedir que alguém pague você</value>
+  </data>
+  <data name="WalletAskSomeoneHint" xml:space="preserve">
+    <value>Crie um código ou link que uma pessoa possa pagar</value>
+  </data>
+  <data name="WalletAddMoneyHowItWorks" xml:space="preserve">
+    <value>O serviço de pagamento abre uma página para receber o pagamento. Quando terminar, volte aqui e o dinheiro estará na sua carteira.</value>
+  </data>
+  <data name="WalletAddMoneyWaiting" xml:space="preserve">
+    <value>Conclua o pagamento na página que foi aberta. Esta página mostra quando o dinheiro estiver na sua carteira.</value>
+  </data>
+  <data name="WalletMoneyAdded" xml:space="preserve">
+    <value>{0} foram adicionados à sua carteira.</value>
+  </data>
+  <data name="WalletAddMoneyFailed" xml:space="preserve">
+    <value>O pagamento não foi concluído.</value>
+  </data>
+  <data name="WalletDone" xml:space="preserve">
+    <value>Concluído</value>
+  </data>
+  <data name="WalletAmountInvalid" xml:space="preserve">
+    <value>Digite um valor, por exemplo 12,50.</value>
+  </data>
+  <data name="WalletAmountNotPositive" xml:space="preserve">
+    <value>Digite um valor maior que zero.</value>
+  </data>
+  <data name="WalletAmountTooManyDecimals" xml:space="preserve">
+    <value>Use no máximo {0} casas decimais.</value>
+  </data>
+  <data name="WalletAmountTooMuch" xml:space="preserve">
+    <value>É mais do que você tem disponível.</value>
+  </data>
+  <data name="WalletAvailable" xml:space="preserve">
+    <value>Disponível</value>
+  </data>
+  <data name="WalletPayOutTo" xml:space="preserve">
+    <value>Pagar para</value>
+  </data>
+  <data name="WalletPayOutPick" xml:space="preserve">
+    <value>Escolha para onde vai o dinheiro.</value>
+  </data>
+  <data name="WalletConfirmWithPin" xml:space="preserve">
+    <value>Você confirma com seu PIN.</value>
+  </data>
+  <data name="WalletCashOutOffline" xml:space="preserve">
+    <value>Conecte-se à internet para sacar.</value>
+  </data>
+  <data name="WalletCashOutNoServices" xml:space="preserve">
+    <value>Nenhum serviço de pagamento pode sacar da sua carteira ainda.</value>
+  </data>
+  <data name="WalletCashOutWaiting" xml:space="preserve">
+    <value>O serviço de pagamento está pagando o dinheiro. Esta página mostra quando terminar.</value>
+  </data>
+  <data name="WalletCashedOut" xml:space="preserve">
+    <value>{0} foram pagos.</value>
+  </data>
+  <data name="WalletCashOutFailed" xml:space="preserve">
+    <value>Não foi possível pagar o dinheiro. Se ele saiu da sua carteira, será devolvido.</value>
+  </data>
+  <data name="WalletMade" xml:space="preserve">
+    <value>Criado</value>
+  </data>
+  <data name="WalletPendingInfo" xml:space="preserve">
+    <value>O dinheiro sai da sua carteira quando {0} usar o código. Até lá, ele continua no seu saldo, mas você não pode sacá-lo. Se o código expirar antes, nada é cobrado.</value>
+  </data>
+  <data name="WalletShowCode" xml:space="preserve">
+    <value>Mostrar código</value>
+  </data>
+  <data name="WalletSendAgain" xml:space="preserve">
+    <value>Enviar novamente</value>
+  </data>
+  <data name="WalletAcceptTitle" xml:space="preserve">
+    <value>Aceitar este pagamento?</value>
+  </data>
+  <data name="WalletPaysWithCode" xml:space="preserve">
+    <value>Paga você com um código</value>
+  </data>
+  <data name="WalletCodeMade" xml:space="preserve">
+    <value>Código criado</value>
+  </data>
+  <data name="WalletAcceptInfo" xml:space="preserve">
+    <value>Ao aceitar, o dinheiro vai para a sua carteira. Você precisa de conexão.</value>
+  </data>
+  <data name="WalletCodeExpired" xml:space="preserve">
+    <value>Este código expirou, então não pode ser aceito.</value>
+  </data>
+  <data name="WalletAcceptOffline" xml:space="preserve">
+    <value>Você precisa de conexão para aceitar o pagamento.</value>
+  </data>
+  <data name="WalletPaymentAccepted" xml:space="preserve">
+    <value>O dinheiro está na sua carteira.</value>
+  </data>
+  <data name="WalletPaymentNotAccepted" xml:space="preserve">
+    <value>Não foi possível aceitar o pagamento.</value>
+  </data>
+  <data name="WalletPaymentNotSent" xml:space="preserve">
+    <value>Não foi possível enviar o pagamento.</value>
+  </data>
+  <data name="WalletBalanceAfter" xml:space="preserve">
+    <value>Saldo depois</value>
+  </data>
+  <data name="WalletCopyTransaction" xml:space="preserve">
+    <value>Copiar número da transação</value>
+  </data>
+  <data name="WalletOpenChat" xml:space="preserve">
+    <value>Abrir conversa com {0}</value>
+  </data>
+  <data name="WalletPaid" xml:space="preserve">
+    <value>Pago</value>
+  </data>
+  <data name="WalletPaidSummary" xml:space="preserve">
+    <value>{0} para {1}</value>
+  </data>
+  <data name="WalletReservedAmount" xml:space="preserve">
+    <value>Reservado: {0}</value>
+  </data>
+  <data name="WalletWaitingAmount" xml:space="preserve">
+    <value>Aguardando o recebimento: {0}</value>
+  </data>
+  <data name="WalletBalanceLoading" xml:space="preserve">
+    <value>Carregando saldo</value>
+  </data>
+  <data name="WalletBalanceOffline" xml:space="preserve">
+    <value>Seu saldo aparece quando você está online.</value>
+  </data>
+  <data name="WalletBalanceLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar seu saldo.</value>
+  </data>
+  <data name="WalletNeedsId" xml:space="preserve">
+    <value>Os serviços de pagamento precisam de um ID aprovado.</value>
+  </data>
+  <data name="WalletIdNeedsCountry" xml:space="preserve">
+    <value>Os serviços de pagamento precisam de um país no seu ID.</value>
+  </data>
+  <data name="WalletAccountDisabled" xml:space="preserve">
+    <value>Sua conta foi desativada, então os serviços de pagamento não podem ser usados.</value>
+  </data>
+  <data name="WalletCodeAlreadyUsed" xml:space="preserve">
+    <value>Este código já foi usado.</value>
+  </data>
+  <data name="WalletNotEnoughMoney" xml:space="preserve">
+    <value>Não há dinheiro suficiente na carteira que paga.</value>
+  </data>
+  <data name="WalletPaymentCancelled" xml:space="preserve">
+    <value>O pagamento foi cancelado.</value>
+  </data>
+  <data name="WalletPendingExpiredInfo" xml:space="preserve">
+    <value>Este código expirou antes de ser recebido. Nada foi cobrado da sua carteira.</value>
+  </data>
+  <data name="WalletSendAgainOffline" xml:space="preserve">
+    <value>Você precisa de conexão para enviar novamente.</value>
+  </data>
 </root>

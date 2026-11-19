@@ -12,11 +12,14 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Main.Calculator;
-using NeuroAccessMaui.UI.Popups.Transaction;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
+using NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt;
 using Waher.Content;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
@@ -69,6 +72,21 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				this.ToType = Args.Uri.ToType;
 				this.ToPreset = !string.IsNullOrEmpty(Args.Uri.To);
 				this.Complete = Args.Uri.Complete;
+			}
+			else if (Args?.PendingPayment is not null)
+			{
+				// A payment code that can't be read as a code any more is shown from what the phone keeps about it. When it was
+				// made is not kept.
+				this.Uri = Args.PendingPayment.Uri;
+				this.Id = Args.PendingPayment.Id;
+				this.Amount = Args.PendingPayment.Amount;
+				this.Currency = Args.PendingPayment.Currency;
+				this.Expires = Args.PendingPayment.Expires;
+				this.ExpiresStr = this.Expires.ToShortDateString();
+				this.From = Args.PendingPayment.From;
+				this.To = Args.PendingPayment.To;
+				this.ToPreset = !string.IsNullOrEmpty(this.To);
+				this.Complete = true;
 			}
 
 			this.NotPaid = true;
@@ -129,7 +147,28 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				this.EncryptMessage = this.CanEncryptMessage;
 			}
 
+			await this.LoadPartyNamesAsync();
+
 			this.GetBalanceTask.Load(this.LoadBalanceAsync);
+		}
+
+		/// <summary>
+		/// Looks up the names of the sender and the recipient, to show them instead of their addresses.
+		/// </summary>
+		private async Task LoadPartyNamesAsync()
+		{
+			try
+			{
+				if (!string.IsNullOrEmpty(this.From))
+					this.SenderName = await ContactInfo.GetFriendlyName(this.From);
+
+				if (string.IsNullOrEmpty(this.FriendlyName) && !string.IsNullOrEmpty(this.To))
+					this.FriendlyName = await ContactInfo.GetFriendlyName(this.To);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <inheritdoc/>
@@ -206,6 +245,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			switch (e.PropertyName)
 			{
 				case nameof(this.IsConnected):
+					this.OnPropertyChanged(nameof(this.CodeState));
+					this.OnPropertyChanged(nameof(this.IsCodeExpired));
+					this.OnPropertyChanged(nameof(this.IsCodeOffline));
+					this.OnPropertyChanged(nameof(this.CanAccept));
+					this.OnPropertyChanged(nameof(this.CanSubmit));
+					this.OnPropertyChanged(nameof(this.ShowsSendAgainOffline));
 					this.AcceptCommand.NotifyCanExecuteChanged();
 					this.PayOnlineCommand.NotifyCanExecuteChanged();
 					this.SubmitCommand.NotifyCanExecuteChanged();
@@ -424,6 +469,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// Optional FriendlyName associated with URI
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(RecipientTitle))]
+		[NotifyPropertyChangedFor(nameof(PendingInfoText))]
 		private string? friendlyName;
 
 		/// <summary>
@@ -460,6 +507,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// If <see cref="Message"/> is preset.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ExpiresShowsDivider))]
 		private bool messagePreset;
 
 		/// <summary>
@@ -482,6 +530,133 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// </summary>
 		[ObservableProperty]
 		private string? eDalerBackGlyph;
+
+		/// <summary>
+		/// The name of the person or service that made the code, or null until it is looked up.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(SenderTitle))]
+		private string? senderName;
+
+		#endregion
+
+		#region Display
+
+		/// <summary>
+		/// The amount with its currency, such as "120.00 TST".
+		/// </summary>
+		public string AmountWithCurrencyText => AmountFormat.FormatWithCurrency(this.Amount ?? 0, this.Currency, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// The amount as money coming in, with a plus sign and its currency, such as "+250.00 TST".
+		/// </summary>
+		public string IncomingAmountText
+		{
+			get
+			{
+				string Amount = AmountFormat.FormatSigned(this.Amount ?? 0, CultureInfo.CurrentCulture);
+				return string.IsNullOrEmpty(this.Currency) ? Amount : Amount + " " + this.Currency;
+			}
+		}
+
+		/// <summary>
+		/// The name of the sender, or the sender's address until the name is known.
+		/// </summary>
+		public string SenderTitle => !string.IsNullOrEmpty(this.SenderName) ? this.SenderName : this.From ?? string.Empty;
+
+		/// <summary>
+		/// The name of the recipient, or the recipient's address when the name isn't known.
+		/// </summary>
+		public string RecipientTitle => !string.IsNullOrEmpty(this.FriendlyName) ? this.FriendlyName : this.To ?? string.Empty;
+
+		/// <summary>
+		/// A stable key of the sender, which picks the tint of the sender's avatar.
+		/// </summary>
+		public string SenderKey => this.From ?? string.Empty;
+
+		/// <summary>
+		/// If it is known when the code was made. It isn't for a code shown from what the phone keeps about it.
+		/// </summary>
+		public bool HasCreated => this.Created != DateTime.MinValue;
+
+		/// <summary>
+		/// If the expiry date's row has a line above it: when a row is shown above it.
+		/// </summary>
+		public bool ExpiresShowsDivider => this.MessagePreset || this.HasCreated;
+
+		/// <summary>
+		/// When the code was made, with the time of day.
+		/// </summary>
+		public string CreatedText => this.HasCreated ? WalletDateText.WithTime(WalletDateText.ToLocal(this.Created), DateTime.Now,
+			CultureInfo.CurrentCulture, ServiceRef.Localizer[nameof(AppResources.Today)].Value,
+			ServiceRef.Localizer[nameof(AppResources.Yesterday)].Value) : string.Empty;
+
+		/// <summary>
+		/// The date the code expires.
+		/// </summary>
+		public string ExpiresText => WalletDateText.Date(this.Expires, DateTime.Now, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// The state of a payment code the user made, which waits to be picked up.
+		/// </summary>
+		public WalletEntryState PendingState => WalletEntryDisplay.ForPendingPayment(this.Expires, DateTime.Now);
+
+		/// <summary>
+		/// If the user's payment code still waits to be picked up.
+		/// </summary>
+		public bool IsPendingWaiting => this.PendingState == WalletEntryState.Waiting;
+
+		/// <summary>
+		/// If the user's payment code expired before it was picked up.
+		/// </summary>
+		public bool IsPendingExpired => this.PendingState == WalletEntryState.Expired;
+
+		/// <summary>
+		/// The state of a payment code the user made, as words for its status chip.
+		/// </summary>
+		public string PendingStateText => this.IsPendingExpired
+			? ServiceRef.Localizer[nameof(AppResources.Expired)].Value
+			: ServiceRef.Localizer[nameof(AppResources.WalletPaymentWaiting)].Value;
+
+		/// <summary>
+		/// The tint of the status chip of a payment code the user made.
+		/// </summary>
+		public Tint PendingStateTint => WalletEntryDisplay.TintOf(this.PendingState);
+
+		/// <summary>
+		/// What happens to the money of a payment code the user made while it waits to be picked up.
+		/// </summary>
+		public string PendingInfoText => ServiceRef.Localizer[nameof(AppResources.WalletPendingInfo), this.RecipientTitle].Value;
+
+		/// <summary>
+		/// If the user's payment code waits to be picked up, but can't be sent again, since the phone is offline.
+		/// </summary>
+		public bool ShowsSendAgainOffline => this.IsPendingWaiting && !this.IsConnected;
+
+		/// <summary>
+		/// If a payment code someone gave the user can be accepted now.
+		/// </summary>
+		public PaymentCodeState CodeState => WalletEntryDisplay.ForPaymentCode(this.Expires, DateTime.Now, this.IsConnected);
+
+		/// <summary>
+		/// If the payment code has expired.
+		/// </summary>
+		public bool IsCodeExpired => this.CodeState == PaymentCodeState.Expired;
+
+		/// <summary>
+		/// If the payment code can't be accepted, since the phone is offline.
+		/// </summary>
+		public bool IsCodeOffline => this.CodeState == PaymentCodeState.Offline;
+
+		/// <summary>
+		/// If the payment code can be accepted now.
+		/// </summary>
+		public bool CanAccept => this.CodeState == PaymentCodeState.Ready;
+
+		/// <summary>
+		/// If the user's payment code can be sent again: it waits to be picked up, and the phone is connected.
+		/// </summary>
+		public bool CanSubmit => this.IsPendingWaiting && this.IsConnected;
 
 		#endregion
 
@@ -519,9 +694,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		}
 
 		/// <summary>
-		/// The command to bind to for accepting the URI
+		/// The command to bind to for accepting the URI. It needs a connection, and a code that hasn't expired.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(IsConnected))]
+		[RelayCommand(CanExecute = nameof(CanAccept))]
 		private async Task Accept()
 		{
 			try
@@ -532,24 +707,28 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptEDalerUri, true))
 					return;
 
-				Transaction? Transaction = await ServiceRef.XmppService.SendEDalerUri(this.Uri);
+				await ServiceRef.XmppService.SendEDalerUri(this.Uri);
 
 				await this.GoBack();
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TransactionAccepted)]);
-
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.WalletPaymentAccepted)]);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.UnableToProcessEDalerUri)], Ex.Message);
+
+				// The server says why: the code has expired, it was used already, or the payer lacks the money.
+				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex));
+				if (Reason is null)
+					await ServiceRef.UiService.DisplayException(Ex, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotAccepted)]);
+				else
+					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotAccepted)], Reason);
 			}
 		}
 
 		/// <summary>
-		/// The command to bind to for declining the URI
+		/// The command to bind to for declining the URI. Nothing is sent, so it works offline.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(IsConnected))]
+		[RelayCommand]
 		private async Task Decline()
 		{
 			await this.GoBack();
@@ -588,6 +767,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 						// This happens if you try to view someone else's legal identity.
 						// When this happens, try to send a petition to view it instead.
 						// Normal operation. Should not be logged.
+						// The petition is signed with the user's keys. The user confirmed this tap a moment ago with a fresh PIN or
+						// strong biometric check, for the payment, and no payment is signed now, so the petition is the one
+						// signature of the tap and isn't confirmed again.
 
 						this.NotPaid = true;
 
@@ -623,14 +805,14 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				if (Succeeded)
 				{
 					await this.GoBack();
-					PaymentSuccessPopup Popup = new(Transaction!, this.Message);
-					await ServiceRef.PopupService.PushAsync(Popup);
+					await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction!, this.Message),
+						BackMethod.Pop);
 				}
 				else
 				{
 					this.NotPaid = true;
 					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.UnableToProcessEDalerUri)]);
+						ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
 				}
 			}
 			catch (Exception Ex)
@@ -724,7 +906,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// <summary>
 		/// The command to bind to for resubmitting a payment.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(IsConnected))]
+		[RelayCommand(CanExecute = nameof(CanSubmit))]
 		private async Task Submit()
 		{
 			if (this.Uri is null)
@@ -739,12 +921,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				if (Succeeded)
 				{
 					await this.GoBack();
-					PaymentSuccessPopup Popup = new(Transaction!, this.Message);
-					await ServiceRef.PopupService.PushAsync(Popup);
+					await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction!, this.Message),
+						BackMethod.Pop);
 				}
 				else
 					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.UnableToProcessEDalerUri)]);
+						ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
 			}
 			catch (Exception Ex)
 			{
@@ -984,7 +1166,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				this.ToContact = null;
 				this.ContactSelected = false;
 
-				// Petition identity to obtain JID (asynchronous response via event)
+				// Asking for the identity, to get the address the payment is sent to, is signed with the user's keys. The
+				// user confirms it with a fresh PIN or a strong biometric check. The answer comes as an event.
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true))
+					return;
+
 				try
 				{
 					await ServiceRef.NetworkService.TryRequest(() =>

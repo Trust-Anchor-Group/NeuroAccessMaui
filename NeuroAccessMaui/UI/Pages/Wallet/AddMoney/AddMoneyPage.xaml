@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.AddMoney.AddMoneyPage"
+					  x:DataType="viewmodel:AddMoneyViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.AddMoney"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletAdd}">
+
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonWalletAddBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize WalletAddMoney}" />
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
+
+				<!-- The balance -->
+				<Border Padding="16,12"
+						IsVisible="{Binding HasBalance}"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<Grid ColumnDefinitions="*,Auto"
+						  ColumnSpacing="12">
+						<Label VerticalOptions="Center"
+							   FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeMd}"
+							   Text="{l:Localize WalletBalance}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<Label Grid.Column="1"
+							   VerticalOptions="Center"
+							   HorizontalTextAlignment="End"
+							   AutomationId="{x:Static automation:AutomationIds.LabelWalletAddBalance}"
+							   FontFamily="HaasGroteskBold"
+							   FontSize="{StaticResource FontSizeXl}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding BalanceText}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+					</Grid>
+				</Border>
+
+				<!-- The payment services the server offers for the wallet -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize WalletPayWith}" />
+
+					<ActivityIndicator HorizontalOptions="Center"
+									   Margin="0,16"
+									   IsVisible="{Binding ShowsLoading}"
+									   AutomationId="{x:Static automation:AutomationIds.ControlWalletAddLoading}"
+									   Color="{DynamicResource ContentPrimaryWL}"
+									   IsRunning="{Binding ShowsLoading}"
+									   SemanticProperties.Description="{l:Localize WalletServicesLoading}" />
+
+					<kit:InfoBanner IsVisible="{Binding ShowsFailed}"
+									ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletAddRetry}"
+									ActionCommand="{Binding ReloadCommand}"
+									ActionText="{l:Localize TryAgain}"
+									AutomationId="{x:Static automation:AutomationIds.LabelWalletAddError}"
+									Icon="{x:Static kit:KitIcons.Warning}"
+									Text="{l:Localize WalletServicesLoadFailed}"
+									Tint="Orange" />
+
+					<kit:InfoBanner IsVisible="{Binding ShowsAccessProblem}"
+									ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletAddGetid}"
+									ActionCommand="{Binding GetIdCommand}"
+									ActionText="{Binding GetIdText}"
+									AutomationId="{x:Static automation:AutomationIds.LabelWalletAddNeedsid}"
+									Icon="{x:Static kit:KitIcons.IdCard}"
+									Text="{Binding AccessProblemText}"
+									Tint="Orange" />
+
+					<kit:InfoBanner IsVisible="{Binding ShowsOffline}"
+									AutomationId="{x:Static automation:AutomationIds.LabelWalletAddOffline}"
+									Icon="{x:Static kit:KitIcons.Offline}"
+									Text="{l:Localize WalletAddMoneyOffline}" />
+
+					<kit:InfoBanner IsVisible="{Binding ShowsEmpty}"
+									AutomationId="{x:Static automation:AutomationIds.LabelWalletAddEmpty}"
+									Icon="{x:Static kit:KitIcons.Info}"
+									Text="{l:Localize WalletAddMoneyNoServices}" />
+
+					<!-- The services, drawn as one card -->
+					<VerticalStackLayout Spacing="0"
+										 IsVisible="{Binding ShowsServices}"
+										 BindableLayout.ItemsSource="{Binding Services}"
+										 controls:ListCard.IsEnabled="True">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:PaymentServiceItem">
+								<kit:ListRow Command="{Binding SelectServiceCommand, Source={RelativeSource AncestorType={x:Type viewmodel:AddMoneyViewModel}}, x:DataType=viewmodel:AddMoneyViewModel}"
+											 CommandParameter="{Binding .}"
+											 Accessory="Chevron"
+											 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletAddService}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{Binding Subtitle}"
+											 Title="{Binding Name}">
+									<kit:ListRow.Leading>
+										<kit:Avatar Icon="{x:Static kit:KitIcons.Wallet}"
+													IsTile="True"
+													Photo="{Binding IconSource}"
+													Size="Small"
+													Tint="Blue" />
+									</kit:ListRow.Leading>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- Asking a person to pay works without a payment service, and offline -->
+				<kit:ListRow Command="{Binding AskSomeoneCommand}"
+							 Accessory="Chevron"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonWalletAddAsk}"
+							 CardPosition="Only"
+							 Subtitle="{l:Localize WalletAskSomeoneHint}"
+							 Title="{l:Localize WalletAskSomeone}">
+					<kit:ListRow.Leading>
+						<kit:Avatar Icon="{x:Static kit:KitIcons.ArrowDown}"
+									IsTile="True"
+									Size="Small"
+									Tint="Grey" />
+					</kit:ListRow.Leading>
+				</kit:ListRow>
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</base:BaseContentPage>

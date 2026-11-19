@@ -1,5 +1,6 @@
 ﻿using EDaler.Uris;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet
 {
@@ -13,6 +14,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// </summary>
 		public EDalerUriNavigationArgs()
 		{
+		}
+
+		/// <summary>
+		/// Creates arguments for a payment code the user made that can't be read as a code any more, because it has expired.
+		/// The page is shown from what the phone keeps about the payment.
+		/// </summary>
+		/// <param name="PendingPayment">The payment code waiting to be picked up.</param>
+		public EDalerUriNavigationArgs(PendingPaymentItem PendingPayment)
+		{
+			this.PendingPayment = PendingPayment;
+			this.FriendlyName = PendingPayment.FriendlyName;
 		}
 
 		/// <summary>
@@ -80,5 +92,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// Task Completion Source in case a message being sent is to be returned to the parent page.
 		/// </summary>
 		public TaskCompletionSource<string?>? MessageToSend { get; }
+
+		/// <summary>
+		/// A payment code the user made, shown from what the phone keeps about it, when <see cref="Uri"/> is null.
+		/// </summary>
+		public PendingPaymentItem? PendingPayment { get; }
 	}
 }

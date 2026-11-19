@@ -20,11 +20,10 @@
 				<controls:ImageButton HorizontalOptions="Start" Command="{Binding GoBackCommand}"
 											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
 
-				<Label Text="{l:Localize EDalerNote}" Style="{DynamicResource PageTitleLabel}"/>
+				<Label Text="{l:Localize Payment}" Style="{DynamicResource PageTitleLabel}"/>
 
 				<Border Style="{DynamicResource BorderSet}">
 					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<Label Text="{l:Localize EDalerNoteDescription}" VerticalOptions="Start"/>
 						<!-- Note -->
 						<Border HeightRequest="150" Stroke="{DynamicResource ForegroundColor}" StrokeShape="RoundRectangle 6" BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 							<Grid HeightRequest="150" WidthRequest="10000" BackgroundColor="Transparent">

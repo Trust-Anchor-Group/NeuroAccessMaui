@@ -1686,6 +1686,458 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
     public const string ControlMainQrscanValidating = "control_main_qrscan_validating";
 
+    /// <summary>Identifies the Wallet tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ScreenWalletMain = "screen_wallet_main";
+
+    /// <summary>Identifies going back from the wallet when it is opened as a page of its own.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainBack = "button_wallet_main_back";
+
+    /// <summary>Identifies opening what the wallet is for.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainExplain = "button_wallet_main_explain";
+
+    /// <summary>Identifies the sheet that says what the wallet is for.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletExplainerPopup.cs.</remarks>
+    public const string PopupWalletMainExplain = "popup_wallet_main_explain";
+
+    /// <summary>Identifies the wallet's content, which is pulled down to load it again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ControlWalletMainScroll = "control_wallet_main_scroll";
+
+    /// <summary>Identifies the wallet's balance.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainBalance = "label_wallet_main_balance";
+
+    /// <summary>Identifies the amount reserved for payments waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainReserved = "label_wallet_main_reserved";
+
+    /// <summary>Identifies opening Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainAdd = "button_wallet_main_add";
+
+    /// <summary>Identifies opening Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainCashout = "button_wallet_main_cashout";
+
+    /// <summary>Identifies sending money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainSend = "button_wallet_main_send";
+
+    /// <summary>Identifies asking someone to pay.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainRequest = "button_wallet_main_request";
+
+    /// <summary>Identifies opening all tokens.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainAlltokens = "button_wallet_main_alltokens";
+
+    /// <summary>Identifies the message that the tokens couldn't be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainTokenserror = "label_wallet_main_tokenserror";
+
+    /// <summary>Identifies loading the tokens again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainTokensretry = "button_wallet_main_tokensretry";
+
+    /// <summary>Identifies the message that the tokens show when online.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainTokensoffline = "label_wallet_main_tokensoffline";
+
+    /// <summary>Identifies the message that there are no tokens.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainTokensempty = "label_wallet_main_tokensempty";
+
+    /// <summary>Identifies a token in the wallet's Tokens section.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ItemWalletMainToken = "item_wallet_main_token";
+
+    /// <summary>Identifies creating a token.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainCreatetoken = "button_wallet_main_createtoken";
+
+    /// <summary>Identifies opening all payments.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainAllhistory = "button_wallet_main_allhistory";
+
+    /// <summary>Identifies the message that the payments couldn't be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainHistoryerror = "label_wallet_main_historyerror";
+
+    /// <summary>Identifies loading the payments again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainHistoryretry = "button_wallet_main_historyretry";
+
+    /// <summary>Identifies the message that the payments show when online.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainHistoryoffline = "label_wallet_main_historyoffline";
+
+    /// <summary>Identifies the message that there are no payments.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainHistoryempty = "label_wallet_main_historyempty";
+
+    /// <summary>Identifies a payment in the wallet's History section.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ItemWalletMainPayment = "item_wallet_main_payment";
+
+    /// <summary>Identifies Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ScreenWalletAdd = "screen_wallet_add";
+
+    /// <summary>Identifies going back from Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ButtonWalletAddBack = "button_wallet_add_back";
+
+    /// <summary>Identifies the balance on Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string LabelWalletAddBalance = "label_wallet_add_balance";
+
+    /// <summary>Identifies the message that the payment services couldn't be loaded on Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string LabelWalletAddError = "label_wallet_add_error";
+
+    /// <summary>Identifies loading the payment services of Add money again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ButtonWalletAddRetry = "button_wallet_add_retry";
+
+    /// <summary>Identifies the message that Add money needs a connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string LabelWalletAddOffline = "label_wallet_add_offline";
+
+    /// <summary>Identifies the message that no payment service can add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string LabelWalletAddEmpty = "label_wallet_add_empty";
+
+    /// <summary>Identifies a payment service on Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ItemWalletAddService = "item_wallet_add_service";
+
+    /// <summary>Identifies asking someone to pay, from Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ButtonWalletAddAsk = "button_wallet_add_ask";
+
+    /// <summary>Identifies the amount page of Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ScreenWalletAmount = "screen_wallet_amount";
+
+    /// <summary>Identifies going back from the amount page of Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ButtonWalletAmountBack = "button_wallet_amount_back";
+
+    /// <summary>Identifies the payment service on the amount page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string LabelWalletAmountService = "label_wallet_amount_service";
+
+    /// <summary>Identifies picking another payment service.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ButtonWalletAmountChange = "button_wallet_amount_change";
+
+    /// <summary>Identifies the amount to add.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string InputWalletAmountAmount = "input_wallet_amount_amount";
+
+    /// <summary>Identifies what is wrong with the amount to add.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string LabelWalletAmountProblem = "label_wallet_amount_problem";
+
+    /// <summary>Identifies waiting for the payment service to take the payment.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string LabelWalletAmountWaiting = "label_wallet_amount_waiting";
+
+    /// <summary>Identifies the message that the money was added.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string LabelWalletAmountDone = "label_wallet_amount_done";
+
+    /// <summary>Identifies the message that the payment didn't go through.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string LabelWalletAmountFailed = "label_wallet_amount_failed";
+
+    /// <summary>Identifies trying to add money again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ButtonWalletAmountRetry = "button_wallet_amount_retry";
+
+    /// <summary>Identifies starting the payment.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ButtonWalletAmountContinue = "button_wallet_amount_continue";
+
+    /// <summary>Identifies going back to the wallet after adding money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ButtonWalletAmountDone = "button_wallet_amount_done";
+
+    /// <summary>Identifies Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ScreenWalletCashout = "screen_wallet_cashout";
+
+    /// <summary>Identifies going back from Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutBack = "button_wallet_cashout_back";
+
+    /// <summary>Identifies the message that the payment services couldn't be loaded on Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutError = "label_wallet_cashout_error";
+
+    /// <summary>Identifies loading the payment services of Cash out again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutRetry = "button_wallet_cashout_retry";
+
+    /// <summary>Identifies the message that Cash out needs a connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutOffline = "label_wallet_cashout_offline";
+
+    /// <summary>Identifies the message that no payment service can cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutEmpty = "label_wallet_cashout_empty";
+
+    /// <summary>Identifies the amount that can be cashed out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutAvailable = "label_wallet_cashout_available";
+
+    /// <summary>Identifies the reserved amount on Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutReserved = "label_wallet_cashout_reserved";
+
+    /// <summary>Identifies the amount to cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string InputWalletCashoutAmount = "input_wallet_cashout_amount";
+
+    /// <summary>Identifies what is wrong with the amount to cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutProblem = "label_wallet_cashout_problem";
+
+    /// <summary>Identifies the payment service that pays out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutService = "label_wallet_cashout_service";
+
+    /// <summary>Identifies picking another payment service to pay out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutChange = "button_wallet_cashout_change";
+
+    /// <summary>Identifies waiting for the payment service to pay out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutWaiting = "label_wallet_cashout_waiting";
+
+    /// <summary>Identifies the message that the money was paid out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutDone = "label_wallet_cashout_done";
+
+    /// <summary>Identifies the message that the money couldn't be paid out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutFailed = "label_wallet_cashout_failed";
+
+    /// <summary>Identifies trying to cash out again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutTryagain = "button_wallet_cashout_tryagain";
+
+    /// <summary>Identifies cashing out the amount.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutConfirm = "button_wallet_cashout_confirm";
+
+    /// <summary>Identifies going back to the wallet after cashing out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutDone = "button_wallet_cashout_done";
+
+    /// <summary>Identifies a payment waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string ScreenWalletPending = "screen_wallet_pending";
+
+    /// <summary>Identifies going back from a payment waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string ButtonWalletPendingBack = "button_wallet_pending_back";
+
+    /// <summary>Identifies if a payment waits to be picked up or has expired.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string LabelWalletPendingState = "label_wallet_pending_state";
+
+    /// <summary>Identifies the amount of a payment waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string LabelWalletPendingAmount = "label_wallet_pending_amount";
+
+    /// <summary>Identifies when a payment waiting to be picked up expires.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string LabelWalletPendingExpires = "label_wallet_pending_expires";
+
+    /// <summary>Identifies showing the code of a payment waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string ButtonWalletPendingShowcode = "button_wallet_pending_showcode";
+
+    /// <summary>Identifies sharing the code of a payment waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string ButtonWalletPendingShare = "button_wallet_pending_share";
+
+    /// <summary>Identifies the code of a payment waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string ImageWalletPendingCode = "image_wallet_pending_code";
+
+    /// <summary>Identifies sending a payment waiting to be picked up again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string ButtonWalletPendingResend = "button_wallet_pending_resend";
+
+    /// <summary>Identifies accepting a payment code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string ScreenWalletAccept = "screen_wallet_accept";
+
+    /// <summary>Identifies closing a payment code without answering.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string ButtonWalletAcceptClose = "button_wallet_accept_close";
+
+    /// <summary>Identifies who pays with the code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string LabelWalletAcceptSender = "label_wallet_accept_sender";
+
+    /// <summary>Identifies the amount of the payment code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string LabelWalletAcceptAmount = "label_wallet_accept_amount";
+
+    /// <summary>Identifies the note that the code can be accepted.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string LabelWalletAcceptReady = "label_wallet_accept_ready";
+
+    /// <summary>Identifies the message that the code has expired.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string LabelWalletAcceptExpired = "label_wallet_accept_expired";
+
+    /// <summary>Identifies the message that accepting needs a connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string LabelWalletAcceptOffline = "label_wallet_accept_offline";
+
+    /// <summary>Identifies declining a payment code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string ButtonWalletAcceptDecline = "button_wallet_accept_decline";
+
+    /// <summary>Identifies accepting a payment code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentAcceptance/PaymentAcceptancePage.xaml.</remarks>
+    public const string ButtonWalletAcceptAccept = "button_wallet_accept_accept";
+
+    /// <summary>Identifies a payment that came in or went out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string ScreenWalletPayment = "screen_wallet_payment";
+
+    /// <summary>Identifies going back from a payment.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string ButtonWalletPaymentBack = "button_wallet_payment_back";
+
+    /// <summary>Identifies the signed amount of a payment.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string LabelWalletPaymentAmount = "label_wallet_payment_amount";
+
+    /// <summary>Identifies who a payment was from or to.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string LabelWalletPaymentParty = "label_wallet_payment_party";
+
+    /// <summary>Identifies the shortened transaction number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string LabelWalletPaymentTransaction = "label_wallet_payment_transaction";
+
+    /// <summary>Identifies copying the transaction number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string ButtonWalletPaymentCopy = "button_wallet_payment_copy";
+
+    /// <summary>Identifies opening the link in a payment's message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string ButtonWalletPaymentLink = "button_wallet_payment_link";
+
+    /// <summary>Identifies opening the chat with the other party of a payment.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AccoutEvent/AccountEventPage.xaml.</remarks>
+    public const string ButtonWalletPaymentChat = "button_wallet_payment_chat";
+
+    /// <summary>Identifies the receipt of a payment the user made.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentReceipt/PaymentReceiptPage.xaml.</remarks>
+    public const string ScreenWalletReceipt = "screen_wallet_receipt";
+
+    /// <summary>Identifies the amount and who was paid.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentReceipt/PaymentReceiptPage.xaml.</remarks>
+    public const string LabelWalletReceiptSummary = "label_wallet_receipt_summary";
+
+    /// <summary>Identifies the amount on the receipt.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentReceipt/PaymentReceiptPage.xaml.</remarks>
+    public const string LabelWalletReceiptAmount = "label_wallet_receipt_amount";
+
+    /// <summary>Identifies closing the receipt.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PaymentReceipt/PaymentReceiptPage.xaml.</remarks>
+    public const string ButtonWalletReceiptDone = "button_wallet_receipt_done";
+
+    /// <summary>Identifies the balance loading.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ControlWalletMainBalanceloading = "control_wallet_main_balanceloading";
+
+    /// <summary>Identifies the message that the balance shows when online.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainBalanceoffline = "label_wallet_main_balanceoffline";
+
+    /// <summary>Identifies the message that the balance couldn't be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainBalanceerror = "label_wallet_main_balanceerror";
+
+    /// <summary>Identifies loading the balance again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ButtonWalletMainBalanceretry = "button_wallet_main_balanceretry";
+
+    /// <summary>Identifies the total of the payment codes waiting to be picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainWaiting = "label_wallet_main_waiting";
+
+    /// <summary>Identifies the tokens loading.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ControlWalletMainTokensloading = "control_wallet_main_tokensloading";
+
+    /// <summary>Identifies the payments loading.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string ControlWalletMainHistoryloading = "control_wallet_main_historyloading";
+
+    /// <summary>Identifies the payment services loading on Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ControlWalletAddLoading = "control_wallet_add_loading";
+
+    /// <summary>Identifies the message that payment services need an approved ID, on Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string LabelWalletAddNeedsid = "label_wallet_add_needsid";
+
+    /// <summary>Identifies getting an ID, from Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ButtonWalletAddGetid = "button_wallet_add_getid";
+
+    /// <summary>Identifies the message that payment services need an approved ID, on the amount page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string LabelWalletAmountNeedsid = "label_wallet_amount_needsid";
+
+    /// <summary>Identifies getting an ID, from the amount page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ButtonWalletAmountGetid = "button_wallet_amount_getid";
+
+    /// <summary>Identifies the message that adding money needs a connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string LabelWalletAmountOffline = "label_wallet_amount_offline";
+
+    /// <summary>Identifies the payment services loading on Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ControlWalletCashoutLoading = "control_wallet_cashout_loading";
+
+    /// <summary>Identifies the message that payment services need an approved ID, on Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutNeedsid = "label_wallet_cashout_needsid";
+
+    /// <summary>Identifies getting an ID, from Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutGetid = "button_wallet_cashout_getid";
+
+    /// <summary>Identifies the total of the payment codes waiting to be picked up, on Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string LabelWalletCashoutPending = "label_wallet_cashout_pending";
+
+    /// <summary>Identifies what happens to the money of a payment code that waits.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string LabelWalletPendingInfo = "label_wallet_pending_info";
+
+    /// <summary>Identifies the message that a payment code expired before it was picked up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string LabelWalletPendingExpired = "label_wallet_pending_expired";
+
+    /// <summary>Identifies the message that sending a payment code again needs a connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
+    public const string LabelWalletPendingOffline = "label_wallet_pending_offline";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -1724,6 +2176,9 @@ public static class AutomationIds
         ItemGroupsNewPerson,
         InputGroupsEditField,
         ItemGroupsSharedGroup,
+        ItemWalletMainToken,
+        ItemWalletMainPayment,
+        ItemWalletAddService,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
@@ -1818,6 +2273,10 @@ public static class AutomationIds
         "label_kyc_status_heading",
         "button_contacts_list_details",
         "button_contacts_list_chat",
+        "label_wallet_main_tokensloading",
+        "label_wallet_main_historyloading",
+        "label_wallet_add_loading",
+        "label_wallet_cashout_loading",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

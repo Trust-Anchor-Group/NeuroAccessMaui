@@ -1,75 +1,142 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
 <base:BaseContentPage x:Name="ThisPage"
-											x:Class="NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance.PaymentAcceptancePage"
-											x:DataType="viewmodel:EDalerUriViewModel"
-											xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-											xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-											xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-											xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-											xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-											xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-											xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-											xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-											xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}" RowDefinitions="auto,*,auto">
-		<controls:Background Grid.RowSpan="2"/>
+					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance.PaymentAcceptancePage"
+					  x:DataType="viewmodel:EDalerUriViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletAccept}">
 
-		<!-- Top Bar -->
-		<Grid ColumnDefinitions="Auto,*" Margin="{DynamicResource MediumMargins}">
-			<controls:ImageButton Command="{Binding GoBackCommand}"
-													 PathData="{x:Static ui:Geometries.BackButtonPath}"
-													 Style="{DynamicResource ImageOnlyButton}"
-													 HeightRequest="40"
-													 HorizontalOptions="Start"/>
-			<Label Grid.Column="1"
-						 HorizontalOptions="End"
-						 Style="{DynamicResource PageTitleLabel}"
-						 Text="{l:Localize PaymentAcceptance}"/>
-		</Grid>
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonWalletAcceptClose}"
+						BackCommand="{Binding GoBackCommand}"
+						BackDescription="{l:Localize Close}"
+						IsCompact="True"
+						Title="{l:Localize WalletAcceptTitle}" />
 
 		<ScrollView Grid.Row="1">
-			<VerticalStackLayout Margin="{DynamicResource MediumSpacing}" Spacing="{DynamicResource LargeSpacing}">
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-						<Label Text="{l:Localize Payment}" Style="{DynamicResource SectionTitleLabel}" Margin="{DynamicResource SmallTopMargins}"/>
-						<Label Text="{l:Localize PaymentAcceptanceDescription}" Style="{DynamicResource InfoLabel}"/>
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-						<!-- Details Grid -->
+				<!-- Who pays, and how much comes in -->
+				<Border Padding="20"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout Spacing="16">
 						<Grid ColumnDefinitions="Auto,*"
-								RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-								RowSpacing="{DynamicResource SmallSpacing}">
-							<Label Grid.Row="0" Grid.Column="0" Text="{l:Localize To}" Style="{DynamicResource KeyLabel}"/>
-							<Label Grid.Row="0" Grid.Column="1" Text="{Binding To}" Style="{DynamicResource ValueLabel}"/>
-							<Label Grid.Row="1" Grid.Column="0" Text="{l:Localize From}" Style="{DynamicResource KeyLabel}"/>
-							<Label Grid.Row="1" Grid.Column="1" Text="{Binding From}" Style="{DynamicResource ValueLabel}"/>
-							<Label Grid.Row="2" Grid.Column="0" Text="{l:Localize Amount}" Style="{DynamicResource KeyLabel}"/>
-							<Label Grid.Row="2" Grid.Column="1" Text="{Binding AmountAndCurrency}" Style="{DynamicResource ValueLabel}"/>
-							<Label Grid.Row="3" Grid.Column="0" Text="{l:Localize AmountExtra}" Style="{DynamicResource KeyLabel}" IsVisible="{Binding AmountExtraPreset}"/>
-							<Label Grid.Row="3" Grid.Column="1" Text="{Binding AmountExtraAndCurrency}" Style="{DynamicResource ValueLabel}" IsVisible="{Binding AmountExtraPreset}"/>
-							<Label Grid.Row="4" Grid.Column="0" Text="{l:Localize Message}" Style="{DynamicResource KeyLabel}" IsVisible="{Binding MessagePreset}"/>
-							<Label Grid.Row="4" Grid.Column="1" Text="{Binding Message}" Style="{DynamicResource ValueLabel}" IsVisible="{Binding MessagePreset}"/>
+							  ColumnSpacing="12">
+							<kit:Avatar Grid.Column="0"
+										VerticalOptions="Center"
+										ColorKey="{Binding SenderKey}"
+										Name="{Binding SenderTitle}"
+										Size="Large" />
+							<VerticalStackLayout Grid.Column="1"
+												 VerticalOptions="Center"
+												 Spacing="4">
+								<Label AutomationId="{x:Static automation:AutomationIds.LabelWalletAcceptSender}"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeLg}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding SenderTitle}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+								<Label FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeSm}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize WalletPaysWithCode}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</VerticalStackLayout>
 						</Grid>
+						<Label AutomationId="{x:Static automation:AutomationIds.LabelWalletAcceptAmount}"
+							   FontFamily="SpaceGroteskBold"
+							   FontSize="{StaticResource FontSize8xl}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding IncomingAmountText}"
+							   TextColor="{DynamicResource ContentAccessWL}"
+							   SemanticProperties.HeadingLevel="Level2" />
 					</VerticalStackLayout>
 				</Border>
+
+				<!-- The message, when the code was made, and when it expires -->
+				<Border Padding="16,0"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout>
+						<kit:DetailRow IsVisible="{Binding MessagePreset}"
+									   ShowsDivider="False"
+									   Title="{l:Localize Message}"
+									   Value="{Binding Message}" />
+						<kit:DetailRow ShowsDivider="{Binding MessagePreset}"
+									   Title="{l:Localize WalletCodeMade}"
+									   Value="{Binding CreatedText}" />
+						<kit:DetailRow Title="{l:Localize Expires}"
+									   Value="{Binding ExpiresText}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- The code can be accepted, is too old, or the phone is offline -->
+				<kit:InfoBanner IsVisible="{Binding CanAccept}"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletAcceptReady}"
+								Icon="{x:Static kit:KitIcons.Info}"
+								Text="{l:Localize WalletAcceptInfo}" />
+
+				<kit:InfoBanner IsVisible="{Binding IsCodeExpired}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletAcceptExpired}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize WalletCodeExpired}"
+								Tint="Orange" />
+
+				<kit:InfoBanner IsVisible="{Binding IsCodeOffline}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletAcceptOffline}"
+								Icon="{x:Static kit:KitIcons.Offline}"
+								Text="{l:Localize WalletAcceptOffline}" />
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- Bottom Bar with Actions -->
-		<Border Grid.Row="2" Style="{DynamicResource BottomBarBorder}">
-			<Grid HorizontalOptions="Fill" VerticalOptions="Center" ColumnSpacing="{DynamicResource SmallSpacing}">
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="*" />
-				</Grid.ColumnDefinitions>
-
-				<controls:TextButton Grid.Column="0" LabelData="{l:Localize Accept}" Command="{Binding AcceptCommand}" Style="{DynamicResource FilledTextButton}" />
-				<controls:TextButton Grid.Column="1"
-									 LabelData="{l:Localize Decline}"
-									 Command="{Binding DeclineCommand}"
-									 Style="{DynamicResource FilledTextButtonDecline}" />
-
-			</Grid>
-		</Border>
+		<!-- Decline, or accept with the PIN -->
+		<VerticalStackLayout Grid.Row="2"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16"
+								 Spacing="8">
+				<Grid ColumnDefinitions="*,*"
+					  ColumnSpacing="8">
+					<controls:TextButton Grid.Column="0"
+										 Command="{Binding DeclineCommand}"
+										 Style="{DynamicResource SecondaryButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonWalletAcceptDecline}"
+										 LabelData="{l:Localize Decline}" />
+					<controls:TextButton Grid.Column="1"
+										 Command="{Binding AcceptCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonWalletAcceptAccept}"
+										 LabelData="{l:Localize Accept}" />
+				</Grid>
+				<Label HorizontalTextAlignment="Center"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize WalletConfirmWithPin}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
 	</Grid>
 </base:BaseContentPage>

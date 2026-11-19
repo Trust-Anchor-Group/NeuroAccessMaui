@@ -1,282 +1,299 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
 					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.MyWallet.WalletPage"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyWallet"
 					  x:DataType="viewmodel:WalletViewModel"
 					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyWallet"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					  xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  xmlns:objectmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels"
-					  xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyWallet.Views">
+					  xmlns:tokenviews="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyTokens.Views"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletMain}">
+
 	<VisualElement.Resources>
-		<DataTemplate x:Key="DefaultTemplate">
-			<Grid />
-		</DataTemplate>
-
-		<DataTemplate x:Key="PendingPaymentTemplate"
-					  x:DataType="objectmodel:PendingPaymentItem">
-			<Grid controls:ButtonRole.IsButton="True" ColumnDefinitions="2*,*"
-				  RowDefinitions="auto,auto">
-				<Label Grid.Column="0"
-					   Grid.Row="0"
-					   Text="{Binding Path=FriendlyName}"
-					   Style="{DynamicResource KeyLabel}"
-					   LineBreakMode="TailTruncation"
-					   FontAttributes="Bold"
-					   FontSize="{StaticResource FontSizeXl}" />
-				<Label Grid.Column="0"
-					   Grid.Row="1"
-					   Text="{Binding Path=ExpiresStr}"
-					   Style="{DynamicResource KeyLabel}"
-					   LineBreakMode="TailTruncation"
-					   FontAttributes="Italic" />
-				<Label Grid.Column="1"
-					   Grid.Row="0"
-					   Grid.RowSpan="2"
-					   LineBreakMode="TailTruncation"
-					   TextColor="{DynamicResource PendingColor}"
-					   HorizontalTextAlignment="End">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="-"
-								  FontSize="{StaticResource FontSize7xl}"
-								  FontAttributes="Bold" />
-							<Span Text="{Binding Path=Amount, Converter={converters:MoneyToString}}"
-								  FontSize="{StaticResource FontSize7xl}"
-								  FontAttributes="Bold" />
-							<Span Text=" " />
-							<Span Text="{Binding Path=Currency}"
-								  FontSize="{StaticResource FontSize2xl}" />
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-				<Grid.GestureRecognizers>
-					<TapGestureRecognizer Command="{Binding ShowPaymentItemCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyWalletViewModel}}, x:DataType=viewmodel:MyWalletViewModel}"
-										  CommandParameter="{Binding}" />
-				</Grid.GestureRecognizers>
-			</Grid>
-		</DataTemplate>
-
-		<DataTemplate x:Key="AccountEventTemplate"
-					  x:DataType="objectmodel:AccountEventItem">
-			<Grid controls:ButtonRole.IsButton="True" ColumnDefinitions="2*,*"
-				  RowDefinitions="auto,auto,auto">
-				<Label Grid.Column="0"
-					   Grid.Row="0"
-					   Text="{Binding Path=FriendlyName}"
-					   Style="{DynamicResource KeyLabel}"
-					   LineBreakMode="TailTruncation"
-					   FontAttributes="Bold"
-					   FontSize="{StaticResource FontSizeXl}" />
-				<Label Grid.Row="0"
-					   Grid.Column="1"
-					   FontSize="{StaticResource FontSizeDisplayXl}"
-					   Padding="0,-25,0,-25"
-					   Text="•"
-					   HorizontalOptions="Start"
-					   VerticalOptions="Center"
-					   IsVisible="{Binding New}"
-					   Style="{DynamicResource AlertLabel}" />
-				<Label Grid.Column="0"
-					   Grid.Row="1"
-					   Text="{Binding Path=TimestampStr}"
-					   Style="{DynamicResource KeyLabel}"
-					   LineBreakMode="TailTruncation" />
-				<Label Grid.Column="1"
-					   Grid.Row="0"
-					   LineBreakMode="TailTruncation"
-					   HorizontalTextAlignment="End">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Path=Change, Converter={converters:MoneyToString}}"
-								  FontSize="{StaticResource FontSizeXl}"
-								  FontAttributes="Bold"
-								  TextColor="{Binding Path=TextColor}" />
-							<Span Text=" " />
-							<Span Text="{Binding Path=Currency}"
-								  FontSize="{StaticResource FontSizeLg}"
-								  TextColor="{Binding Path=TextColor}" />
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-				<Label Grid.Column="1"
-					   Grid.Row="1"
-					   LineBreakMode="TailTruncation"
-					   HorizontalTextAlignment="End">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text=" (" />
-							<Span Text="{Binding Path=Balance, Converter={converters:MoneyToString}}"
-								  FontSize="{StaticResource FontSizeSm}" />
-							<Span Text="{Binding Path=ReservedSuffix}"
-								  FontSize="{StaticResource FontSizeSm}"
-								  TextColor="{DynamicResource PendingColor}" />
-							<Span Text=" " />
-							<Span Text="{Binding Path=Currency}"
-								  FontSize="{StaticResource FontSizeXs}" />
-							<Span Text=" ) " />
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-				<Label Grid.Column="0"
-					   Grid.Row="2"
-					   Text="{Binding Path=Message}"
-					   IsVisible="{Binding Path=HasMessage}"
-					   LineBreakMode="TailTruncation" />
-				<Grid.GestureRecognizers>
-					<TapGestureRecognizer Command="{Binding ShowPaymentItemCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyWalletViewModel}}, x:DataType=viewmodel:MyWalletViewModel}"
-										  CommandParameter="{Binding}" />
-				</Grid.GestureRecognizers>
-			</Grid>
-		</DataTemplate>
-
-		<viewmodel:AccountItemTypeTemplateSelector x:Key="AccountItemStyleSelector"
-												   DefaultTemplate="{StaticResource DefaultTemplate}"
-												   PendingPaymentTemplate="{StaticResource PendingPaymentTemplate}"
-												   AccountEventTemplate="{StaticResource AccountEventTemplate}" />
+		<!-- A short line of text in a section or on the balance card, such as that there are no tokens yet -->
+		<Style x:Key="WalletQuietLabel"
+			   TargetType="Label">
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeMd}" />
+			<Setter Property="LineBreakMode"
+					Value="WordWrap" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentSecondaryWL}" />
+		</Style>
 	</VisualElement.Resources>
-	<Grid x:Name="TheMainGrid"
-		  RowDefinitions="auto, auto, *, auto"
-		  ColumnDefinitions="*"
+
+	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<controls:Background Grid.RowSpan="3" />
-		<!-- Top Bar -->
-		<Grid Grid.Row="0"
-			  RowDefinitions="*"
-			  Margin="16,8,16,8"
-			  ColumnDefinitions="auto,*,auto">
+		<!-- The title, and what the wallet is for. Back is shown only when the page is opened on its own. -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonWalletMainBack}"
+						BackCommand="{Binding HeaderBackCommand}"
+						Title="{l:Localize Wallet}">
+			<kit:PageHeader.TrailingContent>
+				<kit:HeaderButton Command="{Binding ExplainCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainExplain}"
+								  Icon="{x:Static kit:KitIcons.Help}"
+								  SemanticProperties.Description="{l:Localize WalletWhatIsIt}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
-			<!--
-			<controls:SvgButton SemanticProperties.Description="{l:Localize Close}" Command="{Binding GoBackCommand}"
-								SvgSource="close.svg"
-								Style="{DynamicResource IconButton}"/>
-			-->
-				
-			<Label Grid.Row="0"
-				   Grid.Column="0"
-				   Style="{DynamicResource PageTitleLabel}"
-				   Text="{l:Localize Wallet}"
-				   HorizontalTextAlignment="Start" />
+		<RefreshView Grid.Row="1"
+					 Command="{Binding RefreshCommand}"
+					 AutomationId="{x:Static automation:AutomationIds.ControlWalletMainScroll}"
+					 IsRefreshing="{Binding IsRefreshing}"
+					 RefreshColor="{DynamicResource ContentAccessWL}">
+			<ScrollView>
+				<VerticalStackLayout Padding="16,0,16,24"
+									 Spacing="20">
 
-			<controls:SvgButton Grid.Column="2"
-								Command="{Binding OpenTransactionHistoryCommand}"
-								SvgSource="history.svg"
-								Style="{DynamicResource IconButton}"
-								HorizontalOptions="End"
-								LabelPosition="Right"
-								LabelText="{l:Localize History}"/>
-		</Grid>
-		<!-- Main content -->
-		<!-- Balance card -->
-		<Border Style="{DynamicResource BorderSet}"
-				Grid.Row="1"
-				Margin="16,8,16,8">
-			<Grid ColumnDefinitions="*, auto" RowDefinitions="auto, auto, auto" RowSpacing="0" ColumnSpacing="{DynamicResource SmallSpacing}">
-				<!-- Balance title-->
-				<HorizontalStackLayout Spacing="{DynamicResource SmallSpacing}">
-					<controls:SvgView Source="wallet.svg"
-										TintColor="{DynamicResource ContentPrimaryWL}"
-										Aspect="AspectFit"
-										WidthRequest="24"
-										HeightRequest="24"/>
-					<Label Grid.Column="1" Grid.Row="0"
-							HorizontalOptions="Start"
-							Text="{l:Localize CreditBalance}"
-							FontSize="{StaticResource FontSizeLg}"
-							LineHeight="0.8"
-							Style="{DynamicResource PageTitleLabel}"
-							VerticalOptions="Center"/>
-				</HorizontalStackLayout>
+					<!-- The balance, what the server reserves, the payment codes waiting to be picked up, and Add, Cash out,
+						 Send and Request -->
+					<Border Padding="20"
+							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+							Stroke="{DynamicResource SurfaceDividerWL}"
+							StrokeThickness="{StaticResource ThinStrokeThickness}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+						</Border.StrokeShape>
+						<VerticalStackLayout Spacing="16">
+							<VerticalStackLayout Spacing="8">
+								<Label FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeSm}"
+									   Text="{l:Localize WalletBalance}"
+									   TextColor="{DynamicResource ContentSecondaryWL}"
+									   SemanticProperties.HeadingLevel="Level2" />
 
-				<Grid Grid.Row="1" Grid.ColumnSpan="2" RowDefinitions="auto, auto, auto">
-					<!-- Balance -->
-					<Label>
-						<Label.FormattedText>
-							<FormattedString>
-								<Span Text="{Binding Path=BalanceDecimal}" FontSize="{StaticResource FontSizeDisplayLg}" FontFamily="SpaceGroteskBold"/>
-								<Span Text=" " FontSize="{StaticResource FontSize8xl}" FontFamily="SpaceGroteskBold"/>
-								<Span Text="{Binding Currency}" FontSize="{StaticResource FontSize8xl}" FontFamily="SpaceGroteskBold"/>
-							</FormattedString>
-						</Label.FormattedText>
-					</Label>
+								<!-- The amount and the currency wrap as separate words at large text sizes -->
+								<FlexLayout IsVisible="{Binding ShowsBalance}"
+											AlignItems="End"
+											Direction="Row"
+											Wrap="Wrap">
+									<Label Margin="0,0,8,0"
+										   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainBalance}"
+										   FontFamily="SpaceGroteskBold"
+										   FontSize="{StaticResource FontSizeDisplaySm}"
+										   LineBreakMode="WordWrap"
+										   Text="{Binding BalanceText}"
+										   TextColor="{DynamicResource ContentPrimaryWL}"
+										   SemanticProperties.Description="{Binding BalanceDescription}" />
+									<Label FontFamily="SpaceGroteskSemiBold"
+										   FontSize="{StaticResource FontSize2xl}"
+										   Text="{Binding Currency}"
+										   TextColor="{DynamicResource ContentSecondaryWL}"
+										   AutomationProperties.IsInAccessibleTree="False" />
+								</FlexLayout>
 
-					<controls:TemplatedButton Command="{Binding GetBalanceTask.RefreshCommand}"
-												Grid.Row="1"
-												HorizontalOptions="Start">
-						<Grid ColumnDefinitions="*, auto" Margin="0,4,0,0">
-							<Label Text="{Binding BalanceUpdated, Converter={converters:DateTimeToLastUpdatedConverter}}"
-								Style="{DynamicResource KeyLabel}"
-								FontSize="{StaticResource FontSizeXs}"
-								FontFamily="HaasGroteskRegular"
-								VerticalOptions="Center"
-								Margin="0,0,8,0"/>
-							<controls:SvgView Source="refresh.svg"
-											WidthRequest="24"
-											HeightRequest="24"
-											TintColor="{DynamicResource ContentPrimaryWL}"
-											IsVisible="{Binding GetBalanceTask.IsNotRunning}"
-											Grid.Column="1"/>
-							<ActivityIndicator IsRunning="True"
-											WidthRequest="24"
-											HeightRequest="24"
-											IsVisible="{Binding GetBalanceTask.IsRunning}"
-											Grid.Column="1"/>
-						</Grid>
-					</controls:TemplatedButton>
+								<ActivityIndicator HorizontalOptions="Start"
+												   IsVisible="{Binding ShowsBalanceLoading}"
+												   AutomationId="{x:Static automation:AutomationIds.ControlWalletMainBalanceloading}"
+												   Color="{DynamicResource ContentPrimaryWL}"
+												   IsRunning="{Binding ShowsBalanceLoading}"
+												   SemanticProperties.Description="{l:Localize WalletBalanceLoading}" />
 
-					<Label Grid.Row="2" Style="{DynamicResource Brand2LabelSSecondary}" VerticalTextAlignment="Start" IsVisible="{Binding HasReserved}">
-						<Label.FormattedText>
-							<FormattedString>
-								<Span Text="{l:Localize Reserved}" FontSize="{StaticResource FontSizeSm}" />
-								<Span Text=" " />
-								<Span Text="{Binding ReservedString}" FontSize="{StaticResource FontSizeSm}" />
-							</FormattedString>
-						</Label.FormattedText>
-					</Label>
-				</Grid>
+								<Label IsVisible="{Binding ShowsBalanceOffline}"
+									   Style="{StaticResource WalletQuietLabel}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainBalanceoffline}"
+									   Text="{l:Localize WalletBalanceOffline}" />
 
-				<!-- Add Balance -->
-				<controls:SvgButton Command="{Binding BuyEdalerCommand}"
-									SvgSource="plus.svg"
-									Style="{DynamicResource IconButtonSecondary}"
-									LabelPosition="Right"
-									LabelText="{l:Localize AddToBalance}"
-									Grid.Row="2"
-									Grid.ColumnSpan="2"
-									HeightRequest="48"
-									Margin="0,16,0,0" />
+								<kit:InfoBanner IsVisible="{Binding ShowsBalanceFailed}"
+												ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletMainBalanceretry}"
+												ActionCommand="{Binding ReloadBalanceCommand}"
+												ActionText="{l:Localize TryAgain}"
+												AutomationId="{x:Static automation:AutomationIds.LabelWalletMainBalanceerror}"
+												Icon="{x:Static kit:KitIcons.Warning}"
+												Text="{l:Localize WalletBalanceLoadFailed}"
+												Tint="Orange" />
 
-			</Grid>
-		</Border>
+								<Label IsVisible="{Binding HasReserved}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainReserved}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding ReservedText}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
 
-		<Grid Grid.Row="2" RowDefinitions="*,auto">
-			<!-- Tokens -->
-			<ScrollView Grid.Row="0" IsVisible="{Binding AreTokensEnabled}">
-				<views:WalletTokensView Margin="16,8,16,8" />
+								<Label IsVisible="{Binding HasPending}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainWaiting}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding WaitingText}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</VerticalStackLayout>
+
+							<!-- Four tiles in a row, or two rows of two when a word doesn't fit, see the code-behind -->
+							<Grid x:Name="ActionGrid"
+								  RowDefinitions="Auto"
+								  ColumnDefinitions="*,*,*,*"
+								  RowSpacing="8"
+								  ColumnSpacing="8">
+								<kit:ActionTile Grid.Column="0"
+												Command="{Binding AddMoneyCommand}"
+												AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainAdd}"
+												Icon="{x:Static kit:KitIcons.Add}"
+												Text="{l:Localize WalletAdd}" />
+								<kit:ActionTile Grid.Column="1"
+												Command="{Binding CashOutCommand}"
+												AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainCashout}"
+												Icon="{x:Static kit:KitIcons.Bank}"
+												Text="{l:Localize WalletCashOut}" />
+								<kit:ActionTile Grid.Column="2"
+												Command="{Binding SendMoneyCommand}"
+												AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainSend}"
+												Icon="{x:Static kit:KitIcons.SendMoney}"
+												Text="{l:Localize SendCredits}" />
+								<kit:ActionTile Grid.Column="3"
+												Command="{Binding RequestMoneyCommand}"
+												AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainRequest}"
+												Icon="{x:Static kit:KitIcons.RequestMoney}"
+												Text="{l:Localize RequestCredits}" />
+							</Grid>
+						</VerticalStackLayout>
+					</Border>
+
+					<!-- Tokens: the most recent ones, how many there are, all of them, and making new ones -->
+					<VerticalStackLayout Spacing="4"
+										 IsVisible="{Binding AreTokensEnabled}">
+						<kit:SectionHeader ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletMainAlltokens}"
+										   ActionCommand="{Binding SeeAllTokensCommand}"
+										   ActionText="{l:Localize SeeAll}"
+										   Count="{Binding TokenCountText}"
+										   Title="{l:Localize Tokens}" />
+
+						<ActivityIndicator HorizontalOptions="Center"
+										   Margin="0,16"
+										   IsVisible="{Binding ShowsTokensLoading}"
+										   AutomationId="{x:Static automation:AutomationIds.ControlWalletMainTokensloading}"
+										   Color="{DynamicResource ContentPrimaryWL}"
+										   IsRunning="{Binding ShowsTokensLoading}"
+										   SemanticProperties.Description="{l:Localize WalletTokensLoading}" />
+
+						<kit:InfoBanner IsVisible="{Binding ShowsTokensFailed}"
+										ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletMainTokensretry}"
+										ActionCommand="{Binding ReloadTokensCommand}"
+										ActionText="{l:Localize TryAgain}"
+										AutomationId="{x:Static automation:AutomationIds.LabelWalletMainTokenserror}"
+										Icon="{x:Static kit:KitIcons.Warning}"
+										Text="{Binding TokensErrorText}"
+										Tint="Orange" />
+
+						<kit:InfoBanner IsVisible="{Binding ShowsTokensOffline}"
+										AutomationId="{x:Static automation:AutomationIds.LabelWalletMainTokensoffline}"
+										Icon="{x:Static kit:KitIcons.Offline}"
+										Text="{l:Localize WalletTokensOffline}" />
+
+						<Label Padding="4,8"
+							   IsVisible="{Binding ShowsTokensEmpty}"
+							   Style="{StaticResource WalletQuietLabel}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainTokensempty}"
+							   Text="{l:Localize NoTokensYet}" />
+
+						<!-- The tokens, drawn as one card -->
+						<VerticalStackLayout Spacing="0"
+											 IsVisible="{Binding ShowsTokens}"
+											 BindableLayout.ItemsSource="{Binding RecentTokens}"
+											 controls:ListCard.IsEnabled="True">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="objectmodel:TokenItem">
+									<tokenviews:TokenListRowView AutomationId="{Binding TokenId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletMainToken}}}" />
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+
+						<controls:TextButton HorizontalOptions="Start"
+											 Margin="0,8,0,0"
+											 Command="{Binding CreateTokenCommand}"
+											 Style="{DynamicResource SecondaryButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainCreatetoken}"
+											 LabelData="{l:Localize CreateToken}" />
+					</VerticalStackLayout>
+
+					<!-- History: payment codes waiting to be picked up, then the latest payments -->
+					<VerticalStackLayout Spacing="4">
+						<kit:SectionHeader ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletMainAllhistory}"
+										   ActionCommand="{Binding OpenTransactionHistoryCommand}"
+										   ActionText="{l:Localize SeeAll}"
+										   Title="{l:Localize History}" />
+
+						<ActivityIndicator HorizontalOptions="Center"
+										   Margin="0,16"
+										   IsVisible="{Binding ShowsHistoryLoading}"
+										   AutomationId="{x:Static automation:AutomationIds.ControlWalletMainHistoryloading}"
+										   Color="{DynamicResource ContentPrimaryWL}"
+										   IsRunning="{Binding ShowsHistoryLoading}"
+										   SemanticProperties.Description="{l:Localize WalletHistoryLoading}" />
+
+						<kit:InfoBanner IsVisible="{Binding ShowsHistoryFailed}"
+										ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletMainHistoryretry}"
+										ActionCommand="{Binding ReloadHistoryCommand}"
+										ActionText="{l:Localize TryAgain}"
+										AutomationId="{x:Static automation:AutomationIds.LabelWalletMainHistoryerror}"
+										Icon="{x:Static kit:KitIcons.Warning}"
+										Text="{l:Localize WalletHistoryLoadFailed}"
+										Tint="Orange" />
+
+						<kit:InfoBanner IsVisible="{Binding ShowsHistoryOffline}"
+										AutomationId="{x:Static automation:AutomationIds.LabelWalletMainHistoryoffline}"
+										Icon="{x:Static kit:KitIcons.Offline}"
+										Text="{l:Localize WalletHistoryOffline}" />
+
+						<Label Padding="4,8"
+							   IsVisible="{Binding ShowsHistoryEmpty}"
+							   Style="{StaticResource WalletQuietLabel}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainHistoryempty}"
+							   Text="{l:Localize NoTransactionsYet}" />
+
+						<!-- The payments, drawn as one card. The amount has its sign, so money in and out differ without colour. -->
+						<VerticalStackLayout Spacing="0"
+											 IsVisible="{Binding ShowsHistory}"
+											 BindableLayout.ItemsSource="{Binding HistoryItems}"
+											 controls:ListCard.IsEnabled="True">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="objectmodel:WalletHistoryItem">
+									<kit:ListRow Command="{Binding OpenHistoryItemCommand, Source={RelativeSource AncestorType={x:Type viewmodel:WalletViewModel}}, x:DataType=viewmodel:WalletViewModel}"
+												 CommandParameter="{Binding .}"
+												 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletMainPayment}}}"
+												 CardPosition="{Binding CardPosition}"
+												 DividerInset="68"
+												 Subtitle="{Binding Subtitle}"
+												 Title="{Binding Title}"
+												 TrailingDescription="{Binding AmountText}">
+										<kit:ListRow.Leading>
+											<kit:Avatar Icon="{Binding Icon}"
+														IsTile="True"
+														Size="Small"
+														Tint="{Binding Tint}" />
+										</kit:ListRow.Leading>
+										<kit:ListRow.TrailingContent>
+											<Label FontFamily="HaasGroteskMedium"
+												   FontSize="{StaticResource FontSizeMd}"
+												   LineBreakMode="NoWrap"
+												   Text="{Binding AmountText}"
+												   TextColor="{DynamicResource ContentPrimaryWL}">
+												<Label.Triggers>
+													<DataTrigger Binding="{Binding IsIncoming}"
+																 TargetType="Label"
+																 Value="True">
+														<Setter Property="TextColor" Value="{DynamicResource ContentAccessWL}" />
+													</DataTrigger>
+												</Label.Triggers>
+											</Label>
+										</kit:ListRow.TrailingContent>
+									</kit:ListRow>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
 			</ScrollView>
-
-			<Grid VerticalOptions="End" Grid.Row="1" ColumnDefinitions="*,*" Margin="16" ColumnSpacing="16" RowDefinitions="auto">
-				<controls:SvgButton Style="{DynamicResource IconButtonSecondary}"
-									LabelText="{l:Localize RequestCredits}"
-									LabelPosition="Right"
-									HeightRequest="48"
-									SvgSource="request.svg"
-									Command="{Binding ViewRequestPaymentCommand}"/>
-
-				<controls:SvgButton Style="{DynamicResource IconButtonSecondary}"
-									LabelText="{l:Localize SendCredits}"
-									LabelPosition="Right"
-									HeightRequest="48"
-									SvgSource="send.svg"
-									Command="{Binding SendEdalerCommand}"
-									Grid.Column="1"/>
-			</Grid>
-		</Grid>
+		</RefreshView>
 	</Grid>
 </base:BaseContentPage>

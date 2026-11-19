@@ -10,7 +10,8 @@ namespace NeuroAccessMaui.Services.Wallet
     public interface INeuroWalletOrchestratorService : ILoadableService
     {
         /// <summary>
-        /// If token features are shown: beta features are turned on, and a Neuro-Features service is known.
+        /// If token features are shown: a Neuro-Features service is known. Tokens are done, so they are not behind the beta
+        /// setting any more.
         /// </summary>
         bool AreTokensEnabled { get; }
 
@@ -54,5 +55,12 @@ namespace NeuroAccessMaui.Services.Wallet
         /// when the toast is tapped, and several open My Tokens.
         /// </summary>
         Task CreateTokenAsync();
+
+        /// <summary>
+        /// Lets the user pay someone. The send page opens in the currency of the user's balance, the payment is made when the
+        /// user confirms it, and the receipt opens. The wallet's Send button and Home's Send money shortcut both start it.
+        /// Errors are logged and shown.
+        /// </summary>
+        Task SendMoneyAsync();
     }
 }

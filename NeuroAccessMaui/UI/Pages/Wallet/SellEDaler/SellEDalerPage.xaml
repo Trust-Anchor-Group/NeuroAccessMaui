@@ -1,48 +1,237 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Wallet.SellEDaler.SellEDalerPage"
-							 x:DataType="viewmodel:SellEDalerViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.SellEDaler">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.SellEDaler.SellEDalerPage"
+					  x:DataType="viewmodel:SellEDalerViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.SellEDaler"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletCashout}">
 
-		<controls:Background/>
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<ScrollView>
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource MediumSpacing}">
-				<controls:ImageButton HorizontalOptions="Start" Command="{Binding GoBackCommand}"
-											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize WalletCashOut}" />
 
-				<Label Text="{l:Localize SellEDaler}" Style="{DynamicResource PageTitleLabel}"/>
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<VerticalStackLayout Margin="{DynamicResource SmallMargins}"
-                         BackgroundColor="{DynamicResource PageBackgroundColorLightTheme}">
-							<Label Text="{l:Localize SellEDaler}" Margin="{DynamicResource SmallTopMargins}" VerticalOptions="Start"/>
-							<Label Text="{l:Localize SellEDalerDescription}" Style="{DynamicResource InfoLabel}" VerticalOptions="Start"/>
-							<Label Text="{l:Localize Amount}"/>
-							<Grid ColumnDefinitions="*,auto" RowDefinitions="auto" Padding="0" Margin="0" ColumnSpacing="0" RowSpacing="0">
-								<Entry Grid.Column="0" Grid.Row="0" Text="{Binding Path=AmountText}"
-										 BackgroundColor="{Binding Path=AmountOk, Converter={converters:ControlBgColor}}"
-										 Placeholder="{Binding Path=Currency}"/>
-								<controls:ImageButton Grid.Column="1" Grid.Row="0" PathData="{x:Static ui:Geometries.CalculatorPath}"
-															 Command="{Binding OpenCalculatorCommand}" CommandParameter="AmountText"
-															 Style="{DynamicResource ImageOnlyButton}"/>
-							</Grid>
-							<controls:TextButton LabelData="{l:Localize Sell}" Command="{Binding Path=SellCommand}"
-														Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
+				<ActivityIndicator HorizontalOptions="Center"
+								   Margin="0,16"
+								   IsVisible="{Binding ShowsLoading}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlWalletCashoutLoading}"
+								   Color="{DynamicResource ContentPrimaryWL}"
+								   IsRunning="{Binding ShowsLoading}"
+								   SemanticProperties.Description="{l:Localize WalletServicesLoading}" />
+
+				<kit:InfoBanner IsVisible="{Binding ShowsFailed}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutRetry}"
+								ActionCommand="{Binding ReloadCommand}"
+								ActionText="{l:Localize TryAgain}"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutError}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize WalletServicesLoadFailed}"
+								Tint="Orange" />
+
+				<!-- The user's ID or account keeps payment services from being used -->
+				<kit:InfoBanner IsVisible="{Binding ShowsAccessProblem}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutGetid}"
+								ActionCommand="{Binding GetIdCommand}"
+								ActionText="{Binding GetIdText}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutNeedsid}"
+								Icon="{x:Static kit:KitIcons.IdCard}"
+								Text="{Binding AccessProblemText}"
+								Tint="Orange" />
+
+				<kit:InfoBanner IsVisible="{Binding ShowsOffline}"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutOffline}"
+								Icon="{x:Static kit:KitIcons.Offline}"
+								Text="{l:Localize WalletCashOutOffline}" />
+
+				<kit:InfoBanner IsVisible="{Binding ShowsEmpty}"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutEmpty}"
+								Icon="{x:Static kit:KitIcons.Info}"
+								Text="{l:Localize WalletCashOutNoServices}" />
+
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding ShowsServices}">
+
+					<!-- What can be cashed out, what the server reserves, and the payment codes waiting to be picked up -->
+					<Border Padding="16,0"
+							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+							Stroke="{DynamicResource SurfaceDividerWL}"
+							StrokeThickness="{StaticResource ThinStrokeThickness}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+						</Border.StrokeShape>
+						<VerticalStackLayout>
+							<kit:DetailRow ShowsDivider="False"
+										   Title="{l:Localize WalletAvailable}"
+										   Value="{Binding AvailableText}"
+										   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutAvailable}" />
+							<kit:DetailRow IsVisible="{Binding HasReserved}"
+										   Title="{l:Localize ReservedNoColon}"
+										   Value="{Binding ReservedText}"
+										   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutReserved}" />
+							<kit:DetailRow IsVisible="{Binding HasPending}"
+										   Title="{l:Localize WalletPaymentWaiting}"
+										   Value="{Binding PendingText}"
+										   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutPending}" />
 						</VerticalStackLayout>
+					</Border>
+
+					<!-- The amount, at most what is available -->
+					<VerticalStackLayout Spacing="8">
+						<Label Margin="4,0"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeSm}"
+							   Text="{l:Localize Amount}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<Border Padding="16,0"
+								MinimumHeightRequest="64"
+								IsEnabled="{Binding IsEntering}"
+								BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+								Stroke="{DynamicResource SurfaceDividerWL}"
+								StrokeThickness="{StaticResource ThinStrokeThickness}">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+							</Border.StrokeShape>
+							<Grid ColumnDefinitions="*,Auto"
+								  ColumnSpacing="8">
+								<Entry Grid.Column="0"
+									   VerticalOptions="Center"
+									   AutomationId="{x:Static automation:AutomationIds.InputWalletCashoutAmount}"
+									   BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+									   FontFamily="SpaceGroteskSemiBold"
+									   FontSize="{StaticResource FontSize6xl}"
+									   Keyboard="Numeric"
+									   Placeholder="{Binding AmountPlaceholder}"
+									   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
+									   Text="{Binding AmountText}"
+									   TextColor="{DynamicResource ContentPrimaryWL}"
+									   SemanticProperties.Description="{l:Localize Amount}" />
+								<Label Grid.Column="1"
+									   VerticalOptions="Center"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeLg}"
+									   Text="{Binding Currency}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</Grid>
+						</Border>
+						<Label Margin="4,0"
+							   IsVisible="{Binding HasAmountProblem}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutProblem}"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeSm}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding AmountProblemText}"
+							   TextColor="{DynamicResource TnPDangerContentWL}"
+							   SemanticProperties.Description="{Binding AmountProblemText}" />
 					</VerticalStackLayout>
-				</Border>
+
+					<!-- The payment service that pays out, and picking another when there are more -->
+					<VerticalStackLayout Spacing="8">
+						<kit:SectionHeader Title="{l:Localize WalletPayOutTo}" />
+						<Border Padding="16,12"
+								BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+								Stroke="{DynamicResource SurfaceDividerWL}"
+								StrokeThickness="{StaticResource ThinStrokeThickness}">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+							</Border.StrokeShape>
+							<Grid ColumnDefinitions="Auto,*,Auto"
+								  ColumnSpacing="12">
+								<kit:Avatar Grid.Column="0"
+											VerticalOptions="Center"
+											Icon="{x:Static kit:KitIcons.Bank}"
+											IsTile="True"
+											Photo="{Binding SelectedServiceIcon}"
+											Size="Small"
+											Tint="Teal" />
+								<Label Grid.Column="1"
+									   VerticalOptions="Center"
+									   AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutService}"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeLg}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding SelectedServiceName}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+								<controls:TextButton Grid.Column="2"
+													 VerticalOptions="Center"
+													 MinimumHeightRequest="48"
+													 MinimumWidthRequest="48"
+													 IsVisible="{Binding CanChangeService}"
+													 Command="{Binding ChangeServiceCommand}"
+													 Style="{DynamicResource TransparentTextButton}"
+													 AutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutChange}"
+													 LabelData="{l:Localize Change}" />
+							</Grid>
+						</Border>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- The payment service is paying out, the money was paid out, or it couldn't be -->
+				<kit:InfoBanner IsVisible="{Binding IsWaiting}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutWaiting}"
+								ShowsProgress="True"
+								Text="{l:Localize WalletCashOutWaiting}"
+								Tint="Blue" />
+
+				<kit:InfoBanner IsVisible="{Binding IsDone}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutDone}"
+								Icon="{x:Static kit:KitIcons.Check}"
+								Text="{Binding DoneText}"
+								Tint="Teal" />
+
+				<kit:InfoBanner IsVisible="{Binding IsFailed}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutTryagain}"
+								ActionCommand="{Binding TryAgainCommand}"
+								ActionText="{l:Localize TryAgain}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutFailed}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{Binding FailedText}"
+								Tint="Red" />
 			</VerticalStackLayout>
 		</ScrollView>
+
+		<!-- The main action, at the bottom -->
+		<VerticalStackLayout Grid.Row="2"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16"
+								 Spacing="8">
+				<controls:TextButton IsVisible="{Binding ShowsCashOutButton}"
+									 Command="{Binding CashOutCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutConfirm}"
+									 LabelData="{Binding CashOutText}" />
+				<Label HorizontalTextAlignment="Center"
+					   IsVisible="{Binding ShowsCashOutButton}"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize WalletConfirmWithPin}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<controls:TextButton IsVisible="{Binding IsDone}"
+									 Command="{Binding DoneCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutDone}"
+									 LabelData="{l:Localize WalletDone}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
 	</Grid>
 </base:BaseContentPage>

@@ -32,6 +32,9 @@ Dynamic key sources:
 | ItemGroupsNewPerson / ButtonGroupsNewRemove | Person's chat address |
 | InputGroupsEditField | Field key: name, description or myname |
 | ItemGroupsSharedGroup | The group's chat address |
+| ItemWalletMainToken | Token ID |
+| ItemWalletMainPayment | "p" + payment ID for a payment waiting to be picked up, or "e" + transaction ID |
+| ItemWalletAddService | The payment service's type and ID, joined with \| |
 | ControlKycProcessPage | Current page's schema ID |
 | InputKycProcessField | Identity-property mapping, composite `BDATE`, or unmapped schema ID |
 | LabelKycSummaryValue | Summary identity-property mapping |

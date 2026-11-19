@@ -1,56 +1,153 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Wallet.PendingPayment.PendingPaymentPage"
-							 x:DataType="viewmodel:EDalerUriViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.PendingPayment.PendingPaymentPage"
+					  x:DataType="viewmodel:EDalerUriViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletPending}">
 
-		<controls:Background/>
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<ScrollView x:Name="ScrollView">
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource MediumSpacing}">
-				<controls:ImageButton HorizontalOptions="Start" Command="{Binding GoBackCommand}"
-											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonWalletPendingBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize Payment}" />
 
-				<Label Text="{l:Localize PendingPayment}" Style="{DynamicResource PageTitleLabel}"/>
+		<ScrollView x:Name="ScrollView"
+					Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<Label Text="{l:Localize PendingPayment}" Margin="{DynamicResource SmallTopMargins}" VerticalOptions="Start"/>
-						<Label Text="{l:Localize PendingPaymentDescription}" Style="{DynamicResource InfoLabel}" VerticalOptions="Start"/>
-						<!-- Note -->
-						<Label Text="{l:Localize To}"/>
-						<Entry Text="{Binding Path=FriendlyName}" IsReadOnly="True"/>
-						<Label Text="{l:Localize Amount}"/>
-						<Entry Text="{Binding Path=AmountAndCurrency}" IsReadOnly="True"/>
-						<Label Text="{l:Localize AmountExtra}" IsVisible="{Binding Path=AmountExtraPreset}"/>
-						<Entry Text="{Binding Path=AmountExtraAndCurrency}" IsVisible="{Binding Path=AmountExtraPreset}" IsReadOnly="True"/>
-						<Label Text="{l:Localize Message}" IsVisible="{Binding Path=MessagePreset}"/>
-						<Entry Text="{Binding Path=Message}" IsReadOnly="True" IsVisible="{Binding Path=MessagePreset}"/>
-						<Label Text="{l:Localize ExpiresAt}"/>
-						<Entry Text="{Binding Path=ExpiresStr}" IsReadOnly="True"/>
-						<!-- BUTTONS -->
-						<controls:TextButton LabelData="{l:Localize Submit}" Command="{Binding Path=SubmitCommand}"
-													Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-						<controls:TextButton LabelData="{l:Localize ShowCode}" Command="{Binding Path=ShowCodeCommand}"
-													Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-						<Image x:Name="QrCode" BackgroundColor="{DynamicResource SurfaceBackgroundWL}" Source="{Binding Path=QrCode}" 
-                       IsVisible="{Binding Path=HasQrCode}" WidthRequest="{Binding Path=QrCodeWidth}" 
-                       HeightRequest="{Binding Path=QrCodeHeight}" HorizontalOptions="Center" VerticalOptions="Start" 
-                       Margin="0" />
-						<controls:TextButton x:Name="ShareButton" LabelData="{l:Localize Share}" Command="{Binding Path=ShareCommand}"
-													IsVisible="{Binding Path=HasQrCode}" Margin="{DynamicResource SmallBottomMargins}"
-													Style="{DynamicResource FilledTextButton}"/>
+				<!-- Waiting to be picked up, or expired, the amount, and who it is for -->
+				<Border Padding="20"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout Spacing="12">
+						<kit:StatusChip HorizontalOptions="Start"
+										AutomationId="{x:Static automation:AutomationIds.LabelWalletPendingState}"
+										Text="{Binding PendingStateText}"
+										Tint="{Binding PendingStateTint}" />
+						<Label AutomationId="{x:Static automation:AutomationIds.LabelWalletPendingAmount}"
+							   FontFamily="SpaceGroteskBold"
+							   FontSize="{StaticResource FontSize8xl}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding AmountWithCurrencyText}"
+							   TextColor="{DynamicResource ContentPrimaryWL}"
+							   SemanticProperties.HeadingLevel="Level2" />
+						<Label LineBreakMode="WordWrap">
+							<Label.FormattedText>
+								<FormattedString>
+									<Span FontFamily="HaasGroteskRegular"
+										  FontSize="{StaticResource FontSizeMd}"
+										  Text="{l:Localize To}"
+										  TextColor="{DynamicResource ContentPrimaryWL}" />
+									<Span FontFamily="HaasGroteskRegular"
+										  FontSize="{StaticResource FontSizeMd}"
+										  Text=" " />
+									<Span FontFamily="HaasGroteskBold"
+										  FontSize="{StaticResource FontSizeMd}"
+										  Text="{Binding RecipientTitle}"
+										  TextColor="{DynamicResource ContentPrimaryWL}" />
+								</FormattedString>
+							</Label.FormattedText>
+						</Label>
 					</VerticalStackLayout>
 				</Border>
+
+				<!-- The message, when it was made, and when it expires -->
+				<Border Padding="16,0"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout>
+						<kit:DetailRow IsVisible="{Binding MessagePreset}"
+									   ShowsDivider="False"
+									   Title="{l:Localize Message}"
+									   Value="{Binding Message}" />
+						<kit:DetailRow IsVisible="{Binding HasCreated}"
+									   ShowsDivider="{Binding MessagePreset}"
+									   Title="{l:Localize WalletMade}"
+									   Value="{Binding CreatedText}" />
+						<kit:DetailRow ShowsDivider="{Binding ExpiresShowsDivider}"
+									   Title="{l:Localize Expires}"
+									   Value="{Binding ExpiresText}"
+									   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletPendingExpires}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- While the code waits, its money is still in the balance. Once expired, nothing was taken. -->
+				<kit:InfoBanner IsVisible="{Binding IsPendingWaiting}"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletPendingInfo}"
+								Icon="{x:Static kit:KitIcons.Info}"
+								Text="{Binding PendingInfoText}" />
+
+				<kit:InfoBanner IsVisible="{Binding IsPendingExpired}"
+								AutomationId="{x:Static automation:AutomationIds.LabelWalletPendingExpired}"
+								Icon="{x:Static kit:KitIcons.Clock}"
+								Text="{l:Localize WalletPendingExpiredInfo}"
+								Tint="Orange" />
+
+				<!-- The payment's code: show it, so the recipient can scan it, and share it. They work offline. -->
+				<FlexLayout IsVisible="{Binding IsPendingWaiting}"
+							Direction="Row"
+							Wrap="Wrap">
+					<controls:TextButton Margin="0,0,8,8"
+										 Command="{Binding ShowCodeCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonWalletPendingShowcode}"
+										 LabelData="{l:Localize WalletShowCode}" />
+					<controls:TextButton x:Name="ShareButton"
+										 Margin="0,0,8,8"
+										 IsVisible="{Binding HasQrCode}"
+										 Command="{Binding ShareCommand}"
+										 Style="{DynamicResource SecondaryButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonWalletPendingShare}"
+										 LabelData="{l:Localize Share}" />
+				</FlexLayout>
+
+				<Image x:Name="QrCode"
+					   HorizontalOptions="Center"
+					   HeightRequest="{Binding QrCodeHeight}"
+					   WidthRequest="{Binding QrCodeWidth}"
+					   IsVisible="{Binding HasQrCode}"
+					   AutomationId="{x:Static automation:AutomationIds.ImageWalletPendingCode}"
+					   BackgroundColor="{DynamicResource SurfaceBackgroundWL}"
+					   Source="{Binding QrCode}"
+					   SemanticProperties.Description="{l:Localize WalletShowCode}" />
+
+				<!-- Sending the payment again, for the recipient to pick up. It needs a connection. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding IsPendingWaiting}">
+					<controls:TextButton HorizontalOptions="Start"
+										 MinimumHeightRequest="48"
+										 Command="{Binding SubmitCommand}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonWalletPendingResend}"
+										 LabelData="{l:Localize WalletSendAgain}" />
+					<Label Margin="4,0"
+						   IsVisible="{Binding ShowsSendAgainOffline}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelWalletPendingOffline}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeSm}"
+						   LineBreakMode="WordWrap"
+						   Text="{l:Localize WalletSendAgainOffline}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+				</VerticalStackLayout>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

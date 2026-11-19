@@ -30,5 +30,6 @@
     <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanIdStatus.cs" Link="Scan/Sources/ScanIdStatus.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanOutcome.cs" Link="Scan/Sources/ScanOutcome.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanRequest.cs" Link="Scan/Sources/ScanRequest.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Wallet/Model/*.cs" Link="Wallet/Sources/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -72,6 +72,7 @@ using NeuroAccessMaui.UI.Pages.Things.ViewThing;
 using NeuroAccessMaui.UI.Pages.Utility;
 using NeuroAccessMaui.UI.Pages.Utility.Images;
 using NeuroAccessMaui.UI.Pages.Wallet.AccountEvent;
+using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
 using NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.EDalerReceived;
 using NeuroAccessMaui.UI.Pages.Wallet.EmbeddedLayout;
@@ -83,6 +84,7 @@ using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance;
+using NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt;
 using NeuroAccessMaui.UI.Pages.Wallet.PendingPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.RequestPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.SellEDaler;
@@ -807,15 +809,16 @@ namespace NeuroAccessMaui
 
 			// Wallet
 			Routing.RegisterRoute(nameof(AccountEventPage), typeof(AccountEventPage));
+			Routing.RegisterRoute(nameof(AddMoneyPage), typeof(AddMoneyPage));
 			Routing.RegisterRoute(nameof(BuyEDalerPage), typeof(BuyEDalerPage));
 			Routing.RegisterRoute(nameof(EDalerReceivedPage), typeof(EDalerReceivedPage));
 			Routing.RegisterRoute(nameof(IssueEDalerPage), typeof(IssueEDalerPage));
 			Routing.RegisterRoute(nameof(MachineReportPage), typeof(MachineReportPage));
 			Routing.RegisterRoute(nameof(MachineVariablesPage), typeof(MachineVariablesPage));
 			Routing.RegisterRoute(nameof(MyTokensPage), typeof(MyTokensPage));
-			Routing.RegisterRoute(nameof(MyEDalerWalletPage), typeof(MyEDalerWalletPage));
 			Routing.RegisterRoute(nameof(PaymentPage), typeof(PaymentPage));
 			Routing.RegisterRoute(nameof(PaymentAcceptancePage), typeof(PaymentAcceptancePage));
+			Routing.RegisterRoute(nameof(PaymentReceiptPage), typeof(PaymentReceiptPage));
 			Routing.RegisterRoute(nameof(PendingPaymentPage), typeof(PendingPaymentPage));
 			Routing.RegisterRoute(nameof(RequestPaymentPage), typeof(RequestPaymentPage));
 			Routing.RegisterRoute(nameof(SellEDalerPage), typeof(SellEDalerPage));

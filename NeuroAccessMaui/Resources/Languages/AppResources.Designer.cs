@@ -21203,5 +21203,653 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ScanCodeInvitation", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add.
+        /// </summary>
+        public static string WalletAdd {
+            get {
+                return ResourceManager.GetString("WalletAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add money.
+        /// </summary>
+        public static string WalletAddMoney {
+            get {
+                return ResourceManager.GetString("WalletAddMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cash out.
+        /// </summary>
+        public static string WalletCashOut {
+            get {
+                return ResourceManager.GetString("WalletCashOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cash out {0}.
+        /// </summary>
+        public static string WalletCashOutAmount {
+            get {
+                return ResourceManager.GetString("WalletCashOutAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balance.
+        /// </summary>
+        public static string WalletBalance {
+            get {
+                return ResourceManager.GetString("WalletBalance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What is the wallet?.
+        /// </summary>
+        public static string WalletWhatIsIt {
+            get {
+                return ResourceManager.GetString("WalletWhatIsIt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your wallet holds your money and your tokens. You can add money with a payment service, send money to people, ask people to pay you, and cash out..
+        /// </summary>
+        public static string WalletExplanation {
+            get {
+                return ResourceManager.GetString("WalletExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Money in a payment code you made stays in your balance until the person uses the code. Until then it shows as waiting to be picked up, and it can't be cashed out. If the code expires first, nothing is taken. Reserved money is held for a payment you agreed to, and can't be used until that payment is done..
+        /// </summary>
+        public static string WalletReservedExplanation {
+            get {
+                return ResourceManager.GetString("WalletReservedExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading tokens.
+        /// </summary>
+        public static string WalletTokensLoading {
+            get {
+                return ResourceManager.GetString("WalletTokensLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your tokens show here when you are online..
+        /// </summary>
+        public static string WalletTokensOffline {
+            get {
+                return ResourceManager.GetString("WalletTokensOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading payments.
+        /// </summary>
+        public static string WalletHistoryLoading {
+            get {
+                return ResourceManager.GetString("WalletHistoryLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your payments couldn't be loaded..
+        /// </summary>
+        public static string WalletHistoryLoadFailed {
+            get {
+                return ResourceManager.GetString("WalletHistoryLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your payments show here when you are online..
+        /// </summary>
+        public static string WalletHistoryOffline {
+            get {
+                return ResourceManager.GetString("WalletHistoryOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting to be picked up.
+        /// </summary>
+        public static string WalletPaymentWaiting {
+            get {
+                return ResourceManager.GetString("WalletPaymentWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This payment can't be opened..
+        /// </summary>
+        public static string WalletPaymentUnreadable {
+            get {
+                return ResourceManager.GetString("WalletPaymentUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay with.
+        /// </summary>
+        public static string WalletPayWith {
+            get {
+                return ResourceManager.GetString("WalletPayWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading payment services.
+        /// </summary>
+        public static string WalletServicesLoading {
+            get {
+                return ResourceManager.GetString("WalletServicesLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment services couldn't be loaded..
+        /// </summary>
+        public static string WalletServicesLoadFailed {
+            get {
+                return ResourceManager.GetString("WalletServicesLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet to add money with a payment service..
+        /// </summary>
+        public static string WalletAddMoneyOffline {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No payment service can add money to your wallet yet. You can still ask someone to pay you..
+        /// </summary>
+        public static string WalletAddMoneyNoServices {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyNoServices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You fill in and sign a purchase contract.
+        /// </summary>
+        public static string WalletServiceUsesContract {
+            get {
+                return ResourceManager.GetString("WalletServiceUsesContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone to pay you.
+        /// </summary>
+        public static string WalletAskSomeone {
+            get {
+                return ResourceManager.GetString("WalletAskSomeone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make a code or link a person can pay.
+        /// </summary>
+        public static string WalletAskSomeoneHint {
+            get {
+                return ResourceManager.GetString("WalletAskSomeoneHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service opens a page to take the payment. When it's done, come back here and the money is in your wallet..
+        /// </summary>
+        public static string WalletAddMoneyHowItWorks {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyHowItWorks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish the payment on the page that opened. This page shows when the money is in your wallet..
+        /// </summary>
+        public static string WalletAddMoneyWaiting {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was added to your wallet..
+        /// </summary>
+        public static string WalletMoneyAdded {
+            get {
+                return ResourceManager.GetString("WalletMoneyAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment didn't go through..
+        /// </summary>
+        public static string WalletAddMoneyFailed {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string WalletDone {
+            get {
+                return ResourceManager.GetString("WalletDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter an amount, such as 12.50..
+        /// </summary>
+        public static string WalletAmountInvalid {
+            get {
+                return ResourceManager.GetString("WalletAmountInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter an amount above zero..
+        /// </summary>
+        public static string WalletAmountNotPositive {
+            get {
+                return ResourceManager.GetString("WalletAmountNotPositive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use at most {0} decimals..
+        /// </summary>
+        public static string WalletAmountTooManyDecimals {
+            get {
+                return ResourceManager.GetString("WalletAmountTooManyDecimals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That's more than you have available..
+        /// </summary>
+        public static string WalletAmountTooMuch {
+            get {
+                return ResourceManager.GetString("WalletAmountTooMuch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available.
+        /// </summary>
+        public static string WalletAvailable {
+            get {
+                return ResourceManager.GetString("WalletAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay out to.
+        /// </summary>
+        public static string WalletPayOutTo {
+            get {
+                return ResourceManager.GetString("WalletPayOutTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick where the money goes..
+        /// </summary>
+        public static string WalletPayOutPick {
+            get {
+                return ResourceManager.GetString("WalletPayOutPick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You confirm with your PIN..
+        /// </summary>
+        public static string WalletConfirmWithPin {
+            get {
+                return ResourceManager.GetString("WalletConfirmWithPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet to cash out..
+        /// </summary>
+        public static string WalletCashOutOffline {
+            get {
+                return ResourceManager.GetString("WalletCashOutOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No payment service can cash out your wallet yet..
+        /// </summary>
+        public static string WalletCashOutNoServices {
+            get {
+                return ResourceManager.GetString("WalletCashOutNoServices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service is paying out the money. This page shows when it's done..
+        /// </summary>
+        public static string WalletCashOutWaiting {
+            get {
+                return ResourceManager.GetString("WalletCashOutWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was paid out..
+        /// </summary>
+        public static string WalletCashedOut {
+            get {
+                return ResourceManager.GetString("WalletCashedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The money couldn't be paid out. If it left your wallet, it is put back..
+        /// </summary>
+        public static string WalletCashOutFailed {
+            get {
+                return ResourceManager.GetString("WalletCashOutFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Made.
+        /// </summary>
+        public static string WalletMade {
+            get {
+                return ResourceManager.GetString("WalletMade", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The money is taken from your wallet when {0} uses the code. Until then it stays in your balance, but you can't cash it out. If the code expires first, nothing is taken..
+        /// </summary>
+        public static string WalletPendingInfo {
+            get {
+                return ResourceManager.GetString("WalletPendingInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show code.
+        /// </summary>
+        public static string WalletShowCode {
+            get {
+                return ResourceManager.GetString("WalletShowCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send it again.
+        /// </summary>
+        public static string WalletSendAgain {
+            get {
+                return ResourceManager.GetString("WalletSendAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept this payment?.
+        /// </summary>
+        public static string WalletAcceptTitle {
+            get {
+                return ResourceManager.GetString("WalletAcceptTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pays you with a code.
+        /// </summary>
+        public static string WalletPaysWithCode {
+            get {
+                return ResourceManager.GetString("WalletPaysWithCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code made.
+        /// </summary>
+        public static string WalletCodeMade {
+            get {
+                return ResourceManager.GetString("WalletCodeMade", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accepting moves the money into your wallet. You need a connection..
+        /// </summary>
+        public static string WalletAcceptInfo {
+            get {
+                return ResourceManager.GetString("WalletAcceptInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code has expired, so it can't be accepted..
+        /// </summary>
+        public static string WalletCodeExpired {
+            get {
+                return ResourceManager.GetString("WalletCodeExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need a connection to accept the payment..
+        /// </summary>
+        public static string WalletAcceptOffline {
+            get {
+                return ResourceManager.GetString("WalletAcceptOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The money is in your wallet..
+        /// </summary>
+        public static string WalletPaymentAccepted {
+            get {
+                return ResourceManager.GetString("WalletPaymentAccepted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment couldn't be accepted..
+        /// </summary>
+        public static string WalletPaymentNotAccepted {
+            get {
+                return ResourceManager.GetString("WalletPaymentNotAccepted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment couldn't be sent..
+        /// </summary>
+        public static string WalletPaymentNotSent {
+            get {
+                return ResourceManager.GetString("WalletPaymentNotSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balance after.
+        /// </summary>
+        public static string WalletBalanceAfter {
+            get {
+                return ResourceManager.GetString("WalletBalanceAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy transaction number.
+        /// </summary>
+        public static string WalletCopyTransaction {
+            get {
+                return ResourceManager.GetString("WalletCopyTransaction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open chat with {0}.
+        /// </summary>
+        public static string WalletOpenChat {
+            get {
+                return ResourceManager.GetString("WalletOpenChat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paid.
+        /// </summary>
+        public static string WalletPaid {
+            get {
+                return ResourceManager.GetString("WalletPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to {1}.
+        /// </summary>
+        public static string WalletPaidSummary {
+            get {
+                return ResourceManager.GetString("WalletPaidSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reserved: {0}.
+        /// </summary>
+        public static string WalletReservedAmount {
+            get {
+                return ResourceManager.GetString("WalletReservedAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting to be picked up: {0}.
+        /// </summary>
+        public static string WalletWaitingAmount {
+            get {
+                return ResourceManager.GetString("WalletWaitingAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading balance.
+        /// </summary>
+        public static string WalletBalanceLoading {
+            get {
+                return ResourceManager.GetString("WalletBalanceLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your balance shows when you are online..
+        /// </summary>
+        public static string WalletBalanceOffline {
+            get {
+                return ResourceManager.GetString("WalletBalanceOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your balance couldn't be loaded..
+        /// </summary>
+        public static string WalletBalanceLoadFailed {
+            get {
+                return ResourceManager.GetString("WalletBalanceLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment services need an approved ID..
+        /// </summary>
+        public static string WalletNeedsId {
+            get {
+                return ResourceManager.GetString("WalletNeedsId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment services need a country in your ID..
+        /// </summary>
+        public static string WalletIdNeedsCountry {
+            get {
+                return ResourceManager.GetString("WalletIdNeedsCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account has been turned off, so payment services can't be used..
+        /// </summary>
+        public static string WalletAccountDisabled {
+            get {
+                return ResourceManager.GetString("WalletAccountDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code has already been used..
+        /// </summary>
+        public static string WalletCodeAlreadyUsed {
+            get {
+                return ResourceManager.GetString("WalletCodeAlreadyUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There isn't enough money in the wallet that pays..
+        /// </summary>
+        public static string WalletNotEnoughMoney {
+            get {
+                return ResourceManager.GetString("WalletNotEnoughMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment was cancelled..
+        /// </summary>
+        public static string WalletPaymentCancelled {
+            get {
+                return ResourceManager.GetString("WalletPaymentCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code expired before it was picked up. Nothing was taken from your wallet..
+        /// </summary>
+        public static string WalletPendingExpiredInfo {
+            get {
+                return ResourceManager.GetString("WalletPendingExpiredInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need a connection to send it again..
+        /// </summary>
+        public static string WalletSendAgainOffline {
+            get {
+                return ResourceManager.GetString("WalletSendAgainOffline", resourceCulture);
+            }
+        }
     }
 }

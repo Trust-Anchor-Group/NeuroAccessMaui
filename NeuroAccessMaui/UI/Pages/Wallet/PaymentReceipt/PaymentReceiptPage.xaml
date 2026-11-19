@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt.PaymentReceiptPage"
+					  x:DataType="viewmodel:PaymentReceiptViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletReceipt}">
+
+	<Grid RowDefinitions="*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<ScrollView Grid.Row="0">
+			<VerticalStackLayout Padding="16,56,16,24"
+								 Spacing="16">
+
+				<!-- Paid: a check mark, the word, and the amount and who was paid -->
+				<VerticalStackLayout Padding="8,0"
+									 Spacing="12">
+					<kit:Avatar HorizontalOptions="Center"
+								Icon="{x:Static kit:KitIcons.Check}"
+								Size="Hero"
+								Tint="Teal" />
+					<Label HorizontalTextAlignment="Center"
+						   FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize6xl}"
+						   Text="{l:Localize WalletPaid}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   SemanticProperties.HeadingLevel="Level1" />
+					<Label HorizontalTextAlignment="Center"
+						   AutomationId="{x:Static automation:AutomationIds.LabelWalletReceiptSummary}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeLg}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding SummaryText}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+				</VerticalStackLayout>
+
+				<!-- To, amount, message and time -->
+				<Border Padding="16,0"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout>
+						<kit:DetailRow ShowsDivider="False"
+									   Title="{l:Localize To}"
+									   Value="{Binding RecipientName}" />
+						<kit:DetailRow Title="{l:Localize Amount}"
+									   Value="{Binding AmountText}"
+									   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletReceiptAmount}" />
+						<kit:DetailRow IsVisible="{Binding HasMessage}"
+									   Title="{l:Localize Message}"
+									   Value="{Binding Message}" />
+						<kit:DetailRow Title="{l:Localize Time}"
+									   Value="{Binding TimeText}" />
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<!-- Done, at the bottom -->
+		<VerticalStackLayout Grid.Row="1"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16">
+				<controls:TextButton Command="{Binding DoneCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonWalletReceiptDone}"
+									 LabelData="{l:Localize WalletDone}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</Grid>
+</base:BaseContentPage>

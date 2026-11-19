@@ -7163,4 +7163,220 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ScanCodeInvitation" xml:space="preserve">
     <value>En inbjudan</value>
   </data>
+  <data name="WalletAdd" xml:space="preserve">
+    <value>Sätt in</value>
+  </data>
+  <data name="WalletAddMoney" xml:space="preserve">
+    <value>Sätt in pengar</value>
+  </data>
+  <data name="WalletCashOut" xml:space="preserve">
+    <value>Ta ut</value>
+  </data>
+  <data name="WalletCashOutAmount" xml:space="preserve">
+    <value>Ta ut {0}</value>
+  </data>
+  <data name="WalletBalance" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+  <data name="WalletWhatIsIt" xml:space="preserve">
+    <value>Vad är plånboken?</value>
+  </data>
+  <data name="WalletExplanation" xml:space="preserve">
+    <value>Plånboken rymmer dina pengar och dina token. Du kan sätta in pengar via en betaltjänst, skicka pengar till andra, be andra att betala dig och ta ut pengar.</value>
+  </data>
+  <data name="WalletReservedExplanation" xml:space="preserve">
+    <value>Pengar i en betalningskod du har skapat ligger kvar i ditt saldo tills mottagaren använder koden. Till dess visas de som väntande och kan inte tas ut. Om koden går ut först dras inget. Reserverade pengar hålls för en betalning du har godkänt och kan inte användas förrän betalningen är klar.</value>
+  </data>
+  <data name="WalletTokensLoading" xml:space="preserve">
+    <value>Laddar token</value>
+  </data>
+  <data name="WalletTokensOffline" xml:space="preserve">
+    <value>Dina token visas här när du är uppkopplad.</value>
+  </data>
+  <data name="WalletHistoryLoading" xml:space="preserve">
+    <value>Laddar betalningar</value>
+  </data>
+  <data name="WalletHistoryLoadFailed" xml:space="preserve">
+    <value>Dina betalningar kunde inte laddas.</value>
+  </data>
+  <data name="WalletHistoryOffline" xml:space="preserve">
+    <value>Dina betalningar visas här när du är uppkopplad.</value>
+  </data>
+  <data name="WalletPaymentWaiting" xml:space="preserve">
+    <value>Väntar på att hämtas</value>
+  </data>
+  <data name="WalletPaymentUnreadable" xml:space="preserve">
+    <value>Den här betalningen kan inte öppnas.</value>
+  </data>
+  <data name="WalletPayWith" xml:space="preserve">
+    <value>Betala med</value>
+  </data>
+  <data name="WalletServicesLoading" xml:space="preserve">
+    <value>Laddar betaltjänster</value>
+  </data>
+  <data name="WalletServicesLoadFailed" xml:space="preserve">
+    <value>Betaltjänsterna kunde inte laddas.</value>
+  </data>
+  <data name="WalletAddMoneyOffline" xml:space="preserve">
+    <value>Anslut till internet för att sätta in pengar via en betaltjänst.</value>
+  </data>
+  <data name="WalletAddMoneyNoServices" xml:space="preserve">
+    <value>Ingen betaltjänst kan sätta in pengar i din plånbok ännu. Du kan fortfarande be någon att betala dig.</value>
+  </data>
+  <data name="WalletServiceUsesContract" xml:space="preserve">
+    <value>Du fyller i och signerar ett köpavtal</value>
+  </data>
+  <data name="WalletAskSomeone" xml:space="preserve">
+    <value>Be någon att betala dig</value>
+  </data>
+  <data name="WalletAskSomeoneHint" xml:space="preserve">
+    <value>Skapa en kod eller länk som någon kan betala</value>
+  </data>
+  <data name="WalletAddMoneyHowItWorks" xml:space="preserve">
+    <value>Betaltjänsten öppnar en sida där du betalar. När det är klart kommer du tillbaka hit och pengarna finns i din plånbok.</value>
+  </data>
+  <data name="WalletAddMoneyWaiting" xml:space="preserve">
+    <value>Slutför betalningen på sidan som öppnades. Den här sidan visar när pengarna finns i din plånbok.</value>
+  </data>
+  <data name="WalletMoneyAdded" xml:space="preserve">
+    <value>{0} har satts in i din plånbok.</value>
+  </data>
+  <data name="WalletAddMoneyFailed" xml:space="preserve">
+    <value>Betalningen gick inte igenom.</value>
+  </data>
+  <data name="WalletDone" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="WalletAmountInvalid" xml:space="preserve">
+    <value>Ange ett belopp, till exempel 12,50.</value>
+  </data>
+  <data name="WalletAmountNotPositive" xml:space="preserve">
+    <value>Ange ett belopp över noll.</value>
+  </data>
+  <data name="WalletAmountTooManyDecimals" xml:space="preserve">
+    <value>Använd högst {0} decimaler.</value>
+  </data>
+  <data name="WalletAmountTooMuch" xml:space="preserve">
+    <value>Det är mer än du har tillgängligt.</value>
+  </data>
+  <data name="WalletAvailable" xml:space="preserve">
+    <value>Tillgängligt</value>
+  </data>
+  <data name="WalletPayOutTo" xml:space="preserve">
+    <value>Betala ut till</value>
+  </data>
+  <data name="WalletPayOutPick" xml:space="preserve">
+    <value>Välj vart pengarna ska.</value>
+  </data>
+  <data name="WalletConfirmWithPin" xml:space="preserve">
+    <value>Du bekräftar med din PIN-kod.</value>
+  </data>
+  <data name="WalletCashOutOffline" xml:space="preserve">
+    <value>Anslut till internet för att ta ut pengar.</value>
+  </data>
+  <data name="WalletCashOutNoServices" xml:space="preserve">
+    <value>Ingen betaltjänst kan ta ut pengar från din plånbok ännu.</value>
+  </data>
+  <data name="WalletCashOutWaiting" xml:space="preserve">
+    <value>Betaltjänsten betalar ut pengarna. Den här sidan visar när det är klart.</value>
+  </data>
+  <data name="WalletCashedOut" xml:space="preserve">
+    <value>{0} har betalats ut.</value>
+  </data>
+  <data name="WalletCashOutFailed" xml:space="preserve">
+    <value>Pengarna kunde inte betalas ut. Om de lämnade din plånbok sätts de tillbaka.</value>
+  </data>
+  <data name="WalletMade" xml:space="preserve">
+    <value>Skapad</value>
+  </data>
+  <data name="WalletPendingInfo" xml:space="preserve">
+    <value>Pengarna dras från din plånbok när {0} använder koden. Till dess ligger de kvar i ditt saldo, men du kan inte ta ut dem. Om koden går ut först dras inget.</value>
+  </data>
+  <data name="WalletShowCode" xml:space="preserve">
+    <value>Visa kod</value>
+  </data>
+  <data name="WalletSendAgain" xml:space="preserve">
+    <value>Skicka igen</value>
+  </data>
+  <data name="WalletAcceptTitle" xml:space="preserve">
+    <value>Ta emot den här betalningen?</value>
+  </data>
+  <data name="WalletPaysWithCode" xml:space="preserve">
+    <value>Betalar dig med en kod</value>
+  </data>
+  <data name="WalletCodeMade" xml:space="preserve">
+    <value>Koden skapad</value>
+  </data>
+  <data name="WalletAcceptInfo" xml:space="preserve">
+    <value>När du tar emot flyttas pengarna till din plånbok. Du behöver vara uppkopplad.</value>
+  </data>
+  <data name="WalletCodeExpired" xml:space="preserve">
+    <value>Koden har gått ut och kan inte tas emot.</value>
+  </data>
+  <data name="WalletAcceptOffline" xml:space="preserve">
+    <value>Du behöver vara uppkopplad för att ta emot betalningen.</value>
+  </data>
+  <data name="WalletPaymentAccepted" xml:space="preserve">
+    <value>Pengarna finns i din plånbok.</value>
+  </data>
+  <data name="WalletPaymentNotAccepted" xml:space="preserve">
+    <value>Betalningen kunde inte tas emot.</value>
+  </data>
+  <data name="WalletPaymentNotSent" xml:space="preserve">
+    <value>Betalningen kunde inte skickas.</value>
+  </data>
+  <data name="WalletBalanceAfter" xml:space="preserve">
+    <value>Saldo efteråt</value>
+  </data>
+  <data name="WalletCopyTransaction" xml:space="preserve">
+    <value>Kopiera transaktionsnummer</value>
+  </data>
+  <data name="WalletOpenChat" xml:space="preserve">
+    <value>Öppna chatt med {0}</value>
+  </data>
+  <data name="WalletPaid" xml:space="preserve">
+    <value>Betald</value>
+  </data>
+  <data name="WalletPaidSummary" xml:space="preserve">
+    <value>{0} till {1}</value>
+  </data>
+  <data name="WalletReservedAmount" xml:space="preserve">
+    <value>Reserverat: {0}</value>
+  </data>
+  <data name="WalletWaitingAmount" xml:space="preserve">
+    <value>Väntar på att hämtas: {0}</value>
+  </data>
+  <data name="WalletBalanceLoading" xml:space="preserve">
+    <value>Laddar saldo</value>
+  </data>
+  <data name="WalletBalanceOffline" xml:space="preserve">
+    <value>Ditt saldo visas när du är uppkopplad.</value>
+  </data>
+  <data name="WalletBalanceLoadFailed" xml:space="preserve">
+    <value>Ditt saldo kunde inte laddas.</value>
+  </data>
+  <data name="WalletNeedsId" xml:space="preserve">
+    <value>Betaltjänster kräver ett godkänt ID.</value>
+  </data>
+  <data name="WalletIdNeedsCountry" xml:space="preserve">
+    <value>Betaltjänster kräver ett land i ditt ID.</value>
+  </data>
+  <data name="WalletAccountDisabled" xml:space="preserve">
+    <value>Ditt konto har stängts av, så betaltjänster kan inte användas.</value>
+  </data>
+  <data name="WalletCodeAlreadyUsed" xml:space="preserve">
+    <value>Koden har redan använts.</value>
+  </data>
+  <data name="WalletNotEnoughMoney" xml:space="preserve">
+    <value>Det finns inte tillräckligt med pengar i plånboken som betalar.</value>
+  </data>
+  <data name="WalletPaymentCancelled" xml:space="preserve">
+    <value>Betalningen avbröts.</value>
+  </data>
+  <data name="WalletPendingExpiredInfo" xml:space="preserve">
+    <value>Koden gick ut innan den hämtades. Inget drogs från din plånbok.</value>
+  </data>
+  <data name="WalletSendAgainOffline" xml:space="preserve">
+    <value>Du behöver vara uppkopplad för att skicka igen.</value>
+  </data>
 </root>

@@ -1,56 +1,137 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Wallet.AccountEvent.AccountEventPage"
-							 x:DataType="viewmodel:AccountEventViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.AccountEvent">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.AccountEvent.AccountEventPage"
+					  x:DataType="viewmodel:AccountEventViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.AccountEvent"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletPayment}">
 
-		<controls:Background/>
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<ScrollView>
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource MediumSpacing}">
-				<controls:ImageButton HorizontalOptions="Start" Command="{Binding GoBackCommand}"
-											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonWalletPaymentBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize Payment}" />
 
-				<Label Text="{l:Localize AccountEvent}" Style="{DynamicResource PageTitleLabel}"/>
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<Label Text="{l:Localize AccountEventDescription}" VerticalOptions="Start"/>
-						<!-- Note -->
-						<Label Text="{l:Localize RemoteParty}" Style="{DynamicResource SectionTitleLabel}"/>
-						<controls:CompositeEntry EntryData="{Binding Path=FriendlyName}" IsReadOnly="True"
-																 Style="{DynamicResource RegularCompositeEntry}"/>
-						<Label Text="{l:Localize Timestamp}" Style="{DynamicResource SectionTitleLabel}"/>
-						<controls:CompositeEntry EntryData="{Binding Path=TimestampStr}" IsReadOnly="True"
-																 Style="{DynamicResource RegularCompositeEntry}"/>
-						<Label Text="{l:Localize Change}" Style="{DynamicResource SectionTitleLabel}"/>
-						<controls:CompositeEntry EntryData="{Binding Path=ChangeAndCurrency}" IsReadOnly="True" TextColor="{Binding Path=Change, Converter={converters:AmountToColor}}"
-																 Style="{DynamicResource RegularCompositeEntry}"/>
-						<Label Text="{l:Localize Balance}" Style="{DynamicResource SectionTitleLabel}"/>
-						<controls:CompositeEntry EntryData="{Binding Path=BalanceAndCurrency}" IsReadOnly="True"
-																 Style="{DynamicResource RegularCompositeEntry}"/>
-						<Label Text="{l:Localize Reserved}" IsVisible="{Binding Reserved, Converter={converters:GreaterThanZero}}" Style="{DynamicResource SectionTitleLabel}"/>
-						<controls:CompositeEntry EntryData="{Binding Path=ReservedAndCurrency}" IsReadOnly="True"
-																 IsVisible="{Binding Reserved, Converter={converters:GreaterThanZero}}"
-																 Style="{DynamicResource RegularCompositeEntry}"/>
-						<Label Text="{l:Localize Message}" IsVisible="{Binding Path=HasMessage}" Style="{DynamicResource SectionTitleLabel}"/>
-						<controls:CompositeEntry EntryData="{Binding Path=Message}" IsReadOnly="True" IsVisible="{Binding Path=HasMessage}"
-																 Style="{DynamicResource RegularCompositeEntry}"/>
-						<controls:TextButton LabelData="{l:Localize OpenMessageLink}" Command="{Binding OpenMessageLinkCommand}"
-													IsVisible="{Binding MessageIsUri}" Style="{DynamicResource FilledTextButton}"/>
-						<Label Text="{l:Localize TransactionId}"/>
-						<controls:CompositeEntry EntryData="{Binding Path=Id}" IsReadOnly="True" Style="{DynamicResource RegularCompositeEntry}"/>
+				<!-- The amount with its sign, who it was from or to, and when -->
+				<Border Padding="20"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout Spacing="8">
+						<kit:Avatar HorizontalOptions="Start"
+									Icon="{Binding Icon}"
+									IsTile="True"
+									Size="Small"
+									Tint="{Binding Tint}" />
+						<Label AutomationId="{x:Static automation:AutomationIds.LabelWalletPaymentAmount}"
+							   FontFamily="SpaceGroteskBold"
+							   FontSize="{StaticResource FontSize8xl}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding AmountText}"
+							   TextColor="{DynamicResource ContentPrimaryWL}"
+							   SemanticProperties.HeadingLevel="Level2" />
+						<Label AutomationId="{x:Static automation:AutomationIds.LabelWalletPaymentParty}"
+							   LineBreakMode="WordWrap">
+							<Label.FormattedText>
+								<FormattedString>
+									<Span FontFamily="HaasGroteskRegular"
+										  FontSize="{StaticResource FontSizeMd}"
+										  Text="{Binding PartyLabel}"
+										  TextColor="{DynamicResource ContentPrimaryWL}" />
+									<Span FontFamily="HaasGroteskRegular"
+										  FontSize="{StaticResource FontSizeMd}"
+										  Text=" " />
+									<Span FontFamily="HaasGroteskBold"
+										  FontSize="{StaticResource FontSizeMd}"
+										  Text="{Binding PartyName}"
+										  TextColor="{DynamicResource ContentPrimaryWL}" />
+								</FormattedString>
+							</Label.FormattedText>
+						</Label>
+						<Label FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeSm}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding WhenText}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
 					</VerticalStackLayout>
 				</Border>
+
+				<!-- The message, the balance after the payment, what the server reserves, and the transaction number -->
+				<Border Padding="16,0"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout>
+						<kit:DetailRow IsVisible="{Binding HasMessage}"
+									   ShowsDivider="False"
+									   Title="{l:Localize Message}"
+									   Value="{Binding Message}" />
+						<kit:DetailRow ShowsDivider="{Binding HasMessage}"
+									   Title="{l:Localize WalletBalanceAfter}"
+									   Value="{Binding BalanceAfterText}" />
+						<kit:DetailRow IsVisible="{Binding HasReserved}"
+									   Title="{l:Localize ReservedNoColon}"
+									   Value="{Binding ReservedText}" />
+						<kit:DetailRow Title="{l:Localize Transaction}"
+									   Value="{Binding ShortTransactionId}"
+									   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletPaymentTransaction}">
+							<kit:DetailRow.TrailingContent>
+								<controls:TemplatedButton VerticalOptions="Center"
+														  MinimumHeightRequest="48"
+														  MinimumWidthRequest="48"
+														  Command="{Binding CopyTransactionIdCommand}"
+														  AutomationId="{x:Static automation:AutomationIds.ButtonWalletPaymentCopy}"
+														  SemanticProperties.Description="{l:Localize WalletCopyTransaction}">
+									<Path Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Copy}"
+										  Stroke="{DynamicResource ContentAccessWL}"
+										  kit:LineIcon.Size="20" />
+								</controls:TemplatedButton>
+							</kit:DetailRow.TrailingContent>
+						</kit:DetailRow>
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- The message's link, and the chat with the other party when they are a contact -->
+				<kit:ListRow IsVisible="{Binding MessageIsUri}"
+							 Command="{Binding OpenMessageLinkCommand}"
+							 Accessory="Chevron"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonWalletPaymentLink}"
+							 CardPosition="Only"
+							 Title="{l:Localize OpenMessageLink}" />
+
+				<kit:ListRow IsVisible="{Binding CanOpenChat}"
+							 Command="{Binding OpenChatCommand}"
+							 Accessory="Chevron"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonWalletPaymentChat}"
+							 CardPosition="Only"
+							 Title="{Binding OpenChatText}">
+					<kit:ListRow.Leading>
+						<kit:Avatar Icon="{x:Static kit:KitIcons.Chats}"
+									IsTile="True"
+									Size="Small"
+									Tint="Purple" />
+					</kit:ListRow.Leading>
+				</kit:ListRow>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

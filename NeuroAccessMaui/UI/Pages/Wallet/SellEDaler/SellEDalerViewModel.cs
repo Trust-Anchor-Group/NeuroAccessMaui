@@ -1,125 +1,643 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.UI;
-using NeuroAccessMaui.UI.Pages.Main.Calculator;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
-using Waher.Content;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EDaler;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.Wallet;
+using NeuroAccessMaui.UI.Pages.Contracts;
+using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
+using NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders;
+using NeuroFeatures.EventArguments;
+using Waher.Persistence;
+using IServiceProvider = Waher.Networking.XMPP.Contracts.IServiceProvider;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 {
 	/// <summary>
-	/// The view model to bind to for selling eDaler.
+	/// View model of Cash out: the user enters an amount and a payment service pays it out of the wallet.
 	/// </summary>
+	/// <remarks>
+	/// The server offers the payment services that can cash out the wallet's currency, for an approved ID with a country.
+	/// A service without a sales contract pays out on its own, and may open its own page to ask where the money goes. The
+	/// server takes the money out of the wallet first, and puts it back if the payout fails. A service with a sales
+	/// contract opens the contract, filled in with the amount. The amount can be at most what is available: the balance
+	/// less the payment codes the user made that wait to be picked up, since the server still counts their money in the
+	/// balance. The server tells the app no fees, limits or payout times.
+	/// </remarks>
 	public partial class SellEDalerViewModel : XmppViewModel
 	{
-		private readonly TaskCompletionSource<decimal?>? result;
-		private bool sellButtonPressed = false;
+		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
+		private Balance? balance;
+		private decimal pendingAmount;
+		private string? pendingCurrency;
+		private bool isLoading;
+		private bool hasLoaded;
+		private bool hasFailed;
 
 		/// <summary>
-		/// Creates an instance of the <see cref="SellEDalerViewModel"/> class.
+		/// Creates the view model of Cash out.
 		/// </summary>
-		/// <param name="Args">Navigation arguments</param>
-		public SellEDalerViewModel(SellEDalerNavigationArgs? Args)
+		/// <param name="Args">The wallet's balance, if known.</param>
+		public SellEDalerViewModel(EDalerBalanceNavigationArgs? Args)
 			: base()
 		{
-			this.Currency = Args?.Currency;
-			this.result = Args?.Result;
-
-			this.Amount = 0;
-			this.AmountText = string.Empty;
-			this.AmountOk = false;
-		}
-
-		/// <inheritdoc/>
-		public override async Task OnDisposeAsync()
-		{
-			this.result?.TrySetResult(this.sellButtonPressed ? this.Amount : null);
-
-			await base.OnDisposeAsync();
+			this.balance = Args?.Balance ?? ServiceRef.XmppService.CurrentEDalerBalance;
 		}
 
 		#region Properties
 
 		/// <summary>
-		/// Amount of eDaler to process
+		/// The amount as the user typed it.
 		/// </summary>
 		[ObservableProperty]
-		private decimal amount;
-
-		/// <summary>
-		/// If <see cref="Amount"/> is OK.
-		/// </summary>
-		[ObservableProperty]
-		private bool amountOk;
-
-		/// <summary>
-		/// <see cref="Amount"/> as text.
-		/// </summary>
-		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(AmountProblemText))]
+		[NotifyPropertyChangedFor(nameof(HasAmountProblem))]
+		[NotifyPropertyChangedFor(nameof(CashOutText))]
+		[NotifyCanExecuteChangedFor(nameof(CashOutCommand))]
 		private string? amountText;
 
-		protected override void OnPropertyChanged(PropertyChangedEventArgs e)
-		{
-			base.OnPropertyChanged(e);
-
-			switch (e.PropertyName)
-			{
-				case nameof(this.AmountText):
-					if (CommonTypes.TryParse(this.AmountText, out decimal d) && d > 0)
-					{
-						this.Amount = d;
-						this.AmountOk = true;
-					}
-					else
-					{
-						this.AmountOk = false;
-					}
-					break;
-			}
-		}
-
 		/// <summary>
-		/// Currency of <see cref="Amount"/>.
+		/// The payment service that pays out the money.
 		/// </summary>
 		[ObservableProperty]
-		private string? currency;
+		[NotifyPropertyChangedFor(nameof(SelectedServiceName))]
+		[NotifyPropertyChangedFor(nameof(SelectedServiceIcon))]
+		[NotifyCanExecuteChangedFor(nameof(CashOutCommand))]
+		private PaymentServiceItem? selectedService;
+
+		/// <summary>
+		/// Where cashing out has come.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsEntering))]
+		[NotifyPropertyChangedFor(nameof(IsWaiting))]
+		[NotifyPropertyChangedFor(nameof(IsDone))]
+		[NotifyPropertyChangedFor(nameof(IsFailed))]
+		[NotifyPropertyChangedFor(nameof(ShowsCashOutButton))]
+		[NotifyCanExecuteChangedFor(nameof(CashOutCommand))]
+		private TransferStep step = TransferStep.Entering;
+
+		/// <summary>
+		/// What was paid out, once the payout went through.
+		/// </summary>
+		[ObservableProperty]
+		private string? doneText;
+
+		/// <summary>
+		/// Why the money couldn't be paid out.
+		/// </summary>
+		[ObservableProperty]
+		private string? failedText;
+
+		/// <summary>
+		/// Why payment services can't be used, when the user's ID or account is the reason, or null.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsAccessProblem))]
+		[NotifyPropertyChangedFor(nameof(ShowsGetId))]
+		[NotifyPropertyChangedFor(nameof(GetIdText))]
+		[NotifyPropertyChangedFor(nameof(ShowsFailed))]
+		[NotifyPropertyChangedFor(nameof(ShowsCashOutButton))]
+		[NotifyCanExecuteChangedFor(nameof(CashOutCommand))]
+		private string? accessProblemText;
+
+		/// <summary>
+		/// If getting an ID solves the access problem.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsGetId))]
+		[NotifyPropertyChangedFor(nameof(GetIdText))]
+		private bool accessProblemNeedsId;
+
+		/// <summary>
+		/// The payment services that can cash out the wallet.
+		/// </summary>
+		public ObservableCollection<PaymentServiceItem> Services { get; } = [];
+
+		/// <summary>
+		/// The wallet's currency.
+		/// </summary>
+		public string Currency => this.balance?.Currency ?? string.Empty;
+
+		/// <summary>
+		/// The amount that can be cashed out: the balance less the payment codes waiting to be picked up.
+		/// </summary>
+		public decimal Available => WalletBalances.Available(this.balance?.Amount ?? 0, this.balance?.Currency, this.pendingAmount,
+			this.pendingCurrency);
+
+		/// <summary>
+		/// The amount that can be cashed out, with its currency.
+		/// </summary>
+		public string AvailableText => AmountFormat.FormatWithCurrency(this.Available, this.Currency, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// If the server reserves money for the wallet.
+		/// </summary>
+		public bool HasReserved => (this.balance?.Reserved ?? 0) > 0;
+
+		/// <summary>
+		/// The amount the server reserves, with its currency.
+		/// </summary>
+		public string ReservedText => AmountFormat.FormatWithCurrency(this.balance?.Reserved ?? 0, this.Currency, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// If payment codes the user made wait to be picked up.
+		/// </summary>
+		public bool HasPending => this.pendingAmount > 0;
+
+		/// <summary>
+		/// The total of the payment codes waiting to be picked up, with its currency.
+		/// </summary>
+		public string PendingText => AmountFormat.FormatWithCurrency(this.pendingAmount,
+			string.IsNullOrEmpty(this.pendingCurrency) ? this.Currency : this.pendingCurrency, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// The number of decimals the amount may have: as many as the balance and the codes have, and at least two.
+		/// </summary>
+		public int MaxDecimals => AmountEntry.DecimalsFor(this.balance?.Amount ?? 0, this.pendingAmount);
+
+		/// <summary>
+		/// A zero amount, written as amounts are, shown in the empty amount field.
+		/// </summary>
+		public string AmountPlaceholder => AmountFormat.Format(0, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// The amount, and what it is like. It may be at most what is available.
+		/// </summary>
+		public AmountCheck AmountCheck => AmountEntry.Check(this.AmountText, this.Available, this.MaxDecimals);
+
+		/// <summary>
+		/// What is wrong with the amount, or null.
+		/// </summary>
+		public string? AmountProblemText => WalletTexts.AmountProblem(this.AmountCheck.Status, this.MaxDecimals);
+
+		/// <summary>
+		/// If something is wrong with the amount.
+		/// </summary>
+		public bool HasAmountProblem => this.AmountCheck.HasProblem;
+
+		/// <summary>
+		/// The text of the main button, with the amount once it is valid.
+		/// </summary>
+		public string CashOutText => this.AmountCheck.IsValid
+			? ServiceRef.Localizer[nameof(AppResources.WalletCashOutAmount),
+				AmountFormat.FormatWithCurrency(this.AmountCheck.Amount, this.Currency, CultureInfo.CurrentCulture)].Value
+			: ServiceRef.Localizer[nameof(AppResources.WalletCashOut)].Value;
+
+		/// <summary>
+		/// The name of the picked payment service.
+		/// </summary>
+		public string SelectedServiceName => this.SelectedService?.Name ?? string.Empty;
+
+		/// <summary>
+		/// The picked payment service's icon, or null when it has none. The bank icon is shown then.
+		/// </summary>
+		public ImageSource? SelectedServiceIcon => this.SelectedService?.IconSource;
+
+		/// <summary>
+		/// If there are other payment services to pick.
+		/// </summary>
+		public bool CanChangeService => this.Services.Count > 1;
+
+		/// <summary>
+		/// If the user enters the amount.
+		/// </summary>
+		public bool IsEntering => this.Step == TransferStep.Entering;
+
+		/// <summary>
+		/// If the payment service is paying out the money.
+		/// </summary>
+		public bool IsWaiting => this.Step == TransferStep.Waiting;
+
+		/// <summary>
+		/// If the money was paid out.
+		/// </summary>
+		public bool IsDone => this.Step == TransferStep.Done;
+
+		/// <summary>
+		/// If the money couldn't be paid out.
+		/// </summary>
+		public bool IsFailed => this.Step == TransferStep.Failed;
+
+		/// <summary>
+		/// If the page shows that payment services can't be used, because of the user's ID or account.
+		/// </summary>
+		public bool ShowsAccessProblem => this.AccessProblemText is not null;
+
+		/// <summary>
+		/// If the page offers to get an ID.
+		/// </summary>
+		public bool ShowsGetId => this.ShowsAccessProblem && this.AccessProblemNeedsId;
+
+		/// <summary>
+		/// The text of the action that opens where the user gets an ID, or null when an ID doesn't help.
+		/// </summary>
+		public string? GetIdText => this.ShowsGetId ? ServiceRef.Localizer[nameof(AppResources.ScanGetId)].Value : null;
+
+		/// <summary>
+		/// If the main button is shown: while entering the amount, with a payment service to pay out with.
+		/// </summary>
+		public bool ShowsCashOutButton => this.IsEntering && this.ShowsServices && !this.ShowsAccessProblem;
+
+		/// <summary>
+		/// If the money can be cashed out: a valid amount and a payment service, while connected.
+		/// </summary>
+		public bool CanCashOut => this.Step == TransferStep.Entering && this.IsConnected && this.AmountCheck.IsValid &&
+			this.SelectedService is not null && !this.ShowsAccessProblem;
+
+		/// <summary>
+		/// What the list of payment services shows.
+		/// </summary>
+		public WalletLoadState ServicesState => WalletLoadStates.Evaluate(this.isLoading, this.hasLoaded, this.hasFailed, this.IsConnected,
+			this.Services.Count);
+
+		/// <summary>
+		/// If the page shows that the payment services are loading.
+		/// </summary>
+		public bool ShowsLoading => this.ServicesState == WalletLoadState.Loading;
+
+		/// <summary>
+		/// If the page shows the amount and the payment service.
+		/// </summary>
+		public bool ShowsServices => this.ServicesState == WalletLoadState.Loaded;
+
+		/// <summary>
+		/// If the page shows that no payment service can cash out the wallet.
+		/// </summary>
+		public bool ShowsEmpty => this.ServicesState == WalletLoadState.Empty;
+
+		/// <summary>
+		/// If the page shows that the payment services couldn't be loaded.
+		/// </summary>
+		public bool ShowsFailed => this.ServicesState == WalletLoadState.Failed && !this.ShowsAccessProblem;
+
+		/// <summary>
+		/// If the page shows that the phone is offline.
+		/// </summary>
+		public bool ShowsOffline => this.ServicesState == WalletLoadState.Offline;
 
 		#endregion
 
+		/// <inheritdoc/>
+		public override async Task OnInitializeAsync()
+		{
+			await base.OnInitializeAsync();
+			this.Load();
+		}
+
+		/// <inheritdoc/>
+		protected override void OnPropertyChanged(PropertyChangedEventArgs Args)
+		{
+			base.OnPropertyChanged(Args);
+
+			if (Args.PropertyName == nameof(this.IsConnected))
+			{
+				this.NotifyState();
+				this.CashOutCommand.NotifyCanExecuteChanged();
+
+				if (this.IsConnected && this.hasFailed && !this.isLoading)
+					this.Load();
+			}
+		}
+
+		#region Commands
+
 		/// <summary>
-		/// Opens the calculator for calculating the value of a numerical property.
+		/// Cashes out the amount, after the user confirms it's them, and waits for the payment service to report.
 		/// </summary>
-		/// <param name="Parameter">Property to calculate</param>
+		[RelayCommand(AllowConcurrentExecutions = false, CanExecute = nameof(CanCashOut))]
+		private async Task CashOutAsync()
+		{
+			PaymentServiceItem? Service = this.SelectedService;
+			AmountCheck Check = this.AmountCheck;
+
+			if (Service?.Provider is not ISellEDalerServiceProvider Provider || !Check.IsValid)
+				return;
+
+			PaymentTransaction Transaction;
+
+			try
+			{
+				// The user confirms a sales contract when signing it.
+				if (Service.UsesContract)
+				{
+					await this.SellWithContractAsync(Provider, Check.Amount);
+					return;
+				}
+
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SendPayment, true))
+					return;
+
+				this.Step = TransferStep.Waiting;
+
+				// The payment service only accepts currency codes in capitals.
+				Transaction = await ServiceRef.XmppService.InitiateSellEDaler(Provider.Id, Provider.Type, Check.Amount,
+					this.Currency.ToUpperInvariant());
+			}
+			catch (Exception Ex)
+			{
+				await this.ShowRequestFailedAsync(Ex);
+				return;
+			}
+
+			try
+			{
+				decimal? Paid = await Transaction.Wait();
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					this.DoneText = ServiceRef.Localizer[nameof(AppResources.WalletCashedOut),
+						AmountFormat.FormatWithCurrency(Paid ?? Check.Amount, this.Currency, CultureInfo.CurrentCulture)].Value;
+					this.Step = TransferStep.Done;
+				});
+			}
+			catch (Exception Ex)
+			{
+				// The payment service's own reason, such as too little money.
+				ServiceRef.LogService.LogException(Ex);
+				await this.ShowFailedAsync(WalletTexts.Problem(WalletTexts.ProblemOf(Ex)));
+			}
+		}
+
+		/// <summary>
+		/// Lets the user pick another payment service to pay out with.
+		/// </summary>
 		[RelayCommand]
-		public async Task OpenCalculator(object Parameter)
+		private async Task ChangeServiceAsync()
 		{
 			try
 			{
-				switch (Parameter?.ToString())
-				{
-					case "AmountText":
-						CalculatorNavigationArgs Args = new(this, nameof(this.AmountText));
+				IServiceProvider[] Providers = [.. this.Services.Select(Row => Row.Provider)];
+				ServiceProvidersNavigationArgs Args = new(Providers, ServiceRef.Localizer[nameof(AppResources.WalletPayOutTo)].Value,
+					ServiceRef.Localizer[nameof(AppResources.WalletPayOutPick)].Value);
 
-						await ServiceRef.NavigationService.GoToAsync(nameof(CalculatorPage), Args, BackMethod.Pop);
-						break;
-				}
+				await ServiceRef.NavigationService.GoToAsync(nameof(ServiceProvidersPage), Args, BackMethod.Pop);
+
+				if (Args.ServiceProvider is null)
+					return;
+
+				IServiceProvider? Picked = await Args.ServiceProvider.Task;
+				PaymentServiceItem? PickedRow = this.Services.FirstOrDefault(Row => ReferenceEquals(Row.Provider, Picked));
+
+				if (PickedRow is not null)
+					this.SelectedService = PickedRow;
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
 			}
 		}
 
 		/// <summary>
-		/// The command to bind to for selling eDaler.
+		/// Loads the payment services again, after it failed.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(AmountOk))]
-		private async Task Sell()
+		[RelayCommand]
+		private void Reload()
 		{
-			this.sellButtonPressed = true;
-			await this.GoBack();
+			this.Load();
 		}
 
+		/// <summary>
+		/// Opens where the user gets, renews or follows their ID, when payment services need one.
+		/// </summary>
+		[RelayCommand]
+		private async Task GetIdAsync()
+		{
+			try
+			{
+				await ServiceRef.IdentityApplicationGateService.OpenIdApplicationAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Lets the user change the amount and try again, after the payout failed.
+		/// </summary>
+		[RelayCommand]
+		private void TryAgain()
+		{
+			this.Step = TransferStep.Entering;
+		}
+
+		/// <summary>
+		/// Goes back to the wallet, after the money was paid out.
+		/// </summary>
+		[RelayCommand]
+		private async Task DoneAsync()
+		{
+			try
+			{
+				await ServiceRef.NavigationService.PopToRootAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		#endregion
+
+		#region Loading
+
+		/// <summary>
+		/// Opens a payment service's sales contract, filled in with the wallet's currency and the amount, and offers the
+		/// service's options when the contract page can show them. The money is paid out when the signed contract is
+		/// carried out.
+		/// </summary>
+		/// <param name="Provider">The payment service.</param>
+		/// <param name="Amount">The amount to cash out.</param>
+		private async Task SellWithContractAsync(ISellEDalerServiceProvider Provider, decimal Amount)
+		{
+			CreationAttributesEventArgs Attributes = await ServiceRef.XmppService.GetNeuroFeatureCreationAttributes();
+			Dictionary<CaseInsensitiveString, object> Parameters = new()
+			{
+				{ "Visibility", "CreatorAndParts" },
+				{ "Role", "Seller" },
+				{ "Currency", this.balance?.Currency ?? Attributes.Currency },
+				{ "Amount", Amount },
+				{ "TrustProvider", Attributes.TrustProviderId }
+			};
+
+			await ServiceRef.ContractOrchestratorService.OpenContract(Provider.SellEDalerTemplateContractId,
+				ServiceRef.Localizer[nameof(AppResources.WalletCashOut)].Value, Parameters);
+
+			OptionsTransaction OptionsTransaction = await ServiceRef.XmppService.InitiateSellEDalerGetOptions(Provider.Id, Provider.Type);
+			IDictionary<CaseInsensitiveString, object>[] Options = await OptionsTransaction.Wait();
+
+			if (ServiceRef.NavigationService.CurrentPage is IContractOptionsPage ContractOptionsPage)
+				MainThread.BeginInvokeOnMainThread(async () => await ContractOptionsPage.ShowContractOptions(Options));
+		}
+
+		/// <summary>
+		/// Shows why the server turned down a request. A reason about the user's ID or account is shown on the page, with a
+		/// way to get an ID when that helps. Other reasons are shown as the payout that couldn't be made, and an unknown
+		/// reason is also shown as an error message.
+		/// </summary>
+		/// <param name="Ex">The error.</param>
+		private async Task ShowRequestFailedAsync(Exception Ex)
+		{
+			ServiceRef.LogService.LogException(Ex);
+
+			PaymentProblem Problem = WalletTexts.ProblemOf(Ex);
+
+			if (IsAccessProblem(Problem))
+			{
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					this.AccessProblemNeedsId = PaymentProblems.NeedsId(Problem);
+					this.AccessProblemText = WalletTexts.Problem(Problem);
+					this.Step = TransferStep.Entering;
+				});
+				return;
+			}
+
+			string? Reason = WalletTexts.Problem(Problem);
+			await this.ShowFailedAsync(Reason);
+
+			if (Reason is null)
+				await ServiceRef.UiService.DisplayException(Ex);
+		}
+
+		/// <summary>
+		/// Shows that the money couldn't be paid out.
+		/// </summary>
+		/// <param name="Reason">Why, in plain words, or null when it isn't known.</param>
+		private Task ShowFailedAsync(string? Reason)
+		{
+			return MainThread.InvokeOnMainThreadAsync(() =>
+			{
+				this.FailedText = Reason ?? ServiceRef.Localizer[nameof(AppResources.WalletCashOutFailed)].Value;
+				this.Step = TransferStep.Failed;
+			});
+		}
+
+		/// <summary>
+		/// If a reason is about the user's ID or account, rather than about one request.
+		/// </summary>
+		/// <param name="Problem">The reason.</param>
+		/// <returns>True for a missing ID, an ID without a country, or a disabled account.</returns>
+		private static bool IsAccessProblem(PaymentProblem Problem)
+		{
+			return Problem is PaymentProblem.NoApprovedId or PaymentProblem.IdLacksCountry or PaymentProblem.AccountDisabled;
+		}
+
+		/// <summary>
+		/// Loads the balance, the payment codes waiting to be picked up, and the payment services.
+		/// </summary>
+		private void Load()
+		{
+			this.isLoading = true;
+			this.NotifyState();
+
+			_ = this.LoadAsync();
+		}
+
+		/// <summary>
+		/// Loads the balance, the payment codes and the payment services from the server, shows them, and picks the first
+		/// service.
+		/// </summary>
+		private async Task LoadAsync()
+		{
+			try
+			{
+				if (!await ServiceRef.XmppService.WaitForConnectedState(Constants.Timeouts.XmppConnect))
+					throw new TimeoutException();
+
+				Balance Balance = await ServiceRef.XmppService.GetEDalerBalance();
+				(decimal PendingAmount, string PendingCurrency, EDaler.PendingPayment[] _) = await ServiceRef.XmppService.GetPendingEDalerPayments();
+				ISellEDalerServiceProvider[] Providers = await ServiceRef.XmppService.GetServiceProvidersForSellingEDalerAsync();
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					this.balance = Balance;
+					this.pendingAmount = PendingAmount;
+					this.pendingCurrency = PendingCurrency;
+					this.AccessProblemText = null;
+					this.Services.Clear();
+
+					foreach (ISellEDalerServiceProvider Provider in Providers)
+						this.Services.Add(new PaymentServiceItem(Provider, Provider.SellEDalerTemplateContractId));
+
+					this.SelectedService = this.Services.FirstOrDefault();
+					this.isLoading = false;
+					this.hasLoaded = true;
+					this.hasFailed = false;
+
+					this.NotifyAmounts();
+					this.NotifyState();
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+
+				// The user's ID or account is shown as its own state, and an unknown reason as an error message. A timeout
+				// while offline shows as offline.
+				PaymentProblem Problem = WalletTexts.ProblemOf(Ex);
+				bool AccessProblem = IsAccessProblem(Problem);
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					if (AccessProblem)
+					{
+						this.AccessProblemNeedsId = PaymentProblems.NeedsId(Problem);
+						this.AccessProblemText = WalletTexts.Problem(Problem);
+					}
+
+					this.isLoading = false;
+					this.hasFailed = true;
+					this.NotifyState();
+				});
+
+				if (!AccessProblem && Ex is not TimeoutException)
+					await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Tells the page that the amounts and the amount check may have changed.
+		/// </summary>
+		private void NotifyAmounts()
+		{
+			this.OnPropertyChanged(nameof(this.Currency));
+			this.OnPropertyChanged(nameof(this.Available));
+			this.OnPropertyChanged(nameof(this.AvailableText));
+			this.OnPropertyChanged(nameof(this.HasReserved));
+			this.OnPropertyChanged(nameof(this.ReservedText));
+			this.OnPropertyChanged(nameof(this.HasPending));
+			this.OnPropertyChanged(nameof(this.PendingText));
+			this.OnPropertyChanged(nameof(this.CanChangeService));
+			this.OnPropertyChanged(nameof(this.AmountProblemText));
+			this.OnPropertyChanged(nameof(this.HasAmountProblem));
+			this.OnPropertyChanged(nameof(this.CashOutText));
+			this.CashOutCommand.NotifyCanExecuteChanged();
+		}
+
+		/// <summary>
+		/// Tells the page that the state of the list of payment services may have changed.
+		/// </summary>
+		private void NotifyState()
+		{
+			this.OnPropertyChanged(nameof(this.ServicesState));
+			this.OnPropertyChanged(nameof(this.ShowsLoading));
+			this.OnPropertyChanged(nameof(this.ShowsServices));
+			this.OnPropertyChanged(nameof(this.ShowsEmpty));
+			this.OnPropertyChanged(nameof(this.ShowsFailed));
+			this.OnPropertyChanged(nameof(this.ShowsOffline));
+			this.OnPropertyChanged(nameof(this.ShowsCashOutButton));
+		}
+
+		#endregion
 	}
 }

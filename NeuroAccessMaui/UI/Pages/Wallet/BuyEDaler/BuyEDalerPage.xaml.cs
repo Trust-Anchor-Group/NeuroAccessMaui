@@ -3,13 +3,13 @@
 namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 {
 	/// <summary>
-	/// A page that allows the user to buy eDaler.
+	/// The amount page of Add money: the user enters how much to add with the payment service picked on Add money.
 	/// </summary>
 	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class BuyEDalerPage
 	{
 		/// <summary>
-		/// Creates a new instance of the <see cref="BuyEDalerPage"/> class.
+		/// Creates the amount page, with the payment service from the navigation arguments.
 		/// </summary>
 		public BuyEDalerPage()
 		{

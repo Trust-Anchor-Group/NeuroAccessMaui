@@ -1,173 +1,241 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.UI.Converters;
+using Microsoft.Maui.Controls.Shapes;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Controls.Kit;
+using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
+using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.AccountEvent
 {
 	/// <summary>
-	/// The view model to bind to for when displaying the contents of an account event.
+	/// View model of the page of one payment that came in or went out: the amount, the other party, when, the message, the
+	/// balance after it, and the transaction number.
 	/// </summary>
 	public partial class AccountEventViewModel : XmppViewModel
 	{
 		/// <summary>
-		/// Creates an instance of the <see cref="AccountEventViewModel"/> class.
+		/// How many characters of the transaction number are shown at each end.
 		/// </summary>
-		/// <param name="Args">Navigation arguments</param>
+		private const int shortIdEnds = 4;
+
+		private readonly AccountEventItem? accountEvent;
+		private ContactInfo? contact;
+
+		/// <summary>
+		/// Creates the view model of the payment page.
+		/// </summary>
+		/// <param name="Args">The payment.</param>
 		public AccountEventViewModel(AccountEventNavigationArgs? Args)
 			: base()
 		{
-			if (Args is not null)
-			{
-				this.Remote = Args.Event?.Remote;
-				this.FriendlyName = Args.Event?.FriendlyName;
-				this.Timestamp = Args.Event?.Timestamp;
-				this.TimestampStr = Args.Event?.TimestampStr;
-				this.Change = Args.Event?.Change;
-				this.Balance = Args.Event?.Balance;
-				this.Reserved = Args.Event?.Reserved;
-				this.Message = Args.Event?.Message;
-				this.HasMessage = Args.Event?.HasMessage ?? false;
-				this.MessageIsUri = this.HasMessage && Uri.TryCreate(this.Message, UriKind.Absolute, out _);
-				this.Id = Args.Event?.TransactionId.ToString();
-				this.Currency = Args.Event?.Currency;
-
-				this.ChangeText = this.Change is null ? string.Empty : MoneyToString.ToString(this.Change.Value);
-				this.ChangeAndCurrency = this.ChangeText + " " + this.Currency;
-
-				this.BalanceText = this.Balance is null ? string.Empty : MoneyToString.ToString(this.Balance.Value);
-				this.BalanceAndCurrency = this.BalanceText + " " + this.Currency;
-
-				this.ReservedText = this.Reserved is null ? string.Empty : MoneyToString.ToString(this.Reserved.Value);
-				this.ReservedAndCurrency = this.ReservedText + " " + this.Currency;
-			}
+			this.accountEvent = Args?.Event;
+			this.State = WalletEntryDisplay.ForAccountEvent(this.accountEvent?.Change ?? 0);
+			this.MessageIsUri = this.HasMessage && Uri.TryCreate(this.Message, UriKind.Absolute, out _);
 		}
 
 		#region Properties
 
 		/// <summary>
-		/// Change of eDaler
+		/// If the user can open a chat with the other party, who is one of the user's contacts.
 		/// </summary>
 		[ObservableProperty]
-		private decimal? change;
+		[NotifyPropertyChangedFor(nameof(OpenChatText))]
+		private bool canOpenChat;
 
 		/// <summary>
-		/// <see cref="Change"/> as text.
+		/// If the payment's message is a link.
 		/// </summary>
 		[ObservableProperty]
-		private string? changeText;
-
-		/// <summary>
-		/// <see cref="ChangeText"/> and <see cref="Currency"/>.
-		/// </summary>
-		[ObservableProperty]
-		private string? changeAndCurrency;
-
-		/// <summary>
-		/// Balance of eDaler
-		/// </summary>
-		[ObservableProperty]
-		private decimal? balance;
-
-		/// <summary>
-		/// <see cref="Balance"/> as text.
-		/// </summary>
-		[ObservableProperty]
-		private string? balanceText;
-
-		/// <summary>
-		/// <see cref="BalanceText"/> and <see cref="Currency"/>.
-		/// </summary>
-		[ObservableProperty]
-		private string? balanceAndCurrency;
-
-		/// <summary>
-		/// Reserved of eDaler
-		/// </summary>
-		[ObservableProperty]
-		private decimal? reserved;
-
-		/// <summary>
-		/// <see cref="Reserved"/> as text.
-		/// </summary>
-		[ObservableProperty]
-		private string? reservedText;
-
-		/// <summary>
-		/// <see cref="ReservedText"/> and <see cref="Currency"/>.
-		/// </summary>
-		[ObservableProperty]
-		private string? reservedAndCurrency;
-
-		/// <summary>
-		/// Currency of eDaler to process
-		/// </summary>
-		[ObservableProperty]
-		private string? currency;
-
-		/// <summary>
-		/// When code was created.
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? timestamp;
-
-		/// <summary>
-		/// When code expires
-		/// </summary>
-		[ObservableProperty]
-		private string? timestampStr;
-
-		/// <summary>
-		/// Globally unique identifier of code
-		/// </summary>
-		[ObservableProperty]
-		private string? id;
-
-		/// <summary>
-		/// Remote who eDaler is to be transferred
-		/// </summary>
-		[ObservableProperty]
-		private string? remote;
-
-		/// <summary>
-		/// FriendlyName who eDaler is to be transferred
-		/// </summary>
-		[ObservableProperty]
-		private string? friendlyName;
-
-		/// <summary>
-		/// Message to recipient
-		/// </summary>
-		[ObservableProperty]
-		private string? message;
-
-		/// <summary>
-		/// If a message is defined
-		/// </summary>
-		[ObservableProperty]
-		private bool hasMessage;
-
-		/// <summary>
-		/// If a message is defined
-		/// </summary>
-		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(OpenMessageLinkCommand))]
 		private bool messageIsUri;
 
+		/// <summary>
+		/// If money came in or went out.
+		/// </summary>
+		public WalletEntryState State { get; }
+
+		/// <summary>
+		/// The tint of the icon tile.
+		/// </summary>
+		public Tint Tint => WalletEntryDisplay.TintOf(this.State);
+
+		/// <summary>
+		/// The icon of the icon tile: an arrow in or out.
+		/// </summary>
+		public Geometry Icon => this.State == WalletEntryState.Received ? KitIcons.RequestMoney : KitIcons.SendMoney;
+
+		/// <summary>
+		/// The change of the balance with its sign and currency, such as "-45.00 TST".
+		/// </summary>
+		public string AmountText
+		{
+			get
+			{
+				string Amount = WalletEntryDisplay.SignedAmountOf(this.State, this.accountEvent?.Change ?? 0, CultureInfo.CurrentCulture);
+				string? Currency = this.accountEvent?.Currency;
+
+				return string.IsNullOrEmpty(Currency) ? Amount : Amount + " " + Currency;
+			}
+		}
+
+		/// <summary>
+		/// "From" for money that came in, and "To" for money that went out.
+		/// </summary>
+		public string PartyLabel => this.State == WalletEntryState.Received
+			? ServiceRef.Localizer[nameof(AppResources.From)].Value
+			: ServiceRef.Localizer[nameof(AppResources.To)].Value;
+
+		/// <summary>
+		/// The name of the other party.
+		/// </summary>
+		public string PartyName => this.accountEvent?.FriendlyName ?? string.Empty;
+
+		/// <summary>
+		/// When the payment was made, with the time of day.
+		/// </summary>
+		public string WhenText => this.accountEvent is null ? string.Empty : WalletDateText.WithTime(
+			WalletDateText.ToLocal(this.accountEvent.Timestamp), DateTime.Now, CultureInfo.CurrentCulture,
+			ServiceRef.Localizer[nameof(AppResources.Today)].Value, ServiceRef.Localizer[nameof(AppResources.Yesterday)].Value);
+
+		/// <summary>
+		/// The message sent with the payment, if any.
+		/// </summary>
+		public string? Message => this.accountEvent?.Message;
+
+		/// <summary>
+		/// If a message was sent with the payment.
+		/// </summary>
+		public bool HasMessage => this.accountEvent?.HasMessage ?? false;
+
+		/// <summary>
+		/// The balance after the payment, with its currency.
+		/// </summary>
+		public string BalanceAfterText => AmountFormat.FormatWithCurrency(this.accountEvent?.Balance ?? 0, this.accountEvent?.Currency,
+			CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// If money was reserved after the payment.
+		/// </summary>
+		public bool HasReserved => (this.accountEvent?.Reserved ?? 0) > 0;
+
+		/// <summary>
+		/// The amount reserved after the payment, with its currency.
+		/// </summary>
+		public string ReservedText => AmountFormat.FormatWithCurrency(this.accountEvent?.Reserved ?? 0, this.accountEvent?.Currency,
+			CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// The transaction number.
+		/// </summary>
+		public string TransactionId => this.accountEvent?.TransactionId.ToString() ?? string.Empty;
+
+		/// <summary>
+		/// The transaction number, shortened to its ends.
+		/// </summary>
+		public string ShortTransactionId
+		{
+			get
+			{
+				string Id = this.TransactionId.Replace("-", string.Empty, StringComparison.Ordinal);
+
+				if (Id.Length <= 2 * shortIdEnds)
+					return Id;
+
+				return Id[..shortIdEnds] + "…" + Id[^shortIdEnds..];
+			}
+		}
+
+		/// <summary>
+		/// The text of the row that opens a chat with the other party.
+		/// </summary>
+		public string OpenChatText => ServiceRef.Localizer[nameof(AppResources.WalletOpenChat), this.PartyName].Value;
+
 		#endregion
+
+		/// <inheritdoc/>
+		public override async Task OnInitializeAsync()
+		{
+			await base.OnInitializeAsync();
+
+			try
+			{
+				string? Remote = this.accountEvent?.Remote;
+				if (string.IsNullOrEmpty(Remote))
+					return;
+
+				ContactInfo? Contact = await ContactInfo.FindByBareJid(Remote);
+
+				if (Contact is not null && !string.IsNullOrEmpty(Contact.BareJid?.Value))
+				{
+					this.contact = Contact;
+					this.CanOpenChat = true;
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
 
 		#region Commands
 
 		/// <summary>
-		/// Command executed when user wants to open link in message.
+		/// Opens the link in the payment's message.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(MessageIsUri))]
-		private async Task OpenMessageLink()
+		private async Task OpenMessageLinkAsync()
 		{
 			if (!string.IsNullOrEmpty(this.Message))
 				await App.OpenUrlAsync(this.Message);
 		}
 
+		/// <summary>
+		/// Copies the whole transaction number.
+		/// </summary>
+		[RelayCommand]
+		private async Task CopyTransactionIdAsync()
+		{
+			try
+			{
+				await Clipboard.SetTextAsync(this.TransactionId);
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactCopied)].Value);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens the chat with the other party.
+		/// </summary>
+		[RelayCommand]
+		private async Task OpenChatAsync()
+		{
+			try
+			{
+				ContactInfo? Contact = this.contact;
+				string? Address = Contact?.BareJid?.Value;
+
+				if (Contact is null || string.IsNullOrEmpty(Address))
+					return;
+
+				await ServiceRef.NavigationService.GoToAsync(nameof(ChatPage), new ChatNavigationArgs(Contact), BackMethod.Pop, Address);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
 		#endregion
-
-
 	}
 }
