@@ -182,17 +182,26 @@ public sealed class PinLockoutTrackerTests
 		Assert.AreEqual(new PinAttemptOutlook(false, 5, start.AddHours(1)), await Tracker.DescribeAsync());
 	}
 
-	/// <summary>Without a stored record, the app's earlier count is replayed now and its lock for good is kept.</summary>
+	/// <summary>Without a stored record, as after an update from the version before the record, the old count of wrong PINs,
+	/// whose lock has ended, never starts a new timed lock: 5, 10, 15 or 19 old wrong PINs all start unlocked, with every try
+	/// left. Only a lock for good carries over.</summary>
 	[TestMethod]
-	public async Task Test_09_FirstUse_CarriesOverEarlierState()
+	public async Task Test_09_FirstUse_OnlyLockForGoodCarriesOver()
 	{
 		MockClock Clock = new(start);
 
-		PinLockoutTracker Counted = CreateTracker(new MockPinLockoutStore(), Clock, (5, false));
-		Assert.AreEqual(PinLockoutStatus.Until(start.AddHours(1)), await Counted.GetStatusAsync());
+		foreach (long OldFailures in new long[] { 5, 10, 15, 19 })
+		{
+			PinLockoutTracker Counted = CreateTracker(new MockPinLockoutStore(), Clock, (OldFailures, false));
+			Assert.AreEqual(PinLockoutStatus.NotLocked, await Counted.GetStatusAsync(), OldFailures.ToString(CultureInfo.InvariantCulture));
+			Assert.AreEqual(new PinAttemptOutlook(false, 5, start.AddHours(1)), await Counted.DescribeAsync(), OldFailures.ToString(CultureInfo.InvariantCulture));
+		}
 
 		PinLockoutTracker Blocked = CreateTracker(new MockPinLockoutStore(), Clock, (0, true));
 		Assert.AreEqual(PinLockoutStatus.Forever, await Blocked.GetStatusAsync());
+
+		PinLockoutTracker CountedAndBlocked = CreateTracker(new MockPinLockoutStore(), Clock, (19, true));
+		Assert.AreEqual(PinLockoutStatus.Forever, await CountedAndBlocked.GetStatusAsync());
 	}
 
 	/// <summary>A record that cannot be read counts as locked; nothing is compared, recorded or stored over it.</summary>
@@ -357,6 +366,7 @@ public sealed class PinLockoutTrackerTests
 
 		PinLockoutTracker Before = CreateTracker(Store, Clock);
 		await RecordFailuresAsync(Before, 4);
+		await SaveOverMinutesAsync(Before, Clock, 20);
 		StringAssert.StartsWith(Store.Seal.Note, "sealed:profile-1|");
 
 		Store.Value = null;
@@ -453,7 +463,8 @@ public sealed class PinLockoutTrackerTests
 		string Older = Store.Value!;
 
 		await RecordFailuresAsync(Before, 4);
-		Assert.AreEqual(PinLockoutStatus.Until(start.AddHours(1)), await Before.GetStatusAsync());
+		await SaveOverMinutesAsync(Before, Clock, 20);
+		Assert.IsTrue((await Before.GetStatusAsync()).IsLocked);
 
 		Store.Value = Older;
 
@@ -513,8 +524,92 @@ public sealed class PinLockoutTrackerTests
 		MockPinLockoutStore Updated = new();
 		Updated.Seal.ProfileId = "profile-1";
 		PinLockoutTracker UpdatedTracker = CreateTracker(Updated, Clock, (3, false));
-		Assert.AreEqual(new PinAttemptOutlook(false, 2, start.AddHours(1)), await UpdatedTracker.DescribeAsync(),
-			"The earlier version's three wrong PINs still count, but nothing is locked.");
+		Assert.AreEqual(new PinAttemptOutlook(false, 5, start.AddHours(1)), await UpdatedTracker.DescribeAsync(),
+			"The earlier version's wrong PINs start no lock, and every try is left.");
+	}
+
+	/// <summary>A phone that lost power can lose the last database writes of the record while the note in the secure storage
+	/// survives. A record up to 16 saves behind the note is still read, and the gap is reported; it is not a lock.</summary>
+	[TestMethod]
+	public async Task Test_26_LostWrites_RecordBehindNote_StillRead()
+	{
+		MockPinLockoutStore Store = new();
+		MockClock Clock = new(start);
+		List<Exception> Errors = [];
+
+		PinLockoutTracker Before = CreateTracker(Store, Clock);
+		await RecordFailuresAsync(Before, 2);
+		string Durable = Store.Value!;
+
+		await RecordFailuresAsync(Before, 2);
+		await SaveOverMinutesAsync(Before, Clock, 12);
+		Store.Value = Durable;
+
+		PinLockoutTracker After = CreateTracker(Store, Clock, (0, false), Errors.Add);
+		PinLockoutStatus Status = await After.GetStatusAsync();
+
+		Assert.IsFalse(Status.IsUnreadable, "Lost writes never lock anyone.");
+		Assert.IsTrue(Errors.Count > 0, "The gap is reported.");
+
+		await RecordFailuresAsync(After, 1);
+		Assert.IsFalse((await CreateTracker(Store, Clock).GetStatusAsync()).IsUnreadable, "The next save brings the note level again.");
+	}
+
+	/// <summary>A record exactly 16 saves behind the note is read; one 17 saves behind counts as an older record written back.</summary>
+	[TestMethod]
+	public async Task Test_27_LostWrites_ToleranceBoundary()
+	{
+		MockClock Clock = new(start);
+
+		MockPinLockoutStore Within = new();
+		PinLockoutTracker WithinTracker = CreateTracker(Within, Clock);
+		await WithinTracker.GetStatusAsync();
+		string WithinRecord = Within.Value!;
+		await SaveOverMinutesAsync(WithinTracker, Clock, 16);
+		Within.Value = WithinRecord;
+		Assert.AreEqual(PinLockoutStatus.NotLocked, await CreateTracker(Within, Clock, (0, false)).GetStatusAsync());
+
+		MockPinLockoutStore Beyond = new();
+		PinLockoutTracker BeyondTracker = CreateTracker(Beyond, Clock);
+		await BeyondTracker.GetStatusAsync();
+		string BeyondRecord = Beyond.Value!;
+		await SaveOverMinutesAsync(BeyondTracker, Clock, 17);
+		Beyond.Value = BeyondRecord;
+		Assert.AreEqual(PinLockoutStatus.Unreadable, await CreateTracker(Beyond, Clock, (0, false)).GetStatusAsync());
+	}
+
+	/// <summary>A record whose every save was lost, as when the phone lost power right after it was first made, is missing while
+	/// the note names the stored profile. With so few saves noted it counts as lost, not removed, and a new record starts
+	/// unlocked; deletion is still caught once more saves were noted.</summary>
+	[TestMethod]
+	public async Task Test_28_LostWrites_MissingRecordAfterFewSaves_New()
+	{
+		MockPinLockoutStore Store = new();
+		Store.Seal.ProfileId = "profile-1";
+		MockClock Clock = new(start);
+		List<Exception> Errors = [];
+
+		PinLockoutTracker Before = CreateTracker(Store, Clock);
+		await RecordFailuresAsync(Before, 3);
+		StringAssert.StartsWith(Store.Seal.Note, "sealed:profile-1|");
+
+		Store.Value = null;
+
+		PinLockoutTracker After = CreateTracker(Store, Clock, (0, false), Errors.Add);
+		Assert.AreEqual(PinLockoutStatus.NotLocked, await After.GetStatusAsync());
+		Assert.IsNotNull(Store.Value, "A new record is made.");
+		Assert.IsTrue(Errors.Count > 0, "The lost record is reported.");
+		Assert.IsFalse((await CreateTracker(Store, Clock).GetStatusAsync()).IsUnreadable, "The new record is read after a restart.");
+	}
+
+	/// <summary>Saves the record the given number of times, once a minute, as the record does on its own while the app is used.</summary>
+	private static async Task SaveOverMinutesAsync(PinLockoutTracker Tracker, MockClock Clock, int Count)
+	{
+		for (int i = 0; i < Count; i++)
+		{
+			Clock.Advance(TimeSpan.FromMinutes(1));
+			await Tracker.GetStatusAsync();
+		}
 	}
 
 	/// <summary>Records wrong PINs.</summary>

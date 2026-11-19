@@ -12,10 +12,12 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// Only when no record is stored at all, the first time, is one made from the state the app kept before: the count of
-	/// wrong PINs is replayed at the current time, which can only make a lock start later, and a lock for good is kept. A
-	/// record that is there but cannot be read is never replaced; the app stays locked until it can be read again, or until a
-	/// reset after a strong fingerprint or face check writes a new one.
+	/// Only when no record is stored at all, the first time, is one made from the state the app kept before. Only a lock for
+	/// good carries over: an update never starts a new timed lock from the old count of wrong PINs, which the version before
+	/// only cleared when the PIN was next accepted, so its lock may have ended long ago. A timed lock that the earlier record
+	/// still holds stays in force through that record, which the authentication service still consults. A record that is
+	/// there but cannot be read is never replaced; the app stays locked until it can be read again, or until a reset after a
+	/// strong fingerprint or face check writes a new one.
 	/// </para>
 	/// <para>
 	/// Every record is sealed with a key kept apart from it (<see cref="IPinLockoutSeal"/>), and carries a generation that grows
@@ -23,13 +25,15 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 	/// <list type="bullet">
 	/// <item>A record from before records were sealed is read only while nothing sealed was ever stored, no note and no key, and
 	/// is sealed at once. After that, an unsealed record counts as damaged.</item>
-	/// <item>A sealed record whose generation is below the noted one is an older record written back, and counts as
-	/// unreadable.</item>
+	/// <item>The record goes to the app's database first and the note to the secure storage after, so a database write that
+	/// had not reached the disk when the phone lost power or crashed can leave the record a few saves behind the note. Up to
+	/// <see cref="lostWriteTolerance"/> saves behind, the record is read and the gap is reported. Further behind, it is an
+	/// older record written back, and counts as unreadable.</item>
 	/// <item>A missing record counts as removed, and so as unreadable, only when the note says a sealed record protected the
-	/// profile that is stored now. Without a note, as after a fresh install or an update from a version without the record, or
-	/// with a note for no profile or another one, as after the app is installed again on an iPhone, where the secure storage
-	/// outlives the app, it counts as never made, and the app starts unlocked, apart from what the earlier state carries
-	/// over.</item>
+	/// profile that is stored now, and more saves were noted than a lost write can explain. Without a note, as after a fresh
+	/// install or an update from a version without the record, or with a note for no profile or another one, as after the app
+	/// is installed again on an iPhone, where the secure storage outlives the app, it counts as never made, and the app starts
+	/// unlocked, apart from a lock for good the earlier state carries over.</item>
 	/// </list>
 	/// </para>
 	/// <para>
@@ -58,6 +62,20 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		/// Comes before the generation in the note of the last sealed record.
 		/// </summary>
 		private const char noteGenerationSeparator = '|';
+
+		/// <summary>
+		/// How many saves the stored record may be behind the note in the secure storage and still be read, and how many saves
+		/// may be noted for a record that is missing before it counts as removed rather than lost.
+		/// </summary>
+		/// <remarks>
+		/// The record is written to the app's database, and flushed, before the note is written to the secure storage. A flush
+		/// hands the data to the phone's file system, which may keep it in memory for some seconds before it reaches the disk,
+		/// so a phone that loses power or crashes can lose the last saves of the record while the note survives. The record is
+		/// saved at most once a minute on its own, once per wrong PIN, and once when a PIN is accepted, and five wrong PINs lock
+		/// the app, so the saves of the last half minute, which is what may be lost, stay well below 16. An older record written
+		/// back on purpose is still caught once it is further behind.
+		/// </remarks>
+		private const long lostWriteTolerance = 16;
 
 		private readonly PinLockoutRules rules;
 		private readonly IPinLockoutStore store;
@@ -91,8 +109,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		/// <param name="Seal">Where the key of the record's seal, and the note of the last sealed record, are kept.</param>
 		/// <param name="UtcNow">Gets the phone's clock, in UTC.</param>
 		/// <param name="EarlierState">Gets the wrong PINs and the lock for good the app kept before this record existed, or
-		/// null if there is nothing to carry over.</param>
-		/// <param name="ReportError">Reports a record that cannot be read or stored, or null.</param>
+		/// null if there is nothing to carry over. Only the lock for good carries over.</param>
+		/// <param name="ReportError">Reports a record that cannot be read or stored, a gap left by lost writes, or null.</param>
 		/// <param name="ReportClockBehind">Reports how far the phone's clock is behind the latest time seen, when it is more
 		/// than a day, or null.</param>
 		public PinLockoutTracker(PinLockoutRules Rules, IPinLockoutStore Store, IPinLockoutSeal Seal, Func<DateTime> UtcNow,
@@ -307,11 +325,11 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 
 			if (Text is null)
 			{
-				bool Removed;
+				bool ProtectedThisProfile;
 
 				try
 				{
-					Removed = await this.IsRecordRemovedAsync(Note);
+					ProtectedThisProfile = await this.IsNotedForStoredProfileAsync(Note);
 				}
 				catch (Exception Ex)
 				{
@@ -319,10 +337,18 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 					return null;
 				}
 
-				if (Removed)
+				if (ProtectedThisProfile)
 				{
-					this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs has been removed."));
-					return null;
+					if (this.notedGeneration > lostWriteTolerance)
+					{
+						this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs has been removed."));
+						return null;
+					}
+
+					// So few saves were noted that all of them may have been lost, as when the phone lost power right after the
+					// record was first made.
+					this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is missing after only " +
+						this.notedGeneration.ToString(CultureInfo.InvariantCulture) + " saves, so they were probably lost. A new record is made."));
 				}
 
 				return await this.CreateFromEarlierStateAsync();
@@ -346,8 +372,17 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 
 			if (!WasUnsealed && Stored.Generation < this.notedGeneration)
 			{
-				this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is older than the last one stored."));
-				return null;
+				long Behind = this.notedGeneration - Stored.Generation;
+
+				if (Behind > lostWriteTolerance)
+				{
+					this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is older than the last one stored."));
+					return null;
+				}
+
+				// The last saves of the record did not reach the disk, as when the phone lost power. The record is read as it is.
+				this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is " +
+					Behind.ToString(CultureInfo.InvariantCulture) + " saves behind the last one noted, so they were probably lost."));
 			}
 
 			this.state = Stored;
@@ -360,11 +395,11 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Gets if a missing record was removed: the last sealed record protected the profile that is stored now.
+		/// Gets if the note says the last sealed record protected the profile that is stored now.
 		/// </summary>
 		/// <param name="Note">The note of the last sealed record, or null if none was stored.</param>
-		/// <returns>If the record was removed. The stored profile that cannot be read throws.</returns>
-		private async Task<bool> IsRecordRemovedAsync(string? Note)
+		/// <returns>If it did. The stored profile that cannot be read throws.</returns>
+		private async Task<bool> IsNotedForStoredProfileAsync(string? Note)
 		{
 			string? ProtectedProfile = GetNotedProfile(Note);
 			if (string.IsNullOrEmpty(ProtectedProfile))
@@ -376,7 +411,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Makes the first record from the app's earlier state, and stores it.
+		/// Makes the first record, and stores it. Of the app's earlier state, only a lock for good carries over; the earlier
+		/// count of wrong PINs never starts a new timed lock.
 		/// </summary>
 		/// <returns>The record, or null when the earlier state cannot be read.</returns>
 		private async Task<PinLockoutState?> CreateFromEarlierStateAsync()
@@ -396,12 +432,6 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 					this.reportError?.Invoke(Ex);
 					return null;
 				}
-
-				DateTime Now = this.utcNow();
-				long Replay = Math.Min(Math.Max(0, Earlier.Failures), this.rules.FailuresUntilForever);
-
-				for (long i = 0; i < Replay; i++)
-					this.rules.RecordFailure(Created, Now);
 
 				if (Earlier.BlockedForever)
 					Created.IsBlockedForever = true;

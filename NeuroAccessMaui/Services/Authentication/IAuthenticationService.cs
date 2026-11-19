@@ -53,7 +53,9 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// accepted.</param>
 		/// <param name="Force">If the user is asked even if a prompt succeeded in the last few minutes.</param>
 		/// <param name="Details">One short localized line, written by the caller, that says what the user confirms, such as
-		/// "Send 1 250,50 EUR to Alice". With null, or only white space, nothing more is shown.</param>
+		/// "Send 1 250,50 EUR to Alice". It is cleaned before it is shown (see <see cref="ConfirmationDetails"/>): line breaks
+		/// and control characters become spaces, characters that change the direction of text are removed, and it is cut at
+		/// <see cref="ConfirmationDetails.MaxLength"/> characters. With null, or only white space, nothing more is shown.</param>
 		/// <returns>If the user confirmed who they are.</returns>
 		Task<bool> AuthenticateUserAsync(AuthenticationPurpose Purpose, bool Force, string? Details);
 

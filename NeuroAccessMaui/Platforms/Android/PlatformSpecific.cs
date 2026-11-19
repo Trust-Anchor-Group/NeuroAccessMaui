@@ -85,6 +85,11 @@ namespace NeuroAccessMaui.Services
 		}
 
 		private static bool screenProtected = true; // App started with screen protected.
+
+		/// <summary>
+		/// Blocks screenshots and screen recording again when they have been allowed for
+		/// <see cref="Constants.Security.MaxScreenRecordingTimeSeconds"/>, so allowing them is never left on by mistake.
+		/// </summary>
 		private static Timer? protectionTimer = null;
 
 		/// <summary>
@@ -93,7 +98,8 @@ namespace NeuroAccessMaui.Services
 		public bool CanProhibitScreenCapture => true;
 
 		/// <summary>
-		/// If screen capture is prohibited or not.
+		/// If screen capture is prohibited or not. Allowing it lasts at most
+		/// <see cref="Constants.Security.MaxScreenRecordingTimeSeconds"/>; then it is prohibited again.
 		/// </summary>
 		public bool ProhibitScreenCapture
 		{
@@ -110,6 +116,12 @@ namespace NeuroAccessMaui.Services
 						this.SetScreenSecurityProtection(value);
 						screenProtected = value;
 					}
+
+					if (!value)
+					{
+						protectionTimer = new Timer(this.ProtectionTimerElapsed, null,
+							Constants.Security.MaxScreenRecordingTimeSeconds * 1000, Timeout.Infinite);
+					}
 				}
 				catch (Exception Ex)
 				{
@@ -118,6 +130,11 @@ namespace NeuroAccessMaui.Services
 			}
 		}
 
+		/// <summary>
+		/// Blocks or allows screenshots and screen recording of the app's window, and its picture in the list of recent apps.
+		/// Runs on the main thread.
+		/// </summary>
+		/// <param name="Enabled">If screenshots and screen recording are blocked.</param>
 		private void SetScreenSecurityProtection(bool Enabled)
 		{
 			MainThread.BeginInvokeOnMainThread(() =>
@@ -128,19 +145,11 @@ namespace NeuroAccessMaui.Services
 
 					if (Activity is not null)
 					{
-						if (Build.VERSION.SdkInt >= BuildVersionCodes.Tiramisu)
-						{
-#pragma warning disable CA1416
+						if (OperatingSystem.IsAndroidVersionAtLeast(33))
 							Activity.SetRecentsScreenshotEnabled(!Enabled);
-#pragma warning restore CA1416
-						}
 
 						if (Enabled)
-						{
 							Activity.Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
-							protectionTimer = new Timer(this.ProtectionTimerElapsed, null,
-								Constants.Security.MaxScreenRecordingTimeSeconds * 1000, Timeout.Infinite);
-						}
 						else
 							Activity.Window?.ClearFlags(WindowManagerFlags.Secure);
 					}
@@ -152,9 +161,13 @@ namespace NeuroAccessMaui.Services
 			});
 		}
 
+		/// <summary>
+		/// Blocks screenshots and screen recording again, once they have been allowed for the longest time allowed.
+		/// </summary>
+		/// <param name="P">Not used.</param>
 		private void ProtectionTimerElapsed(object? P)
 		{
-			MainThread.BeginInvokeOnMainThread(() => this.ProhibitScreenCapture = false);
+			MainThread.BeginInvokeOnMainThread(() => this.ProhibitScreenCapture = true);
 		}
 
 		/// <summary>
@@ -629,15 +642,19 @@ namespace NeuroAccessMaui.Services
 
 		/// <inheritdoc/>
 		/// <remarks>
-		/// The Keystore key is the binding, so <paramref name="Binding"/> is not used: a binding kept elsewhere cannot be removed
-		/// to make the app think it was never bound, and does not depend on the secure storage. The Keystore work runs off the
-		/// main thread.
+		/// The Keystore key is the binding, so a key that is there and usable never depends on the secure storage. A missing key
+		/// counts as never bound only when <paramref name="Binding"/> is null too. When the app noted a binding for this profile,
+		/// a missing key means the phone removed it, as recent Android does with keys that need the user when the screen lock is
+		/// turned off, so it counts as changed. The Keystore work runs off the main thread.
 		/// </remarks>
 		public async Task<BiometricBindingCheck> CheckBiometricBindingAsync(string? Binding)
 		{
 			try
 			{
 				BiometricBindingCheck Check = await Task.Run(() => BiometricKeyBinding.Check());
+
+				if (Check == BiometricBindingCheck.NotBound && Binding is not null)
+					return BiometricBindingCheck.Changed;
 
 				// The key can be valid while no strong fingerprint or face can be checked, for example while the sensor is off.
 				if (Check == BiometricBindingCheck.Valid && !this.SupportsStrongBiometricAuthentication)
@@ -724,7 +741,8 @@ namespace NeuroAccessMaui.Services
 		/// cipher can only be unlocked by the strong class.</param>
 		/// <param name="Crypto">The cipher for the prompt to unlock, or null.</param>
 		/// <param name="Title">Title of authentication dialog.</param>
-		/// <param name="Subtitle">Optional Subtitle.</param>
+		/// <param name="Subtitle">Optional line that says what the user confirms. It is shown first in the description, which
+		/// wraps, not as the prompt's one-line subtitle.</param>
 		/// <param name="Description">Description text to display to user in authentication dialog.</param>
 		/// <param name="Cancel">Label for Cancel button.</param>
 		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
@@ -750,11 +768,11 @@ namespace NeuroAccessMaui.Services
 
 				Builder.SetConfirmationRequired(false);
 				Builder.SetTitle(Title);
-				Builder.SetDescription(Description);
 				Builder.SetNegativeButtonText(Cancel);
 
-				if (!string.IsNullOrEmpty(Subtitle))
-					Builder.SetSubtitle(Subtitle);
+				// The subtitle is one line, cut off when it is longer, while the description wraps. The subtitle says what the user
+				// confirms, such as an amount and a recipient, so it goes first in the description, where it can be read in full.
+				Builder.SetDescription(string.IsNullOrEmpty(Subtitle) ? Description : Subtitle + "\n" + Description);
 
 				BiometricPrompt.PromptInfo Prompt = Builder.Build();
 				IExecutorService? Executor = Executors.NewSingleThreadExecutor();

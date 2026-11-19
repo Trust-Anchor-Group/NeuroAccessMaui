@@ -258,7 +258,7 @@ namespace NeuroAccessMaui.Services.Authentication
 		{
 			// MainThread is needed for Maui UI operations
 			TaskCompletionSource<bool> Tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-			string? Shown = string.IsNullOrWhiteSpace(Details) ? null : Details.Trim();
+			string? Shown = ConfirmationDetails.Clean(Details);
 
 			MainThread.BeginInvokeOnMainThread(async () =>
 			{
@@ -1052,8 +1052,9 @@ namespace NeuroAccessMaui.Services.Authentication
 		}
 
 		/// <summary>
-		/// Gets the wrong PINs and the lock for good the app kept before the current lock record existed. Either one that
-		/// cannot be read throws, so the lock record is not made from a count that only looks like zero.
+		/// Gets the wrong PINs and the lock for good the app kept before the current lock record existed. Only the lock for good
+		/// carries over into the new record; a timed lock the earlier record still holds is enforced through it. Either one that
+		/// cannot be read throws, so the lock record is not made from state that only looks clear.
 		/// </summary>
 		/// <returns>The number of wrong PINs counted before, and if the app was locked for good.</returns>
 		private async Task<(long Failures, bool BlockedForever)> LoadEarlierLockoutAsync()

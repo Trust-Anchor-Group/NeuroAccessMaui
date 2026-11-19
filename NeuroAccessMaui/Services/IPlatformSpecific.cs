@@ -121,8 +121,9 @@ namespace NeuroAccessMaui.Services
 		/// Checks, without a prompt and off the main thread, if the fingerprints and faces on the device are the ones a binding
 		/// was made for.
 		/// </summary>
-		/// <param name="Binding">The binding the app keeps, from <see cref="CreateBiometricBindingAsync"/>, or null when it keeps
-		/// none. On Android the Keystore key is the binding, so this is not needed there.</param>
+		/// <param name="Binding">The binding the app keeps for the stored profile, from <see cref="CreateBiometricBindingAsync"/>,
+		/// or null when it keeps none. On Android the Keystore key is the binding; there this only tells a key the phone removed
+		/// from one that was never made.</param>
 		/// <returns>What the device says, <see cref="BiometricBindingCheck.NotBound"/> when no binding was made. Never
 		/// throws.</returns>
 		Task<BiometricBindingCheck> CheckBiometricBindingAsync(string? Binding);
