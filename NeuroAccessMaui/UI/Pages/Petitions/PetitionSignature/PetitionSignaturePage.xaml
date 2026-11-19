@@ -1,622 +1,185 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature.PetitionSignaturePage"
-                             AutomationId="{x:Static automation:AutomationIds.ScreenPetitionsSignature}"
-                             xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-							 x:DataType="viewmodel:PetitionSignatureViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature"
-							 xmlns:photos="clr-namespace:NeuroAccessMaui.Services.UI.Photos">
-	<Grid x:Name="TheMainGrid"
-			RowDefinitions="*, auto"
-			ColumnDefinitions="*"
-			BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+					  x:Class="NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature.PetitionSignaturePage"
+					  x:DataType="viewmodel:PetitionSignatureViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:petitions="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenPetitionsSignature}">
 
-		<controls:Background />
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<ScrollView Grid.Row="0">
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{Binding HeaderTitle}" />
 
-				<Grid RowDefinitions="auto"
-					  ColumnDefinitions="*">
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-					<controls:ImageButton HorizontalOptions="Start"
-											Command="{Binding GoBackCommand}"
-											Style="{DynamicResource ImageOnlyButton}"
-											PathData="{x:Static ui:Geometries.BackButtonPath}"
-											Margin="8"/>
-					
-					<Image HorizontalOptions="Center"
-							VerticalOptions="Start"
-							Source="{AppThemeBinding Light=neuro_assets_icon_dark, Dark=neuro_assets_icon_light}"
-							WidthRequest="50"
-							HeightRequest="50" />
-				</Grid>
+				<!-- Who asks: a website, or a person, and the state of their ID in words -->
+				<VerticalStackLayout HorizontalOptions="Center"
+									 Spacing="12">
+					<kit:Avatar HorizontalOptions="Center"
+								IsVisible="{Binding IsWebsiteSignIn}"
+								Icon="{x:Static kit:KitIcons.Language}"
+								IsTile="True"
+								Size="Hero"
+								Tint="Blue" />
+					<kit:Avatar HorizontalOptions="Center"
+								IsVisible="{Binding IsSignatureRequest}"
+								ColorKey="{Binding RequestorColorKey}"
+								Name="{Binding RequestorName}"
+								Photo="{Binding RequestorPhoto}"
+								Size="Hero" />
+					<Label HorizontalTextAlignment="Center"
+						   AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureTitle}"
+						   FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize4xl}"
+						   LineBreakMode="WordWrap"
+						   SemanticProperties.HeadingLevel="Level1"
+						   Text="{Binding Heading}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+					<kit:StatusChip HorizontalOptions="Center"
+									IsVisible="{Binding HasRequestorIdentity}"
+									AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureState}"
+									Icon="{x:Static kit:KitIcons.Verified}"
+									Text="{Binding State, Converter={converters:LocalizedState}}"
+									Tint="{Binding StateTint}" />
+				</VerticalStackLayout>
 
-				<!-- Info -->
-				<Border	Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout>
-						<Label Style="{DynamicResource PageTitleLabel}" AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureTitle}"
-								 HorizontalTextAlignment="Center"
-								 Text="{l:Localize Petition}" />
+				<!-- A website sign-in the user did not start is a warning sign; so is a stranger asking -->
+				<kit:InfoBanner IsVisible="{Binding IsWebsiteSignIn}"
+								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureSigninwarning}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize SignInWarning}"
+								Tint="Orange" />
 
-						<Label HorizontalTextAlignment="Start"
-								 Text="{l:Localize PetitionSignatureInformationText}"
-								 Style="{DynamicResource ValueLabel}" />
-						<Grid>
-							<Grid.ColumnDefinitions>
-								<ColumnDefinition Width="auto" />
-								<ColumnDefinition Width="*" />
-							</Grid.ColumnDefinitions>
-							<Label Grid.Column="0"
-									 Grid.Row="0"
-									 Style="{DynamicResource KeyLabel}"
-									 Text="{l:Localize From}" />
-							<Label Grid.Column="1"
-									 Grid.Row="0"
-									 Style="{DynamicResource ValueLabel}"
-									 Text="{Binding DisplayName}" />
-						</Grid>
+				<kit:InfoBanner IsVisible="{Binding IsNotInContacts}"
+								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureNotincontacts}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{Binding NotInContactsText}"
+								Tint="Orange" />
 
-						<Label Text="{l:Localize Purpose}"
-								 Style="{DynamicResource KeyLabel}"
-								 Margin="{DynamicResource SmallLeftTopMargins}" />
-
-						<Label Style="{DynamicResource ValueLabel}" AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignaturePurpose}"
-								 Margin="{DynamicResource SmallMargins}"
-								 HorizontalTextAlignment="Start"
-								 Text="{Binding Path=Purpose}" />
-
-
-
+				<!-- Why they ask, as they wrote it -->
+				<Border IsVisible="{Binding HasPurpose}"
+						Style="{StaticResource KitCard}">
+					<VerticalStackLayout Spacing="4">
+						<Label FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeCaption}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding WhyHeading}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<Label AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignaturePurpose}"
+							   FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeLg}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding Purpose}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- Advanced Information -->
-				<Border Style="{DynamicResource BorderSet}">
-					<mct:Expander>
-						<mct:Expander.Header>
-							<HorizontalStackLayout HorizontalOptions="Center"
-														  Margin="{DynamicResource SmallMargins}">
-								<Label Style="{DynamicResource SectionTitleLabel}"
-										 Text="{l:Localize Details}" />
-								<Image HeightRequest="16"
-										 WidthRequest="16"
-										 Margin="{DynamicResource SmallLeftMargins}">
-									<Image.Triggers>
-										<DataTrigger TargetType="Image"
-														 Binding="{Binding Source={RelativeSource AncestorType={x:Type mct:Expander}}, x:DataType=mct:Expander, Path=IsExpanded}"
-														 Value="True">
-											<Setter Property="Source"
-													  Value="{AppThemeBinding Light=arrow_up_light, Dark=arrow_up_dark}" />
-										</DataTrigger>
-										<DataTrigger TargetType="Image"
-														 Binding="{Binding Source={RelativeSource AncestorType={x:Type mct:Expander}}, x:DataType=mct:Expander, Path=IsExpanded}"
-														 Value="False">
-											<Setter Property="Source"
-													  Value="{AppThemeBinding Light=arrow_down_light, Dark=arrow_down_dark}" />
-										</DataTrigger>
-									</Image.Triggers>
-								</Image>
-							</HorizontalStackLayout>
-						</mct:Expander.Header>
-						<mct:Expander.Content>
-							<VerticalStackLayout Spacing="8">
-								<!-- Personal Information -->
-								<Border Style="{DynamicResource BorderSubSet}"
-										 IsVisible="{Binding HasDomain, Converter={StaticResource InvertedBoolConverter}}">
-									<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-										<Label Style="{DynamicResource SectionTitleLabel}"
-												 Text="{l:Localize PersonalInformation}" />
-
-										<Grid VerticalOptions="Start"
-												RowSpacing="0">
-											<Grid.ColumnDefinitions>
-												<ColumnDefinition Width="Auto" />
-												<ColumnDefinition Width="*" />
-											</Grid.ColumnDefinitions>
-											<Grid.RowDefinitions>
-												<RowDefinition Height="{Binding FirstName, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding MiddleNames, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding LastNames, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding PersonalNumber, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding Address, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding Address2, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding ZipCode, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding Area, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding City, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding Region, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding CountryCode, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding NationalityCode, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding Gender, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding BirthDate, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding HasPhotos, Converter={converters:AutoIfNonEmpty}}" />
-											</Grid.RowDefinitions>
-											<Label Grid.Row="0"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize FirstName}" />
-											<Label Grid.Row="0"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding FirstName}" />
-											<!--    -->
-											<Label Grid.Row="1"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize MiddleNames}" />
-											<Label Grid.Row="1"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding MiddleNames}" />
-											<!--    -->
-											<Label Grid.Row="2"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize LastNames}" />
-											<Label Grid.Row="2"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding LastNames}" />
-											<!--    -->
-											<Label Grid.Row="3"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize PersonalNumber}" />
-											<Label Grid.Row="3"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding PersonalNumber}" />
-											<!--    -->
-											<Label Grid.Row="4"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Address}" />
-											<Label Grid.Row="4"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding Address}" />
-											<!--    -->
-											<Label Grid.Row="5"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Address2}" />
-											<Label Grid.Row="5"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding Address2}" />
-											<!--    -->
-											<Label Grid.Row="6"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize ZipCode}" />
-											<Label Grid.Row="6"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding ZipCode}" />
-											<!--    -->
-											<Label Grid.Row="7"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Area}" />
-											<Label Grid.Row="7"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding Area}" />
-											<!--    -->
-											<Label Grid.Row="8"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize City}" />
-											<Label Grid.Row="8"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding City}" />
-											<!--    -->
-											<Label Grid.Row="9"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Region}" />
-											<Label Grid.Row="9"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding Region}" />
-											<!--    -->
-											<Label Grid.Row="10"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Country}" />
-											<Label Grid.Row="10"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding CountryCode, Converter={converters:CountryCodeToFlagAndName}}" />
-											<!--    -->
-											<Label Grid.Row="11"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Nationality}" />
-											<Label Grid.Row="11"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding NationalityCode, Converter={converters:CountryCodeToFlagAndName}}" />
-											<!--    -->
-											<Label Grid.Row="12"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Gender}" />
-											<Label Grid.Row="12"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding Gender, Converter={converters:GenderCodeToSymbolAndLabel}}" />
-											<!--    -->
-											<Label Grid.Row="13"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize BirthDate}" />
-											<Label Grid.Row="13"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding BirthDate, Converter={converters:DateToString}}" />
-
-											<!--    -->
-											<Label Grid.Row="14"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 HorizontalOptions="Start"
-													 Text="{l:Localize Photos}"
-													 Style="{DynamicResource KeyLabel}"
-													 IsVisible="{Binding HasPhotos}" />
-											<ScrollView Grid.Row="14"
-															Grid.Column="1"
-															Margin="{DynamicResource SmallTopMargins}"
-															HeightRequest="68"
-															Orientation="Horizontal"
-															IsVisible="{Binding HasPhotos}">
-												<FlexLayout x:Name="PhotosLayout"
-																AlignContent="Center"
-																AlignItems="Center"
-																BindableLayout.ItemsSource="{Binding Photos}"
-																Direction="Row"
-																JustifyContent="Start">
-													<BindableLayout.ItemTemplate>
-														<DataTemplate x:DataType="photos:Photo">
-															<Image Margin="2"
-																	 Aspect="AspectFill"
-																	 HeightRequest="64"
-																	 Rotation="{Binding Rotation}"
-																	 Source="{Binding Source}"
-																	 WidthRequest="64">
-																<Image.GestureRecognizers>
-																	<TapGestureRecognizer Tapped="Image_Tapped" />
-																</Image.GestureRecognizers>
-															</Image>
-														</DataTemplate>
-													</BindableLayout.ItemTemplate>
-												</FlexLayout>
-											</ScrollView>
+				<!-- What signing gives them: the whole ID, with the signature -->
+				<Border Padding="16,12,16,0"
+						IsVisible="{Binding HasSharedDetails}"
+						Style="{StaticResource KitCard}">
+					<VerticalStackLayout>
+						<Label FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeCaption}"
+							   LineBreakMode="WordWrap"
+							   SemanticProperties.HeadingLevel="Level2"
+							   Text="{l:Localize SignInTheyWillGet}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding SharedDetails}"
+											 AutomationId="{x:Static automation:AutomationIds.ControlPetitionsSignatureShared}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="petitions:IdDetail">
+									<VerticalStackLayout>
+										<BoxView Margin="0"
+												 IsVisible="{Binding ShowsDivider}"
+												 Style="{StaticResource ListCardRowDivider}" />
+										<Grid ColumnDefinitions="Auto,*"
+											  Padding="0,12"
+											  ColumnSpacing="12"
+											  MinimumHeightRequest="48">
+											<Path VerticalOptions="Center"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Check}"
+												  Stroke="{DynamicResource ContentAccessWL}"
+												  kit:LineIcon.Size="18" />
+											<VerticalStackLayout Grid.Column="1"
+																 VerticalOptions="Center"
+																 Spacing="4">
+												<Label FontFamily="HaasGroteskRegular"
+													   FontSize="{StaticResource FontSizeMd}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding Title}"
+													   TextColor="{DynamicResource ContentPrimaryWL}" />
+												<Label IsVisible="{Binding HasValue}"
+													   FontFamily="HaasGroteskRegular"
+													   FontSize="{StaticResource FontSizeSm}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding Value}"
+													   TextColor="{DynamicResource ContentSecondaryWL}" />
+											</VerticalStackLayout>
 										</Grid>
 									</VerticalStackLayout>
-								</Border>
-
-								<!-- Organizational Information -->
-								<Border Style="{DynamicResource BorderSubSet}"
-										 IsVisible="{Binding HasOrg}">
-									<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-										<Label Style="{DynamicResource SectionTitleLabel}"
-												 Text="{l:Localize OrganizationalInformation}" />
-
-										<Grid VerticalOptions="Start"
-												RowSpacing="0">
-											<Grid.ColumnDefinitions>
-												<ColumnDefinition Width="Auto" />
-												<ColumnDefinition Width="*" />
-											</Grid.ColumnDefinitions>
-											<Grid.RowDefinitions>
-												<RowDefinition Height="{Binding OrgName, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgNumber, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgRole, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgDepartment, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgAddress, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgAddress2, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgZipCode, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgArea, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgCity, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgRegion, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding OrgCountryCode, Converter={converters:AutoIfNonEmpty}}" />
-											</Grid.RowDefinitions>
-
-											<Label Grid.Row="0"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize OrgName}" />
-											<Label Grid.Row="0"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgName}" />
-											<!--    -->
-											<Label Grid.Row="1"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize OrgNumber}" />
-											<Label Grid.Row="1"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgNumber}" />
-											<!--    -->
-											<Label Grid.Row="2"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize OrgRole}" />
-											<Label Grid.Row="2"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgRole}" />
-											<!--    -->
-											<Label Grid.Row="3"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize OrgDepartment}" />
-											<Label Grid.Row="3"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgDepartment}" />
-											<!--    -->
-											<Label Grid.Row="4"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Address}" />
-											<Label Grid.Row="4"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgAddress}" />
-											<!--    -->
-											<Label Grid.Row="5"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Address2}" />
-											<Label Grid.Row="5"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgAddress2}" />
-											<!--    -->
-											<Label Grid.Row="6"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize ZipCode}" />
-											<Label Grid.Row="6"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgZipCode}" />
-											<!--    -->
-											<Label Grid.Row="7"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Area}" />
-											<Label Grid.Row="7"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 FontAttributes="Bold"
-													 Text="{Binding OrgArea}" />
-											<!--    -->
-											<Label Grid.Row="8"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize City}" />
-											<Label Grid.Row="8"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgCity}" />
-											<!--    -->
-											<Label Grid.Row="9"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Region}" />
-											<Label Grid.Row="9"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgRegion}" />
-											<!--    -->
-											<Label Grid.Row="10"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Country}" />
-											<Label Grid.Row="10"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding OrgCountryCode, Converter={converters:CountryCodeToFlagAndName}}" />
-										</Grid>
-									</VerticalStackLayout>
-								</Border>
-
-								<!-- Technical Information -->
-								<Border Style="{DynamicResource BorderSubSet}">
-									<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-										<Label Style="{DynamicResource SectionTitleLabel}"
-												 Text="{l:Localize Technical}" />
-
-										<Grid VerticalOptions="Start"
-												RowSpacing="0">
-											<Grid.ColumnDefinitions>
-												<ColumnDefinition Width="Auto" />
-												<ColumnDefinition Width="*" />
-											</Grid.ColumnDefinitions>
-											<Grid.RowDefinitions>
-												<RowDefinition Height="Auto" />
-												<RowDefinition Height="Auto" />
-												<RowDefinition Height="Auto" />
-												<RowDefinition Height="Auto" />
-												<RowDefinition Height="{Binding NetworkId, Converter={converters:AutoIfNonEmpty}}" />
-												<RowDefinition Height="{Binding DeviceId, Converter={converters:AutoIfNonEmpty}}" />
-											</Grid.RowDefinitions>
-
-											<Label Grid.Row="0"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Created}" />
-											<Label Grid.Row="0"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding Created, Converter={converters:DateToString}}" />
-											<!--    -->
-											<Label Grid.Row="1"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize Expires}" />
-											<Label Grid.Row="1"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ValueLabel}"
-													 Text="{Binding Expires, Converter={converters:DateToString}}" />
-											<!--    -->
-											<Label Grid.Row="2"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize NeuroID}" />
-											<Label Grid.Row="2"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ClickableValueLabel}"
-													 Text="{Binding LegalId}">
-												<Label.GestureRecognizers>
-													<TapGestureRecognizer Command="{Binding CopyCommand}"
-																				 CommandParameter="{Binding LegalId}" />
-												</Label.GestureRecognizers>
-											</Label>
-
-											<!--    -->
-											<Label Grid.Row="3"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize NetworkID}"
-													 IsVisible="{Binding NetworkId, Converter={converters:OnlyShowNonEmpty}}" />
-											<Label Grid.Row="3"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ClickableValueLabel}"
-													 Text="{Binding NetworkId}"
-													 IsVisible="{Binding NetworkId, Converter={converters:OnlyShowNonEmpty}}">
-												<Label.GestureRecognizers>
-													<TapGestureRecognizer Command="{Binding CopyCommand}"
-																				 CommandParameter="{Binding NetworkId}" />
-												</Label.GestureRecognizers>
-											</Label>
-
-											<!--    -->
-											<Label Grid.Row="4"
-													 Grid.Column="0"
-													 Margin="{DynamicResource SmallRightTopMargins}"
-													 Style="{DynamicResource KeyLabel}"
-													 Text="{l:Localize DeviceID}"
-													 IsVisible="{Binding DeviceId, Converter={converters:OnlyShowNonEmpty}}" />
-											<Label Grid.Row="4"
-													 Grid.Column="1"
-													 Margin="{DynamicResource SmallTopMargins}"
-													 Style="{DynamicResource ClickableValueLabel}"
-													 Text="{Binding DeviceId}"
-													 IsVisible="{Binding DeviceId, Converter={converters:OnlyShowNonEmpty}}">
-												<Label.GestureRecognizers>
-													<TapGestureRecognizer Command="{Binding CopyCommand}"
-																				 CommandParameter="{Binding DeviceId}" />
-												</Label.GestureRecognizers>
-											</Label>
-										</Grid>
-									</VerticalStackLayout>
-								</Border>
-							</VerticalStackLayout>
-
-						</mct:Expander.Content>
-					</mct:Expander>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
 				</Border>
 
+				<controls:TextButton HorizontalOptions="Start"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding HasRequestorIdentity}"
+									 Command="{Binding SeeTheirIdCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureSeeid}"
+									 LabelData="{l:Localize PetitionSeeTheirId}" />
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<Border Grid.Row="1"
-				  Style="{DynamicResource BottomBarBorder}">
-			<!-- Bottom Buttons -->
-			<Grid HorizontalOptions="Fill"
-					VerticalOptions="Center"
-					ColumnSpacing="{DynamicResource SmallSpacing}">
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="*" />
-					<ColumnDefinition Width="*" />
-				</Grid.ColumnDefinitions>
-
-				<controls:TextButton Grid.Column="0"
-											x:Name="AcceptButton"
-                                            AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureAccept}"
-											LabelData="{l:Localize Accept}"
-											Command="{Binding AcceptCommand}"
-											Style="{DynamicResource FilledTextButton}" />
-
-				<controls:TextButton Grid.Column="1"
-											x:Name="DeclineButton"
-											LabelData="{l:Localize Decline}"
-											Command="{Binding DeclineCommand}"
-											Style="{DynamicResource FilledTextButtonDecline}" />
-			</Grid>
-
-		</Border>
+		<!-- Say no, or sign with the PIN; an ordinary request can also wait under Needs you -->
+		<VerticalStackLayout Grid.Row="2"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16"
+								 Spacing="8">
+				<Grid ColumnDefinitions="*,*"
+					  ColumnSpacing="8">
+					<controls:TextButton Grid.Column="0"
+										 Command="{Binding DeclineCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureDecline}"
+										 LabelData="{Binding DeclineText}" />
+					<controls:TextButton Grid.Column="1"
+										 Command="{Binding AcceptCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureAccept}"
+										 LabelData="{Binding AcceptText}" />
+				</Grid>
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding IsSignatureRequest}"
+									 Command="{Binding LaterCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureLater}"
+									 LabelData="{l:Localize PetitionDecideLater}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
 	</Grid>
 </base:BaseContentPage>

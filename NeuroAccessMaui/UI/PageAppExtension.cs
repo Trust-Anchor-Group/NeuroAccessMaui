@@ -72,11 +72,11 @@ using NeuroAccessMaui.UI.Pages.Onboarding.Views;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionContract;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
-using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview.Views;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
 using NeuroAccessMaui.UI.Pages.Security.ForgotPin;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
 using NeuroAccessMaui.UI.Pages.Signatures.ServerSignature;
+using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
 using NeuroAccessMaui.UI.Pages.Startup;  // LoadingPage
 using NeuroAccessMaui.UI.Pages.Things.CanControl;
 using NeuroAccessMaui.UI.Pages.Things.CanRead;
@@ -289,17 +289,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<PetitionIdentityPage, PetitionIdentityViewModel>();
 			Builder.Services.AddTransient<PetitionPeerReviewPage, PetitionPeerReviewViewModel>();
 			Builder.Services.AddTransient<PetitionSignaturePage, PetitionSignatureViewModel>();
-			Builder.Services.AddTransient<PhotoView, EmptyViewModel>();
-			Builder.Services.AddTransient<NameView, EmptyViewModel>();
-			Builder.Services.AddTransient<PnrView, EmptyViewModel>();
-			Builder.Services.AddTransient<NationalityView, EmptyViewModel>();
-			Builder.Services.AddTransient<BirthDateView, EmptyViewModel>();
-			Builder.Services.AddTransient<GenderView, EmptyViewModel>();
-			Builder.Services.AddTransient<PersonalAddressInfoView, EmptyViewModel>();
-			Builder.Services.AddTransient<OrganizationalInfoView, EmptyViewModel>();
-			Builder.Services.AddTransient<ConsentView, EmptyViewModel>();
-			Builder.Services.AddTransient<AuthenticateView, EmptyViewModel>();
-			Builder.Services.AddTransient<ApprovedView, EmptyViewModel>();
+			Builder.Services.AddTransient<SignInPage, SignInViewModel>();
 
 			Builder.Services.AddTransient<PetitionPeerReviewNavigationArgs>();
 

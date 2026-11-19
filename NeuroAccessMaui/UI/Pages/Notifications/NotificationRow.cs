@@ -1,0 +1,189 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Maui.Controls.Shapes;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
+
+namespace NeuroAccessMaui.UI.Pages.Notifications
+{
+	/// <summary>
+	/// A row of the notification list: a request under Needs you, or something that only tells the user something.
+	/// </summary>
+	public sealed partial class NotificationRow : ObservableObject, IListCardItem
+	{
+		/// <summary>
+		/// Creates a row.
+		/// </summary>
+		/// <param name="Id">The notification's identifier.</param>
+		/// <param name="Kind">What the notification asks, if anything.</param>
+		/// <param name="Channel">The notification's channel, which picks the icon of a notification that only informs.</param>
+		/// <param name="Title">The notification's title.</param>
+		/// <param name="Subtitle">The line under the title, if any.</param>
+		/// <param name="TimeText">When the notification came, in words.</param>
+		/// <param name="IsUnread">If the user has not read or opened it.</param>
+		public NotificationRow(string Id, NotificationRequestKind Kind, string? Channel, string Title, string? Subtitle, string TimeText,
+			bool IsUnread)
+		{
+			this.Id = Id;
+			this.Kind = Kind;
+			this.Channel = Channel?.Trim() ?? string.Empty;
+			this.Title = Title;
+			this.Subtitle = Subtitle;
+			this.TimeText = TimeText;
+			this.IsUnread = IsUnread;
+		}
+
+		/// <summary>
+		/// Where the row sits among the rows of its section, which are drawn as one card.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition cardPosition = ListCardPosition.Only;
+
+		/// <summary>
+		/// The notification's identifier, which also keys the row's automation id.
+		/// </summary>
+		public string Id { get; }
+
+		/// <summary>
+		/// What the notification asks, or <see cref="NotificationRequestKind.None"/> if it only informs.
+		/// </summary>
+		public NotificationRequestKind Kind { get; }
+
+		/// <summary>
+		/// The notification's channel.
+		/// </summary>
+		public string Channel { get; }
+
+		/// <summary>
+		/// The notification's title.
+		/// </summary>
+		public string Title { get; }
+
+		/// <summary>
+		/// The line under the title: why the request is made, or the notification's text.
+		/// </summary>
+		public string? Subtitle { get; }
+
+		/// <summary>
+		/// When the notification came: the time today, "Yesterday", the weekday in the last week, or else the date.
+		/// </summary>
+		public string TimeText { get; }
+
+		/// <summary>
+		/// If the user has not read or opened the notification. A dot shows it, and screen readers say it.
+		/// </summary>
+		public bool IsUnread { get; }
+
+		/// <summary>
+		/// What screen readers say after the time: "Unread" for an unread notification, else nothing.
+		/// </summary>
+		public string? UnreadDescription => this.IsUnread ? ServiceRef.Localizer[nameof(AppResources.NotificationsUnreadLabel)].Value : null;
+
+		/// <summary>
+		/// The icon on the row's tile, which says what the notification is about.
+		/// </summary>
+		public Geometry Icon => this.Kind switch
+		{
+			NotificationRequestKind.ContractInvitation => KitIcons.Sign,
+			NotificationRequestKind.ContractAccess => KitIcons.Contracts,
+			NotificationRequestKind.Signature => KitIcons.Sign,
+			NotificationRequestKind.IdRequest => KitIcons.IdCard,
+			NotificationRequestKind.PeerReview => KitIcons.Verified,
+			NotificationRequestKind.ContactRequest => KitIcons.AddContact,
+			NotificationRequestKind.ThingAccess => KitIcons.Thing,
+			_ => this.Channel switch
+			{
+				Constants.PushChannels.Messages => KitIcons.Chats,
+				Constants.PushChannels.Identities => KitIcons.IdCard,
+				Constants.PushChannels.Contracts => KitIcons.Contracts,
+				Constants.PushChannels.EDaler => KitIcons.Wallet,
+				Constants.PushChannels.Tokens => KitIcons.Token,
+				Constants.PushChannels.Provisioning => KitIcons.Thing,
+				_ => KitIcons.Notifications
+			}
+		};
+
+		/// <summary>
+		/// The colour of the row's tile: teal for contracts, signing and money, blue for the ID, purple for people and tokens,
+		/// orange for things, and grey for the rest. It always goes with the icon, so it never carries meaning alone.
+		/// </summary>
+		public Tint Tint => this.Kind switch
+		{
+			NotificationRequestKind.ContractInvitation or
+			NotificationRequestKind.ContractAccess or
+			NotificationRequestKind.Signature => Tint.Teal,
+			NotificationRequestKind.IdRequest or
+			NotificationRequestKind.PeerReview => Tint.Blue,
+			NotificationRequestKind.ContactRequest => Tint.Purple,
+			NotificationRequestKind.ThingAccess => Tint.Orange,
+			_ => this.Channel switch
+			{
+				Constants.PushChannels.Contracts or Constants.PushChannels.EDaler => Tint.Teal,
+				Constants.PushChannels.Identities => Tint.Blue,
+				Constants.PushChannels.Tokens or Constants.PushChannels.Messages => Tint.Purple,
+				Constants.PushChannels.Provisioning => Tint.Orange,
+				_ => Tint.Grey
+			}
+		};
+
+		/// <summary>
+		/// Creates the row for a stored notification.
+		/// </summary>
+		/// <param name="Record">The notification.</param>
+		/// <param name="Request">What it asks, or null if it only informs.</param>
+		/// <returns>The row.</returns>
+		public static NotificationRow From(NotificationRecord Record, NotificationRequest? Request)
+		{
+			NotificationRequestKind Kind = Request?.Kind ?? NotificationRequestKind.None;
+			string? Subtitle;
+
+			if (Request?.Purpose is not null)
+				Subtitle = ServiceRef.Localizer[nameof(AppResources.NotificationsForPurpose), Request.Purpose].Value;
+			else
+				Subtitle = string.IsNullOrWhiteSpace(Record.Body) ? null : Record.Body.Trim();
+
+			return new NotificationRow(Record.Id, Kind, Record.Channel, Record.Title, Subtitle, TimeTextOf(Record.TimestampCreated),
+				NotificationRequests.IsUnread(Record.State));
+		}
+
+		/// <summary>
+		/// Gets if the row matches a search: its title or its subtitle contains the text, ignoring case.
+		/// </summary>
+		/// <param name="Text">The text searched for.</param>
+		/// <returns>If the row matches.</returns>
+		public bool Matches(string Text)
+		{
+			return this.Title.Contains(Text, StringComparison.CurrentCultureIgnoreCase) ||
+				(this.Subtitle?.Contains(Text, StringComparison.CurrentCultureIgnoreCase) ?? false);
+		}
+
+		/// <summary>
+		/// Says when a notification came, as Home and the chats list do: the time today, "Yesterday", the weekday in the last
+		/// week, or else the date.
+		/// </summary>
+		/// <param name="Utc">When the notification came, in UTC.</param>
+		/// <returns>The text.</returns>
+		private static string TimeTextOf(DateTime Utc)
+		{
+			if (Utc == DateTime.MinValue)
+				return string.Empty;
+
+			DateTime Local = DateTime.SpecifyKind(Utc, DateTimeKind.Utc).ToLocalTime();
+			DateTime Today = DateTime.Today;
+
+			if (Local.Date == Today)
+				return Local.ToString("t", CultureInfo.CurrentCulture);
+
+			if (Local.Date == Today.AddDays(-1))
+				return ServiceRef.Localizer[nameof(AppResources.Yesterday)];
+
+			if (Local.Date > Today.AddDays(-7))
+				return Local.ToString("dddd", CultureInfo.CurrentCulture);
+
+			return Local.ToString("d", CultureInfo.CurrentCulture);
+		}
+	}
+}

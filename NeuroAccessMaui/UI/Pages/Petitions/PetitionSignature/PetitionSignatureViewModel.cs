@@ -1,61 +1,242 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI.Photos;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using Waher.Networking.XMPP;
+using NeuroAccessMaui.UI.Controls.Kit;
+using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
+using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
 
 namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 {
 	/// <summary>
-	/// The view model to bind to when displaying petitioning of a signature in a view or page.
+	/// View model for the page where someone, or a website, asks the user to sign something with their ID. Signing sends the
+	/// whole ID with the signature, and asks for the PIN or a strong fingerprint or face check once. A signature request that
+	/// completes a website sign-in the user started is shown as that sign-in; see <see cref="SignInSessions"/>.
 	/// </summary>
-	public partial class PetitionSignatureViewModel : QrXmppViewModel
+	public partial class PetitionSignatureViewModel : BaseViewModel
 	{
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
-
 		private readonly PhotosLoader photosLoader;
 		private readonly string? requestorFullJid;
 		private readonly string? signatoryIdentityId;
 		private readonly string? petitionId;
 		private readonly byte[]? contentToSign;
+		private readonly SignInRequest? signIn;
 
 		/// <summary>
-		/// Creates a new instance of the <see cref="PetitionSignatureViewModel"/> class.
+		/// Creates the view model for a signature request.
 		/// </summary>
-		/// <param name="Args">Navigation arguments</param>
+		/// <param name="Args">Navigation arguments.</param>
 		public PetitionSignatureViewModel(PetitionSignatureNavigationArgs? Args)
-			: base()
 		{
 			this.photosLoader = new PhotosLoader(this.Photos);
 
-			if (Args is null)
-				return;
+			if (Args is not null)
+			{
+				this.RequestorIdentity = Args.RequestorIdentity;
+				this.requestorFullJid = Args.RequestorFullJid;
+				this.signatoryIdentityId = Args.SignatoryIdentityId;
+				this.contentToSign = Args.ContentToSign;
+				this.petitionId = Args.PetitionId;
+				this.Purpose = Args.Purpose;
+			}
 
-			this.RequestorIdentity = Args.RequestorIdentity;
-			this.requestorFullJid = Args.RequestorFullJid;
-			this.signatoryIdentityId = Args.SignatoryIdentityId;
-			this.contentToSign = Args.ContentToSign;
-			this.petitionId = Args.PetitionId;
-			this.Purpose = Args.Purpose;
+			this.signIn = SignInSessions.Shared.Find(this.petitionId, this.contentToSign, this.requestorFullJid, DateTime.UtcNow);
+			this.IsWebsiteSignIn = this.signIn is not null;
+			this.State = this.RequestorIdentity?.State ?? IdentityState.Compromised;
+			this.Domain = this.signIn?.ShownAddress ?? SignInRequest.DomainOf(this.requestorFullJid);
+			this.RequestorName = this.RequestorIdentity is null ? this.Domain : ContactInfo.GetFriendlyName(this.RequestorIdentity);
 		}
+
+		/// <summary>
+		/// The photos of the one who asks.
+		/// </summary>
+		public ObservableCollection<Photo> Photos { get; } = [];
+
+		/// <summary>
+		/// The ID of the one who asks.
+		/// </summary>
+		public LegalIdentity? RequestorIdentity { get; }
+
+		/// <summary>
+		/// What signing gives the one who asks: the user's whole ID, and the signature.
+		/// </summary>
+		public ObservableCollection<IdDetail> SharedDetails { get; } = [];
+
+		/// <summary>
+		/// If the request completes a sign-in to a website the user started by scanning its code.
+		/// </summary>
+		public bool IsWebsiteSignIn { get; }
+
+		/// <summary>
+		/// If the request is an ordinary signature request.
+		/// </summary>
+		public bool IsSignatureRequest => !this.IsWebsiteSignIn;
+
+		/// <summary>
+		/// Who asks, from facts they cannot choose: in a sign-in, the address from the code the user scanned; else the domain
+		/// of the address their server gives.
+		/// </summary>
+		public string Domain { get; }
+
+		/// <summary>
+		/// The name of the one who asks.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(Heading))]
+		[NotifyPropertyChangedFor(nameof(WhyHeading))]
+		[NotifyPropertyChangedFor(nameof(NotInContactsText))]
+		private string requestorName = string.Empty;
+
+		/// <summary>
+		/// A stable key that picks the colour of their avatar.
+		/// </summary>
+		[ObservableProperty]
+		private string? requestorColorKey;
+
+		/// <summary>
+		/// Their photo, if their ID has one.
+		/// </summary>
+		[ObservableProperty]
+		private ImageSource? requestorPhoto;
+
+		/// <summary>
+		/// The state of their ID. Its name is shown, so status is not told by colour alone.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(StateTint))]
+		private IdentityState state;
+
+		/// <summary>
+		/// Why they ask, as they wrote it.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasPurpose))]
+		private string? purpose;
+
+		/// <summary>
+		/// If they are in the user's contacts.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsNotInContacts))]
+		private bool thirdPartyInContacts = true;
+
+		/// <summary>
+		/// If the list of what signing gives has anything in it.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasSharedDetails;
+
+		/// <summary>
+		/// If an answer is being sent.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
+		[NotifyCanExecuteChangedFor(nameof(DeclineCommand))]
+		private bool isAnswering;
+
+		/// <summary>
+		/// The page's heading: "Sign in to example.com?", or "Alice asks you to sign".
+		/// </summary>
+		public string Heading => this.IsWebsiteSignIn
+			? ServiceRef.Localizer[nameof(AppResources.SignInHeading), this.Domain]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionSignatureAsks), this.RequestorName];
+
+		/// <summary>
+		/// The page's title in the header.
+		/// </summary>
+		public string HeaderTitle => this.IsWebsiteSignIn
+			? ServiceRef.Localizer[nameof(AppResources.SignInTitle)]
+			: ServiceRef.Localizer[nameof(AppResources.Petition)];
+
+		/// <summary>
+		/// The heading over why they ask.
+		/// </summary>
+		public string WhyHeading => ServiceRef.Localizer[nameof(AppResources.PetitionWhyAsks), this.IsWebsiteSignIn ? this.Domain : this.RequestorName];
+
+		/// <summary>
+		/// The warning shown while an ordinary request comes from someone not in the user's contacts.
+		/// </summary>
+		public string NotInContactsText => ServiceRef.Localizer[nameof(AppResources.PetitionSignatureNotInContacts), this.RequestorName];
+
+		/// <summary>
+		/// The label of the button that signs.
+		/// </summary>
+		public string AcceptText => this.IsWebsiteSignIn
+			? ServiceRef.Localizer[nameof(AppResources.SignInWithPin)]
+			: ServiceRef.Localizer[nameof(AppResources.Sign)];
+
+		/// <summary>
+		/// The label of the button that says no.
+		/// </summary>
+		public string DeclineText => this.IsWebsiteSignIn
+			? ServiceRef.Localizer[nameof(AppResources.Cancel)]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionSayNo)];
+
+		/// <summary>
+		/// If they gave a reason.
+		/// </summary>
+		public bool HasPurpose => !string.IsNullOrWhiteSpace(this.Purpose);
+
+		/// <summary>
+		/// If an ordinary request comes from someone not in the user's contacts, so the page warns.
+		/// </summary>
+		public bool IsNotInContacts => !this.ThirdPartyInContacts && this.IsSignatureRequest;
+
+		/// <summary>
+		/// The colour of the chip with the state of their ID: teal when approved, else orange.
+		/// </summary>
+		public Tint StateTint => this.State == IdentityState.Approved ? Tint.Teal : Tint.Orange;
+
+		/// <summary>
+		/// If their ID can be shown and opened.
+		/// </summary>
+		public bool HasRequestorIdentity => this.RequestorIdentity is not null;
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
 		{
 			await base.OnInitializeAsync();
 
-			this.AssignProperties();
+			try
+			{
+				RequestorInfo Requestor = await RequestorInfo.ResolveAsync(this.RequestorIdentity, this.requestorFullJid);
 
-			if (this.RequestorIdentity?.Attachments is not null)
-				_ = this.photosLoader.LoadPhotos(this.RequestorIdentity.Attachments, SignWith.LatestApprovedId);
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					this.RequestorName = Requestor.Name;
+					this.RequestorColorKey = Requestor.ColorKey;
+					this.ThirdPartyInContacts = Requestor.IsInContacts;
+
+					this.SharedDetails.Clear();
+					foreach (IdDetail Detail in IdDetail.SharedBy(ServiceRef.TagProfile.LegalIdentity))
+						this.SharedDetails.Add(Detail);
+
+					this.SharedDetails.Add(new IdDetail(ServiceRef.Localizer[nameof(AppResources.SignInProofOfId)],
+						ServiceRef.Localizer[nameof(AppResources.SignInSignedByYou)], this.SharedDetails.Count > 0));
+
+					this.HasSharedDetails = this.SharedDetails.Count > 0;
+				});
+
+				Attachment[]? Attachments = this.RequestorIdentity?.Attachments;
+				if (Attachments is not null)
+				{
+					Photo? First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedIdOrCurrentKeys);
+					if (First?.Source is not null)
+						MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <inheritdoc/>
@@ -67,536 +248,116 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		}
 
 		/// <summary>
-		/// The list of photos related to the identity being petitioned.
+		/// If the user can answer.
 		/// </summary>
-		public ObservableCollection<Photo> Photos { get; } = [];
+		public bool CanAnswer => !this.IsAnswering && this.contentToSign is not null && !string.IsNullOrEmpty(this.petitionId) &&
+			!string.IsNullOrEmpty(this.requestorFullJid);
 
 		/// <summary>
-		/// The identity of the requestor.
+		/// Signs, once the user has confirmed with the PIN or a strong fingerprint or face check, and sends the signature with
+		/// the user's ID.
 		/// </summary>
-		public LegalIdentity? RequestorIdentity { get; private set; }
-
-		[RelayCommand]
-		private async Task Accept()
+		[RelayCommand(CanExecute = nameof(CanAnswer))]
+		private async Task AcceptAsync()
 		{
-			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPetitionRequest, true))
+			AuthenticationPurpose Purpose = this.IsWebsiteSignIn ? AuthenticationPurpose.TagSignature : AuthenticationPurpose.AcceptPetitionRequest;
+			string Details = this.IsWebsiteSignIn
+				? ServiceRef.Localizer[nameof(AppResources.SignInDetails), this.Domain]
+				: ServiceRef.Localizer[nameof(AppResources.PetitionSignDetails), this.RequestorName];
+
+			if (!await this.authenticationService.AuthenticateUserAsync(Purpose, true, Details))
 				return;
 
-			bool Succeeded = await ServiceRef.NetworkService.TryRequest(async () =>
-			{
-				byte[] Signature = await ServiceRef.XmppService.Sign(this.contentToSign!, SignWith.LatestApprovedId);
-
-				await ServiceRef.XmppService.SendPetitionSignatureResponse(this.signatoryIdentityId, this.contentToSign!, Signature,
-					this.petitionId!, this.requestorFullJid!, true);
-			});
-
-			if (Succeeded)
-				await this.GoBack();
+			if (await this.SendAnswerAsync(true))
+				await ServiceRef.NavigationService.GoBackAsync();
 		}
 
+		/// <summary>
+		/// Says no. Nothing is signed or shared, so no PIN is asked for.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanAnswer))]
+		private async Task DeclineAsync()
+		{
+			if (await this.SendAnswerAsync(false))
+				await ServiceRef.NavigationService.GoBackAsync();
+		}
+
+		/// <summary>
+		/// Leaves the request for later. It stays under Needs you.
+		/// </summary>
 		[RelayCommand]
-		private async Task Decline()
+		private Task LaterAsync()
 		{
-			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() =>
-			{
-				return ServiceRef.XmppService.SendPetitionSignatureResponse(this.signatoryIdentityId,
-					this.contentToSign!, [], this.petitionId!, this.requestorFullJid!, false);
-			});
-
-			if (Succeeded)
-				await this.GoBack();
+			return ServiceRef.NavigationService.GoBackAsync();
 		}
 
+		/// <summary>
+		/// Opens the ID of the one who asks, so the user can check who they are before answering.
+		/// </summary>
 		[RelayCommand]
-		private async Task Ignore()
+		private async Task SeeTheirIdAsync()
 		{
-			await this.GoBack();
+			if (this.RequestorIdentity is null)
+				return;
+
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(this.RequestorIdentity));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
 		}
 
 		/// <summary>
-		/// Title of the current view
+		/// Sends the answer, signed when the user signs, and marks the request answered so it leaves Needs you everywhere.
 		/// </summary>
-		public override Task<string> Title => Task.FromResult(this.FullName);
-
-		// Full name of requesting entity.
-		public string FullName => ContactInfo.GetFullName(this.FirstName, this.MiddleNames, this.LastNames);
-
-		// The display name of the identity. If organization name is available, it is used, otherwise the full name.
-		public string? DisplayName => string.IsNullOrEmpty(this.Domain) ? (this.HasOrg ? this.OrgName : this.FullName) : this.Domain;
-
-
-		/// <summary>
-		/// If the identity has a domain property.
-		/// </summary>
-		[ObservableProperty]
-		[DefaultValue(false)]
-		private bool hasDomain;
-
-		#region Properties
-
-		/// <summary>
-		/// Created date of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? created;
-
-		/// <summary>
-		/// Updated date of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? updated;
-
-		/// <summary>
-		/// When the identity expires
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? expires;
-
-		/// <summary>
-		/// Identifier of Legal ID
-		/// </summary>
-		[ObservableProperty]
-		private string? legalId;
-
-		/// <summary>
-		/// Network ID
-		/// </summary>
-		[ObservableProperty]
-		private string? networkId;
-
-		/// <summary>
-		/// Current state of the identity
-		/// </summary>
-		[ObservableProperty]
-		private IdentityState? state;
-
-		/// <summary>
-		/// From date (validity range) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? from;
-
-		/// <summary>
-		/// To date (validity range) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? to;
-
-		/// <summary>
-		/// First name of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		[NotifyPropertyChangedFor(nameof(DisplayName))]
-
-		private string? firstName;
-
-		/// <summary>
-		/// Middle name(s) of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		[NotifyPropertyChangedFor(nameof(DisplayName))]
-
-		private string? middleNames;
-
-		/// <summary>
-		/// Last name(s) of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		[NotifyPropertyChangedFor(nameof(DisplayName))]
-		private string? lastNames;
-
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(DisplayName))]
-		private string? domain;
-
-		/// <summary>
-		/// Personal number of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? personalNumber;
-
-		/// <summary>
-		/// Address of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? address;
-
-		/// <summary>
-		/// Address (line 2) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? address2;
-
-		/// <summary>
-		/// Zip code of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? zipCode;
-
-		/// <summary>
-		/// Area of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? area;
-
-		/// <summary>
-		/// City of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? city;
-
-		/// <summary>
-		/// Region of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? region;
-
-		/// <summary>
-		/// Country code of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? countryCode;
-
-		/// <summary>
-		/// Nationality (ISO code)
-		/// </summary>
-		[ObservableProperty]
-		private string? nationalityCode;
-
-		/// <summary>
-		/// Gender
-		/// </summary>
-		[ObservableProperty]
-		private string? gender;
-
-		/// <summary>
-		/// Birth Date
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? birthDate;
-
-		/// <summary>
-		/// The legal identity's organization name property
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(DisplayName))]
-		private string? orgName;
-
-		/// <summary>
-		/// The legal identity's organization number property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgNumber;
-
-		/// <summary>
-		/// The legal identity's organization department property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgDepartment;
-
-		/// <summary>
-		/// The legal identity's organization role property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgRole;
-
-		/// <summary>
-		/// The legal identity's organization address property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgAddress;
-
-		/// <summary>
-		/// The legal identity's organization address line 2 property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgAddress2;
-
-		/// <summary>
-		/// The legal identity's organization zip code property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgZipCode;
-
-		/// <summary>
-		/// The legal identity's organization area property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgArea;
-
-		/// <summary>
-		/// The legal identity's organization city property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgCity;
-
-		/// <summary>
-		/// The legal identity's organization region property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgRegion;
-
-		/// <summary>
-		/// The legal identity's organization country code property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgCountryCode;
-
-		/// <summary>
-		/// If organization information is available.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(DisplayName))]
-		private bool hasOrg;
-
-		/// <summary>
-		/// If photos are available.
-		/// </summary>
-		[ObservableProperty]
-		private bool hasPhotos;
-
-		/// <summary>
-		/// PhoneNr of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? phoneNr;
-
-		/// <summary>
-		/// EMail of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? eMail;
-
-		/// <summary>
-		/// Device-ID of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? deviceId;
-
-		/// <summary>
-		/// Is the contract approved?
-		/// </summary>
-		[ObservableProperty]
-		private bool isApproved;
-
-		/// <summary>
-		/// What's the purpose of the petition?
-		/// </summary>
-		[ObservableProperty]
-		private string? purpose;
-
-		/// <summary>
-		/// Image source of the first photo in the identity.
-		/// </summary>
-		[ObservableProperty]
-		private ImageSource? firstPhotoSource;
-
-		/// <summary>
-		/// Rotation of the first photo in the identity.
-		/// </summary>
-		[ObservableProperty]
-		private int firstPhotoRotation;
-
-		#endregion
-
-		private void AssignProperties()
+		/// <param name="Sign">If the user signs.</param>
+		/// <returns>If the answer was sent.</returns>
+		private async Task<bool> SendAnswerAsync(bool Sign)
 		{
-			if (this.RequestorIdentity is not null)
+			byte[]? Content = this.contentToSign;
+			string PetitionId = this.petitionId ?? string.Empty;
+			string RequestorFullJid = this.requestorFullJid ?? string.Empty;
+			string SignatoryIdentityId = this.signatoryIdentityId ?? string.Empty;
+
+			if (Content is null || PetitionId.Length == 0 || RequestorFullJid.Length == 0)
+				return false;
+
+			this.IsAnswering = true;
+			try
 			{
-				this.Created = this.RequestorIdentity.Created;
-				this.Updated = this.RequestorIdentity.Updated.GetDateOrNullIfMinValue();
-				this.Expires = this.RequestorIdentity.To.GetDateOrNullIfMinValue();
-				this.LegalId = this.RequestorIdentity.Id;
-				this.NetworkId = this.RequestorIdentity.GetJid();
-				this.State = this.RequestorIdentity.State;
-				this.From = this.RequestorIdentity.From.GetDateOrNullIfMinValue();
-				this.To = this.RequestorIdentity.To.GetDateOrNullIfMinValue();
-				this.FirstName = this.RequestorIdentity[Constants.XmppProperties.FirstName];
-				this.MiddleNames = this.RequestorIdentity[Constants.XmppProperties.MiddleNames];
-				this.LastNames = this.RequestorIdentity[Constants.XmppProperties.LastNames];
-				this.PersonalNumber = this.RequestorIdentity[Constants.XmppProperties.PersonalNumber];
-				this.Address = this.RequestorIdentity[Constants.XmppProperties.Address];
-				this.Address2 = this.RequestorIdentity[Constants.XmppProperties.Address2];
-				this.ZipCode = this.RequestorIdentity[Constants.XmppProperties.ZipCode];
-				this.Area = this.RequestorIdentity[Constants.XmppProperties.Area];
-				this.City = this.RequestorIdentity[Constants.XmppProperties.City];
-				this.Region = this.RequestorIdentity[Constants.XmppProperties.Region];
-				this.CountryCode = this.RequestorIdentity[Constants.XmppProperties.Country];
-				this.NationalityCode = this.RequestorIdentity[Constants.XmppProperties.Nationality];
-				this.Gender = this.RequestorIdentity[Constants.XmppProperties.Gender];
-				this.Domain = this.RequestorIdentity[Constants.XmppProperties.Domain];
-				this.HasDomain = !string.IsNullOrEmpty(this.Domain);
-
-				string BirthDayStr = this.RequestorIdentity[Constants.XmppProperties.BirthDay];
-				string BirthMonthStr = this.RequestorIdentity[Constants.XmppProperties.BirthMonth];
-				string BirthYearStr = this.RequestorIdentity[Constants.XmppProperties.BirthYear];
-
-				if (!string.IsNullOrEmpty(BirthDayStr) && int.TryParse(BirthDayStr, out int BirthDay) &&
-					!string.IsNullOrEmpty(BirthMonthStr) && int.TryParse(BirthMonthStr, out int BirthMonth) &&
-					!string.IsNullOrEmpty(BirthYearStr) && int.TryParse(BirthYearStr, out int BirthYear))
+				bool Succeeded = await ServiceRef.NetworkService.TryRequest(async () =>
 				{
+					byte[] Signature = Sign ? await ServiceRef.XmppService.Sign(Content, SignWith.LatestApprovedId) : [];
+
+					await ServiceRef.XmppService.SendPetitionSignatureResponse(SignatoryIdentityId, Content, Signature, PetitionId,
+						RequestorFullJid, Sign);
+				});
+
+				if (Succeeded)
+				{
+					if (this.IsWebsiteSignIn)
+						SignInSessions.Shared.Forget(PetitionId);
+
 					try
 					{
-						this.BirthDate = new DateTime(BirthYear, BirthMonth, BirthDay);
+						await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(NotificationRequestKind.Signature,
+							RequestorFullJid, PetitionId, CancellationToken.None);
 					}
-					catch (Exception ex)
+					catch (Exception Ex)
 					{
-						ServiceRef.LogService.LogException(ex);
-						this.BirthDate = null;
+						ServiceRef.LogService.LogException(Ex);
 					}
 				}
 
-				this.OrgName = this.RequestorIdentity[Constants.XmppProperties.OrgName];
-				this.OrgNumber = this.RequestorIdentity[Constants.XmppProperties.OrgNumber];
-				this.OrgDepartment = this.RequestorIdentity[Constants.XmppProperties.OrgDepartment];
-				this.OrgRole = this.RequestorIdentity[Constants.XmppProperties.OrgRole];
-				this.OrgAddress = this.RequestorIdentity[Constants.XmppProperties.OrgAddress];
-				this.OrgAddress2 = this.RequestorIdentity[Constants.XmppProperties.OrgAddress2];
-				this.OrgZipCode = this.RequestorIdentity[Constants.XmppProperties.OrgZipCode];
-				this.OrgArea = this.RequestorIdentity[Constants.XmppProperties.OrgArea];
-				this.OrgCity = this.RequestorIdentity[Constants.XmppProperties.OrgCity];
-				this.OrgRegion = this.RequestorIdentity[Constants.XmppProperties.OrgRegion];
-				this.OrgCountryCode = this.RequestorIdentity[Constants.XmppProperties.OrgCountry];
-				this.HasOrg =
-					!string.IsNullOrEmpty(this.OrgName) ||
-					!string.IsNullOrEmpty(this.OrgNumber) ||
-					!string.IsNullOrEmpty(this.OrgDepartment) ||
-					!string.IsNullOrEmpty(this.OrgRole) ||
-					!string.IsNullOrEmpty(this.OrgAddress) ||
-					!string.IsNullOrEmpty(this.OrgAddress2) ||
-					!string.IsNullOrEmpty(this.OrgZipCode) ||
-					!string.IsNullOrEmpty(this.OrgArea) ||
-					!string.IsNullOrEmpty(this.OrgCity) ||
-					!string.IsNullOrEmpty(this.OrgRegion) ||
-					!string.IsNullOrEmpty(this.OrgCountryCode);
-				this.HasPhotos = this.Photos.Count > 0;
-				this.PhoneNr = this.RequestorIdentity[Constants.XmppProperties.Phone];
-				this.EMail = this.RequestorIdentity[Constants.XmppProperties.EMail];
-				this.DeviceId = this.RequestorIdentity[Constants.XmppProperties.DeviceId];
-				this.IsApproved = this.RequestorIdentity.State == IdentityState.Approved;
+				return Succeeded;
 			}
-			else
+			finally
 			{
-				this.Created = DateTime.MinValue;
-				this.Updated = null;
-				this.LegalId = Constants.NotAvailableValue;
-				this.NetworkId = Constants.NotAvailableValue;
-				this.State = IdentityState.Compromised;
-				this.From = null;
-				this.To = null;
-				this.FirstName = Constants.NotAvailableValue;
-				this.MiddleNames = Constants.NotAvailableValue;
-				this.LastNames = Constants.NotAvailableValue;
-				this.PersonalNumber = Constants.NotAvailableValue;
-				this.Address = Constants.NotAvailableValue;
-				this.Address2 = Constants.NotAvailableValue;
-				this.ZipCode = Constants.NotAvailableValue;
-				this.Area = Constants.NotAvailableValue;
-				this.City = Constants.NotAvailableValue;
-				this.Region = Constants.NotAvailableValue;
-				this.CountryCode = Constants.NotAvailableValue;
-				this.NationalityCode = Constants.NotAvailableValue;
-				this.Gender = Constants.NotAvailableValue;
-				this.BirthDate = null;
-				this.OrgName = Constants.NotAvailableValue;
-				this.OrgNumber = Constants.NotAvailableValue;
-				this.OrgDepartment = Constants.NotAvailableValue;
-				this.OrgRole = Constants.NotAvailableValue;
-				this.OrgAddress = Constants.NotAvailableValue;
-				this.OrgAddress2 = Constants.NotAvailableValue;
-				this.OrgZipCode = Constants.NotAvailableValue;
-				this.OrgArea = Constants.NotAvailableValue;
-				this.OrgCity = Constants.NotAvailableValue;
-				this.OrgRegion = Constants.NotAvailableValue;
-				this.OrgCountryCode = Constants.NotAvailableValue;
-				this.HasOrg = false;
-				this.HasPhotos = false;
-				this.PhoneNr = Constants.NotAvailableValue;
-				this.EMail = Constants.NotAvailableValue;
-				this.DeviceId = Constants.NotAvailableValue;
-				this.IsApproved = false;
-			}
-
-			// QR
-			if (this.RequestorIdentity is null)
-				this.RemoveQrCode();
-			else
-				this.GenerateQrCode(Constants.UriSchemes.CreateIdUri(this.RequestorIdentity.Id));
-
-			if (this.IsConnected)
-				this.ReloadPhotos();
-		}
-
-		/// <inheritdoc/>
-		protected override Task XmppService_ConnectionStateChanged(object? Sender, XmppState NewState)
-		{
-			return MainThread.InvokeOnMainThreadAsync(async () =>
-			{
-				await base.XmppService_ConnectionStateChanged(Sender, NewState);
-
-				if (this.IsConnected)
-				{
-					await Task.Delay(Constants.Timeouts.XmppInit);
-					this.ReloadPhotos();
-				}
-			});
-		}
-
-		private async void ReloadPhotos()
-		{
-			try
-			{
-				this.photosLoader.CancelLoadPhotos();
-
-				Attachment[]? Attachments = this.RequestorIdentity?.Attachments;
-
-				if (Attachments is not null)
-				{
-					Photo? First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedIdOrCurrentKeys);
-
-					this.FirstPhotoSource = First?.Source;
-					this.FirstPhotoRotation = First?.Rotation ?? 0;
-				}
-			}
-			catch (Exception ex)
-			{
-				ServiceRef.LogService.LogException(ex);
-			}
-		}
-
-		/// <summary>
-		/// Copies Item to clipboard
-		/// </summary>
-		[RelayCommand]
-		private async Task Copy(object Item)
-		{
-			try
-			{
-				if (Item is string Label)
-				{
-					if (Label == this.LegalId)
-					{
-						await Clipboard.SetTextAsync(Constants.UriSchemes.IotId + ":" + this.LegalId);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.IdCopiedSuccessfully)]);
-					}
-					else
-					{
-						await Clipboard.SetTextAsync(Label);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				this.IsAnswering = false;
 			}
 		}
 	}

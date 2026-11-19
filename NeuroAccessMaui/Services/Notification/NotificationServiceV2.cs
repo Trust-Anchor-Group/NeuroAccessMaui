@@ -10,6 +10,7 @@ using System.Linq;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Push;
 using Waher.Events;
+using Waher.Networking.XMPP;
 using Waher.Persistence;
 using Waher.Persistence.Filters;
 
@@ -127,25 +128,33 @@ namespace NeuroAccessMaui.Services.Notification
 				return;
 			}
 
-			NotificationRecord? ExistingRecord = await this.LoadByCorrelationdAsync(Record.CorrelationId);
-				if (ExistingRecord is not null && this.AreMergeCompatible(ExistingRecord, Record))
-				{
-					ExistingRecord.TimestampCreated = DateTime.UtcNow;
-					ExistingRecord.Title = Record.Title;
-					ExistingRecord.Body = Record.Body;
-					ExistingRecord.Action = Record.Action;
-					ExistingRecord.EntityId = Record.EntityId;
-					ExistingRecord.CorrelationId = Record.CorrelationId;
-					ExistingRecord.ExtrasJson = Record.ExtrasJson;
-					ExistingRecord.RawPayload = Record.RawPayload ?? ExistingRecord.RawPayload;
-					ExistingRecord.SchemaVersion = Record.SchemaVersion;
-					ExistingRecord.Source = Record.Source;
-					ExistingRecord.State = NotificationState.New;
-					ExistingRecord.ReadAt = null;
-					ExistingRecord.ConsumedAt = null;
-					ExistingRecord.Presentation = Record.Presentation;
-					ExistingRecord.DeliveredAt = DateTime.UtcNow;
-					ExistingRecord.OccurrenceCount = ExistingRecord.OccurrenceCount > 0 ? ExistingRecord.OccurrenceCount + 1 : 1;
+			NotificationRecord? ExistingRecord = await this.FindMergeTargetAsync(Record);
+			if (ExistingRecord is not null && this.AreMergeCompatible(ExistingRecord, Record) && IsAnsweredPetition(ExistingRecord))
+			{
+				// A later copy of a petition the user has answered, such as its push, must not bring it back.
+				ServiceRef.LogService.LogInformational(
+					"Notification already answered",
+					this.BuildLogProperties(Intent, Source, ExistingRecord.Id).ToArray());
+				return;
+			}
+			else if (ExistingRecord is not null && this.AreMergeCompatible(ExistingRecord, Record))
+			{
+				ExistingRecord.TimestampCreated = DateTime.UtcNow;
+				ExistingRecord.Title = Record.Title;
+				ExistingRecord.Body = Record.Body;
+				ExistingRecord.Action = Record.Action;
+				ExistingRecord.EntityId = Record.EntityId;
+				ExistingRecord.CorrelationId = Record.CorrelationId;
+				ExistingRecord.ExtrasJson = Record.ExtrasJson;
+				ExistingRecord.RawPayload = Record.RawPayload ?? ExistingRecord.RawPayload;
+				ExistingRecord.SchemaVersion = Record.SchemaVersion;
+				ExistingRecord.Source = Record.Source;
+				ExistingRecord.State = NotificationState.New;
+				ExistingRecord.ReadAt = null;
+				ExistingRecord.ConsumedAt = null;
+				ExistingRecord.Presentation = Record.Presentation;
+				ExistingRecord.DeliveredAt = DateTime.UtcNow;
+				ExistingRecord.OccurrenceCount = ExistingRecord.OccurrenceCount > 0 ? ExistingRecord.OccurrenceCount + 1 : 1;
 
 				await Database.Update(ExistingRecord);
 				ServiceRef.LogService.LogInformational(
@@ -194,34 +203,147 @@ namespace NeuroAccessMaui.Services.Notification
 			if (record is null)
 				return;
 
-			if (record.State == NotificationState.Consumed || record.State == NotificationState.Read)
-				return;
-
-			record.State = NotificationState.Read;
-			record.ReadAt = DateTime.UtcNow;
-			await Database.Update(record);
-			await this.RaiseAdded(record);
+			await this.MarkReadCoreAsync(record);
 		}
 
 		/// <summary>
-		/// Marks a notification as consumed and updates state.
+		/// Marks a record read, unless it is already read or consumed.
 		/// </summary>
-		/// <param name="Id">Notification identifier.</param>
-		/// <param name="CancellationToken">Cancellation token.</param>
+		/// <param name="Record">The record.</param>
+		private async Task MarkReadCoreAsync(NotificationRecord Record)
+		{
+			if (Record.State == NotificationState.Consumed || Record.State == NotificationState.Read)
+				return;
+
+			Record.State = NotificationState.Read;
+			Record.ReadAt = DateTime.UtcNow;
+			await Database.Update(Record);
+			await this.RaiseAdded(Record);
+		}
+
+		/// <inheritdoc/>
 		/// <remarks>
 		/// Waits for local storage, like <see cref="AddAsync"/>, so a tap that starts the app is not dropped.
 		/// </remarks>
-		public async Task ConsumeAsync(string Id, CancellationToken CancellationToken)
+		public async Task OpenAsync(string Id, CancellationToken CancellationToken)
 		{
 			await App.WaitForCoreAsync(CancellationToken);
 
-			NotificationRecord? Record = await this.MarkConsumedCoreAsync(Id);
+			NotificationRecord? Record = await this.LoadByIdAsync(Id);
 			if (Record is null)
 				return;
 
+			await this.MarkOpenedAsync(Record);
+			await this.RouteOpenedAsync(Record, CancellationToken);
+		}
+
+		/// <inheritdoc/>
+		public Task ConsumeAsync(string Id, CancellationToken CancellationToken)
+		{
+			return this.OpenAsync(Id, CancellationToken);
+		}
+
+		/// <inheritdoc/>
+		public async Task<bool> OpenEventAsync(string? Channel, NotificationAction Action, string? CorrelationId, string? EntityId,
+			CancellationToken CancellationToken)
+		{
+			if (string.IsNullOrEmpty(Channel) || string.IsNullOrEmpty(CorrelationId))
+				return false;
+
+			await App.WaitForCoreAsync(CancellationToken);
+
+			IReadOnlyList<NotificationRecord> Records = await this.GetAsync(new NotificationQuery()
+			{
+				Channels = [Channel]
+			}, CancellationToken);
+
+			string ActionName = Action.ToString();
+			NotificationRecord? Newest = null;
+
+			// The records come newest first.
+			foreach (NotificationRecord Record in Records)
+			{
+				if (!string.Equals(Record.Action, ActionName, StringComparison.Ordinal) ||
+					!string.Equals(Record.CorrelationId, CorrelationId, StringComparison.OrdinalIgnoreCase) ||
+					!IsAbout(Record, EntityId))
+				{
+					continue;
+				}
+
+				Newest ??= Record;
+				await this.MarkOpenedAsync(Record);
+			}
+
+			if (Newest is null)
+				return false;
+
+			await this.RouteOpenedAsync(Newest, CancellationToken);
+			return true;
+		}
+
+		/// <inheritdoc/>
+		public async Task MarkAnsweredAsync(NotificationRequestKind Kind, string? Sender, string CorrelationId, CancellationToken CancellationToken)
+		{
+			if (Kind == NotificationRequestKind.None || string.IsNullOrEmpty(CorrelationId))
+				return;
+
+			await App.WaitForCoreAsync(CancellationToken);
+
+			IEnumerable<NotificationRecord> Records = await Database.Find<NotificationRecord>(
+				new FilterFieldEqualTo(nameof(NotificationRecord.CorrelationId), CorrelationId));
+
+			foreach (NotificationRecord Record in Records)
+			{
+				if (Record.State != NotificationState.Consumed &&
+					NotificationRequests.IsAnswerFor(Kind, Sender, CorrelationId, Record.Action, Record.Channel, Record.EntityId,
+						Record.CorrelationId, Record.ExtrasJson))
+				{
+					await this.SetConsumedAsync(Record);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Updates a record's state for being opened: a request that stays until it is answered is marked read, anything
+		/// else consumed.
+		/// </summary>
+		/// <param name="Record">The record.</param>
+		private async Task MarkOpenedAsync(NotificationRecord Record)
+		{
+			NotificationRequestKind Kind = NotificationRequests.Classify(Record.Action, Record.Channel, Record.ExtrasJson);
+
+			if (NotificationRequests.OpeningConsumes(Kind))
+			{
+				if (Record.State != NotificationState.Consumed)
+					await this.SetConsumedAsync(Record);
+			}
+			else
+				await this.MarkReadCoreAsync(Record);
+		}
+
+		/// <summary>
+		/// Routes an opened record to its page. A route that finds the request no longer waiting marks it answered; a route
+		/// that comes before the first page is queued.
+		/// </summary>
+		/// <param name="Record">The record.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		private async Task RouteOpenedAsync(NotificationRecord Record, CancellationToken CancellationToken)
+		{
 			NotificationIntent Intent = this.ToIntent(Record);
 			NotificationRouteResult result = await this.intentRouter.RouteAsync(Intent, true, CancellationToken);
-			if (result == NotificationRouteResult.Deferred)
+
+			if (result == NotificationRouteResult.NoLongerWaiting)
+			{
+				NotificationRequest? Request = NotificationRequests.Describe(Record.Action, Record.Channel, Record.EntityId,
+					Record.CorrelationId, Record.ExtrasJson);
+
+				if (Request?.RequestorAddress is not null && !string.IsNullOrEmpty(Record.CorrelationId))
+					await this.MarkAnsweredAsync(Request.Kind, Request.RequestorAddress, Record.CorrelationId, CancellationToken);
+
+				if (Record.State != NotificationState.Consumed)
+					await this.SetConsumedAsync(Record);
+			}
+			else if (result == NotificationRouteResult.Deferred)
 			{
 				lock (this.pendingRoutes)
 				{
@@ -232,6 +354,48 @@ namespace NeuroAccessMaui.Services.Notification
 				if (ServiceRef.NavigationService.CurrentPage is not null)
 					await this.ProcessPendingAsync(CancellationToken);
 			}
+		}
+
+		/// <summary>
+		/// Gets if a record is about an entity: its own entity, or the sender a stored push names, has the same bare address.
+		/// Without an entity to compare with, every record is.
+		/// </summary>
+		/// <param name="Record">The record.</param>
+		/// <param name="EntityId">The entity, or null.</param>
+		/// <returns>If the record is about the entity.</returns>
+		private static bool IsAbout(NotificationRecord Record, string? EntityId)
+		{
+			if (string.IsNullOrWhiteSpace(EntityId))
+				return true;
+
+			string? RecordEntity = string.IsNullOrWhiteSpace(Record.EntityId)
+				? NotificationRequests.ParseExtras(Record.ExtrasJson).GetValueOrDefault(NotificationRequests.FromKey)
+				: Record.EntityId;
+
+			return RecordEntity is not null &&
+				string.Equals(XmppClient.GetBareJID(RecordEntity.Trim()), XmppClient.GetBareJID(EntityId.Trim()), StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>
+		/// Gets if a record may be pruned: anything but a request that still waits for the user's answer.
+		/// </summary>
+		/// <param name="Record">The record.</param>
+		/// <returns>If it may be pruned.</returns>
+		private static bool IsPrunable(NotificationRecord Record)
+		{
+			NotificationRequestKind Kind = NotificationRequests.Classify(Record.Action, Record.Channel, Record.ExtrasJson);
+			return !NotificationRequests.IsWaiting(Kind, Record.State);
+		}
+
+		/// <summary>
+		/// Gets if a record is a petition the user has answered.
+		/// </summary>
+		/// <param name="Record">The record.</param>
+		/// <returns>If it is an answered petition.</returns>
+		private static bool IsAnsweredPetition(NotificationRecord Record)
+		{
+			return Record.State == NotificationState.Consumed &&
+				NotificationRequests.StaysAnsweredWhenRepeated(NotificationRequests.Classify(Record.Action, Record.Channel, Record.ExtrasJson));
 		}
 
 		/// <summary>
@@ -251,12 +415,21 @@ namespace NeuroAccessMaui.Services.Notification
 			if (Record is null)
 				return null;
 
+			await this.SetConsumedAsync(Record);
+			return Record;
+		}
+
+		/// <summary>
+		/// Marks a record consumed: opened, or answered when it is a request.
+		/// </summary>
+		/// <param name="Record">The record.</param>
+		private async Task SetConsumedAsync(NotificationRecord Record)
+		{
 			Record.State = NotificationState.Consumed;
 			Record.ConsumedAt = DateTime.UtcNow;
 			Record.OccurrenceCount = 1;
 			await Database.Update(Record);
 			await this.RaiseAdded(Record);
-			return Record;
 		}
 
 		/// <summary>
@@ -320,17 +493,20 @@ namespace NeuroAccessMaui.Services.Notification
 
 			List<NotificationRecord> ToDelete = new();
 
+			// A request that still waits for the user's answer is never pruned, so others can't push it out of Needs you by
+			// sending many requests. The oldest of the rest go first.
 			foreach (KeyValuePair<string, List<NotificationRecord>> Pair in PerChannel)
 			{
-				List<NotificationRecord> Ordered = Pair.Value.OrderBy(R => R.TimestampCreated).ToList();
-				int Excess = Ordered.Count - MaxPerChannel;
+				List<NotificationRecord> Ordered = Pair.Value.Where(IsPrunable).OrderBy(R => R.TimestampCreated).ToList();
+				int Excess = Pair.Value.Count - MaxPerChannel;
 				if (Excess > 0)
 					ToDelete.AddRange(Ordered.Take(Excess));
 			}
 
 			if (All.Count - ToDelete.Count > MaxTotal)
 			{
-				List<NotificationRecord> Ordered = All.OrderBy(R => R.TimestampCreated).ToList();
+				HashSet<NotificationRecord> Deleting = [.. ToDelete];
+				List<NotificationRecord> Ordered = All.Where(R => IsPrunable(R) && !Deleting.Contains(R)).OrderBy(R => R.TimestampCreated).ToList();
 				int Need = (All.Count - MaxTotal) - ToDelete.Count;
 				if (Need > 0)
 					ToDelete.AddRange(Ordered.Take(Need));
@@ -452,19 +628,32 @@ namespace NeuroAccessMaui.Services.Notification
 			}
 		}
 
-		private async Task<NotificationRecord?> LoadByCorrelationdAsync(string CorrelationId)
+		/// <summary>
+		/// Finds the stored notification a new one merges with: one with the same correlation ID, action and entity. When only
+		/// others share its correlation ID, one of them is returned, so the new one gets an ID of its own. Nothing is deleted,
+		/// because whoever sends a petition chooses its ID, and could choose the ID of someone else's request.
+		/// </summary>
+		/// <param name="Incoming">The new notification.</param>
+		/// <returns>The stored notification to merge with or tell apart from, or null if none shares the correlation ID.</returns>
+		private async Task<NotificationRecord?> FindMergeTargetAsync(NotificationRecord Incoming)
 		{
-			if (CorrelationId is null)
+			if (string.IsNullOrEmpty(Incoming.CorrelationId))
 				return null;
 
-			try
+			IEnumerable<NotificationRecord> Records = await Database.Find<NotificationRecord>(
+				new FilterFieldEqualTo(nameof(NotificationRecord.CorrelationId), Incoming.CorrelationId));
+
+			NotificationRecord? Other = null;
+
+			foreach (NotificationRecord Record in Records)
 			{
-				return await Database.FindFirstDeleteRest<NotificationRecord>(new FilterFieldEqualTo(nameof(NotificationRecord.CorrelationId), CorrelationId));
+				if (this.AreMergeCompatible(Record, Incoming))
+					return Record;
+
+				Other ??= Record;
 			}
-			catch (KeyNotFoundException)
-			{
-				return null;
-			}
+
+			return Other;
 		}
 
 		private async Task RaiseAdded(NotificationRecord Record)
@@ -571,7 +760,7 @@ namespace NeuroAccessMaui.Services.Notification
 					exp.Source.TrySetResult(Record);
 
 				if (exp.RouteOnMatch)
-					_ = this.ConsumeAsync(Record.Id, CancellationToken.None);
+					_ = this.OpenAsync(Record.Id, CancellationToken.None);
 			}
 		}
 
@@ -583,6 +772,7 @@ namespace NeuroAccessMaui.Services.Notification
 			{
 				Action = Enum.TryParse(Record.Action, out NotificationAction action) ? action : NotificationAction.Unknown,
 				EntityId = Record.EntityId,
+				CorrelationId = Record.CorrelationId,
 				Channel = Record.Channel,
 				Title = Record.Title,
 				Body = Record.Body,
@@ -655,11 +845,21 @@ namespace NeuroAccessMaui.Services.Notification
 			yield return new KeyValuePair<string, object?>("Source", Source.ToString());
 		}
 
+		/// <summary>
+		/// Gets if a new notification is a copy of a stored one: the same action, entity and correlation ID, and the same kind
+		/// of request. Notifications about a contract share its ID, so an invitation and the news that someone signed are kept
+		/// apart by their kind.
+		/// </summary>
+		/// <param name="existing">The stored notification.</param>
+		/// <param name="incoming">The new notification.</param>
+		/// <returns>If the new one merges with the stored one.</returns>
 		private bool AreMergeCompatible(NotificationRecord existing, NotificationRecord incoming)
 		{
 			return string.Equals(existing.Action, incoming.Action, StringComparison.Ordinal) &&
 				string.Equals(existing.EntityId, incoming.EntityId, StringComparison.Ordinal) &&
-				string.Equals(existing.CorrelationId ?? string.Empty, incoming.CorrelationId ?? string.Empty, StringComparison.Ordinal);
+				string.Equals(existing.CorrelationId ?? string.Empty, incoming.CorrelationId ?? string.Empty, StringComparison.Ordinal) &&
+				NotificationRequests.Classify(existing.Action, existing.Channel, existing.ExtrasJson) ==
+				NotificationRequests.Classify(incoming.Action, incoming.Channel, incoming.ExtrasJson);
 		}
 
 		private string ResolveIdWithSalt(NotificationIntent intent, NotificationSource source)

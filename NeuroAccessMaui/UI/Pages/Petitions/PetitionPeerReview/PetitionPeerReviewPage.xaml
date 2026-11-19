@@ -1,47 +1,317 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview.PetitionPeerReviewPage"
-							 x:DataType="viewmodel:PetitionPeerReviewViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview"
-							 xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview.Views">
+					  x:Class="NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview.PetitionPeerReviewPage"
+					  x:DataType="viewmodel:PetitionPeerReviewViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenPetitionsPeerreview}">
 
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<controls:Background/>
+		<!-- Close, to finish later, and how far the user has come, in words -->
+		<Grid Grid.Row="0"
+			  ColumnDefinitions="Auto,*"
+			  Padding="16,12,16,8"
+			  ColumnSpacing="12">
+			<kit:HeaderButton VerticalOptions="Center"
+							  Command="{Binding CloseCommand}"
+							  AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsPeerreviewClose}"
+							  Icon="{x:Static kit:KitIcons.Close}"
+							  SemanticProperties.Description="{l:Localize PeerReviewCloseDescription}" />
+			<VerticalStackLayout Grid.Column="1"
+								 VerticalOptions="Center"
+								 Spacing="8">
+				<ProgressBar AutomationProperties.IsInAccessibleTree="False"
+							 Progress="{Binding Progress}"
+							 ProgressColor="{DynamicResource ButtonAccessPrimarybgWL}" />
+				<Label AutomationId="{x:Static automation:AutomationIds.LabelPetitionsPeerreviewProgress}"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding ProgressText}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</VerticalStackLayout>
+		</Grid>
 
-		<ScrollView>
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource MediumSpacing}">
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16">
 
-				<controls:ImageButton HorizontalOptions="Start" Command="{Binding GoBackCommand}"
-											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
+				<!-- Who applies, and why the user is asked -->
+				<Grid ColumnDefinitions="Auto,*"
+					  ColumnSpacing="12">
+					<kit:Avatar VerticalOptions="Start"
+								ColorKey="{Binding RequestorColorKey}"
+								Name="{Binding RequestorName}"
+								Photo="{Binding RequestorPhoto}"
+								Size="Large" />
+					<VerticalStackLayout Grid.Column="1"
+										 VerticalOptions="Center"
+										 Spacing="4">
+						<Label AutomationId="{x:Static automation:AutomationIds.LabelPetitionsPeerreviewTitle}"
+							   FontFamily="SpaceGroteskBold"
+							   FontSize="{StaticResource FontSize3xl}"
+							   LineBreakMode="WordWrap"
+							   SemanticProperties.HeadingLevel="Level1"
+							   Text="{Binding Heading}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<Label Style="{StaticResource KitQuietLabel}"
+							   Text="{Binding Intro}" />
+					</VerticalStackLayout>
+				</Grid>
 
-				<Label Style="{DynamicResource PageTitleLabel}" Text="{l:Localize RequestForReview}"/>
+				<!-- An application the page can't show in full, or with nothing to confirm, can only be answered with no -->
+				<kit:InfoBanner IsVisible="{Binding CannotBeReviewed}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonPetitionsPeerreviewSayno}"
+								ActionCommand="{Binding DeclineCommand}"
+								ActionText="{l:Localize PetitionSayNo}"
+								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsPeerreviewCannotconfirm}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize PeerReviewCannotConfirm}"
+								Tint="Orange" />
 
-				<Border Style="{DynamicResource BorderSet}">
-					<Grid x:Name="GridWithAnimation" AnchorX="0.5" AnchorY="0.5">
-						<mct:StateContainer.StateViews>
-							<views:PhotoView x:Name="PhotoView" x:FactoryMethod="Create" mct:StateView.StateKey="Photo" />
-							<views:NameView x:Name="NameView" x:FactoryMethod="Create" mct:StateView.StateKey="Name" />
-							<views:PnrView x:Name="PnrView" x:FactoryMethod="Create" mct:StateView.StateKey="Pnr" />
-							<views:NationalityView x:Name="NationalityView" x:FactoryMethod="Create" mct:StateView.StateKey="Nationality" />
-							<views:BirthDateView x:Name="BirthDateView" x:FactoryMethod="Create" mct:StateView.StateKey="BirthDate" />
-							<views:GenderView x:Name="GenderView" x:FactoryMethod="Create" mct:StateView.StateKey="Gender" />
-							<views:PersonalAddressInfoView x:Name="PersonalAddressInfoView" x:FactoryMethod="Create" mct:StateView.StateKey="PersonalAddressInfo" />
-							<views:OrganizationalInfoView x:Name="OrganizationalInfoView" x:FactoryMethod="Create" mct:StateView.StateKey="OrganizationalInfo" />
-							<views:ConsentView x:Name="ConsentView" x:FactoryMethod="Create" mct:StateView.StateKey="Consent" />
-							<views:AuthenticateView x:Name="AuthenticateView" x:FactoryMethod="Create" mct:StateView.StateKey="Authenticate" />
-							<views:ApprovedView x:Name="ApprovedView" x:FactoryMethod="Create" mct:StateView.StateKey="Approved" />
-						</mct:StateContainer.StateViews>
-					</Grid>
+				<!-- The detail asked about now -->
+				<Border Padding="16,20"
+						IsVisible="{Binding IsAsking}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlPetitionsPeerreviewQuestion}">
+					<VerticalStackLayout Spacing="16">
+						<Label FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeCaption}"
+							   LineBreakMode="WordWrap"
+							   SemanticProperties.HeadingLevel="Level2"
+							   Text="{Binding QuestionText}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<Image HeightRequest="240"
+							   IsVisible="{Binding IsPhotoStep}"
+							   Aspect="AspectFit"
+							   AutomationId="{x:Static automation:AutomationIds.ImagePetitionsPeerreviewPhoto}"
+							   SemanticProperties.Description="{Binding QuestionText}"
+							   Source="{Binding RequestorPhoto}" />
+						<Label IsVisible="{Binding IsPhotoLoading}"
+							   Style="{StaticResource KitQuietLabel}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelPetitionsPeerreviewPhotoloading}"
+							   Text="{l:Localize PeerReviewPhotoLoading}" />
+						<Label IsVisible="{Binding HasCurrentValue}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelPetitionsPeerreviewValue}"
+							   FontFamily="SpaceGroteskSemiBold"
+							   FontSize="{StaticResource FontSize3xl}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding CurrentValue}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<VerticalStackLayout Spacing="8">
+							<controls:TextButton Command="{Binding YesCommand}"
+												 Style="{DynamicResource FilledTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsPeerreviewYes}"
+												 LabelData="{l:Localize PeerReviewYes}" />
+							<controls:TextButton Command="{Binding DeclineCommand}"
+												 Style="{DynamicResource SecondTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsPeerreviewNo}"
+												 LabelData="{l:Localize PeerReviewNoOrUnsure}" />
+						</VerticalStackLayout>
+					</VerticalStackLayout>
 				</Border>
+
+				<!-- Every detail is confirmed: the three acknowledgements, then one signature for all of them -->
+				<Border IsVisible="{Binding IsConsent}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlPetitionsPeerreviewConsent}">
+					<VerticalStackLayout Spacing="12">
+						<Label FontFamily="SpaceGroteskSemiBold"
+							   FontSize="{StaticResource FontSizeXl}"
+							   LineBreakMode="WordWrap"
+							   SemanticProperties.HeadingLevel="Level2"
+							   Text="{l:Localize PeerReviewSignStep}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<!-- The rest of what the user signs, such as the phone number and email address -->
+						<VerticalStackLayout IsVisible="{Binding HasAlsoInApplication}"
+											 Spacing="4">
+							<Label FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeCaption}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize PeerReviewAlsoHolds}"
+								   TextColor="{DynamicResource ContentSecondaryWL}" />
+							<Label AutomationId="{x:Static automation:AutomationIds.LabelPetitionsPeerreviewAlso}"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding AlsoInApplication}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+						</VerticalStackLayout>
+						<Grid ColumnDefinitions="*,Auto"
+							  ColumnSpacing="12"
+							  MinimumHeightRequest="48">
+							<Label VerticalOptions="Center"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding AcknowledgeText}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Switch Grid.Column="1"
+									VerticalOptions="Center"
+									AutomationId="{x:Static automation:AutomationIds.InputPetitionsPeerreviewResponsibility}"
+									IsToggled="{Binding AcknowledgeResponsibility, Mode=TwoWay}"
+									SemanticProperties.Description="{Binding AcknowledgeText}" />
+						</Grid>
+						<Grid ColumnDefinitions="*,Auto"
+							  ColumnSpacing="12"
+							  MinimumHeightRequest="48">
+							<Label VerticalOptions="Center"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding ConsentText}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Switch Grid.Column="1"
+									VerticalOptions="Center"
+									AutomationId="{x:Static automation:AutomationIds.InputPetitionsPeerreviewConsent}"
+									IsToggled="{Binding ConsentProcessing, Mode=TwoWay}"
+									SemanticProperties.Description="{Binding ConsentText}" />
+						</Grid>
+						<Grid ColumnDefinitions="*,Auto"
+							  ColumnSpacing="12"
+							  MinimumHeightRequest="48">
+							<Label VerticalOptions="Center"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding ConfirmCorrectText}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Switch Grid.Column="1"
+									VerticalOptions="Center"
+									AutomationId="{x:Static automation:AutomationIds.InputPetitionsPeerreviewCorrect}"
+									IsToggled="{Binding ConfirmCorrect, Mode=TwoWay}"
+									SemanticProperties.Description="{Binding ConfirmCorrectText}" />
+						</Grid>
+						<controls:TextButton Command="{Binding SignCommand}"
+											 Style="{DynamicResource FilledTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsPeerreviewSign}"
+											 LabelData="{l:Localize PeerReviewSignWithPin}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- The review is signed and sent -->
+				<Border IsVisible="{Binding IsDone}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlPetitionsPeerreviewDone}">
+					<VerticalStackLayout Spacing="16">
+						<kit:StatusChip Icon="{x:Static kit:KitIcons.Check}"
+										Text="{l:Localize PeerReviewSent}"
+										Tint="Teal" />
+						<Label FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding DoneText}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 Command="{Binding CloseCommand}"
+											 Style="{DynamicResource FilledTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsPeerreviewDone}"
+											 LabelData="{l:Localize Close}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- Each detail, then the signature, with its state in words for screen readers -->
+				<Border Padding="16,0"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlPetitionsPeerreviewChecklist}">
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:PeerReviewItem">
+								<VerticalStackLayout SemanticProperties.Description="{Binding SpokenText}">
+									<BoxView Margin="0"
+											 IsVisible="{Binding ShowsDivider}"
+											 Style="{StaticResource ListCardRowDivider}" />
+									<Grid ColumnDefinitions="Auto,*,Auto"
+										  Padding="0,12"
+										  ColumnSpacing="12"
+										  MinimumHeightRequest="48">
+										<Grid VerticalOptions="Center"
+											  HeightRequest="24"
+											  WidthRequest="24">
+											<Border IsVisible="{Binding IsDone}"
+													BackgroundColor="{DynamicResource TintTealbgWL}"
+													StrokeThickness="0">
+												<Border.StrokeShape>
+													<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+												</Border.StrokeShape>
+												<Path Style="{StaticResource KitLineIcon}"
+													  Data="{x:Static kit:KitIcons.Check}"
+													  Stroke="{DynamicResource TintTealContentWL}"
+													  kit:LineIcon.Size="14" />
+											</Border>
+											<Ellipse IsVisible="{Binding IsCurrent}"
+													 Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
+													 StrokeThickness="{StaticResource MediumStrokeThickness}" />
+											<Ellipse IsVisible="{Binding IsTodo}"
+													 Stroke="{DynamicResource ContentSecondaryWL}"
+													 StrokeThickness="{StaticResource MediumStrokeThickness}" />
+										</Grid>
+										<Label Grid.Column="1"
+											   VerticalOptions="Center"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeMd}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding Title}"
+											   TextColor="{DynamicResource ContentPrimaryWL}">
+											<Label.Triggers>
+												<DataTrigger Binding="{Binding IsCurrent}"
+															 TargetType="Label"
+															 Value="True">
+													<Setter Property="FontFamily" Value="HaasGroteskBold" />
+												</DataTrigger>
+												<DataTrigger Binding="{Binding IsTodo}"
+															 TargetType="Label"
+															 Value="True">
+													<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
+												</DataTrigger>
+											</Label.Triggers>
+										</Label>
+										<Label Grid.Column="2"
+											   VerticalOptions="Center"
+											   IsVisible="{Binding IsDone}"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeSm}"
+											   Text="{Binding Note}"
+											   TextColor="{DynamicResource ContentSecondaryWL}" />
+									</Grid>
+								</VerticalStackLayout>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</Border>
+
+				<kit:InfoBanner IsVisible="{Binding IsNotDone}"
+								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsPeerreviewInfo}"
+								Icon="{x:Static kit:KitIcons.Info}"
+								Text="{l:Localize PeerReviewAllAtOnce}" />
+
+				<!-- The other way to say no: the user does not know them -->
+				<controls:TemplatedButton HorizontalOptions="Center"
+										  MinimumHeightRequest="48"
+										  MinimumWidthRequest="48"
+										  IsVisible="{Binding IsNotDone}"
+										  Command="{Binding DeclineCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsPeerreviewDontknow}"
+										  SemanticProperties.Description="{Binding DeclineText}">
+					<Label VerticalOptions="Center"
+						   Padding="4,0"
+						   HorizontalTextAlignment="Center"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeMd}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding DeclineText}"
+						   TextColor="{DynamicResource TnPDangerContentWL}" />
+				</controls:TemplatedButton>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

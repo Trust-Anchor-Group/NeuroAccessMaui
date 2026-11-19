@@ -7742,4 +7742,199 @@ Document read. You can move your iPhone.</value>
   <data name="FreeSpaceGigabytes" xml:space="preserve">
     <value>{0} GB</value>
   </data>
+  <data name="NotificationsEarlier" xml:space="preserve">
+    <value>Earlier</value>
+  </data>
+  <data name="NotificationsForPurpose" xml:space="preserve">
+    <value>For: {0}</value>
+  </data>
+  <data name="NotificationsClear" xml:space="preserve">
+    <value>Clear notifications</value>
+  </data>
+  <data name="NotificationsClearConfirm" xml:space="preserve">
+    <value>Clear the notifications that need nothing from you? Requests that wait for your answer stay.</value>
+  </data>
+  <data name="NotificationsNoMatch" xml:space="preserve">
+    <value>No notifications match your search.</value>
+  </data>
+  <data name="NotificationsLoadFailed" xml:space="preserve">
+    <value>Your notifications couldn't be loaded.</value>
+  </data>
+  <data name="PetitionSomeone" xml:space="preserve">
+    <value>Someone</value>
+  </data>
+  <data name="PetitionSharedNameAndPhoto" xml:space="preserve">
+    <value>Name and photo</value>
+  </data>
+  <data name="PetitionSharedBirthDate" xml:space="preserve">
+    <value>Date of birth</value>
+  </data>
+  <data name="PetitionSharedOrganization" xml:space="preserve">
+    <value>Organization</value>
+  </data>
+  <data name="PetitionSharedPhoneAndEmail" xml:space="preserve">
+    <value>Phone and email</value>
+  </data>
+  <data name="PetitionIdentityAsks" xml:space="preserve">
+    <value>{0} asks to see your ID</value>
+  </data>
+  <data name="PetitionIdentityNotInContacts" xml:space="preserve">
+    <value>{0} isn't in your contacts. Only share if you know why they are asking.</value>
+  </data>
+  <data name="PetitionWhyAsks" xml:space="preserve">
+    <value>Why {0} asks</value>
+  </data>
+  <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
+    <value>What {0} will see</value>
+  </data>
+  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
+    <value>Everything your ID holds. {0} keeps a copy.</value>
+  </data>
+  <data name="PetitionShareIdDetails" xml:space="preserve">
+    <value>Show your ID to {0}</value>
+  </data>
+  <data name="PetitionSeeTheirId" xml:space="preserve">
+    <value>See their ID first</value>
+  </data>
+  <data name="PetitionSayNo" xml:space="preserve">
+    <value>Say no</value>
+  </data>
+  <data name="PetitionShareMyId" xml:space="preserve">
+    <value>Share my ID</value>
+  </data>
+  <data name="PetitionDecideLater" xml:space="preserve">
+    <value>Decide later</value>
+  </data>
+  <data name="PetitionSignatureAsks" xml:space="preserve">
+    <value>{0} asks you to sign</value>
+  </data>
+  <data name="PetitionSignatureNotInContacts" xml:space="preserve">
+    <value>{0} isn't in your contacts. Only sign if you know why they are asking.</value>
+  </data>
+  <data name="PetitionSignDetails" xml:space="preserve">
+    <value>Sign for {0}</value>
+  </data>
+  <data name="PetitionContractShareDetails" xml:space="preserve">
+    <value>Show {0} to {1}</value>
+  </data>
+  <data name="PeerReviewHeading" xml:space="preserve">
+    <value>Confirm the details of {0}</value>
+  </data>
+  <data name="PeerReviewIntro" xml:space="preserve">
+    <value>{0} is applying for an ID and named you as someone who knows them.</value>
+  </data>
+  <data name="PeerReviewDontKnow" xml:space="preserve">
+    <value>I don't know {0}, say no</value>
+  </data>
+  <data name="PeerReviewQuestionPhoto" xml:space="preserve">
+    <value>Is this a photo of {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionName" xml:space="preserve">
+    <value>Is this their full name?</value>
+  </data>
+  <data name="PeerReviewQuestionPnr" xml:space="preserve">
+    <value>Is this the right personal number for {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionNationality" xml:space="preserve">
+    <value>Is this the right nationality for {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionBirthDate" xml:space="preserve">
+    <value>Is this the right date of birth for {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionGender" xml:space="preserve">
+    <value>Is this the right gender for {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionAddress" xml:space="preserve">
+    <value>Is this the right address for {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionOrganization" xml:space="preserve">
+    <value>Are these the right organization details for {0}?</value>
+  </data>
+  <data name="PeerReviewSignStep" xml:space="preserve">
+    <value>Confirm and sign with your PIN</value>
+  </data>
+  <data name="PeerReviewProgress" xml:space="preserve">
+    <value>{0} of {1} details checked</value>
+  </data>
+  <data name="PeerReviewCorrect" xml:space="preserve">
+    <value>Correct</value>
+  </data>
+  <data name="PeerReviewAskedNow" xml:space="preserve">
+    <value>Asked now</value>
+  </data>
+  <data name="PeerReviewToCome" xml:space="preserve">
+    <value>Still to check</value>
+  </data>
+  <data name="PeerReviewCloseDescription" xml:space="preserve">
+    <value>Close, you can finish later</value>
+  </data>
+  <data name="PeerReviewPhotoLoading" xml:space="preserve">
+    <value>Loading the photo.</value>
+  </data>
+  <data name="PeerReviewYes" xml:space="preserve">
+    <value>Yes, that's right</value>
+  </data>
+  <data name="PeerReviewNoOrUnsure" xml:space="preserve">
+    <value>No, or I'm not sure</value>
+  </data>
+  <data name="PeerReviewSignWithPin" xml:space="preserve">
+    <value>Sign with PIN</value>
+  </data>
+  <data name="PeerReviewSent" xml:space="preserve">
+    <value>Review sent</value>
+  </data>
+  <data name="PeerReviewAllAtOnce" xml:space="preserve">
+    <value>You sign for all the details at once. If one is wrong, or you're not sure, the only answer is no. The ID provider sees your name.</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SignInHeading" xml:space="preserve">
+    <value>Sign in to {0}?</value>
+  </data>
+  <data name="SignInDetails" xml:space="preserve">
+    <value>Sign in to {0}</value>
+  </data>
+  <data name="SignInTheyWillGet" xml:space="preserve">
+    <value>They will get</value>
+  </data>
+  <data name="SignInProofOfId" xml:space="preserve">
+    <value>Proof it's your ID</value>
+  </data>
+  <data name="SignInSignedByYou" xml:space="preserve">
+    <value>Signed by you</value>
+  </data>
+  <data name="SignInWarning" xml:space="preserve">
+    <value>Only sign in if you started this yourself, on a site you trust. If someone asked you to scan this code, cancel.</value>
+  </data>
+  <data name="SignInNeedsApprovedId" xml:space="preserve">
+    <value>You need an approved ID to sign in to websites.</value>
+  </data>
+  <data name="SignInSending" xml:space="preserve">
+    <value>Contacting {0}</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>{0} couldn't be reached. Try again, or start the sign-in on the website again.</value>
+  </data>
+  <data name="SignInWithPin" xml:space="preserve">
+    <value>Sign in with PIN</value>
+  </data>
+  <data name="NotificationPeerReviewTitle" xml:space="preserve">
+    <value>{0} asks you to confirm their details</value>
+  </data>
+  <data name="NotificationPeerReviewBody" xml:space="preserve">
+    <value>Confirm their details for their ID application.</value>
+  </data>
+  <data name="PeerReviewAlsoHolds" xml:space="preserve">
+    <value>The application also holds</value>
+  </data>
+  <data name="PeerReviewEmailAddress" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="PeerReviewCannotConfirm" xml:space="preserve">
+    <value>This application has details the app can't show you, or none to confirm, so you can only say no.</value>
+  </data>
+  <data name="SignInCodeUnreadable" xml:space="preserve">
+    <value>This sign-in code can't be read. Scan it again from the website.</value>
+  </data>
 </root>

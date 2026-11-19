@@ -7838,4 +7838,199 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="FreeSpaceGigabytes" xml:space="preserve">
     <value>{0} GB</value>
   </data>
+  <data name="NotificationsEarlier" xml:space="preserve">
+    <value>Tidigare</value>
+  </data>
+  <data name="NotificationsForPurpose" xml:space="preserve">
+    <value>För: {0}</value>
+  </data>
+  <data name="NotificationsClear" xml:space="preserve">
+    <value>Rensa aviseringar</value>
+  </data>
+  <data name="NotificationsClearConfirm" xml:space="preserve">
+    <value>Rensa aviseringarna som inte behöver något från dig? Förfrågningar som väntar på ditt svar finns kvar.</value>
+  </data>
+  <data name="NotificationsNoMatch" xml:space="preserve">
+    <value>Inga aviseringar matchar din sökning.</value>
+  </data>
+  <data name="NotificationsLoadFailed" xml:space="preserve">
+    <value>Dina aviseringar kunde inte läsas in.</value>
+  </data>
+  <data name="PetitionSomeone" xml:space="preserve">
+    <value>Någon</value>
+  </data>
+  <data name="PetitionSharedNameAndPhoto" xml:space="preserve">
+    <value>Namn och foto</value>
+  </data>
+  <data name="PetitionSharedBirthDate" xml:space="preserve">
+    <value>Födelsedatum</value>
+  </data>
+  <data name="PetitionSharedOrganization" xml:space="preserve">
+    <value>Organisation</value>
+  </data>
+  <data name="PetitionSharedPhoneAndEmail" xml:space="preserve">
+    <value>Telefon och e-post</value>
+  </data>
+  <data name="PetitionIdentityAsks" xml:space="preserve">
+    <value>{0} vill se ditt ID</value>
+  </data>
+  <data name="PetitionIdentityNotInContacts" xml:space="preserve">
+    <value>{0} finns inte bland dina kontakter. Dela bara om du vet varför de frågar.</value>
+  </data>
+  <data name="PetitionWhyAsks" xml:space="preserve">
+    <value>Varför {0} frågar</value>
+  </data>
+  <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
+    <value>Det här ser {0}</value>
+  </data>
+  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
+    <value>Allt som ditt ID innehåller. {0} sparar en kopia.</value>
+  </data>
+  <data name="PetitionShareIdDetails" xml:space="preserve">
+    <value>Visa ditt ID för {0}</value>
+  </data>
+  <data name="PetitionSeeTheirId" xml:space="preserve">
+    <value>Se deras ID först</value>
+  </data>
+  <data name="PetitionSayNo" xml:space="preserve">
+    <value>Säg nej</value>
+  </data>
+  <data name="PetitionShareMyId" xml:space="preserve">
+    <value>Dela mitt ID</value>
+  </data>
+  <data name="PetitionDecideLater" xml:space="preserve">
+    <value>Bestäm senare</value>
+  </data>
+  <data name="PetitionSignatureAsks" xml:space="preserve">
+    <value>{0} ber dig signera</value>
+  </data>
+  <data name="PetitionSignatureNotInContacts" xml:space="preserve">
+    <value>{0} finns inte bland dina kontakter. Signera bara om du vet varför de frågar.</value>
+  </data>
+  <data name="PetitionSignDetails" xml:space="preserve">
+    <value>Signera för {0}</value>
+  </data>
+  <data name="PetitionContractShareDetails" xml:space="preserve">
+    <value>Visa {0} för {1}</value>
+  </data>
+  <data name="PeerReviewHeading" xml:space="preserve">
+    <value>Bekräfta uppgifterna för {0}</value>
+  </data>
+  <data name="PeerReviewIntro" xml:space="preserve">
+    <value>{0} ansöker om ett ID och har angett dig som någon som känner dem.</value>
+  </data>
+  <data name="PeerReviewDontKnow" xml:space="preserve">
+    <value>Jag känner inte {0}, säg nej</value>
+  </data>
+  <data name="PeerReviewQuestionPhoto" xml:space="preserve">
+    <value>Är det här ett foto av {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionName" xml:space="preserve">
+    <value>Är det här hela deras namn?</value>
+  </data>
+  <data name="PeerReviewQuestionPnr" xml:space="preserve">
+    <value>Är det här rätt personnummer för {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionNationality" xml:space="preserve">
+    <value>Är det här rätt nationalitet för {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionBirthDate" xml:space="preserve">
+    <value>Är det här rätt födelsedatum för {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionGender" xml:space="preserve">
+    <value>Är det här rätt kön för {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionAddress" xml:space="preserve">
+    <value>Är det här rätt adress för {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionOrganization" xml:space="preserve">
+    <value>Är det här rätt organisationsuppgifter för {0}?</value>
+  </data>
+  <data name="PeerReviewSignStep" xml:space="preserve">
+    <value>Bekräfta och signera med din PIN-kod</value>
+  </data>
+  <data name="PeerReviewProgress" xml:space="preserve">
+    <value>{0} av {1} uppgifter kontrollerade</value>
+  </data>
+  <data name="PeerReviewCorrect" xml:space="preserve">
+    <value>Stämmer</value>
+  </data>
+  <data name="PeerReviewAskedNow" xml:space="preserve">
+    <value>Frågas nu</value>
+  </data>
+  <data name="PeerReviewToCome" xml:space="preserve">
+    <value>Kvar att kontrollera</value>
+  </data>
+  <data name="PeerReviewCloseDescription" xml:space="preserve">
+    <value>Stäng, du kan slutföra senare</value>
+  </data>
+  <data name="PeerReviewPhotoLoading" xml:space="preserve">
+    <value>Fotot läses in.</value>
+  </data>
+  <data name="PeerReviewYes" xml:space="preserve">
+    <value>Ja, det stämmer</value>
+  </data>
+  <data name="PeerReviewNoOrUnsure" xml:space="preserve">
+    <value>Nej, eller så är jag osäker</value>
+  </data>
+  <data name="PeerReviewSignWithPin" xml:space="preserve">
+    <value>Signera med PIN-kod</value>
+  </data>
+  <data name="PeerReviewSent" xml:space="preserve">
+    <value>Granskningen skickad</value>
+  </data>
+  <data name="PeerReviewAllAtOnce" xml:space="preserve">
+    <value>Du signerar alla uppgifter på en gång. Om någon är fel, eller om du är osäker, är det enda svaret nej. ID-utfärdaren ser ditt namn.</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Logga in</value>
+  </data>
+  <data name="SignInHeading" xml:space="preserve">
+    <value>Logga in på {0}?</value>
+  </data>
+  <data name="SignInDetails" xml:space="preserve">
+    <value>Logga in på {0}</value>
+  </data>
+  <data name="SignInTheyWillGet" xml:space="preserve">
+    <value>De får</value>
+  </data>
+  <data name="SignInProofOfId" xml:space="preserve">
+    <value>Bevis på att det är ditt ID</value>
+  </data>
+  <data name="SignInSignedByYou" xml:space="preserve">
+    <value>Signerat av dig</value>
+  </data>
+  <data name="SignInWarning" xml:space="preserve">
+    <value>Logga bara in om du själv har startat det här, på en webbplats du litar på. Om någon bad dig skanna koden, avbryt.</value>
+  </data>
+  <data name="SignInNeedsApprovedId" xml:space="preserve">
+    <value>Du behöver ett godkänt ID för att logga in på webbplatser.</value>
+  </data>
+  <data name="SignInSending" xml:space="preserve">
+    <value>Kontaktar {0}</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>{0} gick inte att nå. Försök igen, eller starta inloggningen på webbplatsen igen.</value>
+  </data>
+  <data name="SignInWithPin" xml:space="preserve">
+    <value>Logga in med PIN-kod</value>
+  </data>
+  <data name="NotificationPeerReviewTitle" xml:space="preserve">
+    <value>{0} ber dig bekräfta sina uppgifter</value>
+  </data>
+  <data name="NotificationPeerReviewBody" xml:space="preserve">
+    <value>Bekräfta uppgifterna i deras ID-ansökan.</value>
+  </data>
+  <data name="PeerReviewAlsoHolds" xml:space="preserve">
+    <value>Ansökan innehåller också</value>
+  </data>
+  <data name="PeerReviewEmailAddress" xml:space="preserve">
+    <value>E-postadress</value>
+  </data>
+  <data name="PeerReviewCannotConfirm" xml:space="preserve">
+    <value>Ansökan har uppgifter som appen inte kan visa dig, eller inga att bekräfta, så du kan bara säga nej.</value>
+  </data>
+  <data name="SignInCodeUnreadable" xml:space="preserve">
+    <value>Inloggningskoden går inte att läsa. Skanna den igen från webbplatsen.</value>
+  </data>
 </root>

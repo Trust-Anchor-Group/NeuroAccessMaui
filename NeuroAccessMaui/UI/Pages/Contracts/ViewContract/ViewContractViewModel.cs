@@ -11,6 +11,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
+using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Markdown;
@@ -1880,6 +1881,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				bool Ended = DeletedOnServer || Current.State is ContractState.Obsoleted or ContractState.Deleted or ContractState.Rejected or ContractState.Failed;
 				bool HasSigned = Row?.HasSigned == true || Current.ClientSignatures?.Any(Signature => Signature.LegalId == MyLegalId) == true;
 
+				// An invitation waits for nothing once the contract has ended or the user has signed it, also when that happened
+				// elsewhere, such as on another phone.
+				if (Ended || HasSigned)
+					await MarkInvitationsAnsweredAsync(Current.ContractId);
+
 				bool CanDelete = !ReadOnly && !DeletedOnServer && ContractActionRules.CanDelete(Current, IsCreator, BindingIgnoringTime, UtcNow);
 				bool CanWithdraw = !ReadOnly && !DeletedOnServer && ContractActionRules.CanWithdraw(Current, IsCreator, BindingNow,
 					MyLegalId, ServiceRef.XmppService.BareJid);
@@ -2180,6 +2186,23 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 			if (!await AreYouSure(ServiceRef.Localizer[resourceKey]))
 				return false;
 			return await ServiceRef.AuthenticationService.AuthenticateUserAsync(purpose, true);
+		}
+
+		/// <summary>
+		/// Marks the invitations to sign a contract answered, so they leave Needs you.
+		/// </summary>
+		/// <param name="ContractId">The contract's ID.</param>
+		private static async Task MarkInvitationsAnsweredAsync(string ContractId)
+		{
+			try
+			{
+				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(
+					NotificationRequestKind.ContractInvitation, null, ContractId, CancellationToken.None);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		#endregion

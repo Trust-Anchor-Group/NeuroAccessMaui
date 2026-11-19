@@ -1,409 +1,388 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Maui.ApplicationModel;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Notification;
-using NeuroAccessMaui.UI.MVVM;
-using NeuroAccessMaui.UI.MVVM.Building;
 
 namespace NeuroAccessMaui.UI.Pages.Notifications
 {
 	/// <summary>
-	/// View model for notifications page.
+	/// View model for the notification list: the requests that wait for the user's answer first, under Needs you, then what
+	/// came today, then what came earlier. Home's Needs you reads the same records, so answering a request in one place
+	/// clears it in the other.
 	/// </summary>
 	public partial class NotificationsViewModel : BaseViewModel
 	{
+		/// <summary>
+		/// How many notifications that only inform are shown at first, and how many more each "Show more" adds.
+		/// </summary>
+		private const int pageSize = 50;
+
 		private readonly INotificationServiceV2 notificationService;
-		private readonly ObservableTask<int> notificationsLoader;
-		private readonly List<NotificationRecord> loadedRecords = new List<NotificationRecord>();
-		private readonly int batchSize = 15;
-		private int loadedCount;
-		private bool suppressNotificationReload;
+		private readonly List<NotificationRow> loadedNeedsYou = [];
+		private readonly List<NotificationRow> loadedToday = [];
+		private readonly List<NotificationRow> loadedEarlier = [];
+		private int shownNotices = pageSize;
+		private int loadVersion;
+		private bool suppressReload;
 
 		/// <summary>
-		/// Initializes a new instance of the <see cref="NotificationsViewModel"/> class.
+		/// Creates the view model for the notification list.
 		/// </summary>
-		/// <param name="NotificationService">Notification service.</param>
+		/// <param name="NotificationService">The notification service, which holds the records.</param>
 		public NotificationsViewModel(INotificationServiceV2 NotificationService)
 		{
 			this.notificationService = NotificationService;
-			this.Items = new ObservableCollection<NotificationListItem>();
-			this.HasMore = 0;
-			this.notificationsLoader = new ObservableTaskBuilder<int>()
-				.Named("Notifications Loader")
-				.AutoStart(false)
-				.UseTaskRun(true)
-				.Run(async ctx => await this.LoadBatchAsync(ctx.IsRefreshing, ctx.CancellationToken))
-				.Build();
 		}
 
 		/// <summary>
-		/// Notifications to display.
+		/// The requests that wait for the user's answer, newest first.
 		/// </summary>
-		public ObservableCollection<NotificationListItem> Items { get; }
+		public ObservableCollection<NotificationRow> NeedsYou { get; } = [];
 
 		/// <summary>
-		/// Loader task for batched notifications retrieval.
+		/// What came today and needs no answer, newest first.
 		/// </summary>
-		public ObservableTask<int> NotificationsLoader => this.notificationsLoader;
+		public ObservableCollection<NotificationRow> Today { get; } = [];
 
 		/// <summary>
-		/// Search text.
+		/// What came before today and needs no answer, newest first.
+		/// </summary>
+		public ObservableCollection<NotificationRow> Earlier { get; } = [];
+
+		/// <summary>
+		/// If the notifications are being read for the first time.
+		/// </summary>
+		[ObservableProperty]
+		private bool isLoading = true;
+
+		/// <summary>
+		/// If the notifications could not be read.
+		/// </summary>
+		[ObservableProperty]
+		private bool loadFailed;
+
+		/// <summary>
+		/// If the search field shows.
+		/// </summary>
+		[ObservableProperty]
+		private bool isSearching;
+
+		/// <summary>
+		/// The text searched for in the titles and texts of the notifications.
 		/// </summary>
 		[ObservableProperty]
 		private string searchText = string.Empty;
 
 		/// <summary>
-		/// Show unread filter.
+		/// The number of requests that wait for the user, as shown next to Needs you, or null when none waits.
 		/// </summary>
 		[ObservableProperty]
-		private bool showUnreadOnly;
+		private string? needsYouCount;
 
 		/// <summary>
-		/// Remaining items threshold toggle for incremental loading.
+		/// If Needs you shows. It is hidden while nothing waits for the user.
 		/// </summary>
 		[ObservableProperty]
-		private int hasMore;
+		private bool hasNeedsYou;
 
 		/// <summary>
-		/// Command to set unread filter.
+		/// If Today shows. It is hidden while nothing came today.
 		/// </summary>
-		[RelayCommand]
-		private void SetUnread()
-		{
-			this.ShowUnreadOnly = true;
-			this.ApplyFilters();
-		}
+		[ObservableProperty]
+		private bool hasToday;
 
 		/// <summary>
-		/// Command to set all filter.
+		/// If Earlier shows. It is hidden while nothing came before today.
 		/// </summary>
-		[RelayCommand]
-		private void SetAll()
-		{
-			this.ShowUnreadOnly = false;
-			this.ApplyFilters();
-		}
+		[ObservableProperty]
+		private bool hasEarlier;
 
 		/// <summary>
-		/// Command to toggle unread filter.
+		/// If more notifications than are shown match, so "Show more" shows.
 		/// </summary>
-		[RelayCommand]
-		private void ToggleUnreadFilter()
-		{
-			this.ShowUnreadOnly = !this.ShowUnreadOnly;
-			this.ApplyFilters();
-		}
+		[ObservableProperty]
+		private bool hasMore;
 
 		/// <summary>
-		/// Command to load the next batch of notifications.
+		/// If there are no notifications at all, so the page says so.
 		/// </summary>
-		[RelayCommand(AllowConcurrentExecutions = false)]
-		private Task LoadMoreNotifications()
-		{
-			if (this.HasMore == -1)
-				return Task.CompletedTask;
-
-			this.notificationsLoader.Refresh();
-
-			return Task.CompletedTask;
-		}
+		[ObservableProperty]
+		private bool isEmpty;
 
 		/// <summary>
-		/// Command to clear all notifications in current view.
+		/// If there are notifications, but none matches the search.
 		/// </summary>
-		[RelayCommand]
-		private async Task ClearAllAsync()
-		{
-			this.suppressNotificationReload = true;
-			try
-			{
-				List<string> Ids = this.Items.Select(Item => Item.Id).ToList();
-				await this.notificationService.DeleteAsync(Ids, CancellationToken.None);
-				this.RemoveRecords(Ids);
-				this.loadedCount = this.loadedRecords.Count;
-				this.HasMore = 0;
-				this.ApplyFilters();
-				this.notificationsLoader.Run();
-				await this.notificationsLoader.WaitAllAsync();
-			}
-			finally
-			{
-				this.suppressNotificationReload = false;
-			}
-		}
+		[ObservableProperty]
+		private bool hasNoMatch;
 
 		/// <summary>
-		/// Command to open and consume a notification.
+		/// If there are notifications that need no answer, which "Clear" removes.
 		/// </summary>
-		/// <param name="Item">Notification item.</param>
-		[RelayCommand]
-		private async Task OpenNotificationAsync(NotificationListItem Item)
-		{
-			try
-			{
-				this.suppressNotificationReload = true;
-				await this.notificationService.ConsumeAsync(Item.Id, CancellationToken.None);
-				this.UpdateRecordState(Item.Id, NotificationState.Consumed, true);
-			}
-			catch (Exception ex)
-			{
-				ServiceRef.LogService.LogException(ex);
-			}
-			finally
-			{
-				this.suppressNotificationReload = false;
-			}
-			this.ApplyFilters();
-		}
-
-		/// <summary>
-		/// Command to mark a notification as read without consuming it.
-		/// </summary>
-		/// <param name="Item">Notification item.</param>
-		[RelayCommand]
-		private async Task MarkReadAsync(NotificationListItem Item)
-		{
-			try
-			{
-				this.suppressNotificationReload = true;
-				await this.notificationService.MarkReadAsync(Item.Id, CancellationToken.None);
-				this.UpdateRecordState(Item.Id, NotificationState.Read, false);
-			}
-			catch (Exception ex)
-			{
-				ServiceRef.LogService.LogException(ex);
-			}
-			finally
-			{
-				this.suppressNotificationReload = false;
-			}
-			this.ApplyFilters();
-		}
+		[ObservableProperty]
+		private bool canClear;
 
 		/// <inheritdoc/>
 		public override async Task OnAppearingAsync()
 		{
-			this.notificationService.OnNotificationAdded += this.OnNotificationAddedAsync;
-			this.notificationsLoader.Run();
-			await this.notificationsLoader.WaitAllAsync();
 			await base.OnAppearingAsync();
+
+			this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
+			await this.LoadAsync();
 		}
 
 		/// <inheritdoc/>
 		public override async Task OnDisappearingAsync()
 		{
-			this.notificationService.OnNotificationAdded -= this.OnNotificationAddedAsync;
+			this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
+
 			await base.OnDisappearingAsync();
 		}
 
-		partial void OnSearchTextChanged(string Value)
+		/// <summary>
+		/// Opens what a notification is about. A request stays under Needs you until it is answered; anything else is done
+		/// with once it is opened.
+		/// </summary>
+		/// <param name="Row">The notification.</param>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task OpenAsync(NotificationRow? Row)
 		{
-			this.ApplyFilters();
-		}
-
-		private async Task LoadBatchAsync(bool IsRefresh, CancellationToken CancellationToken)
-		{
-			CancellationToken.ThrowIfCancellationRequested();
-
-			if (!IsRefresh)
-			{
-				this.loadedRecords.Clear();
-				this.loadedCount = 0;
-			}
-
-			NotificationQuery Query = new NotificationQuery
-			{
-				States = this.ShowUnreadOnly ? new[] { NotificationState.New, NotificationState.Delivered } : null,
-				Limit = this.batchSize,
-				Skip = IsRefresh ? this.loadedCount : 0
-			};
-
-			IReadOnlyList<NotificationRecord> Records = await this.notificationService.GetAsync(Query, CancellationToken);
-
-			CancellationToken.ThrowIfCancellationRequested();
-
-			if (!IsRefresh)
-				this.loadedRecords.Clear();
-
-			this.UpsertRecords(Records);
-
-			CancellationToken.ThrowIfCancellationRequested();
-
-			int FetchedCount = Records.Count;
-			int NewHasMore = FetchedCount < this.batchSize ? -1 : 0;
-
-			if (CancellationToken.IsCancellationRequested)
-			{
-				return;
-			}
-
-			MainThread.BeginInvokeOnMainThread(() =>
-			{
-				if (CancellationToken.IsCancellationRequested)
-				{
-					return;
-				}
-
-				this.HasMore = NewHasMore;
-			});
-
-			this.ApplyFilters(CancellationToken);
-		}
-
-		private void UpsertRecords(IEnumerable<NotificationRecord> records)
-		{
-			foreach (NotificationRecord Record in records)
-			{
-				int Index = this.loadedRecords.FindIndex(r => string.Equals(r.Id, Record.Id, StringComparison.Ordinal));
-				if (Index >= 0)
-				{
-					this.loadedRecords[Index] = Record;
-				}
-				else
-				{
-					this.loadedRecords.Add(Record);
-				}
-			}
-
-			this.loadedCount = this.loadedRecords.Count;
-		}
-
-		private void RemoveRecords(IEnumerable<string> ids)
-		{
-			HashSet<string> IdSet = new HashSet<string>(ids);
-			this.loadedRecords.RemoveAll(Record => IdSet.Contains(Record.Id));
-			this.loadedCount = this.loadedRecords.Count;
-		}
-
-		private void UpdateRecordState(string id, NotificationState state, bool markConsumed)
-		{
-			NotificationRecord? Record = this.loadedRecords.FirstOrDefault(r => string.Equals(r.Id, id, StringComparison.Ordinal));
-			if (Record is null)
+			if (Row is null)
 				return;
 
-			Record.State = state;
-
-			if (state == NotificationState.Read)
+			try
 			{
-				Record.ReadAt = DateTime.UtcNow;
+				await this.notificationService.OpenAsync(Row.Id, CancellationToken.None);
 			}
-
-			if (markConsumed || state == NotificationState.Consumed)
+			catch (Exception Ex)
 			{
-				Record.ConsumedAt = DateTime.UtcNow;
-				Record.OccurrenceCount = 1;
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
 			}
-
-			this.loadedCount = this.loadedRecords.Count;
-		}
-
-		private void ApplyFilters(CancellationToken CancellationToken = default)
-		{
-			if (CancellationToken.IsCancellationRequested)
-			{
-				return;
-			}
-
-			IEnumerable<NotificationRecord> Query = this.loadedRecords;
-
-			if (this.ShowUnreadOnly)
-			{
-				Query = Query.Where(Record => Record.State == NotificationState.New || Record.State == NotificationState.Delivered);
-			}
-
-			if (!string.IsNullOrWhiteSpace(this.SearchText))
-			{
-				string Term = this.SearchText.Trim();
-				Query = Query.Where(Record =>
-					(Record.Title?.Contains(Term, StringComparison.OrdinalIgnoreCase) ?? false) ||
-					(Record.Body?.Contains(Term, StringComparison.OrdinalIgnoreCase) ?? false) ||
-					(Record.Channel?.Contains(Term, StringComparison.OrdinalIgnoreCase) ?? false));
-			}
-
-			List<NotificationListItem> Filtered = Query
-				.OrderByDescending(Record => Record.TimestampCreated)
-				.Select(this.ToListItem)
-				.ToList();
-
-			if (CancellationToken.IsCancellationRequested)
-			{
-				return;
-			}
-
-			MainThread.BeginInvokeOnMainThread(() =>
-			{
-				if (CancellationToken.IsCancellationRequested)
-				{
-					return;
-				}
-
-				this.Items.Clear();
-				foreach (NotificationListItem Item in Filtered)
-				{
-					this.Items.Add(Item);
-				}
-			});
-		}
-
-		private async Task OnNotificationAddedAsync(object? Sender, NotificationRecordEventArgs Args)
-		{
-			if (this.suppressNotificationReload)
-				return;
-
-			await MainThread.InvokeOnMainThreadAsync(() => this.notificationsLoader.Run());
 		}
 
 		/// <summary>
-		/// Command to delete a single notification.
+		/// Shows or hides the search field. Hiding it clears the search.
 		/// </summary>
-		/// <param name="Item">Notification item.</param>
 		[RelayCommand]
-		private async Task DeleteNotificationAsync(NotificationListItem Item)
+		private void ToggleSearch()
+		{
+			this.IsSearching = !this.IsSearching;
+
+			if (!this.IsSearching)
+				this.SearchText = string.Empty;
+		}
+
+		/// <summary>
+		/// Shows more of the notifications that need no answer.
+		/// </summary>
+		[RelayCommand]
+		private void ShowMore()
+		{
+			this.shownNotices += pageSize;
+			this.Show();
+		}
+
+		/// <summary>
+		/// Reads the notifications again, after they could not be read.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private Task RetryAsync()
+		{
+			MainThread.BeginInvokeOnMainThread(() => this.IsLoading = true);
+			return this.LoadAsync();
+		}
+
+		/// <summary>
+		/// Removes the notifications that need no answer, once the user agrees. Requests that wait for an answer stay, since
+		/// they leave when they are answered.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ClearAsync()
 		{
 			try
 			{
-				this.suppressNotificationReload = true;
-				await this.notificationService.DeleteAsync(new[] { Item.Id }, CancellationToken.None);
-				this.RemoveRecords(new[] { Item.Id });
-				this.loadedCount = this.loadedRecords.Count;
-			}
-			catch (Exception ex)
-			{
-				ServiceRef.LogService.LogException(ex);
-			}
-			finally
-			{
-				this.suppressNotificationReload = false;
-			}
+				bool Confirmed = await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.NotificationsClear)],
+					ServiceRef.Localizer[nameof(AppResources.NotificationsClearConfirm)],
+					ServiceRef.Localizer[nameof(AppResources.NotificationsClear)],
+					ServiceRef.Localizer[nameof(AppResources.Cancel)]);
 
-			this.ApplyFilters();
+				if (!Confirmed)
+					return;
 
-			if (this.HasMore == 0)
-				this.notificationsLoader.Refresh();
+				List<string> Ids = [.. this.loadedToday.Select(Row => Row.Id), .. this.loadedEarlier.Select(Row => Row.Id)];
+
+				this.suppressReload = true;
+				try
+				{
+					await this.notificationService.DeleteAsync(Ids, CancellationToken.None);
+				}
+				finally
+				{
+					this.suppressReload = false;
+				}
+
+				await this.LoadAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
 		}
 
-		private NotificationListItem ToListItem(NotificationRecord record)
+		/// <summary>
+		/// Shows the notifications that match the new search.
+		/// </summary>
+		/// <param name="Value">The text searched for.</param>
+		partial void OnSearchTextChanged(string Value)
 		{
-			string Channel = record.Channel?.Trim() ?? string.Empty;
-			string DateText = record.TimestampCreated.ToLocalTime().ToString("MMM d", CultureInfo.CurrentCulture);
-			string StateLabel = record.State switch
-			{
-				NotificationState.New or NotificationState.Delivered => "New",
-				NotificationState.Read => "Read",
-				NotificationState.Consumed => "Opened",
-				_ => string.Empty
-			};
-
-			return new NotificationListItem(record.Id, record.Title, record.Body, Channel, DateText, StateLabel, record.OccurrenceCount);
+			this.shownNotices = pageSize;
+			this.Show();
 		}
 
+		/// <summary>
+		/// Reads all notifications and sorts them into Needs you, Today and Earlier. A newer read wins over an older one that
+		/// ends later.
+		/// </summary>
+		private async Task LoadAsync()
+		{
+			int Version = Interlocked.Increment(ref this.loadVersion);
+
+			try
+			{
+				IReadOnlyList<NotificationRecord> Records = await this.notificationService.GetAsync(new NotificationQuery(), CancellationToken.None);
+				List<NotificationRow> NeedsYou = [];
+				List<NotificationRow> Today = [];
+				List<NotificationRow> Earlier = [];
+				DateTime TodayLocal = DateTime.Today;
+
+				// The records come newest first.
+				foreach (NotificationRecord Record in Records)
+				{
+					NotificationRequest? Request = NotificationRequests.Describe(Record.Action, Record.Channel, Record.EntityId,
+						Record.CorrelationId, Record.ExtrasJson);
+					NotificationRequestKind Kind = Request?.Kind ?? NotificationRequestKind.None;
+					DateTime CreatedLocal = DateTime.SpecifyKind(Record.TimestampCreated, DateTimeKind.Utc).ToLocalTime();
+					NotificationRow Row = NotificationRow.From(Record, Request);
+
+					switch (NotificationRequests.SectionOf(Kind, Record.State, CreatedLocal, TodayLocal))
+					{
+						case NotificationSection.NeedsYou:
+							NeedsYou.Add(Row);
+							break;
+
+						case NotificationSection.Today:
+							Today.Add(Row);
+							break;
+
+						default:
+							Earlier.Add(Row);
+							break;
+					}
+				}
+
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					if (Version != Volatile.Read(ref this.loadVersion))
+						return;
+
+					Replace(this.loadedNeedsYou, NeedsYou);
+					Replace(this.loadedToday, Today);
+					Replace(this.loadedEarlier, Earlier);
+
+					this.LoadFailed = false;
+					this.IsLoading = false;
+					this.Show();
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					if (Version != Volatile.Read(ref this.loadVersion))
+						return;
+
+					this.LoadFailed = true;
+					this.IsLoading = false;
+					this.Show();
+				});
+			}
+		}
+
+		/// <summary>
+		/// Shows the read notifications that match the search: every request under Needs you, and the others up to the number
+		/// shown so far, today's first. Runs on the main thread.
+		/// </summary>
+		private void Show()
+		{
+			string Text = this.SearchText.Trim();
+			bool IsFiltered = Text.Length > 0;
+
+			List<NotificationRow> NeedsYou = [.. this.loadedNeedsYou.Where(Row => !IsFiltered || Row.Matches(Text))];
+			List<NotificationRow> Today = [.. this.loadedToday.Where(Row => !IsFiltered || Row.Matches(Text))];
+			List<NotificationRow> Earlier = [.. this.loadedEarlier.Where(Row => !IsFiltered || Row.Matches(Text))];
+
+			int TodayShown = Math.Min(Today.Count, this.shownNotices);
+			int EarlierShown = Math.Min(Earlier.Count, this.shownNotices - TodayShown);
+
+			ShowRows(this.NeedsYou, NeedsYou, NeedsYou.Count);
+			ShowRows(this.Today, Today, TodayShown);
+			ShowRows(this.Earlier, Earlier, EarlierShown);
+
+			bool HasAny = this.loadedNeedsYou.Count + this.loadedToday.Count + this.loadedEarlier.Count > 0;
+
+			this.HasNeedsYou = NeedsYou.Count > 0;
+			this.HasToday = TodayShown > 0;
+			this.HasEarlier = EarlierShown > 0;
+			this.HasMore = TodayShown + EarlierShown < Today.Count + Earlier.Count;
+			this.NeedsYouCount = this.loadedNeedsYou.Count > 0 ? this.loadedNeedsYou.Count.ToString(CultureInfo.CurrentCulture) : null;
+			this.IsEmpty = !this.IsLoading && !this.LoadFailed && !HasAny;
+			this.HasNoMatch = IsFiltered && HasAny && NeedsYou.Count + Today.Count + Earlier.Count == 0;
+			this.CanClear = !IsFiltered && this.loadedToday.Count + this.loadedEarlier.Count > 0;
+		}
+
+		/// <summary>
+		/// Reloads the list when a notification is added, changed or removed while the page shows.
+		/// </summary>
+		/// <param name="Sender">The notification service.</param>
+		/// <param name="Args">The notification.</param>
+		private Task NotificationService_OnNotificationAdded(object? Sender, NotificationRecordEventArgs Args)
+		{
+			if (this.suppressReload)
+				return Task.CompletedTask;
+
+			return this.LoadAsync();
+		}
+
+		/// <summary>
+		/// Replaces the contents of a list.
+		/// </summary>
+		/// <param name="Target">The list.</param>
+		/// <param name="Items">The new contents.</param>
+		private static void Replace(List<NotificationRow> Target, List<NotificationRow> Items)
+		{
+			Target.Clear();
+			Target.AddRange(Items);
+		}
+
+		/// <summary>
+		/// Shows the first rows of a list in a section.
+		/// </summary>
+		/// <param name="Section">The section's rows.</param>
+		/// <param name="Items">The rows that match.</param>
+		/// <param name="Count">How many of them to show.</param>
+		private static void ShowRows(ObservableCollection<NotificationRow> Section, List<NotificationRow> Items, int Count)
+		{
+			Section.Clear();
+
+			for (int i = 0; i < Count; i++)
+				Section.Add(Items[i]);
+		}
 	}
 }

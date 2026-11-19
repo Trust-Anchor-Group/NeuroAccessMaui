@@ -2506,6 +2506,274 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
     public const string LabelMainFreespaceNothing = "label_main_freespace_nothing";
 
+    /// <summary>Identifies going back from Notifications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsBack = "button_main_notifications_back";
+
+    /// <summary>Identifies the button that shows or hides the search field on Notifications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsSearch = "button_main_notifications_search";
+
+    /// <summary>Identifies the search field on Notifications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string InputMainNotificationsSearch = "input_main_notifications_search";
+
+    /// <summary>Identifies the indicator shown while Notifications loads for the first time.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ControlMainNotificationsLoading = "control_main_notifications_loading";
+
+    /// <summary>Identifies the notice that the notifications could not be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string LabelMainNotificationsError = "label_main_notifications_error";
+
+    /// <summary>Identifies Try again on the notice that the notifications could not be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsRetry = "button_main_notifications_retry";
+
+    /// <summary>Identifies the line that says there are no notifications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string LabelMainNotificationsEmpty = "label_main_notifications_empty";
+
+    /// <summary>Identifies the line that says no notification matches the search.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string LabelMainNotificationsNomatch = "label_main_notifications_nomatch";
+
+    /// <summary>Identifies Needs you on Notifications, hidden while no request waits.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ControlMainNotificationsNeedsyou = "control_main_notifications_needsyou";
+
+    /// <summary>Identifies Today on Notifications, hidden while nothing came today.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ControlMainNotificationsToday = "control_main_notifications_today";
+
+    /// <summary>Identifies Earlier on Notifications, hidden while nothing came before today.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ControlMainNotificationsEarlier = "control_main_notifications_earlier";
+
+    /// <summary>Identifies a request under Needs you on Notifications, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ItemMainNotificationsRequest = "item_main_notifications_request";
+
+    /// <summary>Identifies a notification under Today or Earlier, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ItemMainNotificationsNotice = "item_main_notifications_notice";
+
+    /// <summary>Identifies Show more on Notifications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsMore = "button_main_notifications_more";
+
+    /// <summary>Identifies clearing the notifications that need no answer.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsClear = "button_main_notifications_clear";
+
+    /// <summary>Identifies the heading of a request to see the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string LabelPetitionsIdentityTitle = "label_petitions_identity_title";
+
+    /// <summary>Identifies the warning that the one who asks to see the ID is not a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string LabelPetitionsIdentityNotincontacts = "label_petitions_identity_notincontacts";
+
+    /// <summary>Identifies adding the one who asks to see the ID to the contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string ButtonPetitionsIdentityAddcontact = "button_petitions_identity_addcontact";
+
+    /// <summary>Identifies why the one who asks to see the ID says they ask.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string LabelPetitionsIdentityPurpose = "label_petitions_identity_purpose";
+
+    /// <summary>Identifies the list of what sharing the ID gives.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string ControlPetitionsIdentityShared = "control_petitions_identity_shared";
+
+    /// <summary>Identifies opening the ID of the one who asks to see the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string ButtonPetitionsIdentitySeeid = "button_petitions_identity_seeid";
+
+    /// <summary>Identifies removing the one who asks to see the ID from the contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string ButtonPetitionsIdentityRemovecontact = "button_petitions_identity_removecontact";
+
+    /// <summary>Identifies saying no to a request to see the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string ButtonPetitionsIdentityDecline = "button_petitions_identity_decline";
+
+    /// <summary>Identifies leaving a request to see the user's ID for later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
+    public const string ButtonPetitionsIdentityLater = "button_petitions_identity_later";
+
+    /// <summary>Identifies the page where the user confirms someone's details for their ID application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ScreenPetitionsPeerreview = "screen_petitions_peerreview";
+
+    /// <summary>Identifies closing the confirmation of someone's details, to finish later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ButtonPetitionsPeerreviewClose = "button_petitions_peerreview_close";
+
+    /// <summary>Identifies how many of someone's details the user has checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string LabelPetitionsPeerreviewProgress = "label_petitions_peerreview_progress";
+
+    /// <summary>Identifies the heading of the confirmation of someone's details.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string LabelPetitionsPeerreviewTitle = "label_petitions_peerreview_title";
+
+    /// <summary>Identifies the card with the detail asked about now.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ControlPetitionsPeerreviewQuestion = "control_petitions_peerreview_question";
+
+    /// <summary>Identifies the photo asked about when confirming someone's details.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ImagePetitionsPeerreviewPhoto = "image_petitions_peerreview_photo";
+
+    /// <summary>Identifies the detail asked about now, as the application states it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string LabelPetitionsPeerreviewValue = "label_petitions_peerreview_value";
+
+    /// <summary>Identifies confirming the detail asked about now.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ButtonPetitionsPeerreviewYes = "button_petitions_peerreview_yes";
+
+    /// <summary>Identifies saying no because a detail is wrong or unsure.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ButtonPetitionsPeerreviewNo = "button_petitions_peerreview_no";
+
+    /// <summary>Identifies the acknowledgements and the signature, shown once every detail is confirmed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ControlPetitionsPeerreviewConsent = "control_petitions_peerreview_consent";
+
+    /// <summary>Identifies acknowledging responsibility for the confirmation.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string InputPetitionsPeerreviewResponsibility = "input_petitions_peerreview_responsibility";
+
+    /// <summary>Identifies consenting to be linked to the reviewed ID as its reviewer.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string InputPetitionsPeerreviewConsent = "input_petitions_peerreview_consent";
+
+    /// <summary>Identifies confirming that the details are correct.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string InputPetitionsPeerreviewCorrect = "input_petitions_peerreview_correct";
+
+    /// <summary>Identifies signing the confirmation of someone's details.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ButtonPetitionsPeerreviewSign = "button_petitions_peerreview_sign";
+
+    /// <summary>Identifies the card shown once the confirmation is signed and sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ControlPetitionsPeerreviewDone = "control_petitions_peerreview_done";
+
+    /// <summary>Identifies closing the page once the confirmation is sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ButtonPetitionsPeerreviewDone = "button_petitions_peerreview_done";
+
+    /// <summary>Identifies the checklist of details and the signature.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ControlPetitionsPeerreviewChecklist = "control_petitions_peerreview_checklist";
+
+    /// <summary>Identifies the note that all details are signed at once.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string LabelPetitionsPeerreviewInfo = "label_petitions_peerreview_info";
+
+    /// <summary>Identifies saying no because the user does not know the one who applies.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ButtonPetitionsPeerreviewDontknow = "button_petitions_peerreview_dontknow";
+
+    /// <summary>Identifies going back from a signature request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string ButtonPetitionsSignatureBack = "button_petitions_signature_back";
+
+    /// <summary>Identifies the state of the ID of the one who asks for a signature.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string LabelPetitionsSignatureState = "label_petitions_signature_state";
+
+    /// <summary>Identifies the warning on a signature request that signs in to a website.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string LabelPetitionsSignatureSigninwarning = "label_petitions_signature_signinwarning";
+
+    /// <summary>Identifies the warning that the one who asks for a signature is not a contact.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string LabelPetitionsSignatureNotincontacts = "label_petitions_signature_notincontacts";
+
+    /// <summary>Identifies the list of what signing gives.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string ControlPetitionsSignatureShared = "control_petitions_signature_shared";
+
+    /// <summary>Identifies opening the ID of the one who asks for a signature.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string ButtonPetitionsSignatureSeeid = "button_petitions_signature_seeid";
+
+    /// <summary>Identifies saying no to a signature request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string ButtonPetitionsSignatureDecline = "button_petitions_signature_decline";
+
+    /// <summary>Identifies leaving a signature request for later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string ButtonPetitionsSignatureLater = "button_petitions_signature_later";
+
+    /// <summary>Identifies the page that asks before signing in to a website from a scanned code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ScreenSignaturesSignin = "screen_signatures_signin";
+
+    /// <summary>Identifies cancelling a website sign-in from the header.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ButtonSignaturesSigninClose = "button_signatures_signin_close";
+
+    /// <summary>Identifies the heading that names the website to sign in to.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string LabelSignaturesSigninTitle = "label_signatures_signin_title";
+
+    /// <summary>Identifies the notice that the sign-in code could not be read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string LabelSignaturesSigninInvalid = "label_signatures_signin_invalid";
+
+    /// <summary>Identifies the notice that an approved ID is needed to sign in.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string LabelSignaturesSigninNoid = "label_signatures_signin_noid";
+
+    /// <summary>Identifies the list of what the website gets.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ControlSignaturesSigninShared = "control_signatures_signin_shared";
+
+    /// <summary>Identifies the warning to sign in only on a site the user trusts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string LabelSignaturesSigninWarning = "label_signatures_signin_warning";
+
+    /// <summary>Identifies the notice shown while the app contacts the website.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string LabelSignaturesSigninSending = "label_signatures_signin_sending";
+
+    /// <summary>Identifies the notice that the website could not be reached.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string LabelSignaturesSigninError = "label_signatures_signin_error";
+
+    /// <summary>Identifies going on with the website sign-in, which sends which ID signs in.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ButtonSignaturesSigninContinue = "button_signatures_signin_continue";
+
+    /// <summary>Identifies cancelling a website sign-in before anything is sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ButtonSignaturesSigninCancel = "button_signatures_signin_cancel";
+
+    /// <summary>Identifies the notice on a request to confirm someone's details that the app can't show in full, which can only be answered with no.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string LabelPetitionsPeerreviewCannotconfirm = "label_petitions_peerreview_cannotconfirm";
+
+    /// <summary>Identifies saying no to a request to confirm someone's details that the app can't show in full.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string ButtonPetitionsPeerreviewSayno = "button_petitions_peerreview_sayno";
+
+    /// <summary>Identifies the other details an application holds, such as the phone number and email address, shown before the signature.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string LabelPetitionsPeerreviewAlso = "label_petitions_peerreview_also";
+
+    /// <summary>Identifies the text shown while the photo of the one who applies loads.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
+    public const string LabelPetitionsPeerreviewPhotoloading = "label_petitions_peerreview_photoloading";
+
+    /// <summary>Identifies the full address that asks to sign in, when it says more than the heading.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string LabelSignaturesSigninAddress = "label_signatures_signin_address";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -2556,6 +2824,8 @@ public static class AutomationIds
         LabelContractsListCount,
         ButtonContractsListMore,
         ControlMainSettingsIdcard,
+        ItemMainNotificationsRequest,
+        ItemMainNotificationsNotice,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

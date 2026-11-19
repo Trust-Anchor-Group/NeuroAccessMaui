@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Signatures.SignIn.SignInPage"
+					  x:DataType="viewmodel:SignInViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Signatures.SignIn"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:petitions="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenSignaturesSignin}">
+
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Cancel, before anything is sent -->
+		<Grid Grid.Row="0"
+			  ColumnDefinitions="Auto,*"
+			  Padding="16,12,16,8"
+			  ColumnSpacing="12">
+			<kit:HeaderButton VerticalOptions="Center"
+							  Command="{Binding CloseCommand}"
+							  AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninClose}"
+							  Icon="{x:Static kit:KitIcons.Close}"
+							  SemanticProperties.Description="{l:Localize Cancel}" />
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   FontFamily="HaasGroteskMedium"
+				   FontSize="{StaticResource FontSizeLg}"
+				   LineBreakMode="WordWrap"
+				   Text="{l:Localize SignInTitle}"
+				   TextColor="{DynamicResource ContentPrimaryWL}" />
+		</Grid>
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16">
+
+				<!-- Who asks: the website's address -->
+				<VerticalStackLayout HorizontalOptions="Center"
+									 Spacing="8">
+					<kit:Avatar HorizontalOptions="Center"
+								Icon="{x:Static kit:KitIcons.Language}"
+								IsTile="True"
+								Size="Hero"
+								Tint="Blue" />
+					<Label HorizontalTextAlignment="Center"
+						   AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninTitle}"
+						   FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize4xl}"
+						   LineBreakMode="WordWrap"
+						   SemanticProperties.HeadingLevel="Level1"
+						   Text="{Binding Heading}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+					<Label HorizontalTextAlignment="Center"
+						   IsVisible="{Binding HasAddressText}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninAddress}"
+						   Text="{Binding AddressText}" />
+				</VerticalStackLayout>
+
+				<kit:InfoBanner IsVisible="{Binding IsInvalid}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninInvalid}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize SignInCodeUnreadable}"
+								Tint="Red" />
+
+				<kit:InfoBanner IsVisible="{Binding NeedsApprovedId}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninNoid}"
+								Icon="{x:Static kit:KitIcons.IdCard}"
+								Text="{l:Localize SignInNeedsApprovedId}"
+								Tint="Orange" />
+
+				<!-- What the website gets once the user signs on the next step -->
+				<Border Padding="16,12,16,0"
+						IsVisible="{Binding HasSharedDetails}"
+						Style="{StaticResource KitCard}">
+					<VerticalStackLayout>
+						<Label FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeCaption}"
+							   LineBreakMode="WordWrap"
+							   SemanticProperties.HeadingLevel="Level2"
+							   Text="{l:Localize SignInTheyWillGet}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding SharedDetails}"
+											 AutomationId="{x:Static automation:AutomationIds.ControlSignaturesSigninShared}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="petitions:IdDetail">
+									<VerticalStackLayout>
+										<BoxView Margin="0"
+												 IsVisible="{Binding ShowsDivider}"
+												 Style="{StaticResource ListCardRowDivider}" />
+										<Grid ColumnDefinitions="Auto,*"
+											  Padding="0,12"
+											  ColumnSpacing="12"
+											  MinimumHeightRequest="48">
+											<Path VerticalOptions="Center"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Check}"
+												  Stroke="{DynamicResource ContentAccessWL}"
+												  kit:LineIcon.Size="18" />
+											<VerticalStackLayout Grid.Column="1"
+																 VerticalOptions="Center"
+																 Spacing="4">
+												<Label FontFamily="HaasGroteskRegular"
+													   FontSize="{StaticResource FontSizeMd}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding Title}"
+													   TextColor="{DynamicResource ContentPrimaryWL}" />
+												<Label IsVisible="{Binding HasValue}"
+													   FontFamily="HaasGroteskRegular"
+													   FontSize="{StaticResource FontSizeSm}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding Value}"
+													   TextColor="{DynamicResource ContentSecondaryWL}" />
+											</VerticalStackLayout>
+										</Grid>
+									</VerticalStackLayout>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+
+				<kit:InfoBanner AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninWarning}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize SignInWarning}"
+								Tint="Orange" />
+
+				<kit:InfoBanner IsVisible="{Binding IsSending}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninSending}"
+								ShowsProgress="True"
+								Text="{Binding SendingText}" />
+
+				<kit:InfoBanner IsVisible="{Binding HasError}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninError}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{Binding ErrorText}"
+								Tint="Red" />
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<!-- Go on, which sends which ID signs in; or cancel -->
+		<VerticalStackLayout Grid.Row="2"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16"
+								 Spacing="8">
+				<controls:TextButton Command="{Binding ContinueCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninContinue}"
+									 LabelData="{l:Localize Continue}" />
+				<controls:TextButton Command="{Binding CloseCommand}"
+									 Style="{DynamicResource SecondTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninCancel}"
+									 LabelData="{l:Localize Cancel}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</Grid>
+</base:BaseContentPage>

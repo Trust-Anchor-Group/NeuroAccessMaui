@@ -54,5 +54,16 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SavedDataKind.cs" Link="Settings/Sources/SavedDataKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SizeUnit.cs" Link="Settings/Sources/SizeUnit.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SizeAmount.cs" Link="Settings/Sources/SizeAmount.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequestKind.cs" Link="Notifications/Sources/NotificationRequestKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequest.cs" Link="Notifications/Sources/NotificationRequest.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequests.cs" Link="Notifications/Sources/NotificationRequests.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationSection.cs" Link="Notifications/Sources/NotificationSection.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationState.cs" Link="Notifications/Sources/NotificationState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/ReviewStep.cs" Link="Notifications/Sources/ReviewStep.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PeerReviewChecklist.cs" Link="Notifications/Sources/PeerReviewChecklist.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInRequest.cs" Link="Notifications/Sources/SignInRequest.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInSessions.cs" Link="Notifications/Sources/SignInSessions.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PeerReviewPolicy.cs" Link="Notifications/Sources/PeerReviewPolicy.cs" />
+    <None Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityViewModel.cs" Link="Notifications/Sources/PetitionIdentityViewModel.cs.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

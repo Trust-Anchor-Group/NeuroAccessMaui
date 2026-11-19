@@ -61,6 +61,7 @@ using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
 using NeuroAccessMaui.UI.Pages.Security.ForgotPin;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
 using NeuroAccessMaui.UI.Pages.Signatures.ServerSignature;
+using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
 using NeuroAccessMaui.UI.Pages.Startup;
 using NeuroAccessMaui.UI.Pages.Things.CanControl;
 using NeuroAccessMaui.UI.Pages.Things.CanRead;
@@ -792,6 +793,7 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(PetitionContractPage), typeof(PetitionContractPage));
 			Routing.RegisterRoute(nameof(PetitionIdentityPage), typeof(PetitionIdentityPage));
 			Routing.RegisterRoute(nameof(PetitionPeerReviewPage), typeof(PetitionPeerReviewPage));
+			Routing.RegisterRoute(nameof(SignInPage), typeof(SignInPage));
 			Routing.RegisterRoute(nameof(PetitionSignaturePage), typeof(PetitionSignaturePage));
 
 			// Signatures

@@ -818,7 +818,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		#region Needs you
 
 		/// <summary>
-		/// Opens what a request under Needs you is about, and marks it as answered there.
+		/// Opens what a request under Needs you is about. It stays under Needs you until it is answered.
 		/// </summary>
 		/// <param name="Item">The request.</param>
 		[RelayCommand]
@@ -829,7 +829,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 			try
 			{
-				await this.notificationService.ConsumeAsync(Item.Id, CancellationToken.None);
+				await this.notificationService.OpenAsync(Item.Id, CancellationToken.None);
 			}
 			catch (Exception Ex)
 			{

@@ -21,11 +21,50 @@ namespace NeuroAccessMaui.Services.Notification
 		Task AddAsync(NotificationIntent Intent, NotificationSource Source, string? RawPayload, CancellationToken CancellationToken);
 
 		/// <summary>
-		/// Marks a notification as consumed and routes it.
+		/// Opens a notification, as a tap on it does, and routes it to its page. A request that stays until it is answered
+		/// (see <see cref="NotificationRequests.StaysUntilAnswered"/>) is only marked read, so it stays under Needs you until
+		/// its page marks it answered with <see cref="MarkAnsweredAsync"/>. Anything else is marked consumed. A request the
+		/// router finds no longer waiting is marked answered.
+		/// </summary>
+		/// <param name="Id">Notification identifier.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		Task OpenAsync(string Id, CancellationToken CancellationToken);
+
+		/// <summary>
+		/// Opens a notification, the same as <see cref="OpenAsync"/>. Kept for the code that handles taps on the phone's own
+		/// notifications.
 		/// </summary>
 		/// <param name="Id">Notification identifier.</param>
 		/// <param name="CancellationToken">Cancellation token.</param>
 		Task ConsumeAsync(string Id, CancellationToken CancellationToken);
+
+		/// <summary>
+		/// Opens the stored notifications of one event, as a tap on the newest of them does, for a caller that knows the
+		/// event but not the record, such as a toast. Records are found by channel, action and correlation ID, because a
+		/// record merged from several events keeps the ID of the first.
+		/// </summary>
+		/// <param name="Channel">The notification channel.</param>
+		/// <param name="Action">The notification action.</param>
+		/// <param name="CorrelationId">The event's correlation ID.</param>
+		/// <param name="EntityId">The event's entity, such as the sender of a request. When given, only records about it are
+		/// opened, because whoever sends a petition chooses its ID.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		/// <returns>If a stored notification was found and opened. If not, nothing was routed.</returns>
+		Task<bool> OpenEventAsync(string? Channel, NotificationAction Action, string? CorrelationId, string? EntityId,
+			CancellationToken CancellationToken);
+
+		/// <summary>
+		/// Marks every stored notification about a request answered, so it leaves Needs you everywhere. The request pages call
+		/// it when the user has answered. Only notifications with the same correlation ID, kind of request and sender are
+		/// marked, so a request can never answer someone else's. A later copy of an answered petition does not bring it back.
+		/// </summary>
+		/// <param name="Kind">The kind of request that was answered.</param>
+		/// <param name="Sender">The address of the one who asked, full or bare. An invitation is answered by its contract, so it
+		/// needs none.</param>
+		/// <param name="CorrelationId">The request's correlation ID: the petition ID, for petitions, and the contract ID, for
+		/// invitations.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		Task MarkAnsweredAsync(NotificationRequestKind Kind, string? Sender, string CorrelationId, CancellationToken CancellationToken);
 
 		/// <summary>
 		/// Marks a notification as consumed without routing it.

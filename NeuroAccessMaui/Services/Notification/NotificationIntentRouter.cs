@@ -16,6 +16,7 @@ using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionContract;
+using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Main;
@@ -70,7 +71,7 @@ namespace NeuroAccessMaui.Services.Notification
 					case NotificationAction.OpenBalance:
 						return this.RouteBalanceAsync(CancellationToken);
 					case NotificationAction.OpenPetition:
-						return this.RoutePetitionAsync(Intent, CancellationToken);
+						return this.RoutePetitionAsync(Intent, false, CancellationToken);
 					case NotificationAction.OpenPresenceRequest:
 						return this.RoutePresenceAsync(Intent, CancellationToken);
 					case NotificationAction.OpenSettings:
@@ -113,21 +114,40 @@ namespace NeuroAccessMaui.Services.Notification
 			return NotificationRouteResult.Success;
 		}
 
-		private Task<NotificationRouteResult> RouteProfileAsync(NotificationIntent Intent, CancellationToken CancellationToken)
+		/// <summary>
+		/// Routes the profile action. The push rule for signature petitions sends it, so a petition on the petitions channel
+		/// opens its petition when the details are stored; anything else opens the contacts.
+		/// </summary>
+		private async Task<NotificationRouteResult> RouteProfileAsync(NotificationIntent Intent, CancellationToken CancellationToken)
 		{
-			// No specific profile route mapped yet; fall back to contacts.
-			return this.RoutePresenceAsync(Intent, CancellationToken);
+			if (string.Equals(Intent.Channel, Constants.PushChannels.Petitions, StringComparison.OrdinalIgnoreCase))
+				return await this.RoutePetitionAsync(Intent, true, CancellationToken);
+
+			await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage));
+			return NotificationRouteResult.Success;
 		}
 
+		/// <summary>
+		/// Opens the contacts, and the request when one waits from the person. A contact request that no longer waits while
+		/// the app is connected has been answered, for example on another phone, because the server sends every unanswered
+		/// request again when the app connects.
+		/// </summary>
 		private async Task<NotificationRouteResult> RoutePresenceAsync(NotificationIntent Intent, CancellationToken CancellationToken)
 		{
 			await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage));
 
 			ContactRequest? Request = ContactRequests.Find(Intent.EntityId);
 			if (Request is not null)
+			{
 				await ContactRequestPopup.ShowAsync(Request);
+				return NotificationRouteResult.Success;
+			}
 
-			return NotificationRouteResult.Deferred;
+			bool IsContactRequest = !string.Equals(Intent.Channel, Constants.PushChannels.Provisioning, StringComparison.OrdinalIgnoreCase);
+			if (IsContactRequest && ServiceRef.XmppService.IsOnline)
+				return NotificationRouteResult.NoLongerWaiting;
+
+			return NotificationRouteResult.Success;
 		}
 
 		private async Task<NotificationRouteResult> RouteIdentityAsync(NotificationIntent Intent, CancellationToken CancellationToken)
@@ -229,7 +249,15 @@ namespace NeuroAccessMaui.Services.Notification
 			return NotificationRouteResult.Success;
 		}
 
-		private async Task<NotificationRouteResult> RoutePetitionAsync(NotificationIntent Intent, CancellationToken CancellationToken)
+		/// <summary>
+		/// Opens the page that answers a petition: someone asks to see the user's ID, to have something signed, to have their
+		/// details confirmed, or to see a contract.
+		/// </summary>
+		/// <param name="Intent">The notification.</param>
+		/// <param name="FallBackToContacts">If a petition whose details are not stored opens the contacts, as the profile
+		/// action did before, rather than counting as no longer waiting.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		private async Task<NotificationRouteResult> RoutePetitionAsync(NotificationIntent Intent, bool FallBackToContacts, CancellationToken CancellationToken)
 		{
 			try
 			{
@@ -237,6 +265,9 @@ namespace NeuroAccessMaui.Services.Notification
 				(Dictionary<string, string> Extras, string? IdentityXml) = await GetPetitionDetailsAsync(Intent, CancellationToken);
 				string? PetitionId = GetExtra(Extras, "petitionId") ?? Intent.CorrelationId;
 				string? RequestorFullJid = !string.IsNullOrEmpty(Intent.EntityId) ? Intent.EntityId : GetExtra(Extras, "from");
+
+				if (string.Equals(GetExtra(Extras, NotificationRequests.KindKey), NotificationRequests.PeerReviewKind, StringComparison.OrdinalIgnoreCase))
+					return await RoutePeerReviewAsync(Extras, PetitionId, RequestorFullJid);
 
 				string? RequestedIdentityId = GetExtra(Extras, "requestedIdentityId");
 				if (!string.IsNullOrEmpty(RequestedIdentityId))
@@ -287,10 +318,7 @@ namespace NeuroAccessMaui.Services.Notification
 					catch (FormatException ex)
 					{
 						ServiceRef.LogService.LogException(ex);
-						string Title = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
-						string Message = ServiceRef.Localizer[nameof(AppResources.PetitionNoLongerAvailable)];
-						await ServiceRef.UiService.DisplayAlert(Title, Message);
-						return NotificationRouteResult.Failed;
+						return await ShowPetitionNoLongerAvailableAsync();
 					}
 
 					string Purpose = Extras.TryGetValue("purpose", out string? PurposeValue)
@@ -318,6 +346,9 @@ namespace NeuroAccessMaui.Services.Notification
 					return NotificationRouteResult.Success;
 				}
 
+				if (!FallBackToContacts)
+					return await ShowPetitionNoLongerAvailableAsync();
+
 				await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage));
 				return NotificationRouteResult.Success;
 			}
@@ -329,8 +360,45 @@ namespace NeuroAccessMaui.Services.Notification
 		}
 
 		/// <summary>
-		/// Gets the extras of a petition notification, completed with those of stored notifications for the same petition,
-		/// and the requestor's identity XML that the XMPP notification keeps as its raw payload.
+		/// Opens the page where the user confirms the details of someone who applies for an ID, through the same entry as a
+		/// request that arrives now: the page shows the application from the content the user signs, and an application it
+		/// cannot show in full is declined.
+		/// </summary>
+		/// <param name="Extras">The petition's extras.</param>
+		/// <param name="PetitionId">The petition ID.</param>
+		/// <param name="RequestorFullJid">The address of the one who applies.</param>
+		/// <returns>The result.</returns>
+		private static async Task<NotificationRouteResult> RoutePeerReviewAsync(IReadOnlyDictionary<string, string> Extras, string? PetitionId,
+			string? RequestorFullJid)
+		{
+			string? ContentToSignBase64 = GetExtra(Extras, NotificationRequests.ContentToSignKey);
+			byte[]? ContentToSign = null;
+
+			if (ContentToSignBase64 is not null)
+			{
+				try
+				{
+					ContentToSign = Convert.FromBase64String(ContentToSignBase64);
+				}
+				catch (FormatException Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+
+			if (!await PeerReviewRequests.OpenAsync(RequestorFullJid, GetExtra(Extras, NotificationRequests.SignatoryIdKey), PetitionId,
+				GetExtra(Extras, NotificationRequests.PurposeKey), ContentToSign))
+			{
+				return await ShowPetitionNoLongerAvailableAsync();
+			}
+
+			return NotificationRouteResult.Success;
+		}
+
+		/// <summary>
+		/// Gets the extras of a petition notification, completed with those of stored notifications for the same petition
+		/// from the same sender, and the requestor's identity XML that the XMPP notification keeps as its raw payload. Whoever
+		/// sends a petition chooses its ID, so records of the same ID from someone else are never read.
 		/// </summary>
 		private static async Task<(Dictionary<string, string> Extras, string? IdentityXml)> GetPetitionDetailsAsync(NotificationIntent Intent,
 			CancellationToken CancellationToken)
@@ -339,7 +407,9 @@ namespace NeuroAccessMaui.Services.Notification
 			string? PetitionId = GetExtra(Extras, "petitionId") ?? Intent.CorrelationId;
 			string? IdentityXml = null;
 
-			if (string.IsNullOrEmpty(PetitionId))
+			string? Sender = string.IsNullOrWhiteSpace(Intent.EntityId) ? GetExtra(Extras, NotificationRequests.FromKey) : Intent.EntityId;
+
+			if (string.IsNullOrEmpty(PetitionId) || string.IsNullOrWhiteSpace(Sender))
 				return (Extras, IdentityXml);
 
 			try
@@ -354,6 +424,15 @@ namespace NeuroAccessMaui.Services.Notification
 				{
 					if (!string.Equals(Record.CorrelationId, PetitionId, StringComparison.Ordinal))
 						continue;
+
+					string? RecordSender = NotificationRequests.Describe(Record.Action, Record.Channel, Record.EntityId, Record.CorrelationId,
+						Record.ExtrasJson)?.RequestorAddress;
+
+					if (RecordSender is null || !string.Equals(XmppClient.GetBareJID(RecordSender), XmppClient.GetBareJID(Sender),
+						StringComparison.OrdinalIgnoreCase))
+					{
+						continue;
+					}
 
 					Dictionary<string, string>? Stored = null;
 					try
@@ -388,7 +467,8 @@ namespace NeuroAccessMaui.Services.Notification
 
 		/// <summary>
 		/// Gets the identity of the person who sent a petition: from the stored notification, from the server, or from the
-		/// contact list. Returns null when none is available. The petition can still be answered.
+		/// contact list. Returns null when none is available. The petition can still be answered. A stored identity is used
+		/// only when it belongs to the sender's address.
 		/// </summary>
 		private static async Task<LegalIdentity?> GetRequestorIdentityAsync(string? IdentityXml, string? RequestorIdentityId, string RequestorFullJid)
 		{
@@ -396,7 +476,14 @@ namespace NeuroAccessMaui.Services.Notification
 			{
 				try
 				{
-					return LegalIdentity.Parse(IdentityXml);
+					LegalIdentity Stored = LegalIdentity.Parse(IdentityXml);
+					string? StoredJid = Stored[Constants.XmppProperties.Jid];
+
+					if (!string.IsNullOrEmpty(StoredJid) && string.Equals(XmppClient.GetBareJID(StoredJid), XmppClient.GetBareJID(RequestorFullJid),
+						StringComparison.OrdinalIgnoreCase))
+					{
+						return Stored;
+					}
 				}
 				catch (Exception Ex)
 				{
@@ -448,7 +535,7 @@ namespace NeuroAccessMaui.Services.Notification
 			string Title = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
 			string Message = ServiceRef.Localizer[nameof(AppResources.PetitionNoLongerAvailable)];
 			await ServiceRef.UiService.DisplayAlert(Title, Message);
-			return NotificationRouteResult.Failed;
+			return NotificationRouteResult.NoLongerWaiting;
 		}
 
 		private static string? GetExtra(IReadOnlyDictionary<string, string> Extras, string Key)

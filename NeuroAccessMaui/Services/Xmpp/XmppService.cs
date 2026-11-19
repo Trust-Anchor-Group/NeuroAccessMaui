@@ -4495,7 +4495,25 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			Contract Result = await this.ContractsClient.SignContractAsync(Contract, Role, Transferable);
 			await ServiceRef.ContractStore.UpsertAsync(Result, ContractOrigin.Signed);
+			await MarkInvitationsAnsweredAsync(Result.ContractId);
 			return Result;
+		}
+
+		/// <summary>
+		/// Marks the invitations to sign a contract answered once the user has signed it, so they leave Needs you.
+		/// </summary>
+		/// <param name="ContractId">The ID of the signed contract.</param>
+		private static async Task MarkInvitationsAnsweredAsync(string ContractId)
+		{
+			try
+			{
+				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(
+					NotificationRequestKind.ContractInvitation, null, ContractId, CancellationToken.None);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <summary>
@@ -4776,6 +4794,23 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task ContractsClient_PetitionForPeerReviewIdReceived(object? Sender, SignaturePetitionEventArgs e)
 		{
+			NotificationIntent Intent = new()
+			{
+				Channel = Constants.PushChannels.Petitions,
+				Title = ServiceRef.Localizer[nameof(AppResources.NotificationPeerReviewTitle), ToBareJid(e.RequestorFullJid)],
+				Body = ServiceRef.Localizer[nameof(AppResources.NotificationPeerReviewBody)],
+				Action = NotificationAction.OpenPetition,
+				EntityId = e.RequestorFullJid,
+				CorrelationId = e.PetitionId,
+				Presentation = NotificationPresentation.StoreOnly
+			};
+			Intent.Extras[NotificationRequests.KindKey] = NotificationRequests.PeerReviewKind;
+			Intent.Extras[NotificationRequests.PetitionIdKey] = e.PetitionId ?? string.Empty;
+			Intent.Extras[NotificationRequests.SignatoryIdKey] = e.SignatoryIdentityId ?? string.Empty;
+			Intent.Extras[NotificationRequests.RequestorIdentityIdKey] = e.RequestorIdentity?.Id ?? string.Empty;
+			Intent.Extras[NotificationRequests.PurposeKey] = e.Purpose ?? string.Empty;
+			Intent.Extras[NotificationRequests.ContentToSignKey] = Convert.ToBase64String(e.ContentToSign ?? []);
+			await AddNotificationAsync(Intent, NotificationSource.Xmpp, SerializeIdentity(e.RequestorIdentity));
 			await this.PetitionForPeerReviewIdReceived.Raise(this, e);
 		}
 

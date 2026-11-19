@@ -1,13 +1,14 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Data;
+using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI.Photos;
-using System.Collections.ObjectModel;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
@@ -16,20 +17,23 @@ using Waher.Security;
 namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 {
 	/// <summary>
-	/// The view model to bind to when displaying petitioning of an identity in a view or page.
+	/// View model for the page where the user confirms the details of someone who applies for an ID. The user is asked about
+	/// one detail at a time; then gives three acknowledgements and signs once. The signature covers the whole application,
+	/// so a detail that is wrong or unsure can only be answered with no.
 	/// </summary>
-	public partial class PetitionPeerReviewViewModel : QrXmppViewModel
+	public partial class PetitionPeerReviewViewModel : BaseViewModel
 	{
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
-
 		private readonly PhotosLoader photosLoader;
+		private readonly Dictionary<ReviewStep, string> values = [];
+		private readonly PeerReviewChecklist checklist;
 		private readonly string? requestorFullJid;
 		private readonly string? requestedIdentityId;
 		private readonly string? petitionId;
-		private readonly string? bareJid;
+		private readonly byte[]? contentToSign;
 
 		/// <summary>
-		/// Creates a new instance of the <see cref="PetitionPeerReviewViewModel"/> class.
+		/// Creates the view model for a request to confirm someone's details.
 		/// </summary>
 		/// <param name="Args">Navigation arguments.</param>
 		public PetitionPeerReviewViewModel(PetitionPeerReviewNavigationArgs? Args)
@@ -42,102 +46,278 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 				this.requestorFullJid = Args.RequestorFullJid;
 				this.requestedIdentityId = Args.RequestedIdentityId;
 				this.petitionId = Args.PetitionId;
-				this.Purpose = Args.Purpose;
-				this.ContentToSign = Args.ContentToSign;
-
-				if (!string.IsNullOrEmpty(this.requestorFullJid))
-					this.bareJid = XmppClient.GetBareJID(this.requestorFullJid);
-				else if (Args.RequestorIdentity is not null)
-					this.bareJid = Args.RequestorIdentity.GetJid();
-				else
-					this.bareJid = string.Empty;
+				this.contentToSign = Args.ContentToSign;
 			}
+
+			this.ReadDetails();
+
+			List<ReviewStep> Present = [.. this.values.Keys];
+			if (HasPhoto(this.RequestorIdentity))
+				Present.Add(ReviewStep.Photo);
+
+			this.checklist = new PeerReviewChecklist(Present);
+			this.RequestorName = this.FullName();
+			this.CanBeReviewed = PeerReviewPolicy.CanBeReviewed(
+				this.RequestorIdentity?.Properties?.Select(Property => new KeyValuePair<string?, string?>(Property.Name, Property.Value)) ?? [],
+				this.RequestorIdentity?.Attachments?.Select(Attachment => Attachment.ContentType) ?? [],
+				Present);
+			this.AlsoInApplication = this.OtherDetails();
+
+			for (int i = 0; i < this.checklist.Details.Count; i++)
+			{
+				ReviewStep Step = this.checklist.Details[i];
+				this.Items.Add(new PeerReviewItem(Step, TitleOf(Step), i > 0));
+			}
+
+			this.Items.Add(new PeerReviewItem(ReviewStep.Consent, ServiceRef.Localizer[nameof(AppResources.PeerReviewSignStep)], this.Items.Count > 0));
+			this.Refresh();
 		}
 
 		/// <summary>
-		/// Adds a view to the wizard dialog.
+		/// The photos of the one who applies.
 		/// </summary>
-		public void AddView(ReviewStep Step, BaseContentView View)
-		{
-			View.BindingContext = this;
-			this.stepViews[Step] = View;
-		}
+		public ObservableCollection<Photo> Photos { get; } = [];
 
 		/// <summary>
-		/// Gets or sets the current step from the list of <see cref="stepViews"/>.
+		/// The application: the ID the one who applies wants approved.
+		/// </summary>
+		public LegalIdentity? RequestorIdentity { get; }
+
+		/// <summary>
+		/// The checklist: each detail, then the signature.
+		/// </summary>
+		public ObservableCollection<PeerReviewItem> Items { get; } = [];
+
+		/// <summary>
+		/// The name of the one who applies.
 		/// </summary>
 		[ObservableProperty]
-		private ReviewStep currentStep = ReviewStep.Photo;
+		[NotifyPropertyChangedFor(nameof(Heading))]
+		[NotifyPropertyChangedFor(nameof(Intro))]
+		[NotifyPropertyChangedFor(nameof(ConfirmCorrectText))]
+		[NotifyPropertyChangedFor(nameof(DoneText))]
+		[NotifyPropertyChangedFor(nameof(DeclineText))]
+		[NotifyPropertyChangedFor(nameof(QuestionText))]
+		private string requestorName = string.Empty;
 
 		/// <summary>
-		/// The list of steps needed to register a digital identity.
+		/// A stable key that picks the colour of their avatar.
 		/// </summary>
-		private readonly SortedDictionary<ReviewStep, BaseContentView> stepViews = [];
+		[ObservableProperty]
+		private string? requestorColorKey;
+
+		/// <summary>
+		/// Their photo, once loaded.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsPhotoLoading))]
+		[NotifyCanExecuteChangedFor(nameof(YesCommand))]
+		private ImageSource? requestorPhoto;
+
+		/// <summary>
+		/// The step the user is at.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsAsking))]
+		[NotifyPropertyChangedFor(nameof(IsConsent))]
+		[NotifyPropertyChangedFor(nameof(IsDone))]
+		[NotifyPropertyChangedFor(nameof(IsPhotoStep))]
+		[NotifyPropertyChangedFor(nameof(IsPhotoLoading))]
+		[NotifyPropertyChangedFor(nameof(QuestionText))]
+		[NotifyPropertyChangedFor(nameof(CurrentValue))]
+		[NotifyPropertyChangedFor(nameof(HasCurrentValue))]
+		[NotifyPropertyChangedFor(nameof(CanStepBack))]
+		[NotifyPropertyChangedFor(nameof(IsNotDone))]
+		[NotifyCanExecuteChangedFor(nameof(YesCommand))]
+		private ReviewStep currentStep;
+
+		/// <summary>
+		/// The progress, from 0 to 1, as the bar at the top shows it.
+		/// </summary>
+		[ObservableProperty]
+		private double progress;
+
+		/// <summary>
+		/// The progress in words: "3 of 6 details checked".
+		/// </summary>
+		[ObservableProperty]
+		private string progressText = string.Empty;
+
+		/// <summary>
+		/// If the user acknowledges they are responsible for what they confirm.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(SignCommand))]
+		private bool acknowledgeResponsibility;
+
+		/// <summary>
+		/// If the user consents to their ID being linked to the reviewed one as its reviewer.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(SignCommand))]
+		private bool consentProcessing;
+
+		/// <summary>
+		/// If the user confirms that the details are correct.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(SignCommand))]
+		private bool confirmCorrect;
+
+		/// <summary>
+		/// If an answer is being sent.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(SignCommand))]
+		[NotifyCanExecuteChangedFor(nameof(DeclineCommand))]
+		private bool isAnswering;
+
+		/// <summary>
+		/// The page's heading: "Confirm the details of Johan Ek".
+		/// </summary>
+		public string Heading => ServiceRef.Localizer[nameof(AppResources.PeerReviewHeading), this.RequestorName];
+
+		/// <summary>
+		/// The line under the heading, which says why the user is asked.
+		/// </summary>
+		public string Intro => ServiceRef.Localizer[nameof(AppResources.PeerReviewIntro), this.RequestorName];
+
+		/// <summary>
+		/// The quiet "No" at the end: "I don't know Johan Ek, say no".
+		/// </summary>
+		public string DeclineText => ServiceRef.Localizer[nameof(AppResources.PeerReviewDontKnow), this.RequestorName];
+
+		/// <summary>
+		/// If the page can show everything the application holds, and there is a detail to confirm. If not, the user can only
+		/// say no, see <see cref="PeerReviewPolicy"/>.
+		/// </summary>
+		public bool CanBeReviewed { get; }
+
+		/// <summary>
+		/// If the user can only say no, because the page cannot show the whole application or there is nothing to confirm.
+		/// </summary>
+		public bool CannotBeReviewed => !this.CanBeReviewed && !this.IsDone;
+
+		/// <summary>
+		/// The details the application holds besides those confirmed one at a time, such as the phone number and email address,
+		/// one per line. They are part of what the user signs, so the page shows them before the signature.
+		/// </summary>
+		public string AlsoInApplication { get; }
+
+		/// <summary>
+		/// If the application holds other details to show before the signature.
+		/// </summary>
+		public bool HasAlsoInApplication => this.AlsoInApplication.Length > 0;
+
+		/// <summary>
+		/// If the user is asked about a detail now.
+		/// </summary>
+		public bool IsAsking => this.CanBeReviewed && this.CurrentStep < ReviewStep.Consent;
+
+		/// <summary>
+		/// If the user is at the acknowledgements and the signature.
+		/// </summary>
+		public bool IsConsent => this.CanBeReviewed && this.CurrentStep == ReviewStep.Consent;
+
+		/// <summary>
+		/// If the review has been signed and sent.
+		/// </summary>
+		public bool IsDone => this.CurrentStep == ReviewStep.Approved;
+
+		/// <summary>
+		/// If the review has not been sent yet.
+		/// </summary>
+		public bool IsNotDone => !this.IsDone;
+
+		/// <summary>
+		/// If the user is asked about the photo now.
+		/// </summary>
+		public bool IsPhotoStep => this.CurrentStep == ReviewStep.Photo;
+
+		/// <summary>
+		/// If the photo is asked about, but not loaded yet.
+		/// </summary>
+		public bool IsPhotoLoading => this.IsPhotoStep && this.RequestorPhoto is null;
+
+		/// <summary>
+		/// The question about the current detail, such as "Is this the right address for Johan Ek?".
+		/// </summary>
+		public string QuestionText => this.CurrentStep switch
+		{
+			ReviewStep.Photo => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionPhoto), this.RequestorName],
+			ReviewStep.Name => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionName), this.RequestorName],
+			ReviewStep.Pnr => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionPnr), this.RequestorName],
+			ReviewStep.Nationality => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionNationality), this.RequestorName],
+			ReviewStep.BirthDate => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionBirthDate), this.RequestorName],
+			ReviewStep.Gender => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionGender), this.RequestorName],
+			ReviewStep.PersonalAddressInfo => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionAddress), this.RequestorName],
+			ReviewStep.OrganizationalInfo => ServiceRef.Localizer[nameof(AppResources.PeerReviewQuestionOrganization), this.RequestorName],
+			_ => string.Empty
+		};
+
+		/// <summary>
+		/// The current detail as the application states it, or null for the photo.
+		/// </summary>
+		public string? CurrentValue => this.values.TryGetValue(this.CurrentStep, out string? Value) ? Value : null;
+
+		/// <summary>
+		/// If the current detail is a text.
+		/// </summary>
+		public bool HasCurrentValue => !string.IsNullOrEmpty(this.CurrentValue);
+
+		/// <summary>
+		/// The first acknowledgement.
+		/// </summary>
+		public string AcknowledgeText => ServiceRef.Localizer[nameof(AppResources.PeerReviewAcknowledgeResponsibilityText)];
+
+		/// <summary>
+		/// The second acknowledgement.
+		/// </summary>
+		public string ConsentText => ServiceRef.Localizer[nameof(AppResources.PeerReviewConsentProcessingText)];
+
+		/// <summary>
+		/// The third acknowledgement.
+		/// </summary>
+		public string ConfirmCorrectText => ServiceRef.Localizer[nameof(AppResources.PeerReviewConfirmCorrectText), this.RequestorName];
+
+		/// <summary>
+		/// What the page says once the review is sent.
+		/// </summary>
+		public string DoneText => ServiceRef.Localizer[nameof(AppResources.ReviewApproved), this.RequestorName];
+
+		/// <summary>
+		/// If a confirmed detail can be asked again.
+		/// </summary>
+		public bool CanStepBack => !this.IsDone && this.checklist.ConfirmedCount > 0;
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
 		{
 			await base.OnInitializeAsync();
 
-			if (!string.IsNullOrEmpty(this.bareJid))
-			{
-				ContactInfo Info = await ContactInfo.FindByBareJid(this.bareJid);
-
-				if (this.RequestorIdentity is not null &&
-					Info is not null &&
-					(Info.LegalIdentity is null || (
-					Info.LegalId != this.RequestorIdentity?.Id &&
-					Info.LegalIdentity is not null &&
-					Info.LegalIdentity.Created < this.RequestorIdentity!.Created &&
-					this.RequestorIdentity.State == IdentityState.Approved)))
-				{
-					Info.LegalId = this.LegalId;
-					Info.LegalIdentity = this.RequestorIdentity;
-					Info.FriendlyName = ContactInfo.GetFriendlyName(this.RequestorIdentity);
-
-					await Database.Update(Info);
-					await Database.Provider.Flush();
-				}
-
-				this.ThirdPartyInContacts = Info is not null;
-			}
-
-			this.AssignProperties();
-			this.NotifyCommandsCanExecuteChanged();
-
-			this.ReloadPhotos();
-		}
-
-		private async void ReloadPhotos()
-		{
 			try
 			{
-				this.photosLoader.CancelLoadPhotos();
+				await this.UpdateStoredIdentityAsync();
+
+				RequestorInfo Requestor = await RequestorInfo.ResolveAsync(this.RequestorIdentity, this.requestorFullJid);
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					this.RequestorColorKey = Requestor.ColorKey;
+					if (string.IsNullOrWhiteSpace(this.RequestorName))
+						this.RequestorName = Requestor.Name;
+				});
 
 				Attachment[]? Attachments = this.RequestorIdentity?.Attachments;
-				Photo? First;
-
 				if (Attachments is not null)
 				{
-					First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedId);
-
-					this.FirstPhotoSource = First?.Source;
-					this.FirstPhotoRotation = First?.Rotation ?? 0;
-				}
-
-				Attachments = ServiceRef.TagProfile.LegalIdentity?.Attachments;
-
-				if (Attachments is not null)
-				{
-					First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedId);
-
-					this.MyFirstPhotoSource = First?.Source;
-					this.MyFirstPhotoRotation = First?.Rotation ?? 0;
+					Photo? First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedId);
+					if (First?.Source is not null)
+						MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -150,1084 +330,365 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 		}
 
 		/// <summary>
-		/// The list of photos related to the identity being petitioned.
+		/// Goes back one detail, or closes the page when there is none. The request stays under Needs you until answered.
 		/// </summary>
-		public ObservableCollection<Photo> Photos { get; } = [];
-
-		/// <summary>
-		/// The identity of the requestor.
-		/// </summary>
-		public LegalIdentity? RequestorIdentity { get; private set; }
-
-		/// <inheritdoc/>
-		protected override Task XmppService_ConnectionStateChanged(object? Sender, XmppState NewState)
+		public override async Task GoBack()
 		{
-			return MainThread.InvokeOnMainThreadAsync(async () =>
+			if (this.CanStepBack && this.checklist.StepBack())
 			{
-				await base.XmppService_ConnectionStateChanged(Sender, NewState);
-
-				this.NotifyCommandsCanExecuteChanged();
-			});
-		}
-
-		public override void SetIsBusy(bool IsBusy)
-		{
-			base.SetIsBusy(IsBusy);
-			this.NotifyCommandsCanExecuteChanged();
-		}
-
-		private void NotifyCommandsCanExecuteChanged()
-		{
-			this.AcceptCommand.NotifyCanExecuteChanged();
-			this.DeclineCommand.NotifyCanExecuteChanged();
-			this.AuthenticateReviewerCommand.NotifyCanExecuteChanged();
-		}
-
-		/// <summary>
-		/// If the user can accept the review.
-		/// </summary>
-		public bool CanAccept
-		{
-			get
-			{
-				if (!this.IsConnected || this.IsBusy || this.ContentToSign is null)
-					return false;
-
-				if (this.HasPhoto && !this.IsPhotoOk)
-					return false;
-
-				if (this.HasName && !this.IsNameOk)
-					return false;
-
-				if (this.HasPersonalNumber && !this.IsPnrOk)
-					return false;
-
-				if (this.HasNationality && !this.IsNationalityOk)
-					return false;
-
-				if (this.HasBirthDate && !this.IsBirthDateOk)
-					return false;
-
-				if (this.HasGender && !this.IsGenderOk)
-					return false;
-
-				if (this.HasPersonalAddressInfo && !this.IsPersonalAddressInfoOk)
-					return false;
-
-				if (this.HasOrganizationalInfo && !this.IsOrganizationalInfoOk)
-					return false;
-
-				if (!this.AcknowledgeResponsibility || !this.ConsentProcessing || !this.ConfirmCorrect)
-					return false;
-
-				return true;
+				this.Refresh();
+				return;
 			}
-		}
 
-		[RelayCommand(CanExecute = nameof(CanAccept))]
-		private Task Accept()
-		{
-			return this.Accept(true, false);
-		}
-
-		/// <summary>
-		/// Signs the review and sends it.
-		/// </summary>
-		/// <param name="GoBackIfOk">If the page goes back once the review is sent.</param>
-		/// <param name="IsConfirmed">If the user has just confirmed who they are for this review, so they are not asked again.</param>
-		/// <returns>A task that completes when the review is sent, or the user was not confirmed.</returns>
-		private async Task Accept(bool GoBackIfOk, bool IsConfirmed)
-		{
-			if (this.ContentToSign is null)
-				return;
-
-			if (!IsConfirmed && !await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPeerReview))
-				return;
-
-			bool Succeeded = await ServiceRef.NetworkService.TryRequest(async () =>
-			{
-				byte[] Signature = await ServiceRef.XmppService.Sign(this.ContentToSign!, SignWith.LatestApprovedId);
-
-				await ServiceRef.XmppService.SendPetitionSignatureResponse(this.requestedIdentityId, this.ContentToSign, Signature,
-					this.petitionId!, this.requestorFullJid!, true);
-			});
-
-			if (Succeeded && GoBackIfOk)
-				await base.GoBack();
-		}
-
-		/// <summary>
-		/// If the user can decline the review.
-		/// </summary>
-		public bool CanDecline => this.IsConnected && !this.IsBusy && this.ContentToSign is not null;
-
-		[RelayCommand(CanExecute = nameof(CanDecline))]
-		private Task Decline()
-		{
-			return this.Decline(true);
-		}
-
-		private async Task Decline(bool GoBackIfOk)
-		{
-			if (this.ContentToSign is null || !await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.DeclinePeerReview))
-				return;
-
-			bool Succeeded = await ServiceRef.NetworkService.TryRequest(async () =>
-			{
-				byte[] Signature = await ServiceRef.XmppService.Sign(this.ContentToSign!, SignWith.LatestApprovedId);
-
-				await ServiceRef.XmppService.SendPetitionSignatureResponse(this.requestedIdentityId, this.ContentToSign, Signature,
-					this.petitionId!, this.requestorFullJid!, false);
-			});
-
-			if (Succeeded && GoBackIfOk)
-				await base.GoBack();
-		}
-
-		[RelayCommand]
-		private async Task Ignore()
-		{
 			await base.GoBack();
 		}
 
-		[RelayCommand(CanExecute = nameof(IsPhotoOk))]
-		private void AcceptPhoto()
+		/// <summary>
+		/// Closes the page. The user can finish later: the request stays under Needs you until it is answered.
+		/// </summary>
+		[RelayCommand]
+		private Task CloseAsync()
 		{
-			if (this.IsPhotoOk)
-				this.NextPage();
+			return ServiceRef.NavigationService.GoBackAsync();
 		}
 
-		[RelayCommand(CanExecute = nameof(IsNameOk))]
-		private void AcceptName()
+		/// <summary>
+		/// If the current detail can be confirmed: it is shown, so a photo must have loaded.
+		/// </summary>
+		public bool CanConfirm => this.IsAsking && !this.IsPhotoLoading;
+
+		/// <summary>
+		/// Confirms the current detail, and asks about the next.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanConfirm))]
+		private void Yes()
 		{
-			if (this.IsNameOk)
-				this.NextPage();
+			if (this.checklist.Confirm(this.CurrentStep))
+				this.Refresh();
 		}
 
-		[RelayCommand(CanExecute = nameof(IsPnrOk))]
-		private void AcceptPnr()
+		/// <summary>
+		/// If the user can sign: every detail confirmed and all three acknowledgements given.
+		/// </summary>
+		public bool CanSign => !this.IsAnswering && this.contentToSign is not null && this.IsConsent &&
+			this.AcknowledgeResponsibility && this.ConsentProcessing && this.ConfirmCorrect;
+
+		/// <summary>
+		/// Signs the whole application and sends the review, once the user has confirmed with the PIN or a strong fingerprint
+		/// or face check.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanSign))]
+		private async Task SignAsync()
 		{
-			if (this.IsPnrOk)
-				this.NextPage();
+			this.checklist.AcknowledgeResponsibility = this.AcknowledgeResponsibility;
+			this.checklist.ConsentProcessing = this.ConsentProcessing;
+			this.checklist.ConfirmCorrect = this.ConfirmCorrect;
+
+			if (!this.checklist.CanSign)
+				return;
+
+			string Details = ServiceRef.Localizer[nameof(AppResources.PeerReviewHeading), this.RequestorName];
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPeerReview, true, Details))
+				return;
+
+			if (await this.SendAnswerAsync(true) && this.checklist.MarkSigned())
+				this.Refresh();
 		}
 
-		[RelayCommand(CanExecute = nameof(IsNationalityOk))]
-		private void AcceptNationality()
+		/// <summary>
+		/// If the user can say no.
+		/// </summary>
+		public bool CanDecline => !this.IsAnswering && !this.IsDone && this.contentToSign is not null;
+
+		/// <summary>
+		/// Says no: a detail is wrong, the user is not sure, or does not know the one who applies. Nothing is signed, because
+		/// the server reads the signature only on a yes, so no PIN is asked for, as with the other requests.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanDecline))]
+		private async Task DeclineAsync()
 		{
-			if (this.IsNationalityOk)
-				this.NextPage();
+			if (await this.SendAnswerAsync(false))
+				await ServiceRef.NavigationService.GoBackAsync();
 		}
 
-		[RelayCommand(CanExecute = nameof(IsBirthDateOk))]
-		private void AcceptBirthDate()
+		/// <summary>
+		/// Sends the answer, with the application signed when the user confirms it, and marks the request answered so it leaves
+		/// Needs you everywhere.
+		/// </summary>
+		/// <param name="Approve">If the user confirms the details.</param>
+		/// <returns>If the answer was sent.</returns>
+		private async Task<bool> SendAnswerAsync(bool Approve)
 		{
-			if (this.IsBirthDateOk)
-				this.NextPage();
-		}
+			byte[]? Content = this.contentToSign;
+			string PetitionId = this.petitionId ?? string.Empty;
+			string RequestorFullJid = this.requestorFullJid ?? string.Empty;
+			string RequestedIdentityId = this.requestedIdentityId ?? string.Empty;
 
-		[RelayCommand(CanExecute = nameof(IsGenderOk))]
-		private void AcceptGender()
-		{
-			if (this.IsGenderOk)
-				this.NextPage();
-		}
+			if (Content is null || PetitionId.Length == 0 || RequestorFullJid.Length == 0)
+				return false;
 
-		[RelayCommand(CanExecute = nameof(IsPersonalAddressInfoOk))]
-		private void AcceptPersonalAddressInfo()
-		{
-			if (this.IsPersonalAddressInfoOk)
-				this.NextPage();
-		}
-
-		[RelayCommand(CanExecute = nameof(IsOrganizationalInfoOk))]
-		private void AcceptOrganizationalInfo()
-		{
-			if (this.IsOrganizationalInfoOk)
-				this.NextPage();
-		}
-
-		[RelayCommand(CanExecute = nameof(IsConsentOk))]
-		private void AcceptConsent()
-		{
-			if (this.IsConsentOk)
-				this.NextPage();
-		}
-
-		private void NextPage()
-		{
-			ReviewStep Current = this.CurrentStep;
-			bool IsVisible;
-
-			do
+			this.IsAnswering = true;
+			try
 			{
-				Current++;
-				IsVisible = Current switch
+				bool Succeeded = await ServiceRef.NetworkService.TryRequest(async () =>
 				{
-					ReviewStep.Photo => this.HasPhoto,
-					ReviewStep.Name => this.HasName,
-					ReviewStep.Pnr => this.HasPersonalNumber,
-					ReviewStep.Nationality => this.HasNationality,
-					ReviewStep.BirthDate => this.HasBirthDate,
-					ReviewStep.Gender => this.HasGender,
-					ReviewStep.PersonalAddressInfo => this.HasPersonalAddressInfo,
-					ReviewStep.OrganizationalInfo => this.HasOrganizationalInfo,
-					_ => true,
-				};
-			}
-			while (!IsVisible);
+					byte[] Signature = Approve ? await ServiceRef.XmppService.Sign(Content, SignWith.LatestApprovedId) : [];
 
-			this.CurrentStep = Current;
-		}
+					await ServiceRef.XmppService.SendPetitionSignatureResponse(RequestedIdentityId, Content, Signature, PetitionId,
+						RequestorFullJid, Approve);
+				});
 
-		private bool PrevPage()
-		{
-			ReviewStep Current = this.CurrentStep;
-			bool IsVisible;
-
-			do
-			{
-				if (Current == 0)
-					return false;
-
-				Current--;
-				IsVisible = Current switch
-				{
-					ReviewStep.Photo => this.HasPhoto,
-					ReviewStep.Name => this.HasName,
-					ReviewStep.Pnr => this.HasPersonalNumber,
-					ReviewStep.Nationality => this.HasNationality,
-					ReviewStep.BirthDate => this.HasBirthDate,
-					ReviewStep.Gender => this.HasGender,
-					ReviewStep.PersonalAddressInfo => this.HasPersonalAddressInfo,
-					ReviewStep.OrganizationalInfo => this.HasOrganizationalInfo,
-					_ => true,
-				};
-			}
-			while (!IsVisible);
-
-			this.CurrentStep = Current;
-
-			return true;
-		}
-
-		/// <summary>
-		/// If request contains a photo
-		/// </summary>
-		public bool HasPhoto => this.FirstPhotoSource is not null;
-
-		/// <summary>
-		/// If request contains a full name
-		/// </summary>
-		public bool HasName => !string.IsNullOrEmpty(this.FullName);
-
-		/// <summary>
-		/// If request contains a personal number
-		/// </summary>
-		public bool HasPersonalNumber => !string.IsNullOrEmpty(this.PersonalNumber);
-
-		/// <summary>
-		/// If request contains nationality
-		/// </summary>
-		public bool HasNationality => !string.IsNullOrEmpty(this.NationalityCode);
-
-		/// <summary>
-		/// If request contains birth date
-		/// </summary>
-		public bool HasBirthDate => this.BirthDate is not null;
-
-		/// <summary>
-		/// If request contains gender
-		/// </summary>
-		public bool HasGender => !string.IsNullOrEmpty(this.Gender);
-
-		/// <summary>
-		/// If request contains personal address information
-		/// </summary>
-		public bool HasPersonalAddressInfo
-		{
-			get
-			{
-				return
-					!string.IsNullOrEmpty(this.Address) ||
-					!string.IsNullOrEmpty(this.Address2) ||
-					!string.IsNullOrEmpty(this.Area) ||
-					!string.IsNullOrEmpty(this.City) ||
-					!string.IsNullOrEmpty(this.Region) ||
-					!string.IsNullOrEmpty(this.CountryCode);
-			}
-		}
-
-		/// <summary>
-		/// If request contains organizational information
-		/// </summary>
-		public bool HasOrganizationalInfo
-		{
-			get
-			{
-				return
-					!string.IsNullOrEmpty(this.OrgName) ||
-					!string.IsNullOrEmpty(this.OrgNumber) ||
-					!string.IsNullOrEmpty(this.OrgDepartment) ||
-					!string.IsNullOrEmpty(this.OrgRole) ||
-					!string.IsNullOrEmpty(this.OrgAddress) ||
-					!string.IsNullOrEmpty(this.OrgAddress2) ||
-					!string.IsNullOrEmpty(this.OrgArea) ||
-					!string.IsNullOrEmpty(this.OrgCity) ||
-					!string.IsNullOrEmpty(this.OrgRegion) ||
-					!string.IsNullOrEmpty(this.OrgCountryCode);
-			}
-		}
-
-		#region Properties
-
-		/// <summary>
-		/// Created date of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime created;
-
-		/// <summary>
-		/// Updated date of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? updated;
-
-		/// <summary>
-		/// Legal id of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? legalId;
-
-		/// <summary>
-		/// Current state of the identity
-		/// </summary>
-		[ObservableProperty]
-		private IdentityState state;
-
-		/// <summary>
-		/// From date (validity range) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? from;
-
-		/// <summary>
-		/// To date (validity range) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? to;
-
-		/// <summary>
-		/// First name of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		[NotifyPropertyChangedFor(nameof(PhotoReviewText))]
-		[NotifyPropertyChangedFor(nameof(PeerReviewConfirmCorrectText))]
-		[NotifyPropertyChangedFor(nameof(PeerReviewAuthenticationText))]
-		[NotifyPropertyChangedFor(nameof(ReviewApproved))]
-		private string? firstName;
-
-		/// <summary>
-		/// Middle name(s) of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		[NotifyPropertyChangedFor(nameof(PhotoReviewText))]
-		[NotifyPropertyChangedFor(nameof(PeerReviewConfirmCorrectText))]
-		[NotifyPropertyChangedFor(nameof(PeerReviewAuthenticationText))]
-		[NotifyPropertyChangedFor(nameof(ReviewApproved))]
-		private string? middleNames;
-
-		/// <summary>
-		/// Last name(s) of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		[NotifyPropertyChangedFor(nameof(PhotoReviewText))]
-		[NotifyPropertyChangedFor(nameof(PeerReviewConfirmCorrectText))]
-		[NotifyPropertyChangedFor(nameof(PeerReviewAuthenticationText))]
-		[NotifyPropertyChangedFor(nameof(ReviewApproved))]
-		private string? lastNames;
-
-		/// <summary>
-		/// Personal number of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(PersonalNumberWithFlag))]
-		private string? personalNumber;
-
-		/// <summary>
-		/// Personal number with country flag.
-		/// </summary>
-		public string? PersonalNumberWithFlag
-		{
-			get
-			{
-				if (string.IsNullOrEmpty(this.CountryCode) ||
-					!ISO_3166_1.TryGetCountryByCode(this.CountryCode, out ISO_3166_Country? Country) ||
-					Country is null)
-				{
-					return this.PersonalNumber;
-				}
-
-				return Country.EmojiInfo.Unicode + "\t" + this.PersonalNumber;
-			}
-		}
-
-		/// <summary>
-		/// Personal number of reviewer with country flag.
-		/// </summary>
-		[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
-			Justification = "Must be instance property for view binding to work.")]
-		public string? MyPersonalNumberWithFlag
-		{
-			get
-			{
-				if (ServiceRef.TagProfile.LegalIdentity is null)
-					return null;
-
-				string? MyCountryCode = ServiceRef.TagProfile.LegalIdentity[Constants.XmppProperties.Country];
-				string? MyPersonalNumber = ServiceRef.TagProfile.LegalIdentity[Constants.XmppProperties.PersonalNumber];
-
-				if (string.IsNullOrEmpty(MyCountryCode) ||
-					!ISO_3166_1.TryGetCountryByCode(MyCountryCode, out ISO_3166_Country? MyCountry) ||
-					MyCountry is null)
-				{
-					return MyPersonalNumber;
-				}
-
-				return MyCountry.EmojiInfo.Unicode + "\t" + MyPersonalNumber;
-			}
-		}
-
-		/// <summary>
-		/// Address of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? address;
-
-		/// <summary>
-		/// Address (line 2) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? address2;
-
-		/// <summary>
-		/// Zip code of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? zipCode;
-
-		/// <summary>
-		/// Area of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? area;
-
-		/// <summary>
-		/// City of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? city;
-
-		/// <summary>
-		/// Region of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? region;
-
-		/// <summary>
-		/// Country code of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(PersonalNumberWithFlag))]
-		private string? countryCode;
-
-		/// <summary>
-		/// Nationality (ISO code)
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(NationalityWithFlag))]
-		private string? nationalityCode;
-
-		/// <summary>
-		/// Nationality with country flag.
-		/// </summary>
-		public string? NationalityWithFlag
-		{
-			get
-			{
-				if (string.IsNullOrEmpty(this.NationalityCode) ||
-					!ISO_3166_1.TryGetCountryByCode(this.NationalityCode, out ISO_3166_Country? Country) ||
-					Country is null)
-				{
-					return this.NationalityCode;
-				}
-
-				return Country.EmojiInfo.Unicode + "\t" + Country.Name;
-			}
-		}
-
-		/// <summary>
-		/// Gender
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(GenderWithSymbol))]
-		private string? gender;
-
-		/// <summary>
-		/// Gender with Unicode symbol.
-		/// </summary>
-		public string? GenderWithSymbol
-		{
-			get
-			{
-				if (string.IsNullOrEmpty(this.Gender) ||
-					!ISO_5218.LetterToGender(this.Gender, out ISO_5218_Gender? Gender) ||
-					Gender is null)
-				{
-					return this.Gender;
-				}
-
-				return Gender.Unicode + "\t" + ServiceRef.Localizer[Gender.LocalizedNameId];
-			}
-		}
-
-		/// <summary>
-		/// Birth Date
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? birthDate;
-
-		/// <summary>
-		/// The legal identity's organization name property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgName;
-
-		/// <summary>
-		/// The legal identity's organization number property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgNumber;
-
-		/// <summary>
-		/// The legal identity's organization department property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgDepartment;
-
-		/// <summary>
-		/// The legal identity's organization role property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgRole;
-
-		/// <summary>
-		/// The legal identity's organization address property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgAddress;
-
-		/// <summary>
-		/// The legal identity's organization address line 2 property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgAddress2;
-
-		/// <summary>
-		/// The legal identity's organization zip code property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgZipCode;
-
-		/// <summary>
-		/// The legal identity's organization area property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgArea;
-
-		/// <summary>
-		/// The legal identity's organization city property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgCity;
-
-		/// <summary>
-		/// The legal identity's organization region property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgRegion;
-
-		/// <summary>
-		/// The legal identity's organization country code property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgCountryCode;
-
-		/// <summary>
-		/// If organization information is available.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(OrgRowHeight))]
-		private bool hasOrg;
-
-		/// <summary>
-		/// If organization information is available.
-		/// </summary>
-		public GridLength OrgRowHeight => this.HasOrg ? GridLength.Auto : new GridLength(0, GridUnitType.Absolute);
-
-		/// <summary>
-		/// PhoneNr of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? phoneNr;
-
-		/// <summary>
-		/// EMail of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? eMail;
-
-		/// <summary>
-		/// Device-ID of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? deviceId;
-
-		/// <summary>
-		/// Is the contract approved?
-		/// </summary>
-		[ObservableProperty]
-		private bool isApproved;
-
-		/// <summary>
-		/// What's the purpose of the petition?
-		/// </summary>
-		[ObservableProperty]
-		private string? purpose;
-
-		/// <summary>
-		/// Content to sign.
-		/// </summary>
-		[ObservableProperty]
-		private byte[]? contentToSign;
-
-		/// <summary>
-		/// Gets or sets whether the identity is in the contact list or not.
-		/// </summary>
-		[ObservableProperty]
-		private bool thirdPartyInContacts;
-
-		/// <summary>
-		/// Image source of the first photo in the identity of the requestor.
-		/// </summary>
-		[ObservableProperty]
-		private ImageSource? firstPhotoSource;
-
-		/// <summary>
-		/// Rotation of the first photo in the identity of the requestor.
-		/// </summary>
-		[ObservableProperty]
-		private int firstPhotoRotation;
-
-		/// <summary>
-		/// Image source of the first photo in the identity of the reviewer.
-		/// </summary>
-		[ObservableProperty]
-		private ImageSource? myFirstPhotoSource;
-
-		/// <summary>
-		/// Rotation of the first photo in the identity of the reviewer.
-		/// </summary>
-		[ObservableProperty]
-		private int myFirstPhotoRotation;
-
-		// Full name of requesting entity.
-		public string FullName => ContactInfo.GetFullName(this.FirstName, this.MiddleNames, this.LastNames);
-
-		// Full name of reviewer.
-		[System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static",
-			Justification = "Must be instance property for view binding to work.")]
-		public string MyFullName => ContactInfo.GetFullName(ServiceRef.TagProfile.LegalIdentity);
-
-		/// <summary>
-		/// If photo is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptPhotoCommand))]
-		private bool isPhotoOk;
-
-		/// <summary>
-		/// If name is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptNameCommand))]
-		private bool isNameOk;
-
-		/// <summary>
-		/// If personal number is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptPnrCommand))]
-		private bool isPnrOk;
-
-		/// <summary>
-		/// If nationality is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptNationalityCommand))]
-		private bool isNationalityOk;
-
-		/// <summary>
-		/// If birth date is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptBirthDateCommand))]
-		private bool isBirthDateOk;
-
-		/// <summary>
-		/// If gender is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptGenderCommand))]
-		private bool isGenderOk;
-
-		/// <summary>
-		/// If personal address information is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptPersonalAddressInfoCommand))]
-		private bool isPersonalAddressInfoOk;
-
-		/// <summary>
-		/// If organizational information is OK
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptOrganizationalInfoCommand))]
-		private bool isOrganizationalInfoOk;
-
-		/// <summary>
-		/// If reviewer acknowledges responsibility for review
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptConsentCommand))]
-		[NotifyPropertyChangedFor(nameof(IsConsentOk))]
-		private bool acknowledgeResponsibility;
-
-		/// <summary>
-		/// If reviewer gives consent for processing
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptConsentCommand))]
-		[NotifyPropertyChangedFor(nameof(IsConsentOk))]
-		private bool consentProcessing;
-
-		/// <summary>
-		/// If reviewer confirms information given is correct.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AcceptConsentCommand))]
-		[NotifyPropertyChangedFor(nameof(IsConsentOk))]
-		private bool confirmCorrect;
-
-		/// <summary>
-		/// If details should be displayed.
-		/// </summary>
-		[ObservableProperty]
-		private bool showDetails;
-
-		/// <summary>
-		/// If proper consent and acknowledgement has been given.
-		/// </summary>
-		public bool IsConsentOk => this.AcknowledgeResponsibility && this.ConsentProcessing && this.ConfirmCorrect;
-
-		/// <summary>
-		/// Instruction to reviewer when reviewing photo.
-		/// </summary>
-		public string PhotoReviewText => ServiceRef.Localizer[nameof(AppResources.PeerReviewPhotoText), this.FullName];
-
-		/// <summary>
-		/// Instruction to reviewer when confirming reviewed information is correct.
-		/// </summary>
-		public string PeerReviewConfirmCorrectText => ServiceRef.Localizer[nameof(AppResources.PeerReviewConfirmCorrectText), this.FullName];
-
-		/// <summary>
-		/// Instruction to reviewer when accepting peer review.
-		/// </summary>
-		public string PeerReviewAuthenticationText => ServiceRef.Localizer[nameof(AppResources.PeerReviewAuthenticationText), this.FullName];
-
-		/// <summary>
-		/// Information that peer review has been approved.
-		/// </summary>
-		public string ReviewApproved => ServiceRef.Localizer[nameof(AppResources.ReviewApproved), this.FullName];
-
-		/// <summary>
-		/// Toggles <see cref="IsPhotoOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsPhotoOk()
-		{
-			this.IsPhotoOk = !this.IsPhotoOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="IsNameOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsNameOk()
-		{
-			this.IsNameOk = !this.IsNameOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="IsPnrOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsPnrOk()
-		{
-			this.IsPnrOk = !this.IsPnrOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="IsNationalityOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsNationalityOk()
-		{
-			this.IsNationalityOk = !this.IsNationalityOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="IsBirthDateOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsBirthDateOk()
-		{
-			this.IsBirthDateOk = !this.IsBirthDateOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="IsGenderOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsGenderOk()
-		{
-			this.IsGenderOk = !this.IsGenderOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="IsPersonalAddressInfoOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsPersonalAddressInfoOk()
-		{
-			this.IsPersonalAddressInfoOk = !this.IsPersonalAddressInfoOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="IsOrganizationalInfoOk"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleIsOrganizationalInfoOk()
-		{
-			this.IsOrganizationalInfoOk = !this.IsOrganizationalInfoOk;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="AcknowledgeResponsibility"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleAcknowledgeResponsibility()
-		{
-			this.AcknowledgeResponsibility = !this.AcknowledgeResponsibility;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="ConsentProcessing"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleConsentProcessing()
-		{
-			this.ConsentProcessing = !this.ConsentProcessing;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="ConfirmCorrect"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleConfirmCorrect()
-		{
-			this.ConfirmCorrect = !this.ConfirmCorrect;
-		}
-
-		/// <summary>
-		/// Toggles <see cref="ShowDetails"/>
-		/// </summary>
-		[RelayCommand]
-		public void ToggleShowDetails()
-		{
-			this.ShowDetails = !this.ShowDetails;
-		}
-
-		#endregion
-
-		private void AssignProperties()
-		{
-			if (this.RequestorIdentity is not null)
-			{
-				this.Created = this.RequestorIdentity.Created;
-				this.Updated = this.RequestorIdentity.Updated.GetDateOrNullIfMinValue();
-				this.LegalId = this.RequestorIdentity.Id;
-				this.State = this.RequestorIdentity.State;
-				this.From = this.RequestorIdentity.From.GetDateOrNullIfMinValue();
-				this.To = this.RequestorIdentity.To.GetDateOrNullIfMinValue();
-				this.FirstName = this.RequestorIdentity[Constants.XmppProperties.FirstName];
-				this.MiddleNames = this.RequestorIdentity[Constants.XmppProperties.MiddleNames];
-				this.LastNames = this.RequestorIdentity[Constants.XmppProperties.LastNames];
-				this.PersonalNumber = this.RequestorIdentity[Constants.XmppProperties.PersonalNumber];
-				this.Address = this.RequestorIdentity[Constants.XmppProperties.Address];
-				this.Address2 = this.RequestorIdentity[Constants.XmppProperties.Address2];
-				this.ZipCode = this.RequestorIdentity[Constants.XmppProperties.ZipCode];
-				this.Area = this.RequestorIdentity[Constants.XmppProperties.Area];
-				this.City = this.RequestorIdentity[Constants.XmppProperties.City];
-				this.Region = this.RequestorIdentity[Constants.XmppProperties.Region];
-				this.CountryCode = this.RequestorIdentity[Constants.XmppProperties.Country];
-				this.NationalityCode = this.RequestorIdentity[Constants.XmppProperties.Nationality];
-				this.Gender = this.RequestorIdentity[Constants.XmppProperties.Gender];
-
-				string BirthDayStr = this.RequestorIdentity[Constants.XmppProperties.BirthDay];
-				string BirthMonthStr = this.RequestorIdentity[Constants.XmppProperties.BirthMonth];
-				string BirthYearStr = this.RequestorIdentity[Constants.XmppProperties.BirthYear];
-
-				if (!string.IsNullOrEmpty(BirthDayStr) && int.TryParse(BirthDayStr, out int BirthDay) &&
-					!string.IsNullOrEmpty(BirthMonthStr) && int.TryParse(BirthMonthStr, out int BirthMonth) &&
-					!string.IsNullOrEmpty(BirthYearStr) && int.TryParse(BirthYearStr, out int BirthYear))
+				if (Succeeded)
 				{
 					try
 					{
-						this.BirthDate = new DateTime(BirthYear, BirthMonth, BirthDay);
+						await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(NotificationRequestKind.PeerReview,
+							RequestorFullJid, PetitionId, CancellationToken.None);
 					}
-					catch (Exception ex)
+					catch (Exception Ex)
 					{
-						ServiceRef.LogService.LogException(ex);
-						this.BirthDate = null;
+						ServiceRef.LogService.LogException(Ex);
 					}
 				}
 
-				this.OrgName = this.RequestorIdentity[Constants.XmppProperties.OrgName];
-				this.OrgNumber = this.RequestorIdentity[Constants.XmppProperties.OrgNumber];
-				this.OrgDepartment = this.RequestorIdentity[Constants.XmppProperties.OrgDepartment];
-				this.OrgRole = this.RequestorIdentity[Constants.XmppProperties.OrgRole];
-				this.OrgAddress = this.RequestorIdentity[Constants.XmppProperties.OrgAddress];
-				this.OrgAddress2 = this.RequestorIdentity[Constants.XmppProperties.OrgAddress2];
-				this.OrgZipCode = this.RequestorIdentity[Constants.XmppProperties.OrgZipCode];
-				this.OrgArea = this.RequestorIdentity[Constants.XmppProperties.OrgArea];
-				this.OrgCity = this.RequestorIdentity[Constants.XmppProperties.OrgCity];
-				this.OrgRegion = this.RequestorIdentity[Constants.XmppProperties.OrgRegion];
-				this.OrgCountryCode = this.RequestorIdentity[Constants.XmppProperties.OrgCountry];
-				this.HasOrg =
-					!string.IsNullOrEmpty(this.OrgName) ||
-					!string.IsNullOrEmpty(this.OrgNumber) ||
-					!string.IsNullOrEmpty(this.OrgDepartment) ||
-					!string.IsNullOrEmpty(this.OrgRole) ||
-					!string.IsNullOrEmpty(this.OrgAddress) ||
-					!string.IsNullOrEmpty(this.OrgAddress2) ||
-					!string.IsNullOrEmpty(this.OrgZipCode) ||
-					!string.IsNullOrEmpty(this.OrgArea) ||
-					!string.IsNullOrEmpty(this.OrgCity) ||
-					!string.IsNullOrEmpty(this.OrgRegion) ||
-					!string.IsNullOrEmpty(this.OrgCountryCode);
-				this.PhoneNr = this.RequestorIdentity[Constants.XmppProperties.Phone];
-				this.EMail = this.RequestorIdentity[Constants.XmppProperties.EMail];
-				this.DeviceId = this.RequestorIdentity[Constants.XmppProperties.DeviceId];
-				this.IsApproved = this.RequestorIdentity.State == IdentityState.Approved;
+				return Succeeded;
 			}
-			else
+			finally
 			{
-				this.Created = DateTime.MinValue;
-				this.Updated = null;
-				this.LegalId = Constants.NotAvailableValue;
-				this.State = IdentityState.Compromised;
-				this.From = null;
-				this.To = null;
-				this.FirstName = Constants.NotAvailableValue;
-				this.MiddleNames = Constants.NotAvailableValue;
-				this.LastNames = Constants.NotAvailableValue;
-				this.PersonalNumber = Constants.NotAvailableValue;
-				this.Address = Constants.NotAvailableValue;
-				this.Address2 = Constants.NotAvailableValue;
-				this.ZipCode = Constants.NotAvailableValue;
-				this.Area = Constants.NotAvailableValue;
-				this.City = Constants.NotAvailableValue;
-				this.Region = Constants.NotAvailableValue;
-				this.CountryCode = Constants.NotAvailableValue;
-				this.NationalityCode = Constants.NotAvailableValue;
-				this.Gender = Constants.NotAvailableValue;
-				this.BirthDate = null;
-				this.OrgName = Constants.NotAvailableValue;
-				this.OrgNumber = Constants.NotAvailableValue;
-				this.OrgDepartment = Constants.NotAvailableValue;
-				this.OrgRole = Constants.NotAvailableValue;
-				this.OrgAddress = Constants.NotAvailableValue;
-				this.OrgAddress2 = Constants.NotAvailableValue;
-				this.OrgZipCode = Constants.NotAvailableValue;
-				this.OrgArea = Constants.NotAvailableValue;
-				this.OrgCity = Constants.NotAvailableValue;
-				this.OrgRegion = Constants.NotAvailableValue;
-				this.OrgCountryCode = Constants.NotAvailableValue;
-				this.HasOrg = false;
-				this.PhoneNr = Constants.NotAvailableValue;
-				this.EMail = Constants.NotAvailableValue;
-				this.DeviceId = Constants.NotAvailableValue;
-				this.IsApproved = false;
+				this.IsAnswering = false;
 			}
 		}
 
-		[RelayCommand(CanExecute = nameof(CanAccept))]
-		private async Task AuthenticateReviewer()
+		/// <summary>
+		/// Shows the step the user is at, the progress, and the state of each line of the checklist.
+		/// </summary>
+		private void Refresh()
 		{
+			ReviewStep Current = this.checklist.Current;
+
+			foreach (PeerReviewItem Item in this.Items)
+			{
+				Item.IsDone = Item.Step == ReviewStep.Consent ? this.checklist.IsSigned : this.checklist.IsConfirmed(Item.Step);
+				Item.IsCurrent = Item.Step == Current;
+			}
+
+			this.CurrentStep = Current;
+			this.Progress = this.checklist.Total == 0 ? 1 : (double)this.checklist.ConfirmedCount / this.checklist.Total;
+			this.ProgressText = ServiceRef.Localizer[nameof(AppResources.PeerReviewProgress), this.checklist.ConfirmedCount, this.checklist.Total];
+			this.OnPropertyChanged(nameof(this.CanStepBack));
+			this.SignCommand.NotifyCanExecuteChanged();
+			this.DeclineCommand.NotifyCanExecuteChanged();
+		}
+
+		/// <summary>
+		/// Reads the details the application holds, as the page shows them.
+		/// </summary>
+		private void ReadDetails()
+		{
+			LegalIdentity? Identity = this.RequestorIdentity;
+			if (Identity is null)
+				return;
+
+			string Name = this.FullName();
+			if (Name.Length > 0)
+				this.values[ReviewStep.Name] = Name;
+
+			string PersonalNumber = Identity[Constants.XmppProperties.PersonalNumber]?.Trim() ?? string.Empty;
+			if (PersonalNumber.Length > 0)
+				this.values[ReviewStep.Pnr] = PersonalNumber;
+
+			string Nationality = Identity[Constants.XmppProperties.Nationality]?.Trim() ?? string.Empty;
+			if (Nationality.Length > 0)
+				this.values[ReviewStep.Nationality] = CountryName(Nationality);
+
+			DateTime? BirthDate = BirthDateOf(Identity);
+			if (BirthDate.HasValue)
+				this.values[ReviewStep.BirthDate] = BirthDate.Value.ToString("D", CultureInfo.CurrentCulture);
+
+			string Gender = Identity[Constants.XmppProperties.Gender]?.Trim() ?? string.Empty;
+			if (Gender.Length > 0)
+			{
+				this.values[ReviewStep.Gender] = ISO_5218.LetterToGender(Gender, out ISO_5218_Gender? Iso) && Iso is not null
+					? ServiceRef.Localizer[Iso.LocalizedNameId]
+					: Gender;
+			}
+
+			string Address = Lines(Identity, Constants.XmppProperties.Address, Constants.XmppProperties.Address2,
+				Constants.XmppProperties.Area);
+			string Place = Join(" ", Identity[Constants.XmppProperties.ZipCode], Identity[Constants.XmppProperties.City]);
+			string Country = Identity[Constants.XmppProperties.Country]?.Trim() ?? string.Empty;
+			string FullAddress = Join("\n", Address, Place, Identity[Constants.XmppProperties.Region],
+				Country.Length > 0 ? CountryName(Country) : null);
+			if (FullAddress.Length > 0)
+				this.values[ReviewStep.PersonalAddressInfo] = FullAddress;
+
+			string Organization = Lines(Identity, Constants.XmppProperties.OrgName, Constants.XmppProperties.OrgNumber,
+				Constants.XmppProperties.OrgRole, Constants.XmppProperties.OrgDepartment, Constants.XmppProperties.OrgAddress,
+				Constants.XmppProperties.OrgAddress2, Constants.XmppProperties.OrgArea);
+			string OrgPlace = Join(" ", Identity[Constants.XmppProperties.OrgZipCode], Identity[Constants.XmppProperties.OrgCity]);
+			string OrgCountry = Identity[Constants.XmppProperties.OrgCountry]?.Trim() ?? string.Empty;
+			string FullOrganization = Join("\n", Organization, OrgPlace, Identity[Constants.XmppProperties.OrgRegion],
+				OrgCountry.Length > 0 ? CountryName(OrgCountry) : null);
+			if (FullOrganization.Length > 0)
+				this.values[ReviewStep.OrganizationalInfo] = FullOrganization;
+		}
+
+		/// <summary>
+		/// Gets the full name on the application, as the finished ID will show it: its full name when it has one, else its
+		/// first, middle and last names. <see cref="PeerReviewPolicy"/> makes sure the two agree.
+		/// </summary>
+		/// <returns>The name, or an empty text.</returns>
+		private string FullName()
+		{
+			if (this.RequestorIdentity is null)
+				return string.Empty;
+
+			string? Full = this.RequestorIdentity[Constants.XmppProperties.FullName]?.Trim();
+			return string.IsNullOrEmpty(Full) ? ContactInfo.GetFullName(this.RequestorIdentity).Trim() : Full;
+		}
+
+		/// <summary>
+		/// Gets the title of a line of the checklist.
+		/// </summary>
+		/// <param name="Step">The detail.</param>
+		/// <returns>The title.</returns>
+		private static string TitleOf(ReviewStep Step)
+		{
+			return Step switch
+			{
+				ReviewStep.Photo => ServiceRef.Localizer[nameof(AppResources.Photo)],
+				ReviewStep.Name => ServiceRef.Localizer[nameof(AppResources.Name)],
+				ReviewStep.Pnr => ServiceRef.Localizer[nameof(AppResources.PersonalNumber)],
+				ReviewStep.Nationality => ServiceRef.Localizer[nameof(AppResources.Nationality)],
+				ReviewStep.BirthDate => ServiceRef.Localizer[nameof(AppResources.PetitionSharedBirthDate)],
+				ReviewStep.Gender => ServiceRef.Localizer[nameof(AppResources.Gender)],
+				ReviewStep.PersonalAddressInfo => ServiceRef.Localizer[nameof(AppResources.Address)],
+				ReviewStep.OrganizationalInfo => ServiceRef.Localizer[nameof(AppResources.PetitionSharedOrganization)],
+				_ => string.Empty
+			};
+		}
+
+		/// <summary>
+		/// Gets the details the application holds besides those confirmed one at a time: the phone number, email address,
+		/// chat address and device, each on its own line with its label.
+		/// </summary>
+		/// <returns>The details, or an empty text.</returns>
+		private string OtherDetails()
+		{
+			LegalIdentity? Identity = this.RequestorIdentity;
+			if (Identity is null)
+				return string.Empty;
+
+			List<string> Result = [];
+			AddLine(Result, ServiceRef.Localizer[nameof(AppResources.PhoneNr)], Identity[Constants.XmppProperties.Phone]);
+			AddLine(Result, ServiceRef.Localizer[nameof(AppResources.PeerReviewEmailAddress)], Identity[Constants.XmppProperties.EMail]);
+			AddLine(Result, ServiceRef.Localizer[nameof(AppResources.ContactChatAddress)], Identity[Constants.XmppProperties.Jid]);
+			AddLine(Result, ServiceRef.Localizer[nameof(AppResources.DeviceID)], Identity[Constants.XmppProperties.DeviceId]);
+
+			return string.Join("\n", Result);
+		}
+
+		/// <summary>
+		/// Adds a labelled line, unless the value is empty.
+		/// </summary>
+		/// <param name="Result">The lines.</param>
+		/// <param name="Label">The label.</param>
+		/// <param name="Value">The value.</param>
+		private static void AddLine(List<string> Result, string Label, string? Value)
+		{
+			if (!string.IsNullOrWhiteSpace(Value))
+				Result.Add(Label + ": " + Value.Trim());
+		}
+
+		/// <summary>
+		/// Gets if an application has a photo.
+		/// </summary>
+		/// <param name="Identity">The application.</param>
+		/// <returns>If it has an image attachment.</returns>
+		private static bool HasPhoto(LegalIdentity? Identity)
+		{
+			return Identity?.Attachments?.Any(Attachment => Attachment.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false) ?? false;
+		}
+
+		/// <summary>
+		/// Gets the date of birth on an application.
+		/// </summary>
+		/// <param name="Identity">The application.</param>
+		/// <returns>The date, or null if it is missing or not a date.</returns>
+		private static DateTime? BirthDateOf(LegalIdentity Identity)
+		{
+			if (!int.TryParse(Identity[Constants.XmppProperties.BirthDay], out int Day) ||
+				!int.TryParse(Identity[Constants.XmppProperties.BirthMonth], out int Month) ||
+				!int.TryParse(Identity[Constants.XmppProperties.BirthYear], out int Year))
+			{
+				return null;
+			}
+
 			try
 			{
-				if (await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AuthenticateReviewer, true))
-				{
-					await this.Accept(false, true);
-					this.NextPage();
-				}
+				return new DateTime(Year, Month, Day);
 			}
-			catch (Exception ex)
+			catch (ArgumentOutOfRangeException)
 			{
-				ServiceRef.LogService.LogException(ex);
-
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.UnableToSignReview)]);
+				return null;
 			}
 		}
 
-		/// <inheritdoc/>
-		public override async Task GoBack()
+		/// <summary>
+		/// Gets a country's name from its code.
+		/// </summary>
+		/// <param name="Code">The ISO 3166-1 code.</param>
+		/// <returns>The name, or the code if it is not known.</returns>
+		private static string CountryName(string Code)
 		{
-			if (!this.PrevPage())
-				await base.GoBack();
+			return ISO_3166_1.TryGetCountryByCode(Code, out ISO_3166_Country? Country) && Country is not null ? Country.Name : Code;
 		}
 
 		/// <summary>
-		/// Closes the view.
+		/// Puts the values of some properties of an application on lines of their own, leaving out those it does not hold.
 		/// </summary>
-		[RelayCommand]
-		public Task Close()
+		/// <param name="Identity">The application.</param>
+		/// <param name="Names">The properties' names, in order.</param>
+		/// <returns>The lines, or an empty text.</returns>
+		private static string Lines(LegalIdentity Identity, params string[] Names)
 		{
-			return base.GoBack();
+			return Join("\n", [.. Names.Select(Name => Identity[Name])]);
 		}
 
-		#region ILinkableView
+		/// <summary>
+		/// Joins the texts that are not blank.
+		/// </summary>
+		/// <param name="Separator">What goes between them.</param>
+		/// <param name="Parts">The texts.</param>
+		/// <returns>The joined texts, or an empty text.</returns>
+		private static string Join(string Separator, params string?[] Parts)
+		{
+			return string.Join(Separator, Parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Select(Part => Part!.Trim()));
+		}
 
 		/// <summary>
-		/// Title of the current view
+		/// Keeps a stored contact's ID up to date with a newer approved ID that came with the request.
 		/// </summary>
-		public override Task<string> Title => Task.FromResult(ContactInfo.GetFriendlyName(this.RequestorIdentity!));
+		private async Task UpdateStoredIdentityAsync()
+		{
+			if (this.RequestorIdentity is null || string.IsNullOrEmpty(this.requestorFullJid))
+				return;
 
-		#endregion
+			ContactInfo Info = await ContactInfo.FindByBareJid(XmppClient.GetBareJID(this.requestorFullJid));
+
+			if (Info is not null &&
+				(Info.LegalIdentity is null || (
+				Info.LegalId != this.RequestorIdentity.Id &&
+				Info.LegalIdentity.Created < this.RequestorIdentity.Created &&
+				this.RequestorIdentity.State == IdentityState.Approved)))
+			{
+				Info.LegalId = this.RequestorIdentity.Id;
+				Info.LegalIdentity = this.RequestorIdentity;
+				Info.FriendlyName = ContactInfo.GetFriendlyName(this.RequestorIdentity);
+
+				await Database.Update(Info);
+				await Database.Provider.Flush();
+			}
+		}
 	}
 }

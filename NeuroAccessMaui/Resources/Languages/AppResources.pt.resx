@@ -7838,4 +7838,199 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="FreeSpaceGigabytes" xml:space="preserve">
     <value>{0} GB</value>
   </data>
+  <data name="NotificationsEarlier" xml:space="preserve">
+    <value>Anteriores</value>
+  </data>
+  <data name="NotificationsForPurpose" xml:space="preserve">
+    <value>Para: {0}</value>
+  </data>
+  <data name="NotificationsClear" xml:space="preserve">
+    <value>Limpar notificações</value>
+  </data>
+  <data name="NotificationsClearConfirm" xml:space="preserve">
+    <value>Limpar as notificações que não precisam de nada de você? Os pedidos que aguardam sua resposta continuam.</value>
+  </data>
+  <data name="NotificationsNoMatch" xml:space="preserve">
+    <value>Nenhuma notificação corresponde à sua pesquisa.</value>
+  </data>
+  <data name="NotificationsLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar suas notificações.</value>
+  </data>
+  <data name="PetitionSomeone" xml:space="preserve">
+    <value>Alguém</value>
+  </data>
+  <data name="PetitionSharedNameAndPhoto" xml:space="preserve">
+    <value>Nome e foto</value>
+  </data>
+  <data name="PetitionSharedBirthDate" xml:space="preserve">
+    <value>Data de nascimento</value>
+  </data>
+  <data name="PetitionSharedOrganization" xml:space="preserve">
+    <value>Organização</value>
+  </data>
+  <data name="PetitionSharedPhoneAndEmail" xml:space="preserve">
+    <value>Telefone e e-mail</value>
+  </data>
+  <data name="PetitionIdentityAsks" xml:space="preserve">
+    <value>{0} quer ver seu ID</value>
+  </data>
+  <data name="PetitionIdentityNotInContacts" xml:space="preserve">
+    <value>{0} não está nos seus contatos. Compartilhe apenas se souber por que está pedindo.</value>
+  </data>
+  <data name="PetitionWhyAsks" xml:space="preserve">
+    <value>Por que {0} está pedindo</value>
+  </data>
+  <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
+    <value>O que {0} vai ver</value>
+  </data>
+  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
+    <value>Tudo o que seu ID contém. {0} guarda uma cópia.</value>
+  </data>
+  <data name="PetitionShareIdDetails" xml:space="preserve">
+    <value>Mostrar seu ID para {0}</value>
+  </data>
+  <data name="PetitionSeeTheirId" xml:space="preserve">
+    <value>Ver o ID da pessoa primeiro</value>
+  </data>
+  <data name="PetitionSayNo" xml:space="preserve">
+    <value>Dizer não</value>
+  </data>
+  <data name="PetitionShareMyId" xml:space="preserve">
+    <value>Compartilhar meu ID</value>
+  </data>
+  <data name="PetitionDecideLater" xml:space="preserve">
+    <value>Decidir depois</value>
+  </data>
+  <data name="PetitionSignatureAsks" xml:space="preserve">
+    <value>{0} pede que você assine</value>
+  </data>
+  <data name="PetitionSignatureNotInContacts" xml:space="preserve">
+    <value>{0} não está nos seus contatos. Assine apenas se souber por que está pedindo.</value>
+  </data>
+  <data name="PetitionSignDetails" xml:space="preserve">
+    <value>Assinar para {0}</value>
+  </data>
+  <data name="PetitionContractShareDetails" xml:space="preserve">
+    <value>Mostrar {0} para {1}</value>
+  </data>
+  <data name="PeerReviewHeading" xml:space="preserve">
+    <value>Confirme os dados de {0}</value>
+  </data>
+  <data name="PeerReviewIntro" xml:space="preserve">
+    <value>{0} está solicitando um ID e indicou você como alguém que o conhece.</value>
+  </data>
+  <data name="PeerReviewDontKnow" xml:space="preserve">
+    <value>Não conheço {0}, dizer não</value>
+  </data>
+  <data name="PeerReviewQuestionPhoto" xml:space="preserve">
+    <value>Esta é uma foto de {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionName" xml:space="preserve">
+    <value>Este é o nome completo da pessoa?</value>
+  </data>
+  <data name="PeerReviewQuestionPnr" xml:space="preserve">
+    <value>Este é o número pessoal correto de {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionNationality" xml:space="preserve">
+    <value>Esta é a nacionalidade correta de {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionBirthDate" xml:space="preserve">
+    <value>Esta é a data de nascimento correta de {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionGender" xml:space="preserve">
+    <value>Este é o gênero correto de {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionAddress" xml:space="preserve">
+    <value>Este é o endereço correto de {0}?</value>
+  </data>
+  <data name="PeerReviewQuestionOrganization" xml:space="preserve">
+    <value>Estes são os dados de organização corretos de {0}?</value>
+  </data>
+  <data name="PeerReviewSignStep" xml:space="preserve">
+    <value>Confirme e assine com seu PIN</value>
+  </data>
+  <data name="PeerReviewProgress" xml:space="preserve">
+    <value>{0} de {1} dados verificados</value>
+  </data>
+  <data name="PeerReviewCorrect" xml:space="preserve">
+    <value>Correto</value>
+  </data>
+  <data name="PeerReviewAskedNow" xml:space="preserve">
+    <value>Perguntado agora</value>
+  </data>
+  <data name="PeerReviewToCome" xml:space="preserve">
+    <value>Ainda a verificar</value>
+  </data>
+  <data name="PeerReviewCloseDescription" xml:space="preserve">
+    <value>Fechar, você pode terminar depois</value>
+  </data>
+  <data name="PeerReviewPhotoLoading" xml:space="preserve">
+    <value>Carregando a foto.</value>
+  </data>
+  <data name="PeerReviewYes" xml:space="preserve">
+    <value>Sim, está correto</value>
+  </data>
+  <data name="PeerReviewNoOrUnsure" xml:space="preserve">
+    <value>Não, ou não tenho certeza</value>
+  </data>
+  <data name="PeerReviewSignWithPin" xml:space="preserve">
+    <value>Assinar com PIN</value>
+  </data>
+  <data name="PeerReviewSent" xml:space="preserve">
+    <value>Revisão enviada</value>
+  </data>
+  <data name="PeerReviewAllAtOnce" xml:space="preserve">
+    <value>Você assina todos os dados de uma vez. Se algum estiver errado, ou se não tiver certeza, a única resposta é não. O emissor do ID vê o seu nome.</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="SignInHeading" xml:space="preserve">
+    <value>Entrar em {0}?</value>
+  </data>
+  <data name="SignInDetails" xml:space="preserve">
+    <value>Entrar em {0}</value>
+  </data>
+  <data name="SignInTheyWillGet" xml:space="preserve">
+    <value>Eles vão receber</value>
+  </data>
+  <data name="SignInProofOfId" xml:space="preserve">
+    <value>Prova de que é o seu ID</value>
+  </data>
+  <data name="SignInSignedByYou" xml:space="preserve">
+    <value>Assinado por você</value>
+  </data>
+  <data name="SignInWarning" xml:space="preserve">
+    <value>Só entre se foi você quem começou, em um site em que confia. Se alguém pediu para você ler este código, cancele.</value>
+  </data>
+  <data name="SignInNeedsApprovedId" xml:space="preserve">
+    <value>Você precisa de um ID aprovado para entrar em sites.</value>
+  </data>
+  <data name="SignInSending" xml:space="preserve">
+    <value>Contatando {0}</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>Não foi possível contatar {0}. Tente novamente ou comece a entrada no site de novo.</value>
+  </data>
+  <data name="SignInWithPin" xml:space="preserve">
+    <value>Entrar com PIN</value>
+  </data>
+  <data name="NotificationPeerReviewTitle" xml:space="preserve">
+    <value>{0} pede que você confirme os dados dele</value>
+  </data>
+  <data name="NotificationPeerReviewBody" xml:space="preserve">
+    <value>Confirme os dados do pedido de ID.</value>
+  </data>
+  <data name="PeerReviewAlsoHolds" xml:space="preserve">
+    <value>A solicitação também inclui</value>
+  </data>
+  <data name="PeerReviewEmailAddress" xml:space="preserve">
+    <value>Endereço de e-mail</value>
+  </data>
+  <data name="PeerReviewCannotConfirm" xml:space="preserve">
+    <value>Esta solicitação tem dados que o aplicativo não pode mostrar a você, ou nenhum para confirmar, então você só pode dizer não.</value>
+  </data>
+  <data name="SignInCodeUnreadable" xml:space="preserve">
+    <value>Não é possível ler este código de login. Leia-o novamente no site.</value>
+  </data>
 </root>

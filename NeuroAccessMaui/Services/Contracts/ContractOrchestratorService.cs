@@ -25,9 +25,9 @@ using NeuroAccessMaui.UI.Pages.Main;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
+using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
-using Waher.Content.Xml;
 using Waher.Events;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
@@ -183,63 +183,9 @@ namespace NeuroAccessMaui.Services.Contracts
 		{
 			try
 			{
-				LegalIdentity Identity = e.RequestorIdentity;
-
-				if (Identity?.Properties is not null)
-				{
-					foreach (Property Property in Identity.Properties)
-					{
-						switch (Property.Name)
-						{
-							case Constants.XmppProperties.FirstName:
-							case Constants.XmppProperties.MiddleNames:
-							case Constants.XmppProperties.LastNames:
-							case Constants.XmppProperties.FullName:
-							case Constants.XmppProperties.PersonalNumber:
-							case Constants.XmppProperties.Address:
-							case Constants.XmppProperties.Address2:
-							case Constants.XmppProperties.Area:
-							case Constants.XmppProperties.City:
-							case Constants.XmppProperties.ZipCode:
-							case Constants.XmppProperties.Region:
-							case Constants.XmppProperties.Country:
-							case Constants.XmppProperties.Nationality:
-							case Constants.XmppProperties.Gender:
-							case Constants.XmppProperties.BirthDay:
-							case Constants.XmppProperties.BirthMonth:
-							case Constants.XmppProperties.BirthYear:
-							case Constants.XmppProperties.OrgName:
-							case Constants.XmppProperties.OrgNumber:
-							case Constants.XmppProperties.OrgAddress:
-							case Constants.XmppProperties.OrgAddress2:
-							case Constants.XmppProperties.OrgArea:
-							case Constants.XmppProperties.OrgCity:
-							case Constants.XmppProperties.OrgZipCode:
-							case Constants.XmppProperties.OrgRegion:
-							case Constants.XmppProperties.OrgCountry:
-							case Constants.XmppProperties.OrgDepartment:
-							case Constants.XmppProperties.OrgRole:
-							case Constants.XmppProperties.DeviceId:
-							case Constants.XmppProperties.Jid:
-							case Constants.XmppProperties.Phone:
-							case Constants.XmppProperties.EMail:
-								break;
-
-							default:
-								// Declined without signing: the user's key is never used without a fresh PIN or strong check. A
-								// declined response carries no signature.
-								await ServiceRef.XmppService.SendPetitionSignatureResponse(e.SignatoryIdentityId, e.ContentToSign, [],
-									e.PetitionId, e.RequestorFullJid, false);
-
-								return;
-						}
-					}
-
-					PetitionPeerReviewNavigationArgs Args = new(Identity, e.RequestorFullJid, e.SignatoryIdentityId, e.PetitionId,
-						e.Purpose, e.ContentToSign);
-
-					await ServiceRef.NavigationService.GoToAsync(nameof(PetitionPeerReviewPage), Args);
-				}
+				// The same entry as a request opened later from Needs you: the page shows what is signed, and an application it
+				// cannot show in full is declined without the user's key.
+				await PeerReviewRequests.OpenAsync(e.RequestorFullJid, e.SignatoryIdentityId, e.PetitionId, e.Purpose, e.ContentToSign);
 			}
 			catch (Exception ex)
 			{
@@ -277,11 +223,14 @@ namespace NeuroAccessMaui.Services.Contracts
 				if (Identity.State == IdentityState.Compromised ||
 					Identity.State == IdentityState.Rejected)
 				{
-					await ServiceRef.NetworkService.TryRequest(() =>
+					bool Declined = await ServiceRef.NetworkService.TryRequest(() =>
 					{
 						return ServiceRef.XmppService.SendPetitionIdentityResponse(
 							e.RequestedIdentityId, e.PetitionId, e.RequestorFullJid, false);
 					});
+
+					if (Declined)
+						await MarkPetitionAnsweredAsync(NotificationRequestKind.IdRequest, e.RequestorFullJid, e.PetitionId);
 				}
 				else
 				{
@@ -289,13 +238,9 @@ namespace NeuroAccessMaui.Services.Contracts
 
 					if (Identity is not null)
 					{
-						RequestIdentityNotificationEvent Event = new(e);
 						await ServiceRef.Provider.GetRequiredService<IPopupService>().PopAsync();
-						//await ServiceRef.NotificationService.NewEvent(Event);
 						await ServiceRef.NavigationService.GoToAsync(nameof(PetitionIdentityPage), new PetitionIdentityNavigationArgs(
 							Identity, e.RequestorFullJid, e.RequestedIdentityId, e.PetitionId, e.Purpose));
-						NotificationIntent Intent = CreateIdentityPetitionNotificationIntent(e);
-						await this.MarkPetitionNotificationConsumedAsync(Intent);
 					}
 				}
 			}
@@ -333,11 +278,14 @@ namespace NeuroAccessMaui.Services.Contracts
 
 				if (Identity.State == IdentityState.Compromised || Identity.State == IdentityState.Rejected)
 				{
-					await ServiceRef.NetworkService.TryRequest(() =>
+					bool Declined = await ServiceRef.NetworkService.TryRequest(() =>
 					{
 						return ServiceRef.XmppService.SendPetitionSignatureResponse(
 							e.SignatoryIdentityId, e.ContentToSign, [], e.PetitionId, e.RequestorFullJid, false);
 					});
+
+					if (Declined)
+						await MarkPetitionAnsweredAsync(NotificationRequestKind.Signature, e.RequestorFullJid, e.PetitionId);
 				}
 				else
 				{
@@ -347,8 +295,6 @@ namespace NeuroAccessMaui.Services.Contracts
 					{
 						await ServiceRef.NavigationService.GoToAsync(nameof(PetitionSignaturePage), new PetitionSignatureNavigationArgs(
 							Identity, e.RequestorFullJid, e.SignatoryIdentityId, e.ContentToSign, e.PetitionId, e.Purpose));
-						NotificationIntent Intent = CreateSignaturePetitionNotificationIntent(e);
-						await this.MarkPetitionNotificationConsumedAsync(Intent);
 					}
 				}
 			}
@@ -884,70 +830,43 @@ namespace NeuroAccessMaui.Services.Contracts
 
 		#endregion
 
-		private static NotificationIntent CreateIdentityPetitionNotificationIntent(LegalIdentityPetitionEventArgs e)
+		/// <summary>
+		/// Marks the notifications of a petition answered, so it leaves Needs you. Only that requester's request of that kind
+		/// is marked, because whoever sends a petition chooses its ID.
+		/// </summary>
+		/// <param name="Kind">The kind of request.</param>
+		/// <param name="RequestorFullJid">The address of the one who asked.</param>
+		/// <param name="PetitionId">The petition ID.</param>
+		private static async Task MarkPetitionAnsweredAsync(NotificationRequestKind Kind, string? RequestorFullJid, string? PetitionId)
 		{
-			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionIdentityTitle), ToBareJid(e.RequestorFullJid)];
-			string Body = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionIdentityBody)];
+			if (string.IsNullOrEmpty(PetitionId) || string.IsNullOrEmpty(RequestorFullJid))
+				return;
 
-			NotificationIntent Intent = new()
+			try
 			{
-				Channel = Constants.PushChannels.Petitions,
-				Title = Title,
-				Body = Body,
-				Action = NotificationAction.OpenPetition,
-				EntityId = e.RequestorFullJid,
-				CorrelationId = e.PetitionId,
-				Presentation = NotificationPresentation.StoreOnly
-			};
-
-			Intent.Extras["petitionId"] = e.PetitionId ?? string.Empty;
-			Intent.Extras["requestedIdentityId"] = e.RequestedIdentityId ?? string.Empty;
-			Intent.Extras["requestorIdentityId"] = e.RequestorIdentity?.Id ?? string.Empty;
-
-			return Intent;
+				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(Kind, RequestorFullJid, PetitionId,
+					CancellationToken.None);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
-		private static NotificationIntent CreateSignaturePetitionNotificationIntent(SignaturePetitionEventArgs e)
-		{
-			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionSignatureTitle), ToBareJid(e.RequestorFullJid)];
-			string Body = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionSignatureBody)];
-
-			NotificationIntent Intent = new()
-			{
-				Channel = Constants.PushChannels.Petitions,
-				Title = Title,
-				Body = Body,
-				Action = NotificationAction.OpenPetition,
-				EntityId = e.RequestorFullJid,
-				CorrelationId = e.PetitionId,
-				Presentation = NotificationPresentation.StoreOnly
-			};
-
-			byte[] ContentToSign = e.ContentToSign ?? Array.Empty<byte>();
-			string ContentToSignBase64 = Convert.ToBase64String(ContentToSign);
-			string Purpose = e.Purpose ?? string.Empty;
-			string RequestorIdentityId = e.RequestorIdentity?.Id ?? string.Empty;
-
-			Intent.Extras["signatoryId"] = e.SignatoryIdentityId ?? string.Empty;
-			Intent.Extras["petitionId"] = e.PetitionId ?? string.Empty;
-			Intent.Extras["requestorIdentityId"] = RequestorIdentityId;
-			Intent.Extras["purpose"] = Purpose;
-			Intent.Extras["contentToSign"] = ContentToSignBase64;
-
-			return Intent;
-		}
-
-		private async Task MarkPetitionNotificationConsumedAsync(NotificationIntent Intent)
+		/// <summary>
+		/// Marks the invitations to sign a contract answered, so they leave Needs you.
+		/// </summary>
+		/// <param name="ContractId">The contract's ID.</param>
+		private static async Task MarkInvitationsAnsweredAsync(string ContractId)
 		{
 			try
 			{
-				INotificationServiceV2 NotificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-				string NotificationId = NotificationService.ComputeId(Intent, NotificationSource.Xmpp);
-				await NotificationService.MarkConsumedAsync(NotificationId, CancellationToken.None);
+				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(
+					NotificationRequestKind.ContractInvitation, null, ContractId, CancellationToken.None);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -1331,46 +1250,9 @@ namespace NeuroAccessMaui.Services.Contracts
 			try
 			{
 				await ServiceRef.ToastService.HideAsync();
-				await MarkNotificationsConsumedAsync(Intent.Channel, Intent.Action, Intent.CorrelationId);
-				await ServiceRef.Provider.GetRequiredService<INotificationIntentRouter>().RouteAsync(Intent, true, CancellationToken.None);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
-		}
-
-		/// <summary>
-		/// Marks stored notifications as handled. Records are found by channel, action and correlation ID, since records
-		/// merged from several events keep the ID of the first one.
-		/// </summary>
-		/// <param name="Channel">The notification channel.</param>
-		/// <param name="Action">The notification action.</param>
-		/// <param name="CorrelationId">The correlation ID: a contract ID or a petition ID.</param>
-		private static async Task MarkNotificationsConsumedAsync(string? Channel, NotificationAction Action, string? CorrelationId)
-		{
-			if (string.IsNullOrEmpty(Channel) || string.IsNullOrEmpty(CorrelationId))
-				return;
-
-			try
-			{
 				INotificationServiceV2 NotificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-				IReadOnlyList<NotificationRecord> Records = await NotificationService.GetAsync(new NotificationQuery()
-				{
-					Channels = [Channel]
-				}, CancellationToken.None);
-
-				string ActionName = Action.ToString();
-
-				foreach (NotificationRecord Record in Records)
-				{
-					if (Record.State != NotificationState.Consumed &&
-						string.Equals(Record.Action, ActionName, StringComparison.Ordinal) &&
-						string.Equals(Record.CorrelationId, CorrelationId, StringComparison.OrdinalIgnoreCase))
-					{
-						await NotificationService.MarkConsumedAsync(Record.Id, CancellationToken.None);
-					}
-				}
+				if (!await NotificationService.OpenEventAsync(Intent.Channel, Intent.Action, Intent.CorrelationId, Intent.EntityId, CancellationToken.None))
+					await ServiceRef.Provider.GetRequiredService<INotificationIntentRouter>().RouteAsync(Intent, true, CancellationToken.None);
 			}
 			catch (Exception Ex)
 			{
@@ -1921,6 +1803,9 @@ namespace NeuroAccessMaui.Services.Contracts
 							return true;
 						}
 
+						// The server says the contract is gone, so its invitations wait for nothing.
+						await MarkInvitationsAnsweredAsync(ContractId);
+
 						await ServiceRef.UiService.DisplayAlert(
 							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
 							ServiceRef.Localizer[nameof(AppResources.ContractWasDeleted)],
@@ -2161,7 +2046,7 @@ namespace NeuroAccessMaui.Services.Contracts
 		public async Task RespondToContractPetitionAsync(ContractPetitionRequest Request, bool Accept)
 		{
 			await ServiceRef.XmppService.SendPetitionContractResponse(Request.ContractId, Request.PetitionId, Request.RequestorFullJid, Accept);
-			await MarkNotificationsConsumedAsync(Constants.PushChannels.Petitions, NotificationAction.OpenPetition, Request.PetitionId);
+			await MarkPetitionAnsweredAsync(NotificationRequestKind.ContractAccess, Request.RequestorFullJid, Request.PetitionId);
 		}
 
 		/// <inheritdoc/>
@@ -2255,57 +2140,14 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
-		/// TAG Signature request scanned.
+		/// A code to sign in to a website was scanned. Opens the page that shows who asks and what they get; nothing is sent
+		/// until the user agrees there.
 		/// </summary>
-		/// <param name="Request">Request string.</param>
-		/// <remarks>
-		/// The website sign-in. Its behaviour is kept as it is here; the page that signs in to a website calls into it.
-		/// </remarks>
-		public async Task TagSignature(string Request)
+		/// <param name="Request">The code's request, after the scheme.</param>
+		/// <returns>A task that completes when the page is open.</returns>
+		public Task TagSignature(string Request)
 		{
-			int i = Request.IndexOf(',');
-
-			if (i < 0)
-				throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.InvalidTagSignatureId)]);
-
-			string JID = System.Web.HttpUtility.UrlDecode(Request[..i]);
-			string Key = Request[(i + 1)..];
-
-			LegalIdentity? ID = ServiceRef.TagProfile.LegalIdentity;
-
-			if (ID is null)
-			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)], ServiceRef.Localizer[nameof(AppResources.NotCompletedOnboardingError)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				return;
-			}
-
-			if (ID.State != IdentityState.Approved)
-			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)], ServiceRef.Localizer[nameof(AppResources.LegalIdNotApproved)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				return;
-			}
-
-			string IdRef = ServiceRef.TagProfile.LegalIdentity?.Id ?? string.Empty;
-
-			StringBuilder Xml = new();
-
-			Xml.Append("<ql xmlns='https://tagroot.io/schema/Signature' key='");
-			Xml.Append(XML.Encode(Key));
-			Xml.Append("' legalId='");
-			Xml.Append(XML.Encode(IdRef));
-			Xml.Append("'/>");
-
-			if (!ServiceRef.XmppService.IsOnline &&
-				!await ServiceRef.XmppService.WaitForConnectedState(TimeSpan.FromSeconds(10)))
-			{
-				throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.AppNotConnected)]);
-			}
-
-			await ServiceRef.XmppService.IqSetAsync(JID, Xml.ToString());
+			return ServiceRef.NavigationService.GoToAsync(nameof(SignInPage), new SignInNavigationArgs(Request));
 		}
 
 		private async Task Contracts_SignaturePetitionResponseReceived(object? Sender, SignaturePetitionResponseEventArgs e)

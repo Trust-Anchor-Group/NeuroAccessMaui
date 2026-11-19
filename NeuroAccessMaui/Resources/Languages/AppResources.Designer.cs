@@ -23228,5 +23228,590 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("FreeSpaceGigabytes", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Earlier.
+        /// </summary>
+        public static string NotificationsEarlier {
+            get {
+                return ResourceManager.GetString("NotificationsEarlier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For: {0}.
+        /// </summary>
+        public static string NotificationsForPurpose {
+            get {
+                return ResourceManager.GetString("NotificationsForPurpose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear notifications.
+        /// </summary>
+        public static string NotificationsClear {
+            get {
+                return ResourceManager.GetString("NotificationsClear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear the notifications that need nothing from you? Requests that wait for your answer stay..
+        /// </summary>
+        public static string NotificationsClearConfirm {
+            get {
+                return ResourceManager.GetString("NotificationsClearConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No notifications match your search..
+        /// </summary>
+        public static string NotificationsNoMatch {
+            get {
+                return ResourceManager.GetString("NotificationsNoMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your notifications couldn't be loaded..
+        /// </summary>
+        public static string NotificationsLoadFailed {
+            get {
+                return ResourceManager.GetString("NotificationsLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone.
+        /// </summary>
+        public static string PetitionSomeone {
+            get {
+                return ResourceManager.GetString("PetitionSomeone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name and photo.
+        /// </summary>
+        public static string PetitionSharedNameAndPhoto {
+            get {
+                return ResourceManager.GetString("PetitionSharedNameAndPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Date of birth.
+        /// </summary>
+        public static string PetitionSharedBirthDate {
+            get {
+                return ResourceManager.GetString("PetitionSharedBirthDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization.
+        /// </summary>
+        public static string PetitionSharedOrganization {
+            get {
+                return ResourceManager.GetString("PetitionSharedOrganization", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone and email.
+        /// </summary>
+        public static string PetitionSharedPhoneAndEmail {
+            get {
+                return ResourceManager.GetString("PetitionSharedPhoneAndEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks to see your ID.
+        /// </summary>
+        public static string PetitionIdentityAsks {
+            get {
+                return ResourceManager.GetString("PetitionIdentityAsks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} isn't in your contacts. Only share if you know why they are asking..
+        /// </summary>
+        public static string PetitionIdentityNotInContacts {
+            get {
+                return ResourceManager.GetString("PetitionIdentityNotInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Why {0} asks.
+        /// </summary>
+        public static string PetitionWhyAsks {
+            get {
+                return ResourceManager.GetString("PetitionWhyAsks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What {0} will see.
+        /// </summary>
+        public static string PetitionIdentityWhatTheySee {
+            get {
+                return ResourceManager.GetString("PetitionIdentityWhatTheySee", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everything your ID holds. {0} keeps a copy..
+        /// </summary>
+        public static string PetitionIdentityWhatTheySeeBody {
+            get {
+                return ResourceManager.GetString("PetitionIdentityWhatTheySeeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show your ID to {0}.
+        /// </summary>
+        public static string PetitionShareIdDetails {
+            get {
+                return ResourceManager.GetString("PetitionShareIdDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See their ID first.
+        /// </summary>
+        public static string PetitionSeeTheirId {
+            get {
+                return ResourceManager.GetString("PetitionSeeTheirId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Say no.
+        /// </summary>
+        public static string PetitionSayNo {
+            get {
+                return ResourceManager.GetString("PetitionSayNo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share my ID.
+        /// </summary>
+        public static string PetitionShareMyId {
+            get {
+                return ResourceManager.GetString("PetitionShareMyId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decide later.
+        /// </summary>
+        public static string PetitionDecideLater {
+            get {
+                return ResourceManager.GetString("PetitionDecideLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks you to sign.
+        /// </summary>
+        public static string PetitionSignatureAsks {
+            get {
+                return ResourceManager.GetString("PetitionSignatureAsks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} isn't in your contacts. Only sign if you know why they are asking..
+        /// </summary>
+        public static string PetitionSignatureNotInContacts {
+            get {
+                return ResourceManager.GetString("PetitionSignatureNotInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign for {0}.
+        /// </summary>
+        public static string PetitionSignDetails {
+            get {
+                return ResourceManager.GetString("PetitionSignDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show {0} to {1}.
+        /// </summary>
+        public static string PetitionContractShareDetails {
+            get {
+                return ResourceManager.GetString("PetitionContractShareDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm the details of {0}.
+        /// </summary>
+        public static string PeerReviewHeading {
+            get {
+                return ResourceManager.GetString("PeerReviewHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is applying for an ID and named you as someone who knows them..
+        /// </summary>
+        public static string PeerReviewIntro {
+            get {
+                return ResourceManager.GetString("PeerReviewIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I don't know {0}, say no.
+        /// </summary>
+        public static string PeerReviewDontKnow {
+            get {
+                return ResourceManager.GetString("PeerReviewDontKnow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this a photo of {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionPhoto {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this their full name?.
+        /// </summary>
+        public static string PeerReviewQuestionName {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right personal number for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionPnr {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionPnr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right nationality for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionNationality {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionNationality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right date of birth for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionBirthDate {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionBirthDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right gender for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionGender {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionGender", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right address for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionAddress {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are these the right organization details for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionOrganization {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionOrganization", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm and sign with your PIN.
+        /// </summary>
+        public static string PeerReviewSignStep {
+            get {
+                return ResourceManager.GetString("PeerReviewSignStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} details checked.
+        /// </summary>
+        public static string PeerReviewProgress {
+            get {
+                return ResourceManager.GetString("PeerReviewProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Correct.
+        /// </summary>
+        public static string PeerReviewCorrect {
+            get {
+                return ResourceManager.GetString("PeerReviewCorrect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked now.
+        /// </summary>
+        public static string PeerReviewAskedNow {
+            get {
+                return ResourceManager.GetString("PeerReviewAskedNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Still to check.
+        /// </summary>
+        public static string PeerReviewToCome {
+            get {
+                return ResourceManager.GetString("PeerReviewToCome", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close, you can finish later.
+        /// </summary>
+        public static string PeerReviewCloseDescription {
+            get {
+                return ResourceManager.GetString("PeerReviewCloseDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading the photo..
+        /// </summary>
+        public static string PeerReviewPhotoLoading {
+            get {
+                return ResourceManager.GetString("PeerReviewPhotoLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yes, that's right.
+        /// </summary>
+        public static string PeerReviewYes {
+            get {
+                return ResourceManager.GetString("PeerReviewYes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No, or I'm not sure.
+        /// </summary>
+        public static string PeerReviewNoOrUnsure {
+            get {
+                return ResourceManager.GetString("PeerReviewNoOrUnsure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign with PIN.
+        /// </summary>
+        public static string PeerReviewSignWithPin {
+            get {
+                return ResourceManager.GetString("PeerReviewSignWithPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review sent.
+        /// </summary>
+        public static string PeerReviewSent {
+            get {
+                return ResourceManager.GetString("PeerReviewSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You sign for all the details at once. If one is wrong, or you're not sure, the only answer is no. The ID provider sees your name..
+        /// </summary>
+        public static string PeerReviewAllAtOnce {
+            get {
+                return ResourceManager.GetString("PeerReviewAllAtOnce", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in.
+        /// </summary>
+        public static string SignInTitle {
+            get {
+                return ResourceManager.GetString("SignInTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in to {0}?.
+        /// </summary>
+        public static string SignInHeading {
+            get {
+                return ResourceManager.GetString("SignInHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in to {0}.
+        /// </summary>
+        public static string SignInDetails {
+            get {
+                return ResourceManager.GetString("SignInDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They will get.
+        /// </summary>
+        public static string SignInTheyWillGet {
+            get {
+                return ResourceManager.GetString("SignInTheyWillGet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Proof it's your ID.
+        /// </summary>
+        public static string SignInProofOfId {
+            get {
+                return ResourceManager.GetString("SignInProofOfId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed by you.
+        /// </summary>
+        public static string SignInSignedByYou {
+            get {
+                return ResourceManager.GetString("SignInSignedByYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only sign in if you started this yourself, on a site you trust. If someone asked you to scan this code, cancel..
+        /// </summary>
+        public static string SignInWarning {
+            get {
+                return ResourceManager.GetString("SignInWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need an approved ID to sign in to websites..
+        /// </summary>
+        public static string SignInNeedsApprovedId {
+            get {
+                return ResourceManager.GetString("SignInNeedsApprovedId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contacting {0}.
+        /// </summary>
+        public static string SignInSending {
+            get {
+                return ResourceManager.GetString("SignInSending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be reached. Try again, or start the sign-in on the website again..
+        /// </summary>
+        public static string SignInFailed {
+            get {
+                return ResourceManager.GetString("SignInFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in with PIN.
+        /// </summary>
+        public static string SignInWithPin {
+            get {
+                return ResourceManager.GetString("SignInWithPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks you to confirm their details.
+        /// </summary>
+        public static string NotificationPeerReviewTitle {
+            get {
+                return ResourceManager.GetString("NotificationPeerReviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm their details for their ID application..
+        /// </summary>
+        public static string NotificationPeerReviewBody {
+            get {
+                return ResourceManager.GetString("NotificationPeerReviewBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application also holds.
+        /// </summary>
+        public static string PeerReviewAlsoHolds {
+            get {
+                return ResourceManager.GetString("PeerReviewAlsoHolds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email address.
+        /// </summary>
+        public static string PeerReviewEmailAddress {
+            get {
+                return ResourceManager.GetString("PeerReviewEmailAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This application has details the app can't show you, or none to confirm, so you can only say no..
+        /// </summary>
+        public static string PeerReviewCannotConfirm {
+            get {
+                return ResourceManager.GetString("PeerReviewCannotConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This sign-in code can't be read. Scan it again from the website..
+        /// </summary>
+        public static string SignInCodeUnreadable {
+            get {
+                return ResourceManager.GetString("SignInCodeUnreadable", resourceCulture);
+            }
+        }
     }
 }

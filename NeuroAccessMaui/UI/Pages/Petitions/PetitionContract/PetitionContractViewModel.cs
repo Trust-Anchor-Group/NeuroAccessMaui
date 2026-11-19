@@ -141,7 +141,10 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 			if (this.request is null)
 				return;
 
-			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPetitionRequest, true))
+			string Details = ServiceRef.Localizer[nameof(AppResources.PetitionContractShareDetails), this.ContractName ?? this.request.ContractId.Value,
+				this.RequestorName ?? this.request.RequestorFullJid];
+
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPetitionRequest, true, Details))
 				return;
 
 			ContractPetitionRequest Request = this.request;
