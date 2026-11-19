@@ -50,5 +50,9 @@
     <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberReading.cs" Link="Localization/Sources/NumberReading.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberReadingStatus.cs" Link="Localization/Sources/NumberReadingStatus.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberField.cs" Link="Localization/Sources/NumberField.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpaceRules.cs" Link="Settings/Sources/FreeSpaceRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SavedDataKind.cs" Link="Settings/Sources/SavedDataKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SizeUnit.cs" Link="Settings/Sources/SizeUnit.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SizeAmount.cs" Link="Settings/Sources/SizeAmount.cs" />
   </ItemGroup>
 </Project>

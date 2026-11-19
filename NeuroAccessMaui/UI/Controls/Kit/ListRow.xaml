@@ -16,13 +16,16 @@
 								  ShowsDivider="{Binding ShowsDivider, Source={x:Reference ThisRow}}"
 								  StrokeColor="{DynamicResource SurfaceDividerWL}" />
 
-		<!-- Leading picture, title and subtitle, trailing text or content, and the accessory. The row grows with the text.
-			 Everything but the switch lets taps through to the row. -->
-		<Grid ColumnDefinitions="Auto,*,Auto,Auto"
+		<!-- Leading picture, title and subtitle, trailing text or content, and the accessory. The row grows with the text: the
+			 title and subtitle wrap, and a trailing text that would take too much of the width moves under the subtitle, so it
+			 never squeezes the title. Everything but the switch lets taps through to the row. -->
+		<Grid x:Name="RowGrid"
+			  ColumnDefinitions="Auto,*,Auto,Auto"
 			  Padding="16,12"
 			  ColumnSpacing="12"
 			  MinimumHeightRequest="72">
-			<ContentView Grid.Column="0"
+			<ContentView x:Name="LeadingHost"
+						 Grid.Column="0"
 						 VerticalOptions="Center"
 						 IsVisible="{Binding HasLeading, Source={x:Reference ThisRow}}"
 						 Content="{Binding Leading, Source={x:Reference ThisRow}}"
@@ -38,8 +41,7 @@
 					  ColumnSpacing="6">
 					<Label FontFamily="HaasGroteskMedium"
 						   FontSize="{StaticResource FontSizeLg}"
-						   LineBreakMode="TailTruncation"
-						   MaxLines="2"
+						   LineBreakMode="WordWrap"
 						   Text="{Binding Title, Source={x:Reference ThisRow}}"
 						   TextColor="{DynamicResource ContentPrimaryWL}" />
 					<Path Grid.Column="1"
@@ -53,40 +55,54 @@
 				<Label IsVisible="{Binding HasSubtitle, Source={x:Reference ThisRow}}"
 					   FontFamily="HaasGroteskRegular"
 					   FontSize="{StaticResource FontSizeSm}"
-					   LineBreakMode="TailTruncation"
-					   MaxLines="2"
+					   LineBreakMode="WordWrap"
+					   MaxLines="{Binding SubtitleMaxLines, Source={x:Reference ThisRow}}"
 					   Text="{Binding Subtitle, Source={x:Reference ThisRow}}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<!-- The trailing text, when it is too wide to sit at the end -->
+				<Label x:Name="TrailingBelowLabel"
+					   IsVisible="{Binding ShowsTrailingBelow, Source={x:Reference ThisRow}}"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding TrailingText, Source={x:Reference ThisRow}}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
 
+			<!-- The trailing text at the end, and trailing content such as a badge under it. Content that is not set takes no
+				 room, so a lone trailing text sits level with the title. -->
 			<VerticalStackLayout Grid.Column="2"
 								 VerticalOptions="Center"
 								 HorizontalOptions="End"
 								 Spacing="6"
 								 InputTransparent="True">
-				<Label HorizontalOptions="End"
-					   IsVisible="{Binding HasTrailingText, Source={x:Reference ThisRow}}"
+				<Label x:Name="TrailingBesideLabel"
+					   HorizontalOptions="End"
+					   IsVisible="{Binding ShowsTrailingBeside, Source={x:Reference ThisRow}}"
 					   FontFamily="HaasGroteskRegular"
 					   FontSize="{StaticResource FontSizeCaption}"
 					   LineBreakMode="NoWrap"
 					   Text="{Binding TrailingText, Source={x:Reference ThisRow}}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 				<ContentView HorizontalOptions="End"
+							 IsVisible="{Binding HasTrailingContent, Source={x:Reference ThisRow}}"
 							 Content="{Binding TrailingContent, Source={x:Reference ThisRow}}" />
 			</VerticalStackLayout>
 
-			<Path Grid.Column="3"
+			<Path x:Name="ChevronIcon"
+				  Grid.Column="3"
 				  IsVisible="{Binding HasChevron, Source={x:Reference ThisRow}}"
 				  Style="{StaticResource KitLineIcon}"
 				  Data="{x:Static kit:KitIcons.Chevron}"
 				  Stroke="{DynamicResource ContentSecondaryWL}"
 				  kit:LineIcon.Size="20" />
 
-			<Switch Grid.Column="3"
+			<!-- The switch takes its colours from the app's Switch style -->
+			<Switch x:Name="AccessorySwitch"
+					Grid.Column="3"
 					VerticalOptions="Center"
 					IsVisible="{Binding HasSwitch, Source={x:Reference ThisRow}}"
 					IsToggled="{Binding IsToggled, Source={x:Reference ThisRow}, Mode=TwoWay}"
-					OnColor="{DynamicResource ButtonAccessPrimarybgWL}"
 					SemanticProperties.Description="{Binding Title, Source={x:Reference ThisRow}}"
 					SemanticProperties.Hint="{Binding Subtitle, Source={x:Reference ThisRow}}" />
 		</Grid>

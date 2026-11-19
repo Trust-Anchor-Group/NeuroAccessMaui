@@ -84,7 +84,16 @@ namespace NeuroAccessMaui.Services
 			this.isDisposed = true;
 		}
 
-		private static bool screenProtected = true; // App started with screen protected.
+		/// <summary>
+		/// If screenshots and screen recording of the app are blocked. The app starts with them blocked, except in the
+		/// automation build, whose screens the UI tests capture. The main activity applies the value to its window when it is
+		/// created and each time it comes back, so it holds from the first frame.
+		/// </summary>
+#if UI_AUTOMATION
+		private static bool screenProtected = false;
+#else
+		private static bool screenProtected = true;
+#endif
 
 		/// <summary>
 		/// Blocks screenshots and screen recording again when they have been allowed for
@@ -99,7 +108,9 @@ namespace NeuroAccessMaui.Services
 
 		/// <summary>
 		/// If screen capture is prohibited or not. Allowing it lasts at most
-		/// <see cref="Constants.Security.MaxScreenRecordingTimeSeconds"/>; then it is prohibited again.
+		/// <see cref="Constants.Security.MaxScreenRecordingTimeSeconds"/>; then it is prohibited again. Each change is sent as a
+		/// <see cref="NeuroAccessMaui.UI.Pages.Main.Settings.ScreenProtectionChangedMessage"/>, so pages that show the setting
+		/// read it again.
 		/// </summary>
 		public bool ProhibitScreenCapture
 		{
@@ -111,7 +122,8 @@ namespace NeuroAccessMaui.Services
 					protectionTimer?.Dispose();
 					protectionTimer = null;
 
-					if (screenProtected != value)
+					bool Changed = screenProtected != value;
+					if (Changed)
 					{
 						this.SetScreenSecurityProtection(value);
 						screenProtected = value;
@@ -122,6 +134,9 @@ namespace NeuroAccessMaui.Services
 						protectionTimer = new Timer(this.ProtectionTimerElapsed, null,
 							Constants.Security.MaxScreenRecordingTimeSeconds * 1000, Timeout.Infinite);
 					}
+
+					if (Changed)
+						WeakReferenceMessenger.Default.Send(new NeuroAccessMaui.UI.Pages.Main.Settings.ScreenProtectionChangedMessage(value));
 				}
 				catch (Exception Ex)
 				{
@@ -131,34 +146,53 @@ namespace NeuroAccessMaui.Services
 		}
 
 		/// <summary>
-		/// Blocks or allows screenshots and screen recording of the app's window, and its picture in the list of recent apps.
-		/// Runs on the main thread.
+		/// Applies whether screenshots and screen recording are blocked to an activity's window, and to its picture in the list
+		/// of recent apps where the system allows it. The main activity calls it when it is created and each time it comes
+		/// back, so the setting holds from the first frame.
+		/// </summary>
+		/// <param name="Activity">The activity. Call on the main thread.</param>
+		public static void ApplyScreenProtection(Activity Activity)
+		{
+			ApplyScreenProtection(Activity, screenProtected);
+		}
+
+		/// <summary>
+		/// Blocks or allows screenshots and screen recording of the current activity's window. Runs on the main thread.
 		/// </summary>
 		/// <param name="Enabled">If screenshots and screen recording are blocked.</param>
 		private void SetScreenSecurityProtection(bool Enabled)
 		{
 			MainThread.BeginInvokeOnMainThread(() =>
 			{
-				try
-				{
-					Activity? Activity = Platform.CurrentActivity;
+				Activity? Activity = Platform.CurrentActivity;
 
-					if (Activity is not null)
-					{
-						if (OperatingSystem.IsAndroidVersionAtLeast(33))
-							Activity.SetRecentsScreenshotEnabled(!Enabled);
-
-						if (Enabled)
-							Activity.Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
-						else
-							Activity.Window?.ClearFlags(WindowManagerFlags.Secure);
-					}
-				}
-				catch (Exception Ex)
-				{
-					Log.Exception(Ex);
-				}
+				if (Activity is not null)
+					ApplyScreenProtection(Activity, Enabled);
 			});
+		}
+
+		/// <summary>
+		/// Blocks or allows screenshots and screen recording of an activity's window, and its picture in the list of recent
+		/// apps from Android 13.
+		/// </summary>
+		/// <param name="Activity">The activity. Call on the main thread.</param>
+		/// <param name="Enabled">If screenshots and screen recording are blocked.</param>
+		private static void ApplyScreenProtection(Activity Activity, bool Enabled)
+		{
+			try
+			{
+				if (OperatingSystem.IsAndroidVersionAtLeast(33))
+					Activity.SetRecentsScreenshotEnabled(!Enabled);
+
+				if (Enabled)
+					Activity.Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
+				else
+					Activity.Window?.ClearFlags(WindowManagerFlags.Secure);
+			}
+			catch (Exception Ex)
+			{
+				Log.Exception(Ex);
+			}
 		}
 
 		/// <summary>

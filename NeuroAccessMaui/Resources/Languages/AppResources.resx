@@ -1517,7 +1517,7 @@ Only continue if you trust where it came from.</value>
     <value>Are you sure you want to report your identity as compromised, stolen or hacked?</value>
   </data>
   <data name="AreYouSureYouWantToRevokeYourLegalIdentity" xml:space="preserve">
-    <value>Are you sure you want to revoke your identity from the application?</value>
+    <value>Start over with a new ID? This ID is removed from the app, and you apply again. You can't undo this.</value>
   </data>
   <data name="AreYouSureYouWantToTransferYourLegalIdentity" xml:space="preserve">
     <value>Are you sure you want to transfer your identity from this device to another? The identity will be removed from this device once completed. Also make sure no-one else can see your screen during the process.</value>
@@ -7555,5 +7555,191 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="UnlockBiometricsPayTitle" xml:space="preserve">
     <value>Confirm with your fingerprint</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="SettingsYourId" xml:space="preserve">
+    <value>Your ID</value>
+  </data>
+  <data name="SettingsPersonalDetails" xml:space="preserve">
+    <value>Personal details</value>
+  </data>
+  <data name="SettingsPersonalDetailsHint" xml:space="preserve">
+    <value>What your ID says about you</value>
+  </data>
+  <data name="SettingsIdApplicationsHint" xml:space="preserve">
+    <value>Apply for another ID, or see how one is going</value>
+  </data>
+  <data name="SettingsApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="SettingsAppearancePhone" xml:space="preserve">
+    <value>Same as phone</value>
+  </data>
+  <data name="SettingsAppearanceLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="SettingsAppearanceDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="SettingsAppearanceInUse" xml:space="preserve">
+    <value>In use</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsSecurity" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="SettingsUnlockFingerprint" xml:space="preserve">
+    <value>Unlock with fingerprint</value>
+  </data>
+  <data name="SettingsUnlockFace" xml:space="preserve">
+    <value>Unlock with face</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOn" xml:space="preserve">
+    <value>Fingerprint first, with your PIN as backup</value>
+  </data>
+  <data name="SettingsUnlockFaceOn" xml:space="preserve">
+    <value>Face first, with your PIN as backup</value>
+  </data>
+  <data name="SettingsUnlockOff" xml:space="preserve">
+    <value>Off, the app asks for your PIN</value>
+  </data>
+  <data name="SettingsChangePinHint" xml:space="preserve">
+    <value>The PIN you unlock and sign with</value>
+  </data>
+  <data name="SettingsBlockScreenshots" xml:space="preserve">
+    <value>Block screenshots and screen recording</value>
+  </data>
+  <data name="SettingsScreenshotsBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="SettingsScreenshotsAllowed" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="SettingsIdOnPhone" xml:space="preserve">
+    <value>Your ID on this phone</value>
+  </data>
+  <data name="SettingsMovePhone" xml:space="preserve">
+    <value>Move to a new phone</value>
+  </data>
+  <data name="SettingsMovePhoneHint" xml:space="preserve">
+    <value>Take your ID with you to another phone</value>
+  </data>
+  <data name="SettingsMovePhoneConfirm" xml:space="preserve">
+    <value>Move your ID to a new phone? It's removed from this phone when the move is done. Make sure nobody else can see your screen meanwhile.</value>
+  </data>
+  <data name="SettingsReportMisused" xml:space="preserve">
+    <value>Report ID as misused</value>
+  </data>
+  <data name="SettingsReportMisusedHint" xml:space="preserve">
+    <value>If your phone was lost, or someone else may have used your ID</value>
+  </data>
+  <data name="SettingsReportMisusedConfirm" xml:space="preserve">
+    <value>Report your ID as misused? It's blocked for good, so nobody can use it, you included. Then you apply for a new ID.</value>
+  </data>
+  <data name="SettingsStartOver" xml:space="preserve">
+    <value>Start over with a new ID</value>
+  </data>
+  <data name="SettingsStartOverHint" xml:space="preserve">
+    <value>Remove this ID from the app and apply again</value>
+  </data>
+  <data name="SettingsNeedsConnection" xml:space="preserve">
+    <value>You're offline. Changing your PIN, moving your ID, reporting it and starting over need a connection.</value>
+  </data>
+  <data name="SettingsTryFeatures" xml:space="preserve">
+    <value>Try new features</value>
+  </data>
+  <data name="SettingsTryFeaturesHint" xml:space="preserve">
+    <value>Show parts that are still being finished, like smart things</value>
+  </data>
+  <data name="SettingsFreeUpSpace" xml:space="preserve">
+    <value>Free up space</value>
+  </data>
+  <data name="SettingsFreeUpSpaceHint" xml:space="preserve">
+    <value>Remove saved images and attachments</value>
+  </data>
+  <data name="SettingsAbout" xml:space="preserve">
+    <value>About the app</value>
+  </data>
+  <data name="SettingsVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="SettingsAboutBuild" xml:space="preserve">
+    <value>Build</value>
+  </data>
+  <data name="SettingsAboutSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="SettingsAboutPhone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="SettingsIdLoadFailed" xml:space="preserve">
+    <value>Your ID couldn't be loaded.</value>
+  </data>
+  <data name="FreeSpaceSavedFiles" xml:space="preserve">
+    <value>Saved images and files</value>
+  </data>
+  <data name="FreeSpaceSavedFilesBody" xml:space="preserve">
+    <value>Pictures and attachments from chats, contracts and tokens. They download again when you open them.</value>
+  </data>
+  <data name="FreeSpaceFreeUp" xml:space="preserve">
+    <value>Free up {0}</value>
+  </data>
+  <data name="FreeSpaceConfirmTitle" xml:space="preserve">
+    <value>Remove saved images and files?</value>
+  </data>
+  <data name="FreeSpaceConfirmBody" xml:space="preserve">
+    <value>This removes {0} of pictures and attachments from this phone. They download again when you open them. Your ID, your ID applications, chats and contracts stay.</value>
+  </data>
+  <data name="FreeSpaceDone" xml:space="preserve">
+    <value>{0} freed up</value>
+  </data>
+  <data name="FreeSpaceWorking" xml:space="preserve">
+    <value>Removing saved images and files</value>
+  </data>
+  <data name="FreeSpaceLoadFailed" xml:space="preserve">
+    <value>We couldn't work out what is saved.</value>
+  </data>
+  <data name="FreeSpaceApplicationTitle" xml:space="preserve">
+    <value>Your unfinished Personal ID application</value>
+  </data>
+  <data name="FreeSpaceApplicationBody" xml:space="preserve">
+    <value>{0}% done, saved {1}. Freeing up space keeps it.</value>
+  </data>
+  <data name="FreeSpaceApplicationKept" xml:space="preserve">
+    <value>Freeing up space keeps it.</value>
+  </data>
+  <data name="FreeSpaceDeleteApplication" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="FreeSpaceDeleteApplicationTitle" xml:space="preserve">
+    <value>Delete your unfinished application?</value>
+  </data>
+  <data name="FreeSpaceDeleteApplicationBody" xml:space="preserve">
+    <value>What you filled in is removed from this phone. You can't undo this.</value>
+  </data>
+  <data name="FreeSpaceApplicationDeleted" xml:space="preserve">
+    <value>Application deleted</value>
+  </data>
+  <data name="FreeSpaceNothing" xml:space="preserve">
+    <value>There is nothing to free up right now.</value>
+  </data>
+  <data name="FreeSpaceApplicationChanged" xml:space="preserve">
+    <value>The application changed in the meantime, so nothing was deleted.</value>
+  </data>
+  <data name="FreeSpaceKilobytes" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="FreeSpaceMegabytes" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="FreeSpaceGigabytes" xml:space="preserve">
+    <value>{0} GB</value>
   </data>
 </root>

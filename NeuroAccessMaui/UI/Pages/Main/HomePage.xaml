@@ -215,6 +215,7 @@
 											 CardPosition="{Binding CardPosition}"
 											 DividerInset="68"
 											 Subtitle="{Binding Subtitle}"
+											 SubtitleMaxLines="3"
 											 Title="{Binding Title}"
 											 TrailingText="{Binding TimeText}">
 									<kit:ListRow.Leading>

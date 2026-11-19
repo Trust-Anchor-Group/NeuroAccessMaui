@@ -1,292 +1,388 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<base:BaseContentPage x:Name="ThisPage" AutomationId="{x:Static automation:AutomationIds.ScreenMainSettings}"
-							 x:Class="NeuroAccessMaui.UI.Pages.Main.Settings.SettingsPage"
-							 x:DataType="viewmodel:SettingsViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main.Settings">
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Main.Settings.SettingsPage"
+					  x:DataType="viewmodel:SettingsViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main.Settings"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenMainSettings}">
 
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}" RowDefinitions="auto, *">
+	<VisualElement.Resources>
+		<!-- A row whose action needs a connection is dimmed while the app is offline. The notice at the top says why. -->
+		<Style x:Key="NeedsConnectionRow"
+			   TargetType="kit:ListRow">
+			<Style.Triggers>
+				<Trigger Property="IsEnabled" TargetType="kit:ListRow" Value="False">
+					<Setter Property="Opacity" Value="0.45" />
+				</Trigger>
+			</Style.Triggers>
+		</Style>
+	</VisualElement.Resources>
 
-		<controls:Background Grid.RowSpan="2"/>
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<Grid ColumnDefinitions="Auto, *" Margin="16,8,16,16">
-			<controls:SvgButton
-				Command="{Binding GoBackCommand}"
-				SvgSource="close.svg"
-				Style="{DynamicResource IconButton}"/>
-
-			<Label
-				Grid.Column="1"
-				HorizontalOptions="End"
-				Style="{DynamicResource PageTitleLabel}"
-				Text="{l:Localize Settings}" AutomationId="{x:Static automation:AutomationIds.LabelMainSettingsTitle}"/>
+		<!-- Back and the title. The title wraps rather than being cut off with large text. -->
+		<Grid Grid.Row="0"
+			  ColumnDefinitions="Auto,*"
+			  Padding="16,12,16,8"
+			  ColumnSpacing="8">
+			<kit:HeaderButton Grid.Column="0"
+							  Command="{Binding GoBackCommand}"
+							  AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsBack}"
+							  Icon="{x:Static kit:KitIcons.Back}"
+							  SemanticProperties.Description="{l:Localize Back}" />
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   AutomationId="{x:Static automation:AutomationIds.LabelMainSettingsTitle}"
+				   FontFamily="SpaceGroteskBold"
+				   FontSize="{StaticResource FontSize6xl}"
+				   LineBreakMode="WordWrap"
+				   SemanticProperties.HeadingLevel="Level1"
+				   Text="{l:Localize SettingsTitle}"
+				   TextColor="{DynamicResource ContentPrimaryWL}" />
 		</Grid>
-				
+
 		<ScrollView Grid.Row="1">
-			<VerticalStackLayout Margin="{DynamicResource SmallLeftRightBottomMargins}">
-				<!-- Display Settings -->
-				<Border Style="{DynamicResource BorderSet}" Margin="{DynamicResource SmallLeftRightBottomMargins}">
-					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-						<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize DisplaySettings}"/>
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16">
 
-						<!-- Display Mode -->
-						<Border Style="{DynamicResource BorderSubSet}">
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize SelectDisplayMode}"/>
-								<Grid RowDefinitions="auto, auto, auto"
-									  ColumnDefinitions="auto,*,auto"
-									  RadioButtonGroup.GroupName="DisplayMode"
-									  RadioButtonGroup.SelectedValue="{Binding DisplayMode}"
-									  ColumnSpacing="{DynamicResource SmallSpacing}"
-									  RowSpacing="{DynamicResource SmallSpacing}">
+				<!-- While the app is offline: changing the PIN and the actions on the ID need a connection -->
+				<kit:InfoBanner IsVisible="{Binding ShowsOffline}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.ControlMainSettingsOffline}"
+								Icon="{x:Static kit:KitIcons.Offline}"
+								Text="{l:Localize SettingsNeedsConnection}" />
 
-									<Image Grid.Column="0" Grid.Row="0" Source="{AppThemeBinding Light=light_mode_light, Dark=light_mode_dark}"/>
-									<Label Grid.Column="1" Grid.Row="0" Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize LightMode}" VerticalOptions="Center"/>
-									<RadioButton Grid.Column="2" Grid.Row="0" x:Name="LightMode" Value="Light"/>
+				<!-- When the ID could not be read -->
+				<kit:InfoBanner IsVisible="{Binding CardFailed}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsRetry}"
+								ActionCommand="{Binding RetryCommand}"
+								ActionText="{l:Localize TryAgain}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.ControlMainSettingsError}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize SettingsIdLoadFailed}"
+								Tint="Red" />
 
-									<Image Grid.Column="0" Grid.Row="1" Source="{AppThemeBinding Light=dark_mode_light, Dark=dark_mode_dark}"/>
-									<Label Grid.Column="1" Grid.Row="1" Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize DarkMode}" VerticalOptions="Center"/>
-									<RadioButton Grid.Column="2" Grid.Row="1" x:Name="DarkMode" Value="Dark"/>
+				<!-- While the ID is read the first time -->
+				<ActivityIndicator HorizontalOptions="Center"
+								   Margin="0,16"
+								   IsVisible="{Binding IsCardLoading}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlMainSettingsLoading}"
+								   Color="{DynamicResource ContentAccessWL}"
+								   IsRunning="{Binding IsCardLoading}"
+								   SemanticProperties.Description="{l:Localize HomeLoading}" />
 
-									<controls:SvgView Grid.Column="0" Grid.Row="2" Source="cog.svg" Style="{DynamicResource IconButtonSvg}" TintColor="{AppThemeBinding Light={DynamicResource BrandColorsGreyScalesBlackf}, Dark={DynamicResource ContentWhitefixed}}"/>
-									<Label Grid.Column="1" Grid.Row="2" Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize Device}" VerticalOptions="Center"/>
-									<RadioButton Grid.Column="2" Grid.Row="2" x:Name="System" Value="Unspecified"/>
-								</Grid>
-							</VerticalStackLayout>
-						</Border>
+				<!-- The summary of the user's ID: the picture and name, the state in words, how long the ID is valid, and Show my ID
+					 and Share when the ID can be shown. Its automation id is keyed by the state. -->
+				<Border IsVisible="{Binding HasCard}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{Binding Card.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainSettingsIdcard}}}">
+					<VerticalStackLayout Spacing="16">
+						<Grid RowDefinitions="Auto,Auto,Auto"
+							  ColumnDefinitions="Auto,*">
+							<kit:Avatar Grid.RowSpan="3"
+										VerticalOptions="Center"
+										Margin="0,0,16,0"
+										ColorKey="{Binding ProfileColorKey}"
+										Name="{Binding DisplayName}"
+										Photo="{Binding ProfilePhoto}"
+										Size="ExtraLarge"
+										Tint="{Binding Card.AvatarTint}" />
+							<Label Grid.Row="0"
+								   Grid.Column="1"
+								   Margin="0,0,0,4"
+								   IsVisible="{Binding HasDisplayName}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelMainSettingsIdcardName}"
+								   FontFamily="SpaceGroteskSemiBold"
+								   FontSize="{StaticResource FontSizeXl}"
+								   LineBreakMode="WordWrap"
+								   SemanticProperties.HeadingLevel="Level2"
+								   Text="{Binding DisplayName}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<kit:StatusChip Grid.Row="1"
+											Grid.Column="1"
+											AutomationId="{x:Static automation:AutomationIds.LabelMainSettingsIdcardStatus}"
+											Icon="{Binding Card.ChipIcon}"
+											Text="{Binding Card.ChipText}"
+											Tint="{Binding Card.ChipTint}" />
+							<Label Grid.Row="2"
+								   Grid.Column="1"
+								   Margin="0,4,0,0"
+								   IsVisible="{Binding Card.HasValidUntil}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelMainSettingsIdcardValiduntil}"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeCaption}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding Card.ValidUntilText}"
+								   TextColor="{DynamicResource ContentSecondaryWL}" />
+						</Grid>
 
-						<!-- Language options -->
-						<controls:TemplatedButton HorizontalOptions="Fill" Command="{x:Binding ChangeLanguageCommand}" AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsLanguage}">
-							<Border Style="{DynamicResource BorderSubSet}" InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize LanguageOptions}" InputTransparent="True"/>
-									<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize LanguageOptionsDescription}" InputTransparent="True"/>
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
+						<!-- Show my ID is the card's one main button. The negative margin takes back the space under the last line of
+							 buttons. -->
+						<FlexLayout Margin="0,0,0,-8"
+									IsVisible="{Binding Card.ShowsShowId}"
+									AlignItems="Start"
+									Wrap="Wrap">
+							<controls:TextButton Margin="0,0,8,8"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding ShowIdCommand}"
+												 Style="{DynamicResource FilledTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsShowid}"
+												 LabelData="{l:Localize IdCardShowMyId}" />
+							<controls:TextButton Margin="0,0,8,8"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding ShareIdCommand}"
+												 Style="{DynamicResource SecondTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsShareid}"
+												 LabelData="{l:Localize Share}" />
+						</FlexLayout>
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- Identity Settings -->
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-						<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize IdentitySettings}"/>
-
-						<!-- ID applications -->
-						<controls:TemplatedButton HorizontalOptions="Fill"
-												  Command="{x:Binding ShowIdApplicationsCommand}"
-												  AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsIdapplications}">
-							<Border Style="{DynamicResource BorderSubSet}"
-									InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}"
-													 InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}"
-										   InputTransparent="True"
-										   Text="{l:Localize IdApplications}" />
-									<Label Style="{DynamicResource ItemDescriptionLabel}"
-										   InputTransparent="True"
-										   Text="{l:Localize IdApplicationsDescription}" />
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
-
-						<!-- Compromized -->
-						<controls:TemplatedButton HorizontalOptions="Fill" Command="{x:Binding CompromiseCommand}">
-							<Border Style="{DynamicResource BorderSubSet}" InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize ReportAsCompromized}" InputTransparent="True"/>
-									<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize ReportAsCompromizedDescription}" InputTransparent="True"/>
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
-
-						<!-- Revoke -->
-						<controls:TemplatedButton HorizontalOptions="Fill" Command="{x:Binding RevokeCommand}" AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsRevokeidentity}">
-							<Border Style="{DynamicResource BorderSubSet}" InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize RevokeIdentity}" InputTransparent="True"/>
-									<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize RevokeIdentityDescription}" InputTransparent="True"/>
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
-
-						<!-- Transfer -->
-						<controls:TemplatedButton HorizontalOptions="Fill" Command="{x:Binding TransferCommand}">
-							<Border Style="{DynamicResource BorderSubSet}" InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize TransferIdentity}" InputTransparent="True"/>
-									<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize TransferIdentityDescription}" InputTransparent="True"/>
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
-
+				<!-- Your ID: what it says about the user, and the user's applications for an ID -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize SettingsYourId}" />
+					<VerticalStackLayout>
+						<kit:ListRow IsVisible="{Binding HasIdentity}"
+									 Command="{Binding ShowIdCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsPersonaldetails}"
+									 CardPosition="First"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsPersonalDetailsHint}"
+									 Title="{l:Localize SettingsPersonalDetails}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.IdCard}"
+											IsTile="True"
+											Size="Small"
+											Tint="Blue" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow Command="{Binding ShowIdApplicationsCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsIdapplications}"
+									 CardPosition="{Binding ApplicationsCardPosition}"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsIdApplicationsHint}"
+									 Title="{l:Localize IdApplications}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Document}"
+											IsTile="True"
+											Size="Small"
+											Tint="Blue" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
 					</VerticalStackLayout>
-				</Border>
+				</VerticalStackLayout>
 
-				<!-- Security Settings -->
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-						<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize SecuritySettings}"/>
-
-						<!-- Change Password -->
-						<controls:TemplatedButton HorizontalOptions="Fill" Command="{x:Binding ChangePasswordCommand}" AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsChangepassword}">
-							<Border Style="{DynamicResource BorderSubSet}" InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize ChangePassword}" InputTransparent="True"/>
-									<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize ChangePasswordDescription}" InputTransparent="True"/>
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
-
-						<!-- Local Authentication -->
-						<Border Style="{DynamicResource BorderSubSet}" IsVisible="{Binding CanUseAlternativeAuthenticationMethods}">
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize AuthenticationMethod}"/>
-								<Grid RowDefinitions="auto,auto"
-									  ColumnDefinitions="auto,*,auto"
-									  RadioButtonGroup.GroupName="AuthenticationMethod"
-									  RadioButtonGroup.SelectedValue="{Binding AuthenticationMethod}"
-									  RowSpacing="{DynamicResource SmallSpacing}"
-									  ColumnSpacing="{DynamicResource SmallSpacing}">
-									
-									<Image Grid.Column="0" Grid.Row="0" Source="{AppThemeBinding Light=pin_code_light, Dark=pin_code_dark}"/>
-									<Label Grid.Column="1" Grid.Row="0" Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize Password}"/>
-									<RadioButton Grid.Column="2" Grid.Row="0" x:Name="UsePassword" x:FieldModifier="public" Value="Password"/>
-
-									<Image Grid.Column="0" Grid.Row="1" Source="{AppThemeBinding Light=fingerprint_light, Dark=fingerprint_dark}"
-											 IsVisible="{Binding CanUseFingerprint}"/>
-									<Label Grid.Column="1" Grid.Row="1" Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize Fingerprint}"
-											 IsVisible="{Binding CanUseFingerprint}"/>
-									<RadioButton Grid.Column="2" Grid.Row="1" x:Name="Fingerprint" Value="Fingerprint" x:FieldModifier="public"
-													 IsVisible="{Binding CanUseFingerprint}"/>
-								</Grid>
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Screen Capture -->
-						<Border Style="{DynamicResource BorderSubSet}" IsVisible="{Binding CanProhibitScreenCapture}">
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize ScreenRecording}"/>
-								<Grid RowDefinitions="auto,auto"
-									  ColumnDefinitions="*,auto"
-									  RadioButtonGroup.GroupName="ScreenRecording"
-									  RadioButtonGroup.SelectedValue="{Binding ScreenCaptureMode}"
-									  RowSpacing="{DynamicResource SmallSpacing}"
-									  ColumnSpacing="{DynamicResource SmallSpacing}">
-
-									<Label Grid.Column="0" Grid.Row="0" Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize AllowRecording}"/>
-									<RadioButton Grid.Column="1" Grid.Row="0" x:Name="AllowRecording" Value="Allowed"/>
-
-									<Label Grid.Column="0" Grid.Row="1" Style="{DynamicResource ItemDescriptionLabel}" Text="{l:Localize ProhibitRecording}"/>
-									<RadioButton Grid.Column="1" Grid.Row="1" x:Name="ProhibitRecording" Value="Prohibited"/>
-								</Grid>
-							</VerticalStackLayout>
-						</Border>
-
-						<controls:TemplatedButton HorizontalOptions="Fill"
-												  Command="{x:Binding ClearCacheCommand}">
-							<Border Style="{DynamicResource BorderSubSet}"
-									InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}"
-													 InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}"
-										   Text="{l:Localize ClearCache}"
-										   InputTransparent="True" />
-									<Label Style="{DynamicResource ItemDescriptionLabel}"
-										   Text="{l:Localize ClearCacheDescription}"
-										   InputTransparent="True" />
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
-
-                        
+				<!-- App: how it looks, and its language -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize SettingsApp}" />
+					<VerticalStackLayout>
+						<kit:ListRow Command="{Binding ChooseAppearanceCommand}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsAppearance}"
+									 CardPosition="First"
+									 DividerInset="68"
+									 Title="{l:Localize SettingsAppearance}"
+									 TrailingText="{Binding AppearanceText}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Appearance}"
+											IsTile="True"
+											Size="Small"
+											Tint="Grey" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow Command="{Binding ChangeLanguageCommand}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsLanguage}"
+									 CardPosition="Last"
+									 DividerInset="68"
+									 Title="{l:Localize SettingsLanguage}"
+									 TrailingText="{Binding LanguageText}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Language}"
+											IsTile="True"
+											Size="Small"
+											Tint="Grey" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
 					</VerticalStackLayout>
-				</Border>
+				</VerticalStackLayout>
 
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-						<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize BetaFeature}"/>
-						<Border Style="{DynamicResource BorderSubSet}">
-							<VerticalStackLayout>
-								<Grid ColumnDefinitions="*, auto" RowDefinitions="auto, auto" RowSpacing="{DynamicResource SmallSpacing}">
-									<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize Enable}"/>
-									<Label Style="{DynamicResource ItemDescriptionLabel}"
-										   LineBreakMode="WordWrap"
-										   Text="{l:Localize BetaFeaturesDescription}"
-										   Grid.Row="1"/>
-									<CheckBox IsChecked="{Binding IsBetaEnabled, Mode=TwoWay}"
-											  Color="{DynamicResource ContentPrimaryWL}"
-											  CheckedChanged="BetaEnabled_CheckedChanged"
-											  VerticalOptions="Center"
-											  Grid.Column="1"
-											  Grid.RowSpan="2"/>
-								</Grid>
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- NFC tester, a beta feature -->
-						<controls:TemplatedButton HorizontalOptions="Fill"
-												  IsVisible="{Binding IsBetaEnabled}"
-												  Command="{x:Binding ShowNfcTesterCommand}"
-												  AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsNfctester}">
-							<Border Style="{DynamicResource BorderSubSet}"
-									InputTransparent="True">
-								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}"
-													 InputTransparent="True">
-									<Label Style="{DynamicResource SectionTitleLabel}"
-										   InputTransparent="True"
-										   Text="{l:Localize TestNfcReading}" />
-									<Label Style="{DynamicResource ItemDescriptionLabel}"
-										   InputTransparent="True"
-										   Text="{l:Localize TestNfcReadingDescription}" />
-								</VerticalStackLayout>
-							</Border>
-						</controls:TemplatedButton>
+				<!-- Security: the fingerprint or face first with the PIN as backup, the PIN, and screenshots. Each change asks the
+					 user to confirm who they are, and a switch goes back if they don't. -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize SettingsSecurity}" />
+					<VerticalStackLayout>
+						<kit:ListRow IsVisible="{Binding CanUseBiometrics}"
+									 Accessory="Switch"
+									 AutomationId="{x:Static automation:AutomationIds.InputMainSettingsBiometrics}"
+									 CardPosition="First"
+									 DividerInset="68"
+									 IsToggled="{Binding UsesBiometrics, Mode=TwoWay}"
+									 Subtitle="{Binding UnlockText}"
+									 Title="{Binding BiometricsTitle}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Lock}"
+											IsTile="True"
+											Size="Small"
+											Tint="Teal" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow Command="{Binding ChangePasswordCommand}"
+									 Style="{StaticResource NeedsConnectionRow}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsChangepassword}"
+									 CardPosition="{Binding ChangePinCardPosition}"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsChangePinHint}"
+									 Title="{l:Localize ChangePassword}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Pin}"
+											IsTile="True"
+											Size="Small"
+											Tint="Teal" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow IsVisible="{Binding CanProhibitScreenCapture}"
+									 Accessory="Switch"
+									 AutomationId="{x:Static automation:AutomationIds.InputMainSettingsScreencapture}"
+									 CardPosition="Last"
+									 DividerInset="68"
+									 IsToggled="{Binding BlocksScreenCapture, Mode=TwoWay}"
+									 Subtitle="{Binding ScreenCaptureText}"
+									 Title="{l:Localize SettingsBlockScreenshots}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Phone}"
+											IsTile="True"
+											Size="Small"
+											Tint="Teal" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
 					</VerticalStackLayout>
-				</Border>
+				</VerticalStackLayout>
 
-				<!-- Version Information -->
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-						<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize Version}"/>
-						<Border Style="{DynamicResource BorderSubSet}">
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<VerticalStackLayout>
-									<Label Style="{DynamicResource SectionTitleLabel}" VerticalOptions="Center" Text="{l:Localize AppVersion}"/>
-									<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{Binding VersionNumber}"/>
-								</VerticalStackLayout>
-								<VerticalStackLayout>
-									<Label Style="{DynamicResource SectionTitleLabel}" VerticalOptions="Center" Text="{l:Localize BuildNumber}"/>
-									<HorizontalStackLayout>
-										<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{Binding BuildNumber}"/>
-										<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{Binding BuildTime}"/>
-									</HorizontalStackLayout>
-								</VerticalStackLayout>
-								<VerticalStackLayout>
-									<Label Style="{DynamicResource SectionTitleLabel}" VerticalOptions="Center" Text="{l:Localize Platform}"/>
-									<HorizontalStackLayout>
-										<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{Binding DevicePlatform}"/>
-										<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{Binding DeviceVersion}"/>
-									</HorizontalStackLayout>
-								</VerticalStackLayout>
-								<VerticalStackLayout>
-									<Label Style="{DynamicResource SectionTitleLabel}" VerticalOptions="Center" Text="{l:Localize HardwareInfo}"/>
-									<HorizontalStackLayout Spacing="{DynamicResource SmallSpacing}">
-										<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{Binding DeviceManufactorer}"/>
-										<Label Style="{DynamicResource ItemDescriptionLabel}" Text="{Binding DeviceModel}"/>
-									</HorizontalStackLayout>
-								</VerticalStackLayout>
-							</VerticalStackLayout>
-						</Border>
+				<!-- Your ID on this phone: move it, report it as misused, or start over. Hidden while the app has no ID. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasIdentity}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlMainSettingsIdonphone}">
+					<kit:SectionHeader Title="{l:Localize SettingsIdOnPhone}" />
+					<VerticalStackLayout>
+						<kit:ListRow Command="{Binding TransferCommand}"
+									 Style="{StaticResource NeedsConnectionRow}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsTransferidentity}"
+									 CardPosition="First"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsMovePhoneHint}"
+									 Title="{l:Localize SettingsMovePhone}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.MovePhone}"
+											IsTile="True"
+											Size="Small"
+											Tint="Blue" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow Command="{Binding CompromiseCommand}"
+									 Style="{StaticResource NeedsConnectionRow}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsReportmisused}"
+									 CardPosition="Middle"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsReportMisusedHint}"
+									 Title="{l:Localize SettingsReportMisused}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Warning}"
+											IsTile="True"
+											Size="Small"
+											Tint="Orange" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow Command="{Binding RevokeCommand}"
+									 Style="{StaticResource NeedsConnectionRow}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsRevokeidentity}"
+									 CardPosition="Last"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsStartOverHint}"
+									 Title="{l:Localize SettingsStartOver}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.StartOver}"
+											IsTile="True"
+											Size="Small"
+											Tint="Red" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
 					</VerticalStackLayout>
-				</Border>
+				</VerticalStackLayout>
+
+				<!-- More: new features to try, with the ID chip test while they are on, freeing up space, and about the app -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize More}" />
+					<VerticalStackLayout>
+						<kit:ListRow Accessory="Switch"
+									 AutomationId="{x:Static automation:AutomationIds.InputMainSettingsTryfeatures}"
+									 CardPosition="First"
+									 DividerInset="68"
+									 IsToggled="{Binding IsBetaEnabled, Mode=TwoWay}"
+									 Subtitle="{l:Localize SettingsTryFeaturesHint}"
+									 Title="{l:Localize SettingsTryFeatures}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Flask}"
+											IsTile="True"
+											Size="Small"
+											Tint="Purple" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow IsVisible="{Binding IsBetaEnabled}"
+									 Command="{Binding ShowNfcTesterCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsNfctester}"
+									 CardPosition="Middle"
+									 DividerInset="68"
+									 Subtitle="{l:Localize TestNfcReadingDescription}"
+									 Title="{l:Localize TestNfcReading}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Nfc}"
+											IsTile="True"
+											Size="Small"
+											Tint="Purple" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow Command="{Binding FreeUpSpaceCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsFreespace}"
+									 CardPosition="Middle"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsFreeUpSpaceHint}"
+									 Title="{l:Localize SettingsFreeUpSpace}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Trash}"
+											IsTile="True"
+											Size="Small"
+											Tint="Grey" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow Command="{Binding ShowAboutCommand}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsAbout}"
+									 CardPosition="Last"
+									 DividerInset="68"
+									 Title="{l:Localize SettingsAbout}"
+									 TrailingText="{Binding VersionText}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Info}"
+											IsTile="True"
+											Size="Small"
+											Tint="Grey" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

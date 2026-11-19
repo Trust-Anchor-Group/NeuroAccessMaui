@@ -90,6 +90,12 @@
 		<Setter Property="HeightRequest" Value="48"/>
 	</Style>
 
+	<!-- Every switch in the app: the teal track when on, and a light thumb that reads on the teal and on the grey track -->
+	<Style ApplyToDerivedTypes="True" TargetType="Switch">
+		<Setter Property="OnColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+		<Setter Property="ThumbColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+	</Style>
+
 	<Style ApplyToDerivedTypes="True" TargetType="ActivityIndicator">
 		<Setter Property="Color" Value="{DynamicResource ContentPrimaryWL}" />
 	</Style>

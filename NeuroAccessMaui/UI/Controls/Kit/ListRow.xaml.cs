@@ -12,10 +12,23 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	/// <remarks>
 	/// Set <see cref="CardPosition"/> when the row is part of a list drawn as one card. A switch row turns its switch when
 	/// tapped; react to <see cref="IsToggled"/> rather than to the command. Screen readers read the title, the verified
-	/// mark, and then the subtitle and trailing text as a hint.
+	/// mark, and then the subtitle and trailing text as a hint. The title and subtitle wrap without a line limit, and a
+	/// trailing text wider than <see cref="maxTrailingShare"/> of the room for text moves under the subtitle, so large text
+	/// never squeezes the title.
 	/// </remarks>
 	public partial class ListRow : TemplatedButton
 	{
+		/// <summary>
+		/// The largest part of the room beside the picture and the accessory that a trailing text may take at the end of the
+		/// row. A wider one moves under the subtitle.
+		/// </summary>
+		private const double maxTrailingShare = 0.4;
+
+		/// <summary>
+		/// If the trailing text shows under the subtitle, because it is too wide for the end of the row.
+		/// </summary>
+		private bool trailingBelow;
+
 		/// <summary>
 		/// Identifies the <see cref="Leading"/> bindable property.
 		/// </summary>
@@ -47,6 +60,15 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			propertyChanged: OnSpokenTextChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="SubtitleMaxLines"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty SubtitleMaxLinesProperty = BindableProperty.Create(
+			nameof(SubtitleMaxLines),
+			typeof(int),
+			typeof(ListRow),
+			-1);
+
+		/// <summary>
 		/// Identifies the <see cref="TrailingText"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty TrailingTextProperty = BindableProperty.Create(
@@ -73,7 +95,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			nameof(TrailingContent),
 			typeof(View),
 			typeof(ListRow),
-			null);
+			null,
+			propertyChanged: OnTrailingContentChanged);
 
 		/// <summary>
 		/// Identifies the <see cref="IsVerified"/> bindable property.
@@ -167,6 +190,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		{
 			get => (string?)this.GetValue(SubtitleProperty);
 			set => this.SetValue(SubtitleProperty, value);
+		}
+
+		/// <summary>
+		/// The most lines the subtitle shows, or -1, the default, for no limit. A row whose subtitle is someone else's text,
+		/// such as a request's purpose, sets a limit so a long text can't fill the page. The whole text is still spoken.
+		/// </summary>
+		public int SubtitleMaxLines
+		{
+			get => (int)this.GetValue(SubtitleMaxLinesProperty);
+			set => this.SetValue(SubtitleMaxLinesProperty, value);
 		}
 
 		/// <summary>
@@ -270,6 +303,21 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public bool HasTrailingText => !string.IsNullOrEmpty(this.TrailingText);
 
 		/// <summary>
+		/// If the trailing text shows at the end of the row.
+		/// </summary>
+		public bool ShowsTrailingBeside => this.HasTrailingText && !this.trailingBelow;
+
+		/// <summary>
+		/// If the trailing text shows under the subtitle, because it is too wide for the end of the row.
+		/// </summary>
+		public bool ShowsTrailingBelow => this.HasTrailingText && this.trailingBelow;
+
+		/// <summary>
+		/// If trailing content is set. Without it, the trailing text alone sits level with the title.
+		/// </summary>
+		public bool HasTrailingContent => this.TrailingContent is not null;
+
+		/// <summary>
 		/// If the chevron is shown.
 		/// </summary>
 		public bool HasChevron => this.Accessory == ListRowAccessory.Chevron;
@@ -279,9 +327,24 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// </summary>
 		public bool HasSwitch => this.Accessory == ListRowAccessory.Switch;
 
+		/// <inheritdoc/>
+		protected override Size ArrangeOverride(Rect Bounds)
+		{
+			Size Arranged = base.ArrangeOverride(Bounds);
+			this.PlaceTrailingText(Bounds.Width);
+			return Arranged;
+		}
+
 		private static void OnLeadingChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
-			((ListRow)Bindable).OnPropertyChanged(nameof(HasLeading));
+			ListRow Row = (ListRow)Bindable;
+			Row.OnPropertyChanged(nameof(HasLeading));
+			Row.ResetTrailingPlacement();
+		}
+
+		private static void OnTrailingContentChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			((ListRow)Bindable).OnPropertyChanged(nameof(HasTrailingContent));
 		}
 
 		private static void OnAccessoryChanged(BindableObject Bindable, object OldValue, object NewValue)
@@ -293,6 +356,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			// A switch row is read as its switch, which says its name and whether it is on. The row itself steps aside, so
 			// the name is not read twice.
 			AutomationProperties.SetIsInAccessibleTree(Row, !Row.HasSwitch);
+			Row.ResetTrailingPlacement();
 		}
 
 		private static void OnCardPositionChanged(BindableObject Bindable, object OldValue, object NewValue)
@@ -311,6 +375,66 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			Row.OnPropertyChanged(nameof(HasSubtitle));
 			Row.OnPropertyChanged(nameof(HasTrailingText));
 			Row.UpdateSpokenText();
+			Row.ResetTrailingPlacement();
+		}
+
+		/// <summary>
+		/// Puts the trailing text back at the end of the row, after something that decides its place has changed. The next
+		/// layout moves it under the subtitle again if it is still too wide.
+		/// </summary>
+		private void ResetTrailingPlacement()
+		{
+			this.trailingBelow = false;
+			this.NotifyTrailingPlacement();
+		}
+
+		/// <summary>
+		/// Moves the trailing text under the subtitle when, laid out at the end of the row, it takes more than
+		/// <see cref="maxTrailingShare"/> of the room for text. It reads the sizes from the layout that just ran, and moves the
+		/// text after it, so the layout is not changed while it runs.
+		/// </summary>
+		/// <param name="RowWidth">The row's width.</param>
+		private void PlaceTrailingText(double RowWidth)
+		{
+			if (this.trailingBelow || !this.HasTrailingText || RowWidth <= 0)
+				return;
+
+			double TrailingWidth = this.TrailingBesideLabel.DesiredSize.Width;
+			if (TrailingWidth <= this.RoomForText(RowWidth) * maxTrailingShare)
+				return;
+
+			this.trailingBelow = true;
+			this.Dispatcher.Dispatch(this.NotifyTrailingPlacement);
+		}
+
+		/// <summary>
+		/// Tells the two trailing labels where the trailing text shows.
+		/// </summary>
+		private void NotifyTrailingPlacement()
+		{
+			this.OnPropertyChanged(nameof(this.ShowsTrailingBeside));
+			this.OnPropertyChanged(nameof(this.ShowsTrailingBelow));
+		}
+
+		/// <summary>
+		/// Gets the room for the title, subtitle and trailing text: the row's width without its padding, the picture and the
+		/// accessory, and the space beside them, as the layout that just ran measured them.
+		/// </summary>
+		/// <param name="RowWidth">The row's width.</param>
+		/// <returns>The room.</returns>
+		private double RoomForText(double RowWidth)
+		{
+			double Room = RowWidth - this.RowGrid.Padding.HorizontalThickness;
+
+			if (this.HasLeading)
+				Room -= this.LeadingHost.DesiredSize.Width + this.RowGrid.ColumnSpacing;
+
+			if (this.HasChevron)
+				Room -= this.ChevronIcon.DesiredSize.Width + this.RowGrid.ColumnSpacing;
+			else if (this.HasSwitch)
+				Room -= this.AccessorySwitch.DesiredSize.Width + this.RowGrid.ColumnSpacing;
+
+			return Math.Max(Room, 0);
 		}
 
 		/// <summary>

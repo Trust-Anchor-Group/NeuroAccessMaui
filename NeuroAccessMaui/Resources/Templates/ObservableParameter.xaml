@@ -102,7 +102,6 @@
 					</VerticalStackLayout>
 					<Switch Grid.Column="1"
 							IsToggled="{Binding BooleanValue, Mode=TwoWay}"
-							OnColor="{DynamicResource ButtonAccessPrimarybgWL}"
 							VerticalOptions="Center" />
 				</Grid>
 				<Label Text="{Binding ValidationText}"

@@ -49,6 +49,7 @@ using NeuroAccessMaui.UI.Pages.Main.Duration;
 using NeuroAccessMaui.UI.Pages.Main.NfcTester;
 using NeuroAccessMaui.UI.Pages.Main.QR;
 using NeuroAccessMaui.UI.Pages.Main.Settings;
+using NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace;
 using NeuroAccessMaui.UI.Pages.Main.VerifyCode;
 using NeuroAccessMaui.UI.Pages.Main.XmppForm;
 using NeuroAccessMaui.UI.Pages.Notifications;
@@ -779,6 +780,7 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(DurationPage), typeof(DurationPage));
 			Routing.RegisterRoute(nameof(ScanQrCodePage), typeof(ScanQrCodePage));
 			Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
+			Routing.RegisterRoute(nameof(FreeSpacePage), typeof(FreeSpacePage));
 			Routing.RegisterRoute(nameof(VerifyCodePage), typeof(VerifyCodePage));
 			Routing.RegisterRoute(nameof(XmppFormPage), typeof(XmppFormPage));
             Routing.RegisterRoute(nameof(NfcTesterPage), typeof(NfcTesterPage));

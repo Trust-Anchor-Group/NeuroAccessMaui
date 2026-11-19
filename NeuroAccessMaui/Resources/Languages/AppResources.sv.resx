@@ -1517,7 +1517,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>Är du säker på att du vill rapportera din identitet som komprometterad, stulen eller hackad?</value>
   </data>
   <data name="AreYouSureYouWantToRevokeYourLegalIdentity" xml:space="preserve">
-    <value>Är du säker på att du vill återkalla din identitet från programmet?</value>
+    <value>Börja om med ett nytt ID? Det här ID:t tas bort från appen och du ansöker igen. Det går inte att ångra.</value>
   </data>
   <data name="AreYouSureYouWantToTransferYourLegalIdentity" xml:space="preserve">
     <value>Är du säker på att du vill överföra din identitet från denna enhet till en annan? Identiteten kommer att tas bort från den här enheten när processen slutförs. Se också till att ingen annan kan se din skärm under processen.</value>
@@ -7651,5 +7651,191 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="UnlockBiometricsPayTitle" xml:space="preserve">
     <value>Bekräfta med ditt fingeravtryck</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="SettingsYourId" xml:space="preserve">
+    <value>Ditt ID</value>
+  </data>
+  <data name="SettingsPersonalDetails" xml:space="preserve">
+    <value>Personuppgifter</value>
+  </data>
+  <data name="SettingsPersonalDetailsHint" xml:space="preserve">
+    <value>Vad ditt ID säger om dig</value>
+  </data>
+  <data name="SettingsIdApplicationsHint" xml:space="preserve">
+    <value>Ansök om ett annat ID, eller se hur en ansökan går</value>
+  </data>
+  <data name="SettingsApp" xml:space="preserve">
+    <value>Appen</value>
+  </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Utseende</value>
+  </data>
+  <data name="SettingsAppearancePhone" xml:space="preserve">
+    <value>Samma som telefonen</value>
+  </data>
+  <data name="SettingsAppearanceLight" xml:space="preserve">
+    <value>Ljust</value>
+  </data>
+  <data name="SettingsAppearanceDark" xml:space="preserve">
+    <value>Mörkt</value>
+  </data>
+  <data name="SettingsAppearanceInUse" xml:space="preserve">
+    <value>Används nu</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Språk</value>
+  </data>
+  <data name="SettingsSecurity" xml:space="preserve">
+    <value>Säkerhet</value>
+  </data>
+  <data name="SettingsUnlockFingerprint" xml:space="preserve">
+    <value>Lås upp med fingeravtryck</value>
+  </data>
+  <data name="SettingsUnlockFace" xml:space="preserve">
+    <value>Lås upp med ansiktet</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOn" xml:space="preserve">
+    <value>Fingeravtryck först, med din PIN som reserv</value>
+  </data>
+  <data name="SettingsUnlockFaceOn" xml:space="preserve">
+    <value>Ansiktet först, med din PIN som reserv</value>
+  </data>
+  <data name="SettingsUnlockOff" xml:space="preserve">
+    <value>Av, appen frågar efter din PIN</value>
+  </data>
+  <data name="SettingsChangePinHint" xml:space="preserve">
+    <value>PIN-koden du låser upp och signerar med</value>
+  </data>
+  <data name="SettingsBlockScreenshots" xml:space="preserve">
+    <value>Blockera skärmbilder och skärminspelning</value>
+  </data>
+  <data name="SettingsScreenshotsBlocked" xml:space="preserve">
+    <value>Blockerade</value>
+  </data>
+  <data name="SettingsScreenshotsAllowed" xml:space="preserve">
+    <value>Tillåtna</value>
+  </data>
+  <data name="SettingsIdOnPhone" xml:space="preserve">
+    <value>Ditt ID på den här telefonen</value>
+  </data>
+  <data name="SettingsMovePhone" xml:space="preserve">
+    <value>Flytta till en ny telefon</value>
+  </data>
+  <data name="SettingsMovePhoneHint" xml:space="preserve">
+    <value>Ta med ditt ID till en annan telefon</value>
+  </data>
+  <data name="SettingsMovePhoneConfirm" xml:space="preserve">
+    <value>Flytta ditt ID till en ny telefon? Det tas bort från den här telefonen när flytten är klar. Se till att ingen annan kan se din skärm under tiden.</value>
+  </data>
+  <data name="SettingsReportMisused" xml:space="preserve">
+    <value>Anmäl ID som missbrukat</value>
+  </data>
+  <data name="SettingsReportMisusedHint" xml:space="preserve">
+    <value>Om telefonen har kommit bort, eller någon annan kan ha använt ditt ID</value>
+  </data>
+  <data name="SettingsReportMisusedConfirm" xml:space="preserve">
+    <value>Anmäla ditt ID som missbrukat? Det spärras för gott, så ingen kan använda det, inte heller du. Sedan ansöker du om ett nytt ID.</value>
+  </data>
+  <data name="SettingsStartOver" xml:space="preserve">
+    <value>Börja om med ett nytt ID</value>
+  </data>
+  <data name="SettingsStartOverHint" xml:space="preserve">
+    <value>Ta bort det här ID:t från appen och ansök igen</value>
+  </data>
+  <data name="SettingsNeedsConnection" xml:space="preserve">
+    <value>Du är offline. Att byta PIN, flytta ditt ID, anmäla det och börja om kräver anslutning.</value>
+  </data>
+  <data name="SettingsTryFeatures" xml:space="preserve">
+    <value>Prova nya funktioner</value>
+  </data>
+  <data name="SettingsTryFeaturesHint" xml:space="preserve">
+    <value>Visa delar som fortfarande görs klara, som smarta saker</value>
+  </data>
+  <data name="SettingsFreeUpSpace" xml:space="preserve">
+    <value>Frigör utrymme</value>
+  </data>
+  <data name="SettingsFreeUpSpaceHint" xml:space="preserve">
+    <value>Ta bort sparade bilder och bilagor</value>
+  </data>
+  <data name="SettingsAbout" xml:space="preserve">
+    <value>Om appen</value>
+  </data>
+  <data name="SettingsVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="SettingsAboutBuild" xml:space="preserve">
+    <value>Bygge</value>
+  </data>
+  <data name="SettingsAboutSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="SettingsAboutPhone" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
+  <data name="SettingsIdLoadFailed" xml:space="preserve">
+    <value>Ditt ID kunde inte läsas in.</value>
+  </data>
+  <data name="FreeSpaceSavedFiles" xml:space="preserve">
+    <value>Sparade bilder och filer</value>
+  </data>
+  <data name="FreeSpaceSavedFilesBody" xml:space="preserve">
+    <value>Bilder och bilagor från chattar, kontrakt och token. De laddas ner igen när du öppnar dem.</value>
+  </data>
+  <data name="FreeSpaceFreeUp" xml:space="preserve">
+    <value>Frigör {0}</value>
+  </data>
+  <data name="FreeSpaceConfirmTitle" xml:space="preserve">
+    <value>Ta bort sparade bilder och filer?</value>
+  </data>
+  <data name="FreeSpaceConfirmBody" xml:space="preserve">
+    <value>Det här tar bort bilder och bilagor på {0} från telefonen. De laddas ner igen när du öppnar dem. Ditt ID, dina ID-ansökningar, chattar och kontrakt finns kvar.</value>
+  </data>
+  <data name="FreeSpaceDone" xml:space="preserve">
+    <value>{0} frigjort</value>
+  </data>
+  <data name="FreeSpaceWorking" xml:space="preserve">
+    <value>Tar bort sparade bilder och filer</value>
+  </data>
+  <data name="FreeSpaceLoadFailed" xml:space="preserve">
+    <value>Vi kunde inte ta reda på vad som är sparat.</value>
+  </data>
+  <data name="FreeSpaceApplicationTitle" xml:space="preserve">
+    <value>Din ofärdiga ansökan om personligt ID</value>
+  </data>
+  <data name="FreeSpaceApplicationBody" xml:space="preserve">
+    <value>{0} % klar, sparad {1}. Den finns kvar när du frigör utrymme.</value>
+  </data>
+  <data name="FreeSpaceApplicationKept" xml:space="preserve">
+    <value>Den finns kvar när du frigör utrymme.</value>
+  </data>
+  <data name="FreeSpaceDeleteApplication" xml:space="preserve">
+    <value>Radera</value>
+  </data>
+  <data name="FreeSpaceDeleteApplicationTitle" xml:space="preserve">
+    <value>Radera din ofärdiga ansökan?</value>
+  </data>
+  <data name="FreeSpaceDeleteApplicationBody" xml:space="preserve">
+    <value>Det du har fyllt i tas bort från telefonen. Det går inte att ångra.</value>
+  </data>
+  <data name="FreeSpaceApplicationDeleted" xml:space="preserve">
+    <value>Ansökan raderad</value>
+  </data>
+  <data name="FreeSpaceNothing" xml:space="preserve">
+    <value>Det finns inget att frigöra just nu.</value>
+  </data>
+  <data name="FreeSpaceApplicationChanged" xml:space="preserve">
+    <value>Ansökan har ändrats under tiden, så inget raderades.</value>
+  </data>
+  <data name="FreeSpaceKilobytes" xml:space="preserve">
+    <value>{0} kB</value>
+  </data>
+  <data name="FreeSpaceMegabytes" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="FreeSpaceGigabytes" xml:space="preserve">
+    <value>{0} GB</value>
   </data>
 </root>

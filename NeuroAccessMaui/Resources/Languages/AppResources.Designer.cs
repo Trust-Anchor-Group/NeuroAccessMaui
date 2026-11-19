@@ -601,7 +601,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to revoke your identity from the application?.
+        ///   Looks up a localized string similar to Start over with a new ID? This ID is removed from the app, and you apply again. You can't undo this..
         /// </summary>
         public static string AreYouSureYouWantToRevokeYourLegalIdentity {
             get {
@@ -22668,6 +22668,564 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string UnlockBiometricsPayTitle {
             get {
                 return ResourceManager.GetString("UnlockBiometricsPayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Profile.
+        /// </summary>
+        public static string SettingsTitle {
+            get {
+                return ResourceManager.GetString("SettingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID.
+        /// </summary>
+        public static string SettingsYourId {
+            get {
+                return ResourceManager.GetString("SettingsYourId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Personal details.
+        /// </summary>
+        public static string SettingsPersonalDetails {
+            get {
+                return ResourceManager.GetString("SettingsPersonalDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What your ID says about you.
+        /// </summary>
+        public static string SettingsPersonalDetailsHint {
+            get {
+                return ResourceManager.GetString("SettingsPersonalDetailsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply for another ID, or see how one is going.
+        /// </summary>
+        public static string SettingsIdApplicationsHint {
+            get {
+                return ResourceManager.GetString("SettingsIdApplicationsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to App.
+        /// </summary>
+        public static string SettingsApp {
+            get {
+                return ResourceManager.GetString("SettingsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Appearance.
+        /// </summary>
+        public static string SettingsAppearance {
+            get {
+                return ResourceManager.GetString("SettingsAppearance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Same as phone.
+        /// </summary>
+        public static string SettingsAppearancePhone {
+            get {
+                return ResourceManager.GetString("SettingsAppearancePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string SettingsAppearanceLight {
+            get {
+                return ResourceManager.GetString("SettingsAppearanceLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string SettingsAppearanceDark {
+            get {
+                return ResourceManager.GetString("SettingsAppearanceDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In use.
+        /// </summary>
+        public static string SettingsAppearanceInUse {
+            get {
+                return ResourceManager.GetString("SettingsAppearanceInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Language.
+        /// </summary>
+        public static string SettingsLanguage {
+            get {
+                return ResourceManager.GetString("SettingsLanguage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Security.
+        /// </summary>
+        public static string SettingsSecurity {
+            get {
+                return ResourceManager.GetString("SettingsSecurity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with fingerprint.
+        /// </summary>
+        public static string SettingsUnlockFingerprint {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with face.
+        /// </summary>
+        public static string SettingsUnlockFace {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fingerprint first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFingerprintOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprintOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Face first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFaceOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFaceOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Off, the app asks for your PIN.
+        /// </summary>
+        public static string SettingsUnlockOff {
+            get {
+                return ResourceManager.GetString("SettingsUnlockOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PIN you unlock and sign with.
+        /// </summary>
+        public static string SettingsChangePinHint {
+            get {
+                return ResourceManager.GetString("SettingsChangePinHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block screenshots and screen recording.
+        /// </summary>
+        public static string SettingsBlockScreenshots {
+            get {
+                return ResourceManager.GetString("SettingsBlockScreenshots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string SettingsScreenshotsBlocked {
+            get {
+                return ResourceManager.GetString("SettingsScreenshotsBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allowed.
+        /// </summary>
+        public static string SettingsScreenshotsAllowed {
+            get {
+                return ResourceManager.GetString("SettingsScreenshotsAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID on this phone.
+        /// </summary>
+        public static string SettingsIdOnPhone {
+            get {
+                return ResourceManager.GetString("SettingsIdOnPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move to a new phone.
+        /// </summary>
+        public static string SettingsMovePhone {
+            get {
+                return ResourceManager.GetString("SettingsMovePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take your ID with you to another phone.
+        /// </summary>
+        public static string SettingsMovePhoneHint {
+            get {
+                return ResourceManager.GetString("SettingsMovePhoneHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move your ID to a new phone? It's removed from this phone when the move is done. Make sure nobody else can see your screen meanwhile..
+        /// </summary>
+        public static string SettingsMovePhoneConfirm {
+            get {
+                return ResourceManager.GetString("SettingsMovePhoneConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report ID as misused.
+        /// </summary>
+        public static string SettingsReportMisused {
+            get {
+                return ResourceManager.GetString("SettingsReportMisused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If your phone was lost, or someone else may have used your ID.
+        /// </summary>
+        public static string SettingsReportMisusedHint {
+            get {
+                return ResourceManager.GetString("SettingsReportMisusedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report your ID as misused? It's blocked for good, so nobody can use it, you included. Then you apply for a new ID..
+        /// </summary>
+        public static string SettingsReportMisusedConfirm {
+            get {
+                return ResourceManager.GetString("SettingsReportMisusedConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over with a new ID.
+        /// </summary>
+        public static string SettingsStartOver {
+            get {
+                return ResourceManager.GetString("SettingsStartOver", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this ID from the app and apply again.
+        /// </summary>
+        public static string SettingsStartOverHint {
+            get {
+                return ResourceManager.GetString("SettingsStartOverHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline. Changing your PIN, moving your ID, reporting it and starting over need a connection..
+        /// </summary>
+        public static string SettingsNeedsConnection {
+            get {
+                return ResourceManager.GetString("SettingsNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try new features.
+        /// </summary>
+        public static string SettingsTryFeatures {
+            get {
+                return ResourceManager.GetString("SettingsTryFeatures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show parts that are still being finished, like smart things.
+        /// </summary>
+        public static string SettingsTryFeaturesHint {
+            get {
+                return ResourceManager.GetString("SettingsTryFeaturesHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free up space.
+        /// </summary>
+        public static string SettingsFreeUpSpace {
+            get {
+                return ResourceManager.GetString("SettingsFreeUpSpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove saved images and attachments.
+        /// </summary>
+        public static string SettingsFreeUpSpaceHint {
+            get {
+                return ResourceManager.GetString("SettingsFreeUpSpaceHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About the app.
+        /// </summary>
+        public static string SettingsAbout {
+            get {
+                return ResourceManager.GetString("SettingsAbout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0}.
+        /// </summary>
+        public static string SettingsVersion {
+            get {
+                return ResourceManager.GetString("SettingsVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Build.
+        /// </summary>
+        public static string SettingsAboutBuild {
+            get {
+                return ResourceManager.GetString("SettingsAboutBuild", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System.
+        /// </summary>
+        public static string SettingsAboutSystem {
+            get {
+                return ResourceManager.GetString("SettingsAboutSystem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone.
+        /// </summary>
+        public static string SettingsAboutPhone {
+            get {
+                return ResourceManager.GetString("SettingsAboutPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID couldn't be loaded..
+        /// </summary>
+        public static string SettingsIdLoadFailed {
+            get {
+                return ResourceManager.GetString("SettingsIdLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saved images and files.
+        /// </summary>
+        public static string FreeSpaceSavedFiles {
+            get {
+                return ResourceManager.GetString("FreeSpaceSavedFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pictures and attachments from chats, contracts and tokens. They download again when you open them..
+        /// </summary>
+        public static string FreeSpaceSavedFilesBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceSavedFilesBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free up {0}.
+        /// </summary>
+        public static string FreeSpaceFreeUp {
+            get {
+                return ResourceManager.GetString("FreeSpaceFreeUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove saved images and files?.
+        /// </summary>
+        public static string FreeSpaceConfirmTitle {
+            get {
+                return ResourceManager.GetString("FreeSpaceConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This removes {0} of pictures and attachments from this phone. They download again when you open them. Your ID, your ID applications, chats and contracts stay..
+        /// </summary>
+        public static string FreeSpaceConfirmBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceConfirmBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} freed up.
+        /// </summary>
+        public static string FreeSpaceDone {
+            get {
+                return ResourceManager.GetString("FreeSpaceDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Removing saved images and files.
+        /// </summary>
+        public static string FreeSpaceWorking {
+            get {
+                return ResourceManager.GetString("FreeSpaceWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't work out what is saved..
+        /// </summary>
+        public static string FreeSpaceLoadFailed {
+            get {
+                return ResourceManager.GetString("FreeSpaceLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your unfinished Personal ID application.
+        /// </summary>
+        public static string FreeSpaceApplicationTitle {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}% done, saved {1}. Freeing up space keeps it..
+        /// </summary>
+        public static string FreeSpaceApplicationBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Freeing up space keeps it..
+        /// </summary>
+        public static string FreeSpaceApplicationKept {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string FreeSpaceDeleteApplication {
+            get {
+                return ResourceManager.GetString("FreeSpaceDeleteApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete your unfinished application?.
+        /// </summary>
+        public static string FreeSpaceDeleteApplicationTitle {
+            get {
+                return ResourceManager.GetString("FreeSpaceDeleteApplicationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you filled in is removed from this phone. You can't undo this..
+        /// </summary>
+        public static string FreeSpaceDeleteApplicationBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceDeleteApplicationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Application deleted.
+        /// </summary>
+        public static string FreeSpaceApplicationDeleted {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is nothing to free up right now..
+        /// </summary>
+        public static string FreeSpaceNothing {
+            get {
+                return ResourceManager.GetString("FreeSpaceNothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application changed in the meantime, so nothing was deleted..
+        /// </summary>
+        public static string FreeSpaceApplicationChanged {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} KB.
+        /// </summary>
+        public static string FreeSpaceKilobytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceKilobytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} MB.
+        /// </summary>
+        public static string FreeSpaceMegabytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceMegabytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} GB.
+        /// </summary>
+        public static string FreeSpaceGigabytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceGigabytes", resourceCulture);
             }
         }
     }

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace.FreeSpacePage"
+					  x:DataType="viewmodel:FreeSpaceViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenMainFreespace}">
+
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonMainFreespaceBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize SettingsFreeUpSpace}" />
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16">
+
+				<!-- While the page reads what is saved -->
+				<ActivityIndicator HorizontalOptions="Center"
+								   Margin="0,24"
+								   IsVisible="{Binding IsLoading}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlMainFreespaceLoading}"
+								   Color="{DynamicResource ContentAccessWL}"
+								   IsRunning="{Binding IsLoading}"
+								   SemanticProperties.Description="{l:Localize HomeLoading}" />
+
+				<!-- When what is saved could not be read -->
+				<kit:InfoBanner IsVisible="{Binding LoadFailed}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonMainFreespaceRetry}"
+								ActionCommand="{Binding RetryCommand}"
+								ActionText="{l:Localize TryAgain}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.ControlMainFreespaceError}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize FreeSpaceLoadFailed}"
+								Tint="Red" />
+
+				<!-- The saved pictures and attachments: what they are, how much they take, and the button that removes them, which
+					 asks before it removes anything. The card is hidden when nothing can be removed. -->
+				<Border IsVisible="{Binding ShowsSavedFiles}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlMainFreespaceSaved}">
+					<VerticalStackLayout Spacing="12">
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<kit:Avatar VerticalOptions="Start"
+										Icon="{x:Static kit:KitIcons.Image}"
+										IsTile="True"
+										Size="Small"
+										Tint="Grey" />
+							<VerticalStackLayout Grid.Column="1"
+												 Spacing="4">
+								<Grid ColumnDefinitions="*,Auto"
+									  ColumnSpacing="8">
+									<Label FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeLg}"
+										   LineBreakMode="WordWrap"
+										   SemanticProperties.HeadingLevel="Level2"
+										   Text="{l:Localize FreeSpaceSavedFiles}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+									<Label Grid.Column="1"
+										   AutomationId="{x:Static automation:AutomationIds.LabelMainFreespaceSize}"
+										   FontFamily="HaasGroteskBold"
+										   FontSize="{StaticResource FontSizeLg}"
+										   LineBreakMode="NoWrap"
+										   Text="{Binding SizeText}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+								</Grid>
+								<Label FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeSm}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize FreeSpaceSavedFilesBody}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</VerticalStackLayout>
+						</Grid>
+
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 Command="{Binding FreeUpCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonMainFreespaceFreeup}"
+											 LabelData="{Binding FreeUpText}" />
+
+						<kit:InfoBanner IsVisible="{Binding IsFreeingUp}"
+										AnnouncesChanges="True"
+										AutomationId="{x:Static automation:AutomationIds.ControlMainFreespaceWorking}"
+										ShowsProgress="True"
+										Text="{l:Localize FreeSpaceWorking}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- When nothing can be removed and there is no unfinished application -->
+				<Label Margin="4,8"
+					   IsVisible="{Binding ShowsNothing}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelMainFreespaceNothing}"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeMd}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize FreeSpaceNothing}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+
+				<!-- The user's unfinished ID application, which freeing up space keeps. Hidden when there is none. -->
+				<Border IsVisible="{Binding ShowsApplication}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlMainFreespaceApplication}">
+					<VerticalStackLayout Spacing="12">
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<kit:Avatar VerticalOptions="Start"
+										Icon="{x:Static kit:KitIcons.IdCard}"
+										IsTile="True"
+										Size="Small"
+										Tint="Teal" />
+							<VerticalStackLayout Grid.Column="1"
+												 Spacing="4">
+								<Label FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeLg}"
+									   LineBreakMode="WordWrap"
+									   SemanticProperties.HeadingLevel="Level2"
+									   Text="{l:Localize FreeSpaceApplicationTitle}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+								<Label AutomationId="{x:Static automation:AutomationIds.LabelMainFreespaceApplication}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeSm}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding ApplicationText}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</VerticalStackLayout>
+						</Grid>
+
+						<!-- Continue, and Delete in the danger colour. The negative margin takes back the space under the last line
+							 of buttons. -->
+						<FlexLayout Margin="0,0,0,-8"
+									AlignItems="Start"
+									Wrap="Wrap">
+							<controls:TextButton Margin="0,0,8,8"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding ContinueApplicationCommand}"
+												 Style="{DynamicResource SecondTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonMainFreespaceContinue}"
+												 LabelData="{l:Localize Continue}" />
+
+							<controls:TemplatedButton Margin="0,0,8,8"
+													  MinimumHeightRequest="48"
+													  MinimumWidthRequest="48"
+													  Command="{Binding DeleteApplicationCommand}"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonMainFreespaceDelete}"
+													  SemanticProperties.Description="{l:Localize FreeSpaceDeleteApplication}">
+								<controls:TemplatedButton.Triggers>
+									<Trigger Property="IsEnabled" TargetType="controls:TemplatedButton" Value="False">
+										<Setter Property="Opacity" Value="0.45" />
+									</Trigger>
+								</controls:TemplatedButton.Triggers>
+								<Border Padding="16,0"
+										MinimumHeightRequest="48"
+										InputTransparent="True"
+										Stroke="{DynamicResource SurfaceDividerWL}"
+										StrokeThickness="{StaticResource ThinStrokeThickness}">
+									<Border.StrokeShape>
+										<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+									</Border.StrokeShape>
+									<HorizontalStackLayout VerticalOptions="Center"
+														   Spacing="8">
+										<Path VerticalOptions="Center"
+											  Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.Trash}"
+											  Stroke="{DynamicResource TnPDangerContentWL}"
+											  kit:LineIcon.Size="20" />
+										<Label VerticalOptions="Center"
+											   FontFamily="HaasGroteskMedium"
+											   FontSize="{StaticResource FontSizeMd}"
+											   Text="{l:Localize FreeSpaceDeleteApplication}"
+											   TextColor="{DynamicResource TnPDangerContentWL}" />
+									</HorizontalStackLayout>
+								</Border>
+							</controls:TemplatedButton>
+						</FlexLayout>
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</base:BaseContentPage>

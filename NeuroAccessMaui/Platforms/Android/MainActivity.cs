@@ -102,6 +102,10 @@ namespace NeuroAccessMaui
 			try
 			{
 				base.OnCreate(savedInstanceState);
+
+				// Screenshots are blocked from the first frame when the setting says so, the picture in recent apps included.
+				PlatformSpecific.ApplyScreenProtection(this);
+
 				this.CreateNotificationChannelsIfNeeded();
 				nfcAdapter = NfcAdapter.GetDefaultAdapter(this);
 			}
@@ -157,6 +161,7 @@ namespace NeuroAccessMaui
 		protected override void OnResume()
 		{
 			base.OnResume();
+			PlatformSpecific.ApplyScreenProtection(this);
 			this.AttachKeyboardInsets();
 
 			if (nfcAdapter is not null)

@@ -181,6 +181,76 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Calculator = Parse("M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 6.5h8v3.5H8z M8.5 14h.01 M12 14h.01 M15.5 14h.01 M8.5 17.5h.01 M12 17.5h.01 M15.5 17.5h.01");
 
 		/// <summary>
+		/// A circle split down the middle: how the app looks, light or dark.
+		/// </summary>
+		public static readonly Geometry Appearance = Parse("M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16z M12 4v16");
+
+		/// <summary>
+		/// A globe: the app's language.
+		/// </summary>
+		public static readonly Geometry Language = Parse("M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18");
+
+		/// <summary>
+		/// A padlock: how the app is unlocked.
+		/// </summary>
+		public static readonly Geometry Lock = Parse("M7 10h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z M8 10V7a4 4 0 0 1 8 0v3");
+
+		/// <summary>
+		/// A field with three hidden digits: the PIN.
+		/// </summary>
+		public static readonly Geometry Pin = Parse("M5 8h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z M8 12h.01 M12 12h.01 M16 12h.01");
+
+		/// <summary>
+		/// A phone: the phone itself, such as its screen or its look.
+		/// </summary>
+		public static readonly Geometry Phone = Parse("M9 2h6a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z M10 18h4");
+
+		/// <summary>
+		/// Two phones with an arrow between them: moving the ID to a new phone.
+		/// </summary>
+		public static readonly Geometry MovePhone = Parse("M4 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M16 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M10 12h4 M12 10l2 2-2 2");
+
+		/// <summary>
+		/// A circular arrow: starting over.
+		/// </summary>
+		public static readonly Geometry StartOver = Parse("M4 12a8 8 0 1 0 3-6.2 M4 4v4h4");
+
+		/// <summary>
+		/// A flask: new features to try.
+		/// </summary>
+		public static readonly Geometry Flask = Parse("M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3");
+
+		/// <summary>
+		/// A bin: removing or deleting something.
+		/// </summary>
+		public static readonly Geometry Trash = Parse("M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13");
+
+		/// <summary>
+		/// A sheet of paper with a folded corner: a document, such as an ID application.
+		/// </summary>
+		public static readonly Geometry Document = Parse("M7 3h7l5 5v13H7z M14 3v5h5");
+
+		/// <summary>
+		/// A picture with a sun and a hill: saved images and files.
+		/// </summary>
+		public static readonly Geometry Image = Parse("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M9 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M21 16l-5-5-8 8");
+
+		/// <summary>
+		/// Three waves: reading a chip without contact, such as the chip in a passport.
+		/// </summary>
+		public static readonly Geometry Nfc = Parse("M6 9a4.5 4.5 0 0 1 0 6 M10 6.5a8 8 0 0 1 0 11 M14 4a11.5 11.5 0 0 1 0 16");
+
+		/// <summary>
+		/// A sun: the light look.
+		/// </summary>
+		public static readonly Geometry Sun = Parse("M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4");
+
+		/// <summary>
+		/// A crescent moon: the dark look.
+		/// </summary>
+		public static readonly Geometry Moon = Parse("M20 14.5A8.5 8.5 0 1 1 9.5 4a8 8 0 0 0 10.5 10.5z");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

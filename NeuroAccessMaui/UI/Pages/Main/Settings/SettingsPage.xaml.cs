@@ -1,7 +1,8 @@
 ﻿namespace NeuroAccessMaui.UI.Pages.Main.Settings
 {
 	/// <summary>
-	/// Main page for App settings.
+	/// Profile, opened from the user's picture on Home: the user's ID, how the app looks, how it is unlocked, the ID on this
+	/// phone, and more.
 	/// </summary>
 	public partial class SettingsPage
 	{
@@ -13,12 +14,6 @@
 		{
 			this.InitializeComponent();
 			this.ContentPageModel = ViewModel;
-			ViewModel.Page = this;
 		}
-
-		private void BetaEnabled_CheckedChanged(object sender, CheckedChangedEventArgs e)
-		{
-			((SettingsViewModel)this.ContentPageModel).SetBetaFeaturesEnabled(e.Value);
-		}
-    }
+	}
 }

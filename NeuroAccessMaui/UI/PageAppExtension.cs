@@ -62,6 +62,7 @@ using NeuroAccessMaui.UI.Pages.Main.Duration;
 using NeuroAccessMaui.UI.Pages.Main.NfcTester;
 using NeuroAccessMaui.UI.Pages.Main.QR;
 using NeuroAccessMaui.UI.Pages.Main.Settings;
+using NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace;
 using NeuroAccessMaui.UI.Pages.Main.VerifyCode;
 using NeuroAccessMaui.UI.Pages.Main.XmppForm;
 using NeuroAccessMaui.UI.Pages.Notifications;
@@ -271,6 +272,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<MainPage, MainViewModel>();
 			Builder.Services.AddTransient<ScanQrCodePage, ScanQrCodeViewModel>();
 			Builder.Services.AddTransient<SettingsPage, SettingsViewModel>();
+			Builder.Services.AddTransient<FreeSpacePage, FreeSpaceViewModel>();
 			Builder.Services.AddTransient<VerifyCodePage, VerifyCodeViewModel>();
 			Builder.Services.AddTransient<XmppFormPage, XmppViewModel>();
 			Builder.Services.AddTransient<ChatsPage, ChatsViewModel>();

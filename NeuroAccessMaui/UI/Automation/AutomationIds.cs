@@ -2346,6 +2346,166 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/RequestPayment/RequestPaymentPage.xaml.</remarks>
     public const string LabelWalletRequestExtraproblem = "label_wallet_request_extraproblem";
 
+    /// <summary>Identifies Back on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsBack = "button_main_settings_back";
+
+    /// <summary>Identifies the notice on Profile that changing the PIN and the actions on the ID need a connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ControlMainSettingsOffline = "control_main_settings_offline";
+
+    /// <summary>Identifies the notice on Profile that the ID could not be read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ControlMainSettingsError = "control_main_settings_error";
+
+    /// <summary>Identifies Try again on the notice on Profile that the ID could not be read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsRetry = "button_main_settings_retry";
+
+    /// <summary>Identifies the spinner on Profile while the ID is read the first time.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ControlMainSettingsLoading = "control_main_settings_loading";
+
+    /// <summary>Identifies the summary of the user's ID on Profile, keyed by the ID card's state.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ControlMainSettingsIdcard = "control_main_settings_idcard";
+
+    /// <summary>Identifies the user's name in the summary of the ID on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string LabelMainSettingsIdcardName = "label_main_settings_idcard_name";
+
+    /// <summary>Identifies the chip with the state of the ID in the summary on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string LabelMainSettingsIdcardStatus = "label_main_settings_idcard_status";
+
+    /// <summary>Identifies how long the ID is valid, in the summary on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string LabelMainSettingsIdcardValiduntil = "label_main_settings_idcard_validuntil";
+
+    /// <summary>Identifies Show my ID in the summary on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsShowid = "button_main_settings_showid";
+
+    /// <summary>Identifies Share, which shows the code of the user's ID, in the summary on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsShareid = "button_main_settings_shareid";
+
+    /// <summary>Identifies the Personal details row on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsPersonaldetails = "button_main_settings_personaldetails";
+
+    /// <summary>Identifies the Appearance row on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsAppearance = "button_main_settings_appearance";
+
+    /// <summary>Identifies the switch on Profile that unlocks the app with the fingerprint or face first, with the PIN as backup.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string InputMainSettingsBiometrics = "input_main_settings_biometrics";
+
+    /// <summary>Identifies the switch on Profile that blocks screenshots and screen recording.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string InputMainSettingsScreencapture = "input_main_settings_screencapture";
+
+    /// <summary>Identifies the Your ID on this phone section on Profile, hidden while the app has no ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ControlMainSettingsIdonphone = "control_main_settings_idonphone";
+
+    /// <summary>Identifies the Move to a new phone row on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsTransferidentity = "button_main_settings_transferidentity";
+
+    /// <summary>Identifies the Report ID as misused row on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsReportmisused = "button_main_settings_reportmisused";
+
+    /// <summary>Identifies the Try new features switch on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string InputMainSettingsTryfeatures = "input_main_settings_tryfeatures";
+
+    /// <summary>Identifies the Free up space row on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsFreespace = "button_main_settings_freespace";
+
+    /// <summary>Identifies the About the app row on Profile.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsAbout = "button_main_settings_about";
+
+    /// <summary>Identifies the sheet where the user picks how the app looks.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/AppearanceSheet.cs.</remarks>
+    public const string PopupMainSettingsAppearance = "popup_main_settings_appearance";
+
+    /// <summary>Identifies the choice to look the same as the phone, on the appearance sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/AppearanceSheet.cs.</remarks>
+    public const string ButtonMainSettingsThemephone = "button_main_settings_themephone";
+
+    /// <summary>Identifies the light choice on the appearance sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/AppearanceSheet.cs.</remarks>
+    public const string ButtonMainSettingsThemelight = "button_main_settings_themelight";
+
+    /// <summary>Identifies the dark choice on the appearance sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/AppearanceSheet.cs.</remarks>
+    public const string ButtonMainSettingsThemedark = "button_main_settings_themedark";
+
+    /// <summary>Identifies the sheet with the app's version and build, and the phone it runs on.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/AboutSheet.cs.</remarks>
+    public const string PopupMainSettingsAbout = "popup_main_settings_about";
+
+    /// <summary>Identifies the Free up space page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ScreenMainFreespace = "screen_main_freespace";
+
+    /// <summary>Identifies Back on Free up space.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ButtonMainFreespaceBack = "button_main_freespace_back";
+
+    /// <summary>Identifies the spinner on Free up space while it reads what is saved.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ControlMainFreespaceLoading = "control_main_freespace_loading";
+
+    /// <summary>Identifies the notice on Free up space that what is saved could not be read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ControlMainFreespaceError = "control_main_freespace_error";
+
+    /// <summary>Identifies Try again on the notice on Free up space.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ButtonMainFreespaceRetry = "button_main_freespace_retry";
+
+    /// <summary>Identifies the card with the saved pictures and attachments on Free up space.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ControlMainFreespaceSaved = "control_main_freespace_saved";
+
+    /// <summary>Identifies how much the saved pictures and attachments take, on Free up space.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string LabelMainFreespaceSize = "label_main_freespace_size";
+
+    /// <summary>Identifies the button that removes the saved pictures and attachments, hidden when nothing is saved.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ButtonMainFreespaceFreeup = "button_main_freespace_freeup";
+
+    /// <summary>Identifies the notice on Free up space while the saved pictures and attachments are removed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ControlMainFreespaceWorking = "control_main_freespace_working";
+
+    /// <summary>Identifies the card with the user's unfinished ID application on Free up space, hidden when there is none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ControlMainFreespaceApplication = "control_main_freespace_application";
+
+    /// <summary>Identifies how far the unfinished ID application got, and when it was saved, on Free up space.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string LabelMainFreespaceApplication = "label_main_freespace_application";
+
+    /// <summary>Identifies Continue on the unfinished ID application on Free up space.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ButtonMainFreespaceContinue = "button_main_freespace_continue";
+
+    /// <summary>Identifies Delete on the unfinished ID application on Free up space.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string ButtonMainFreespaceDelete = "button_main_freespace_delete";
+
+    /// <summary>Identifies the line on Free up space that there is nothing to free up, shown when nothing can be removed and there is no unfinished ID application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string LabelMainFreespaceNothing = "label_main_freespace_nothing";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -2395,6 +2555,7 @@ public static class AutomationIds
         LabelContractsListGroup,
         LabelContractsListCount,
         ButtonContractsListMore,
+        ControlMainSettingsIdcard,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
