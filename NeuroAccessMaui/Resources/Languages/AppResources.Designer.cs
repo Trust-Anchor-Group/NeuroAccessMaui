@@ -13066,7 +13066,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Send Application.
+        ///   Looks up a localized string similar to Send application.
         /// </summary>
         public static string SendApplication {
             get {
@@ -23811,6 +23811,501 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SignInCodeUnreadable {
             get {
                 return ResourceManager.GetString("SignInCodeUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check and send.
+        /// </summary>
+        public static string KycCheckAndSendTitle {
+            get {
+                return ResourceManager.GetString("KycCheckAndSendTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you sent.
+        /// </summary>
+        public static string KycWhatYouSentTitle {
+            get {
+                return ResourceManager.GetString("KycWhatYouSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application is being checked, so it can't be changed now..
+        /// </summary>
+        public static string KycSentReadOnly {
+            get {
+                return ResourceManager.GetString("KycSentReadOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send again.
+        /// </summary>
+        public static string KycSendAgain {
+            get {
+                return ResourceManager.GetString("KycSendAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your application for a Personal ID to be checked..
+        /// </summary>
+        public static string KycSendPinDetails {
+            get {
+                return ResourceManager.GetString("KycSendPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details go to your ID provider to be checked. Anyone you later show your ID to sees all the details it holds..
+        /// </summary>
+        public static string KycSendPrivacyNote {
+            get {
+                return ResourceManager.GetString("KycSendPrivacyNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read from your document's chip. These details are verified, so they can't be changed here..
+        /// </summary>
+        public static string KycVerifiedFromChip {
+            get {
+                return ResourceManager.GetString("KycVerifiedFromChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What your ID shows.
+        /// </summary>
+        public static string KycShowsTitle {
+            get {
+                return ResourceManager.GetString("KycShowsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider decides which details every ID must have, and which you can leave off. Some services and contracts need a detail you leave off, and adding it later means applying for a new ID..
+        /// </summary>
+        public static string KycShowsDescription {
+            get {
+                return ResourceManager.GetString("KycShowsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider needs these.
+        /// </summary>
+        public static string KycShowsAlwaysHint {
+            get {
+                return ResourceManager.GetString("KycShowsAlwaysHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Always.
+        /// </summary>
+        public static string KycShowsAlways {
+            get {
+                return ResourceManager.GetString("KycShowsAlways", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then send your application again. Everything else is kept..
+        /// </summary>
+        public static string KycNeedsChangesSummary {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to “{0}”.
+        /// </summary>
+        public static string KycQuotedReason {
+            get {
+                return ResourceManager.GetString("KycQuotedReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application.
+        /// </summary>
+        public static string KycYourApplication {
+            get {
+                return ResourceManager.GetString("KycYourApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can use the rest of the app while you wait..
+        /// </summary>
+        public static string KycStatusCheckingBody {
+            get {
+                return ResourceManager.GetString("KycStatusCheckingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix 1 thing and send it again.
+        /// </summary>
+        public static string KycFixOneThingTitle {
+            get {
+                return ResourceManager.GetString("KycFixOneThingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix {0} things and send it again.
+        /// </summary>
+        public static string KycFixThingsTitle {
+            get {
+                return ResourceManager.GetString("KycFixThingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Everything else is kept..
+        /// </summary>
+        public static string KycNeedsChangesBody {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take a new photo.
+        /// </summary>
+        public static string KycTakeNewPhoto {
+            get {
+                return ResourceManager.GetString("KycTakeNewPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change.
+        /// </summary>
+        public static string KycChangeDetail {
+            get {
+                return ResourceManager.GetString("KycChangeDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check and send again.
+        /// </summary>
+        public static string KycFixAndSend {
+            get {
+                return ResourceManager.GetString("KycFixAndSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See what you sent.
+        /// </summary>
+        public static string KycSeeWhatYouSent {
+            get {
+                return ResourceManager.GetString("KycSeeWhatYouSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has taken over from your basic ID..
+        /// </summary>
+        public static string KycStatusApprovedBody {
+            get {
+                return ResourceManager.GetString("KycStatusApprovedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This application is closed.
+        /// </summary>
+        public static string KycStatusReplacedTitle {
+            get {
+                return ResourceManager.GetString("KycStatusReplacedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was withdrawn, or replaced by a newer one..
+        /// </summary>
+        public static string KycStatusReplacedBody {
+            get {
+                return ResourceManager.GetString("KycStatusReplacedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent.
+        /// </summary>
+        public static string KycTimelineSent {
+            get {
+                return ResourceManager.GetString("KycTimelineSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is ready.
+        /// </summary>
+        public static string KycTimelineReady {
+            get {
+                return ResourceManager.GetString("KycTimelineReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We'll tell you..
+        /// </summary>
+        public static string KycTimelineReadyBody {
+            get {
+                return ResourceManager.GetString("KycTimelineReadyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to done.
+        /// </summary>
+        public static string KycTimelineDone {
+            get {
+                return ResourceManager.GetString("KycTimelineDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to now.
+        /// </summary>
+        public static string KycTimelineNow {
+            get {
+                return ResourceManager.GetString("KycTimelineNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to later.
+        /// </summary>
+        public static string KycTimelineLater {
+            get {
+                return ResourceManager.GetString("KycTimelineLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People who confirm you.
+        /// </summary>
+        public static string KycPeersTitle {
+            get {
+                return ResourceManager.GetString("KycPeersTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string KycPeersCount {
+            get {
+                return ResourceManager.GetString("KycPeersCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider asks for {0} people who know you and have a digital ID to confirm your details..
+        /// </summary>
+        public static string KycPeersDescription {
+            get {
+                return ResourceManager.GetString("KycPeersDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider asks for 1 person who knows you and has a digital ID to confirm your details..
+        /// </summary>
+        public static string KycPeersDescriptionOne {
+            get {
+                return ResourceManager.GetString("KycPeersDescriptionOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone in your contacts.
+        /// </summary>
+        public static string KycAskContact {
+            get {
+                return ResourceManager.GetString("KycAskContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their ID code.
+        /// </summary>
+        public static string KycScanPeerCode {
+            get {
+                return ResourceManager.GetString("KycScanPeerCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody to ask? See who your ID provider suggests.
+        /// </summary>
+        public static string KycSuggestedReviewers {
+            get {
+                return ResourceManager.GetString("KycSuggestedReviewers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who can confirm you.
+        /// </summary>
+        public static string KycSuggestedReviewersTitle {
+            get {
+                return ResourceManager.GetString("KycSuggestedReviewersTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who should confirm your details? Only contacts with a digital ID are listed..
+        /// </summary>
+        public static string KycPickPeer {
+            get {
+                return ResourceManager.GetString("KycPickPeer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to confirm your details..
+        /// </summary>
+        public static string KycAskPeerPinDetails {
+            get {
+                return ResourceManager.GetString("KycAskPeerPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask this person to confirm your details..
+        /// </summary>
+        public static string KycAskPeerPinDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("KycAskPeerPinDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was asked to confirm your details..
+        /// </summary>
+        public static string KycAskPeerSent {
+            get {
+                return ResourceManager.GetString("KycAskPeerSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request to confirm your details was sent..
+        /// </summary>
+        public static string KycAskPeerSentUnnamed {
+            get {
+                return ResourceManager.GetString("KycAskPeerSentUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw the application.
+        /// </summary>
+        public static string KycWithdraw {
+            get {
+                return ResourceManager.GetString("KycWithdraw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw your application? Your ID provider stops checking it, and you can apply again later..
+        /// </summary>
+        public static string KycWithdrawConfirm {
+            get {
+                return ResourceManager.GetString("KycWithdrawConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw your application for a Personal ID..
+        /// </summary>
+        public static string KycWithdrawPinDetails {
+            get {
+                return ResourceManager.GetString("KycWithdrawPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The status can't be shown right now.
+        /// </summary>
+        public static string KycStatusErrorTitle {
+            get {
+                return ResourceManager.GetString("KycStatusErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check your connection and try again..
+        /// </summary>
+        public static string KycStatusErrorBody {
+            get {
+                return ResourceManager.GetString("KycStatusErrorBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change {0}.
+        /// </summary>
+        public static string KycChangeDetailOf {
+            get {
+                return ResourceManager.GetString("KycChangeDetailOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take a new photo for {0}.
+        /// </summary>
+        public static string KycTakeNewPhotoOf {
+            get {
+                return ResourceManager.GetString("KycTakeNewPhotoOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is being made. This takes a minute..
+        /// </summary>
+        public static string KycTimelineFinishingBody {
+            get {
+                return ResourceManager.GetString("KycTimelineFinishingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization.
+        /// </summary>
+        public static string KycOrganizationTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization address.
+        /// </summary>
+        public static string KycOrganizationAddressTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationAddressTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization representative.
+        /// </summary>
+        public static string KycOrganizationRepresentativeTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationRepresentativeTitle", resourceCulture);
             }
         }
     }

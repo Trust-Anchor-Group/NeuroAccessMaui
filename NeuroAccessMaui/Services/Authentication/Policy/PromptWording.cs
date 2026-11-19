@@ -50,6 +50,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				AuthenticationPurpose.SignContract or
 				AuthenticationPurpose.SignPetition or
 				AuthenticationPurpose.SignApplication or
+				AuthenticationPurpose.RequestPeerReview or
 				AuthenticationPurpose.TagSignature or
 				AuthenticationPurpose.PetitionForSignatureReceived or
 				AuthenticationPurpose.AcceptPetitionRequest or

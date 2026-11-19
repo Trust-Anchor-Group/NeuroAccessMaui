@@ -47,13 +47,11 @@ internal sealed class ApplicationsScreen
 		{
 			this.Ui.Find(AutomationIds.ScreenKycStatus);
 			string Title = this.session.Settings.Required("KYC_REVIEW_STAGE") == "finalizing"
-				? this.session.Text["IdentityApplication"] : this.session.Text["IdentityReviewRequest"];
+				? this.session.Text["IdCardFinishingTitle"] : this.session.Text["IdCardCheckingTitle"];
 			this.Ui.Label(AutomationIds.LabelKycStatusTitle, Title, AutomationIds.ScreenKycStatus);
-			IWebElement Screen = this.Ui.Find(AutomationIds.ScreenKycStatus);
-			int HeadingCount = this.Ui.TextElements(Value => Value == this.session.Text["IdentityApplication"], Screen).Count;
-			Assert.AreEqual(Title == this.session.Text["IdentityApplication"] ? 2 : 1, HeadingCount, "Application status heading differs.");
-			this.Ui.Action(AutomationIds.ButtonKycStatusApplications, this.session.Text["Applications"], true, AutomationIds.ScreenKycStatus);
-			this.Ui.Action(AutomationIds.ButtonKycStatusOpen, this.session.Text["Open"], true, AutomationIds.ScreenKycStatus);
+			// The status page closes with the Close button in its header, which has an icon and a spoken name only.
+			this.Ui.Find(AutomationIds.ButtonKycStatusApplications, AutomationIds.ScreenKycStatus);
+			this.Ui.Action(AutomationIds.ButtonKycStatusOpen, this.session.Text["KycSeeWhatYouSent"], true, AutomationIds.ScreenKycStatus);
 			this.Ui.Click(AutomationIds.ButtonKycStatusOpen, AutomationIds.ScreenKycStatus);
 		}
 		this.Ui.Find(AutomationIds.ScreenKycProcess);

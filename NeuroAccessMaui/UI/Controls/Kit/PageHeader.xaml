@@ -4,8 +4,10 @@
 			 x:DataType="kit:PageHeader"
 			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
-	<!-- Back, the title, and the page's own actions. The title wraps rather than being cut off with large text. -->
+	<!-- Back or close, the steps of a flow, the title, a line under it, and the page's own actions. The title and the line
+		 wrap rather than being cut off with large text. -->
 	<Grid ColumnDefinitions="Auto,*,Auto"
 		  Padding="16,12,16,8"
 		  ColumnSpacing="8">
@@ -13,18 +15,38 @@
 						  Grid.Column="0"
 						  IsVisible="{Binding HasBack, Source={x:Reference ThisHeader}}"
 						  Command="{Binding BackCommand, Source={x:Reference ThisHeader}}"
-						  Icon="{x:Static kit:KitIcons.Back}"
+						  Icon="{Binding BackIcon, Source={x:Reference ThisHeader}}"
 						  SemanticProperties.Description="{Binding BackDescription, Source={x:Reference ThisHeader}}" />
 
-		<Label x:Name="TitleLabel"
-			   Grid.Column="1"
-			   VerticalOptions="Center"
-			   FontFamily="SpaceGroteskBold"
-			   FontSize="{StaticResource FontSize6xl}"
-			   LineBreakMode="WordWrap"
-			   Text="{Binding Title, Source={x:Reference ThisHeader}}"
-			   TextColor="{DynamicResource ContentPrimaryWL}"
-			   SemanticProperties.HeadingLevel="Level1" />
+		<VerticalStackLayout Grid.Column="1"
+							 VerticalOptions="Center"
+							 Spacing="4">
+			<controls:StepProgressBar Margin="0,0,0,4"
+									  HorizontalOptions="Fill"
+									  HeightRequest="6"
+									  IsVisible="{Binding HasSteps, Source={x:Reference ThisHeader}}"
+									  FillColor="{DynamicResource ButtonAccessPrimarybgWL}"
+									  SegmentCount="{Binding StepCount, Source={x:Reference ThisHeader}}"
+									  TrackColor="{DynamicResource SurfaceDividerWL}"
+									  Value="{Binding StepIndex, Source={x:Reference ThisHeader}}"
+									  AutomationProperties.IsInAccessibleTree="False" />
+
+			<Label x:Name="TitleLabel"
+				   IsVisible="{Binding HasTitle, Source={x:Reference ThisHeader}}"
+				   FontFamily="SpaceGroteskBold"
+				   FontSize="{StaticResource FontSize6xl}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding Title, Source={x:Reference ThisHeader}}"
+				   TextColor="{DynamicResource ContentPrimaryWL}"
+				   SemanticProperties.HeadingLevel="Level1" />
+
+			<Label IsVisible="{Binding HasCaption, Source={x:Reference ThisHeader}}"
+				   FontFamily="HaasGroteskMedium"
+				   FontSize="{StaticResource FontSizeCaption}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding Caption, Source={x:Reference ThisHeader}}"
+				   TextColor="{DynamicResource ContentSecondaryWL}" />
+		</VerticalStackLayout>
 
 		<ContentView Grid.Column="2"
 					 VerticalOptions="Center"

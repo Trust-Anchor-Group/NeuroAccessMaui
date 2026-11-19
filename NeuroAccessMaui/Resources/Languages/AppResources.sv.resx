@@ -8033,4 +8033,172 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SignInCodeUnreadable" xml:space="preserve">
     <value>Inloggningskoden går inte att läsa. Skanna den igen från webbplatsen.</value>
   </data>
+  <data name="KycCheckAndSendTitle" xml:space="preserve">
+    <value>Kontrollera och skicka</value>
+  </data>
+  <data name="KycWhatYouSentTitle" xml:space="preserve">
+    <value>Det här skickade du</value>
+  </data>
+  <data name="KycSentReadOnly" xml:space="preserve">
+    <value>Din ansökan granskas, så den kan inte ändras nu.</value>
+  </data>
+  <data name="KycSendAgain" xml:space="preserve">
+    <value>Skicka igen</value>
+  </data>
+  <data name="KycSendPinDetails" xml:space="preserve">
+    <value>Skicka din ansökan om personligt ID för granskning.</value>
+  </data>
+  <data name="KycSendPrivacyNote" xml:space="preserve">
+    <value>Dina uppgifter skickas till ID-utfärdaren för granskning. Den du senare visar ditt ID för ser alla uppgifter det innehåller.</value>
+  </data>
+  <data name="KycVerifiedFromChip" xml:space="preserve">
+    <value>Lästa från dokumentets chip. Uppgifterna är verifierade, så de kan inte ändras här.</value>
+  </data>
+  <data name="KycShowsTitle" xml:space="preserve">
+    <value>Det här visar ditt ID</value>
+  </data>
+  <data name="KycShowsDescription" xml:space="preserve">
+    <value>ID-utfärdaren bestämmer vilka uppgifter varje ID måste ha och vilka du kan utelämna. Vissa tjänster och avtal behöver en uppgift du utelämnar, och att lägga till den senare innebär att ansöka om ett nytt ID.</value>
+  </data>
+  <data name="KycShowsAlwaysHint" xml:space="preserve">
+    <value>ID-utfärdaren kräver dessa</value>
+  </data>
+  <data name="KycShowsAlways" xml:space="preserve">
+    <value>Alltid</value>
+  </data>
+  <data name="KycNeedsChangesSummary" xml:space="preserve">
+    <value>Ändra de här uppgifterna och skicka sedan din ansökan igen. Allt annat sparas.</value>
+  </data>
+  <data name="KycQuotedReason" xml:space="preserve">
+    <value>”{0}”</value>
+  </data>
+  <data name="KycYourApplication" xml:space="preserve">
+    <value>Din ansökan</value>
+  </data>
+  <data name="KycStatusCheckingBody" xml:space="preserve">
+    <value>Du kan använda resten av appen medan du väntar.</value>
+  </data>
+  <data name="KycFixOneThingTitle" xml:space="preserve">
+    <value>Rätta 1 sak och skicka igen</value>
+  </data>
+  <data name="KycFixThingsTitle" xml:space="preserve">
+    <value>Rätta {0} saker och skicka igen</value>
+  </data>
+  <data name="KycNeedsChangesBody" xml:space="preserve">
+    <value>ID-utfärdaren har granskat din ansökan och behöver några ändringar. Allt annat sparas.</value>
+  </data>
+  <data name="KycTakeNewPhoto" xml:space="preserve">
+    <value>Ta ett nytt foto</value>
+  </data>
+  <data name="KycChangeDetail" xml:space="preserve">
+    <value>Ändra</value>
+  </data>
+  <data name="KycFixAndSend" xml:space="preserve">
+    <value>Kontrollera och skicka igen</value>
+  </data>
+  <data name="KycSeeWhatYouSent" xml:space="preserve">
+    <value>Se vad du skickade</value>
+  </data>
+  <data name="KycStatusApprovedTitle" xml:space="preserve">
+    <value>Ditt personliga ID är klart</value>
+  </data>
+  <data name="KycStatusApprovedBody" xml:space="preserve">
+    <value>Det har ersatt ditt grundläggande ID.</value>
+  </data>
+  <data name="KycStatusReplacedTitle" xml:space="preserve">
+    <value>Den här ansökan är avslutad</value>
+  </data>
+  <data name="KycStatusReplacedBody" xml:space="preserve">
+    <value>Den drogs tillbaka eller ersattes av en nyare.</value>
+  </data>
+  <data name="KycTimelineSent" xml:space="preserve">
+    <value>Skickad</value>
+  </data>
+  <data name="KycTimelineReady" xml:space="preserve">
+    <value>Ditt ID är klart</value>
+  </data>
+  <data name="KycTimelineReadyBody" xml:space="preserve">
+    <value>Vi meddelar dig.</value>
+  </data>
+  <data name="KycTimelineDone" xml:space="preserve">
+    <value>klart</value>
+  </data>
+  <data name="KycTimelineNow" xml:space="preserve">
+    <value>nu</value>
+  </data>
+  <data name="KycTimelineLater" xml:space="preserve">
+    <value>senare</value>
+  </data>
+  <data name="KycPeersTitle" xml:space="preserve">
+    <value>Personer som bekräftar dig</value>
+  </data>
+  <data name="KycPeersCount" xml:space="preserve">
+    <value>{0} av {1}</value>
+  </data>
+  <data name="KycPeersDescription" xml:space="preserve">
+    <value>ID-utfärdaren vill att {0} personer som känner dig och har ett digitalt ID bekräftar dina uppgifter.</value>
+  </data>
+  <data name="KycPeersDescriptionOne" xml:space="preserve">
+    <value>ID-utfärdaren vill att 1 person som känner dig och har ett digitalt ID bekräftar dina uppgifter.</value>
+  </data>
+  <data name="KycAskContact" xml:space="preserve">
+    <value>Fråga någon bland dina kontakter</value>
+  </data>
+  <data name="KycScanPeerCode" xml:space="preserve">
+    <value>Skanna deras ID-kod</value>
+  </data>
+  <data name="KycSuggestedReviewers" xml:space="preserve">
+    <value>Ingen att fråga? Se vem ID-utfärdaren föreslår</value>
+  </data>
+  <data name="KycSuggestedReviewersTitle" xml:space="preserve">
+    <value>Vem som kan bekräfta dig</value>
+  </data>
+  <data name="KycPickPeer" xml:space="preserve">
+    <value>Vem ska bekräfta dina uppgifter? Bara kontakter med digitalt ID visas.</value>
+  </data>
+  <data name="KycAskPeerPinDetails" xml:space="preserve">
+    <value>Be {0} att bekräfta dina uppgifter.</value>
+  </data>
+  <data name="KycAskPeerPinDetailsUnnamed" xml:space="preserve">
+    <value>Be den här personen att bekräfta dina uppgifter.</value>
+  </data>
+  <data name="KycAskPeerSent" xml:space="preserve">
+    <value>{0} har ombetts att bekräfta dina uppgifter.</value>
+  </data>
+  <data name="KycAskPeerSentUnnamed" xml:space="preserve">
+    <value>Förfrågan om att bekräfta dina uppgifter har skickats.</value>
+  </data>
+  <data name="KycWithdraw" xml:space="preserve">
+    <value>Dra tillbaka ansökan</value>
+  </data>
+  <data name="KycWithdrawConfirm" xml:space="preserve">
+    <value>Dra tillbaka din ansökan? ID-utfärdaren slutar granska den, och du kan ansöka igen senare.</value>
+  </data>
+  <data name="KycWithdrawPinDetails" xml:space="preserve">
+    <value>Dra tillbaka din ansökan om personligt ID.</value>
+  </data>
+  <data name="KycStatusErrorTitle" xml:space="preserve">
+    <value>Statusen kan inte visas just nu</value>
+  </data>
+  <data name="KycStatusErrorBody" xml:space="preserve">
+    <value>Kontrollera din anslutning och försök igen.</value>
+  </data>
+  <data name="KycChangeDetailOf" xml:space="preserve">
+    <value>Ändra {0}</value>
+  </data>
+  <data name="KycTakeNewPhotoOf" xml:space="preserve">
+    <value>Ta ett nytt foto för {0}</value>
+  </data>
+  <data name="KycTimelineFinishingBody" xml:space="preserve">
+    <value>Ditt ID skapas. Det tar en minut.</value>
+  </data>
+  <data name="KycOrganizationTitle" xml:space="preserve">
+    <value>Organisation</value>
+  </data>
+  <data name="KycOrganizationAddressTitle" xml:space="preserve">
+    <value>Organisationens adress</value>
+  </data>
+  <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
+    <value>Organisationens företrädare</value>
+  </data>
 </root>

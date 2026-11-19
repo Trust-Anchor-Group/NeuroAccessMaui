@@ -1,191 +1,281 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Kyc.KycTravelDocumentPage"
+					  x:DataType="viewmodel:KycTravelDocumentViewModel"
 					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc"
-					  x:DataType="viewmodel:KycTravelDocumentViewModel"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenKycTravel}"
 					  ui:KeyboardInsets.Mode="Automatic"
 					  ui:SafeArea.Mode="TopAndBottom">
+
+	<base:BaseContentPage.Resources>
+		<ResourceDictionary>
+			<!-- The heading of the state shown -->
+			<Style x:Key="TravelHeading"
+				   TargetType="Label">
+				<Setter Property="HorizontalTextAlignment"
+						Value="Center" />
+				<Setter Property="FontFamily"
+						Value="SpaceGroteskBold" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSize4xl}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+				<Setter Property="SemanticProperties.HeadingLevel"
+						Value="Level2" />
+			</Style>
+
+			<!-- Body text under the heading -->
+			<Style x:Key="TravelBody"
+				   TargetType="Label">
+				<Setter Property="HorizontalTextAlignment"
+						Value="Center" />
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeLg}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
+
+			<!-- Quiet text under the heading -->
+			<Style x:Key="TravelQuiet"
+				   TargetType="Label">
+				<Setter Property="HorizontalTextAlignment"
+						Value="Center" />
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeMd}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentSecondaryWL}" />
+			</Style>
+
+			<!-- Text in a note -->
+			<Style x:Key="TravelNote"
+				   TargetType="Label">
+				<Setter Property="VerticalOptions"
+						Value="Center" />
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeSm}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
+		</ResourceDictionary>
+	</base:BaseContentPage.Resources>
+
 	<!-- The step guide, body, and footer stay hidden until the view model has resolved its state, so a saved state never
 		 appears after the default one. The footer also stays hidden while it has no action, such as during a chip read -->
-	<controls:IdentityFlowShell Title="{l:Localize KycTravelDocumentTitle}"
-								ShowLeadingAction="True"
-								LeadingActionCommand="{Binding GoBackCommand}"
-								LeadingActionDescription="{l:Localize Close}"
-								ShowStickyFooter="{Binding HasFooterActions}">
-		<controls:IdentityFlowShell.BodyContent>
-			<Grid RowDefinitions="Auto,*">
-				<controls:GuideStepper CurrentStep="{Binding CurrentGuideStep}"
-									   Margin="24,4,24,0"
-									   MaximumWidthRequest="420"
-									   HorizontalOptions="Fill"
-									   IsVisible="{Binding ShowGuideStepper}">
-					<controls:GuideStepper.Steps>
-						<controls:GuideStep Text="{l:Localize KycTravelDocumentStepScan}" />
-						<controls:GuideStep Text="{l:Localize KycTravelDocumentStepChip}" />
-						<controls:GuideStep Text="{l:Localize KycTravelDocumentProgressDone}" />
-					</controls:GuideStepper.Steps>
-				</controls:GuideStepper>
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-				<ScrollView x:Name="BodyScroll"
-							Grid.Row="1"
-							VerticalScrollBarVisibility="Never"
-							IsVisible="{Binding IsStateResolved}">
-					<VerticalStackLayout Padding="24,12,24,16"
-										 Spacing="20"
-										 MaximumWidthRequest="560"
-										 HorizontalOptions="Fill"
-										 VerticalOptions="Center">
-						<controls:NfcScanVisual x:Name="ScanVisual"
-												HeightRequest="250"
-												HorizontalOptions="Fill"
-												State="{Binding ScanVisualState}"
-												Progress="{Binding ChipReadProgress}"
-												IsPassport="{Binding IsPassportDocument}"
-												AntennaPlacement="{OnPlatform Default=BackCenter, iOS=TopEdge}"
-												SuccessRevealDelay="{OnPlatform Default=0, iOS=900}"
-												AccentColor="{DynamicResource ContentAccessWL}"
-												OnAccentColor="{DynamicResource ContentPrimaryInverted}"
-												ContentColor="{DynamicResource ContentPrimaryWL}"
-												TrackColor="{DynamicResource TnPNeutralv300bgWL}"
-												SurfaceColor="{DynamicResource SurfaceElevation1WL}"
-												WarningColor="{DynamicResource TnPWarningContentWL}" />
+		<!-- Close, and the name of the step -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonKycTravelClose}"
+						BackCommand="{Binding GoBackCommand}"
+						BackDescription="{l:Localize Close}"
+						BackIcon="{x:Static kit:KitIcons.Close}"
+						IsCompact="True"
+						Title="{l:Localize KycTravelDocumentTitle}" />
 
-						<VerticalStackLayout x:Name="MessageBlock"
-											 Spacing="14">
-							<VerticalStackLayout Spacing="8"
-												 IsVisible="{Binding ShowIntro}">
-								<Label Style="{DynamicResource IdentityFlowTitleLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{l:Localize KycTravelDocumentHeroTitle}" />
-								<Label Style="{DynamicResource IdentityFlowBodyLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{l:Localize KycTravelDocumentEligibilityChipSymbol}" />
-								<Label Style="{DynamicResource IdentityFlowBodySecondaryLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{l:Localize KycTravelDocumentHeroDescription}" />
-							</VerticalStackLayout>
+		<Grid Grid.Row="1"
+			  RowDefinitions="Auto,*">
+			<controls:GuideStepper Margin="24,4,24,0"
+								   HorizontalOptions="Fill"
+								   MaximumWidthRequest="420"
+								   IsVisible="{Binding ShowGuideStepper}"
+								   CurrentStep="{Binding CurrentGuideStep}">
+				<controls:GuideStepper.Steps>
+					<controls:GuideStep Text="{l:Localize KycTravelDocumentStepScan}" />
+					<controls:GuideStep Text="{l:Localize KycTravelDocumentStepChip}" />
+					<controls:GuideStep Text="{l:Localize KycTravelDocumentProgressDone}" />
+				</controls:GuideStepper.Steps>
+			</controls:GuideStepper>
 
-							<!-- Says where the machine-readable lines are before the camera opens, and why the last scan stopped -->
-							<VerticalStackLayout Spacing="8"
-												 IsVisible="{Binding ShowMrzGuide}">
-								<Label Style="{DynamicResource IdentityFlowTitleLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{Binding MrzGuideTitleText}" />
-								<Label Style="{DynamicResource IdentityFlowBodyLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{Binding StatusText}"
-									   IsVisible="{Binding ShowMrzGuideNotice}" />
-								<Label Style="{DynamicResource IdentityFlowBodyLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{l:Localize KycTravelDocumentMrzGuideDescription}" />
-							</VerticalStackLayout>
+			<ScrollView x:Name="BodyScroll"
+						Grid.Row="1"
+						IsVisible="{Binding IsStateResolved}"
+						VerticalScrollBarVisibility="Never">
+				<VerticalStackLayout VerticalOptions="Center"
+									 HorizontalOptions="Fill"
+									 Padding="24,12,24,16"
+									 Spacing="20"
+									 MaximumWidthRequest="560">
+					<controls:NfcScanVisual x:Name="ScanVisual"
+											HorizontalOptions="Fill"
+											HeightRequest="250"
+											AccentColor="{DynamicResource ContentAccessWL}"
+											AntennaPlacement="{OnPlatform Default=BackCenter, iOS=TopEdge}"
+											ContentColor="{DynamicResource ContentPrimaryWL}"
+											IsPassport="{Binding IsPassportDocument}"
+											OnAccentColor="{DynamicResource ContentPrimaryInverted}"
+											Progress="{Binding ChipReadProgress}"
+											State="{Binding ScanVisualState}"
+											SuccessRevealDelay="{OnPlatform Default=0, iOS=900}"
+											SurfaceColor="{DynamicResource SurfaceElevation1WL}"
+											TrackColor="{DynamicResource TnPNeutralv300bgWL}"
+											WarningColor="{DynamicResource TnPWarningContentWL}" />
 
-							<VerticalStackLayout Spacing="8"
-												 IsVisible="{Binding ShowNfcMessage}">
-								<Label Style="{DynamicResource IdentityFlowTitleLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{Binding NfcHeadlineText}" />
-								<Label Style="{DynamicResource IdentityFlowBodyLabel}"
-									   HorizontalTextAlignment="Center"
-									   Text="{Binding StatusText}"
-									   IsVisible="{Binding HasStatusText}" />
-							</VerticalStackLayout>
-
-							<Border Style="{DynamicResource IdentityFlowCard}"
-									Padding="14,12"
-									HorizontalOptions="Center"
-									IsVisible="{Binding ShowPlacementTip}">
-								<Grid ColumnDefinitions="Auto,*"
-									  ColumnSpacing="10">
-									<Path Data="{x:Static ui:Geometries.InfoCirclePath}"
-										  Fill="{DynamicResource ContentAccessWL}"
-										  WidthRequest="18"
-										  HeightRequest="18"
-										  Aspect="Uniform"
-										  VerticalOptions="Start"
-										  Margin="0,2,0,0"
-										  AutomationProperties.IsInAccessibleTree="False" />
-									<Label Grid.Column="1"
-										   Text="{Binding PlacementTipText}"
-										   Style="{DynamicResource IdentityFlowBodyLabel}"
-										   FontSize="{StaticResource FontSizeSm}"
-										   VerticalOptions="Center" />
-								</Grid>
-							</Border>
-
-							<Border Style="{DynamicResource IdentityFlowWarningCard}"
-									Padding="14,12"
-									IsVisible="{Binding ShowMrzGuideError}">
-								<Grid ColumnDefinitions="Auto,*"
-									  ColumnSpacing="10">
-									<Path Data="{x:Static ui:Geometries.ErrorPath}"
-										  Fill="{DynamicResource TnPWarningContentWL}"
-										  WidthRequest="20"
-										  HeightRequest="20"
-										  Aspect="Uniform"
-										  VerticalOptions="Start"
-										  Margin="0,1,0,0"
-										  AutomationProperties.IsInAccessibleTree="False" />
-									<Label Grid.Column="1"
-										   Text="{Binding StatusText}"
-										   Style="{DynamicResource IdentityFlowBodyLabel}"
-										   FontSize="{StaticResource FontSizeSm}"
-										   VerticalOptions="Center" />
-								</Grid>
-							</Border>
+					<VerticalStackLayout x:Name="MessageBlock"
+										 Spacing="16">
+						<VerticalStackLayout Spacing="8"
+											 IsVisible="{Binding ShowIntro}">
+							<Label Style="{StaticResource TravelHeading}"
+								   Text="{l:Localize KycTravelDocumentHeroTitle}" />
+							<Label Style="{StaticResource TravelBody}"
+								   Text="{l:Localize KycTravelDocumentEligibilityChipSymbol}" />
+							<Label Style="{StaticResource TravelQuiet}"
+								   Text="{l:Localize KycTravelDocumentHeroDescription}" />
 						</VerticalStackLayout>
-					</VerticalStackLayout>
-				</ScrollView>
-			</Grid>
-		</controls:IdentityFlowShell.BodyContent>
 
-		<controls:IdentityFlowShell.StickyFooterContent>
-			<VerticalStackLayout Spacing="8"
-								 MaximumWidthRequest="560"
-								 HorizontalOptions="Fill">
-				<controls:TextButton Style="{DynamicResource FilledTextButton}"
-									 LabelData="{l:Localize KycTravelDocumentPrimaryScanButton}"
+						<!-- Says where the machine-readable lines are before the camera opens, and why the last scan stopped -->
+						<VerticalStackLayout Spacing="8"
+											 IsVisible="{Binding ShowMrzGuide}">
+							<Label Style="{StaticResource TravelHeading}"
+								   Text="{Binding MrzGuideTitleText}" />
+							<Label IsVisible="{Binding ShowMrzGuideNotice}"
+								   Style="{StaticResource TravelBody}"
+								   Text="{Binding StatusText}" />
+							<Label Style="{StaticResource TravelBody}"
+								   Text="{l:Localize KycTravelDocumentMrzGuideDescription}" />
+						</VerticalStackLayout>
+
+						<VerticalStackLayout Spacing="8"
+											 IsVisible="{Binding ShowNfcMessage}">
+							<Label Style="{StaticResource TravelHeading}"
+								   Text="{Binding NfcHeadlineText}" />
+							<Label IsVisible="{Binding HasStatusText}"
+								   Style="{StaticResource TravelBody}"
+								   Text="{Binding StatusText}" />
+						</VerticalStackLayout>
+
+						<Border HorizontalOptions="Center"
+								Padding="16,12"
+								IsVisible="{Binding ShowPlacementTip}"
+								Style="{StaticResource KitCard}">
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="12">
+								<Path VerticalOptions="Start"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Info}"
+									  Stroke="{DynamicResource ContentAccessWL}"
+									  kit:LineIcon.Size="20" />
+								<Label Grid.Column="1"
+									   Style="{StaticResource TravelNote}"
+									   Text="{Binding PlacementTipText}" />
+							</Grid>
+						</Border>
+
+						<Border Padding="16,12"
+								IsVisible="{Binding ShowMrzGuideError}"
+								BackgroundColor="{DynamicResource TintOrangebgWL}"
+								StrokeThickness="0">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+							</Border.StrokeShape>
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="12">
+								<Path VerticalOptions="Start"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Warning}"
+									  Stroke="{DynamicResource TintOrangeContentWL}"
+									  kit:LineIcon.Size="20" />
+								<Label Grid.Column="1"
+									   Style="{StaticResource TravelNote}"
+									   Text="{Binding StatusText}"
+									   TextColor="{DynamicResource TintOrangeContentWL}" />
+							</Grid>
+						</Border>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+			</ScrollView>
+		</Grid>
+
+		<!-- The actions of the state: scan, read the chip, recover from a failed read, or go on with the form -->
+		<VerticalStackLayout Grid.Row="2"
+							 IsVisible="{Binding HasFooterActions}"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout HorizontalOptions="Fill"
+								 Padding="16,12,16,16"
+								 Spacing="8"
+								 MaximumWidthRequest="560">
+				<controls:TextButton IsVisible="{Binding ShowIntro}"
 									 Command="{Binding OpenMrzGuideCommand}"
-									 IsVisible="{Binding ShowIntro}" />
-				<controls:TextButton Style="{DynamicResource OutlinedTextButton}"
-									 LabelData="{l:Localize KycTravelDocumentUnsureButton}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelScan}"
+									 LabelData="{l:Localize KycTravelDocumentPrimaryScanButton}" />
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding ShowIntro}"
 									 Command="{Binding ReturnToApplicationCommand}"
-									 IsVisible="{Binding ShowIntro}" />
-				<controls:TextButton Style="{DynamicResource FilledTextButton}"
-									 LabelData="{l:Localize KycTravelDocumentMrzGuideStartButton}"
+									 Style="{DynamicResource OutlinedTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelUnsure}"
+									 LabelData="{l:Localize KycTravelDocumentUnsureButton}" />
+				<controls:TextButton IsVisible="{Binding ShowMrzGuideAction}"
 									 Command="{Binding ScanMrzCommand}"
-									 IsVisible="{Binding ShowMrzGuideAction}" />
-				<controls:TextButton Style="{DynamicResource FilledTextButton}"
-									 LabelData="{l:Localize KycTravelDocumentContinueButton}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelStartscan}"
+									 LabelData="{l:Localize KycTravelDocumentMrzGuideStartButton}" />
+				<controls:TextButton IsVisible="{Binding ShowSuccess}"
 									 Command="{Binding ReturnToApplicationCommand}"
-									 IsVisible="{Binding ShowSuccess}" />
-				<controls:TextButton Style="{DynamicResource FilledTextButton}"
-									 LabelData="{l:Localize KycTravelDocumentReadChipButton}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelContinue}"
+									 LabelData="{l:Localize KycTravelDocumentContinueButton}" />
+				<controls:TextButton IsVisible="{Binding ShowStartNfcAction}"
 									 Command="{Binding StartNfcReadoutCommand}"
-									 IsVisible="{Binding ShowStartNfcAction}" />
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelReadchip}"
+									 LabelData="{l:Localize KycTravelDocumentReadChipButton}" />
 				<!-- Recovery actions follow the failure: try again, scan the details again, use another document, or close -->
-				<controls:TextButton Style="{DynamicResource FilledTextButton}"
-									 LabelData="{Binding PrimaryRecoveryText}"
+				<controls:TextButton IsVisible="{Binding ShowPrimaryRecoveryAction}"
 									 Command="{Binding RunPrimaryRecoveryCommand}"
-									 IsVisible="{Binding ShowPrimaryRecoveryAction}" />
-				<controls:TextButton Style="{DynamicResource OutlinedTextButton}"
-									 LabelData="{Binding SecondaryRecoveryText}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelRetry}"
+									 LabelData="{Binding PrimaryRecoveryText}" />
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding ShowSecondaryRecoveryAction}"
 									 Command="{Binding RunSecondaryRecoveryCommand}"
-									 IsVisible="{Binding ShowSecondaryRecoveryAction}" />
-				<controls:TextButton Style="{DynamicResource OutlinedTextButton}"
-									 LabelData="{l:Localize KycTravelDocumentRescanButton}"
+									 Style="{DynamicResource OutlinedTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelRecover}"
+									 LabelData="{Binding SecondaryRecoveryText}" />
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding ShowRescanAction}"
 									 Command="{Binding ScanMrzCommand}"
-									 IsVisible="{Binding ShowRescanAction}" />
-				<controls:TextButton Style="{DynamicResource TransparentTextButton}"
-									 LabelData="{l:Localize KycTravelDocumentManualFallbackButton}"
+									 Style="{DynamicResource OutlinedTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelRescan}"
+									 LabelData="{l:Localize KycTravelDocumentRescanButton}" />
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding ShowManualFallback}"
 									 Command="{Binding ReturnToApplicationCommand}"
-									 IsVisible="{Binding ShowManualFallback}" />
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelManual}"
+									 LabelData="{l:Localize KycTravelDocumentManualFallbackButton}" />
 			</VerticalStackLayout>
-		</controls:IdentityFlowShell.StickyFooterContent>
-	</controls:IdentityFlowShell>
+		</VerticalStackLayout>
+	</Grid>
 </base:BaseContentPage>

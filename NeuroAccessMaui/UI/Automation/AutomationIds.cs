@@ -506,10 +506,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string InputKycProcessField = "input_kyc_process_field";
 
-    /// <summary>Identifies the optional ID-contents step.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string ControlKycProcessContents = "control_kyc_process_contents";
-
     /// <summary>Identifies the summary scroll viewport.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ControlKycProcessSummary = "control_kyc_process_summary";
@@ -518,7 +514,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string LabelKycSummaryValue = "label_kyc_summary_value";
 
-    /// <summary>Identifies the actual post-submission panel.</summary>
+    /// <summary>Identifies the card on the summary of a sent application.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ControlKycProcessSent = "control_kyc_process_sent";
 
@@ -526,7 +522,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ButtonKycProcessNext = "button_kyc_process_next";
 
-    /// <summary>Identifies backward form navigation.</summary>
+    /// <summary>Identifies going back from the page header of the application form.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ButtonKycProcessBack = "button_kyc_process_back";
 
@@ -570,15 +566,15 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ScreenKycStatus = "screen_kyc_status";
 
-    /// <summary>Identifies the application status title.</summary>
+    /// <summary>Identifies the heading that says where the application is.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string LabelKycStatusTitle = "label_kyc_status_title";
 
-    /// <summary>Identifies the status-specific primary action.</summary>
+    /// <summary>Identifies the main action of the application status, which depends on its state.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusOpen = "button_kyc_status_open";
 
-    /// <summary>Identifies the return-to-applications action.</summary>
+    /// <summary>Identifies closing the application status page, the Close button in its header.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusApplications = "button_kyc_status_applications";
 
@@ -2774,6 +2770,150 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string LabelSignaturesSigninAddress = "label_signatures_signin_address";
 
+    /// <summary>Identifies the application form while it loads.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessLoading = "control_kyc_process_loading";
+
+    /// <summary>Identifies the card of details read from the document chip on a form page; absent when the page has none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessVerified = "control_kyc_process_verified";
+
+    /// <summary>Identifies the action of a form page, such as reading the document chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessAction = "button_kyc_process_action";
+
+    /// <summary>Identifies what the reviewer asked to change, on the summary; absent when nothing needs changes.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessIssues = "control_kyc_process_issues";
+
+    /// <summary>Namespaces a detail or photo the reviewer asked to change by its summary mapping; tapping it opens the field.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ItemKycProcessIssue = "item_kyc_process_issue";
+
+    /// <summary>Identifies the reviewer's message, shown on its own when the review names no detail.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessMessage = "label_kyc_process_message";
+
+    /// <summary>Identifies the details still waiting for manual review, on the summary of a sent application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessUnvalidated = "control_kyc_process_unvalidated";
+
+    /// <summary>Identifies removing the details waiting for manual review and sending the application again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessReapply = "button_kyc_process_reapply";
+
+    /// <summary>Identifies scanning the document from the summary, to read its chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessScan = "button_kyc_process_scan";
+
+    /// <summary>Identifies what the finished ID shows, on the summary; absent when the template has no optional details.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessShows = "control_kyc_process_shows";
+
+    /// <summary>Namespaces the switch that keeps an optional detail on the finished ID by its keep group: BDATE or the property key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string InputKycProcessKeep = "input_kyc_process_keep";
+
+    /// <summary>Identifies the footer while the application is being sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessSending = "control_kyc_process_sending";
+
+    /// <summary>Identifies the application status page while the status is read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusLoading = "control_kyc_status_loading";
+
+    /// <summary>Namespaces the status heading by the state key from KycStatusRules.KeyOf.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusState = "control_kyc_status_state";
+
+    /// <summary>Identifies the reviewer's message, shown on its own when the review names no detail.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string LabelKycStatusMessage = "label_kyc_status_message";
+
+    /// <summary>Identifies the list of details and photos to change; absent when the review names none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusIssues = "control_kyc_status_issues";
+
+    /// <summary>Namespaces opening the form at a detail or photo to change by its summary mapping.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusFix = "button_kyc_status_fix";
+
+    /// <summary>Identifies the sent, being checked and ready timeline; absent when the state has none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusTimeline = "control_kyc_status_timeline";
+
+    /// <summary>Identifies the people who confirm the user; absent unless the provider has peer review on.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusPeers = "control_kyc_status_peers";
+
+    /// <summary>Identifies how many people have confirmed the user, of how many the provider asks for.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string LabelKycStatusPeers = "label_kyc_status_peers";
+
+    /// <summary>Identifies asking a contact with a digital ID to confirm the user.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusAskcontact = "button_kyc_status_askcontact";
+
+    /// <summary>Identifies scanning someone's ID code to ask them to confirm the user.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusScanpeer = "button_kyc_status_scanpeer";
+
+    /// <summary>Identifies the reviewers the provider suggests.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusSuggested = "button_kyc_status_suggested";
+
+    /// <summary>Identifies withdrawing an application that waits for a decision.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusWithdraw = "button_kyc_status_withdraw";
+
+    /// <summary>Identifies the page that scans the document and reads its chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ScreenKycTravel = "screen_kyc_travel";
+
+    /// <summary>Identifies closing the chip reading page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelClose = "button_kyc_travel_close";
+
+    /// <summary>Identifies starting to scan the document from the introduction.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelScan = "button_kyc_travel_scan";
+
+    /// <summary>Identifies going on with the form without the chip, from the introduction.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelUnsure = "button_kyc_travel_unsure";
+
+    /// <summary>Identifies opening the camera to scan the machine-readable lines.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelStartscan = "button_kyc_travel_startscan";
+
+    /// <summary>Identifies going on to the form after the chip was read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelContinue = "button_kyc_travel_continue";
+
+    /// <summary>Identifies starting the chip read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelReadchip = "button_kyc_travel_readchip";
+
+    /// <summary>Identifies the first recovery action after a failed read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelRetry = "button_kyc_travel_retry";
+
+    /// <summary>Identifies the second recovery action after a failed read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelRecover = "button_kyc_travel_recover";
+
+    /// <summary>Identifies scanning the document details again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelRescan = "button_kyc_travel_rescan";
+
+    /// <summary>Identifies typing the details in the form instead of reading the chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
+    public const string ButtonKycTravelManual = "button_kyc_travel_manual";
+
+    /// <summary>Identifies reading the application status again after it could not be read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusRetry = "button_kyc_status_retry";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -2826,6 +2966,10 @@ public static class AutomationIds
         ControlMainSettingsIdcard,
         ItemMainNotificationsRequest,
         ItemMainNotificationsNotice,
+        ItemKycProcessIssue,
+        InputKycProcessKeep,
+        ControlKycStatusState,
+        ButtonKycStatusFix,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
@@ -2931,6 +3075,7 @@ public static class AutomationIds
         "button_main_apps_back",
         "button_main_apps_identity",
         "label_main_home_needsyouempty",
+        "control_kyc_process_contents",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

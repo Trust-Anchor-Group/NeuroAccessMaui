@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,31 +11,30 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Actions;
+using NeuroAccessMaui.Services.Kyc.Domain;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
-using NeuroAccessMaui.Services.Kyc.Domain;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Photos;
+using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.MVVM.Building;
 using NeuroAccessMaui.UI.MVVM.Policies;
+using NeuroAccessMaui.UI.MVVM.Reentrancy;
+using NeuroAccessMaui.UI.Pages.Applications.Applications;
+using NeuroAccessMaui.UI.Pages.Applications.ApplyId;
+using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using SkiaSharp;
 using Waher.Content.Html.Elements;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
-using IServiceProvider = Waher.Networking.XMPP.Contracts.IServiceProvider;
-using NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders;
-using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
-using NeuroAccessMaui.UI.MVVM.Reentrancy;
-using NeuroAccessMaui.UI.Pages.Applications.Applications;
-using NeuroAccessMaui.UI.Pages.Applications.ApplyId;
-using NeuroAccessMaui.UI; // For IKeyboardInsetAware
-using NeuroAccessMaui.Services.Authentication;
 using Waher.Security;
 
 namespace NeuroAccessMaui.UI.Pages.Kyc
@@ -72,23 +71,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		private List<Property> mappedValues;
 		private List<LegalIdentityAttachment> attachments;
-		private ServiceProviderWithLegalId[]? peerReviewServices = null;
 
 		private bool editingFromSummary;
 		[ObservableProperty] private bool isLoading;
 
+		/// <summary>
+		/// Gets or sets a value indicating whether the application has been sent and waits for a decision, so the summary
+		/// only shows what was sent.
+		/// </summary>
 		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(ScanQrCodeCommand))]
-		[NotifyCanExecuteChangedFor(nameof(RequestReviewCommand))]
-		[NotifyCanExecuteChangedFor(nameof(RevokeApplicationCommand))]
 		private bool applicationSentPublic;
-
-		[ObservableProperty] private bool peerReview;
-		[ObservableProperty] private int nrReviews;
-		[ObservableProperty] private int nrReviewers;
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(RequestReviewCommand))]
-		private bool hasFeaturedPeerReviewers;
 
 		[ObservableProperty] private int currentPagePosition;
 		[ObservableProperty] private KycPage? currentPage;
@@ -140,27 +132,24 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool HasKeepChoices => this.KeepChoices.Count > 0;
 
 		/// <summary>
-		/// Gets the optional details the finished identity will show, as a comma-separated list for the summary.
+		/// Gets or sets the details every finished identity holds, which the user can't leave out, as a comma-separated list.
 		/// </summary>
-		public string KeptDetailsText
-		{
-			get
-			{
-				List<string> Labels = this.KeepChoices.Where(Item => Item.IsKept).Select(Item => Item.Label).ToList();
-				return Labels.Count > 0
-					? string.Join(", ", Labels)
-					: ServiceRef.Localizer[nameof(AppResources.KycIdContentsNone)];
-			}
-		}
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasAlwaysKept))]
+		private string alwaysKeptText = string.Empty;
 
 		/// <summary>
-		/// Gets a value indicating whether the user can go back from the summary and change which optional details the finished identity shows.
+		/// Gets a value indicating whether the summary lists details every finished identity holds.
+		/// </summary>
+		public bool HasAlwaysKept => !string.IsNullOrWhiteSpace(this.AlwaysKeptText);
+
+		/// <summary>
+		/// Gets a value indicating whether the user can still change which optional details the finished identity shows.
 		/// </summary>
 		public bool CanChangeKeepChoices => this.HasKeepChoices && !this.ApplicationSentPublic;
 
 		partial void OnKeepChoicesChanged(ObservableCollection<KycKeepChoiceItem> value)
 		{
-			this.OnPropertyChanged(nameof(this.KeptDetailsText));
 			this.OnPropertyChanged(nameof(this.CanChangeKeepChoices));
 		}
 
@@ -170,6 +159,42 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Gets or sets the details the reviewer asked the user to fix, shown in the rejection card of the summary.
 		/// </summary>
 		[ObservableProperty] private ObservableCollection<KycReviewIssueItem> reviewIssues = new ObservableCollection<KycReviewIssueItem>();
+
+		/// <summary>
+		/// Gets or sets the reviewer's message, shown on its own when the review names no detail to change.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasNeedsChangesMessage))]
+		[NotifyPropertyChangedFor(nameof(ShowNeedsChangesFallback))]
+		private string? needsChangesMessage;
+
+		/// <summary>
+		/// Gets a value indicating whether the reviewer's message is shown on its own.
+		/// </summary>
+		public bool HasNeedsChangesMessage => !string.IsNullOrWhiteSpace(this.NeedsChangesMessage);
+
+		/// <summary>
+		/// Gets a value indicating whether the summary says what the reviewer asked the user to change.
+		/// </summary>
+		public bool ShowNeedsChanges => this.ShouldShowRejectionBanner || this.HasReviewIssues;
+
+		/// <summary>
+		/// Gets a value indicating whether the reviewer asked for changes without naming a detail or giving a message, so
+		/// the summary says so in general words.
+		/// </summary>
+		public bool ShowNeedsChangesFallback => this.ShowNeedsChanges && !this.HasReviewIssues && !this.HasNeedsChangesMessage;
+
+		/// <summary>
+		/// Gets or sets the details on the current form page that were read from the document's chip.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasVerifiedDetails))]
+		private ObservableCollection<KycVerifiedDetailItem> verifiedDetails = new ObservableCollection<KycVerifiedDetailItem>();
+
+		/// <summary>
+		/// Gets a value indicating whether the current form page holds details read from the document's chip.
+		/// </summary>
+		public bool HasVerifiedDetails => this.VerifiedDetails.Count > 0;
 
 		[ObservableProperty] private string? errorDescription;
 		[ObservableProperty] private bool hasErrorDescription;
@@ -214,16 +239,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private readonly ObservableTask<int> pageRefreshTask;
 		private readonly ObservableTask<int> fieldSnapshotTask;
 
-		public string BannerUriLight => ServiceRef.ThemeService.GetImageUri(Constants.Branding.BannerSmallLight);
-		public string BannerUriDark => ServiceRef.ThemeService.GetImageUri(Constants.Branding.BannerSmallDark);
-
-		public string BannerUri => (Application.Current?.RequestedTheme ?? AppTheme.Light) switch
-		{
-			AppTheme.Dark => this.BannerUriDark,
-			AppTheme.Light => this.BannerUriLight,
-			_ => this.BannerUriLight
-		};
-
 		public ObservableCollection<KycPage> Pages => this.process is not null ? this.process.Pages : [];
 
 		public bool IsInSummary => this.navigation.State == KycFlowState.Summary || this.navigation.State == KycFlowState.PendingSummary;
@@ -239,66 +254,81 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool ShowForm => !this.IsLoading && !this.IsInSummary && !this.IsInIdContents;
 
 		/// <summary>
-		/// Gets a value indicating whether the step for choosing which optional details the finished identity shows is displayed.
+		/// Gets a value indicating whether the header shows the steps and where the user is, which it does until the
+		/// application is sent.
 		/// </summary>
-		public bool ShowIdContents => !this.IsLoading && this.IsInIdContents;
+		public bool ShowStepProgress => !this.IsLoading && !this.ApplicationSentPublic;
 
 		/// <summary>
-		/// Gets a value indicating whether the step caption and progress are shown, which is on every step before the summary.
+		/// Gets the number of step segments the header draws, or 0 when it draws none.
 		/// </summary>
-		public bool ShowStepProgress => !this.IsLoading && !this.IsInSummary;
+		public int HeaderStepCount => this.ShowStepProgress ? this.DisplayedStepTotal : 0;
+
+		/// <summary>
+		/// Gets the line under the header's steps, such as "Step 2 of 4", or null when the header shows no steps.
+		/// </summary>
+		public string? HeaderCaption => this.ShowStepProgress ? this.ProgressStepText : null;
+
+		/// <summary>
+		/// Gets a value indicating whether the footer says that sending is confirmed with the PIN.
+		/// </summary>
+		public bool ShowPinNote => this.IsInSummary && !this.ApplicationSentPublic && !this.IsSubmitting;
+
+		partial void OnIsSubmittingChanged(bool value)
+		{
+			this.OnPropertyChanged(nameof(this.ShowPinNote));
+		}
 
 		/// <summary>
 		/// Gets a value indicating whether the summary is shown.
 		/// </summary>
 		public bool ShowSummary => !this.IsLoading && this.IsInSummary;
 
-		/// <summary>
-		/// Gets a value indicating whether the flow has a step, before the summary, for choosing which optional details the finished identity shows.
-		/// </summary>
-		/// <remarks>
-		/// The step is offered in preview mode while the application has not been sent and the content policy has optional retained details.
-		/// It is skipped when none of those details have a value.
-		/// </remarks>
-		private bool HasIdContentsStep =>
-			this.process is not null &&
-			this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
-			!this.ApplicationSentPublic &&
-			KycKeepChoices.GetChoiceGroups(this.process).Count > 0;
-
 		partial void OnIsLoadingChanged(bool value)
 		{
 			this.OnPropertyChanged(nameof(this.ShowForm));
-			this.OnPropertyChanged(nameof(this.ShowIdContents));
 			this.OnPropertyChanged(nameof(this.ShowStepProgress));
+			this.OnPropertyChanged(nameof(this.HeaderStepCount));
+			this.OnPropertyChanged(nameof(this.HeaderCaption));
 			this.OnPropertyChanged(nameof(this.ShowSummary));
 			this.OnPropertyChanged(nameof(this.ShowBottomBar));
+			this.OnPropertyChanged(nameof(this.IsFirstStep));
+			this.OnPropertyChanged(nameof(this.HeaderBackDescription));
 		}
 
 		/// <summary>
-		/// Gets the primary button text: send in the summary, return while editing from it, review on the last page,
-		/// and otherwise next.
+		/// Gets the primary button text: send, or send again after changes, in the summary, return while editing from it,
+		/// and otherwise continue.
 		/// </summary>
 		public string NextButtonText
 		{
 			get
 			{
 				if (this.IsInSummary)
-					return ServiceRef.Localizer[nameof(AppResources.SendApplication)];
-
-				if (this.IsInIdContents)
-					return ServiceRef.Localizer[nameof(AppResources.KycReviewButton)];
+				{
+					return this.ShowNeedsChanges
+						? ServiceRef.Localizer[nameof(AppResources.KycSendAgain)]
+						: ServiceRef.Localizer[nameof(AppResources.SendApplication)];
+				}
 
 				if (this.editingFromSummary)
 					return ServiceRef.Localizer[nameof(AppResources.Kyc_Return)];
 
-				List<int> VisibleIndices = this.GetVisiblePageIndices();
-				bool IsLastPage = VisibleIndices.Count > 0 && VisibleIndices[^1] == this.currentPageIndex;
-				return IsLastPage && !this.HasIdContentsStep
-					? ServiceRef.Localizer[nameof(AppResources.KycReviewButton)]
-					: ServiceRef.Localizer[nameof(AppResources.Kyc_Next)];
+				return ServiceRef.Localizer[nameof(AppResources.Continue)];
 			}
 		}
+
+		/// <summary>
+		/// Gets the heading of the summary: check and send before the application is sent, and what was sent after.
+		/// </summary>
+		public string SummaryTitle => this.ApplicationSentPublic
+			? ServiceRef.Localizer[nameof(AppResources.KycWhatYouSentTitle)]
+			: ServiceRef.Localizer[nameof(AppResources.KycCheckAndSendTitle)];
+
+		/// <summary>
+		/// Gets a value indicating whether the summary says where the details go, which it does until the application is sent.
+		/// </summary>
+		public bool ShowSendNote => !this.ApplicationSentPublic;
 
 		/// <summary>
 		/// Occurs when the user tries to continue and the current page has invalid fields. The argument is the first
@@ -325,11 +355,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (Visible.Count == 0)
 					return 0;
 
-				if (this.IsInIdContents)
+				if (this.IsInSummary || this.IsInIdContents)
 					return Visible.Count + 1;
-
-				if (this.IsInSummary)
-					return Visible.Count + (this.HasIdContentsStep ? 2 : 1);
 
 				int Index = Visible.IndexOf(this.CurrentPage);
 				return Index >= 0 ? Index + 1 : 0;
@@ -337,7 +364,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the number of steps shown to the user: the visible pages, the ID contents step when offered, and the summary.
+		/// Gets the number of steps shown to the user: the visible pages and the summary, where the user also chooses which
+		/// optional details the finished identity shows.
 		/// </summary>
 		public int DisplayedStepTotal
 		{
@@ -350,7 +378,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (VisibleCount == 0)
 					return 0;
 
-				return VisibleCount + (this.HasIdContentsStep ? 2 : 1);
+				return VisibleCount + 1;
 			}
 		}
 
@@ -390,7 +418,22 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.editingFromSummary = value;
 			this.OnPropertyChanged(nameof(this.IsEditingFromSummary));
 			this.OnPropertyChanged(nameof(this.NextButtonText));
+			this.OnPropertyChanged(nameof(this.IsFirstStep));
+			this.OnPropertyChanged(nameof(this.HeaderBackDescription));
 		}
+
+		/// <summary>
+		/// Gets a value indicating whether the first page of the form is shown, where the header's button closes the form
+		/// instead of going back a step.
+		/// </summary>
+		public bool IsFirstStep => this.ShowForm && !this.editingFromSummary && this.DisplayedStepIndex == 1;
+
+		/// <summary>
+		/// Gets the spoken name of the header's button: Close on the first page of the form, and Back otherwise.
+		/// </summary>
+		public string HeaderBackDescription => this.IsFirstStep
+			? ServiceRef.Localizer[nameof(AppResources.Close)]
+			: ServiceRef.Localizer[nameof(AppResources.Back)];
 
 		/// <summary>
 		/// Gets the fraction of the visible pages completed, persisted with the KYC snapshot.
@@ -465,7 +508,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.mappedValues = new List<Property>();
 			this.attachments = new List<LegalIdentityAttachment>();
 			this.ApplicationSentPublic = ServiceRef.TagProfile.IdentityApplication is not null;
-			this.NrReviews = ServiceRef.TagProfile.NrReviews;
 			this.pageRefreshTask = new ObservableTaskBuilder()
 				.Named("KYC Page Refresh")
 				.AutoStart(false)
@@ -570,11 +612,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.PrefillFieldsFromProfile();
 
 			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
-			if (ServiceRef.TagProfile.IdentityApplication is not null)
-			{
-				await this.LoadApplicationAttributes();
-				await this.LoadFeaturedPeerReviewers();
-			}
 
 			ApplicationReview? ExistingReview = this.kycReference.ApplicationReview;
 			if (ExistingReview is not null)
@@ -707,6 +744,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.NotifyNavigationChanged();
 			}
 			this.IsLoading = false;
+
+			string? OpenMapping = this.navigationArguments?.OpenMapping;
+			if (!string.IsNullOrWhiteSpace(OpenMapping))
+				await this.GoToPageWithMapping(OpenMapping);
 		}
 
 		private async Task AbandonTravelDocumentAttemptAsync()
@@ -840,9 +881,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			return false;
 		}
 
-		public bool CanRequestFeaturedPeerReviewer => this.ApplicationSentPublic && this.HasFeaturedPeerReviewers;
-		public bool FeaturedPeerReviewers => this.CanRequestFeaturedPeerReviewer && this.PeerReview;
-
 		partial void OnApplicationSentPublicChanged(bool value)
 		{
 			if (value)
@@ -854,8 +892,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 			this.OnPropertyChanged(nameof(this.ShowBottomBar));
 			this.OnPropertyChanged(nameof(this.CanChangeKeepChoices));
-			this.OnPropertyChanged(nameof(this.CanRequestFeaturedPeerReviewer));
-			this.OnPropertyChanged(nameof(this.FeaturedPeerReviewers));
+			this.OnPropertyChanged(nameof(this.SummaryTitle));
+			this.OnPropertyChanged(nameof(this.ShowSendNote));
+			this.OnPropertyChanged(nameof(this.ShowPinNote));
+			this.OnPropertyChanged(nameof(this.ShowStepProgress));
+			this.OnPropertyChanged(nameof(this.HeaderStepCount));
+			this.OnPropertyChanged(nameof(this.HeaderCaption));
 			this.NextCommand.NotifyCanExecuteChanged();
 		}
 
@@ -983,17 +1025,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
-		partial void OnPeerReviewChanged(bool value)
-		{
-			this.OnPropertyChanged(nameof(this.FeaturedPeerReviewers));
-		}
-
-		partial void OnHasFeaturedPeerReviewersChanged(bool value)
-		{
-			this.OnPropertyChanged(nameof(this.CanRequestFeaturedPeerReviewer));
-			this.OnPropertyChanged(nameof(this.FeaturedPeerReviewers));
-		}
-
 		private void PrefillFieldsFromProfile()
 		{
 			if (this.process is null) return;
@@ -1117,8 +1148,51 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (!this.IsInSummary && this.kycReference is not null && this.process is not null && pageChanged)
 				_ = this.kycService.ScheduleSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, Page.Id);
 			this.ScheduleCurrentPageActionRefresh(Page);
+			this.UpdateVerifiedDetails(Page);
 			this.NotifyProgressUiChanged();
 			this.NextCommand.NotifyCanExecuteChanged();
+		}
+
+		/// <summary>
+		/// Collects the details on a page that were read from the document's chip, which the page shows together in one
+		/// card instead of as inputs.
+		/// </summary>
+		/// <param name="Page">The page shown.</param>
+		private void UpdateVerifiedDetails(KycPage Page)
+		{
+			List<KycVerifiedDetailItem> Items = new List<KycVerifiedDetailItem>();
+			IEnumerable<ObservableKycField> Fields = Page.VisibleFields.Concat(Page.VisibleSections.SelectMany(Section => Section.VisibleFields));
+
+			foreach (ObservableKycField Field in Fields)
+			{
+				if (!Field.IsReadOnly || !KycFieldTemplateSelector.IsInput(Field.FieldType))
+					continue;
+
+				string Value = DisplayValueOf(Field);
+				if (string.IsNullOrWhiteSpace(Value))
+					continue;
+
+				string Label = Field.Label?.Text ?? Field.Id;
+				Items.Add(new KycVerifiedDetailItem(Field, Label, Value, Items.Count > 0));
+			}
+
+			this.VerifiedDetails = new ObservableCollection<KycVerifiedDetailItem>(Items);
+		}
+
+		/// <summary>
+		/// Gets the value of a field as the user reads it: the name of a chosen option, a date in the app's culture, or the text.
+		/// </summary>
+		/// <param name="Field">The field.</param>
+		/// <returns>The value, or an empty string when the field has none.</returns>
+		private static string DisplayValueOf(ObservableKycField Field)
+		{
+			if (Field.RawValue is KycOption Option)
+				return string.IsNullOrWhiteSpace(Option.Label.Text) ? Option.Value : Option.Label.Text;
+
+			if (Field is ObservableDateField DateField && DateField.DateValue.HasValue)
+				return DateField.DateValue.Value.ToString("D", LocalizationManager.Current.CurrentCulture);
+
+			return Field.StringValue ?? string.Empty;
 		}
 
 		private bool CanExecuteNext()
@@ -1141,11 +1215,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (this.IsInSummary)
 				{
 					await this.ExecuteApplyAsync();
-					return;
-				}
-				if (this.IsInIdContents)
-				{
-					await this.LeaveIdContentsToSummaryAsync();
 					return;
 				}
 				if (this.editingFromSummary)
@@ -1192,8 +1261,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.ScrollUp();
 					this.SetEditingFromSummary(false);
 					this.navigation = NextSnap with { AnchorPageIndex = NextSnap.AnchorPageIndex >= 0 ? NextSnap.AnchorPageIndex : this.navigation.AnchorPageIndex >= 0 ? this.navigation.AnchorPageIndex : this.currentPageIndex };
-					if (NextSnap.State == KycFlowState.Summary && this.HasIdContentsStep && this.KeepChoices.Count > 0)
-						this.navigation = KycTransitions.EnterIdContents(this.navigation, this.currentPageIndex);
 					this.NotifyNavigationChanged();
 					this.OnPropertyChanged(nameof(this.Progress));
 					if (this.kycReference is not null && this.process is not null)
@@ -1292,33 +1359,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.Progress));
 		}
 
-		/// <summary>
-		/// Continues from the ID contents step to the summary and saves where the user is.
-		/// </summary>
-		private async Task LeaveIdContentsToSummaryAsync()
-		{
-			this.ScrollUp();
-			KycProcessState ProcessState = this.BuildProcessState();
-			this.navigation = KycTransitions.Advance(ProcessState, this.GetVisiblePageIndices());
-			this.NotifyNavigationChanged();
-			if (this.kycReference is not null && this.process is not null)
-				await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
-		}
-
-		/// <summary>
-		/// Returns from the summary to the step where the user chooses which optional details the finished identity shows.
-		/// </summary>
-		[RelayCommand]
-		private void EnterIdContentsFromSummary()
-		{
-			if (!this.IsInSummary || !this.HasIdContentsStep || this.KeepChoices.Count == 0)
-				return;
-
-			this.ScrollUp();
-			this.navigation = KycTransitions.EnterIdContents(this.navigation, this.currentPageIndex);
-			this.NotifyNavigationChanged();
-		}
-
 		private async Task ExecutePrevious()
 		{
 			if (this.process is null)
@@ -1331,11 +1371,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			for (int I = 0; I < this.Pages.Count; I++)
 			{
 				if (this.Pages[I].IsVisible(this.process.Values)) VisibleIndices.Add(I);
-			}
-			if (this.IsInSummary && this.HasIdContentsStep && this.KeepChoices.Count > 0)
-			{
-				this.EnterIdContentsFromSummary();
-				return;
 			}
 			KycProcessState ProcessState = this.BuildProcessState();
 			KycNavigationSnapshot PrevSnap = KycTransitions.Back(ProcessState, VisibleIndices);
@@ -1352,8 +1387,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 			if (PrevSnap.CurrentPageIndex == this.currentPageIndex)
 			{
-				// Already at first visible page -> exit
-				await base.GoBack();
+				// Already at the first visible page, so the form closes.
+				await this.ExitAsync();
 				return;
 			}
 			this.navigation = PrevSnap;
@@ -1370,7 +1405,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.IsInSummary));
 			this.OnPropertyChanged(nameof(this.IsInIdContents));
 			this.OnPropertyChanged(nameof(this.ShowForm));
-			this.OnPropertyChanged(nameof(this.ShowIdContents));
 			this.OnPropertyChanged(nameof(this.ShowStepProgress));
 			this.OnPropertyChanged(nameof(this.ShowSummary));
 			this.NotifyProgressUiChanged();
@@ -1382,7 +1416,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.DisplayedStepIndex));
 			this.OnPropertyChanged(nameof(this.DisplayedStepTotal));
 			this.OnPropertyChanged(nameof(this.ProgressStepText));
+			this.OnPropertyChanged(nameof(this.HeaderStepCount));
+			this.OnPropertyChanged(nameof(this.HeaderCaption));
 			this.OnPropertyChanged(nameof(this.NextButtonText));
+			this.OnPropertyChanged(nameof(this.ShowPinNote));
+			this.OnPropertyChanged(nameof(this.IsFirstStep));
+			this.OnPropertyChanged(nameof(this.HeaderBackDescription));
 		}
 
 		/// <summary>
@@ -1405,21 +1444,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				Fields = Fields.Concat(this.CurrentPageSections.SelectMany(Section => Section.VisibleFields));
 
 			return Fields;
-		}
-
-		private List<int> GetVisiblePageIndices()
-		{
-			List<int> VisibleIndices = new List<int>();
-			if (this.process is null)
-				return VisibleIndices;
-
-			for (int i = 0; i < this.Pages.Count; i++)
-			{
-				if (this.Pages[i].IsVisible(this.process.Values))
-					VisibleIndices.Add(i);
-			}
-
-			return VisibleIndices;
 		}
 
 		/// <summary>
@@ -1449,10 +1473,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			});
 		}
 
+		/// <summary>
+		/// Goes back one step: from a form page to the one before it, from the summary to the form, and from the first page out
+		/// of the form. An application that was sent can't be changed, so back leaves the page, usually for its status.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
 		public override async Task GoBack()
 		{
 			if (this.applicationSent)
+			{
+				await base.GoBack();
 				return;
+			}
 			if (this.editingFromSummary)
 			{
 				int FirstInvalid = await this.GetFirstInvalidVisiblePageIndexAsync();
@@ -1472,22 +1504,15 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			await this.ExecutePrevious();
 		}
 
-		[RelayCommand]
-		public async Task Exit()
+		/// <summary>
+		/// Saves where the user is and closes the form. Nothing is lost, so the user isn't asked first.
+		/// </summary>
+		private async Task ExitAsync()
 		{
 			if (this.kycReference is not null && this.process is not null)
 				await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
 
-			if (!this.IsInSummary)
-			{
-				if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.Kyc_Exit)]))
-					return;
-
-				await base.GoBack();
-				return;
-			}
-
-			await this.ReturnToApplicationsAsync();
+			await base.GoBack();
 		}
 
 		private async Task ReturnToApplicationsAsync()
@@ -1680,12 +1705,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return;
 				}
 
-				if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.AreYouSureYouWantToSendThisIdApplication)]))
-					return;
-
+				// The PIN is the only confirmation: its line says what is sent, as the summary does.
 				IAuthenticationService Auth = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
-				if (!await Auth.AuthenticateUserAsync(AuthenticationPurpose.SignApplication, true))
+				if (!await Auth.AuthenticateUserAsync(AuthenticationPurpose.SignApplication, true,
+					ServiceRef.Localizer[nameof(AppResources.KycSendPinDetails)]))
+				{
 					return;
+				}
 				if (this.attachments is null || this.mappedValues is null) return;
 				this.AddNfcReadoutAttachment();
 				KycApplicationContentSet SubmissionContent = this.contentPolicyService.BuildFirstApplicationContent(
@@ -1734,11 +1760,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.InvalidatedItems.Clear();
 					this.UnvalidatedItems.Clear();
 					this.ReviewIssues.Clear();
+					this.NeedsChangesMessage = null;
 					this.UnvalidatedSummaryText = string.Empty;
 					this.OnPropertyChanged(nameof(this.HasReviewIssues));
 					this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
 					this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
 					this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
+					this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
+					this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
 					this.RemovePendingAndResubmitCommand?.NotifyCanExecuteChanged();
 					foreach (LegalIdentityAttachment LocalAttachment in this.attachments)
 					{
@@ -1750,14 +1779,27 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					}
 					this.applicationId = Added.Id;
 					this.ApplicationSentPublic = true;
-					this.NrReviews = ServiceRef.TagProfile.NrReviews;
-					await this.LoadApplicationAttributes();
-					await this.LoadFeaturedPeerReviewers();
 					int AnchorAfterApply = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
 					this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterApply, CurrentPageIndex = AnchorAfterApply >= 0 ? AnchorAfterApply : this.navigation.CurrentPageIndex };
 					this.NotifyNavigationChanged();
+					await this.OpenStatusAfterSendAsync();
 				}
 			})) return;
+		}
+
+		/// <summary>
+		/// Shows the status of the application that was just sent, where the user follows it, asks people to confirm their
+		/// details, and can withdraw it. The form and the pages before it are left, so back from the status leads home.
+		/// </summary>
+		private async Task OpenStatusAfterSendAsync()
+		{
+			if (this.kycReference is null)
+				return;
+
+			KycProcessNavigationArgs Args = new KycProcessNavigationArgs(this.kycReference);
+
+			await ServiceRef.NavigationService.PopToRootAsync();
+			await ServiceRef.NavigationService.GoToAsync(nameof(KycApplicationStatusPage), Args);
 		}
 
 		private async Task<(bool CanSubmit, bool GenerateNewKeys)> ResolveSubmissionKeyGenerationAsync(bool PreviewMode)
@@ -1890,45 +1932,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
-		private async Task LoadApplicationAttributes()
-		{
-			try
-			{
-				IdApplicationAttributesEventArgs AttributesEventArgs = await ServiceRef.XmppService.GetIdApplicationAttributes();
-
-				// TODO: Analyze the following properties to determine what properties and
-				//       attachments can be used on the Broker for automatic processing
-				// 
-				// AttributesEventArgs.AuthenticatorServices;
-				// AttributesEventArgs.PeerReviewServices;
-
-				MainThread.BeginInvokeOnMainThread(() =>
-				{
-					this.PeerReview = AttributesEventArgs.PeerReview;
-					this.NrReviewers = AttributesEventArgs.NrReviewers;
-				});
-			}
-			catch (Exception Ex) { ServiceRef.LogService.LogException(Ex); }
-		}
-
-		private async Task LoadFeaturedPeerReviewers()
-		{
-			await ServiceRef.NetworkService.TryRequest(async () =>
-			{
-				this.peerReviewServices = await ServiceRef.XmppService.GetServiceProvidersForPeerReviewAsync();
-				MainThread.BeginInvokeOnMainThread(() =>
-				{
-					this.HasFeaturedPeerReviewers = (this.peerReviewServices?.Length ?? 0) > 0;
-				});
-			});
-		}
-
 		private async Task XmppService_IdentityApplicationChanged(object? sender, LegalIdentityEventArgs E)
 		{
 			await MainThread.InvokeOnMainThreadAsync(async () =>
 			{
 				this.ApplicationSentPublic = ServiceRef.TagProfile.IdentityApplication is not null;
-				this.NrReviews = ServiceRef.TagProfile.NrReviews;
 				if (this.kycReference is not null && this.kycReference.MatchesIdentityId(E.Identity.Id))
 				{
 					KycReference? UpdatedReference = await this.kycService.FindReferenceByIdentityIdAsync(E.Identity.Id);
@@ -1991,71 +1999,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						await ServiceRef.UiService.DisplayAlert(AlertTitle, AlertMessage);
 					}
 				}
-				if (this.ApplicationSentPublic && this.peerReviewServices is null)
-					await this.LoadFeaturedPeerReviewers();
-
 				this.UpdateReviewIndicators();
 			});
-		}
-
-		[RelayCommand(CanExecute = nameof(ApplicationSentPublic))]
-		private async Task ScanQrCode()
-		{
-			Models.IdentityReference? Scan = await Services.UI.QR.QrCode.GetQrService().ScanIdentityAsync(nameof(AppResources.QrPageTitleScanPeerId));
-			if (Scan is null) return;
-			await this.SendPeerReviewRequest(Scan.Identifier);
-		}
-
-		private async Task SendPeerReviewRequest(string? reviewerId)
-		{
-			LegalIdentity? ToReview = ServiceRef.TagProfile.IdentityApplication;
-			if (ToReview is null || string.IsNullOrEmpty(reviewerId)) return;
-			try
-			{
-				await ServiceRef.XmppService.PetitionPeerReviewId(reviewerId, ToReview, Guid.NewGuid().ToString(), ServiceRef.Localizer[nameof(AppResources.CouldYouPleaseReviewMyIdentityInformation)]);
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.PetitionSent)], ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentToYourPeer)]);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-			}
-		}
-
-		[RelayCommand(CanExecute = nameof(CanRequestFeaturedPeerReviewer))]
-		private async Task RequestReview()
-		{
-			if (this.peerReviewServices is null)
-				await this.LoadFeaturedPeerReviewers();
-			if ((this.peerReviewServices?.Length ?? 0) > 0)
-			{
-				ServiceProviderWithLegalId[] LocalPeerReview = this.peerReviewServices ?? Array.Empty<ServiceProviderWithLegalId>();
-				List<ServiceProviderWithLegalId> List = [.. LocalPeerReview, new RequestFromPeer()];
-				ServiceProvidersNavigationArgs NavigationArgs = new(List.ToArray(), ServiceRef.Localizer[nameof(AppResources.RequestReview)], ServiceRef.Localizer[nameof(AppResources.SelectServiceProviderPeerReview)]);
-				await ServiceRef.NavigationService.GoToAsync(nameof(ServiceProvidersPage), NavigationArgs, BackMethod.Pop);
-				if (NavigationArgs.ServiceProvider is not null)
-				{
-					IServiceProvider? ServiceProvider = await NavigationArgs.ServiceProvider.Task;
-					if (ServiceProvider is ServiceProviderWithLegalId SPWL && !string.IsNullOrEmpty(SPWL.LegalId))
-					{
-						if (!SPWL.External)
-						{
-							if (!await ServiceRef.NetworkService.TryRequest(async () => await ServiceRef.XmppService.SelectPeerReviewService(ServiceProvider.Id, ServiceProvider.Type)))
-								return;
-						}
-						await this.SendPeerReviewRequest(SPWL.LegalId);
-						return;
-					}
-					else if (ServiceProvider is null) return;
-				}
-			}
-			await this.ScanQrCode();
-		}
-
-		[RelayCommand(CanExecute = nameof(ApplicationSentPublic))]
-		private async Task RevokeApplication()
-		{
-			await this.RevokeCurrentApplicationAsync(true);
 		}
 
 		private Task BuildMappedValuesAsync()
@@ -2106,6 +2051,46 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.HasCompanyAddress = this.CompanyAddressSummary.Count > 0;
 			this.HasCompanyRepresentative = this.CompanyRepresentativeSummary.Count > 0;
 			this.KeepChoices = new ObservableCollection<KycKeepChoiceItem>(this.BuildKeepChoices(model));
+			this.AlwaysKeptText = this.BuildAlwaysKeptText(model);
+			this.UpdateReviewIndicators();
+		}
+
+		/// <summary>
+		/// Lists the details every finished identity holds, which the user can't leave out: the retained details and photos
+		/// of the content policy that the summary shows.
+		/// </summary>
+		/// <remarks>
+		/// Only preview applications have a final identity built from retained details, so none are listed in direct mode.
+		/// </remarks>
+		/// <param name="Model">The summary model holding the displayed details.</param>
+		/// <returns>The names of the details, separated by commas, or an empty string.</returns>
+		private string BuildAlwaysKeptText(KycSummaryModel Model)
+		{
+			if (this.process is null || this.process.ApplicationPolicy.Mode != KycApplicationMode.Preview)
+				return string.Empty;
+
+			List<string> Names = new List<string>();
+			KycContentPolicy Policy = this.process.ApplicationPolicy.Content;
+
+			foreach (string Mapping in KycKeepChoices.GetAlwaysKeptMappings(this.process))
+			{
+				DisplayQuad? Detail = Model.Sections
+					.Where(Section => !string.Equals(Section.Id, KycSummary.Attachments, StringComparison.OrdinalIgnoreCase))
+					.SelectMany(Section => Section.Items)
+					.FirstOrDefault(Item => string.Equals(Item.Mapping, Mapping, StringComparison.OrdinalIgnoreCase));
+				if (Detail is not null && !Names.Contains(Detail.Label, StringComparer.OrdinalIgnoreCase))
+					Names.Add(Detail.Label);
+			}
+
+			foreach (DisplayQuad Photo in Model.Get(KycSummary.Attachments)?.Items ?? Array.Empty<DisplayQuad>())
+			{
+				bool Kept = Policy.KeepAttachmentNames.Contains(Photo.Label, StringComparer.OrdinalIgnoreCase) ||
+					(Photo.Mapping is not null && Policy.KeepAttachmentTags.Contains(Photo.Mapping, StringComparer.OrdinalIgnoreCase));
+				if (Kept && !Names.Contains(Photo.Value, StringComparer.OrdinalIgnoreCase))
+					Names.Add(Photo.Value);
+			}
+
+			return string.Join(", ", Names);
 		}
 
 		/// <summary>
@@ -2132,7 +2117,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					continue;
 
 				bool IsKept = KycKeepChoices.IsKept(this.process, Group.PropertyKeys[0]);
-				Result.Add(new KycKeepChoiceItem(Detail.Label, Detail.Value, Group.PropertyKeys, IsKept, this.OnKeepChoiceChanged));
+				Result.Add(new KycKeepChoiceItem(Group.Id, Detail.Label, Detail.Value, Group.PropertyKeys, IsKept, this.OnKeepChoiceChanged));
 			}
 
 			return Result;
@@ -2144,7 +2129,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 
 			KycKeepChoices.SetKept(this.process, Item.PropertyKeys, Item.IsKept);
-			this.OnPropertyChanged(nameof(this.KeptDetailsText));
 			_ = this.PersistKeepChoicesAsync();
 		}
 
@@ -2338,73 +2322,32 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			return cleared;
 		}
 
-		private async Task<bool> RevokeCurrentApplicationAsync(bool requireConfirmation)
+		/// <summary>
+		/// Withdraws the application that was sent, so the summary can be changed and sent again.
+		/// </summary>
+		/// <param name="RequireConfirmation">If the user is asked to confirm before the PIN, or has confirmed already.</param>
+		/// <returns>If the application was withdrawn, or there was none to withdraw.</returns>
+		private async Task<bool> RevokeCurrentApplicationAsync(bool RequireConfirmation)
 		{
-			LegalIdentity? Application = ServiceRef.TagProfile.IdentityApplication;
-			if (Application is null)
-			{
-				this.ApplicationSentPublic = false;
-				this.applicationSent = false;
-				this.peerReviewServices = null;
-				this.HasFeaturedPeerReviewers = false;
-				if (this.kycReference is not null)
-					await this.kycService.ClearSubmissionAsync(this.kycReference);
-				return true;
-			}
+			LegalIdentity? Application = KycApplicationWithdrawal.SentApplicationOf(this.kycReference);
+			bool HadApplication = Application is not null;
 
-			if (requireConfirmation && !await AreYouSure(ServiceRef.Localizer[nameof(AppResources.AreYouSureYouWantToRevokeTheCurrentIdApplication)]))
+			if (!await KycApplicationWithdrawal.WithdrawAsync(this.kycReference, Application, RequireConfirmation))
 				return false;
 
-			IAuthenticationService Auth = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
-			if (!await Auth.AuthenticateUserAsync(AuthenticationPurpose.RevokeApplication, true))
-				return false;
+			this.ApplicationSentPublic = false;
+			this.applicationSent = false;
 
-			try
+			if (HadApplication)
 			{
-				await this.ObsoleteOrAbandonApplicationAsync(Application.Id);
-				await ServiceRef.TagProfile.SetIdentityApplication(null, true);
-				this.ApplicationSentPublic = false;
-				this.applicationSent = false;
-				this.peerReviewServices = null;
-				this.HasFeaturedPeerReviewers = false;
-				if (this.kycReference is not null)
-					await this.kycService.ClearSubmissionAsync(this.kycReference);
 				await this.BuildMappedValuesAsync();
 				int AnchorAfterRevoke = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
 				this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterRevoke, CurrentPageIndex = AnchorAfterRevoke >= 0 ? AnchorAfterRevoke : this.navigation.CurrentPageIndex };
 				this.SetEditingFromSummary(false);
 				this.NotifyNavigationChanged();
-				return true;
 			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-				return false;
-			}
-		}
 
-		/// <summary>
-		/// Obsoletes a cancelled application on the server. If the server cannot do it now, for example when offline, the
-		/// application is remembered as abandoned instead, so cancelling never fails for the user: an abandoned application is
-		/// never adopted, and is obsoleted once the server can be reached.
-		/// </summary>
-		/// <param name="IdentityId">The identity identifier of the application.</param>
-		private async Task ObsoleteOrAbandonApplicationAsync(string IdentityId)
-		{
-			try
-			{
-				await ServiceRef.XmppService.ObsoleteLegalIdentity(IdentityId);
-			}
-			catch (Waher.Networking.XMPP.StanzaErrors.ItemNotFoundException)
-			{
-				// Already gone on the server.
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.CancelApplication"));
-				await this.kycService.AddAbandonedApplicationIdentityIdAsync(IdentityId);
-			}
+			return true;
 		}
 
 		private bool ClearFields(IEnumerable<ObservableKycField> fields, HashSet<string> mappingKeys)
@@ -2435,6 +2378,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.InvalidatedItems.Clear();
 				this.UnvalidatedItems.Clear();
 				this.ReviewIssues.Clear();
+				this.NeedsChangesMessage = null;
 			}
 			else
 			{
@@ -2449,42 +2393,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.UnvalidatedSummaryText = ServiceRef.Localizer["KycUnvalidatedWarningDescription", false, claimCount, photoCount];
 				}
 
-				this.InvalidatedItems.Clear();
-				this.ReviewIssues.Clear();
-				foreach (ApplicationReviewClaimDetail detail in review.InvalidClaimDetails ?? Array.Empty<ApplicationReviewClaimDetail>())
-				{
-					if (detail is null)
-						continue;
-					string label = this.ResolveDisplayLabel(detail.Claim, detail.DisplayName);
-					string reason = string.IsNullOrWhiteSpace(detail.Reason) ? string.Empty : $" — {detail.Reason}";
-					this.InvalidatedItems.Add($"{label}{reason}");
-					this.AddReviewIssue(label, detail.Reason, detail.Claim);
-				}
-				foreach (ApplicationReviewPhotoDetail Detail in review.InvalidPhotoDetails ?? Array.Empty<ApplicationReviewPhotoDetail>())
-				{
-					if (Detail is null)
-						continue;
-					string Label = this.ResolveDisplayLabel(null, Detail.DisplayName);
-					string Reason = string.IsNullOrWhiteSpace(Detail.Reason) ? string.Empty : $" — {Detail.Reason}";
-					this.InvalidatedItems.Add($"{Label}{Reason}");
-					string PhotoMapping = ResolvePhotoMappingKey(Detail.FileName, Detail.DisplayName);
-					this.AddReviewIssue(this.ResolveDisplayLabel(PhotoMapping, Label), Detail.Reason, PhotoMapping);
-				}
-				foreach (string Claim in review.InvalidClaims ?? Array.Empty<string>())
-				{
-					if (string.IsNullOrWhiteSpace(Claim) || this.HasReviewIssueFor(Claim.Trim()))
-						continue;
-					this.AddReviewIssue(this.ResolveDisplayLabel(Claim.Trim(), Claim.Trim()), null, Claim.Trim());
-				}
-				foreach (string Photo in review.InvalidPhotos ?? Array.Empty<string>())
-				{
-					if (string.IsNullOrWhiteSpace(Photo))
-						continue;
-					string PhotoMapping = ResolvePhotoMappingKey(Photo, Photo);
-					if (this.HasReviewIssueFor(PhotoMapping))
-						continue;
-					this.AddReviewIssue(this.ResolveDisplayLabel(PhotoMapping, Photo.Trim()), null, PhotoMapping);
-				}
+				this.ApplyNeedsChanges(review);
 
 				this.UnvalidatedItems.Clear();
 				foreach (string claim in review.UnvalidatedClaims ?? Array.Empty<string>())
@@ -2507,42 +2416,59 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
 			this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
 			this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
+			this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
+			this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
+			this.OnPropertyChanged(nameof(this.NextButtonText));
 			this.RemovePendingAndResubmitCommand?.NotifyCanExecuteChanged();
 		}
 
 		/// <summary>
-		/// Adds a detail to fix to the rejection card. The issue opens its field when the field can still be edited.
+		/// Lists what the reviewer asked the user to change: one item per detail or photo, or the reviewer's message on its own
+		/// when the review names no detail.
 		/// </summary>
-		/// <param name="Label">The display label of the affected detail.</param>
-		/// <param name="Reason">The reviewer's reason, if any.</param>
-		/// <param name="Mapping">The mapping of the affected field, if known.</param>
-		private void AddReviewIssue(string Label, string? Reason, string? Mapping)
+		/// <param name="Review">The review.</param>
+		private void ApplyNeedsChanges(ApplicationReview Review)
 		{
-			string? MappingKey = string.IsNullOrWhiteSpace(Mapping) ? null : Mapping.Trim();
-			bool CanOpen = MappingKey is not null && this.process?.IsMappingEditable(MappingKey) == true;
-			string Title = string.IsNullOrWhiteSpace(Label) ? MappingKey ?? string.Empty : Label.Trim();
-			this.ReviewIssues.Add(new KycReviewIssueItem(Title, Reason?.Trim() ?? string.Empty, MappingKey, CanOpen));
-		}
+			KycNeedsChangesList List = KycNeedsChanges.Build(
+				Review,
+				this.FindDetailLabel,
+				Mapping => this.process?.IsMappingEditable(Mapping) == true,
+				Reason => ServiceRef.Localizer[nameof(AppResources.KycQuotedReason), false, Reason]);
 
-		private bool HasReviewIssueFor(string Mapping)
-		{
-			return this.ReviewIssues.Any(Issue => string.Equals(Issue.Mapping, Mapping, StringComparison.OrdinalIgnoreCase));
+			this.InvalidatedItems.Clear();
+			this.ReviewIssues.Clear();
+			foreach (KycReviewIssueItem Item in List.Items)
+			{
+				this.InvalidatedItems.Add(Item.Title);
+				this.ReviewIssues.Add(Item);
+			}
+
+			this.NeedsChangesMessage = List.ShowsMessageOnly ? List.Message : null;
 		}
 
 		/// <summary>
-		/// Resolves the attachment mapping of a reviewed photo, which is its file name without extension.
+		/// Finds the name the summary or the form uses for a detail.
 		/// </summary>
-		/// <param name="FileName">The file name reported by the reviewer.</param>
-		/// <param name="DisplayName">The display name reported by the reviewer, used when no file name is given.</param>
-		/// <returns>The mapping key, or an empty string if none can be resolved.</returns>
-		private static string ResolvePhotoMappingKey(string? FileName, string? DisplayName)
+		/// <param name="Mapping">The detail's mapping, such as <c>ADDR</c>, <c>BDATE</c> or a photo's tag.</param>
+		/// <returns>The name, or null when neither the summary nor the form has the detail.</returns>
+		private string? FindDetailLabel(string Mapping)
 		{
-			string Candidate = !string.IsNullOrWhiteSpace(FileName) ? FileName.Trim() : DisplayName?.Trim() ?? string.Empty;
-			if (string.IsNullOrWhiteSpace(Candidate))
-				return string.Empty;
+			string? FromSummary = this.FindLabelByMapping(Mapping);
+			if (!string.IsNullOrWhiteSpace(FromSummary))
+				return FromSummary;
 
-			string? BaseName = Path.GetFileNameWithoutExtension(Candidate);
-			return string.IsNullOrWhiteSpace(BaseName) ? Candidate : BaseName.Trim();
+			if (this.process is null)
+				return null;
+
+			foreach (KycPage Page in this.process.Pages)
+			{
+				IEnumerable<ObservableKycField> Fields = Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields));
+				ObservableKycField? Field = Fields.FirstOrDefault(Candidate => FieldMatches(Candidate, Mapping));
+				if (Field?.Label?.Text is string Label && !string.IsNullOrWhiteSpace(Label))
+					return Label;
+			}
+
+			return null;
 		}
 
 		private string ResolveDisplayLabel(string? MappingKey, string? Fallback)

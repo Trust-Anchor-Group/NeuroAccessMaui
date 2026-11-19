@@ -1994,7 +1994,7 @@ Only continue if you trust where it came from.</value>
     <value>Revoke Application</value>
   </data>
   <data name="SendApplication" xml:space="preserve">
-    <value>Send Application</value>
+    <value>Send application</value>
   </data>
   <data name="ViewIdApplication" xml:space="preserve">
     <value>View ID Application</value>
@@ -7936,5 +7936,173 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="SignInCodeUnreadable" xml:space="preserve">
     <value>This sign-in code can't be read. Scan it again from the website.</value>
+  </data>
+  <data name="KycCheckAndSendTitle" xml:space="preserve">
+    <value>Check and send</value>
+  </data>
+  <data name="KycWhatYouSentTitle" xml:space="preserve">
+    <value>What you sent</value>
+  </data>
+  <data name="KycSentReadOnly" xml:space="preserve">
+    <value>Your application is being checked, so it can't be changed now.</value>
+  </data>
+  <data name="KycSendAgain" xml:space="preserve">
+    <value>Send again</value>
+  </data>
+  <data name="KycSendPinDetails" xml:space="preserve">
+    <value>Send your application for a Personal ID to be checked.</value>
+  </data>
+  <data name="KycSendPrivacyNote" xml:space="preserve">
+    <value>Your details go to your ID provider to be checked. Anyone you later show your ID to sees all the details it holds.</value>
+  </data>
+  <data name="KycVerifiedFromChip" xml:space="preserve">
+    <value>Read from your document's chip. These details are verified, so they can't be changed here.</value>
+  </data>
+  <data name="KycShowsTitle" xml:space="preserve">
+    <value>What your ID shows</value>
+  </data>
+  <data name="KycShowsDescription" xml:space="preserve">
+    <value>Your ID provider decides which details every ID must have, and which you can leave off. Some services and contracts need a detail you leave off, and adding it later means applying for a new ID.</value>
+  </data>
+  <data name="KycShowsAlwaysHint" xml:space="preserve">
+    <value>Your ID provider needs these</value>
+  </data>
+  <data name="KycShowsAlways" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="KycNeedsChangesSummary" xml:space="preserve">
+    <value>Change these details, then send your application again. Everything else is kept.</value>
+  </data>
+  <data name="KycQuotedReason" xml:space="preserve">
+    <value>“{0}”</value>
+  </data>
+  <data name="KycYourApplication" xml:space="preserve">
+    <value>Your application</value>
+  </data>
+  <data name="KycStatusCheckingBody" xml:space="preserve">
+    <value>You can use the rest of the app while you wait.</value>
+  </data>
+  <data name="KycFixOneThingTitle" xml:space="preserve">
+    <value>Fix 1 thing and send it again</value>
+  </data>
+  <data name="KycFixThingsTitle" xml:space="preserve">
+    <value>Fix {0} things and send it again</value>
+  </data>
+  <data name="KycNeedsChangesBody" xml:space="preserve">
+    <value>Your ID provider checked your application and needs a few changes. Everything else is kept.</value>
+  </data>
+  <data name="KycTakeNewPhoto" xml:space="preserve">
+    <value>Take a new photo</value>
+  </data>
+  <data name="KycChangeDetail" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="KycFixAndSend" xml:space="preserve">
+    <value>Check and send again</value>
+  </data>
+  <data name="KycSeeWhatYouSent" xml:space="preserve">
+    <value>See what you sent</value>
+  </data>
+  <data name="KycStatusApprovedTitle" xml:space="preserve">
+    <value>Your Personal ID is ready</value>
+  </data>
+  <data name="KycStatusApprovedBody" xml:space="preserve">
+    <value>It has taken over from your basic ID.</value>
+  </data>
+  <data name="KycStatusReplacedTitle" xml:space="preserve">
+    <value>This application is closed</value>
+  </data>
+  <data name="KycStatusReplacedBody" xml:space="preserve">
+    <value>It was withdrawn, or replaced by a newer one.</value>
+  </data>
+  <data name="KycTimelineSent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="KycTimelineReady" xml:space="preserve">
+    <value>Your ID is ready</value>
+  </data>
+  <data name="KycTimelineReadyBody" xml:space="preserve">
+    <value>We'll tell you.</value>
+  </data>
+  <data name="KycTimelineDone" xml:space="preserve">
+    <value>done</value>
+  </data>
+  <data name="KycTimelineNow" xml:space="preserve">
+    <value>now</value>
+  </data>
+  <data name="KycTimelineLater" xml:space="preserve">
+    <value>later</value>
+  </data>
+  <data name="KycPeersTitle" xml:space="preserve">
+    <value>People who confirm you</value>
+  </data>
+  <data name="KycPeersCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="KycPeersDescription" xml:space="preserve">
+    <value>Your ID provider asks for {0} people who know you and have a digital ID to confirm your details.</value>
+  </data>
+  <data name="KycPeersDescriptionOne" xml:space="preserve">
+    <value>Your ID provider asks for 1 person who knows you and has a digital ID to confirm your details.</value>
+  </data>
+  <data name="KycAskContact" xml:space="preserve">
+    <value>Ask someone in your contacts</value>
+  </data>
+  <data name="KycScanPeerCode" xml:space="preserve">
+    <value>Scan their ID code</value>
+  </data>
+  <data name="KycSuggestedReviewers" xml:space="preserve">
+    <value>Nobody to ask? See who your ID provider suggests</value>
+  </data>
+  <data name="KycSuggestedReviewersTitle" xml:space="preserve">
+    <value>Who can confirm you</value>
+  </data>
+  <data name="KycPickPeer" xml:space="preserve">
+    <value>Who should confirm your details? Only contacts with a digital ID are listed.</value>
+  </data>
+  <data name="KycAskPeerPinDetails" xml:space="preserve">
+    <value>Ask {0} to confirm your details.</value>
+  </data>
+  <data name="KycAskPeerPinDetailsUnnamed" xml:space="preserve">
+    <value>Ask this person to confirm your details.</value>
+  </data>
+  <data name="KycAskPeerSent" xml:space="preserve">
+    <value>{0} was asked to confirm your details.</value>
+  </data>
+  <data name="KycAskPeerSentUnnamed" xml:space="preserve">
+    <value>The request to confirm your details was sent.</value>
+  </data>
+  <data name="KycWithdraw" xml:space="preserve">
+    <value>Withdraw the application</value>
+  </data>
+  <data name="KycWithdrawConfirm" xml:space="preserve">
+    <value>Withdraw your application? Your ID provider stops checking it, and you can apply again later.</value>
+  </data>
+  <data name="KycWithdrawPinDetails" xml:space="preserve">
+    <value>Withdraw your application for a Personal ID.</value>
+  </data>
+  <data name="KycStatusErrorTitle" xml:space="preserve">
+    <value>The status can't be shown right now</value>
+  </data>
+  <data name="KycStatusErrorBody" xml:space="preserve">
+    <value>Check your connection and try again.</value>
+  </data>
+  <data name="KycChangeDetailOf" xml:space="preserve">
+    <value>Change {0}</value>
+  </data>
+  <data name="KycTakeNewPhotoOf" xml:space="preserve">
+    <value>Take a new photo for {0}</value>
+  </data>
+  <data name="KycTimelineFinishingBody" xml:space="preserve">
+    <value>Your ID is being made. This takes a minute.</value>
+  </data>
+  <data name="KycOrganizationTitle" xml:space="preserve">
+    <value>Organization</value>
+  </data>
+  <data name="KycOrganizationAddressTitle" xml:space="preserve">
+    <value>Organization address</value>
+  </data>
+  <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
+    <value>Organization representative</value>
   </data>
 </root>

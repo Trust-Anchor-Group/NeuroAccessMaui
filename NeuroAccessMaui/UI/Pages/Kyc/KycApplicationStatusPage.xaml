@@ -1,189 +1,351 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Kyc.KycApplicationStatusPage"
+					  x:DataType="viewmodel:KycApplicationStatusViewModel"
 					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc"
-					  x:DataType="viewmodel:KycApplicationStatusViewModel"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenKycStatus}"
 					  ui:SafeArea.Mode="TopAndBottom">
-	<controls:IdentityFlowShell Title="{l:Localize IdentityApplication}"
-								ShowLeadingAction="True"
-								LeadingActionCommand="{Binding GoBackCommand}"
-								LeadingActionDescription="{l:Localize Close}"
-								ShowStickyFooter="True">
-		<controls:IdentityFlowShell.BodyContent>
-			<ScrollView>
-				<VerticalStackLayout Padding="16,8,16,24"
-									 Spacing="16">
-					<controls:StatusVisual x:Name="StatusBadge"
-										   Kind="{Binding VisualKind}"
-										   HeightRequest="140"
-										   HorizontalOptions="Fill"
-										   AccentColor="{DynamicResource ContentAccessWL}"
-										   OnAccentColor="{DynamicResource ContentPrimaryInverted}"
-										   WarningColor="{DynamicResource TnPWarningContentWL}" />
 
-					<VerticalStackLayout Spacing="12">
-						<!-- Current stage -->
-						<Border Style="{DynamicResource IdentityFlowStateChipBorder}">
-							<Border.Triggers>
-								<DataTrigger TargetType="Border"
-											 Binding="{Binding IsFinalizing}"
-											 Value="True">
-									<Setter Property="BackgroundColor"
-											Value="{DynamicResource TnPWarningbgWL}" />
-								</DataTrigger>
-								<DataTrigger TargetType="Border"
-											 Binding="{Binding IsApproved}"
-											 Value="True">
-									<Setter Property="BackgroundColor"
-											Value="{DynamicResource TnPSuccessbgWL}" />
-								</DataTrigger>
-								<DataTrigger TargetType="Border"
-											 Binding="{Binding IsRejected}"
-											 Value="True">
-									<Setter Property="BackgroundColor"
-											Value="{DynamicResource TnPDangerbgWL}" />
-								</DataTrigger>
-							</Border.Triggers>
-							<Label Text="{Binding StageText}"
-								   Style="{DynamicResource IdentityFlowStateChipLabel}">
-								<Label.Triggers>
-									<DataTrigger TargetType="Label"
-												 Binding="{Binding IsFinalizing}"
-												 Value="True">
-										<Setter Property="TextColor"
-												Value="{DynamicResource TnPWarningContentWL}" />
-									</DataTrigger>
-									<DataTrigger TargetType="Label"
-												 Binding="{Binding IsApproved}"
-												 Value="True">
-										<Setter Property="TextColor"
-												Value="{DynamicResource TnPSuccessContentWL}" />
-									</DataTrigger>
-									<DataTrigger TargetType="Label"
-												 Binding="{Binding IsRejected}"
-												 Value="True">
-										<Setter Property="TextColor"
-												Value="{DynamicResource TnPDangerContentWL}" />
-									</DataTrigger>
-								</Label.Triggers>
-							</Label>
-						</Border>
+	<base:BaseContentPage.Resources>
+		<ResourceDictionary>
+			<!-- The name of a detail or a step -->
+			<Style x:Key="StatusRowTitle"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="HaasGroteskMedium" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeLg}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
 
-						<Label Text="{Binding TitleText}"
-							   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusTitle}"
-							   Style="{DynamicResource IdentityFlowTitleLabel}" />
-						<Label Text="{Binding DescriptionText}"
-							   Style="{DynamicResource IdentityFlowBodySecondaryLabel}" />
-					</VerticalStackLayout>
+			<!-- A short line under the name of a detail or a step -->
+			<Style x:Key="StatusRowSubtitle"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeSm}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentSecondaryWL}" />
+			</Style>
 
-					<!-- How the application was verified, and when it last changed -->
-					<Border Style="{DynamicResource IdentityFlowCard}"
-							IsVisible="{Binding ShowStatusDetails}">
-						<Grid ColumnDefinitions="*,*"
-							  ColumnSpacing="12">
-							<VerticalStackLayout Spacing="2"
-												 IsVisible="{Binding HasMethod}">
-								<Label Text="{l:Localize KycApplicationStatusMethodLabel}"
-									   Style="{DynamicResource IdentityFlowKeyLabel}" />
-								<Label Text="{Binding MethodText}"
-									   Style="{DynamicResource IdentityFlowValueLabel}" />
-							</VerticalStackLayout>
-							<VerticalStackLayout Grid.Column="1"
-												 Spacing="2"
-												 IsVisible="{Binding HasLastUpdated}">
-								<Label Text="{l:Localize Updated}"
-									   Style="{DynamicResource IdentityFlowKeyLabel}" />
-								<Label Text="{Binding LastUpdatedText}"
-									   Style="{DynamicResource IdentityFlowValueLabel}" />
-							</VerticalStackLayout>
-						</Grid>
-					</Border>
+			<!-- A heading of a part of the page -->
+			<Style x:Key="StatusSectionHeading"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="SpaceGroteskSemiBold" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeXl}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+				<Setter Property="SemanticProperties.HeadingLevel"
+						Value="Level2" />
+			</Style>
+		</ResourceDictionary>
+	</base:BaseContentPage.Resources>
 
-					<!-- Timeline of a pending application -->
-					<Border Style="{DynamicResource IdentityFlowCard}"
-							IsVisible="{Binding ShowTimeline}">
-						<VerticalStackLayout Spacing="14"
-											 BindableLayout.ItemsSource="{Binding StatusRows}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="viewmodel:KycApplicationStatusRow">
-									<Grid ColumnDefinitions="Auto,*"
-										  ColumnSpacing="12">
-										<Border WidthRequest="14"
-												HeightRequest="14"
-												Margin="0,5,0,0"
-												VerticalOptions="Start"
-												BackgroundColor="{DynamicResource TnPNeutralv300bgWL}"
-												Stroke="Transparent"
-												StrokeShape="RoundRectangle 7">
-											<Border.Triggers>
-												<DataTrigger TargetType="Border"
-															 Binding="{Binding IsComplete}"
-															 Value="True">
-													<Setter Property="BackgroundColor"
-															Value="{DynamicResource TnPSuccessContentWL}" />
-												</DataTrigger>
-												<DataTrigger TargetType="Border"
-															 Binding="{Binding IsCurrent}"
-															 Value="True">
-													<Setter Property="BackgroundColor"
-															Value="{DynamicResource TnPInfoContentWL}" />
-												</DataTrigger>
-											</Border.Triggers>
-										</Border>
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-										<VerticalStackLayout Grid.Column="1"
-															 Spacing="3">
-											<Label Text="{Binding Title}"
-												   Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-												   FontSize="{StaticResource FontSizeLg}" />
-											<Label Text="{Binding Description}"
-												   Style="{DynamicResource IdentityFlowCaptionLabel}" />
-										</VerticalStackLayout>
-									</Grid>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-					</Border>
+		<!-- Close -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonKycStatusApplications}"
+						BackCommand="{Binding GoBackCommand}"
+						BackDescription="{l:Localize Close}"
+						BackIcon="{x:Static kit:KitIcons.Close}" />
 
-					<!-- Supporting details for the current state -->
-					<Border Style="{DynamicResource IdentityFlowCard}">
-						<VerticalStackLayout Spacing="8">
-							<Label Text="{l:Localize CurrentApplication}"
-								   Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-								   FontSize="{StaticResource FontSizeLg}" />
-							<Label Text="{Binding DetailText}"
-								   Style="{DynamicResource IdentityFlowBodyLabel}" />
-						</VerticalStackLayout>
-					</Border>
+		<!-- Reading the status -->
+		<ActivityIndicator Grid.Row="1"
+						   VerticalOptions="Center"
+						   HorizontalOptions="Center"
+						   IsVisible="{Binding IsLoading}"
+						   AutomationId="{x:Static automation:AutomationIds.ControlKycStatusLoading}"
+						   IsRunning="{Binding IsLoading}"
+						   Color="{DynamicResource ButtonAccessPrimarybgWL}" />
+
+		<ScrollView Grid.Row="1"
+					IsVisible="{Binding ShowContent}">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16">
+
+				<!-- Where the application is, in words and with a chip -->
+				<VerticalStackLayout Padding="4,0"
+									 Spacing="8"
+									 AutomationId="{Binding StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlKycStatusState}}}">
+					<Label FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeLg}"
+						   Text="{l:Localize KycYourApplication}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+					<kit:StatusChip HorizontalOptions="Start"
+									IsVisible="{Binding ShowChip}"
+									Text="{Binding ChipText}"
+									Tint="{Binding ChipTint}" />
+					<Label FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize5xl}"
+						   LineBreakMode="WordWrap"
+						   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusTitle}"
+						   Text="{Binding TitleText}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   SemanticProperties.HeadingLevel="Level1" />
+					<Label Style="{StaticResource KitQuietLabel}"
+						   Text="{Binding DescriptionText}" />
+					<!-- The status could not be read -->
+					<controls:TextButton HorizontalOptions="Start"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding IsError}"
+										 Command="{Binding TryAgainCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusRetry}"
+										 LabelData="{l:Localize TryAgain}" />
 				</VerticalStackLayout>
-			</ScrollView>
-		</controls:IdentityFlowShell.BodyContent>
 
-		<controls:IdentityFlowShell.StickyFooterContent>
-			<VerticalStackLayout Spacing="8">
-				<controls:TextButton Style="{DynamicResource FilledTextButton}"
-									 LabelData="{Binding PrimaryActionText}"
-									 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusOpen}"
-									 Command="{Binding PrimaryActionCommand}" />
-				<Grid ColumnDefinitions="*,*"
-					  ColumnSpacing="{DynamicResource SmallSpacing}">
-					<controls:TextButton Style="{DynamicResource OutlinedTextButton}"
-										 LabelData="{l:Localize KycApplicationStatusRefresh}"
-										 Command="{Binding RefreshCommand}" />
-					<controls:TextButton Grid.Column="1"
-										 Style="{DynamicResource OutlinedTextButton}"
-										 LabelData="{Binding SecondaryActionText}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusApplications}"
-										 Command="{Binding SecondaryActionCommand}" />
-				</Grid>
+				<!-- The reviewer's message, when the review names no detail to change -->
+				<Border IsVisible="{Binding HasMessage}"
+						Style="{StaticResource KitCard}">
+					<Label FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeMd}"
+						   LineBreakMode="WordWrap"
+						   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusMessage}"
+						   Text="{Binding MessageText}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+				</Border>
+
+				<!-- One item per detail or photo the reviewer asked to change -->
+				<Border Padding="16,0"
+						IsVisible="{Binding HasIssues}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusIssues}">
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Issues}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:KycReviewIssueItem">
+								<Grid ColumnDefinitions="Auto,*"
+									  Padding="0,16"
+									  ColumnSpacing="12">
+									<Border VerticalOptions="Start"
+											HeightRequest="40"
+											WidthRequest="40"
+											BackgroundColor="{DynamicResource TintOrangebgWL}"
+											StrokeThickness="0">
+										<Border.StrokeShape>
+											<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+										</Border.StrokeShape>
+										<Grid>
+											<Path IsVisible="{Binding IsPhoto}"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Image}"
+												  Stroke="{DynamicResource TintOrangeContentWL}"
+												  kit:LineIcon.Size="20" />
+											<Path IsVisible="{Binding IsDetail}"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Document}"
+												  Stroke="{DynamicResource TintOrangeContentWL}"
+												  kit:LineIcon.Size="20" />
+										</Grid>
+									</Border>
+									<VerticalStackLayout Grid.Column="1"
+														 Spacing="8">
+										<VerticalStackLayout Spacing="4">
+											<Label Style="{StaticResource StatusRowTitle}"
+												   Text="{Binding Title}" />
+											<Label IsVisible="{Binding HasDescription}"
+												   Style="{StaticResource StatusRowSubtitle}"
+												   Text="{Binding Description}" />
+										</VerticalStackLayout>
+										<!-- One button per detail, named with the detail for screen readers -->
+										<controls:TextButton HorizontalOptions="Start"
+															 MinimumHeightRequest="48"
+															 MinimumWidthRequest="48"
+															 IsVisible="{Binding CanOpen}"
+															 Command="{Binding FixIssueCommand, Source={RelativeSource AncestorType={x:Type viewmodel:KycApplicationStatusViewModel}}, x:DataType=viewmodel:KycApplicationStatusViewModel}"
+															 CommandParameter="{Binding .}"
+															 Style="{DynamicResource SecondTextButton}"
+															 AutomationId="{Binding Mapping, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonKycStatusFix}}}"
+															 LabelData="{Binding ActionText}"
+															 SemanticProperties.Description="{Binding ActionDescription}" />
+									</VerticalStackLayout>
+								</Grid>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- Sent, being checked, and ready -->
+				<Border IsVisible="{Binding ShowTimeline}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusTimeline}">
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding StatusRows}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:KycApplicationStatusRow">
+								<Grid ColumnDefinitions="28,*"
+									  ColumnSpacing="12"
+									  SemanticProperties.Description="{Binding SpokenText}">
+									<Grid RowDefinitions="28,*">
+										<!-- Done: a filled dot with a check mark -->
+										<Border HeightRequest="28"
+												WidthRequest="28"
+												IsVisible="{Binding IsDone}"
+												BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
+												StrokeThickness="0">
+											<Border.StrokeShape>
+												<Ellipse />
+											</Border.StrokeShape>
+											<Path Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Check}"
+												  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+												  kit:LineIcon.Size="16" />
+										</Border>
+										<!-- Now: a ring around a dot -->
+										<Grid HeightRequest="28"
+											  WidthRequest="28"
+											  IsVisible="{Binding IsCurrent}">
+											<Ellipse Fill="{DynamicResource TintTealbgWL}"
+													 Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
+													 StrokeThickness="{StaticResource MediumStrokeThickness}" />
+											<Ellipse VerticalOptions="Center"
+													 HorizontalOptions="Center"
+													 HeightRequest="12"
+													 WidthRequest="12"
+													 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
+										</Grid>
+										<!-- Later: an empty ring -->
+										<Ellipse HeightRequest="28"
+												 WidthRequest="28"
+												 IsVisible="{Binding IsUpcoming}"
+												 Fill="{DynamicResource SurfaceElevation1WL}"
+												 Stroke="{DynamicResource SurfaceDividerWL}"
+												 StrokeThickness="{StaticResource MediumStrokeThickness}" />
+										<BoxView Grid.Row="1"
+												 HorizontalOptions="Center"
+												 WidthRequest="2"
+												 MinimumHeightRequest="24"
+												 IsVisible="{Binding ShowsLine}"
+												 Color="{DynamicResource SurfaceDividerWL}">
+											<BoxView.Triggers>
+												<DataTrigger Binding="{Binding IsLineDone}"
+															 TargetType="BoxView"
+															 Value="True">
+													<Setter Property="Color" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+												</DataTrigger>
+											</BoxView.Triggers>
+										</BoxView>
+									</Grid>
+									<VerticalStackLayout Grid.Column="1"
+														 Padding="0,4,0,16"
+														 Spacing="4">
+										<Label Style="{StaticResource StatusRowTitle}"
+											   Text="{Binding Title}">
+											<Label.Triggers>
+												<DataTrigger Binding="{Binding IsUpcoming}"
+															 TargetType="Label"
+															 Value="True">
+													<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
+												</DataTrigger>
+											</Label.Triggers>
+										</Label>
+										<Label IsVisible="{Binding HasDescription}"
+											   Style="{StaticResource StatusRowSubtitle}"
+											   Text="{Binding Description}" />
+									</VerticalStackLayout>
+								</Grid>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- The people who confirm the user, when the provider has peer review on -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding ShowPeers}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusPeers}">
+					<Grid ColumnDefinitions="*,Auto"
+						  Padding="4,0"
+						  ColumnSpacing="8">
+						<Label Style="{StaticResource StatusSectionHeading}"
+							   Text="{l:Localize KycPeersTitle}" />
+						<Label Grid.Column="1"
+							   VerticalOptions="Center"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeSm}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusPeers}"
+							   Text="{Binding PeersCountText}"
+							   TextColor="{DynamicResource ContentAccessWL}" />
+					</Grid>
+					<Label Padding="4,0"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{Binding PeersDescription}" />
+					<Border Style="{StaticResource KitCard}">
+						<VerticalStackLayout Spacing="8">
+							<controls:TextButton HorizontalOptions="Start"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding AskContactCommand}"
+												 Style="{DynamicResource SecondTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusAskcontact}"
+												 LabelData="{l:Localize KycAskContact}" />
+							<controls:TextButton HorizontalOptions="Start"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding ScanPeerCommand}"
+												 Style="{DynamicResource OutlinedTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusScanpeer}"
+												 LabelData="{l:Localize KycScanPeerCode}" />
+						</VerticalStackLayout>
+					</Border>
+					<controls:TextButton HorizontalOptions="Start"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding HasSuggestedReviewers}"
+										 Command="{Binding SuggestedReviewersCommand}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusSuggested}"
+										 LabelData="{l:Localize KycSuggestedReviewers}" />
+				</VerticalStackLayout>
+
+				<!-- Withdraw the application while it waits for a decision -->
+				<controls:TemplatedButton HorizontalOptions="Center"
+										  MinimumHeightRequest="48"
+										  MinimumWidthRequest="48"
+										  IsVisible="{Binding CanWithdraw}"
+										  Command="{Binding WithdrawCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusWithdraw}"
+										  SemanticProperties.Description="{l:Localize KycWithdraw}">
+					<Label VerticalOptions="Center"
+						   Padding="8,0"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeMd}"
+						   InputTransparent="True"
+						   Text="{l:Localize KycWithdraw}"
+						   TextColor="{DynamicResource TnPDangerContentWL}" />
+				</controls:TemplatedButton>
 			</VerticalStackLayout>
-		</controls:IdentityFlowShell.StickyFooterContent>
-	</controls:IdentityFlowShell>
+		</ScrollView>
+
+		<!-- The main action of the state -->
+		<VerticalStackLayout Grid.Row="2"
+							 IsVisible="{Binding ShowFooter}"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16">
+				<controls:TextButton Command="{Binding PrimaryActionCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusOpen}"
+									 LabelData="{Binding PrimaryActionText}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</Grid>
 </base:BaseContentPage>

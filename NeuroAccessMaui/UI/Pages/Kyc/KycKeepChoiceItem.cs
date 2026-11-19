@@ -17,19 +17,26 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Initializes a new instance of the <see cref="KycKeepChoiceItem"/> class.
 		/// </summary>
+		/// <param name="Key">The choice's stable key: the summary mapping of the detail, such as <c>BDATE</c>.</param>
 		/// <param name="Label">The detail label, such as "Date of birth".</param>
 		/// <param name="Value">The detail value as shown in the summary.</param>
 		/// <param name="PropertyKeys">The identity property keys the choice applies to.</param>
 		/// <param name="IsKept">Whether the detail is currently kept on the finished identity.</param>
 		/// <param name="KeptChanged">Called when the user changes the choice.</param>
-		public KycKeepChoiceItem(string Label, string Value, IReadOnlyList<string> PropertyKeys, bool IsKept, Action<KycKeepChoiceItem> KeptChanged)
+		public KycKeepChoiceItem(string Key, string Label, string Value, IReadOnlyList<string> PropertyKeys, bool IsKept, Action<KycKeepChoiceItem> KeptChanged)
 		{
+			this.Key = Key;
 			this.Label = Label;
 			this.Value = Value;
 			this.PropertyKeys = PropertyKeys;
 			this.isKept = IsKept;
 			this.keptChanged = KeptChanged;
 		}
+
+		/// <summary>
+		/// Gets the choice's stable key, the summary mapping of the detail, for its automation id.
+		/// </summary>
+		public string Key { get; }
 
 		/// <summary>
 		/// Gets the detail label.

@@ -53,7 +53,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			if (E.PropertyName != nameof(KycProcessViewModel.CurrentPagePosition) &&
 				E.PropertyName != nameof(KycProcessViewModel.IsInSummary) &&
-				E.PropertyName != nameof(KycProcessViewModel.IsInIdContents) &&
 				E.PropertyName != nameof(KycProcessViewModel.IsLoading))
 			{
 				return;
@@ -63,7 +62,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Slides the new page, the ID contents step, or the summary in from the direction of travel when the visible step changes.
+		/// Slides the new page or the summary in from the direction of travel when the visible step changes.
 		/// </summary>
 		private void PresentCurrentStep()
 		{
@@ -86,16 +85,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the position of the visible step in the flow: form pages by index, then the ID contents step, then the summary.
+		/// Gets the position of the visible step in the flow: form pages by index, then the summary.
 		/// </summary>
 		/// <returns>A value that grows in the direction of travel.</returns>
 		private int GetStepPosition()
 		{
 			if (this.viewModel.IsInSummary)
 				return int.MaxValue;
-
-			if (this.viewModel.IsInIdContents)
-				return int.MaxValue - 1;
 
 			return this.viewModel.CurrentPagePosition;
 		}
@@ -108,9 +104,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			if (this.viewModel.IsInSummary)
 				return this.SummaryContent;
-
-			if (this.viewModel.IsInIdContents)
-				return this.IdContentsContent;
 
 			return this.FormContent;
 		}
@@ -146,9 +139,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			// Dispatch so the scroll happens after the view model has finished switching between form and summary.
 			this.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(16), () =>
 			{
-				ScrollView Target = this.viewModel.IsInSummary
-					? this.SummaryScroll
-					: this.viewModel.IsInIdContents ? this.IdContentsScroll : this.FormScroll;
+				ScrollView Target = this.viewModel.IsInSummary ? this.SummaryScroll : this.FormScroll;
 				_ = ScrollToTopAsync(Target);
 			});
 		}

@@ -193,6 +193,11 @@
 		/// <summary>
 		/// Change password
 		/// </summary>
-		ChangePassword
+		ChangePassword,
+
+		/// <summary>
+		/// A request to confirm the user's details is sent to someone, signed with the user's keys.
+		/// </summary>
+		RequestPeerReview
 	}
 }

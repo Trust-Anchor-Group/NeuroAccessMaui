@@ -1,12 +1,14 @@
 using System.Windows.Input;
+using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 
 namespace NeuroAccessMaui.UI.Controls.Kit
 {
 	/// <summary>
-	/// The header at the top of a page: an optional Back button, the page title, marked as the page's heading, and optional
-	/// actions at the end, such as <see cref="HeaderButton"/>s.
+	/// The header at the top of a page: an optional Back or Close button, the page title, marked as the page's heading,
+	/// and optional actions at the end, such as <see cref="HeaderButton"/>s. A page in a flow of steps can show the steps
+	/// as a segmented bar and a line under the title, such as "Step 2 of 4".
 	/// </summary>
 	public partial class PageHeader : ContentView
 	{
@@ -17,7 +19,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			nameof(Title),
 			typeof(string),
 			typeof(PageHeader),
-			string.Empty);
+			string.Empty,
+			propertyChanged: OnTitleChanged);
 
 		/// <summary>
 		/// Identifies the <see cref="IsCompact"/> bindable property.
@@ -49,6 +52,15 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			null);
 
 		/// <summary>
+		/// Identifies the <see cref="BackIcon"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty BackIconProperty = BindableProperty.Create(
+			nameof(BackIcon),
+			typeof(Geometry),
+			typeof(PageHeader),
+			KitIcons.Back);
+
+		/// <summary>
 		/// Identifies the <see cref="BackAutomationId"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty BackAutomationIdProperty = BindableProperty.Create(
@@ -57,6 +69,35 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			typeof(PageHeader),
 			null,
 			propertyChanged: OnBackAutomationIdChanged);
+
+		/// <summary>
+		/// Identifies the <see cref="Caption"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty CaptionProperty = BindableProperty.Create(
+			nameof(Caption),
+			typeof(string),
+			typeof(PageHeader),
+			null,
+			propertyChanged: OnCaptionChanged);
+
+		/// <summary>
+		/// Identifies the <see cref="StepCount"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty StepCountProperty = BindableProperty.Create(
+			nameof(StepCount),
+			typeof(int),
+			typeof(PageHeader),
+			0,
+			propertyChanged: OnStepCountChanged);
+
+		/// <summary>
+		/// Identifies the <see cref="StepIndex"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty StepIndexProperty = BindableProperty.Create(
+			nameof(StepIndex),
+			typeof(double),
+			typeof(PageHeader),
+			0.0);
 
 		/// <summary>
 		/// Identifies the <see cref="TrailingContent"/> bindable property.
@@ -77,7 +118,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// The page title.
+		/// The page title. Without one, the header shows only its buttons, the steps and the caption.
 		/// </summary>
 		public string Title
 		{
@@ -104,12 +145,23 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// The spoken name of the Back button. It is "Back" unless a page says where back leads, such as "Back to Contacts".
+		/// The spoken name of the Back button. It is "Back" unless a page says where back leads, such as "Back to Contacts",
+		/// or that the button closes the page, such as "Close".
 		/// </summary>
 		public string? BackDescription
 		{
 			get => (string?)this.GetValue(BackDescriptionProperty);
 			set => this.SetValue(BackDescriptionProperty, value);
+		}
+
+		/// <summary>
+		/// The icon of the Back button: <see cref="KitIcons.Back"/> by default, or <see cref="KitIcons.Close"/> for a page that
+		/// is closed rather than left, such as the first step of a flow.
+		/// </summary>
+		public Geometry BackIcon
+		{
+			get => (Geometry)this.GetValue(BackIconProperty);
+			set => this.SetValue(BackIconProperty, value);
 		}
 
 		/// <summary>
@@ -119,6 +171,33 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		{
 			get => (string?)this.GetValue(BackAutomationIdProperty);
 			set => this.SetValue(BackAutomationIdProperty, value);
+		}
+
+		/// <summary>
+		/// A quiet line under the title, such as "Step 2 of 4". It is hidden while empty.
+		/// </summary>
+		public string? Caption
+		{
+			get => (string?)this.GetValue(CaptionProperty);
+			set => this.SetValue(CaptionProperty, value);
+		}
+
+		/// <summary>
+		/// The number of steps in a flow, drawn as a segmented bar above the title. The bar is hidden while this is 0.
+		/// </summary>
+		public int StepCount
+		{
+			get => (int)this.GetValue(StepCountProperty);
+			set => this.SetValue(StepCountProperty, value);
+		}
+
+		/// <summary>
+		/// How many steps of the bar are filled, usually the number of the step shown.
+		/// </summary>
+		public double StepIndex
+		{
+			get => (double)this.GetValue(StepIndexProperty);
+			set => this.SetValue(StepIndexProperty, value);
 		}
 
 		/// <summary>
@@ -135,9 +214,39 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// </summary>
 		public bool HasBack => this.BackCommand is not null;
 
+		/// <summary>
+		/// If the title is shown.
+		/// </summary>
+		public bool HasTitle => !string.IsNullOrEmpty(this.Title);
+
+		/// <summary>
+		/// If the line under the title is shown.
+		/// </summary>
+		public bool HasCaption => !string.IsNullOrWhiteSpace(this.Caption);
+
+		/// <summary>
+		/// If the bar of steps is shown.
+		/// </summary>
+		public bool HasSteps => this.StepCount > 0;
+
+		private static void OnTitleChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			((PageHeader)Bindable).OnPropertyChanged(nameof(HasTitle));
+		}
+
 		private static void OnBackCommandChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
 			((PageHeader)Bindable).OnPropertyChanged(nameof(HasBack));
+		}
+
+		private static void OnCaptionChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			((PageHeader)Bindable).OnPropertyChanged(nameof(HasCaption));
+		}
+
+		private static void OnStepCountChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			((PageHeader)Bindable).OnPropertyChanged(nameof(HasSteps));
 		}
 
 		private static void OnIsCompactChanged(BindableObject Bindable, object OldValue, object NewValue)

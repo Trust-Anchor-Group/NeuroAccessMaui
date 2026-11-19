@@ -84,77 +84,7 @@ namespace NeuroAccessMaui.Services.Kyc
 
 		private static KycApplicationPolicy ParseApplicationPolicy(XElement? IdentityApplicationEl)
 		{
-			KycApplicationPolicy Policy = new KycApplicationPolicy();
-
-			if (IdentityApplicationEl is null)
-			{
-				return Policy;
-			}
-
-			Policy.Mode = ParseApplicationMode(IdentityApplicationEl.Element("Mode")?.Value);
-			Policy.Content = ParseContentPolicy(IdentityApplicationEl.Element("Content"));
-
-			return Policy;
-		}
-
-		private static KycApplicationMode ParseApplicationMode(string? ModeText)
-		{
-			string Mode = ModeText?.Trim() ?? string.Empty;
-
-			if (string.IsNullOrEmpty(Mode))
-			{
-				return KycApplicationMode.Direct;
-			}
-
-			if (Enum.TryParse(Mode, true, out KycApplicationMode ParsedMode) &&
-				Enum.IsDefined(typeof(KycApplicationMode), ParsedMode))
-			{
-				return ParsedMode;
-			}
-
-			throw new FormatException($"Unsupported identity application mode '{Mode}'. Supported modes are Direct and Preview.");
-		}
-
-		private static KycContentPolicy ParseContentPolicy(XElement? ContentEl)
-		{
-			KycContentPolicy Policy = new KycContentPolicy();
-
-			if (ContentEl is null)
-			{
-				return Policy;
-			}
-
-			foreach (XElement ContentChild in ContentEl.Elements())
-			{
-				switch (ContentChild.Name.LocalName)
-				{
-					case "Include":
-						AddRequiredStringAttribute(Policy.IncludePropertyKeys, ContentChild, "key");
-						break;
-
-					case "Keep":
-						AddRequiredStringAttribute(Policy.KeepPropertyKeys, ContentChild, "key");
-						if (ReadBooleanAttribute(ContentChild, "optional", false))
-						{
-							string Key = ReadStringAttribute(ContentChild, "key")!;
-							Policy.OptionalKeepDefaults[Key] = ReadBooleanAttribute(ContentChild, "default", true);
-						}
-						break;
-
-					case "IncludeAttachment":
-						AddAttachmentRouting(Policy.IncludeAttachmentNames, Policy.IncludeAttachmentTags, ContentChild);
-						break;
-
-					case "KeepAttachment":
-						AddAttachmentRouting(Policy.KeepAttachmentNames, Policy.KeepAttachmentTags, ContentChild);
-						break;
-
-					default:
-						throw new FormatException($"Unsupported identity application content element '{ContentChild.Name.LocalName}'.");
-				}
-			}
-
-			return Policy;
+			return KycApplicationPolicyParser.Parse(IdentityApplicationEl);
 		}
 
 		private static KycEvidencePolicy ParseEvidencePolicy(XElement? EvidenceEl)
@@ -184,39 +114,6 @@ namespace NeuroAccessMaui.Services.Kyc
 			}
 
 			return Policy;
-		}
-
-		private static void AddRequiredStringAttribute(Collection<string> Values, XElement Element, string AttributeName)
-		{
-			string? Value = ReadStringAttribute(Element, AttributeName);
-
-			if (Value is null)
-			{
-				throw new FormatException($"Identity application content element '{Element.Name.LocalName}' requires a non-empty '{AttributeName}' attribute.");
-			}
-
-			AddDistinctValue(Values, Value);
-		}
-
-		private static void AddAttachmentRouting(Collection<string> Names, Collection<string> Tags, XElement Element)
-		{
-			string? Name = ReadStringAttribute(Element, "name");
-			string? Tag = ReadStringAttribute(Element, "tag");
-
-			if (Name is null && Tag is null)
-			{
-				throw new FormatException($"Identity application attachment content element '{Element.Name.LocalName}' requires a non-empty 'name' or 'tag' attribute.");
-			}
-
-			if (Name is not null)
-			{
-				AddDistinctValue(Names, Name);
-			}
-
-			if (Tag is not null)
-			{
-				AddDistinctValue(Tags, Tag);
-			}
 		}
 
 		private static void AddDistinctValue(Collection<string> Values, string Value)

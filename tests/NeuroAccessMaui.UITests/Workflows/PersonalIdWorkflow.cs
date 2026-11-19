@@ -75,7 +75,7 @@ internal sealed class PersonalIdWorkflow
 		Form.Submit();
 		AccountScreen Account = new AccountScreen(this.session);
 		Account.AssertPin();
-		Account.EnterPin(this.session.Settings.Pin(), AutomationIds.ControlKycProcessSent);
+		Account.EnterPin(this.session.Settings.Pin(), AutomationIds.ScreenKycStatus);
 		Form.AssertSent();
 	}
 

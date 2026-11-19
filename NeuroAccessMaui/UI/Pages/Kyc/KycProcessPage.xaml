@@ -1,200 +1,267 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Kyc.KycProcessPage"
-                      AutomationId="{x:Static automation:AutomationIds.ScreenKycProcess}"
-                      xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  x:DataType="viewmodel:KycProcessViewModel"
 					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					  xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-					  xmlns:local="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc"
-					  xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc.Views"
-					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-					  xmlns:models="clr-namespace:NeuroAccessMaui.Services.Kyc.Models"
-					  xmlns:fields="clr-namespace:NeuroAccessMaui.Services.Kyc.ViewModels"
-					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc"
-					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-					  x:DataType="viewmodel:KycProcessViewModel"
+					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
+					  xmlns:fields="clr-namespace:NeuroAccessMaui.Services.Kyc.ViewModels"
 					  xmlns:IDSF="clr-namespace:NeuroAccessMaui.Services.Identity"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:local="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc"
+					  xmlns:models="clr-namespace:NeuroAccessMaui.Services.Kyc.Models"
+					  xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc.Views"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenKycProcess}"
 					  ui:KeyboardInsets.Mode="Automatic">
 
 	<base:BaseContentPage.Resources>
 		<ResourceDictionary>
-			<Style x:Key="FileIconBorder"
-				   TargetType="Border">
-				<Setter Property="Background"
-						Value="{DynamicResource BrandColorsNeuroAccessv500WL}" />
-				<Setter Property="StrokeShape"
-						Value="RoundRectangle 8" />
-				<Setter Property="Stroke"
-						Value="Transparent" />
-				<Setter Property="WidthRequest"
-						Value="40" />
-				<Setter Property="HeightRequest"
-						Value="40" />
+			<!-- A heading of a part of the page, such as a section of the form or of the summary -->
+			<Style x:Key="KycSectionHeading"
+				   TargetType="Label">
+				<Setter Property="Padding"
+						Value="4,0" />
+				<Setter Property="FontFamily"
+						Value="SpaceGroteskSemiBold" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeXl}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+				<Setter Property="SemanticProperties.HeadingLevel"
+						Value="Level2" />
+			</Style>
+
+			<!-- The heading of the page shown: a form page or the summary -->
+			<Style x:Key="KycPageHeading"
+				   TargetType="Label">
+				<Setter Property="Padding"
+						Value="4,0" />
+				<Setter Property="FontFamily"
+						Value="SpaceGroteskBold" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSize6xl}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+				<Setter Property="SemanticProperties.HeadingLevel"
+						Value="Level1" />
+			</Style>
+
+			<!-- The name of a detail in a card -->
+			<Style x:Key="KycRowTitle"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="HaasGroteskMedium" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeLg}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
+
+			<!-- A short line under the name of a detail -->
+			<Style x:Key="KycRowSubtitle"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeSm}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentSecondaryWL}" />
+			</Style>
+
+			<!-- Body text in a card -->
+			<Style x:Key="KycBody"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeMd}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
 			</Style>
 
 			<!-- Text field template -->
 			<DataTemplate x:Key="TextFieldTemplate"
 						  x:DataType="fields:ObservableGenericField">
-				<VerticalStackLayout Spacing="2"
-									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-									 IsEnabled="{Binding IsEditable}">
-					<controls:CompositeEntry EntryData="{Binding StringValue, Mode=TwoWay}"
-											 LabelText="{Binding Label.Text}"
+				<VerticalStackLayout Spacing="4"
+									 IsEnabled="{Binding IsEditable}"
+									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+					<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
+											 EntryData="{Binding StringValue, Mode=TwoWay}"
 											 HintText="{Binding Hint.Text}"
-											 Placeholder="{Binding Placeholder.Text}"
-											 Style="{DynamicResource RegularCompositeEntry}"
-											 Required="{Binding Required}"
 											 IsValid="{Binding IsValid}"
+											 LabelText="{Binding Label.Text}"
+											 Placeholder="{Binding Placeholder.Text}"
+											 Required="{Binding Required}"
 											 ValidationText="{Binding ValidationText}" />
 				</VerticalStackLayout>
 			</DataTemplate>
+
 			<!-- Date field template -->
 			<DataTemplate x:Key="DateFieldTemplate"
 						  x:DataType="fields:ObservableDateField">
-				<VerticalStackLayout Spacing="2"
-									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-									 IsEnabled="{Binding IsEditable}">
-					<controls:CompositeDatePicker LabelText="{Binding Label.Text}"
+				<VerticalStackLayout Spacing="4"
+									 IsEnabled="{Binding IsEditable}"
+									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+					<controls:CompositeDatePicker Style="{DynamicResource RegularCompositeDatePicker}"
 												  HintText="{Binding Hint.Text}"
+												  IsValid="{Binding IsValid}"
+												  LabelText="{Binding Label.Text}"
 												  NullableDate="{Binding DateValue, Mode=TwoWay}"
 												  Placeholder="{Binding Placeholder.Text}"
-												  Style="{DynamicResource RegularCompositeDatePicker}"
 												  Required="{Binding Required}"
-												  IsValid="{Binding IsValid}"
 												  ValidationText="{Binding ValidationText}">
 						<controls:CompositeDatePicker.RightView>
-							<Path Data="{x:Static ui:Geometries.DropDownArrowPath}"
-								  Fill="{DynamicResource InputFieldsContentSecondary}"
-								  VerticalOptions="Center" />
+							<Path VerticalOptions="Center"
+								  Data="{x:Static ui:Geometries.DropDownArrowPath}"
+								  Fill="{DynamicResource InputFieldsContentSecondary}" />
 						</controls:CompositeDatePicker.RightView>
 					</controls:CompositeDatePicker>
 				</VerticalStackLayout>
 			</DataTemplate>
+
 			<!-- Integer field template -->
 			<DataTemplate x:Key="IntegerFieldTemplate"
 						  x:DataType="fields:ObservableIntegerField">
-				<VerticalStackLayout Spacing="2"
-									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-									 IsEnabled="{Binding IsEditable}">
-					<controls:CompositeEntry EntryData="{Binding IntValue, Mode=TwoWay}"
-											 LabelText="{Binding Label.Text}"
+				<VerticalStackLayout Spacing="4"
+									 IsEnabled="{Binding IsEditable}"
+									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+					<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
+											 EntryData="{Binding IntValue, Mode=TwoWay}"
 											 HintText="{Binding Hint.Text}"
-											 Placeholder="{Binding Placeholder.Text}"
-											 Keyboard="Numeric"
-											 Style="{DynamicResource RegularCompositeEntry}"
-											 Required="{Binding Required}"
 											 IsValid="{Binding IsValid}"
+											 Keyboard="Numeric"
+											 LabelText="{Binding Label.Text}"
+											 Placeholder="{Binding Placeholder.Text}"
+											 Required="{Binding Required}"
 											 ValidationText="{Binding ValidationText}" />
 				</VerticalStackLayout>
 			</DataTemplate>
+
 			<!-- Decimal field template -->
 			<DataTemplate x:Key="DecimalFieldTemplate"
 						  x:DataType="fields:ObservableDecimalField">
-				<VerticalStackLayout Spacing="2"
-									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-									 IsEnabled="{Binding IsEditable}">
-					<controls:CompositeEntry EntryData="{Binding DecimalValue, Mode=TwoWay}"
-											 LabelText="{Binding Label.Text}"
+				<VerticalStackLayout Spacing="4"
+									 IsEnabled="{Binding IsEditable}"
+									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+					<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
+											 EntryData="{Binding DecimalValue, Mode=TwoWay}"
 											 HintText="{Binding Hint.Text}"
-											 Placeholder="{Binding Placeholder.Text}"
-											 Keyboard="Numeric"
-											 Style="{DynamicResource RegularCompositeEntry}"
-											 Required="{Binding Required}"
 											 IsValid="{Binding IsValid}"
+											 Keyboard="Numeric"
+											 LabelText="{Binding Label.Text}"
+											 Placeholder="{Binding Placeholder.Text}"
+											 Required="{Binding Required}"
 											 ValidationText="{Binding ValidationText}" />
 				</VerticalStackLayout>
 			</DataTemplate>
-			<!-- Picker field template -->
+
+			<!-- Picker field template, also for countries and genders -->
 			<DataTemplate x:Key="PickerFieldTemplate"
 						  x:DataType="fields:ObservablePickerField">
-				<VerticalStackLayout Spacing="2"
-									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-									 IsEnabled="{Binding IsEditable}">
-					<controls:CompositePicker ItemsSource="{Binding Options}"
-											  LabelText="{Binding Label.Text}"
+				<VerticalStackLayout Spacing="4"
+									 IsEnabled="{Binding IsEditable}"
+									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+					<controls:CompositePicker Style="{DynamicResource RegularCompositePicker}"
 											  HintText="{Binding Hint.Text}"
-											  Placeholder="{Binding Placeholder.Text}"
-											  SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
-											  Style="{DynamicResource RegularCompositePicker}"
-											  Required="{Binding Required}"
 											  IsValid="{Binding IsValid}"
+											  ItemsSource="{Binding Options}"
+											  LabelText="{Binding Label.Text}"
+											  Placeholder="{Binding Placeholder.Text}"
+											  Required="{Binding Required}"
+											  SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
 											  ValidationText="{Binding ValidationText}">
 						<controls:CompositePicker.RightView>
-							<Path Data="{x:Static ui:Geometries.DropDownArrowPath}"
-								  Fill="{DynamicResource InputFieldsContentSecondary}"
-								  VerticalOptions="Center" />
+							<Path VerticalOptions="Center"
+								  Data="{x:Static ui:Geometries.DropDownArrowPath}"
+								  Fill="{DynamicResource InputFieldsContentSecondary}" />
 						</controls:CompositePicker.RightView>
 						<controls:CompositePicker.ItemDisplayBinding>
-							<Binding Path="Label.Text"
-									 x:DataType="models:KycOption" />
+							<Binding x:DataType="models:KycOption"
+									 Path="Label.Text" />
 						</controls:CompositePicker.ItemDisplayBinding>
 					</controls:CompositePicker>
 				</VerticalStackLayout>
 			</DataTemplate>
+
 			<!-- Radio field template -->
 			<DataTemplate x:Key="RadioFieldTemplate"
 						  x:DataType="fields:ObservableRadioField">
-				<VerticalStackLayout Spacing="2"
-									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-									 IsEnabled="{Binding IsEditable}">
-					<controls:CompositePicker ItemsSource="{Binding Options}"
-											  LabelText="{Binding Label.Text}"
+				<VerticalStackLayout Spacing="4"
+									 IsEnabled="{Binding IsEditable}"
+									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+					<controls:CompositePicker Style="{DynamicResource RegularCompositePicker}"
 											  HintText="{Binding Hint.Text}"
-											  Placeholder="{Binding Placeholder.Text}"
-											  SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
-											  Style="{DynamicResource RegularCompositePicker}"
-											  Required="{Binding Required}"
 											  IsValid="{Binding IsValid}"
+											  ItemsSource="{Binding Options}"
+											  LabelText="{Binding Label.Text}"
+											  Placeholder="{Binding Placeholder.Text}"
+											  Required="{Binding Required}"
+											  SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
 											  ValidationText="{Binding ValidationText}">
 						<controls:CompositePicker.ItemDisplayBinding>
-							<Binding Path="Label.Text"
-									 x:DataType="models:KycOption" />
+							<Binding x:DataType="models:KycOption"
+									 Path="Label.Text" />
 						</controls:CompositePicker.ItemDisplayBinding>
 					</controls:CompositePicker>
 				</VerticalStackLayout>
 			</DataTemplate>
+
 			<!-- Country field template -->
 			<DataTemplate x:Key="CountryFieldTemplate"
 						  x:DataType="fields:ObservableCountryField">
-				<VerticalStackLayout Spacing="2"
-									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-									 IsEnabled="{Binding IsEditable}">
-					<controls:CompositePicker ItemsSource="{Binding Options}"
-											  LabelText="{Binding Label.Text}"
+				<VerticalStackLayout Spacing="4"
+									 IsEnabled="{Binding IsEditable}"
+									 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+					<controls:CompositePicker Style="{DynamicResource RegularCompositePicker}"
 											  HintText="{Binding Hint.Text}"
-											  Placeholder="{Binding Placeholder.Text}"
-											  SelectedItem="{Binding CountryCode, Mode=TwoWay}"
-											  Style="{DynamicResource RegularCompositePicker}"
-											  Required="{Binding Required}"
 											  IsValid="{Binding IsValid}"
+											  ItemsSource="{Binding Options}"
+											  LabelText="{Binding Label.Text}"
+											  Placeholder="{Binding Placeholder.Text}"
+											  Required="{Binding Required}"
+											  SelectedItem="{Binding CountryCode, Mode=TwoWay}"
 											  ValidationText="{Binding ValidationText}">
 						<controls:CompositePicker.RightView>
-							<Path Data="{x:Static ui:Geometries.DropDownArrowPath}"
-								  Fill="{DynamicResource InputFieldsContentSecondary}"
-								  VerticalOptions="Center" />
+							<Path VerticalOptions="Center"
+								  Data="{x:Static ui:Geometries.DropDownArrowPath}"
+								  Fill="{DynamicResource InputFieldsContentSecondary}" />
 						</controls:CompositePicker.RightView>
 						<controls:CompositePicker.ItemDisplayBinding>
-							<Binding Path="Label.Text"
-									 x:DataType="models:KycOption" />
+							<Binding x:DataType="models:KycOption"
+									 Path="Label.Text" />
 						</controls:CompositePicker.ItemDisplayBinding>
 					</controls:CompositePicker>
 				</VerticalStackLayout>
 			</DataTemplate>
-			<!-- Checkbox field template using TemplatedSelector -->
+
+			<!-- Check box field template -->
 			<DataTemplate x:Key="CheckboxFieldTemplate"
 						  x:DataType="fields:ObservableCheckboxField">
-				<controls:CompositeInputView LabelText="{Binding Label.Text}"
-											 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-											 HintText="{Binding Hint.Text}"
-											 IsEnabled="{Binding IsEditable}"
+				<controls:CompositeInputView IsEnabled="{Binding IsEditable}"
 											 Style="{DynamicResource BaseCompositeInputView}"
-											 Required="{Binding Required}"
+											 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
+											 BorderBackground="Transparent"
+											 HintText="{Binding Hint.Text}"
 											 IsValid="{Binding IsValid}"
-											 ValidationText="{Binding ValidationText}"
-											 BorderBackground="Transparent">
+											 LabelText="{Binding Label.Text}"
+											 Required="{Binding Required}"
+											 ValidationText="{Binding ValidationText}">
 					<controls:CompositeInputView.CenterView>
 						<controls:TemplatedSelector ItemsSource="{Binding Options}"
 													SelectedItems="{Binding SelectedOptions, Mode=TwoWay}"
@@ -202,16 +269,17 @@
 							<controls:TemplatedSelector.ItemTemplate>
 								<DataTemplate x:DataType="controls:SelectableKycOption">
 									<Grid ColumnDefinitions="auto,*"
-										  ColumnSpacing="8"
-										  Padding="8">
+										  Padding="8"
+										  ColumnSpacing="8">
 										<controls:AnimatedCheckbox Grid.Column="0"
-																   StrokeColor="{DynamicResource ContentAccessWL}"
 																   FillColor="Transparent"
-																   StrokeWidth="2"
-																   IsChecked="{Binding IsSelected, Mode=TwoWay}" />
-										<Label Text="{Binding Item.Label.Text}"
-											   Grid.Column="1"
-											   VerticalTextAlignment="Center" />
+																   IsChecked="{Binding IsSelected, Mode=TwoWay}"
+																   StrokeColor="{DynamicResource ContentAccessWL}"
+																   StrokeWidth="2" />
+										<Label Grid.Column="1"
+											   VerticalTextAlignment="Center"
+											   Style="{StaticResource KycBody}"
+											   Text="{Binding Item.Label.Text}" />
 									</Grid>
 								</DataTemplate>
 							</controls:TemplatedSelector.ItemTemplate>
@@ -219,175 +287,192 @@
 					</controls:CompositeInputView.CenterView>
 				</controls:CompositeInputView>
 			</DataTemplate>
-			<!-- Boolean (switch) field template -->
+
+			<!-- Boolean field template: a switch with the hint beside it -->
 			<DataTemplate x:Key="BooleanFieldTemplate"
 						  x:DataType="fields:ObservableBooleanField">
-				<controls:CompositeInputView LabelText="{Binding Label.Text}"
-											 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
-											 IsEnabled="{Binding IsEditable}"
+				<controls:CompositeInputView IsEnabled="{Binding IsEditable}"
 											 Style="{DynamicResource BaseCompositeInputView}"
-											 Required="{Binding Required}"
+											 AutomationId="{Binding ., Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}"
 											 IsValid="{Binding IsValid}"
+											 LabelText="{Binding Label.Text}"
+											 Required="{Binding Required}"
 											 ValidationText="{Binding ValidationText}">
 					<controls:CompositeInputView.CenterView>
 						<Grid ColumnDefinitions="auto,*"
-							  Margin="8">
-							<Switch IsToggled="{Binding BoolValue, Mode=TwoWay}"
-									Grid.Column="0" />
+							  Margin="8"
+							  ColumnSpacing="12">
+							<Switch Grid.Column="0"
+									IsToggled="{Binding BoolValue, Mode=TwoWay}"
+									SemanticProperties.Description="{Binding Hint.Text}" />
 							<Label Grid.Column="1"
-								   Text="{Binding Hint.Text}"
-								   Style="{DynamicResource IdentityFlowCaptionLabel}"
-								   VerticalOptions="Center" />
+								   VerticalOptions="Center"
+								   Style="{StaticResource KycBody}"
+								   Text="{Binding Hint.Text}" />
 						</Grid>
 					</controls:CompositeInputView.CenterView>
 				</controls:CompositeInputView>
 			</DataTemplate>
-			<!-- File upload field template -->
+
+			<!-- File field template -->
 			<DataTemplate x:Key="FileUploadFieldTemplate"
 						  x:DataType="fields:ObservableFileField">
 				<Grid ColumnDefinitions="*,auto,auto,*"
-					  IsEnabled="{Binding IsEditable}"
-					  ColumnSpacing="{DynamicResource SmallSpacing}"
 					  RowDefinitions="auto,auto,auto,*"
-					  RowSpacing="{DynamicResource SmallSpacing}">
+					  ColumnSpacing="{DynamicResource SmallSpacing}"
+					  RowSpacing="{DynamicResource SmallSpacing}"
+					  IsEnabled="{Binding IsEditable}">
 					<Border Grid.Row="0"
 							Grid.RowSpan="4"
 							Grid.Column="1"
+							VerticalOptions="Start"
 							Margin="0"
 							Padding="0"
-							BackgroundColor="{DynamicResource TnPDangerbgWL}"
 							HeightRequest="200"
+							WidthRequest="200"
 							Style="{DynamicResource OutlinedImageButtonBorder}"
-							VerticalOptions="Start"
-							WidthRequest="200">
+							BackgroundColor="{DynamicResource TnPDangerbgWL}">
 						<Image Aspect="AspectFill"
-							   Source="photo_placeholder">
-						</Image>
+							   Source="photo_placeholder" />
 					</Border>
 					<controls:ImageButton Grid.Row="0"
 										  Grid.Column="2"
-										  PathData="{x:Static ui:Geometries.CameraPhotoButtonPath}"
-										  Style="{DynamicResource OutlinedImageButton}" />
+										  Style="{DynamicResource OutlinedImageButton}"
+										  PathData="{x:Static ui:Geometries.CameraPhotoButtonPath}" />
 					<controls:ImageButton Grid.Row="1"
 										  Grid.Column="2"
-										  PathData="{x:Static ui:Geometries.CameraImageButtonPath}"
-										  Style="{DynamicResource OutlinedImageButton}" />
+										  Style="{DynamicResource OutlinedImageButton}"
+										  PathData="{x:Static ui:Geometries.CameraImageButtonPath}" />
 					<controls:ImageButton Grid.Row="2"
 										  Grid.Column="2"
-										  PathData="{x:Static ui:Geometries.TrashCanButtonPath}"
-										  Style="{DynamicResource OutlinedImageButton}" />
+										  Style="{DynamicResource OutlinedImageButton}"
+										  PathData="{x:Static ui:Geometries.TrashCanButtonPath}" />
 				</Grid>
 			</DataTemplate>
-			<!-- Image field template: a photo card with an illustration, preview, and capture actions -->
+
+			<!-- Photo field template: a photo card with an illustration, preview, and capture actions -->
 			<DataTemplate x:Key="ImageUploadTemplate"
 						  x:DataType="fields:ObservableImageField">
 				<views:KycImageFieldView />
 			</DataTemplate>
 
-			<!-- Label field template -->
+			<!-- Label field template: a heading inside the form -->
 			<DataTemplate x:Key="LabelFieldTemplate"
 						  x:DataType="fields:ObservableLabelField">
-				<Label Text="{Binding Label.Text}"
-					   Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-					   Margin="0,4,0,0" />
+				<Label Margin="0,4,0,0"
+					   Style="{StaticResource KycSectionHeading}"
+					   Text="{Binding Label.Text}" />
 			</DataTemplate>
 
-			<!-- Info field template: a callout -->
+			<!-- Info field template: a note -->
 			<DataTemplate x:Key="InfoFieldTemplate"
 						  x:DataType="fields:ObservableInfoField">
-				<Border Style="{DynamicResource IdentityFlowInfoCard}">
+				<Border Padding="16,12"
+						BackgroundColor="{DynamicResource TintGreybgWL}"
+						StrokeThickness="0">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+					</Border.StrokeShape>
 					<Grid ColumnDefinitions="Auto,*"
 						  ColumnSpacing="12">
-						<Path Data="{x:Static ui:Geometries.InfoCirclePath}"
-							  Fill="{DynamicResource TnPInfoContentWL}"
-							  VerticalOptions="Start"
-							  AutomationProperties.IsInAccessibleTree="False" />
+						<Path VerticalOptions="Start"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Info}"
+							  Stroke="{DynamicResource TintGreyContentWL}"
+							  kit:LineIcon.Size="20" />
 						<VerticalStackLayout Grid.Column="1"
 											 Spacing="4">
-							<Label Text="{Binding Label.Text}"
-								   Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-								   FontSize="{StaticResource FontSizeLg}" />
-							<Label Text="{Binding Description.Text}"
-								   Style="{DynamicResource IdentityFlowBodyLabel}"
-								   FontSize="{StaticResource FontSizeSm}" />
+							<Label FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding Label.Text}"
+								   TextColor="{DynamicResource TintGreyContentWL}"
+								   SemanticProperties.HeadingLevel="Level2" />
+							<Label FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeSm}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding Description.Text}"
+								   TextColor="{DynamicResource TintGreyContentWL}" />
 						</VerticalStackLayout>
 					</Grid>
 				</Border>
 			</DataTemplate>
 
+			<!-- A field read from the document's chip: shown in the card of verified details instead -->
+			<DataTemplate x:Key="ReadOnlyFieldTemplate"
+						  x:DataType="fields:ObservableKycField">
+				<ContentView IsVisible="False" />
+			</DataTemplate>
+
 			<local:KycFieldTemplateSelector x:Key="KycFieldTemplateSelector"
 											BooleanFieldTemplate="{StaticResource BooleanFieldTemplate}"
-											DateFieldTemplate="{StaticResource DateFieldTemplate}"
-											PickerFieldTemplate="{StaticResource PickerFieldTemplate}"
-											IntegerFieldTemplate="{StaticResource IntegerFieldTemplate}"
-											DecimalFieldTemplate="{StaticResource DecimalFieldTemplate}"
-											RadioFieldTemplate="{StaticResource RadioFieldTemplate}"
-											CountryFieldTemplate="{StaticResource CountryFieldTemplate}"
 											CheckboxFieldTemplate="{StaticResource CheckboxFieldTemplate}"
-											TextFieldTemplate="{StaticResource TextFieldTemplate}"
+											CountryFieldTemplate="{StaticResource CountryFieldTemplate}"
+											DateFieldTemplate="{StaticResource DateFieldTemplate}"
+											DecimalFieldTemplate="{StaticResource DecimalFieldTemplate}"
 											FileUploadFieldTemplate="{StaticResource FileUploadFieldTemplate}"
 											ImageUploadFieldTemplate="{StaticResource ImageUploadTemplate}"
+											InfoFieldTemplate="{StaticResource InfoFieldTemplate}"
+											IntegerFieldTemplate="{StaticResource IntegerFieldTemplate}"
 											LabelFieldTemplate="{StaticResource LabelFieldTemplate}"
-											InfoFieldTemplate="{StaticResource InfoFieldTemplate}" />
+											PickerFieldTemplate="{StaticResource PickerFieldTemplate}"
+											RadioFieldTemplate="{StaticResource RadioFieldTemplate}"
+											ReadOnlyFieldTemplate="{StaticResource ReadOnlyFieldTemplate}"
+											TextFieldTemplate="{StaticResource TextFieldTemplate}" />
 
-			<!-- Summary detail row: label, value, and an edit affordance while the detail can be changed -->
+			<!-- A detail in the summary: its name and value, and a chevron while it can be changed -->
 			<DataTemplate x:Key="SummaryDisplayTemplate"
 						  x:DataType="IDSF:DisplayQuad">
-				<controls:TemplatedButton Command="{Binding GoToPageWithMappingCommand, Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel}"
-										  CommandParameter="{Binding Mapping}"
-										  IsEnabled="{Binding CanEdit}">
+				<controls:TemplatedButton MinimumHeightRequest="48"
+										  IsEnabled="{Binding CanEdit}"
+										  Command="{Binding GoToPageWithMappingCommand, Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel}"
+										  CommandParameter="{Binding Mapping}">
 					<controls:TemplatedButton.Triggers>
-						<DataTrigger TargetType="controls:TemplatedButton"
-									 Binding="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel, Path=ApplicationSentPublic}"
+						<DataTrigger Binding="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel, Path=ApplicationSentPublic}"
+									 TargetType="controls:TemplatedButton"
 									 Value="True">
-							<Setter Property="IsEnabled"
-									Value="False" />
-							<Setter Property="InputTransparent"
-									Value="True" />
+							<Setter Property="IsEnabled" Value="False" />
+							<Setter Property="InputTransparent" Value="True" />
 						</DataTrigger>
 					</controls:TemplatedButton.Triggers>
 					<Grid ColumnDefinitions="*,Auto"
-						  ColumnSpacing="12"
-						  Padding="0,6">
-						<VerticalStackLayout Spacing="2">
-							<Label Text="{Binding Label}"
-								   Style="{DynamicResource IdentityFlowKeyLabel}" />
-							<Label Text="{Binding Value}"
+						  Padding="0,12"
+						  ColumnSpacing="12">
+						<VerticalStackLayout VerticalOptions="Center"
+											 Spacing="4">
+							<Label Style="{StaticResource KycRowSubtitle}"
+								   Text="{Binding Label}" />
+							<Label Style="{StaticResource KycRowTitle}"
 								   AutomationId="{Binding Mapping, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelKycSummaryValue}}}"
-								   Style="{DynamicResource IdentityFlowValueLabel}">
+								   Text="{Binding Value}">
 								<Label.Triggers>
-									<DataTrigger TargetType="Label"
-												 Binding="{Binding IsInvalid}"
+									<DataTrigger Binding="{Binding IsInvalid}"
+												 TargetType="Label"
 												 Value="True">
-										<Setter Property="TextColor"
-												Value="{DynamicResource TnPDangerContentWL}" />
+										<Setter Property="TextColor" Value="{DynamicResource TnPDangerContentWL}" />
 									</DataTrigger>
 								</Label.Triggers>
 							</Label>
+							<Label IsVisible="{Binding IsInvalid}"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeCaption}"
+								   Text="{l:Localize IdCardChipNeedsChanges}"
+								   TextColor="{DynamicResource TnPDangerContentWL}" />
 						</VerticalStackLayout>
-						<controls:SvgView Grid.Column="1"
-										  Source="sign.svg"
-										  HeightRequest="20"
-										  WidthRequest="20"
-										  VerticalOptions="Center"
-										  IsVisible="{Binding CanEdit}"
-										  TintColor="{DynamicResource ContentSecondaryWL}"
-										  AutomationProperties.IsInAccessibleTree="False">
-							<controls:SvgView.Triggers>
-								<DataTrigger TargetType="controls:SvgView"
-											 Binding="{Binding IsInvalid}"
+						<Path Grid.Column="1"
+							  IsVisible="{Binding CanEdit}"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Chevron}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="20">
+							<Path.Triggers>
+								<DataTrigger Binding="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel, Path=ApplicationSentPublic}"
+											 TargetType="Path"
 											 Value="True">
-									<Setter Property="TintColor"
-											Value="{DynamicResource TnPDangerContentWL}" />
+									<Setter Property="IsVisible" Value="False" />
 								</DataTrigger>
-								<DataTrigger TargetType="controls:SvgView"
-											 Binding="{Binding Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel, Path=ApplicationSentPublic}"
-											 Value="True">
-									<Setter Property="IsVisible"
-											Value="False" />
-								</DataTrigger>
-							</controls:SvgView.Triggers>
-						</controls:SvgView>
+							</Path.Triggers>
+						</Path>
 					</Grid>
 				</controls:TemplatedButton>
 			</DataTemplate>
@@ -396,508 +481,474 @@
 			<DataTemplate x:Key="KeepChoiceTemplate"
 						  x:DataType="local:KycKeepChoiceItem">
 				<Grid ColumnDefinitions="*,Auto"
+					  Padding="0,8"
 					  ColumnSpacing="12"
-					  Padding="0,6">
-					<VerticalStackLayout Spacing="2">
-						<Label Text="{Binding Label}"
-							   Style="{DynamicResource IdentityFlowKeyLabel}" />
-						<Label Text="{Binding Value}"
-							   Style="{DynamicResource IdentityFlowValueLabel}" />
+					  MinimumHeightRequest="64">
+					<VerticalStackLayout VerticalOptions="Center"
+										 Spacing="4">
+						<Label Style="{StaticResource KycRowTitle}"
+							   Text="{Binding Label}" />
+						<Label Style="{StaticResource KycRowSubtitle}"
+							   Text="{Binding Value}" />
 					</VerticalStackLayout>
 					<Switch Grid.Column="1"
 							VerticalOptions="Center"
+							IsEnabled="{Binding CanChangeKeepChoices, Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel}"
+							AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputKycProcessKeep}}}"
 							IsToggled="{Binding IsKept, Mode=TwoWay}"
-							AutomationProperties.Name="{Binding Label}" />
+							SemanticProperties.Description="{Binding Label}" />
 				</Grid>
 			</DataTemplate>
 
-			<!-- A detail the reviewer asked to fix; tapping it opens the field -->
+			<!-- A detail the reviewer asked to change; tapping it opens the field -->
 			<DataTemplate x:Key="ReviewIssueTemplate"
 						  x:DataType="viewmodel:KycReviewIssueItem">
-				<controls:TemplatedButton Command="{Binding GoToPageWithMappingCommand, Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel}"
+				<controls:TemplatedButton MinimumHeightRequest="48"
+										  IsEnabled="{Binding CanOpen}"
+										  Command="{Binding GoToPageWithMappingCommand, Source={RelativeSource AncestorType={x:Type viewmodel:KycProcessViewModel}}, x:DataType=viewmodel:KycProcessViewModel}"
 										  CommandParameter="{Binding Mapping}"
-										  IsEnabled="{Binding CanOpen}">
+										  AutomationId="{Binding Mapping, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemKycProcessIssue}}}">
 					<Grid ColumnDefinitions="Auto,*,Auto"
-						  ColumnSpacing="10"
-						  Padding="0,6">
-						<Ellipse WidthRequest="6"
-								 HeightRequest="6"
-								 Margin="0,8,0,0"
-								 VerticalOptions="Start"
-								 Fill="{DynamicResource TnPDangerContentWL}" />
+						  Padding="0,12"
+						  ColumnSpacing="12">
+						<Border VerticalOptions="Start"
+								HeightRequest="40"
+								WidthRequest="40"
+								BackgroundColor="{DynamicResource TintOrangebgWL}"
+								StrokeThickness="0">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+							</Border.StrokeShape>
+							<Grid>
+								<Path IsVisible="{Binding IsPhoto}"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Image}"
+									  Stroke="{DynamicResource TintOrangeContentWL}"
+									  kit:LineIcon.Size="20" />
+								<Path IsVisible="{Binding IsDetail}"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Document}"
+									  Stroke="{DynamicResource TintOrangeContentWL}"
+									  kit:LineIcon.Size="20" />
+							</Grid>
+						</Border>
 						<VerticalStackLayout Grid.Column="1"
-											 Spacing="2">
-							<Label Text="{Binding Title}"
-								   Style="{DynamicResource IdentityFlowValueLabel}"
-								   FontFamily="SpaceGroteskBold" />
-							<Label Text="{Binding Description}"
-								   Style="{DynamicResource IdentityFlowCaptionLabel}"
-								   IsVisible="{Binding HasDescription}" />
+											 VerticalOptions="Center"
+											 Spacing="4">
+							<Label Style="{StaticResource KycRowTitle}"
+								   Text="{Binding Title}" />
+							<Label IsVisible="{Binding HasDescription}"
+								   Style="{StaticResource KycRowSubtitle}"
+								   Text="{Binding Description}" />
 						</VerticalStackLayout>
-						<controls:SvgView Grid.Column="2"
-										  Source="sign.svg"
-										  WidthRequest="20"
-										  HeightRequest="20"
-										  VerticalOptions="Center"
-										  TintColor="{DynamicResource TnPDangerContentWL}"
-										  IsVisible="{Binding CanOpen}"
-										  AutomationProperties.IsInAccessibleTree="False" />
+						<Path Grid.Column="2"
+							  IsVisible="{Binding CanOpen}"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Chevron}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="20" />
 					</Grid>
 				</controls:TemplatedButton>
 			</DataTemplate>
 		</ResourceDictionary>
 	</base:BaseContentPage.Resources>
 
-	<controls:IdentityFlowShell ShowLeadingAction="True"
-								LeadingActionCommand="{Binding ExitCommand}"
-								LeadingActionDescription="{l:Localize Close}"
-								ShowStickyFooter="{Binding ShowBottomBar}">
-		<controls:IdentityFlowShell.HeaderContent>
-			<controls:UriImage Aspect="AspectFit"
-							   ErrorPlaceholder="neuro_b"
-							   Source="{Binding BannerUri}"
-							   WidthRequest="100"
-							   HeightRequest="24"
-							   AutomationProperties.IsInAccessibleTree="False" />
-		</controls:IdentityFlowShell.HeaderContent>
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<controls:IdentityFlowShell.BodyContent>
-			<Grid RowDefinitions="Auto,*">
-				<!-- Where the user is in the form -->
-				<VerticalStackLayout Padding="16,0,16,8"
-									 Spacing="8"
-									 IsVisible="{Binding ShowStepProgress}">
-					<Label Text="{Binding ProgressStepText}"
-						   Style="{DynamicResource IdentityFlowCaptionLabel}"
-						   FontFamily="SpaceGroteskMedium"
-						   AutomationProperties.IsInAccessibleTree="False" />
-					<controls:StepProgressBar SegmentCount="{Binding DisplayedStepTotal}"
-											  Value="{Binding DisplayedStepIndex}"
-											  HeightRequest="6"
-											  HorizontalOptions="Fill"
-											  FillColor="{DynamicResource ContentAccessWL}"
-											  TrackColor="{DynamicResource TnPNeutralv300bgWL}"
-											  SemanticProperties.Description="{Binding ProgressStepText}" />
+		<!-- Close on the first page and Back after it, and where the user is in the application -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonKycProcessBack}"
+						BackCommand="{Binding GoBackCommand}"
+						BackDescription="{Binding HeaderBackDescription}"
+						Caption="{Binding HeaderCaption}"
+						StepCount="{Binding HeaderStepCount}"
+						StepIndex="{Binding DisplayedStepIndex}">
+			<kit:PageHeader.Triggers>
+				<DataTrigger Binding="{Binding IsFirstStep}"
+							 TargetType="kit:PageHeader"
+							 Value="True">
+					<Setter Property="BackIcon" Value="{x:Static kit:KitIcons.Close}" />
+				</DataTrigger>
+			</kit:PageHeader.Triggers>
+		</kit:PageHeader>
+
+		<!-- Loading -->
+		<VerticalStackLayout Grid.Row="1"
+							 VerticalOptions="Center"
+							 HorizontalOptions="Center"
+							 Spacing="12"
+							 IsVisible="{Binding IsLoading}"
+							 AutomationId="{x:Static automation:AutomationIds.ControlKycProcessLoading}">
+			<ActivityIndicator IsRunning="{Binding IsLoading}"
+							   Color="{DynamicResource ButtonAccessPrimarybgWL}" />
+			<Label HorizontalTextAlignment="Center"
+				   Style="{StaticResource KitQuietLabel}"
+				   Text="{l:Localize KycLoadingApplication}" />
+		</VerticalStackLayout>
+
+		<!-- A page of the form -->
+		<ScrollView x:Name="FormScroll"
+					Grid.Row="1"
+					IsVisible="{Binding ShowForm}"
+					AutomationId="{x:Static automation:AutomationIds.ControlKycProcessForm}">
+			<VerticalStackLayout x:Name="FormContent"
+								 Padding="16,8,16,24"
+								 Spacing="16"
+								 AutomationId="{Binding CurrentPage.Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlKycProcessPage}}}">
+				<VerticalStackLayout Spacing="8">
+					<Label Style="{StaticResource KycPageHeading}"
+						   Text="{Binding CurrentPageTitle}" />
+					<Label Padding="4,0"
+						   IsVisible="{Binding HasCurrentPageDescription}"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{Binding CurrentPageDescription}" />
 				</VerticalStackLayout>
 
-				<!-- Loading -->
-				<VerticalStackLayout Grid.Row="1"
-									 Spacing="12"
-									 HorizontalOptions="Center"
-									 VerticalOptions="Center"
-									 IsVisible="{Binding IsLoading}">
-					<ActivityIndicator IsRunning="{Binding IsLoading}"
-									   Color="{DynamicResource BrandColorsNeuroAccessv500WL}" />
-					<Label Text="{l:Localize KycLoadingApplication}"
-						   Style="{DynamicResource IdentityFlowCaptionLabel}"
-						   HorizontalTextAlignment="Center" />
-				</VerticalStackLayout>
+				<!-- Page action, such as reading the document chip -->
+				<Border IsVisible="{Binding HasCurrentPageAction}"
+						Style="{StaticResource KitCard}">
+					<VerticalStackLayout Spacing="8">
+						<Label IsVisible="{Binding HasCurrentPageActionTitle}"
+							   Padding="0"
+							   Style="{StaticResource KycSectionHeading}"
+							   Text="{Binding CurrentPageActionTitle}" />
+						<Label IsVisible="{Binding HasCurrentPageActionDescription}"
+							   Style="{StaticResource KitQuietLabel}"
+							   Text="{Binding CurrentPageActionDescription}" />
+						<Label IsVisible="{Binding HasCurrentPageActionStatusText}"
+							   Style="{StaticResource KycBody}"
+							   Text="{Binding CurrentPageActionStatusText}" />
+						<Label IsVisible="{Binding HasCurrentPageActionWarningText}"
+							   Style="{StaticResource KycBody}"
+							   Text="{Binding CurrentPageActionWarningText}"
+							   TextColor="{DynamicResource TnPWarningContentWL}" />
+						<Label IsVisible="{Binding HasCurrentPageActionErrorText}"
+							   Style="{StaticResource KycBody}"
+							   Text="{Binding CurrentPageActionErrorText}"
+							   TextColor="{DynamicResource TnPDangerContentWL}" />
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 IsEnabled="{Binding CurrentPageActionIsEnabled}"
+											 IsVisible="{Binding HasCurrentPageActionPrimaryText}"
+											 Command="{Binding ExecuteCurrentPageActionCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessAction}"
+											 LabelData="{Binding CurrentPageActionPrimaryText}" />
+					</VerticalStackLayout>
+				</Border>
 
-				<!-- Form -->
-				<ScrollView x:Name="FormScroll"
-							AutomationId="{x:Static automation:AutomationIds.ControlKycProcessForm}"
-							Grid.Row="1"
-							IsVisible="{Binding ShowForm}">
-					<VerticalStackLayout x:Name="FormContent"
-										 AutomationId="{Binding CurrentPage.Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlKycProcessPage}}}"
-										 Padding="16,12,16,24"
-										 Spacing="20">
-						<VerticalStackLayout Spacing="8">
-							<Label Style="{DynamicResource IdentityFlowTitleLabel}"
-								   Text="{Binding CurrentPageTitle}" />
-							<Label IsVisible="{Binding HasCurrentPageDescription}"
-								   Text="{Binding CurrentPageDescription}"
-								   Style="{DynamicResource IdentityFlowBodySecondaryLabel}" />
-						</VerticalStackLayout>
-
-						<!-- Page action, such as reading the document chip -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasCurrentPageAction}">
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<Label Text="{Binding CurrentPageActionTitle}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-									   IsVisible="{Binding HasCurrentPageActionTitle}" />
-								<Label Text="{Binding CurrentPageActionDescription}"
-									   Style="{DynamicResource IdentityFlowBodyLabel}"
-									   IsVisible="{Binding HasCurrentPageActionDescription}" />
-								<Label Text="{Binding CurrentPageActionStatusText}"
-									   Style="{DynamicResource IdentityFlowBodyLabel}"
-									   IsVisible="{Binding HasCurrentPageActionStatusText}" />
-								<Label Text="{Binding CurrentPageActionWarningText}"
-									   Style="{DynamicResource IdentityFlowBodyLabel}"
-									   TextColor="{DynamicResource TnPWarningContentWL}"
-									   IsVisible="{Binding HasCurrentPageActionWarningText}" />
-								<Label Text="{Binding CurrentPageActionErrorText}"
-									   Style="{DynamicResource IdentityFlowErrorLabel}"
-									   FontSize="{StaticResource FontSizeLg}"
-									   IsVisible="{Binding HasCurrentPageActionErrorText}" />
-								<controls:TextButton Style="{DynamicResource TransparentTextButton}"
-													 LabelData="{Binding CurrentPageActionPrimaryText}"
-													 Command="{Binding ExecuteCurrentPageActionCommand}"
-													 IsEnabled="{Binding CurrentPageActionIsEnabled}"
-													 IsVisible="{Binding HasCurrentPageActionPrimaryText}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Direct fields -->
-						<VerticalStackLayout IsVisible="{Binding CurrentPage.VisibleFields.Count, Converter={converters:GreaterThanZero}}"
-											 BindableLayout.ItemsSource="{Binding CurrentPage.VisibleFields}"
-											 BindableLayout.ItemTemplateSelector="{StaticResource KycFieldTemplateSelector}"
-											 Spacing="16" />
-
-						<!-- Sections -->
-						<VerticalStackLayout Spacing="24"
-											 BindableLayout.ItemsSource="{Binding CurrentPage.VisibleSections}">
+				<!-- Details read from the document's chip, which can't be changed here -->
+				<VerticalStackLayout Spacing="12"
+									 IsVisible="{Binding HasVerifiedDetails}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycProcessVerified}">
+					<kit:InfoBanner Icon="{x:Static kit:KitIcons.Lock}"
+									Text="{l:Localize KycVerifiedFromChip}"
+									Tint="Teal" />
+					<Border Padding="16,4"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding VerifiedDetails}">
 							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="models:KycSection">
-									<VerticalStackLayout Spacing="16">
-										<VerticalStackLayout Spacing="4"
-															 IsVisible="{Binding Label, Converter={mct:IsNotNullConverter}}">
-											<Label Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-												   FontSize="{StaticResource FontSize3xl}"
-												   Text="{Binding Label.Text}" />
-											<Label Style="{DynamicResource IdentityFlowCaptionLabel}"
-												   Text="{Binding Description.Text}"
-												   IsVisible="{Binding Description, Converter={mct:IsNotNullConverter}}" />
-										</VerticalStackLayout>
-										<VerticalStackLayout BindableLayout.ItemsSource="{Binding VisibleFields}"
-															 BindableLayout.ItemTemplateSelector="{StaticResource KycFieldTemplateSelector}"
-															 Spacing="16" />
-									</VerticalStackLayout>
+								<DataTemplate x:DataType="local:KycVerifiedDetailItem">
+									<kit:DetailRow ShowsDivider="{Binding ShowsDivider}"
+												   Title="{Binding Label}"
+												   Value="{Binding Value}"
+												   ValueAutomationId="{Binding Field, Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}" />
 								</DataTemplate>
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
-					</VerticalStackLayout>
-				</ScrollView>
+					</Border>
+				</VerticalStackLayout>
 
-				<!-- Optional details the finished ID includes -->
-				<ScrollView x:Name="IdContentsScroll"
-							AutomationId="{x:Static automation:AutomationIds.ControlKycProcessContents}"
-							Grid.Row="1"
-							IsVisible="{Binding ShowIdContents}">
-					<VerticalStackLayout x:Name="IdContentsContent"
-										 Padding="16,12,16,24"
-										 Spacing="20">
-						<VerticalStackLayout Spacing="8">
-							<Label Style="{DynamicResource IdentityFlowTitleLabel}"
-								   Text="{l:Localize KycIdContentsTitle}" />
-							<Label Text="{l:Localize KycIdContentsDescription}"
-								   Style="{DynamicResource IdentityFlowBodySecondaryLabel}" />
-						</VerticalStackLayout>
-						<Border Style="{DynamicResource IdentityFlowCard}">
-							<VerticalStackLayout BindableLayout.ItemsSource="{Binding KeepChoices}"
-												 BindableLayout.ItemTemplate="{StaticResource KeepChoiceTemplate}" />
-						</Border>
-					</VerticalStackLayout>
-				</ScrollView>
+				<!-- Fields directly on the page -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding CurrentPage.VisibleFields.Count, Converter={converters:GreaterThanZero}}"
+									 BindableLayout.ItemTemplateSelector="{StaticResource KycFieldTemplateSelector}"
+									 BindableLayout.ItemsSource="{Binding CurrentPage.VisibleFields}" />
 
-				<!-- Summary -->
-				<ScrollView x:Name="SummaryScroll"
-							AutomationId="{x:Static automation:AutomationIds.ControlKycProcessSummary}"
-							Grid.Row="1"
-							IsVisible="{Binding ShowSummary}">
-					<VerticalStackLayout x:Name="SummaryContent"
-										 Padding="16,8,16,24"
-										 Spacing="16">
-						<VerticalStackLayout Spacing="8">
-							<Label Style="{DynamicResource IdentityFlowTitleLabel}"
-								   Text="{l:Localize Summary}" />
-							<Label Text="{l:Localize BeforeFinalizingSummary}"
-								   Style="{DynamicResource IdentityFlowBodySecondaryLabel}"
-								   IsVisible="{Binding ApplicationSentPublic, Converter={mct:InvertedBoolConverter}}" />
-						</VerticalStackLayout>
-
-						<!-- Post-submission panel: application sent + peer review actions -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								AutomationId="{x:Static automation:AutomationIds.ControlKycProcessSent}"
-								IsVisible="{Binding ApplicationSentPublic}">
-							<VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
-								<Label Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-									   Text="{l:Localize Application}" />
-								<Label Style="{DynamicResource IdentityFlowBodyLabel}"
-									   Text="{l:Localize IdApplicationSentDescription}" />
-
-								<!-- Peer review supported -->
-								<controls:ConditionView Condition="{Binding PeerReview}">
-									<controls:ConditionView.True>
-										<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-											<Label Style="{DynamicResource IdentityFlowBodyLabel}"
-												   Text="{l:Localize PeerReviewDescription}" />
-											<Label Style="{DynamicResource IdentityFlowBodyLabel}">
-												<Label.FormattedText>
-													<FormattedString>
-														<Span Text="{l:Localize NrPeerReviews}" />
-														<Span Text=" " />
-														<Span FontAttributes="Bold"
-															  Text="{Binding NrReviews}" />
-														<Span Text=" / " />
-														<Span Text="{Binding NrReviewers}" />
-													</FormattedString>
-												</Label.FormattedText>
-											</Label>
-
-											<Grid RowSpacing="8"
-												  RowDefinitions="auto,auto">
-												<controls:TextButton Style="{DynamicResource TransparentTextButton}"
-																	 LabelData="{l:Localize QrScanCode}"
-																	 Command="{Binding ScanQrCodeCommand}"
-																	 Grid.Row="0" />
-												<controls:TextButton Style="{DynamicResource TransparentTextButton}"
-																	 LabelData="{l:Localize FeaturedReviewers}"
-																	 Command="{Binding RequestReviewCommand}"
-																	 IsVisible="{Binding FeaturedPeerReviewers}"
-																	 Grid.Row="1" />
-											</Grid>
-										</VerticalStackLayout>
-									</controls:ConditionView.True>
-								</controls:ConditionView>
-
-								<controls:TextButton Style="{DynamicResource FilledTextButton}"
-													 LabelData="{l:Localize RevokeApplication}"
-													 Command="{Binding RevokeApplicationCommand}" />
+				<!-- Sections of the page -->
+				<VerticalStackLayout Spacing="24"
+									 BindableLayout.ItemsSource="{Binding CurrentPage.VisibleSections}">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="models:KycSection">
+							<VerticalStackLayout Spacing="16">
+								<VerticalStackLayout Spacing="4"
+													 IsVisible="{Binding Label, Converter={mct:IsNotNullConverter}}">
+									<Label Style="{StaticResource KycSectionHeading}"
+										   Text="{Binding Label.Text}" />
+									<Label Padding="4,0"
+										   IsVisible="{Binding Description, Converter={mct:IsNotNullConverter}}"
+										   Style="{StaticResource KitQuietLabel}"
+										   Text="{Binding Description.Text}" />
+								</VerticalStackLayout>
+								<VerticalStackLayout Spacing="16"
+													 BindableLayout.ItemTemplateSelector="{StaticResource KycFieldTemplateSelector}"
+													 BindableLayout.ItemsSource="{Binding VisibleFields}" />
 							</VerticalStackLayout>
-						</Border>
-
-						<!-- What the reviewer asked the user to fix -->
-						<Border Style="{DynamicResource IdentityFlowErrorCard}"
-								IsVisible="{Binding ShouldShowRejectionBanner}">
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<Grid ColumnSpacing="{DynamicResource SmallSpacing}"
-									  ColumnDefinitions="Auto,*">
-									<Path Grid.Column="0"
-										  Data="{x:Static ui:Geometries.InfoCirclePath}"
-										  Fill="{DynamicResource TnPDangerContentWL}"
-										  VerticalOptions="Center"
-										  AutomationProperties.IsInAccessibleTree="False" />
-									<Label Grid.Column="1"
-										   Text="{l:Localize KycRejectedHeader}"
-										   Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-										   TextColor="{DynamicResource TnPDangerContentWL}"
-										   VerticalOptions="Center" />
-								</Grid>
-								<Label Text="{l:Localize KycRejectedDescription}"
-									   Style="{DynamicResource IdentityFlowBodyLabel}" />
-								<Label Text="{Binding ErrorDescription}"
-									   Style="{DynamicResource IdentityFlowBodyLabel}"
-									   FontFamily="SpaceGroteskBold"
-									   IsVisible="{Binding HasErrorDescription}" />
-								<Label Text="{l:Localize KycRejectedInvalidationHint}"
-									   Style="{DynamicResource IdentityFlowCaptionLabel}"
-									   IsVisible="{Binding HasReviewIssues}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding ReviewIssues}"
-													 BindableLayout.ItemTemplate="{StaticResource ReviewIssueTemplate}"
-													 IsVisible="{Binding HasReviewIssues}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Details that are still waiting for manual validation -->
-						<Border Style="{DynamicResource IdentityFlowWarningCard}"
-								IsVisible="{Binding ShouldShowUnvalidatedBanner}">
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<Grid ColumnSpacing="{DynamicResource SmallSpacing}"
-									  ColumnDefinitions="Auto,*">
-									<Path Grid.Column="0"
-										  Data="{x:Static ui:Geometries.InfoCirclePath}"
-										  Fill="{DynamicResource TnPWarningContentWL}"
-										  VerticalOptions="Center"
-										  AutomationProperties.IsInAccessibleTree="False" />
-									<Label Grid.Column="1"
-										   Text="{l:Localize KycUnvalidatedWarningTitle}"
-										   Style="{DynamicResource IdentityFlowSectionTitleLabel}"
-										   TextColor="{DynamicResource TnPWarningContentWL}"
-										   VerticalOptions="Center" />
-								</Grid>
-								<mct:Expander IsExpanded="False">
-									<mct:Expander.Header>
-										<Label Text="{Binding UnvalidatedSummaryText}"
-											   Style="{DynamicResource IdentityFlowBodyLabel}"
-											   TextColor="{DynamicResource TnPWarningContentWL}" />
-									</mct:Expander.Header>
-									<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-										<VerticalStackLayout BindableLayout.ItemsSource="{Binding UnvalidatedItems}"
-															 Spacing="{DynamicResource SmallSpacing}"
-															 Margin="8">
-											<BindableLayout.ItemTemplate>
-												<DataTemplate x:DataType="x:String">
-													<Label Text="{Binding}"
-														   TextColor="{DynamicResource TnPWarningContentWL}"
-														   Style="{DynamicResource IdentityFlowBodyLabel}" />
-												</DataTemplate>
-											</BindableLayout.ItemTemplate>
-										</VerticalStackLayout>
-										<controls:TextButton Style="{DynamicResource RedButton}"
-															 LabelData="{l:Localize KycRemovePendingAndReapplyButton}"
-															 Command="{Binding RemovePendingAndResubmitCommand}" />
-									</VerticalStackLayout>
-								</mct:Expander>
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Personal Details -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasPersonalInformation}">
-							<VerticalStackLayout Spacing="4">
-								<Label Text="{l:Localize PersonalDetails}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding PersonalInformationSummary}"
-													 BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Address Details -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasAddressInformation}">
-							<VerticalStackLayout Spacing="4">
-								<Label Text="{l:Localize AddressDetails}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding AddressInformationSummary}"
-													 BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Company Information -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasCompanyInformation}">
-							<VerticalStackLayout Spacing="4">
-								<Label Text="{l:Localize CompanyInformation}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding CompanyInformationSummary}"
-													 BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Company Address Information -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasCompanyAddress}">
-							<VerticalStackLayout Spacing="4">
-								<Label Text="{l:Localize CompanyAddress}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding CompanyAddressSummary}"
-													 BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Company Representative -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasCompanyRepresentative}">
-							<VerticalStackLayout Spacing="4">
-								<Label Text="{l:Localize CompanyRepresentative}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding CompanyRepresentativeSummary}"
-													 BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Attachments -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasAttachments}">
-							<VerticalStackLayout Spacing="4">
-								<Label Text="{l:Localize DocumentDetails}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<VerticalStackLayout BindableLayout.ItemsSource="{Binding AttachmentInformationSummary}"
-													 BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}" />
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Optional details the finished ID includes; tapping returns to the step where they are chosen -->
-						<Border Style="{DynamicResource IdentityFlowCard}"
-								IsVisible="{Binding HasKeepChoices}">
-							<VerticalStackLayout Spacing="4">
-								<Label Text="{l:Localize KycIdContentsTitle}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<controls:TemplatedButton Command="{Binding EnterIdContentsFromSummaryCommand}"
-														  IsEnabled="{Binding CanChangeKeepChoices}">
-									<Grid ColumnDefinitions="*,Auto"
-										  ColumnSpacing="12"
-										  Padding="0,6">
-										<VerticalStackLayout Spacing="2">
-											<Label Text="{l:Localize KycIdContentsIncluded}"
-												   Style="{DynamicResource IdentityFlowKeyLabel}" />
-											<Label Text="{Binding KeptDetailsText}"
-												   Style="{DynamicResource IdentityFlowValueLabel}" />
-										</VerticalStackLayout>
-										<controls:SvgView Grid.Column="1"
-														  Source="sign.svg"
-														  HeightRequest="20"
-														  WidthRequest="20"
-														  VerticalOptions="Center"
-														  IsVisible="{Binding CanChangeKeepChoices}"
-														  TintColor="{DynamicResource ContentSecondaryWL}"
-														  AutomationProperties.IsInAccessibleTree="False" />
-									</Grid>
-								</controls:TemplatedButton>
-							</VerticalStackLayout>
-						</Border>
-
-						<!-- Travel document chip status -->
-						<Border Style="{DynamicResource IdentityFlowInfoCard}"
-								IsVisible="{Binding ShowTravelDocumentSummary}">
-							<Border.Triggers>
-								<DataTrigger TargetType="Border"
-											 Binding="{Binding HasNfcReadout}"
-											 Value="True">
-									<Setter Property="BackgroundColor"
-											Value="{DynamicResource TnPSuccessbgWL}" />
-								</DataTrigger>
-							</Border.Triggers>
-							<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-								<Label Text="{l:Localize KycTravelDocumentSummaryTitle}"
-									   Style="{DynamicResource IdentityFlowSectionTitleLabel}" />
-								<Label Text="{Binding NfcEvidenceStatusText}"
-									   Style="{DynamicResource IdentityFlowBodyLabel}" />
-								<controls:TextButton Style="{DynamicResource TransparentTextButton}"
-													 LabelData="{l:Localize KycTravelDocumentOpenButton}"
-													 Command="{Binding OpenTravelDocumentCommand}"
-													 IsVisible="{Binding CanOpenTravelDocumentFromSummary}" />
-							</VerticalStackLayout>
-						</Border>
-					</VerticalStackLayout>
-				</ScrollView>
-			</Grid>
-		</controls:IdentityFlowShell.BodyContent>
-
-		<controls:IdentityFlowShell.StickyFooterContent>
-			<VerticalStackLayout Spacing="8">
-				<!-- Sending state -->
-				<Grid HeightRequest="52"
-					  ColumnDefinitions="Auto,Auto"
-					  ColumnSpacing="10"
-					  HorizontalOptions="Center"
-					  IsVisible="{Binding IsSubmitting}">
-					<ActivityIndicator IsRunning="{Binding IsSubmitting}"
-									   Color="{DynamicResource BrandColorsNeuroAccessv500WL}"
-									   WidthRequest="22"
-									   HeightRequest="22"
-									   VerticalOptions="Center" />
-					<Label Grid.Column="1"
-						   Text="{l:Localize KycSendingApplication}"
-						   Style="{DynamicResource IdentityFlowBodyLabel}"
-						   VerticalOptions="Center" />
-				</Grid>
-
-				<controls:ConditionView Condition="{Binding IsEditingFromSummary}"
-										IsVisible="{Binding IsSubmitting, Converter={mct:InvertedBoolConverter}}">
-					<controls:ConditionView.True>
-						<controls:TextButton LabelData="{Binding NextButtonText}"
-											 Style="{DynamicResource FilledTextButton}"
-											 Command="{Binding GoToSummaryCommand}" />
-					</controls:ConditionView.True>
-					<controls:ConditionView.False>
-						<Grid ColumnDefinitions="*, *"
-							  ColumnSpacing="{DynamicResource SmallSpacing}">
-							<controls:TextButton LabelData="{l:Localize Back}"
-												 Style="{DynamicResource SecondaryButton}"
-												 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessBack}"
-												 Command="{Binding GoBackCommand}" />
-							<controls:TextButton LabelData="{Binding NextButtonText}"
-												 Style="{DynamicResource PrimaryButton}"
-												 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessNext}"
-												 Command="{Binding NextCommand}"
-												 Grid.Column="1" />
-						</Grid>
-					</controls:ConditionView.False>
-				</controls:ConditionView>
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
 			</VerticalStackLayout>
-		</controls:IdentityFlowShell.StickyFooterContent>
-	</controls:IdentityFlowShell>
+		</ScrollView>
+
+		<!-- Check and send, or what was sent -->
+		<ScrollView x:Name="SummaryScroll"
+					Grid.Row="1"
+					IsVisible="{Binding ShowSummary}"
+					AutomationId="{x:Static automation:AutomationIds.ControlKycProcessSummary}">
+			<VerticalStackLayout x:Name="SummaryContent"
+								 Padding="16,8,16,24"
+								 Spacing="16">
+				<Label Style="{StaticResource KycPageHeading}"
+					   Text="{Binding SummaryTitle}" />
+
+				<!-- The application was sent and is being checked, so nothing can be changed -->
+				<Border IsVisible="{Binding ApplicationSentPublic}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycProcessSent}">
+					<VerticalStackLayout Spacing="12">
+						<kit:StatusChip Text="{l:Localize IdCardChipChecking}"
+										Tint="Blue" />
+						<Label Style="{StaticResource KycBody}"
+							   Text="{l:Localize KycSentReadOnly}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- What the reviewer asked the user to change: one item per detail, or their message -->
+				<VerticalStackLayout Spacing="12"
+									 IsVisible="{Binding ShowNeedsChanges}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycProcessIssues}">
+					<kit:StatusChip Icon="{x:Static kit:KitIcons.Warning}"
+									Text="{l:Localize IdCardChipNeedsChanges}"
+									Tint="Orange" />
+					<Label Padding="4,0"
+						   IsVisible="{Binding HasReviewIssues}"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize KycNeedsChangesSummary}" />
+					<Border Padding="16,0"
+							IsVisible="{Binding HasReviewIssues}"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource ReviewIssueTemplate}"
+											 BindableLayout.ItemsSource="{Binding ReviewIssues}" />
+					</Border>
+					<Border IsVisible="{Binding HasNeedsChangesMessage}"
+							Style="{StaticResource KitCard}">
+						<Label Style="{StaticResource KycBody}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelKycProcessMessage}"
+							   Text="{Binding NeedsChangesMessage}" />
+					</Border>
+					<Label Padding="4,0"
+						   IsVisible="{Binding ShowNeedsChangesFallback}"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize IdCardNeedsChangesBody}" />
+				</VerticalStackLayout>
+
+				<!-- Details that are still waiting for manual validation -->
+				<Border IsVisible="{Binding ShouldShowUnvalidatedBanner}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycProcessUnvalidated}">
+					<VerticalStackLayout Spacing="12">
+						<Label Padding="0"
+							   Style="{StaticResource KycSectionHeading}"
+							   Text="{l:Localize KycUnvalidatedWarningTitle}" />
+						<Label Style="{StaticResource KycBody}"
+							   Text="{Binding UnvalidatedSummaryText}" />
+						<VerticalStackLayout Spacing="4"
+											 BindableLayout.ItemsSource="{Binding UnvalidatedItems}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="x:String">
+									<Label Style="{StaticResource KycRowSubtitle}"
+										   Text="{Binding}" />
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 Command="{Binding RemovePendingAndResubmitCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessReapply}"
+											 LabelData="{l:Localize KycRemovePendingAndReapplyButton}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- Personal details -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasPersonalInformation}">
+					<Label Style="{StaticResource KycSectionHeading}"
+						   Text="{l:Localize PersonalDetails}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}"
+											 BindableLayout.ItemsSource="{Binding PersonalInformationSummary}" />
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Address -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasAddressInformation}">
+					<Label Style="{StaticResource KycSectionHeading}"
+						   Text="{l:Localize AddressDetails}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}"
+											 BindableLayout.ItemsSource="{Binding AddressInformationSummary}" />
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Organization -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasCompanyInformation}">
+					<Label Style="{StaticResource KycSectionHeading}"
+						   Text="{l:Localize KycOrganizationTitle}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}"
+											 BindableLayout.ItemsSource="{Binding CompanyInformationSummary}" />
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Organization address -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasCompanyAddress}">
+					<Label Style="{StaticResource KycSectionHeading}"
+						   Text="{l:Localize KycOrganizationAddressTitle}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}"
+											 BindableLayout.ItemsSource="{Binding CompanyAddressSummary}" />
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Organization representative -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasCompanyRepresentative}">
+					<Label Style="{StaticResource KycSectionHeading}"
+						   Text="{l:Localize KycOrganizationRepresentativeTitle}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}"
+											 BindableLayout.ItemsSource="{Binding CompanyRepresentativeSummary}" />
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Photos -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasAttachments}">
+					<Label Style="{StaticResource KycSectionHeading}"
+						   Text="{l:Localize DocumentDetails}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}"
+											 BindableLayout.ItemsSource="{Binding AttachmentInformationSummary}" />
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- The document chip: read, or still to read -->
+				<Border IsVisible="{Binding ShowTravelDocumentSummary}"
+						Style="{StaticResource KitCard}">
+					<VerticalStackLayout Spacing="12">
+						<Label Padding="0"
+							   Style="{StaticResource KycSectionHeading}"
+							   Text="{l:Localize KycTravelDocumentSummaryTitle}" />
+						<Label Style="{StaticResource KycBody}"
+							   Text="{Binding NfcEvidenceStatusText}" />
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 IsVisible="{Binding CanOpenTravelDocumentFromSummary}"
+											 Command="{Binding OpenTravelDocumentCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessScan}"
+											 LabelData="{l:Localize KycTravelDocumentOpenButton}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- What the finished ID shows: the details it always holds, and the optional ones the user chooses -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasKeepChoices}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycProcessShows}">
+					<Label Style="{StaticResource KycSectionHeading}"
+						   Text="{l:Localize KycShowsTitle}" />
+					<Label Padding="4,0"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize KycShowsDescription}" />
+					<Border Padding="16,4"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout>
+							<Grid ColumnDefinitions="*,Auto"
+								  Padding="0,12"
+								  ColumnSpacing="12"
+								  MinimumHeightRequest="64"
+								  IsVisible="{Binding HasAlwaysKept}">
+								<VerticalStackLayout VerticalOptions="Center"
+													 Spacing="4">
+									<Label Style="{StaticResource KycRowTitle}"
+										   Text="{Binding AlwaysKeptText}" />
+									<Label Style="{StaticResource KycRowSubtitle}"
+										   Text="{l:Localize KycShowsAlwaysHint}" />
+								</VerticalStackLayout>
+								<HorizontalStackLayout Grid.Column="1"
+													   VerticalOptions="Center"
+													   Spacing="4">
+									<Path Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Lock}"
+										  Stroke="{DynamicResource ContentSecondaryWL}"
+										  kit:LineIcon.Size="14" />
+									<Label VerticalOptions="Center"
+										   FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeCaption}"
+										   Text="{l:Localize KycShowsAlways}"
+										   TextColor="{DynamicResource ContentSecondaryWL}" />
+								</HorizontalStackLayout>
+							</Grid>
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource KeepChoiceTemplate}"
+												 BindableLayout.ItemsSource="{Binding KeepChoices}" />
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Where the details go -->
+				<kit:InfoBanner IsVisible="{Binding ShowSendNote}"
+								Text="{l:Localize KycSendPrivacyNote}" />
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<!-- Continue, or send; hidden while the keyboard is up and once the application is sent -->
+		<VerticalStackLayout Grid.Row="2"
+							 IsVisible="{Binding ShowBottomBar}"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16"
+								 Spacing="8">
+				<HorizontalStackLayout HorizontalOptions="Center"
+									   Spacing="12"
+									   MinimumHeightRequest="48"
+									   IsVisible="{Binding IsSubmitting}"
+									   AutomationId="{x:Static automation:AutomationIds.ControlKycProcessSending}">
+					<ActivityIndicator VerticalOptions="Center"
+									   HeightRequest="24"
+									   WidthRequest="24"
+									   IsRunning="{Binding IsSubmitting}"
+									   Color="{DynamicResource ButtonAccessPrimarybgWL}" />
+					<Label VerticalOptions="Center"
+						   Style="{StaticResource KycBody}"
+						   Text="{l:Localize KycSendingApplication}" />
+				</HorizontalStackLayout>
+				<controls:TextButton IsVisible="{Binding IsSubmitting, Converter={StaticResource InvertedBoolConverter}}"
+									 Command="{Binding NextCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessNext}"
+									 LabelData="{Binding NextButtonText}" />
+				<Label HorizontalTextAlignment="Center"
+					   IsVisible="{Binding ShowPinNote}"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   Text="{l:Localize WalletConfirmWithPin}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</Grid>
 </base:BaseContentPage>

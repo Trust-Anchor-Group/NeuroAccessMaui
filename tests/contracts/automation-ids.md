@@ -49,6 +49,9 @@ Dynamic key sources:
 | ControlKycProcessPage | Current page's schema ID |
 | InputKycProcessField | Identity-property mapping, composite `BDATE`, or unmapped schema ID |
 | LabelKycSummaryValue | Summary identity-property mapping |
+| ItemKycProcessIssue / ButtonKycStatusFix | Summary mapping of the detail or photo to change: `BDATE` for a birth date, a photo's tag |
+| InputKycProcessKeep | Keep group: `BDATE`, or the optional property key |
+| ControlKycStatusState | `KycStatusRules.KeyOf`: notsent, checking, waitingforpeople, needschanges, finishing, notapproved, approved, expired, replaced, blocked, error |
 | ControlOnboardingProfileIdentity | Actual profile state and opaque legal identity ID (automation builds only) |
 
 For example, `AutomationIds.ForKey(AutomationIds.ItemSettingsLanguageOption, "sv")` produces `item_settings_language_option_key_7376`. `AutomationKeyExtension` converts any bound key with `ToString()`, leaves an unbound or empty key unidentified and never writes back to the view model. Message bubbles use their message's persisted ID; no message contents enter their technical identifiers.

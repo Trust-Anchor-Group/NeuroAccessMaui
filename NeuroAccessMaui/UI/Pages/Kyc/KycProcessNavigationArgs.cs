@@ -45,6 +45,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// form holds at that moment.
 		/// </summary>
 		public bool ReadChip { get; init; }
+
+		/// <summary>
+		/// Gets or sets the summary mapping of a detail to open when the form opens, such as one the reviewer asked the user to
+		/// change. The form opens the page that holds the detail and brings it into view, when the detail can still be changed.
+		/// </summary>
+		public string? OpenMapping { get; init; }
 	}
 }
-

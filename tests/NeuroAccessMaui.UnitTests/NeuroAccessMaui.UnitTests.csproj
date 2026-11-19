@@ -65,5 +65,17 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInSessions.cs" Link="Notifications/Sources/SignInSessions.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PeerReviewPolicy.cs" Link="Notifications/Sources/PeerReviewPolicy.cs" />
     <None Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityViewModel.cs" Link="Notifications/Sources/PetitionIdentityViewModel.cs.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusState.cs" Link="Kyc/Sources/KycStatusState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycTimelineStepState.cs" Link="Kyc/Sources/KycTimelineStepState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusAction.cs" Link="Kyc/Sources/KycStatusAction.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusRules.cs" Link="Kyc/Sources/KycStatusRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewIssueItem.cs" Link="Kyc/Sources/KycReviewIssueItem.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycNeedsChanges.cs" Link="Kyc/Sources/KycNeedsChanges.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycNeedsChangesList.cs" Link="Kyc/Sources/KycNeedsChangesList.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycApplicationPolicy.cs" Link="Kyc/Sources/KycApplicationPolicy.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycApplicationPolicyParser.cs" Link="Kyc/Sources/KycApplicationPolicyParser.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycKeepChoiceGroup.cs" Link="Kyc/Sources/KycKeepChoiceGroup.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycKeepRules.cs" Link="Kyc/Sources/KycKeepRules.cs" />
+    <None Include="../../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml" Link="Kyc/Sources/PersonalId.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
