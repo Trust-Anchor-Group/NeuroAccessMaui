@@ -7337,9 +7337,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="HomeLoading" xml:space="preserve">
     <value>Carregando</value>
   </data>
-  <data name="HomeNeedsYouEmpty" xml:space="preserve">
-    <value>Nada precisa de você agora.</value>
-  </data>
   <data name="HomeShortcuts" xml:space="preserve">
     <value>Atalhos</value>
   </data>

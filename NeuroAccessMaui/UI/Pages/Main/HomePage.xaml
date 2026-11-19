@@ -195,16 +195,17 @@
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- Requests that wait for the user's answer, newest first, at most three. Notifications lists them all. -->
+				<!-- Requests that wait for the user's answer, newest first, at most three. Notifications lists them all. The
+					 section is hidden while nothing needs the user. -->
 				<VerticalStackLayout Spacing="4"
-									 IsVisible="{Binding IsLoaded}">
+									 IsVisible="{Binding ShowsNeedsYou}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlMainHomeNeedsyou}">
 					<kit:SectionHeader ActionAutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNeedsyouall}"
 									   ActionCommand="{Binding OpenNotificationsCommand}"
 									   ActionText="{l:Localize SeeAll}"
 									   Count="{Binding NeedsYouCount}"
 									   Title="{l:Localize ContractGroupNeedsAction}" />
-					<VerticalStackLayout IsVisible="{Binding HasNeedsYou}"
-										 BindableLayout.ItemsSource="{Binding NeedsYou}"
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding NeedsYou}"
 										 controls:ListCard.IsEnabled="True">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="home:NeedsYouItem">
@@ -226,15 +227,6 @@
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
-					<Border IsVisible="{Binding ShowsNeedsYouEmpty}"
-							Style="{StaticResource KitCard}">
-						<Label AutomationId="{x:Static automation:AutomationIds.LabelMainHomeNeedsyouempty}"
-							   FontFamily="HaasGroteskRegular"
-							   FontSize="{StaticResource FontSizeMd}"
-							   LineBreakMode="WordWrap"
-							   Text="{l:Localize HomeNeedsYouEmpty}"
-							   TextColor="{DynamicResource ContentSecondaryWL}" />
-					</Border>
 				</VerticalStackLayout>
 
 				<!-- Four fixed shortcuts, in two columns, or in one with large text. Money needs a connection, so those two are

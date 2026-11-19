@@ -21727,15 +21727,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Nothing needs you right now..
-        /// </summary>
-        public static string HomeNeedsYouEmpty {
-            get {
-                return ResourceManager.GetString("HomeNeedsYouEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Shortcuts.
         /// </summary>
         public static string HomeShortcuts {

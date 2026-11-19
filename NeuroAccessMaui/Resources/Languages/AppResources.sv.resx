@@ -7337,9 +7337,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeLoading" xml:space="preserve">
     <value>Laddar</value>
   </data>
-  <data name="HomeNeedsYouEmpty" xml:space="preserve">
-    <value>Inget behöver dig just nu.</value>
-  </data>
   <data name="HomeShortcuts" xml:space="preserve">
     <value>Genvägar</value>
   </data>

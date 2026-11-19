@@ -166,6 +166,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(IsLoaded))]
 		[NotifyPropertyChangedFor(nameof(HasCard))]
+		[NotifyPropertyChangedFor(nameof(ShowsNeedsYou))]
 		private bool isLoading = true;
 
 		/// <summary>
@@ -200,7 +201,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasLoadError))]
-		[NotifyPropertyChangedFor(nameof(ShowsNeedsYouEmpty))]
 		private bool needsYouFailed;
 
 		/// <summary>
@@ -232,14 +232,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		public bool HasCard => !this.IsLoading && this.Card is not null;
 
 		/// <summary>
-		/// If there are requests under Needs you.
+		/// If the Needs you section shows. It is hidden while nothing needs the user, rather than saying so.
 		/// </summary>
-		public bool HasNeedsYou => this.NeedsYou.Count > 0;
-
-		/// <summary>
-		/// If Needs you says that nothing needs the user. It does not when the requests could not be read.
-		/// </summary>
-		public bool ShowsNeedsYouEmpty => this.NeedsYou.Count == 0 && !this.NeedsYouFailed;
+		public bool ShowsNeedsYou => !this.IsLoading && this.NeedsYou.Count > 0;
 
 		/// <summary>
 		/// If the ID card or the requests could not be read, which a notice with Try again says.
@@ -497,8 +492,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				this.NeedsYou.Add(Item);
 
 			this.NeedsYouCount = Count > 0 ? Count.ToString(CultureInfo.CurrentCulture) : null;
-			this.OnPropertyChanged(nameof(this.HasNeedsYou));
-			this.OnPropertyChanged(nameof(this.ShowsNeedsYouEmpty));
+			this.OnPropertyChanged(nameof(this.ShowsNeedsYou));
 		}
 
 		/// <summary>

@@ -2134,10 +2134,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeNeedsyouall = "button_main_home_needsyouall";
 
-    /// <summary>Identifies the text on Home that says nothing needs the user.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string LabelMainHomeNeedsyouempty = "label_main_home_needsyouempty";
-
     /// <summary>Identifies the Send money shortcut on Home.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeSendmoney = "button_main_home_sendmoney";
@@ -2209,6 +2205,10 @@ public static class AutomationIds
     /// <summary>Identifies the spinner that holds the place of the provider's banner on Home until branding has loaded.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ControlMainHomeBannerloading = "control_main_home_bannerloading";
+
+    /// <summary>Identifies the Needs you section on Home, which is hidden while nothing needs the user.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeNeedsyou = "control_main_home_needsyou";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -2357,6 +2357,7 @@ public static class AutomationIds
         "button_main_apps_contacts",
         "button_main_apps_back",
         "button_main_apps_identity",
+        "label_main_home_needsyouempty",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>
