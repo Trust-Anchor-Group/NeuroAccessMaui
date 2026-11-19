@@ -78,7 +78,9 @@ namespace NeuroAccessMaui.Services.UI
             this.contentHostA.IsVisible = true;
             this.contentHostB.IsVisible = false;
 
-			this.popupBackground = new BoxView { Opacity = 0, Color = Colors.Black };
+			// The dim behind popups is dark in both themes; each popup sets how strong it is through the opacity.
+			this.popupBackground = new BoxView { Opacity = 0 };
+			this.popupBackground.SetDynamicResource(BoxView.ColorProperty, "SurfaceSpecialDim");
 			this.popupOverlay = new Grid { IsVisible = false, InputTransparent = false };
 			this.popupOverlay.Add(this.popupBackground);
 			this.popupHost = new Grid { VerticalOptions = LayoutOptions.Fill, HorizontalOptions = LayoutOptions.Fill };

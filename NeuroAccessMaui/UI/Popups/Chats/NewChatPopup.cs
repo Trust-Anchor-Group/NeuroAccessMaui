@@ -1,6 +1,8 @@
+using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Automation;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Popups.Chats
 {
@@ -9,9 +11,6 @@ namespace NeuroAccessMaui.UI.Popups.Chats
 	/// </summary>
 	public sealed class NewChatPopup : BottomSheetPopup
 	{
-		private const string personIcon = "M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M4 21a8 8 0 0 1 16 0";
-		private const string groupIcon = "M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5";
-
 		private readonly TaskCompletionSource<NewChatChoice?> result = new();
 
 		/// <summary>
@@ -23,10 +22,10 @@ namespace NeuroAccessMaui.UI.Popups.Chats
 
 			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.ChatsNew)], null));
 
-			View Chat = this.CreateChoice(personIcon, nameof(AppResources.GroupsNewChat), NewChatChoice.Chat);
+			View Chat = this.CreateChoice(KitIcons.Person, nameof(AppResources.GroupsNewChat), NewChatChoice.Chat);
 			Chat.AutomationId = AutomationIds.ButtonChatsNewChat;
 
-			View Group = this.CreateChoice(groupIcon, nameof(AppResources.GroupsNewGroup), NewChatChoice.Group);
+			View Group = this.CreateChoice(KitIcons.Group, nameof(AppResources.GroupsNewGroup), NewChatChoice.Group);
 			Group.AutomationId = AutomationIds.ButtonChatsNewGroup;
 
 			this.Add(CreateCard(Chat, Group));
@@ -50,9 +49,9 @@ namespace NeuroAccessMaui.UI.Popups.Chats
 			return base.OnDisappearingAsync();
 		}
 
-		private View CreateChoice(string IconData, string TitleKey, NewChatChoice Choice)
+		private View CreateChoice(Geometry Icon, string TitleKey, NewChatChoice Choice)
 		{
-			return this.CreateRow(IconData, ServiceRef.Localizer[TitleKey], null, false, null, () => this.result.TrySetResult(Choice));
+			return this.CreateRow(Icon, ServiceRef.Localizer[TitleKey], null, false, null, () => this.result.TrySetResult(Choice));
 		}
 	}
 }

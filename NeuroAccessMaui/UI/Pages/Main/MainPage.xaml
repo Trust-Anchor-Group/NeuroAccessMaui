@@ -42,7 +42,7 @@
 							 screen readers skip it. -->
 						<controls:Badge VerticalOptions="Start"
 										HorizontalOptions="End"
-										Margin="0,-6,2,0"
+										Margin="0,-8,4,0"
 										Style="{StaticResource KitCountBadge}"
 										AutomationProperties.IsInAccessibleTree="False"
 										Text="{Binding BadgeText}" />
@@ -109,7 +109,7 @@
 		<Border x:Name="TabBar"
 				Grid.Row="2"
 				Margin="-1,0,-1,-1"
-				Padding="4,8,4,14"
+				Padding="4,8,4,12"
 				BackgroundColor="{DynamicResource SurfaceElevation1WL}"
 				Stroke="{DynamicResource SurfaceDividerWL}"
 				StrokeThickness="{StaticResource ThinStrokeThickness}">

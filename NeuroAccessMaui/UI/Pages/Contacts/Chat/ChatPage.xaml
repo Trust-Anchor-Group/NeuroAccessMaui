@@ -928,15 +928,14 @@
 			</FlexLayout>
 		</Grid>
 
-		<!-- The menu of a message: the chat dims, the message is lifted, and the menu opens next to it. The dim is the theme's
-			 scrim twice, behind the layer and on the box that closes the menu, which comes close to how dim the chat was
-			 before. -->
+		<!-- The menu of a message: the chat dims, the message is lifted, and the menu opens next to it. The dim is the same
+			 dark dim as behind popups, in both themes. -->
 		<Grid x:Name="MenuLayer"
 			  Grid.RowSpan="7"
 			  IsVisible="False"
-			  BackgroundColor="{DynamicResource SurfaceSpecialScrim}"
 			  Opacity="0">
-			<BoxView Color="{DynamicResource SurfaceSpecialScrim}"
+			<BoxView Opacity="0.45"
+					 Color="{DynamicResource SurfaceSpecialDim}"
 					 SemanticProperties.Description="{l:Localize Close}">
 				<BoxView.GestureRecognizers>
 					<TapGestureRecognizer Command="{Binding CloseMenuCommand}" />

@@ -151,6 +151,7 @@
 	<Color x:Key="SurfaceShadowColorWL">#00ffffff</Color>
 	<Color x:Key="SurfaceStrokeWL">#00313133</Color>
 	<Color x:Key="SurfaceSpecialScrim">#33f5f6f7</Color>
+	<Color x:Key="SurfaceSpecialDim">#000000</Color>
 	<Color x:Key="TnPAccent2ContentWL">#b295e8</Color>
 	<Color x:Key="TnPAccent2FigureWL">#8f40d4</Color>
 	<Color x:Key="TnPAccent2bgWL">#268f40d4</Color>

@@ -2,6 +2,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.UI.Automation;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Popups.Groups
 {
@@ -10,8 +11,6 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 	/// </summary>
 	public sealed class SharedGroupsPopup : BottomSheetPopup
 	{
-		private const string groupIcon = "M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5";
-
 		private readonly TaskCompletionSource<ChatGroup?> result = new();
 
 		/// <summary>
@@ -33,7 +32,7 @@ namespace NeuroAccessMaui.UI.Popups.Groups
 					ServiceRef.Localizer[nameof(AppResources.GroupsOneMember)].Value :
 					ServiceRef.Localizer[nameof(AppResources.GroupsMemberCount), Group.MemberCount].Value;
 
-				View Row = this.CreateRow(groupIcon, Group.Name, Subtitle, false, null, () => this.result.TrySetResult(Group));
+				View Row = this.CreateRow(KitIcons.Group, Group.Name, Subtitle, false, null, () => this.result.TrySetResult(Group));
 				if (!string.IsNullOrEmpty(Group.Address.Value))
 					Row.AutomationId = AutomationIds.ForKey(AutomationIds.ItemGroupsSharedGroup, Group.Address.Value);
 

@@ -201,9 +201,25 @@ namespace NeuroAccessMaui.UI.Popups
 		/// <returns>The row.</returns>
 		protected View CreateRow(string IconData, string Title, string? Subtitle, bool Danger, Func<Task>? Action, Action? Selected = null)
 		{
+			return this.CreateRow(ParseIcon(IconData), Title, Subtitle, Danger, Action, Selected);
+		}
+
+		/// <summary>
+		/// A row with an icon on a tinted tile, a title, a line below it, and an action. The row is at least 72 high and
+		/// grows with the text.
+		/// </summary>
+		/// <param name="Icon">The icon, drawn in a 24 by 24 box, such as one of <see cref="KitIcons"/>.</param>
+		/// <param name="Title">The title.</param>
+		/// <param name="Subtitle">A line below the title, if any.</param>
+		/// <param name="Danger">If the row does something that can't easily be undone, shown in the danger colour.</param>
+		/// <param name="Action">What a tap does, after the sheet has closed.</param>
+		/// <param name="Selected">What a tap does at once, before the sheet closes, such as noting the user's choice.</param>
+		/// <returns>The row.</returns>
+		protected View CreateRow(Geometry Icon, string Title, string? Subtitle, bool Danger, Func<Task>? Action, Action? Selected = null)
+		{
 			Avatar Tile = new()
 			{
-				Icon = ParseIcon(IconData),
+				Icon = Icon,
 				IsTile = true,
 				Size = AvatarSize.Small,
 				Tint = Danger ? Tint.Red : Tint.Teal
