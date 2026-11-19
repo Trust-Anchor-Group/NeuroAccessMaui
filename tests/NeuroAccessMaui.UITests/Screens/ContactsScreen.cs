@@ -16,9 +16,10 @@ internal sealed class ContactsScreen
 	internal void OpenList()
 	{
 		this.Ui.Find(AutomationIds.ScreenMainHome);
-		this.Ui.Click(AutomationIds.ButtonMainHomeMore, AutomationIds.ScreenMainHome);
-		this.Ui.Find(AutomationIds.ScreenMainApps);
-		this.Ui.Click(AutomationIds.ButtonMainAppsContacts, AutomationIds.ScreenMainApps);
+		// Home keeps its scroll, so it goes back to the top first, and the Contacts row is then found scrolling down.
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeSettings, AutomationIds.ControlMainHomeScroll, Down: false);
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeContacts, AutomationIds.ControlMainHomeScroll);
+		this.Ui.Click(AutomationIds.ButtonMainHomeContacts, AutomationIds.ScreenMainHome);
 		this.Ui.Find(AutomationIds.ScreenContactsList);
 	}
 
@@ -119,6 +120,7 @@ internal sealed class ContactsScreen
 		try { this.Ui.Until(() => this.Ui.Visible(Petition), "the identity petition to open", 120); }
 		catch (AssertFailedException)
 		{
+			this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeNotifications, AutomationIds.ControlMainHomeScroll, Down: false);
 			this.Ui.Click(AutomationIds.ButtonMainHomeNotifications, AutomationIds.ScreenMainHome);
 			this.Ui.Find(AutomationIds.ScreenMainNotifications);
 			string Pattern = "\\A" + Regex.Escape(this.Text["NotificationPetitionIdentityTitle"]).Replace(Regex.Escape("{0}"), ".+") + "\\z";

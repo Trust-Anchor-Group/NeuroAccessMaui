@@ -31,5 +31,16 @@
     <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanOutcome.cs" Link="Scan/Sources/ScanOutcome.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanRequest.cs" Link="Scan/Sources/ScanRequest.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Wallet/Model/*.cs" Link="Wallet/Sources/%(Filename)%(Extension)" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardState.cs" Link="Home/Sources/IdCardState.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardIdentityStatus.cs" Link="Home/Sources/IdCardIdentityStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardApplicationStage.cs" Link="Home/Sources/IdCardApplicationStage.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardFacts.cs" Link="Home/Sources/IdCardFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardStateMapper.cs" Link="Home/Sources/IdCardStateMapper.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouKind.cs" Link="Home/Sources/NeedsYouKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouClassifier.cs" Link="Home/Sources/NeedsYouClassifier.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationAction.cs" Link="Home/Sources/NotificationAction.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardApplicationStatus.cs" Link="Home/Sources/IdCardApplicationStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ApplicationReview.cs" Link="Home/Sources/ApplicationReview.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/HomeShortcutLayout.cs" Link="Home/Sources/HomeShortcutLayout.cs" />
   </ItemGroup>
 </Project>

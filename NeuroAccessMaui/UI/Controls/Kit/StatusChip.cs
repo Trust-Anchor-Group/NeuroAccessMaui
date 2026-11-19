@@ -41,6 +41,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 		private readonly Label label;
 		private readonly Microsoft.Maui.Controls.Shapes.Path iconPath;
+		private readonly Grid layout;
 
 		/// <summary>
 		/// Creates a status chip.
@@ -69,11 +70,21 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			this.iconPath.SetDynamicResource(StyleProperty, "KitLineIcon");
 			LineIcon.Apply(this.iconPath, 14);
 
-			this.Content = new HorizontalStackLayout
+			// A grid, unlike a horizontal stack, gives the text the width that is left, so a long state wraps with large text.
+			// It does not fill, so its star column shrinks to the text and the chip stays as wide as its words.
+			this.layout = new Grid
 			{
-				Spacing = 4,
-				Children = { this.iconPath, this.label }
+				HorizontalOptions = LayoutOptions.Start,
+				ColumnDefinitions =
+				{
+					new ColumnDefinition(GridLength.Auto),
+					new ColumnDefinition(GridLength.Star)
+				},
+				ColumnSpacing = 0
 			};
+			this.layout.Add(this.iconPath, 0, 0);
+			this.layout.Add(this.label, 1, 0);
+			this.Content = this.layout;
 
 			this.ApplyTint();
 		}
@@ -122,6 +133,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			StatusChip Chip = (StatusChip)Bindable;
 			Chip.iconPath.Data = NewValue as Geometry;
 			Chip.iconPath.IsVisible = NewValue is not null;
+			Chip.layout.ColumnSpacing = NewValue is null ? 0 : 4;
 		}
 
 		/// <summary>

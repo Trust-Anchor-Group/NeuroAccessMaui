@@ -9,8 +9,8 @@ internal sealed class ScannerScreen
 
 	internal void OpenManual()
 	{
-		this.Ui.Find(AutomationIds.ScreenMainHome);
-		this.Ui.Click(AutomationIds.ButtonMainHomeScanqr, AutomationIds.ScreenMainHome);
+		this.Ui.Find(AutomationIds.ScreenMainTabs);
+		this.Ui.Click(AutomationIds.ButtonMainTabsScan, AutomationIds.ScreenMainTabs);
 		this.Ui.Find(AutomationIds.ScreenMainQrscan);
 		this.Ui.Click(AutomationIds.ButtonMainQrscanManualentry, AutomationIds.ScreenMainQrscan);
 		this.Ui.Find(AutomationIds.ControlMainQrscanManual);

@@ -3013,14 +3013,8 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="ServerInformation" xml:space="preserve">
     <value>Information om servern</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Mina kontrakt</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Inga kontrakt hittades.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Ny token</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>Vad är en tjänsteleverantör?</value>
@@ -3673,9 +3667,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Ansök om ett personligt ID för att få tillgång till alla funktioner i Neuro Access</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Gå till ansökningar</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Sök</value>
   </data>
@@ -3877,38 +3868,14 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Tar bort branding och KYC data för den nuvarande domänen</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Appar</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Betafunktioner är under utveckling och kan sakna fullständig funktionalitet eller design. Vissa av deras kärnfunktioner är dock redan tillgängliga.</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Smarta saker</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Tillgångar</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>Mikrolån</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Kommer snart!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>Vi arbetar för närvarande på detta</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Beta</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>För att aktivera betafunktioner, gå till hemskärmen och öppna inställningssidan</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>Denna funktion är för närvarande i betastadiet. För att aktivera betafunktioner, öppna inställningssidan och aktivera betafunktioner</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Behörighet krävs</value>
@@ -4087,9 +4054,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Visa ID-ansökan</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>Din ID-ansökan har skickats för granskning. Vi meddelar dig när din ID har godkänts!</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Innan du slutför, vänligen läs igenom och säkerställ att allt är korrekt</value>
   </data>
@@ -4143,9 +4107,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>Pågår</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Identitet avslogs. Du kan gå tillbaka till sidan för ansökningar och uppdatera din information för att försöka igen.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Ett PINfår inte innehålla mer än {0} identiska symbåler på rad.</value>
@@ -4639,9 +4600,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="EnableNotificationsDescription" xml:space="preserve">
     <value>Öppna enhetens inställningar för att aktivera aviseringar.</value>
   </data>
-  <data name="ShowAccount" xml:space="preserve">
-    <value>Visa konto</value>
-  </data>
   <data name="KycTravelDocumentTitle" xml:space="preserve">
     <value>Skanna ditt ID</value>
   </data>
@@ -4824,9 +4782,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="KycTravelDocumentNfcFailed" xml:space="preserve">
     <value>Det gick inte att läsa dokumentet. Försök igen eller skanna dokumentets uppgifter igen.</value>
-  </data>
-  <data name="NfcTesterAppName" xml:space="preserve">
-    <value>NFC-testare</value>
   </data>
   <data name="NfcTesterTitle" xml:space="preserve">
     <value>Testa dokumentets NFC</value>
@@ -7378,5 +7333,191 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Du behöver vara uppkopplad för att skicka igen.</value>
+  </data>
+  <data name="HomeLoading" xml:space="preserve">
+    <value>Laddar</value>
+  </data>
+  <data name="HomeNeedsYouEmpty" xml:space="preserve">
+    <value>Inget behöver dig just nu.</value>
+  </data>
+  <data name="HomeShortcuts" xml:space="preserve">
+    <value>Genvägar</value>
+  </data>
+  <data name="HomeSendMoney" xml:space="preserve">
+    <value>Skicka pengar</value>
+  </data>
+  <data name="HomeRequestMoney" xml:space="preserve">
+    <value>Begär pengar</value>
+  </data>
+  <data name="HomeNewContract" xml:space="preserve">
+    <value>Nytt kontrakt</value>
+  </data>
+  <data name="HomeMoneyNeedsConnection" xml:space="preserve">
+    <value>Att skicka och begära pengar kräver en anslutning.</value>
+  </data>
+  <data name="HomeContactsHint" xml:space="preserve">
+    <value>Personer du chattar, skriver under och betalar med</value>
+  </data>
+  <data name="HomeTokensHint" xml:space="preserve">
+    <value>Digitala saker du äger, som biljetter och andelar</value>
+  </data>
+  <data name="HomeSmartThings" xml:space="preserve">
+    <value>Smarta saker</value>
+  </data>
+  <data name="HomeSmartThingsHint" xml:space="preserve">
+    <value>Sensorer, mätare och lås du kan läsa av eller styra</value>
+  </data>
+  <data name="HomePreview" xml:space="preserve">
+    <value>Förhandsversion</value>
+  </data>
+  <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
+    <value>Smarta saker är en förhandsversion. Tryck på din bild högst upp och slå på Beta för att prova.</value>
+  </data>
+  <data name="HomeIdProvidedBy" xml:space="preserve">
+    <value>Ditt ID tillhandahålls av</value>
+  </data>
+  <data name="IdCardChipBasic" xml:space="preserve">
+    <value>Grundläggande ID</value>
+  </data>
+  <data name="IdCardBasicTitle" xml:space="preserve">
+    <value>Skaffa ditt personliga ID</value>
+  </data>
+  <data name="IdCardBasicBody" xml:space="preserve">
+    <value>Ditt grundläggande ID har ditt bekräftade telefonnummer och din e-postadress. Lägg till ditt pass för att få ett personligt ID med ditt namn och din bild.</value>
+  </data>
+  <data name="IdCardGetStarted" xml:space="preserve">
+    <value>Kom igång</value>
+  </data>
+  <data name="IdCardChipChecking" xml:space="preserve">
+    <value>Granskas</value>
+  </data>
+  <data name="IdCardCheckingTitle" xml:space="preserve">
+    <value>Vi granskar ditt ID</value>
+  </data>
+  <data name="IdCardCheckingBody" xml:space="preserve">
+    <value>Du får en notis när det har godkänts. Chattar och kontakter fungerar under tiden.</value>
+  </data>
+  <data name="IdCardSeeStatus" xml:space="preserve">
+    <value>Visa status</value>
+  </data>
+  <data name="IdCardChipNeedsChanges" xml:space="preserve">
+    <value>Behöver ändras</value>
+  </data>
+  <data name="IdCardNeedsChangesTitle" xml:space="preserve">
+    <value>Din ID-ansökan behöver ändras</value>
+  </data>
+  <data name="IdCardNeedsChangesBody" xml:space="preserve">
+    <value>Granskaren bad dig ändra något. Rätta det och skicka igen.</value>
+  </data>
+  <data name="IdCardNeedsChangesReason" xml:space="preserve">
+    <value>”{0}” Rätta det och skicka igen.</value>
+  </data>
+  <data name="IdCardFixIt" xml:space="preserve">
+    <value>Rätta</value>
+  </data>
+  <data name="IdCardChipVerified" xml:space="preserve">
+    <value>Verifierat ID</value>
+  </data>
+  <data name="IdCardValidUntil" xml:space="preserve">
+    <value>Giltigt till {0}</value>
+  </data>
+  <data name="IdCardExpiresSoonBody" xml:space="preserve">
+    <value>Förnya det före {0} för att fortsätta skriva under och betala.</value>
+  </data>
+  <data name="IdCardRenew" xml:space="preserve">
+    <value>Förnya</value>
+  </data>
+  <data name="IdCardShowMyId" xml:space="preserve">
+    <value>Visa mitt ID</value>
+  </data>
+  <data name="IdCardChipNotSent" xml:space="preserve">
+    <value>Inte skickad</value>
+  </data>
+  <data name="IdCardNotSentTitle" xml:space="preserve">
+    <value>Slutför din ansökan</value>
+  </data>
+  <data name="IdCardNotSentBody" xml:space="preserve">
+    <value>Fortsätt där du slutade.</value>
+  </data>
+  <data name="IdCardNotSentProgress" xml:space="preserve">
+    <value>{0} % klart. Fortsätt där du slutade.</value>
+  </data>
+  <data name="IdCardWaitingTitle" xml:space="preserve">
+    <value>Väntar på personerna du frågade</value>
+  </data>
+  <data name="IdCardWaitingBodyOne" xml:space="preserve">
+    <value>1 person har bekräftat dina uppgifter hittills.</value>
+  </data>
+  <data name="IdCardWaitingBodyMany" xml:space="preserve">
+    <value>{0} personer har bekräftat dina uppgifter hittills.</value>
+  </data>
+  <data name="IdCardChipFinishing" xml:space="preserve">
+    <value>Slutförs</value>
+  </data>
+  <data name="IdCardFinishingTitle" xml:space="preserve">
+    <value>Snart klart, vi skapar ditt ID</value>
+  </data>
+  <data name="IdCardFinishingBody" xml:space="preserve">
+    <value>Din ansökan har godkänts. Det här tar en minut.</value>
+  </data>
+  <data name="IdCardChipNotApproved" xml:space="preserve">
+    <value>Inte godkänd</value>
+  </data>
+  <data name="IdCardNotApprovedTitle" xml:space="preserve">
+    <value>Ditt ID godkändes inte</value>
+  </data>
+  <data name="IdCardNotApprovedBody" xml:space="preserve">
+    <value>Du kan ansöka igen med en annan handling.</value>
+  </data>
+  <data name="IdCardNotApprovedReason" xml:space="preserve">
+    <value>”{0}” Du kan ansöka igen med en annan handling.</value>
+  </data>
+  <data name="IdCardApplyAgain" xml:space="preserve">
+    <value>Ansök igen</value>
+  </data>
+  <data name="IdCardChipExpiredOn" xml:space="preserve">
+    <value>Gick ut {0}</value>
+  </data>
+  <data name="IdCardExpiredTitle" xml:space="preserve">
+    <value>Ditt ID har gått ut</value>
+  </data>
+  <data name="IdCardExpiredBody" xml:space="preserve">
+    <value>Du kan inte skriva under eller betala förrän du förnyar. Dina kontrakt och chattar sparas.</value>
+  </data>
+  <data name="IdCardChipBlocked" xml:space="preserve">
+    <value>Spärrat</value>
+  </data>
+  <data name="IdCardBlockedTitle" xml:space="preserve">
+    <value>Ditt ID är spärrat</value>
+  </data>
+  <data name="IdCardBlockedBody" xml:space="preserve">
+    <value>Det har anmälts som missbrukat. Ingen kan använda det längre, inte heller du.</value>
+  </data>
+  <data name="IdCardChipReplaced" xml:space="preserve">
+    <value>Ersatt</value>
+  </data>
+  <data name="IdCardReplacedTitle" xml:space="preserve">
+    <value>Ditt ID har ersatts</value>
+  </data>
+  <data name="IdCardReplacedBody" xml:space="preserve">
+    <value>Det kan inte användas längre. Skaffa ett nytt ID för att skriva under och betala igen.</value>
+  </data>
+  <data name="IdCardGetNewId" xml:space="preserve">
+    <value>Skaffa ett nytt ID</value>
+  </data>
+  <data name="IdApplications" xml:space="preserve">
+    <value>ID-ansökningar</value>
+  </data>
+  <data name="IdApplicationsDescription" xml:space="preserve">
+    <value>Dina ansökningar om personligt ID och deras status.</value>
+  </data>
+  <data name="TestNfcReading" xml:space="preserve">
+    <value>Testa att läsa ett ID-chip</value>
+  </data>
+  <data name="TestNfcReadingDescription" xml:space="preserve">
+    <value>Kontrollera att telefonen kan läsa chipet i ett pass eller id-kort.</value>
+  </data>
+  <data name="HomeLoadFailed" xml:space="preserve">
+    <value>En del av sidan kunde inte läsas in.</value>
   </data>
 </root>

@@ -466,15 +466,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID Application is sent for review. We will notify you when your ID is approved!.
-        /// </summary>
-        public static string ApplicationUnderReviewDescription {
-            get {
-                return ResourceManager.GetString("ApplicationUnderReviewDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Your application is under review. We will notify you when your ID is approved!.
         /// </summary>
         public static string ApplicationUnderUnderReview {
@@ -507,15 +498,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Approved {
             get {
                 return ResourceManager.GetString("Approved", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Apps.
-        /// </summary>
-        public static string Apps {
-            get {
-                return ResourceManager.GetString("Apps", resourceCulture);
             }
         }
         
@@ -678,15 +660,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Assessor {
             get {
                 return ResourceManager.GetString("Assessor", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Assets.
-        /// </summary>
-        public static string Assets {
-            get {
-                return ResourceManager.GetString("Assets", resourceCulture);
             }
         }
         
@@ -867,24 +840,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string BetaFeature {
             get {
                 return ResourceManager.GetString("BetaFeature", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to To enable Beta features, go to the Home screen and open the settings page.
-        /// </summary>
-        public static string BetaFeatureInfo {
-            get {
-                return ResourceManager.GetString("BetaFeatureInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This feature is currently in a Beta state. To enable Beta features, open the settings page and enable beta features.
-        /// </summary>
-        public static string BetaFeatureMainPage {
-            get {
-                return ResourceManager.GetString("BetaFeatureMainPage", resourceCulture);
             }
         }
         
@@ -4093,24 +4048,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Coming soon!.
-        /// </summary>
-        public static string ComingSoon {
-            get {
-                return ResourceManager.GetString("ComingSoon", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We are currently working on this.
-        /// </summary>
-        public static string ComingSoonInfo {
-            get {
-                return ResourceManager.GetString("ComingSoonInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Company Address.
         /// </summary>
         public static string CompanyAddress {
@@ -5749,15 +5686,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Go to applications.
-        /// </summary>
-        public static string GoToApplications {
-            get {
-                return ResourceManager.GetString("GoToApplications", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Open settings.
         /// </summary>
         public static string GoToSettings {
@@ -6636,15 +6564,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string IdentityInformationInfoText {
             get {
                 return ResourceManager.GetString("IdentityInformationInfoText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Identity rejected. You can return to the applications page and update your information to try again..
-        /// </summary>
-        public static string IdentityRejected {
-            get {
-                return ResourceManager.GetString("IdentityRejected", resourceCulture);
             }
         }
         
@@ -8674,15 +8593,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to MicroLoan.
-        /// </summary>
-        public static string MicroLoan {
-            get {
-                return ResourceManager.GetString("MicroLoan", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Middle name(s).
         /// </summary>
         public static string MiddleNames {
@@ -8778,15 +8688,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string MonthsCapitalized {
             get {
                 return ResourceManager.GetString("MonthsCapitalized", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to My Contracts.
-        /// </summary>
-        public static string MyContracts {
-            get {
-                return ResourceManager.GetString("MyContracts", resourceCulture);
             }
         }
         
@@ -8944,29 +8845,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New Token.
-        /// </summary>
-        public static string NewToken {
-            get {
-                return ResourceManager.GetString("NewToken", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to NFC.
         /// </summary>
         public static string NFC {
             get {
                 return ResourceManager.GetString("NFC", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NFC tester.
-        /// </summary>
-        public static string NfcTesterAppName {
-            get {
-                return ResourceManager.GetString("NfcTesterAppName", resourceCulture);
             }
         }
         
@@ -13624,15 +13507,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Show account.
-        /// </summary>
-        public static string ShowAccount {
-            get {
-                return ResourceManager.GetString("ShowAccount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Show details.
         /// </summary>
         public static string ShowDetails {
@@ -13755,15 +13629,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Skip {
             get {
                 return ResourceManager.GetString("Skip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Smart Things.
-        /// </summary>
-        public static string SmartThings {
-            get {
-                return ResourceManager.GetString("SmartThings", resourceCulture);
             }
         }
         
@@ -21849,6 +21714,564 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string WalletSendAgainOffline {
             get {
                 return ResourceManager.GetString("WalletSendAgainOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading.
+        /// </summary>
+        public static string HomeLoading {
+            get {
+                return ResourceManager.GetString("HomeLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing needs you right now..
+        /// </summary>
+        public static string HomeNeedsYouEmpty {
+            get {
+                return ResourceManager.GetString("HomeNeedsYouEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shortcuts.
+        /// </summary>
+        public static string HomeShortcuts {
+            get {
+                return ResourceManager.GetString("HomeShortcuts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send money.
+        /// </summary>
+        public static string HomeSendMoney {
+            get {
+                return ResourceManager.GetString("HomeSendMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request money.
+        /// </summary>
+        public static string HomeRequestMoney {
+            get {
+                return ResourceManager.GetString("HomeRequestMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New contract.
+        /// </summary>
+        public static string HomeNewContract {
+            get {
+                return ResourceManager.GetString("HomeNewContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending and requesting money need a connection..
+        /// </summary>
+        public static string HomeMoneyNeedsConnection {
+            get {
+                return ResourceManager.GetString("HomeMoneyNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People you chat, sign and pay with.
+        /// </summary>
+        public static string HomeContactsHint {
+            get {
+                return ResourceManager.GetString("HomeContactsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Digital things you own, like tickets and shares.
+        /// </summary>
+        public static string HomeTokensHint {
+            get {
+                return ResourceManager.GetString("HomeTokensHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Smart things.
+        /// </summary>
+        public static string HomeSmartThings {
+            get {
+                return ResourceManager.GetString("HomeSmartThings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sensors, meters and locks you can read or control.
+        /// </summary>
+        public static string HomeSmartThingsHint {
+            get {
+                return ResourceManager.GetString("HomeSmartThingsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview.
+        /// </summary>
+        public static string HomePreview {
+            get {
+                return ResourceManager.GetString("HomePreview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Smart things is a preview. To try it, tap your picture at the top and turn on Beta..
+        /// </summary>
+        public static string HomeSmartThingsPreviewInfo {
+            get {
+                return ResourceManager.GetString("HomeSmartThingsPreviewInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is provided by.
+        /// </summary>
+        public static string HomeIdProvidedBy {
+            get {
+                return ResourceManager.GetString("HomeIdProvidedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Basic ID.
+        /// </summary>
+        public static string IdCardChipBasic {
+            get {
+                return ResourceManager.GetString("IdCardChipBasic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get your Personal ID.
+        /// </summary>
+        public static string IdCardBasicTitle {
+            get {
+                return ResourceManager.GetString("IdCardBasicTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your basic ID has your confirmed phone and email. Add your passport to get a Personal ID with your name and photo..
+        /// </summary>
+        public static string IdCardBasicBody {
+            get {
+                return ResourceManager.GetString("IdCardBasicBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get started.
+        /// </summary>
+        public static string IdCardGetStarted {
+            get {
+                return ResourceManager.GetString("IdCardGetStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Being checked.
+        /// </summary>
+        public static string IdCardChipChecking {
+            get {
+                return ResourceManager.GetString("IdCardChipChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We're checking your ID.
+        /// </summary>
+        public static string IdCardCheckingTitle {
+            get {
+                return ResourceManager.GetString("IdCardCheckingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You'll get a notification when it's approved. Chats and contacts work in the meantime..
+        /// </summary>
+        public static string IdCardCheckingBody {
+            get {
+                return ResourceManager.GetString("IdCardCheckingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See status.
+        /// </summary>
+        public static string IdCardSeeStatus {
+            get {
+                return ResourceManager.GetString("IdCardSeeStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Needs changes.
+        /// </summary>
+        public static string IdCardChipNeedsChanges {
+            get {
+                return ResourceManager.GetString("IdCardChipNeedsChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID application needs changes.
+        /// </summary>
+        public static string IdCardNeedsChangesTitle {
+            get {
+                return ResourceManager.GetString("IdCardNeedsChangesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it and send it again..
+        /// </summary>
+        public static string IdCardNeedsChangesBody {
+            get {
+                return ResourceManager.GetString("IdCardNeedsChangesBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to “{0}” Fix it and send it again..
+        /// </summary>
+        public static string IdCardNeedsChangesReason {
+            get {
+                return ResourceManager.GetString("IdCardNeedsChangesReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix it.
+        /// </summary>
+        public static string IdCardFixIt {
+            get {
+                return ResourceManager.GetString("IdCardFixIt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified ID.
+        /// </summary>
+        public static string IdCardChipVerified {
+            get {
+                return ResourceManager.GetString("IdCardChipVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid until {0}.
+        /// </summary>
+        public static string IdCardValidUntil {
+            get {
+                return ResourceManager.GetString("IdCardValidUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew it before {0} to keep signing and paying..
+        /// </summary>
+        public static string IdCardExpiresSoonBody {
+            get {
+                return ResourceManager.GetString("IdCardExpiresSoonBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew.
+        /// </summary>
+        public static string IdCardRenew {
+            get {
+                return ResourceManager.GetString("IdCardRenew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show my ID.
+        /// </summary>
+        public static string IdCardShowMyId {
+            get {
+                return ResourceManager.GetString("IdCardShowMyId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not sent.
+        /// </summary>
+        public static string IdCardChipNotSent {
+            get {
+                return ResourceManager.GetString("IdCardChipNotSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish your application.
+        /// </summary>
+        public static string IdCardNotSentTitle {
+            get {
+                return ResourceManager.GetString("IdCardNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue where you left off..
+        /// </summary>
+        public static string IdCardNotSentBody {
+            get {
+                return ResourceManager.GetString("IdCardNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}% done. Continue where you left off..
+        /// </summary>
+        public static string IdCardNotSentProgress {
+            get {
+                return ResourceManager.GetString("IdCardNotSentProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for the people you asked.
+        /// </summary>
+        public static string IdCardWaitingTitle {
+            get {
+                return ResourceManager.GetString("IdCardWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 person has confirmed your details so far..
+        /// </summary>
+        public static string IdCardWaitingBodyOne {
+            get {
+                return ResourceManager.GetString("IdCardWaitingBodyOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} people have confirmed your details so far..
+        /// </summary>
+        public static string IdCardWaitingBodyMany {
+            get {
+                return ResourceManager.GetString("IdCardWaitingBodyMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finishing.
+        /// </summary>
+        public static string IdCardChipFinishing {
+            get {
+                return ResourceManager.GetString("IdCardChipFinishing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Almost ready, we're making your ID.
+        /// </summary>
+        public static string IdCardFinishingTitle {
+            get {
+                return ResourceManager.GetString("IdCardFinishingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was approved. This takes a minute..
+        /// </summary>
+        public static string IdCardFinishingBody {
+            get {
+                return ResourceManager.GetString("IdCardFinishingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not approved.
+        /// </summary>
+        public static string IdCardChipNotApproved {
+            get {
+                return ResourceManager.GetString("IdCardChipNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID wasn't approved.
+        /// </summary>
+        public static string IdCardNotApprovedTitle {
+            get {
+                return ResourceManager.GetString("IdCardNotApprovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can apply again with another document..
+        /// </summary>
+        public static string IdCardNotApprovedBody {
+            get {
+                return ResourceManager.GetString("IdCardNotApprovedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to “{0}” You can apply again with another document..
+        /// </summary>
+        public static string IdCardNotApprovedReason {
+            get {
+                return ResourceManager.GetString("IdCardNotApprovedReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply again.
+        /// </summary>
+        public static string IdCardApplyAgain {
+            get {
+                return ResourceManager.GetString("IdCardApplyAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expired {0}.
+        /// </summary>
+        public static string IdCardChipExpiredOn {
+            get {
+                return ResourceManager.GetString("IdCardChipExpiredOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID has expired.
+        /// </summary>
+        public static string IdCardExpiredTitle {
+            get {
+                return ResourceManager.GetString("IdCardExpiredTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign or pay until you renew. Your contracts and chats are kept..
+        /// </summary>
+        public static string IdCardExpiredBody {
+            get {
+                return ResourceManager.GetString("IdCardExpiredBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string IdCardChipBlocked {
+            get {
+                return ResourceManager.GetString("IdCardChipBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is blocked.
+        /// </summary>
+        public static string IdCardBlockedTitle {
+            get {
+                return ResourceManager.GetString("IdCardBlockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was reported as misused. Nobody can use it any more, you included..
+        /// </summary>
+        public static string IdCardBlockedBody {
+            get {
+                return ResourceManager.GetString("IdCardBlockedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replaced.
+        /// </summary>
+        public static string IdCardChipReplaced {
+            get {
+                return ResourceManager.GetString("IdCardChipReplaced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID was replaced.
+        /// </summary>
+        public static string IdCardReplacedTitle {
+            get {
+                return ResourceManager.GetString("IdCardReplacedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It can't be used any more. Get a new ID to sign and pay again..
+        /// </summary>
+        public static string IdCardReplacedBody {
+            get {
+                return ResourceManager.GetString("IdCardReplacedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get a new ID.
+        /// </summary>
+        public static string IdCardGetNewId {
+            get {
+                return ResourceManager.GetString("IdCardGetNewId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID applications.
+        /// </summary>
+        public static string IdApplications {
+            get {
+                return ResourceManager.GetString("IdApplications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your applications for a Personal ID, and their state..
+        /// </summary>
+        public static string IdApplicationsDescription {
+            get {
+                return ResourceManager.GetString("IdApplicationsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Test reading an ID chip.
+        /// </summary>
+        public static string TestNfcReading {
+            get {
+                return ResourceManager.GetString("TestNfcReading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check that your phone can read the chip in a passport or ID card..
+        /// </summary>
+        public static string TestNfcReadingDescription {
+            get {
+                return ResourceManager.GetString("TestNfcReadingDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some of this page couldn't be loaded..
+        /// </summary>
+        public static string HomeLoadFailed {
+            get {
+                return ResourceManager.GetString("HomeLoadFailed", resourceCulture);
             }
         }
     }

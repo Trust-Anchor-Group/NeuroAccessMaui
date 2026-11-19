@@ -2010,14 +2010,8 @@
   <data name="ServerInformation" xml:space="preserve">
     <value>Informations sur le serveur</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Mes contrats</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Aucun contrat trouvé.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Nouveau jeton</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>Qu’est-ce qu’un prestataire de services ?</value>
@@ -2604,9 +2598,6 @@
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Demandez un identifiant personnel pour profiter pleinement de Neuro Access</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Vers les applications</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Rechercher</value>
   </data>
@@ -2808,38 +2799,14 @@
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Supprime les données de marque et KYC pour le domaine actuel</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Apps</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Les fonctionnalités bêta sont en cours de développement et peuvent manquer de fonctionnalités ou de conception. Cependant, certaines de leurs fonctionnalités de base sont disponibles</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Objets intelligents</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Actif</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>Microcrédit</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>À venir!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>Nous y travaillons actuellement</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Bêta</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>Pour activer les fonctionnalités bêta, accédez à l’écran d’accueil et ouvrez la page des paramètres</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>Cette fonctionnalité est actuellement à l’état bêta. Pour activer les fonctionnalités bêta, ouvrez la page des paramètres et activez les fonctionnalités bêta</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Autorisation requise</value>
@@ -3018,9 +2985,6 @@
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Voir l’application d’identification</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>Votre demande d’identification est envoyée pour examen. Nous vous informerons lorsque votre pièce d’identité sera approuvée !</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Avant de finaliser, veuillez lire et vous assurer que tout est correct</value>
   </data>
@@ -3074,9 +3038,6 @@
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>En cours</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Identité rejetée. Vous pouvez revenir à la page des applications et mettre à jour vos informations pour réessayer.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Un code PIN ne doit pas contenir une série consécutive de symboles identiques {0}.</value>

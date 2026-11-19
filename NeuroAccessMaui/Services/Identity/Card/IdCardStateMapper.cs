@@ -1,0 +1,287 @@
+namespace NeuroAccessMaui.Services.Identity.Card
+{
+	/// <summary>
+	/// Turns what the KYC service knows about the user's ID application into the ID card's facts, decides which of the
+	/// twelve ID card states those facts give, and names each state with a stable key.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Plain .NET without MAUI, so unit tests can link it.
+	/// </para>
+	/// <para>
+	/// The rules, in order: a Personal ID that can be used always shows, so the user can show it. Otherwise an application
+	/// that is in progress, or was just turned down, says what happens next. Last, the identity in use decides. A user who
+	/// has only the basic ID from sign up gets <see cref="IdCardState.BasicId"/>, never a card without an ID.
+	/// </para>
+	/// </remarks>
+	public static class IdCardStateMapper
+	{
+		/// <summary>
+		/// How many days before its last valid day a Personal ID counts as expiring soon.
+		/// </summary>
+		public const int ExpiresSoonDays = 30;
+
+		#region From the KYC service
+
+		/// <summary>
+		/// Reads an application status by its name, as the KYC service names it.
+		/// </summary>
+		/// <param name="Name">The name of the status, such as <c>PendingReview</c>.</param>
+		/// <returns>The status, or <see cref="IdCardApplicationStatus.None"/> if the name is unknown.</returns>
+		public static IdCardApplicationStatus StatusFromName(string? Name)
+		{
+			return Enum.TryParse(Name, false, out IdCardApplicationStatus Status) && Enum.IsDefined(Status)
+				? Status
+				: IdCardApplicationStatus.None;
+		}
+
+		/// <summary>
+		/// Gets where an application is, as the ID card sees it. An application that was approved, or whose identity was
+		/// later replaced, blocked or expired, leaves the card to the identity in use.
+		/// </summary>
+		/// <param name="Status">The application's status.</param>
+		/// <param name="NeverSent">If a stored application exists that was never sent, from <see cref="IsUnsent"/>.</param>
+		/// <returns>The stage.</returns>
+		public static IdCardApplicationStage StageOf(IdCardApplicationStatus Status, bool NeverSent)
+		{
+			switch (Status)
+			{
+				case IdCardApplicationStatus.None:
+					return NeverSent ? IdCardApplicationStage.Draft : IdCardApplicationStage.None;
+
+				case IdCardApplicationStatus.ReservedPreview:
+					return IdCardApplicationStage.Draft;
+
+				case IdCardApplicationStatus.PendingReview:
+				case IdCardApplicationStatus.PreviewPendingReview:
+					return IdCardApplicationStage.Checking;
+
+				case IdCardApplicationStatus.PreviewRejected:
+					return IdCardApplicationStage.NeedsChanges;
+
+				case IdCardApplicationStatus.Finalizing:
+				case IdCardApplicationStatus.FinalizationInProgress:
+				case IdCardApplicationStatus.FinalPendingApproval:
+					return IdCardApplicationStage.Finishing;
+
+				case IdCardApplicationStatus.Rejected:
+					return IdCardApplicationStage.Rejected;
+
+				default:
+					return IdCardApplicationStage.None;
+			}
+		}
+
+		/// <summary>
+		/// Checks if a stored application has never been sent: it has no stage and no identity was made from it.
+		/// </summary>
+		/// <param name="HasStage">If the application has reached a stage after it was started.</param>
+		/// <param name="CreatedIdentityId">The identity made when the application was sent, if any.</param>
+		/// <param name="PreviewIdentityId">The preview identity made from the application, if any.</param>
+		/// <param name="FinalIdentityId">The final identity made from the application, if any.</param>
+		/// <returns>If the application is a draft.</returns>
+		public static bool IsUnsent(bool HasStage, string? CreatedIdentityId, string? PreviewIdentityId, string? FinalIdentityId)
+		{
+			return !HasStage &&
+				string.IsNullOrWhiteSpace(CreatedIdentityId) &&
+				string.IsNullOrWhiteSpace(PreviewIdentityId) &&
+				string.IsNullOrWhiteSpace(FinalIdentityId);
+		}
+
+		/// <summary>
+		/// Checks if a review lists details or photos that the user must change.
+		/// </summary>
+		/// <param name="Review">The review, if any.</param>
+		/// <returns>If the review asks for changes.</returns>
+		public static bool AsksForChanges(ApplicationReview? Review)
+		{
+			if (Review is null)
+				return false;
+
+			return Review.InvalidClaims?.Length > 0 ||
+				Review.InvalidPhotos?.Length > 0 ||
+				Review.InvalidClaimDetails?.Length > 0 ||
+				Review.InvalidPhotoDetails?.Length > 0;
+		}
+
+		/// <summary>
+		/// Gets the reviewer's message.
+		/// </summary>
+		/// <param name="Review">The review, if any.</param>
+		/// <returns>The message, or null if there is none.</returns>
+		public static string? MessageOf(ApplicationReview? Review)
+		{
+			string? Message = Review?.Message?.Trim();
+			return string.IsNullOrEmpty(Message) ? null : Message;
+		}
+
+		/// <summary>
+		/// Gets a moment in UTC. A moment without a time zone is taken to be in UTC already, as the server sends it.
+		/// </summary>
+		/// <param name="Value">The moment.</param>
+		/// <returns>The moment in UTC.</returns>
+		public static DateTime ToUtc(DateTime Value)
+		{
+			return Value.Kind switch
+			{
+				DateTimeKind.Utc => Value,
+				DateTimeKind.Local => Value.ToUniversalTime(),
+				_ => DateTime.SpecifyKind(Value, DateTimeKind.Utc)
+			};
+		}
+
+		#endregion
+
+		#region The card's state
+
+		/// <summary>
+		/// Decides the ID card's state.
+		/// </summary>
+		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <returns>The state.</returns>
+		public static IdCardState Map(IdCardFacts Facts)
+		{
+			ArgumentNullException.ThrowIfNull(Facts);
+
+			if (IsUsable(Facts) && Facts.IdentityHasName)
+			{
+				int? Days = DaysLeft(Facts);
+				return Days.HasValue && Days.Value <= ExpiresSoonDays ? IdCardState.ExpiresSoon : IdCardState.Verified;
+			}
+
+			return FromApplication(Facts) ?? FromIdentity(Facts);
+		}
+
+		/// <summary>
+		/// Checks if the identity in use can be used: it is approved and has not passed its last valid moment.
+		/// </summary>
+		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <returns>If the identity can be used, for example to show it.</returns>
+		public static bool IsUsable(IdCardFacts Facts)
+		{
+			ArgumentNullException.ThrowIfNull(Facts);
+
+			return Facts.IdentityStatus == IdCardIdentityStatus.Approved && !IsExpired(Facts);
+		}
+
+		/// <summary>
+		/// Checks if the identity in use has passed its last valid moment.
+		/// </summary>
+		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <returns>If the identity has expired. An identity without a known end never does.</returns>
+		public static bool IsExpired(IdCardFacts Facts)
+		{
+			ArgumentNullException.ThrowIfNull(Facts);
+
+			return Facts.IdentityValidTo.HasValue && ToUtc(Facts.IdentityValidTo.Value) < ToUtc(Facts.Now);
+		}
+
+		/// <summary>
+		/// Counts the days on the user's calendar from today to the identity's last valid day.
+		/// </summary>
+		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <returns>The days left, 0 on the last valid day and below 0 after it, or null if the end is not known.</returns>
+		public static int? DaysLeft(IdCardFacts Facts)
+		{
+			ArgumentNullException.ThrowIfNull(Facts);
+
+			if (!Facts.IdentityValidTo.HasValue)
+				return null;
+
+			DateTime LastDay = (ToUtc(Facts.IdentityValidTo.Value) + Facts.LocalOffset).Date;
+			DateTime Today = (ToUtc(Facts.Now) + Facts.LocalOffset).Date;
+
+			return (LastDay - Today).Days;
+		}
+
+		/// <summary>
+		/// Gets the stable key of a state, for automation ids and logs. Keys never change, also if the states are renamed.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <returns>The key, in lower case letters.</returns>
+		public static string KeyOf(IdCardState State)
+		{
+			return State switch
+			{
+				IdCardState.BasicId => "basic",
+				IdCardState.Checking => "checking",
+				IdCardState.NeedsChanges => "needschanges",
+				IdCardState.Verified => "verified",
+				IdCardState.ExpiresSoon => "expiressoon",
+				IdCardState.NotSent => "notsent",
+				IdCardState.WaitingForPeople => "waitingforpeople",
+				IdCardState.Finishing => "finishing",
+				IdCardState.NotApproved => "notapproved",
+				IdCardState.Expired => "expired",
+				IdCardState.Blocked => "blocked",
+				IdCardState.Replaced => "replaced",
+				_ => throw new ArgumentOutOfRangeException(nameof(State), State, "No key is defined for the state.")
+			};
+		}
+
+		/// <summary>
+		/// Gets the state an application gives, when it is in progress or was turned down. An application that the reviewer
+		/// sent back with things to change needs changes, whether it still waits or was turned down.
+		/// </summary>
+		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <returns>The state, or null when no application decides the card.</returns>
+		private static IdCardState? FromApplication(IdCardFacts Facts)
+		{
+			switch (Facts.ApplicationStage)
+			{
+				case IdCardApplicationStage.Draft:
+					return IdCardState.NotSent;
+
+				case IdCardApplicationStage.Checking:
+					if (Facts.ReviewAsksForChanges)
+						return IdCardState.NeedsChanges;
+
+					return Facts.ConfirmedPeerReviews > 0 ? IdCardState.WaitingForPeople : IdCardState.Checking;
+
+				case IdCardApplicationStage.NeedsChanges:
+					return IdCardState.NeedsChanges;
+
+				case IdCardApplicationStage.Finishing:
+					return IdCardState.Finishing;
+
+				case IdCardApplicationStage.Rejected:
+					return Facts.ReviewAsksForChanges ? IdCardState.NeedsChanges : IdCardState.NotApproved;
+
+				default:
+					return null;
+			}
+		}
+
+		/// <summary>
+		/// Gets the state the identity in use gives, when no usable Personal ID or application decides the card.
+		/// </summary>
+		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <returns>The state.</returns>
+		private static IdCardState FromIdentity(IdCardFacts Facts)
+		{
+			switch (Facts.IdentityStatus)
+			{
+				case IdCardIdentityStatus.Compromised:
+					return IdCardState.Blocked;
+
+				case IdCardIdentityStatus.Obsoleted:
+					return IdCardState.Replaced;
+
+				case IdCardIdentityStatus.Rejected:
+					return IdCardState.NotApproved;
+
+				case IdCardIdentityStatus.Created:
+					return IdCardState.Checking;
+
+				case IdCardIdentityStatus.Approved:
+					return IsExpired(Facts) ? IdCardState.Expired : IdCardState.BasicId;
+
+				default:
+					// The basic ID from sign up is always there, so a missing identity is shown as one.
+					return IdCardState.BasicId;
+			}
+		}
+
+		#endregion
+	}
+}

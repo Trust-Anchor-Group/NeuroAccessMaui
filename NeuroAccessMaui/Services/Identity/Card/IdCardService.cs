@@ -1,0 +1,119 @@
+using NeuroAccessMaui.Services.Kyc;
+using Waher.Networking.XMPP.Contracts;
+using Waher.Security;
+
+namespace NeuroAccessMaui.Services.Identity.Card
+{
+	/// <summary>
+	/// Works out the user's ID card from the profile's identity, its identity application and the latest stored application
+	/// for a Personal ID. The decisions are made by <see cref="IdCardStateMapper"/>; this service only reads the facts.
+	/// </summary>
+	public sealed class IdCardService : IIdCardService
+	{
+		/// <inheritdoc/>
+		public async Task<IdCard> GetAsync()
+		{
+			IdentityApplicationGateDecision Decision = await ServiceRef.IdentityApplicationGateService.EvaluateAsync();
+			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+			KycReference? Reference = Decision.Reference;
+
+			// The application is judged on its own, without the identity in use, so an approved basic ID is not taken for an
+			// approved application.
+			KycApplicationStatus Application = KycApplicationStatusResolver.Resolve(Reference, null, ServiceRef.TagProfile.IdentityApplication);
+			IdCardApplicationStatus Status = IdCardStateMapper.StatusFromName(Application.Kind.ToString());
+			bool NeverSent = Reference is not null && IdCardStateMapper.IsUnsent(Reference.IdentityStage != KycIdentityApplicationStage.None,
+				Reference.CreatedIdentityId, Reference.PreviewIdentityId, Reference.FinalIdentityId);
+			IdCardApplicationStage Stage = IdCardStateMapper.StageOf(Status, NeverSent);
+			string? FullName = FullNameOf(Identity);
+			DateTime Now = DateTime.UtcNow;
+
+			IdCardFacts Facts = new()
+			{
+				IdentityStatus = StatusOf(Identity),
+				IdentityHasName = FullName is not null,
+				IdentityValidTo = ValidToOf(Identity),
+				ApplicationStage = Stage,
+				ReviewAsksForChanges = IdCardStateMapper.AsksForChanges(Reference?.ApplicationReview),
+				ConfirmedPeerReviews = ServiceRef.TagProfile.NrReviews,
+				Now = Now,
+				LocalOffset = TimeZoneInfo.Local.GetUtcOffset(Now)
+			};
+
+			return new IdCard
+			{
+				State = IdCardStateMapper.Map(Facts),
+				Identity = Identity,
+				Reference = Reference,
+				ApplicationStage = Stage,
+				FullName = FullName,
+				ValidTo = Facts.IdentityValidTo,
+				DaysLeft = IdCardStateMapper.DaysLeft(Facts),
+				CanShowId = IdCardStateMapper.IsUsable(Facts),
+				ApplicationProgress = Math.Clamp(Reference?.Progress ?? 0, 0, 1),
+				ConfirmedPeerReviews = Facts.ConfirmedPeerReviews,
+				ReviewMessage = IdCardStateMapper.MessageOf(Reference?.ApplicationReview),
+				NeedsOnboarding = Decision.Route == IdentityApplicationRoute.NeedsOnboarding
+			};
+		}
+
+		/// <summary>
+		/// Gets the ID card's view of an identity's state.
+		/// </summary>
+		/// <param name="Identity">The identity, if any.</param>
+		/// <returns>The state.</returns>
+		private static IdCardIdentityStatus StatusOf(LegalIdentity? Identity)
+		{
+			if (Identity is null)
+				return IdCardIdentityStatus.None;
+
+			return Identity.State switch
+			{
+				IdentityState.Created => IdCardIdentityStatus.Created,
+				IdentityState.Approved => IdCardIdentityStatus.Approved,
+				IdentityState.Rejected => IdCardIdentityStatus.Rejected,
+				IdentityState.Obsoleted => IdCardIdentityStatus.Obsoleted,
+				IdentityState.Compromised => IdCardIdentityStatus.Compromised,
+				_ => IdCardIdentityStatus.None
+			};
+		}
+
+		/// <summary>
+		/// Gets the full name in an identity: its full name, or its first, middle and last names. A Personal ID has a name, and
+		/// the basic ID from sign up has none.
+		/// </summary>
+		/// <param name="Identity">The identity, if any.</param>
+		/// <returns>The name, or null if the identity has none.</returns>
+		private static string? FullNameOf(LegalIdentity? Identity)
+		{
+			if (Identity?.Properties is null)
+				return null;
+
+			string? FullName = Identity[Constants.XmppProperties.FullName];
+			if (!string.IsNullOrWhiteSpace(FullName))
+				return FullName.Trim();
+
+			string? FirstName = Identity[Constants.XmppProperties.FirstName];
+			string? LastNames = Identity[Constants.XmppProperties.LastNames];
+			if (string.IsNullOrWhiteSpace(FirstName) || string.IsNullOrWhiteSpace(LastNames))
+				return null;
+
+			string? MiddleNames = Identity[Constants.XmppProperties.MiddleNames];
+			string[] Parts = [FirstName, MiddleNames ?? string.Empty, LastNames];
+
+			return string.Join(' ', Parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Select(Part => Part.Trim()));
+		}
+
+		/// <summary>
+		/// Gets the last moment an identity is valid, in UTC.
+		/// </summary>
+		/// <param name="Identity">The identity, if any.</param>
+		/// <returns>The moment, or null if there is no identity or it has no end.</returns>
+		private static DateTime? ValidToOf(LegalIdentity? Identity)
+		{
+			if (Identity is null || Identity.To == DateTime.MinValue || Identity.To == DateTime.MaxValue)
+				return null;
+
+			return IdCardStateMapper.ToUtc(Identity.To);
+		}
+	}
+}

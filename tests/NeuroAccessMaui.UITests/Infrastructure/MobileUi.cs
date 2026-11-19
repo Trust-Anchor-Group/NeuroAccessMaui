@@ -243,6 +243,17 @@ internal sealed class MobileUi
 	internal void Scroll(IWebElement Container, bool Down = true, double Fraction = 0.45) =>
 		this.ScrollBounds(new Rectangle(Container.Location, Container.Size), Down, Fraction);
 
+	/// <summary>Scrolls a container only if it is on screen now, without waiting for it, as while a system dialog covers the app.</summary>
+	/// <returns>Whether the container was on screen and was scrolled.</returns>
+	internal bool ScrollIfShown(string Container, bool Down = true, double Fraction = 0.45)
+	{
+		IWebElement? Element = this.FindAll(Container).FirstOrDefault();
+		if (Element is null)
+			return false;
+		this.Scroll(Element, Down, Fraction);
+		return true;
+	}
+
 	private void ScrollBounds(Rectangle Bounds, bool Down, double Fraction)
 	{
 		Bounds.Intersect(new Rectangle(Point.Empty, this.session.Driver.Manage().Window.Size));
@@ -276,6 +287,16 @@ internal sealed class MobileUi
 		}
 		Assert.Fail($"{Id} was not found after scrolling {Maximum} times.");
 	}
+
+	/// <summary>Waits until a control shows, scrolling the container towards it meanwhile, for a control that may still be loading in a view that keeps its scroll.</summary>
+	internal void RevealWhenShown(string Id, string Container, bool Down = true, double Seconds = 30) =>
+		this.Until(() =>
+		{
+			if (this.Visible(Id))
+				return true;
+			this.ScrollIfShown(Container, Down);
+			return false;
+		}, Id + " to show", Seconds);
 
 	internal bool IsVisible(IWebElement Element)
 	{

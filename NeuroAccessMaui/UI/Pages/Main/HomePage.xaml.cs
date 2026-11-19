@@ -1,82 +1,47 @@
-﻿using System.ComponentModel;
-using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Controls.Tabs;
+using NeuroAccessMaui.UI.Pages.Main.Home;
 
 namespace NeuroAccessMaui.UI.Pages.Main
 {
+	/// <summary>
+	/// Home: the user's ID card, the requests that need the user, four shortcuts, the rest of the app, and the banner of the
+	/// provider of the user's ID.
+	/// </summary>
 	public partial class HomePage
 	{
+		/// <summary>
+		/// Creates Home.
+		/// </summary>
+		/// <param name="ViewModel">Home's view model.</param>
 		public HomePage(HomeViewModel ViewModel)
 		{
 			this.InitializeComponent();
 			this.ContentPageModel = ViewModel;
-
-			if (this.BindingContext is HomeViewModel Model) 
-				Model.PropertyChanged += this.Vm_PropertyChanged;
+			this.ArrangeShortcuts(TabTextScale.SystemScale());
 		}
 
-		public override async Task OnAppearingAsync()
+		/// <summary>
+		/// Puts the shortcuts in one column when the phone's text is large, so their names wrap between words. The phone's text
+		/// size is read when Home is made, as the tab labels read it.
+		/// </summary>
+		/// <param name="TextScale">The phone's text size, as a multiple of the normal size.</param>
+		private void ArrangeShortcuts(double TextScale)
 		{
-			await base.OnAppearingAsync();
-		}
+			if (HomeShortcutLayout.ColumnsFor(TextScale) > 1)
+				return;
 
-		private async void SwipeGestureRecognizer_Swiped(object sender, SwipedEventArgs e)
-		{
-			try
-			{
-				if(this.ContentPageModel is HomeViewModel ViewModel)
-					await ViewModel.ViewId();
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
-		}
+			this.Shortcuts.ColumnDefinitions.Clear();
+			this.Shortcuts.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+			this.Shortcuts.RowDefinitions.Clear();
 
-		private async void Vm_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-		{
-			if (e.PropertyName == nameof(HomeViewModel.ShowingNoWalletPopup))
+			for (int i = 0; i < this.Shortcuts.Children.Count; i++)
 			{
-				if (this.BindingContext is HomeViewModel Vm)
+				this.Shortcuts.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+
+				if (this.Shortcuts.Children[i] is BindableObject Shortcut)
 				{
-					this.NoWalletPopup.CancelAnimations();
-					this.NoIDPopup.CancelAnimations();
-
-					if (Vm.ShowingNoWalletPopup)
-					{
-						this.NoWalletPopup.Opacity = 0;
-						this.NoWalletPopup.Scale = 0.8;
-						this.NoWalletPopup.IsVisible = true;
-
-						this.NoIDPopup.Opacity = 1;
-						this.NoIDPopup.Scale = 1;
-						this.NoIDPopup.IsVisible = !Vm.HasPersonalIdentity;
-
-						_ = this.NoWalletPopup.FadeToAsync(1, 500, Easing.CubicIn);
-						_ = this.NoWalletPopup.ScaleToAsync(1, 500, Easing.CubicIn);
-
-						_ = this.NoIDPopup.FadeToAsync(0.8, 500, Easing.CubicOut);
-						await this.NoIDPopup.ScaleToAsync(0.8, 500, Easing.CubicOut);
-
-						this.NoIDPopup.IsVisible = false;
-					}
-					else
-					{
-						this.NoIDPopup.Opacity = 0;
-						this.NoIDPopup.Scale = 0.8;
-						this.NoIDPopup.IsVisible = !Vm.HasPersonalIdentity;
-
-						this.NoWalletPopup.Opacity = 1;
-						this.NoWalletPopup.Scale = 1;
-						this.NoWalletPopup.IsVisible = true;
-
-						_ = this.NoIDPopup.FadeToAsync(1, 1000, Easing.CubicIn);
-						_ = this.NoIDPopup.ScaleToAsync(1, 1000, Easing.CubicIn);
-
-						_ = this.NoWalletPopup.FadeToAsync(0, 1000, Easing.CubicOut);
-						await this.NoWalletPopup.ScaleToAsync(0.8, 1000, Easing.CubicOut);
-
-						this.NoWalletPopup.IsVisible = false;
-					}
+					Grid.SetRow(Shortcut, i);
+					Grid.SetColumn(Shortcut, 0);
 				}
 			}
 		}

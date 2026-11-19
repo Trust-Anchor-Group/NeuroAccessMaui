@@ -2010,14 +2010,8 @@
   <data name="ServerInformation" xml:space="preserve">
     <value>Informații despre server</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Contractele mele</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Nu s-au găsit contracte.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Token nou</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>Ce este un furnizor de servicii?</value>
@@ -2604,9 +2598,6 @@
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Solicitați un act de identitate personal pentru a obține totul din Neuro Access</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Mergi la aplicații</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Căutare</value>
   </data>
@@ -2808,38 +2799,14 @@
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Elimină datele de branding și KYC pentru domeniul curent</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Aplicații</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Funcțiile beta sunt în curs de dezvoltare și ar putea să nu aibă funcționalitate sau design. Cu toate acestea, unele dintre caracteristicile lor de bază sunt disponibile</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Lucruri inteligente</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Active</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>MicroCredit</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>În curând!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>În prezent lucrăm la acest lucru</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Beta</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>Pentru a activa funcțiile beta, accesați ecranul de pornire și deschideți pagina de setări</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>Această caracteristică este în prezent în stare Beta. Pentru a activa funcțiile beta, deschideți pagina de setări și activați funcțiile beta</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Permisiunea necesară</value>
@@ -3018,9 +2985,6 @@
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Vezi cererea de identificare</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>Cererea de identificare este trimisă spre examinare. Te vom anunța când actul tău de identitate este aprobat!</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Înainte de finalizare, vă rugăm să citiți și să vă asigurați că totul este corect</value>
   </data>
@@ -3074,9 +3038,6 @@
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>În curs de desfășurare</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Identitate respinsă. Puteți reveni la pagina de aplicații și vă puteți actualiza informațiile pentru a încerca din nou.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Un cod PIN nu trebuie să conțină o serie consecutivă de {0} simboluri identice.</value>

@@ -1,0 +1,130 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Maui.Controls.Shapes;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
+
+namespace NeuroAccessMaui.UI.Pages.Main.Home
+{
+	/// <summary>
+	/// A row under Needs you on Home: a notification that asks the user to answer something.
+	/// </summary>
+	public sealed partial class NeedsYouItem : ObservableObject, IListCardItem
+	{
+		/// <summary>
+		/// Creates a row.
+		/// </summary>
+		/// <param name="Id">The notification's identifier.</param>
+		/// <param name="Kind">What the notification asks.</param>
+		/// <param name="Title">The notification's title.</param>
+		/// <param name="Subtitle">The notification's text, if any.</param>
+		/// <param name="TimeText">When the notification came, in words.</param>
+		public NeedsYouItem(string Id, NeedsYouKind Kind, string Title, string? Subtitle, string TimeText)
+		{
+			this.Id = Id;
+			this.Kind = Kind;
+			this.Title = Title;
+			this.Subtitle = Subtitle;
+			this.TimeText = TimeText;
+		}
+
+		/// <summary>
+		/// Where the row sits among the rows under Needs you, which are drawn as one card.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition cardPosition = ListCardPosition.Only;
+
+		/// <summary>
+		/// The notification's identifier, which also keys the row's automation id.
+		/// </summary>
+		public string Id { get; }
+
+		/// <summary>
+		/// What the notification asks.
+		/// </summary>
+		public NeedsYouKind Kind { get; }
+
+		/// <summary>
+		/// The notification's title.
+		/// </summary>
+		public string Title { get; }
+
+		/// <summary>
+		/// The notification's text, if any.
+		/// </summary>
+		public string? Subtitle { get; }
+
+		/// <summary>
+		/// When the notification came: the time today, "Yesterday", the weekday in the last week, or else the date.
+		/// </summary>
+		public string TimeText { get; }
+
+		/// <summary>
+		/// The icon on the row's tile, which says what kind of request it is.
+		/// </summary>
+		public Geometry Icon => this.Kind switch
+		{
+			NeedsYouKind.Contract => KitIcons.Sign,
+			NeedsYouKind.ContractAccess => KitIcons.Contracts,
+			NeedsYouKind.Signature => KitIcons.Sign,
+			NeedsYouKind.IdRequest => KitIcons.IdCard,
+			NeedsYouKind.ContactRequest => KitIcons.AddContact,
+			NeedsYouKind.ThingAccess => KitIcons.Thing,
+			_ => KitIcons.Notifications
+		};
+
+		/// <summary>
+		/// The colour of the row's tile: teal for contracts and signing, blue for the ID, purple for people and orange for
+		/// things.
+		/// </summary>
+		public Tint Tint => this.Kind switch
+		{
+			NeedsYouKind.Contract or NeedsYouKind.ContractAccess or NeedsYouKind.Signature => Tint.Teal,
+			NeedsYouKind.IdRequest => Tint.Blue,
+			NeedsYouKind.ContactRequest => Tint.Purple,
+			NeedsYouKind.ThingAccess => Tint.Orange,
+			_ => Tint.Grey
+		};
+
+		/// <summary>
+		/// Creates the row for a stored notification.
+		/// </summary>
+		/// <param name="Record">The notification.</param>
+		/// <param name="Kind">What the notification asks, from <see cref="NeedsYouClassifier"/>.</param>
+		/// <returns>The row.</returns>
+		public static NeedsYouItem From(NotificationRecord Record, NeedsYouKind Kind)
+		{
+			string? Body = string.IsNullOrWhiteSpace(Record.Body) ? null : Record.Body.Trim();
+			return new NeedsYouItem(Record.Id, Kind, Record.Title, Body, TimeTextOf(Record.TimestampCreated));
+		}
+
+		/// <summary>
+		/// Says when a notification came, as the chats list does: the time today, "Yesterday", the weekday in the last week,
+		/// or else the date.
+		/// </summary>
+		/// <param name="Utc">When the notification came, in UTC.</param>
+		/// <returns>The text.</returns>
+		private static string TimeTextOf(DateTime Utc)
+		{
+			if (Utc == DateTime.MinValue)
+				return string.Empty;
+
+			DateTime Local = DateTime.SpecifyKind(Utc, DateTimeKind.Utc).ToLocalTime();
+			DateTime Today = DateTime.Today;
+
+			if (Local.Date == Today)
+				return Local.ToString("t", CultureInfo.CurrentCulture);
+
+			if (Local.Date == Today.AddDays(-1))
+				return ServiceRef.Localizer[nameof(AppResources.Yesterday)];
+
+			if (Local.Date > Today.AddDays(-7))
+				return Local.ToString("dddd", CultureInfo.CurrentCulture);
+
+			return Local.ToString("d", CultureInfo.CurrentCulture);
+		}
+	}
+}

@@ -149,15 +149,11 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ImageMainHomeBanner = "image_main_home_banner";
 
-    /// <summary>Identifies button main home applyidentity.</summary>
+    /// <summary>Identifies the ID card's button that starts, continues, fixes or renews the ID application.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeApplyidentity = "button_main_home_applyidentity";
 
-    /// <summary>Identifies button main home scanqr.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ButtonMainHomeScanqr = "button_main_home_scanqr";
-
-    /// <summary>Identifies button main home showidentity.</summary>
+    /// <summary>Identifies Show my ID on the ID card.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeShowidentity = "button_main_home_showidentity";
 
@@ -586,14 +582,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusApplications = "button_kyc_status_applications";
 
-    /// <summary>Identifies the applications hub.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Apps/AppsPage.xaml.</remarks>
-    public const string ScreenMainApps = "screen_main_apps";
-
-    /// <summary>Identifies opening the contacts list.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Apps/AppsPage.xaml.</remarks>
-    public const string ButtonMainAppsContacts = "button_main_apps_contacts";
-
     /// <summary>Identifies the saved contacts page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ScreenContactsList = "screen_contacts_list";
@@ -729,18 +717,6 @@ public static class AutomationIds
     /// <summary>Identifies the Chats tab.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
     public const string ButtonMainTabsChats = "button_main_tabs_chats";
-
-    /// <summary>Identifies the Home row that opens everything that was under Apps.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ButtonMainHomeMore = "button_main_home_more";
-
-    /// <summary>Identifies leaving the applications hub.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Apps/AppsPage.xaml.</remarks>
-    public const string ButtonMainAppsBack = "button_main_apps_back";
-
-    /// <summary>Identifies showing the user's ID from the applications hub.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Apps/AppsPage.xaml.</remarks>
-    public const string ButtonMainAppsIdentity = "button_main_apps_identity";
 
     /// <summary>Identifies closing a bottom sheet.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/BottomSheetPopup.cs.</remarks>
@@ -2138,6 +2114,102 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/PendingPayment/PendingPaymentPage.xaml.</remarks>
     public const string LabelWalletPendingOffline = "label_wallet_pending_offline";
 
+    /// <summary>Identifies the scrolling content of Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeScroll = "control_main_home_scroll";
+
+    /// <summary>Identifies the indicator Home shows while it reads the ID card and the requests the first time.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeLoading = "control_main_home_loading";
+
+    /// <summary>Identifies the ID card on Home, keyed by its state.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeIdcard = "control_main_home_idcard";
+
+    /// <summary>Identifies a request under Needs you on Home, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ItemMainHomeNeedsyou = "item_main_home_needsyou";
+
+    /// <summary>Identifies See all next to Needs you on Home, which opens Notifications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeNeedsyouall = "button_main_home_needsyouall";
+
+    /// <summary>Identifies the text on Home that says nothing needs the user.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeNeedsyouempty = "label_main_home_needsyouempty";
+
+    /// <summary>Identifies the Send money shortcut on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeSendmoney = "button_main_home_sendmoney";
+
+    /// <summary>Identifies the Request money shortcut on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeRequestmoney = "button_main_home_requestmoney";
+
+    /// <summary>Identifies the New contract shortcut on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeNewcontract = "button_main_home_newcontract";
+
+    /// <summary>Identifies the Add a contact shortcut on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeAddcontact = "button_main_home_addcontact";
+
+    /// <summary>Identifies the notice on Home, shown while offline, that sending and requesting money need a connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeOffline = "control_main_home_offline";
+
+    /// <summary>Identifies the Contacts row under More in the app on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeContacts = "button_main_home_contacts";
+
+    /// <summary>Identifies the Tokens row under More in the app on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeTokens = "button_main_home_tokens";
+
+    /// <summary>Identifies the Smart things row under More in the app on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeThings = "button_main_home_things";
+
+    /// <summary>Identifies the Settings row that opens the user's ID applications.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsIdapplications = "button_main_settings_idapplications";
+
+    /// <summary>Identifies the Settings row, under Beta, that opens the NFC tester.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsNfctester = "button_main_settings_nfctester";
+
+    /// <summary>Identifies the notice on Home that the ID card or the requests could not be read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeError = "control_main_home_error";
+
+    /// <summary>Identifies Try again on Home's error notice, which reads the ID card and the requests again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeRetry = "button_main_home_retry";
+
+    /// <summary>Identifies the chip on Home's ID card that says the card's state in words.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeIdcardStatus = "label_main_home_idcardstatus";
+
+    /// <summary>Identifies the title of Home's ID card when it does not show the person.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeIdcardTitle = "label_main_home_idcardtitle";
+
+    /// <summary>Identifies the text on Home's ID card that says what the state means and what happens next.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeIdcardBody = "label_main_home_idcardbody";
+
+    /// <summary>Identifies how long a verified ID is valid, on Home's ID card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeIdcardValiduntil = "label_main_home_idcardvaliduntil";
+
+    /// <summary>Identifies the number of contacts on Home's Contacts row.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeContactscount = "label_main_home_contactscount";
+
+    /// <summary>Identifies the spinner that holds the place of the provider's banner on Home until branding has loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeBannerloading = "control_main_home_bannerloading";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -2179,6 +2251,8 @@ public static class AutomationIds
         ItemWalletMainToken,
         ItemWalletMainPayment,
         ItemWalletAddService,
+        ControlMainHomeIdcard,
+        ItemMainHomeNeedsyou,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
@@ -2277,6 +2351,12 @@ public static class AutomationIds
         "label_wallet_main_historyloading",
         "label_wallet_add_loading",
         "label_wallet_cashout_loading",
+        "button_main_home_scanqr",
+        "button_main_home_more",
+        "screen_main_apps",
+        "button_main_apps_contacts",
+        "button_main_apps_back",
+        "button_main_apps_identity",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

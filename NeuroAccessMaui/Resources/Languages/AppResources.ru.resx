@@ -2010,14 +2010,8 @@
   <data name="ServerInformation" xml:space="preserve">
     <value>Информация о сервере</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Мои контракты</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Контракты не найдены.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Новый токен</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>Кто такой поставщик услуг?</value>
@@ -2604,9 +2598,6 @@
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Подайте заявку на получение удостоверения личности, чтобы получить все преимущества Neuro Access</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Перейти к приложениям</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Искать</value>
   </data>
@@ -2808,38 +2799,14 @@
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Удаляет данные брендинга и KYC для текущего домена</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Приложения</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Бета-функции находятся в стадии разработки и могут отсутствовать функциональность или дизайн. Тем не менее, некоторые из их основных функций доступны</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Умные вещи</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Авуары</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>Микрокредит</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Скоро!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>В настоящее время мы работаем над этим</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Бета-версия</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>Чтобы включить бета-функции, перейдите на главный экран и откройте страницу настроек</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>В настоящее время эта функция находится в бета-версии. Чтобы включить бета-функции, откройте страницу настроек и включите бета-функции</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Требуется разрешение</value>
@@ -3018,9 +2985,6 @@
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Смотреть заявку на удостоверение личности</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>Ваша заявка на удостоверение личности будет отправлена на рассмотрение. Мы сообщим вам, когда ваше удостоверение личности будет одобрено!</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Прежде чем завершить работу, пожалуйста, прочитайте и убедитесь, что все верно</value>
   </data>
@@ -3074,9 +3038,6 @@
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>Развиваться</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Личность отвергнута. Вы можете вернуться на страницу приложений и обновить свои данные, чтобы повторить попытку.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>PIN-код не должен содержать последовательный набор из {0} одинаковых символов.</value>

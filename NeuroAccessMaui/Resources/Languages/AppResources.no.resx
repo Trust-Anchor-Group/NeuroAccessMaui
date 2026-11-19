@@ -2010,14 +2010,8 @@
   <data name="ServerInformation" xml:space="preserve">
     <value>Serverinformasjon</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Mine kontrakter</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Ingen kontrakter funnet.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Nytt token</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>Hva er en tjenesteleverandør?</value>
@@ -2604,9 +2598,6 @@
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Søk om personlig ID for å få alt ut av Neuro Access</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Gå til applikasjoner</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Søke</value>
   </data>
@@ -2808,38 +2799,14 @@
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Fjerner merkevare- og KYC-data for det gjeldende domenet</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Apps</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Betafunksjoner er under utvikling og kan mangle funksjonalitet eller design. Noen av kjernefunksjonene deres er imidlertid tilgjengelige</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Smarte ting</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Eiendeler</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>Mikrolån</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Kommer snart!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>Vi jobber for tiden med dette</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Beta</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>For å aktivere betafunksjoner, gå til startskjermen og åpne innstillingssiden</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>Denne funksjonen er for øyeblikket i betatilstand. For å aktivere betafunksjoner, åpne innstillingssiden og aktiver betafunksjoner</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Tillatelse kreves</value>
@@ -3018,9 +2985,6 @@
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Se ID-søknad</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>ID-søknaden din sendes til vurdering. Vi gir deg beskjed når legitimasjonen din er godkjent!</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Før du fullfører, vennligst les gjennom og sørg for at alt er riktig</value>
   </data>
@@ -3074,9 +3038,6 @@
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>Pågår</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Identitet avvist. Du kan gå tilbake til applikasjonssiden og oppdatere informasjonen din for å prøve igjen.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>En PIN-kode må ikke inneholde en påfølgende kjøring med {0} identiske symboler.</value>

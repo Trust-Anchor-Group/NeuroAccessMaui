@@ -2010,14 +2010,8 @@
   <data name="ServerInformation" xml:space="preserve">
     <value>Informacije o serveru</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Moji ugovori</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Ugovori nisu pronađeni.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Novi simbol</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>Šta je dobavljač usluga?</value>
@@ -2604,9 +2598,6 @@
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Prijavite se za ličnu kartu da biste dobili sve od Neuro Access-a</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Idi na aplikacije</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Pretrage</value>
   </data>
@@ -2808,38 +2799,14 @@
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Uklanja brendiranje i KIC podatke za trenutni domen</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Aplikacija</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Beta funkcije su u razvoju i možda im nedostaje funkcionalnost ili dizajn. Međutim, neke od njihovih osnovnih karakteristika su dostupne</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Pametne stvari</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Sredstva</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>Mikrokredit</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Uskoro stižem!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>Trenutno radimo na tome</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Beta</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>Da biste omogućili Beta funkcije, idite na početni ekran i otvorite stranicu sa podešavanjima</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>Ova funkcija je trenutno u Beta stanju. Da biste omogućili Beta funkcije, otvorite stranicu sa podešavanjima i omogućite beta funkcije</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Potrebna dozvola</value>
@@ -3018,9 +2985,6 @@
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Pogledajte ID aplikaciju</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>Vaša ID aplikacija se šalje na pregled. Obavestit ćemo vas kada vaša lična karta bude odobrena!</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Pre finalizacije, pročitajte i uverite se da je sve tačno</value>
   </data>
@@ -3074,9 +3038,6 @@
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>U toku</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Identitet odbijen. Možete se vratiti na stranicu aplikacija i ažurirati svoje podatke da biste pokušali ponovo.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>PIN ne sme da sadrži uzastopnu seriju {0} identičnih simbola.</value>

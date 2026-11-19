@@ -291,7 +291,7 @@ The app looks up these image IDs, defined in [`Constants.Branding`](../NeuroAcce
 
 | ID | Where it shows | Display box (device-independent units) | When the ID is missing |
 | --- | --- | --- | --- |
-| `banner_large_light`, `banner_large_dark` | Home page | 230 × 230, aspect fit | The bundled Neuro-Access logo |
+| `banner_large_light`, `banner_large_dark` | End of Home | 120 × 120, aspect fit | The bundled Neuro-Access logo |
 | `banner_small_light`, `banner_small_dark` | Applications page (30 high), identity page header and KYC process header (100 × 24) | Aspect fit | The bundled `neuro_b` mark on the identity and KYC headers, nothing on the Applications page |
 | `logo_light`, `logo_dark` | Not used yet | | |
 

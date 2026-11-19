@@ -32,6 +32,8 @@ Dynamic key sources:
 | ItemGroupsNewPerson / ButtonGroupsNewRemove | Person's chat address |
 | InputGroupsEditField | Field key: name, description or myname |
 | ItemGroupsSharedGroup | The group's chat address |
+| ControlMainHomeIdcard | ID card state key from `IdCardStateMapper.KeyOf`: basic, checking, needschanges, verified, expiressoon, notsent, waitingforpeople, finishing, notapproved, expired, blocked, replaced |
+| ItemMainHomeNeedsyou | The notification record's stable Id |
 | ItemWalletMainToken | Token ID |
 | ItemWalletMainPayment | "p" + payment ID for a payment waiting to be picked up, or "e" + transaction ID |
 | ItemWalletAddService | The payment service's type and ID, joined with \| |

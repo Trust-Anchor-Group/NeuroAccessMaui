@@ -955,6 +955,68 @@
 				Value="{DynamicResource FilledTextButtonLabel}" />
 	</Style>
 
+	<!-- The second button, next to a FilledTextButton: the same shape and text, on the main colour's light tint -->
+	<Style x:Key="SecondTextButtonBorder"
+		   ApplyToDerivedTypes="False"
+		   BasedOn="{StaticResource FilledTextButtonBorder}"
+		   TargetType="Border">
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource ButtonAccessSecondarybgWL}" />
+		<Setter Property="VisualStateManager.VisualStateGroups">
+			<VisualStateGroupList>
+				<VisualStateGroup x:Name="CommonStates">
+					<VisualState x:Name="Normal">
+						<VisualState.Setters>
+							<Setter Property="BackgroundColor"
+									Value="{DynamicResource ButtonAccessSecondarybgWL}" />
+						</VisualState.Setters>
+					</VisualState>
+					<VisualState x:Name="Disabled">
+						<VisualState.Setters>
+							<Setter Property="BackgroundColor"
+									Value="{DynamicResource ButtonUniversalbgInactiveWL}" />
+						</VisualState.Setters>
+					</VisualState>
+				</VisualStateGroup>
+			</VisualStateGroupList>
+		</Setter>
+	</Style>
+
+	<Style x:Key="SecondTextButtonLabel"
+		   ApplyToDerivedTypes="False"
+		   BasedOn="{StaticResource FilledTextButtonLabel}"
+		   TargetType="Label">
+		<Setter Property="TextColor"
+				Value="{DynamicResource ButtonAccessSecondaryContentWL}" />
+		<Setter Property="VisualStateManager.VisualStateGroups">
+			<VisualStateGroupList>
+				<VisualStateGroup x:Name="CommonStates">
+					<VisualState x:Name="Normal">
+						<VisualState.Setters>
+							<Setter Property="TextColor"
+									Value="{DynamicResource ButtonAccessSecondaryContentWL}" />
+						</VisualState.Setters>
+					</VisualState>
+					<VisualState x:Name="Disabled">
+						<VisualState.Setters>
+							<Setter Property="TextColor"
+									Value="{DynamicResource ButtonUniversalContentInactiveWL}" />
+						</VisualState.Setters>
+					</VisualState>
+				</VisualStateGroup>
+			</VisualStateGroupList>
+		</Setter>
+	</Style>
+
+	<Style x:Key="SecondTextButton"
+		   ApplyToDerivedTypes="False"
+		   TargetType="controls:TextButton">
+		<Setter Property="BorderStyle"
+				Value="{DynamicResource SecondTextButtonBorder}" />
+		<Setter Property="LabelStyle"
+				Value="{DynamicResource SecondTextButtonLabel}" />
+	</Style>
+
 	<Style x:Key="OutlinedTextButtonBorder"
 		   ApplyToDerivedTypes="False"
 		   TargetType="Border">

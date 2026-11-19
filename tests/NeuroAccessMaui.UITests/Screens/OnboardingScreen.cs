@@ -169,18 +169,32 @@ internal sealed class OnboardingScreen
 				this.Ui.Click(AutomationIds.ButtonSystemPermissionSkip, AutomationIds.PopupSystemPermission);
 				this.Ui.Hidden(AutomationIds.PopupSystemPermission);
 			}
-			return this.Ui.Visible(AutomationIds.ImageMainHomeBanner) && !this.Ui.Visible(AutomationIds.PopupSystemPermission);
+			if (this.Ui.Visible(AutomationIds.PopupSystemPermission) || !this.Ui.Visible(AutomationIds.ScreenMainHome))
+				return false;
+			if (this.Ui.Visible(AutomationIds.ImageMainHomeBanner))
+				return true;
+			// The notification prompt can open at any moment and hide Home, so the scroll never waits for Home.
+			this.Ui.ScrollIfShown(AutomationIds.ControlMainHomeScroll);
+			return false;
 		}, "first Home notification and theme initialization", 120);
 		this.Ui.Image(AutomationIds.ImageMainHomeBanner, AutomationIds.ScreenMainHome);
+		// The banner is at the end of Home, which keeps its scroll, so Home goes back to the top for the ID card.
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeSettings, AutomationIds.ControlMainHomeScroll, Down: false);
 	}
 
 	internal void AssertRegisteredHome()
 	{
 		string Screen = AutomationIds.ScreenMainHome;
 		this.Ui.Find(Screen);
-		this.Ui.Find(AutomationIds.ButtonMainHomeShowidentity, Screen, Ready: true);
-		this.Ui.Find(AutomationIds.ButtonMainHomeScanqr, Screen, Ready: true);
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ControlMainHomeScroll, Down: false);
+		// Onboarding can finish while the basic ID still waits for approval. That card is Checking, without Show my ID.
+		string Basic = AutomationIds.ForKey(AutomationIds.ControlMainHomeIdcard, "basic");
+		string Checking = AutomationIds.ForKey(AutomationIds.ControlMainHomeIdcard, "checking");
+		string Card = this.Ui.Any(Basic, Checking);
 		this.Ui.Find(AutomationIds.ButtonMainHomeApplyidentity, Screen, Ready: true);
+		if (Card == Basic)
+			this.Ui.Find(AutomationIds.ButtonMainHomeShowidentity, Screen, Ready: true);
+		this.Ui.Find(AutomationIds.ButtonMainTabsScan, AutomationIds.ScreenMainTabs, Ready: true);
 	}
 
 	private void AssertDigits()

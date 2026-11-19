@@ -76,11 +76,6 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Notifications = Parse("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4");
 
 		/// <summary>
-		/// A two by two grid, for everything else in the app.
-		/// </summary>
-		public static readonly Geometry Apps = Parse("M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z");
-
-		/// <summary>
 		/// An ID card, for showing the user's ID.
 		/// </summary>
 		public static readonly Geometry IdCard = Parse("M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M10 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M6.5 16a3.5 3.5 0 0 1 7 0 M15 10h3 M15 14h3");
@@ -149,6 +144,31 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// An arrow down and to the left, for asking someone to pay.
 		/// </summary>
 		public static readonly Geometry RequestMoney = Parse("M17 7L7 17 M15 17H7V9");
+
+		/// <summary>
+		/// A document with a plus, for a new contract.
+		/// </summary>
+		public static readonly Geometry NewContract = Parse("M7 3h7l5 5v13H7z M14 3v5h5 M13 12v6 M10 15h6");
+
+		/// <summary>
+		/// A person with a plus, for adding a contact.
+		/// </summary>
+		public static readonly Geometry AddContact = Parse("M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M19 8v6 M16 11h6");
+
+		/// <summary>
+		/// A coin with a diamond, for tokens.
+		/// </summary>
+		public static readonly Geometry Token = Parse("M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17z M12 7l4 5-4 5-4-5z");
+
+		/// <summary>
+		/// A chip with pins, for smart things.
+		/// </summary>
+		public static readonly Geometry Thing = Parse("M9 7h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4");
+
+		/// <summary>
+		/// A document with a pen, for signing.
+		/// </summary>
+		public static readonly Geometry Sign = Parse("M7 3h7l5 5v6 M14 3v5h5 M7 3v18h5 M14 21l6-6 2 2-6 6h-2z");
 
 		/// <summary>
 		/// Parses icon path data.

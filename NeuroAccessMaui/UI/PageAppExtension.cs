@@ -11,6 +11,7 @@ using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Crypto;
 using NeuroAccessMaui.Services.EventLog;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Intents;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Actions;
@@ -55,7 +56,6 @@ using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Main;
-using NeuroAccessMaui.UI.Pages.Main.Apps;
 using NeuroAccessMaui.UI.Pages.Main.Calculator;
 using NeuroAccessMaui.UI.Pages.Main.ChangePassword;
 using NeuroAccessMaui.UI.Pages.Main.Duration;
@@ -179,6 +179,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddSingleton<TokenNameCache>();
 			Builder.Services.AddSingleton<ITokenTemplateService, TokenTemplateService>();
 			Builder.Services.AddSingleton<IIdentityApplicationGateService, IdentityApplicationGateService>();
+			Builder.Services.AddSingleton<IIdCardService, IdCardService>();
 			Builder.Services.AddSingleton<IKycService, KycService>();
 			Builder.Services.AddSingleton<KycEvidenceValidationService>();
 			Builder.Services.AddSingleton<IKycPreviewPromotionService, KycPreviewPromotionService>();
@@ -272,7 +273,6 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<SettingsPage, SettingsViewModel>();
 			Builder.Services.AddTransient<VerifyCodePage, VerifyCodeViewModel>();
 			Builder.Services.AddTransient<XmppFormPage, XmppViewModel>();
-			Builder.Services.AddTransient<AppsPage, AppsViewModel>();
 			Builder.Services.AddTransient<ChatsPage, ChatsViewModel>();
 			Builder.Services.AddTransient<NfcTesterPage, NfcTesterViewModel>();
 			// Startup page

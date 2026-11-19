@@ -14,7 +14,10 @@ using NeuroAccessMaui.Services.Cache;
 using NeuroAccessMaui.Services.Cache.Invalidation;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
+using NeuroAccessMaui.UI.Pages.Main.NfcTester;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Popups.Settings;
 using Waher.Content.Xml;
@@ -120,6 +123,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 				if (value != ServiceRef.TagProfile.HasBetaFeatures)
 				{
 					ServiceRef.TagProfile.HasBetaFeatures = value;
+					this.OnPropertyChanged(nameof(this.IsBetaEnabled));
 				}
 			}
 		}
@@ -610,6 +614,38 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 			{
 				ServiceRef.LogService.LogException(ex);
 				await ServiceRef.UiService.DisplayException(ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens the list of the user's ID applications.
+		/// </summary>
+		[RelayCommand]
+		private static async Task ShowIdApplicationsAsync()
+		{
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens the NFC tester, a beta feature.
+		/// </summary>
+		[RelayCommand]
+		private static async Task ShowNfcTesterAsync()
+		{
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(NfcTesterPage), BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 

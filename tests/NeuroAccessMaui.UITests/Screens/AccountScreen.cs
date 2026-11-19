@@ -15,6 +15,7 @@ internal sealed class AccountScreen
 	internal void OpenIdentity(bool RequirePin = false, bool Authenticated = false)
 	{
 		this.Home();
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeShowidentity, AutomationIds.ControlMainHomeScroll, Down: false);
 		this.Ui.Click(AutomationIds.ButtonMainHomeShowidentity, AutomationIds.ScreenMainHome);
 		if (RequirePin)
 			this.AssertPin();
@@ -72,6 +73,7 @@ internal sealed class AccountScreen
 	internal void OpenSettings()
 	{
 		this.Home();
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeSettings, AutomationIds.ControlMainHomeScroll, Down: false);
 		this.Ui.Click(AutomationIds.ButtonMainHomeSettings, AutomationIds.ScreenMainHome);
 		this.Ui.Find(AutomationIds.ScreenMainSettings);
 		this.Ui.Find(AutomationIds.LabelMainSettingsTitle, AutomationIds.ScreenMainSettings);

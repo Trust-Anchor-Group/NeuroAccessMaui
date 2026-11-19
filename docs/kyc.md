@@ -713,7 +713,7 @@ A new field type needs a value in the `FieldType` enumeration in `ObservableKycF
 | A field never appears | Its `Condition` refers to a field ID that does not exist, or uses `Equals` with a value the referenced field never has. Remember that check boxes store a comma-separated list. |
 | A value is missing from the identity | The field has no `Mapping`, was hidden when the user moved on, was empty, a transform returned an empty value, or the `Content` policy does not list the key. |
 | A photo is missing from the identity | The `Content` policy does not list its file name or tag, or, in Preview mode, the final identity gets only `KeepAttachment` entries. |
-| The chip read is never offered | The template is not in Preview mode, `Nfc enabled` is not `true`, or the device has no NFC. The NFC tester under Apps, available with beta features turned on, shows whether the device sees the chip. |
+| The chip read is never offered | The template is not in Preview mode, `Nfc enabled` is not `true`, or the device has no NFC. The NFC tester in Settings, under the beta features once they are turned on, shows whether the device sees the chip. |
 | The chip read fails at authentication | The MRZ was misread. Scan the document again. |
 | Templates parse but texts are in English | The template has no `<Text>` for the device language. |
 

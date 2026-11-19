@@ -2010,14 +2010,8 @@
   <data name="ServerInformation" xml:space="preserve">
     <value>Palvelimen tiedot</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Omat sopimukset</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Sopimuksia ei löytynyt.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Uusi tunnus</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>Mikä on palveluntarjoaja?</value>
@@ -2604,9 +2598,6 @@
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Hae henkilötunnusta saadaksesi kaiken irti Neuro Accessista</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Siirry sovelluksiin</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Etsiä</value>
   </data>
@@ -2808,38 +2799,14 @@
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Poistaa nykyisen verkkotunnuksen brändäys- ja KYC-tiedot</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Sovellukset</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Beta-ominaisuudet ovat kehitteillä, ja niistä voi puuttua toiminnallisuus tai muotoilu. Jotkut niiden ydinominaisuuksista ovat kuitenkin saatavilla</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Älykkäitä asioita</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Varat</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>Mikrolaina</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Tulossa pian!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>Työskentelemme parhaillaan tämän parissa</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Beeta</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>Ota beta-ominaisuudet käyttöön siirtymällä aloitusnäyttöön ja avaamalla asetussivu</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>Tämä ominaisuus on tällä hetkellä beta-tilassa. Ota beta-ominaisuudet käyttöön avaamalla asetussivu ja ottamalla beta-ominaisuudet käyttöön</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Lupa vaaditaan</value>
@@ -3018,9 +2985,6 @@
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Katso ID-hakemus</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>Henkilöllisyystodistuksesi hakemus lähetetään tarkistettavaksi. Ilmoitamme sinulle, kun henkilöllisyystodistuksesi on hyväksytty!</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Ennen kuin viimeistelet, lue läpi ja varmista, että kaikki on oikein</value>
   </data>
@@ -3074,9 +3038,6 @@
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>Liikkeellä</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Henkilöllisyys hylättiin. Voit palata sovellussivulle ja päivittää tietosi yrittääksesi uudelleen.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>PIN-koodi ei saa sisältää peräkkäisiä {0} identtisiä symboleja.</value>

@@ -456,6 +456,23 @@
 				Value="{StaticResource FontSizeXs}" />
 	</Style>
 
+	<!-- A card around one part of a page, such as the ID card on Home -->
+	<Style x:Key="KitCard"
+		   ApplyToDerivedTypes="False"
+		   TargetType="Border">
+		<Setter Property="Padding"
+				Value="16" />
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource SurfaceElevation1WL}" />
+		<Setter Property="Stroke"
+				Value="{DynamicResource SurfaceDividerWL}" />
+		<Setter Property="StrokeThickness"
+				Value="{StaticResource ThinStrokeThickness}" />
+		<Setter Property="StrokeShape">
+			<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+		</Setter>
+	</Style>
+
 	<!-- A heading inside a list card, such as the first letter of the names below it -->
 	<Style x:Key="ListRowGroupLabel"
 		   ApplyToDerivedTypes="False"

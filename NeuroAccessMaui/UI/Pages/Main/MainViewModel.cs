@@ -241,7 +241,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Opens the scanner, the same way the Scan QR button on Home does. The Scan tab runs it.
+		/// Opens the scanner and handles the scanned code. The Scan tab runs it.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task ScanAsync()

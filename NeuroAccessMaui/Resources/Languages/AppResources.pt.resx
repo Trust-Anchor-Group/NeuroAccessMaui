@@ -3013,14 +3013,8 @@ Continue apenas se você confia na origem.</value>
   <data name="ServerInformation" xml:space="preserve">
     <value>Informações do servidor</value>
   </data>
-  <data name="MyContracts" xml:space="preserve">
-    <value>Meus Contratos</value>
-  </data>
   <data name="NoContractsFound" xml:space="preserve">
     <value>Nenhum contrato encontrado.</value>
-  </data>
-  <data name="NewToken" xml:space="preserve">
-    <value>Novo Token</value>
   </data>
   <data name="WhatIsAServiceProvider" xml:space="preserve">
     <value>O que é um prestador de serviços?</value>
@@ -3673,9 +3667,6 @@ Continue apenas se você confia na origem.</value>
   <data name="ApplyIdInfoMainPage" xml:space="preserve">
     <value>Solicite um ID pessoal para aproveitar ao máximo o Neuro Access</value>
   </data>
-  <data name="GoToApplications" xml:space="preserve">
-    <value>Ir para solicitações</value>
-  </data>
   <data name="Search" xml:space="preserve">
     <value>Buscar</value>
   </data>
@@ -3877,38 +3868,14 @@ Continue apenas se você confia na origem.</value>
   <data name="ClearBrandingAndKycCacheDescription" xml:space="preserve">
     <value>Remove os dados de branding e KYC do domínio atual</value>
   </data>
-  <data name="Apps" xml:space="preserve">
-    <value>Aplicativos</value>
-  </data>
   <data name="BetaFeaturesDescription" xml:space="preserve">
     <value>Os recursos beta estão em desenvolvimento e podem não ter funcionalidade ou design completos. No entanto, alguns de seus recursos principais já estão disponíveis.</value>
-  </data>
-  <data name="SmartThings" xml:space="preserve">
-    <value>Coisas inteligentes</value>
-  </data>
-  <data name="Assets" xml:space="preserve">
-    <value>Ativos</value>
-  </data>
-  <data name="MicroLoan" xml:space="preserve">
-    <value>Microempréstimo</value>
   </data>
   <data name="NFC" xml:space="preserve">
     <value>NFC</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Em breve!</value>
-  </data>
-  <data name="ComingSoonInfo" xml:space="preserve">
-    <value>Atualmente estamos trabalhando nisso</value>
-  </data>
   <data name="BetaFeature" xml:space="preserve">
     <value>Funções Beta</value>
-  </data>
-  <data name="BetaFeatureInfo" xml:space="preserve">
-    <value>Para ativar os recursos beta, vá para a tela inicial e abra a página de configurações</value>
-  </data>
-  <data name="BetaFeatureMainPage" xml:space="preserve">
-    <value>Este recurso está atualmente em estado beta. Para ativar os recursos beta, abra a página de configurações e ative os recursos beta</value>
   </data>
   <data name="RefreshContract_Forbidden_Title" xml:space="preserve">
     <value>Permissão necessária</value>
@@ -4087,9 +4054,6 @@ Continue apenas se você confia na origem.</value>
   <data name="SeeIDApplication" xml:space="preserve">
     <value>Ver solicitação de ID</value>
   </data>
-  <data name="ApplicationUnderReviewDescription" xml:space="preserve">
-    <value>Sua solicitação de ID foi enviada para análise. Nós notificaremos você quando sua ID for aprovada!</value>
-  </data>
   <data name="ApplicationSummaryDescription" xml:space="preserve">
     <value>Antes de finalizar, por favor leia e certifique-se de que tudo está correto</value>
   </data>
@@ -4143,9 +4107,6 @@ Continue apenas se você confia na origem.</value>
   </data>
   <data name="InProgress" xml:space="preserve">
     <value>Em andamento</value>
-  </data>
-  <data name="IdentityRejected" xml:space="preserve">
-    <value>Identidade rejeitada. Você pode retornar à página de solicitações e atualizar suas informações para tentar novamente.</value>
   </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Um PIN não deve conter uma sequência consecutiva de {0} símbolos idênticos.</value>
@@ -4639,9 +4600,6 @@ Continue apenas se você confia na origem.</value>
   <data name="EnableNotificationsDescription" xml:space="preserve">
     <value>Abra as configurações do dispositivo para ativar as notificações.</value>
   </data>
-  <data name="ShowAccount" xml:space="preserve">
-    <value>Mostrar conta</value>
-  </data>
   <data name="KycTravelDocumentTitle" xml:space="preserve">
     <value>Digitalize seu documento</value>
   </data>
@@ -4824,9 +4782,6 @@ Continue apenas se você confia na origem.</value>
   </data>
   <data name="KycTravelDocumentNfcFailed" xml:space="preserve">
     <value>Não foi possível ler o documento. Tente novamente ou escaneie os dados do documento novamente.</value>
-  </data>
-  <data name="NfcTesterAppName" xml:space="preserve">
-    <value>Testador de NFC</value>
   </data>
   <data name="NfcTesterTitle" xml:space="preserve">
     <value>Testar o NFC do documento</value>
@@ -7378,5 +7333,191 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Você precisa de conexão para enviar novamente.</value>
+  </data>
+  <data name="HomeLoading" xml:space="preserve">
+    <value>Carregando</value>
+  </data>
+  <data name="HomeNeedsYouEmpty" xml:space="preserve">
+    <value>Nada precisa de você agora.</value>
+  </data>
+  <data name="HomeShortcuts" xml:space="preserve">
+    <value>Atalhos</value>
+  </data>
+  <data name="HomeSendMoney" xml:space="preserve">
+    <value>Enviar dinheiro</value>
+  </data>
+  <data name="HomeRequestMoney" xml:space="preserve">
+    <value>Pedir dinheiro</value>
+  </data>
+  <data name="HomeNewContract" xml:space="preserve">
+    <value>Novo contrato</value>
+  </data>
+  <data name="HomeMoneyNeedsConnection" xml:space="preserve">
+    <value>Enviar e pedir dinheiro exige conexão.</value>
+  </data>
+  <data name="HomeContactsHint" xml:space="preserve">
+    <value>Pessoas com quem você conversa, assina e paga</value>
+  </data>
+  <data name="HomeTokensHint" xml:space="preserve">
+    <value>Coisas digitais que você possui, como ingressos e cotas</value>
+  </data>
+  <data name="HomeSmartThings" xml:space="preserve">
+    <value>Coisas inteligentes</value>
+  </data>
+  <data name="HomeSmartThingsHint" xml:space="preserve">
+    <value>Sensores, medidores e fechaduras que você pode ler ou controlar</value>
+  </data>
+  <data name="HomePreview" xml:space="preserve">
+    <value>Prévia</value>
+  </data>
+  <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
+    <value>Coisas inteligentes é uma prévia. Para experimentar, toque na sua foto no topo e ative o Beta.</value>
+  </data>
+  <data name="HomeIdProvidedBy" xml:space="preserve">
+    <value>Seu ID é fornecido por</value>
+  </data>
+  <data name="IdCardChipBasic" xml:space="preserve">
+    <value>ID básico</value>
+  </data>
+  <data name="IdCardBasicTitle" xml:space="preserve">
+    <value>Obtenha seu ID de pessoa física</value>
+  </data>
+  <data name="IdCardBasicBody" xml:space="preserve">
+    <value>Seu ID básico tem seu telefone e seu e-mail confirmados. Adicione seu passaporte para obter um ID de pessoa física com seu nome e sua foto.</value>
+  </data>
+  <data name="IdCardGetStarted" xml:space="preserve">
+    <value>Começar</value>
+  </data>
+  <data name="IdCardChipChecking" xml:space="preserve">
+    <value>Em análise</value>
+  </data>
+  <data name="IdCardCheckingTitle" xml:space="preserve">
+    <value>Estamos verificando seu ID</value>
+  </data>
+  <data name="IdCardCheckingBody" xml:space="preserve">
+    <value>Você receberá uma notificação quando for aprovado. Enquanto isso, as conversas e os contatos funcionam.</value>
+  </data>
+  <data name="IdCardSeeStatus" xml:space="preserve">
+    <value>Ver status</value>
+  </data>
+  <data name="IdCardChipNeedsChanges" xml:space="preserve">
+    <value>Precisa de alterações</value>
+  </data>
+  <data name="IdCardNeedsChangesTitle" xml:space="preserve">
+    <value>Sua solicitação de ID precisa de alterações</value>
+  </data>
+  <data name="IdCardNeedsChangesBody" xml:space="preserve">
+    <value>O revisor pediu que você altere algo. Corrija e envie novamente.</value>
+  </data>
+  <data name="IdCardNeedsChangesReason" xml:space="preserve">
+    <value>“{0}” Corrija e envie novamente.</value>
+  </data>
+  <data name="IdCardFixIt" xml:space="preserve">
+    <value>Corrigir</value>
+  </data>
+  <data name="IdCardChipVerified" xml:space="preserve">
+    <value>ID verificado</value>
+  </data>
+  <data name="IdCardValidUntil" xml:space="preserve">
+    <value>Válido até {0}</value>
+  </data>
+  <data name="IdCardExpiresSoonBody" xml:space="preserve">
+    <value>Renove antes de {0} para continuar assinando e pagando.</value>
+  </data>
+  <data name="IdCardRenew" xml:space="preserve">
+    <value>Renovar</value>
+  </data>
+  <data name="IdCardShowMyId" xml:space="preserve">
+    <value>Mostrar meu ID</value>
+  </data>
+  <data name="IdCardChipNotSent" xml:space="preserve">
+    <value>Não enviada</value>
+  </data>
+  <data name="IdCardNotSentTitle" xml:space="preserve">
+    <value>Conclua sua solicitação</value>
+  </data>
+  <data name="IdCardNotSentBody" xml:space="preserve">
+    <value>Continue de onde parou.</value>
+  </data>
+  <data name="IdCardNotSentProgress" xml:space="preserve">
+    <value>{0}% concluído. Continue de onde parou.</value>
+  </data>
+  <data name="IdCardWaitingTitle" xml:space="preserve">
+    <value>Aguardando as pessoas que você pediu</value>
+  </data>
+  <data name="IdCardWaitingBodyOne" xml:space="preserve">
+    <value>1 pessoa confirmou seus dados até agora.</value>
+  </data>
+  <data name="IdCardWaitingBodyMany" xml:space="preserve">
+    <value>{0} pessoas confirmaram seus dados até agora.</value>
+  </data>
+  <data name="IdCardChipFinishing" xml:space="preserve">
+    <value>Finalizando</value>
+  </data>
+  <data name="IdCardFinishingTitle" xml:space="preserve">
+    <value>Quase pronto, estamos criando seu ID</value>
+  </data>
+  <data name="IdCardFinishingBody" xml:space="preserve">
+    <value>Sua solicitação foi aprovada. Isso leva um minuto.</value>
+  </data>
+  <data name="IdCardChipNotApproved" xml:space="preserve">
+    <value>Não aprovado</value>
+  </data>
+  <data name="IdCardNotApprovedTitle" xml:space="preserve">
+    <value>Seu ID não foi aprovado</value>
+  </data>
+  <data name="IdCardNotApprovedBody" xml:space="preserve">
+    <value>Você pode solicitar novamente com outro documento.</value>
+  </data>
+  <data name="IdCardNotApprovedReason" xml:space="preserve">
+    <value>“{0}” Você pode solicitar novamente com outro documento.</value>
+  </data>
+  <data name="IdCardApplyAgain" xml:space="preserve">
+    <value>Solicitar novamente</value>
+  </data>
+  <data name="IdCardChipExpiredOn" xml:space="preserve">
+    <value>Expirou em {0}</value>
+  </data>
+  <data name="IdCardExpiredTitle" xml:space="preserve">
+    <value>Seu ID expirou</value>
+  </data>
+  <data name="IdCardExpiredBody" xml:space="preserve">
+    <value>Você não pode assinar nem pagar até renovar. Seus contratos e conversas são mantidos.</value>
+  </data>
+  <data name="IdCardChipBlocked" xml:space="preserve">
+    <value>Bloqueado</value>
+  </data>
+  <data name="IdCardBlockedTitle" xml:space="preserve">
+    <value>Seu ID está bloqueado</value>
+  </data>
+  <data name="IdCardBlockedBody" xml:space="preserve">
+    <value>Ele foi denunciado como usado indevidamente. Ninguém pode mais usá-lo, nem você.</value>
+  </data>
+  <data name="IdCardChipReplaced" xml:space="preserve">
+    <value>Substituído</value>
+  </data>
+  <data name="IdCardReplacedTitle" xml:space="preserve">
+    <value>Seu ID foi substituído</value>
+  </data>
+  <data name="IdCardReplacedBody" xml:space="preserve">
+    <value>Ele não pode mais ser usado. Obtenha um novo ID para voltar a assinar e pagar.</value>
+  </data>
+  <data name="IdCardGetNewId" xml:space="preserve">
+    <value>Obter um novo ID</value>
+  </data>
+  <data name="IdApplications" xml:space="preserve">
+    <value>Solicitações de ID</value>
+  </data>
+  <data name="IdApplicationsDescription" xml:space="preserve">
+    <value>Suas solicitações de ID de pessoa física e o status delas.</value>
+  </data>
+  <data name="TestNfcReading" xml:space="preserve">
+    <value>Testar a leitura do chip de um documento</value>
+  </data>
+  <data name="TestNfcReadingDescription" xml:space="preserve">
+    <value>Verifique se o seu telefone consegue ler o chip de um passaporte ou documento de identidade.</value>
+  </data>
+  <data name="HomeLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar parte desta página.</value>
   </data>
 </root>

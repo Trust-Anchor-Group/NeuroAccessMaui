@@ -129,7 +129,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Creates the user's list of contracts, the same list Apps opens, without its close button.
+		/// Creates the user's list of contracts, the same list the contracts page shows, without its close button.
 		/// </summary>
 		/// <returns>The list.</returns>
 		private View CreateContractsView()

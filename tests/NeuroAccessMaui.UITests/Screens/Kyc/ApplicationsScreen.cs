@@ -16,6 +16,7 @@ internal sealed class ApplicationsScreen
 	internal void OpenFromHome()
 	{
 		this.Ui.Find(AutomationIds.ScreenMainHome);
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ControlMainHomeScroll, Down: false);
 		this.Ui.Click(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ScreenMainHome);
 		this.AssertDisplayed();
 	}

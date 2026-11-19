@@ -79,6 +79,24 @@
 					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
 						<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize IdentitySettings}"/>
 
+						<!-- ID applications -->
+						<controls:TemplatedButton HorizontalOptions="Fill"
+												  Command="{x:Binding ShowIdApplicationsCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsIdapplications}">
+							<Border Style="{DynamicResource BorderSubSet}"
+									InputTransparent="True">
+								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}"
+													 InputTransparent="True">
+									<Label Style="{DynamicResource SectionTitleLabel}"
+										   InputTransparent="True"
+										   Text="{l:Localize IdApplications}" />
+									<Label Style="{DynamicResource ItemDescriptionLabel}"
+										   InputTransparent="True"
+										   Text="{l:Localize IdApplicationsDescription}" />
+								</VerticalStackLayout>
+							</Border>
+						</controls:TemplatedButton>
+
 						<!-- Compromized -->
 						<controls:TemplatedButton HorizontalOptions="Fill" Command="{x:Binding CompromiseCommand}">
 							<Border Style="{DynamicResource BorderSubSet}" InputTransparent="True">
@@ -212,6 +230,25 @@
 								</Grid>
 							</VerticalStackLayout>
 						</Border>
+
+						<!-- NFC tester, a beta feature -->
+						<controls:TemplatedButton HorizontalOptions="Fill"
+												  IsVisible="{Binding IsBetaEnabled}"
+												  Command="{x:Binding ShowNfcTesterCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsNfctester}">
+							<Border Style="{DynamicResource BorderSubSet}"
+									InputTransparent="True">
+								<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}"
+													 InputTransparent="True">
+									<Label Style="{DynamicResource SectionTitleLabel}"
+										   InputTransparent="True"
+										   Text="{l:Localize TestNfcReading}" />
+									<Label Style="{DynamicResource ItemDescriptionLabel}"
+										   InputTransparent="True"
+										   Text="{l:Localize TestNfcReadingDescription}" />
+								</VerticalStackLayout>
+							</Border>
+						</controls:TemplatedButton>
 					</VerticalStackLayout>
 				</Border>
 
