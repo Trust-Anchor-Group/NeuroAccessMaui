@@ -197,6 +197,31 @@ public sealed class PinLockoutRulesTests
 		Assert.AreEqual(Rules.GetStatus(State, start.AddMinutes(8)), Rules.GetStatus(Copy, start.AddMinutes(8)));
 	}
 
+	/// <summary>An open attempt is stored and read back; a record from before it was noted reads as having none; a reset clears it, and a
+	/// damaged value is refused.</summary>
+	[TestMethod]
+	public void Test_10a_PendingAttempt_RoundTrip()
+	{
+		PinLockoutRules Rules = new(steps);
+		PinLockoutState State = Rules.CreateState();
+		State.HasPendingAttempt = true;
+		byte[] Key = RecordSeal.CreateKey();
+
+		PinLockoutState? Copy = PinLockoutState.Parse(State.Serialize(Key), steps.Length, Key);
+
+		Assert.IsNotNull(Copy);
+		Assert.IsTrue(Copy.HasPendingAttempt);
+		Assert.IsTrue(State.Clone().HasPendingAttempt);
+		Assert.IsFalse(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0||7", Key), 3, Key)!.HasPendingAttempt,
+			"A record from before open attempts were noted has none.");
+		Assert.IsFalse(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0||7|0", Key), 3, Key)!.HasPendingAttempt);
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0||7|2", Key), 3, Key));
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0||7|1|1", Key), 3, Key));
+
+		Assert.IsTrue(State.Reset(false));
+		Assert.IsFalse(State.HasPendingAttempt, "A reset takes the attempt back.");
+	}
+
 	/// <summary>Rejects stored text that is damaged, made for other lock steps, or not sealed.</summary>
 	[TestMethod]
 	public void Test_11_Parse_RejectsDamagedText()

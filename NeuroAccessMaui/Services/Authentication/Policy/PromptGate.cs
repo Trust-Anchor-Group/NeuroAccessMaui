@@ -67,7 +67,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 
 				try
 				{
-					if (this.IsRefused(Ticket))
+					// A wait can be granted in the same moment it is cancelled, as the gate closes or the caller gives up. The
+					// semaphore then reports it entered, so the cancellation is checked here as well.
+					if (Linked.Token.IsCancellationRequested || this.IsRefused(Ticket))
 						return Refusal;
 
 					return await Prompt(Linked.Token);
@@ -142,7 +144,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		{
 			lock (this.sync)
 			{
-				return Ticket <= this.refusedUpTo;
+				return this.isDisposed || Ticket <= this.refusedUpTo;
 			}
 		}
 

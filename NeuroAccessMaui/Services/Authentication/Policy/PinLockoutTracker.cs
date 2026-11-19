@@ -8,7 +8,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 {
 	/// <summary>
 	/// Keeps the record of wrong PINs, applies <see cref="PinLockoutRules"/> to it, and stores every change, sealed, so a lock
-	/// survives an app restart. It fails closed: a record that cannot be read, parsed or verified counts as a lock.
+	/// survives an app restart and a power loss. It fails closed: a record that cannot be read, parsed or verified counts as a
+	/// lock.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -21,20 +22,34 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 	/// </para>
 	/// <para>
 	/// Every record is sealed with a key kept apart from it (<see cref="IPinLockoutSeal"/>), and carries a generation that grows
-	/// with every save. The secure storage keeps a note of the last sealed record: the profile it protects and its generation.
+	/// with every save. A save stores the sealed record in this order: on the disk itself (<see cref="IPinLockoutDurableStore"/>),
+	/// where it is before the save goes on; in the app's database, which may reach the disk only later; and then a note in the
+	/// secure storage of the profile it protects and its generation. A save counts as stored once the copy on the disk is.
+	/// </para>
+	/// <para>
+	/// Reading checks every copy and uses the valid one with the highest generation. A copy that is behind, missing or damaged
+	/// is then written again, so a database that lost its last writes neither locks anyone nor gives wrong PINs back.
 	/// <list type="bullet">
+	/// <item>The copy used must be at least as new as the note. An older one is an older record written back, and counts as
+	/// unreadable. Every copy is written before the note, so a lost write never leaves every copy behind it.</item>
+	/// <item>A damaged database copy counts as unreadable unless a valid copy on the disk is used instead. A damaged slot on
+	/// the disk counts as empty, since a write cut short by a power loss leaves one, and the other slot still holds the record
+	/// stored before.</item>
+	/// <item>When no copy is left, the record counts as removed, and so as unreadable, if the note says a sealed record
+	/// protected the profile that is stored now. Without a note, as after a fresh install or an update from a version without
+	/// the record, or with a note for no profile or another one, as after the app is installed again on an iPhone, where the
+	/// secure storage outlives the app, it counts as never made, and the app starts unlocked, apart from a lock for good the
+	/// earlier state carries over.</item>
 	/// <item>A record from before records were sealed is read only while nothing sealed was ever stored, no note and no key, and
 	/// is sealed at once. After that, an unsealed record counts as damaged.</item>
-	/// <item>The record goes to the app's database first and the note to the secure storage after, so a database write that
-	/// had not reached the disk when the phone lost power or crashed can leave the record a few saves behind the note. Up to
-	/// <see cref="lostWriteTolerance"/> saves behind, the record is read and the gap is reported. Further behind, it is an
-	/// older record written back, and counts as unreadable.</item>
-	/// <item>A missing record counts as removed, and so as unreadable, only when the note says a sealed record protected the
-	/// profile that is stored now, and more saves were noted than a lost write can explain. Without a note, as after a fresh
-	/// install or an update from a version without the record, or with a note for no profile or another one, as after the app
-	/// is installed again on an iPhone, where the secure storage outlives the app, it counts as never made, and the app starts
-	/// unlocked, apart from a lock for good the earlier state carries over.</item>
 	/// </list>
+	/// </para>
+	/// <para>
+	/// A PIN is compared only after the attempt is stored on the disk as open (<see cref="BeginAttemptAsync"/>). A wrong PIN then
+	/// counts it, and an accepted PIN takes it back. A record read back with an attempt still open counts it as a wrong PIN, so
+	/// ending the app or cutting the power before the result is stored cannot take a wrong PIN back, and nobody sees the result
+	/// of a PIN that is not on the disk yet. When the attempt cannot be stored, the PIN is not compared, and the app counts as
+	/// locked until a record is stored again.
 	/// </para>
 	/// <para>
 	/// A record that cannot be stored is reported, and the lock stays in force in memory.
@@ -63,22 +78,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		/// </summary>
 		private const char noteGenerationSeparator = '|';
 
-		/// <summary>
-		/// How many saves the stored record may be behind the note in the secure storage and still be read, and how many saves
-		/// may be noted for a record that is missing before it counts as removed rather than lost.
-		/// </summary>
-		/// <remarks>
-		/// The record is written to the app's database, and flushed, before the note is written to the secure storage. A flush
-		/// hands the data to the phone's file system, which may keep it in memory for some seconds before it reaches the disk,
-		/// so a phone that loses power or crashes can lose the last saves of the record while the note survives. The record is
-		/// saved at most once a minute on its own, once per wrong PIN, and once when a PIN is accepted, and five wrong PINs lock
-		/// the app, so the saves of the last half minute, which is what may be lost, stay well below 16. An older record written
-		/// back on purpose is still caught once it is further behind.
-		/// </remarks>
-		private const long lostWriteTolerance = 16;
-
 		private readonly PinLockoutRules rules;
 		private readonly IPinLockoutStore store;
+		private readonly IPinLockoutDurableStore durable;
 		private readonly IPinLockoutSeal seal;
 		private readonly Func<DateTime> utcNow;
 		private readonly Func<Task<(long Failures, bool BlockedForever)>>? earlierState;
@@ -102,23 +104,37 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		private string? profileId;
 
 		/// <summary>
+		/// The slot on the disk that holds the newest valid record, or -1 when none does. The next save writes the other one.
+		/// </summary>
+		private int newestSlot = -1;
+
+		/// <summary>
+		/// If an attempt could not be stored on the disk before its PIN would have been compared. Until a record is stored on the
+		/// disk again, the app counts as locked, so nobody is told a PIN was wrong when it was never compared.
+		/// </summary>
+		private bool attemptNotStored;
+
+		/// <summary>
 		/// Creates the tracker.
 		/// </summary>
 		/// <param name="Rules">The lock rules.</param>
-		/// <param name="Store">Where the record is kept.</param>
+		/// <param name="Store">Where the app's database keeps a copy of the record.</param>
+		/// <param name="Durable">Where the copy of the record that is on the disk before a save goes on is kept.</param>
 		/// <param name="Seal">Where the key of the record's seal, and the note of the last sealed record, are kept.</param>
 		/// <param name="UtcNow">Gets the phone's clock, in UTC.</param>
 		/// <param name="EarlierState">Gets the wrong PINs and the lock for good the app kept before this record existed, or
 		/// null if there is nothing to carry over. Only the lock for good carries over.</param>
-		/// <param name="ReportError">Reports a record that cannot be read or stored, a gap left by lost writes, or null.</param>
+		/// <param name="ReportError">Reports a record that cannot be read or stored, a copy that is behind, missing or damaged,
+		/// or a check that was cut short, or null.</param>
 		/// <param name="ReportClockBehind">Reports how far the phone's clock is behind the latest time seen, when it is more
 		/// than a day, or null.</param>
-		public PinLockoutTracker(PinLockoutRules Rules, IPinLockoutStore Store, IPinLockoutSeal Seal, Func<DateTime> UtcNow,
-			Func<Task<(long Failures, bool BlockedForever)>>? EarlierState = null, Action<Exception>? ReportError = null,
-			Action<TimeSpan>? ReportClockBehind = null)
+		public PinLockoutTracker(PinLockoutRules Rules, IPinLockoutStore Store, IPinLockoutDurableStore Durable, IPinLockoutSeal Seal,
+			Func<DateTime> UtcNow, Func<Task<(long Failures, bool BlockedForever)>>? EarlierState = null,
+			Action<Exception>? ReportError = null, Action<TimeSpan>? ReportClockBehind = null)
 		{
 			this.rules = Rules;
 			this.store = Store;
+			this.durable = Durable;
 			this.seal = Seal;
 			this.utcNow = UtcNow;
 			this.earlierState = EarlierState;
@@ -129,7 +145,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		/// <summary>
 		/// Gets whether the app is locked now.
 		/// </summary>
-		/// <returns>The status. <see cref="PinLockoutStatus.Unreadable"/> when the record cannot be read.</returns>
+		/// <returns>The status. <see cref="PinLockoutStatus.Unreadable"/> when the record cannot be read, or an attempt could
+		/// not be stored and no record has been stored since.</returns>
 		public async Task<PinLockoutStatus> GetStatusAsync()
 		{
 			await this.sync.WaitAsync();
@@ -142,7 +159,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				DateTime Now = this.utcNow();
 				await this.ObserveAsync(State, Now);
 
-				return this.rules.GetStatus(State, Now);
+				PinLockoutStatus Status = this.rules.GetStatus(State, Now);
+
+				return this.attemptNotStored && !Status.IsBlockedForever ? PinLockoutStatus.Unreadable : Status;
 			}
 			finally
 			{
@@ -151,7 +170,46 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Records a wrong PIN and stores the record.
+		/// Stores, on the disk, that a PIN is about to be compared. Call it right before the comparison, and after it either
+		/// <see cref="RecordFailureAsync"/> for a wrong PIN, or <see cref="EndAcceptedAttemptAsync"/> and then a reset for an
+		/// accepted one. Until then, the attempt does not count; a record read back with it still open, after the app was ended or the
+		/// phone lost power, counts it as a wrong PIN.
+		/// </summary>
+		/// <returns>If the attempt is stored on the disk. When it is not, as when the record cannot be read or stored, or the
+		/// record says the app is locked, the PIN must not be compared.</returns>
+		public async Task<bool> BeginAttemptAsync()
+		{
+			await this.sync.WaitAsync();
+			try
+			{
+				PinLockoutState? State = await this.LoadAsync();
+				if (State is null)
+					return false;
+
+				DateTime Now = this.utcNow();
+				if (this.rules.GetStatus(State, Now).IsLocked)
+					return false;
+
+				this.ReportIfClockBehind(State, Now);
+				State.Observe(Now);
+				State.HasPendingAttempt = true;
+
+				if (await this.TrySaveAsync(State))
+					return true;
+
+				State.HasPendingAttempt = false;
+				this.attemptNotStored = true;
+
+				return false;
+			}
+			finally
+			{
+				this.sync.Release();
+			}
+		}
+
+		/// <summary>
+		/// Records a wrong PIN, which also closes the attempt <see cref="BeginAttemptAsync"/> opened, and stores the record.
 		/// </summary>
 		/// <returns>The status after the wrong PIN. <see cref="PinLockoutStatus.Unreadable"/> when the record cannot be read,
 		/// and then nothing is recorded or stored.</returns>
@@ -167,6 +225,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				DateTime Now = this.utcNow();
 				this.ReportIfClockBehind(State, Now);
 				this.rules.RecordFailure(State, Now);
+				State.HasPendingAttempt = false;
 				await this.TrySaveAsync(State);
 
 				return this.rules.GetStatus(State, Now);
@@ -178,16 +237,39 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
+		/// Takes back the attempt <see cref="BeginAttemptAsync"/> opened, as soon as its PIN was accepted and before the reset
+		/// that follows. It never counts the attempt.
+		/// </summary>
+		/// <returns>A task that completes when the record is stored, or found to have no open attempt.</returns>
+		public async Task EndAcceptedAttemptAsync()
+		{
+			await this.sync.WaitAsync();
+			try
+			{
+				PinLockoutState? State = this.state;
+				if (State is null || !State.HasPendingAttempt)
+					return;
+
+				State.HasPendingAttempt = false;
+				await this.TrySaveAsync(State);
+			}
+			finally
+			{
+				this.sync.Release();
+			}
+		}
+
+		/// <summary>
 		/// Describes what more wrong PINs lead to if the user keeps trying now.
 		/// </summary>
-		/// <returns>The outlook. It says the app is locked when the record cannot be read.</returns>
+		/// <returns>The outlook. It says the app is locked when the record cannot be read, or an attempt could not be stored.</returns>
 		public async Task<PinAttemptOutlook> DescribeAsync()
 		{
 			await this.sync.WaitAsync();
 			try
 			{
 				PinLockoutState? State = await this.LoadAsync();
-				if (State is null)
+				if (State is null || this.attemptNotStored)
 					return new PinAttemptOutlook(true, 0, null);
 
 				return this.rules.Describe(State, this.utcNow());
@@ -296,22 +378,24 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Reads the record once. Makes it from the app's earlier state only when no record was ever stored for the profile
-		/// stored now.
+		/// Reads the record once, from every copy. Makes it from the app's earlier state only when no record was ever stored for
+		/// the profile stored now.
 		/// </summary>
-		/// <returns>The record, or null when it cannot be read, parsed or verified, or was removed.</returns>
+		/// <returns>The record, or null when it cannot be read, parsed or verified, is older than the note, or was removed.</returns>
 		private async Task<PinLockoutState?> LoadAsync()
 		{
 			if (this.state is not null)
 				return this.state;
 
 			string? Text;
+			string?[] Slots;
 			byte[]? Key;
 			string? Note;
 
 			try
 			{
 				Text = await this.store.LoadAsync();
+				Slots = await this.durable.LoadAsync();
 				Key = await this.seal.LoadKeyAsync();
 				Note = await this.seal.LoadNoteAsync();
 			}
@@ -323,75 +407,138 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 
 			this.SetNote(Note);
 
-			if (Text is null)
-			{
-				bool ProtectedThisProfile;
+			return await this.OpenCopiesAsync(Text, Slots, Key, Note);
+		}
 
-				try
-				{
-					ProtectedThisProfile = await this.IsNotedForStoredProfileAsync(Note);
-				}
-				catch (Exception Ex)
-				{
-					this.reportError?.Invoke(Ex);
-					return null;
-				}
-
-				if (ProtectedThisProfile)
-				{
-					if (this.notedGeneration > lostWriteTolerance)
-					{
-						this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs has been removed."));
-						return null;
-					}
-
-					// So few saves were noted that all of them may have been lost, as when the phone lost power right after the
-					// record was first made.
-					this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is missing after only " +
-						this.notedGeneration.ToString(CultureInfo.InvariantCulture) + " saves, so they were probably lost. A new record is made."));
-				}
-
-				return await this.CreateFromEarlierStateAsync();
-			}
-
-			PinLockoutState? Stored = Key is null ? null : PinLockoutState.Parse(Text, this.rules.LevelCount, Key);
+		/// <summary>
+		/// Chooses the record from its copies: the valid one with the highest generation, which must be at least as new as the
+		/// note. Copies that are behind, missing or damaged are written again, and an attempt left open is counted.
+		/// </summary>
+		/// <param name="Text">The database copy, or null if there is none.</param>
+		/// <param name="Slots">The slots of the copy on the disk.</param>
+		/// <param name="Key">The key of the seal, or null if none has been made.</param>
+		/// <param name="Note">The note of the last sealed record, or null if there is none.</param>
+		/// <returns>The record, or null when it cannot be used.</returns>
+		private async Task<PinLockoutState?> OpenCopiesAsync(string? Text, string?[] Slots, byte[]? Key, string? Note)
+		{
+			PinLockoutState? FromDatabase = Key is null ? null : PinLockoutState.Parse(Text, this.rules.LevelCount, Key);
+			PinLockoutState? FromDisk = this.ReadNewestSlot(Slots, Key);
 			bool WasUnsealed = false;
 
 			// A record from before records were sealed is read only while nothing sealed was ever stored: no note, and no key.
-			if (Stored is null && Note is null && Key is null)
+			if (FromDatabase is null && Note is null && Key is null)
 			{
-				Stored = PinLockoutState.ParseUnsealed(Text, this.rules.LevelCount);
-				WasUnsealed = Stored is not null;
+				FromDatabase = PinLockoutState.ParseUnsealed(Text, this.rules.LevelCount);
+				WasUnsealed = FromDatabase is not null;
 			}
 
-			if (Stored is null)
+			if (Text is not null && FromDatabase is null)
 			{
-				this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is damaged or its seal does not match."));
+				this.reportError?.Invoke(new InvalidDataException("The database copy of the record of wrong PINs is damaged or its seal does not match."));
+
+				if (FromDisk is null)
+					return null;
+			}
+
+			PinLockoutState? Newest = FromDisk is not null && (FromDatabase is null || FromDisk.Generation >= FromDatabase.Generation)
+				? FromDisk
+				: FromDatabase;
+
+			if (Newest is null)
+				return await this.OpenMissingAsync(Note);
+
+			if (Newest.Generation < this.notedGeneration)
+			{
+				this.reportError?.Invoke(new InvalidDataException("Every copy of the record of wrong PINs is older than the last one stored."));
 				return null;
 			}
 
-			if (!WasUnsealed && Stored.Generation < this.notedGeneration)
+			bool IsCopyBehind = FromDatabase is null || FromDisk is null ||
+				FromDatabase.Generation != Newest.Generation || FromDisk.Generation != Newest.Generation;
+
+			if (IsCopyBehind && !WasUnsealed)
+				this.reportError?.Invoke(new InvalidDataException("A copy of the record of wrong PINs is missing, damaged or behind. It is written again."));
+
+			bool WasAttemptOpen = Newest.HasPendingAttempt;
+
+			if (WasAttemptOpen)
 			{
-				long Behind = this.notedGeneration - Stored.Generation;
-
-				if (Behind > lostWriteTolerance)
-				{
-					this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is older than the last one stored."));
-					return null;
-				}
-
-				// The last saves of the record did not reach the disk, as when the phone lost power. The record is read as it is.
-				this.reportError?.Invoke(new InvalidDataException("The stored record of wrong PINs is " +
-					Behind.ToString(CultureInfo.InvariantCulture) + " saves behind the last one noted, so they were probably lost."));
+				this.rules.RecordFailure(Newest, Newest.LatestSeen);
+				Newest.HasPendingAttempt = false;
+				this.reportError?.Invoke(new InvalidDataException("A PIN check was cut short before its result was stored. It counts as a wrong PIN."));
 			}
 
-			this.state = Stored;
-			this.lastSavedSeen = Stored.LatestSeen;
+			this.state = Newest;
+			this.lastSavedSeen = Newest.LatestSeen;
 
-			if (WasUnsealed)
-				await this.TrySaveAsync(Stored);
+			if (WasUnsealed || IsCopyBehind || WasAttemptOpen)
+				await this.TrySaveAsync(Newest);
 
-			return Stored;
+			return Newest;
+		}
+
+		/// <summary>
+		/// Reads the slots of the copy on the disk, and notes which one holds the newest valid record. A slot that is damaged, as
+		/// after a write cut short, or sealed with a key that is gone, counts as empty.
+		/// </summary>
+		/// <param name="Slots">The slots.</param>
+		/// <param name="Key">The key of the seal, or null if none has been made.</param>
+		/// <returns>The newest valid record on the disk, or null if there is none.</returns>
+		private PinLockoutState? ReadNewestSlot(string?[] Slots, byte[]? Key)
+		{
+			PinLockoutState? Newest = null;
+			this.newestSlot = -1;
+
+			for (int i = 0; i < Slots.Length; i++)
+			{
+				if (Slots[i] is null)
+					continue;
+
+				PinLockoutState? Slot = Key is null ? null : PinLockoutState.Parse(Slots[i], this.rules.LevelCount, Key);
+				if (Slot is null)
+				{
+					this.reportError?.Invoke(new InvalidDataException("A slot of the copy of the record of wrong PINs on the disk is damaged or its seal does not match, so it counts as empty."));
+					continue;
+				}
+
+				if (Newest is null || Slot.Generation > Newest.Generation)
+				{
+					Newest = Slot;
+					this.newestSlot = i;
+				}
+			}
+
+			return Newest;
+		}
+
+		/// <summary>
+		/// Decides what no copy of the record means: removed, when the note says a sealed record protected the profile stored
+		/// now, and otherwise never made.
+		/// </summary>
+		/// <param name="Note">The note of the last sealed record, or null if there is none.</param>
+		/// <returns>A new record made from the app's earlier state, or null when the record was removed or something needed
+		/// cannot be read.</returns>
+		private async Task<PinLockoutState?> OpenMissingAsync(string? Note)
+		{
+			bool ProtectedThisProfile;
+
+			try
+			{
+				ProtectedThisProfile = await this.IsNotedForStoredProfileAsync(Note);
+			}
+			catch (Exception Ex)
+			{
+				this.reportError?.Invoke(Ex);
+				return null;
+			}
+
+			if (ProtectedThisProfile)
+			{
+				this.reportError?.Invoke(new InvalidDataException("Every copy of the record of wrong PINs has been removed."));
+				return null;
+			}
+
+			return await this.CreateFromEarlierStateAsync();
 		}
 
 		/// <summary>
@@ -472,27 +619,45 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Stores the record, sealed, with the next generation, and then notes which profile it protects and that generation. A
-		/// failure is reported, and the record stays in force in memory.
+		/// Stores the record, sealed, with the next generation: first on the disk, in the slot that does not hold the newest
+		/// record, then in the database, and then notes which profile it protects and that generation. A failure is reported,
+		/// and the record stays in force in memory.
 		/// </summary>
 		/// <param name="State">The record.</param>
-		/// <returns>If the record was stored.</returns>
+		/// <returns>If the record is stored on the disk. A database copy that cannot be stored is reported, and does not change
+		/// that, since the copy on the disk is newer and is read first.</returns>
 		private async Task<bool> TrySaveAsync(PinLockoutState State)
 		{
 			// Without the note, the generation it holds is not known, so it is not overwritten with one that may be lower.
 			bool IsNoteKnown = await this.TryLoadNoteAsync();
+			string Sealed;
 
 			try
 			{
 				byte[] Key = await this.seal.GetOrCreateKeyAsync();
 				State.Generation = Math.Max(State.Generation, this.notedGeneration) + 1;
-				await this.store.SaveAsync(State.Serialize(Key));
+				Sealed = State.Serialize(Key);
+
+				int Slot = (this.newestSlot + 1) % this.durable.SlotCount;
+				await this.durable.SaveAsync(Slot, Sealed);
+
+				this.newestSlot = Slot;
 				this.lastSavedSeen = State.LatestSeen;
+				this.attemptNotStored = false;
 			}
 			catch (Exception Ex)
 			{
 				this.reportError?.Invoke(Ex);
 				return false;
+			}
+
+			try
+			{
+				await this.store.SaveAsync(Sealed);
+			}
+			catch (Exception Ex)
+			{
+				this.reportError?.Invoke(Ex);
 			}
 
 			if (IsNoteKnown)

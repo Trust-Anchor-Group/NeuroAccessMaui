@@ -8,8 +8,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 {
 	/// <summary>
 	/// The stored record of wrong PINs: a count and a start time for each lock step, as Waher's LoginAuditor keeps them, the
-	/// total number of wrong PINs, whether the app is locked for good, the latest time the app has seen, and the reset of a
-	/// forgotten PIN that last cleared it.
+	/// total number of wrong PINs, whether the app is locked for good, the latest time the app has seen, the reset of a
+	/// forgotten PIN that last cleared it, and whether a PIN was being checked when it was stored.
 	/// </summary>
 	/// <remarks>
 	/// The record is saved as one text value sealed with an HMAC (see <see cref="RecordSeal"/>), so it is read back whole after
@@ -71,6 +71,13 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		public long Generation { get; set; }
 
 		/// <summary>
+		/// If a PIN was about to be compared when the record was stored, and its result has not been stored since. A record read
+		/// back with an attempt still open belongs to a check that was cut short, as when the app was ended or the phone lost
+		/// power, and the attempt counts as a wrong PIN. While the check runs, the attempt does not count.
+		/// </summary>
+		public bool HasPendingAttempt { get; set; }
+
+		/// <summary>
 		/// If any lock step has counted a wrong PIN.
 		/// </summary>
 		public bool HasCountedFailures
@@ -101,8 +108,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Forgets the wrong PINs after the PIN or a biometric check was accepted. The latest time seen and the last reset are
-		/// kept.
+		/// Forgets the wrong PINs, and an open attempt, after the PIN or a biometric check was accepted. The latest time seen and
+		/// the last reset are kept.
 		/// </summary>
 		/// <param name="ClearsPermanentBlock">If a lock for good is cleared too. Only a reset after a strong fingerprint or face
 		/// check does that.</param>
@@ -116,6 +123,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 			this.ClearLevels();
 			this.Failures = 0;
 			this.IsBlockedForever = false;
+			this.HasPendingAttempt = false;
 
 			return true;
 		}
@@ -132,7 +140,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				Failures = this.Failures,
 				LatestSeen = this.LatestSeen,
 				LastResetId = this.LastResetId,
-				Generation = this.Generation
+				Generation = this.Generation,
+				HasPendingAttempt = this.HasPendingAttempt
 			};
 
 			Array.Copy(this.Levels, Copy.Levels, this.Levels.Length);
@@ -155,14 +164,15 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				this.Failures.ToString(CultureInfo.InvariantCulture),
 				this.SerializeLevels(),
 				IsValidResetId(this.LastResetId) ? this.LastResetId : string.Empty,
-				this.Generation.ToString(CultureInfo.InvariantCulture));
+				this.Generation.ToString(CultureInfo.InvariantCulture),
+				this.HasPendingAttempt ? "1" : "0");
 
 			return RecordSeal.Seal(Body, Key);
 		}
 
 		/// <summary>
 		/// Reads a record written by <see cref="Serialize"/>. A sealed record from before records carried a generation reads as
-		/// generation zero.
+		/// generation zero, and one from before they noted an open attempt reads as having none.
 		/// </summary>
 		/// <param name="Text">The text, or null if nothing is stored.</param>
 		/// <param name="LevelCount">The number of lock steps the record must have.</param>
@@ -175,7 +185,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				return null;
 
 			string[] Parts = Body.Split('|');
-			if ((Parts.Length != 6 && Parts.Length != 7) || Parts[0] != formatVersion)
+			if (Parts.Length < 6 || Parts.Length > 8 || Parts[0] != formatVersion)
 				return null;
 
 			string ResetId = Parts[5];
@@ -183,11 +193,14 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				return null;
 
 			long Generation = 0;
-			if (Parts.Length == 7 &&
+			if (Parts.Length >= 7 &&
 				(!long.TryParse(Parts[6], NumberStyles.None, CultureInfo.InvariantCulture, out Generation) || Generation < 0))
 			{
 				return null;
 			}
+
+			if (Parts.Length == 8 && Parts[7] != "0" && Parts[7] != "1")
+				return null;
 
 			PinLockoutState? State = ParseFields(Parts, LevelCount);
 			if (State is null)
@@ -197,6 +210,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				State.LastResetId = ResetId;
 
 			State.Generation = Generation;
+			State.HasPendingAttempt = Parts.Length == 8 && Parts[7] == "1";
 			return State;
 		}
 

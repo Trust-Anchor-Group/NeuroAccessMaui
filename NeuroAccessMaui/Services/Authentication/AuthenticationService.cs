@@ -107,6 +107,7 @@ namespace NeuroAccessMaui.Services.Authentication
 			this.lockout = new PinLockoutTracker(
 				new PinLockoutRules(pinLockSteps),
 				new SettingsTextStore("PinLockoutState"),
+				new PinLockoutSlotFiles(FileSystem.AppDataDirectory, "PinLockoutState", DeviceFileSync.FlushToDevice, DeviceFileSync.FlushFolder),
 				this.lockoutSeal,
 				() => DateTime.UtcNow,
 				this.LoadEarlierLockoutAsync,
@@ -1180,6 +1181,9 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// <remarks>
 		/// While the app is locked in any way, the PIN is not compared and the attempt is not counted. One PIN is checked at a
 		/// time, from the lock check to the record of the result, so two quick tries cannot both pass the same lock check.
+		/// The attempt is stored on the disk as open before the PIN is compared, and counts as a wrong PIN unless an accepted
+		/// PIN takes it back, so ending the app or cutting the power before the result is stored never takes a wrong PIN back.
+		/// When the attempt cannot be stored, the PIN is not compared.
 		/// </remarks>
 		public async Task<bool> CheckPasswordAndUnblockUserAsync(string Password)
 		{
@@ -1197,12 +1201,22 @@ namespace NeuroAccessMaui.Services.Authentication
 
 			try
 			{
+				// The check may have been let in just as the app shut down; then it is not started.
+				if (this.shutdown.IsCancellationRequested)
+					return false;
+
 				PinLockoutStatus Lock = await this.GetLockStatusAsync();
 				if (!UnlockPolicy.MayComparePin(Lock))
 					return false;
 
+				if (!await this.lockout.BeginAttemptAsync())
+					return false;
+
 				if (this.tagProfile.ComputePasswordHash(Password) == this.tagProfile.LocalPasswordHash)
 				{
+					// The open attempt is taken back at once, so the app dying before the record is cleared can't count a
+					// right PIN as wrong.
+					await this.lockout.EndAcceptedAttemptAsync();
 					await this.RecordConfirmationAsync(ConfirmationKind.Pin);
 					return true;
 				}
