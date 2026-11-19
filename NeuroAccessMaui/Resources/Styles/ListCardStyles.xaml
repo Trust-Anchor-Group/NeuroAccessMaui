@@ -473,6 +473,20 @@
 		</Setter>
 	</Style>
 
+	<!-- A short line of secondary text in a section or on a card, such as that there is nothing yet -->
+	<Style x:Key="KitQuietLabel"
+		   ApplyToDerivedTypes="False"
+		   TargetType="Label">
+		<Setter Property="FontFamily"
+				Value="HaasGroteskRegular" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeMd}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentSecondaryWL}" />
+	</Style>
+
 	<!-- A heading inside a list card, such as the first letter of the names below it -->
 	<Style x:Key="ListRowGroupLabel"
 		   ApplyToDerivedTypes="False"

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet.Tokens;
@@ -190,7 +191,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineVariables
 		/// <returns>The value as text.</returns>
 		public static string FormatValue(object? Value)
 		{
-			CultureInfo Culture = CultureInfo.CurrentCulture;
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
 
 			return Value switch
 			{

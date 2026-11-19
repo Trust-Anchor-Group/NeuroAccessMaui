@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using CommunityToolkit.Maui.Layouts;
@@ -625,7 +626,20 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 						foreach (ObservableParameter Parameter in this.Contract.Parameters)
 						{
 							if (this.args.ParameterValues.TryGetValue(Parameter.Parameter.Name, out object? Value))
-								Parameter.Value = Value;
+							{
+								// A number in a link is written with a point, whatever the phone's region. A number written any
+								// other way is left out, so the same link never gives different numbers in different regions.
+								if (Parameter.Parameter is NumericalParameter && Value is string Text)
+								{
+									if (decimal.TryParse(Text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+										CultureInfo.InvariantCulture, out decimal Number))
+									{
+										Parameter.Value = Number;
+									}
+								}
+								else
+									Parameter.Value = Value;
+							}
 						}
 
 						lock (this.debounceLock)

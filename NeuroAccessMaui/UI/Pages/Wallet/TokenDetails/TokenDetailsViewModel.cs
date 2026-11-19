@@ -9,6 +9,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Chat;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.Services.Wallet.Tokens;
@@ -391,7 +392,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (!string.IsNullOrEmpty(Item.ShortTokenId))
 				Rows.Add(new TokenPropertyItem(ServiceRef.Localizer[nameof(AppResources.ShortId)], Item.ShortTokenId, TokenPropertyKind.Text));
 
-			string Visibility = new LocalizedState().Convert(Item.Visibility, typeof(string), null, CultureInfo.CurrentCulture)?.ToString()
+			string Visibility = new LocalizedState().Convert(Item.Visibility, typeof(string), null, LocalizationManager.Current.CurrentCulture)?.ToString()
 				?? Item.Visibility.ToString();
 
 			Rows.Add(new TokenPropertyItem(ServiceRef.Localizer[nameof(AppResources.TokenVisibility)], Visibility, TokenPropertyKind.Text));
@@ -502,7 +503,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 			DateTime Local = Value.Kind == DateTimeKind.Local ? Value : DateTime.SpecifyKind(Value, DateTimeKind.Utc).ToLocalTime();
 
-			Rows.Add(new TokenPropertyItem(Label, Local.ToString("g", CultureInfo.CurrentCulture), TokenPropertyKind.Text));
+			Rows.Add(new TokenPropertyItem(Label, Local.ToString("g", LocalizationManager.Current.CurrentCulture), TokenPropertyKind.Text));
 		}
 
 		private static void AddYesNo(List<TokenPropertyItem> Rows, string Label, bool Value)

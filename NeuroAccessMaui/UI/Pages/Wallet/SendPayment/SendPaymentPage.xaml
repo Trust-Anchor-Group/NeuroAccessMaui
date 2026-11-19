@@ -9,6 +9,7 @@
 							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
 							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet">
 	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}" RowDefinitions="auto, *, auto">
@@ -156,7 +157,7 @@
 							<Border Grid.Row="1" HeightRequest="70" Style="{DynamicResource BorderSubSet}" Background="{DynamicResource InputFieldsSurfaceBackgroundActive}">
 								<controls:CompositeEntry Style="{DynamicResource ThickCompositeEntry}" EntryData="{Binding Path=AmountText}"
 														 BackgroundColor="{Binding Path=AmountOk, Converter={converters:ControlBgColor}}"
-														 IsReadOnly="{Binding Path=AmountPreset}" Keyboard="Numeric"
+														 IsReadOnly="{Binding Path=AmountPreset}" Keyboard="Numeric" IsNumber="True"
 														 BorderStroke="Transparent" VerticalOptions="Center">
 									<controls:CompositeEntry.RightView>
 										<Label Text="{Binding Currency}" VerticalOptions="Center" Style="{DynamicResource Brand2HeadlineHeadlineL}" Margin="0,0,4,0"/>
@@ -164,6 +165,15 @@
 								</controls:CompositeEntry>
 							</Border>
 						</Grid>
+						<Label Margin="4,4,4,0"
+						       IsVisible="{Binding HasAmountProblem}"
+						       AutomationId="{x:Static automation:AutomationIds.LabelWalletSendAmountproblem}"
+						       FontFamily="HaasGroteskMedium"
+						       FontSize="{StaticResource FontSizeSm}"
+						       LineBreakMode="WordWrap"
+						       Text="{Binding AmountProblemText}"
+						       TextColor="{DynamicResource TnPDangerContentWL}"
+						       SemanticProperties.Description="{Binding AmountProblemText}" />
 
 						<!-- Amount Extra -->
 						<Grid RowDefinitions="auto, auto" IsVisible="{Binding Path=AmountPreset}">
@@ -171,9 +181,18 @@
 							<Border Grid.Row="1" HeightRequest="70" Style="{DynamicResource BorderSubSet}">
 								<controls:CompositeEntry Style="{DynamicResource ThickCompositeEntry}" EntryData="{Binding Path=AmountExtraText}" BackgroundColor="{Binding Path=AmountExtraOk, Converter={converters:ControlBgColor}}" 
 														 Placeholder="{Binding Path=Currency}" IsVisible="{Binding Path=AmountPreset}"
-														 BorderStroke="Transparent" VerticalOptions="Center" Keyboard="Numeric"/>
+														 BorderStroke="Transparent" VerticalOptions="Center" Keyboard="Numeric" IsNumber="True"/>
 							</Border>
 						</Grid>
+						<Label Margin="4,4,4,0"
+						       IsVisible="{Binding HasAmountExtraProblem}"
+						       AutomationId="{x:Static automation:AutomationIds.LabelWalletSendExtraproblem}"
+						       FontFamily="HaasGroteskMedium"
+						       FontSize="{StaticResource FontSizeSm}"
+						       LineBreakMode="WordWrap"
+						       Text="{Binding AmountExtraProblemText}"
+						       TextColor="{DynamicResource TnPDangerContentWL}"
+						       SemanticProperties.Description="{Binding AmountExtraProblemText}" />
 
 						<!-- Message -->
 						<Grid RowDefinitions="auto, auto">

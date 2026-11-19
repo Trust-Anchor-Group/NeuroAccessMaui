@@ -2310,6 +2310,42 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ButtonContractsListMore = "button_contracts_list_more";
 
+    /// <summary>Identifies what the tokens are worth, per currency.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
+    public const string LabelWalletMainTokensworth = "label_wallet_main_tokensworth";
+
+    /// <summary>Identifies opening the calculator for the amount to add.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ButtonWalletAmountCalculator = "button_wallet_amount_calculator";
+
+    /// <summary>Identifies opening the calculator for the amount to cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ButtonWalletCashoutCalculator = "button_wallet_cashout_calculator";
+
+    /// <summary>Identifies what is wrong with the amount to send.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SendPayment/SendPaymentPage.xaml.</remarks>
+    public const string LabelWalletSendAmountproblem = "label_wallet_send_amountproblem";
+
+    /// <summary>Identifies what is wrong with the extra amount to send.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SendPayment/SendPaymentPage.xaml.</remarks>
+    public const string LabelWalletSendExtraproblem = "label_wallet_send_extraproblem";
+
+    /// <summary>Identifies what is wrong with the amount to pay.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/Payment/PaymentPage.xaml.</remarks>
+    public const string LabelWalletPayAmountproblem = "label_wallet_pay_amountproblem";
+
+    /// <summary>Identifies what is wrong with the extra amount to pay.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/Payment/PaymentPage.xaml.</remarks>
+    public const string LabelWalletPayExtraproblem = "label_wallet_pay_extraproblem";
+
+    /// <summary>Identifies what is wrong with the amount to request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/RequestPayment/RequestPaymentPage.xaml.</remarks>
+    public const string LabelWalletRequestAmountproblem = "label_wallet_request_amountproblem";
+
+    /// <summary>Identifies what is wrong with the extra amount to request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/RequestPayment/RequestPaymentPage.xaml.</remarks>
+    public const string LabelWalletRequestExtraproblem = "label_wallet_request_extraproblem";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

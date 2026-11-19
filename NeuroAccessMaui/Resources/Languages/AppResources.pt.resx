@@ -4240,12 +4240,6 @@ Continue apenas se você confia na origem.</value>
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>Você pode compartilhar este código QR com outro usuário para processamento posterior, seja quando necessário ou quando houver conectividade.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Solicitar</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Enviar</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> e </value>
   </data>
@@ -7203,7 +7197,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Concluído</value>
   </data>
   <data name="WalletAmountInvalid" xml:space="preserve">
-    <value>Digite um valor, por exemplo 12,50.</value>
+    <value>Digite um valor, por exemplo {0}.</value>
   </data>
   <data name="WalletAmountNotPositive" xml:space="preserve">
     <value>Digite um valor maior que zero.</value>
@@ -7594,5 +7588,68 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="PeerReviewTitle" xml:space="preserve">
     <value>Revisão por pares</value>
+  </data>
+  <data name="WalletAmountUseComma" xml:space="preserve">
+    <value>Use vírgula para as casas decimais, por exemplo {0}.</value>
+  </data>
+  <data name="WalletAmountUsePoint" xml:space="preserve">
+    <value>Use ponto para as casas decimais, por exemplo {0}.</value>
+  </data>
+  <data name="WalletAmountBadFormat" xml:space="preserve">
+    <value>Confira o valor. Escreva-o como {0}.</value>
+  </data>
+  <data name="WalletConfirmSend" xml:space="preserve">
+    <value>Enviar {0} para {1}</value>
+  </data>
+  <data name="WalletConfirmCode" xml:space="preserve">
+    <value>Criar um código que paga {0} para {1}</value>
+  </data>
+  <data name="WalletConfirmAccept" xml:space="preserve">
+    <value>Aceitar {0} de {1}</value>
+  </data>
+  <data name="WalletConfirmAdd" xml:space="preserve">
+    <value>Adicionar {0} com {1}</value>
+  </data>
+  <data name="WalletConfirmCashOut" xml:space="preserve">
+    <value>Sacar {0} com {1}</value>
+  </data>
+  <data name="WalletAddMoneyFailedBecause" xml:space="preserve">
+    <value>O pagamento não foi concluído. O serviço de pagamento respondeu: {0}</value>
+  </data>
+  <data name="WalletCashOutFailedBecause" xml:space="preserve">
+    <value>Não foi possível pagar o dinheiro. Se ele saiu da sua carteira, será devolvido. O serviço de pagamento respondeu: {0}</value>
+  </data>
+  <data name="WalletSend" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="WalletRequest" xml:space="preserve">
+    <value>Solicitar</value>
+  </data>
+  <data name="WalletTokensWorth" xml:space="preserve">
+    <value>Valor total: {0}</value>
+  </data>
+  <data name="WalletCalculator" xml:space="preserve">
+    <value>Calculadora</value>
+  </data>
+  <data name="NumberInvalid" xml:space="preserve">
+    <value>Digite um número, por exemplo {0}.</value>
+  </data>
+  <data name="NumberUseComma" xml:space="preserve">
+    <value>Use vírgula para as casas decimais, por exemplo {0}.</value>
+  </data>
+  <data name="NumberUsePoint" xml:space="preserve">
+    <value>Use ponto para as casas decimais, por exemplo {0}.</value>
+  </data>
+  <data name="NumberBadFormat" xml:space="preserve">
+    <value>Confira o número. Escreva-o como {0}.</value>
+  </data>
+  <data name="UnlockPayTitle" xml:space="preserve">
+    <value>Confirme o pagamento</value>
+  </data>
+  <data name="UnlockPayPinBody" xml:space="preserve">
+    <value>Digite seu PIN para confirmar.</value>
+  </data>
+  <data name="UnlockBiometricsPayTitle" xml:space="preserve">
+    <value>Confirme com sua impressão digital</value>
   </data>
 </root>

@@ -9,10 +9,10 @@ using NeuroAccessMaui.UI.Controls.Kit;
 namespace NeuroAccessMaui.UI.Popups.Password
 {
 	/// <summary>
-	/// The sheet that asks for the app PIN, to unlock or to confirm a signature. It shows what the user confirms when the caller
-	/// says so, can offer the fingerprint or face instead, says why the PIN is asked for when they cannot be used, and links to
-	/// the page for a forgotten PIN. Its texts, state and actions come from <see cref="CheckPasswordViewModel"/>, which the
-	/// popup service sets as the binding context.
+	/// The sheet that asks for the app PIN, to unlock, or to confirm a payment or a signature. It shows what the user
+	/// confirms when the caller says so, can offer the fingerprint or face instead, says why the PIN is asked for when they
+	/// cannot be used, and links to the page for a forgotten PIN. Its texts, state and actions come from
+	/// <see cref="CheckPasswordViewModel"/>, which the popup service sets as the binding context.
 	/// </summary>
 	public sealed class CheckPasswordPopup : BottomSheetPopup
 	{

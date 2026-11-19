@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Converters;
 using Waher.Content;
@@ -189,7 +190,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		/// <returns>The text with a lower-case first letter.</returns>
 		private static string LowerFirst(string Text)
 		{
-			return string.IsNullOrEmpty(Text) ? Text : char.ToLower(Text[0], CultureInfo.CurrentCulture) + Text[1..];
+			return string.IsNullOrEmpty(Text) ? Text : char.ToLower(Text[0], LocalizationManager.Current.CurrentCulture) + Text[1..];
 		}
 
 		/// <summary>
@@ -207,7 +208,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 					if (When is DateTime Time)
 					{
 						DateTime Local = Time.Kind == DateTimeKind.Utc ? Time.ToLocalTime() : Time;
-						return ServiceRef.Localizer[nameof(AppResources.FlowOnDate), Local.ToString("g", CultureInfo.CurrentCulture)];
+						return ServiceRef.Localizer[nameof(AppResources.FlowOnDate), Local.ToString("g", LocalizationManager.Current.CurrentCulture)];
 					}
 					return ServiceRef.Localizer[nameof(AppResources.FlowOnSetDate)];
 
@@ -283,7 +284,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 					if (When is DateTime Time)
 					{
 						DateTime Local = Time.Kind == DateTimeKind.Utc ? Time.ToLocalTime() : Time;
-						return Local.ToString("M", CultureInfo.CurrentCulture);
+						return Local.ToString("M", LocalizationManager.Current.CurrentCulture);
 					}
 					return ServiceRef.Localizer[nameof(AppResources.FlowShortSetDate)];
 

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet.Tokens;
@@ -388,7 +389,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 					else if (Day == Today.AddDays(-1))
 						Text = ServiceRef.Localizer[nameof(AppResources.Yesterday)];
 					else
-						Text = Day.ToString("D", CultureInfo.CurrentCulture);
+						Text = Day.ToString("D", LocalizationManager.Current.CurrentCulture);
 
 					LastDay = Day;
 				}

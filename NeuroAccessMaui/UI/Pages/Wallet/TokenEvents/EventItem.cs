@@ -3,6 +3,7 @@ using System.Windows.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
@@ -109,7 +110,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		/// <summary>
 		/// The time of day the event happened, such as "9:13 PM". The day is the heading above the first event of each day.
 		/// </summary>
-		public string TimeText => this.Timestamp.ToString("t", System.Globalization.CultureInfo.CurrentCulture);
+		public string TimeText => this.Timestamp.ToString("t", LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// When event expires

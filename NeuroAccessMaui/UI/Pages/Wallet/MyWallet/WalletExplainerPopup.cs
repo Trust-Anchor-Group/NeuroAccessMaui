@@ -18,8 +18,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			this.AutomationId = AutomationIds.PopupWalletMainExplain;
 
 			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.WalletWhatIsIt)], null));
-			this.Add(CreateText(ServiceRef.Localizer[nameof(AppResources.WalletExplanation)], "FontSizeMd", false));
-			this.Add(CreateText(ServiceRef.Localizer[nameof(AppResources.WalletReservedExplanation)], "FontSizeMd", true));
+			this.Add(CreateBodyText(ServiceRef.Localizer[nameof(AppResources.WalletExplanation)], false));
+			this.Add(CreateBodyText(ServiceRef.Localizer[nameof(AppResources.WalletReservedExplanation)], true));
 		}
 
 		/// <summary>
@@ -29,6 +29,20 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		public static Task ShowAsync()
 		{
 			return ShowSheetAsync(new WalletExplainerPopup());
+		}
+
+		/// <summary>
+		/// A paragraph of the sheet, lined up with the sheet's title.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		/// <param name="Secondary">If the text is in the quiet colour.</param>
+		/// <returns>The label.</returns>
+		private static Label CreateBodyText(string Text, bool Secondary)
+		{
+			Label BodyLabel = CreateText(Text, "FontSizeMd", Secondary);
+			BodyLabel.Padding = new Thickness(4, 0);
+
+			return BodyLabel;
 		}
 	}
 }

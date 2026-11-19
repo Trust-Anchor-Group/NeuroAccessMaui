@@ -4594,12 +4594,6 @@ Only continue if you trust where it came from.</value>
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>You can share this QR code with another user for processing later, either when needed or when connectivity exists.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Request</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Send</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> and </value>
   </data>
@@ -7107,7 +7101,7 @@ Document read. You can move your iPhone.</value>
     <value>Done</value>
   </data>
   <data name="WalletAmountInvalid" xml:space="preserve">
-    <value>Enter an amount, such as 12.50.</value>
+    <value>Enter an amount, such as {0}.</value>
   </data>
   <data name="WalletAmountNotPositive" xml:space="preserve">
     <value>Enter an amount above zero.</value>
@@ -7498,5 +7492,68 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="PeerReviewTitle" xml:space="preserve">
     <value>Peer review</value>
+  </data>
+  <data name="WalletAmountUseComma" xml:space="preserve">
+    <value>Use a comma for decimals, as in {0}.</value>
+  </data>
+  <data name="WalletAmountUsePoint" xml:space="preserve">
+    <value>Use a point for decimals, as in {0}.</value>
+  </data>
+  <data name="WalletAmountBadFormat" xml:space="preserve">
+    <value>Check the amount. Write it as in {0}.</value>
+  </data>
+  <data name="WalletConfirmSend" xml:space="preserve">
+    <value>Send {0} to {1}</value>
+  </data>
+  <data name="WalletConfirmCode" xml:space="preserve">
+    <value>Make a code that pays {0} to {1}</value>
+  </data>
+  <data name="WalletConfirmAccept" xml:space="preserve">
+    <value>Accept {0} from {1}</value>
+  </data>
+  <data name="WalletConfirmAdd" xml:space="preserve">
+    <value>Add {0} with {1}</value>
+  </data>
+  <data name="WalletConfirmCashOut" xml:space="preserve">
+    <value>Cash out {0} with {1}</value>
+  </data>
+  <data name="WalletAddMoneyFailedBecause" xml:space="preserve">
+    <value>The payment didn't go through. The payment service said: {0}</value>
+  </data>
+  <data name="WalletCashOutFailedBecause" xml:space="preserve">
+    <value>The money couldn't be paid out. If it left your wallet, it is put back. The payment service said: {0}</value>
+  </data>
+  <data name="WalletSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="WalletRequest" xml:space="preserve">
+    <value>Request</value>
+  </data>
+  <data name="WalletTokensWorth" xml:space="preserve">
+    <value>Total value: {0}</value>
+  </data>
+  <data name="WalletCalculator" xml:space="preserve">
+    <value>Calculator</value>
+  </data>
+  <data name="NumberInvalid" xml:space="preserve">
+    <value>Enter a number, such as {0}.</value>
+  </data>
+  <data name="NumberUseComma" xml:space="preserve">
+    <value>Use a comma for decimals, as in {0}.</value>
+  </data>
+  <data name="NumberUsePoint" xml:space="preserve">
+    <value>Use a point for decimals, as in {0}.</value>
+  </data>
+  <data name="NumberBadFormat" xml:space="preserve">
+    <value>Check the number. Write it as in {0}.</value>
+  </data>
+  <data name="UnlockPayTitle" xml:space="preserve">
+    <value>Confirm the payment</value>
+  </data>
+  <data name="UnlockPayPinBody" xml:space="preserve">
+    <value>Enter your PIN to confirm.</value>
+  </data>
+  <data name="UnlockBiometricsPayTitle" xml:space="preserve">
+    <value>Confirm with your fingerprint</value>
   </data>
 </root>

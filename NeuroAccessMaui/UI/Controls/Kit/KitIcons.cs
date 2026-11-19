@@ -176,6 +176,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Search = Parse("M11 4.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z M16 16l4 4");
 
 		/// <summary>
+		/// A calculator, for working out an amount.
+		/// </summary>
+		public static readonly Geometry Calculator = Parse("M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 6.5h8v3.5H8z M8.5 14h.01 M12 14h.01 M15.5 14h.01 M8.5 17.5h.01 M12 17.5h.01 M15.5 17.5h.01");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

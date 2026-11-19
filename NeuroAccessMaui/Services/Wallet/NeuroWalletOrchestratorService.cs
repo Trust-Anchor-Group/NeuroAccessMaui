@@ -13,8 +13,8 @@ using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Main;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.IssueEDaler;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
 using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
-using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance;
@@ -212,12 +212,12 @@ namespace NeuroAccessMaui.Services.Wallet
 			{
 				ServiceRef.LogService.LogException(Ex);
 
-				// The server says why, such as too little money in the wallet.
-				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex));
+				// The reason in plain words when it is known, such as too little money, else the server's own words.
+				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, PaymentContext.Send)) ?? WalletTexts.ServerTextOf(Ex);
 				if (Reason is null)
-					await ServiceRef.UiService.DisplayException(Ex);
+					await ServiceRef.UiService.DisplayException(Ex, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
 				else
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Reason);
+					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)], Reason);
 			}
 		}
 

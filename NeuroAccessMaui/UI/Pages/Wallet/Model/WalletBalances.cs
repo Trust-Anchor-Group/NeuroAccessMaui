@@ -6,10 +6,39 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Model
 	/// <remarks>
 	/// A payment code is signed on the phone. The server does not hold its money, so the balance still includes it until
 	/// the recipient uses the code. That money is promised, so it can't be cashed out or paid again. Money the server
-	/// reserves is held apart already, and is not part of the balance.
+	/// reserves is held apart already, and is not part of the balance. The phone lists a code for a day after it expired,
+	/// but the code can't be used any more then, so it no longer counts as waiting.
 	/// </remarks>
 	public static class WalletBalances
 	{
+		/// <summary>
+		/// Adds up the payment codes that still wait to be picked up: those that haven't expired, in the wallet's currency.
+		/// </summary>
+		/// <param name="Codes">The payment codes the phone keeps.</param>
+		/// <param name="Currency">The wallet's currency, or null or empty when it isn't known. Then every code counts.</param>
+		/// <param name="Now">The current local time.</param>
+		/// <returns>The total.</returns>
+		public static decimal WaitingTotal(IEnumerable<PendingCode> Codes, string? Currency, DateTime Now)
+		{
+			decimal Total = 0;
+
+			foreach (PendingCode Code in Codes)
+			{
+				if (WalletEntryDisplay.HasExpired(Code.Expires, Now))
+					continue;
+
+				if (!string.IsNullOrEmpty(Currency) && !string.IsNullOrEmpty(Code.Currency) &&
+					!string.Equals(Currency, Code.Currency, StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				Total += Code.Amount;
+			}
+
+			return Total;
+		}
+
 		/// <summary>
 		/// Works out the amount that can be used: the balance, less the payment codes waiting to be picked up.
 		/// </summary>

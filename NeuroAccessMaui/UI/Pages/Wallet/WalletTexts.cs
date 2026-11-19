@@ -1,6 +1,8 @@
+using System.Globalization;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
+using Waher.Networking.XMPP.StanzaErrors;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet
 {
@@ -10,29 +12,49 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 	public static class WalletTexts
 	{
 		/// <summary>
-		/// Says what is wrong with an amount the user typed.
+		/// An amount used in texts that show how to write an amount.
+		/// </summary>
+		private const decimal exampleAmount = 1250.50m;
+
+		/// <summary>
+		/// Says what is wrong with an amount the user typed, in the phone's language.
 		/// </summary>
 		/// <param name="Status">What the amount is like.</param>
 		/// <param name="MaxDecimals">The number of decimals the amount may have.</param>
+		/// <param name="Culture">The phone's language, which decides the separators the text names.</param>
 		/// <returns>The text, or null when nothing is wrong or the field is empty.</returns>
-		public static string? AmountProblem(AmountStatus Status, int MaxDecimals)
+		public static string? AmountProblem(AmountStatus Status, int MaxDecimals, CultureInfo Culture)
 		{
-			string? Key = Status switch
+			string Example = AmountFormat.Format(exampleAmount, Culture);
+
+			return Status switch
 			{
-				AmountStatus.Invalid => nameof(AppResources.WalletAmountInvalid),
-				AmountStatus.NotPositive => nameof(AppResources.WalletAmountNotPositive),
-				AmountStatus.TooManyDecimals => nameof(AppResources.WalletAmountTooManyDecimals),
-				AmountStatus.MoreThanAvailable => nameof(AppResources.WalletAmountTooMuch),
+				AmountStatus.Invalid => ServiceRef.Localizer[nameof(AppResources.WalletAmountInvalid), Example].Value,
+				AmountStatus.WrongSeparator => SeparatorProblem(Culture, Example),
+				AmountStatus.BadFormat => ServiceRef.Localizer[nameof(AppResources.WalletAmountBadFormat), Example].Value,
+				AmountStatus.NotPositive => ServiceRef.Localizer[nameof(AppResources.WalletAmountNotPositive)].Value,
+				AmountStatus.TooManyDecimals => ServiceRef.Localizer[nameof(AppResources.WalletAmountTooManyDecimals), MaxDecimals].Value,
+				AmountStatus.MoreThanAvailable => ServiceRef.Localizer[nameof(AppResources.WalletAmountTooMuch)].Value,
+				_ => null
+			};
+		}
+
+		/// <summary>
+		/// Says which decimal separator to use, by name, when the user typed one the language doesn't use.
+		/// </summary>
+		/// <param name="Culture">The phone's language.</param>
+		/// <param name="Example">An amount written in the language.</param>
+		/// <returns>The text.</returns>
+		private static string SeparatorProblem(CultureInfo Culture, string Example)
+		{
+			string? Key = Culture.NumberFormat.NumberDecimalSeparator switch
+			{
+				"," => nameof(AppResources.WalletAmountUseComma),
+				"." => nameof(AppResources.WalletAmountUsePoint),
 				_ => null
 			};
 
-			if (Key is null)
-				return null;
-
-			if (Status == AmountStatus.TooManyDecimals)
-				return ServiceRef.Localizer[Key, MaxDecimals].Value;
-
-			return ServiceRef.Localizer[Key].Value;
+			return ServiceRef.Localizer[Key ?? nameof(AppResources.WalletAmountBadFormat), Example].Value;
 		}
 
 		/// <summary>
@@ -61,14 +83,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// Tells why the server or a payment service turned down a request, from the exception it caused.
 		/// </summary>
 		/// <param name="Ex">The exception.</param>
+		/// <param name="Context">What the user was doing, which decides the reasons that fit.</param>
 		/// <returns>The reason, or <see cref="PaymentProblem.Unknown"/>.</returns>
-		public static PaymentProblem ProblemOf(Exception Ex)
+		public static PaymentProblem ProblemOf(Exception Ex, PaymentContext Context)
 		{
 			Exception? Current = Ex;
 
 			while (Current is not null)
 			{
-				PaymentProblem Problem = PaymentProblems.Classify(Current.Message);
+				PaymentProblem Problem = PaymentProblems.Classify(Current.Message, Context);
 				if (Problem != PaymentProblem.Unknown)
 					return Problem;
 
@@ -76,6 +99,32 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			}
 
 			return PaymentProblem.Unknown;
+		}
+
+		/// <summary>
+		/// Gives the reason the server or a payment service gave in its own words, when the exception carries one. An error
+		/// of the app or the network carries none; it is shown as an error message instead.
+		/// </summary>
+		/// <param name="Ex">The exception.</param>
+		/// <returns>The server's reason, or null.</returns>
+		public static string? ServerTextOf(Exception Ex)
+		{
+			Exception? Current = Ex;
+
+			while (Current is not null)
+			{
+				// A refused request comes as a stanza error, and a failed payment as a plain exception with the service's text.
+				if (Current is StanzaExceptionException || Current.GetType() == typeof(Exception))
+				{
+					string? Reason = PaymentProblems.ServerReason(Current.Message);
+					if (Reason is not null)
+						return Reason;
+				}
+
+				Current = Current.InnerException;
+			}
+
+			return null;
 		}
 	}
 }

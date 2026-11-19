@@ -9,6 +9,7 @@ using EDaler.Uris;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.Wallet.Tokens;
@@ -127,7 +128,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		/// <summary>
 		/// The balance the server reports, without the currency. It includes the payment codes waiting to be picked up.
 		/// </summary>
-		public string BalanceText => AmountFormat.Format(this.FetchedBalance?.Amount ?? 0, CultureInfo.CurrentCulture);
+		public string BalanceText => AmountFormat.Format(this.FetchedBalance?.Amount ?? 0, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// If the server reserves money for the wallet.
@@ -138,7 +139,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		/// The amount the server reserves, with its label.
 		/// </summary>
 		public string ReservedText => ServiceRef.Localizer[nameof(AppResources.WalletReservedAmount),
-			AmountFormat.FormatWithCurrency(this.FetchedBalance?.Reserved ?? 0, this.Currency, CultureInfo.CurrentCulture)].Value;
+			AmountFormat.FormatWithCurrency(this.FetchedBalance?.Reserved ?? 0, this.Currency, LocalizationManager.Current.CurrentCulture)].Value;
 
 		/// <summary>
 		/// If payment codes the user made wait to be picked up.
@@ -150,13 +151,13 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		/// </summary>
 		public string WaitingText => ServiceRef.Localizer[nameof(AppResources.WalletWaitingAmount),
 			AmountFormat.FormatWithCurrency(this.PendingTotal, string.IsNullOrEmpty(this.pendingCurrency) ? this.Currency : this.pendingCurrency,
-				CultureInfo.CurrentCulture)].Value;
+				LocalizationManager.Current.CurrentCulture)].Value;
 
 		/// <summary>
 		/// What screen readers say for the balance.
 		/// </summary>
 		public string BalanceDescription => ServiceRef.Localizer[nameof(AppResources.WalletBalance)].Value + ", " +
-			AmountFormat.FormatWithCurrency(this.FetchedBalance?.Amount ?? 0, this.Currency, CultureInfo.CurrentCulture);
+			AmountFormat.FormatWithCurrency(this.FetchedBalance?.Amount ?? 0, this.Currency, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// What the balance card shows: the balance once it is known, or that it is loading, offline or failed.
@@ -218,6 +219,18 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		/// </summary>
 		[ObservableProperty]
 		private string? tokenCountText;
+
+		/// <summary>
+		/// What the tokens are worth, per currency, or null when that isn't known or they are worth nothing.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasTokenWorth))]
+		private string? tokenWorthText;
+
+		/// <summary>
+		/// If the Tokens section shows what the tokens are worth.
+		/// </summary>
+		public bool HasTokenWorth => this.TokenWorthText is not null;
 
 		/// <summary>
 		/// Text shown when the Tokens section couldn't be loaded.
@@ -735,7 +748,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 						if (Version != this.historyVersion)
 							return;
 
-						this.ShowPendingTotal(Early.Value.Amount, Early.Value.Currency);
+						this.ShowPendingTotal(WaitingTotal(Early.Value.Payments, WalletCurrency), Early.Value.Currency);
 
 						// Rows already shown are kept until the payments are loaded.
 						if (this.HistoryItems.Count == 0)
@@ -748,7 +761,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 
 				DateTime LastEvent = ServiceRef.XmppService.LastEDalerEvent;
 				(EDaler.AccountEvent[] Events, bool _) = await ServiceRef.XmppService.GetEDalerAccountEvents(historyEventCount);
-				(decimal PendingAmount, string PendingCurrency, EDaler.PendingPayment[] Payments) = await ServiceRef.XmppService.GetPendingEDalerPayments();
+				(decimal _, string PendingCurrency, EDaler.PendingPayment[] Payments) = await ServiceRef.XmppService.GetPendingEDalerPayments();
+				decimal PendingAmount = WaitingTotal(Payments, WalletCurrency);
 				List<WalletHistoryItem> Items = await this.BuildHistoryAsync(Payments, Events, WalletCurrency);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
@@ -816,6 +830,19 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		{
 			if (Faulted.Exception is not null)
 				ServiceRef.LogService.LogException(Faulted.Exception);
+		}
+
+		/// <summary>
+		/// Adds up the payment codes that still wait to be picked up. A code that has expired can't be used any more, so its
+		/// money is no longer promised, even while the phone still lists the code.
+		/// </summary>
+		/// <param name="Payments">The payment codes the phone keeps.</param>
+		/// <param name="Currency">The wallet's currency, or null when it isn't known.</param>
+		/// <returns>The total.</returns>
+		private static decimal WaitingTotal(EDaler.PendingPayment[] Payments, string? Currency)
+		{
+			IEnumerable<PendingCode> Codes = Payments.Select(Payment => new PendingCode(Payment.Amount, Payment.Currency?.Value, Payment.Expires));
+			return WalletBalances.WaitingTotal(Codes, Currency, DateTime.Now);
 		}
 
 		/// <summary>
@@ -1036,17 +1063,26 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		}
 
 		/// <summary>
-		/// Counts the tokens from their totals. Called on the main thread.
+		/// Counts the tokens from their totals, and says what they are worth in each currency. Called on the main thread.
 		/// </summary>
 		/// <param name="Totals">Totals per currency.</param>
 		private void SetTokenTotals(TokenTotal[] Totals)
 		{
 			int Count = 0;
+			List<string> Values = [];
 
 			foreach (TokenTotal Total in Totals)
+			{
 				Count += Total.NrTokens;
 
-			this.TokenCountText = Count > 0 ? Count.ToString(CultureInfo.CurrentCulture) : null;
+				if (Total.Total > 0)
+					Values.Add(AmountFormat.FormatWithCurrency(Total.Total, Total.Currency, LocalizationManager.Current.CurrentCulture));
+			}
+
+			this.TokenCountText = Count > 0 ? Count.ToString(LocalizationManager.Current.CurrentCulture) : null;
+			this.TokenWorthText = Values.Count > 0
+				? ServiceRef.Localizer[nameof(AppResources.WalletTokensWorth), string.Join(", ", Values)].Value
+				: null;
 		}
 
 		/// <summary>

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
@@ -81,7 +82,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens.ObjectModels
 		/// <summary>
 		/// How many tokens are folded, such as "12 tokens", or "10+ tokens" when the server may have more.
 		/// </summary>
-		public string CountText => ServiceRef.Localizer[nameof(AppResources.TokenFamilyCount), this.WithMore(this.members.Count.ToString(CultureInfo.CurrentCulture))];
+		public string CountText => ServiceRef.Localizer[nameof(AppResources.TokenFamilyCount), this.WithMore(this.members.Count.ToString(LocalizationManager.Current.CurrentCulture))];
 
 		/// <summary>
 		/// The value of the folded tokens together, with a "+" when the server may have more.

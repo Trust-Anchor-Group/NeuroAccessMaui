@@ -44,5 +44,11 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/HomeShortcutLayout.cs" Link="Home/Sources/HomeShortcutLayout.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Contracts/ContractListGroup.cs" Link="Contracts/Sources/ContractListGroup.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/MyContracts/Model/*.cs" Link="Contracts/Sources/%(Filename)%(Extension)" />
+    <Compile Include="../../NeuroAccessMaui/Services/Localization/AppCultureBuilder.cs" Link="Localization/Sources/AppCultureBuilder.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Localization/RegionFormat.cs" Link="Localization/Sources/RegionFormat.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Localization/StrictNumber.cs" Link="Localization/Sources/StrictNumber.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberReading.cs" Link="Localization/Sources/NumberReading.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberReadingStatus.cs" Link="Localization/Sources/NumberReadingStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberField.cs" Link="Localization/Sources/NumberField.cs" />
   </ItemGroup>
 </Project>

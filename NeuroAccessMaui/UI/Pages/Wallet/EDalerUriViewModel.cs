@@ -11,10 +11,10 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
-using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Main.Calculator;
@@ -38,6 +38,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		private readonly IShareQrCode? shareQrCode;
 		private readonly TaskCompletionSource<string?>? uriToSend = null;
 		private readonly TaskCompletionSource<string?>? messageToSend = null;
+		private readonly int presetDecimals;
 
 		public ObservableTask<bool> GetBalanceTask { get; } = new();
 
@@ -91,13 +92,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 			this.NotPaid = true;
 
-			this.AmountText = !this.Amount.HasValue || this.Amount.Value <= 0 ? string.Empty : MoneyToString.ToString(this.Amount.Value);
-			this.AmountOk = CommonTypes.TryParse(this.AmountText, out decimal D) && D > 0;
-			this.AmountPreset = !string.IsNullOrEmpty(this.AmountText) && this.AmountOk;
+			// Amounts in a code are shown in the phone's language, and may have as many decimals as the code's amounts have.
+			this.presetDecimals = AmountEntry.DecimalsFor(this.Amount ?? 0, this.AmountExtra ?? 0);
+			this.AmountText = !this.Amount.HasValue || this.Amount.Value <= 0 ? string.Empty :
+				AmountFormat.FormatForEntry(this.Amount.Value, LocalizationManager.Current.CurrentCulture);
+			this.AmountOk = this.Amount.HasValue && this.Amount.Value > 0;
+			this.AmountPreset = this.AmountOk;
 			this.AmountAndCurrency = this.AmountText + " " + this.Currency;
 
-			this.AmountExtraText = this.AmountExtra.HasValue ? MoneyToString.ToString(this.AmountExtra.Value) : string.Empty;
-			this.AmountExtraOk = string.IsNullOrEmpty(this.AmountExtraText) || CommonTypes.TryParse(this.AmountExtraText, out decimal D1) && D1 >= 0;
+			this.AmountExtraText = this.AmountExtra.HasValue ? AmountFormat.FormatForEntry(this.AmountExtra.Value, LocalizationManager.Current.CurrentCulture) :
+				string.Empty;
+			this.AmountExtraOk = !this.AmountExtra.HasValue || this.AmountExtra.Value >= 0;
 			this.AmountExtraPreset = this.AmountExtra.HasValue;
 			this.AmountExtraAndCurrency = this.AmountExtraText + " " + this.Currency;
 
@@ -238,11 +243,16 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		[NotifyCanExecuteChangedFor(nameof(SendPaymentCommand))]
 		private bool amountOk;
 
-		protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+		/// <summary>
+		/// Updates what depends on a changed property. Amounts are read strictly in the phone's language as the user types
+		/// them, with what is wrong with them.
+		/// </summary>
+		/// <param name="Args">Which property changed.</param>
+		protected override void OnPropertyChanged(PropertyChangedEventArgs Args)
 		{
-			base.OnPropertyChanged(e);
+			base.OnPropertyChanged(Args);
 
-			switch (e.PropertyName)
+			switch (Args.PropertyName)
 			{
 				case nameof(this.IsConnected):
 					this.OnPropertyChanged(nameof(this.CodeState));
@@ -263,30 +273,40 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 					break;
 
 				case nameof(this.AmountText):
-					if (CommonTypes.TryParse(this.AmountText, out decimal D2) && D2 > 0)
+					AmountCheck Check = AmountEntry.Check(this.AmountText, LocalizationManager.Current.CurrentCulture, null, this.MaxDecimals);
+
+					if (Check.IsValid)
 					{
-						this.Amount = D2;
+						this.Amount = Check.Amount;
 						this.AmountOk = true;
 					}
 					else
 						this.AmountOk = false;
 
+					this.AmountProblemText = WalletTexts.AmountProblem(Check.Status, this.MaxDecimals, LocalizationManager.Current.CurrentCulture);
 					this.AmountAndCurrency = this.AmountText + " " + this.Currency;
 					break;
 
 				case nameof(this.AmountExtraText):
-					if (string.IsNullOrEmpty(this.AmountExtraText))
+					// The extra amount may be left out, or be zero.
+					AmountCheck ExtraCheck = AmountEntry.Check(this.AmountExtraText, LocalizationManager.Current.CurrentCulture, null, this.MaxDecimals);
+					bool ExtraIsZero = ExtraCheck.Status == AmountStatus.NotPositive && ExtraCheck.Amount == 0;
+
+					if (ExtraCheck.Status == AmountStatus.Empty)
 					{
 						this.AmountExtra = null;
 						this.AmountExtraOk = true;
 					}
-					else if (CommonTypes.TryParse(this.AmountExtraText, out decimal D3) && D3 >= 0)
+					else if (ExtraCheck.IsValid || ExtraIsZero)
 					{
-						this.AmountExtra = D3;
+						this.AmountExtra = ExtraCheck.Amount;
 						this.AmountExtraOk = true;
 					}
 					else
 						this.AmountExtraOk = false;
+
+					this.AmountExtraProblemText = ExtraIsZero ? null :
+						WalletTexts.AmountProblem(ExtraCheck.Status, this.MaxDecimals, LocalizationManager.Current.CurrentCulture);
 
 					this.AmountExtraAndCurrency = this.AmountExtraText + " " + this.Currency;
 					break;
@@ -380,6 +400,35 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		[NotifyCanExecuteChangedFor(nameof(GenerateQrCodeCommand))]
 		[NotifyCanExecuteChangedFor(nameof(SendPaymentCommand))]
 		private string? amountExtraText;
+
+		/// <summary>
+		/// What is wrong with the amount the user typed, or null.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasAmountProblem))]
+		private string? amountProblemText;
+
+		/// <summary>
+		/// What is wrong with the extra amount the user typed, or null.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasAmountExtraProblem))]
+		private string? amountExtraProblemText;
+
+		/// <summary>
+		/// If something is wrong with the amount the user typed.
+		/// </summary>
+		public bool HasAmountProblem => this.AmountProblemText is not null;
+
+		/// <summary>
+		/// If something is wrong with the extra amount the user typed.
+		/// </summary>
+		public bool HasAmountExtraProblem => this.AmountExtraProblemText is not null;
+
+		/// <summary>
+		/// The number of decimals an amount may have: as many as the code's amounts and the balance have, and at least two.
+		/// </summary>
+		public int MaxDecimals => Math.Max(this.presetDecimals, AmountEntry.DecimalsFor(this.FetchedBalance?.Amount ?? 0));
 
 		/// <summary>
 		/// <see cref="AmountExtraText"/> and <see cref="Currency"/>.
@@ -545,7 +594,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// <summary>
 		/// The amount with its currency, such as "120.00 TST".
 		/// </summary>
-		public string AmountWithCurrencyText => AmountFormat.FormatWithCurrency(this.Amount ?? 0, this.Currency, CultureInfo.CurrentCulture);
+		public string AmountWithCurrencyText => AmountFormat.FormatWithCurrency(this.Amount ?? 0, this.Currency, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// The amount as money coming in, with a plus sign and its currency, such as "+250.00 TST".
@@ -554,7 +603,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		{
 			get
 			{
-				string Amount = AmountFormat.FormatSigned(this.Amount ?? 0, CultureInfo.CurrentCulture);
+				string Amount = AmountFormat.FormatSigned(this.Amount ?? 0, LocalizationManager.Current.CurrentCulture);
 				return string.IsNullOrEmpty(this.Currency) ? Amount : Amount + " " + this.Currency;
 			}
 		}
@@ -588,13 +637,13 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// When the code was made, with the time of day.
 		/// </summary>
 		public string CreatedText => this.HasCreated ? WalletDateText.WithTime(WalletDateText.ToLocal(this.Created), DateTime.Now,
-			CultureInfo.CurrentCulture, ServiceRef.Localizer[nameof(AppResources.Today)].Value,
+			LocalizationManager.Current.CurrentCulture, ServiceRef.Localizer[nameof(AppResources.Today)].Value,
 			ServiceRef.Localizer[nameof(AppResources.Yesterday)].Value) : string.Empty;
 
 		/// <summary>
 		/// The date the code expires.
 		/// </summary>
-		public string ExpiresText => WalletDateText.Date(this.Expires, DateTime.Now, CultureInfo.CurrentCulture);
+		public string ExpiresText => WalletDateText.Date(this.Expires, DateTime.Now, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// The state of a payment code the user made, which waits to be picked up.
@@ -704,8 +753,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				if (this.Uri is null)
 					return;
 
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptEDalerUri, true))
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptEDalerUri, true,
+					this.ConfirmText(nameof(AppResources.WalletConfirmAccept), this.SenderTitle)))
+				{
 					return;
+				}
 
 				await ServiceRef.XmppService.SendEDalerUri(this.Uri);
 
@@ -715,13 +767,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-
-				// The server says why: the code has expired, it was used already, or the payer lacks the money.
-				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex));
-				if (Reason is null)
-					await ServiceRef.UiService.DisplayException(Ex, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotAccepted)]);
-				else
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotAccepted)], Reason);
+				await ShowFailedAsync(Ex, PaymentContext.Code, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotAccepted)]);
 			}
 		}
 
@@ -749,8 +795,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 					return;
 				}
 
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOnline, true))
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOnline, true,
+					this.ConfirmText(nameof(AppResources.WalletConfirmSend), this.RecipientTitle)))
+				{
 					return;
+				}
 
 				string Uri;
 
@@ -799,27 +848,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 				this.NotPaid = false;
 
-				(bool Succeeded, Transaction? Transaction) = await ServiceRef.NetworkService.TryRequest(
-					() => ServiceRef.XmppService.SendEDalerUri(Uri));
+				Transaction Transaction = await ServiceRef.XmppService.SendEDalerUri(Uri);
 
-				if (Succeeded)
-				{
-					await this.GoBack();
-					await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction!, this.Message),
-						BackMethod.Pop);
-				}
-				else
-				{
-					this.NotPaid = true;
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
-				}
+				await this.GoBack();
+				await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction, this.Message),
+					BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
 				this.NotPaid = true;
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ShowFailedAsync(Ex, PaymentContext.Send, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
 			}
 		}
 
@@ -836,8 +875,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				return;
 			}
 
-			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOffline, true))
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOffline, true,
+				this.ConfirmText(nameof(AppResources.WalletConfirmCode), this.RecipientTitle)))
+			{
 				return;
+			}
 
 			try
 			{
@@ -893,7 +935,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				string? Message = this.Message ?? this.AmountAndCurrency;
 
 				ServiceRef.PlatformSpecific.ShareImage(this.QrCodeBin,
-					string.Format(CultureInfo.CurrentCulture, Message ?? string.Empty, this.Amount, this.Currency),
+					string.Format(LocalizationManager.Current.CurrentCulture, Message ?? string.Empty, this.Amount, this.Currency),
 					ServiceRef.Localizer[nameof(AppResources.Share)], "RequestPayment.png");
 			}
 			catch (Exception Ex)
@@ -914,24 +956,22 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 			try
 			{
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SubmitEDalerUri))
-					return;
-
-				(bool Succeeded, Transaction? Transaction) = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.SendEDalerUri(this.Uri));
-				if (Succeeded)
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SubmitEDalerUri, false,
+					this.ConfirmText(nameof(AppResources.WalletConfirmSend), this.RecipientTitle)))
 				{
-					await this.GoBack();
-					await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction!, this.Message),
-						BackMethod.Pop);
+					return;
 				}
-				else
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
+
+				Transaction Transaction = await ServiceRef.XmppService.SendEDalerUri(this.Uri);
+
+				await this.GoBack();
+				await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction, this.Message),
+					BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ShowFailedAsync(Ex, PaymentContext.Code, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
 			}
 		}
 
@@ -985,8 +1025,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				return;
 			}
 
-			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SendPayment, true))
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SendPayment, true,
+				this.ConfirmText(nameof(AppResources.WalletConfirmSend), this.RecipientTitle)))
+			{
 				return;
+			}
 
 			try
 			{
@@ -1053,6 +1096,73 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			{
 				await ServiceRef.UiService.DisplayException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Gives the calculator an amount field's amount in the form it reads, and other properties as they are.
+		/// </summary>
+		/// <param name="PropertyName">Name of property.</param>
+		/// <returns>Property value.</returns>
+		public override object? GetValue(string PropertyName)
+		{
+			return PropertyName switch
+			{
+				nameof(this.AmountText) => AmountEntry.ForCalculator(this.AmountText, LocalizationManager.Current.CurrentCulture),
+				nameof(this.AmountExtraText) => AmountEntry.ForCalculator(this.AmountExtraText, LocalizationManager.Current.CurrentCulture),
+				_ => base.GetValue(PropertyName)
+			};
+		}
+
+		/// <summary>
+		/// Puts the calculator's result in an amount field, written in the phone's language, and sets other properties as
+		/// they are.
+		/// </summary>
+		/// <param name="PropertyName">Name of property.</param>
+		/// <param name="Value">The value.</param>
+		public override void SetValue(string PropertyName, object? Value)
+		{
+			switch (PropertyName)
+			{
+				case nameof(this.AmountText):
+				case nameof(this.AmountExtraText):
+					base.SetValue(PropertyName, AmountEntry.FromCalculator(Value?.ToString(), LocalizationManager.Current.CurrentCulture));
+					break;
+
+				default:
+					base.SetValue(PropertyName, Value);
+					break;
+			}
+		}
+
+		/// <summary>
+		/// The line shown on the PIN or fingerprint prompt: how much money, in the currency, and the other party.
+		/// </summary>
+		/// <param name="Key">The text's key, with the amount as {0} and the other party as {1}.</param>
+		/// <param name="Party">The other party.</param>
+		/// <returns>The line, or only the amount when the other party isn't known.</returns>
+		private string ConfirmText(string Key, string Party)
+		{
+			decimal Total = (this.Amount ?? 0) + (this.AmountExtra ?? 0);
+			string Money = AmountFormat.FormatWithCurrency(Total, this.Currency, LocalizationManager.Current.CurrentCulture);
+
+			return string.IsNullOrEmpty(Party) ? Money : ServiceRef.Localizer[Key, Money, Party].Value;
+		}
+
+		/// <summary>
+		/// Tells the user why a payment failed: in plain words when the reason is known, else in the server's own words, else
+		/// as an error.
+		/// </summary>
+		/// <param name="Ex">The exception.</param>
+		/// <param name="Context">What the user was doing, which decides the reasons that fit.</param>
+		/// <param name="Title">The title of the message.</param>
+		private static async Task ShowFailedAsync(Exception Ex, PaymentContext Context, string Title)
+		{
+			string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, Context)) ?? WalletTexts.ServerTextOf(Ex);
+
+			if (Reason is null)
+				await ServiceRef.UiService.DisplayException(Ex, Title);
+			else
+				await ServiceRef.UiService.DisplayAlert(Title, Reason);
 		}
 
 		#region ILinkableView
@@ -1159,17 +1269,21 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 				string NeuroId = Scan.Identifier;
 
-				// Set recipient as Legal ID initially
-				this.To = NeuroId;
+				// Asking for the identity, to get the address the payment is sent to, is signed with the user's keys. The
+				// user confirms it with a fresh PIN or a strong biometric check, and the recipient changes only once they
+				// have, so a cancelled prompt leaves the recipient they had. The answer comes as an event.
+				bool Confirmed = await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true);
+				RecipientChoice Current = new(this.To, this.ToType == EntityType.LegalId, false);
+				RecipientChoice Choice = ScannedRecipient.AfterPrompt(Current, NeuroId, Confirmed);
+
+				if (!Choice.AsksForIdentity)
+					return;
+
+				this.To = Choice.To;
 				this.ToType = EntityType.LegalId;
 				this.ToPreset = false;
 				this.ToContact = null;
 				this.ContactSelected = false;
-
-				// Asking for the identity, to get the address the payment is sent to, is signed with the user's keys. The
-				// user confirms it with a fresh PIN or a strong biometric check. The answer comes as an event.
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true))
-					return;
 
 				try
 				{

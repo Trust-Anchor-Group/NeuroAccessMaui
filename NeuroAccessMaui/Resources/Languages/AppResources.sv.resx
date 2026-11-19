@@ -4240,12 +4240,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>Du kan dela denna QR-kod med en annan användare för att behandlas senare, antingen när den behövs eller när uppkoppling finns.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Begär krediter</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Skicka krediter</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> och </value>
   </data>
@@ -7203,7 +7197,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Klar</value>
   </data>
   <data name="WalletAmountInvalid" xml:space="preserve">
-    <value>Ange ett belopp, till exempel 12,50.</value>
+    <value>Ange ett belopp, till exempel {0}.</value>
   </data>
   <data name="WalletAmountNotPositive" xml:space="preserve">
     <value>Ange ett belopp över noll.</value>
@@ -7594,5 +7588,68 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="PeerReviewTitle" xml:space="preserve">
     <value>Attest</value>
+  </data>
+  <data name="WalletAmountUseComma" xml:space="preserve">
+    <value>Använd kommatecken för decimaler, till exempel {0}.</value>
+  </data>
+  <data name="WalletAmountUsePoint" xml:space="preserve">
+    <value>Använd punkt för decimaler, till exempel {0}.</value>
+  </data>
+  <data name="WalletAmountBadFormat" xml:space="preserve">
+    <value>Kontrollera beloppet. Skriv det som {0}.</value>
+  </data>
+  <data name="WalletConfirmSend" xml:space="preserve">
+    <value>Skicka {0} till {1}</value>
+  </data>
+  <data name="WalletConfirmCode" xml:space="preserve">
+    <value>Skapa en kod som betalar {0} till {1}</value>
+  </data>
+  <data name="WalletConfirmAccept" xml:space="preserve">
+    <value>Ta emot {0} från {1}</value>
+  </data>
+  <data name="WalletConfirmAdd" xml:space="preserve">
+    <value>Sätt in {0} med {1}</value>
+  </data>
+  <data name="WalletConfirmCashOut" xml:space="preserve">
+    <value>Ta ut {0} med {1}</value>
+  </data>
+  <data name="WalletAddMoneyFailedBecause" xml:space="preserve">
+    <value>Betalningen gick inte igenom. Betaltjänsten svarade: {0}</value>
+  </data>
+  <data name="WalletCashOutFailedBecause" xml:space="preserve">
+    <value>Pengarna kunde inte betalas ut. Om de lämnade din plånbok sätts de tillbaka. Betaltjänsten svarade: {0}</value>
+  </data>
+  <data name="WalletSend" xml:space="preserve">
+    <value>Skicka</value>
+  </data>
+  <data name="WalletRequest" xml:space="preserve">
+    <value>Begär</value>
+  </data>
+  <data name="WalletTokensWorth" xml:space="preserve">
+    <value>Totalt värde: {0}</value>
+  </data>
+  <data name="WalletCalculator" xml:space="preserve">
+    <value>Miniräknare</value>
+  </data>
+  <data name="NumberInvalid" xml:space="preserve">
+    <value>Ange ett tal, till exempel {0}.</value>
+  </data>
+  <data name="NumberUseComma" xml:space="preserve">
+    <value>Använd kommatecken för decimaler, till exempel {0}.</value>
+  </data>
+  <data name="NumberUsePoint" xml:space="preserve">
+    <value>Använd punkt för decimaler, till exempel {0}.</value>
+  </data>
+  <data name="NumberBadFormat" xml:space="preserve">
+    <value>Kontrollera talet. Skriv det som {0}.</value>
+  </data>
+  <data name="UnlockPayTitle" xml:space="preserve">
+    <value>Bekräfta betalningen</value>
+  </data>
+  <data name="UnlockPayPinBody" xml:space="preserve">
+    <value>Ange din PIN-kod för att bekräfta.</value>
+  </data>
+  <data name="UnlockBiometricsPayTitle" xml:space="preserve">
+    <value>Bekräfta med ditt fingeravtryck</value>
   </data>
 </root>

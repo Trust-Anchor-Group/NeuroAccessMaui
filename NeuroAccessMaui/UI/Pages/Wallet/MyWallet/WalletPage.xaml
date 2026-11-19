@@ -14,21 +14,6 @@
 					  xmlns:tokenviews="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyTokens.Views"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletMain}">
 
-	<VisualElement.Resources>
-		<!-- A short line of text in a section or on the balance card, such as that there are no tokens yet -->
-		<Style x:Key="WalletQuietLabel"
-			   TargetType="Label">
-			<Setter Property="FontFamily"
-					Value="HaasGroteskRegular" />
-			<Setter Property="FontSize"
-					Value="{StaticResource FontSizeMd}" />
-			<Setter Property="LineBreakMode"
-					Value="WordWrap" />
-			<Setter Property="TextColor"
-					Value="{DynamicResource ContentSecondaryWL}" />
-		</Style>
-	</VisualElement.Resources>
-
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
@@ -99,7 +84,7 @@
 												   SemanticProperties.Description="{l:Localize WalletBalanceLoading}" />
 
 								<Label IsVisible="{Binding ShowsBalanceOffline}"
-									   Style="{StaticResource WalletQuietLabel}"
+									   Style="{StaticResource KitQuietLabel}"
 									   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainBalanceoffline}"
 									   Text="{l:Localize WalletBalanceOffline}" />
 
@@ -149,12 +134,23 @@
 												Command="{Binding SendMoneyCommand}"
 												AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainSend}"
 												Icon="{x:Static kit:KitIcons.SendMoney}"
-												Text="{l:Localize SendCredits}" />
+												Text="{l:Localize WalletSend}" />
 								<kit:ActionTile Grid.Column="3"
 												Command="{Binding RequestMoneyCommand}"
 												AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainRequest}"
 												Icon="{x:Static kit:KitIcons.RequestMoney}"
-												Text="{l:Localize RequestCredits}" />
+												Text="{l:Localize WalletRequest}" />
+
+								<!-- Measures the tiles' words, see the code-behind. It is never seen. -->
+								<Label x:Name="WordProbe"
+									   Grid.Row="0"
+									   Grid.Column="0"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeSm}"
+									   InputTransparent="True"
+									   LineBreakMode="NoWrap"
+									   Opacity="0"
+									   AutomationProperties.IsInAccessibleTree="False" />
 							</Grid>
 						</VerticalStackLayout>
 					</Border>
@@ -167,6 +163,12 @@
 										   ActionText="{l:Localize SeeAll}"
 										   Count="{Binding TokenCountText}"
 										   Title="{l:Localize Tokens}" />
+
+						<Label Padding="4,0"
+							   IsVisible="{Binding HasTokenWorth}"
+							   Style="{StaticResource KitQuietLabel}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainTokensworth}"
+							   Text="{Binding TokenWorthText}" />
 
 						<ActivityIndicator HorizontalOptions="Center"
 										   Margin="0,16"
@@ -192,7 +194,7 @@
 
 						<Label Padding="4,8"
 							   IsVisible="{Binding ShowsTokensEmpty}"
-							   Style="{StaticResource WalletQuietLabel}"
+							   Style="{StaticResource KitQuietLabel}"
 							   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainTokensempty}"
 							   Text="{l:Localize NoTokensYet}" />
 
@@ -247,7 +249,7 @@
 
 						<Label Padding="4,8"
 							   IsVisible="{Binding ShowsHistoryEmpty}"
-							   Style="{StaticResource WalletQuietLabel}"
+							   Style="{StaticResource KitQuietLabel}"
 							   AutomationId="{x:Static automation:AutomationIds.LabelWalletMainHistoryempty}"
 							   Text="{l:Localize NoTransactionsYet}" />
 

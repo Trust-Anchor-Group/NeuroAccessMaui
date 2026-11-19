@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt
@@ -48,7 +49,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt
 		/// The amount with its currency.
 		/// </summary>
 		public string AmountText => AmountFormat.FormatWithCurrency(this.transaction?.Amount ?? 0, this.transaction?.Currency?.Value,
-			CultureInfo.CurrentCulture);
+			LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// The amount and who was paid, in one line.
@@ -67,7 +68,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt
 
 				DateTime When = this.transaction.Processed == DateTime.MinValue ? this.transaction.Created : this.transaction.Processed;
 
-				return WalletDateText.WithTime(WalletDateText.ToLocal(When), DateTime.Now, CultureInfo.CurrentCulture,
+				return WalletDateText.WithTime(WalletDateText.ToLocal(When), DateTime.Now, LocalizationManager.Current.CurrentCulture,
 					ServiceRef.Localizer[nameof(AppResources.Today)].Value, ServiceRef.Localizer[nameof(AppResources.Yesterday)].Value);
 			}
 		}

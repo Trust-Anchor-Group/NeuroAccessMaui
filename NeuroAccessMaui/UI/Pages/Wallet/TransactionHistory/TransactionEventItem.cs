@@ -5,6 +5,7 @@ using EDaler;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Popups.Transaction;
 using Waher.Networking.XMPP;
 using AccountEventModel = EDaler.AccountEvent;
@@ -61,7 +62,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory
 				else if (Span.TotalDays < 1)
 					TimeString = ServiceRef.Localizer[nameof(AppResources.HoursAgoFormat), false, (int)Span.TotalHours];
 				else
-					TimeString = Dt.ToString("m", CultureInfo.CurrentCulture);
+					TimeString = Dt.ToString("m", LocalizationManager.Current.CurrentCulture);
 				return TimeString;
 				}
 			}

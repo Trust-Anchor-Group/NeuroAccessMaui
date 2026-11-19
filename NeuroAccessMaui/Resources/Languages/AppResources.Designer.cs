@@ -12418,15 +12418,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Request.
-        /// </summary>
-        public static string RequestCredits {
-            get {
-                return ResourceManager.GetString("RequestCredits", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Request for Review.
         /// </summary>
         public static string RequestForReview {
@@ -13098,15 +13089,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SendCodeSeconds {
             get {
                 return ResourceManager.GetString("SendCodeSeconds", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send.
-        /// </summary>
-        public static string SendCredits {
-            get {
-                return ResourceManager.GetString("SendCredits", resourceCulture);
             }
         }
         
@@ -21322,7 +21304,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enter an amount, such as 12.50..
+        ///   Looks up a localized string similar to Enter an amount, such as {0}..
         /// </summary>
         public static string WalletAmountInvalid {
             get {
@@ -22497,6 +22479,195 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PeerReviewTitle {
             get {
                 return ResourceManager.GetString("PeerReviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a comma for decimals, as in {0}..
+        /// </summary>
+        public static string WalletAmountUseComma {
+            get {
+                return ResourceManager.GetString("WalletAmountUseComma", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a point for decimals, as in {0}..
+        /// </summary>
+        public static string WalletAmountUsePoint {
+            get {
+                return ResourceManager.GetString("WalletAmountUsePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the amount. Write it as in {0}..
+        /// </summary>
+        public static string WalletAmountBadFormat {
+            get {
+                return ResourceManager.GetString("WalletAmountBadFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send {0} to {1}.
+        /// </summary>
+        public static string WalletConfirmSend {
+            get {
+                return ResourceManager.GetString("WalletConfirmSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make a code that pays {0} to {1}.
+        /// </summary>
+        public static string WalletConfirmCode {
+            get {
+                return ResourceManager.GetString("WalletConfirmCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept {0} from {1}.
+        /// </summary>
+        public static string WalletConfirmAccept {
+            get {
+                return ResourceManager.GetString("WalletConfirmAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} with {1}.
+        /// </summary>
+        public static string WalletConfirmAdd {
+            get {
+                return ResourceManager.GetString("WalletConfirmAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cash out {0} with {1}.
+        /// </summary>
+        public static string WalletConfirmCashOut {
+            get {
+                return ResourceManager.GetString("WalletConfirmCashOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment didn't go through. The payment service said: {0}.
+        /// </summary>
+        public static string WalletAddMoneyFailedBecause {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyFailedBecause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The money couldn't be paid out. If it left your wallet, it is put back. The payment service said: {0}.
+        /// </summary>
+        public static string WalletCashOutFailedBecause {
+            get {
+                return ResourceManager.GetString("WalletCashOutFailedBecause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send.
+        /// </summary>
+        public static string WalletSend {
+            get {
+                return ResourceManager.GetString("WalletSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request.
+        /// </summary>
+        public static string WalletRequest {
+            get {
+                return ResourceManager.GetString("WalletRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total value: {0}.
+        /// </summary>
+        public static string WalletTokensWorth {
+            get {
+                return ResourceManager.GetString("WalletTokensWorth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calculator.
+        /// </summary>
+        public static string WalletCalculator {
+            get {
+                return ResourceManager.GetString("WalletCalculator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number, such as {0}..
+        /// </summary>
+        public static string NumberInvalid {
+            get {
+                return ResourceManager.GetString("NumberInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a comma for decimals, as in {0}..
+        /// </summary>
+        public static string NumberUseComma {
+            get {
+                return ResourceManager.GetString("NumberUseComma", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a point for decimals, as in {0}..
+        /// </summary>
+        public static string NumberUsePoint {
+            get {
+                return ResourceManager.GetString("NumberUsePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the number. Write it as in {0}..
+        /// </summary>
+        public static string NumberBadFormat {
+            get {
+                return ResourceManager.GetString("NumberBadFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm the payment.
+        /// </summary>
+        public static string UnlockPayTitle {
+            get {
+                return ResourceManager.GetString("UnlockPayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your PIN to confirm..
+        /// </summary>
+        public static string UnlockPayPinBody {
+            get {
+                return ResourceManager.GetString("UnlockPayPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm with your fingerprint.
+        /// </summary>
+        public static string UnlockBiometricsPayTitle {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsPayTitle", resourceCulture);
             }
         }
     }

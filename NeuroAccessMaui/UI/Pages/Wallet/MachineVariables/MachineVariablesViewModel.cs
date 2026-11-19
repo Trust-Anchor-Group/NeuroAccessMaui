@@ -4,6 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using Waher.Content;
 using Waher.Script;
 
@@ -157,7 +158,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineVariables
 		/// </summary>
 		private void UpdateLiveText()
 		{
-			string Time = DateTime.Now.ToString("t", CultureInfo.CurrentCulture);
+			string Time = DateTime.Now.ToString("t", LocalizationManager.Current.CurrentCulture);
 
 			this.LiveText = this.Ended
 				? ServiceRef.Localizer[nameof(AppResources.ValuesUpdated), Time]
@@ -170,7 +171,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineVariables
 		private void UpdateGroups()
 		{
 			string Search = this.SearchText.Trim();
-			CompareInfo Compare = CultureInfo.CurrentCulture.CompareInfo;
+			CompareInfo Compare = LocalizationManager.Current.CurrentCulture.CompareInfo;
 
 			List<VariableModel> Money = [];
 			List<VariableModel> Dates = [];

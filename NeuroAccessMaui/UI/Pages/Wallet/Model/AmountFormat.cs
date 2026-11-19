@@ -11,7 +11,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Model
 		/// <summary>
 		/// Two decimals always, and up to ten when the amount has more, so no part of an amount is hidden by rounding.
 		/// </summary>
-		private const string pattern = "#,##0.00########";
+		private const string pattern = "#,##0.00##########################";
 
 		/// <summary>
 		/// Writes an amount, without a sign.
@@ -51,6 +51,18 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Model
 				return Culture.NumberFormat.NegativeSign + Format(Change, Culture);
 			else
 				return Format(0, Culture);
+		}
+
+		/// <summary>
+		/// Writes an amount so it can be put in an amount field: no thousands separators, the language's decimal separator,
+		/// and only the decimals the amount has.
+		/// </summary>
+		/// <param name="Amount">The amount.</param>
+		/// <param name="Culture">The language to write it in.</param>
+		/// <returns>The amount, such as "1250.5" in English or "1250,5" in Swedish.</returns>
+		public static string FormatForEntry(decimal Amount, CultureInfo Culture)
+		{
+			return Amount.ToString("0.############################", Culture);
 		}
 	}
 }

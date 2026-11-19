@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract.ObjectModel;
 using System.ComponentModel;
@@ -286,9 +287,10 @@ namespace NeuroAccessMaui.UI.Pages.Main.Duration
 
 				if (IsSeconds)
 				{
-					sb.Append(this.Seconds);
+					NumberReading SecondsReading = StrictNumber.Read(this.Seconds, LocalizationManager.Current.CurrentCulture, false);
+					this.SecondsOk = SecondsReading.IsNumber;
+					sb.Append(SecondsReading.IsNumber ? SecondsReading.Value.ToString(CultureInfo.InvariantCulture) : this.Seconds);
 					sb.Append('S');
-					this.SecondsOk = CommonTypes.TryParse(this.Seconds, out double _);
 				}
 				else
 					this.SecondsOk = true;

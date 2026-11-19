@@ -9,6 +9,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Authentication.Policy;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Security.ForgotPin;
 using Waher.Content;
 using Waher.Script.Constants;
@@ -16,9 +17,10 @@ using Waher.Script.Constants;
 namespace NeuroAccessMaui.UI.Popups.Password
 {
 	/// <summary>
-	/// View model for the sheet that asks for the app PIN, to unlock or to confirm a signature. It checks the PIN through
-	/// <see cref="IAuthenticationService"/>, shows what more wrong PINs lead to, can offer the fingerprint or face instead, says
-	/// why the PIN is asked for when the fingerprint or face cannot be used, and links to the page for a forgotten PIN.
+	/// View model for the sheet that asks for the app PIN, to unlock, or to confirm a payment or a signature. It checks the
+	/// PIN through <see cref="IAuthenticationService"/>, shows what more wrong PINs lead to, can offer the fingerprint or face
+	/// instead, says why the PIN is asked for when the fingerprint or face cannot be used, and links to the page for a
+	/// forgotten PIN.
 	/// </summary>
 	public partial class CheckPasswordViewModel : ReturningPopupViewModel<string>
 	{
@@ -29,7 +31,7 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		private static readonly Geometry signIcon = ParseIcon("M4 20h4L19 9l-4-4L4 16v4z");
 
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
-		private readonly AuthenticationPromptKind promptKind;
+		private readonly PromptWording.Kind wording;
 		private readonly Func<Task<BoundBiometricResult>>? useBiometrics;
 
 		/// <summary>
@@ -49,7 +51,7 @@ namespace NeuroAccessMaui.UI.Popups.Password
 			this.Details = string.IsNullOrWhiteSpace(Details) ? null : Details;
 			this.useBiometrics = UseBiometrics;
 			this.OffersBiometrics = UseBiometrics is not null;
-			this.promptKind = UnlockPolicy.GetPromptKind(Purpose);
+			this.wording = PromptWording.For(Purpose);
 			this.IsPasswordHidden = true;
 			this.ShowNotice(Notice);
 		}
@@ -152,23 +154,34 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		public bool OffersForgotPin => this.authenticationService.OffersForgotPin;
 
 		/// <summary>
-		/// The icon in the tile next to the title: a lock, or a pen when signing.
+		/// The icon in the tile next to the title: a lock, a wallet when confirming a payment, or a pen when signing.
 		/// </summary>
-		public Geometry TitleIcon => this.promptKind == AuthenticationPromptKind.Sign ? signIcon : unlockIcon;
+		public Geometry TitleIcon => this.wording switch
+		{
+			PromptWording.Kind.Signature => signIcon,
+			PromptWording.Kind.Payment => KitIcons.Wallet,
+			_ => unlockIcon
+		};
 
 		/// <summary>
-		/// The sheet's title.
+		/// The sheet's title, which follows why the PIN is asked for, see <see cref="PromptWording"/>.
 		/// </summary>
-		public string Title => this.promptKind == AuthenticationPromptKind.Sign
-			? ServiceRef.Localizer[nameof(AppResources.UnlockSignTitle)]
-			: ServiceRef.Localizer[nameof(AppResources.UnlockPinTitle)];
+		public string Title => this.wording switch
+		{
+			PromptWording.Kind.Signature => ServiceRef.Localizer[nameof(AppResources.UnlockSignTitle)],
+			PromptWording.Kind.Payment => ServiceRef.Localizer[nameof(AppResources.UnlockPayTitle)],
+			_ => ServiceRef.Localizer[nameof(AppResources.UnlockPinTitle)]
+		};
 
 		/// <summary>
-		/// The text below the title, or null when there is none.
+		/// The text below the title, or null when there is none. Only a signature says it can't be taken back.
 		/// </summary>
-		public string? Body => this.promptKind == AuthenticationPromptKind.Sign
-			? ServiceRef.Localizer[nameof(AppResources.UnlockSignPinBody)].Value
-			: null;
+		public string? Body => this.wording switch
+		{
+			PromptWording.Kind.Signature => ServiceRef.Localizer[nameof(AppResources.UnlockSignPinBody)].Value,
+			PromptWording.Kind.Payment => ServiceRef.Localizer[nameof(AppResources.UnlockPayPinBody)].Value,
+			_ => null
+		};
 
 		/// <summary>
 		/// If there is a text below the title.
@@ -176,11 +189,14 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		public bool HasBody => this.Body is not null;
 
 		/// <summary>
-		/// The label of the main button: Sign when signing, otherwise Unlock.
+		/// The label of the main button: Sign when signing, Confirm for a payment, otherwise Unlock.
 		/// </summary>
-		public string EnterText => this.promptKind == AuthenticationPromptKind.Sign
-			? ServiceRef.Localizer[nameof(AppResources.Sign)]
-			: ServiceRef.Localizer[nameof(AppResources.UnlockButton)];
+		public string EnterText => this.wording switch
+		{
+			PromptWording.Kind.Signature => ServiceRef.Localizer[nameof(AppResources.Sign)],
+			PromptWording.Kind.Payment => ServiceRef.Localizer[nameof(AppResources.Confirm)],
+			_ => ServiceRef.Localizer[nameof(AppResources.UnlockButton)]
+		};
 
 		/// <summary>
 		/// Checks the PIN. A correct PIN closes the sheet. A wrong one is cleared, and the sheet says what more wrong PINs lead

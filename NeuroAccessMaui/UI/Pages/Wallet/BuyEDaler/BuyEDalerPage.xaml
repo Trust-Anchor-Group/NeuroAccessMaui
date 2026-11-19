@@ -9,6 +9,7 @@
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:inputs="clr-namespace:NeuroAccessMaui.UI.Controls.Inputs"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletAmount}">
 
@@ -89,7 +90,7 @@
 						<Border.StrokeShape>
 							<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
 						</Border.StrokeShape>
-						<Grid ColumnDefinitions="*,Auto"
+						<Grid ColumnDefinitions="*,Auto,Auto"
 							  ColumnSpacing="8">
 							<Entry Grid.Column="0"
 								   VerticalOptions="Center"
@@ -102,13 +103,19 @@
 								   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
 								   Text="{Binding AmountText}"
 								   TextColor="{DynamicResource ContentPrimaryWL}"
-								   SemanticProperties.Description="{l:Localize Amount}" />
+								   SemanticProperties.Description="{l:Localize Amount}"
+								   inputs:NumberInput.IsNumber="True" />
 							<Label Grid.Column="1"
 								   VerticalOptions="Center"
 								   FontFamily="HaasGroteskRegular"
 								   FontSize="{StaticResource FontSizeLg}"
 								   Text="{Binding Currency}"
 								   TextColor="{DynamicResource ContentSecondaryWL}" />
+							<kit:HeaderButton Grid.Column="2"
+											  Command="{Binding OpenCalculatorCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonWalletAmountCalculator}"
+											  Icon="{x:Static kit:KitIcons.Calculator}"
+											  SemanticProperties.Description="{l:Localize WalletCalculator}" />
 						</Grid>
 					</Border>
 					<Label Margin="4,0"

@@ -3171,12 +3171,6 @@
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>Вы можете поделиться этим QR-кодом с другим пользователем для обработки позже, когда это потребуется или когда появится подключение.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Просьба</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Отправить</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> и </value>
   </data>

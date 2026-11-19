@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -34,14 +35,16 @@ namespace NeuroAccessMaui.UI.Pages.Main.Calculator
 				this.Property = Args.Property;
 
 				if (this.Entry is not null)
-					this.Value = this.Entry.EntryData;
+					this.Value = ToCalculator(this.Entry.EntryData);
 				else if (this.ViewModel is not null && this.Property is not null)
 					this.Value = this.ViewModel.GetValue(this.Property)?.ToString() ?? string.Empty;
 				else
 					this.Value = string.Empty;
 			}
 
-			this.DecimalSeparator = NumberFormatInfo.CurrentInfo.NumberDecimalSeparator;
+			// Waher Script reads only a point as decimal separator, so the calculator uses a point inside, and converts at
+			// its edges: from and to the entry here, and in the view model's GetValue and SetValue.
+			this.DecimalSeparator = ".";
 			this.DisplayMain = true;
 			this.DisplayFunctions = false;
 			this.DisplayHyperbolic = false;
@@ -77,7 +80,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Calculator
 					this.HasValue = !string.IsNullOrEmpty(this.Value);
 
 					if (this.Entry is not null)
-						this.Entry.EntryData = this.Value ?? string.Empty;
+						this.Entry.EntryData = FromCalculator(this.Value);
 
 					if (this.ViewModel is not null && this.Property is not null)
 						this.ViewModel.SetValue(this.Property, this.Value);
@@ -310,7 +313,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.Calculator
 						break;
 
 					case ".":
-						Key = NumberFormatInfo.CurrentInfo.NumberDecimalSeparator;
 						this.Value += Key;
 						this.Entering = true;
 						break;
@@ -786,5 +788,34 @@ namespace NeuroAccessMaui.UI.Pages.Main.Calculator
 		}
 
 		#endregion
+
+		/// <summary>
+		/// Turns a number written in the app's culture into the calculator's form: digits, a point and a sign.
+		/// </summary>
+		/// <param name="Text">The number, as the user wrote it.</param>
+		/// <returns>The number for the calculator, or an empty string when the text isn't a number.</returns>
+		private static string ToCalculator(string? Text)
+		{
+			NumberReading Reading = StrictNumber.Read(Text, LocalizationManager.Current.CurrentCulture, true);
+
+			return Reading.IsNumber ? Reading.Value.ToString(CultureInfo.InvariantCulture) : string.Empty;
+		}
+
+		/// <summary>
+		/// Turns the calculator's value, written with a point, into a number written in the app's culture. A value that
+		/// isn't a number is passed on as it is.
+		/// </summary>
+		/// <param name="Value">The calculator's value.</param>
+		/// <returns>The number in the app's culture.</returns>
+		private static string FromCalculator(string? Value)
+		{
+			if (decimal.TryParse(Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture,
+				out decimal Number))
+			{
+				return Number.ToString("0.############################", LocalizationManager.Current.CurrentCulture);
+			}
+
+			return Value ?? string.Empty;
+		}
 	}
 }

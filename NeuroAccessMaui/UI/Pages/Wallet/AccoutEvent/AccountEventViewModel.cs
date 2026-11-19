@@ -5,6 +5,7 @@ using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
@@ -78,7 +79,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AccountEvent
 		{
 			get
 			{
-				string Amount = WalletEntryDisplay.SignedAmountOf(this.State, this.accountEvent?.Change ?? 0, CultureInfo.CurrentCulture);
+				string Amount = WalletEntryDisplay.SignedAmountOf(this.State, this.accountEvent?.Change ?? 0, LocalizationManager.Current.CurrentCulture);
 				string? Currency = this.accountEvent?.Currency;
 
 				return string.IsNullOrEmpty(Currency) ? Amount : Amount + " " + Currency;
@@ -101,7 +102,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AccountEvent
 		/// When the payment was made, with the time of day.
 		/// </summary>
 		public string WhenText => this.accountEvent is null ? string.Empty : WalletDateText.WithTime(
-			WalletDateText.ToLocal(this.accountEvent.Timestamp), DateTime.Now, CultureInfo.CurrentCulture,
+			WalletDateText.ToLocal(this.accountEvent.Timestamp), DateTime.Now, LocalizationManager.Current.CurrentCulture,
 			ServiceRef.Localizer[nameof(AppResources.Today)].Value, ServiceRef.Localizer[nameof(AppResources.Yesterday)].Value);
 
 		/// <summary>
@@ -118,7 +119,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AccountEvent
 		/// The balance after the payment, with its currency.
 		/// </summary>
 		public string BalanceAfterText => AmountFormat.FormatWithCurrency(this.accountEvent?.Balance ?? 0, this.accountEvent?.Currency,
-			CultureInfo.CurrentCulture);
+			LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// If money was reserved after the payment.
@@ -129,7 +130,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AccountEvent
 		/// The amount reserved after the payment, with its currency.
 		/// </summary>
 		public string ReservedText => AmountFormat.FormatWithCurrency(this.accountEvent?.Reserved ?? 0, this.accountEvent?.Currency,
-			CultureInfo.CurrentCulture);
+			LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// The transaction number.

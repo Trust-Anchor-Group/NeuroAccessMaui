@@ -6,6 +6,7 @@ using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contracts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
@@ -259,21 +260,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			: string.Empty;
 
 		/// <summary>
-		/// If the parameter is avlid
+		/// If the parameter is valid. It is not while the text in its field has a problem, see <see cref="InputProblem"/>,
+		/// whatever the contract's validation found.
 		/// </summary>
 		public bool IsValid
 		{
-			get => this.isValid;
+			get => this.isValid && this.InputProblem is null;
 			set => this.SetProperty(ref this.isValid, value);
 		}
 		private bool isValid = true;
 
 		/// <summary>
-		/// Validation error text
+		/// Validation error text. A problem with the text in the field is shown first, see <see cref="InputProblem"/>.
 		/// </summary>
 		public string ValidationText
 		{
-			get => this.validationText;
+			get => this.InputProblem ?? this.validationText;
 			set
 			{
 				this.SetProperty(ref this.validationText, value);
@@ -281,6 +283,25 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			}
 		}
 		private string validationText = string.Empty;
+
+		/// <summary>
+		/// What is wrong with the text the user typed in the parameter's field, such as a number that doesn't read as one, or
+		/// null when nothing is. The parameter then holds no value and is invalid, so the contract can't go on with it.
+		/// </summary>
+		protected virtual string? InputProblem => null;
+
+		/// <summary>
+		/// Tells the field, and the contract page that validates the parameters, that the problem with the field's text
+		/// changed. The page validates again when the value changes, so that is announced too, also when the value stayed
+		/// empty.
+		/// </summary>
+		protected void NotifyInputProblemChanged()
+		{
+			this.OnPropertyChanged(nameof(this.IsValid));
+			this.OnPropertyChanged(nameof(this.ValidationText));
+			this.OnPropertyChanged(nameof(this.CanShowError));
+			this.OnPropertyChanged(nameof(this.Value));
+		}
 
 		private object? value;
 
@@ -299,6 +320,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 					else if (value is string Text && this.Parameter is
 						DateParameter or DateTimeParameter or TimeParameter or DurationParameter or GeoParameter)
 						this.Parameter.StringValue = Text;
+					else if (this.Parameter is StringParameter && value is IFormattable Formattable)
+						this.Parameter.SetValue(Formattable.ToString(null, CultureInfo.InvariantCulture));
 					else
 						this.Parameter.SetValue(value);
 
@@ -668,6 +691,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		public ObservableNumericalParameter(NumericalParameter Parameter) : base(Parameter)
 		{
 			this.InitializeValue(Parameter.ObjectValue is decimal DecimalValue ? DecimalValue : null);
+			this.entryText = NumberField.Write(this.DecimalValue, LocalizationManager.Current.CurrentCulture);
 		}
 
 		/// <summary>
@@ -677,6 +701,91 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		{
 			get => this.Value as decimal?;
 			set => this.Value = value;
+		}
+
+		/// <summary>
+		/// The number as the user writes it in the field, in the app's culture.
+		/// </summary>
+		/// <remarks>
+		/// The text is read strictly, see <see cref="StrictNumber"/>, and what it reads as is the value: text that doesn't
+		/// read as a number clears the value and makes the parameter invalid, with the reason shown on the field, rather
+		/// than keeping the last number that did. A value set in another way, such as from a link, is written here.
+		/// </remarks>
+		public string EntryText
+		{
+			get => this.entryText;
+			set
+			{
+				string Text = value ?? string.Empty;
+				if (Text == this.entryText)
+					return;
+
+				this.entryText = Text;
+				this.OnPropertyChanged(nameof(this.EntryText));
+				this.ReadEntryText();
+			}
+		}
+		private string entryText = string.Empty;
+
+		/// <summary>
+		/// What is wrong with the text in the field, or null.
+		/// </summary>
+		private string? entryProblem;
+
+		/// <summary>
+		/// If the value is being set from the field's text, so the text isn't written again from the value.
+		/// </summary>
+		private bool readingEntryText;
+
+		/// <inheritdoc/>
+		protected override string? InputProblem => this.entryProblem;
+
+		/// <summary>
+		/// Reads the field's text, sets the value it reads as, and says what is wrong with it.
+		/// </summary>
+		private void ReadEntryText()
+		{
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+			NumberReading Reading = NumberField.Read(this.entryText, Culture);
+			string? Problem = NumberField.IsRefused(Reading) ? RefusedText(Reading.Status, Culture) : null;
+
+			// The problem is set first, so the validation the new value starts sees it. The field's text isn't written again
+			// from the value meanwhile.
+			bool ProblemChanged = Problem != this.entryProblem;
+			this.entryProblem = Problem;
+			this.readingEntryText = true;
+			try
+			{
+				this.Value = NumberField.ValueOf(Reading);
+
+				if (ProblemChanged)
+					this.NotifyInputProblemChanged();
+			}
+			finally
+			{
+				this.readingEntryText = false;
+			}
+		}
+
+		/// <summary>
+		/// Says why the text in the field isn't a number, with a number written as the app's culture writes it.
+		/// </summary>
+		/// <param name="Status">What the text was read as.</param>
+		/// <param name="Culture">The app's culture.</param>
+		/// <returns>The text.</returns>
+		private static string RefusedText(NumberReadingStatus Status, CultureInfo Culture)
+		{
+			string Example = 1250.50m.ToString("N2", Culture);
+			string Separator = Culture.NumberFormat.NumberDecimalSeparator;
+			string Key = Status switch
+			{
+				NumberReadingStatus.WrongSeparator when Separator == "," => nameof(AppResources.NumberUseComma),
+				NumberReadingStatus.WrongSeparator when Separator == "." => nameof(AppResources.NumberUsePoint),
+				NumberReadingStatus.Invalid => nameof(AppResources.NumberInvalid),
+				_ => nameof(AppResources.NumberBadFormat)
+			};
+
+			return ServiceRef.Localizer[Key, Example].Value;
 		}
 
 		/// <summary>
@@ -745,6 +854,30 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				this.OnPropertyChanged(nameof(this.DecimalValue));
 				this.OnPropertyChanged(nameof(this.DecimalText));
 				this.OnPropertyChanged(nameof(this.DecimalTextWithUnit));
+
+				if (!this.readingEntryText)
+					this.WriteEntryText();
+			}
+		}
+
+		/// <summary>
+		/// Writes a value that was set in another way than from the field into the field, which then has no problem.
+		/// </summary>
+		private void WriteEntryText()
+		{
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+
+			// The text is kept when it already reads as the value, so typing isn't disturbed.
+			if (this.entryProblem is null && NumberField.ValueOf(NumberField.Read(this.entryText, Culture)) == this.DecimalValue)
+				return;
+
+			this.entryText = NumberField.Write(this.DecimalValue, Culture);
+			this.OnPropertyChanged(nameof(this.EntryText));
+
+			if (this.entryProblem is not null)
+			{
+				this.entryProblem = null;
+				this.NotifyInputProblemChanged();
 			}
 		}
 	}

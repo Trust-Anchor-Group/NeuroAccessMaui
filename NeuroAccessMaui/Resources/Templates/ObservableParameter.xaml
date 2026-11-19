@@ -148,8 +148,9 @@
 										  IsEncrypted="{Binding IsEncrypted}"
 										  IsTransient="{Binding IsTransient}" />
 				<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
-										 EntryData="{Binding DecimalValue, Converter={StaticResource StringToDecimalConverter}}"
+										 EntryData="{Binding EntryText}"
 										 Keyboard="Numeric"
+										 IsNumber="True"
 										 Placeholder="{Binding Placeholder}"
 										 VerticalOptions="Center"
 										 IsValid="{Binding IsValid}"

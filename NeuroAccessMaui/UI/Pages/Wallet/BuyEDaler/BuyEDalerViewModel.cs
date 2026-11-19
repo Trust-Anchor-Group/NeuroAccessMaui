@@ -6,7 +6,10 @@ using EDaler;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.Wallet;
+using NeuroAccessMaui.UI.Pages.Main.Calculator;
 using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
 
@@ -117,17 +120,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 		/// <summary>
 		/// A zero amount, written as amounts are, shown in the empty amount field.
 		/// </summary>
-		public string AmountPlaceholder => AmountFormat.Format(0, CultureInfo.CurrentCulture);
+		public string AmountPlaceholder => AmountFormat.Format(0, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// The amount, and what it is like.
 		/// </summary>
-		public AmountCheck AmountCheck => AmountEntry.Check(this.AmountText, null, this.maxDecimals);
+		public AmountCheck AmountCheck => AmountEntry.Check(this.AmountText, LocalizationManager.Current.CurrentCulture, null, this.maxDecimals);
 
 		/// <summary>
 		/// What is wrong with the amount, or null.
 		/// </summary>
-		public string? AmountProblemText => WalletTexts.AmountProblem(this.AmountCheck.Status, this.maxDecimals);
+		public string? AmountProblemText => WalletTexts.AmountProblem(this.AmountCheck.Status, this.maxDecimals, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// If something is wrong with the amount.
@@ -217,7 +220,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 
 			try
 			{
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOnline, true))
+				// The prompt shows the amount and the service, so the user sees what they confirm.
+				string Details = ServiceRef.Localizer[nameof(AppResources.WalletConfirmAdd),
+					AmountFormat.FormatWithCurrency(Check.Amount, this.Currency, LocalizationManager.Current.CurrentCulture), this.ServiceName].Value;
+
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOnline, true, Details))
 					return;
 
 				this.Step = TransferStep.Waiting;
@@ -240,7 +247,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					this.DoneText = ServiceRef.Localizer[nameof(AppResources.WalletMoneyAdded),
-						AmountFormat.FormatWithCurrency(Added ?? Check.Amount, this.Currency, CultureInfo.CurrentCulture)].Value;
+						AmountFormat.FormatWithCurrency(Added ?? Check.Amount, this.Currency, LocalizationManager.Current.CurrentCulture)].Value;
 					this.Step = TransferStep.Done;
 				});
 			}
@@ -248,7 +255,25 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 			{
 				// The payment service's own reason, such as a cancelled payment.
 				ServiceRef.LogService.LogException(Ex);
-				await this.ShowFailedAsync(WalletTexts.Problem(WalletTexts.ProblemOf(Ex)));
+				await this.ShowFailedAsync(FailureText(Ex));
+			}
+		}
+
+		/// <summary>
+		/// Opens the calculator, to work out the amount.
+		/// </summary>
+		[RelayCommand]
+		private async Task OpenCalculatorAsync()
+		{
+			try
+			{
+				CalculatorNavigationArgs Args = new(this, nameof(this.AmountText));
+				await ServiceRef.NavigationService.GoToAsync(nameof(CalculatorPage), Args, BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
 			}
 		}
 
@@ -306,6 +331,49 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 		#endregion
 
 		/// <summary>
+		/// Gives the calculator the amount in the form it reads, and other properties as they are.
+		/// </summary>
+		/// <param name="PropertyName">Name of property.</param>
+		/// <returns>Property value.</returns>
+		public override object? GetValue(string PropertyName)
+		{
+			if (PropertyName == nameof(this.AmountText))
+				return AmountEntry.ForCalculator(this.AmountText, LocalizationManager.Current.CurrentCulture);
+
+			return base.GetValue(PropertyName);
+		}
+
+		/// <summary>
+		/// Puts the calculator's result in the amount field, written in the phone's language, and sets other properties as
+		/// they are.
+		/// </summary>
+		/// <param name="PropertyName">Name of property.</param>
+		/// <param name="Value">The value.</param>
+		public override void SetValue(string PropertyName, object? Value)
+		{
+			if (PropertyName == nameof(this.AmountText))
+				this.AmountText = AmountEntry.FromCalculator(Value?.ToString(), LocalizationManager.Current.CurrentCulture);
+			else
+				base.SetValue(PropertyName, Value);
+		}
+
+		/// <summary>
+		/// Says why the payment didn't go through: in plain words when the reason is known, else in the payment service's own
+		/// words.
+		/// </summary>
+		/// <param name="Ex">The error.</param>
+		/// <returns>The text, or null when there is no reason to show.</returns>
+		private static string? FailureText(Exception Ex)
+		{
+			string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, PaymentContext.Service));
+			if (Reason is not null)
+				return Reason;
+
+			string? ServerText = WalletTexts.ServerTextOf(Ex);
+			return ServerText is null ? null : ServiceRef.Localizer[nameof(AppResources.WalletAddMoneyFailedBecause), ServerText].Value;
+		}
+
+		/// <summary>
 		/// Shows why the server turned down the request. A reason about the user's ID or account is shown on the page, with a
 		/// way to get an ID when that helps. Other reasons are shown as the payment that didn't go through, and an unknown
 		/// reason is also shown as an error message.
@@ -315,9 +383,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 		{
 			ServiceRef.LogService.LogException(Ex);
 
-			PaymentProblem Problem = WalletTexts.ProblemOf(Ex);
+			PaymentProblem Problem = WalletTexts.ProblemOf(Ex, PaymentContext.Service);
 
-			if (Problem is PaymentProblem.NoApprovedId or PaymentProblem.IdLacksCountry or PaymentProblem.AccountDisabled)
+			if (PaymentProblems.IsAccessProblem(Problem))
 			{
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -328,7 +396,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 				return;
 			}
 
-			string? Reason = WalletTexts.Problem(Problem);
+			string? Reason = FailureText(Ex);
 			await this.ShowFailedAsync(Reason);
 
 			if (Reason is null)

@@ -3171,12 +3171,6 @@
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>Du kan dele denne QR-koden med en annen bruker for behandling senere, enten når det er nødvendig eller når tilkobling eksisterer.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Anmodning</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Sende</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> og </value>
   </data>

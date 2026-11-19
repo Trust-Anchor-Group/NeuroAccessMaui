@@ -1,16 +1,17 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel;
+using System.Globalization;
+using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Chat;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Main.Calculator;
-using System.ComponentModel;
-using System.Globalization;
-using System.Text;
-using Waher.Content;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 {
@@ -20,6 +21,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 	public partial class RequestPaymentViewModel : QrXmppViewModel
 	{
 		private readonly RequestPaymentPage page;
+		private readonly int maxDecimals;
 
 		/// <summary>
 		/// The view model to bind to for requesting a payment.
@@ -33,13 +35,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 
 			this.Currency = Args?.Balance?.Currency;
 
+			// An amount may have as many decimals as the balance has, and at least two.
+			this.maxDecimals = AmountEntry.DecimalsFor(Args?.Balance?.Amount ?? 0, Args?.Balance?.Reserved ?? 0);
+
 			this.Amount = 0;
 			this.AmountText = string.Empty;
 			this.AmountOk = false;
 
-			this.AmountExtra = 0;
+			// The extra amount may be left out, so an empty one is fine.
+			this.AmountExtra = null;
 			this.AmountExtraText = string.Empty;
-			this.AmountExtraOk = false;
+			this.AmountExtraOk = true;
 
 			this.RemoveQrCode();
 		}
@@ -56,6 +62,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 		/// If <see cref="Amount"/> is OK.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(GenerateQrCodeCommand))]
 		private bool amountOk;
 
 		/// <summary>
@@ -64,35 +71,119 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 		[ObservableProperty]
 		private string? amountText;
 
-		protected override void OnPropertyChanged(PropertyChangedEventArgs e)
-		{
-			base.OnPropertyChanged(e);
+		/// <summary>
+		/// What is wrong with the amount the user typed, or null.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasAmountProblem))]
+		private string? amountProblemText;
 
-			switch (e.PropertyName)
+		/// <summary>
+		/// What is wrong with the extra amount the user typed, or null.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasAmountExtraProblem))]
+		private string? amountExtraProblemText;
+
+		/// <summary>
+		/// If something is wrong with the amount the user typed.
+		/// </summary>
+		public bool HasAmountProblem => this.AmountProblemText is not null;
+
+		/// <summary>
+		/// If something is wrong with the extra amount the user typed.
+		/// </summary>
+		public bool HasAmountExtraProblem => this.AmountExtraProblemText is not null;
+
+		/// <summary>
+		/// Reads the amounts strictly in the phone's language as the user types them, and says what is wrong with them.
+		/// </summary>
+		/// <param name="Args">Which property changed.</param>
+		protected override void OnPropertyChanged(PropertyChangedEventArgs Args)
+		{
+			base.OnPropertyChanged(Args);
+
+			switch (Args.PropertyName)
 			{
+				case nameof(this.Message):
+				case nameof(this.EncryptMessage):
+					// A code made earlier asks for what the fields said then, so it goes when they change.
+					this.RemoveQrCode();
+					break;
+
 				case nameof(this.AmountText):
-					if (CommonTypes.TryParse(this.AmountText, out decimal d) && d > 0)
+					this.RemoveQrCode();
+					AmountCheck Check = AmountEntry.Check(this.AmountText, LocalizationManager.Current.CurrentCulture, null, this.maxDecimals);
+
+					if (Check.IsValid)
 					{
-						this.Amount = d;
+						this.Amount = Check.Amount;
 						this.AmountOk = true;
 					}
 					else
 						this.AmountOk = false;
+
+					this.AmountProblemText = WalletTexts.AmountProblem(Check.Status, this.maxDecimals, LocalizationManager.Current.CurrentCulture);
 					break;
 
 				case nameof(this.AmountExtraText):
-					if (string.IsNullOrEmpty(this.AmountExtraText))
+					this.RemoveQrCode();
+
+					// The extra amount may be left out, or be zero.
+					AmountCheck ExtraCheck = AmountEntry.Check(this.AmountExtraText, LocalizationManager.Current.CurrentCulture, null, this.maxDecimals);
+					bool ExtraIsZero = ExtraCheck.Status == AmountStatus.NotPositive && ExtraCheck.Amount == 0;
+
+					if (ExtraCheck.Status == AmountStatus.Empty)
 					{
 						this.AmountExtra = null;
 						this.AmountExtraOk = true;
 					}
-					else if (CommonTypes.TryParse(this.AmountExtraText, out d) && d >= 0)
+					else if (ExtraCheck.IsValid || ExtraIsZero)
 					{
-						this.AmountExtra = d;
+						this.AmountExtra = ExtraCheck.Amount;
 						this.AmountExtraOk = true;
 					}
 					else
 						this.AmountExtraOk = false;
+
+					this.AmountExtraProblemText = ExtraIsZero ? null :
+						WalletTexts.AmountProblem(ExtraCheck.Status, this.maxDecimals, LocalizationManager.Current.CurrentCulture);
+					break;
+			}
+		}
+
+		/// <summary>
+		/// Gives the calculator an amount field's amount in the form it reads, and other properties as they are.
+		/// </summary>
+		/// <param name="PropertyName">Name of property.</param>
+		/// <returns>Property value.</returns>
+		public override object? GetValue(string PropertyName)
+		{
+			return PropertyName switch
+			{
+				nameof(this.AmountText) => AmountEntry.ForCalculator(this.AmountText, LocalizationManager.Current.CurrentCulture),
+				nameof(this.AmountExtraText) => AmountEntry.ForCalculator(this.AmountExtraText, LocalizationManager.Current.CurrentCulture),
+				_ => base.GetValue(PropertyName)
+			};
+		}
+
+		/// <summary>
+		/// Puts the calculator's result in an amount field, written in the phone's language, and sets other properties as
+		/// they are.
+		/// </summary>
+		/// <param name="PropertyName">Name of property.</param>
+		/// <param name="Value">The value.</param>
+		public override void SetValue(string PropertyName, object? Value)
+		{
+			switch (PropertyName)
+			{
+				case nameof(this.AmountText):
+				case nameof(this.AmountExtraText):
+					base.SetValue(PropertyName, AmountEntry.FromCalculator(Value?.ToString(), LocalizationManager.Current.CurrentCulture));
+					break;
+
+				default:
+					base.SetValue(PropertyName, Value);
 					break;
 			}
 		}
@@ -107,6 +198,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 		/// If <see cref="AmountExtra"/> is OK.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(GenerateQrCodeCommand))]
 		private bool amountExtraOk;
 
 		/// <summary>
@@ -138,9 +230,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 		#endregion
 
 		/// <summary>
+		/// If the code can be made: only when both amounts in the fields are valid, so the code never asks for an amount
+		/// that differs from what the fields show.
+		/// </summary>
+		private bool CanGenerateQrCode => this.AmountOk && this.AmountExtraOk;
+
+		/// <summary>
 		/// The command to bind to for generating a QR code
 		/// </summary>
-		[RelayCommand]
+		[RelayCommand(CanExecute = nameof(CanGenerateQrCode))]
 		private Task GenerateQrCode()
 		{
 			string Uri;
@@ -235,7 +333,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 				if (string.IsNullOrEmpty(Message))
 					Message = ServiceRef.Localizer[nameof(AppResources.RequestPaymentMessage)];
 
-				ServiceRef.PlatformSpecific.ShareImage(this.QrCodeBin, string.Format(CultureInfo.CurrentCulture, Message, this.Amount, this.Currency),
+				ServiceRef.PlatformSpecific.ShareImage(this.QrCodeBin, string.Format(LocalizationManager.Current.CurrentCulture, Message, this.Amount, this.Currency),
 					ServiceRef.Localizer[nameof(AppResources.Share)], "RequestPayment.png");
 			}
 			catch (Exception ex)

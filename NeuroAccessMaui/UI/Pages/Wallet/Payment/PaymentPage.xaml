@@ -9,6 +9,7 @@
 							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
 							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet">
 	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
@@ -40,7 +41,8 @@
 													 Style="{DynamicResource RegularCompositeEntry}"
 													 LabelText="{l:Localize Amount}"
 													 Margin="0,8,0,0"
-													 Keyboard="Numeric">
+													 Keyboard="Numeric"
+													 IsNumber="True">
 								<controls:CompositeEntry.RightView>
 									<Label Text="{Binding Currency}" VerticalOptions="Center"/>
 								</controls:CompositeEntry.RightView>
@@ -50,13 +52,23 @@
 												  Style="{DynamicResource ImageOnlyButton}"
 												  VerticalOptions="End"/>
 						</Grid>
+						<Label Margin="4,4,4,0"
+						       IsVisible="{Binding HasAmountProblem}"
+						       AutomationId="{x:Static automation:AutomationIds.LabelWalletPayAmountproblem}"
+						       FontFamily="HaasGroteskMedium"
+						       FontSize="{StaticResource FontSizeSm}"
+						       LineBreakMode="WordWrap"
+						       Text="{Binding AmountProblemText}"
+						       TextColor="{DynamicResource TnPDangerContentWL}"
+						       SemanticProperties.Description="{Binding AmountProblemText}" />
 
 						<Grid ColumnDefinitions="*,auto" RowDefinitions="auto" Padding="0" Margin="0,8,0,0" IsVisible="{Binding Path=AmountPreset}">
 							<controls:CompositeEntry EntryData="{Binding Path=AmountExtraText}"
 													 BackgroundColor="{Binding Path=AmountExtraOk, Converter={converters:ControlBgColor}}"
 													 Style="{DynamicResource RegularCompositeEntry}"
 													 LabelText="{l:Localize AmountExtra}"
-													 Keyboard="Numeric">
+													 Keyboard="Numeric"
+													 IsNumber="True">
 								<controls:CompositeEntry.RightView>
 									<Label Text="{Binding Currency}" VerticalOptions="Center"/>
 								</controls:CompositeEntry.RightView>
@@ -67,6 +79,15 @@
 												  Style="{DynamicResource ImageOnlyButton}"
 												  VerticalOptions="End"/>
 						</Grid>
+						<Label Margin="4,4,4,0"
+						       IsVisible="{Binding HasAmountExtraProblem}"
+						       AutomationId="{x:Static automation:AutomationIds.LabelWalletPayExtraproblem}"
+						       FontFamily="HaasGroteskMedium"
+						       FontSize="{StaticResource FontSizeSm}"
+						       LineBreakMode="WordWrap"
+						       Text="{Binding AmountExtraProblemText}"
+						       TextColor="{DynamicResource TnPDangerContentWL}"
+						       SemanticProperties.Description="{Binding AmountExtraProblemText}" />
 						
 						<controls:CompositeEntry EntryData="{Binding Path=Message}"
 												 LabelText="{l:Localize Message}"

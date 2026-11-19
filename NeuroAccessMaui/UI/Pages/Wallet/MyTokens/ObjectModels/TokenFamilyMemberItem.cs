@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
 
@@ -70,7 +71,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens.ObjectModels
 				_ => DateTime.SpecifyKind(Created, DateTimeKind.Utc).ToLocalTime()
 			};
 
-			return Local.ToString("d", CultureInfo.CurrentCulture);
+			return Local.ToString("d", LocalizationManager.Current.CurrentCulture);
 		}
 	}
 }

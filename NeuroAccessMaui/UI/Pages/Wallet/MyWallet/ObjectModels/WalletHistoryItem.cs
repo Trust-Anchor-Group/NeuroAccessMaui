@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
@@ -113,7 +114,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 				: ServiceRef.Localizer[nameof(AppResources.WalletPaymentWaiting)].Value;
 
 			return new WalletHistoryItem("p" + Payment.Id.ToString(), State, Payment.FriendlyName, Subtitle,
-				WalletEntryDisplay.SignedAmountOf(State, Payment.Amount, CultureInfo.CurrentCulture), Payment, null);
+				WalletEntryDisplay.SignedAmountOf(State, Payment.Amount, LocalizationManager.Current.CurrentCulture), Payment, null);
 		}
 
 		/// <summary>
@@ -125,11 +126,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		public static WalletHistoryItem FromEvent(AccountEventItem Event, DateTime Now)
 		{
 			WalletEntryState State = WalletEntryDisplay.ForAccountEvent(Event.Change);
-			string When = WalletDateText.Short(WalletDateText.ToLocal(Event.Timestamp), Now, CultureInfo.CurrentCulture,
+			string When = WalletDateText.Short(WalletDateText.ToLocal(Event.Timestamp), Now, LocalizationManager.Current.CurrentCulture,
 				ServiceRef.Localizer[nameof(AppResources.Yesterday)].Value);
 
 			return new WalletHistoryItem("e" + Event.TransactionId.ToString(), State, Event.FriendlyName, When,
-				WalletEntryDisplay.SignedAmountOf(State, Event.Change, CultureInfo.CurrentCulture), null, Event);
+				WalletEntryDisplay.SignedAmountOf(State, Event.Change, LocalizationManager.Current.CurrentCulture), null, Event);
 		}
 	}
 }

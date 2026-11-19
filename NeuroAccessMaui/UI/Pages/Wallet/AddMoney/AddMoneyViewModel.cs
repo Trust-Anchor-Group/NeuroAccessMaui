@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using EDaler;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.Wallet;
 using NeuroAccessMaui.UI.Pages.Contracts;
@@ -84,7 +85,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 		/// The wallet's balance, with its currency, or an empty string before it is known.
 		/// </summary>
 		public string BalanceText => this.balance is null ? string.Empty :
-			AmountFormat.FormatWithCurrency(this.balance.Amount, this.balance.Currency, CultureInfo.CurrentCulture);
+			AmountFormat.FormatWithCurrency(this.balance.Amount, this.balance.Currency, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// If the balance is known.
@@ -194,7 +195,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 			{
 				ServiceRef.LogService.LogException(Ex);
 
-				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex));
+				// The reason in plain words when it is known, else in the server's own words.
+				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, PaymentContext.Service)) ?? WalletTexts.ServerTextOf(Ex);
 				if (Reason is null)
 					await ServiceRef.UiService.DisplayException(Ex);
 				else
@@ -293,8 +295,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 
 				// The user's ID or account is shown as its own state, and an unknown reason as an error message. A timeout
 				// while offline shows as offline.
-				PaymentProblem Problem = WalletTexts.ProblemOf(Ex);
-				bool IsAccessProblem = Problem is PaymentProblem.NoApprovedId or PaymentProblem.IdLacksCountry or PaymentProblem.AccountDisabled;
+				PaymentProblem Problem = WalletTexts.ProblemOf(Ex, PaymentContext.Service);
+				bool IsAccessProblem = PaymentProblems.IsAccessProblem(Problem);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{

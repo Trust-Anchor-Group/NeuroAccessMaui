@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Controls;
 using NeuroFeatures.NoteCommands;
@@ -130,7 +131,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (string.IsNullOrEmpty(Trimmed))
 				return string.Empty;
 
-			return StringInfo.GetNextTextElement(Trimmed, 0).ToUpper(CultureInfo.CurrentCulture);
+			return StringInfo.GetNextTextElement(Trimmed, 0).ToUpper(LocalizationManager.Current.CurrentCulture);
 		}
 
 		/// <summary>

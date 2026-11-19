@@ -9,6 +9,7 @@
 							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
 							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.RequestPayment">
 	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
@@ -35,13 +36,23 @@
 														 Placeholder="{Binding Path=Currency}"
 														 Style="{DynamicResource ThickCompositeEntry}"
 														 BorderStroke="Transparent"
-														 Keyboard="Numeric"/>
+														 Keyboard="Numeric"
+														 IsNumber="True"/>
 							</Border>
 							<controls:ImageButton Grid.Column="1" Grid.Row="0" PathData="{x:Static ui:Geometries.CalculatorPath}"
 												  Command="{Binding OpenCalculatorCommand}" CommandParameter="AmountText"
 												  Style="{DynamicResource ImageOnlyButton}"
 												  VerticalOptions="Center"/>
 						</Grid>
+						<Label Margin="4,4,4,0"
+						       IsVisible="{Binding HasAmountProblem}"
+						       AutomationId="{x:Static automation:AutomationIds.LabelWalletRequestAmountproblem}"
+						       FontFamily="HaasGroteskMedium"
+						       FontSize="{StaticResource FontSizeSm}"
+						       LineBreakMode="WordWrap"
+						       Text="{Binding AmountProblemText}"
+						       TextColor="{DynamicResource TnPDangerContentWL}"
+						       SemanticProperties.Description="{Binding AmountProblemText}" />
 
 						<!-- AMOUNT EXTRA -->
 						<Label Text="{l:Localize AmountExtra}" Style="{DynamicResource Brand2BodySHeadSHeadL}" Margin="0,16,0,0"/>
@@ -52,13 +63,23 @@
 														 Placeholder="{Binding Path=Currency}"
 														 Style="{DynamicResource ThickCompositeEntry}"
 														 BorderStroke="Transparent"
-														 Keyboard="Numeric"/>
+														 Keyboard="Numeric"
+														 IsNumber="True"/>
 							</Border>
 							<controls:ImageButton Grid.Column="1" Grid.Row="0" PathData="{x:Static ui:Geometries.CalculatorPath}"
 												  Command="{Binding OpenCalculatorCommand}" CommandParameter="AmountExtraText"
 												  Style="{DynamicResource ImageOnlyButton}"
 												  VerticalOptions="Center"/>
 						</Grid>
+						<Label Margin="4,4,4,0"
+						       IsVisible="{Binding HasAmountExtraProblem}"
+						       AutomationId="{x:Static automation:AutomationIds.LabelWalletRequestExtraproblem}"
+						       FontFamily="HaasGroteskMedium"
+						       FontSize="{StaticResource FontSizeSm}"
+						       LineBreakMode="WordWrap"
+						       Text="{Binding AmountExtraProblemText}"
+						       TextColor="{DynamicResource TnPDangerContentWL}"
+						       SemanticProperties.Description="{Binding AmountExtraProblemText}" />
 
 						<!-- MESSAGE -->
 						<Label Text="{l:Localize Message}" Style="{DynamicResource Brand2BodySHeadSHeadL}" Margin="0,16,0,0" IsVisible="{Binding IsMerchant}"/>
@@ -75,8 +96,7 @@
 							<Label Grid.Column="1" Grid.Row="0" Text="{l:Localize EncryptMessage}" VerticalOptions="Center" Margin="{DynamicResource SmallLeftMargins}"/>
 						</Grid>
 						<controls:TextButton LabelData="{l:Localize GenerateQrCode}" Command="{Binding GenerateQrCodeCommand}"
-													 Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"
-													 IsEnabled="{Binding AmountOk}"/>
+													 Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
 
 						<Image x:Name="QrCode" BackgroundColor="{DynamicResource SurfaceBackgroundWL}" Source="{Binding Path=QrCode}" 
 									   IsVisible="{Binding Path=HasQrCode}" WidthRequest="{Binding Path=QrCodeWidth}" 

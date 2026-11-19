@@ -3171,12 +3171,6 @@
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>Voit jakaa tämän QR-koodin toisen käyttäjän kanssa myöhempää käsittelyä varten joko tarvittaessa tai yhteyden ollessa olemassa.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Pyytää</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Lähettää</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> ja </value>
   </data>

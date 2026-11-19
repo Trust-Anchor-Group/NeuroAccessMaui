@@ -3171,12 +3171,6 @@
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>Ovaj KR kod možete podeliti sa drugim korisnikom za kasniju obradu, bilo kada je to potrebno ili kada postoji povezivanje.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Zahtev</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Poљalji</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> I </value>
   </data>

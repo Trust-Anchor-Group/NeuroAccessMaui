@@ -14,6 +14,7 @@ using Microsoft.Maui.Platform;
 using SkiaSharp.Views.Maui.Controls.Hosting;
 using SkiaSharp.Views.Maui.Controls;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Inputs;
 using NeuroAccessMaui.Services.Xml;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Popups;
@@ -154,6 +155,11 @@ namespace NeuroAccessMaui
 		{
 			// Views marked as buttons get the button role for screen readers, again each time their semantics are set.
 			ViewHandler.ViewMapper.AppendToMapping(nameof(IView.Semantics), (Handler, View) => ButtonRole.Apply(Handler, View));
+
+			// Number fields read their text strictly themselves, so on Android MAUI's numeric filter must not change what is
+			// typed or pasted. The field's own key listener is set again after each mapping that sets the keyboard.
+			foreach (string Property in NumberInput.KeyboardMappings)
+				EntryHandler.Mapper.AppendToMapping(Property, (Handler, View) => NumberInput.Apply(Handler, View));
 
 			    // Layouts (Grid, StackLayout, etc.)
 			LayoutHandler.Mapper.AppendToMapping("GlobalIgnoreSafeArea", (handler, view) =>

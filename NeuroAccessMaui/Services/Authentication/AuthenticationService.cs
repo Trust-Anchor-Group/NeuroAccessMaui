@@ -437,11 +437,14 @@ namespace NeuroAccessMaui.Services.Authentication
 		private async Task<BoundBiometricResult> PromptBiometricsAsync(AuthenticationPurpose Purpose, string? Details, BiometricAccess Access,
 			bool Strong, bool HasPin, CancellationToken Token)
 		{
-			AuthenticationPromptKind Kind = UnlockPolicy.GetPromptKind(Purpose);
-			string Title = Kind == AuthenticationPromptKind.Sign
-				? this.localizer[nameof(AppResources.UnlockBiometricsSignTitle)]
-				: this.localizer[nameof(AppResources.UnlockBiometricsTitle)];
-			string Description = this.GetBiometricsDescription(Kind);
+			PromptWording.Kind Wording = PromptWording.For(Purpose);
+			string Title = Wording switch
+			{
+				PromptWording.Kind.Signature => this.localizer[nameof(AppResources.UnlockBiometricsSignTitle)],
+				PromptWording.Kind.Payment => this.localizer[nameof(AppResources.UnlockBiometricsPayTitle)],
+				_ => this.localizer[nameof(AppResources.UnlockBiometricsTitle)]
+			};
+			string Description = this.GetBiometricsDescription(Wording);
 			string Cancel = HasPin
 				? this.localizer[nameof(AppResources.UnlockUsePinInstead)]
 				: this.localizer[nameof(AppResources.Cancel)];
@@ -517,11 +520,11 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// <summary>
 		/// Gets the text below the title of the phone's fingerprint or face prompt.
 		/// </summary>
-		/// <param name="Kind">The kind of prompt.</param>
+		/// <param name="Wording">How the prompt is worded for its purpose.</param>
 		/// <returns>The text.</returns>
-		private string GetBiometricsDescription(AuthenticationPromptKind Kind)
+		private string GetBiometricsDescription(PromptWording.Kind Wording)
 		{
-			if (Kind == AuthenticationPromptKind.Sign)
+			if (Wording == PromptWording.Kind.Signature)
 				return this.localizer[nameof(AppResources.UnlockSignWarning)];
 
 			// iOS shows only this text, below the name of Touch ID or Face ID, so it must not name a fingerprint or a face.

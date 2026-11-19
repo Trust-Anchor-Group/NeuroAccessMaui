@@ -3171,12 +3171,6 @@
   <data name="ShareOfflinePaymentDescription" xml:space="preserve">
     <value>Puteți partaja acest cod QR cu un alt utilizator pentru procesare ulterioară, fie atunci când este necesar, fie când există conectivitate.</value>
   </data>
-  <data name="RequestCredits" xml:space="preserve">
-    <value>Cerere</value>
-  </data>
-  <data name="SendCredits" xml:space="preserve">
-    <value>Expedia</value>
-  </data>
   <data name="DurationAndSeparator" xml:space="preserve">
     <value> și </value>
   </data>

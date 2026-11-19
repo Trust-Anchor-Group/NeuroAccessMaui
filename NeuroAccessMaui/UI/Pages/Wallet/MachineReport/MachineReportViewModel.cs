@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Markdown;
 using NeuroAccessMaui.UI.MVVM;
@@ -159,7 +160,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport
 				}
 			}
 
-			string Source = ServiceRef.Localizer[nameof(AppResources.ZoomFromServer), DateTime.Now.ToString("t", CultureInfo.CurrentCulture)];
+			string Source = ServiceRef.Localizer[nameof(AppResources.ZoomFromServer), DateTime.Now.ToString("t", LocalizationManager.Current.CurrentCulture)];
 
 			await MainThread.InvokeOnMainThreadAsync(() =>
 			{
