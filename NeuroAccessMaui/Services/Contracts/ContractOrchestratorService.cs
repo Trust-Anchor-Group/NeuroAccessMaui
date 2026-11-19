@@ -168,9 +168,9 @@ namespace NeuroAccessMaui.Services.Contracts
 								break;
 
 							default:
-								byte[] Signature = await ServiceRef.XmppService.Sign(e.ContentToSign, SignWith.LatestApprovedId);
-
-								await ServiceRef.XmppService.SendPetitionSignatureResponse(e.SignatoryIdentityId, e.ContentToSign, Signature,
+								// Declined without signing: the user's key is never used without a fresh PIN or strong check. A
+								// declined response carries no signature.
+								await ServiceRef.XmppService.SendPetitionSignatureResponse(e.SignatoryIdentityId, e.ContentToSign, [],
 									e.PetitionId, e.RequestorFullJid, false);
 
 								return;

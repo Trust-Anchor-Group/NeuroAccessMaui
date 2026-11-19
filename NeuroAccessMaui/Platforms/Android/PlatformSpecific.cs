@@ -465,7 +465,16 @@ namespace NeuroAccessMaui.Services
 		/// <summary>
 		/// If the device supports authenticating the user using fingerprints.
 		/// </summary>
-		public bool SupportsFingerprintAuthentication
+		public bool SupportsFingerprintAuthentication => CanAuthenticate(BiometricManager.Authenticators.BiometricWeak);
+
+		/// <summary>
+		/// If the device can authenticate the user with a strong (class 3) biometric that is set up now. The device PIN, pattern
+		/// or password does not count.
+		/// </summary>
+		public bool SupportsStrongBiometricAuthentication => CanAuthenticate(BiometricManager.Authenticators.BiometricStrong);
+
+		/// <inheritdoc/>
+		public bool HasStrongBiometricHardware
 		{
 			get
 			{
@@ -474,57 +483,9 @@ namespace NeuroAccessMaui.Services
 					if (!OperatingSystem.IsAndroidVersionAtLeast(23))
 						return false;
 
+					int Result = BiometricManager.From(Android.App.Application.Context).CanAuthenticate(BiometricManager.Authenticators.BiometricStrong);
 
-					Context Context = Android.App.Application.Context;
-
-					// For Android 28 and later, check for UseBiometric; for earlier versions, check for UseFingerprint.
-					if (OperatingSystem.IsAndroidVersionAtLeast(28)) // API 28+
-					{
-						if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseBiometric) != Permission.Granted)
-							return false;
-					}
-					else
-					{
-						if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseFingerprint) != Permission.Granted)
-							return false;
-					}
-
-					BiometricManager Manager = BiometricManager.From(Context);
-					int Level = BiometricManager.Authenticators.BiometricWeak;
-
-					return Manager.CanAuthenticate(Level) == BiometricManager.BiometricSuccess;
-
-					// TODO: AndroidX package conflicts arose between Maui & Xamarin.AndroidX.Biometrics package, that the
-					//       Plugin.Fingerprint seems to have resolved. Using this library while Maui fixes the problem, even
-					//       though the library is not used in code.
-
-					// TODO: Consider alternative levels:
-					//
-					//			public interface Authenticators {
-					//			        /**
-					//			         * Any biometric (e.g. fingerprint, iris, or face) on the device that meets or exceeds the
-					//			         * requirements for <strong>Class 3</strong> (formerly <strong>Strong</strong>), as defined
-					//			         * by the Android CDD.
-					//			         */
-					//			        int BIOMETRIC_STRONG = 0x000F;
-					//			
-					//			        /**
-					//			         * Any biometric (e.g. fingerprint, iris, or face) on the device that meets or exceeds the
-					//			         * requirements for <strong>Class 2</strong> (formerly <strong>Weak</strong>), as defined by
-					//			         * the Android CDD.
-					//			         *
-					//			         * <p>Note that this is a superset of {@link #BIOMETRIC_STRONG} and is defined such that
-					//			         * {@code BIOMETRIC_STRONG | BIOMETRIC_WEAK == BIOMETRIC_WEAK}.
-					//			         */
-					//			        int BIOMETRIC_WEAK = 0x00FF;
-					//			
-					//			        /**
-					//			         * The non-biometric credential used to secure the device (i.e. PIN, pattern, or password).
-					//			         * This should typically only be used in combination with a biometric auth type, such as
-					//			         * {@link #BIOMETRIC_WEAK}.
-					//			         */
-					//			        int DEVICE_CREDENTIAL = 1 << 15;
-					//			    }
+					return Result == BiometricManager.BiometricSuccess || Result == BiometricManager.BiometricErrorNoneEnrolled;
 				}
 				catch (Exception)
 				{
@@ -532,6 +493,42 @@ namespace NeuroAccessMaui.Services
 				}
 			}
 		}
+
+		/// <summary>
+		/// If the app may use biometrics, and the device has biometrics of a class set up now.
+		/// </summary>
+		/// <param name="Authenticators">The class, such as <see cref="BiometricManager.Authenticators.BiometricStrong"/>.</param>
+		/// <returns>If the user can be authenticated with that class.</returns>
+		private static bool CanAuthenticate(int Authenticators)
+		{
+			try
+			{
+				if (!OperatingSystem.IsAndroidVersionAtLeast(23))
+					return false;
+
+				Context Context = Android.App.Application.Context;
+
+				// For Android 28 and later, check for UseBiometric; for earlier versions, check for UseFingerprint.
+				if (OperatingSystem.IsAndroidVersionAtLeast(28)) // API 28+
+				{
+					if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseBiometric) != Permission.Granted)
+						return false;
+				}
+				else
+				{
+					if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseFingerprint) != Permission.Granted)
+						return false;
+				}
+
+				BiometricManager Manager = BiometricManager.From(Context);
+				return Manager.CanAuthenticate(Authenticators) == BiometricManager.BiometricSuccess;
+			}
+			catch (Exception)
+			{
+				return false;
+			}
+		}
+
 		/// <summary>
 		/// Gets the biometric method supported by the device.
 		/// Currently on android, you cannot determine if the device will use fingerprint or face recognition.
@@ -579,10 +576,45 @@ namespace NeuroAccessMaui.Services
 		/// <param name="Cancel">Label for Cancel button.</param>
 		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
 		/// <returns>If the user has been successfully authenticated.</returns>
-		public async Task<bool> AuthenticateUserFingerprint(string Title, string? Subtitle, string Description, string Cancel,
+		public Task<bool> AuthenticateUserFingerprint(string Title, string? Subtitle, string Description, string Cancel,
 			CancellationToken? CancellationToken)
 		{
-			if (!this.SupportsFingerprintAuthentication)
+			return AuthenticateUserBiometricAsync(BiometricManager.Authenticators.BiometricWeak, Title, Subtitle, Description, Cancel,
+				CancellationToken);
+		}
+
+		/// <summary>
+		/// Authenticates the user with a strong biometric only, with no fallback to a weaker biometric or to the device PIN,
+		/// pattern or password.
+		/// </summary>
+		/// <param name="Title">Title of authentication dialog.</param>
+		/// <param name="Subtitle">Optional Subtitle.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>If the user was authenticated with a strong biometric.</returns>
+		public Task<bool> AuthenticateUserStrongBiometricAsync(string Title, string? Subtitle, string Description, string Cancel,
+			CancellationToken? CancellationToken)
+		{
+			return AuthenticateUserBiometricAsync(BiometricManager.Authenticators.BiometricStrong, Title, Subtitle, Description, Cancel,
+				CancellationToken);
+		}
+
+		/// <summary>
+		/// Shows the system biometric prompt, allowing only biometrics of one class. The device PIN, pattern or password is never
+		/// offered.
+		/// </summary>
+		/// <param name="Authenticators">The class, such as <see cref="BiometricManager.Authenticators.BiometricStrong"/>.</param>
+		/// <param name="Title">Title of authentication dialog.</param>
+		/// <param name="Subtitle">Optional Subtitle.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>If the user has been successfully authenticated.</returns>
+		private static async Task<bool> AuthenticateUserBiometricAsync(int Authenticators, string Title, string? Subtitle, string Description,
+			string Cancel, CancellationToken? CancellationToken)
+		{
+			if (!CanAuthenticate(Authenticators))
 				return false;
 
 			if (string.IsNullOrWhiteSpace(Title))
@@ -595,7 +627,7 @@ namespace NeuroAccessMaui.Services
 			{
 				BiometricPrompt.PromptInfo.Builder Builder = new();
 
-				Builder.SetAllowedAuthenticators(BiometricManager.Authenticators.BiometricWeak);
+				Builder.SetAllowedAuthenticators(Authenticators);
 
 				Builder.SetConfirmationRequired(false);
 				Builder.SetTitle(Title);
@@ -613,7 +645,8 @@ namespace NeuroAccessMaui.Services
 				BiometricPrompt Dialog = new(Activity, Executor, Handler);
 				try
 				{
-					Registration = CancellationToken?.Register(Dialog.CancelAuthentication);
+					// The token can be cancelled on a timer thread, and the prompt must be closed on the main thread.
+					Registration = CancellationToken?.Register(() => MainThread.BeginInvokeOnMainThread(() => CancelBiometricPrompt(Dialog)));
 					Dialog.Authenticate(Prompt);
 
 					return await Handler.Result;
@@ -651,6 +684,23 @@ namespace NeuroAccessMaui.Services
 			}
 		}
 
+		/// <summary>
+		/// Closes a biometric prompt that is still open. Runs on the main thread.
+		/// </summary>
+		/// <param name="Dialog">The prompt. Nothing is done once it has been disposed.</param>
+		private static void CancelBiometricPrompt(BiometricPrompt Dialog)
+		{
+			try
+			{
+				if (Dialog.Handle != IntPtr.Zero)
+					Dialog.CancelAuthentication();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
 		private class CallbackHandler : BiometricPrompt.AuthenticationCallback, IDialogInterfaceOnClickListener
 		{
 			private readonly TaskCompletionSource<bool> result = new();
@@ -671,8 +721,9 @@ namespace NeuroAccessMaui.Services
 
 			public override void OnAuthenticationFailed()
 			{
+				// A finger or face that wasn't recognized. The prompt stays open for another try, and ends with success or with
+				// an error, such as cancel or lockout, so no result is set here.
 				base.OnAuthenticationFailed();
-				this.result.TrySetResult(false);
 			}
 
 			public void OnClick(IDialogInterface? Dialog, int Which)

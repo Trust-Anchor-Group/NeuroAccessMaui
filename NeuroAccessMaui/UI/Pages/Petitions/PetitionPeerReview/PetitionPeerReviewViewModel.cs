@@ -227,12 +227,21 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 		[RelayCommand(CanExecute = nameof(CanAccept))]
 		private Task Accept()
 		{
-			return this.Accept(true);
+			return this.Accept(true, false);
 		}
 
-		private async Task Accept(bool GoBackIfOk)
+		/// <summary>
+		/// Signs the review and sends it.
+		/// </summary>
+		/// <param name="GoBackIfOk">If the page goes back once the review is sent.</param>
+		/// <param name="IsConfirmed">If the user has just confirmed who they are for this review, so they are not asked again.</param>
+		/// <returns>A task that completes when the review is sent, or the user was not confirmed.</returns>
+		private async Task Accept(bool GoBackIfOk, bool IsConfirmed)
 		{
-			if (this.ContentToSign is null || !await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPeerReview))
+			if (this.ContentToSign is null)
+				return;
+
+			if (!IsConfirmed && !await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPeerReview))
 				return;
 
 			bool Succeeded = await ServiceRef.NetworkService.TryRequest(async () =>
@@ -1182,7 +1191,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 			{
 				if (await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AuthenticateReviewer, true))
 				{
-					await this.Accept(false);
+					await this.Accept(false, true);
 					this.NextPage();
 				}
 			}

@@ -326,23 +326,23 @@ public static class AutomationIds
     public const string ButtonMainSettingsChangepassword = "button_main_settings_changepassword";
 
     /// <summary>Identifies popup security password.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
     public const string PopupSecurityPassword = "popup_security_password";
 
     /// <summary>Identifies label security password title.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
     public const string LabelSecurityPasswordTitle = "label_security_password_title";
 
     /// <summary>Identifies input security password value.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
     public const string InputSecurityPasswordValue = "input_security_password_value";
 
     /// <summary>Identifies button security password enter.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
     public const string ButtonSecurityPasswordEnter = "button_security_password_enter";
 
     /// <summary>Identifies button security password cancel.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
     public const string ButtonSecurityPasswordCancel = "button_security_password_cancel";
 
     /// <summary>Identifies label onboarding password value.</summary>
@@ -1509,6 +1509,78 @@ public static class AutomationIds
     /// <summary>Identifies the list of the user's contracts, shown as the Contracts tab and as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ScreenContractsList = "screen_contracts_list";
+
+    /// <summary>Identifies the message after a wrong PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
+    public const string LabelSecurityPasswordError = "label_security_password_error";
+
+    /// <summary>Identifies showing or hiding the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
+    public const string ButtonSecurityPasswordVisibility = "button_security_password_visibility";
+
+    /// <summary>Identifies using the fingerprint instead of the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
+    public const string ButtonSecurityPasswordBiometrics = "button_security_password_biometrics";
+
+    /// <summary>Identifies the link to the forgotten PIN page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
+    public const string ButtonSecurityPasswordForgot = "button_security_password_forgot";
+
+    /// <summary>Identifies the forgotten PIN page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
+    public const string ScreenSecurityForgotpin = "screen_security_forgotpin";
+
+    /// <summary>Identifies leaving the forgotten PIN page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
+    public const string ButtonSecurityForgotpinBack = "button_security_forgotpin_back";
+
+    /// <summary>Identifies turning on biometrics or setting a new PIN with them.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
+    public const string ButtonSecurityForgotpinReset = "button_security_forgotpin_reset";
+
+    /// <summary>Identifies the message when the user could not be confirmed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
+    public const string LabelSecurityForgotpinStatus = "label_security_forgotpin_status";
+
+    /// <summary>Identifies the starting screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.</remarks>
+    public const string ScreenStartupLoading = "screen_startup_loading";
+
+    /// <summary>Identifies the starting screen's status text.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.</remarks>
+    public const string LabelStartupLoadingStatus = "label_startup_loading_status";
+
+    /// <summary>Identifies the hint shown when starting takes longer than usual.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.</remarks>
+    public const string LabelStartupLoadingSlow = "label_startup_loading_slow";
+
+    /// <summary>Identifies the page shown when the app could not start.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
+    public const string ScreenStartupError = "screen_startup_error";
+
+    /// <summary>Identifies the startup error title.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
+    public const string LabelStartupErrorTitle = "label_startup_error_title";
+
+    /// <summary>Identifies the message when trying again did not start the app.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
+    public const string LabelStartupErrorRetryfailed = "label_startup_error_retryfailed";
+
+    /// <summary>Identifies the message that the details were copied.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
+    public const string LabelStartupErrorCopied = "label_startup_error_copied";
+
+    /// <summary>Identifies trying to start the app again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
+    public const string ButtonStartupErrorRetry = "button_startup_error_retry";
+
+    /// <summary>Identifies copying the error details for support.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
+    public const string ButtonStartupErrorCopy = "button_startup_error_copy";
+
+    /// <summary>Identifies the error details.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
+    public const string LabelStartupErrorDetails = "label_startup_error_details";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {

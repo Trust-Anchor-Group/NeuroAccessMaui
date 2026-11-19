@@ -251,6 +251,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 			ServiceRef.TagProfile.LocalPassword = this.PasswordText1!;
 
+			// A forgotten-PIN reset is completed only now that the new PIN is set, whatever its value: biometric unlock is turned on
+			// and saved with the new PIN, the stored profile is read back, and only then is the lock cleared.
+			await ServiceRef.AuthenticationService.CompletePinResetAsync();
+
 			if (this.CoordinatorViewModel is not null)
 			{
 				OnboardingStep? NextStep = this.CoordinatorViewModel.GetNextActiveStep(this.Step);

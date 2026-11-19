@@ -20,5 +20,8 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainTabKeys.cs" Link="Navigation/Sources/MainTabKeys.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainConnectionStatus.cs" Link="Navigation/Sources/MainConnectionStatus.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainServerState.cs" Link="Navigation/Sources/MainServerState.cs" />
+    <Compile Include="../../NeuroAccessMaui/AuthenticationPurpose.cs" Link="Authentication/Sources/AuthenticationPurpose.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Tag/AuthenticationMethod.cs" Link="Authentication/Sources/AuthenticationMethod.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Authentication/Policy/*.cs" Link="Authentication/Sources/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

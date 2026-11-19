@@ -151,6 +151,18 @@ namespace NeuroAccessMaui.Services
 		}
 
 		/// <inheritdoc/>
+		public bool SupportsStrongBiometricAuthentication => false;
+
+		/// <inheritdoc/>
+		public bool HasStrongBiometricHardware => false;
+
+		/// <inheritdoc/>
+		public Task<bool> AuthenticateUserStrongBiometricAsync(string Title, string? Subtitle, string Description, string Cancel, CancellationToken? CancellationToken)
+		{
+			return Task.FromResult(false); // Not implemented.
+		}
+
+		/// <inheritdoc/>
 		public Task<TokenInformation> GetPushNotificationToken()
 		{
 			// No push implementation for Windows at this time. Return empty token.

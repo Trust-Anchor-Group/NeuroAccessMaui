@@ -6935,4 +6935,124 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ChatsNewChatOrGroup" xml:space="preserve">
     <value>Ny chatt eller grupp</value>
   </data>
+  <data name="UnlockPinTitle" xml:space="preserve">
+    <value>Ange din PIN-kod</value>
+  </data>
+  <data name="UnlockButton" xml:space="preserve">
+    <value>Lås upp</value>
+  </data>
+  <data name="UnlockSignTitle" xml:space="preserve">
+    <value>Bekräfta din signatur</value>
+  </data>
+  <data name="UnlockSignPinBody" xml:space="preserve">
+    <value>Ange din PIN-kod för att signera. En signatur kan inte tas tillbaka.</value>
+  </data>
+  <data name="UnlockSignWarning" xml:space="preserve">
+    <value>En signatur kan inte tas tillbaka.</value>
+  </data>
+  <data name="UnlockBiometricsTitle" xml:space="preserve">
+    <value>Lås upp med ditt fingeravtryck</value>
+  </data>
+  <data name="UnlockBiometricsSignTitle" xml:space="preserve">
+    <value>Signera med ditt fingeravtryck</value>
+  </data>
+  <data name="UnlockBiometricsOrFace" xml:space="preserve">
+    <value>Eller ditt ansikte, om telefonen använder det.</value>
+  </data>
+  <data name="UnlockUsePinInstead" xml:space="preserve">
+    <value>Använd PIN-kod i stället</value>
+  </data>
+  <data name="UnlockUseBiometrics" xml:space="preserve">
+    <value>Använd fingeravtryck</value>
+  </data>
+  <data name="UnlockPinLabel" xml:space="preserve">
+    <value>PIN-kod</value>
+  </data>
+  <data name="UnlockShowPin" xml:space="preserve">
+    <value>Visa PIN-kod</value>
+  </data>
+  <data name="UnlockHidePin" xml:space="preserve">
+    <value>Dölj PIN-kod</value>
+  </data>
+  <data name="UnlockWrongPin" xml:space="preserve">
+    <value>Fel PIN-kod.</value>
+  </data>
+  <data name="ForgotPinTurnOnTitle" xml:space="preserve">
+    <value>Slå på fingeravtryck för att välja en ny PIN-kod</value>
+  </data>
+  <data name="ForgotPinTurnOnBody" xml:space="preserve">
+    <value>Använder fingeravtrycket eller ansiktet som redan finns i telefonen. Sedan låser det upp appen, med din nya PIN-kod som reserv.</value>
+  </data>
+  <data name="ForgotPinTurnOnButton" xml:space="preserve">
+    <value>Slå på fingeravtryck</value>
+  </data>
+  <data name="ForgotPinUseTitle" xml:space="preserve">
+    <value>Använd ditt fingeravtryck för att välja en ny PIN-kod</value>
+  </data>
+  <data name="ForgotPinUseBody" xml:space="preserve">
+    <value>Använder fingeravtrycket eller ansiktet som redan finns i telefonen. Det låser fortfarande upp appen, med din nya PIN-kod som reserv.</value>
+  </data>
+  <data name="ForgotPinUseButton" xml:space="preserve">
+    <value>Välj en ny PIN-kod</value>
+  </data>
+  <data name="ForgotPinNoBiometricsTitle" xml:space="preserve">
+    <value>Inget fingeravtryck eller ansikte i telefonen?</value>
+  </data>
+  <data name="ForgotPinNoBiometricsBody" xml:space="preserve">
+    <value>Lägg till ett i telefonens inställningar och kom sedan tillbaka hit.</value>
+  </data>
+  <data name="ForgotPinNotVerified" xml:space="preserve">
+    <value>Vi kunde inte bekräfta att det är du, så din PIN-kod har inte ändrats.</value>
+  </data>
+  <data name="ResetPinBiometricsTitle" xml:space="preserve">
+    <value>Bekräfta att det är du</value>
+  </data>
+  <data name="StartupStarting" xml:space="preserve">
+    <value>Startar</value>
+  </data>
+  <data name="StartupSlow" xml:space="preserve">
+    <value>Det här tar längre tid än vanligt. Kontrollera att du är uppkopplad.</value>
+  </data>
+  <data name="StartupErrorTitle" xml:space="preserve">
+    <value>Appen kunde inte starta</value>
+  </data>
+  <data name="StartupErrorBody" xml:space="preserve">
+    <value>Försök igen först. Om det fortsätter, uppdatera appen från appbutiken eller skicka detaljerna till supporten.</value>
+  </data>
+  <data name="StartupErrorCopy" xml:space="preserve">
+    <value>Kopiera detaljer till supporten</value>
+  </data>
+  <data name="StartupErrorStillFailing" xml:space="preserve">
+    <value>Appen kunde fortfarande inte starta. Stäng den och öppna den igen.</value>
+  </data>
+  <data name="UnlockWrongPinTriesUntil" xml:space="preserve">
+    <value>Fel PIN-kod. {0} försök till, sedan låses appen till {1}.</value>
+  </data>
+  <data name="UnlockWrongPinLastTryUntil" xml:space="preserve">
+    <value>Fel PIN-kod. Ett försök till, sedan låses appen till {0}.</value>
+  </data>
+  <data name="UnlockWrongPinTriesForGood" xml:space="preserve">
+    <value>Fel PIN-kod. {0} försök till, sedan låses appen för gott.</value>
+  </data>
+  <data name="UnlockWrongPinLastTryForGood" xml:space="preserve">
+    <value>Fel PIN-kod. Ett försök till, sedan låses appen för gott.</value>
+  </data>
+  <data name="UnlockUseFaceId" xml:space="preserve">
+    <value>Använd Face ID</value>
+  </data>
+  <data name="ForgotPinTurnOnFaceIdTitle" xml:space="preserve">
+    <value>Slå på Face ID för att välja en ny PIN-kod</value>
+  </data>
+  <data name="ForgotPinTurnOnFaceIdButton" xml:space="preserve">
+    <value>Slå på Face ID</value>
+  </data>
+  <data name="ForgotPinUseFaceIdTitle" xml:space="preserve">
+    <value>Använd Face ID för att välja en ny PIN-kod</value>
+  </data>
+  <data name="UnlockNoPinNoStrongBiometrics" xml:space="preserve">
+    <value>Det finns ingen PIN-kod för appen på den här telefonen, och telefonen kan inte bekräfta att det är du med en säker kontroll av fingeravtryck eller ansikte. Stäng appen och öppna den igen för att välja en PIN-kod.</value>
+  </data>
+  <data name="UnlockLockUnreadable" xml:space="preserve">
+    <value>Appen kan inte läsa sitt PIN-lås just nu, så den förblir låst. Stäng appen och öppna den igen.</value>
+  </data>
 </root>

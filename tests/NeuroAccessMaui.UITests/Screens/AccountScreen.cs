@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace NeuroAccessMaui.UITests.Screens;
 
 /// <summary>Drives Home, the PIN popup and Settings.</summary>
@@ -42,12 +44,29 @@ internal sealed class AccountScreen
 
 	internal void RejectPin(string Pin)
 	{
-		this.Ui.Enter(AutomationIds.InputSecurityPasswordValue, Pin, AutomationIds.PopupSecurityPassword);
-		this.Ui.Click(AutomationIds.ButtonSecurityPasswordEnter, AutomationIds.PopupSecurityPassword);
-		this.Ui.Dialog(this.Text["ErrorTitle"], Value => this.Text.MatchesNumber("PasswordIsInvalid", Value), this.Text["Ok"]);
+		string Popup = AutomationIds.PopupSecurityPassword;
+		this.Ui.Enter(AutomationIds.InputSecurityPasswordValue, Pin, Popup);
+		this.Ui.Click(AutomationIds.ButtonSecurityPasswordEnter, Popup);
+		// Locks survive restarts, so the tries left depend on earlier runs: any of the wrong PIN messages is accepted.
+		string[] Templates =
+		[
+			this.Text["UnlockWrongPinTriesUntil"],
+			this.Text["UnlockWrongPinLastTryUntil"],
+			this.Text["UnlockWrongPinTriesForGood"],
+			this.Text["UnlockWrongPinLastTryForGood"]
+		];
+		this.Ui.LabelMatches(AutomationIds.LabelSecurityPasswordError, Value => Templates.Any(Template => MatchesTemplate(Template, Value)),
+			"a wrong PIN message with the tries left", Popup);
 		this.AssertPin();
 		Assert.IsTrue(this.Ui.FindAll(AutomationIds.ScreenIdentityCard, Visible: false).Count == 0,
 			"Identity must not open after a rejected password.");
+	}
+
+	/// <summary>Checks a message made from a text whose {0} and {1} hold a count or a time.</summary>
+	private static bool MatchesTemplate(string Template, string Value)
+	{
+		string Pattern = Regex.Escape(Template).Replace(@"\{0}", ".+").Replace(@"\{1}", ".+");
+		return Regex.IsMatch(Value, @"\A" + Pattern + @"\z");
 	}
 
 	internal void OpenSettings()

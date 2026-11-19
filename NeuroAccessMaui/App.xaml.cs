@@ -58,6 +58,7 @@ using NeuroAccessMaui.UI.Pages.Petitions.PetitionContract;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
+using NeuroAccessMaui.UI.Pages.Security.ForgotPin;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
 using NeuroAccessMaui.UI.Pages.Signatures.ServerSignature;
 using NeuroAccessMaui.UI.Pages.Startup;
@@ -773,6 +774,7 @@ namespace NeuroAccessMaui
 			// Main
 			Routing.RegisterRoute(nameof(CalculatorPage), typeof(CalculatorPage));
 			Routing.RegisterRoute(nameof(ChangePasswordPage), typeof(ChangePasswordPage));
+			Routing.RegisterRoute(nameof(ForgotPinPage), typeof(ForgotPinPage));
 			Routing.RegisterRoute(nameof(DurationPage), typeof(DurationPage));
 			Routing.RegisterRoute(nameof(ScanQrCodePage), typeof(ScanQrCodePage));
 			Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));

@@ -93,7 +93,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		[RelayCommand]
 		private async Task Later()
 		{
-			ServiceRef.TagProfile.AuthenticationMethod = AuthenticationMethod.Password;
+			// The unlock method is left as it is. The step is only shown while biometric unlock is off, and after a reset of a
+			// forgotten PIN it has just been turned on, which Later must not undo.
 			OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
 			if (Coordinator is not null)
 			{

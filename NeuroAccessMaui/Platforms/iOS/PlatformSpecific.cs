@@ -247,6 +247,51 @@ namespace NeuroAccessMaui.Services
 		}
 
 		/// <summary>
+		/// If the device can authenticate the user with a strong biometric that is set up now. Touch ID and Face ID are both
+		/// strong, and the device passcode does not count.
+		/// </summary>
+		public bool SupportsStrongBiometricAuthentication => this.SupportsFingerprintAuthentication;
+
+		/// <inheritdoc/>
+		public bool HasStrongBiometricHardware
+		{
+			get
+			{
+				if (!this.HasLocalAuthenticationContext)
+					return false;
+
+				try
+				{
+					if (this.localAuthenticationContext.CanEvaluatePolicy(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out NSError? Error))
+						return true;
+
+					return Error is not null &&
+						(Error.Code == (long)LAStatus.BiometryNotEnrolled || Error.Code == (long)LAStatus.BiometryLockout);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					return false;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Authenticates the user with Touch ID or Face ID only, with no fallback to the device passcode.
+		/// </summary>
+		/// <param name="Title">Title of authentication dialog.</param>
+		/// <param name="Subtitle">Optional Subtitle.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>If the user was authenticated with a strong biometric.</returns>
+		public Task<bool> AuthenticateUserStrongBiometricAsync(string Title, string? Subtitle, string Description, string Cancel,
+			CancellationToken? CancellationToken)
+		{
+			return this.AuthenticateUserFingerprint(Title, Subtitle, Description, Cancel, CancellationToken);
+		}
+
+		/// <summary>
 		/// Gets the biometric method supported by the device.
 		/// Can return Face, Fingerprint, Unknown, or None.
 		/// </summary>
@@ -336,33 +381,48 @@ namespace NeuroAccessMaui.Services
 			if (!this.HasLocalAuthenticationContext)
 				return false;
 
-			CancellationTokenRegistration? Registration = null;
-
 			try
 			{
-				if (this.localAuthenticationContext.RespondsToSelector(new Selector("localizedFallbackTitle")))
-					this.localAuthenticationContext.LocalizedFallbackTitle = Title;
+				// Each prompt has its own context, so closing one never touches another prompt, or the context that tells which
+				// biometrics the phone has.
+				using LAContext Context = new();
 
-				if (this.localAuthenticationContext.RespondsToSelector(new Selector("localizedCancelTitle")))
-					this.localAuthenticationContext.LocalizedCancelTitle = Cancel;
+				if (Context.RespondsToSelector(new Selector("localizedFallbackTitle")))
+					Context.LocalizedFallbackTitle = string.Empty; // No fallback button: the app offers its own PIN.
 
-				Registration = CancellationToken?.Register(this.DisposeLocalAuthenticationContext);
+				if (Context.RespondsToSelector(new Selector("localizedCancelTitle")))
+					Context.LocalizedCancelTitle = Cancel;
 
-				(bool Success, NSError _) = await this.localAuthenticationContext.EvaluatePolicyAsync(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, Description);
+				// The token can be cancelled on a timer thread, so the prompt is closed on the main thread. The registration is
+				// disposed before the context.
+				using CancellationTokenRegistration Registration = CancellationToken?.Register(
+					() => MainThread.BeginInvokeOnMainThread(() => CloseBiometricPrompt(Context))) ?? default;
 
-				this.DisposeLocalAuthenticationContext();
+				(bool Success, NSError _) = await Context.EvaluatePolicyAsync(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, Description);
 
 				return Success;
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
+				ServiceRef.LogService.LogException(Ex);
 				return false;
 			}
-			finally
+		}
+
+		/// <summary>
+		/// Closes a fingerprint or face prompt that is still open. Runs on the main thread.
+		/// </summary>
+		/// <param name="Context">The prompt's context. Nothing is done once it has been disposed.</param>
+		private static void CloseBiometricPrompt(LAContext Context)
+		{
+			try
 			{
-				if (Registration.HasValue)
-					Registration.Value.Dispose();
+				if (Context.Handle != NativeHandle.Zero && Context.RespondsToSelector(new Selector("invalidate")))
+					Context.Invalidate();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 

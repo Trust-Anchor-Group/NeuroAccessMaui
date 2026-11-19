@@ -6935,4 +6935,124 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ChatsNewChatOrGroup" xml:space="preserve">
     <value>Nova conversa ou grupo</value>
   </data>
+  <data name="UnlockPinTitle" xml:space="preserve">
+    <value>Digite seu PIN</value>
+  </data>
+  <data name="UnlockButton" xml:space="preserve">
+    <value>Desbloquear</value>
+  </data>
+  <data name="UnlockSignTitle" xml:space="preserve">
+    <value>Confirme sua assinatura</value>
+  </data>
+  <data name="UnlockSignPinBody" xml:space="preserve">
+    <value>Digite seu PIN para assinar. Uma assinatura não pode ser desfeita.</value>
+  </data>
+  <data name="UnlockSignWarning" xml:space="preserve">
+    <value>Uma assinatura não pode ser desfeita.</value>
+  </data>
+  <data name="UnlockBiometricsTitle" xml:space="preserve">
+    <value>Desbloqueie com sua impressão digital</value>
+  </data>
+  <data name="UnlockBiometricsSignTitle" xml:space="preserve">
+    <value>Assine com sua impressão digital</value>
+  </data>
+  <data name="UnlockBiometricsOrFace" xml:space="preserve">
+    <value>Ou seu rosto, se for o que este telefone usa.</value>
+  </data>
+  <data name="UnlockUsePinInstead" xml:space="preserve">
+    <value>Usar o PIN</value>
+  </data>
+  <data name="UnlockUseBiometrics" xml:space="preserve">
+    <value>Usar impressão digital</value>
+  </data>
+  <data name="UnlockPinLabel" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="UnlockShowPin" xml:space="preserve">
+    <value>Mostrar PIN</value>
+  </data>
+  <data name="UnlockHidePin" xml:space="preserve">
+    <value>Ocultar PIN</value>
+  </data>
+  <data name="UnlockWrongPin" xml:space="preserve">
+    <value>PIN incorreto.</value>
+  </data>
+  <data name="ForgotPinTurnOnTitle" xml:space="preserve">
+    <value>Ative a impressão digital para definir um novo PIN</value>
+  </data>
+  <data name="ForgotPinTurnOnBody" xml:space="preserve">
+    <value>Usa a impressão digital ou o rosto já configurados neste telefone. A partir daí, desbloqueia o app, com seu novo PIN como alternativa.</value>
+  </data>
+  <data name="ForgotPinTurnOnButton" xml:space="preserve">
+    <value>Ativar impressão digital</value>
+  </data>
+  <data name="ForgotPinUseTitle" xml:space="preserve">
+    <value>Use sua impressão digital para definir um novo PIN</value>
+  </data>
+  <data name="ForgotPinUseBody" xml:space="preserve">
+    <value>Usa a impressão digital ou o rosto já configurados neste telefone. Continua desbloqueando o app, com seu novo PIN como alternativa.</value>
+  </data>
+  <data name="ForgotPinUseButton" xml:space="preserve">
+    <value>Definir um novo PIN</value>
+  </data>
+  <data name="ForgotPinNoBiometricsTitle" xml:space="preserve">
+    <value>Nenhuma impressão digital ou rosto neste telefone?</value>
+  </data>
+  <data name="ForgotPinNoBiometricsBody" xml:space="preserve">
+    <value>Adicione um nas configurações do telefone e depois volte aqui.</value>
+  </data>
+  <data name="ForgotPinNotVerified" xml:space="preserve">
+    <value>Não foi possível confirmar que é você, então seu PIN não foi alterado.</value>
+  </data>
+  <data name="ResetPinBiometricsTitle" xml:space="preserve">
+    <value>Confirme que é você</value>
+  </data>
+  <data name="StartupStarting" xml:space="preserve">
+    <value>Iniciando</value>
+  </data>
+  <data name="StartupSlow" xml:space="preserve">
+    <value>Isso está demorando mais do que o normal. Verifique se você está conectado.</value>
+  </data>
+  <data name="StartupErrorTitle" xml:space="preserve">
+    <value>O app não conseguiu iniciar</value>
+  </data>
+  <data name="StartupErrorBody" xml:space="preserve">
+    <value>Tente novamente primeiro. Se continuar acontecendo, atualize o app pela loja de aplicativos ou envie os detalhes ao suporte.</value>
+  </data>
+  <data name="StartupErrorCopy" xml:space="preserve">
+    <value>Copiar detalhes para o suporte</value>
+  </data>
+  <data name="StartupErrorStillFailing" xml:space="preserve">
+    <value>O app ainda não conseguiu iniciar. Feche-o e abra-o novamente.</value>
+  </data>
+  <data name="UnlockWrongPinTriesUntil" xml:space="preserve">
+    <value>PIN incorreto. Mais {0} tentativas e o app será bloqueado até {1}.</value>
+  </data>
+  <data name="UnlockWrongPinLastTryUntil" xml:space="preserve">
+    <value>PIN incorreto. Mais uma tentativa e o app será bloqueado até {0}.</value>
+  </data>
+  <data name="UnlockWrongPinTriesForGood" xml:space="preserve">
+    <value>PIN incorreto. Mais {0} tentativas e o app será bloqueado para sempre.</value>
+  </data>
+  <data name="UnlockWrongPinLastTryForGood" xml:space="preserve">
+    <value>PIN incorreto. Mais uma tentativa e o app será bloqueado para sempre.</value>
+  </data>
+  <data name="UnlockUseFaceId" xml:space="preserve">
+    <value>Usar o Face ID</value>
+  </data>
+  <data name="ForgotPinTurnOnFaceIdTitle" xml:space="preserve">
+    <value>Ative o Face ID para definir um novo PIN</value>
+  </data>
+  <data name="ForgotPinTurnOnFaceIdButton" xml:space="preserve">
+    <value>Ativar o Face ID</value>
+  </data>
+  <data name="ForgotPinUseFaceIdTitle" xml:space="preserve">
+    <value>Use o Face ID para definir um novo PIN</value>
+  </data>
+  <data name="UnlockNoPinNoStrongBiometrics" xml:space="preserve">
+    <value>Não há um PIN do app neste telefone, e o telefone não consegue confirmar que é você com uma verificação segura de impressão digital ou rosto. Feche o app e abra-o novamente para definir um PIN.</value>
+  </data>
+  <data name="UnlockLockUnreadable" xml:space="preserve">
+    <value>O app não consegue ler o bloqueio de PIN agora, então continua bloqueado. Feche o app e abra-o novamente.</value>
+  </data>
 </root>

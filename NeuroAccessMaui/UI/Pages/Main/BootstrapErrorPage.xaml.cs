@@ -1,48 +1,25 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.Services;
+﻿using NeuroAccessMaui.UI.Pages.Startup;
 
 namespace NeuroAccessMaui.UI.Pages.Main
 {
 	/// <summary>
 	/// A page which is displayed when an unexpected exception is encountered during the application startup.
 	/// </summary>
+	/// <remarks>
+	/// The app creates it directly, in place of its shell, so it is not a <see cref="BaseContentPage"/> and gets no lifecycle
+	/// calls. Its logic is in <see cref="BootstrapErrorViewModel"/>.
+	/// </remarks>
 	public partial class BootstrapErrorPage
 	{
 		/// <summary>
 		/// Creates a new instance of the <see cref="BootstrapErrorPage"/> class.
 		/// </summary>
+		/// <param name="TraceTitle">The error message.</param>
+		/// <param name="TraceText">The stack trace.</param>
 		public BootstrapErrorPage(string TraceTitle, string TraceText)
 		{
-			this.TraceTitle = TraceTitle;
-			this.TraceText = TraceText;
-
 			this.InitializeComponent();
-			this.BindingContext = this;
-		}
-
-		public string TraceTitle { get; set; }
-
-		public string TraceText { get; set; }
-
-		[RelayCommand]
-		public async Task CopyToClipboard()
-		{
-			try
-			{
-				string CopyText = (this.TraceTitle is not null) ? this.TraceTitle : string.Empty;
-
-				if (this.TraceText is not null)
-				{
-					CopyText += "\n\n";
-					CopyText += this.TraceText;
-				}
-
-				await Clipboard.SetTextAsync(CopyText);
-			}
-			catch (Exception ex)
-			{
-				ServiceRef.LogService.LogException(ex);
-			}
+			this.BindingContext = new BootstrapErrorViewModel(TraceTitle, TraceText);
 		}
 	}
 }

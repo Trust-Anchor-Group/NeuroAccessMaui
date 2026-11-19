@@ -6839,4 +6839,124 @@ Document read. You can move your iPhone.</value>
   <data name="ChatsNewChatOrGroup" xml:space="preserve">
     <value>New chat or group</value>
   </data>
+  <data name="UnlockPinTitle" xml:space="preserve">
+    <value>Enter your PIN</value>
+  </data>
+  <data name="UnlockButton" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="UnlockSignTitle" xml:space="preserve">
+    <value>Confirm your signature</value>
+  </data>
+  <data name="UnlockSignPinBody" xml:space="preserve">
+    <value>Enter your PIN to sign. A signature can't be taken back.</value>
+  </data>
+  <data name="UnlockSignWarning" xml:space="preserve">
+    <value>A signature can't be taken back.</value>
+  </data>
+  <data name="UnlockBiometricsTitle" xml:space="preserve">
+    <value>Unlock with your fingerprint</value>
+  </data>
+  <data name="UnlockBiometricsSignTitle" xml:space="preserve">
+    <value>Sign with your fingerprint</value>
+  </data>
+  <data name="UnlockBiometricsOrFace" xml:space="preserve">
+    <value>Or your face, if that is what this phone uses.</value>
+  </data>
+  <data name="UnlockUsePinInstead" xml:space="preserve">
+    <value>Use PIN instead</value>
+  </data>
+  <data name="UnlockUseBiometrics" xml:space="preserve">
+    <value>Use fingerprint</value>
+  </data>
+  <data name="UnlockPinLabel" xml:space="preserve">
+    <value>PIN</value>
+  </data>
+  <data name="UnlockShowPin" xml:space="preserve">
+    <value>Show PIN</value>
+  </data>
+  <data name="UnlockHidePin" xml:space="preserve">
+    <value>Hide PIN</value>
+  </data>
+  <data name="UnlockWrongPin" xml:space="preserve">
+    <value>Wrong PIN.</value>
+  </data>
+  <data name="ForgotPinTurnOnTitle" xml:space="preserve">
+    <value>Turn on fingerprint to set a new PIN</value>
+  </data>
+  <data name="ForgotPinTurnOnBody" xml:space="preserve">
+    <value>Uses the fingerprint or face already set up on this phone. From then on it unlocks the app, with your new PIN as backup.</value>
+  </data>
+  <data name="ForgotPinTurnOnButton" xml:space="preserve">
+    <value>Turn on fingerprint</value>
+  </data>
+  <data name="ForgotPinUseTitle" xml:space="preserve">
+    <value>Use your fingerprint to set a new PIN</value>
+  </data>
+  <data name="ForgotPinUseBody" xml:space="preserve">
+    <value>Uses the fingerprint or face already set up on this phone. It keeps unlocking the app, with your new PIN as backup.</value>
+  </data>
+  <data name="ForgotPinUseButton" xml:space="preserve">
+    <value>Set a new PIN</value>
+  </data>
+  <data name="ForgotPinNoBiometricsTitle" xml:space="preserve">
+    <value>No fingerprint or face on this phone?</value>
+  </data>
+  <data name="ForgotPinNoBiometricsBody" xml:space="preserve">
+    <value>Add one in the phone's settings, then come back here.</value>
+  </data>
+  <data name="ForgotPinNotVerified" xml:space="preserve">
+    <value>We couldn't confirm it's you, so your PIN has not changed.</value>
+  </data>
+  <data name="ResetPinBiometricsTitle" xml:space="preserve">
+    <value>Confirm it's you</value>
+  </data>
+  <data name="StartupStarting" xml:space="preserve">
+    <value>Starting</value>
+  </data>
+  <data name="StartupSlow" xml:space="preserve">
+    <value>This is taking longer than usual. Check that you're online.</value>
+  </data>
+  <data name="StartupErrorTitle" xml:space="preserve">
+    <value>The app couldn't start</value>
+  </data>
+  <data name="StartupErrorBody" xml:space="preserve">
+    <value>Try again first. If it keeps happening, update the app from the app store, or send the details to support.</value>
+  </data>
+  <data name="StartupErrorCopy" xml:space="preserve">
+    <value>Copy details for support</value>
+  </data>
+  <data name="StartupErrorStillFailing" xml:space="preserve">
+    <value>The app still couldn't start. Close it and open it again.</value>
+  </data>
+  <data name="UnlockWrongPinTriesUntil" xml:space="preserve">
+    <value>Wrong PIN. {0} more tries, then the app locks until {1}.</value>
+  </data>
+  <data name="UnlockWrongPinLastTryUntil" xml:space="preserve">
+    <value>Wrong PIN. One more try, then the app locks until {0}.</value>
+  </data>
+  <data name="UnlockWrongPinTriesForGood" xml:space="preserve">
+    <value>Wrong PIN. {0} more tries, then the app locks for good.</value>
+  </data>
+  <data name="UnlockWrongPinLastTryForGood" xml:space="preserve">
+    <value>Wrong PIN. One more try, then the app locks for good.</value>
+  </data>
+  <data name="UnlockUseFaceId" xml:space="preserve">
+    <value>Use Face ID</value>
+  </data>
+  <data name="ForgotPinTurnOnFaceIdTitle" xml:space="preserve">
+    <value>Turn on Face ID to set a new PIN</value>
+  </data>
+  <data name="ForgotPinTurnOnFaceIdButton" xml:space="preserve">
+    <value>Turn on Face ID</value>
+  </data>
+  <data name="ForgotPinUseFaceIdTitle" xml:space="preserve">
+    <value>Use Face ID to set a new PIN</value>
+  </data>
+  <data name="UnlockNoPinNoStrongBiometrics" xml:space="preserve">
+    <value>There is no PIN for the app on this phone, and the phone can't confirm it's you with a strong fingerprint or face check. Close the app and open it again to choose a PIN.</value>
+  </data>
+  <data name="UnlockLockUnreadable" xml:space="preserve">
+    <value>The app can't read its PIN lock right now, so it stays locked. Close the app and open it again.</value>
+  </data>
 </root>

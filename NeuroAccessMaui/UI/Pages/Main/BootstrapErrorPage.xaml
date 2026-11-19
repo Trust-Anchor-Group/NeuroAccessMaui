@@ -1,24 +1,94 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Main.BootstrapErrorPage"
-							 x:DataType="viewmodel:BootstrapErrorPage"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls">
-	<Grid
-		Padding="{DynamicResource LargeMargins}"
-		RowSpacing="{DynamicResource LargeSpacing}">
-		<ScrollView>
-			<VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
-				<Label VerticalOptions="Start" FontFamily="HaasGroteskBold" Text="{Binding TraceTitle}" />
-				<Label FontSize="{StaticResource FontSizeSm}" Text="{Binding TraceText}" />
-			</VerticalStackLayout>
-		</ScrollView>
+			 x:Class="NeuroAccessMaui.UI.Pages.Main.BootstrapErrorPage"
+			 x:DataType="viewmodel:BootstrapErrorViewModel"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+			 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Startup"
+			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+			 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+			 AutomationId="{x:Static automation:AutomationIds.ScreenStartupError}"
+			 BackgroundColor="{DynamicResource SurfaceBackgroundWL}"
+			 SafeAreaEdges="Container">
 
-		<controls:TextButton VerticalOptions="End" Command="{Binding CopyToClipboardCommand}" Style="{DynamicResource FilledTextButton}"
-									LabelData="{l:Localize CopyToClipboard}" />
-	</Grid>
+	<!-- Shown in place of the app when startup fails, so it uses no app services: only the theme, texts and the clipboard. -->
+	<ScrollView>
+		<VerticalStackLayout Padding="{DynamicResource LargeMargins}"
+							 Spacing="{DynamicResource LargeSpacing}">
+
+			<VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
+				<kit:Avatar Icon="{x:Static kit:KitIcons.Warning}"
+							IsTile="True"
+							Size="ExtraLarge"
+							Tint="Orange" />
+
+				<Label AutomationId="{x:Static automation:AutomationIds.LabelStartupErrorTitle}"
+					   FontFamily="SpaceGroteskBold"
+					   FontSize="{StaticResource FontSize6xl}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize StartupErrorTitle}"
+					   TextColor="{DynamicResource ContentPrimaryWL}"
+					   SemanticProperties.HeadingLevel="Level1" />
+
+				<Label FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeMd}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize StartupErrorBody}"
+					   TextColor="{DynamicResource ContentPrimaryWL}" />
+			</VerticalStackLayout>
+
+			<VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
+				<!-- Starting again failed, said in words with an icon. -->
+				<kit:InfoBanner IsVisible="{Binding HasRetryFailed}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelStartupErrorRetryfailed}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize StartupErrorStillFailing}"
+								Tint="Orange" />
+
+				<!-- The details were copied. There is no app shell to show a toast on. -->
+				<kit:InfoBanner IsVisible="{Binding IsCopied}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelStartupErrorCopied}"
+								Icon="M5 12l5 5 9-10"
+								Text="{l:Localize SuccessfullyCopiedToClipboard}"
+								Tint="Teal" />
+
+				<controls:TextButton Command="{Binding RetryCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonStartupErrorRetry}"
+									 LabelData="{l:Localize TryAgain}" />
+
+				<controls:TextButton HorizontalOptions="Start"
+									 Command="{Binding CopyToClipboardCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonStartupErrorCopy}"
+									 LabelData="{l:Localize StartupErrorCopy}" />
+			</VerticalStackLayout>
+
+			<Border Padding="{DynamicResource MediumMargins}"
+					BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+					Stroke="{DynamicResource SurfaceDividerWL}"
+					StrokeThickness="1">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+				</Border.StrokeShape>
+				<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+					<Label FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeSm}"
+						   Text="{l:Localize Details}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   SemanticProperties.HeadingLevel="Level2" />
+					<Label AutomationId="{x:Static automation:AutomationIds.LabelStartupErrorDetails}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeXs}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding Details}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+				</VerticalStackLayout>
+			</Border>
+		</VerticalStackLayout>
+	</ScrollView>
 </ContentPage>

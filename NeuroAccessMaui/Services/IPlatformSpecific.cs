@@ -83,6 +83,30 @@ namespace NeuroAccessMaui.Services
 		Task<bool> AuthenticateUserFingerprint(string Title, string? Subtitle, string Description, string Cancel, CancellationToken? CancellationToken);
 
 		/// <summary>
+		/// If the device can authenticate the user with a strong (class 3) biometric that is set up now. The device PIN,
+		/// pattern or password does not count.
+		/// </summary>
+		bool SupportsStrongBiometricAuthentication { get; }
+
+		/// <summary>
+		/// If the device has biometric hardware that can do a strong (class 3) check, whether or not a fingerprint or face is
+		/// enrolled now. An error or an unknown answer counts as no.
+		/// </summary>
+		bool HasStrongBiometricHardware { get; }
+
+		/// <summary>
+		/// Authenticates the user with a strong biometric only, with no fallback to a weaker biometric or to the device PIN,
+		/// pattern or password.
+		/// </summary>
+		/// <param name="Title">Title of authentication dialog.</param>
+		/// <param name="Subtitle">Optional Subtitle.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>If the user was authenticated with a strong biometric.</returns>
+		Task<bool> AuthenticateUserStrongBiometricAsync(string Title, string? Subtitle, string Description, string Cancel, CancellationToken? CancellationToken);
+
+		/// <summary>
 		/// Gets a Push Notification token for the device.
 		/// </summary>
 		/// <returns>Token information.</returns>

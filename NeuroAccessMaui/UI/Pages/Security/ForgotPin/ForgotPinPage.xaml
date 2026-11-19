@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Security.ForgotPin.ForgotPinPage"
+					  x:DataType="viewmodel:ForgotPinViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Security.ForgotPin"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenSecurityForgotpin}">
+
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonSecurityForgotpinBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize ForgotPin}" />
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="{DynamicResource MediumSpacing}">
+
+				<!-- Says so in words, with an icon, when the fingerprint or face check did not succeed. -->
+				<kit:InfoBanner IsVisible="{Binding HasVerifyFailed}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSecurityForgotpinStatus}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize ForgotPinNotVerified}"
+								Tint="Red" />
+
+				<!-- Set a new PIN with the fingerprint or face, which turns biometric unlock on if it is off. -->
+				<Border Padding="{DynamicResource MediumMargins}"
+						IsVisible="{Binding CanUseBiometrics}"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="1">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<VerticalStackLayout Spacing="12">
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<kit:Avatar VerticalOptions="Start"
+										Icon="M12 11v3a8 8 0 0 1-1.5 4.7 M8 12a4 4 0 0 1 8 0v1.5 M5 15.5c0.6-1.1 1-2.3 1-3.5a6 6 0 0 1 9-5.2 M18.5 9.5c0.3 0.8 0.5 1.6 0.5 2.5v1a12 12 0 0 1-0.6 3.8 M14.5 17.5c-0.3 1.1-0.8 2.1-1.4 3"
+										IsTile="True"
+										Size="Small"
+										Tint="Teal" />
+							<VerticalStackLayout Grid.Column="1"
+												 Spacing="4">
+								<Label FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeLg}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding BiometricsTitle}"
+									   TextColor="{DynamicResource ContentPrimaryWL}"
+									   SemanticProperties.HeadingLevel="Level2" />
+								<Label FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeSm}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding BiometricsBody}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</VerticalStackLayout>
+						</Grid>
+						<controls:TextButton Command="{Binding ResetPinCommand}"
+											 Style="{DynamicResource FilledTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonSecurityForgotpinReset}"
+											 LabelData="{Binding BiometricsAction}" />
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- No strong fingerprint or face on the phone: the user adds one in the phone's settings and comes back. -->
+				<Border Padding="{DynamicResource MediumMargins}"
+						IsVisible="{Binding NeedsBiometricsFirst}"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="1">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+					</Border.StrokeShape>
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="12">
+						<kit:Avatar VerticalOptions="Start"
+									Icon="M9 2h6a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z M11 18h2"
+									IsTile="True"
+									Size="Small"
+									Tint="Grey" />
+						<VerticalStackLayout Grid.Column="1"
+											 Spacing="4">
+							<Label FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeLg}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize ForgotPinNoBiometricsTitle}"
+								   TextColor="{DynamicResource ContentPrimaryWL}"
+								   SemanticProperties.HeadingLevel="Level2" />
+							<Label FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeSm}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize ForgotPinNoBiometricsBody}"
+								   TextColor="{DynamicResource ContentSecondaryWL}" />
+						</VerticalStackLayout>
+					</Grid>
+				</Border>
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</base:BaseContentPage>

@@ -20513,5 +20513,365 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ChatsNewChatOrGroup", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your PIN.
+        /// </summary>
+        public static string UnlockPinTitle {
+            get {
+                return ResourceManager.GetString("UnlockPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock.
+        /// </summary>
+        public static string UnlockButton {
+            get {
+                return ResourceManager.GetString("UnlockButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your signature.
+        /// </summary>
+        public static string UnlockSignTitle {
+            get {
+                return ResourceManager.GetString("UnlockSignTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your PIN to sign. A signature can't be taken back..
+        /// </summary>
+        public static string UnlockSignPinBody {
+            get {
+                return ResourceManager.GetString("UnlockSignPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A signature can't be taken back..
+        /// </summary>
+        public static string UnlockSignWarning {
+            get {
+                return ResourceManager.GetString("UnlockSignWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with your fingerprint.
+        /// </summary>
+        public static string UnlockBiometricsTitle {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign with your fingerprint.
+        /// </summary>
+        public static string UnlockBiometricsSignTitle {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsSignTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Or your face, if that is what this phone uses..
+        /// </summary>
+        public static string UnlockBiometricsOrFace {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsOrFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use PIN instead.
+        /// </summary>
+        public static string UnlockUsePinInstead {
+            get {
+                return ResourceManager.GetString("UnlockUsePinInstead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use fingerprint.
+        /// </summary>
+        public static string UnlockUseBiometrics {
+            get {
+                return ResourceManager.GetString("UnlockUseBiometrics", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PIN.
+        /// </summary>
+        public static string UnlockPinLabel {
+            get {
+                return ResourceManager.GetString("UnlockPinLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show PIN.
+        /// </summary>
+        public static string UnlockShowPin {
+            get {
+                return ResourceManager.GetString("UnlockShowPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide PIN.
+        /// </summary>
+        public static string UnlockHidePin {
+            get {
+                return ResourceManager.GetString("UnlockHidePin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN..
+        /// </summary>
+        public static string UnlockWrongPin {
+            get {
+                return ResourceManager.GetString("UnlockWrongPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on fingerprint to set a new PIN.
+        /// </summary>
+        public static string ForgotPinTurnOnTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses the fingerprint or face already set up on this phone. From then on it unlocks the app, with your new PIN as backup..
+        /// </summary>
+        public static string ForgotPinTurnOnBody {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on fingerprint.
+        /// </summary>
+        public static string ForgotPinTurnOnButton {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use your fingerprint to set a new PIN.
+        /// </summary>
+        public static string ForgotPinUseTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinUseTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses the fingerprint or face already set up on this phone. It keeps unlocking the app, with your new PIN as backup..
+        /// </summary>
+        public static string ForgotPinUseBody {
+            get {
+                return ResourceManager.GetString("ForgotPinUseBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set a new PIN.
+        /// </summary>
+        public static string ForgotPinUseButton {
+            get {
+                return ResourceManager.GetString("ForgotPinUseButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No fingerprint or face on this phone?.
+        /// </summary>
+        public static string ForgotPinNoBiometricsTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinNoBiometricsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add one in the phone's settings, then come back here..
+        /// </summary>
+        public static string ForgotPinNoBiometricsBody {
+            get {
+                return ResourceManager.GetString("ForgotPinNoBiometricsBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't confirm it's you, so your PIN has not changed..
+        /// </summary>
+        public static string ForgotPinNotVerified {
+            get {
+                return ResourceManager.GetString("ForgotPinNotVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm it's you.
+        /// </summary>
+        public static string ResetPinBiometricsTitle {
+            get {
+                return ResourceManager.GetString("ResetPinBiometricsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Starting.
+        /// </summary>
+        public static string StartupStarting {
+            get {
+                return ResourceManager.GetString("StartupStarting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is taking longer than usual. Check that you're online..
+        /// </summary>
+        public static string StartupSlow {
+            get {
+                return ResourceManager.GetString("StartupSlow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't start.
+        /// </summary>
+        public static string StartupErrorTitle {
+            get {
+                return ResourceManager.GetString("StartupErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again first. If it keeps happening, update the app from the app store, or send the details to support..
+        /// </summary>
+        public static string StartupErrorBody {
+            get {
+                return ResourceManager.GetString("StartupErrorBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for support.
+        /// </summary>
+        public static string StartupErrorCopy {
+            get {
+                return ResourceManager.GetString("StartupErrorCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app still couldn't start. Close it and open it again..
+        /// </summary>
+        public static string StartupErrorStillFailing {
+            get {
+                return ResourceManager.GetString("StartupErrorStillFailing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. {0} more tries, then the app locks until {1}..
+        /// </summary>
+        public static string UnlockWrongPinTriesUntil {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinTriesUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. One more try, then the app locks until {0}..
+        /// </summary>
+        public static string UnlockWrongPinLastTryUntil {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinLastTryUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. {0} more tries, then the app locks for good..
+        /// </summary>
+        public static string UnlockWrongPinTriesForGood {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinTriesForGood", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. One more try, then the app locks for good..
+        /// </summary>
+        public static string UnlockWrongPinLastTryForGood {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinLastTryForGood", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Face ID.
+        /// </summary>
+        public static string UnlockUseFaceId {
+            get {
+                return ResourceManager.GetString("UnlockUseFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on Face ID to set a new PIN.
+        /// </summary>
+        public static string ForgotPinTurnOnFaceIdTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnFaceIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on Face ID.
+        /// </summary>
+        public static string ForgotPinTurnOnFaceIdButton {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnFaceIdButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Face ID to set a new PIN.
+        /// </summary>
+        public static string ForgotPinUseFaceIdTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinUseFaceIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no PIN for the app on this phone, and the phone can't confirm it's you with a strong fingerprint or face check. Close the app and open it again to choose a PIN..
+        /// </summary>
+        public static string UnlockNoPinNoStrongBiometrics {
+            get {
+                return ResourceManager.GetString("UnlockNoPinNoStrongBiometrics", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't read its PIN lock right now, so it stays locked. Close the app and open it again..
+        /// </summary>
+        public static string UnlockLockUnreadable {
+            get {
+                return ResourceManager.GetString("UnlockLockUnreadable", resourceCulture);
+            }
+        }
     }
 }

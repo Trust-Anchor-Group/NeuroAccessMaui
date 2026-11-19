@@ -73,6 +73,7 @@ using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview.Views;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
+using NeuroAccessMaui.UI.Pages.Security.ForgotPin;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
 using NeuroAccessMaui.UI.Pages.Signatures.ServerSignature;
 using NeuroAccessMaui.UI.Pages.Startup;  // LoadingPage
@@ -261,6 +262,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddSingleton<CustomShell>();
 			Builder.Services.AddTransient<CalculatorPage, CalculatorViewModel>();
 			Builder.Services.AddTransient<ChangePasswordPage, ChangePasswordViewModel>();
+			Builder.Services.AddTransient<ForgotPinPage, ForgotPinViewModel>();
 			Builder.Services.AddTransient<DurationPage, DurationViewModel>();
 			Builder.Services.AddTransient<HomePage, HomeViewModel>();
 			Builder.Services.AddTransient<MainPage, MainViewModel>();
