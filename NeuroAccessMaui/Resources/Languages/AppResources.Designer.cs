@@ -12220,15 +12220,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enter QR manually.
-        /// </summary>
-        public static string QrEnterManually {
-            get {
-                return ResourceManager.GetString("QrEnterManually", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Scan invitation.
         /// </summary>
         public static string QrPageTitleScanInvitation {
@@ -12252,33 +12243,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string QrScanCode {
             get {
                 return ResourceManager.GetString("QrScanCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to URI:.
-        /// </summary>
-        public static string QrScanUri {
-            get {
-                return ResourceManager.GetString("QrScanUri", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Point the camera at a QR-code with any of the above symbols.
-        /// </summary>
-        public static string QrSectionTitlePlural {
-            get {
-                return ResourceManager.GetString("QrSectionTitlePlural", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Point the camera at a QR-code with the above symbol.
-        /// </summary>
-        public static string QrSectionTitleSingular {
-            get {
-                return ResourceManager.GetString("QrSectionTitleSingular", resourceCulture);
             }
         }
         
@@ -15579,9 +15543,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         /// <summary>Looks up the localized camera-switch action.</summary>
         public static string QrScannerSwitchCamera => ResourceManager.GetString("QrScannerSwitchCamera", resourceCulture);
 
-        /// <summary>Looks up the localized camera retry action.</summary>
-        public static string QrScannerRetry => ResourceManager.GetString("QrScannerRetry", resourceCulture);
-        
         /// <summary>
         ///   Looks up a localized string similar to Application sent.
         /// </summary>
@@ -20871,6 +20832,375 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string UnlockLockUnreadable {
             get {
                 return ResourceManager.GetString("UnlockLockUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan a code.
+        /// </summary>
+        public static string ScanTitle {
+            get {
+                return ResourceManager.GetString("ScanTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Point your camera at a code from a website, a shop, a person or a thing..
+        /// </summary>
+        public static string ScanHint {
+            get {
+                return ResourceManager.GetString("ScanHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can scan codes to.
+        /// </summary>
+        public static string ScanCanDoTitle {
+            get {
+                return ResourceManager.GetString("ScanCanDoTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in to a website.
+        /// </summary>
+        public static string ScanKindSignIn {
+            get {
+                return ResourceManager.GetString("ScanKindSignIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add a person.
+        /// </summary>
+        public static string ScanKindPerson {
+            get {
+                return ResourceManager.GetString("ScanKindPerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay or get paid.
+        /// </summary>
+        public static string ScanKindPayment {
+            get {
+                return ResourceManager.GetString("ScanKindPayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open a contract.
+        /// </summary>
+        public static string ScanKindContract {
+            get {
+                return ResourceManager.GetString("ScanKindContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get a token.
+        /// </summary>
+        public static string ScanKindToken {
+            get {
+                return ResourceManager.GetString("ScanKindToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect a thing.
+        /// </summary>
+        public static string ScanKindThing {
+            get {
+                return ResourceManager.GetString("ScanKindThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use an invitation.
+        /// </summary>
+        public static string ScanKindInvitation {
+            get {
+                return ResourceManager.GetString("ScanKindInvitation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a code.
+        /// </summary>
+        public static string ScanEnterCode {
+            get {
+                return ResourceManager.GetString("ScanEnterCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type or paste the code.
+        /// </summary>
+        public static string ScanEnterCodeHint {
+            get {
+                return ResourceManager.GetString("ScanEnterCodeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow the camera in your phone's settings to scan codes..
+        /// </summary>
+        public static string ScanCameraPermission {
+            get {
+                return ResourceManager.GetString("ScanCameraPermission", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't open this code.
+        /// </summary>
+        public static string ScanCantOpenTitle {
+            get {
+                return ResourceManager.GetString("ScanCantOpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It isn't a code for this app. It holds this text:.
+        /// </summary>
+        public static string ScanCantOpenText {
+            get {
+                return ResourceManager.GetString("ScanCantOpenText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code is for this app, but it can't be opened here..
+        /// </summary>
+        public static string ScanCantOpenAppCode {
+            get {
+                return ResourceManager.GetString("ScanCantOpenAppCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy text.
+        /// </summary>
+        public static string ScanCopyText {
+            get {
+                return ResourceManager.GetString("ScanCopyText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan again.
+        /// </summary>
+        public static string ScanAgain {
+            get {
+                return ResourceManager.GetString("ScanAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get your ID to use this code.
+        /// </summary>
+        public static string ScanNeedsIdGetTitle {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdGetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew your ID to use this code.
+        /// </summary>
+        public static string ScanNeedsIdRenewTitle {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdRenewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is being checked.
+        /// </summary>
+        public static string ScanNeedsIdCheckingTitle {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdCheckingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code adds a person..
+        /// </summary>
+        public static string ScanNeedsIdPerson {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdPerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code opens a contract..
+        /// </summary>
+        public static string ScanNeedsIdContract {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code connects a thing..
+        /// </summary>
+        public static string ScanNeedsIdThing {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code is for a payment..
+        /// </summary>
+        public static string ScanNeedsIdPayment {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdPayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code opens a token..
+        /// </summary>
+        public static string ScanNeedsIdToken {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code opens a chat..
+        /// </summary>
+        public static string ScanNeedsIdChat {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdChat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To use it, you need a valid ID..
+        /// </summary>
+        public static string ScanNeedsIdMissing {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To use it, you need a valid ID, and yours expired on {0}..
+        /// </summary>
+        public static string ScanNeedsIdExpired {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can use it once your ID is approved..
+        /// </summary>
+        public static string ScanNeedsIdChecking {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get your ID.
+        /// </summary>
+        public static string ScanGetId {
+            get {
+                return ResourceManager.GetString("ScanGetId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew your ID.
+        /// </summary>
+        public static string ScanRenewId {
+            get {
+                return ResourceManager.GetString("ScanRenewId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See your application.
+        /// </summary>
+        public static string ScanSeeApplication {
+            get {
+                return ResourceManager.GetString("ScanSeeApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Codes you can scan here.
+        /// </summary>
+        public static string ScanPurposeTitle {
+            get {
+                return ResourceManager.GetString("ScanPurposeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A code to sign in to a website.
+        /// </summary>
+        public static string ScanCodeSignIn {
+            get {
+                return ResourceManager.GetString("ScanCodeSignIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A person's ID.
+        /// </summary>
+        public static string ScanCodePerson {
+            get {
+                return ResourceManager.GetString("ScanCodePerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A payment.
+        /// </summary>
+        public static string ScanCodePayment {
+            get {
+                return ResourceManager.GetString("ScanCodePayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A contract.
+        /// </summary>
+        public static string ScanCodeContract {
+            get {
+                return ResourceManager.GetString("ScanCodeContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A token.
+        /// </summary>
+        public static string ScanCodeToken {
+            get {
+                return ResourceManager.GetString("ScanCodeToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A thing.
+        /// </summary>
+        public static string ScanCodeThing {
+            get {
+                return ResourceManager.GetString("ScanCodeThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An invitation.
+        /// </summary>
+        public static string ScanCodeInvitation {
+            get {
+                return ResourceManager.GetString("ScanCodeInvitation", resourceCulture);
             }
         }
     }

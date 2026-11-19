@@ -44,7 +44,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 		/// <returns>A task representing scanning and the code's action.</returns>
 		public static Task ScanQrCodeAndHandleResult()
 		{
-			return ScanQrCodeAndHandleResult(nameof(AppResources.QrScanCode), GetAllowedSchemas());
+			return ScanQrCodeAndHandleResult(nameof(AppResources.ScanTitle), GetAllowedSchemas());
 		}
 
 		/// <summary>
@@ -103,7 +103,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 		/// </summary>
 		/// <param name="QrTitle">The QR page title</param>
 		/// <param name="AllowedSchemas">Permitted schemas</param>
-		/// <returns>Decoded string, or null if the scan was cancelled or the camera may not be used.</returns>
+		/// <returns>Decoded string, or null if the scan was cancelled.</returns>
 		public static Task<string?> ScanQrCode(string? QrTitle, string[] AllowedSchemas)
 		{
 			return GetQrService().ScanAsync(QrTitle, AllowedSchemas);
@@ -224,89 +224,137 @@ namespace NeuroAccessMaui.Services.UI.QR
 		private const string thingsPath = "M33.5 61C48.6878 61 61 48.6878 61 33.5C61 18.3122 48.6878 6 33.5 6C18.3122 6 6 18.3122 6 33.5C6 48.6878 18.3122 61 33.5 61ZM39.02 22.146V25.292C39.02 26.157 38.312 26.865 37.447 26.865H24.864C23.998 26.865 23.291 26.157 23.291 25.292V22.146H20.144V47.312H26.484C24.565 45.881 23.29 43.601 23.29 41.021V33.156H39.021V41.021C39.021 43.6 37.762 45.881 35.828 47.312H42.166V50.458H20.146C19.3124 50.4556 18.5135 50.1234 17.9241 49.5339C17.3346 48.9445 17.0024 48.1456 17 47.312V22.146C17.0024 21.3124 17.3346 20.5135 17.9241 19.9241C18.5135 19.3346 19.3124 19.0024 20.146 19H42.167V22.146H39.02ZM32.2683 31.1223C31.9733 31.4173 31.5732 31.583 31.156 31.583C30.7388 31.583 30.3387 31.4173 30.0437 31.1223C29.7487 30.8273 29.583 30.4272 29.583 30.01C29.583 29.5928 29.7487 29.1927 30.0437 28.8977C30.3387 28.6027 30.7388 28.437 31.156 28.437C31.5732 28.437 31.9733 28.6027 32.2683 28.8977C32.5633 29.1927 32.729 29.5928 32.729 30.01C32.729 30.4272 32.5633 30.8273 32.2683 31.1223ZM44.64 30.2C44.02 30.144 43.553 29.616 43.553 28.99C43.5517 28.8177 43.5867 28.6471 43.6558 28.4892C43.7249 28.3314 43.8265 28.1899 43.954 28.074C44.0815 27.9581 44.232 27.8704 44.3957 27.8167C44.5594 27.7629 44.7326 27.7443 44.904 27.762C51.284 28.406 56.355 33.478 56.994 39.852C57.067 40.576 56.49 41.202 55.766 41.202C55.14 41.202 54.611 40.723 54.55 40.097C54.028 34.872 49.865 30.709 44.64 30.2ZM43.553 40.324V38.52V38.519C43.553 37.942 44.118 37.512 44.659 37.672C45.221 37.8529 45.7318 38.165 46.1491 38.5825C46.5665 39 46.8784 39.511 47.059 40.073C47.237 40.631 46.801 41.19 46.224 41.19H44.419C43.94 41.19 43.553 40.804 43.553 40.324ZM44.597 35.142C43.995 35.044 43.553 34.54 43.553 33.939C43.553 33.19 44.198 32.594 44.929 32.711C46.7099 33.001 48.3546 33.8436 49.6305 35.1195C50.9064 36.3954 51.749 38.0401 52.039 39.821C52.161 40.546 51.56 41.196 50.823 41.196H50.811C50.209 41.196 49.712 40.748 49.607 40.152C49.3927 38.9013 48.7958 37.7478 47.8985 36.8505C47.0012 35.9532 45.8477 35.3563 44.597 35.142Z";
 		private const string tokenPath = "M37.1248 33.9083C37.1248 36.5422 34.2731 38.1878 31.9928 36.8719C30.9346 36.261 30.2824 35.1302 30.2824 33.9083C30.2824 31.2752 33.1334 29.6288 35.414 30.9455C36.4722 31.5566 37.1248 32.6862 37.1248 33.9083ZM28.6626 29.0916L19.9302 24.275C23.216 22.4293 30.2019 18.5135 31.8584 17.6126C33.5152 16.7126 34.9195 17.298 35.5497 17.6126L47.5231 24.275L38.7459 29.0916C34.5676 25.2384 30.2824 27.4855 28.6626 29.0916ZM49.3239 40.9307C49.3087 41.4554 49.018 42.6585 47.9731 43.2705C46.929 43.8825 39.2256 48.208 35.505 50.2929V40.6153C37.5758 40.1197 41.4641 37.7434 40.4562 32.1974L49.3239 27.2457V40.9307ZM18.129 27.2457L26.9972 32.1974C25.9888 37.7434 29.8769 40.1197 31.9483 40.6153V50.2929C28.2279 48.208 20.5242 43.8825 19.4802 43.2705C18.4348 42.6585 18.1441 41.4554 18.129 40.9307V27.2457ZM6 33.4999C6 48.6881 18.3119 61 33.5001 61C48.6884 61 61 48.6881 61 33.4999C61 18.3116 48.6884 6 33.5001 6C18.3119 6 6 18.3116 6 33.4999Z";
 
+		/// <summary>
+		/// The symbols drawn in the middle of the app's QR codes, with their colours. They are kept apart from the rest of this
+		/// class, so reaching a symbol does not render the QR code colourings, which are made the first time this class is used.
+		/// Lists and sheets reach them through <see cref="QrCodeSymbols"/>.
+		/// </summary>
+		internal static class Symbols
+		{
+			/// <summary>
+			/// The person on ID codes.
+			/// </summary>
+			internal static readonly QrCodeSymbol Person = new(userPath, 256, 256, SKColors.Red, SKColors.Red);
+
+			/// <summary>
+			/// The symbol on invitation codes, which set up the app or move an account to a phone.
+			/// </summary>
+			internal static readonly QrCodeSymbol Invitation = new(onboardingPath, 256, 256, SKColors.Green, SKColors.Green);
+
+			/// <summary>
+			/// The coin on payment codes.
+			/// </summary>
+			internal static readonly QrCodeSymbol Payment = new(eDalerPath, 67, 67, SKColors.Goldenrod, SKColors.Goldenrod);
+
+			/// <summary>
+			/// The lock on codes with encrypted data.
+			/// </summary>
+			internal static readonly QrCodeSymbol Encrypted = new(aes256Path, 68, 67, SKColors.DarkSlateGray, SKColors.DarkSlateGray);
+
+			/// <summary>
+			/// The key on codes that sign the user in to a website.
+			/// </summary>
+			internal static readonly QrCodeSymbol SignIn = new(signaturePath, 67, 67, SKColors.SlateGray, SKColors.SlateGray);
+
+			/// <summary>
+			/// The document on contract codes.
+			/// </summary>
+			internal static readonly QrCodeSymbol Contract = new(contractPath, 68, 67, SKColors.RoyalBlue, SKColors.RoyalBlue);
+
+			/// <summary>
+			/// The thing on codes that claim, find or open things.
+			/// </summary>
+			internal static readonly QrCodeSymbol Thing = new(thingsPath, 67, 67, SKColors.DarkOrchid, SKColors.DarkOrchid);
+
+			/// <summary>
+			/// The cube on token codes.
+			/// </summary>
+			internal static readonly QrCodeSymbol Token = new(tokenPath, 67, 67, SKColors.LightSeaGreen, SKColors.DarkSeaGreen);
+		}
+
 		private static readonly SKColor fgLight = SKColor.Parse("#FCFCFC");
 		private static readonly SKColor bgLight = SKColors.Black;
 
 		private static readonly SKColor fgDark = SKColor.Parse("#F5F6F7");      // NOTE: You cannot switch light and dark areas; many QR decoders will
 		private static readonly SKColor bgDark = SKColors.Black;          //       fail to decode such codes. You can make it less bright however.
 
-		private static readonly CustomColoring userCodeLight = new(userPath,
-			256, 256, SKColors.Red, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring userCodeLight = new(Symbols.Person.PathData,
+			Symbols.Person.Width, Symbols.Person.Height, Symbols.Person.LightColor, fgLight, bgLight, fgLight,
 			SKColors.DarkRed, SKColors.Red, fgLight,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgLight);
 
-		private static readonly CustomColoring userCodeDark = new(userPath,
-			256, 256, SKColors.Red, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring userCodeDark = new(Symbols.Person.PathData,
+			Symbols.Person.Width, Symbols.Person.Height, Symbols.Person.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.DarkRed, SKColors.Red, fgDark,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgDark);
 
-		private static readonly CustomColoring onboardingCodeLight = new(onboardingPath,
-			256, 256, SKColors.Green, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring onboardingCodeLight = new(Symbols.Invitation.PathData,
+			Symbols.Invitation.Width, Symbols.Invitation.Height, Symbols.Invitation.LightColor, fgLight, bgLight, fgLight,
 			SKColors.DarkGreen, SKColors.Green, fgLight,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgLight);
 
-		private static readonly CustomColoring onboardingCodeDark = new(onboardingPath,
-			256, 256, SKColors.Green, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring onboardingCodeDark = new(Symbols.Invitation.PathData,
+			Symbols.Invitation.Width, Symbols.Invitation.Height, Symbols.Invitation.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.DarkGreen, SKColors.Green, fgDark,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgDark);
 
-		private static readonly CustomColoring eDalerCodeLight = new(eDalerPath,
-			67, 67, SKColors.Goldenrod, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring eDalerCodeLight = new(Symbols.Payment.PathData,
+			Symbols.Payment.Width, Symbols.Payment.Height, Symbols.Payment.LightColor, fgLight, bgLight, fgLight,
 			SKColors.SaddleBrown, SKColors.Sienna, fgLight,
 			SKColors.SaddleBrown, SKColors.Sienna, fgLight);
 
-		private static readonly CustomColoring eDalerCodeDark = new(eDalerPath,
-			67, 67, SKColors.Goldenrod, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring eDalerCodeDark = new(Symbols.Payment.PathData,
+			Symbols.Payment.Width, Symbols.Payment.Height, Symbols.Payment.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.SaddleBrown, SKColors.Sienna, fgDark,
 			SKColors.SaddleBrown, SKColors.Sienna, fgDark);
 
-		private static readonly CustomColoring aes256CodeLight = new(aes256Path,
-			68, 67, SKColors.DarkSlateGray, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring aes256CodeLight = new(Symbols.Encrypted.PathData,
+			Symbols.Encrypted.Width, Symbols.Encrypted.Height, Symbols.Encrypted.LightColor, fgLight, bgLight, fgLight,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgLight,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgLight);
 
-		private static readonly CustomColoring aes256CodeDark = new(aes256Path,
-			68, 67, SKColors.DarkSlateGray, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring aes256CodeDark = new(Symbols.Encrypted.PathData,
+			Symbols.Encrypted.Width, Symbols.Encrypted.Height, Symbols.Encrypted.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgDark,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgDark);
 
-		private static readonly CustomColoring signatureCodeLight = new(signaturePath,
-			67, 67, SKColors.SlateGray, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring signatureCodeLight = new(Symbols.SignIn.PathData,
+			Symbols.SignIn.Width, Symbols.SignIn.Height, Symbols.SignIn.LightColor, fgLight, bgLight, fgLight,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgLight,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgLight);
 
-		private static readonly CustomColoring signatureCodeDark = new(signaturePath,
-			67, 67, SKColors.SlateGray, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring signatureCodeDark = new(Symbols.SignIn.PathData,
+			Symbols.SignIn.Width, Symbols.SignIn.Height, Symbols.SignIn.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgDark,
 			SKColors.DarkSlateGray, SKColors.SlateGray, fgDark);
 
-		private static readonly CustomColoring contractCodeLight = new(contractPath,
-			68, 67, SKColors.RoyalBlue, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring contractCodeLight = new(Symbols.Contract.PathData,
+			Symbols.Contract.Width, Symbols.Contract.Height, Symbols.Contract.LightColor, fgLight, bgLight, fgLight,
 			SKColors.Navy, SKColors.RoyalBlue, fgLight,
 			SKColors.Navy, SKColors.RoyalBlue, fgLight);
 
-		private static readonly CustomColoring contractCodeDark = new(contractPath,
-			68, 67, SKColors.RoyalBlue, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring contractCodeDark = new(Symbols.Contract.PathData,
+			Symbols.Contract.Width, Symbols.Contract.Height, Symbols.Contract.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.Navy, SKColors.RoyalBlue, fgDark,
 			SKColors.Navy, SKColors.RoyalBlue, fgDark);
 
-		private static readonly CustomColoring thingsCodeLight = new(thingsPath,
-			67, 67, SKColors.DarkOrchid, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring thingsCodeLight = new(Symbols.Thing.PathData,
+			Symbols.Thing.Width, Symbols.Thing.Height, Symbols.Thing.LightColor, fgLight, bgLight, fgLight,
 			SKColors.Purple, SKColors.DarkOrchid, fgLight,
 			SKColors.Purple, SKColors.DarkOrchid, fgLight);
 
-		private static readonly CustomColoring thingsCodeDark = new(thingsPath,
-			67, 67, SKColors.DarkOrchid, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring thingsCodeDark = new(Symbols.Thing.PathData,
+			Symbols.Thing.Width, Symbols.Thing.Height, Symbols.Thing.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.Purple, SKColors.DarkOrchid, fgDark,
 			SKColors.Purple, SKColors.DarkOrchid, fgDark);
 
-		private static readonly CustomColoring tokenCodeLight = new(tokenPath,
-			67, 67, SKColors.LightSeaGreen, fgLight, bgLight, fgLight,
+		private static readonly CustomColoring tokenCodeLight = new(Symbols.Token.PathData,
+			Symbols.Token.Width, Symbols.Token.Height, Symbols.Token.LightColor, fgLight, bgLight, fgLight,
 			SKColors.Teal, SKColors.LightSeaGreen, fgLight,
 			SKColors.Teal, SKColors.LightSeaGreen, fgLight);
 
-		private static readonly CustomColoring tokenCodeDark = new(tokenPath,
-			67, 67, SKColors.DarkSeaGreen, fgDark, bgDark, fgDark,
+		private static readonly CustomColoring tokenCodeDark = new(Symbols.Token.PathData,
+			Symbols.Token.Width, Symbols.Token.Height, Symbols.Token.DarkColor, fgDark, bgDark, fgDark,
 			SKColors.Teal, SKColors.DarkSeaGreen, fgDark,
 			SKColors.Teal, SKColors.DarkSeaGreen, fgDark);
 	}

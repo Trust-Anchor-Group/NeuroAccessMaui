@@ -648,17 +648,8 @@
   <data name="QrPageTitleScanInvitation" xml:space="preserve">
     <value>Skannaa kutsu</value>
   </data>
-  <data name="QrSectionTitleSingular" xml:space="preserve">
-    <value>Osoita kameralla QR-koodia, jossa on yllä oleva symboli</value>
-  </data>
-  <data name="QrEnterManually" xml:space="preserve">
-    <value>Kirjoita QR manuaalisesti</value>
-  </data>
   <data name="QrScanCode" xml:space="preserve">
     <value>Skannaa QR-koodi</value>
-  </data>
-  <data name="QrScanUri" xml:space="preserve">
-    <value>URI:</value>
   </data>
   <data name="TestOtpUsed" xml:space="preserve">
     <value>Väliaikaista OTP-koodia on käytetty. Sovellus lakkaa toimimasta noin viikon kuluttua. Sinun on asennettava sovellus uudelleen, jotta voit käyttää sitä uudelleen.</value>
@@ -1034,9 +1025,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Voit nyt skannata muiden digitaalisten identiteettien QR-koodit ja pyytää niistä lisätietoja.</value>
-  </data>
-  <data name="QrSectionTitlePlural" xml:space="preserve">
-    <value>Osoita kameralla QR-koodia, jossa on jokin yllä olevista symboleista</value>
   </data>
   <data name="RequestReview" xml:space="preserve">
     <value>Pyydä tarkistusta</value>

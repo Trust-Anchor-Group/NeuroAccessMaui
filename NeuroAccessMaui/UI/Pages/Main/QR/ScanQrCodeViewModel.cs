@@ -2,8 +2,10 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.UI.QR;
 
 namespace NeuroAccessMaui.UI.Pages.Main.QR
 {
@@ -26,58 +28,17 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			// Default: automatic scan => enable detecting
 			this.isAutomaticScan = true; // backing field to avoid recursion
 			this.isDetecting = true;
-			if (this.navigationArgs is not null &&
-				this.navigationArgs.AllowedSchemas is not null &&
-				this.navigationArgs.AllowedSchemas.Length > 0 &&
-				this.Icons.Count == 0)
+
+			foreach (ScanCodeKind Kind in this.navigationArgs?.ListedKinds ?? [])
 			{
-				foreach (string Schema in this.navigationArgs.AllowedSchemas)
-				{
-					switch (Schema)
-					{
-						case Constants.UriSchemes.IotId:
-							this.Icons.Add(new UriSchemaIcon(Geometries.UserIconPath, Geometries.UserColor, this));
-							break;
-
-						case Constants.UriSchemes.IotDisco:
-							this.Icons.Add(new UriSchemaIcon(Geometries.ThingsIconPath, Geometries.ThingsColor, this));
-							break;
-
-						case Constants.UriSchemes.IotSc:
-							this.Icons.Add(new UriSchemaIcon(Geometries.ContractIconPath, Geometries.ContractColor, this));
-							break;
-
-						case Constants.UriSchemes.TagSign:
-							this.Icons.Add(new UriSchemaIcon(Geometries.SignatureIconPath, Geometries.SignatureColor, this));
-							break;
-
-						case Constants.UriSchemes.EDaler:
-							this.Icons.Add(new UriSchemaIcon(Geometries.EDalerIconPath, Geometries.EDalerColor, this));
-							break;
-
-						case Constants.UriSchemes.NeuroFeature:
-							this.Icons.Add(new UriSchemaIcon(Geometries.TokenIconPath, Geometries.TokenColor, this));
-							break;
-
-						case Constants.UriSchemes.Onboarding:
-							this.Icons.Add(new UriSchemaIcon(Geometries.OnboardingIconPath, Geometries.OnboardingColor, this));
-							break;
-
-						case Constants.UriSchemes.Aes256:
-							this.Icons.Add(new UriSchemaIcon(Geometries.Aes256IconPath, Geometries.Aes256Color, this));
-							break;
-
-						case Constants.UriSchemes.Xmpp:
-						default:
-							break;
-					}
-				}
-
-				if (this.Icons.Count == 0)
-					this.Icons.Add(new UriSchemaIcon(Geometries.SignatureIconPath, Geometries.SignatureColor, this));
+				ScanCodeTypeItem? Item = ScanCodeTypeItem.TryCreate(Kind, this.IsGeneralScan);
+				if (Item is not null)
+					this.CodeTypes.Add(Item);
 			}
-		}
 
+			foreach (ScanCodeTypeRow Row in ScanCodeTypeRow.Pair(this.CodeTypes))
+				this.CodeTypeRows.Add(Row);
+		}
 
 		[RelayCommand(CanExecute = nameof(CanSwitchMode))]
 		private void SwitchMode()
@@ -152,14 +113,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			await base.OnDisposeAsync();
 		}
 
-		private void OnBackgroundColorChanged()
-		{
-			this.OnPropertyChanged(nameof(this.IconBackgroundColor));
-
-			foreach (UriSchemaIcon Icon in this.Icons)
-				Icon.BackgroundColorChanged();
-		}
-
 		private void LocalizationManagerEventHandler(object? Sender, PropertyChangedEventArgs e)
 		{
 			MainThread.BeginInvokeOnMainThread(() =>
@@ -167,6 +120,10 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 				this.OnPropertyChanged(nameof(this.LocalizedQrPageTitle));
 				this.OnPropertyChanged(nameof(this.FeedbackDescription));
 				this.OnPropertyChanged(nameof(this.TorchDescription));
+				this.OnPropertyChanged(nameof(this.CodeTypesTitle));
+
+				foreach (ScanCodeTypeItem Item in this.CodeTypes)
+					Item.RefreshLabel();
 			});
 		}
 
@@ -262,6 +219,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		/// Gets or sets whether the QR scanning is automatic or manual.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowScanLine))]
 		private bool isAutomaticScan = true;
 
 		partial void OnIsAutomaticScanChanged(bool value)
@@ -283,65 +241,32 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		private bool isTorchOn;
 
 		/// <summary>
-		/// If scanning of codes is restricted to a set of allowed schemas.
+		/// What the scanner lists under "You can scan codes to": the symbol of each kind of code it takes, and what scanning it
+		/// does.
 		/// </summary>
-		public bool HasAllowedSchemas => this.navigationArgs?.AllowedSchemas is not null && this.navigationArgs.AllowedSchemas.Length > 0;
+		public ObservableCollection<ScanCodeTypeItem> CodeTypes { get; } = [];
 
 		/// <summary>
-		/// Recognized URI-schema icons.
+		/// The lines of <see cref="CodeTypes"/>, two by two, for the scanner's two-column list.
 		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(MultipleIcons))]
-		[NotifyPropertyChangedFor(nameof(SingleIcon))]
-		private ObservableCollection<UriSchemaIcon> icons = [];
+		public ObservableCollection<ScanCodeTypeRow> CodeTypeRows { get; } = [];
 
 		/// <summary>
-		/// If the view shows more than one icon.
+		/// Gets whether the scanner lists what codes it takes.
 		/// </summary>
-		public bool MultipleIcons => this.Icons.Count > 1;
+		public bool HasCodeTypes => this.CodeTypes.Count > 0;
 
 		/// <summary>
-		/// If only one icon is shown.
+		/// Gets whether this is the general scanner, rather than a scan for one kind of code.
 		/// </summary>
-		public bool SingleIcon => this.Icons.Count == 1;
+		public bool IsGeneralScan => this.navigationArgs?.IsGeneralScan ?? false;
 
 		/// <summary>
-		/// Background color of displayed icon.
+		/// The heading of the list below the camera: what codes can do in the general scanner, or which codes a scan for one
+		/// kind of code takes.
 		/// </summary>
-		public Color IconBackgroundColor
-		{
-			get
-			{
-				if (string.IsNullOrEmpty(this.ScannedText))
-					return Colors.White;
-
-				string Url = this.ScannedText.Trim();
-
-				if (this.State == QrScannerState.Rejected &&
-					(this.navigationArgs?.AllowedSchemas is not null) &&
-					this.navigationArgs.AllowedSchemas.Length > 0)
-				{
-					return this.IsPermittedUrl(Url) ? Colors.White : Colors.LightSalmon;
-				}
-
-				return Colors.White;
-			}
-		}
-
-		private bool IsPermittedUrl(string Url)
-		{
-			if (this.navigationArgs?.AllowedSchemas is not null &&
-				System.Uri.TryCreate(Constants.UriSchemes.Normalize(Url), UriKind.Absolute, out Uri? Uri))
-			{
-				foreach (string Schema in this.navigationArgs.AllowedSchemas)
-				{
-					if (string.Equals(Uri.Scheme, Schema, StringComparison.OrdinalIgnoreCase))
-						return true;
-				}
-			}
-
-			return false;
-		}
+		public string CodeTypesTitle => ServiceRef.Localizer[this.IsGeneralScan
+			? nameof(AppResources.ScanCanDoTitle) : nameof(AppResources.ScanPurposeTitle)];
 
 		/// <summary>
 		/// The localized page title text to display.
@@ -357,18 +282,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			}
 		}
 
-		private bool CanOpen(string? Text)
-		{
-			string? Url = Text?.Trim();
-			if (string.IsNullOrEmpty(Url))
-				return false;
-
-			if (this.navigationArgs?.AllowedSchemas is not null && this.navigationArgs.AllowedSchemas.Length > 0)
-				return this.IsPermittedUrl(Url);
-			else
-				return Url.Length > 0;
-		}
-
 		/// <summary>
 		/// If the scanned code can be opened
 		/// </summary>
@@ -380,6 +293,60 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		public bool CanOpenManual => this.CanSwitchMode && this.State != QrScannerState.Validating && this.CanOpen(this.ManualText);
 
 		#endregion
+
+		/// <summary>
+		/// Decides what happens with a scanned or typed code, through the QR service that opened the scanner.
+		/// </summary>
+		/// <param name="Candidate">The trimmed text.</param>
+		/// <returns>The decision.</returns>
+		private ScanDecision Decide(string Candidate)
+		{
+			if (this.navigationArgs?.Decide is Func<string, ScanDecision> DecideCode)
+				return DecideCode(Candidate);
+
+			return new ScanDecision(this.IsPermittedText(Candidate) ? ScanOutcome.Open : ScanOutcome.NotUsableHere,
+				ScanCodeKinds.FromText(Candidate));
+		}
+
+		/// <summary>
+		/// Checks whether text can be submitted. When the QR service decides on codes, any text can, since the scanner then
+		/// says what happens with it.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		/// <returns>Whether the text can be submitted.</returns>
+		private bool CanOpen(string? Text)
+		{
+			string? Url = Text?.Trim();
+			if (string.IsNullOrEmpty(Url))
+				return false;
+
+			if (this.navigationArgs?.Decide is not null)
+				return true;
+
+			return this.IsPermittedText(Url);
+		}
+
+		/// <summary>
+		/// Checks text against the allowed schemes, for a scanner opened without a decision from the QR service.
+		/// </summary>
+		/// <param name="Url">The trimmed text.</param>
+		/// <returns>Whether the text is accepted.</returns>
+		private bool IsPermittedText(string Url)
+		{
+			if (this.navigationArgs?.AllowedSchemas is null || this.navigationArgs.AllowedSchemas.Length == 0)
+				return Url.Length > 0;
+
+			if (System.Uri.TryCreate(Constants.UriSchemes.Normalize(Url), UriKind.Absolute, out Uri? Uri))
+			{
+				foreach (string Schema in this.navigationArgs.AllowedSchemas)
+				{
+					if (string.Equals(Uri.Scheme, Schema, StringComparison.OrdinalIgnoreCase))
+						return true;
+				}
+			}
+
+			return false;
+		}
 
 		[RelayCommand(CanExecute = nameof(CanOpenManual))]
 		private Task OpenUrlAsync()

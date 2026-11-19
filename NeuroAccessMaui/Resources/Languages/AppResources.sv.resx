@@ -1648,17 +1648,8 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="QrPageTitleScanInvitation" xml:space="preserve">
     <value>Skanna inbjudan</value>
   </data>
-  <data name="QrSectionTitleSingular" xml:space="preserve">
-    <value>Rikta kameran mot en QR-kod med ovanstående symbol</value>
-  </data>
-  <data name="QrEnterManually" xml:space="preserve">
-    <value>Ange QR-kod manuellt</value>
-  </data>
   <data name="QrScanCode" xml:space="preserve">
     <value>Skanna QR-kod</value>
-  </data>
-  <data name="QrScanUri" xml:space="preserve">
-    <value>URI:</value>
   </data>
   <data name="TestOtpUsed" xml:space="preserve">
     <value>En tillfällig OTP-kod har använts. Applikationen kommer sluta fungera om ungefär en vecka. Du måste ominstallera programmet för att använda det igen.</value>
@@ -2037,9 +2028,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Du kan nu skanna QR-koderna för andra digitala identiteter för att begära mer information om dem.</value>
-  </data>
-  <data name="QrSectionTitlePlural" xml:space="preserve">
-    <value>Rikta kameran mot en QR-kod med någon av ovanstående symboler</value>
   </data>
   <data name="RequestReview" xml:space="preserve">
     <value>Begär attestering</value>
@@ -5099,9 +5087,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="QrScannerSwitchCamera" xml:space="preserve">
     <value>Byt kamera</value>
   </data>
-  <data name="QrScannerRetry" xml:space="preserve">
-    <value>Försök igen</value>
-  </data>
   <data name="KycTravelDocumentNfcReadyPassport" xml:space="preserve">
     <value>Håll passet mot baksidan av telefonen.</value>
   </data>
@@ -7054,5 +7039,128 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="UnlockLockUnreadable" xml:space="preserve">
     <value>Appen kan inte läsa sitt PIN-lås just nu, så den förblir låst. Stäng appen och öppna den igen.</value>
+  </data>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Skanna en kod</value>
+  </data>
+  <data name="ScanHint" xml:space="preserve">
+    <value>Rikta kameran mot en kod från en webbplats, en butik, en person eller en sak.</value>
+  </data>
+  <data name="ScanCanDoTitle" xml:space="preserve">
+    <value>Du kan skanna koder för att</value>
+  </data>
+  <data name="ScanKindSignIn" xml:space="preserve">
+    <value>Logga in på en webbplats</value>
+  </data>
+  <data name="ScanKindPerson" xml:space="preserve">
+    <value>Lägga till en person</value>
+  </data>
+  <data name="ScanKindPayment" xml:space="preserve">
+    <value>Betala eller få betalt</value>
+  </data>
+  <data name="ScanKindContract" xml:space="preserve">
+    <value>Öppna ett avtal</value>
+  </data>
+  <data name="ScanKindToken" xml:space="preserve">
+    <value>Få en token</value>
+  </data>
+  <data name="ScanKindThing" xml:space="preserve">
+    <value>Ansluta en sak</value>
+  </data>
+  <data name="ScanKindInvitation" xml:space="preserve">
+    <value>Använda en inbjudan</value>
+  </data>
+  <data name="ScanEnterCode" xml:space="preserve">
+    <value>Ange en kod</value>
+  </data>
+  <data name="ScanEnterCodeHint" xml:space="preserve">
+    <value>Skriv eller klistra in koden</value>
+  </data>
+  <data name="ScanCameraPermission" xml:space="preserve">
+    <value>Tillåt kameran i telefonens inställningar för att skanna koder.</value>
+  </data>
+  <data name="ScanCantOpenTitle" xml:space="preserve">
+    <value>Koden kan inte öppnas</value>
+  </data>
+  <data name="ScanCantOpenText" xml:space="preserve">
+    <value>Det är inte en kod för den här appen. Den innehåller den här texten:</value>
+  </data>
+  <data name="ScanCantOpenAppCode" xml:space="preserve">
+    <value>Koden hör till den här appen, men den kan inte öppnas här.</value>
+  </data>
+  <data name="ScanCopyText" xml:space="preserve">
+    <value>Kopiera text</value>
+  </data>
+  <data name="ScanAgain" xml:space="preserve">
+    <value>Skanna igen</value>
+  </data>
+  <data name="ScanNeedsIdGetTitle" xml:space="preserve">
+    <value>Skaffa ditt ID för att använda koden</value>
+  </data>
+  <data name="ScanNeedsIdRenewTitle" xml:space="preserve">
+    <value>Förnya ditt ID för att använda koden</value>
+  </data>
+  <data name="ScanNeedsIdCheckingTitle" xml:space="preserve">
+    <value>Ditt ID granskas</value>
+  </data>
+  <data name="ScanNeedsIdPerson" xml:space="preserve">
+    <value>Koden lägger till en person.</value>
+  </data>
+  <data name="ScanNeedsIdContract" xml:space="preserve">
+    <value>Koden öppnar ett avtal.</value>
+  </data>
+  <data name="ScanNeedsIdThing" xml:space="preserve">
+    <value>Koden ansluter en sak.</value>
+  </data>
+  <data name="ScanNeedsIdPayment" xml:space="preserve">
+    <value>Koden är för en betalning.</value>
+  </data>
+  <data name="ScanNeedsIdToken" xml:space="preserve">
+    <value>Koden öppnar en token.</value>
+  </data>
+  <data name="ScanNeedsIdChat" xml:space="preserve">
+    <value>Koden öppnar en chatt.</value>
+  </data>
+  <data name="ScanNeedsIdMissing" xml:space="preserve">
+    <value>För att använda den behöver du ett giltigt ID.</value>
+  </data>
+  <data name="ScanNeedsIdExpired" xml:space="preserve">
+    <value>För att använda den behöver du ett giltigt ID, och ditt gick ut {0}.</value>
+  </data>
+  <data name="ScanNeedsIdChecking" xml:space="preserve">
+    <value>Du kan använda den när ditt ID har godkänts.</value>
+  </data>
+  <data name="ScanGetId" xml:space="preserve">
+    <value>Skaffa ditt ID</value>
+  </data>
+  <data name="ScanRenewId" xml:space="preserve">
+    <value>Förnya ditt ID</value>
+  </data>
+  <data name="ScanSeeApplication" xml:space="preserve">
+    <value>Visa din ansökan</value>
+  </data>
+  <data name="ScanPurposeTitle" xml:space="preserve">
+    <value>Koder du kan skanna här</value>
+  </data>
+  <data name="ScanCodeSignIn" xml:space="preserve">
+    <value>En kod för att logga in på en webbplats</value>
+  </data>
+  <data name="ScanCodePerson" xml:space="preserve">
+    <value>En persons ID</value>
+  </data>
+  <data name="ScanCodePayment" xml:space="preserve">
+    <value>En betalning</value>
+  </data>
+  <data name="ScanCodeContract" xml:space="preserve">
+    <value>Ett avtal</value>
+  </data>
+  <data name="ScanCodeToken" xml:space="preserve">
+    <value>En token</value>
+  </data>
+  <data name="ScanCodeThing" xml:space="preserve">
+    <value>En sak</value>
+  </data>
+  <data name="ScanCodeInvitation" xml:space="preserve">
+    <value>En inbjudan</value>
   </data>
 </root>

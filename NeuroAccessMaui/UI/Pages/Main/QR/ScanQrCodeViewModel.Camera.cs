@@ -4,6 +4,8 @@ using NeuroAccessMaui.Animations;
 using NeuroAccessMaui.Camera;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.UI.QR;
+using NeuroAccessMaui.UI.Popups.Scan;
 
 namespace NeuroAccessMaui.UI.Pages.Main.QR
 {
@@ -15,6 +17,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		private static readonly TimeSpan rejectedFeedbackDuration = TimeSpan.FromMilliseconds(1200);
 		private static readonly TimeSpan rejectedCandidateCooldown = TimeSpan.FromSeconds(3);
 		private static readonly TimeSpan unavailableCandidateCooldown = TimeSpan.FromSeconds(5);
+		private static readonly TimeSpan explainedCandidateCooldown = TimeSpan.FromSeconds(5);
 
 		private readonly ScanQrFrameDecoder frameDecoder = new ScanQrFrameDecoder();
 		private readonly List<CameraDescriptor> cameras = new List<CameraDescriptor>();
@@ -29,11 +32,14 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		private DateTime rejectedUntil;
 		private string? retryCandidate;
 		private PreparationStatus lastPreparationStatus;
+		private bool cameraPermissionMissing;
+		private bool explaining;
 
 		/// <summary>Gets or sets the current camera, preparation, and feedback state.</summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(FeedbackColor), nameof(FeedbackDescription), nameof(ShowSuccess),
-			nameof(IsStarting), nameof(ShowCameraRecovery), nameof(ShowFeedbackMessage), nameof(ShowPreparationRetry))]
+			nameof(IsStarting), nameof(ShowCameraRecovery), nameof(ShowFeedbackMessage), nameof(ShowPreparationRetry),
+			nameof(ShowHint), nameof(ShowScanLine), nameof(ShowScanFrame), nameof(IsCameraPermissionMissing), nameof(IsCameraFailed))]
 		private QrScannerState state = QrScannerState.Starting;
 
 		/// <summary>Gets or sets the camera selected for preview.</summary>
@@ -42,11 +48,18 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 
 		/// <summary>Gets or sets whether preparation has taken long enough to show progress.</summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(ShowProcessingSpinner), nameof(ShowFeedbackMessage), nameof(FeedbackDescription))]
+		[NotifyPropertyChangedFor(nameof(ShowProcessingSpinner), nameof(ShowFeedbackMessage), nameof(FeedbackDescription), nameof(ShowHint))]
 		private bool showProcessing;
 
 		/// <summary>Gets whether a mode change can interrupt the current presentation.</summary>
-		public bool CanSwitchMode => this.pageVisible && this.State is not (QrScannerState.Ready or QrScannerState.Closing);
+		public bool CanSwitchMode => this.pageVisible &&
+			this.State is not (QrScannerState.Ready or QrScannerState.Closing or QrScannerState.Explaining);
+
+		/// <summary>Gets whether the current camera has a light, so the light button shows.</summary>
+		public bool HasTorch => this.SelectedCamera?.SupportsTorch == true;
+
+		/// <summary>Gets whether the phone has more than one camera, so the button that switches camera shows.</summary>
+		public bool HasCameraChoice => this.cameras.Count > 1;
 
 		/// <summary>Gets whether the current camera supports torch use while scanning.</summary>
 		public bool CanUseTorch => this.pageVisible && this.IsAutomaticScan && this.IsAwaitingCandidate &&
@@ -70,9 +83,26 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		/// <summary>Gets whether the user can retry preparing a value after a temporary failure.</summary>
 		public bool ShowPreparationRetry => this.State == QrScannerState.Unavailable && this.retryCandidate is not null;
 
-		/// <summary>Gets whether a visible explanation should accompany the frame color.</summary>
-		public bool ShowFeedbackMessage => this.State is QrScannerState.Rejected or QrScannerState.Unavailable or QrScannerState.CameraUnavailable ||
+		/// <summary>Gets whether a visible explanation should accompany the frame color. Camera problems have their own text with
+		/// the recovery controls.</summary>
+		public bool ShowFeedbackMessage => this.State is QrScannerState.Rejected or QrScannerState.Unavailable ||
 			(this.State == QrScannerState.Validating && this.ShowProcessing);
+
+		/// <summary>Gets whether the hint about where codes come from shows, which it does unless feedback or a camera problem
+		/// takes its place.</summary>
+		public bool ShowHint => !this.ShowFeedbackMessage && !this.ShowCameraRecovery;
+
+		/// <summary>Gets whether the line across the frame shows, which it does while the camera looks for a code.</summary>
+		public bool ShowScanLine => this.IsAutomaticScan && this.State == QrScannerState.Scanning;
+
+		/// <summary>Gets whether the scan frame shows, which it does unless the camera can't be used.</summary>
+		public bool ShowScanFrame => !this.ShowCameraRecovery;
+
+		/// <summary>Gets whether the camera can't be used because the app may not use it.</summary>
+		public bool IsCameraPermissionMissing => this.ShowCameraRecovery && this.cameraPermissionMissing;
+
+		/// <summary>Gets whether the camera can't be used for another reason, such as failing to start.</summary>
+		public bool IsCameraFailed => this.ShowCameraRecovery && !this.cameraPermissionMissing;
 
 		/// <summary>Gets the current scan-frame color.</summary>
 		public Color FeedbackColor => this.State switch
@@ -90,7 +120,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			QrScannerState.Rejected => this.lastPreparationStatus == PreparationStatus.Unsupported
 				? nameof(AppResources.QrScannerCodeNotSupported) : nameof(AppResources.QrScannerCodeInvalid),
 			QrScannerState.Unavailable => nameof(AppResources.QrScannerUnavailable),
-			QrScannerState.CameraUnavailable => nameof(AppResources.QrScannerCameraUnavailable),
+			QrScannerState.CameraUnavailable => this.cameraPermissionMissing
+				? nameof(AppResources.ScanCameraPermission) : nameof(AppResources.QrScannerCameraUnavailable),
 			_ => nameof(AppResources.ScanQRCode)
 		}];
 
@@ -103,7 +134,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		partial void OnStateChanged(QrScannerState value)
 		{
 			this.RefreshScannerControls();
-			this.OnBackgroundColorChanged();
 			if (value is QrScannerState.Ready or QrScannerState.Rejected or QrScannerState.Unavailable or QrScannerState.CameraUnavailable)
 				this.Announce();
 		}
@@ -134,6 +164,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			this.OnPropertyChanged(nameof(this.IsStarting));
 			this.OnPropertyChanged(nameof(this.ShowCameraRecovery));
 			this.OnPropertyChanged(nameof(this.ShowPreparationRetry));
+			this.OnPropertyChanged(nameof(this.HasTorch));
+			this.OnPropertyChanged(nameof(this.HasCameraChoice));
 			this.SwitchModeCommand.NotifyCanExecuteChanged();
 			this.SwitchTorchCommand.NotifyCanExecuteChanged();
 			this.SwitchCameraCommand.NotifyCanExecuteChanged();
@@ -218,7 +250,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 				Token.ThrowIfCancellationRequested();
 				if (!Permitted)
 				{
-					this.HandleCameraFailure();
+					this.ShowCameraUnavailable(true);
 					return;
 				}
 
@@ -250,12 +282,25 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		}
 
 		/// <summary>Shows recoverable camera failure without affecting QR acceptance rules.</summary>
-		internal void HandleCameraFailure()
+		internal void HandleCameraFailure() => this.ShowCameraUnavailable(false);
+
+		/// <summary>Shows that the camera can't be used, and why, without affecting QR acceptance rules.</summary>
+		/// <param name="PermissionMissing">Whether the app may not use the camera, rather than the camera failing.</param>
+		private void ShowCameraUnavailable(bool PermissionMissing)
 		{
 			if (!this.pageVisible || !this.IsAutomaticScan || this.State == QrScannerState.Closing)
 				return;
 			this.CancelScannerSession();
-			this.State = QrScannerState.CameraUnavailable;
+			this.cameraPermissionMissing = PermissionMissing;
+			if (this.State == QrScannerState.CameraUnavailable)
+			{
+				// The state stays the same, so the texts that tell the reason apart are refreshed here.
+				this.OnPropertyChanged(nameof(this.IsCameraPermissionMissing));
+				this.OnPropertyChanged(nameof(this.IsCameraFailed));
+				this.OnPropertyChanged(nameof(this.FeedbackDescription));
+			}
+			else
+				this.State = QrScannerState.CameraUnavailable;
 		}
 
 		[RelayCommand]
@@ -306,11 +351,14 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 				if (Token.IsCancellationRequested)
 					return;
 				string? Text = await this.frameDecoder.DecodeAsync(Frame, Token);
-				await MainThread.InvokeOnMainThreadAsync(async () =>
+				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
+					// Processing runs on its own: a sheet about the code can stay open for long, and the frame callback must not
+					// wait for it, or a new camera session would get no frames. Detection stops as processing starts, so later
+					// frames are not decoded meanwhile.
 					if (!Token.IsCancellationRequested && this.IsDetecting && !string.IsNullOrWhiteSpace(Text) &&
 						(Text != this.rejectedText || DateTime.UtcNow >= this.rejectedUntil))
-						await this.SetScannedText(Text);
+						_ = this.SetScannedText(Text);
 				});
 			}
 			catch (OperationCanceledException) { }
@@ -324,12 +372,14 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			}
 		}
 
-		/// <summary>Applies the scanner's scheme rules, prepares an accepted value, and presents the outcome.</summary>
+		/// <summary>Decides what happens with a value, prepares one that opens, explains one that doesn't in a sheet, and presents
+		/// the outcome.</summary>
 		/// <param name="Text">The scanned or entered value.</param>
 		/// <returns>A task representing preparation, feedback, and result delivery.</returns>
 		private async Task ProcessCandidateAsync(string? Text)
 		{
-			if (!this.pageVisible || this.processingCandidate || this.scannerCancellation is null || this.State == QrScannerState.Closing)
+			if (!this.pageVisible || this.processingCandidate || this.explaining || this.scannerCancellation is null ||
+				this.State == QrScannerState.Closing)
 				return;
 			CancellationToken Token = this.scannerCancellation.Token;
 			this.processingCandidate = true;
@@ -338,8 +388,15 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			string Candidate = Text?.Trim() ?? string.Empty;
 			try
 			{
+				ScanDecision Decision = this.Decide(Candidate);
+				if (Decision.Outcome is ScanOutcome.CantOpen or ScanOutcome.NeedsId)
+				{
+					await this.ExplainAsync(Text, Candidate, Decision, Token);
+					return;
+				}
+
 				PreparationStatus Status;
-				if (!this.CanOpen(Candidate))
+				if (Decision.Outcome != ScanOutcome.Open)
 					Status = PreparationStatus.Unsupported;
 				else if (this.navigationArgs?.PrepareAsync is null)
 					Status = PreparationStatus.Ready;
@@ -396,6 +453,56 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 				if (!Token.IsCancellationRequested)
 					this.processingCandidate = false;
 			}
+		}
+
+		/// <summary>Explains in a sheet over the scanner why a value doesn't open, then scans on, or closes the scanner when the
+		/// user chooses to go to their ID, which the QR service then opens.</summary>
+		/// <param name="Text">The value as scanned.</param>
+		/// <param name="Candidate">The trimmed value.</param>
+		/// <param name="Decision">What was decided about the value.</param>
+		/// <param name="Token">Cancellation for the scanner session.</param>
+		/// <returns>A task that completes when the sheet has closed and scanning has resumed or the scanner has closed.</returns>
+		private async Task ExplainAsync(string? Text, string Candidate, ScanDecision Decision, CancellationToken Token)
+		{
+			this.explaining = true;
+			bool OpensId = false;
+			try
+			{
+				this.State = QrScannerState.Explaining;
+				try { HapticFeedback.Default.Perform(HapticFeedbackType.Click); }
+				catch (Exception) { /* Devices without haptics still show the sheet. */ }
+
+				if (Decision.Outcome == ScanOutcome.NeedsId)
+					OpensId = await ScanNeedsIdPopup.ShowAsync(Decision);
+				else
+					await ScanCantOpenPopup.ShowAsync(Candidate, Decision.ShowsText);
+			}
+			finally
+			{
+				this.explaining = false;
+
+				// The camera still points at the code, so it is not picked up again straight away, also when the scanner
+				// session started over while the sheet was open.
+				this.SuppressCandidate(Text, DateTime.UtcNow.Add(explainedCandidateCooldown));
+			}
+
+			// The user's choice counts even if the scanner session started over while the sheet was open, as long as the
+			// scanner is on screen and its caller still waits for it.
+			if (OpensId && this.pageVisible && !this.disposed && !this.closing && this.navigationArgs?.QrCodeScanned is not null)
+			{
+				this.navigationArgs.OpensIdAfterClosing = true;
+				await this.TrySetResultAndClosePageAsync(null);
+
+				// The page stayed on screen, so scanning goes on, and the ID opens only if the user chooses it again.
+				if (!this.closing)
+					this.navigationArgs.OpensIdAfterClosing = false;
+
+				return;
+			}
+
+			Token.ThrowIfCancellationRequested();
+			this.State = QrScannerState.Scanning;
+			this.IsDetecting = this.IsAutomaticScan;
 		}
 
 		/// <summary>Runs the caller's preparation, showing progress only when it takes noticeable time.</summary>

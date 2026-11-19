@@ -23,5 +23,12 @@
     <Compile Include="../../NeuroAccessMaui/AuthenticationPurpose.cs" Link="Authentication/Sources/AuthenticationPurpose.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Tag/AuthenticationMethod.cs" Link="Authentication/Sources/AuthenticationMethod.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Authentication/Policy/*.cs" Link="Authentication/Sources/%(Filename)%(Extension)" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanCodeKind.cs" Link="Scan/Sources/ScanCodeKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanCodeKinds.cs" Link="Scan/Sources/ScanCodeKinds.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanDecider.cs" Link="Scan/Sources/ScanDecider.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanDecision.cs" Link="Scan/Sources/ScanDecision.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanIdStatus.cs" Link="Scan/Sources/ScanIdStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanOutcome.cs" Link="Scan/Sources/ScanOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanRequest.cs" Link="Scan/Sources/ScanRequest.cs" />
   </ItemGroup>
 </Project>

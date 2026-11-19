@@ -1,147 +1,332 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<base:BaseContentPage
-	x:Name="ThisPage"
-	x:Class="NeuroAccessMaui.UI.Pages.Main.QR.ScanQrCodePage"
-    AutomationId="{x:Static automation:AutomationIds.ScreenMainQrscan}"
-    xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-	x:DataType="viewmodel:ScanQrCodeViewModel"
-	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-	xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-	xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-	xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-	xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-	xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main.QR"
-	xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-	BackgroundColor="Black"
-	ui:SafeArea.Mode="All"
-	Shell.FlyoutBehavior="Disabled">
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Main.QR.ScanQrCodePage"
+					  x:DataType="viewmodel:ScanQrCodeViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main.QR"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:ext="clr-namespace:NeuroAccessMaui.MarkupExtensions"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenMainQrscan}"
+					  BackgroundColor="{DynamicResource SurfaceSpecialDim}"
+					  Shell.FlyoutBehavior="Disabled"
+					  ui:SafeArea.Mode="Ignore">
 	<Grid x:Name="GridWithAnimation">
 		<mct:StateContainer.StateViews>
-			<Grid mct:StateView.StateKey="AutomaticScan">
-				<Grid x:Name="CameraHost" BackgroundColor="Black" />
-				<Grid Padding="{DynamicResource LargeMargins}" RowDefinitions="Auto,*,Auto"
-					  RowSpacing="{DynamicResource MediumSpacing}" InputTransparent="True" CascadeInputTransparent="False">
-					<Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource MediumSpacing}">
-						<controls:ImageButton Command="{Binding GoBackCommand}" Style="{DynamicResource FilledImageButton}"
-							PathData="{x:Static ui:Geometries.BackButtonPath}" SemanticProperties.Description="{l:Localize Back}" />
-						<Label Grid.Column="1" Text="{Binding LocalizedQrPageTitle}" TextColor="White"
-							Style="{DynamicResource PageTitleLabel}" VerticalOptions="Center"
-							MaxLines="2" LineBreakMode="TailTruncation" />
-					</Grid>
+			<!-- The camera, with what codes can do and Enter a code below it. It draws over the live preview, so it uses the
+				 fixed scanner colours rather than the theme, except for the panel at the bottom. -->
+			<Grid mct:StateView.StateKey="AutomaticScan"
+				  RowDefinitions="Auto,*,Auto"
+				  AutomationId="{x:Static automation:AutomationIds.ControlMainQrscanCamera}"
+				  BackgroundColor="{DynamicResource SurfaceSpecialDim}">
+				<Grid x:Name="CameraHost"
+					  Grid.RowSpan="3"
+					  BackgroundColor="{DynamicResource SurfaceSpecialDim}" />
 
-					<Grid x:Name="ScanFrameHost" Grid.Row="1" InputTransparent="True">
-						<Grid x:Name="ScanFeedback" WidthRequest="240" HeightRequest="240"
-							  HorizontalOptions="Center" VerticalOptions="Center"
+				<!-- Close, the title, and the camera's own buttons -->
+				<Grid Grid.Row="0"
+					  ColumnDefinitions="Auto,*,Auto,Auto"
+					  Margin="{ext:SafeInsets Type=Top}"
+					  Padding="16"
+					  ColumnSpacing="12">
+					<kit:HeaderButton Command="{Binding GoBackCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanClose}"
+									  Icon="{x:Static kit:KitIcons.Close}"
+									  SemanticProperties.Description="{l:Localize Close}" />
+					<Label Grid.Column="1"
+						   VerticalOptions="Center"
+						   FontFamily="SpaceGroteskSemiBold"
+						   FontSize="{StaticResource FontSize3xl}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding LocalizedQrPageTitle}"
+						   TextColor="{DynamicResource ContentWhitefixed}"
+						   SemanticProperties.HeadingLevel="Level1" />
+					<kit:HeaderButton Grid.Column="2"
+									  IsVisible="{Binding HasCameraChoice}"
+									  Command="{Binding SwitchCameraCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanSwitchcamera}"
+									  Icon="{x:Static kit:KitIcons.SwitchCamera}"
+									  SemanticProperties.Description="{l:Localize QrScannerSwitchCamera}" />
+					<kit:HeaderButton Grid.Column="3"
+									  IsVisible="{Binding HasTorch}"
+									  Command="{Binding SwitchTorchCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanLight}"
+									  Icon="{x:Static kit:KitIcons.Flashlight}"
+									  SemanticProperties.Description="{Binding TorchDescription}" />
+				</Grid>
+
+				<!-- The frame, and below it the hint, feedback or what to do when the camera can't be used. The text scrolls when large
+					 text needs more room than the panel leaves, so nothing is cut off. -->
+				<Grid x:Name="ScanArea"
+					  Grid.Row="1"
+					  RowDefinitions="*,Auto"
+					  Padding="32,0,32,24"
+					  RowSpacing="24"
+					  CascadeInputTransparent="False"
+					  InputTransparent="True">
+					<Grid x:Name="ScanFrameHost"
+						  InputTransparent="True">
+						<Grid x:Name="ScanFeedback"
+							  VerticalOptions="Center"
+							  HorizontalOptions="Center"
+							  HeightRequest="240"
+							  WidthRequest="240"
+							  IsVisible="{Binding ShowScanFrame}"
+							  AutomationId="{x:Static automation:AutomationIds.ControlMainQrscanFrame}"
 							  SemanticProperties.Description="{Binding FeedbackDescription}">
-							<Path Data="M 2,40 L 2,2 L 40,2 M 200,2 L 238,2 L 238,40 M 238,200 L 238,238 L 200,238 M 40,238 L 2,238 L 2,200"
-								Aspect="Uniform" Stroke="{Binding FeedbackColor}" StrokeThickness="3" />
-							<Path Data="{x:Static ui:Geometries.SuccessCheckmarkPath}" IsVisible="{Binding ShowSuccess}"
-								Fill="{Binding FeedbackColor}" WidthRequest="56" HeightRequest="56" Aspect="Uniform"
-								HorizontalOptions="Center" VerticalOptions="Center" />
-							<ActivityIndicator WidthRequest="40" HeightRequest="40" Color="White"
-								IsVisible="{Binding IsStarting}" IsRunning="{Binding IsStarting}"
-								HorizontalOptions="Center" VerticalOptions="Center" />
-							<ActivityIndicator WidthRequest="40" HeightRequest="40" Color="White"
-								IsVisible="{Binding ShowProcessingSpinner}" IsRunning="{Binding ShowProcessingSpinner}"
-								HorizontalOptions="Center" VerticalOptions="Center" />
+							<Path Aspect="Uniform"
+								  Data="M 2,46 L 2,20 A 18,18 0 0 1 20,2 L 46,2 M 194,2 L 220,2 A 18,18 0 0 1 238,20 L 238,46 M 238,194 L 238,220 A 18,18 0 0 1 220,238 L 194,238 M 46,238 L 20,238 A 18,18 0 0 1 2,220 L 2,194"
+								  Stroke="{Binding FeedbackColor}"
+								  StrokeLineCap="Round"
+								  StrokeThickness="{StaticResource BoldStrokeThickness}" />
+							<BoxView VerticalOptions="Center"
+									 Margin="20,0"
+									 HeightRequest="2"
+									 IsVisible="{Binding ShowScanLine}"
+									 AutomationId="{x:Static automation:AutomationIds.ImageMainQrscanScanline}"
+									 Color="{DynamicResource BrandColorsNeuroAccessWL}" />
+							<Path VerticalOptions="Center"
+								  HorizontalOptions="Center"
+								  HeightRequest="56"
+								  WidthRequest="56"
+								  IsVisible="{Binding ShowSuccess}"
+								  Aspect="Uniform"
+								  AutomationId="{x:Static automation:AutomationIds.ImageMainQrscanSuccess}"
+								  Data="{x:Static ui:Geometries.SuccessCheckmarkPath}"
+								  Fill="{Binding FeedbackColor}" />
+							<ActivityIndicator VerticalOptions="Center"
+											   HorizontalOptions="Center"
+											   HeightRequest="40"
+											   WidthRequest="40"
+											   IsVisible="{Binding IsStarting}"
+											   AutomationId="{x:Static automation:AutomationIds.ControlMainQrscanStarting}"
+											   Color="{DynamicResource ContentWhitefixed}"
+											   IsRunning="{Binding IsStarting}" />
+							<ActivityIndicator VerticalOptions="Center"
+											   HorizontalOptions="Center"
+											   HeightRequest="40"
+											   WidthRequest="40"
+											   IsVisible="{Binding ShowProcessingSpinner}"
+											   AutomationId="{x:Static automation:AutomationIds.ControlMainQrscanValidating}"
+											   Color="{DynamicResource ContentWhitefixed}"
+											   IsRunning="{Binding ShowProcessingSpinner}" />
 						</Grid>
 					</Grid>
 
-					<VerticalStackLayout Grid.Row="2" Spacing="{DynamicResource MediumSpacing}">
-						<Label Text="{Binding FeedbackDescription}" IsVisible="{Binding ShowFeedbackMessage}"
-							TextColor="{Binding FeedbackColor}" HorizontalTextAlignment="Center" />
-						<controls:TextButton Command="{Binding RetryPreparationCommand}" IsVisible="{Binding ShowPreparationRetry}"
-							Style="{DynamicResource FilledTextButton}" LabelData="{l:Localize QrScannerRetry}"
-							HorizontalOptions="Center" />
-						<HorizontalStackLayout HorizontalOptions="Center" Spacing="{DynamicResource MediumSpacing}"
-											   IsVisible="{Binding ShowCameraRecovery}">
-							<controls:TextButton Command="{Binding RetryCameraCommand}"
-								Style="{DynamicResource FilledTextButton}" LabelData="{l:Localize QrScannerRetry}" />
-							<controls:ImageButton Command="{Binding OpenSettingsCommand}" Style="{DynamicResource FilledImageButton}"
-								PathData="{x:Static ui:Geometries.CogIconPath}" SemanticProperties.Description="{l:Localize GoToSettings}" />
-						</HorizontalStackLayout>
+					<ScrollView x:Name="StatusScroll"
+								Grid.Row="1">
+						<VerticalStackLayout Spacing="12">
+							<Label HorizontalTextAlignment="Center"
+								   IsVisible="{Binding ShowHint}"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize ScanHint}"
+								   TextColor="{DynamicResource ContentWhitefixed}" />
+							<Label HorizontalTextAlignment="Center"
+								   IsVisible="{Binding ShowFeedbackMessage}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelMainQrscanFeedback}"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding FeedbackDescription}"
+								   TextColor="{Binding FeedbackColor}" />
+							<controls:TextButton HorizontalOptions="Center"
+												 IsVisible="{Binding ShowPreparationRetry}"
+												 Command="{Binding RetryPreparationCommand}"
+												 Style="{DynamicResource FilledTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanRetry}"
+												 LabelData="{l:Localize TryAgain}" />
 
-						<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" IsVisible="{Binding HasAllowedSchemas}">
-							<FlexLayout x:Name="IconsLayout" Direction="Row" Wrap="Wrap" AlignContent="Center"
-								AlignItems="Center" JustifyContent="Center" BindableLayout.ItemsSource="{Binding Icons}">
+							<!-- The camera can't be used: say why, and offer the phone's settings or another try. Enter a code still works. -->
+							<VerticalStackLayout Spacing="12"
+												 IsVisible="{Binding ShowCameraRecovery}">
+								<Label HorizontalTextAlignment="Center"
+									   IsVisible="{Binding IsCameraPermissionMissing}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelMainQrscanPermission}"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeMd}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize ScanCameraPermission}"
+									   TextColor="{DynamicResource ContentWhitefixed}" />
+								<Label HorizontalTextAlignment="Center"
+									   IsVisible="{Binding IsCameraFailed}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelMainQrscanCameraunavailable}"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeMd}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize QrScannerCameraUnavailable}"
+									   TextColor="{DynamicResource ContentWhitefixed}" />
+								<controls:TextButton HorizontalOptions="Center"
+													 Command="{Binding OpenSettingsCommand}"
+													 Style="{DynamicResource FilledTextButton}"
+													 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanSettings}"
+													 LabelData="{l:Localize GoToSettings}" />
+								<controls:TextButton HorizontalOptions="Center"
+													 Command="{Binding RetryCameraCommand}"
+													 Style="{DynamicResource OutlinedTextButton}"
+													 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanRetrycamera}"
+													 LabelData="{l:Localize TryAgain}" />
+							</VerticalStackLayout>
+						</VerticalStackLayout>
+					</ScrollView>
+				</Grid>
+
+				<!-- What codes can do, with the symbols of the app's own codes, and Enter a code. The top corners are rounded in
+					 the code-behind, and the panel scrolls when large text makes it tall. -->
+				<Border x:Name="CodeTypesPanel"
+						Grid.Row="2"
+						Padding="20,12,20,0"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						StrokeThickness="0">
+					<ScrollView x:Name="CodeTypesScroll">
+						<VerticalStackLayout Margin="{ext:SafeInsets Type=Bottom}"
+											 Padding="0,0,0,24"
+											 Spacing="8">
+							<Border HorizontalOptions="Center"
+									Margin="0,0,0,4"
+									HeightRequest="4"
+									WidthRequest="40"
+									BackgroundColor="{DynamicResource SurfaceDividerWL}"
+									StrokeThickness="0"
+									AutomationProperties.IsInAccessibleTree="False">
+								<Border.StrokeShape>
+									<RoundRectangle CornerRadius="{DynamicResource SmallCornerRadius}" />
+								</Border.StrokeShape>
+							</Border>
+							<Label IsVisible="{Binding HasCodeTypes}"
+								   FontFamily="SpaceGroteskSemiBold"
+								   FontSize="{StaticResource FontSizeXl}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding CodeTypesTitle}"
+								   TextColor="{DynamicResource ContentPrimaryWL}"
+								   SemanticProperties.HeadingLevel="Level2" />
+							<!-- Two columns, laid out row by row, so a line that wraps with large text makes its row taller -->
+							<VerticalStackLayout IsVisible="{Binding HasCodeTypes}"
+												 BindableLayout.ItemsSource="{Binding CodeTypeRows}">
 								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="viewmodel:UriSchemaIcon">
-										<Border HeightRequest="48" WidthRequest="48" Margin="2"
-											BackgroundColor="{Binding BackgroundColor}" Stroke="{Binding ForegroundColor}"
-											StrokeShape="RoundRectangle 33" StrokeThickness="3">
-											<Path HeightRequest="40" WidthRequest="40" Aspect="Uniform"
-												HorizontalOptions="Center" VerticalOptions="Center"
-												Data="{Binding Geometry}" Fill="{Binding ForegroundColor}" />
-										</Border>
+									<DataTemplate x:DataType="viewmodel:ScanCodeTypeRow">
+										<Grid ColumnDefinitions="*,*"
+											  ColumnSpacing="12">
+											<Grid Grid.ColumnSpan="{Binding FirstColumnSpan}"
+												  ColumnDefinitions="Auto,*"
+												  ColumnSpacing="8"
+												  MinimumHeightRequest="48">
+												<viewmodel:QrCodeSymbolView Kind="{Binding First.Kind}"
+																			SymbolSize="36" />
+												<Label Grid.Column="1"
+													   VerticalOptions="Center"
+													   FontFamily="HaasGroteskRegular"
+													   FontSize="{StaticResource FontSizeMd}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding First.Label}"
+													   TextColor="{DynamicResource ContentPrimaryWL}" />
+											</Grid>
+											<Grid Grid.Column="1"
+												  ColumnDefinitions="Auto,*"
+												  ColumnSpacing="8"
+												  MinimumHeightRequest="48"
+												  IsVisible="{Binding HasSecond}">
+												<viewmodel:QrCodeSymbolView Kind="{Binding Second.Kind}"
+																			SymbolSize="36" />
+												<Label Grid.Column="1"
+													   VerticalOptions="Center"
+													   FontFamily="HaasGroteskRegular"
+													   FontSize="{StaticResource FontSizeMd}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding Second.Label}"
+													   TextColor="{DynamicResource ContentPrimaryWL}" />
+											</Grid>
+										</Grid>
 									</DataTemplate>
 								</BindableLayout.ItemTemplate>
-							</FlexLayout>
-							<Border Style="{DynamicResource RoundedBorder}" BackgroundColor="#66000000"
-									HorizontalOptions="Center" Padding="8,0">
-								<Grid>
-									<Label Text="{l:Localize QrSectionTitleSingular}" IsVisible="{Binding SingleIcon}"
-										Style="{DynamicResource SectionTitleLabel}" TextColor="White" HorizontalTextAlignment="Center" />
-									<Label Text="{l:Localize QrSectionTitlePlural}" IsVisible="{Binding MultipleIcons}"
-										Style="{DynamicResource SectionTitleLabel}" TextColor="White" HorizontalTextAlignment="Center" />
-								</Grid>
-							</Border>
+							</VerticalStackLayout>
+							<controls:TextButton HorizontalOptions="Start"
+												 Margin="0,8,0,0"
+												 Command="{Binding SwitchModeCommand}"
+												 Style="{DynamicResource OutlinedTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanManualentry}"
+												 LabelData="{l:Localize ScanEnterCode}" />
 						</VerticalStackLayout>
-
-						<HorizontalStackLayout HorizontalOptions="Center" Spacing="{DynamicResource LargeSpacing}">
-							<controls:ImageButton Command="{Binding SwitchTorchCommand}" IsEnabled="{Binding CanUseTorch}"
-								Style="{DynamicResource FilledImageButton}" PathData="{x:Static ui:Geometries.CameraTorchButtonPath}"
-								SemanticProperties.Description="{Binding TorchDescription}" />
-							<controls:ImageButton Command="{Binding SwitchCameraCommand}" IsEnabled="{Binding CanSwitchCamera}"
-								Style="{DynamicResource FilledImageButton}" PathData="{x:Static ui:Geometries.CameraSwitchButtonPath}"
-								SemanticProperties.Description="{l:Localize QrScannerSwitchCamera}" />
-							<controls:ImageButton Command="{Binding SwitchModeCommand}" IsEnabled="{Binding CanSwitchMode}"
-                                AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanManualentry}"
-								Style="{DynamicResource FilledImageButton}" PathData="{x:Static ui:Geometries.ContractEditPath}"
-								SemanticProperties.Description="{l:Localize QrEnterManually}" />
-						</HorizontalStackLayout>
-					</VerticalStackLayout>
-				</Grid>
+					</ScrollView>
+				</Border>
 			</Grid>
 
-			<Grid x:Name="ManualScanGrid" mct:StateView.StateKey="ManualScan" RowDefinitions="Auto,*" AutomationId="{x:Static automation:AutomationIds.ControlMainQrscanManual}">
-				<controls:Background Grid.RowSpan="2" />
-				<controls:ImageButton Margin="{DynamicResource LargeMargins}" HorizontalOptions="Start"
-					Command="{Binding SwitchModeCommand}" IsEnabled="{Binding CanSwitchMode}"
-					Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}"
-					SemanticProperties.Description="{l:Localize QrScanCode}" />
+			<!-- Enter a code: the app's own look, with Back to the camera -->
+			<Grid x:Name="ManualScanGrid"
+				  mct:StateView.StateKey="ManualScan"
+				  RowDefinitions="Auto,*"
+				  Padding="{ext:SafeInsets Type=TopAndBottom}"
+				  AutomationId="{x:Static automation:AutomationIds.ControlMainQrscanManual}"
+				  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+				<kit:PageHeader Grid.Row="0"
+								BackAutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanManualback}"
+								BackCommand="{Binding SwitchModeCommand}"
+								Title="{l:Localize ScanEnterCode}" />
 				<ScrollView Grid.Row="1">
-					<VerticalStackLayout Padding="{DynamicResource LargeMargins}" Spacing="{DynamicResource LargeSpacing}">
-						<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-							<Label Text="{l:Localize QrScanUri}" AutomationId="{x:Static automation:AutomationIds.LabelMainQrscanPayload}" />
-							<controls:CompositeEntry x:Name="LinkEntry" Style="{DynamicResource RegularCompositeEntry}"
-                                AutomationId="{x:Static automation:AutomationIds.InputMainQrscanPayload}"
-								EntryData="{Binding ManualText}" IsEnabled="{Binding CanSwitchMode}" />
+					<VerticalStackLayout Padding="16,8,16,24"
+										 Spacing="16">
+						<VerticalStackLayout Spacing="8">
+							<Label AutomationId="{x:Static automation:AutomationIds.LabelMainQrscanPayload}"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeSm}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize ScanEnterCodeHint}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<controls:CompositeEntry x:Name="LinkEntry"
+													 IsEnabled="{Binding CanSwitchMode}"
+													 Style="{DynamicResource RegularCompositeEntry}"
+													 AutomationId="{x:Static automation:AutomationIds.InputMainQrscanPayload}"
+													 EntryData="{Binding ManualText}" />
 						</VerticalStackLayout>
-						<VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
-							<controls:TextButton Command="{Binding OpenUrlCommand}" Style="{DynamicResource FilledTextButton}"
-                                AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanOpen}"
-								LabelData="{l:Localize Open}" />
-							<controls:TextButton Command="{Binding SwitchModeCommand}" IsEnabled="{Binding CanSwitchMode}"
-								Style="{DynamicResource OutlinedTextButton}" LabelData="{l:Localize QrScanCode}" />
-						</VerticalStackLayout>
-						<Grid x:Name="ManualFeedback" HeightRequest="56" IsVisible="{Binding ShowSuccess}"
+						<controls:TextButton HorizontalOptions="Start"
+											 Command="{Binding OpenUrlCommand}"
+											 Style="{DynamicResource FilledTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanOpen}"
+											 LabelData="{l:Localize Open}" />
+						<Grid x:Name="ManualFeedback"
+							  HeightRequest="56"
+							  IsVisible="{Binding ShowSuccess}"
 							  SemanticProperties.Description="{Binding FeedbackDescription}">
-							<Path Data="{x:Static ui:Geometries.SuccessCheckmarkPath}" Fill="{Binding FeedbackColor}"
-								WidthRequest="56" HeightRequest="56" Aspect="Uniform" HorizontalOptions="Center" />
+							<Path HorizontalOptions="Center"
+								  HeightRequest="56"
+								  WidthRequest="56"
+								  Aspect="Uniform"
+								  AutomationId="{x:Static automation:AutomationIds.ImageMainQrscanManualsuccess}"
+								  Data="{x:Static ui:Geometries.SuccessCheckmarkPath}"
+								  Fill="{DynamicResource TnPSuccessFigureWL}" />
 						</Grid>
-						<VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
-							<ActivityIndicator HorizontalOptions="Center" IsVisible="{Binding ShowProcessingSpinner}"
-								IsRunning="{Binding ShowProcessingSpinner}" />
-							<Label Text="{Binding FeedbackDescription}" IsVisible="{Binding ShowFeedbackMessage}"
-								HorizontalTextAlignment="Center" />
-							<controls:TextButton Command="{Binding RetryPreparationCommand}" IsVisible="{Binding ShowPreparationRetry}"
-								Style="{DynamicResource OutlinedTextButton}" LabelData="{l:Localize QrScannerRetry}" />
-						</VerticalStackLayout>
+						<ActivityIndicator HorizontalOptions="Center"
+										   IsVisible="{Binding ShowProcessingSpinner}"
+										   Color="{DynamicResource ContentAccessWL}"
+										   IsRunning="{Binding ShowProcessingSpinner}" />
+						<Label HorizontalTextAlignment="Center"
+							   IsVisible="{Binding ShowFeedbackMessage}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelMainQrscanManualfeedback}"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding FeedbackDescription}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<controls:TextButton HorizontalOptions="Center"
+											 IsVisible="{Binding ShowPreparationRetry}"
+											 Command="{Binding RetryPreparationCommand}"
+											 Style="{DynamicResource OutlinedTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanManualretry}"
+											 LabelData="{l:Localize TryAgain}" />
 					</VerticalStackLayout>
 				</ScrollView>
 			</Grid>
 		</mct:StateContainer.StateViews>
-		<ActivityIndicator HorizontalOptions="Center" VerticalOptions="Center" IsRunning="True" />
+		<ActivityIndicator VerticalOptions="Center"
+						   HorizontalOptions="Center"
+						   Color="{DynamicResource ContentWhitefixed}"
+						   IsRunning="True" />
 	</Grid>
 </base:BaseContentPage>

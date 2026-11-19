@@ -425,7 +425,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
     public const string ControlMainQrscanManual = "control_main_qrscan_manual";
 
-    /// <summary>Identifies the automatic scanner icon that opens manual entry.</summary>
+    /// <summary>Identifies Enter a code, which opens manual entry.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
     public const string ButtonMainQrscanManualentry = "button_main_qrscan_manualentry";
 
@@ -1581,6 +1581,110 @@ public static class AutomationIds
     /// <summary>Identifies the error details.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
     public const string LabelStartupErrorDetails = "label_startup_error_details";
+
+    /// <summary>Identifies the camera state of the scanner.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ControlMainQrscanCamera = "control_main_qrscan_camera";
+
+    /// <summary>Identifies closing the scanner.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanClose = "button_main_qrscan_close";
+
+    /// <summary>Identifies switching to the phone's other camera.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanSwitchcamera = "button_main_qrscan_switchcamera";
+
+    /// <summary>Identifies turning the camera light on or off.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanLight = "button_main_qrscan_light";
+
+    /// <summary>Identifies the scan frame, shown while the camera can look for codes.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ControlMainQrscanFrame = "control_main_qrscan_frame";
+
+    /// <summary>Identifies the check mark after the camera picked up a code that opens.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ImageMainQrscanSuccess = "image_main_qrscan_success";
+
+    /// <summary>Identifies the line that says a scanned code can't be used, isn't valid, is being checked or couldn't be prepared.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string LabelMainQrscanFeedback = "label_main_qrscan_feedback";
+
+    /// <summary>Identifies trying a scanned code again after a temporary failure.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanRetry = "button_main_qrscan_retry";
+
+    /// <summary>Identifies the text that the app may not use the camera.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string LabelMainQrscanPermission = "label_main_qrscan_permission";
+
+    /// <summary>Identifies the text that the camera couldn't start.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string LabelMainQrscanCameraunavailable = "label_main_qrscan_cameraunavailable";
+
+    /// <summary>Identifies opening the phone's settings when the camera can't be used.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanSettings = "button_main_qrscan_settings";
+
+    /// <summary>Identifies starting the camera again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanRetrycamera = "button_main_qrscan_retrycamera";
+
+    /// <summary>Identifies going back from Enter a code to the camera.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanManualback = "button_main_qrscan_manualback";
+
+    /// <summary>Identifies the check mark after a typed code that opens.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ImageMainQrscanManualsuccess = "image_main_qrscan_manualsuccess";
+
+    /// <summary>Identifies the line about a typed code that can't be used, isn't valid or is being checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string LabelMainQrscanManualfeedback = "label_main_qrscan_manualfeedback";
+
+    /// <summary>Identifies trying a typed code again after a temporary failure.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ButtonMainQrscanManualretry = "button_main_qrscan_manualretry";
+
+    /// <summary>Identifies the Can't open this code sheet after a scan.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanCantOpenPopup.cs.</remarks>
+    public const string PopupScanCantopen = "popup_scan_cantopen";
+
+    /// <summary>Identifies the text a code holds, shown only for codes that aren't the app's.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanCantOpenPopup.cs.</remarks>
+    public const string LabelScanCantopenText = "label_scan_cantopen_text";
+
+    /// <summary>Identifies scanning again after a code that can't be opened.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanCantOpenPopup.cs.</remarks>
+    public const string ButtonScanCantopenAgain = "button_scan_cantopen_again";
+
+    /// <summary>Identifies copying the text a code holds.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanCantOpenPopup.cs.</remarks>
+    public const string ButtonScanCantopenCopy = "button_scan_cantopen_copy";
+
+    /// <summary>Identifies the sheet that says a scanned code needs a valid ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanNeedsIdPopup.cs.</remarks>
+    public const string PopupScanNeedsid = "popup_scan_needsid";
+
+    /// <summary>Identifies getting, renewing or following the ID from the needs-ID sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanNeedsIdPopup.cs.</remarks>
+    public const string ButtonScanNeedsidGetid = "button_scan_needsid_getid";
+
+    /// <summary>Identifies closing the needs-ID sheet and scanning on.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanNeedsIdPopup.cs.</remarks>
+    public const string ButtonScanNeedsidNotnow = "button_scan_needsid_notnow";
+
+    /// <summary>Identifies the line across the frame, shown only while the camera looks for a code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ImageMainQrscanScanline = "image_main_qrscan_scanline";
+
+    /// <summary>Identifies the progress shown while the camera starts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ControlMainQrscanStarting = "control_main_qrscan_starting";
+
+    /// <summary>Identifies the progress shown while a scanned code is checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
+    public const string ControlMainQrscanValidating = "control_main_qrscan_validating";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {

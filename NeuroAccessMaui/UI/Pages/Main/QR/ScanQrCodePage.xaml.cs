@@ -1,14 +1,19 @@
 using System.ComponentModel;
 using CommunityToolkit.Maui.Layouts;
+using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Animations;
 using NeuroAccessMaui.Camera;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Pages.Main.QR
 {
 	/// <summary>Hosts the application camera and presents automatic and manual QR input.</summary>
 	public partial class ScanQrCodePage : IAsyncDisposable
 	{
+		/// <summary>The share of the page's height the panel below the camera may take before it scrolls.</summary>
+		private const double maxPanelHeightShare = 0.5;
+
 		private readonly SemaphoreSlim cameraGate = new SemaphoreSlim(1, 1);
 		private CameraView? cameraView;
 		private bool pageVisible;
@@ -27,6 +32,13 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			this.LinkEntry.IsSpellCheckEnabled = false;
 			this.LinkEntry.IsTextPredictionEnabled = false;
 			this.ScanFrameHost.SizeChanged += this.ScanFrameHostSizeChanged;
+			this.SizeChanged += this.PageSizeChanged;
+			this.ScanArea.SizeChanged += this.ScanAreaSizeChanged;
+
+			// The panel below the camera is a sheet that sits on the bottom edge, so only its top corners are rounded.
+			double SheetRadius = KitShapes.Radius("SheetCornerRadius");
+			this.CodeTypesPanel.StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(SheetRadius, SheetRadius, 0, 0) };
+
 			StateContainer.SetCurrentState(this.GridWithAnimation, "AutomaticScan");
 		}
 
@@ -79,6 +91,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		{
 			this.disposed = true;
 			this.ScanFrameHost.SizeChanged -= this.ScanFrameHostSizeChanged;
+			this.SizeChanged -= this.PageSizeChanged;
+			this.ScanArea.SizeChanged -= this.ScanAreaSizeChanged;
 			this.HideScanner();
 			await this.EnterCameraGateAsync(AllowDisposing: true);
 			try
@@ -121,6 +135,22 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			double Size = Math.Max(0, Math.Min(240, Math.Min(this.ScanFrameHost.Width, this.ScanFrameHost.Height)));
 			this.ScanFeedback.WidthRequest = Size;
 			this.ScanFeedback.HeightRequest = Size;
+		}
+
+		/// <summary>Lets the panel below the camera take at most half the page, so the frame keeps its room with large text.</summary>
+		private void PageSizeChanged(object? Sender, EventArgs Args)
+		{
+			if (this.Height > 0)
+				this.CodeTypesScroll.MaximumHeightRequest = this.Height * maxPanelHeightShare;
+		}
+
+		/// <summary>Lets the hint, feedback and camera texts below the frame take at most the room between the header and the
+		/// panel, and scroll there, so large text is never cut off. The frame shrinks to make room.</summary>
+		private void ScanAreaSizeChanged(object? Sender, EventArgs Args)
+		{
+			double Available = this.ScanArea.Height - this.ScanArea.Padding.VerticalThickness - this.ScanArea.RowSpacing;
+			if (Available > 0)
+				this.StatusScroll.MaximumHeightRequest = Available;
 		}
 
 		private void HideScanner()
@@ -232,8 +262,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 				await ViewModel.StartCameraAsync();
 				if (!this.pageVisible || !ViewModel.IsAutomaticScan || ViewModel.State is QrScannerState.CameraUnavailable or QrScannerState.Closing)
 					await this.StopCameraAsync();
-				else if (this.cameraView.Controller is ICameraController Controller)
-					await Controller.SetTorchAsync(ViewModel.IsTorchOn, CancellationToken.None);
+				else if (!await this.TrySetTorchAsync(ViewModel.IsTorchOn) && ViewModel.IsTorchOn)
+					ViewModel.IsTorchOn = false; // The light didn't come on, so the light button says so.
 			}
 			catch (OperationCanceledException) { }
 			catch (Exception)
@@ -271,12 +301,37 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		{
 			if (this.cameraView is null)
 				return;
+			await this.TrySetTorchAsync(false);
+			await this.cameraView.StopPreviewAsync();
+		}
+
+		/// <summary>Turns the camera light on or off, only on a camera that reports a flash unit.</summary>
+		/// <remarks>Cameras without a flash, such as most front cameras and emulators, fail when asked to change the light, even
+		/// to turn it off. A failing light is logged and never counts as a camera failure, so scanning goes on.</remarks>
+		/// <param name="IsEnabled">Whether the light should be on.</param>
+		/// <returns>Whether the light was changed.</returns>
+		private async Task<bool> TrySetTorchAsync(bool IsEnabled)
+		{
+			CameraView? Camera = this.cameraView;
+			if (Camera is null || Camera.SelectedCamera?.SupportsTorch != true || Camera.Controller is not ICameraController Controller)
+				return false;
+
 			try
 			{
-				if (this.cameraView.Controller is ICameraController Controller)
-					await Controller.SetTorchAsync(false, CancellationToken.None);
+				await Controller.SetTorchAsync(IsEnabled, CancellationToken.None);
+				return true;
 			}
-			finally { await this.cameraView.StopPreviewAsync(); }
+			catch (OperationCanceledException)
+			{
+				return false;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogWarning("QrScannerTorchFailed",
+					new KeyValuePair<string, object?>("Enable", IsEnabled),
+					new KeyValuePair<string, object?>("ExceptionType", Ex.GetType().Name));
+				return false;
+			}
 		}
 	}
 }

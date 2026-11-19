@@ -1648,17 +1648,8 @@ Continúa solo si confías en su origen.</value>
   <data name="QrPageTitleScanInvitation" xml:space="preserve">
     <value>Invitación de escaneo</value>
   </data>
-  <data name="QrSectionTitleSingular" xml:space="preserve">
-    <value>Apunte la cámara a un código QR con el símbolo de arriba</value>
-  </data>
-  <data name="QrEnterManually" xml:space="preserve">
-    <value>Introducir QR manualmente</value>
-  </data>
   <data name="QrScanCode" xml:space="preserve">
     <value>Escanear código QR</value>
-  </data>
-  <data name="QrScanUri" xml:space="preserve">
-    <value>URI:</value>
   </data>
   <data name="TestOtpUsed" xml:space="preserve">
     <value>Se ha utilizado un código OTP temporal. La aplicación dejará de funcionar en aproximadamente una semana. Tendrás que volver a instalar la aplicación para volver a utilizarla.</value>
@@ -2037,9 +2028,6 @@ Continúa solo si confías en su origen.</value>
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Ahora puede escanear los códigos QR de otras identidades digitales para solicitar más información sobre ellas.</value>
-  </data>
-  <data name="QrSectionTitlePlural" xml:space="preserve">
-    <value>Apunte la cámara a un código QR con cualquiera de los símbolos anteriores</value>
   </data>
   <data name="RequestReview" xml:space="preserve">
     <value>Solicitar revisión</value>
@@ -5099,9 +5087,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="QrScannerSwitchCamera" xml:space="preserve">
     <value>Cambiar de cámara</value>
   </data>
-  <data name="QrScannerRetry" xml:space="preserve">
-    <value>Reintentar</value>
-  </data>
   <data name="KycTravelDocumentNfcReadyPassport" xml:space="preserve">
     <value>Coloca el pasaporte contra la parte trasera del teléfono.</value>
   </data>
@@ -7054,5 +7039,128 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="UnlockLockUnreadable" xml:space="preserve">
     <value>La app no puede leer su bloqueo de PIN ahora mismo, así que sigue bloqueada. Cierra la app y vuelve a abrirla.</value>
+  </data>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Escanear un código</value>
+  </data>
+  <data name="ScanHint" xml:space="preserve">
+    <value>Apunta la cámara a un código de un sitio web, una tienda, una persona o un objeto.</value>
+  </data>
+  <data name="ScanCanDoTitle" xml:space="preserve">
+    <value>Puedes escanear códigos para</value>
+  </data>
+  <data name="ScanKindSignIn" xml:space="preserve">
+    <value>Iniciar sesión en un sitio web</value>
+  </data>
+  <data name="ScanKindPerson" xml:space="preserve">
+    <value>Añadir a una persona</value>
+  </data>
+  <data name="ScanKindPayment" xml:space="preserve">
+    <value>Pagar o recibir pagos</value>
+  </data>
+  <data name="ScanKindContract" xml:space="preserve">
+    <value>Abrir un contrato</value>
+  </data>
+  <data name="ScanKindToken" xml:space="preserve">
+    <value>Obtener un token</value>
+  </data>
+  <data name="ScanKindThing" xml:space="preserve">
+    <value>Conectar un objeto</value>
+  </data>
+  <data name="ScanKindInvitation" xml:space="preserve">
+    <value>Usar una invitación</value>
+  </data>
+  <data name="ScanEnterCode" xml:space="preserve">
+    <value>Introducir un código</value>
+  </data>
+  <data name="ScanEnterCodeHint" xml:space="preserve">
+    <value>Escribe o pega el código</value>
+  </data>
+  <data name="ScanCameraPermission" xml:space="preserve">
+    <value>Permite la cámara en los ajustes del teléfono para escanear códigos.</value>
+  </data>
+  <data name="ScanCantOpenTitle" xml:space="preserve">
+    <value>No se puede abrir este código</value>
+  </data>
+  <data name="ScanCantOpenText" xml:space="preserve">
+    <value>No es un código para esta app. Contiene este texto:</value>
+  </data>
+  <data name="ScanCantOpenAppCode" xml:space="preserve">
+    <value>Este código es para esta app, pero no se puede abrir aquí.</value>
+  </data>
+  <data name="ScanCopyText" xml:space="preserve">
+    <value>Copiar texto</value>
+  </data>
+  <data name="ScanAgain" xml:space="preserve">
+    <value>Escanear de nuevo</value>
+  </data>
+  <data name="ScanNeedsIdGetTitle" xml:space="preserve">
+    <value>Consigue tu ID para usar este código</value>
+  </data>
+  <data name="ScanNeedsIdRenewTitle" xml:space="preserve">
+    <value>Renueva tu ID para usar este código</value>
+  </data>
+  <data name="ScanNeedsIdCheckingTitle" xml:space="preserve">
+    <value>Tu ID se está revisando</value>
+  </data>
+  <data name="ScanNeedsIdPerson" xml:space="preserve">
+    <value>Este código añade a una persona.</value>
+  </data>
+  <data name="ScanNeedsIdContract" xml:space="preserve">
+    <value>Este código abre un contrato.</value>
+  </data>
+  <data name="ScanNeedsIdThing" xml:space="preserve">
+    <value>Este código conecta un objeto.</value>
+  </data>
+  <data name="ScanNeedsIdPayment" xml:space="preserve">
+    <value>Este código es para un pago.</value>
+  </data>
+  <data name="ScanNeedsIdToken" xml:space="preserve">
+    <value>Este código abre un token.</value>
+  </data>
+  <data name="ScanNeedsIdChat" xml:space="preserve">
+    <value>Este código abre un chat.</value>
+  </data>
+  <data name="ScanNeedsIdMissing" xml:space="preserve">
+    <value>Para usarlo necesitas un ID válido.</value>
+  </data>
+  <data name="ScanNeedsIdExpired" xml:space="preserve">
+    <value>Para usarlo necesitas un ID válido, y el tuyo caducó el {0}.</value>
+  </data>
+  <data name="ScanNeedsIdChecking" xml:space="preserve">
+    <value>Podrás usarlo cuando tu ID esté aprobado.</value>
+  </data>
+  <data name="ScanGetId" xml:space="preserve">
+    <value>Consigue tu ID</value>
+  </data>
+  <data name="ScanRenewId" xml:space="preserve">
+    <value>Renueva tu ID</value>
+  </data>
+  <data name="ScanSeeApplication" xml:space="preserve">
+    <value>Ver tu solicitud</value>
+  </data>
+  <data name="ScanPurposeTitle" xml:space="preserve">
+    <value>Códigos que puedes escanear aquí</value>
+  </data>
+  <data name="ScanCodeSignIn" xml:space="preserve">
+    <value>Un código para iniciar sesión en un sitio web</value>
+  </data>
+  <data name="ScanCodePerson" xml:space="preserve">
+    <value>El ID de una persona</value>
+  </data>
+  <data name="ScanCodePayment" xml:space="preserve">
+    <value>Un pago</value>
+  </data>
+  <data name="ScanCodeContract" xml:space="preserve">
+    <value>Un contrato</value>
+  </data>
+  <data name="ScanCodeToken" xml:space="preserve">
+    <value>Un token</value>
+  </data>
+  <data name="ScanCodeThing" xml:space="preserve">
+    <value>Un objeto</value>
+  </data>
+  <data name="ScanCodeInvitation" xml:space="preserve">
+    <value>Una invitación</value>
   </data>
 </root>

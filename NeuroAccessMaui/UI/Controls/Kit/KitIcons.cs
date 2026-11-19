@@ -91,6 +91,21 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Group = Parse("M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M16 14.5a5 5 0 0 1 6 4.5");
 
 		/// <summary>
+		/// A cross, for closing.
+		/// </summary>
+		public static readonly Geometry Close = Parse("M6 6l12 12 M18 6L6 18");
+
+		/// <summary>
+		/// A lightning bolt, for the camera light.
+		/// </summary>
+		public static readonly Geometry Flashlight = Parse("M13 2L5 14h6l-1 8 8-12h-6z");
+
+		/// <summary>
+		/// A camera with turning arrows, for switching between the front and back camera.
+		/// </summary>
+		public static readonly Geometry SwitchCamera = Parse("M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z M9 13a3 3 0 0 1 5.6-1.5 M15 13a3 3 0 0 1-5.6 1.5 M14.6 9.5v2h-2 M9.4 16.5v-2h2");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

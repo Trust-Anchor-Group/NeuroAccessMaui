@@ -648,17 +648,8 @@
   <data name="QrPageTitleScanInvitation" xml:space="preserve">
     <value>Einladung scannen</value>
   </data>
-  <data name="QrSectionTitleSingular" xml:space="preserve">
-    <value>Richten Sie die Kamera auf einen QR-Code mit dem obigen Symbol</value>
-  </data>
-  <data name="QrEnterManually" xml:space="preserve">
-    <value>QR manuell eingeben</value>
-  </data>
   <data name="QrScanCode" xml:space="preserve">
     <value>QR-Code scannen</value>
-  </data>
-  <data name="QrScanUri" xml:space="preserve">
-    <value>URI:</value>
   </data>
   <data name="TestOtpUsed" xml:space="preserve">
     <value>Es wurde ein temporärer OTP-Code verwendet. Die Anwendung wird in etwa einer Woche nicht mehr funktionieren. Sie müssen die Anwendung neu installieren, um sie wieder verwenden zu können.</value>
@@ -1034,9 +1025,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Sie können jetzt die QR-Codes anderer digitaler Identitäten scannen, um weitere Informationen über sie anzufordern.</value>
-  </data>
-  <data name="QrSectionTitlePlural" xml:space="preserve">
-    <value>Richten Sie die Kamera auf einen QR-Code mit einem der oben genannten Symbole</value>
   </data>
   <data name="RequestReview" xml:space="preserve">
     <value>Überprüfung anfordern</value>

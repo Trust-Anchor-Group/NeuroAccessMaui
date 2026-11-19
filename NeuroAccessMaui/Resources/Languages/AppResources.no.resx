@@ -648,17 +648,8 @@
   <data name="QrPageTitleScanInvitation" xml:space="preserve">
     <value>Skann invitasjon</value>
   </data>
-  <data name="QrSectionTitleSingular" xml:space="preserve">
-    <value>Pek kameraet mot en QR-kode med symbolet ovenfor</value>
-  </data>
-  <data name="QrEnterManually" xml:space="preserve">
-    <value>Skriv inn QR manuelt</value>
-  </data>
   <data name="QrScanCode" xml:space="preserve">
     <value>Skann QR-kode</value>
-  </data>
-  <data name="QrScanUri" xml:space="preserve">
-    <value>URI:</value>
   </data>
   <data name="TestOtpUsed" xml:space="preserve">
     <value>En midlertidig OTP-kode er brukt. Søknaden slutter å fungere om en uke. Du må installere programmet på nytt for å bruke det igjen.</value>
@@ -1034,9 +1025,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Du kan nå skanne QR-kodene til andre digitale identiteter for å be om mer informasjon om dem.</value>
-  </data>
-  <data name="QrSectionTitlePlural" xml:space="preserve">
-    <value>Pek kameraet mot en QR-kode med et av de ovennevnte symbolene</value>
   </data>
   <data name="RequestReview" xml:space="preserve">
     <value>Be om gjennomgang</value>
