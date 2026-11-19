@@ -2226,6 +2226,90 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
     public const string LabelSecurityPasswordDetails = "label_security_password_details";
 
+    /// <summary>Identifies going back from the list of contracts opened as a page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListBack = "button_contracts_list_back";
+
+    /// <summary>Identifies the question mark that explains contracts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListExplain = "button_contracts_list_explain";
+
+    /// <summary>Identifies New on the Contracts tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListNew = "button_contracts_list_new";
+
+    /// <summary>Identifies the search field of the list of contracts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string InputContractsListSearch = "input_contracts_list_search";
+
+    /// <summary>Identifies the scrolling list of contracts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ControlContractsListScroll = "control_contracts_list_scroll";
+
+    /// <summary>Identifies the contracts loading.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ControlContractsListLoading = "control_contracts_list_loading";
+
+    /// <summary>Identifies the message that there are no contracts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string LabelContractsListEmpty = "label_contracts_list_empty";
+
+    /// <summary>Identifies starting a contract from the empty list.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListEmptyNew = "button_contracts_list_empty_new";
+
+    /// <summary>Identifies the message that a search found no contracts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string LabelContractsListNomatches = "label_contracts_list_nomatches";
+
+    /// <summary>Identifies the message that the contracts show when online.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string LabelContractsListOffline = "label_contracts_list_offline";
+
+    /// <summary>Identifies trying again while offline.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListOfflineRetry = "button_contracts_list_offline_retry";
+
+    /// <summary>Identifies the message that the contracts couldn't be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string LabelContractsListError = "label_contracts_list_error";
+
+    /// <summary>Identifies loading the contracts again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListRetry = "button_contracts_list_retry";
+
+    /// <summary>Identifies opening or closing the ended and declined contracts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListEnded = "button_contracts_list_ended";
+
+    /// <summary>Identifies the sheet that explains contracts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/ContractsExplainerPopup.cs.</remarks>
+    public const string PopupContractsListExplain = "popup_contracts_list_explain";
+
+    /// <summary>Identifies a contract in the list.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ItemContractsListContract = "item_contracts_list_contract";
+
+    /// <summary>Identifies a request to see a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ItemContractsListRequest = "item_contracts_list_request";
+
+    /// <summary>Identifies contracts with the same name folded into one row.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ItemContractsListFamily = "item_contracts_list_family";
+
+    /// <summary>Identifies a group heading.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string LabelContractsListGroup = "label_contracts_list_group";
+
+    /// <summary>Identifies a group's count.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string LabelContractsListCount = "label_contracts_list_count";
+
+    /// <summary>Identifies loading more contracts in a group.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
+    public const string ButtonContractsListMore = "button_contracts_list_more";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -2269,6 +2353,12 @@ public static class AutomationIds
         ItemWalletAddService,
         ControlMainHomeIdcard,
         ItemMainHomeNeedsyou,
+        ItemContractsListContract,
+        ItemContractsListRequest,
+        ItemContractsListFamily,
+        LabelContractsListGroup,
+        LabelContractsListCount,
+        ButtonContractsListMore,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

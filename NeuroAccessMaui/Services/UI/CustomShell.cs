@@ -86,6 +86,8 @@ namespace NeuroAccessMaui.Services.UI
 			this.popupHost = new Grid { VerticalOptions = LayoutOptions.Fill, HorizontalOptions = LayoutOptions.Fill };
 			this.popupOverlay.Add(this.popupHost);
             this.popupOverlay.SafeAreaEdges = SafeAreaEdges.None;
+			// The host is padded by the safe area itself, see UpdateOverlayInsets, so it must not also get the platform's inset.
+			this.popupHost.SafeAreaEdges = SafeAreaEdges.None;
 
 			TapGestureRecognizer popupBackgroundTap = new();
             popupBackgroundTap.Tapped += this.OnPopupBackgroundTapped;
@@ -521,7 +523,10 @@ namespace NeuroAccessMaui.Services.UI
         {
             double EffectiveKeyboardInset = this.ResolveEffectiveKeyboardInset(safeArea);
             Thickness OverlayPadding = new Thickness(safeArea.Left, safeArea.Top, safeArea.Right, safeArea.Bottom + EffectiveKeyboardInset);
-            this.SetViewPadding(this.popupOverlay, OverlayPadding, animate);
+
+			// The popups keep clear of the system bars and the keyboard, while the dim behind them covers the whole window,
+			// status bar included.
+            this.SetViewPadding(this.popupHost, OverlayPadding, animate);
 
             Thickness ToastPadding = new Thickness(
                 this.toastBasePadding.Left + safeArea.Left,

@@ -411,11 +411,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			if (!this.CanRequestIdentity)
 				return false;
 
-			string Purpose = string.IsNullOrEmpty(this.ContractName)
-				? ServiceRef.Localizer[nameof(AppResources.ForInclusionInContract)]
-				: ServiceRef.Localizer[nameof(AppResources.IdentityRequestPurpose), this.ContractName];
-
-			string? PetitionId = await ServiceRef.ContractOrchestratorService.RequestIdentityAsync(this.LegalId, Purpose);
+			string? PetitionId = await ServiceRef.ContractOrchestratorService.RequestIdentityAsync(this.LegalId, this.IdentityRequestPurpose);
 			if (PetitionId is null)
 				return false;
 
@@ -425,6 +421,21 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			});
 
 			return true;
+		}
+
+		/// <summary>
+		/// The purpose sent with a request to see the part's identity.
+		/// </summary>
+		public string IdentityRequestPurpose => string.IsNullOrEmpty(this.ContractName)
+			? ServiceRef.Localizer[nameof(AppResources.ForInclusionInContract)]
+			: ServiceRef.Localizer[nameof(AppResources.IdentityRequestPurpose), this.ContractName];
+
+		/// <summary>
+		/// Shows that the part's identity has been asked for, after a request sent together with other parts' requests.
+		/// </summary>
+		public void ShowIdentityRequested()
+		{
+			MainThread.BeginInvokeOnMainThread(() => this.IdentityState = PartIdentityState.Requested);
 		}
 
 		[RelayCommand(AllowConcurrentExecutions = false, CanExecute = nameof(HasSigned))]

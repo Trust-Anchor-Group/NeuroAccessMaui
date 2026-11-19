@@ -4,6 +4,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model;
 
 namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels
 {
@@ -28,6 +29,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels
 		/// If the contracts are shown under the row.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(AccessibleDescription))]
 		private bool isExpanded;
 
 		/// <summary>
@@ -82,9 +84,34 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels
 		public bool IsUnread => this.members.Any(Member => Member.IsUnread);
 
 		/// <summary>
-		/// What a screen reader says for the row.
+		/// The key that picks the tint of the row's tile, the same as for each of the contracts.
 		/// </summary>
-		public string AccessibleDescription => this.Title + ", " + this.CountText;
+		public string ColorKey => this.members.Count > 0 ? this.members[0].ColorKey : this.Key;
+
+		/// <summary>
+		/// A stable key for the row, for automation ids: the ID of the folded contract that was created first.
+		/// </summary>
+		public string AutomationKey => ContractListRules.FamilyKey(this.members.Select(Member => (Member.ContractId, Member.Timestamp)));
+
+		/// <summary>
+		/// What a screen reader says for the row: the name, how many, if any changed, and if they are shown.
+		/// </summary>
+		public string AccessibleDescription
+		{
+			get
+			{
+				List<string> Parts = [this.Title, this.CountText];
+
+				if (this.IsUnread)
+					Parts.Add(ServiceRef.Localizer[nameof(AppResources.Updated)]);
+
+				Parts.Add(this.IsExpanded
+					? ServiceRef.Localizer[nameof(AppResources.Expanded)]
+					: ServiceRef.Localizer[nameof(AppResources.Collapsed)]);
+
+				return string.Join(", ", Parts);
+			}
+		}
 
 		/// <summary>
 		/// Shows a change to one of the contracts, such as being opened, on the row.
@@ -93,6 +120,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels
 		{
 			this.OnPropertyChanged(nameof(this.IsUnread));
 			this.OnPropertyChanged(nameof(this.LastChangedText));
+			this.OnPropertyChanged(nameof(this.AccessibleDescription));
 		}
 	}
 }

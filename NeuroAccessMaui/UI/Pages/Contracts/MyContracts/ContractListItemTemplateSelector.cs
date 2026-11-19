@@ -4,7 +4,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 {
 	/// <summary>
 	/// Chooses the row template in the lists of contracts: a contract, contracts with the same name folded together, a
-	/// template, or a request to see a contract.
+	/// folded group, a template, or a request to see a contract.
 	/// </summary>
 	public class ContractListItemTemplateSelector : DataTemplateSelector
 	{
@@ -14,7 +14,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		public DataTemplate? ContractTemplate { get; set; }
 
 		/// <summary>
-		/// Template for a template row.
+		/// Template for a template row. Contract rows are used when it isn't set.
 		/// </summary>
 		public DataTemplate? TemplateRowTemplate { get; set; }
 
@@ -28,14 +28,20 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		/// </summary>
 		public DataTemplate? FamilyTemplate { get; set; }
 
+		/// <summary>
+		/// Template for the row of a folded group, such as the ended and declined contracts.
+		/// </summary>
+		public DataTemplate? FoldTemplate { get; set; }
+
 		/// <inheritdoc/>
 		protected override DataTemplate? OnSelectTemplate(object Item, BindableObject Container)
 		{
 			return Item switch
 			{
+				ContractGroupFoldModel => this.FoldTemplate,
 				ContractPetitionModel => this.PetitionTemplate,
 				ContractFamilyModel => this.FamilyTemplate ?? this.ContractTemplate,
-				ContractModel Model when Model.ContractRef.IsTemplate => this.TemplateRowTemplate,
+				ContractModel Model when Model.ContractRef.IsTemplate => this.TemplateRowTemplate ?? this.ContractTemplate,
 				_ => this.ContractTemplate
 			};
 		}

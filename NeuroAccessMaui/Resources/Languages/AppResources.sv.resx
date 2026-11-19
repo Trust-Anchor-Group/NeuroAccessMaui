@@ -7529,4 +7529,58 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ForgotPinBiometricsPinFirst" xml:space="preserve">
     <value>Ditt fingeravtryck eller ansikte kan ange en ny PIN-kod först när du har låst upp appen med din PIN-kod en gång i den här telefonen.</value>
   </data>
+  <data name="ContractsWhatAreThey" xml:space="preserve">
+    <value>Vad är kontrakt?</value>
+  </data>
+  <data name="ContractsExplanation" xml:space="preserve">
+    <value>Ett kontrakt är en överenskommelse som du och andra signerar med era ID:n. Tryck på Nytt för att starta ett från en mall.</value>
+  </data>
+  <data name="ContractsListExplanation" xml:space="preserve">
+    <value>Kontrakt som behöver dig kommer först, sedan de som väntar på andra, de aktiva och de som har avslutats.</value>
+  </data>
+  <data name="ContractsSearch" xml:space="preserve">
+    <value>Sök i kontrakt</value>
+  </data>
+  <data name="ContractsNew" xml:space="preserve">
+    <value>Nytt</value>
+  </data>
+  <data name="ContractsLoading" xml:space="preserve">
+    <value>Laddar kontrakt</value>
+  </data>
+  <data name="ContractsLoadFailed" xml:space="preserve">
+    <value>Dina kontrakt kunde inte laddas.</value>
+  </data>
+  <data name="ContractsOffline" xml:space="preserve">
+    <value>Dina kontrakt visas här när du är uppkopplad.</value>
+  </data>
+  <data name="ContractChipSignNow" xml:space="preserve">
+    <value>Signera nu</value>
+  </data>
+  <data name="ContractRowFrom" xml:space="preserve">
+    <value>Från {0}</value>
+  </data>
+  <data name="ContractRowSignBy" xml:space="preserve">
+    <value>Signera senast {0}</value>
+  </data>
+  <data name="ContractRowSignedOn" xml:space="preserve">
+    <value>Signerat {0}</value>
+  </data>
+  <data name="PeerReviewAddPrompt" xml:space="preserve">
+    <value>{0} har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
+  </data>
+  <data name="PeerReviewAdded" xml:space="preserve">
+    <value>Attesten har lagts till i din ID-ansökan.</value>
+  </data>
+  <data name="ContractCountOne" xml:space="preserve">
+    <value>1 kontrakt</value>
+  </data>
+  <data name="IdentityNotVisibleAskRequestUnnamed" xml:space="preserve">
+    <value>Du kan inte se den här identiteten. Vill du be ägaren om att få se den?</value>
+  </data>
+  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
+    <value>Någon har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
+  </data>
+  <data name="PeerReviewKept" xml:space="preserve">
+    <value>Attesten sparas på telefonen, så att du kan lägga till den senare. Appen frågar dig igen nästa gång du öppnar den.</value>
+  </data>
 </root>

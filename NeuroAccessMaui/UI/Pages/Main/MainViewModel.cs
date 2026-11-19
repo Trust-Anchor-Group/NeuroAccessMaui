@@ -6,11 +6,13 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Chat;
 using NeuroAccessMaui.Services.Contracts;
+using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Controls.Tabs;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using Waher.Networking.XMPP;
 
 namespace NeuroAccessMaui.UI.Pages.Main
@@ -21,11 +23,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 	/// </summary>
 	public partial class MainViewModel : BaseViewModel
 	{
-		/// <summary>
-		/// The most contracts waiting for the user that are counted. The badge shows larger counts as 99+.
-		/// </summary>
-		private const int maxCountedContracts = 100;
-
 		/// <summary>
 		/// How long the count of contracts waiting for the user waits for more changes before it counts again, so a sync
 		/// that changes many contracts counts once.
@@ -40,6 +37,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		private readonly string selectedFormat;
 		private readonly MainConnectionStatus connection = new();
 		private Window? window;
+		private INotificationServiceV2? notificationService;
 		private bool isSubscribed;
 
 		/// <summary>
@@ -125,6 +123,10 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
 				ServiceRef.ContractStore.ContractChanged += this.ContractStore_ContractChanged;
 
+				// Requests to see a contract are listed under "Needs you" too, so a new one counts again.
+				this.notificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+				this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
+
 				// The app closes its connection when its window stops, and opens it again when the window resumes.
 				this.window = Application.Current?.Windows.FirstOrDefault();
 				if (this.window is not null)
@@ -150,6 +152,12 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
 				ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
 				ServiceRef.ContractStore.ContractChanged -= this.ContractStore_ContractChanged;
+
+				if (this.notificationService is not null)
+				{
+					this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
+					this.notificationService = null;
+				}
 
 				if (this.window is not null)
 				{
@@ -285,6 +293,14 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			return Task.CompletedTask;
 		}
 
+		private Task NotificationService_OnNotificationAdded(object? Sender, NotificationRecordEventArgs Args)
+		{
+			if (string.Equals(Args.Record.Channel, Constants.PushChannels.Petitions, StringComparison.Ordinal))
+				_ = this.UpdateContractsBadgeAfterDelayAsync(Interlocked.Increment(ref this.contractsCountVersion));
+
+			return Task.CompletedTask;
+		}
+
 		/// <summary>
 		/// Counts the contracts waiting for the user again, unless another change comes in during the wait.
 		/// </summary>
@@ -304,13 +320,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		{
 			try
 			{
-				IReadOnlyList<ContractReference> Waiting = await ServiceRef.ContractStore.QueryAsync(new ContractListQuery()
-				{
-					Group = ContractListGroup.NeedsAction,
-					MaxCount = maxCountedContracts
-				});
-
-				int Count = Waiting.Count;
+				int Count = await ContractsNeedingYou.CountAsync();
 				MainThread.BeginInvokeOnMainThread(() => this.contractsTab.BadgeCount = Count > 0 ? Count : null);
 			}
 			catch (Exception Ex)

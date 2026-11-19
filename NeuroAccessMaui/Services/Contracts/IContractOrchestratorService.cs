@@ -19,7 +19,9 @@ namespace NeuroAccessMaui.Services.Contracts
 		Task OpenLegalIdentity(string LegalId, string Purpose);
 
 		/// <summary>
-		/// Sends a petition to view a legal identity that the user is not permitted to download, and tells the user it was sent.
+		/// Asks the user whether to send a petition to view a legal identity that the user is not permitted to download, has the
+		/// user confirm it with a fresh PIN or a strong fingerprint or face check, since it is signed with the user's keys, and
+		/// tells the user it was sent. Nothing is sent if the user says no or doesn't confirm.
 		/// </summary>
 		/// <param name="LegalId">The id of the legal identity to petition.</param>
 		/// <param name="Purpose">The purpose to state in the petition.</param>
@@ -82,7 +84,8 @@ namespace NeuroAccessMaui.Services.Contracts
 		Task DeclineInvitationAsync(CaseInsensitiveString ContractId);
 
 		/// <summary>
-		/// Asks the user for a purpose, and sends a request to see a contract to the people who signed it.
+		/// Asks the user for a purpose, has the user confirm with a fresh PIN or a strong fingerprint or face check, since the
+		/// request is signed with the user's keys, and sends a request to see a contract to the people who signed it.
 		/// </summary>
 		/// <param name="ContractId">The id of the contract.</param>
 		/// <returns>If the request was sent.</returns>
@@ -96,12 +99,26 @@ namespace NeuroAccessMaui.Services.Contracts
 		Task RespondToContractPetitionAsync(ContractPetitionRequest Request, bool Accept);
 
 		/// <summary>
-		/// Sends a request to see a legal identity, so a contract page can show the part when the owner answers.
+		/// Sends a request to see a legal identity, so a contract page can show the part when the owner answers. The request
+		/// is signed with the user's keys, so the user confirms it with a fresh PIN or a strong fingerprint or face check
+		/// first.
 		/// </summary>
 		/// <param name="LegalId">The legal ID to request.</param>
 		/// <param name="Purpose">The purpose shown to the owner.</param>
-		/// <returns>The petition ID, or null if the request couldn't be sent. The user has then been told why.</returns>
+		/// <returns>The petition ID, or null if the request wasn't sent: the user didn't confirm, or it failed and the user
+		/// has been told why.</returns>
 		Task<string?> RequestIdentityAsync(CaseInsensitiveString LegalId, string Purpose);
+
+		/// <summary>
+		/// Sends requests to see several legal identities, with one confirmation for all of them, for one action of the user,
+		/// such as asking everyone in a contract who couldn't be invited. Each request is remembered as
+		/// <see cref="RequestIdentityAsync"/> remembers it.
+		/// </summary>
+		/// <param name="LegalIds">The legal IDs to request. Repeated IDs are requested once.</param>
+		/// <param name="Purpose">The purpose shown to the owners.</param>
+		/// <returns>The legal IDs whose requests were sent. Empty if the user didn't confirm. If some failed, the user has
+		/// been told why.</returns>
+		Task<IReadOnlyList<string>> RequestIdentitiesAsync(IReadOnlyList<CaseInsensitiveString> LegalIds, string Purpose);
 
 		/// <summary>
 		/// Checks if a request sent with <see cref="RequestIdentityAsync"/> is still waiting for the owner's answer.
@@ -111,12 +128,22 @@ namespace NeuroAccessMaui.Services.Contracts
 		bool IsIdentityRequestPending(CaseInsensitiveString LegalId);
 
 		/// <summary>
+		/// Offers to add the accepted peer reviews that are kept on the phone to the user's ID application, one at a time.
+		/// Reviews are kept when the user put them off, didn't confirm, or adding them failed. Adding one signs with the user's
+		/// keys, so the user chooses to add it and confirms with a fresh PIN or a strong fingerprint or face check. Reviews of
+		/// another application are dropped. The app offers them by itself once after it is opened; a page about the ID
+		/// application can call this to offer them there too.
+		/// </summary>
+		/// <returns>A task that completes when the offers are done, or at once if another offer is shown.</returns>
+		Task OfferPendingPeerReviewsAsync();
+
+		/// <summary>
 		/// Raised when the owner answers a request sent with <see cref="RequestIdentityAsync"/>.
 		/// </summary>
 		event EventHandlerAsync<IdentityPetitionAnsweredEventArgs>? IdentityPetitionAnswered;
 
 		/// <summary>
-		/// TAG Signature request scanned.
+		/// TAG Signature request scanned: signs the user in to a website. Its behaviour is kept as it is.
 		/// </summary>
 		/// <param name="Request">Request string.</param>
 		Task TagSignature(string Request);

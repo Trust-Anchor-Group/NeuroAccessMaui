@@ -32,6 +32,12 @@ Dynamic key sources:
 | ItemGroupsNewPerson / ButtonGroupsNewRemove | Person's chat address |
 | InputGroupsEditField | Field key: name, description or myname |
 | ItemGroupsSharedGroup | The group's chat address |
+| ItemContractsListContract | The contract ID |
+| ItemContractsListRequest | The petition ID, or else the notification record's Id |
+| ItemContractsListFamily | The lowest contract ID among the folded contracts |
+| LabelContractsListGroup | The group key from `ContractListRules.GroupKey`: needsyou, waiting, active, ended |
+| LabelContractsListCount | The group key; only needsyou shows a count |
+| ButtonContractsListMore | The group key |
 | ControlMainHomeIdcard | ID card state key from `IdCardStateMapper.KeyOf`: basic, checking, needschanges, verified, expiressoon, notsent, waitingforpeople, finishing, notapproved, expired, blocked, replaced |
 | ItemMainHomeNeedsyou | The notification record's stable Id |
 | ItemWalletMainToken | Token ID |

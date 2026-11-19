@@ -5,394 +5,261 @@
 					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.MyContracts"
-					  xmlns:objectmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels"
-					  xmlns:contracts="clr-namespace:NeuroAccessMaui.Services.Contracts"
-					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation">
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:objectmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels">
 
 	<VisualElement.Resources>
-		<!-- A template in a list of contracts: its first letter on a tile, its name, and share -->
-		<DataTemplate x:Key="TemplateRowTemplate"
-					  x:DataType="objectmodel:ContractModel">
-			<Grid>
-				<controls:ListCardSegment Position="{Binding CardPosition}"
-										  FillColor="{DynamicResource SurfaceElevation1WL}"
-										  StrokeColor="{DynamicResource SurfaceDividerWL}" />
-				<Grid controls:ButtonRole.IsButton="True" ColumnDefinitions="44,*,44"
-					  ColumnSpacing="14"
-					  Padding="16,14,6,14"
-					  MinimumHeightRequest="76"
-					  SemanticProperties.Description="{Binding DisplayName}">
-					<Grid.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ContractSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
-											  CommandParameter="{Binding .}" />
-					</Grid.GestureRecognizers>
-					<Border Grid.Column="0"
-							Style="{DynamicResource ListCardTileBorder}"
-							InputTransparent="True">
-						<Label Style="{DynamicResource ListCardMonogramLabel}"
-							   Text="{Binding Monogram}" />
-					</Border>
-					<VerticalStackLayout Grid.Column="1"
-										 VerticalOptions="Center"
-										 Spacing="4"
-										 InputTransparent="True">
-						<Label Style="{DynamicResource ListCardRowTitleLabel}"
-							   Text="{Binding NameOrCategory}" />
-						<Label Style="{DynamicResource ListCardRowDetailLabel}"
-							   Text="{Binding LastChangedText}" />
-					</VerticalStackLayout>
-					<controls:SvgButton SemanticProperties.Description="{l:Localize Share}" Grid.Column="2"
-										VerticalOptions="Center"
-										HeightRequest="44"
-										WidthRequest="44"
-										IsVisible="{Binding CanShareTemplate, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
-										Command="{Binding ShareTemplateQRCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
-										CommandParameter="{Binding .}"
-										Style="{DynamicResource IconButtonSmall}"
-										SvgSource="share.svg" />
-				</Grid>
-			</Grid>
-		</DataTemplate>
+		<!-- The name on a row. It wraps rather than being cut off with large text. -->
+		<Style x:Key="ContractRowTitle"
+			   TargetType="Label">
+			<Setter Property="FontFamily"
+					Value="HaasGroteskMedium" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeLg}" />
+			<Setter Property="LineBreakMode"
+					Value="WordWrap" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentPrimaryWL}" />
+		</Style>
 
-		<!-- A contract: a tile coloured by its group, its name, what the user must do, who else is in it, and when it changed -->
+		<!-- The line under the name on a row -->
+		<Style x:Key="ContractRowSubtitle"
+			   TargetType="Label">
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeSm}" />
+			<Setter Property="LineBreakMode"
+					Value="TailTruncation" />
+			<Setter Property="MaxLines"
+					Value="2" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentSecondaryWL}" />
+		</Style>
+
+		<!-- The dot on a tile that says the contract changed since the user last opened it. The row says it in words too. -->
+		<Style x:Key="ContractUnreadDot"
+			   TargetType="Ellipse">
+			<Setter Property="VerticalOptions"
+					Value="Start" />
+			<Setter Property="HorizontalOptions"
+					Value="End" />
+			<Setter Property="HeightRequest"
+					Value="12" />
+			<Setter Property="WidthRequest"
+					Value="12" />
+			<Setter Property="TranslationX"
+					Value="4" />
+			<Setter Property="TranslationY"
+					Value="-4" />
+			<Setter Property="Fill"
+					Value="{DynamicResource TnPInfoContentWL}" />
+			<Setter Property="Stroke"
+					Value="{DynamicResource SurfaceElevation1WL}" />
+			<Setter Property="StrokeThickness"
+					Value="{StaticResource MediumStrokeThickness}" />
+		</Style>
+
+		<!-- A contract: its tile, its name, the line under it, and a chip that says what it needs or how it stands -->
 		<DataTemplate x:Key="ContractRowTemplate"
 					  x:DataType="objectmodel:ContractModel">
-			<Grid>
-				<controls:ListCardSegment Position="{Binding CardPosition}"
-										  FillColor="{DynamicResource SurfaceElevation1WL}"
-										  StrokeColor="{DynamicResource SurfaceDividerWL}" />
-				<controls:TemplatedButton Command="{Binding ContractSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
-										  CommandParameter="{Binding .}"
-										  SemanticProperties.Description="{Binding DisplayName}">
-					<Grid ColumnDefinitions="44,*,Auto"
-						  ColumnSpacing="14"
-						  Padding="16,14"
-						  MinimumHeightRequest="76">
-						<Grid Grid.Column="0"
-							  VerticalOptions="Center"
-							  HeightRequest="44"
-							  WidthRequest="44">
-							<Border Style="{DynamicResource ListCardTileBorder}">
-								<Border.Triggers>
-									<DataTrigger Binding="{Binding Group}"
-												 TargetType="Border"
-												 Value="{x:Static contracts:ContractListGroup.NeedsAction}">
-										<Setter Property="BackgroundColor" Value="{DynamicResource TnPWarningbgWL}" />
-									</DataTrigger>
-									<DataTrigger Binding="{Binding Group}"
-												 TargetType="Border"
-												 Value="{x:Static contracts:ContractListGroup.InProgress}">
-										<Setter Property="BackgroundColor" Value="{DynamicResource TnPInfobgWL}" />
-									</DataTrigger>
-									<DataTrigger Binding="{Binding Group}"
-												 TargetType="Border"
-												 Value="{x:Static contracts:ContractListGroup.Ended}">
-										<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation2WL}" />
-									</DataTrigger>
-								</Border.Triggers>
-								<Path HorizontalOptions="Center"
-									  VerticalOptions="Center"
-									  HeightRequest="22"
-									  WidthRequest="22"
-									  Aspect="Uniform"
-									  Data="{x:Static ui:Geometries.ContractPath}"
-									  Fill="{DynamicResource ContentAccessWL}">
-									<Path.Triggers>
-										<DataTrigger Binding="{Binding Group}"
-													 TargetType="Path"
-													 Value="{x:Static contracts:ContractListGroup.NeedsAction}">
-											<Setter Property="Fill" Value="{DynamicResource TnPWarningContentWL}" />
-										</DataTrigger>
-										<DataTrigger Binding="{Binding Group}"
-													 TargetType="Path"
-													 Value="{x:Static contracts:ContractListGroup.InProgress}">
-											<Setter Property="Fill" Value="{DynamicResource TnPInfoContentWL}" />
-										</DataTrigger>
-										<DataTrigger Binding="{Binding Group}"
-													 TargetType="Path"
-													 Value="{x:Static contracts:ContractListGroup.Ended}">
-											<Setter Property="Fill" Value="{DynamicResource ContentSecondaryWL}" />
-										</DataTrigger>
-									</Path.Triggers>
-								</Path>
-							</Border>
-							<!-- Changed since the user last opened it -->
-							<Ellipse HorizontalOptions="End"
-									 VerticalOptions="Start"
-									 HeightRequest="12"
-									 WidthRequest="12"
-									 TranslationX="4"
-									 TranslationY="-4"
-									 IsVisible="{Binding IsUnread}"
-									 Fill="{DynamicResource TnPInfoContentWL}"
-									 Stroke="{DynamicResource SurfaceElevation1WL}"
-									 StrokeThickness="2" />
+			<controls:TemplatedButton Margin="16,0"
+									  Command="{Binding ContractSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
+									  CommandParameter="{Binding .}"
+									  AutomationId="{Binding ContractId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsListContract}}}"
+									  SemanticProperties.Description="{Binding AccessibleDescription}">
+				<Grid>
+					<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+											  DividerInset="68"
+											  FillColor="{DynamicResource SurfaceElevation1WL}"
+											  Position="{Binding CardPosition}"
+											  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+					<Grid ColumnDefinitions="Auto,*"
+						  Padding="16,12"
+						  ColumnSpacing="12"
+						  MinimumHeightRequest="76"
+						  InputTransparent="True">
+						<Grid VerticalOptions="Center">
+							<kit:Avatar ColorKey="{Binding ColorKey}"
+										Icon="{x:Static kit:KitIcons.Contracts}"
+										IsTile="True"
+										Size="Small" />
+							<Ellipse IsVisible="{Binding IsUnread}"
+									 Style="{StaticResource ContractUnreadDot}" />
 						</Grid>
 
 						<VerticalStackLayout Grid.Column="1"
 											 VerticalOptions="Center"
 											 Spacing="4">
-							<Label Style="{DynamicResource ListCardRowTitleLabel}"
+							<Label Style="{StaticResource ContractRowTitle}"
 								   Text="{Binding DisplayName}" />
-							<Grid ColumnDefinitions="Auto,*">
-								<Border Grid.Column="0"
-										Margin="0,0,8,0"
-										IsVisible="{Binding HasPill}"
-										Style="{DynamicResource ListCardPillBorder}"
-										BackgroundColor="{DynamicResource SurfaceElevation2WL}">
-									<Border.Triggers>
-										<DataTrigger Binding="{Binding HasMarker}"
-													 TargetType="Border"
-													 Value="True">
-											<Setter Property="BackgroundColor" Value="{DynamicResource TnPWarningbgWL}" />
-										</DataTrigger>
-									</Border.Triggers>
-									<Label Style="{DynamicResource ListCardPillLabel}"
-										   Text="{Binding PillText}"
-										   TextColor="{DynamicResource ContentSecondaryWL}">
-										<Label.Triggers>
-											<DataTrigger Binding="{Binding HasMarker}"
-														 TargetType="Label"
-														 Value="True">
-												<Setter Property="TextColor" Value="{DynamicResource TnPWarningContentWL}" />
-											</DataTrigger>
-										</Label.Triggers>
-									</Label>
-								</Border>
-								<Label Grid.Column="1"
-									   Style="{DynamicResource ListCardRowDetailLabel}"
-									   Text="{Binding DetailText}" />
-							</Grid>
-						</VerticalStackLayout>
+							<Label IsVisible="{Binding HasSubtitle}"
+								   Style="{StaticResource ContractRowSubtitle}"
+								   Text="{Binding Subtitle}" />
 
-						<Label Grid.Column="2"
-							   VerticalOptions="Start"
-							   Margin="0,2,0,0"
-							   Style="{DynamicResource ListCardRowDetailLabel}"
-							   Text="{Binding LastChangedText}" />
+							<!-- What the user can do now, in the main button colour, or how the contract stands, on a tint -->
+							<Border HorizontalOptions="Start"
+									Padding="8,4"
+									MinimumHeightRequest="24"
+									IsVisible="{Binding ShowsActionChip}"
+									BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
+									StrokeThickness="0">
+								<Border.StrokeShape>
+									<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+								</Border.StrokeShape>
+								<Label VerticalOptions="Center"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding ChipText}"
+									   TextColor="{DynamicResource ButtonAccessPrimaryContentWL}" />
+							</Border>
+							<kit:StatusChip IsVisible="{Binding ShowsStatusChip}"
+											Text="{Binding ChipText}"
+											Tint="{Binding ChipTint}" />
+						</VerticalStackLayout>
 					</Grid>
-				</controls:TemplatedButton>
-			</Grid>
+				</Grid>
+			</controls:TemplatedButton>
 		</DataTemplate>
 
-		<!-- A request to see the user's ID for a contract -->
+		<!-- A request from someone to see one of the user's contracts, listed under Needs you -->
 		<DataTemplate x:Key="PetitionRowTemplate"
 					  x:DataType="objectmodel:ContractPetitionModel">
-			<Grid>
-				<controls:ListCardSegment Position="{Binding CardPosition}"
-										  FillColor="{DynamicResource SurfaceElevation1WL}"
-										  StrokeColor="{DynamicResource SurfaceDividerWL}" />
-				<controls:TemplatedButton Command="{Binding ContractSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
-										  CommandParameter="{Binding .}"
-										  SemanticProperties.Description="{Binding Title}">
-					<Grid ColumnDefinitions="44,*,Auto"
-						  ColumnSpacing="14"
-						  Padding="16,14"
-						  MinimumHeightRequest="76">
-						<Border Grid.Column="0"
-								VerticalOptions="Center"
-								Style="{DynamicResource ListCardTileBorder}"
-								BackgroundColor="{DynamicResource TnPWarningbgWL}">
-							<Path HorizontalOptions="Center"
-								  VerticalOptions="Center"
-								  HeightRequest="22"
-								  WidthRequest="22"
-								  Aspect="Uniform"
-								  Data="{x:Static ui:Geometries.ShowIdIconPath}"
-								  Fill="{DynamicResource TnPWarningContentWL}" />
-						</Border>
+			<controls:TemplatedButton Margin="16,0"
+									  Command="{Binding ContractSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
+									  CommandParameter="{Binding .}"
+									  AutomationId="{Binding AutomationKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsListRequest}}}"
+									  SemanticProperties.Description="{Binding AccessibleDescription}">
+				<Grid>
+					<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+											  DividerInset="68"
+											  FillColor="{DynamicResource SurfaceElevation1WL}"
+											  Position="{Binding CardPosition}"
+											  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+					<Grid ColumnDefinitions="Auto,*"
+						  Padding="16,12"
+						  ColumnSpacing="12"
+						  MinimumHeightRequest="76"
+						  InputTransparent="True">
+						<kit:Avatar VerticalOptions="Center"
+									Icon="{x:Static kit:KitIcons.Contracts}"
+									IsTile="True"
+									Size="Small"
+									Tint="Blue" />
+
 						<VerticalStackLayout Grid.Column="1"
 											 VerticalOptions="Center"
 											 Spacing="4">
-							<Label Style="{DynamicResource ListCardRowTitleLabel}"
+							<Label Style="{StaticResource ContractRowTitle}"
 								   Text="{Binding Title}" />
-							<Grid ColumnDefinitions="Auto,*">
-								<Border Grid.Column="0"
-										Margin="0,0,8,0"
-										Style="{DynamicResource ListCardPillBorder}"
-										BackgroundColor="{DynamicResource TnPWarningbgWL}">
-									<Label Style="{DynamicResource ListCardPillLabel}"
-										   Text="{l:Localize ContractMarkerRequest}"
-										   TextColor="{DynamicResource TnPWarningContentWL}" />
-								</Border>
-								<Label Grid.Column="1"
-									   IsVisible="{Binding HasPurpose}"
-									   Style="{DynamicResource ListCardRowDetailLabel}"
-									   Text="{Binding Purpose}" />
-							</Grid>
+							<Label IsVisible="{Binding HasPurpose}"
+								   Style="{StaticResource ContractRowSubtitle}"
+								   Text="{Binding Purpose}" />
+							<kit:StatusChip Text="{Binding ChipText}"
+											Tint="Blue" />
 						</VerticalStackLayout>
-						<Label Grid.Column="2"
-							   VerticalOptions="Start"
-							   Margin="0,2,0,0"
-							   Style="{DynamicResource ListCardRowDetailLabel}"
-							   Text="{Binding ReceivedText}" />
 					</Grid>
-				</controls:TemplatedButton>
-			</Grid>
+				</Grid>
+			</controls:TemplatedButton>
 		</DataTemplate>
 
 		<!-- Contracts with the same name, folded into one row. A tap unfolds them, and each one opens on its own. -->
 		<DataTemplate x:Key="FamilyRowTemplate"
 					  x:DataType="objectmodel:ContractFamilyModel">
-			<Grid>
-				<controls:ListCardSegment Position="{Binding CardPosition}"
+			<Grid Margin="16,0">
+				<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+										  DividerInset="68"
 										  FillColor="{DynamicResource SurfaceElevation1WL}"
+										  Position="{Binding CardPosition}"
 										  StrokeColor="{DynamicResource SurfaceDividerWL}" />
 				<VerticalStackLayout>
 					<controls:TemplatedButton Command="{Binding ToggleFamilyCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
 											  CommandParameter="{Binding .}"
+											  AutomationId="{Binding AutomationKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsListFamily}}}"
 											  SemanticProperties.Description="{Binding AccessibleDescription}">
-						<Grid ColumnDefinitions="44,*,Auto"
-							  ColumnSpacing="14"
-							  Padding="16,14"
-							  MinimumHeightRequest="76">
-							<Grid Grid.Column="0"
-								  VerticalOptions="Center"
-								  HeightRequest="44"
-								  WidthRequest="44">
-								<Border Style="{DynamicResource ListCardTileBorder}">
-									<Border.Triggers>
-										<DataTrigger Binding="{Binding Group}"
-													 TargetType="Border"
-													 Value="{x:Static contracts:ContractListGroup.Ended}">
-											<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation2WL}" />
-										</DataTrigger>
-									</Border.Triggers>
-									<Path HorizontalOptions="Center"
-										  VerticalOptions="Center"
-										  HeightRequest="22"
-										  WidthRequest="22"
-										  Aspect="Uniform"
-										  Data="{x:Static ui:Geometries.ContractPath}"
-										  Fill="{DynamicResource ContentAccessWL}">
-										<Path.Triggers>
-											<DataTrigger Binding="{Binding Group}"
-														 TargetType="Path"
-														 Value="{x:Static contracts:ContractListGroup.Ended}">
-												<Setter Property="Fill" Value="{DynamicResource ContentSecondaryWL}" />
-											</DataTrigger>
-										</Path.Triggers>
-									</Path>
-								</Border>
-								<Ellipse HorizontalOptions="End"
-										 VerticalOptions="Start"
-										 HeightRequest="12"
-										 WidthRequest="12"
-										 TranslationX="4"
-										 TranslationY="-4"
-										 IsVisible="{Binding IsUnread}"
-										 Fill="{DynamicResource TnPInfoContentWL}"
-										 Stroke="{DynamicResource SurfaceElevation1WL}"
-										 StrokeThickness="2" />
+						<Grid ColumnDefinitions="Auto,*,Auto"
+							  Padding="16,12"
+							  ColumnSpacing="12"
+							  MinimumHeightRequest="76"
+							  InputTransparent="True">
+							<Grid VerticalOptions="Center">
+								<kit:Avatar ColorKey="{Binding ColorKey}"
+											Icon="{x:Static kit:KitIcons.Contracts}"
+											IsTile="True"
+											Size="Small" />
+								<Ellipse IsVisible="{Binding IsUnread}"
+										 Style="{StaticResource ContractUnreadDot}" />
 							</Grid>
 
 							<VerticalStackLayout Grid.Column="1"
 												 VerticalOptions="Center"
 												 Spacing="4">
-								<Label Style="{DynamicResource ListCardRowTitleLabel}"
+								<Label Style="{StaticResource ContractRowTitle}"
 									   Text="{Binding Title}" />
-								<!-- How many, with an arrow that turns when unfolded -->
-								<Border HorizontalOptions="Start"
-										Padding="9,0,6,0"
-										MinimumHeightRequest="22"
-										Style="{DynamicResource ListCardPillBorder}"
-										BackgroundColor="{DynamicResource TnPInfobgWL}">
-									<Border.Triggers>
-										<DataTrigger Binding="{Binding IsExpanded}"
-													 TargetType="Border"
-													 Value="True">
-											<Setter Property="BackgroundColor" Value="{DynamicResource ContentPrimaryWL}" />
-										</DataTrigger>
-									</Border.Triggers>
-									<HorizontalStackLayout Spacing="4">
-										<Label Style="{DynamicResource ListCardPillLabel}"
-											   Text="{Binding CountText}"
-											   TextColor="{DynamicResource ContentPrimaryWL}">
-											<Label.Triggers>
-												<DataTrigger Binding="{Binding IsExpanded}"
-															 TargetType="Label"
-															 Value="True">
-													<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryInverted}" />
-												</DataTrigger>
-											</Label.Triggers>
-										</Label>
-										<controls:SvgView VerticalOptions="Center"
-														  HeightRequest="10"
-														  WidthRequest="10"
-														  Rotation="90"
-														  AutomationProperties.IsInAccessibleTree="False"
-														  Source="arrow_forward_ios.svg"
-														  TintColor="{DynamicResource ContentPrimaryWL}">
-											<controls:SvgView.Triggers>
-												<DataTrigger Binding="{Binding IsExpanded}"
-															 TargetType="controls:SvgView"
-															 Value="True">
-													<Setter Property="Rotation" Value="-90" />
-													<Setter Property="TintColor" Value="{DynamicResource ContentPrimaryInverted}" />
-												</DataTrigger>
-											</controls:SvgView.Triggers>
-										</controls:SvgView>
-									</HorizontalStackLayout>
-								</Border>
+								<Label Style="{StaticResource ContractRowSubtitle}"
+									   Text="{Binding CountText}" />
 							</VerticalStackLayout>
 
-							<Label Grid.Column="2"
-								   VerticalOptions="Start"
-								   Margin="0,2,0,0"
-								   Style="{DynamicResource ListCardRowDetailLabel}"
-								   Text="{Binding LastChangedText}" />
+							<!-- Points down while folded, and up while unfolded -->
+							<Path Grid.Column="2"
+								  Rotation="90"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Chevron}"
+								  Stroke="{DynamicResource ContentSecondaryWL}"
+								  kit:LineIcon.Size="20">
+								<Path.Triggers>
+									<DataTrigger Binding="{Binding IsExpanded}"
+												 TargetType="Path"
+												 Value="True">
+										<Setter Property="Rotation" Value="-90" />
+									</DataTrigger>
+								</Path.Triggers>
+							</Path>
 						</Grid>
 					</controls:TemplatedButton>
 
 					<!-- The contracts, newest change first, each told apart by when it was created -->
-					<VerticalStackLayout Padding="0,0,0,6"
+					<VerticalStackLayout Padding="0,0,0,8"
 										 IsVisible="{Binding IsExpanded}"
 										 BindableLayout.ItemsSource="{Binding Members}">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="objectmodel:ContractModel">
-								<Grid RowDefinitions="Auto,Auto">
-									<BoxView Grid.Row="0"
-											 Margin="74,0,1,0"
+								<VerticalStackLayout>
+									<BoxView Margin="68,0,0,0"
 											 HeightRequest="1"
 											 Color="{DynamicResource SurfaceDividerWL}" />
-									<controls:TemplatedButton Grid.Row="1"
-															  Command="{Binding ContractSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
+									<controls:TemplatedButton Command="{Binding ContractSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
 															  CommandParameter="{Binding .}"
-															  SemanticProperties.Description="{Binding CreatedText}">
+															  AutomationId="{Binding ContractId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsListContract}}}"
+															  SemanticProperties.Description="{Binding MemberDescription}">
 										<Grid ColumnDefinitions="*,Auto,Auto"
-											  ColumnSpacing="10"
-											  Padding="74,0,18,0"
-											  MinimumHeightRequest="48">
-											<Label Grid.Column="0"
-												   VerticalOptions="Center"
+											  Padding="68,8,16,8"
+											  ColumnSpacing="8"
+											  MinimumHeightRequest="48"
+											  InputTransparent="True">
+											<Label VerticalOptions="Center"
+												   FontFamily="HaasGroteskRegular"
 												   FontSize="{StaticResource FontSizeMd}"
-												   LineBreakMode="TailTruncation"
-												   MaxLines="1"
+												   LineBreakMode="WordWrap"
 												   Text="{Binding CreatedText}"
 												   TextColor="{DynamicResource ContentPrimaryWL}" />
-											<Border Grid.Column="1"
-													IsVisible="{Binding HasPill}"
-													Style="{DynamicResource ListCardPillBorder}"
-													BackgroundColor="{DynamicResource SurfaceElevation2WL}">
-												<Label Style="{DynamicResource ListCardPillLabel}"
-													   Text="{Binding PillText}"
-													   TextColor="{DynamicResource ContentSecondaryWL}" />
-											</Border>
-											<controls:SvgView Grid.Column="2"
-															  VerticalOptions="Center"
-															  HeightRequest="12"
-															  WidthRequest="12"
-															  AutomationProperties.IsInAccessibleTree="False"
-															  Source="arrow_forward_ios.svg"
-															  TintColor="{DynamicResource ContentSecondaryWL}" />
+											<kit:StatusChip Grid.Column="1"
+															IsVisible="{Binding ShowsStatusChip}"
+															Text="{Binding ChipText}"
+															Tint="{Binding ChipTint}" />
+											<Path Grid.Column="2"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Chevron}"
+												  Stroke="{DynamicResource ContentSecondaryWL}"
+												  kit:LineIcon.Size="16" />
 										</Grid>
 									</controls:TemplatedButton>
-								</Grid>
+								</VerticalStackLayout>
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
@@ -400,149 +267,260 @@
 			</Grid>
 		</DataTemplate>
 
+		<!-- A folded group, such as the ended and declined contracts: how many it holds. A tap opens or closes it. -->
+		<DataTemplate x:Key="FoldRowTemplate"
+					  x:DataType="objectmodel:ContractGroupFoldModel">
+			<controls:TemplatedButton Margin="16,0"
+									  Command="{Binding ToggleGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
+									  CommandParameter="{Binding .}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContractsListEnded}"
+									  SemanticProperties.Description="{Binding AccessibleDescription}">
+				<Grid>
+					<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+											  DividerInset="16"
+											  FillColor="{DynamicResource SurfaceElevation1WL}"
+											  Position="{Binding CardPosition}"
+											  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+					<Grid ColumnDefinitions="*,Auto"
+						  Padding="16,12"
+						  ColumnSpacing="12"
+						  MinimumHeightRequest="56"
+						  InputTransparent="True">
+						<Label VerticalOptions="Center"
+							   FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeSm}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding CountText}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+
+						<!-- Points down while closed, and up while open -->
+						<Path Grid.Column="1"
+							  Rotation="90"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Chevron}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="20">
+							<Path.Triggers>
+								<DataTrigger Binding="{Binding IsExpanded}"
+											 TargetType="Path"
+											 Value="True">
+									<Setter Property="Rotation" Value="-90" />
+								</DataTrigger>
+							</Path.Triggers>
+						</Path>
+					</Grid>
+				</Grid>
+			</controls:TemplatedButton>
+		</DataTemplate>
+
 		<viewmodel:ContractListItemTemplateSelector x:Key="ContractListItemTemplateSelector"
 													ContractTemplate="{StaticResource ContractRowTemplate}"
 													FamilyTemplate="{StaticResource FamilyRowTemplate}"
-													PetitionTemplate="{StaticResource PetitionRowTemplate}"
-													TemplateRowTemplate="{StaticResource TemplateRowTemplate}" />
+													FoldTemplate="{StaticResource FoldRowTemplate}"
+													PetitionTemplate="{StaticResource PetitionRowTemplate}" />
 	</VisualElement.Resources>
 
-	<!-- Built like the template picker: a title bar, the search, and the contracts as list cards. Template lists replace
-		 this with a picker of their own, so the screen id names lists of contracts only. -->
-	<controls:IdentityFlowShell AutomationId="{x:Static automation:AutomationIds.ScreenContractsList}"
-								Title="{Binding Title}"
-								ShowLeadingAction="{Binding ShowsCloseAction}"
-								LeadingActionCommand="{Binding GoBackCommand}"
-								LeadingActionDescription="{l:Localize Close}">
-		<controls:IdentityFlowShell.BodyContent>
-			<Grid RowDefinitions="Auto,Auto,*">
-				<!-- Search, while there are contracts -->
-				<controls:CompositeEntry Grid.Row="0"
-										 Margin="16,12,16,0"
-										 IsVisible="{Binding Path=ShowContractsMissing, Converter={mct:InvertedBoolConverter}}"
-										 Style="{DynamicResource RegularCompositeEntry}"
-										 Placeholder="{l:Localize Search}"
-										 TextChanged="ContractsSearchChanged">
-					<controls:CompositeEntry.LeftView>
-						<controls:SvgView HeightRequest="20"
-										  WidthRequest="20"
-										  AutomationProperties.IsInAccessibleTree="False"
-										  Source="search.svg"
-										  TintColor="{DynamicResource ContentSecondaryWL}" />
-					</controls:CompositeEntry.LeftView>
-				</controls:CompositeEntry>
+	<!-- The title, what contracts are, and New. Template lists replace this with a picker of their own, so the screen id names
+		 lists of contracts only. -->
+	<Grid RowDefinitions="Auto,*"
+		  AutomationId="{x:Static automation:AutomationIds.ScreenContractsList}"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-				<!-- No contracts: what shows up here or can be picked, and how to get one -->
-				<VerticalStackLayout Grid.Row="1"
-									 IsVisible="{Binding ShowContractsMissing}"
-									 InputTransparent="True">
-					<VerticalStackLayout Padding="24,12,24,0"
-										 Spacing="6">
-						<Label Style="{DynamicResource IdentityFlowTitleLabel}"
-							   Text="{Binding EmptyText}" />
-						<Label IsVisible="{Binding HasEmptyDescription}"
-							   Style="{DynamicResource IdentityFlowBodySecondaryLabel}"
-							   Text="{Binding EmptyDescription}" />
+		<!-- Back shows only when the list is a page of its own, as when picking a contract. The tab has none. -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContractsListBack}"
+						BackCommand="{Binding HeaderBackCommand}"
+						IsCompact="{Binding IsCompactHeader}"
+						Title="{Binding Title}">
+			<kit:PageHeader.TrailingContent>
+				<HorizontalStackLayout Spacing="8"
+									   IsVisible="{Binding IsInbox}">
+					<kit:HeaderButton Command="{Binding ExplainCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContractsListExplain}"
+									  Icon="{x:Static kit:KitIcons.Help}"
+									  SemanticProperties.Description="{l:Localize ContractsWhatAreThey}" />
+
+					<!-- New, sized to its text: opens the templates to start a contract from -->
+					<controls:TemplatedButton VerticalOptions="Center"
+											  MinimumHeightRequest="48"
+											  MinimumWidthRequest="48"
+											  Command="{Binding NewContractCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContractsListNew}"
+											  SemanticProperties.Description="{l:Localize HomeNewContract}">
+						<Border Padding="16,0"
+								MinimumHeightRequest="48"
+								BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
+								InputTransparent="True"
+								StrokeThickness="0">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+							</Border.StrokeShape>
+							<HorizontalStackLayout Spacing="8">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Add}"
+									  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+									  kit:LineIcon.Size="20" />
+								<Label VerticalOptions="Center"
+									   FontFamily="HaasGroteskBold"
+									   FontSize="{StaticResource FontSizeMd}"
+									   Text="{l:Localize ContractsNew}"
+									   TextColor="{DynamicResource ButtonAccessPrimaryContentWL}" />
+							</HorizontalStackLayout>
+						</Border>
+					</controls:TemplatedButton>
+				</HorizontalStackLayout>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
+
+		<RefreshView Grid.Row="1"
+					 Command="{Binding RefreshContractsCommand}"
+					 IsRefreshing="{Binding IsRefreshing}"
+					 RefreshColor="{DynamicResource ContentAccessWL}">
+			<!-- The inbox, one card for each group by what the contracts need, or the contracts to pick from as one card -->
+			<CollectionView AutomationId="{x:Static automation:AutomationIds.ControlContractsListScroll}"
+							IsGrouped="{Binding IsInbox}"
+							ItemSizingStrategy="MeasureAllItems"
+							ItemTemplate="{StaticResource ContractListItemTemplateSelector}"
+							ItemsSource="{Binding Items}"
+							RemainingItemsThreshold="{Binding HasMore}"
+							RemainingItemsThresholdReachedCommand="{Binding LoadMoreContractsCommand}"
+							SelectionMode="None"
+							controls:ListCard.IsEnabled="True">
+				<CollectionView.ItemsLayout>
+					<LinearItemsLayout ItemSpacing="0"
+									   Orientation="Vertical" />
+				</CollectionView.ItemsLayout>
+
+				<!-- The search, and the state that shows in place of the rows: loading, empty, no matches, offline or an error -->
+				<CollectionView.Header>
+					<VerticalStackLayout Padding="16,4,16,0"
+										 Spacing="12">
+						<Border Padding="12,0"
+								MinimumHeightRequest="48"
+								IsVisible="{Binding ShowsSearch}"
+								BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+								Stroke="{DynamicResource SurfaceDividerWL}"
+								StrokeThickness="{StaticResource ThinStrokeThickness}">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+							</Border.StrokeShape>
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="12">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Search}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="20" />
+								<Entry Grid.Column="1"
+									   VerticalOptions="Center"
+									   AutomationId="{x:Static automation:AutomationIds.InputContractsListSearch}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeMd}"
+									   Placeholder="{l:Localize ContractsSearch}"
+									   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
+									   ReturnType="Search"
+									   Text="{Binding SearchFieldText}"
+									   TextColor="{DynamicResource ContentPrimaryWL}"
+									   SemanticProperties.Description="{l:Localize ContractsSearch}" />
+							</Grid>
+						</Border>
+
+						<ActivityIndicator HorizontalOptions="Center"
+										   Margin="0,24"
+										   IsVisible="{Binding ShowsLoading}"
+										   AutomationId="{x:Static automation:AutomationIds.ControlContractsListLoading}"
+										   Color="{DynamicResource ContentAccessWL}"
+										   IsRunning="{Binding ShowsLoading}"
+										   SemanticProperties.Description="{l:Localize ContractsLoading}" />
+
+						<kit:EmptyState IsVisible="{Binding ShowsEmpty}"
+										ActionAutomationId="{x:Static automation:AutomationIds.ButtonContractsListEmptyNew}"
+										ActionCommand="{Binding NewContractCommand}"
+										ActionText="{Binding EmptyActionText}"
+										AutomationId="{x:Static automation:AutomationIds.LabelContractsListEmpty}"
+										Body="{Binding EmptyBody}"
+										Icon="{x:Static kit:KitIcons.Contracts}"
+										Title="{Binding EmptyText}" />
+
+						<Label Padding="4,8"
+							   IsVisible="{Binding ShowsNoMatches}"
+							   controls:ScreenReader.AnnouncesChanges="True"
+							   AutomationId="{x:Static automation:AutomationIds.LabelContractsListNomatches}"
+							   FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{l:Localize NoContractsFound}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+
+						<kit:InfoBanner IsVisible="{Binding ShowsOffline}"
+										ActionAutomationId="{x:Static automation:AutomationIds.ButtonContractsListOfflineRetry}"
+										ActionCommand="{Binding RetryCommand}"
+										ActionText="{l:Localize TryAgain}"
+										AnnouncesChanges="True"
+										AutomationId="{x:Static automation:AutomationIds.LabelContractsListOffline}"
+										Icon="{x:Static kit:KitIcons.Offline}"
+										Text="{l:Localize ContractsOffline}" />
+
+						<kit:InfoBanner IsVisible="{Binding ShowsFailed}"
+										ActionAutomationId="{x:Static automation:AutomationIds.ButtonContractsListRetry}"
+										ActionCommand="{Binding RetryCommand}"
+										ActionText="{l:Localize TryAgain}"
+										AnnouncesChanges="True"
+										AutomationId="{x:Static automation:AutomationIds.LabelContractsListError}"
+										Icon="{x:Static kit:KitIcons.Warning}"
+										Text="{l:Localize ContractsLoadFailed}"
+										Tint="Orange" />
 					</VerticalStackLayout>
-					<Border Margin="16,24,16,0"
-							IsVisible="{Binding HasEmptyHint}"
-							Style="{DynamicResource ListCardEmptyBorder}">
-						<Grid ColumnDefinitions="44,*"
-							  ColumnSpacing="14">
-							<Border Grid.Column="0"
-									Style="{DynamicResource ListCardEmptyTileBorder}"
-									AutomationProperties.IsInAccessibleTree="False">
-								<Path HorizontalOptions="Center"
-									  VerticalOptions="Center"
-									  HeightRequest="22"
-									  WidthRequest="22"
-									  Aspect="Uniform"
-									  Data="{x:Static ui:Geometries.ContractPath}"
-									  Fill="{DynamicResource InputFieldsSurfaceStrokeInactive}" />
-							</Border>
-							<Label Grid.Column="1"
+				</CollectionView.Header>
+
+				<!-- A group's heading, and for Needs you, how many need the user, as on the Contracts tab. The heading shrinks and
+					 wraps with large text, and the count moves to the next line when there is no room after it. -->
+				<CollectionView.GroupHeaderTemplate>
+					<DataTemplate x:DataType="objectmodel:ContractGroupModel">
+						<FlexLayout Margin="20,16,20,8"
+									MinimumHeightRequest="40"
+									AlignItems="Center"
+									Direction="Row"
+									Wrap="Wrap">
+							<Label Margin="0,0,8,0"
 								   VerticalOptions="Center"
-								   Style="{DynamicResource IdentityFlowCaptionLabel}"
-								   Text="{Binding EmptyHint}" />
-						</Grid>
-					</Border>
-				</VerticalStackLayout>
+								   FlexLayout.Shrink="1"
+								   AutomationId="{Binding AutomationKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsListGroup}}}"
+								   FontFamily="SpaceGroteskSemiBold"
+								   FontSize="{StaticResource FontSize2xl}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding Title}"
+								   TextColor="{DynamicResource ContentPrimaryWL}"
+								   SemanticProperties.Description="{Binding HeadingDescription}"
+								   SemanticProperties.HeadingLevel="Level2" />
+							<controls:Badge VerticalOptions="Center"
+											Style="{StaticResource KitCountBadge}"
+											AutomationId="{Binding AutomationKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsListCount}}}"
+											AutomationProperties.IsInAccessibleTree="False"
+											Text="{Binding CountText}" />
+						</FlexLayout>
+					</DataTemplate>
+				</CollectionView.GroupHeaderTemplate>
 
-				<ActivityIndicator x:Name="Loading"
-								   Grid.Row="2"
-								   VerticalOptions="Start"
-								   HorizontalOptions="Center"
-								   Margin="0,32,0,32"
-								   IsVisible="{Binding Path=IsBusy}"
-								   IsRunning="{Binding Path=IsBusy}"
-								   Color="{DynamicResource TnPInfoContentWL}" />
+				<!-- Load more, while a group has more contracts than it shows -->
+				<CollectionView.GroupFooterTemplate>
+					<DataTemplate x:DataType="objectmodel:ContractGroupModel">
+						<controls:TextButton HorizontalOptions="Center"
+											 Margin="0,4,0,0"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 IsVisible="{Binding ShowsMore}"
+											 Command="{Binding LoadMoreInGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
+											 CommandParameter="{Binding .}"
+											 Style="{DynamicResource TransparentTextButton}"
+											 AutomationId="{Binding AutomationKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContractsListMore}}}"
+											 LabelData="{l:Localize LoadMore}" />
+					</DataTemplate>
+				</CollectionView.GroupFooterTemplate>
 
-				<RefreshView Grid.Row="2"
-							 Margin="0,8,0,0"
-							 IsVisible="{Binding Path=IsBusy, Converter={mct:InvertedBoolConverter}}"
-							 Command="{Binding RefreshContractsCommand}"
-							 IsRefreshing="{Binding IsRefreshing}">
-					<Grid>
-						<!-- A search that found nothing -->
-						<Label controls:ScreenReader.AnnouncesChanges="True" VerticalOptions="Start"
-							   Margin="24,16,24,0"
-							   IsVisible="{Binding ShowNoMatches}"
-							   Style="{DynamicResource IdentityFlowBodySecondaryLabel}"
-							   Text="{l:Localize NoContractsFound}" />
-
-						<!-- Contracts to pick from, as one card -->
-						<CollectionView x:Name="Contracts"
-										VerticalOptions="Start"
-										Margin="16,4,16,16"
-										IsVisible="{Binding IsFlatList}"
-										controls:ListCard.IsEnabled="True"
-										ItemSizingStrategy="MeasureAllItems"
-										ItemTemplate="{StaticResource ContractListItemTemplateSelector}"
-										ItemsSource="{Binding Path=Contracts}"
-										RemainingItemsThreshold="{Binding HasMore}"
-										RemainingItemsThresholdReachedCommand="{Binding LoadMoreContractsCommand}"
-										SelectionMode="None">
-							<CollectionView.ItemsLayout>
-								<LinearItemsLayout ItemSpacing="0"
-												   Orientation="Vertical" />
-							</CollectionView.ItemsLayout>
-						</CollectionView>
-
-						<!-- The contracts inbox: one card for each group, by what the contracts need -->
-						<CollectionView x:Name="ContractGroups"
-										VerticalOptions="Start"
-										Margin="16,0,16,16"
-										IsVisible="{Binding IsInbox}"
-										IsGrouped="True"
-										ItemSizingStrategy="MeasureAllItems"
-										ItemTemplate="{StaticResource ContractListItemTemplateSelector}"
-										ItemsSource="{Binding Path=Groups}"
-										SelectionMode="None">
-							<CollectionView.ItemsLayout>
-								<LinearItemsLayout ItemSpacing="0"
-												   Orientation="Vertical" />
-							</CollectionView.ItemsLayout>
-							<CollectionView.GroupHeaderTemplate>
-								<DataTemplate x:DataType="objectmodel:ContractGroupModel">
-									<Label Margin="8,16,8,8"
-										   Style="{DynamicResource ListCardSectionLabel}"
-										   Text="{Binding HeaderText}" />
-								</DataTemplate>
-							</CollectionView.GroupHeaderTemplate>
-							<CollectionView.GroupFooterTemplate>
-								<DataTemplate x:DataType="objectmodel:ContractGroupModel">
-									<controls:TextButton HorizontalOptions="Center"
-														 IsVisible="{Binding HasMore}"
-														 Command="{Binding LoadMoreInGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
-														 CommandParameter="{Binding .}"
-														 Style="{DynamicResource TransparentTextButton}"
-														 LabelData="{l:Localize LoadMore}" />
-								</DataTemplate>
-							</CollectionView.GroupFooterTemplate>
-						</CollectionView>
-					</Grid>
-				</RefreshView>
-			</Grid>
-		</controls:IdentityFlowShell.BodyContent>
-	</controls:IdentityFlowShell>
+				<CollectionView.Footer>
+					<ContentView HeightRequest="24" />
+				</CollectionView.Footer>
+			</CollectionView>
+		</RefreshView>
+	</Grid>
 </base:BaseContentPage>

@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Text.Json;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.UI.Controls;
 
@@ -116,6 +118,28 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels
 				return Local.Date == DateTime.Today ? Local.ToShortTimeString() : Local.ToShortDateString();
 			}
 		}
+
+		/// <summary>
+		/// A stable key for the row, for automation ids: the petition ID, or else the ID of the stored notification.
+		/// </summary>
+		public string AutomationKey => string.IsNullOrEmpty(this.PetitionId) ? this.RecordId : this.PetitionId;
+
+		/// <summary>
+		/// The key that picks the tint of the row's tile: the requested contract.
+		/// </summary>
+		public string ColorKey => this.ContractId;
+
+		/// <summary>
+		/// The chip on the row, saying that someone asks to see a contract.
+		/// </summary>
+		public string ChipText => ServiceRef.Localizer[nameof(AppResources.ContractMarkerRequest)];
+
+		/// <summary>
+		/// What a screen reader says for the row: who asks to see which contract, the chip, and the purpose.
+		/// </summary>
+		public string AccessibleDescription => this.HasPurpose
+			? string.Join(", ", this.Title, this.ChipText, this.Purpose)
+			: string.Join(", ", this.Title, this.ChipText);
 
 		/// <summary>
 		/// Checks if the request matches a search text.

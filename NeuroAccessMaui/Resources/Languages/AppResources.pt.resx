@@ -7529,4 +7529,58 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ForgotPinBiometricsPinFirst" xml:space="preserve">
     <value>Sua impressão digital ou rosto só pode criar um novo PIN depois que você desbloquear o app com seu PIN uma vez neste telefone.</value>
   </data>
+  <data name="ContractsWhatAreThey" xml:space="preserve">
+    <value>O que são contratos?</value>
+  </data>
+  <data name="ContractsExplanation" xml:space="preserve">
+    <value>Um contrato é um acordo que você e outras pessoas assinam com suas identidades. Toque em Novo para começar um a partir de um modelo.</value>
+  </data>
+  <data name="ContractsListExplanation" xml:space="preserve">
+    <value>Primeiro aparecem os contratos que precisam de você, depois os que aguardam outros, os ativos e os que foram encerrados.</value>
+  </data>
+  <data name="ContractsSearch" xml:space="preserve">
+    <value>Buscar contratos</value>
+  </data>
+  <data name="ContractsNew" xml:space="preserve">
+    <value>Novo</value>
+  </data>
+  <data name="ContractsLoading" xml:space="preserve">
+    <value>Carregando contratos</value>
+  </data>
+  <data name="ContractsLoadFailed" xml:space="preserve">
+    <value>Não foi possível carregar seus contratos.</value>
+  </data>
+  <data name="ContractsOffline" xml:space="preserve">
+    <value>Seus contratos aparecem aqui quando você está online.</value>
+  </data>
+  <data name="ContractChipSignNow" xml:space="preserve">
+    <value>Assinar agora</value>
+  </data>
+  <data name="ContractRowFrom" xml:space="preserve">
+    <value>De {0}</value>
+  </data>
+  <data name="ContractRowSignBy" xml:space="preserve">
+    <value>Assine até {0}</value>
+  </data>
+  <data name="ContractRowSignedOn" xml:space="preserve">
+    <value>Assinado em {0}</value>
+  </data>
+  <data name="PeerReviewAddPrompt" xml:space="preserve">
+    <value>{0} revisou seu pedido de identificação. Quer adicionar a revisão ao pedido?</value>
+  </data>
+  <data name="PeerReviewAdded" xml:space="preserve">
+    <value>A revisão foi adicionada ao seu pedido de identificação.</value>
+  </data>
+  <data name="ContractCountOne" xml:space="preserve">
+    <value>1 contrato</value>
+  </data>
+  <data name="IdentityNotVisibleAskRequestUnnamed" xml:space="preserve">
+    <value>Você não pode ver esta identidade. Quer pedir ao titular que a mostre a você?</value>
+  </data>
+  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
+    <value>Alguém revisou seu pedido de identificação. Quer adicionar a revisão ao pedido?</value>
+  </data>
+  <data name="PeerReviewKept" xml:space="preserve">
+    <value>A revisão fica guardada neste telefone para que você possa adicioná-la depois. O aplicativo pergunta de novo da próxima vez que você o abrir.</value>
+  </data>
 </root>

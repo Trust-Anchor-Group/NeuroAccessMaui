@@ -153,6 +153,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			await base.OnInitializeAsync();
 			await this.LoadAsync(false);
+
+			// A peer review the user chose to add later is offered here too.
+			_ = ServiceRef.ContractOrchestratorService.OfferPendingPeerReviewsAsync();
 		}
 
 		[RelayCommand]

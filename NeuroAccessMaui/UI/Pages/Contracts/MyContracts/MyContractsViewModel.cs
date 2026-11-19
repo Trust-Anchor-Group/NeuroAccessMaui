@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Maui.Core.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,8 +12,10 @@ using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.MVVM;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Popups.QR;
+using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
 
@@ -24,6 +27,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 	/// signed and what has ended. Templates are listed newest first, one row per title, with older versions folded under the
 	/// newest.
 	/// </summary>
+	/// <remarks>
+	/// The contracts list shows its rows, or a state in their place: loading, empty, no matches, offline, or an error, as
+	/// <see cref="ContractListStates"/> decides. A list that is empty waits for the contracts to be read from the server
+	/// before it says there are none.
+	/// </remarks>
 	public partial class MyContractsViewModel : BaseViewModel, IDisposable
 	{
 		private const int ReloadDelayMs = 300;
@@ -44,13 +52,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		/// </summary>
 		private const int templateBatchSize = 25;
 
-		private static readonly ContractListGroup[] groupOrder =
-		[
-			ContractListGroup.NeedsAction,
-			ContractListGroup.InProgress,
-			ContractListGroup.Signed,
-			ContractListGroup.Ended
-		];
+		/// <summary>
+		/// How long the list waits for the app to connect before an empty list says that the phone is offline, so a list
+		/// opened while the app connects doesn't flash the offline state.
+		/// </summary>
+		private static readonly TimeSpan offlineGrace = TimeSpan.FromSeconds(3);
 
 		private readonly ContractsListMode contractsListMode;
 		private readonly TaskCompletionSource<Contract?>? selection;
@@ -66,9 +72,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		private CancellationTokenSource? reloadCancellation;
 		private CancellationTokenSource? petitionReloadCancellation;
 		private INotificationServiceV2? notificationService;
+		private IReadOnlyList<ContractPetitionModel> allPetitions = [];
+		private DateTime graceStart = DateTime.UtcNow;
+		private int needsYouContracts;
 		private bool isSyncRefreshRunning;
-		private bool isWaitingForSync;
 		private bool isLoaded;
+		private bool loadFailed;
+		private bool hasSynced;
+		private bool isSyncing;
+		private bool syncFailed;
 		private bool isSubscribed;
 		private bool disposed;
 		private bool templatesLoaded;
@@ -97,11 +109,32 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		private bool isRefreshing;
 
 		/// <summary>
-		/// If the title bar has a button that closes the list. A host that shows the list as part of its own page, such as
-		/// the Contracts tab, turns it off.
+		/// If the header has a Back button. A host that shows the list as part of its own page, such as the Contracts tab,
+		/// turns it off.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HeaderBackCommand))]
+		[NotifyPropertyChangedFor(nameof(IsCompactHeader))]
 		private bool showsCloseAction = true;
+
+		/// <summary>
+		/// What the list shows: its rows, or loading, empty, no matches, offline or an error in their place.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsLoading))]
+		[NotifyPropertyChangedFor(nameof(ShowsEmpty))]
+		[NotifyPropertyChangedFor(nameof(ShowsNoMatches))]
+		[NotifyPropertyChangedFor(nameof(ShowsOffline))]
+		[NotifyPropertyChangedFor(nameof(ShowsFailed))]
+		[NotifyPropertyChangedFor(nameof(ShowsSearch))]
+		private ContractListState listState = ContractListState.Loading;
+
+		/// <summary>
+		/// The text in the search field.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsSearch))]
+		private string? searchFieldText;
 
 		/// <summary>
 		/// Creates an instance of the <see cref="MyContractsViewModel"/> class.
@@ -143,16 +176,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 						break;
 				}
 			}
+			else
+				this.Title = ServiceRef.Localizer[nameof(AppResources.Contracts)];
 
 			this.isInbox = this.contractsListMode == ContractsListMode.Contracts && this.Action == SelectContractAction.ViewContract;
 
 			if (this.isInbox)
+			{
 				this.EmptyDescription = ServiceRef.Localizer[nameof(AppResources.ContractsEmptyDescription)];
+				this.HasMore = -1;   // Groups load more with their own button.
+			}
 
-			this.groups[ContractListGroup.NeedsAction] = new ContractGroupModel(ContractListGroup.NeedsAction, ServiceRef.Localizer[nameof(AppResources.ContractGroupNeedsAction)]);
-			this.groups[ContractListGroup.InProgress] = new ContractGroupModel(ContractListGroup.InProgress, ServiceRef.Localizer[nameof(AppResources.ContractGroupInProgress)]);
-			this.groups[ContractListGroup.Signed] = new ContractGroupModel(ContractListGroup.Signed, ServiceRef.Localizer[nameof(AppResources.ContractGroupSigned)]);
-			this.groups[ContractListGroup.Ended] = new ContractGroupModel(ContractListGroup.Ended, ServiceRef.Localizer[nameof(AppResources.ContractGroupEnded)]);
+			foreach (ContractListGroup Group in ContractListRules.GroupOrder)
+				this.groups[Group] = new ContractGroupModel(Group, GetGroupTitle(Group));
 		}
 
 		/// <inheritdoc/>
@@ -161,7 +197,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 			await base.OnInitializeAsync();
 
 			this.IsBusy = true;
-			this.ShowContractsMissing = false;
 
 			if (!this.isSubscribed)
 			{
@@ -171,6 +206,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				{
 					this.notificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 					this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
+					ServiceRef.XmppService.ConnectionStateChanged += this.XmppService_ConnectionStateChanged;
+					ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
 				}
 
 				this.isSubscribed = true;
@@ -178,23 +215,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 
 			if (this.isInbox)
 			{
-				bool IsEmpty = true;
+				this.StartOfflineGrace();
 
-				try
-				{
-					await this.LoadInboxAsync();
-					IsEmpty = await MainThread.InvokeOnMainThreadAsync(() => this.Groups.Count == 0);
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-				}
+				await this.LoadInboxAsync();
+				await this.ShowLoadedAsync();
 
-				// A list that is empty waits for the sync before it says there are no contracts.
-				_ = this.SyncOnOpenAsync(IsEmpty);
-
-				if (!IsEmpty)
-					await this.ShowLoadedAsync();
+				// The contracts on the phone show at once. Those that changed on the server follow when the sync is done, and
+				// an empty list keeps loading until then, so "No contracts yet" doesn't show before the contracts arrive.
+				_ = this.EnsureSyncedAsync(false);
 			}
 			else if (this.IsTemplateList)
 			{
@@ -249,7 +277,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 			}
 
 			if (this.isInbox && this.isLoaded)
+			{
 				this.SchedulePetitionReload();   // A request may have been answered on its own page.
+				_ = this.EnsureSyncedAsync(false);
+			}
 		}
 
 		/// <inheritdoc/>
@@ -262,16 +293,17 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				if (this.notificationService is not null)
 					this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
 
+				if (this.isInbox)
+				{
+					ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
+					ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
+				}
+
 				this.isSubscribed = false;
 			}
 
 			this.reloadCancellation?.Cancel();
 			this.petitionReloadCancellation?.Cancel();
-
-			if (this.Action != SelectContractAction.Select)
-			{
-				this.ShowContractsMissing = false;
-			}
 
 			this.selection?.TrySetResult(this.selectedContract);
 
@@ -297,31 +329,62 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		private SelectContractAction action;
 
 		/// <summary>
-		/// Gets or sets whether to show a contracts missing alert or not.
-		/// </summary>
-		[ObservableProperty]
-		private bool showContractsMissing;
-
-		/// <summary>
-		/// If a search found no contracts.
-		/// </summary>
-		[ObservableProperty]
-		private bool showNoMatches;
-
-		/// <summary>
-		/// If the list is the contracts inbox, grouped by what the contracts need.
+		/// If the list is the contracts inbox, grouped by what the contracts need. The Contracts tab shows it.
 		/// </summary>
 		public bool IsInbox => this.isInbox;
-
-		/// <summary>
-		/// If the list is a flat list: templates, or contracts to pick from.
-		/// </summary>
-		public bool IsFlatList => !this.isInbox;
 
 		/// <summary>
 		/// If the list is a template picker: contract templates, or templates for creating tokens.
 		/// </summary>
 		public bool IsTemplateList => this.contractsListMode != ContractsListMode.Contracts;
+
+		/// <summary>
+		/// What the header's Back button does: going back when the list is a page of its own, or nothing, which hides the
+		/// button, when a host such as the Contracts tab shows the list.
+		/// </summary>
+		public IAsyncRelayCommand? HeaderBackCommand => this.ShowsCloseAction ? this.GoBackCommand : null;
+
+		/// <summary>
+		/// If the header's title is drawn smaller, as on pages below a tab.
+		/// </summary>
+		public bool IsCompactHeader => this.ShowsCloseAction;
+
+		/// <summary>
+		/// The rows of the list: the inbox's groups, or the flat list of contracts to pick from.
+		/// </summary>
+		public IEnumerable Items => this.isInbox ? (IEnumerable)this.Groups : this.Contracts;
+
+		/// <summary>
+		/// If the list is loading.
+		/// </summary>
+		public bool ShowsLoading => this.ListState == ContractListState.Loading;
+
+		/// <summary>
+		/// If the list says there are no contracts.
+		/// </summary>
+		public bool ShowsEmpty => this.ListState == ContractListState.Empty;
+
+		/// <summary>
+		/// If the list says that a search found nothing.
+		/// </summary>
+		public bool ShowsNoMatches => this.ListState == ContractListState.NoMatches;
+
+		/// <summary>
+		/// If the list says that the contracts show when the phone is online.
+		/// </summary>
+		public bool ShowsOffline => this.ListState == ContractListState.Offline;
+
+		/// <summary>
+		/// If the list says that the contracts couldn't be loaded.
+		/// </summary>
+		public bool ShowsFailed => this.ListState == ContractListState.Failed;
+
+		/// <summary>
+		/// If the search field shows: while there are contracts to search, and while a search is applied, so the field
+		/// doesn't go away while the user types.
+		/// </summary>
+		public bool ShowsSearch => this.ListState is ContractListState.List or ContractListState.NoMatches ||
+			!string.IsNullOrEmpty(this.SearchFieldText);
 
 		/// <summary>
 		/// What the list says when it is empty. An empty list of token creation templates says how to get one.
@@ -348,6 +411,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasEmptyDescription))]
+		[NotifyPropertyChangedFor(nameof(EmptyBody))]
 		private string emptyDescription = string.Empty;
 
 		/// <summary>
@@ -376,6 +440,31 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		/// If an empty list says how to get a contract for it.
 		/// </summary>
 		public bool HasEmptyHint => this.EmptyHint.Length > 0;
+
+		/// <summary>
+		/// The text under the heading of an empty list: what shows up in the list, and for a list to pick from, how to get a
+		/// contract that can be picked. The contracts inbox offers to start a contract instead of explaining how.
+		/// </summary>
+		public string EmptyBody
+		{
+			get
+			{
+				string Hint = this.isInbox ? string.Empty : this.EmptyHint;
+
+				if (Hint.Length == 0)
+					return this.EmptyDescription;
+
+				if (this.EmptyDescription.Length == 0)
+					return Hint;
+
+				return this.EmptyDescription + Environment.NewLine + Environment.NewLine + Hint;
+			}
+		}
+
+		/// <summary>
+		/// The action of an empty list: starting a new contract in the inbox, and nothing in a list to pick from.
+		/// </summary>
+		public string? EmptyActionText => this.isInbox ? ServiceRef.Localizer[nameof(AppResources.HomeNewContract)].Value : null;
 
 		/// <summary>
 		/// Says which contracts can be picked: those made from the template the value asks for, by the template's title when
@@ -420,6 +509,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		public ObservableCollection<ContractGroupModel> Groups { get; } = [];
 
 		/// <summary>
+		/// Gets the localized title of a group of the contracts inbox.
+		/// </summary>
+		/// <param name="Group">The group.</param>
+		/// <returns>The title: Needs you, Waiting for others, Active, or Ended and declined.</returns>
+		private static string GetGroupTitle(ContractListGroup Group)
+		{
+			return Group switch
+			{
+				ContractListGroup.NeedsAction => ServiceRef.Localizer[nameof(AppResources.ContractGroupNeedsAction)],
+				ContractListGroup.InProgress => ServiceRef.Localizer[nameof(AppResources.ContractGroupInProgress)],
+				ContractListGroup.Signed => ServiceRef.Localizer[nameof(AppResources.ContractGroupSigned)],
+				_ => ServiceRef.Localizer[nameof(AppResources.ContractGroupEnded)]
+			};
+		}
+
+		/// <summary>
 		/// Executed when a row is tapped. A contract is opened or selected, based on <see cref="Action"/>. A contract request
 		/// opens the request.
 		/// </summary>
@@ -449,6 +554,95 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 			{
 				this.IsBusy = false;
 			}
+		}
+
+		/// <summary>
+		/// Starts a new contract: opens the templates to pick one from.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task NewContractAsync()
+		{
+			try
+			{
+				MyContractsNavigationArgs Args = new(ContractsListMode.ContractTemplates);
+				await ServiceRef.NavigationService.GoToAsync(nameof(MyContractsPage), Args, BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Explains what contracts are, in a sheet.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ExplainAsync()
+		{
+			try
+			{
+				await ContractsExplainerPopup.ShowAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Tries again after the contracts couldn't be loaded, or while the phone is offline: reads the contracts on the phone
+		/// again if that failed, connects again if the app isn't connected, and else reads the contracts from the server.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task RetryAsync()
+		{
+			try
+			{
+				await MainThread.InvokeOnMainThreadAsync(this.StartOfflineGrace);
+
+				if (this.loadFailed)
+				{
+					if (this.isInbox)
+						await this.LoadInboxAsync();
+					else
+						await this.ApplySearchFilter();
+
+					await this.ShowLoadedAsync();
+				}
+
+				if (!this.isInbox)
+					return;
+
+				if (ServiceRef.XmppService.IsOnline)
+					await this.EnsureSyncedAsync(true);
+				else
+					await ServiceRef.XmppService.ReconnectNowAsync();   // The list reads from the server once connected.
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			finally
+			{
+				MainThread.BeginInvokeOnMainThread(this.UpdateListState);
+			}
+		}
+
+		/// <summary>
+		/// Opens or closes a folded group, such as the ended and declined contracts.
+		/// </summary>
+		/// <param name="Parameter">The group's row.</param>
+		[RelayCommand]
+		private void ToggleGroup(object? Parameter)
+		{
+			if (Parameter is ContractGroupFoldModel Fold && this.groups.TryGetValue(Fold.Group, out ContractGroupModel? Group))
+				Group.IsExpanded = !Group.IsExpanded;
+		}
+
+		partial void OnSearchFieldTextChanged(string? Value)
+		{
+			this.UpdateSearch(Value);
 		}
 
 		/// <summary>
@@ -492,7 +686,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		{
 			if (e.Kind == ContractChangeKind.SyncCompleted)
 			{
-				if (!this.isSyncRefreshRunning)   // A pull to refresh reloads the list itself.
+				if (!this.isSyncRefreshRunning)   // A sync the list runs itself reloads the list when it is done.
 					this.ScheduleReload();
 
 				return Task.CompletedTask;
@@ -527,6 +721,31 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				this.SchedulePetitionReload();
 
 			return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Shows what the list can do when the connection to the server changes, and reads the contracts from the server
+		/// once the app is connected, if that hasn't been done.
+		/// </summary>
+		private Task XmppService_ConnectionStateChanged(object? Sender, XmppState NewState)
+		{
+			MainThread.BeginInvokeOnMainThread(() =>
+			{
+				this.UpdateListState();
+
+				if (ServiceRef.XmppService.IsOnline && !this.hasSynced)
+					_ = this.EnsureSyncedAsync(false);
+			});
+
+			return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Shows what the list can do when the phone's internet access changes.
+		/// </summary>
+		private void NetworkService_ConnectivityChanged(object? Sender, ConnectivityChangedEventArgs e)
+		{
+			MainThread.BeginInvokeOnMainThread(this.UpdateListState);
 		}
 
 		/// <summary>
@@ -581,7 +800,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				}
 
 				this.UpdateVisibleGroups();
-				this.UpdateEmptyState();
+				this.UpdateListState();
+				_ = this.UpdateCountsAsync();
 			}
 			catch (Exception Ex)
 			{
@@ -618,7 +838,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		{
 			int Index = 0;
 
-			foreach (ContractListGroup Group in groupOrder)
+			foreach (ContractListGroup Group in ContractListRules.GroupOrder)
 			{
 				ContractGroupModel Model = this.groups[Group];
 				int Current = this.Groups.IndexOf(Model);
@@ -636,53 +856,108 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		}
 
 		/// <summary>
-		/// Shows "No contracts" or "No matches" once the list has loaded. Called on the main thread.
+		/// Decides what the list shows, from what it has loaded, the sync and the connection. Called on the main thread.
 		/// </summary>
-		private void UpdateEmptyState()
+		private void UpdateListState()
 		{
-			if (!this.isLoaded)
+			if (this.IsTemplateList)
 				return;
 
-			bool IsEmpty = this.isInbox ? this.Groups.Count == 0 : this.Contracts.Count == 0;
-			bool IsSearching = !string.IsNullOrEmpty(this.searchText);
+			bool InGrace = DateTime.UtcNow - this.graceStart < offlineGrace;
+			XmppState State = ServiceRef.XmppService.State;
 
-			this.ShowContractsMissing = IsEmpty && !IsSearching;
-			this.ShowNoMatches = IsEmpty && IsSearching;
+			this.ListState = ContractListStates.Evaluate(new ContractListFacts()
+			{
+				HasLoaded = this.isLoaded,
+				LoadFailed = this.loadFailed,
+				RowCount = this.isInbox ? this.Groups.Count : this.Contracts.Count,
+				IsSearching = !string.IsNullOrEmpty(this.searchText),
+				CanSync = this.isInbox && ServiceRef.TagProfile.LegalIdentity is not null,
+				HasSynced = this.hasSynced,
+				IsSyncing = this.isSyncing,
+				SyncFailed = this.syncFailed,
+				HasInternet = ServiceRef.NetworkService.IsOnline,
+				IsConnected = ServiceRef.XmppService.IsOnline,
+				IsConnecting = InGrace || State is not (XmppState.Offline or XmppState.Error or XmppState.Connected),
+				WasOffline = !InGrace && this.ListState == ContractListState.Offline
+			});
 		}
 
 		/// <summary>
-		/// Ends the loading state and shows the empty state if there are no rows. While the list waits for a sync, it keeps
-		/// loading instead.
+		/// Gives the app a moment to connect before an empty list says the phone is offline, and decides again when the
+		/// moment has passed. Called on the main thread.
+		/// </summary>
+		private void StartOfflineGrace()
+		{
+			this.graceStart = DateTime.UtcNow;
+			_ = this.UpdateListStateAfterGraceAsync();
+		}
+
+		/// <summary>
+		/// Decides again what the list shows once the moment the app has to connect has passed.
+		/// </summary>
+		private async Task UpdateListStateAfterGraceAsync()
+		{
+			try
+			{
+				await Task.Delay(offlineGrace);
+				MainThread.BeginInvokeOnMainThread(this.UpdateListState);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Ends the first load: the list shows its rows, or the state in their place.
 		/// </summary>
 		private Task ShowLoadedAsync()
 		{
 			return MainThread.InvokeOnMainThreadAsync(() =>
 			{
-				if (this.isWaitingForSync)
-					return;
-
 				this.isLoaded = true;
 				this.IsBusy = false;
-				this.UpdateEmptyState();
+				this.UpdateListState();
 			});
 		}
 
 		/// <summary>
-		/// Runs a sync when the inbox opens. A sync that ran recently is skipped. When the list is empty, it keeps loading
-		/// until the sync has finished, so "No contracts" doesn't show before the contracts arrive.
+		/// Reads the user's contracts from the server, unless that has been done, and reloads the list when it is done. A
+		/// sync that ran recently is skipped. Nothing is read while the app isn't connected; the list does it once connected.
 		/// </summary>
-		/// <param name="IsEmpty">If the list was empty when it opened.</param>
-		private async Task SyncOnOpenAsync(bool IsEmpty)
+		/// <param name="Force">If the contracts are read again, even if that was done.</param>
+		private async Task EnsureSyncedAsync(bool Force)
 		{
-			if (IsEmpty)
+			if (!this.isInbox)
+				return;
+
+			bool Starts = await MainThread.InvokeOnMainThreadAsync(() =>
 			{
-				this.isWaitingForSync = true;
-				this.isSyncRefreshRunning = true;
-			}
+				if (this.isSyncing || (this.hasSynced && !Force) || ServiceRef.TagProfile.LegalIdentity is null)
+					return false;
+
+				if (!ServiceRef.XmppService.IsOnline)
+				{
+					this.UpdateListState();
+					return false;
+				}
+
+				this.isSyncing = true;
+				this.syncFailed = false;
+				this.UpdateListState();
+				return true;
+			});
+
+			if (!Starts)
+				return;
+
+			bool Completed = false;
+			this.isSyncRefreshRunning = true;
 
 			try
 			{
-				await ServiceRef.ContractSyncService.SyncAsync(false, CancellationToken.None);
+				Completed = await ServiceRef.ContractSyncService.SyncAsync(Force, CancellationToken.None);
 			}
 			catch (Exception Ex)
 			{
@@ -690,26 +965,24 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 			}
 			finally
 			{
-				if (IsEmpty)
-				{
-					this.isSyncRefreshRunning = false;
-					this.isWaitingForSync = false;
-				}
+				this.isSyncRefreshRunning = false;
 			}
 
-			if (IsEmpty)
+			await this.LoadInboxAsync();
+
+			await MainThread.InvokeOnMainThreadAsync(() =>
 			{
-				try
-				{
-					await this.LoadInboxAsync();
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-				}
+				this.isSyncing = false;
 
-				await this.ShowLoadedAsync();
-			}
+				if (Completed)
+					this.hasSynced = true;
+				else
+					this.syncFailed = true;
+
+				this.isLoaded = true;
+				this.IsBusy = false;
+				this.UpdateListState();
+			});
 		}
 
 		/// <summary>
@@ -759,7 +1032,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		}
 
 		/// <summary>
-		/// Waits briefly, and then reloads the petition rows under "Needs your action".
+		/// Waits briefly, and then reloads the petition rows under "Needs you", and its count.
 		/// </summary>
 		/// <param name="CancellationToken">Cancelled when a newer change arrives.</param>
 		private async Task ReloadPetitionsAfterDelayAsync(CancellationToken CancellationToken)
@@ -768,14 +1041,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 			{
 				await Task.Delay(ReloadDelayMs, CancellationToken);
 
-				IReadOnlyList<ContractPetitionModel> Petitions = await LoadPetitionsAsync(this.searchText);
+				IReadOnlyList<ContractPetitionModel> Petitions = await ContractsNeedingYou.LoadPetitionsAsync();
 				CancellationToken.ThrowIfCancellationRequested();
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
-					this.groups[ContractListGroup.NeedsAction].SetPetitions(Petitions);
+					this.allPetitions = Petitions;
+					this.groups[ContractListGroup.NeedsAction].SetPetitions(FilterPetitions(Petitions, this.searchText));
+					this.UpdateNeedsYouTotal();
 					this.UpdateVisibleGroups();
-					this.UpdateEmptyState();
+					this.UpdateListState();
 				});
 			}
 			catch (OperationCanceledException)
@@ -804,7 +1079,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		}
 
 		/// <summary>
-		/// Loads the first page of every inbox group, and the pending contract requests.
+		/// Loads the first page of every inbox group, the pending contract requests, how many contracts need the user, and
+		/// how many have ended. While a search is applied, the ended contracts that match show without their folded row.
+		/// When the contracts on the phone can't be read, the list says so.
 		/// </summary>
 		private async Task LoadInboxAsync()
 		{
@@ -814,7 +1091,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				string Search = this.searchText;
 				Dictionary<ContractListGroup, IReadOnlyList<ContractReference>> Pages = [];
 
-				foreach (ContractListGroup Group in groupOrder)
+				foreach (ContractListGroup Group in ContractListRules.GroupOrder)
 				{
 					Pages[Group] = await ServiceRef.ContractStore.QueryAsync(new ContractListQuery()
 					{
@@ -826,29 +1103,115 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 					});
 				}
 
-				IReadOnlyList<ContractPetitionModel> Petitions = await LoadPetitionsAsync(Search);
+				int NeedsYouContracts = await ContractsNeedingYou.CountContractsAsync();
+				int EndedContracts = await CountEndedContractsAsync(Search);
+				IReadOnlyList<ContractPetitionModel> Petitions = await ContractsNeedingYou.LoadPetitionsAsync();
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
-					foreach (ContractListGroup Group in groupOrder)
+					foreach (ContractListGroup Group in ContractListRules.GroupOrder)
 					{
 						ContractGroupModel Model = this.groups[Group];
 						IReadOnlyList<ContractReference> Rows = Pages[Group];
 						List<ContractReference> Page = [.. Rows.Take(GroupPageSize)];
 
+						Model.IsSearching = !string.IsNullOrEmpty(Search);
 						Model.SetContracts(Page);
 						Model.LoadedCount = Page.Count;
 						Model.HasMore = Rows.Count > GroupPageSize;
 					}
 
-					this.groups[ContractListGroup.NeedsAction].SetPetitions(Petitions);
+					this.needsYouContracts = NeedsYouContracts;
+					this.groups[ContractListGroup.Ended].TotalCount = EndedContracts;
+					this.allPetitions = Petitions;
+					this.loadFailed = false;
+
+					this.groups[ContractListGroup.NeedsAction].SetPetitions(FilterPetitions(Petitions, Search));
+					this.UpdateNeedsYouTotal();
 					this.UpdateVisibleGroups();
 				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await MainThread.InvokeOnMainThreadAsync(() => this.loadFailed = true);
 			}
 			finally
 			{
 				this.loadLock.Release();
 			}
+		}
+
+		/// <summary>
+		/// Counts the contracts that need the user, and those that have ended, again after a single change, and shows the
+		/// counts on the group's heading and on the ended contracts' row.
+		/// </summary>
+		private async Task UpdateCountsAsync()
+		{
+			try
+			{
+				string Search = this.searchText;
+				int NeedsYou = await ContractsNeedingYou.CountContractsAsync();
+				int Ended = await CountEndedContractsAsync(Search);
+
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					this.needsYouContracts = NeedsYou;
+					this.UpdateNeedsYouTotal();
+
+					if (string.Equals(Search, this.searchText, StringComparison.Ordinal))
+						this.groups[ContractListGroup.Ended].TotalCount = Ended;
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Counts the stored contracts that have ended and match a search, up to <see cref="ContractListRules.MaxCounted"/>,
+		/// for the row that stands for them.
+		/// </summary>
+		/// <param name="SearchText">The search text, or an empty string.</param>
+		/// <returns>The count.</returns>
+		private static async Task<int> CountEndedContractsAsync(string SearchText)
+		{
+			IReadOnlyList<ContractReference> Ended = await ServiceRef.ContractStore.QueryAsync(new ContractListQuery()
+			{
+				IsTemplate = false,
+				Group = ContractListGroup.Ended,
+				SearchText = SearchText,
+				MaxCount = ContractListRules.MaxCounted
+			});
+
+			return Ended.Count;
+		}
+
+		/// <summary>
+		/// Shows how many things need the user on the heading of the "Needs you" group: every contract and request, the same
+		/// count as on the Contracts tab. While a search is applied, the heading counts the matches instead. Called on the
+		/// main thread.
+		/// </summary>
+		private void UpdateNeedsYouTotal()
+		{
+			this.groups[ContractListGroup.NeedsAction].TotalCount = string.IsNullOrEmpty(this.searchText)
+				? ContractListRules.NeedsYouCount(this.needsYouContracts, this.allPetitions.Count)
+				: null;
+		}
+
+		/// <summary>
+		/// Gets the requests that match a search.
+		/// </summary>
+		/// <param name="Petitions">The pending requests.</param>
+		/// <param name="SearchText">The search text, or an empty string.</param>
+		/// <returns>The requests that match.</returns>
+		private static IReadOnlyList<ContractPetitionModel> FilterPetitions(IReadOnlyList<ContractPetitionModel> Petitions, string SearchText)
+		{
+			if (string.IsNullOrEmpty(SearchText))
+				return Petitions;
+
+			return [.. Petitions.Where(Petition => Petition.Matches(SearchText))];
 		}
 
 		/// <summary>
@@ -905,50 +1268,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		}
 
 		/// <summary>
-		/// Loads the pending requests to see the user's contracts: petition notifications with a contract ID that haven't
-		/// been answered.
-		/// </summary>
-		/// <param name="SearchText">The search text, or an empty string.</param>
-		/// <returns>The requests, newest first.</returns>
-		private static async Task<IReadOnlyList<ContractPetitionModel>> LoadPetitionsAsync(string SearchText)
-		{
-			try
-			{
-				INotificationServiceV2 NotificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-				IReadOnlyList<NotificationRecord> Records = await NotificationService.GetAsync(new NotificationQuery()
-				{
-					Channels = [Constants.PushChannels.Petitions],
-					States = [NotificationState.New, NotificationState.Delivered, NotificationState.Read]
-				}, CancellationToken.None);
-
-				List<ContractPetitionModel> Result = [];
-				HashSet<string> Seen = new(StringComparer.Ordinal);
-
-				foreach (NotificationRecord Record in Records)
-				{
-					ContractPetitionModel? Model = ContractPetitionModel.TryCreate(Record);
-					if (Model is null)
-						continue;
-
-					if (!string.IsNullOrEmpty(Model.PetitionId) && !Seen.Add(Model.PetitionId))
-						continue;
-
-					if (!string.IsNullOrEmpty(SearchText) && !Model.Matches(SearchText))
-						continue;
-
-					Result.Add(Model);
-				}
-
-				return Result;
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				return [];
-			}
-		}
-
-		/// <summary>
 		/// Opens a contract request, as a tap on its notification would.
 		/// </summary>
 		/// <param name="Petition">The request.</param>
@@ -973,20 +1292,28 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		{
 			try
 			{
-				if (this.contractsListMode == ContractsListMode.Contracts)
+				if (this.isInbox)
 				{
-					this.isSyncRefreshRunning = true;
-					try
-					{
-						await ServiceRef.ContractSyncService.SyncAsync(true, CancellationToken.None);
-					}
-					finally
-					{
-						this.isSyncRefreshRunning = false;
-					}
+					await this.EnsureSyncedAsync(true);
+					await this.ReloadAsync();
 				}
+				else
+				{
+					if (this.contractsListMode == ContractsListMode.Contracts)
+					{
+						this.isSyncRefreshRunning = true;
+						try
+						{
+							await ServiceRef.ContractSyncService.SyncAsync(true, CancellationToken.None);
+						}
+						finally
+						{
+							this.isSyncRefreshRunning = false;
+						}
+					}
 
-				await this.ReloadAsync();
+					await this.ReloadAsync();
+				}
 			}
 			catch (Exception Ex)
 			{
@@ -1127,6 +1454,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 
 		/// <summary>
 		/// Loads a batch of contracts from the database and adds them to the visible list. The caller holds the load lock.
+		/// When the contracts on the phone can't be read, the list says so.
 		/// </summary>
 		private async Task LoadContractsLockedAsync()
 		{
@@ -1146,7 +1474,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				{
 					foreach (ContractModel Item in Items)
 						this.Contracts.Add(Item);
+
+					this.loadFailed = false;
 				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await MainThread.InvokeOnMainThreadAsync(() => this.loadFailed = true);
 			}
 			finally
 			{

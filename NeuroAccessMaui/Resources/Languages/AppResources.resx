@@ -7433,4 +7433,58 @@ Document read. You can move your iPhone.</value>
   <data name="ForgotPinBiometricsPinFirst" xml:space="preserve">
     <value>Your fingerprint or face can set a new PIN only after you have unlocked the app with your PIN once on this phone.</value>
   </data>
+  <data name="ContractsWhatAreThey" xml:space="preserve">
+    <value>What are contracts?</value>
+  </data>
+  <data name="ContractsExplanation" xml:space="preserve">
+    <value>A contract is an agreement that you and others sign with your IDs. Tap New to start one from a template.</value>
+  </data>
+  <data name="ContractsListExplanation" xml:space="preserve">
+    <value>Contracts that need you come first, then those waiting for others, the active ones, and those that have ended.</value>
+  </data>
+  <data name="ContractsSearch" xml:space="preserve">
+    <value>Search contracts</value>
+  </data>
+  <data name="ContractsNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="ContractsLoading" xml:space="preserve">
+    <value>Loading contracts</value>
+  </data>
+  <data name="ContractsLoadFailed" xml:space="preserve">
+    <value>Your contracts couldn't be loaded.</value>
+  </data>
+  <data name="ContractsOffline" xml:space="preserve">
+    <value>Your contracts show here when you are online.</value>
+  </data>
+  <data name="ContractChipSignNow" xml:space="preserve">
+    <value>Sign now</value>
+  </data>
+  <data name="ContractRowFrom" xml:space="preserve">
+    <value>From {0}</value>
+  </data>
+  <data name="ContractRowSignBy" xml:space="preserve">
+    <value>Sign by {0}</value>
+  </data>
+  <data name="ContractRowSignedOn" xml:space="preserve">
+    <value>Signed {0}</value>
+  </data>
+  <data name="PeerReviewAddPrompt" xml:space="preserve">
+    <value>{0} has reviewed your ID application. Do you want to add the review to it?</value>
+  </data>
+  <data name="PeerReviewAdded" xml:space="preserve">
+    <value>The review was added to your ID application.</value>
+  </data>
+  <data name="ContractCountOne" xml:space="preserve">
+    <value>1 contract</value>
+  </data>
+  <data name="IdentityNotVisibleAskRequestUnnamed" xml:space="preserve">
+    <value>You can't see this identity. Do you want to ask its owner to show it to you?</value>
+  </data>
+  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
+    <value>Someone has reviewed your ID application. Do you want to add the review to it?</value>
+  </data>
+  <data name="PeerReviewKept" xml:space="preserve">
+    <value>The review is kept on this phone, so you can add it later. The app asks you again the next time you open it.</value>
+  </data>
 </root>

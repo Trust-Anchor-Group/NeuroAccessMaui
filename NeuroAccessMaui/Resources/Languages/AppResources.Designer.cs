@@ -22301,5 +22301,167 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ForgotPinBiometricsPinFirst", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What are contracts?.
+        /// </summary>
+        public static string ContractsWhatAreThey {
+            get {
+                return ResourceManager.GetString("ContractsWhatAreThey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A contract is an agreement that you and others sign with your IDs. Tap New to start one from a template..
+        /// </summary>
+        public static string ContractsExplanation {
+            get {
+                return ResourceManager.GetString("ContractsExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contracts that need you come first, then those waiting for others, the active ones, and those that have ended..
+        /// </summary>
+        public static string ContractsListExplanation {
+            get {
+                return ResourceManager.GetString("ContractsListExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search contracts.
+        /// </summary>
+        public static string ContractsSearch {
+            get {
+                return ResourceManager.GetString("ContractsSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string ContractsNew {
+            get {
+                return ResourceManager.GetString("ContractsNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading contracts.
+        /// </summary>
+        public static string ContractsLoading {
+            get {
+                return ResourceManager.GetString("ContractsLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contracts couldn't be loaded..
+        /// </summary>
+        public static string ContractsLoadFailed {
+            get {
+                return ResourceManager.GetString("ContractsLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contracts show here when you are online..
+        /// </summary>
+        public static string ContractsOffline {
+            get {
+                return ResourceManager.GetString("ContractsOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign now.
+        /// </summary>
+        public static string ContractChipSignNow {
+            get {
+                return ResourceManager.GetString("ContractChipSignNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}.
+        /// </summary>
+        public static string ContractRowFrom {
+            get {
+                return ResourceManager.GetString("ContractRowFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign by {0}.
+        /// </summary>
+        public static string ContractRowSignBy {
+            get {
+                return ResourceManager.GetString("ContractRowSignBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed {0}.
+        /// </summary>
+        public static string ContractRowSignedOn {
+            get {
+                return ResourceManager.GetString("ContractRowSignedOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has reviewed your ID application. Do you want to add the review to it?.
+        /// </summary>
+        public static string PeerReviewAddPrompt {
+            get {
+                return ResourceManager.GetString("PeerReviewAddPrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The review was added to your ID application..
+        /// </summary>
+        public static string PeerReviewAdded {
+            get {
+                return ResourceManager.GetString("PeerReviewAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 contract.
+        /// </summary>
+        public static string ContractCountOne {
+            get {
+                return ResourceManager.GetString("ContractCountOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't see this identity. Do you want to ask its owner to show it to you?.
+        /// </summary>
+        public static string IdentityNotVisibleAskRequestUnnamed {
+            get {
+                return ResourceManager.GetString("IdentityNotVisibleAskRequestUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone has reviewed your ID application. Do you want to add the review to it?.
+        /// </summary>
+        public static string PeerReviewAddPromptUnnamed {
+            get {
+                return ResourceManager.GetString("PeerReviewAddPromptUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The review is kept on this phone, so you can add it later. The app asks you again the next time you open it..
+        /// </summary>
+        public static string PeerReviewKept {
+            get {
+                return ResourceManager.GetString("PeerReviewKept", resourceCulture);
+            }
+        }
     }
 }

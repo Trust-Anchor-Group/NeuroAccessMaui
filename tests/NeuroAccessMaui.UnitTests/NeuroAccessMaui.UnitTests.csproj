@@ -42,5 +42,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardApplicationStatus.cs" Link="Home/Sources/IdCardApplicationStatus.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/ApplicationReview.cs" Link="Home/Sources/ApplicationReview.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/HomeShortcutLayout.cs" Link="Home/Sources/HomeShortcutLayout.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Contracts/ContractListGroup.cs" Link="Contracts/Sources/ContractListGroup.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/MyContracts/Model/*.cs" Link="Contracts/Sources/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

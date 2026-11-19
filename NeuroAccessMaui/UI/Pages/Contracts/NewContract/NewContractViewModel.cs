@@ -1437,8 +1437,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (!Request)
 				return;
 
+			// One confirmation covers every request, so the user is asked once, not once per part.
+			IReadOnlyList<string> Sent = await ServiceRef.ContractOrchestratorService.RequestIdentitiesAsync(
+				[.. Requestable.Select(Part => new CaseInsensitiveString(Part.LegalId))], Requestable[0].IdentityRequestPurpose);
+
 			foreach (ObservablePart Part in Requestable)
-				await Part.SendIdentityRequestAsync();
+			{
+				if (Sent.Contains(Part.LegalId, StringComparer.OrdinalIgnoreCase))
+					Part.ShowIdentityRequested();
+			}
 		}
 
 		/// <summary>

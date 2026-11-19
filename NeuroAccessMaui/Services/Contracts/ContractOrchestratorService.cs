@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Data;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -14,6 +15,7 @@ using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Controls.Toasts;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
@@ -51,6 +53,32 @@ namespace NeuroAccessMaui.Services.Contracts
 		private static readonly TimeSpan identityCacheDuration = TimeSpan.FromMinutes(10);
 		private string? lastLegalId;
 
+		/// <summary>
+		/// Settings key under which accepted peer reviews are kept until the user adds them to the ID application.
+		/// </summary>
+		private const string pendingPeerReviewsKey = "PendingPeerReviews";
+
+		/// <summary>
+		/// How often, and how many times, the app checks that its main page shows before it offers a kept peer review by
+		/// itself after it opens.
+		/// </summary>
+		private static readonly TimeSpan peerReviewReadyInterval = TimeSpan.FromSeconds(2);
+		private const int peerReviewReadyChecks = 15;
+
+		/// <summary>
+		/// Lets one peer review offer run at a time, and guards the kept reviews. It is shared by every instance, because the
+		/// kept reviews are stored once for the app.
+		/// </summary>
+		private static readonly SemaphoreSlim peerReviewLock = new(1, 1);
+
+		/// <summary>
+		/// The kept peer reviews offered since the app was opened, see <see cref="PendingPeerReviews.Key"/>, so the app
+		/// doesn't ask about the same review twice by itself.
+		/// </summary>
+		private readonly ConcurrentDictionary<string, bool> offeredPeerReviews = new(StringComparer.Ordinal);
+		private string? lastApplicationId;
+		private volatile bool offersPeerReviewsWhenConnected;
+
 		public ContractOrchestratorService()
 		{
 		}
@@ -80,10 +108,18 @@ namespace NeuroAccessMaui.Services.Contracts
 				ServiceRef.TagProfile.OnPropertiesChanged += this.TagProfile_OnPropertiesChanged;
 
 				this.lastLegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
+				this.lastApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
+
+				// Kept peer reviews are offered again each time the app is opened, once it is connected.
+				this.offeredPeerReviews.Clear();
+				this.offersPeerReviewsWhenConnected = true;
 
 				// The connection may already be up, for example when the app resumes.
 				if (ServiceRef.XmppService.IsOnline && this.lastLegalId is not null)
 					this.StartSync(false);
+
+				if (ServiceRef.XmppService.IsOnline)
+					this.StartPeerReviewOffer();
 
 				this.EndLoad(true);
 			}
@@ -380,20 +416,17 @@ namespace NeuroAccessMaui.Services.Contracts
 					}
 					else
 					{
-						(bool Succeeded, LegalIdentity? LegalIdentity) = await ServiceRef.NetworkService.TryRequest(async () =>
+						PendingPeerReview Review = new()
 						{
-							LegalIdentity Result = await ServiceRef.XmppService.AddPeerReviewIdAttachment(ReviewedIdentity, ReviewerIdentity, e.Signature);
-							await ServiceRef.TagProfile.IncrementNrPeerReviews();
-							return Result;
-						});
+							ApplicationId = ReviewedIdentity.Id,
+							ApplicationXml = s,
+							ReviewerId = ReviewerIdentity.Id,
+							ReviewerXml = XmppService.SerializeIdentity(ReviewerIdentity) ?? string.Empty,
+							Signature = Convert.ToBase64String(e.Signature),
+							Received = DateTime.UtcNow
+						};
 
-						if (Succeeded)
-						{
-							await ServiceRef.UiService.DisplayAlert(
-								ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)],
-								ServiceRef.Localizer[nameof(AppResources.APeerReviewYouhaveRequestedHasBeenAccepted)],
-								ServiceRef.Localizer[nameof(AppResources.Ok)]);
-						}
+						await this.KeepAndOfferPeerReviewAsync(Review, ReviewedIdentity, ReviewerIdentity);
 					}
 				}
 				catch (Exception ex)
@@ -409,6 +442,290 @@ namespace NeuroAccessMaui.Services.Contracts
 				ServiceRef.LogService.LogException(ex);
 			}
 		}
+
+		#region Kept peer reviews
+
+		/// <inheritdoc/>
+		public Task OfferPendingPeerReviewsAsync()
+		{
+			return this.OfferPendingPeerReviewsAsync(false);
+		}
+
+		/// <summary>
+		/// Keeps an accepted peer review on the phone, and offers to add it to the user's ID application. It stays kept until
+		/// it is added, so it isn't lost if the user waits, doesn't confirm, or adding it fails.
+		/// </summary>
+		/// <param name="Review">The review.</param>
+		/// <param name="ReviewedIdentity">The application as it was reviewed.</param>
+		/// <param name="ReviewerIdentity">The identity of the person who reviewed it.</param>
+		private async Task KeepAndOfferPeerReviewAsync(PendingPeerReview Review, LegalIdentity ReviewedIdentity, LegalIdentity ReviewerIdentity)
+		{
+			await peerReviewLock.WaitAsync();
+			try
+			{
+				// Kept as if put off, so it survives until the user has added it.
+				await UpdatePendingPeerReviewsAsync(Pending => PendingPeerReviews.Apply(Pending, Review, PeerReviewOutcome.Later));
+				this.offeredPeerReviews[PendingPeerReviews.Key(Review)] = true;
+
+				await this.OfferPeerReviewAsync(Review, ReviewedIdentity, ReviewerIdentity);
+			}
+			finally
+			{
+				peerReviewLock.Release();
+			}
+		}
+
+		/// <summary>
+		/// Offers the kept peer reviews of the user's current application, one at a time, and drops those of other
+		/// applications. Nothing is offered while another offer is shown. When the user puts one off, the rest wait too.
+		/// </summary>
+		/// <param name="OnlyNotOffered">If only reviews not yet offered since the app was opened are offered, for offers the
+		/// app makes by itself.</param>
+		private async Task OfferPendingPeerReviewsAsync(bool OnlyNotOffered)
+		{
+			if (!await peerReviewLock.WaitAsync(0))
+				return;
+
+			try
+			{
+				string? ApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
+				IReadOnlyList<PendingPeerReview> Pending = await UpdatePendingPeerReviewsAsync(
+					Kept => PendingPeerReviews.ForApplication(Kept, ApplicationId));
+
+				if (OnlyNotOffered)
+					Pending = PendingPeerReviews.NotYetOffered(Pending, [.. this.offeredPeerReviews.Keys]);
+
+				foreach (PendingPeerReview Review in Pending)
+				{
+					this.offeredPeerReviews[PendingPeerReviews.Key(Review)] = true;
+
+					PeerReviewOutcome Outcome = await this.OfferPeerReviewAsync(Review, null, null);
+					if (Outcome is PeerReviewOutcome.Later or PeerReviewOutcome.NotConfirmed)
+						break;
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			finally
+			{
+				peerReviewLock.Release();
+			}
+		}
+
+		/// <summary>
+		/// Offers kept peer reviews by itself once after the app is opened and connected, when its main page shows. If the
+		/// main page doesn't show within a while, it tries again the next time the app connects.
+		/// </summary>
+		private void StartPeerReviewOffer()
+		{
+			if (!this.offersPeerReviewsWhenConnected)
+				return;
+
+			this.offersPeerReviewsWhenConnected = false;
+			RunInBackground(this.OfferPendingPeerReviewsWhenReadyAsync);
+		}
+
+		/// <summary>
+		/// Waits until the app's main page shows, so the offer doesn't cover starting up or unlocking, and then offers the kept
+		/// peer reviews that haven't been offered since the app was opened.
+		/// </summary>
+		private async Task OfferPendingPeerReviewsWhenReadyAsync()
+		{
+			string? ApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
+			string? Json = await ServiceRef.SettingsService.RestoreStringState(pendingPeerReviewsKey);
+
+			if (PendingPeerReviews.ForApplication(PendingPeerReviews.Deserialize(Json), ApplicationId).Count == 0)
+				return;
+
+			for (int i = 0; i < peerReviewReadyChecks; i++)
+			{
+				bool IsReady = await MainThread.InvokeOnMainThreadAsync(() => ServiceRef.NavigationService.CurrentPage is MainPage);
+
+				if (IsReady)
+				{
+					await this.OfferPendingPeerReviewsAsync(true);
+					return;
+				}
+
+				await Task.Delay(peerReviewReadyInterval);
+			}
+
+			this.offersPeerReviewsWhenConnected = true;
+		}
+
+		/// <summary>
+		/// Drops the kept peer reviews that aren't for the user's current application.
+		/// </summary>
+		/// <param name="ApplicationId">The ID of the current application, or null if there is none.</param>
+		private async Task DropPeerReviewsOfOtherApplicationsAsync(string? ApplicationId)
+		{
+			await peerReviewLock.WaitAsync();
+			try
+			{
+				await UpdatePendingPeerReviewsAsync(Kept => PendingPeerReviews.ForApplication(Kept, ApplicationId));
+			}
+			finally
+			{
+				peerReviewLock.Release();
+			}
+		}
+
+		/// <summary>
+		/// Offers to add a kept peer review to the user's ID application, and keeps or drops it afterwards. Adding it signs
+		/// with the user's keys, so the user chooses to add it and then confirms with a fresh PIN or a strong fingerprint or
+		/// face check, once. The user is told when the review was added, or that it is kept and can be added later. The
+		/// caller holds <see cref="peerReviewLock"/>.
+		/// </summary>
+		/// <param name="Review">The kept review.</param>
+		/// <param name="ReviewedIdentity">The application as it was reviewed, or null to read it from the kept review.</param>
+		/// <param name="ReviewerIdentity">The reviewer's identity, or null to read it from the kept review.</param>
+		/// <returns>What happened.</returns>
+		private async Task<PeerReviewOutcome> OfferPeerReviewAsync(PendingPeerReview Review, LegalIdentity? ReviewedIdentity,
+			LegalIdentity? ReviewerIdentity)
+		{
+			PeerReviewOutcome Outcome;
+
+			try
+			{
+				Outcome = await this.TryAddPeerReviewAsync(Review, ReviewedIdentity, ReviewerIdentity);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				Outcome = PeerReviewOutcome.Failed;
+			}
+
+			await UpdatePendingPeerReviewsAsync(Pending => PendingPeerReviews.Apply(Pending, Review, Outcome));
+
+			if (Outcome == PeerReviewOutcome.Added)
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)],
+					ServiceRef.Localizer[nameof(AppResources.PeerReviewAdded)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			}
+			else if (PendingPeerReviews.Keeps(Outcome))
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)],
+					ServiceRef.Localizer[nameof(AppResources.PeerReviewKept)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			}
+
+			return Outcome;
+		}
+
+		/// <summary>
+		/// Asks the user to add a peer review to the ID application, has them confirm, and adds it.
+		/// </summary>
+		/// <param name="Review">The kept review.</param>
+		/// <param name="Reviewed">The application as it was reviewed, or null to read it from the kept review.</param>
+		/// <param name="Reviewer">The reviewer's identity, or null to read it from the kept review.</param>
+		/// <returns>What happened. A review that isn't for the current application, or can't be read or checked, is
+		/// discarded.</returns>
+		private async Task<PeerReviewOutcome> TryAddPeerReviewAsync(PendingPeerReview Review, LegalIdentity? Reviewed, LegalIdentity? Reviewer)
+		{
+			LegalIdentity? Application = ServiceRef.TagProfile.IdentityApplication;
+			if (Application is null || !string.Equals(Application.Id, Review.ApplicationId, StringComparison.OrdinalIgnoreCase))
+				return PeerReviewOutcome.Discarded;
+
+			LegalIdentity ReviewedIdentity;
+			LegalIdentity ReviewerIdentity;
+			byte[] Signature;
+
+			try
+			{
+				ReviewedIdentity = Reviewed ?? LegalIdentity.Parse(Review.ApplicationXml);
+				ReviewerIdentity = Reviewer ?? LegalIdentity.Parse(Review.ReviewerXml);
+				Signature = Convert.FromBase64String(Review.Signature);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return PeerReviewOutcome.Discarded;
+			}
+
+			// A review read back from the phone is checked again, so only a review the reviewer signed is ever added.
+			if (Reviewed is null && !IsPeerReviewSignatureValid(ReviewedIdentity, ReviewerIdentity, Signature))
+				return PeerReviewOutcome.Discarded;
+
+			string? ReviewerName = await GetKnownPersonNameAsync(ReviewerIdentity.GetJid(), ReviewerIdentity, ReviewerIdentity.Id);
+			string Question = ReviewerName is null
+				? ServiceRef.Localizer[nameof(AppResources.PeerReviewAddPromptUnnamed)]
+				: ServiceRef.Localizer[nameof(AppResources.PeerReviewAddPrompt), ReviewerName];
+
+			bool Add = await ServiceRef.UiService.DisplayAlert(
+				ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)],
+				Question,
+				ServiceRef.Localizer[nameof(AppResources.Add)],
+				ServiceRef.Localizer[nameof(AppResources.Later)]);
+
+			if (!Add)
+				return PeerReviewOutcome.Later;
+
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SignApplication, true))
+				return PeerReviewOutcome.NotConfirmed;
+
+			(bool Succeeded, LegalIdentity? _) = await ServiceRef.NetworkService.TryRequest(async () =>
+			{
+				LegalIdentity Updated = await ServiceRef.XmppService.AddPeerReviewIdAttachment(ReviewedIdentity, ReviewerIdentity, Signature);
+				await ServiceRef.TagProfile.IncrementNrPeerReviews();
+				return Updated;
+			});
+
+			return Succeeded ? PeerReviewOutcome.Added : PeerReviewOutcome.Failed;
+		}
+
+		/// <summary>
+		/// Checks the reviewer's signature of an application.
+		/// </summary>
+		/// <param name="ReviewedIdentity">The application as it was reviewed.</param>
+		/// <param name="ReviewerIdentity">The reviewer's identity.</param>
+		/// <param name="Signature">The reviewer's signature.</param>
+		/// <returns>If the signature is valid.</returns>
+		private static bool IsPeerReviewSignatureValid(LegalIdentity ReviewedIdentity, LegalIdentity ReviewerIdentity, byte[] Signature)
+		{
+			try
+			{
+				StringBuilder Xml = new();
+				ReviewedIdentity.Serialize(Xml, true, true, true, true, true, true, true);
+				byte[] Data = Encoding.UTF8.GetBytes(Xml.ToString());
+
+				return ServiceRef.XmppService.ValidateSignature(ReviewerIdentity, Data, Signature) == true;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Reads the kept peer reviews, changes them, and saves them again if they changed.
+		/// </summary>
+		/// <param name="Change">The change.</param>
+		/// <returns>The kept reviews afterwards.</returns>
+		private static async Task<IReadOnlyList<PendingPeerReview>> UpdatePendingPeerReviewsAsync(
+			Func<IReadOnlyList<PendingPeerReview>, IReadOnlyList<PendingPeerReview>> Change)
+		{
+			string? Json = await ServiceRef.SettingsService.RestoreStringState(pendingPeerReviewsKey);
+			IReadOnlyList<PendingPeerReview> Pending = PendingPeerReviews.Deserialize(Json);
+			IReadOnlyList<PendingPeerReview> Updated = Change(Pending);
+
+			if (Updated.SequenceEqual(Pending) && (Updated.Count > 0 || string.IsNullOrEmpty(Json)))
+				return Updated;
+
+			if (Updated.Count == 0)
+				await ServiceRef.SettingsService.RemoveState(pendingPeerReviewsKey);
+			else
+				await ServiceRef.SettingsService.SaveState(pendingPeerReviewsKey, PendingPeerReviews.Serialize(Updated));
+
+			return Updated;
+		}
+
+		#endregion
 
 		private static NotificationIntent CreateIdentityPetitionNotificationIntent(LegalIdentityPetitionEventArgs e)
 		{
@@ -491,11 +808,22 @@ namespace NeuroAccessMaui.Services.Contracts
 			if (NewState == XmppState.Connected && ServiceRef.TagProfile.LegalIdentity is not null)
 				this.StartSync(false);
 
+			if (NewState == XmppState.Connected)
+				this.StartPeerReviewOffer();
+
 			return Task.CompletedTask;
 		}
 
 		private void TagProfile_OnPropertiesChanged(object? Sender, EventArgs e)
 		{
+			string? ApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
+			if (!string.Equals(ApplicationId, this.lastApplicationId, StringComparison.OrdinalIgnoreCase))
+			{
+				// Kept peer reviews were made for the application they reviewed, so they go when it does.
+				this.lastApplicationId = ApplicationId;
+				RunInBackground(() => this.DropPeerReviewsOfOtherApplicationsAsync(ApplicationId));
+			}
+
 			string? LegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
 			if (string.IsNullOrEmpty(LegalId) || string.Equals(LegalId, this.lastLegalId, StringComparison.OrdinalIgnoreCase))
 				return;
@@ -989,6 +1317,75 @@ namespace NeuroAccessMaui.Services.Contracts
 			return LegalId ?? string.Empty;
 		}
 
+		/// <summary>
+		/// Gets the name a prompt uses for a person: from contacts, else from their identity. An address or an ID isn't a
+		/// name, so null is returned when only those are known, and the prompt is worded without a name.
+		/// </summary>
+		/// <param name="BareJid">The person's bare JID, if known.</param>
+		/// <param name="Identity">The person's legal identity, if known.</param>
+		/// <param name="LegalId">The person's legal ID, if known.</param>
+		/// <returns>The name, or null.</returns>
+		private static async Task<string?> GetKnownPersonNameAsync(string? BareJid, LegalIdentity? Identity, string? LegalId)
+		{
+			try
+			{
+				if (!string.IsNullOrEmpty(BareJid))
+				{
+					ContactInfo? Info = await ContactInfo.FindByBareJid(BareJid);
+					string? Name = Info?.FriendlyName;
+
+					if (IsPlainName(Name, BareJid, LegalId))
+						return Name;
+				}
+
+				if (!string.IsNullOrEmpty(LegalId))
+				{
+					ContactInfo? Info = await ContactInfo.FindByLegalId(LegalId);
+					string? Name = Info?.FriendlyName;
+
+					if (IsPlainName(Name, BareJid, LegalId))
+						return Name;
+
+					Identity ??= Info?.LegalIdentity;
+				}
+
+				if (Identity is not null)
+				{
+					string Name = ContactInfo.GetFriendlyName(Identity);
+
+					if (IsPlainName(Name, BareJid, Identity.Id))
+						return Name;
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Checks if a name is a name a person would recognize, rather than an address or an ID.
+		/// </summary>
+		/// <param name="Name">The name.</param>
+		/// <param name="BareJid">The person's bare JID, if known.</param>
+		/// <param name="LegalId">The person's legal ID, if known.</param>
+		/// <returns>If it is a plain name.</returns>
+		private static bool IsPlainName([NotNullWhen(true)] string? Name, string? BareJid, string? LegalId)
+		{
+			if (string.IsNullOrWhiteSpace(Name))
+				return false;
+
+			if (string.Equals(Name, BareJid, StringComparison.OrdinalIgnoreCase))
+				return false;
+
+			if (!string.IsNullOrEmpty(LegalId) && Name.Contains(LegalId, StringComparison.OrdinalIgnoreCase))
+				return false;
+
+			return !(Name.Contains('@') && !Name.Contains(' '));
+		}
+
 		private static bool IsMyLegalId(string? LegalId)
 		{
 			return !string.IsNullOrEmpty(LegalId) &&
@@ -1167,20 +1564,55 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <inheritdoc/>
+		/// <remarks>
+		/// The petition is signed with the user's keys. The user first chooses to ask, and then confirms with a fresh PIN or a
+		/// strong fingerprint or face check. Nothing is sent if the user says no or doesn't confirm.
+		/// </remarks>
 		public Task PetitionLegalIdentity(string LegalId, string Purpose)
 		{
 			MainThread.BeginInvokeOnMainThread(async () =>
 			{
-				bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(LegalId, Guid.NewGuid().ToString(), Purpose));
-				if (Succeeded)
+				try
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
-						ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentToTheOwner)]);
+					string? Owner = await GetKnownPersonNameAsync(null, null, LegalId);
+					string Question = Owner is null
+						? ServiceRef.Localizer[nameof(AppResources.IdentityNotVisibleAskRequestUnnamed)]
+						: ServiceRef.Localizer[nameof(AppResources.IdentityNotVisibleAskRequest), Owner];
+
+					bool Ask = await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.IdentityNotVisible)],
+						Question,
+						ServiceRef.Localizer[nameof(AppResources.RequestIdentity)],
+						ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+
+					if (!Ask || !await this.ConfirmIdentityPetitionAsync())
+						return;
+
+					bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(LegalId, Guid.NewGuid().ToString(), Purpose));
+					if (Succeeded)
+					{
+						await ServiceRef.UiService.DisplayAlert(
+							ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
+							ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentToTheOwner)]);
+					}
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
 				}
 			});
 
 			return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Asks the user to confirm a request to see someone's identity, which is signed with the user's keys: a fresh PIN or
+		/// a strong fingerprint or face check, every time.
+		/// </summary>
+		/// <returns>If the user confirmed.</returns>
+		private Task<bool> ConfirmIdentityPetitionAsync()
+		{
+			return this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true);
 		}
 
 		/// <summary>
@@ -1537,6 +1969,10 @@ namespace NeuroAccessMaui.Services.Contracts
 			if (string.IsNullOrWhiteSpace(Purpose))
 				Purpose = ServiceRef.Localizer[nameof(AppResources.ContractAccessPurposeDefault)];
 
+			// The request is signed with the user's keys, so the user confirms it once the purpose is given.
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SignPetition, true))
+				return false;
+
 			string PetitionId = Guid.NewGuid().ToString();
 			this.contractPetitions[PetitionId] = ContractId;
 
@@ -1574,6 +2010,72 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <inheritdoc/>
 		public async Task<string?> RequestIdentityAsync(CaseInsensitiveString LegalId, string Purpose)
 		{
+			if (!await this.ConfirmIdentityPetitionAsync())
+				return null;
+
+			try
+			{
+				return await this.SendIdentityPetitionAsync(LegalId, Purpose);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					ContractErrorMessages.GetMessage(Ex),
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				return null;
+			}
+		}
+
+		/// <inheritdoc/>
+		public async Task<IReadOnlyList<string>> RequestIdentitiesAsync(IReadOnlyList<CaseInsensitiveString> LegalIds, string Purpose)
+		{
+			List<CaseInsensitiveString> ToRequest = [.. LegalIds
+				.Where(LegalId => !string.IsNullOrEmpty(LegalId?.Value))
+				.DistinctBy(LegalId => LegalId.Value, StringComparer.OrdinalIgnoreCase)];
+
+			if (ToRequest.Count == 0 || !await this.ConfirmIdentityPetitionAsync())
+				return [];
+
+			List<string> Sent = [];
+			Exception? FirstError = null;
+
+			foreach (CaseInsensitiveString LegalId in ToRequest)
+			{
+				try
+				{
+					await this.SendIdentityPetitionAsync(LegalId, Purpose);
+					Sent.Add(LegalId.Value);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					FirstError ??= Ex;
+				}
+			}
+
+			if (FirstError is not null)
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					ContractErrorMessages.GetMessage(FirstError),
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			}
+
+			return Sent;
+		}
+
+		/// <summary>
+		/// Sends a request to see a legal identity, and remembers it so the answer can be shown on the part. The caller has
+		/// had the user confirm it, since it is signed with the user's keys.
+		/// </summary>
+		/// <param name="LegalId">The legal ID to request.</param>
+		/// <param name="Purpose">The purpose shown to the owner.</param>
+		/// <returns>The petition ID.</returns>
+		private async Task<string> SendIdentityPetitionAsync(CaseInsensitiveString LegalId, string Purpose)
+		{
 			string PetitionId = Guid.NewGuid().ToString();
 			this.identityPetitions[PetitionId] = LegalId;
 
@@ -1582,16 +2084,10 @@ namespace NeuroAccessMaui.Services.Contracts
 				await ServiceRef.XmppService.PetitionIdentity(LegalId, PetitionId, Purpose);
 				return PetitionId;
 			}
-			catch (Exception Ex)
+			catch
 			{
 				this.identityPetitions.TryRemove(PetitionId, out _);
-				ServiceRef.LogService.LogException(Ex);
-
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ContractErrorMessages.GetMessage(Ex),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				return null;
+				throw;
 			}
 		}
 
@@ -1605,6 +2101,9 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// TAG Signature request scanned.
 		/// </summary>
 		/// <param name="Request">Request string.</param>
+		/// <remarks>
+		/// The website sign-in. Its behaviour is kept as it is here; the page that signs in to a website calls into it.
+		/// </remarks>
 		public async Task TagSignature(string Request)
 		{
 			int i = Request.IndexOf(',');
