@@ -34,8 +34,23 @@ internal sealed class MockPinResetSteps : IPinResetSteps
 	/// <summary>Gets or sets if clearing the lock is not stored.</summary>
 	internal bool FailsToClearLock { get; set; }
 
+	/// <summary>Gets or sets if removing the mark throws, every time.</summary>
+	internal bool FailsToRemoveMarker { get; set; }
+
+	/// <summary>Gets or sets if clearing the earlier lock records throws the next time, as when the app is killed or LoginAuditor fails half way.</summary>
+	internal bool FailsToClearEarlierLockOnce { get; set; }
+
+	/// <summary>Gets if the earlier lock records, the count and LoginAuditor, were cleared.</summary>
+	internal bool IsEarlierLockCleared { get; private set; }
+
 	/// <summary>Gets if the lock was cleared.</summary>
 	internal bool IsLockCleared { get; private set; }
+
+	/// <summary>Gets how many times the lock was cleared.</summary>
+	internal int ClearCount { get; private set; }
+
+	/// <summary>Gets or sets the id of the reset the lock record notes as the one that last cleared it, or null.</summary>
+	internal string? AppliedResetId { get; set; }
 
 	/// <summary>Gets if biometric unlock was turned on.</summary>
 	internal bool IsBiometricsOn { get; private set; }
@@ -67,6 +82,9 @@ internal sealed class MockPinResetSteps : IPinResetSteps
 	public Task RemoveMarkerAsync()
 	{
 		this.Steps.Add("remove");
+		if (this.FailsToRemoveMarker)
+			throw new IOException("The mark cannot be removed.");
+
 		this.Marker = null;
 		return Task.CompletedTask;
 	}
@@ -92,10 +110,37 @@ internal sealed class MockPinResetSteps : IPinResetSteps
 	}
 
 	/// <inheritdoc/>
-	public Task<bool> ClearLockAsync()
+	public Task ClearEarlierLockAsync()
+	{
+		this.Steps.Add("clear earlier lock");
+		if (this.FailsToClearEarlierLockOnce)
+		{
+			this.FailsToClearEarlierLockOnce = false;
+			throw new IOException("The earlier lock record cannot be cleared.");
+		}
+
+		this.IsEarlierLockCleared = true;
+		return Task.CompletedTask;
+	}
+
+	/// <inheritdoc/>
+	public Task<bool> ClearLockAsync(string ResetId)
 	{
 		this.Steps.Add("clear lock");
 		this.IsLockCleared = !this.FailsToClearLock;
+
+		if (this.IsLockCleared)
+		{
+			this.AppliedResetId = ResetId;
+			this.ClearCount++;
+		}
+
 		return Task.FromResult(this.IsLockCleared);
+	}
+
+	/// <inheritdoc/>
+	public Task<bool> IsResetAppliedAsync(string ResetId)
+	{
+		return Task.FromResult(string.Equals(this.AppliedResetId, ResetId, StringComparison.Ordinal));
 	}
 }

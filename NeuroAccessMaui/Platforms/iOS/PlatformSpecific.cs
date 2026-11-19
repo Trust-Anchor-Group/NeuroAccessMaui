@@ -1,5 +1,7 @@
 using Foundation;
 using LocalAuthentication;
+using NeuroAccessMaui.Platforms.iOS.Security;
+using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.Services.Push;
 using ObjCRuntime;
 using System.Diagnostics.CodeAnalysis;
@@ -387,26 +389,127 @@ namespace NeuroAccessMaui.Services
 				// biometrics the phone has.
 				using LAContext Context = new();
 
-				if (Context.RespondsToSelector(new Selector("localizedFallbackTitle")))
-					Context.LocalizedFallbackTitle = string.Empty; // No fallback button: the app offers its own PIN.
-
-				if (Context.RespondsToSelector(new Selector("localizedCancelTitle")))
-					Context.LocalizedCancelTitle = Cancel;
-
-				// The token can be cancelled on a timer thread, so the prompt is closed on the main thread. The registration is
-				// disposed before the context.
-				using CancellationTokenRegistration Registration = CancellationToken?.Register(
-					() => MainThread.BeginInvokeOnMainThread(() => CloseBiometricPrompt(Context))) ?? default;
-
-				(bool Success, NSError _) = await Context.EvaluatePolicyAsync(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, Description);
-
-				return Success;
+				return await EvaluateBiometricsAsync(Context, Subtitle, Description, Cancel, CancellationToken);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				return false;
 			}
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The binding is a digest of the state of Touch ID or Face ID, see <see cref="BiometricDomainState"/>. Touch ID and Face
+		/// ID are both strong.
+		/// </remarks>
+		public Task<string?> CreateBiometricBindingAsync()
+		{
+			using LAContext Context = new();
+
+			if (!Context.CanEvaluatePolicy(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out _))
+				return Task.FromResult<string?>(null);
+
+			return Task.FromResult(BiometricDomainState.ToBinding(Context));
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The binding is kept in the Keychain for the stored profile. Without it, nothing was bound for this profile.
+		/// </remarks>
+		public Task<BiometricBindingCheck> CheckBiometricBindingAsync(string? Binding)
+		{
+			if (Binding is null)
+				return Task.FromResult(BiometricBindingCheck.NotBound);
+
+			try
+			{
+				using LAContext Context = new();
+
+				if (!Context.CanEvaluatePolicy(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out _))
+					return Task.FromResult(BiometricBindingCheck.Unavailable);
+
+				BiometricBindingCheck Check = BiometricDomainState.Matches(Binding, Context) switch
+				{
+					true => BiometricBindingCheck.Valid,
+					false => BiometricBindingCheck.Changed,
+					null => BiometricBindingCheck.Unavailable
+				};
+
+				return Task.FromResult(Check);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return Task.FromResult(BiometricBindingCheck.Unavailable);
+			}
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// Only the state of Touch ID or Face ID seen by the context that checked the user is trusted, so a finger or face
+		/// added before the check, even a moment before, makes it count as changed. Without a binding, nothing can be trusted,
+		/// so it counts as changed too.
+		/// </remarks>
+		public async Task<BoundBiometricResult> AuthenticateUserBoundBiometricAsync(string? Binding, string Title, string? Subtitle,
+			string Description, string Cancel, CancellationToken? CancellationToken)
+		{
+			if (Binding is null)
+				return BoundBiometricResult.EnrolmentChanged;
+
+			if (!this.HasLocalAuthenticationContext)
+				return BoundBiometricResult.Failed;
+
+			try
+			{
+				using LAContext Context = new();
+
+				if (!await EvaluateBiometricsAsync(Context, Subtitle, Description, Cancel, CancellationToken))
+					return BoundBiometricResult.Failed;
+
+				return BiometricDomainState.Matches(Binding, Context) switch
+				{
+					true => BoundBiometricResult.Verified,
+					false => BoundBiometricResult.EnrolmentChanged,
+					null => BoundBiometricResult.Failed
+				};
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return BoundBiometricResult.Failed;
+			}
+		}
+
+		/// <summary>
+		/// Shows the Touch ID or Face ID prompt for a context, without the device passcode as a fallback. iOS shows one text, the
+		/// reason, so a line that says what the user confirms comes first in it.
+		/// </summary>
+		/// <param name="Context">The prompt's own context.</param>
+		/// <param name="Subtitle">Optional line that says what the user confirms.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>If the user has been successfully authenticated.</returns>
+		private static async Task<bool> EvaluateBiometricsAsync(LAContext Context, string? Subtitle, string Description, string Cancel,
+			CancellationToken? CancellationToken)
+		{
+			string Reason = string.IsNullOrWhiteSpace(Subtitle) ? Description : Subtitle + "\n" + Description;
+
+			if (Context.RespondsToSelector(new Selector("localizedFallbackTitle")))
+				Context.LocalizedFallbackTitle = string.Empty; // No fallback button: the app offers its own PIN.
+
+			if (Context.RespondsToSelector(new Selector("localizedCancelTitle")))
+				Context.LocalizedCancelTitle = Cancel;
+
+			// The token can be cancelled on a timer thread, so the prompt is closed on the main thread. The registration is
+			// disposed before the context.
+			using CancellationTokenRegistration Registration = CancellationToken?.Register(
+				() => MainThread.BeginInvokeOnMainThread(() => CloseBiometricPrompt(Context))) ?? default;
+
+			(bool Success, NSError _) = await Context.EvaluatePolicyAsync(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, Reason);
+
+			return Success;
 		}
 
 		/// <summary>

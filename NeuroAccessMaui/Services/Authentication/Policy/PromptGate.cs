@@ -136,6 +136,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		/// <summary>
 		/// Gets if a request was waiting when <see cref="RefuseWaiting"/> was called.
 		/// </summary>
+		/// <param name="Ticket">The request's ticket, numbered in the order requests came in.</param>
+		/// <returns>If the request is refused.</returns>
 		private bool IsRefused(long Ticket)
 		{
 			lock (this.sync)

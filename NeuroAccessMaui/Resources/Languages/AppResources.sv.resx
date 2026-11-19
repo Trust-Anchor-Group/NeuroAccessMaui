@@ -7517,4 +7517,16 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeLoadFailed" xml:space="preserve">
     <value>En del av sidan kunde inte läsas in.</value>
   </data>
+  <data name="UnlockBiometricsChanged" xml:space="preserve">
+    <value>Fingeravtrycken eller ansiktena i telefonen har ändrats, så ange din PIN-kod den här gången. Sedan kan du använda dem igen.</value>
+  </data>
+  <data name="UnlockBiometricsPinOnce" xml:space="preserve">
+    <value>Ange din PIN-kod en gång för att fortsätta använda fingeravtryck eller ansikte.</value>
+  </data>
+  <data name="ForgotPinBiometricsChanged" xml:space="preserve">
+    <value>Fingeravtrycken eller ansiktena i telefonen har ändrats, så för att skydda ditt ID kan de inte användas för att ange en ny PIN-kod.</value>
+  </data>
+  <data name="ForgotPinBiometricsPinFirst" xml:space="preserve">
+    <value>Ditt fingeravtryck eller ansikte kan ange en ny PIN-kod först när du har låst upp appen med din PIN-kod en gång i den här telefonen.</value>
+  </data>
 </root>

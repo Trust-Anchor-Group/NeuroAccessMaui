@@ -9,9 +9,10 @@ using NeuroAccessMaui.UI.Controls.Kit;
 namespace NeuroAccessMaui.UI.Popups.Password
 {
 	/// <summary>
-	/// The sheet that asks for the app PIN, to unlock or to confirm a signature. It can offer the fingerprint or face instead,
-	/// and links to the page for a forgotten PIN. Its texts, state and actions come from <see cref="CheckPasswordViewModel"/>,
-	/// which the popup service sets as the binding context.
+	/// The sheet that asks for the app PIN, to unlock or to confirm a signature. It shows what the user confirms when the caller
+	/// says so, can offer the fingerprint or face instead, says why the PIN is asked for when they cannot be used, and links to
+	/// the page for a forgotten PIN. Its texts, state and actions come from <see cref="CheckPasswordViewModel"/>, which the
+	/// popup service sets as the binding context.
 	/// </summary>
 	public sealed class CheckPasswordPopup : BottomSheetPopup
 	{
@@ -31,7 +32,9 @@ namespace NeuroAccessMaui.UI.Popups.Password
 				Children =
 				{
 					CreateTitle(),
+					CreateDetails(),
 					CreateBody(),
+					CreateNotice(),
 					this.CreatePasswordField(),
 					CreateError(),
 					CreateEnterButton(),
@@ -99,6 +102,22 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		}
 
 		/// <summary>
+		/// The line that says what the user confirms, such as a payment, right under the title. It is in the primary colour and
+		/// a medium weight, so it reads as the thing being confirmed.
+		/// </summary>
+		/// <returns>The line, hidden when there is none.</returns>
+		private static View CreateDetails()
+		{
+			Label Details = CreateText(string.Empty, "FontSizeMd", false);
+			Details.AutomationId = AutomationIds.LabelSecurityPasswordDetails;
+			Details.FontFamily = "HaasGroteskMedium";
+			Details.SetBinding(Label.TextProperty, new Binding(nameof(CheckPasswordViewModel.Details)));
+			Details.SetBinding(VisualElement.IsVisibleProperty, new Binding(nameof(CheckPasswordViewModel.HasDetails)));
+
+			return Details;
+		}
+
+		/// <summary>
 		/// The text below the title, shown when signing.
 		/// </summary>
 		/// <returns>The text, hidden when there is none.</returns>
@@ -109,6 +128,27 @@ namespace NeuroAccessMaui.UI.Popups.Password
 			Body.SetBinding(VisualElement.IsVisibleProperty, new Binding(nameof(CheckPasswordViewModel.HasBody)));
 
 			return Body;
+		}
+
+		/// <summary>
+		/// The note that says why the PIN is asked for instead of the fingerprint or face, for example because the phone's
+		/// fingerprints or faces have changed. It has an icon and words, and screen readers read it out when it appears or
+		/// changes.
+		/// </summary>
+		/// <returns>The note, hidden while there is none.</returns>
+		private static View CreateNotice()
+		{
+			InfoBanner Notice = new()
+			{
+				AutomationId = AutomationIds.LabelSecurityPasswordNotice,
+				Tint = Tint.Orange,
+				Icon = KitIcons.Info,
+				AnnouncesChanges = true
+			};
+			Notice.SetBinding(InfoBanner.TextProperty, new Binding(nameof(CheckPasswordViewModel.NoticeText)));
+			Notice.SetBinding(VisualElement.IsVisibleProperty, new Binding(nameof(CheckPasswordViewModel.HasNotice)));
+
+			return Notice;
 		}
 
 		/// <summary>

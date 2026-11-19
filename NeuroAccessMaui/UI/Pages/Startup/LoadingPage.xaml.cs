@@ -33,8 +33,14 @@ namespace NeuroAccessMaui.UI.Pages.Startup
 		/// <param name="NavigationService">Navigation service used to set the first page.</param>
 		/// <param name="ThemeService">Theme service that applies provider branding.</param>
 		/// <param name="NotificationService">Notification service whose deferred routes run after the first page is shown.</param>
+		/// <remarks>
+		/// The page is made with the shell, before its first frame, while only the light colours from App.xaml are merged: the
+		/// saved theme is applied once the profile has loaded, after that frame. The phone's light or dark mode is applied here
+		/// first, so in dark mode the first frame is already dark, matching the status bar, which follows the phone's mode.
+		/// </remarks>
 		public LoadingPage(ITagProfile TagProfile, INavigationService NavigationService, IThemeService ThemeService, INotificationServiceV2 NotificationService)
 		{
+			ThemeService.SetLocalTheme(AppTheme.Unspecified);
 			this.InitializeComponent();
 			this.BindingContext = this;
 			this.tagProfile = TagProfile;
@@ -66,6 +72,8 @@ namespace NeuroAccessMaui.UI.Pages.Startup
 		/// returns to this page after onboarding. The page shows before startup has finished, so this does not wait for the
 		/// page's lifecycle, which only runs once services are ready.
 		/// </summary>
+		/// <param name="Sender">The page.</param>
+		/// <param name="Args">Not used.</param>
 		private void LoadingPage_Loaded(object? Sender, EventArgs Args)
 		{
 			this.IsSlowStart = false;
@@ -84,6 +92,8 @@ namespace NeuroAccessMaui.UI.Pages.Startup
 		/// <summary>
 		/// Stops the timer for the hint about a slow start when the page is removed.
 		/// </summary>
+		/// <param name="Sender">The page.</param>
+		/// <param name="Args">Not used.</param>
 		private void LoadingPage_Unloaded(object? Sender, EventArgs Args)
 		{
 			this.slowStartTimer?.Stop();
@@ -92,6 +102,8 @@ namespace NeuroAccessMaui.UI.Pages.Startup
 		/// <summary>
 		/// Shows the hint about a slow start.
 		/// </summary>
+		/// <param name="Sender">The timer.</param>
+		/// <param name="Args">Not used.</param>
 		private void SlowStartTimer_Tick(object? Sender, EventArgs Args)
 		{
 			this.IsSlowStart = true;

@@ -2210,6 +2210,22 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ControlMainHomeNeedsyou = "control_main_home_needsyou";
 
+    /// <summary>Identifies the note on the PIN sheet that says why the PIN is asked for instead of the fingerprint or face.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
+    public const string LabelSecurityPasswordNotice = "label_security_password_notice";
+
+    /// <summary>Identifies the message that the phone's fingerprints or faces have changed, so they cannot set a new PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
+    public const string LabelSecurityForgotpinChanged = "label_security_forgotpin_changed";
+
+    /// <summary>Identifies the message that the PIN must unlock the app once before the fingerprint or face can set a new PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
+    public const string LabelSecurityForgotpinPinfirst = "label_security_forgotpin_pinfirst";
+
+    /// <summary>Identifies the line on the PIN sheet that says what the user confirms.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
+    public const string LabelSecurityPasswordDetails = "label_security_password_details";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

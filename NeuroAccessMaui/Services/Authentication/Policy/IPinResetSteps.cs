@@ -32,7 +32,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		Task WriteMarkerAsync(string Marker);
 
 		/// <summary>
-		/// Removes the mark, once the reset is complete.
+		/// Removes the mark, once the reset is complete. A mark that cannot be removed throws.
 		/// </summary>
 		/// <returns>A task that completes when the mark is removed.</returns>
 		Task RemoveMarkerAsync();
@@ -49,9 +49,25 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		Task SaveProfileAsync();
 
 		/// <summary>
-		/// Clears the wrong PINs and every lock, also a lock for good.
+		/// Clears the lock records kept beside the app's own: the count of wrong PINs and Waher's LoginAuditor, also its lock for
+		/// good. It runs before <see cref="ClearLockAsync"/>, so the app's own record notes the reset only once these are clear.
 		/// </summary>
+		/// <returns>A task that completes when they are cleared. A record that cannot be cleared throws.</returns>
+		Task ClearEarlierLockAsync();
+
+		/// <summary>
+		/// Clears the wrong PINs and every lock in the app's own lock record, also a lock for good, and notes in it that this
+		/// reset cleared it.
+		/// </summary>
+		/// <param name="ResetId">The id of the reset.</param>
 		/// <returns>If the lock was cleared and stored.</returns>
-		Task<bool> ClearLockAsync();
+		Task<bool> ClearLockAsync(string ResetId);
+
+		/// <summary>
+		/// Gets if the lock record notes that a reset has cleared it already.
+		/// </summary>
+		/// <param name="ResetId">The id of the reset.</param>
+		/// <returns>If that reset cleared the lock. A lock record that cannot be read gives false.</returns>
+		Task<bool> IsResetAppliedAsync(string ResetId);
 	}
 }

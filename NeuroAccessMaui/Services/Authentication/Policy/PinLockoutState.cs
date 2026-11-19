@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -7,15 +8,19 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 {
 	/// <summary>
 	/// The stored record of wrong PINs: a count and a start time for each lock step, as Waher's LoginAuditor keeps them, the
-	/// total number of wrong PINs, whether the app is locked for good, and the latest time the app has seen.
+	/// total number of wrong PINs, whether the app is locked for good, the latest time the app has seen, and the reset of a
+	/// forgotten PIN that last cleared it.
 	/// </summary>
 	/// <remarks>
-	/// The record is saved as one text value with a checksum, so it is read back whole after the app restarts, and a damaged
-	/// record is recognized instead of being read as fewer wrong PINs.
+	/// The record is saved as one text value sealed with an HMAC (see <see cref="RecordSeal"/>), so it is read back whole after
+	/// the app restarts, and a record that was damaged or changed outside the app is recognized instead of being read as fewer
+	/// wrong PINs. Records from before the seal carry an unkeyed checksum; <see cref="ParseUnsealed"/> reads them, once.
 	/// </remarks>
 	public sealed class PinLockoutState
 	{
-		private const string formatVersion = "1";
+		private const string formatVersion = "2";
+		private const string unsealedFormatVersion = "1";
+		private const int maxResetIdLength = 64;
 
 		/// <summary>
 		/// Creates an empty record.
@@ -54,6 +59,18 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		public DateTime LatestSeen { get; set; } = DateTime.MinValue;
 
 		/// <summary>
+		/// The id of the reset of a forgotten PIN that last cleared the record, or null if none has. It lets a reset clear the
+		/// record only once, see <see cref="PendingPinReset"/>.
+		/// </summary>
+		public string? LastResetId { get; set; }
+
+		/// <summary>
+		/// How many times the record has been stored. Each sealed record carries it, and the phone's secure storage keeps the
+		/// latest one, so an older sealed record written back over a newer one is recognized.
+		/// </summary>
+		public long Generation { get; set; }
+
+		/// <summary>
 		/// If any lock step has counted a wrong PIN.
 		/// </summary>
 		public bool HasCountedFailures
@@ -84,7 +101,8 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Forgets the wrong PINs after the PIN or a biometric check was accepted. The latest time seen is kept.
+		/// Forgets the wrong PINs after the PIN or a biometric check was accepted. The latest time seen and the last reset are
+		/// kept.
 		/// </summary>
 		/// <param name="ClearsPermanentBlock">If a lock for good is cleared too. Only a reset after a strong fingerprint or face
 		/// check does that.</param>
@@ -112,7 +130,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 			{
 				IsBlockedForever = this.IsBlockedForever,
 				Failures = this.Failures,
-				LatestSeen = this.LatestSeen
+				LatestSeen = this.LatestSeen,
+				LastResetId = this.LastResetId,
+				Generation = this.Generation
 			};
 
 			Array.Copy(this.Levels, Copy.Levels, this.Levels.Length);
@@ -122,10 +142,114 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Writes the record as text, for storing.
+		/// Writes the record as sealed text, for storing.
+		/// </summary>
+		/// <param name="Key">The key of the seal.</param>
+		/// <returns>The text.</returns>
+		public string Serialize(byte[] Key)
+		{
+			string Body = string.Join("|",
+				formatVersion,
+				this.LatestSeen.Ticks.ToString(CultureInfo.InvariantCulture),
+				this.IsBlockedForever ? "1" : "0",
+				this.Failures.ToString(CultureInfo.InvariantCulture),
+				this.SerializeLevels(),
+				IsValidResetId(this.LastResetId) ? this.LastResetId : string.Empty,
+				this.Generation.ToString(CultureInfo.InvariantCulture));
+
+			return RecordSeal.Seal(Body, Key);
+		}
+
+		/// <summary>
+		/// Reads a record written by <see cref="Serialize"/>. A sealed record from before records carried a generation reads as
+		/// generation zero.
+		/// </summary>
+		/// <param name="Text">The text, or null if nothing is stored.</param>
+		/// <param name="LevelCount">The number of lock steps the record must have.</param>
+		/// <param name="Key">The key of the seal.</param>
+		/// <returns>The record, or null if there is none, or it is damaged or its seal does not match.</returns>
+		public static PinLockoutState? Parse(string? Text, int LevelCount, byte[] Key)
+		{
+			string? Body = RecordSeal.Open(Text, Key);
+			if (Body is null)
+				return null;
+
+			string[] Parts = Body.Split('|');
+			if ((Parts.Length != 6 && Parts.Length != 7) || Parts[0] != formatVersion)
+				return null;
+
+			string ResetId = Parts[5];
+			if (ResetId.Length > 0 && !IsValidResetId(ResetId))
+				return null;
+
+			long Generation = 0;
+			if (Parts.Length == 7 &&
+				(!long.TryParse(Parts[6], NumberStyles.None, CultureInfo.InvariantCulture, out Generation) || Generation < 0))
+			{
+				return null;
+			}
+
+			PinLockoutState? State = ParseFields(Parts, LevelCount);
+			if (State is null)
+				return null;
+
+			if (ResetId.Length > 0)
+				State.LastResetId = ResetId;
+
+			State.Generation = Generation;
+			return State;
+		}
+
+		/// <summary>
+		/// Reads a record stored before records were sealed, with an unkeyed checksum. The tracker only reads one while no sealed
+		/// record has ever been stored, and seals it at once.
+		/// </summary>
+		/// <param name="Text">The text, or null if nothing is stored.</param>
+		/// <param name="LevelCount">The number of lock steps the record must have.</param>
+		/// <returns>The record, or null if there is none, or it is damaged.</returns>
+		public static PinLockoutState? ParseUnsealed(string? Text, int LevelCount)
+		{
+			if (string.IsNullOrEmpty(Text))
+				return null;
+
+			int ChecksumStart = Text.LastIndexOf('|');
+			if (ChecksumStart < 0 ||
+				!string.Equals(Text[(ChecksumStart + 1)..], UnkeyedChecksum(Text[..ChecksumStart]), StringComparison.Ordinal))
+			{
+				return null;
+			}
+
+			string[] Parts = Text[..ChecksumStart].Split('|');
+			if (Parts.Length != 5 || Parts[0] != unsealedFormatVersion)
+				return null;
+
+			return ParseFields(Parts, LevelCount);
+		}
+
+		/// <summary>
+		/// Gets if a text can be stored as the id of a reset: ASCII letters and digits only, and not too long.
+		/// </summary>
+		/// <param name="ResetId">The id, or null.</param>
+		/// <returns>If it can be stored.</returns>
+		public static bool IsValidResetId([NotNullWhen(true)] string? ResetId)
+		{
+			if (string.IsNullOrEmpty(ResetId) || ResetId.Length > maxResetIdLength)
+				return false;
+
+			foreach (char Character in ResetId)
+			{
+				if (!char.IsAsciiLetterOrDigit(Character))
+					return false;
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// Writes the lock steps' counts and start times.
 		/// </summary>
 		/// <returns>The text.</returns>
-		public string Serialize()
+		private string SerializeLevels()
 		{
 			string[] LevelTexts = new string[this.Levels.Length];
 
@@ -135,35 +259,17 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 					this.LevelStarts[i].Ticks.ToString(CultureInfo.InvariantCulture);
 			}
 
-			string Body = string.Join("|",
-				formatVersion,
-				this.LatestSeen.Ticks.ToString(CultureInfo.InvariantCulture),
-				this.IsBlockedForever ? "1" : "0",
-				this.Failures.ToString(CultureInfo.InvariantCulture),
-				string.Join(";", LevelTexts));
-
-			return Body + "|" + Checksum(Body);
+			return string.Join(";", LevelTexts);
 		}
 
 		/// <summary>
-		/// Reads a record written by <see cref="Serialize"/>.
+		/// Reads the fields both formats share: the latest time seen, the lock for good, the wrong PINs and the lock steps.
 		/// </summary>
-		/// <param name="Text">The text, or null if nothing is stored.</param>
+		/// <param name="Parts">The record's fields, the format version first.</param>
 		/// <param name="LevelCount">The number of lock steps the record must have.</param>
-		/// <returns>The record, or null if there is none, or it is damaged or cannot be verified.</returns>
-		public static PinLockoutState? Parse(string? Text, int LevelCount)
+		/// <returns>The record, or null if a field is damaged.</returns>
+		private static PinLockoutState? ParseFields(string[] Parts, int LevelCount)
 		{
-			if (string.IsNullOrEmpty(Text))
-				return null;
-
-			int ChecksumStart = Text.LastIndexOf('|');
-			if (ChecksumStart < 0 || !string.Equals(Text[(ChecksumStart + 1)..], Checksum(Text[..ChecksumStart]), StringComparison.Ordinal))
-				return null;
-
-			string[] Parts = Text[..ChecksumStart].Split('|');
-			if (Parts.Length != 5 || Parts[0] != formatVersion)
-				return null;
-
 			if (!long.TryParse(Parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out long LatestTicks) ||
 				!TryReadTicks(LatestTicks, out DateTime Latest) ||
 				!long.TryParse(Parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out long Failures) ||
@@ -204,11 +310,11 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Computes the checksum that tells a damaged record from a whole one.
+		/// Computes the unkeyed checksum of a record stored before records were sealed.
 		/// </summary>
 		/// <param name="Body">The record's text, without the checksum.</param>
 		/// <returns>The checksum.</returns>
-		private static string Checksum(string Body)
+		private static string UnkeyedChecksum(string Body)
 		{
 			return Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(Body)));
 		}

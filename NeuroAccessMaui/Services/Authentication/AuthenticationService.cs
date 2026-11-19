@@ -30,7 +30,10 @@ namespace NeuroAccessMaui.Services.Authentication
 	/// Confirms who the user is, with the fingerprint or face or with the app PIN. It is the one path for unlocking, for
 	/// confirming signatures and for resetting a forgotten PIN. It runs one prompt at a time, locks the app after wrong PINs,
 	/// enforces the lock before any PIN is compared, and fails closed: a lock record that cannot be read counts as a lock.
-	/// The decisions are made by <see cref="UnlockPolicy"/>, <see cref="PinLockoutRules"/> and <see cref="PendingPinReset"/>.
+	/// With a stored PIN, the fingerprint or face only counts when it is one of those that were on the phone when the PIN last
+	/// bound them, so one added later cannot unlock the app or set a new PIN.
+	/// The decisions are made by <see cref="UnlockPolicy"/>, <see cref="BiometricBindingPolicy"/>, <see cref="PinLockoutRules"/>
+	/// and <see cref="PendingPinReset"/>.
 	/// </summary>
 	[Singleton]
 	public class AuthenticationService : IAuthenticationService, IPinResetSteps, IDisposable, IAsyncDisposable
@@ -52,6 +55,7 @@ namespace NeuroAccessMaui.Services.Authentication
 		private readonly ISettingsService settingsService;
 		private readonly IStringLocalizer localizer;
 		private readonly LoginAuditor loginAuditor;
+		private readonly PinLockoutSeal lockoutSeal = new();
 		private readonly PinLockoutTracker lockout;
 		private readonly SettingsTextStore resetMarkerStore = new("PendingPinReset");
 		private readonly PromptGate promptGate = new();
@@ -103,6 +107,7 @@ namespace NeuroAccessMaui.Services.Authentication
 			this.lockout = new PinLockoutTracker(
 				new PinLockoutRules(pinLockSteps),
 				new SettingsTextStore("PinLockoutState"),
+				this.lockoutSeal,
 				() => DateTime.UtcNow,
 				this.LoadEarlierLockoutAsync,
 				ReportLockoutError,
@@ -145,16 +150,18 @@ namespace NeuroAccessMaui.Services.Authentication
 			}
 
 			bool HasPin = this.tagProfile.HasLocalPassword;
-			bool StrongAvailable = this.platformSpecific.SupportsStrongBiometricAuthentication;
+			BiometricAccess Access = HasPin
+				? BiometricAccess.None
+				: this.GetBiometricAccess(await this.GetBindingStateAsync(), HasPin);
 
-			switch (UnlockPolicy.ChoosePinEntryMethod(HasPin, StrongAvailable))
+			switch (UnlockPolicy.ChoosePinEntryMethod(HasPin, Access.StrongAvailable))
 			{
 				case UnlockMethod.Pin:
-					return await this.InputPasswordInternalAsync(Purpose, false, Token);
+					return await this.InputPasswordInternalAsync(Purpose, null, false, BiometricNotice.None, Token);
 
 				case UnlockMethod.StrongBiometrics:
-					bool Verified = await this.PromptBiometricsAsync(Purpose, true, false, Token);
-					if (UnlockPolicy.AfterBiometrics(Verified, true, false) == UnlockOutcome.DefineNewPin)
+					BoundBiometricResult Result = await this.PromptBiometricsAsync(Purpose, null, Access, true, false, Token);
+					if (UnlockPolicy.AfterBiometrics(Result == BoundBiometricResult.Verified, true, false) == UnlockOutcome.DefineNewPin)
 						await this.ForcePasswordRecoveryAsync();
 					return null;
 
@@ -166,13 +173,17 @@ namespace NeuroAccessMaui.Services.Authentication
 
 		/// <summary>
 		/// Shows the PIN sheet and waits for the user to enter the PIN, confirm with the fingerprint or face, or cancel. While
-		/// the app is locked, the sheet is not shown: the user is told when they can try again.
+		/// the app is locked, the sheet is not shown: the user is told when they can try again. A correct PIN binds the
+		/// fingerprints and faces on the phone, as <see cref="BiometricBindingPolicy.ShouldBindAfterPin"/> decides.
 		/// </summary>
 		/// <param name="Purpose">Why the user is asked.</param>
+		/// <param name="Details">The line that says what the user confirms, shown under the title, or null.</param>
 		/// <param name="OffersBiometrics">If the sheet offers the fingerprint or face instead.</param>
+		/// <param name="Notice">The note that says why the PIN is asked for instead of the fingerprint or face.</param>
 		/// <param name="Token">Cancels the prompt when the service shuts down.</param>
 		/// <returns>The PIN, an empty string after a biometric check, or null if cancelled, locked or without a stored PIN.</returns>
-		private async Task<string?> InputPasswordInternalAsync(AuthenticationPurpose Purpose, bool OffersBiometrics, CancellationToken Token)
+		private async Task<string?> InputPasswordInternalAsync(AuthenticationPurpose Purpose, string? Details, bool OffersBiometrics,
+			BiometricNotice Notice, CancellationToken Token)
 		{
 			try
 			{
@@ -186,14 +197,40 @@ namespace NeuroAccessMaui.Services.Authentication
 					return null;
 				}
 
-				CheckPasswordViewModel ViewModel = new(Purpose, OffersBiometrics);
-				string? Result = await this.popupService.PushAsync<CheckPasswordPopup, CheckPasswordViewModel, string>(ViewModel, new PopupOptions
+				// The sheet can ask for the fingerprint or face only while this prompt runs, inside the one-prompt-at-a-time gate.
+				bool IsSheetOpen = true;
+				Func<Task<BoundBiometricResult>>? UseBiometrics = null;
+
+				if (OffersBiometrics)
 				{
-					Placement = PopupPlacement.Bottom,
-					ShowTransition = PopupTransition.SlideUp,
-					CloseOnBackButton = true,
-					CloseOnBackgroundTap = true
-				});
+					UseBiometrics = () => IsSheetOpen
+						? this.UseBiometricsFromSheetAsync(Purpose, Details, Token)
+						: Task.FromResult(BoundBiometricResult.Failed);
+				}
+
+				CheckPasswordViewModel ViewModel = new(Purpose, Details, UseBiometrics, Notice);
+				string? Result;
+
+				try
+				{
+					Result = await this.popupService.PushAsync<CheckPasswordPopup, CheckPasswordViewModel, string>(ViewModel, new PopupOptions
+					{
+						Placement = PopupPlacement.Bottom,
+						ShowTransition = PopupTransition.SlideUp,
+						CloseOnBackButton = true,
+						CloseOnBackgroundTap = true
+					});
+				}
+				finally
+				{
+					IsSheetOpen = false;
+				}
+
+				if (UnlockPolicy.IsUsablePin(Result))
+				{
+					await this.BindAfterPinAsync(ViewModel.ShowsEnrolmentChanged,
+						Purpose == AuthenticationPurpose.ChangeAuthenticationMethod);
+				}
 
 				// A wrong PIN that locked the app closes the sheet; the user is told here when they can try again.
 				await this.CheckUserBlockingCoreAsync(Token);
@@ -213,15 +250,22 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// <inheritdoc/>
 		public Task<bool> AuthenticateUserAsync(AuthenticationPurpose Purpose, bool Force = false)
 		{
+			return this.AuthenticateUserAsync(Purpose, Force, null);
+		}
+
+		/// <inheritdoc/>
+		public Task<bool> AuthenticateUserAsync(AuthenticationPurpose Purpose, bool Force, string? Details)
+		{
 			// MainThread is needed for Maui UI operations
 			TaskCompletionSource<bool> Tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+			string? Shown = string.IsNullOrWhiteSpace(Details) ? null : Details.Trim();
 
 			MainThread.BeginInvokeOnMainThread(async () =>
 			{
 				try
 				{
 					bool Result = await this.promptGate.RunAsync(
-						Token => this.AuthenticateUserOnMainThreadAsync(Purpose, Force, Token), false, promptWaitLimit, this.shutdown);
+						Token => this.AuthenticateUserOnMainThreadAsync(Purpose, Force, Shown, Token), false, promptWaitLimit, this.shutdown);
 
 					Tcs.TrySetResult(Result);
 				}
@@ -236,14 +280,16 @@ namespace NeuroAccessMaui.Services.Authentication
 		}
 
 		/// <summary>
-		/// Asks the user to confirm who they are, as <see cref="UnlockPolicy"/> decides. Runs on the main thread, one prompt at a
-		/// time.
+		/// Asks the user to confirm who they are, as <see cref="UnlockPolicy"/> and <see cref="BiometricBindingPolicy"/> decide.
+		/// Runs on the main thread, one prompt at a time.
 		/// </summary>
 		/// <param name="Purpose">Why the user is asked.</param>
 		/// <param name="Force">If the user is asked even if a prompt succeeded in the last few minutes.</param>
+		/// <param name="Details">The line that says what the user confirms, or null.</param>
 		/// <param name="Token">Cancels the prompt when the service shuts down.</param>
 		/// <returns>If the user confirmed who they are.</returns>
-		private async Task<bool> AuthenticateUserOnMainThreadAsync(AuthenticationPurpose Purpose, bool Force, CancellationToken Token)
+		private async Task<bool> AuthenticateUserOnMainThreadAsync(AuthenticationPurpose Purpose, bool Force, string? Details,
+			CancellationToken Token)
 		{
 			// A lock for good, and a lock record that cannot be read, are only ended by a reset after a strong check (or, for the
 			// record, by reading it again), so nothing else is offered. An unreadable record never gives more than a lock for good.
@@ -261,21 +307,28 @@ namespace NeuroAccessMaui.Services.Authentication
 				return true;
 			}
 
-			// The user's chosen method is never changed here. A phone that cannot check biometrics right now only makes this
-			// request use the PIN.
+			// The user's chosen method is never changed here. A phone that cannot check biometrics right now, or fingerprints or
+			// faces that have changed, only make this request use the PIN.
 			AuthenticationMethod ChosenMethod = this.tagProfile.AuthenticationMethod;
-			bool BiometricsAvailable = this.platformSpecific.SupportsFingerprintAuthentication;
-			bool StrongAvailable = this.platformSpecific.SupportsStrongBiometricAuthentication;
 			bool RequiresStrong = UnlockPolicy.RequiresStrongConfirmation(Purpose);
 			bool HasPin = this.tagProfile.HasLocalPassword;
-			UnlockMethod Method = UnlockPolicy.ChooseMethod(ChosenMethod, BiometricsAvailable, StrongAvailable, HasPin, RequiresStrong);
+			BiometricBindingState Binding = await this.GetBindingStateAsync();
+			BiometricAccess Access = this.GetBiometricAccess(Binding, HasPin);
+			UnlockMethod Method = UnlockPolicy.ChooseMethod(ChosenMethod, Access.Available, Access.StrongAvailable, HasPin, RequiresStrong);
 
 			if (Method is UnlockMethod.Biometrics or UnlockMethod.StrongBiometrics)
 			{
 				bool Strong = Method == UnlockMethod.StrongBiometrics;
-				bool Succeeded = await this.PromptBiometricsAsync(Purpose, Strong, HasPin, Token);
+				BoundBiometricResult Result = await this.PromptBiometricsAsync(Purpose, Details, Access, Strong, HasPin, Token);
 
-				switch (UnlockPolicy.AfterBiometrics(Succeeded, Strong, HasPin))
+				if (Result == BoundBiometricResult.EnrolmentChanged)
+				{
+					Binding = BiometricBindingState.Changed;
+					Access = BiometricAccess.None;
+				}
+
+				// A bound check for an ordinary purpose still counts as weak, so it never clears wrong PINs or a lock.
+				switch (UnlockPolicy.AfterBiometrics(Result == BoundBiometricResult.Verified, Strong, HasPin))
 				{
 					case UnlockOutcome.Granted:
 						await this.RecordConfirmationAsync(Strong ? ConfirmationKind.StrongBiometrics : ConfirmationKind.WeakBiometrics);
@@ -297,8 +350,11 @@ namespace NeuroAccessMaui.Services.Authentication
 			switch (Method)
 			{
 				case UnlockMethod.Pin:
-					bool OffersBiometrics = UnlockPolicy.OffersBiometricsOnPinSheet(ChosenMethod, BiometricsAvailable, StrongAvailable, RequiresStrong);
-					return await this.InputPasswordInternalAsync(Purpose, OffersBiometrics, Token) is not null;
+					bool OffersBiometrics = UnlockPolicy.OffersBiometricsOnPinSheet(ChosenMethod, Access.Available, Access.StrongAvailable, RequiresStrong);
+					BiometricNotice Notice = BiometricBindingPolicy.GetNotice(ChosenMethod, Binding, HasPin,
+						this.platformSpecific.SupportsStrongBiometricAuthentication);
+
+					return await this.InputPasswordInternalAsync(Purpose, Details, OffersBiometrics, Notice, Token) is not null;
 
 				default:
 					await this.ShowNoPinMessageAsync();
@@ -306,50 +362,80 @@ namespace NeuroAccessMaui.Services.Authentication
 			}
 		}
 
-		/// <inheritdoc/>
-		/// <remarks>
-		/// Only called from the PIN sheet, which is shown inside a prompt that already holds the one-prompt-at-a-time gate.
-		/// </remarks>
-		public async Task<bool> AuthenticateWithBiometricsAsync(AuthenticationPurpose Purpose)
+		/// <summary>
+		/// Asks for the fingerprint or face from the PIN sheet, when biometric unlock is on. Only a strong check is accepted
+		/// when the purpose needs one. The sheet gets this only while the prompt that showed it holds the one-prompt-at-a-time
+		/// gate.
+		/// </summary>
+		/// <param name="Purpose">Why the user is asked.</param>
+		/// <param name="Details">The line that says what the user confirms, or null.</param>
+		/// <param name="Token">The token of the prompt that showed the sheet.</param>
+		/// <returns>The result. <see cref="BoundBiometricResult.EnrolmentChanged"/> when the fingerprints or faces on the phone
+		/// have changed, so the sheet can say why the PIN is needed.</returns>
+		private async Task<BoundBiometricResult> UseBiometricsFromSheetAsync(AuthenticationPurpose Purpose, string? Details,
+			CancellationToken Token)
 		{
 			try
 			{
 				PinLockoutStatus Lock = await this.GetLockStatusAsync();
 				if (!UnlockPolicy.MayUseBiometrics(Lock))
-					return false;
+					return BoundBiometricResult.Failed;
 
+				AuthenticationMethod ChosenMethod = this.tagProfile.AuthenticationMethod;
 				bool RequiresStrong = UnlockPolicy.RequiresStrongConfirmation(Purpose);
-				bool BiometricsAvailable = this.platformSpecific.SupportsFingerprintAuthentication;
-				bool StrongAvailable = this.platformSpecific.SupportsStrongBiometricAuthentication;
+				bool HasPin = this.tagProfile.HasLocalPassword;
+				BiometricBindingState Binding = await this.GetBindingStateAsync();
+				BiometricAccess Access = this.GetBiometricAccess(Binding, HasPin);
 
-				if (!UnlockPolicy.OffersBiometricsOnPinSheet(this.tagProfile.AuthenticationMethod, BiometricsAvailable, StrongAvailable,
-					RequiresStrong))
+				if (!UnlockPolicy.OffersBiometricsOnPinSheet(ChosenMethod, Access.Available, Access.StrongAvailable, RequiresStrong))
 				{
-					return false;
+					BiometricNotice Notice = BiometricBindingPolicy.GetNotice(ChosenMethod, Binding, HasPin,
+						this.platformSpecific.SupportsStrongBiometricAuthentication);
+
+					return Notice == BiometricNotice.EnrolmentChanged ? BoundBiometricResult.EnrolmentChanged : BoundBiometricResult.Failed;
 				}
 
-				if (!await this.PromptBiometricsAsync(Purpose, RequiresStrong, true, this.shutdown))
-					return false;
+				BoundBiometricResult Result = await this.PromptBiometricsAsync(Purpose, Details, Access, RequiresStrong, true, Token);
+				if (Result != BoundBiometricResult.Verified)
+					return Result;
 
 				await this.RecordConfirmationAsync(RequiresStrong ? ConfirmationKind.StrongBiometrics : ConfirmationKind.WeakBiometrics);
-				return true;
+				return BoundBiometricResult.Verified;
 			}
 			catch (OperationCanceledException)
 			{
-				return false;
+				return BoundBiometricResult.Failed;
 			}
 		}
 
 		/// <summary>
-		/// Shows the phone's fingerprint or face prompt, with texts for the purpose. Its cancel button leads to the PIN, if
-		/// there is one. A prompt that has not answered within two minutes, or is cancelled, counts as failed.
+		/// Gets which fingerprint or face check may be used now, from the binding and what the phone can do.
+		/// </summary>
+		/// <param name="Binding">The state of the binding.</param>
+		/// <param name="HasPin">If an app PIN is stored.</param>
+		/// <returns>The checks that may be used.</returns>
+		private BiometricAccess GetBiometricAccess(BiometricBindingState Binding, bool HasPin)
+		{
+			return BiometricBindingPolicy.GetAccess(Binding, HasPin,
+				this.platformSpecific.SupportsFingerprintAuthentication,
+				this.platformSpecific.SupportsStrongBiometricAuthentication,
+				this.platformSpecific.HasStrongBiometricHardware);
+		}
+
+		/// <summary>
+		/// Shows the phone's fingerprint or face prompt, with texts for the purpose: bound to the binding when the access says
+		/// so, and otherwise strong or weak as asked. Its cancel button leads to the PIN, if there is one. A prompt that has not
+		/// answered within two minutes, or is cancelled, counts as failed.
 		/// </summary>
 		/// <param name="Purpose">Why the user is asked.</param>
-		/// <param name="Strong">If only a strong biometric check is accepted.</param>
+		/// <param name="Details">The line that says what the user confirms, shown on the prompt, or null.</param>
+		/// <param name="Access">Which check may be used.</param>
+		/// <param name="Strong">If only a strong biometric check is accepted. A bound check always is.</param>
 		/// <param name="HasPin">If an app PIN is stored to fall back on.</param>
 		/// <param name="Token">Cancels the prompt.</param>
-		/// <returns>If the check succeeded.</returns>
-		private async Task<bool> PromptBiometricsAsync(AuthenticationPurpose Purpose, bool Strong, bool HasPin, CancellationToken Token)
+		/// <returns>The result.</returns>
+		private async Task<BoundBiometricResult> PromptBiometricsAsync(AuthenticationPurpose Purpose, string? Details, BiometricAccess Access,
+			bool Strong, bool HasPin, CancellationToken Token)
 		{
 			AuthenticationPromptKind Kind = UnlockPolicy.GetPromptKind(Purpose);
 			string Title = Kind == AuthenticationPromptKind.Sign
@@ -365,19 +451,67 @@ namespace NeuroAccessMaui.Services.Authentication
 
 			try
 			{
-				Task<bool> Prompt = Strong
-					? this.platformSpecific.AuthenticateUserStrongBiometricAsync(Title, null, Description, Cancel, Limit.Token)
-					: this.platformSpecific.AuthenticateUserFingerprint(Title, null, Description, Cancel, Limit.Token);
+				Task<BoundBiometricResult> Prompt = Access.IsBound
+					? this.PromptBoundBiometricsAsync(Title, Details, Description, Cancel, Limit.Token)
+					: this.PromptUnboundBiometricsAsync(Strong, Title, Details, Description, Cancel, Limit.Token);
 
 				// A prompt that never answers, for example one the phone never showed, must not hold the gate for good.
 				Task Finished = await Task.WhenAny(Prompt, Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, Limit.Token));
 
-				return Finished == Prompt && await Prompt;
+				return Finished == Prompt ? await Prompt : BoundBiometricResult.Failed;
 			}
 			finally
 			{
 				Limit.Cancel();
 			}
+		}
+
+		/// <summary>
+		/// Shows the strong fingerprint or face prompt bound to the binding the phone keeps.
+		/// </summary>
+		/// <param name="Title">The prompt's title.</param>
+		/// <param name="Details">The line that says what the user confirms, or null.</param>
+		/// <param name="Description">The text below the title.</param>
+		/// <param name="Cancel">The label of the cancel button.</param>
+		/// <param name="Token">Closes the prompt.</param>
+		/// <returns>The result. A binding the phone does not hold counts as changed fingerprints or faces.</returns>
+		private async Task<BoundBiometricResult> PromptBoundBiometricsAsync(string Title, string? Details, string Description,
+			string Cancel, CancellationToken Token)
+		{
+			string? Binding = null;
+
+			try
+			{
+				Binding = await this.LoadBindingAsync();
+			}
+			catch (Exception Ex)
+			{
+				// On Android the Keystore key is the binding, so the check goes on without the note; on iOS it fails closed.
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			return await this.platformSpecific.AuthenticateUserBoundBiometricAsync(Binding, Title, Details, Description, Cancel, Token);
+		}
+
+		/// <summary>
+		/// Shows the fingerprint or face prompt without a binding: on a phone that can never bind, without a stored PIN, or to
+		/// turn biometric unlock on when resetting a forgotten PIN.
+		/// </summary>
+		/// <param name="Strong">If only a strong check is accepted.</param>
+		/// <param name="Title">The prompt's title.</param>
+		/// <param name="Details">The line that says what the user confirms, or null.</param>
+		/// <param name="Description">The text below the title.</param>
+		/// <param name="Cancel">The label of the cancel button.</param>
+		/// <param name="Token">Closes the prompt.</param>
+		/// <returns><see cref="BoundBiometricResult.Verified"/> or <see cref="BoundBiometricResult.Failed"/>.</returns>
+		private async Task<BoundBiometricResult> PromptUnboundBiometricsAsync(bool Strong, string Title, string? Details, string Description,
+			string Cancel, CancellationToken Token)
+		{
+			bool Succeeded = Strong
+				? await this.platformSpecific.AuthenticateUserStrongBiometricAsync(Title, Details, Description, Cancel, Token)
+				: await this.platformSpecific.AuthenticateUserFingerprint(Title, Details, Description, Cancel, Token);
+
+			return Succeeded ? BoundBiometricResult.Verified : BoundBiometricResult.Failed;
 		}
 
 		/// <summary>
@@ -417,7 +551,8 @@ namespace NeuroAccessMaui.Services.Authentication
 		{
 			try
 			{
-				await this.resetMarkerStore.SaveAsync(PendingPinReset.Start(this.tagProfile.LocalPasswordHash));
+				await this.SaveSealedAsync(this.resetMarkerStore,
+					PendingPinReset.Start(PendingPinReset.NewResetId(), this.tagProfile.LocalPasswordHash));
 			}
 			catch (Exception Ex)
 			{
@@ -463,10 +598,128 @@ namespace NeuroAccessMaui.Services.Authentication
 
 		#endregion
 
-		#region Forgotten PIN
+		#region Binding to the phone's fingerprints and faces
 
-		/// <inheritdoc/>
-		public bool CanResetPinWithBiometrics => this.platformSpecific.SupportsStrongBiometricAuthentication;
+		/// <summary>
+		/// Gets the state of the binding to the fingerprints and faces on the phone. It never throws: a binding the phone keeps
+		/// but that cannot be read counts as changed, and one the phone cannot check now as unavailable.
+		/// </summary>
+		/// <remarks>
+		/// The binding is kept only in the phone's own secure storage: the Keystore key on Android, and a Keychain note for the
+		/// stored profile on iOS. Nothing there means never bound, as after a fresh install or an update from a version without
+		/// binding. A binding cannot be removed from the app's database to make the app think it was never bound.
+		/// </remarks>
+		/// <returns>The state.</returns>
+		private async Task<BiometricBindingState> GetBindingStateAsync()
+		{
+			string? Binding = null;
+			bool IsReadable = true;
+
+			try
+			{
+				Binding = await this.LoadBindingAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				IsReadable = false;
+			}
+
+			BiometricBindingCheck Check;
+
+			try
+			{
+				Check = await this.platformSpecific.CheckBiometricBindingAsync(Binding);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				Check = BiometricBindingCheck.Unavailable;
+			}
+
+			return BiometricBindingPolicy.GetState(Check, IsReadable);
+		}
+
+		/// <summary>
+		/// Reads the binding the phone's secure storage keeps for the stored profile.
+		/// </summary>
+		/// <returns>The binding, or null when none was made for the stored profile. A note that cannot be read throws.</returns>
+		private async Task<string?> LoadBindingAsync()
+		{
+			string? Note = await this.lockoutSeal.LoadBindingNoteAsync();
+			if (Note is null)
+				return null;
+
+			return BiometricBindingPolicy.ReadNote(Note, await this.lockoutSeal.GetProfileIdAsync());
+		}
+
+		/// <summary>
+		/// Binds the fingerprints and faces on the phone now, after the correct PIN was entered or a new PIN was set, when
+		/// <see cref="BiometricBindingPolicy.ShouldBindAfterPin"/> says so. It never throws: a binding that cannot be made is
+		/// logged, and the PIN is asked for again next time.
+		/// </summary>
+		/// <param name="WasToldOfChange">If the user was told, before entering the PIN, that the fingerprints or faces have
+		/// changed.</param>
+		/// <param name="TurnsOnBiometrics">If the PIN confirms turning biometric unlock on or off, or completes a reset that
+		/// turned it on.</param>
+		/// <returns>A task that completes when the binding is made, or found not needed.</returns>
+		private async Task BindAfterPinAsync(bool WasToldOfChange, bool TurnsOnBiometrics)
+		{
+			try
+			{
+				bool CanBindNow = this.platformSpecific.SupportsStrongBiometricAuthentication;
+				if (!CanBindNow)
+					return;
+
+				BiometricBindingState Binding = await this.GetBindingStateAsync();
+				if (!BiometricBindingPolicy.ShouldBindAfterPin(Binding, WasToldOfChange, TurnsOnBiometrics, CanBindNow))
+					return;
+
+				string? NewBinding = await this.platformSpecific.CreateBiometricBindingAsync();
+				if (NewBinding is null)
+					return;
+
+				string? ProfileId = await this.lockoutSeal.GetProfileIdAsync();
+				await this.lockoutSeal.SaveBindingNoteAsync(BiometricBindingPolicy.FormatNote(ProfileId, NewBinding));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Reads a value the service stored sealed, see <see cref="RecordSeal"/>.
+		/// </summary>
+		/// <param name="Store">Where the value is kept.</param>
+		/// <returns>The value, or null if none is stored. A value that cannot be read, or whose seal does not match, throws.</returns>
+		private async Task<string?> LoadSealedAsync(SettingsTextStore Store)
+		{
+			string? Sealed = await Store.LoadAsync();
+			if (Sealed is null)
+				return null;
+
+			byte[] Key = await this.lockoutSeal.LoadKeyAsync()
+				?? throw new InvalidDataException("A stored value cannot be checked, since the key of its seal is missing.");
+
+			return RecordSeal.Open(Sealed, Key) ?? throw new InvalidDataException("A stored value does not match its seal.");
+		}
+
+		/// <summary>
+		/// Stores a value sealed, see <see cref="RecordSeal"/>. A value that cannot be stored throws.
+		/// </summary>
+		/// <param name="Store">Where the value is kept.</param>
+		/// <param name="Value">The value.</param>
+		/// <returns>A task that completes when the value is stored.</returns>
+		private async Task SaveSealedAsync(SettingsTextStore Store, string Value)
+		{
+			byte[] Key = await this.lockoutSeal.GetOrCreateKeyAsync();
+			await Store.SaveAsync(RecordSeal.Seal(Value, Key));
+		}
+
+		#endregion
+
+		#region Forgotten PIN
 
 		/// <inheritdoc/>
 		public bool OffersForgotPin => UnlockPolicy.OffersForgotPin(
@@ -477,9 +730,34 @@ namespace NeuroAccessMaui.Services.Authentication
 		public bool UsesFaceBiometrics => this.platformSpecific.GetBiometricMethod() is BiometricMethod.FaceId or BiometricMethod.Face;
 
 		/// <inheritdoc/>
-		public PinResetOffer GetPinResetOffer()
+		public async Task<PinResetOffer> GetPinResetOfferAsync()
 		{
-			return UnlockPolicy.ChooseResetOffer(this.tagProfile.AuthenticationMethod, this.platformSpecific.SupportsStrongBiometricAuthentication);
+			bool StrongAvailable = this.platformSpecific.SupportsStrongBiometricAuthentication;
+			BiometricBindingState Binding = StrongAvailable
+				? await this.GetBindingStateAsync()
+				: BiometricBindingState.Unavailable;
+
+			return UnlockPolicy.ChooseResetOffer(this.tagProfile.AuthenticationMethod, StrongAvailable, Binding);
+		}
+
+		/// <summary>
+		/// Gets whether a forgotten PIN can be reset now, as <see cref="BiometricBindingPolicy.MayResetWithBiometrics"/> decides:
+		/// the phone can do a strong check, and, while biometric unlock is on, the fingerprints and faces on it are the ones the
+		/// PIN last bound.
+		/// </summary>
+		/// <returns>If a reset may be offered.</returns>
+		private async Task<bool> MayResetWithBiometricsAsync()
+		{
+			bool StrongAvailable = this.platformSpecific.SupportsStrongBiometricAuthentication;
+			if (!StrongAvailable)
+				return false;
+
+			AuthenticationMethod Method = this.tagProfile.AuthenticationMethod;
+			BiometricBindingState Binding = BiometricBindingPolicy.UsesBoundCheckForReset(Method)
+				? await this.GetBindingStateAsync()
+				: BiometricBindingState.Unavailable;
+
+			return BiometricBindingPolicy.MayResetWithBiometrics(Method, StrongAvailable, Binding);
 		}
 
 		/// <inheritdoc/>
@@ -497,25 +775,29 @@ namespace NeuroAccessMaui.Services.Authentication
 		}
 
 		/// <summary>
-		/// Verifies the user with a strong fingerprint or face check, marks the reset, and takes them to define a new PIN.
-		/// Nothing is cleared or turned on yet: that happens when the new PIN is saved, see <see cref="CompletePinResetAsync"/>.
-		/// Leaving or killing the app before then keeps the old PIN, its lock and the unlock method as they were.
+		/// Verifies the user with a fresh strong fingerprint or face check, marks the reset, and takes them to define a new PIN.
+		/// While biometric unlock is on, the check is bound to the fingerprints and faces the PIN last bound; while it is off, a
+		/// plain strong check turns it on, as the owner chose. Nothing is cleared or turned on yet: that happens when the new PIN
+		/// is saved, see <see cref="CompletePinResetAsync"/>. Leaving or killing the app before then keeps the old PIN, its lock
+		/// and the unlock method as they were.
 		/// </summary>
 		/// <param name="Token">Cancels the check.</param>
 		/// <returns>If the user was verified and is being taken to define a new PIN.</returns>
 		private async Task<bool> ResetForgottenPinCoreAsync(CancellationToken Token)
 		{
-			bool StrongAvailable = this.CanResetPinWithBiometrics;
-			if (!StrongAvailable)
+			if (!await this.MayResetWithBiometricsAsync())
 				return false;
 
-			bool Verified = await this.VerifyStrongBiometricsForResetAsync(Token);
-			if (!UnlockPolicy.MayResetPin(StrongAvailable, Verified))
+			bool StrongAvailable = this.platformSpecific.SupportsStrongBiometricAuthentication;
+			bool IsBound = BiometricBindingPolicy.UsesBoundCheckForReset(this.tagProfile.AuthenticationMethod);
+			BoundBiometricResult Result = await this.VerifyStrongBiometricsForResetAsync(IsBound, Token);
+			if (!UnlockPolicy.MayResetPin(StrongAvailable, Result == BoundBiometricResult.Verified))
 				return false;
 
 			try
 			{
-				await this.resetMarkerStore.SaveAsync(PendingPinReset.Start(this.tagProfile.LocalPasswordHash));
+				await this.SaveSealedAsync(this.resetMarkerStore,
+					PendingPinReset.Start(PendingPinReset.NewResetId(), this.tagProfile.LocalPasswordHash));
 			}
 			catch (Exception Ex)
 			{
@@ -538,35 +820,33 @@ namespace NeuroAccessMaui.Services.Authentication
 		}
 
 		/// <summary>
-		/// The strong fingerprint or face check that allows a new PIN without the old one, at this moment. A prompt that has not
-		/// answered within two minutes counts as failed.
+		/// The strong fingerprint or face check that allows a new PIN without the old one, at this moment. While biometric unlock
+		/// is on, it is bound to the fingerprints and faces that were on the phone when the PIN last bound them: on Android
+		/// through a Keystore key that the phone deletes when one is added, on iOS by comparing the state of Touch ID or Face ID
+		/// with the bound one. One added since, by someone who knows the phone's own PIN, cannot then reset the app PIN. A prompt
+		/// that has not answered within two minutes counts as failed.
 		/// </summary>
-		/// <remarks>
-		/// This is where the reset can be bound to the fingerprints and faces enrolled on the phone, so that one added later by
-		/// someone who knows the phone's own PIN cannot reset the app PIN. On Android that is a Keystore key created with
-		/// setInvalidatedByBiometricEnrollment(true) and used through a CryptoObject in the prompt; on iOS it is a comparison of
-		/// LAContext.EvaluatedPolicyDomainState with the value saved when biometric unlock was turned on. When the binding is
-		/// broken, the reset would be refused here.
-		/// </remarks>
+		/// <param name="IsBound">If the check is bound; otherwise it is a plain strong check.</param>
 		/// <param name="Token">Cancels the check.</param>
-		/// <returns>If the check succeeded.</returns>
-		private async Task<bool> VerifyStrongBiometricsForResetAsync(CancellationToken Token)
+		/// <returns>The result.</returns>
+		private async Task<BoundBiometricResult> VerifyStrongBiometricsForResetAsync(bool IsBound, CancellationToken Token)
 		{
 			using CancellationTokenSource Limit = CancellationTokenSource.CreateLinkedTokenSource(Token);
 			Limit.CancelAfter(biometricPromptLimit);
 
 			try
 			{
-				Task<bool> Prompt = this.platformSpecific.AuthenticateUserStrongBiometricAsync(
-					this.localizer[nameof(AppResources.ResetPinBiometricsTitle)],
-					null,
-					this.localizer[nameof(AppResources.ForgotPinBiometricsDescription)],
-					this.localizer[nameof(AppResources.Cancel)],
-					Limit.Token);
+				string Title = this.localizer[nameof(AppResources.ResetPinBiometricsTitle)];
+				string Description = this.localizer[nameof(AppResources.ForgotPinBiometricsDescription)];
+				string Cancel = this.localizer[nameof(AppResources.Cancel)];
+
+				Task<BoundBiometricResult> Prompt = IsBound
+					? this.PromptBoundBiometricsAsync(Title, null, Description, Cancel, Limit.Token)
+					: this.PromptUnboundBiometricsAsync(true, Title, null, Description, Cancel, Limit.Token);
 
 				Task Finished = await Task.WhenAny(Prompt, Task.Delay(System.Threading.Timeout.InfiniteTimeSpan, Limit.Token));
 
-				return Finished == Prompt && await Prompt;
+				return Finished == Prompt ? await Prompt : BoundBiometricResult.Failed;
 			}
 			finally
 			{
@@ -577,15 +857,21 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// <inheritdoc/>
 		public async Task CompletePinResetAsync()
 		{
+			bool Completed = false;
+
 			try
 			{
-				await PendingPinReset.CompleteAsync(this);
+				Completed = await PendingPinReset.CompleteAsync(this);
 			}
 			catch (Exception Ex)
 			{
 				// The lock stays until the new PIN is saved; a later check finishes the reset.
 				ServiceRef.LogService.LogException(Ex);
 			}
+
+			// A PIN that was just set shows who the user is, so the fingerprints and faces on the phone are bound now if they never
+			// were, and bound again when a reset has just turned biometric unlock on after a fresh strong check.
+			await this.BindAfterPinAsync(false, Completed);
 		}
 
 		/// <summary>
@@ -641,10 +927,10 @@ namespace NeuroAccessMaui.Services.Authentication
 		}
 
 		/// <inheritdoc/>
-		Task<string?> IPinResetSteps.ReadMarkerAsync() => this.resetMarkerStore.LoadAsync();
+		Task<string?> IPinResetSteps.ReadMarkerAsync() => this.LoadSealedAsync(this.resetMarkerStore);
 
 		/// <inheritdoc/>
-		Task IPinResetSteps.WriteMarkerAsync(string Marker) => this.resetMarkerStore.SaveAsync(Marker);
+		Task IPinResetSteps.WriteMarkerAsync(string Marker) => this.SaveSealedAsync(this.resetMarkerStore, Marker);
 
 		/// <inheritdoc/>
 		Task IPinResetSteps.RemoveMarkerAsync() => this.resetMarkerStore.RemoveAsync();
@@ -667,7 +953,17 @@ namespace NeuroAccessMaui.Services.Authentication
 		}
 
 		/// <inheritdoc/>
-		Task<bool> IPinResetSteps.ClearLockAsync() => this.ClearLockoutAsync(true);
+		async Task IPinResetSteps.ClearEarlierLockAsync()
+		{
+			await this.SetCurrentPasswordCounterAsync(0);
+			await this.loginAuditor.UnblockAndReset(Constants.Password.RemoteEndpoint);
+		}
+
+		/// <inheritdoc/>
+		Task<bool> IPinResetSteps.ClearLockAsync(string ResetId) => this.lockout.ResetAsync(true, ResetId);
+
+		/// <inheritdoc/>
+		Task<bool> IPinResetSteps.IsResetAppliedAsync(string ResetId) => this.lockout.HasAppliedResetAsync(ResetId);
 
 		#endregion
 
@@ -804,7 +1100,8 @@ namespace NeuroAccessMaui.Services.Authentication
 
 		/// <summary>
 		/// If the app is locked, tells the user when they can try again, offers a reset after a strong fingerprint or face
-		/// check where the phone has one, and otherwise closes the app.
+		/// check where the phone has one and its fingerprints and faces are the ones the PIN last bound, and otherwise closes
+		/// the app.
 		/// </summary>
 		/// <param name="Token">Cancels the reset's check.</param>
 		/// <returns>true if the user is blocked, or was taken to define a new PIN after a biometric reset; otherwise false.</returns>
@@ -816,7 +1113,7 @@ namespace NeuroAccessMaui.Services.Authentication
 
 			string MessageAlert = this.GetLockMessage(Lock);
 
-			if (this.CanResetPinWithBiometrics)
+			if (await this.MayResetWithBiometricsAsync())
 			{
 				bool ResetPin = await this.uiService.DisplayAlert(
 					this.localizer[nameof(AppResources.ErrorTitle)],
@@ -918,7 +1215,8 @@ namespace NeuroAccessMaui.Services.Authentication
 		}
 
 		/// <summary>
-		/// Clears the record of wrong PINs, the count and the earlier lock record.
+		/// Clears the record of wrong PINs, the count and the earlier lock record, after the PIN or a strong check was accepted.
+		/// A reset of a forgotten PIN clears them in the other order, see <see cref="PendingPinReset"/>.
 		/// </summary>
 		/// <param name="ClearsPermanentBlock">If a lock for good is cleared too.</param>
 		/// <returns>If the record of wrong PINs was cleared and stored.</returns>
@@ -976,6 +1274,7 @@ namespace NeuroAccessMaui.Services.Authentication
 		#region IDisposable Implementation
 		private bool isDisposed = false;
 
+		/// <inheritdoc/>
 		public void Dispose()
 		{
 			this.Dispose(disposing: true);
@@ -996,7 +1295,8 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// <see cref="IDisposableAsync.Dispose"/>
 		/// </summary>
 		/// <remarks>
-		/// Waiting and running prompts are cancelled and refused. The gate keeps its resources until no prompt holds it.
+		/// Waiting and running prompts are cancelled and refused. The gate keeps its resources until no prompt holds it. The
+		/// semaphores of the PIN check and of the lock record are not disposed, so a check still running can finish.
 		/// </remarks>
 		public virtual async ValueTask DisposeAsync()
 		{
@@ -1009,7 +1309,6 @@ namespace NeuroAccessMaui.Services.Authentication
 			this.promptGate.Dispose();
 
 			await this.loginAuditor.DisposeAsync();
-			this.lockout.Dispose();
 			this.disposal.Dispose();
 		}
 

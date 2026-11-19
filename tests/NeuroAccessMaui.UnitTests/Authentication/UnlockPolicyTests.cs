@@ -25,7 +25,12 @@ public sealed class UnlockPolicyTests
 		AuthenticationPurpose.PayOffline,
 		AuthenticationPurpose.SendPayment,
 		AuthenticationPurpose.ShowUriAsQr,
-		AuthenticationPurpose.ChangePassword
+		AuthenticationPurpose.ChangePassword,
+		AuthenticationPurpose.RevokeIdentity,
+		AuthenticationPurpose.ReportAsCompromized,
+		AuthenticationPurpose.RevokeApplication,
+		AuthenticationPurpose.ObsoleteContract,
+		AuthenticationPurpose.DeleteContract
 	];
 
 	/// <summary>Asks for the fingerprint or face first when biometric unlock is on.</summary>
@@ -153,7 +158,8 @@ public sealed class UnlockPolicyTests
 		Assert.AreEqual(NotLocked, UnlockPolicy.StricterOf(NotLocked, NotLocked));
 	}
 
-	/// <summary>Exactly signing, paying, sharing or transferring the identity, and setting a new PIN, need a strong confirmation.</summary>
+	/// <summary>Exactly signing, paying, sharing, transferring or revoking the identity, reporting it as compromised, revoking an
+	/// application, withdrawing or deleting a contract, and setting a new PIN, need a strong confirmation.</summary>
 	[TestMethod]
 	public void Test_11_RequiresStrongConfirmation()
 	{
@@ -172,13 +178,26 @@ public sealed class UnlockPolicyTests
 		Assert.IsFalse(UnlockPolicy.OffersBiometricsOnPinSheet(AuthenticationMethod.Fingerprint, true, false, true));
 	}
 
-	/// <summary>Turns biometric unlock on to reset the PIN when it is off, and asks for a fingerprint first without one.</summary>
+	/// <summary>Turns biometric unlock on to reset the PIN when it is off, asks for a fingerprint first without one, and offers no
+	/// reset while the fingerprints or faces have changed or were never bound.</summary>
 	[TestMethod]
 	public void Test_13_ChooseResetOffer()
 	{
-		Assert.AreEqual(PinResetOffer.TurnOnBiometricsAndReset, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, true));
-		Assert.AreEqual(PinResetOffer.ResetWithBiometrics, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true));
-		Assert.AreEqual(PinResetOffer.AddBiometricsFirst, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, false));
+		BiometricBindingState Valid = BiometricBindingState.Valid;
+
+		Assert.AreEqual(PinResetOffer.TurnOnBiometricsAndReset, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, true, Valid));
+		Assert.AreEqual(PinResetOffer.ResetWithBiometrics, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, Valid));
+		Assert.AreEqual(PinResetOffer.AddBiometricsFirst, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, false, Valid));
+		Assert.AreEqual(PinResetOffer.AddBiometricsFirst, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, false, BiometricBindingState.Changed));
+
+		Assert.AreEqual(PinResetOffer.BiometricsChanged, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Changed));
+		Assert.AreEqual(PinResetOffer.BiometricsChanged, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Unavailable));
+		Assert.AreEqual(PinResetOffer.UnlockWithPinFirst, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Missing));
+
+		// With biometric unlock off, turning it on to reset is always offered: the owner's choice.
+		Assert.AreEqual(PinResetOffer.TurnOnBiometricsAndReset, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, true, BiometricBindingState.Changed));
+		Assert.AreEqual(PinResetOffer.TurnOnBiometricsAndReset, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, true, BiometricBindingState.Unavailable));
+		Assert.AreEqual(PinResetOffer.TurnOnBiometricsAndReset, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, true, BiometricBindingState.Missing));
 	}
 
 	/// <summary>Allows a PIN reset only after a strong biometric check that succeeded just now.</summary>

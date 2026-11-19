@@ -8,6 +8,9 @@ internal sealed class MockPinLockoutStore : IPinLockoutStore
 	/// <summary>Gets or sets the stored record, or null if none is stored.</summary>
 	internal string? Value { get; set; }
 
+	/// <summary>Gets the phone's secure storage that goes with this store, which also survives a restart.</summary>
+	internal MockPinLockoutSeal Seal { get; } = new();
+
 	/// <summary>Gets how many times the record was stored.</summary>
 	internal int SaveCount { get; private set; }
 

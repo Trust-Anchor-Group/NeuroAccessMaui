@@ -17,8 +17,8 @@ namespace NeuroAccessMaui.UI.Popups.Password
 {
 	/// <summary>
 	/// View model for the sheet that asks for the app PIN, to unlock or to confirm a signature. It checks the PIN through
-	/// <see cref="IAuthenticationService"/>, shows what more wrong PINs lead to, can offer the fingerprint or face instead, and
-	/// links to the page for a forgotten PIN.
+	/// <see cref="IAuthenticationService"/>, shows what more wrong PINs lead to, can offer the fingerprint or face instead, says
+	/// why the PIN is asked for when the fingerprint or face cannot be used, and links to the page for a forgotten PIN.
 	/// </summary>
 	public partial class CheckPasswordViewModel : ReturningPopupViewModel<string>
 	{
@@ -30,19 +30,28 @@ namespace NeuroAccessMaui.UI.Popups.Password
 
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 		private readonly AuthenticationPromptKind promptKind;
+		private readonly Func<Task<BoundBiometricResult>>? useBiometrics;
 
 		/// <summary>
-		/// Creates the view model for the PIN sheet.
+		/// Creates the view model for the PIN sheet. Only the authentication service creates it, inside the prompt that shows
+		/// the sheet.
 		/// </summary>
 		/// <param name="Purpose">Why the user is asked. It decides the texts.</param>
-		/// <param name="OffersBiometrics">If the sheet offers the fingerprint or face instead. Never set it when the caller needs
-		/// the PIN itself.</param>
-		public CheckPasswordViewModel(AuthenticationPurpose Purpose, bool OffersBiometrics = false)
+		/// <param name="Details">One short line that says what the user confirms, such as a payment, shown under the title, or
+		/// null.</param>
+		/// <param name="UseBiometrics">Asks for the fingerprint or face instead, while the prompt that shows the sheet runs, or
+		/// null when the sheet does not offer them. Never set it when the caller needs the PIN itself.</param>
+		/// <param name="Notice">The note that says why the PIN is asked for instead of the fingerprint or face.</param>
+		public CheckPasswordViewModel(AuthenticationPurpose Purpose, string? Details = null,
+			Func<Task<BoundBiometricResult>>? UseBiometrics = null, BiometricNotice Notice = BiometricNotice.None)
 		{
 			this.PurposeInfo = Purpose;
-			this.OffersBiometrics = OffersBiometrics;
+			this.Details = string.IsNullOrWhiteSpace(Details) ? null : Details;
+			this.useBiometrics = UseBiometrics;
+			this.OffersBiometrics = UseBiometrics is not null;
 			this.promptKind = UnlockPolicy.GetPromptKind(Purpose);
 			this.IsPasswordHidden = true;
+			this.ShowNotice(Notice);
 		}
 
 		/// <summary>
@@ -95,9 +104,39 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		public AuthenticationPurpose PurposeInfo { get; }
 
 		/// <summary>
-		/// If the sheet offers the fingerprint or face instead of the PIN.
+		/// If the sheet offers the fingerprint or face instead of the PIN. It stops offering them once they turn out to have
+		/// changed.
 		/// </summary>
-		public bool OffersBiometrics { get; }
+		[ObservableProperty]
+		private bool offersBiometrics;
+
+		/// <summary>
+		/// The note that says why the PIN is asked for instead of the fingerprint or face, or null when there is none.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasNotice))]
+		private string? noticeText;
+
+		/// <summary>
+		/// If the sheet shows a note about the fingerprint or face.
+		/// </summary>
+		public bool HasNotice => !string.IsNullOrEmpty(this.NoticeText);
+
+		/// <summary>
+		/// The line that says what the user confirms, such as "Send 1 250,50 EUR to Alice", or null when there is none.
+		/// </summary>
+		public string? Details { get; }
+
+		/// <summary>
+		/// If the sheet shows what the user confirms.
+		/// </summary>
+		public bool HasDetails => this.Details is not null;
+
+		/// <summary>
+		/// If the sheet has told the user that the fingerprints or faces on the phone have changed, so a correct PIN binds them
+		/// again.
+		/// </summary>
+		public bool ShowsEnrolmentChanged { get; private set; }
 
 		/// <summary>
 		/// The label of the button that uses the fingerprint or face instead: it names Face ID on phones that unlock with the
@@ -230,22 +269,30 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		}
 
 		/// <summary>
-		/// Asks for the fingerprint or face instead of the PIN, and closes the sheet when the check succeeds.
+		/// Asks for the fingerprint or face instead of the PIN, and closes the sheet when the check succeeds. When the
+		/// fingerprints or faces on the phone have changed, the sheet stops offering them and says why the PIN is needed.
 		/// </summary>
 		[RelayCommand]
 		private async Task UseBiometricsAsync()
 		{
 			// The caller needs the PIN itself when biometrics is not offered, so a biometric check must never close the sheet.
-			if (!this.OffersBiometrics)
+			if (!this.OffersBiometrics || this.useBiometrics is null)
 				return;
 
 			try
 			{
-				if (await this.authenticationService.AuthenticateWithBiometricsAsync(this.PurposeInfo))
+				switch (await this.useBiometrics())
 				{
-					this.ErrorText = null;
-					this.TrySetResult(string.Empty);
-					await ServiceRef.PopupService.PopAsync();
+					case BoundBiometricResult.Verified:
+						this.ErrorText = null;
+						this.TrySetResult(string.Empty);
+						await ServiceRef.PopupService.PopAsync();
+						break;
+
+					case BoundBiometricResult.EnrolmentChanged:
+						this.OffersBiometrics = false;
+						this.ShowNotice(BiometricNotice.EnrolmentChanged);
+						break;
 				}
 			}
 			catch (Exception Ex)
@@ -253,6 +300,22 @@ namespace NeuroAccessMaui.UI.Popups.Password
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Shows the note that says why the PIN is asked for instead of the fingerprint or face.
+		/// </summary>
+		/// <param name="Notice">The note, or <see cref="BiometricNotice.None"/> for none.</param>
+		private void ShowNotice(BiometricNotice Notice)
+		{
+			this.NoticeText = Notice switch
+			{
+				BiometricNotice.EnrolmentChanged => ServiceRef.Localizer[nameof(AppResources.UnlockBiometricsChanged)].Value,
+				BiometricNotice.ConfirmPinOnce => ServiceRef.Localizer[nameof(AppResources.UnlockBiometricsPinOnce)].Value,
+				_ => null
+			};
+
+			this.ShowsEnrolmentChanged = Notice == BiometricNotice.EnrolmentChanged;
 		}
 
 		/// <summary>

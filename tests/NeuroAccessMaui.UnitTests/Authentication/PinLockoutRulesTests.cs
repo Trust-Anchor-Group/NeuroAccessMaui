@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using NeuroAccessMaui.Services.Authentication.Policy;
 
 namespace NeuroAccessMaui.UnitTests.Authentication;
@@ -177,38 +180,90 @@ public sealed class PinLockoutRulesTests
 		PinLockoutState State = Rules.CreateState();
 		RecordAt(Rules, State, 1, 7, Number => start.AddMinutes(Number));
 
-		PinLockoutState? Copy = PinLockoutState.Parse(State.Serialize(), steps.Length);
+		State.LastResetId = "ABC123";
+		State.Generation = 42;
+		byte[] Key = RecordSeal.CreateKey();
+
+		PinLockoutState? Copy = PinLockoutState.Parse(State.Serialize(Key), steps.Length, Key);
 
 		Assert.IsNotNull(Copy);
-		Assert.AreEqual(State.Serialize(), Copy.Serialize());
+		Assert.AreEqual(State.Serialize(Key), Copy.Serialize(Key));
+		Assert.AreEqual("ABC123", Copy.LastResetId);
+		Assert.AreEqual(42, Copy.Generation);
+		Assert.AreEqual(0, PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0|", Key), 3, Key)!.Generation,
+			"A sealed record without a generation reads as generation zero.");
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0||x", Key), 3, Key));
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0||-1", Key), 3, Key));
 		Assert.AreEqual(Rules.GetStatus(State, start.AddMinutes(8)), Rules.GetStatus(Copy, start.AddMinutes(8)));
 	}
 
-	/// <summary>Rejects stored text that is damaged or made for other lock steps.</summary>
+	/// <summary>Rejects stored text that is damaged, made for other lock steps, or not sealed.</summary>
 	[TestMethod]
 	public void Test_11_Parse_RejectsDamagedText()
 	{
-		Assert.IsNull(PinLockoutState.Parse(null, 3));
-		Assert.IsNull(PinLockoutState.Parse("", 3));
-		Assert.IsNull(PinLockoutState.Parse("2|0|0|0|0,0;0,0;0,0", 3));
-		Assert.IsNull(PinLockoutState.Parse("1|0|0|0|0,0;0,0", 3));
-		Assert.IsNull(PinLockoutState.Parse("1|0|x|0|0,0;0,0;0,0", 3));
-		Assert.IsNull(PinLockoutState.Parse("1|0|0|0|-1,0;0,0;0,0", 3));
+		byte[] Key = RecordSeal.CreateKey();
+
+		Assert.IsNull(PinLockoutState.Parse(null, 3, Key));
+		Assert.IsNull(PinLockoutState.Parse("", 3, Key));
+		Assert.IsNull(PinLockoutState.Parse("2|0|0|0|0,0;0,0;0,0|", 3, Key), "Text without a valid seal is refused.");
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0|", Key), 3, Key));
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|x|0|0,0;0,0;0,0|", Key), 3, Key));
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|-1,0;0,0;0,0|", Key), 3, Key));
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0|a-b", Key), 3, Key), "A reset id that cannot be stored is refused.");
+		Assert.IsNull(PinLockoutState.Parse(RecordSeal.Seal("1|0|0|0|0,0;0,0;0,0", Key), 3, Key), "The unsealed format is not read as sealed.");
+		Assert.IsNotNull(PinLockoutState.Parse(RecordSeal.Seal("2|0|0|0|0,0;0,0;0,0|", Key), 3, Key));
 	}
 
-	/// <summary>Rejects a stored record whose counts were changed, so a damaged record is never read as fewer wrong PINs.</summary>
+	/// <summary>Rejects a stored record whose counts were changed, also when the change keeps the old unkeyed checksum's form, so a
+	/// record changed outside the app is never read as fewer wrong PINs.</summary>
 	[TestMethod]
 	public void Test_12_Parse_RejectsChangedCounts()
 	{
 		PinLockoutRules Rules = new(steps);
 		PinLockoutState State = Rules.CreateState();
 		RecordAt(Rules, State, 1, 4, Number => start.AddMinutes(Number));
+		byte[] Key = RecordSeal.CreateKey();
 
-		string Text = State.Serialize();
+		string Text = State.Serialize(Key);
 		string Changed = Text.Replace("|4|", "|1|", StringComparison.Ordinal);
 
 		Assert.AreNotEqual(Text, Changed);
-		Assert.IsNull(PinLockoutState.Parse(Changed, steps.Length));
+		Assert.IsNull(PinLockoutState.Parse(Changed, steps.Length, Key));
+		Assert.IsNull(PinLockoutState.Parse(Text, steps.Length, RecordSeal.CreateKey()), "A record sealed with another key is refused.");
+	}
+
+	/// <summary>Reads a record stored before records were sealed, with its unkeyed checksum, and refuses a damaged one.</summary>
+	[TestMethod]
+	public void Test_12a_ParseUnsealed_ReadsOlderRecords()
+	{
+		string Ticks = start.Ticks.ToString(CultureInfo.InvariantCulture);
+		string Body = "1|" + Ticks + "|0|3|3," + Ticks + ";1,0;1,0";
+		string Text = Body + "|" + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(Body)));
+
+		PinLockoutState? State = PinLockoutState.ParseUnsealed(Text, steps.Length);
+
+		Assert.IsNotNull(State);
+		Assert.AreEqual(3, State.Failures);
+		Assert.AreEqual(3, State.Levels[0]);
+		Assert.IsNull(State.LastResetId);
+		Assert.IsNull(PinLockoutState.ParseUnsealed(Text.Replace("|0|3|", "|0|1|", StringComparison.Ordinal), steps.Length));
+		Assert.IsNull(PinLockoutState.Parse(Text, steps.Length, RecordSeal.CreateKey()), "An unsealed record never passes as sealed.");
+	}
+
+	/// <summary>A sealed value opens only with its key and only unchanged.</summary>
+	[TestMethod]
+	public void Test_12b_RecordSeal()
+	{
+		byte[] Key = RecordSeal.CreateKey();
+		string Sealed = RecordSeal.Seal("started:ABC:digest", Key);
+
+		Assert.AreEqual(RecordSeal.KeySize, Key.Length);
+		Assert.AreEqual("started:ABC:digest", RecordSeal.Open(Sealed, Key));
+		Assert.IsNull(RecordSeal.Open(Sealed, RecordSeal.CreateKey()));
+		Assert.IsNull(RecordSeal.Open(Sealed.Replace("ABC", "ABD", StringComparison.Ordinal), Key));
+		Assert.IsNull(RecordSeal.Open("started:ABC:digest", Key));
+		Assert.IsNull(RecordSeal.Open("text|not base64!", Key));
+		Assert.IsNull(RecordSeal.Open(null, Key));
 	}
 
 	/// <summary>Records wrong PINs number First to Last at the times given.</summary>

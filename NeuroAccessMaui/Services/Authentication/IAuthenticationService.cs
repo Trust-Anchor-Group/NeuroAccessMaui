@@ -12,6 +12,11 @@ namespace NeuroAccessMaui.Services.Authentication
 	/// The one path for confirming who the user is, with the fingerprint or face or with the app PIN: before sensitive actions,
 	/// when signing, and when a forgotten PIN is reset. It also counts wrong PINs and blocks the user after too many.
 	/// </summary>
+	/// <remarks>
+	/// With a stored PIN, the fingerprint or face only counts when it is one of those that were on the phone when the PIN last
+	/// bound them, see <see cref="BiometricBindingPolicy"/>. When they have changed, the PIN is asked for instead, with a note
+	/// that says why, and the correct PIN binds them again.
+	/// </remarks>
 	[DefaultImplementation(typeof(AuthenticationService))]
 	public interface IAuthenticationService : IDisposable, IAsyncDisposable
 	{
@@ -28,15 +33,29 @@ namespace NeuroAccessMaui.Services.Authentication
 
 		/// <summary>
 		/// Asks the user to confirm who they are, unless a prompt succeeded in the last few minutes. When biometric unlock is on,
-		/// the fingerprint or face is asked for first, with the PIN as backup. Signing, sharing or transferring the identity, and
-		/// setting a new PIN, always need a fresh PIN or a fresh strong fingerprint or face check, whatever
-		/// <paramref name="Force"/> says. One prompt runs at a time; a request that waits more than two minutes is refused.
+		/// the fingerprint or face is asked for first, with the PIN as backup. Signing, sharing, transferring or revoking the
+		/// identity, withdrawing or deleting a contract, and setting a new PIN, always need a fresh PIN or a fresh strong
+		/// fingerprint or face check, whatever <paramref name="Force"/> says. One prompt runs at a time; a request that waits
+		/// more than two minutes is refused.
 		/// </summary>
 		/// <param name="Purpose">Why the user is asked. It decides the texts, and whether only the PIN or a strong check is
 		/// accepted.</param>
 		/// <param name="Force">If the user is asked even if a prompt succeeded in the last few minutes.</param>
 		/// <returns>If the user confirmed who they are.</returns>
 		Task<bool> AuthenticateUserAsync(AuthenticationPurpose Purpose, bool Force = false);
+
+		/// <summary>
+		/// Asks the user to confirm who they are, as <see cref="AuthenticateUserAsync(AuthenticationPurpose, bool)"/> does, and
+		/// shows what they confirm: the PIN sheet shows <paramref name="Details"/> under its title, and the phone's fingerprint
+		/// or face prompt shows it too. Callers that move money pass it for every such action.
+		/// </summary>
+		/// <param name="Purpose">Why the user is asked. It decides the texts, and whether only the PIN or a strong check is
+		/// accepted.</param>
+		/// <param name="Force">If the user is asked even if a prompt succeeded in the last few minutes.</param>
+		/// <param name="Details">One short localized line, written by the caller, that says what the user confirms, such as
+		/// "Send 1 250,50 EUR to Alice". With null, or only white space, nothing more is shown.</param>
+		/// <returns>If the user confirmed who they are.</returns>
+		Task<bool> AuthenticateUserAsync(AuthenticationPurpose Purpose, bool Force, string? Details);
 
 		/// <summary>
 		/// Checks if the user is blocked from authenticating after too many wrong PINs, and shows UI as needed: when they can
@@ -60,14 +79,6 @@ namespace NeuroAccessMaui.Services.Authentication
 		Task<long> GetCurrentPasswordCounterAsync();
 
 		/// <summary>
-		/// Asks for the fingerprint or face from the PIN sheet, when biometric unlock is on. Only a strong check is accepted
-		/// when the purpose lets the user set a new PIN.
-		/// </summary>
-		/// <param name="Purpose">Why the user is asked.</param>
-		/// <returns>If the user confirmed who they are.</returns>
-		Task<bool> AuthenticateWithBiometricsAsync(AuthenticationPurpose Purpose);
-
-		/// <summary>
 		/// Gets whether the app is locked, or else what more wrong PINs lead to if the user keeps trying now, for the message
 		/// shown after a wrong PIN.
 		/// </summary>
@@ -75,10 +86,12 @@ namespace NeuroAccessMaui.Services.Authentication
 		Task<PinAttemptOutlook> GetPinAttemptOutlookAsync();
 
 		/// <summary>
-		/// Gets what the page for a forgotten PIN offers right now.
+		/// Gets what the page for a forgotten PIN offers right now. It needs a phone that can do a strong check. With biometric
+		/// unlock off, turning it on to reset is always offered; with it on, a reset only while the fingerprints and faces are
+		/// the ones the PIN last bound.
 		/// </summary>
 		/// <returns>The offer.</returns>
-		PinResetOffer GetPinResetOffer();
+		Task<PinResetOffer> GetPinResetOfferAsync();
 
 		/// <summary>
 		/// Gets if the PIN sheet links to the page for a forgotten PIN.
@@ -91,27 +104,21 @@ namespace NeuroAccessMaui.Services.Authentication
 		bool UsesFaceBiometrics { get; }
 
 		/// <summary>
-		/// Gets whether a forgotten PIN can be reset now, by verifying the user with a strong fingerprint or face check.
-		/// </summary>
-		/// <remarks>
-		/// This only depends on the phone having a strong biometric set up, not on the user having turned on biometric unlock
-		/// in the app.
-		/// </remarks>
-		bool CanResetPinWithBiometrics { get; }
-
-		/// <summary>
 		/// Resets a forgotten PIN: verifies the user with a strong fingerprint or face check at this moment, closes open popups
-		/// and takes the user to define a new PIN. When the new PIN is set, biometric unlock is turned on and the wrong PINs and
-		/// lock, also a lock for good, are cleared. Until then nothing changes. The user's identity is kept.
+		/// and takes the user to define a new PIN. With biometric unlock on, the check is bound to the fingerprints and faces the
+		/// PIN last bound; with it off, a plain strong check turns it on. When the new PIN is set, biometric unlock is turned on,
+		/// the fingerprints and faces on the phone are bound, and the wrong PINs and lock, also a lock for good, are cleared.
+		/// Until then nothing changes. The user's identity is kept.
 		/// </summary>
 		/// <returns>true if the user was verified and is being taken to define a new PIN; otherwise false.</returns>
 		Task<bool> ResetForgottenPinAsync();
 
 		/// <summary>
-		/// Completes a pending reset of a forgotten PIN. The step that defines a PIN calls it right after the new PIN is set,
-		/// whatever its value: biometric unlock is turned on and saved together with the new PIN, the stored profile is read back
-		/// to check that it holds the new PIN, and only then is the lock cleared. Without a pending reset it does nothing. It
-		/// never throws; a failure leaves the lock in place, and a later lock check finishes the reset once the PIN is stored.
+		/// Completes a pending reset of a forgotten PIN, and binds the fingerprints and faces on the phone if they were never
+		/// bound. The step that defines a PIN calls it right after the new PIN is set, whatever its value: biometric unlock is
+		/// turned on and saved together with the new PIN, the stored profile is read back to check that it holds the new PIN, and
+		/// only then is the lock cleared. Without a pending reset it only binds. It never throws; a failure leaves the lock in
+		/// place, and a later lock check finishes the reset once the PIN is stored.
 		/// </summary>
 		/// <returns>A task that completes when the reset is completed, or found not pending.</returns>
 		Task CompletePinResetAsync();

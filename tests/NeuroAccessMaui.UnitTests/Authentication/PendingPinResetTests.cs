@@ -5,27 +5,29 @@ namespace NeuroAccessMaui.UnitTests.Authentication;
 
 /// <summary>
 /// Checks that a reset of a forgotten PIN clears the lock only after the new PIN is stored, as read back from storage, also when
-/// it is the same PIN.
+/// it is the same PIN, and that it clears the lock only once.
 /// </summary>
 [TestClass, TestCategory("Unit")]
 public sealed class PendingPinResetTests
 {
 	private const string oldHash = "old-pin-hash";
 	private const string newHash = "new-pin-hash";
+	private const string resetId = "0123456789ABCDEF";
 
 	/// <summary>Completing a reset stores the profile, notes that, clears the lock and only then forgets the reset.</summary>
 	[TestMethod]
 	public async Task Test_01_Complete_StoresProfileBeforeClearingLock()
 	{
-		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(oldHash), CurrentPinHash = newHash, StoredPinHash = oldHash };
+		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(resetId, oldHash), CurrentPinHash = newHash, StoredPinHash = oldHash };
 
 		Assert.IsTrue(await PendingPinReset.CompleteAsync(Steps));
 		CollectionAssert.AreEqual(
-			new[] { "biometrics", "save profile", "write " + PendingPinReset.PinSavedMarker, "clear lock", "remove" },
+			new[] { "biometrics", "save profile", "write " + PendingPinReset.Saved(resetId), "clear earlier lock", "clear lock", "remove" },
 			Steps.Steps);
 		Assert.IsTrue(Steps.IsLockCleared);
 		Assert.IsTrue(Steps.IsBiometricsOn);
 		Assert.AreEqual(newHash, Steps.StoredPinHash);
+		Assert.AreEqual(resetId, Steps.AppliedResetId, "The lock record notes the reset that cleared it.");
 		Assert.IsNull(Steps.Marker);
 	}
 
@@ -33,7 +35,7 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_02_SamePin_StillCompletes()
 	{
-		string Marker = PendingPinReset.Start(oldHash);
+		string Marker = PendingPinReset.Start(resetId, oldHash);
 
 		Assert.IsFalse(PendingPinReset.IsComplete(Marker, oldHash), "The same stored hash alone never looks like a new PIN.");
 
@@ -46,7 +48,7 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_03_ProfileNotSaved_LockKept()
 	{
-		string Marker = PendingPinReset.Start(oldHash);
+		string Marker = PendingPinReset.Start(resetId, oldHash);
 		MockPinResetSteps Steps = new() { Marker = Marker, CurrentPinHash = newHash, StoredPinHash = oldHash, FailsToSaveProfile = true };
 
 		await Assert.ThrowsExactlyAsync<IOException>(() => PendingPinReset.CompleteAsync(Steps));
@@ -58,7 +60,7 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_04_Abandoned_LockKept()
 	{
-		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(oldHash), CurrentPinHash = oldHash, StoredPinHash = oldHash };
+		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(resetId, oldHash), CurrentPinHash = oldHash, StoredPinHash = oldHash };
 
 		Assert.IsFalse(await PendingPinReset.ApplyIfCompleteAsync(Steps));
 		Assert.IsFalse(Steps.IsLockCleared);
@@ -71,7 +73,7 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_05_KilledAfterSave_FinishedByDigest()
 	{
-		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(oldHash), CurrentPinHash = newHash, StoredPinHash = newHash };
+		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(resetId, oldHash), CurrentPinHash = newHash, StoredPinHash = newHash };
 
 		Assert.IsTrue(await PendingPinReset.ApplyIfCompleteAsync(Steps));
 		Assert.IsTrue(Steps.IsLockCleared);
@@ -84,7 +86,7 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_06_NewPinOnlyInMemory_LockKept()
 	{
-		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(oldHash), CurrentPinHash = newHash, StoredPinHash = oldHash };
+		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(resetId, oldHash), CurrentPinHash = newHash, StoredPinHash = oldHash };
 
 		Assert.IsFalse(await PendingPinReset.ApplyIfCompleteAsync(Steps));
 		Assert.IsFalse(Steps.IsLockCleared);
@@ -96,7 +98,7 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_07_KilledAfterSavedMark_Finished()
 	{
-		MockPinResetSteps Steps = new() { Marker = PendingPinReset.PinSavedMarker, CurrentPinHash = oldHash, StoredPinHash = oldHash };
+		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Saved(resetId), CurrentPinHash = oldHash, StoredPinHash = oldHash };
 
 		Assert.IsTrue(await PendingPinReset.ApplyIfCompleteAsync(Steps));
 		Assert.IsTrue(Steps.IsLockCleared);
@@ -109,14 +111,14 @@ public sealed class PendingPinResetTests
 	{
 		MockPinResetSteps Steps = new()
 		{
-			Marker = PendingPinReset.PinSavedMarker,
+			Marker = PendingPinReset.Saved(resetId),
 			CurrentPinHash = newHash,
 			StoredPinHash = newHash,
 			FailsToClearLock = true
 		};
 
 		Assert.IsFalse(await PendingPinReset.ApplyIfCompleteAsync(Steps));
-		Assert.AreEqual(PendingPinReset.PinSavedMarker, Steps.Marker);
+		Assert.AreEqual(PendingPinReset.Saved(resetId), Steps.Marker);
 	}
 
 	/// <summary>Without a pending reset, nothing happens.</summary>
@@ -130,15 +132,16 @@ public sealed class PendingPinResetTests
 		Assert.AreEqual(0, Steps.Steps.Count);
 	}
 
-	/// <summary>The mark holds a digest, never the PIN hash itself.</summary>
+	/// <summary>The mark holds the reset's id and a digest, never the PIN hash itself.</summary>
 	[TestMethod]
 	public void Test_10_Marker_NeverHoldsTheHash()
 	{
-		string Marker = PendingPinReset.Start(oldHash);
+		string Marker = PendingPinReset.Start(resetId, oldHash);
 
 		Assert.IsFalse(Marker.Contains(oldHash, StringComparison.Ordinal));
-		Assert.AreEqual(PendingPinReset.Start(oldHash), Marker);
-		Assert.AreNotEqual(PendingPinReset.Start(newHash), Marker);
+		Assert.IsTrue(Marker.Contains(resetId, StringComparison.Ordinal));
+		Assert.AreEqual(PendingPinReset.Start(resetId, oldHash), Marker);
+		Assert.AreNotEqual(PendingPinReset.Start(resetId, newHash), Marker);
 	}
 
 	/// <summary>A save that returns without storing the new PIN, as when the profile looked saved already, does not complete the
@@ -146,13 +149,13 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_11_SaveDoesNotStore_LockKept()
 	{
-		string Marker = PendingPinReset.Start(oldHash);
+		string Marker = PendingPinReset.Start(resetId, oldHash);
 		MockPinResetSteps Steps = new() { Marker = Marker, CurrentPinHash = newHash, StoredPinHash = oldHash, SaveDoesNotStore = true };
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => PendingPinReset.CompleteAsync(Steps));
 		Assert.IsFalse(Steps.IsLockCleared);
 		Assert.AreEqual(Marker, Steps.Marker);
-		CollectionAssert.DoesNotContain(Steps.Steps, "write " + PendingPinReset.PinSavedMarker);
+		CollectionAssert.DoesNotContain(Steps.Steps, "write " + PendingPinReset.Saved(resetId));
 	}
 
 	/// <summary>A stored profile that cannot be read at a later check keeps the lock.</summary>
@@ -161,7 +164,7 @@ public sealed class PendingPinResetTests
 	{
 		MockPinResetSteps Steps = new()
 		{
-			Marker = PendingPinReset.Start(oldHash),
+			Marker = PendingPinReset.Start(resetId, oldHash),
 			CurrentPinHash = newHash,
 			StoredPinHash = newHash,
 			FailsToReadStoredProfile = true
@@ -176,7 +179,7 @@ public sealed class PendingPinResetTests
 	[TestMethod]
 	public async Task Test_13_StartedWithoutPin_CompletesOnceStored()
 	{
-		string Marker = PendingPinReset.Start(null);
+		string Marker = PendingPinReset.Start(resetId, null);
 
 		Assert.IsFalse(PendingPinReset.IsComplete(Marker, null));
 		Assert.IsFalse(PendingPinReset.IsComplete(Marker, string.Empty));
@@ -190,5 +193,119 @@ public sealed class PendingPinResetTests
 		Assert.IsTrue(await PendingPinReset.ApplyIfCompleteAsync(Steps));
 		Assert.IsTrue(Steps.IsLockCleared);
 		Assert.IsTrue(Steps.IsBiometricsOn);
+	}
+
+	/// <summary>A "saved" mark that keeps failing to be removed clears the lock once: later checks see in the lock record that the
+	/// reset was applied, and neither clear the lock again nor turn biometric unlock back on.</summary>
+	[TestMethod]
+	public async Task Test_14_MarkNotRemovable_ClearsLockOnlyOnce()
+	{
+		MockPinResetSteps Steps = new()
+		{
+			Marker = PendingPinReset.Saved(resetId),
+			CurrentPinHash = newHash,
+			StoredPinHash = newHash,
+			FailsToRemoveMarker = true
+		};
+
+		await Assert.ThrowsExactlyAsync<IOException>(() => PendingPinReset.ApplyIfCompleteAsync(Steps));
+		Assert.AreEqual(1, Steps.ClearCount);
+
+		for (int i = 0; i < 3; i++)
+			await Assert.ThrowsExactlyAsync<IOException>(() => PendingPinReset.ApplyIfCompleteAsync(Steps));
+
+		Assert.AreEqual(1, Steps.ClearCount, "The lock is cleared only once, so later guesses are not freed from it.");
+		Assert.AreEqual(1, Steps.Steps.Count(Step => Step == "biometrics"));
+	}
+
+	/// <summary>Completing a reset that the lock record notes as applied already only removes the mark.</summary>
+	[TestMethod]
+	public async Task Test_15_AlreadyApplied_OnlyRemovesMark()
+	{
+		MockPinResetSteps Steps = new()
+		{
+			Marker = PendingPinReset.Saved(resetId),
+			CurrentPinHash = newHash,
+			StoredPinHash = newHash,
+			AppliedResetId = resetId
+		};
+
+		Assert.IsTrue(await PendingPinReset.CompleteAsync(Steps));
+		CollectionAssert.AreEqual(new[] { "remove" }, Steps.Steps);
+		Assert.AreEqual(0, Steps.ClearCount);
+	}
+
+	/// <summary>A new reset gets a new id, so an earlier reset noted in the lock record does not stop it.</summary>
+	[TestMethod]
+	public async Task Test_16_NewReset_NewId_ClearsAgain()
+	{
+		string NewId = PendingPinReset.NewResetId();
+
+		Assert.AreNotEqual(PendingPinReset.NewResetId(), NewId);
+		Assert.IsTrue(PinLockoutState.IsValidResetId(NewId));
+
+		MockPinResetSteps Steps = new()
+		{
+			Marker = PendingPinReset.Start(NewId, oldHash),
+			CurrentPinHash = newHash,
+			StoredPinHash = oldHash,
+			AppliedResetId = resetId
+		};
+
+		Assert.IsTrue(await PendingPinReset.CompleteAsync(Steps));
+		Assert.AreEqual(1, Steps.ClearCount);
+		Assert.AreEqual(NewId, Steps.AppliedResetId);
+	}
+
+	/// <summary>Marks that are damaged, or carry an id that cannot be stored, are not read as a pending reset.</summary>
+	[TestMethod]
+	public void Test_17_DamagedMarks_NotPending()
+	{
+		Assert.IsFalse(PendingPinReset.IsComplete("saved", newHash));
+		Assert.IsFalse(PendingPinReset.IsComplete("saved:", newHash));
+		Assert.IsFalse(PendingPinReset.IsComplete("saved:a|b", newHash));
+		Assert.IsFalse(PendingPinReset.IsComplete("started:" + PendingPinReset.Digest(oldHash), newHash));
+		Assert.IsFalse(PendingPinReset.IsComplete("other", newHash));
+	}
+
+	/// <summary>Clearing the lock only half applied, killed or failing after the earlier lock records were touched but before the
+	/// app's own record noted the reset: the mark stays, the reset is not noted, and the next check runs the whole clear again,
+	/// earlier records first, so the new PIN is never locked again by them.</summary>
+	[TestMethod]
+	public async Task Test_18_ClearHalfApplied_MarkKeptAndWholeClearRetried()
+	{
+		MockPinResetSteps Steps = new()
+		{
+			Marker = PendingPinReset.Saved(resetId),
+			CurrentPinHash = newHash,
+			StoredPinHash = newHash,
+			FailsToClearEarlierLockOnce = true
+		};
+
+		await Assert.ThrowsExactlyAsync<IOException>(() => PendingPinReset.ApplyIfCompleteAsync(Steps));
+		Assert.AreEqual(PendingPinReset.Saved(resetId), Steps.Marker, "The mark stays, so the clear is tried again.");
+		Assert.IsNull(Steps.AppliedResetId, "The app's own record does not note a reset that is not fully applied.");
+		Assert.AreEqual(0, Steps.ClearCount);
+
+		Steps.Steps.Clear();
+		Assert.IsTrue(await PendingPinReset.ApplyIfCompleteAsync(Steps));
+		CollectionAssert.AreEqual(new[] { "biometrics", "save profile", "clear earlier lock", "clear lock", "remove" }, Steps.Steps);
+		Assert.IsTrue(Steps.IsEarlierLockCleared);
+		Assert.AreEqual(resetId, Steps.AppliedResetId);
+		Assert.IsNull(Steps.Marker);
+	}
+
+	/// <summary>The app's own record notes the reset only after the earlier lock records were cleared.</summary>
+	[TestMethod]
+	public async Task Test_19_EarlierRecordsClearedBeforeResetIsNoted()
+	{
+		MockPinResetSteps Steps = new() { Marker = PendingPinReset.Start(resetId, oldHash), CurrentPinHash = newHash, StoredPinHash = oldHash };
+
+		Assert.IsTrue(await PendingPinReset.CompleteAsync(Steps));
+
+		int Earlier = Steps.Steps.IndexOf("clear earlier lock");
+		int Own = Steps.Steps.IndexOf("clear lock");
+
+		Assert.IsTrue(Earlier >= 0 && Own > Earlier);
 	}
 }

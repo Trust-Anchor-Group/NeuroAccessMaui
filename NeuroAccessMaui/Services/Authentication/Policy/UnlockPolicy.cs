@@ -10,10 +10,11 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 	/// <remarks>
 	/// The rules are:
 	/// <list type="bullet">
-	/// <item>When biometric unlock is on, the fingerprint or face is asked for first, with the PIN as backup.</item>
-	/// <item>Everything that signs with the user's keys, shares or transfers the identity, pays, or sets a new PIN needs a fresh
-	/// PIN or a fresh strong fingerprint or face check every time: never the few minutes after the last check, a weak check or
-	/// a missing PIN.</item>
+	/// <item>When biometric unlock is on, the fingerprint or face is asked for first, with the PIN as backup. Which checks may be
+	/// used depends on the binding to the phone's fingerprints and faces, see <see cref="BiometricBindingPolicy"/>.</item>
+	/// <item>Everything that signs with the user's keys, shares, transfers or revokes the identity, pays, withdraws or deletes a
+	/// contract, or sets a new PIN needs a fresh PIN or a fresh strong fingerprint or face check every time: never the few
+	/// minutes after the last check, a weak check or a missing PIN.</item>
 	/// <item>A check whose strength is not known counts as weak. A weak check may grant an ordinary purpose, also during a timed
 	/// lock, but never a strong purpose, and it never clears wrong PINs or a lock. Only the PIN or a strong check clears wrong
 	/// PINs and a timed lock; only a reset after a strong check clears a lock for good or a lock record that cannot be
@@ -29,8 +30,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 	{
 		/// <summary>
 		/// Gets if a purpose needs a fresh PIN or a fresh strong biometric check: anything that signs with the user's keys (contracts,
-		/// petitions, applications, peer reviews, payments), shares or transfers the identity, hands out a signed payment, or sets a
-		/// new PIN.
+		/// petitions, applications, peer reviews, payments), shares or transfers the identity, hands out a signed payment, sets a
+		/// new PIN, or can't be undone and affects the identity or other parties: revoking the identity, reporting it as
+		/// compromised, revoking an ID application, and withdrawing or deleting a contract.
 		/// </summary>
 		/// <param name="Purpose">Why the user is asked to confirm who they are.</param>
 		/// <returns>If only the PIN or a strong biometric check, asked for now, is accepted.</returns>
@@ -54,7 +56,12 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				AuthenticationPurpose.PayOffline or
 				AuthenticationPurpose.SendPayment or
 				AuthenticationPurpose.ShowUriAsQr or
-				AuthenticationPurpose.ChangePassword => true,
+				AuthenticationPurpose.ChangePassword or
+				AuthenticationPurpose.RevokeIdentity or
+				AuthenticationPurpose.ReportAsCompromized or
+				AuthenticationPurpose.RevokeApplication or
+				AuthenticationPurpose.ObsoleteContract or
+				AuthenticationPurpose.DeleteContract => true,
 				_ => false
 			};
 		}
@@ -221,17 +228,29 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Chooses what the page for a forgotten PIN offers.
+		/// Chooses what the page for a forgotten PIN offers. With biometric unlock off, turning it on with a fresh strong check
+		/// is always offered, whatever the binding says: that is the owner's choice. With it on, a reset is only offered while
+		/// the fingerprints and faces on the phone are the ones bound when the PIN last proved who the user is, see
+		/// <see cref="BiometricBindingPolicy"/>.
 		/// </summary>
 		/// <param name="Method">How the user has chosen to unlock the app.</param>
 		/// <param name="StrongBiometricsAvailable">If the phone can confirm a strong check now.</param>
+		/// <param name="Binding">The state of the binding to the phone's fingerprints and faces.</param>
 		/// <returns>The offer.</returns>
-		public static PinResetOffer ChooseResetOffer(AuthenticationMethod Method, bool StrongBiometricsAvailable)
+		public static PinResetOffer ChooseResetOffer(AuthenticationMethod Method, bool StrongBiometricsAvailable, BiometricBindingState Binding)
 		{
 			if (!StrongBiometricsAvailable)
 				return PinResetOffer.AddBiometricsFirst;
 
-			return Method == AuthenticationMethod.Fingerprint ? PinResetOffer.ResetWithBiometrics : PinResetOffer.TurnOnBiometricsAndReset;
+			if (!BiometricBindingPolicy.UsesBoundCheckForReset(Method))
+				return PinResetOffer.TurnOnBiometricsAndReset;
+
+			return Binding switch
+			{
+				BiometricBindingState.Valid => PinResetOffer.ResetWithBiometrics,
+				BiometricBindingState.Missing => PinResetOffer.UnlockWithPinFirst,
+				_ => PinResetOffer.BiometricsChanged
+			};
 		}
 
 		/// <summary>
@@ -247,10 +266,11 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Gets if a forgotten PIN may be reset. Only a strong biometric check that succeeded just now allows it.
+		/// Gets if a forgotten PIN may be reset. Only a strong biometric check that succeeded just now allows it, bound to the
+		/// fingerprints and faces that were on the phone when the PIN last proved who the user is.
 		/// </summary>
 		/// <param name="StrongBiometricsAvailable">If the phone could confirm a strong check.</param>
-		/// <param name="StrongBiometricsVerifiedNow">If a strong check succeeded just now, for this reset.</param>
+		/// <param name="StrongBiometricsVerifiedNow">If a bound strong check succeeded just now, for this reset.</param>
 		/// <returns>If the user may set a new PIN without the old one.</returns>
 		public static bool MayResetPin(bool StrongBiometricsAvailable, bool StrongBiometricsVerifiedNow)
 		{

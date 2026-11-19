@@ -22,6 +22,8 @@ using Microsoft.Maui.Devices;
 
 //using Firebase.Messaging;	// TODO: Firebase
 using Java.Util.Concurrent;
+using NeuroAccessMaui.AndroidPlatform.Security;
+using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.Services.Push;
 using Plugin.Firebase.CloudMessaging;
 using Waher.Events;
@@ -534,37 +536,46 @@ namespace NeuroAccessMaui.Services
 		/// Currently on android, you cannot determine if the device will use fingerprint or face recognition.
 		/// Unknown is returned if the device supports biometric authentication, but the method is unknown.
 		/// </summary>
-		/// <returns>The BiometricMethod which is preferred/supported on this device</returns>
+		/// <returns>The BiometricMethod which is preferred/supported on this device. Never throws: an error gives
+		/// <see cref="BiometricMethod.None"/>.</returns>
 		public BiometricMethod GetBiometricMethod()
 		{
-			// Biometric authentication requires at least API level 23.
-			if (OperatingSystem.IsAndroidVersionAtLeast(23))
+			try
+			{
+				// Biometric authentication requires at least API level 23.
+				if (!OperatingSystem.IsAndroidVersionAtLeast(23))
+					return BiometricMethod.None;
+
+				Context Context = Android.App.Application.Context;
+
+				if (OperatingSystem.IsAndroidVersionAtLeast(28)) // API 28+
+				{
+					// Check for the UseBiometric permission (only available on API 28+)
+					if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseBiometric) != Permission.Granted)
+					{
+						return BiometricMethod.None;
+					}
+				}
+				else // For API levels 23 through 27
+				{
+					// Check for the UseFingerprint permission, which is available on earlier versions.
+					if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseFingerprint) != Permission.Granted)
+					{
+						return BiometricMethod.None;
+					}
+				}
+
+				BiometricManager Manager = BiometricManager.From(Context);
+				const int Level = BiometricManager.Authenticators.BiometricWeak;
+				return Manager.CanAuthenticate(Level) == BiometricManager.BiometricSuccess
+						 ? BiometricMethod.Unknown
+						 : BiometricMethod.None;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 				return BiometricMethod.None;
-
-			Context Context = Android.App.Application.Context;
-
-			if (OperatingSystem.IsAndroidVersionAtLeast(28)) // API 28+
-			{
-				// Check for the UseBiometric permission (only available on API 28+)
-				if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseBiometric) != Permission.Granted)
-				{
-					return BiometricMethod.None;
-				}
 			}
-			else // For API levels 23 through 27
-			{
-				// Check for the UseFingerprint permission, which is available on earlier versions.
-				if (Context.CheckCallingOrSelfPermission(Manifest.Permission.UseFingerprint) != Permission.Granted)
-				{
-					return BiometricMethod.None;
-				}
-			}
-
-			BiometricManager Manager = BiometricManager.From(Context);
-			const int Level = BiometricManager.Authenticators.BiometricWeak;
-			return Manager.CanAuthenticate(Level) == BiometricManager.BiometricSuccess
-					 ? BiometricMethod.Unknown
-					 : BiometricMethod.None;
 		}
 
 		/// <summary>
@@ -600,6 +611,94 @@ namespace NeuroAccessMaui.Services
 				CancellationToken);
 		}
 
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The binding is a Keystore key, see <see cref="BiometricKeyBinding"/>. It needs a strong (class 3) fingerprint or face
+		/// set up on the phone; a phone with only a weaker face check cannot bind.
+		/// </remarks>
+		public async Task<string?> CreateBiometricBindingAsync()
+		{
+			if (!this.SupportsStrongBiometricAuthentication)
+				return null;
+
+			// Making a key in the phone's secure hardware can take a moment, so it is not done on the main thread.
+			await Task.Run(() => BiometricKeyBinding.Create());
+
+			return BiometricKeyBinding.Binding;
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The Keystore key is the binding, so <paramref name="Binding"/> is not used: a binding kept elsewhere cannot be removed
+		/// to make the app think it was never bound, and does not depend on the secure storage. The Keystore work runs off the
+		/// main thread.
+		/// </remarks>
+		public async Task<BiometricBindingCheck> CheckBiometricBindingAsync(string? Binding)
+		{
+			try
+			{
+				BiometricBindingCheck Check = await Task.Run(() => BiometricKeyBinding.Check());
+
+				// The key can be valid while no strong fingerprint or face can be checked, for example while the sensor is off.
+				if (Check == BiometricBindingCheck.Valid && !this.SupportsStrongBiometricAuthentication)
+					return BiometricBindingCheck.Unavailable;
+
+				return Check;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return BiometricBindingCheck.Unavailable;
+			}
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The prompt unlocks the binding's Keystore key through <see cref="BiometricPrompt.CryptoObject"/>, which only a strong
+		/// (class 3) fingerprint or face of the bound set can do, and the unlocked cipher must then encrypt a small value. A key
+		/// the phone has made unusable for good, that is gone, or that refuses a check that succeeded, means the fingerprints or
+		/// faces have changed. The Keystore key is the binding, so <paramref name="Binding"/> is not used.
+		/// </remarks>
+		public async Task<BoundBiometricResult> AuthenticateUserBoundBiometricAsync(string? Binding, string Title, string? Subtitle,
+			string Description, string Cancel, CancellationToken? CancellationToken)
+		{
+			try
+			{
+				Javax.Crypto.Cipher? Encryptor;
+
+				try
+				{
+					Encryptor = await Task.Run(() => BiometricKeyBinding.CreateCipher());
+				}
+				catch (Android.Security.Keystore.KeyPermanentlyInvalidatedException)
+				{
+					return BoundBiometricResult.EnrolmentChanged;
+				}
+
+				if (Encryptor is null)
+					return BoundBiometricResult.EnrolmentChanged;
+
+				BiometricPrompt.AuthenticationResult? Result = await ShowBiometricPromptAsync(BiometricManager.Authenticators.BiometricStrong,
+					new BiometricPrompt.CryptoObject(Encryptor), Title, Subtitle, Description, Cancel, CancellationToken);
+
+				// The check failed or was cancelled.
+				if (Result is null)
+					return BoundBiometricResult.Failed;
+
+				// The check succeeded, but without the key's cipher: it does not prove the bound fingerprints and faces.
+				Javax.Crypto.Cipher? Unlocked = Result.CryptoObject?.Cipher;
+				if (Unlocked is null)
+					return BoundBiometricResult.EnrolmentChanged;
+
+				return BiometricKeyBinding.Prove(Unlocked);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return BoundBiometricResult.Failed;
+			}
+		}
+
 		/// <summary>
 		/// Shows the system biometric prompt, allowing only biometrics of one class. The device PIN, pattern or password is never
 		/// offered.
@@ -614,14 +713,34 @@ namespace NeuroAccessMaui.Services
 		private static async Task<bool> AuthenticateUserBiometricAsync(int Authenticators, string Title, string? Subtitle, string Description,
 			string Cancel, CancellationToken? CancellationToken)
 		{
+			return await ShowBiometricPromptAsync(Authenticators, null, Title, Subtitle, Description, Cancel, CancellationToken) is not null;
+		}
+
+		/// <summary>
+		/// Shows the system biometric prompt, allowing only biometrics of one class, and optionally unlocking a Keystore key's
+		/// cipher. The device PIN, pattern or password is never offered.
+		/// </summary>
+		/// <param name="Authenticators">The class, such as <see cref="BiometricManager.Authenticators.BiometricStrong"/>. A
+		/// cipher can only be unlocked by the strong class.</param>
+		/// <param name="Crypto">The cipher for the prompt to unlock, or null.</param>
+		/// <param name="Title">Title of authentication dialog.</param>
+		/// <param name="Subtitle">Optional Subtitle.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>The result of a check that succeeded, or null if it failed, was cancelled or could not be shown.</returns>
+		private static async Task<BiometricPrompt.AuthenticationResult?> ShowBiometricPromptAsync(int Authenticators,
+			BiometricPrompt.CryptoObject? Crypto, string Title, string? Subtitle, string Description, string Cancel,
+			CancellationToken? CancellationToken)
+		{
 			if (!CanAuthenticate(Authenticators))
-				return false;
+				return null;
 
 			if (string.IsNullOrWhiteSpace(Title))
 				throw new ArgumentException("Title cannot be empty.", nameof(Title));
 
 			if (Platform.CurrentActivity is not FragmentActivity Activity)
-				return false;
+				return null;
 
 			try
 			{
@@ -647,7 +766,11 @@ namespace NeuroAccessMaui.Services
 				{
 					// The token can be cancelled on a timer thread, and the prompt must be closed on the main thread.
 					Registration = CancellationToken?.Register(() => MainThread.BeginInvokeOnMainThread(() => CancelBiometricPrompt(Dialog)));
-					Dialog.Authenticate(Prompt);
+
+					if (Crypto is null)
+						Dialog.Authenticate(Prompt);
+					else
+						Dialog.Authenticate(Prompt, Crypto);
 
 					return await Handler.Result;
 				}
@@ -677,10 +800,10 @@ namespace NeuroAccessMaui.Services
 					Dialog?.Dispose();
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				return false;
+				ServiceRef.LogService.LogException(Ex);
+				return null;
 			}
 		}
 
@@ -701,34 +824,57 @@ namespace NeuroAccessMaui.Services
 			}
 		}
 
+		/// <summary>
+		/// Receives the biometric prompt's result.
+		/// </summary>
 		private class CallbackHandler : BiometricPrompt.AuthenticationCallback, IDialogInterfaceOnClickListener
 		{
-			private readonly TaskCompletionSource<bool> result = new();
+			private readonly TaskCompletionSource<BiometricPrompt.AuthenticationResult?> result = new();
 
-			public Task<bool> Result => this.result.Task;
+			/// <summary>
+			/// The result of a check that succeeded, or null when it failed or was cancelled.
+			/// </summary>
+			public Task<BiometricPrompt.AuthenticationResult?> Result => this.result.Task;
 
+			/// <summary>
+			/// Called when the check succeeded. Gives its result, which holds the unlocked cipher when the prompt had one.
+			/// </summary>
+			/// <param name="Result">The result.</param>
 			public override void OnAuthenticationSucceeded(BiometricPrompt.AuthenticationResult Result)
 			{
 				base.OnAuthenticationSucceeded(Result);
-				this.result.TrySetResult(true);
+				this.result.TrySetResult(Result);
 			}
 
+			/// <summary>
+			/// Called when the prompt ended without success, for example cancelled, timed out or locked out after too many tries.
+			/// Gives no result.
+			/// </summary>
+			/// <param name="ErrorCode">The reason, as a BiometricPrompt error code.</param>
+			/// <param name="ErrorString">The reason, in words.</param>
 			public override void OnAuthenticationError(int ErrorCode, Java.Lang.ICharSequence ErrorString)
 			{
 				base.OnAuthenticationError(ErrorCode, ErrorString);
-				this.result.TrySetResult(false);
+				this.result.TrySetResult(null);
 			}
 
+			/// <summary>
+			/// Called when a finger or face was not recognized. The prompt stays open for another try, and ends with success or with
+			/// an error, such as cancel or lockout, so no result is set here.
+			/// </summary>
 			public override void OnAuthenticationFailed()
 			{
-				// A finger or face that wasn't recognized. The prompt stays open for another try, and ends with success or with
-				// an error, such as cancel or lockout, so no result is set here.
 				base.OnAuthenticationFailed();
 			}
 
+			/// <summary>
+			/// Called when the prompt's cancel button is tapped. Gives no result.
+			/// </summary>
+			/// <param name="Dialog">The prompt.</param>
+			/// <param name="Which">The button.</param>
 			public void OnClick(IDialogInterface? Dialog, int Which)
 			{
-				this.result.TrySetResult(false);
+				this.result.TrySetResult(null);
 			}
 		}
 

@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.Services.Push;
 using System.Diagnostics;
 using Waher.Networking.XMPP.Push;
@@ -160,6 +161,28 @@ namespace NeuroAccessMaui.Services
 		public Task<bool> AuthenticateUserStrongBiometricAsync(string Title, string? Subtitle, string Description, string Cancel, CancellationToken? CancellationToken)
 		{
 			return Task.FromResult(false); // Not implemented.
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// Biometrics are not supported on Windows, so nothing is bound.
+		/// </remarks>
+		public Task<string?> CreateBiometricBindingAsync()
+		{
+			return Task.FromResult<string?>(null);
+		}
+
+		/// <inheritdoc/>
+		public Task<BiometricBindingCheck> CheckBiometricBindingAsync(string? Binding)
+		{
+			return Task.FromResult(BiometricBindingCheck.NotBound);
+		}
+
+		/// <inheritdoc/>
+		public Task<BoundBiometricResult> AuthenticateUserBoundBiometricAsync(string? Binding, string Title, string? Subtitle, string Description,
+			string Cancel, CancellationToken? CancellationToken)
+		{
+			return Task.FromResult(BoundBiometricResult.Failed);
 		}
 
 		/// <inheritdoc/>

@@ -7517,4 +7517,16 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="HomeLoadFailed" xml:space="preserve">
     <value>No se pudo cargar parte de esta página.</value>
   </data>
+  <data name="UnlockBiometricsChanged" xml:space="preserve">
+    <value>Las huellas o caras de este teléfono han cambiado, así que introduce tu PIN esta vez. Después podrás volver a usarlas.</value>
+  </data>
+  <data name="UnlockBiometricsPinOnce" xml:space="preserve">
+    <value>Introduce tu PIN una vez para seguir usando tu huella o tu cara.</value>
+  </data>
+  <data name="ForgotPinBiometricsChanged" xml:space="preserve">
+    <value>Las huellas o caras de este teléfono han cambiado, así que, para proteger tu ID, no se pueden usar para crear un PIN nuevo.</value>
+  </data>
+  <data name="ForgotPinBiometricsPinFirst" xml:space="preserve">
+    <value>Tu huella o tu cara solo pueden crear un PIN nuevo después de que hayas desbloqueado la app con tu PIN una vez en este teléfono.</value>
+  </data>
 </root>

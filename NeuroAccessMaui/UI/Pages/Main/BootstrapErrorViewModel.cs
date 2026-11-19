@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 
-namespace NeuroAccessMaui.UI.Pages.Startup
+namespace NeuroAccessMaui.UI.Pages.Main
 {
 	/// <summary>
 	/// View model for the page shown when the app could not start. It shows the failure's details, copies them for support,
@@ -96,6 +96,9 @@ namespace NeuroAccessMaui.UI.Pages.Startup
 		/// <summary>
 		/// Puts the error message and the stack trace together.
 		/// </summary>
+		/// <param name="TraceTitle">The error message.</param>
+		/// <param name="TraceText">The stack trace, or an empty string when there is none.</param>
+		/// <returns>The details, as shown under Details and copied for support.</returns>
 		private static string ComposeDetails(string TraceTitle, string TraceText)
 		{
 			return string.IsNullOrEmpty(TraceText) ? TraceTitle : TraceTitle + "\n\n" + TraceText;

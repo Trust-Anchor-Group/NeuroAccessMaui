@@ -32,6 +32,22 @@
 								Text="{l:Localize ForgotPinNotVerified}"
 								Tint="Red" />
 
+				<!-- The fingerprints or faces on the phone have changed since the PIN last bound them, so they cannot set a new PIN. -->
+				<kit:InfoBanner IsVisible="{Binding HasBiometricsChanged}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSecurityForgotpinChanged}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize ForgotPinBiometricsChanged}"
+								Tint="Orange" />
+
+				<!-- The PIN has not bound the fingerprints and faces on the phone yet, for example right after an update. -->
+				<kit:InfoBanner IsVisible="{Binding NeedsPinFirst}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSecurityForgotpinPinfirst}"
+								Icon="{x:Static kit:KitIcons.Info}"
+								Text="{l:Localize ForgotPinBiometricsPinFirst}"
+								Tint="Orange" />
+
 				<!-- Set a new PIN with the fingerprint or face, which turns biometric unlock on if it is off. -->
 				<Border Padding="{DynamicResource MediumMargins}"
 						IsVisible="{Binding CanUseBiometrics}"

@@ -7421,4 +7421,16 @@ Document read. You can move your iPhone.</value>
   <data name="HomeLoadFailed" xml:space="preserve">
     <value>Some of this page couldn't be loaded.</value>
   </data>
+  <data name="UnlockBiometricsChanged" xml:space="preserve">
+    <value>The fingerprints or faces on this phone have changed, so enter your PIN this time. After that you can use them again.</value>
+  </data>
+  <data name="UnlockBiometricsPinOnce" xml:space="preserve">
+    <value>Enter your PIN once to keep using your fingerprint or face.</value>
+  </data>
+  <data name="ForgotPinBiometricsChanged" xml:space="preserve">
+    <value>The fingerprints or faces on this phone have changed, so to keep your ID safe they can't be used to set a new PIN.</value>
+  </data>
+  <data name="ForgotPinBiometricsPinFirst" xml:space="preserve">
+    <value>Your fingerprint or face can set a new PIN only after you have unlocked the app with your PIN once on this phone.</value>
+  </data>
 </root>
