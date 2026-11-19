@@ -9,12 +9,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 	/// <remarks>
 	/// The rules:
 	/// <list type="bullet">
-	/// <item><description>A review is kept when the user chooses to add it later, doesn't confirm, or adding it fails. It is
-	/// dropped when it was added, or can't be used any more.</description></item>
+	/// <item><description>A review is kept when the user chooses to add it later, doesn't confirm, is offline, or wasn't
+	/// asked, and when adding it failed for a reason that can pass. It is dropped when it was added, also by an earlier
+	/// request whose answer was lost, when the server refused it, since trying again would be refused too, and when it can't
+	/// be used any more.</description></item>
+	/// <item><description>Only the server's refusals are final: Forbidden, Bad request, Item not found and Not allowed. Every
+	/// other error, such as a lost connection, a timeout, a failed upload or a server error, can pass.</description></item>
 	/// <item><description>A review is identified by the application and the reviewer. A newer review from the same reviewer
 	/// of the same application replaces the older one.</description></item>
 	/// <item><description>Only reviews of the user's current application are kept. When the application changes, or there is
 	/// none, the others are dropped.</description></item>
+	/// <item><description>The app offers a review by itself once while it runs. The application page offers it again, though
+	/// not within a few minutes of the user choosing to add it later. When adding it failed, or the user was offline or
+	/// didn't confirm, the page offers it again at once.</description></item>
 	/// </list>
 	/// Plain .NET without MAUI, so unit tests can link it.
 	/// </remarks>
@@ -27,7 +34,68 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 		/// <returns>If the review is kept, so it can be added later.</returns>
 		public static bool Keeps(PeerReviewOutcome Outcome)
 		{
-			return Outcome is PeerReviewOutcome.Later or PeerReviewOutcome.NotConfirmed or PeerReviewOutcome.Failed;
+			return Outcome is PeerReviewOutcome.Later or PeerReviewOutcome.NotConfirmed or PeerReviewOutcome.Failed or
+				PeerReviewOutcome.Offline or PeerReviewOutcome.NotShown;
+		}
+
+		/// <summary>
+		/// The text the server refuses a second review from the same reviewer with. It means the review is on the server
+		/// already.
+		/// </summary>
+		public const string AlreadyReviewedText = "can only review the application once";
+
+		/// <summary>
+		/// Decides what an error while adding a review means. Only a refusal from the server is final; a refusal saying the
+		/// reviewer has reviewed the application already means an earlier request added it. Every other error can pass, so
+		/// the review is kept to be tried again.
+		/// </summary>
+		/// <param name="IsServerRefusal">If the server answered Forbidden, Bad request, Item not found or Not allowed.</param>
+		/// <param name="ErrorText">The text of the error, if any.</param>
+		/// <returns><see cref="PeerReviewOutcome.AlreadyAdded"/>, <see cref="PeerReviewOutcome.Refused"/> or
+		/// <see cref="PeerReviewOutcome.Failed"/>.</returns>
+		public static PeerReviewOutcome OutcomeOfError(bool IsServerRefusal, string? ErrorText)
+		{
+			if (!IsServerRefusal)
+				return PeerReviewOutcome.Failed;
+
+			if (!string.IsNullOrEmpty(ErrorText) && ErrorText.Contains(AlreadyReviewedText, StringComparison.OrdinalIgnoreCase))
+				return PeerReviewOutcome.AlreadyAdded;
+
+			return PeerReviewOutcome.Refused;
+		}
+
+		/// <summary>
+		/// Checks if an outcome starts the few minutes in which the application page doesn't offer the review again: only when
+		/// the user chose to add it later.
+		/// </summary>
+		/// <param name="Outcome">What happened when the review was offered.</param>
+		/// <returns>If the quiet period starts.</returns>
+		public static bool StartsQuietPeriod(PeerReviewOutcome Outcome)
+		{
+			return Outcome == PeerReviewOutcome.Later;
+		}
+
+		/// <summary>
+		/// Checks if an outcome leaves a quiet period as it was: only when the user wasn't asked. Any other outcome ends it,
+		/// so a review that failed, or waited for a connection or a confirmation, is offered again at once.
+		/// </summary>
+		/// <param name="Outcome">What happened when the review was offered.</param>
+		/// <returns>If the quiet period is left as it was.</returns>
+		public static bool KeepsQuietPeriod(PeerReviewOutcome Outcome)
+		{
+			return Outcome == PeerReviewOutcome.NotShown;
+		}
+
+		/// <summary>
+		/// Checks if the rest of a batch of offers waits after an outcome: when the user put one off, didn't confirm or was
+		/// offline, or adding it failed, so the user isn't asked again at once.
+		/// </summary>
+		/// <param name="Outcome">What happened when the review was offered.</param>
+		/// <returns>If the batch stops.</returns>
+		public static bool StopsBatch(PeerReviewOutcome Outcome)
+		{
+			return Outcome is PeerReviewOutcome.Later or PeerReviewOutcome.NotConfirmed or PeerReviewOutcome.Offline or
+				PeerReviewOutcome.Failed;
 		}
 
 		/// <summary>
@@ -75,15 +143,21 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 		}
 
 		/// <summary>
-		/// Gets the kept reviews that haven't been offered yet, for offers the app makes by itself, so the user isn't asked
-		/// about the same review twice while the app is open.
+		/// Gets the kept reviews to offer now, leaving out those the user was asked about recently.
 		/// </summary>
 		/// <param name="Pending">The kept reviews.</param>
-		/// <param name="Offered">The keys of the reviews already offered, see <see cref="Key"/>.</param>
+		/// <param name="Offered">When each review was last asked about, or put off, while the app runs, by
+		/// <see cref="Key"/>, in UTC.</param>
+		/// <param name="Now">The current time, in UTC.</param>
+		/// <param name="QuietPeriod">How long after that a review is offered again, or null to never offer it again while the
+		/// app runs, for offers the app makes by itself.</param>
 		/// <returns>The reviews to offer.</returns>
-		public static IReadOnlyList<PendingPeerReview> NotYetOffered(IReadOnlyList<PendingPeerReview> Pending, IReadOnlyCollection<string> Offered)
+		public static IReadOnlyList<PendingPeerReview> ToOffer(IReadOnlyList<PendingPeerReview> Pending,
+			IReadOnlyDictionary<string, DateTime> Offered, DateTime Now, TimeSpan? QuietPeriod)
 		{
-			return [.. Pending.Where(Review => !Offered.Contains(Key(Review)))];
+			return [.. Pending.Where(Review =>
+				!Offered.TryGetValue(Key(Review), out DateTime Asked) ||
+				(QuietPeriod.HasValue && Now - Asked >= QuietPeriod.Value))];
 		}
 
 		/// <summary>

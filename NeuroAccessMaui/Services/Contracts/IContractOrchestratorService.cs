@@ -129,12 +129,15 @@ namespace NeuroAccessMaui.Services.Contracts
 
 		/// <summary>
 		/// Offers to add the accepted peer reviews that are kept on the phone to the user's ID application, one at a time.
-		/// Reviews are kept when the user put them off, didn't confirm, or adding them failed. Adding one signs with the user's
-		/// keys, so the user chooses to add it and confirms with a fresh PIN or a strong fingerprint or face check. Reviews of
-		/// another application are dropped. The app offers them by itself once after it is opened; a page about the ID
-		/// application can call this to offer them there too.
+		/// Reviews are kept when the user put them off, didn't confirm, or adding them failed for a reason that can pass.
+		/// Adding one signs with the user's keys, so the user chooses to add it and confirms with a fresh PIN or a strong
+		/// fingerprint or face check. A review the server refuses is dropped, and the user is told it can't be added; one the
+		/// server already has is dropped quietly. Reviews of another application are dropped. The app offers each review by
+		/// itself once while it runs; a page about the ID application calls this to offer them there too, though not within a
+		/// few minutes of the user choosing to add one later. Nothing is asked while the app is offline or another popup or
+		/// PIN prompt is open.
 		/// </summary>
-		/// <returns>A task that completes when the offers are done, or at once if another offer is shown.</returns>
+		/// <returns>A task that completes when the offers are done, or at once if another offer is open.</returns>
 		Task OfferPendingPeerReviewsAsync();
 
 		/// <summary>

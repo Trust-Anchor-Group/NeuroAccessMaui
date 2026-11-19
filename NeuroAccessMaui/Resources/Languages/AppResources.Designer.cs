@@ -22456,11 +22456,47 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The review is kept on this phone, so you can add it later. The app asks you again the next time you open it..
+        ///   Looks up a localized string similar to The review is kept on this phone, so you can add it later from your ID application. The app also asks you again the next time it starts..
         /// </summary>
         public static string PeerReviewKept {
             get {
                 return ResourceManager.GetString("PeerReviewKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The review from {0} can't be added to your ID application. You can ask someone to review it..
+        /// </summary>
+        public static string PeerReviewCantBeAdded {
+            get {
+                return ResourceManager.GetString("PeerReviewCantBeAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This review can't be added to your ID application. You can ask someone to review it..
+        /// </summary>
+        public static string PeerReviewCantBeAddedUnnamed {
+            get {
+                return ResourceManager.GetString("PeerReviewCantBeAddedUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need to be online to add the review. It is kept on this phone, so you can add it later..
+        /// </summary>
+        public static string PeerReviewOffline {
+            get {
+                return ResourceManager.GetString("PeerReviewOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Peer review.
+        /// </summary>
+        public static string PeerReviewTitle {
+            get {
+                return ResourceManager.GetString("PeerReviewTitle", resourceCulture);
             }
         }
     }

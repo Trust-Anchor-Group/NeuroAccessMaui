@@ -66,18 +66,39 @@ namespace NeuroAccessMaui.Services.Contracts
 		private const int peerReviewReadyChecks = 15;
 
 		/// <summary>
-		/// Lets one peer review offer run at a time, and guards the kept reviews. It is shared by every instance, because the
-		/// kept reviews are stored once for the app.
+		/// How long after the user chose to add a kept peer review later a page about the application asks again.
 		/// </summary>
-		private static readonly SemaphoreSlim peerReviewLock = new(1, 1);
+		private static readonly TimeSpan peerReviewQuietPeriod = TimeSpan.FromMinutes(5);
 
 		/// <summary>
-		/// The kept peer reviews offered since the app was opened, see <see cref="PendingPeerReviews.Key"/>, so the app
-		/// doesn't ask about the same review twice by itself.
+		/// Lets one peer review offer run at a time. It is held while the user is asked, so it never guards the stored
+		/// reviews; <see cref="peerReviewStoreLock"/> does. It is shared by every instance, as the offers are.
 		/// </summary>
-		private readonly ConcurrentDictionary<string, bool> offeredPeerReviews = new(StringComparer.Ordinal);
+		private static readonly SemaphoreSlim peerReviewOfferGate = new(1, 1);
+
+		/// <summary>
+		/// Guards reading and saving the kept peer reviews, only for as long as that takes. They are stored once for the app.
+		/// </summary>
+		private static readonly SemaphoreSlim peerReviewStoreLock = new(1, 1);
+
+		/// <summary>
+		/// When the user was last asked about each kept peer review while the app runs, by <see cref="PendingPeerReviews.Key"/>,
+		/// in UTC. It lasts as long as the app runs, also across resumes, so the app asks about a review by itself only once.
+		/// </summary>
+		private readonly ConcurrentDictionary<string, DateTime> offeredPeerReviews = new(StringComparer.Ordinal);
+
+		/// <summary>
+		/// When the user last chose to add each kept peer review later, by <see cref="PendingPeerReviews.Key"/>, in UTC. A page
+		/// about the application doesn't ask about it again within <see cref="peerReviewQuietPeriod"/>. Any other answer
+		/// clears it, so a review that failed, or waited for a connection or a confirmation, is asked about again at once.
+		/// </summary>
+		private readonly ConcurrentDictionary<string, DateTime> laterPeerReviews = new(StringComparer.Ordinal);
 		private string? lastApplicationId;
-		private volatile bool offersPeerReviewsWhenConnected;
+
+		/// <summary>
+		/// 1 while the app offers kept peer reviews by itself the next time it is connected, else 0.
+		/// </summary>
+		private int offersPeerReviewsWhenConnected;
 
 		public ContractOrchestratorService()
 		{
@@ -110,9 +131,10 @@ namespace NeuroAccessMaui.Services.Contracts
 				this.lastLegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
 				this.lastApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
 
-				// Kept peer reviews are offered again each time the app is opened, once it is connected.
-				this.offeredPeerReviews.Clear();
-				this.offersPeerReviewsWhenConnected = true;
+				// Kept reviews of an application that changed while the app wasn't watching are dropped. Those left are offered
+				// once the app is connected, unless they were offered already while the app runs.
+				RunInBackground(DropPeerReviewsOfOtherApplicationsAsync);
+				Interlocked.Exchange(ref this.offersPeerReviewsWhenConnected, 1);
 
 				// The connection may already be up, for example when the app resumes.
 				if (ServiceRef.XmppService.IsOnline && this.lastLegalId is not null)
@@ -446,63 +468,61 @@ namespace NeuroAccessMaui.Services.Contracts
 		#region Kept peer reviews
 
 		/// <inheritdoc/>
-		public Task OfferPendingPeerReviewsAsync()
+		public async Task OfferPendingPeerReviewsAsync()
 		{
-			return this.OfferPendingPeerReviewsAsync(false);
+			await this.OfferPendingPeerReviewsAsync(false);
 		}
 
 		/// <summary>
-		/// Keeps an accepted peer review on the phone, and offers to add it to the user's ID application. It stays kept until
-		/// it is added, so it isn't lost if the user waits, doesn't confirm, or adding it fails.
+		/// How a run of offers of kept peer reviews ended.
+		/// </summary>
+		private enum PeerReviewOfferRun
+		{
+			/// <summary>
+			/// Every review was offered, or the user put the rest off.
+			/// </summary>
+			Finished,
+
+			/// <summary>
+			/// A review wasn't offered, because something else was on screen.
+			/// </summary>
+			ScreenBusy,
+
+			/// <summary>
+			/// Nothing was offered, because another offer was open.
+			/// </summary>
+			GateBusy
+		}
+
+		/// <summary>
+		/// Keeps an accepted peer review on the phone, and offers to add it to the user's ID application. It is saved first,
+		/// under the short store lock only, so it is kept even while another offer is open and the app is closed. It is then
+		/// offered when no other offer is open and nothing else is on screen, or else left to the next offer.
 		/// </summary>
 		/// <param name="Review">The review.</param>
 		/// <param name="ReviewedIdentity">The application as it was reviewed.</param>
 		/// <param name="ReviewerIdentity">The identity of the person who reviewed it.</param>
 		private async Task KeepAndOfferPeerReviewAsync(PendingPeerReview Review, LegalIdentity ReviewedIdentity, LegalIdentity ReviewerIdentity)
 		{
-			await peerReviewLock.WaitAsync();
+			// Kept as if put off, so it survives until the user has added it.
+			string ReviewKey = PendingPeerReviews.Key(Review);
+			DateTime Saved = DateTime.UtcNow;
+			await UpdatePendingPeerReviewsAsync(Pending => PendingPeerReviews.Apply(Pending, Review, PeerReviewOutcome.Later));
+
+			await peerReviewOfferGate.WaitAsync();
 			try
 			{
-				// Kept as if put off, so it survives until the user has added it.
-				await UpdatePendingPeerReviewsAsync(Pending => PendingPeerReviews.Apply(Pending, Review, PeerReviewOutcome.Later));
-				this.offeredPeerReviews[PendingPeerReviews.Key(Review)] = true;
+				if (!await WaitUntilQuietAsync(false))
+					return;
 
-				await this.OfferPeerReviewAsync(Review, ReviewedIdentity, ReviewerIdentity);
-			}
-			finally
-			{
-				peerReviewLock.Release();
-			}
-		}
+				// Another offer may have asked about it, added it or dropped it while this one waited.
+				if (this.offeredPeerReviews.TryGetValue(ReviewKey, out DateTime Asked) && Asked >= Saved)
+					return;
 
-		/// <summary>
-		/// Offers the kept peer reviews of the user's current application, one at a time, and drops those of other
-		/// applications. Nothing is offered while another offer is shown. When the user puts one off, the rest wait too.
-		/// </summary>
-		/// <param name="OnlyNotOffered">If only reviews not yet offered since the app was opened are offered, for offers the
-		/// app makes by itself.</param>
-		private async Task OfferPendingPeerReviewsAsync(bool OnlyNotOffered)
-		{
-			if (!await peerReviewLock.WaitAsync(0))
-				return;
+				IReadOnlyList<PendingPeerReview> Pending = await UpdatePendingPeerReviewsAsync(Kept => Kept);
 
-			try
-			{
-				string? ApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
-				IReadOnlyList<PendingPeerReview> Pending = await UpdatePendingPeerReviewsAsync(
-					Kept => PendingPeerReviews.ForApplication(Kept, ApplicationId));
-
-				if (OnlyNotOffered)
-					Pending = PendingPeerReviews.NotYetOffered(Pending, [.. this.offeredPeerReviews.Keys]);
-
-				foreach (PendingPeerReview Review in Pending)
-				{
-					this.offeredPeerReviews[PendingPeerReviews.Key(Review)] = true;
-
-					PeerReviewOutcome Outcome = await this.OfferPeerReviewAsync(Review, null, null);
-					if (Outcome is PeerReviewOutcome.Later or PeerReviewOutcome.NotConfirmed)
-						break;
-				}
+				if (Pending.Any(Kept => string.Equals(PendingPeerReviews.Key(Kept), ReviewKey, StringComparison.Ordinal)))
+					await this.OfferPeerReviewAsync(Review, ReviewedIdentity, ReviewerIdentity, false);
 			}
 			catch (Exception Ex)
 			{
@@ -510,86 +530,155 @@ namespace NeuroAccessMaui.Services.Contracts
 			}
 			finally
 			{
-				peerReviewLock.Release();
+				peerReviewOfferGate.Release();
 			}
 		}
 
 		/// <summary>
-		/// Offers kept peer reviews by itself once after the app is opened and connected, when its main page shows. If the
-		/// main page doesn't show within a while, it tries again the next time the app connects.
+		/// Offers the kept peer reviews of the user's current application, one at a time, and drops those of other
+		/// applications. Nothing is offered while another offer is open. When the user puts one off, isn't online, doesn't
+		/// confirm, or adding it fails, the rest wait too.
+		/// </summary>
+		/// <param name="IsAutomatic">If the app offers by itself: each review is then offered once while the app runs, and only
+		/// over the main page. A page about the application offers again, but not within a few minutes of the user choosing
+		/// to add it later.</param>
+		/// <returns>How the run ended.</returns>
+		private async Task<PeerReviewOfferRun> OfferPendingPeerReviewsAsync(bool IsAutomatic)
+		{
+			if (!await peerReviewOfferGate.WaitAsync(0))
+				return PeerReviewOfferRun.GateBusy;
+
+			try
+			{
+				string? ApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
+				IReadOnlyList<PendingPeerReview> Pending = await UpdatePendingPeerReviewsAsync(
+					Kept => PendingPeerReviews.ForApplication(Kept, ApplicationId));
+
+				Pending = IsAutomatic
+					? PendingPeerReviews.ToOffer(Pending, this.offeredPeerReviews, DateTime.UtcNow, null)
+					: PendingPeerReviews.ToOffer(Pending, this.laterPeerReviews, DateTime.UtcNow, peerReviewQuietPeriod);
+
+				foreach (PendingPeerReview Review in Pending)
+				{
+					PeerReviewOutcome Outcome = await this.OfferPeerReviewAsync(Review, null, null, IsAutomatic);
+
+					if (Outcome == PeerReviewOutcome.NotShown)
+						return PeerReviewOfferRun.ScreenBusy;
+
+					if (PendingPeerReviews.StopsBatch(Outcome))
+						break;
+				}
+
+				return PeerReviewOfferRun.Finished;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return PeerReviewOfferRun.Finished;
+			}
+			finally
+			{
+				peerReviewOfferGate.Release();
+			}
+		}
+
+		/// <summary>
+		/// Offers kept peer reviews by itself once after the app is opened and connected, when its main page shows and nothing
+		/// else is open on it. If that doesn't happen within a while, it tries again the next time the app connects.
 		/// </summary>
 		private void StartPeerReviewOffer()
 		{
-			if (!this.offersPeerReviewsWhenConnected)
+			if (Interlocked.Exchange(ref this.offersPeerReviewsWhenConnected, 0) == 0)
 				return;
 
-			this.offersPeerReviewsWhenConnected = false;
 			RunInBackground(this.OfferPendingPeerReviewsWhenReadyAsync);
 		}
 
 		/// <summary>
-		/// Waits until the app's main page shows, so the offer doesn't cover starting up or unlocking, and then offers the kept
-		/// peer reviews that haven't been offered since the app was opened.
+		/// Waits until the app's main page shows with nothing open on it, so the offer doesn't cover starting up, unlocking,
+		/// a sheet or a PIN prompt, and then offers the kept peer reviews not yet offered while the app runs.
 		/// </summary>
 		private async Task OfferPendingPeerReviewsWhenReadyAsync()
 		{
 			string? ApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
 			string? Json = await ServiceRef.SettingsService.RestoreStringState(pendingPeerReviewsKey);
+			IReadOnlyList<PendingPeerReview> Pending = PendingPeerReviews.ForApplication(PendingPeerReviews.Deserialize(Json), ApplicationId);
 
-			if (PendingPeerReviews.ForApplication(PendingPeerReviews.Deserialize(Json), ApplicationId).Count == 0)
+			if (PendingPeerReviews.ToOffer(Pending, this.offeredPeerReviews, DateTime.UtcNow, null).Count == 0)
 				return;
 
 			for (int i = 0; i < peerReviewReadyChecks; i++)
 			{
-				bool IsReady = await MainThread.InvokeOnMainThreadAsync(() => ServiceRef.NavigationService.CurrentPage is MainPage);
-
-				if (IsReady)
-				{
-					await this.OfferPendingPeerReviewsAsync(true);
+				// A busy screen or another open offer waits for the next check.
+				if (await IsQuietAsync(true) && await this.OfferPendingPeerReviewsAsync(true) == PeerReviewOfferRun.Finished)
 					return;
-				}
 
 				await Task.Delay(peerReviewReadyInterval);
 			}
 
-			this.offersPeerReviewsWhenConnected = true;
+			Interlocked.Exchange(ref this.offersPeerReviewsWhenConnected, 1);
 		}
 
 		/// <summary>
-		/// Drops the kept peer reviews that aren't for the user's current application.
+		/// Waits a while for nothing else to be open on screen, such as a sheet or a PIN prompt.
 		/// </summary>
-		/// <param name="ApplicationId">The ID of the current application, or null if there is none.</param>
-		private async Task DropPeerReviewsOfOtherApplicationsAsync(string? ApplicationId)
+		/// <param name="RequireMainPage">If the app's main page must also show.</param>
+		/// <returns>If the screen became quiet. If not, the offer is left to the next one.</returns>
+		private static async Task<bool> WaitUntilQuietAsync(bool RequireMainPage)
 		{
-			await peerReviewLock.WaitAsync();
-			try
+			for (int i = 0; i < peerReviewReadyChecks; i++)
 			{
-				await UpdatePendingPeerReviewsAsync(Kept => PendingPeerReviews.ForApplication(Kept, ApplicationId));
+				if (await IsQuietAsync(RequireMainPage))
+					return true;
+
+				await Task.Delay(peerReviewReadyInterval);
 			}
-			finally
-			{
-				peerReviewLock.Release();
-			}
+
+			return false;
+		}
+
+		/// <summary>
+		/// Checks that no popup, sheet or PIN prompt is open, and if asked, that the app's main page shows.
+		/// </summary>
+		/// <param name="RequireMainPage">If the app's main page must show.</param>
+		/// <returns>If an offer may be shown now.</returns>
+		private static Task<bool> IsQuietAsync(bool RequireMainPage)
+		{
+			return MainThread.InvokeOnMainThreadAsync(() =>
+				!ServiceRef.PopupService.HasOpenPopups &&
+				(!RequireMainPage || ServiceRef.NavigationService.CurrentPage is MainPage));
+		}
+
+		/// <summary>
+		/// Drops the kept peer reviews that aren't for the user's current application. The application is read while the
+		/// reviews are, so a change made at the same moment isn't missed.
+		/// </summary>
+		private static async Task DropPeerReviewsOfOtherApplicationsAsync()
+		{
+			await UpdatePendingPeerReviewsAsync(Kept => PendingPeerReviews.ForApplication(Kept, ServiceRef.TagProfile.IdentityApplication?.Id));
 		}
 
 		/// <summary>
 		/// Offers to add a kept peer review to the user's ID application, and keeps or drops it afterwards. Adding it signs
 		/// with the user's keys, so the user chooses to add it and then confirms with a fresh PIN or a strong fingerprint or
-		/// face check, once. The user is told when the review was added, or that it is kept and can be added later. The
-		/// caller holds <see cref="peerReviewLock"/>.
+		/// face check, once. The user is told when the review was added, that it is kept and can be added later, that it
+		/// needs a connection, or that it can't be added and they can ask someone to review the application. A review the
+		/// server already had is dropped without a word. The caller holds <see cref="peerReviewOfferGate"/>.
 		/// </summary>
 		/// <param name="Review">The kept review.</param>
 		/// <param name="ReviewedIdentity">The application as it was reviewed, or null to read it from the kept review.</param>
 		/// <param name="ReviewerIdentity">The reviewer's identity, or null to read it from the kept review.</param>
+		/// <param name="RequireMainPage">If the offer is only shown over the app's main page.</param>
 		/// <returns>What happened.</returns>
 		private async Task<PeerReviewOutcome> OfferPeerReviewAsync(PendingPeerReview Review, LegalIdentity? ReviewedIdentity,
-			LegalIdentity? ReviewerIdentity)
+			LegalIdentity? ReviewerIdentity, bool RequireMainPage)
 		{
 			PeerReviewOutcome Outcome;
+			string? ReviewerName = null;
 
 			try
 			{
-				Outcome = await this.TryAddPeerReviewAsync(Review, ReviewedIdentity, ReviewerIdentity);
+				(Outcome, ReviewerName) = await this.TryAddPeerReviewAsync(Review, ReviewedIdentity, ReviewerIdentity, RequireMainPage);
 			}
 			catch (Exception Ex)
 			{
@@ -599,18 +688,32 @@ namespace NeuroAccessMaui.Services.Contracts
 
 			await UpdatePendingPeerReviewsAsync(Pending => PendingPeerReviews.Apply(Pending, Review, Outcome));
 
-			if (Outcome == PeerReviewOutcome.Added)
+			string ReviewKey = PendingPeerReviews.Key(Review);
+			if (PendingPeerReviews.StartsQuietPeriod(Outcome))
+				this.laterPeerReviews[ReviewKey] = DateTime.UtcNow;
+			else if (!PendingPeerReviews.KeepsQuietPeriod(Outcome))
+				this.laterPeerReviews.TryRemove(ReviewKey, out _);
+
+			string Accepted = ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)];
+			string Neutral = ServiceRef.Localizer[nameof(AppResources.PeerReviewTitle)];
+
+			(string Title, string Message)? Notice = Outcome switch
+			{
+				PeerReviewOutcome.Added => (Accepted, ServiceRef.Localizer[nameof(AppResources.PeerReviewAdded)].Value),
+				PeerReviewOutcome.Later or PeerReviewOutcome.NotConfirmed or PeerReviewOutcome.Failed =>
+					(Accepted, ServiceRef.Localizer[nameof(AppResources.PeerReviewKept)].Value),
+				PeerReviewOutcome.Offline => (Neutral, ServiceRef.Localizer[nameof(AppResources.PeerReviewOffline)].Value),
+				PeerReviewOutcome.Refused or PeerReviewOutcome.Unusable => (Neutral, ReviewerName is null
+					? ServiceRef.Localizer[nameof(AppResources.PeerReviewCantBeAddedUnnamed)].Value
+					: ServiceRef.Localizer[nameof(AppResources.PeerReviewCantBeAdded), ReviewerName].Value),
+				_ => null
+			};
+
+			if (Notice.HasValue)
 			{
 				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)],
-					ServiceRef.Localizer[nameof(AppResources.PeerReviewAdded)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
-			}
-			else if (PendingPeerReviews.Keeps(Outcome))
-			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)],
-					ServiceRef.Localizer[nameof(AppResources.PeerReviewKept)],
+					Notice.Value.Title,
+					Notice.Value.Message,
 					ServiceRef.Localizer[nameof(AppResources.Ok)]);
 			}
 
@@ -618,18 +721,21 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
-		/// Asks the user to add a peer review to the ID application, has them confirm, and adds it.
+		/// Asks the user to add a peer review to the ID application, has them confirm, and adds it. The user is only asked
+		/// while the app is online and nothing else is on screen, and the connection is checked again before the PIN.
 		/// </summary>
 		/// <param name="Review">The kept review.</param>
 		/// <param name="Reviewed">The application as it was reviewed, or null to read it from the kept review.</param>
 		/// <param name="Reviewer">The reviewer's identity, or null to read it from the kept review.</param>
-		/// <returns>What happened. A review that isn't for the current application, or can't be read or checked, is
-		/// discarded.</returns>
-		private async Task<PeerReviewOutcome> TryAddPeerReviewAsync(PendingPeerReview Review, LegalIdentity? Reviewed, LegalIdentity? Reviewer)
+		/// <param name="RequireMainPage">If the user is only asked over the app's main page.</param>
+		/// <returns>What happened, and the reviewer's name when it is known. A review that isn't for the current application
+		/// is discarded; one that can't be read or checked is unusable.</returns>
+		private async Task<(PeerReviewOutcome Outcome, string? ReviewerName)> TryAddPeerReviewAsync(PendingPeerReview Review,
+			LegalIdentity? Reviewed, LegalIdentity? Reviewer, bool RequireMainPage)
 		{
 			LegalIdentity? Application = ServiceRef.TagProfile.IdentityApplication;
 			if (Application is null || !string.Equals(Application.Id, Review.ApplicationId, StringComparison.OrdinalIgnoreCase))
-				return PeerReviewOutcome.Discarded;
+				return (PeerReviewOutcome.Discarded, null);
 
 			LegalIdentity ReviewedIdentity;
 			LegalIdentity ReviewerIdentity;
@@ -644,14 +750,24 @@ namespace NeuroAccessMaui.Services.Contracts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				return PeerReviewOutcome.Discarded;
+				return (PeerReviewOutcome.Unusable, null);
 			}
+
+			string? ReviewerName = await GetKnownPersonNameAsync(ReviewerIdentity.GetJid(), ReviewerIdentity, ReviewerIdentity.Id);
 
 			// A review read back from the phone is checked again, so only a review the reviewer signed is ever added.
 			if (Reviewed is null && !IsPeerReviewSignatureValid(ReviewedIdentity, ReviewerIdentity, Signature))
-				return PeerReviewOutcome.Discarded;
+			{
+				ServiceRef.LogService.LogWarning("A kept peer review no longer checks out, and was dropped.");
+				return (PeerReviewOutcome.Unusable, ReviewerName);
+			}
 
-			string? ReviewerName = await GetKnownPersonNameAsync(ReviewerIdentity.GetJid(), ReviewerIdentity, ReviewerIdentity.Id);
+			// Checked right before asking, so the question never covers a sheet or a PIN prompt, and never asks while offline.
+			if (!ServiceRef.XmppService.IsOnline || !await IsQuietAsync(RequireMainPage))
+				return (PeerReviewOutcome.NotShown, ReviewerName);
+
+			this.offeredPeerReviews[PendingPeerReviews.Key(Review)] = DateTime.UtcNow;
+
 			string Question = ReviewerName is null
 				? ServiceRef.Localizer[nameof(AppResources.PeerReviewAddPromptUnnamed)]
 				: ServiceRef.Localizer[nameof(AppResources.PeerReviewAddPrompt), ReviewerName];
@@ -663,19 +779,51 @@ namespace NeuroAccessMaui.Services.Contracts
 				ServiceRef.Localizer[nameof(AppResources.Later)]);
 
 			if (!Add)
-				return PeerReviewOutcome.Later;
+				return (PeerReviewOutcome.Later, ReviewerName);
+
+			// Nothing is signed when the review can't be sent.
+			if (!ServiceRef.XmppService.IsOnline)
+				return (PeerReviewOutcome.Offline, ReviewerName);
 
 			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.SignApplication, true))
-				return PeerReviewOutcome.NotConfirmed;
+				return (PeerReviewOutcome.NotConfirmed, ReviewerName);
 
-			(bool Succeeded, LegalIdentity? _) = await ServiceRef.NetworkService.TryRequest(async () =>
+			try
 			{
-				LegalIdentity Updated = await ServiceRef.XmppService.AddPeerReviewIdAttachment(ReviewedIdentity, ReviewerIdentity, Signature);
-				await ServiceRef.TagProfile.IncrementNrPeerReviews();
-				return Updated;
-			});
+				await ServiceRef.NetworkService.TryRequest(async () =>
+				{
+					LegalIdentity Updated = await ServiceRef.XmppService.AddPeerReviewIdAttachment(ReviewedIdentity, ReviewerIdentity, Signature);
+					await ServiceRef.TagProfile.IncrementNrPeerReviews();
+					return Updated;
+				}, true, false);
 
-			return Succeeded ? PeerReviewOutcome.Added : PeerReviewOutcome.Failed;
+				return (PeerReviewOutcome.Added, ReviewerName);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+
+				bool Refusal = IsServerRefusal(Ex, out string? ErrorText);
+				return (PendingPeerReviews.OutcomeOfError(Refusal, ErrorText), ReviewerName);
+			}
+		}
+
+		/// <summary>
+		/// Checks if an error is the server refusing the review: Forbidden, Bad request, Item not found or Not allowed. These
+		/// are final. Every other error, such as a lost connection, a timeout, a failed upload or a server error that can
+		/// pass, is not.
+		/// </summary>
+		/// <param name="Error">The error.</param>
+		/// <param name="ErrorText">The text of the error, which tells a review the server already has apart.</param>
+		/// <returns>If the server refused the review.</returns>
+		private static bool IsServerRefusal(Exception Error, out string? ErrorText)
+		{
+			Exception Inner = Error;
+			while (Inner is AggregateException Aggregate && Aggregate.InnerException is not null)
+				Inner = Aggregate.InnerException;
+
+			ErrorText = Inner.Message;
+			return Inner is ForbiddenException or BadRequestException or ItemNotFoundException or NotAllowedException;
 		}
 
 		/// <summary>
@@ -703,26 +851,35 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
-		/// Reads the kept peer reviews, changes them, and saves them again if they changed.
+		/// Reads the kept peer reviews, changes them, and saves them again if they changed. Only the read, change and save
+		/// hold <see cref="peerReviewStoreLock"/>, never an offer, so an arriving review is saved at once.
 		/// </summary>
 		/// <param name="Change">The change.</param>
 		/// <returns>The kept reviews afterwards.</returns>
 		private static async Task<IReadOnlyList<PendingPeerReview>> UpdatePendingPeerReviewsAsync(
 			Func<IReadOnlyList<PendingPeerReview>, IReadOnlyList<PendingPeerReview>> Change)
 		{
-			string? Json = await ServiceRef.SettingsService.RestoreStringState(pendingPeerReviewsKey);
-			IReadOnlyList<PendingPeerReview> Pending = PendingPeerReviews.Deserialize(Json);
-			IReadOnlyList<PendingPeerReview> Updated = Change(Pending);
+			await peerReviewStoreLock.WaitAsync();
+			try
+			{
+				string? Json = await ServiceRef.SettingsService.RestoreStringState(pendingPeerReviewsKey);
+				IReadOnlyList<PendingPeerReview> Pending = PendingPeerReviews.Deserialize(Json);
+				IReadOnlyList<PendingPeerReview> Updated = Change(Pending);
 
-			if (Updated.SequenceEqual(Pending) && (Updated.Count > 0 || string.IsNullOrEmpty(Json)))
+				if (Updated.SequenceEqual(Pending) && (Updated.Count > 0 || string.IsNullOrEmpty(Json)))
+					return Updated;
+
+				if (Updated.Count == 0)
+					await ServiceRef.SettingsService.RemoveState(pendingPeerReviewsKey);
+				else
+					await ServiceRef.SettingsService.SaveState(pendingPeerReviewsKey, PendingPeerReviews.Serialize(Updated));
+
 				return Updated;
-
-			if (Updated.Count == 0)
-				await ServiceRef.SettingsService.RemoveState(pendingPeerReviewsKey);
-			else
-				await ServiceRef.SettingsService.SaveState(pendingPeerReviewsKey, PendingPeerReviews.Serialize(Updated));
-
-			return Updated;
+			}
+			finally
+			{
+				peerReviewStoreLock.Release();
+			}
 		}
 
 		#endregion
@@ -821,7 +978,7 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				// Kept peer reviews were made for the application they reviewed, so they go when it does.
 				this.lastApplicationId = ApplicationId;
-				RunInBackground(() => this.DropPeerReviewsOfOtherApplicationsAsync(ApplicationId));
+				RunInBackground(DropPeerReviewsOfOtherApplicationsAsync);
 			}
 
 			string? LegalId = ServiceRef.TagProfile.LegalIdentity?.Id;

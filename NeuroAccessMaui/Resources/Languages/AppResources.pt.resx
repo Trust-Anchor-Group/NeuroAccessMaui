@@ -7581,6 +7581,18 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Alguém revisou seu pedido de identificação. Quer adicionar a revisão ao pedido?</value>
   </data>
   <data name="PeerReviewKept" xml:space="preserve">
-    <value>A revisão fica guardada neste telefone para que você possa adicioná-la depois. O aplicativo pergunta de novo da próxima vez que você o abrir.</value>
+    <value>A revisão fica guardada neste telefone para que você possa adicioná-la depois pelo seu pedido de identificação. O aplicativo também pergunta de novo da próxima vez que for iniciado.</value>
+  </data>
+  <data name="PeerReviewCantBeAdded" xml:space="preserve">
+    <value>A revisão de {0} não pode ser adicionada ao seu pedido de identificação. Você pode pedir a alguém que o revise.</value>
+  </data>
+  <data name="PeerReviewCantBeAddedUnnamed" xml:space="preserve">
+    <value>Esta revisão não pode ser adicionada ao seu pedido de identificação. Você pode pedir a alguém que o revise.</value>
+  </data>
+  <data name="PeerReviewOffline" xml:space="preserve">
+    <value>Você precisa estar online para adicionar a revisão. Ela fica guardada neste telefone para que você possa adicioná-la depois.</value>
+  </data>
+  <data name="PeerReviewTitle" xml:space="preserve">
+    <value>Revisão por pares</value>
   </data>
 </root>

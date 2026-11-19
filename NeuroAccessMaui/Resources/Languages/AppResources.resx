@@ -7485,6 +7485,18 @@ Document read. You can move your iPhone.</value>
     <value>Someone has reviewed your ID application. Do you want to add the review to it?</value>
   </data>
   <data name="PeerReviewKept" xml:space="preserve">
-    <value>The review is kept on this phone, so you can add it later. The app asks you again the next time you open it.</value>
+    <value>The review is kept on this phone, so you can add it later from your ID application. The app also asks you again the next time it starts.</value>
+  </data>
+  <data name="PeerReviewCantBeAdded" xml:space="preserve">
+    <value>The review from {0} can't be added to your ID application. You can ask someone to review it.</value>
+  </data>
+  <data name="PeerReviewCantBeAddedUnnamed" xml:space="preserve">
+    <value>This review can't be added to your ID application. You can ask someone to review it.</value>
+  </data>
+  <data name="PeerReviewOffline" xml:space="preserve">
+    <value>You need to be online to add the review. It is kept on this phone, so you can add it later.</value>
+  </data>
+  <data name="PeerReviewTitle" xml:space="preserve">
+    <value>Peer review</value>
   </data>
 </root>

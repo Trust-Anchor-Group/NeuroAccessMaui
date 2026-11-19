@@ -7581,6 +7581,18 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Någon har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
   </data>
   <data name="PeerReviewKept" xml:space="preserve">
-    <value>Attesten sparas på telefonen, så att du kan lägga till den senare. Appen frågar dig igen nästa gång du öppnar den.</value>
+    <value>Attesten sparas på telefonen, så att du kan lägga till den senare från din ID-ansökan. Appen frågar dig också igen nästa gång den startar.</value>
+  </data>
+  <data name="PeerReviewCantBeAdded" xml:space="preserve">
+    <value>Attesten från {0} kan inte läggas till i din ID-ansökan. Du kan be någon att granska den.</value>
+  </data>
+  <data name="PeerReviewCantBeAddedUnnamed" xml:space="preserve">
+    <value>Den här attesten kan inte läggas till i din ID-ansökan. Du kan be någon att granska den.</value>
+  </data>
+  <data name="PeerReviewOffline" xml:space="preserve">
+    <value>Du måste vara uppkopplad för att lägga till attesten. Den sparas på telefonen, så att du kan lägga till den senare.</value>
+  </data>
+  <data name="PeerReviewTitle" xml:space="preserve">
+    <value>Attest</value>
   </data>
 </root>

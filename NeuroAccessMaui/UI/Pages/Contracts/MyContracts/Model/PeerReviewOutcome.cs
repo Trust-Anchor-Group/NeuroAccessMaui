@@ -11,6 +11,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 		Added,
 
 		/// <summary>
+		/// The server already has the review: an earlier request added it, though its answer was lost, such as after a
+		/// timeout. Nothing more is needed.
+		/// </summary>
+		AlreadyAdded,
+
+		/// <summary>
 		/// The user chose to add it later.
 		/// </summary>
 		Later,
@@ -21,13 +27,34 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 		NotConfirmed,
 
 		/// <summary>
-		/// The user confirmed, but the review couldn't be added, such as when the phone was offline.
+		/// The user confirmed, but adding it failed for a reason that can pass, such as a lost connection, a timeout or a
+		/// server error, so it can be tried again.
 		/// </summary>
 		Failed,
 
 		/// <summary>
-		/// The review can't be used any more: the application it was for is no longer the user's application, or the saved
-		/// review can't be read.
+		/// The user chose to add it while the app was offline, so nothing was signed.
+		/// </summary>
+		Offline,
+
+		/// <summary>
+		/// The user wasn't asked, because the app was offline or something else was on screen.
+		/// </summary>
+		NotShown,
+
+		/// <summary>
+		/// The server refused the review, such as when the reviewer may not review the application. Trying again would be
+		/// refused too.
+		/// </summary>
+		Refused,
+
+		/// <summary>
+		/// The saved review can't be read, or its signature no longer checks out.
+		/// </summary>
+		Unusable,
+
+		/// <summary>
+		/// The review is for an application that is no longer the user's application.
 		/// </summary>
 		Discarded
 	}
