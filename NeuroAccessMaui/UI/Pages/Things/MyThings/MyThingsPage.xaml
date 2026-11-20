@@ -1,71 +1,161 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Things.MyThings.MyThingsPage"
-							 x:DataType="viewmodel:MyThingsViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.MyThings"
-							 xmlns:contacts="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.MyContacts">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+					  x:Class="NeuroAccessMaui.UI.Pages.Things.MyThings.MyThingsPage"
+					  x:DataType="viewmodel:MyThingsViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.MyThings"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:qr="clr-namespace:NeuroAccessMaui.UI.Pages.Main.QR"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenThingsList}">
 
-		<controls:Background/>
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<ScrollView>
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="16,8,16,16">
-				<Grid ColumnDefinitions="*, *">
-					<controls:SvgButton HorizontalOptions="Start"
-										Command="{Binding GoBackCommand}"
-										Style="{DynamicResource IconButton}"
-										SvgSource="close.svg"/>
+		<!-- Back, what smart things are, and adding a thing by scanning its code -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonThingsListBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{Binding Title}">
+			<kit:PageHeader.TrailingContent>
+				<HorizontalStackLayout Spacing="8">
+					<kit:HeaderButton Command="{Binding ExplainCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonThingsListExplain}"
+									  Icon="{x:Static kit:KitIcons.Help}"
+									  SemanticProperties.Description="{l:Localize ThingsWhatAreThey}" />
+					<kit:HeaderButton IsVisible="{Binding IsPicking, Converter={StaticResource InvertedBoolConverter}}"
+									  Command="{Binding AddThingCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonThingsListAdd}"
+									  Icon="{x:Static kit:KitIcons.Add}"
+									  IsPrimary="True"
+									  SemanticProperties.Description="{l:Localize ThingsAddThing}" />
+				</HorizontalStackLayout>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
-					<Label Text="{l:Localize Things}" Style="{DynamicResource PageTitleLabel}" Grid.Column="1" HorizontalOptions="End"/>
-				</Grid>
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-				<Border Style="{DynamicResource BorderSet}" Margin="0,8,0,8">
-					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<Label Text="{l:Localize ThingsDescription}" HorizontalOptions="Center" VerticalOptions="Start"/>
-						<Label Style="{DynamicResource AlertLabel}" HorizontalOptions="Center" HorizontalTextAlignment="Center" VerticalOptions="Start" IsVisible="{Binding Path=ShowThingsMissing}" Text="{l:Localize NoThingsFound}" />
+				<!-- Smart things is a preview, as on Home -->
+				<kit:StatusChip Margin="4,0"
+								AutomationId="{x:Static automation:AutomationIds.LabelThingsListPreview}"
+								Text="{l:Localize HomePreview}"
+								Tint="Blue" />
 
-						<CollectionView x:Name="Things" VerticalOptions="Start"
-                                         ItemSizingStrategy="MeasureAllItems" SelectionMode="Single"
-                                         ItemsSource="{Binding Path=Things}"
-                                         SelectedItem="{Binding Path=SelectedThing, Mode=TwoWay}">
-							<CollectionView.ItemsLayout>
-								<GridItemsLayout Orientation="Vertical" VerticalItemSpacing="0" />
-							</CollectionView.ItemsLayout>
+				<ActivityIndicator HorizontalOptions="Center"
+								   IsVisible="{Binding IsLoading}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlThingsListLoading}"
+								   Color="{DynamicResource ButtonAccessPrimarybgWL}"
+								   IsRunning="{Binding IsLoading}"
+								   SemanticProperties.Description="{l:Localize HomeLoading}" />
 
-							<CollectionView.ItemTemplate>
-								<DataTemplate x:DataType="contacts:ContactInfoModel">
-									<Grid ColumnDefinitions="*,30" RowDefinitions="auto" ColumnSpacing="2">
-
-										<Label Grid.Column="0" Grid.Row="0" Margin="{DynamicResource SmallTopBottomMargins}" 
-									   HorizontalOptions="Start" VerticalTextAlignment="Center" LineBreakMode="CharacterWrap"
-									   TextType="Text" Text="{Binding Path=FriendlyName}" Style="{DynamicResource ClickableValueLabel}"/>
-
-										<Border Grid.Row="0" Grid.Column="0" StrokeShape="RoundRectangle 12" Margin="2" Padding="8,3,8,3" IsVisible="{Binding HasEvents}"
-												HorizontalOptions="End" VerticalOptions="Center" Style="{DynamicResource RedButtonActiveBorder}">
-											<Label FontSize="Caption" TextColor="{DynamicResource SurfaceBackgroundWL}" Text="{Binding NrEvents}" Padding="1"/>
-										</Border>
-
-										<Ellipse Grid.Column="1" Grid.Row="0" WidthRequest="25" HeightRequest="25"
-												 Fill="{Binding ConnectionColor}" Stroke="Black" StrokeThickness="2"
-												 HorizontalOptions="Center" VerticalOptions="Center">
-											<Ellipse.GestureRecognizers>
-												<TapGestureRecognizer Command="{Binding ToggleSubscriptionCommand}" />
-											</Ellipse.GestureRecognizers>
-										</Ellipse>
-									</Grid>
-								</DataTemplate>
-							</CollectionView.ItemTemplate>
-						</CollectionView>
+				<!-- Someone asks to use one of the user's things. Hidden while nothing waits. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding HasRequests}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsListNeedsyou}">
+					<kit:SectionHeader Count="{Binding RequestCount}"
+									   Title="{l:Localize ContractGroupNeedsAction}" />
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}"
+										 controls:ListCard.IsEnabled="True">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:ThingRequestItem">
+								<kit:ListRow Command="{Binding OpenRequestCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyThingsViewModel}}, x:DataType=viewmodel:MyThingsViewModel}"
+											 CommandParameter="{Binding .}"
+											 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsListRequest}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{Binding Subtitle}"
+											 SubtitleMaxLines="3"
+											 Title="{Binding Title}"
+											 TrailingText="{Binding TimeText}">
+									<kit:ListRow.Leading>
+										<kit:Avatar ColorKey="{Binding ColorKey}"
+													Icon="{Binding Icon}"
+													Name="{Binding RequesterName}"
+													Size="Small" />
+									</kit:ListRow.Leading>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
-				</Border>
+				</VerticalStackLayout>
+
+				<!-- The user's own things. Hidden while there are none. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding HasOwnThings}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsListYours}">
+					<kit:SectionHeader Title="{l:Localize ThingsYours}" />
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding OwnThings}"
+										 controls:ListCard.IsEnabled="True">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:ThingItem">
+								<kit:ListRow Command="{Binding OpenThingCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyThingsViewModel}}, x:DataType=viewmodel:MyThingsViewModel}"
+											 CommandParameter="{Binding .}"
+											 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsListThing}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Title="{Binding Name}"
+											 TrailingDescription="{Binding StatusText}">
+									<kit:ListRow.Leading>
+										<qr:QrCodeSymbolView Kind="Thing"
+															 SymbolSize="40" />
+									</kit:ListRow.Leading>
+									<kit:ListRow.TrailingContent>
+										<kit:StatusChip AutomationProperties.IsInAccessibleTree="False"
+														Text="{Binding StatusText}"
+														Tint="{Binding StatusTint}" />
+									</kit:ListRow.TrailingContent>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- Things others share with the user. Hidden while there are none. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding HasSharedThings}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsListShared}">
+					<kit:SectionHeader Title="{l:Localize ThingsSharedWithYou}" />
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding SharedThings}"
+										 controls:ListCard.IsEnabled="True">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:ThingItem">
+								<kit:ListRow Command="{Binding OpenThingCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyThingsViewModel}}, x:DataType=viewmodel:MyThingsViewModel}"
+											 CommandParameter="{Binding .}"
+											 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsListThing}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Title="{Binding Name}"
+											 TrailingDescription="{Binding StatusText}">
+									<kit:ListRow.Leading>
+										<qr:QrCodeSymbolView Kind="Thing"
+															 SymbolSize="40" />
+									</kit:ListRow.Leading>
+									<kit:ListRow.TrailingContent>
+										<kit:StatusChip AutomationProperties.IsInAccessibleTree="False"
+														Text="{Binding StatusText}"
+														Tint="{Binding StatusTint}" />
+									</kit:ListRow.TrailingContent>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- Nothing at all yet: says so once, and offers to add a thing, except when the user picks a thing to share -->
+				<kit:EmptyState IsVisible="{Binding IsEmpty}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonThingsListEmptyadd}"
+								ActionCommand="{Binding AddThingCommand}"
+								ActionText="{Binding EmptyActionText}"
+								AutomationId="{x:Static automation:AutomationIds.ControlThingsListEmpty}"
+								Body="{Binding EmptyBody}"
+								Icon="{x:Static kit:KitIcons.Thing}"
+								Title="{l:Localize ThingsEmptyTitle}" />
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

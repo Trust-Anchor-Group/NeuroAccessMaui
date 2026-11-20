@@ -1,132 +1,284 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Things.ViewThing.ViewThingPage"
-							 x:DataType="viewmodel:ViewThingViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ViewThing"
-							 xmlns:things="clr-namespace:NeuroAccessMaui.UI.Pages.Things"
-							 xmlns:model2="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+					  x:Class="NeuroAccessMaui.UI.Pages.Things.ViewThing.ViewThingPage"
+					  x:DataType="viewmodel:ViewThingViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ViewThing"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:qr="clr-namespace:NeuroAccessMaui.UI.Pages.Main.QR"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenThingsThing}">
 
-		<controls:Background/>
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<ScrollView>
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource MediumSpacing}">
-				<controls:ImageButton HorizontalOptions="Start" Command="{Binding GoBackCommand}"
-											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
+		<!-- Back, and the thing's menu -->
+		<Grid Grid.Row="0"
+			  ColumnDefinitions="Auto,*,Auto"
+			  Padding="16,12,16,8">
+			<kit:HeaderButton Grid.Column="0"
+							  Command="{Binding GoBackCommand}"
+							  AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingBack}"
+							  Icon="{x:Static kit:KitIcons.Back}"
+							  SemanticProperties.Description="{l:Localize Back}" />
+			<kit:HeaderButton Grid.Column="2"
+							  Command="{Binding MoreCommand}"
+							  AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingMore}"
+							  Icon="{x:Static kit:KitIcons.More}"
+							  SemanticProperties.Description="{l:Localize More}" />
+		</Grid>
 
-				<Label Text="{l:Localize Thing}" Style="{DynamicResource PageTitleLabel}"/>
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<Label Text="{Binding FriendlyName}" HorizontalTextAlignment="Center" Style="{DynamicResource BoldItemTitleLabel}" MaxLines="3" LineBreakMode="TailTruncation"/>
-						<Image x:Name="QrCode" Source="{Binding QrCode}" IsVisible="{Binding HasQrCode}" WidthRequest="{Binding QrCodeWidth}"
-							 HeightRequest="{Binding QrCodeHeight}" HorizontalOptions="Center">
-							<Image.GestureRecognizers>
-								<TapGestureRecognizer Command="{Binding CopyQrCommand}" />
-							</Image.GestureRecognizers>
-						</Image>
+				<!-- The thing: its symbol, name and place, whether it is online, and whose it is -->
+				<Grid ColumnDefinitions="Auto,*"
+					  Padding="4,0"
+					  ColumnSpacing="16">
+					<qr:QrCodeSymbolView Grid.Column="0"
+										 VerticalOptions="Start"
+										 Kind="Thing"
+										 SymbolSize="56" />
+					<VerticalStackLayout Grid.Column="1"
+										 VerticalOptions="Center"
+										 Spacing="8">
+						<Label AutomationId="{x:Static automation:AutomationIds.LabelThingsThingName}"
+							   FontFamily="SpaceGroteskBold"
+							   FontSize="{StaticResource FontSize4xl}"
+							   LineBreakMode="WordWrap"
+							   SemanticProperties.HeadingLevel="Level1"
+							   Text="{Binding FriendlyName}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<Label IsVisible="{Binding HasPlaceLine}"
+							   Style="{StaticResource KitQuietLabel}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelThingsThingPlace}"
+							   Text="{Binding PlaceLine}" />
+						<FlexLayout AlignItems="Center"
+									Wrap="Wrap">
+							<kit:StatusChip Margin="0,0,8,4"
+											AutomationId="{x:Static automation:AutomationIds.LabelThingsThingStatus}"
+											Text="{Binding StatusText}"
+											Tint="{Binding StatusTint}" />
+							<kit:StatusChip Margin="0,0,8,4"
+											AutomationId="{x:Static automation:AutomationIds.LabelThingsThingOwner}"
+											Text="{Binding OwnerText}"
+											Tint="Grey" />
+						</FlexLayout>
 					</VerticalStackLayout>
-				</Border>
+				</Grid>
 
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<!-- TAGS 
-						<Label Text="{l:Localize InformationAboutThing}" Margin="{DynamicResource SmallTopMargins}" VerticalOptions="Start"/> -->
-						<Label Text="{l:Localize InformationAboutThingText}" Style="{DynamicResource BoldItemTitleLabel}" LineBreakMode="WordWrap" HorizontalTextAlignment="Start"/>
-						<Border Style="{DynamicResource BorderSubSet}" Margin="0" Padding="0">
-							<VerticalStackLayout x:Name="TagLayout" BindableLayout.ItemsSource="{Binding Path=Tags}" VerticalOptions="Start" Margin="{DynamicResource SmallMargins}">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="things:HumanReadableTag">
-										<Grid ColumnDefinitions="120, *">
-											<Label Grid.Column="0"
-													Text="{Binding Path=LocalizedName}"
-													Style="{DynamicResource KeyLabel}"
-													LineBreakMode="WordWrap"/>
-											<Label Grid.Column="1"
-													Style="{DynamicResource ClickableValueLabel}"
-													LineBreakMode="TailTruncation"
-													Text="{Binding Path=LocalizedValue}">
-												<Label.GestureRecognizers>
-													<TapGestureRecognizer Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewThingViewModel}}, x:DataType=viewmodel:ViewThingViewModel}"
-													  CommandParameter="{Binding}" />
-												</Label.GestureRecognizers>
-											</Label>
-										</Grid>
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</VerticalStackLayout>
-						</Border>
+				<!-- What the user can do with it. Tiles the thing can't use are hidden, and the others share the row. -->
+				<FlexLayout x:Name="Tiles"
+							Margin="-4,0"
+							Wrap="NoWrap">
+					<kit:ActionTile Margin="4,0,4,8"
+									IsVisible="{Binding IsSensor}"
+									Command="{Binding ReadSensorCommand}"
+									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingReadings}"
+									FlexLayout.Basis="0"
+									FlexLayout.Grow="1"
+									Icon="{x:Static kit:KitIcons.Readings}"
+									Text="{l:Localize ThingReadings}" />
+					<kit:ActionTile Margin="4,0,4,8"
+									IsVisible="{Binding IsActuator}"
+									Command="{Binding ControlActuatorCommand}"
+									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingControls}"
+									FlexLayout.Basis="0"
+									FlexLayout.Grow="1"
+									Icon="{x:Static kit:KitIcons.Controls}"
+									Text="{l:Localize ThingControls}" />
+					<kit:ActionTile Margin="4,0,4,8"
+									IsVisible="{Binding ShowsChat}"
+									Command="{Binding ChatCommand}"
+									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingChat}"
+									FlexLayout.Basis="0"
+									FlexLayout.Grow="1"
+									Icon="{x:Static kit:KitIcons.Chats}"
+									Text="{l:Localize Chat}" />
+					<kit:ActionTile Margin="4,0,4,8"
+									Command="{Binding ShareCommand}"
+									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingShare}"
+									FlexLayout.Basis="0"
+									FlexLayout.Grow="1"
+									Icon="{x:Static kit:KitIcons.Share}"
+									Text="{l:Localize Share}" />
+				</FlexLayout>
 
-						<!-- NOTIFICATIONS -->
-						<Label Text="{l:Localize Notifications}" Margin="{DynamicResource SmallTopMargins}"
-					   VerticalOptions="Start" IsVisible="{Binding HasNotifications}"/>
-						<Label Text="{l:Localize NotificationsText}" Style="{DynamicResource InfoLabel}" VerticalOptions="Start"
-					   IsVisible="{Binding HasNotifications}"/>
-						<VerticalStackLayout x:Name="Notifications" BindableLayout.ItemsSource="{Binding Path=Notifications}" VerticalOptions="Start" Margin="{DynamicResource SmallMargins}">
+				<!-- The latest values, read once when the page opens. Hidden until the thing has answered. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasReadings}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsThingReadings}">
+					<kit:SectionHeader ActionAutomationId="{x:Static automation:AutomationIds.ButtonThingsThingAllreadings}"
+									   ActionCommand="{Binding ReadSensorCommand}"
+									   ActionText="{l:Localize ThingSeeAllReadings}"
+									   Title="{l:Localize ThingReadings}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Readings}">
 							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="model2:EventModel">
-									<Grid ColumnDefinitions="auto,*,auto" RowDefinitions="auto,auto" Padding="5,5,5,5">
-										<Label Grid.Column="0" Grid.Row="0" LineBreakMode="NoWrap" Padding="5,2,5,0"
-												 Text="{Binding Path=Received, Converter={converters:DateToString}}"
-												 HorizontalOptions="Center" VerticalOptions="Center"/>
-										<Label Grid.Column="0" Grid.Row="1" LineBreakMode="NoWrap" Padding="5,0,5,2"
-												 Text="{Binding Path=Received, Converter={converters:TimeToString}}"
-												 HorizontalOptions="Center" VerticalOptions="Center"/>
-										<Label Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" LineBreakMode="CharacterWrap" TextType="Text"
-												 HorizontalTextAlignment="Start" VerticalTextAlignment="Center" Padding="5,2,5,2"
-												 Text="{Binding Path=Description}" Style="{DynamicResource ClickableValueLabel}"/>
-										<Path Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" HorizontalOptions="Center" VerticalOptions="Center"
-												Data="{Binding Icon}" HeightRequest="16" WidthRequest="16" Aspect="Uniform"
-												Fill="{DynamicResource ContentPrimaryWL}"/>
-										<Label Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" LineBreakMode="NoWrap" Padding="5,2,5,0"
-												 Text="•" FontSize="{StaticResource FontSizeDisplayXl}" HorizontalOptions="End" VerticalOptions="Center"
-												 Style="{DynamicResource AlertLabel}"/>
-										<Grid.GestureRecognizers>
-											<TapGestureRecognizer Command="{Binding ClickedCommand}" CommandParameter="{Binding .}"/>
-										</Grid.GestureRecognizers>
-									</Grid>
+								<DataTemplate x:DataType="viewmodel:ThingReadingItem">
+									<kit:DetailRow AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsThingReading}}}"
+												   ShowsDivider="{Binding ShowsDivider}"
+												   Title="{Binding Name}"
+												   Value="{Binding Value}">
+										<kit:DetailRow.TrailingContent>
+											<kit:StatusChip IsVisible="{Binding HasQuality}"
+															Text="{Binding QualityText}"
+															Tint="{Binding QualityTint}" />
+										</kit:DetailRow.TrailingContent>
+									</kit:DetailRow>
 								</DataTemplate>
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
-						<!-- BUTTONS -->
-						<controls:TextButton LabelData="{l:Localize ReadSensor}" Command="{Binding Path=ReadSensorCommand}"
-												IsEnabled="{Binding Path=IsConnected}" IsVisible="{Binding IsSensor}"
-												Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-						<controls:TextButton LabelData="{l:Localize ControlActuator}" Command="{Binding Path=ControlActuatorCommand}"
-												IsEnabled="{Binding Path=IsConnected}" IsVisible="{Binding IsActuator}"
-												Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-						<Grid ColumnDefinitions="*" RowDefinitions="auto" Padding="0" Margin="0" ColumnSpacing="0" RowSpacing="0">
-							<controls:TextButton LabelData="{l:Localize Chat}" Command="{Binding Path=ChatCommand}" IsEnabled="{Binding Path=IsConnected}"
-													IsVisible="{Binding IsNodeInConcentrator, Converter={StaticResource InvertedBoolConverter}}"
-													Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-							<Border Grid.Row="0" Grid.Column="0" StrokeShape="RoundRectangle 12" Padding="8,3,8,3" IsVisible="{Binding HasPendingChatMessages}"
-									HorizontalOptions="End" VerticalOptions="Center" Margin="{DynamicResource SmallLeftRightMargins}"
-									Style="{DynamicResource RedButtonActiveBorder}">
-								<Label FontSize="Caption" TextColor="{DynamicResource SurfaceBackgroundWL}" Text="{Binding NrPendingChatMessages}" Padding="1"/>
-							</Border>
-						</Grid>
-						<controls:TextButton LabelData="{l:Localize ConnectToDevice}" Command="{Binding Path=AddToListCommand}"
-													IsVisible="{Binding InContacts, Converter={StaticResource InvertedBoolConverter}}"
-													Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-						<controls:TextButton LabelData="{l:Localize DisconnectFromDevice}" Command="{Binding Path=RemoveFromListCommand}"
-													IsVisible="{Binding InContactsAndNotOwner}" Margin="{DynamicResource SmallBottomMargins}"
-													Style="{DynamicResource FilledTextButton}"/>
-						<controls:TextButton LabelData="{l:Localize DeleteRules}" Command="{Binding Path=DeleteRulesCommand}"
-													IsEnabled="{Binding Path=IsConnected}" IsVisible="{Binding IsOwner}"
-													Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-						<controls:TextButton LabelData="{l:Localize DisownThing}" Command="{Binding Path=DisownThingCommand}"
-													IsEnabled="{Binding Path=IsConnected}" IsVisible="{Binding IsOwner}"
-													Margin="{DynamicResource SmallBottomMargins}" Style="{DynamicResource FilledTextButton}"/>
-					</VerticalStackLayout>
-				</Border>
+					</Border>
+					<Label Margin="4,0"
+						   AutomationId="{x:Static automation:AutomationIds.LabelThingsThingUpdated}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeCaption}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding UpdatedText}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+				</VerticalStackLayout>
+
+				<!-- Where it is, from its own tags, on OpenStreetMap when they give a position. Hidden when they say nothing. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasPlace}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsThingPlace}">
+					<kit:SectionHeader Title="{l:Localize ThingPlace}" />
+					<Border Padding="0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout>
+							<Grid HeightRequest="120"
+								  IsVisible="{Binding HasMap}">
+								<controls:GeoMapPreview Position="{Binding MapPosition}" />
+								<Label VerticalOptions="End"
+									   HorizontalOptions="End"
+									   Margin="8,4"
+									   Padding="4,0"
+									   BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSize2xs}"
+									   Text="{l:Localize ThingMapAttribution}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</Grid>
+							<VerticalStackLayout Padding="16,12"
+												 Spacing="4"
+												 IsVisible="{Binding HasPlaceText}">
+								<Label IsVisible="{Binding HasAddressLine}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeMd}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding AddressLine}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+								<Label IsVisible="{Binding HasAreaLine}"
+									   Style="{StaticResource KitQuietLabel}"
+									   Text="{Binding AreaLine}" />
+							</VerticalStackLayout>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- What the thing says about itself. A tap opens a link, or copies the value. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasDetails}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsThingDetails}">
+					<kit:SectionHeader Title="{l:Localize Details}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Details}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:ThingDetailItem">
+									<controls:TemplatedButton Command="{Binding OpenDetailCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewThingViewModel}}, x:DataType=viewmodel:ViewThingViewModel}"
+															  CommandParameter="{Binding .}"
+															  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsThingDetail}}}"
+															  SemanticProperties.Description="{Binding Title}"
+															  SemanticProperties.Hint="{Binding Value}">
+										<kit:DetailRow InputTransparent="True"
+													   ShowsDivider="{Binding ShowsDivider}"
+													   Title="{Binding Title}"
+													   Value="{Binding Value}" />
+									</controls:TemplatedButton>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- For the user's own things: the answers given on this phone, and resetting access -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding IsOwner}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsThingAccess}">
+					<kit:SectionHeader Title="{l:Localize ThingAccessHeading}" />
+					<Border Padding="16,12"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout Spacing="8">
+							<Label Style="{StaticResource KitQuietLabel}"
+								   Text="{Binding AccessIntro}" />
+							<Label IsVisible="{Binding HasDecisions}"
+								   Style="{StaticResource KitQuietLabel}"
+								   Text="{l:Localize ThingAccessDecisionsHere}" />
+							<VerticalStackLayout IsVisible="{Binding HasDecisions}"
+												 BindableLayout.ItemsSource="{Binding Decisions}">
+								<BindableLayout.ItemTemplate>
+									<DataTemplate x:DataType="viewmodel:ThingDecisionItem">
+										<VerticalStackLayout AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsThingDecision}}}">
+											<BoxView Margin="0"
+													 IsVisible="{Binding ShowsDivider}"
+													 Style="{StaticResource ListCardRowDivider}" />
+											<Grid ColumnDefinitions="Auto,*,Auto"
+												  Padding="0,8"
+												  ColumnSpacing="12"
+												  MinimumHeightRequest="48">
+												<kit:Avatar Grid.Column="0"
+															VerticalOptions="Center"
+															ColorKey="{Binding ColorKey}"
+															Icon="{Binding Icon}"
+															Name="{Binding Name}"
+															Size="Small" />
+												<VerticalStackLayout Grid.Column="1"
+																	 VerticalOptions="Center"
+																	 Spacing="2">
+													<Label FontFamily="HaasGroteskMedium"
+														   FontSize="{StaticResource FontSizeMd}"
+														   LineBreakMode="WordWrap"
+														   Text="{Binding Title}"
+														   TextColor="{DynamicResource ContentPrimaryWL}" />
+													<Label FontFamily="HaasGroteskRegular"
+														   FontSize="{StaticResource FontSizeCaption}"
+														   LineBreakMode="WordWrap"
+														   Text="{Binding Subtitle}"
+														   TextColor="{DynamicResource ContentSecondaryWL}" />
+												</VerticalStackLayout>
+												<kit:StatusChip Grid.Column="2"
+																Text="{Binding AnswerText}"
+																Tint="{Binding AnswerTint}" />
+											</Grid>
+										</VerticalStackLayout>
+									</DataTemplate>
+								</BindableLayout.ItemTemplate>
+							</VerticalStackLayout>
+							<controls:TemplatedButton HorizontalOptions="Start"
+													  MinimumHeightRequest="48"
+													  MinimumWidthRequest="48"
+													  Command="{Binding ResetAccessCommand}"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingResetaccess}"
+													  SemanticProperties.Description="{l:Localize ThingAccessReset}">
+								<Label VerticalOptions="Center"
+									   Padding="4,0"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeMd}"
+									   InputTransparent="True"
+									   Text="{l:Localize ThingAccessReset}"
+									   TextColor="{DynamicResource TnPDangerContentWL}" />
+							</controls:TemplatedButton>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

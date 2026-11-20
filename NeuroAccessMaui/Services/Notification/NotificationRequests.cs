@@ -137,8 +137,8 @@ namespace NeuroAccessMaui.Services.Notification
 		/// <summary>
 		/// Gets if a request stays under Needs you until it is answered, rather than leaving when it is opened. That needs
 		/// every way of answering it to mark it answered: the request pages do it for petitions, the contact requests remove
-		/// their notifications when answered, signing a contract marks its invitations answered, and declining it removes
-		/// them. Access requests for things still leave when they are opened, until their own pages mark them answered.
+		/// their notifications when answered, signing a contract marks its invitations answered, declining it removes them,
+		/// and the page of a question about one of the user's things marks the questions its answer covers.
 		/// </summary>
 		/// <param name="Kind">What the notification asks.</param>
 		/// <returns>If the request waits until it is answered.</returns>
@@ -151,6 +151,7 @@ namespace NeuroAccessMaui.Services.Notification
 				NotificationRequestKind.PeerReview or
 				NotificationRequestKind.ContractAccess or
 				NotificationRequestKind.ContractInvitation or
+				NotificationRequestKind.ThingAccess or
 				NotificationRequestKind.ContactRequest => true,
 				_ => false
 			};

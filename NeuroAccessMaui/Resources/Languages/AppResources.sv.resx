@@ -8201,4 +8201,289 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
     <value>Organisationens företrädare</value>
   </data>
+  <data name="ThingsMyThings" xml:space="preserve">
+    <value>Mina saker</value>
+  </data>
+  <data name="ThingsChooseThing" xml:space="preserve">
+    <value>Välj en sak</value>
+  </data>
+  <data name="ThingsWhatAreThey" xml:space="preserve">
+    <value>Vad är smarta saker?</value>
+  </data>
+  <data name="ThingsExplanation" xml:space="preserve">
+    <value>Smarta saker är sensorer, mätare, lås och andra enheter på internet. Lägg till en genom att skanna koden på den. Sedan kan du läsa av den, styra den och chatta med den.</value>
+  </data>
+  <data name="ThingsAccessExplanation" xml:space="preserve">
+    <value>När någon ber att få använda en av dina saker visas det under Behöver dig. Du bestämmer vad de får se eller ändra, och vilka mer svaret gäller.</value>
+  </data>
+  <data name="ThingsAddThing" xml:space="preserve">
+    <value>Lägg till en sak</value>
+  </data>
+  <data name="ThingsEmptyTitle" xml:space="preserve">
+    <value>Inga saker än</value>
+  </data>
+  <data name="ThingsEmptyBody" xml:space="preserve">
+    <value>Skanna koden på en sak för att lägga till den.</value>
+  </data>
+  <data name="ThingsYours" xml:space="preserve">
+    <value>Dina</value>
+  </data>
+  <data name="ThingsSharedWithYou" xml:space="preserve">
+    <value>Delade med dig</value>
+  </data>
+  <data name="ThingYours" xml:space="preserve">
+    <value>Din</value>
+  </data>
+  <data name="ThingShared" xml:space="preserve">
+    <value>Delad med dig</value>
+  </data>
+  <data name="ThingStatusWaiting" xml:space="preserve">
+    <value>Väntar på ägaren</value>
+  </data>
+  <data name="ThingStatusNotConnected" xml:space="preserve">
+    <value>Inte ansluten</value>
+  </data>
+  <data name="ThingReadings" xml:space="preserve">
+    <value>Mätvärden</value>
+  </data>
+  <data name="ThingControls" xml:space="preserve">
+    <value>Styrning</value>
+  </data>
+  <data name="ThingSeeAllReadings" xml:space="preserve">
+    <value>Visa alla mätvärden</value>
+  </data>
+  <data name="ThingUpdatedAt" xml:space="preserve">
+    <value>Uppdaterad {0}</value>
+  </data>
+  <data name="ThingReadingWarning" xml:space="preserve">
+    <value>Varning</value>
+  </data>
+  <data name="ThingReadingError" xml:space="preserve">
+    <value>Fel</value>
+  </data>
+  <data name="ThingReadingEstimated" xml:space="preserve">
+    <value>Uppskattat</value>
+  </data>
+  <data name="ThingReadingMissing" xml:space="preserve">
+    <value>Saknas</value>
+  </data>
+  <data name="ThingPlace" xml:space="preserve">
+    <value>Plats</value>
+  </data>
+  <data name="ThingMapAttribution" xml:space="preserve">
+    <value>© OpenStreetMap-bidragsgivare</value>
+  </data>
+  <data name="ThingIsOffline" xml:space="preserve">
+    <value>{0} är offline just nu. Försök igen när den är online.</value>
+  </data>
+  <data name="ThingAccessHeading" xml:space="preserve">
+    <value>Åtkomst</value>
+  </data>
+  <data name="ThingAccessIntro" xml:space="preserve">
+    <value>När någon ber att få använda {0} bestämmer du.</value>
+  </data>
+  <data name="ThingAccessDecisionsHere" xml:space="preserve">
+    <value>Svar som getts på den här telefonen</value>
+  </data>
+  <data name="ThingAccessAllowed" xml:space="preserve">
+    <value>Tillåtet</value>
+  </data>
+  <data name="ThingAccessDenied" xml:space="preserve">
+    <value>Nekat</value>
+  </data>
+  <data name="ThingAccessReset" xml:space="preserve">
+    <value>Återställ åtkomst</value>
+  </data>
+  <data name="ThingAccessResetQuestion" xml:space="preserve">
+    <value>Återställa åtkomsten till {0}? Alla svar glöms, så alla måste fråga igen.</value>
+  </data>
+  <data name="ThingAccessResetDetails" xml:space="preserve">
+    <value>Återställ åtkomst till {0}</value>
+  </data>
+  <data name="ThingAccessResetDone" xml:space="preserve">
+    <value>Åtkomsten är återställd. Alla måste fråga igen.</value>
+  </data>
+  <data name="ThingAccessKindConnect" xml:space="preserve">
+    <value>Ansluta</value>
+  </data>
+  <data name="ThingMenuAdd" xml:space="preserve">
+    <value>Lägg till i Mina saker</value>
+  </data>
+  <data name="ThingMenuAddHint" xml:space="preserve">
+    <value>Ber ägaren att låta dig ansluta</value>
+  </data>
+  <data name="ThingMenuRemove" xml:space="preserve">
+    <value>Ta bort från Mina saker</value>
+  </data>
+  <data name="ThingMenuRemoveHint" xml:space="preserve">
+    <value>Du slutar se när den är online</value>
+  </data>
+  <data name="ThingMenuCopyLinkHint" xml:space="preserve">
+    <value>Så att andra kan hitta den</value>
+  </data>
+  <data name="ThingMenuRelease" xml:space="preserve">
+    <value>Släpp den här saken</value>
+  </data>
+  <data name="ThingMenuReleaseHint" xml:space="preserve">
+    <value>Någon annan kan sedan ta över den</value>
+  </data>
+  <data name="ThingReleaseQuestion" xml:space="preserve">
+    <value>Släppa {0}? Den försvinner från Mina saker, och någon annan kan ta över den.</value>
+  </data>
+  <data name="ThingReleaseDetails" xml:space="preserve">
+    <value>Släpp {0}</value>
+  </data>
+  <data name="ThingReleased" xml:space="preserve">
+    <value>{0} har släppts. Någon annan kan nu ta över den.</value>
+  </data>
+  <data name="ThingClaimIntro" xml:space="preserve">
+    <value>Den här koden hör till en sak. Lägg till den så blir den din, och du bestämmer vem som får använda den.</value>
+  </data>
+  <data name="ThingClaimFindable" xml:space="preserve">
+    <value>Andra kan hitta den</value>
+  </data>
+  <data name="ThingClaimFindableHint" xml:space="preserve">
+    <value>Visar den i katalogen, så att andra kan hitta den och be att få använda den. Det går inte att slå på senare.</value>
+  </data>
+  <data name="ThingAccessConnectTitle" xml:space="preserve">
+    <value>{0} vill ansluta till {1}</value>
+  </data>
+  <data name="ThingAccessReadTitle" xml:space="preserve">
+    <value>{0} vill ha mätvärden från {1}</value>
+  </data>
+  <data name="ThingAccessReadHeading" xml:space="preserve">
+    <value>{0} vill se mätvärden från {1}</value>
+  </data>
+  <data name="ThingAccessControlTitle" xml:space="preserve">
+    <value>{0} vill styra {1}</value>
+  </data>
+  <data name="ThingAccessConnectBody" xml:space="preserve">
+    <value>Du bestämmer om de får ansluta</value>
+  </data>
+  <data name="ThingAccessReadBody" xml:space="preserve">
+    <value>Du bestämmer vad de får se</value>
+  </data>
+  <data name="ThingAccessControlBody" xml:space="preserve">
+    <value>Du bestämmer vad de får ändra</value>
+  </data>
+  <data name="ThingAccessConnectDetails" xml:space="preserve">
+    <value>Låt {0} ansluta till {1}</value>
+  </data>
+  <data name="ThingAccessReadDetails" xml:space="preserve">
+    <value>Låt {0} se mätvärden från {1}</value>
+  </data>
+  <data name="ThingAccessControlDetails" xml:space="preserve">
+    <value>Låt {0} styra {1}</value>
+  </data>
+  <data name="ThingAccessSubjectDomain" xml:space="preserve">
+    <value>alla på {0}</value>
+  </data>
+  <data name="ThingAccessSubjectAnyone" xml:space="preserve">
+    <value>alla</value>
+  </data>
+  <data name="ThingAccessScopeCaller" xml:space="preserve">
+    <value>Bara {0}</value>
+  </data>
+  <data name="ThingAccessScopeDomain" xml:space="preserve">
+    <value>Alla på {0}</value>
+  </data>
+  <data name="ThingAccessScopeAnyone" xml:space="preserve">
+    <value>Alla</value>
+  </data>
+  <data name="ThingAccessSelected" xml:space="preserve">
+    <value>Vald</value>
+  </data>
+  <data name="ThingAccessWhatTheySee" xml:space="preserve">
+    <value>Vad de får se</value>
+  </data>
+  <data name="ThingAccessWhatTheyChange" xml:space="preserve">
+    <value>Vad de får ändra</value>
+  </data>
+  <data name="ThingAccessWhoItAppliesTo" xml:space="preserve">
+    <value>Vem det gäller</value>
+  </data>
+  <data name="ThingAccessUndoHint" xml:space="preserve">
+    <value>Vill du ångra det senare återställer du åtkomsten på sakens sida.</value>
+  </data>
+  <data name="ThingAccessConnectHint" xml:space="preserve">
+    <value>Om du tillåter det kan de se när {0} är online och chatta med den.</value>
+  </data>
+  <data name="ThingAccessOffline" xml:space="preserve">
+    <value>Du kan svara när appen är ansluten igen.</value>
+  </data>
+  <data name="ThingAccessAllow" xml:space="preserve">
+    <value>Tillåt</value>
+  </data>
+  <data name="ThingAccessDeny" xml:space="preserve">
+    <value>Neka</value>
+  </data>
+  <data name="ThingAccessAskedAt" xml:space="preserve">
+    <value>Frågat kl. {0}</value>
+  </data>
+  <data name="ThingAccessAskedYesterday" xml:space="preserve">
+    <value>Frågat i går</value>
+  </data>
+  <data name="ThingAccessAskedOn" xml:space="preserve">
+    <value>Frågat {0}</value>
+  </data>
+  <data name="ThingReadingsNow" xml:space="preserve">
+    <value>Nu</value>
+  </data>
+  <data name="ThingReadingsStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ThingReadingsHistory" xml:space="preserve">
+    <value>Historik</value>
+  </data>
+  <data name="ThingReadingsIdentity" xml:space="preserve">
+    <value>Identitet</value>
+  </data>
+  <data name="ThingReadingsCalculated" xml:space="preserve">
+    <value>Beräknade</value>
+  </data>
+  <data name="ThingReadingsPeaks" xml:space="preserve">
+    <value>Toppvärden</value>
+  </data>
+  <data name="ThingAccessAllValues" xml:space="preserve">
+    <value>Det gäller alla dess mätvärden, av de slag du väljer.</value>
+  </data>
+  <data name="ThingAccessAllSettings" xml:space="preserve">
+    <value>Det gäller alla dess inställningar.</value>
+  </data>
+  <data name="ThingAccessNoLongerWaiting" xml:space="preserve">
+    <value>Den här förfrågan kan inte besvaras längre. Saken kan ha släppts, eller så har åtkomsten återställts. De kan fråga igen.</value>
+  </data>
+  <data name="ThingAccessOldRequest" xml:space="preserve">
+    <value>Den här förfrågan sparades av en tidigare version av appen och kan inte besvaras här. Återställ åtkomsten på sakens sida, så kan de fråga igen.</value>
+  </data>
+  <data name="ThingNeedsConnection" xml:space="preserve">
+    <value>Du kan göra det här när appen är ansluten igen.</value>
+  </data>
+  <data name="ThingClaimDetails" xml:space="preserve">
+    <value>Lägg till {0} som din</value>
+  </data>
+  <data name="ThingClaimThisDetails" xml:space="preserve">
+    <value>Lägg till den här saken som din</value>
+  </data>
+  <data name="ThingsEmptyPickBody" xml:space="preserve">
+    <value>Du har inga saker att dela än.</value>
+  </data>
+  <data name="ThingAccessArriving" xml:space="preserve">
+    <value>Resten av den här förfrågan är fortfarande på väg. Du kan svara när den har kommit fram, vilket sker när appen är ansluten.</value>
+  </data>
+  <data name="ThingAccessAllValuesLater" xml:space="preserve">
+    <value>Med alla mätvärden valda kan de även läsa mätvärden som saken lägger till senare.</value>
+  </data>
+  <data name="ThingAccessAllSettingsLater" xml:space="preserve">
+    <value>Med alla inställningar valda kan de även ändra inställningar som saken lägger till senare.</value>
+  </data>
+  <data name="ThingReleaseFailed" xml:space="preserve">
+    <value>{0} kunde inte släppas. Försök igen senare.</value>
+  </data>
+  <data name="ThingReleaseFailedUnreachable" xml:space="preserve">
+    <value>{0} kunde inte släppas. Den måste vara online och godkänna att den släpps. Kontrollera att den är online och försök igen.</value>
+  </data>
+  <data name="ThingReleaseFailedNotFound" xml:space="preserve">
+    <value>{0} kunde inte släppas, eftersom servern inte har den registrerad som din.</value>
+  </data>
 </root>

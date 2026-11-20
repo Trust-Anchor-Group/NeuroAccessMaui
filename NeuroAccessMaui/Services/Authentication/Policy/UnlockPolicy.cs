@@ -30,9 +30,10 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 	{
 		/// <summary>
 		/// Gets if a purpose needs a fresh PIN or a fresh strong biometric check: anything that signs with the user's keys (contracts,
-		/// petitions, applications, peer reviews, payments), shares or transfers the identity, hands out a signed payment, sets a
-		/// new PIN, or can't be undone and affects the identity or other parties: revoking the identity, reporting it as
-		/// compromised, revoking an ID application, and withdrawing or deleting a contract.
+		/// petitions, applications, peer reviews, payments), lets someone connect to, read or control one of the user's things,
+		/// shares or transfers the identity, hands out a signed payment, sets a new PIN, or can't be undone and affects the identity
+		/// or other parties: revoking the identity, reporting it as compromised, revoking an ID application, and withdrawing or
+		/// deleting a contract.
 		/// </summary>
 		/// <param name="Purpose">Why the user is asked to confirm who they are.</param>
 		/// <returns>If only the PIN or a strong biometric check, asked for now, is accepted.</returns>
@@ -44,6 +45,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				AuthenticationPurpose.SignPetition or
 				AuthenticationPurpose.SignApplication or
 				AuthenticationPurpose.RequestPeerReview or
+				AuthenticationPurpose.AnswerThingAccess or
 				AuthenticationPurpose.TagSignature or
 				AuthenticationPurpose.PetitionForSignatureReceived or
 				AuthenticationPurpose.AcceptPeerReview or

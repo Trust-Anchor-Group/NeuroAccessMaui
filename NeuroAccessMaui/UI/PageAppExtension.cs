@@ -83,6 +83,7 @@ using NeuroAccessMaui.UI.Pages.Things.CanRead;
 using NeuroAccessMaui.UI.Pages.Things.IsFriend;
 using NeuroAccessMaui.UI.Pages.Things.MyThings;
 using NeuroAccessMaui.UI.Pages.Things.ReadSensor;
+using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using NeuroAccessMaui.UI.Pages.Things.ViewClaimThing;
 using NeuroAccessMaui.UI.Pages.Things.ViewThing;
 using NeuroAccessMaui.UI.Pages.Utility;
@@ -311,9 +312,10 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<ServerSignaturePage, ServerSignatureViewModel>();
 
 			// Things
-			Builder.Services.AddTransient<CanControlPage, CanControlViewModel>();
-			Builder.Services.AddTransient<CanReadPage, CanReadViewModel>();
-			Builder.Services.AddTransient<IsFriendPage, IsFriendViewModel>();
+			Builder.Services.AddTransient<CanControlPage>();
+			Builder.Services.AddTransient<CanReadPage>();
+			Builder.Services.AddTransient<IsFriendPage>();
+			Builder.Services.AddTransient<ThingAccessPage, ThingAccessViewModel>();
 			Builder.Services.AddTransient<MyThingsPage, MyThingsViewModel>();
 			Builder.Services.AddTransient<ReadSensorPage, ReadSensorViewModel>();
 			Builder.Services.AddTransient<ViewClaimThingPage, ViewClaimThingViewModel>();

@@ -50,7 +50,8 @@ public sealed class PromptWordingTests
 		[AuthenticationPurpose.ApplyForOrganizationalId] = PromptWording.Kind.Unlock,
 		[AuthenticationPurpose.ApplyForPersonalId] = PromptWording.Kind.Unlock,
 		[AuthenticationPurpose.ChangePassword] = PromptWording.Kind.Unlock,
-		[AuthenticationPurpose.RequestPeerReview] = PromptWording.Kind.Signature
+		[AuthenticationPurpose.RequestPeerReview] = PromptWording.Kind.Signature,
+		[AuthenticationPurpose.AnswerThingAccess] = PromptWording.Kind.Unlock
 	};
 
 	/// <summary>Decides a wording for every purpose there is, so no purpose is worded by chance.</summary>

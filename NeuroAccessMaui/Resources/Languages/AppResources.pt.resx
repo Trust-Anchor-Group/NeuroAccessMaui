@@ -8201,4 +8201,289 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
     <value>Representante da organização</value>
   </data>
+  <data name="ThingsMyThings" xml:space="preserve">
+    <value>Minhas coisas</value>
+  </data>
+  <data name="ThingsChooseThing" xml:space="preserve">
+    <value>Escolha uma coisa</value>
+  </data>
+  <data name="ThingsWhatAreThey" xml:space="preserve">
+    <value>O que são coisas inteligentes?</value>
+  </data>
+  <data name="ThingsExplanation" xml:space="preserve">
+    <value>Coisas inteligentes são sensores, medidores, fechaduras e outros dispositivos conectados à internet. Adicione uma lendo o código dela. Depois você pode ler, controlar e conversar com ela.</value>
+  </data>
+  <data name="ThingsAccessExplanation" xml:space="preserve">
+    <value>Quando alguém pede para usar uma das suas coisas, isso aparece em Precisam de você. Você decide o que a pessoa pode ver ou mudar, e a quem mais a resposta se aplica.</value>
+  </data>
+  <data name="ThingsAddThing" xml:space="preserve">
+    <value>Adicionar uma coisa</value>
+  </data>
+  <data name="ThingsEmptyTitle" xml:space="preserve">
+    <value>Nenhuma coisa ainda</value>
+  </data>
+  <data name="ThingsEmptyBody" xml:space="preserve">
+    <value>Leia o código de uma coisa para adicioná-la.</value>
+  </data>
+  <data name="ThingsYours" xml:space="preserve">
+    <value>Suas</value>
+  </data>
+  <data name="ThingsSharedWithYou" xml:space="preserve">
+    <value>Compartilhadas com você</value>
+  </data>
+  <data name="ThingYours" xml:space="preserve">
+    <value>Sua</value>
+  </data>
+  <data name="ThingShared" xml:space="preserve">
+    <value>Compartilhada com você</value>
+  </data>
+  <data name="ThingStatusWaiting" xml:space="preserve">
+    <value>Aguardando aprovação</value>
+  </data>
+  <data name="ThingStatusNotConnected" xml:space="preserve">
+    <value>Não conectada</value>
+  </data>
+  <data name="ThingReadings" xml:space="preserve">
+    <value>Leituras</value>
+  </data>
+  <data name="ThingControls" xml:space="preserve">
+    <value>Controles</value>
+  </data>
+  <data name="ThingSeeAllReadings" xml:space="preserve">
+    <value>Ver todas as leituras</value>
+  </data>
+  <data name="ThingUpdatedAt" xml:space="preserve">
+    <value>Atualizado às {0}</value>
+  </data>
+  <data name="ThingReadingWarning" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="ThingReadingError" xml:space="preserve">
+    <value>Erro</value>
+  </data>
+  <data name="ThingReadingEstimated" xml:space="preserve">
+    <value>Estimado</value>
+  </data>
+  <data name="ThingReadingMissing" xml:space="preserve">
+    <value>Ausente</value>
+  </data>
+  <data name="ThingPlace" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="ThingMapAttribution" xml:space="preserve">
+    <value>© colaboradores do OpenStreetMap</value>
+  </data>
+  <data name="ThingIsOffline" xml:space="preserve">
+    <value>{0} está offline agora. Tente de novo quando estiver online.</value>
+  </data>
+  <data name="ThingAccessHeading" xml:space="preserve">
+    <value>Acesso</value>
+  </data>
+  <data name="ThingAccessIntro" xml:space="preserve">
+    <value>Quando alguém pede para usar {0}, você decide.</value>
+  </data>
+  <data name="ThingAccessDecisionsHere" xml:space="preserve">
+    <value>Respostas dadas neste telefone</value>
+  </data>
+  <data name="ThingAccessAllowed" xml:space="preserve">
+    <value>Permitido</value>
+  </data>
+  <data name="ThingAccessDenied" xml:space="preserve">
+    <value>Negado</value>
+  </data>
+  <data name="ThingAccessReset" xml:space="preserve">
+    <value>Redefinir acesso</value>
+  </data>
+  <data name="ThingAccessResetQuestion" xml:space="preserve">
+    <value>Redefinir o acesso a {0}? Todas as respostas são esquecidas, e todos terão de pedir de novo.</value>
+  </data>
+  <data name="ThingAccessResetDetails" xml:space="preserve">
+    <value>Redefinir o acesso a {0}</value>
+  </data>
+  <data name="ThingAccessResetDone" xml:space="preserve">
+    <value>Acesso redefinido. Todos terão de pedir de novo.</value>
+  </data>
+  <data name="ThingAccessKindConnect" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="ThingMenuAdd" xml:space="preserve">
+    <value>Adicionar a Minhas coisas</value>
+  </data>
+  <data name="ThingMenuAddHint" xml:space="preserve">
+    <value>Pede permissão para você se conectar</value>
+  </data>
+  <data name="ThingMenuRemove" xml:space="preserve">
+    <value>Remover de Minhas coisas</value>
+  </data>
+  <data name="ThingMenuRemoveHint" xml:space="preserve">
+    <value>Você deixa de ver quando está online</value>
+  </data>
+  <data name="ThingMenuCopyLinkHint" xml:space="preserve">
+    <value>Para que outras pessoas possam encontrá-la</value>
+  </data>
+  <data name="ThingMenuRelease" xml:space="preserve">
+    <value>Liberar esta coisa</value>
+  </data>
+  <data name="ThingMenuReleaseHint" xml:space="preserve">
+    <value>Outra pessoa poderá reivindicá-la</value>
+  </data>
+  <data name="ThingReleaseQuestion" xml:space="preserve">
+    <value>Liberar {0}? Ela sai de Minhas coisas, e outra pessoa poderá reivindicá-la.</value>
+  </data>
+  <data name="ThingReleaseDetails" xml:space="preserve">
+    <value>Liberar {0}</value>
+  </data>
+  <data name="ThingReleased" xml:space="preserve">
+    <value>{0} foi liberada. Outra pessoa já pode reivindicá-la.</value>
+  </data>
+  <data name="ThingClaimIntro" xml:space="preserve">
+    <value>Este código pertence a uma coisa. Adicione-a para que seja sua e decida quem pode usá-la.</value>
+  </data>
+  <data name="ThingClaimFindable" xml:space="preserve">
+    <value>Outras pessoas podem encontrá-la</value>
+  </data>
+  <data name="ThingClaimFindableHint" xml:space="preserve">
+    <value>Mostra-a no diretório para que outras pessoas possam encontrá-la e pedir para usá-la. Não é possível ativar depois.</value>
+  </data>
+  <data name="ThingAccessConnectTitle" xml:space="preserve">
+    <value>{0} quer se conectar a {1}</value>
+  </data>
+  <data name="ThingAccessReadTitle" xml:space="preserve">
+    <value>{0} quer leituras de {1}</value>
+  </data>
+  <data name="ThingAccessReadHeading" xml:space="preserve">
+    <value>{0} quer ver leituras de {1}</value>
+  </data>
+  <data name="ThingAccessControlTitle" xml:space="preserve">
+    <value>{0} quer controlar {1}</value>
+  </data>
+  <data name="ThingAccessConnectBody" xml:space="preserve">
+    <value>Você decide se a pessoa pode se conectar</value>
+  </data>
+  <data name="ThingAccessReadBody" xml:space="preserve">
+    <value>Você decide o que a pessoa pode ver</value>
+  </data>
+  <data name="ThingAccessControlBody" xml:space="preserve">
+    <value>Você decide o que a pessoa pode mudar</value>
+  </data>
+  <data name="ThingAccessConnectDetails" xml:space="preserve">
+    <value>Permitir que {0} se conecte a {1}</value>
+  </data>
+  <data name="ThingAccessReadDetails" xml:space="preserve">
+    <value>Permitir que {0} veja leituras de {1}</value>
+  </data>
+  <data name="ThingAccessControlDetails" xml:space="preserve">
+    <value>Permitir que {0} controle {1}</value>
+  </data>
+  <data name="ThingAccessSubjectDomain" xml:space="preserve">
+    <value>qualquer pessoa de {0}</value>
+  </data>
+  <data name="ThingAccessSubjectAnyone" xml:space="preserve">
+    <value>qualquer pessoa</value>
+  </data>
+  <data name="ThingAccessScopeCaller" xml:space="preserve">
+    <value>Somente {0}</value>
+  </data>
+  <data name="ThingAccessScopeDomain" xml:space="preserve">
+    <value>Qualquer pessoa de {0}</value>
+  </data>
+  <data name="ThingAccessScopeAnyone" xml:space="preserve">
+    <value>Qualquer pessoa</value>
+  </data>
+  <data name="ThingAccessSelected" xml:space="preserve">
+    <value>Selecionado</value>
+  </data>
+  <data name="ThingAccessWhatTheySee" xml:space="preserve">
+    <value>O que a pessoa pode ver</value>
+  </data>
+  <data name="ThingAccessWhatTheyChange" xml:space="preserve">
+    <value>O que a pessoa pode mudar</value>
+  </data>
+  <data name="ThingAccessWhoItAppliesTo" xml:space="preserve">
+    <value>A quem se aplica</value>
+  </data>
+  <data name="ThingAccessUndoHint" xml:space="preserve">
+    <value>Para desfazer depois, redefina o acesso na página da coisa.</value>
+  </data>
+  <data name="ThingAccessConnectHint" xml:space="preserve">
+    <value>Se você permitir, a pessoa poderá ver quando {0} está online e conversar com ela.</value>
+  </data>
+  <data name="ThingAccessOffline" xml:space="preserve">
+    <value>Você poderá responder quando o app estiver conectado de novo.</value>
+  </data>
+  <data name="ThingAccessAllow" xml:space="preserve">
+    <value>Permitir</value>
+  </data>
+  <data name="ThingAccessDeny" xml:space="preserve">
+    <value>Negar</value>
+  </data>
+  <data name="ThingAccessAskedAt" xml:space="preserve">
+    <value>Pedido às {0}</value>
+  </data>
+  <data name="ThingAccessAskedYesterday" xml:space="preserve">
+    <value>Pedido ontem</value>
+  </data>
+  <data name="ThingAccessAskedOn" xml:space="preserve">
+    <value>Pedido em {0}</value>
+  </data>
+  <data name="ThingReadingsNow" xml:space="preserve">
+    <value>Agora</value>
+  </data>
+  <data name="ThingReadingsStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ThingReadingsHistory" xml:space="preserve">
+    <value>Histórico</value>
+  </data>
+  <data name="ThingReadingsIdentity" xml:space="preserve">
+    <value>Identidade</value>
+  </data>
+  <data name="ThingReadingsCalculated" xml:space="preserve">
+    <value>Calculados</value>
+  </data>
+  <data name="ThingReadingsPeaks" xml:space="preserve">
+    <value>Picos</value>
+  </data>
+  <data name="ThingAccessAllValues" xml:space="preserve">
+    <value>Isto inclui todos os valores dela, dos tipos que você escolher.</value>
+  </data>
+  <data name="ThingAccessAllSettings" xml:space="preserve">
+    <value>Isto inclui todos os ajustes dela.</value>
+  </data>
+  <data name="ThingAccessNoLongerWaiting" xml:space="preserve">
+    <value>Este pedido não pode mais ser respondido. A coisa pode ter sido liberada, ou o acesso dela redefinido. A pessoa pode pedir de novo.</value>
+  </data>
+  <data name="ThingAccessOldRequest" xml:space="preserve">
+    <value>Este pedido foi salvo por uma versão anterior do app e não pode ser respondido aqui. Para que a pessoa possa pedir de novo, redefina o acesso na página da coisa.</value>
+  </data>
+  <data name="ThingNeedsConnection" xml:space="preserve">
+    <value>Você poderá fazer isto quando o app estiver conectado de novo.</value>
+  </data>
+  <data name="ThingClaimDetails" xml:space="preserve">
+    <value>Adicionar {0} como sua</value>
+  </data>
+  <data name="ThingClaimThisDetails" xml:space="preserve">
+    <value>Adicionar esta coisa como sua</value>
+  </data>
+  <data name="ThingsEmptyPickBody" xml:space="preserve">
+    <value>Você ainda não tem coisas para compartilhar.</value>
+  </data>
+  <data name="ThingAccessArriving" xml:space="preserve">
+    <value>O restante deste pedido ainda está a caminho. Você poderá responder quando ele chegar, o que acontece quando o app está conectado.</value>
+  </data>
+  <data name="ThingAccessAllValuesLater" xml:space="preserve">
+    <value>Com todos os valores ativados, a pessoa também poderá ler os valores que a coisa adicionar depois.</value>
+  </data>
+  <data name="ThingAccessAllSettingsLater" xml:space="preserve">
+    <value>Com todos os ajustes ativados, a pessoa também poderá mudar os ajustes que a coisa adicionar depois.</value>
+  </data>
+  <data name="ThingReleaseFailed" xml:space="preserve">
+    <value>Não foi possível liberar {0}. Tente de novo mais tarde.</value>
+  </data>
+  <data name="ThingReleaseFailedUnreachable" xml:space="preserve">
+    <value>Não foi possível liberar {0}. Ela precisa estar online e aceitar ser liberada. Verifique se está online e tente de novo.</value>
+  </data>
+  <data name="ThingReleaseFailedNotFound" xml:space="preserve">
+    <value>Não foi possível liberar {0}, porque o servidor não a tem registrada como sua.</value>
+  </data>
 </root>

@@ -1,0 +1,506 @@
+using System.Globalization;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.Notification;
+using Waher.Persistence;
+
+namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
+{
+	/// <summary>
+	/// The access requests for things, as the notification records keep them. The records are the one source for requests:
+	/// the server's questions are stored with <see cref="CreateIntentAsync"/>, opening one routes to the request page with
+	/// <see cref="RouteAsync"/>, and answering one marks every record it answers with <see cref="MarkAnsweredAsync"/>, so the
+	/// request leaves Needs you everywhere. A push that told about a question while the phone was offline is only a pointer to
+	/// the question's message copy, and <see cref="Start"/> keeps it so.
+	/// </summary>
+	public static class ThingAccessNotifications
+	{
+		private static readonly SemaphoreSlim tidyLock = new(1, 1);
+		private static int started;
+		private static int tidyPending;
+
+		/// <summary>
+		/// Creates the notification for a question the server asks the owner of a thing. Its title names who asks and the
+		/// thing, and its extras keep the whole request, so the request page can answer it later.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The notification to store.</returns>
+		public static async Task<NotificationIntent> CreateIntentAsync(ThingAccessRequest Request)
+		{
+			string RemoteName = await RemoteNameAsync(Request);
+			string ThingName = await ThingNameAsync(Request);
+
+			NotificationIntent Intent = new()
+			{
+				Channel = Constants.PushChannels.Provisioning,
+				Title = ServiceRef.Localizer[ThingAccessTexts.TitleKey(Request.Kind), RemoteName, ThingName],
+				Body = ServiceRef.Localizer[ThingAccessTexts.BodyKey(Request.Kind)],
+				Action = NotificationAction.OpenPresenceRequest,
+				EntityId = Request.RemoteJid,
+				CorrelationId = Request.CorrelationId,
+				Presentation = NotificationPresentation.StoreOnly
+			};
+
+			foreach (KeyValuePair<string, string> Extra in Request.ToExtras())
+				Intent.Extras[Extra.Key] = Extra.Value;
+
+			return Intent;
+		}
+
+		/// <summary>
+		/// Starts looking after the push copies of access requests: a push from anyone but the account's provisioning service
+		/// is ignored, and a push copy is removed once its message copy has come, so one request is one row in Needs you,
+		/// Notifications and My things. Calling it again does nothing.
+		/// </summary>
+		public static void Start()
+		{
+			if (Interlocked.Exchange(ref started, 1) == 1)
+				return;
+
+			try
+			{
+				INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+				_ = Service.AddIgnoreFilter(IgnoreUntrustedPush);
+				Service.OnNotificationAdded += Service_OnNotificationAdded;
+			}
+			catch (Exception Ex)
+			{
+				Interlocked.Exchange(ref started, 0);
+				ServiceRef.LogService.LogException(Ex);
+				return;
+			}
+
+			_ = TidyInTurnAsync();
+		}
+
+		/// <summary>
+		/// Opens the request page for an access request someone tapped.
+		/// </summary>
+		/// <remarks>
+		/// A push copy opens its message copy, which holds the whole question. Without one yet, the page opens on the push copy
+		/// and waits for the rest. A push from anyone but the account's provisioning service is not a request. A request stored
+		/// before the app kept its details can't be answered here, although the server may still wait for it, so the user is
+		/// told how to let them ask again, and the notification counts as answered.
+		/// </remarks>
+		/// <param name="Intent">The notification.</param>
+		/// <returns>How the notification was routed.</returns>
+		public static async Task<NotificationRouteResult> RouteAsync(NotificationIntent Intent)
+		{
+			ThingAccessRequest? Request = RequestOf(Intent.EntityId, Intent.Extras);
+
+			if (Request is null)
+			{
+				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ThingAccessHeading)],
+					ServiceRef.Localizer[nameof(AppResources.ThingAccessOldRequest)]);
+
+				return NotificationRouteResult.NoLongerWaiting;
+			}
+
+			if (Request.IsPushCopy)
+			{
+				if (!IsTrusted(Request))
+				{
+					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ThingAccessHeading)],
+						ServiceRef.Localizer[nameof(AppResources.PetitionNoLongerAvailable)]);
+
+					return NotificationRouteResult.NoLongerWaiting;
+				}
+
+				Request = await FindMessageCopyAsync(Request) ?? Request;
+			}
+
+			DateTime? AskedAt = await FindAskedAtAsync(Request);
+
+			await ServiceRef.NavigationService.GoToAsync(nameof(ThingAccessPage), new ThingAccessNavigationArgs(Request, AskedAt));
+			return NotificationRouteResult.Success;
+		}
+
+		/// <summary>
+		/// Reads the request a notification record holds.
+		/// </summary>
+		/// <param name="Record">The record.</param>
+		/// <returns>The request, or null if the record holds none that can be answered.</returns>
+		public static ThingAccessRequest? RequestOf(NotificationRecord Record)
+		{
+			return ThingAccessRequest.FromExtras(Record.EntityId, NotificationRequests.ParseExtras(Record.ExtrasJson));
+		}
+
+		/// <summary>
+		/// Gets the access requests that wait for the user's answer, newest first: the records that Needs you lists on the
+		/// thing's channel. A request is listed once: a push copy is left out when its message copy has come, and a push from
+		/// anyone but the account's provisioning service is left out altogether.
+		/// </summary>
+		/// <returns>The waiting records.</returns>
+		public static async Task<IReadOnlyList<NotificationRecord>> GetWaitingAsync()
+		{
+			await TidyInTurnAsync();
+
+			IReadOnlyList<NotificationRecord> Records = await GetRecordsAsync();
+			List<ThingAccessRequest> MessageCopies = [];
+			List<NotificationRecord> Result = [];
+
+			foreach (NotificationRecord Record in Records)
+			{
+				ThingAccessRequest? Request = RequestOf(Record);
+				if (Request is not null && !Request.IsPushCopy)
+					MessageCopies.Add(Request);
+			}
+
+			foreach (NotificationRecord Record in Records)
+			{
+				NotificationRequestKind Kind = NotificationRequests.Classify(Record.Action, Record.Channel, Record.ExtrasJson);
+				if (!NotificationRequests.IsWaiting(Kind, Record.State))
+					continue;
+
+				ThingAccessRequest? Request = RequestOf(Record);
+				if (Request is not null && Request.IsPushCopy &&
+					(!IsTrusted(Request) || MessageCopies.Exists(Request.IsSameAs)))
+				{
+					continue;
+				}
+
+				Result.Add(Record);
+			}
+
+			return [.. Result.OrderByDescending(Record => Record.TimestampCreated)];
+		}
+
+		/// <summary>
+		/// Finds the message copy of a request, which holds the whole question, if it has come.
+		/// </summary>
+		/// <param name="Request">The request, usually a push copy.</param>
+		/// <returns>The message copy, or null if none has come.</returns>
+		public static async Task<ThingAccessRequest?> FindMessageCopyAsync(ThingAccessRequest Request)
+		{
+			foreach (NotificationRecord Record in await GetRecordsAsync())
+			{
+				ThingAccessRequest? Other = RequestOf(Record);
+				if (Other is not null && !Other.IsPushCopy && Other.IsSameAs(Request))
+					return Other;
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Marks every waiting record that an answer answers, so the requests leave Needs you everywhere: the request itself,
+		/// its copies, and the requests of others the answer applies to.
+		/// </summary>
+		/// <param name="Answered">The request answered.</param>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <returns>A task that completes when the records are marked.</returns>
+		public static async Task MarkAnsweredAsync(ThingAccessRequest Answered, ThingAccessScope Scope)
+		{
+			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+			IReadOnlyList<NotificationRecord> Records = await GetRecordsAsync();
+			HashSet<string> Marked = new(StringComparer.Ordinal);
+
+			foreach (NotificationRecord Record in Records)
+			{
+				if (Record.State == NotificationState.Consumed)
+					continue;
+
+				ThingAccessRequest? Other = RequestOf(Record);
+				bool Answers = Other is not null
+					? Answered.Answers(Other, Scope)
+					: Answered.Kind == ThingAccessKind.Connect && string.Equals(Record.CorrelationId, Answered.Key, StringComparison.Ordinal);
+
+				if (Answers)
+					await MarkRecordAnsweredAsync(Service, Record, Marked);
+			}
+
+			await TidyInTurnAsync();
+		}
+
+		/// <summary>
+		/// Marks every waiting request the server forgot when the owner reset a thing's access or released it, with the requests
+		/// the app kept the way it did before the notification records. Those who asked must ask again. See
+		/// <see cref="ThingAccessRules.IsCleared"/> for which requests go.
+		/// </summary>
+		/// <param name="Clearing">What the owner did.</param>
+		/// <param name="ThingJid">The thing's address.</param>
+		/// <param name="NodeId">The node, or empty for the whole thing.</param>
+		/// <param name="SourceId">The node's source, or empty.</param>
+		/// <param name="Partition">The node's partition, or empty.</param>
+		/// <returns>A task that completes when the requests are marked.</returns>
+		public static async Task MarkAnsweredForThingAsync(ThingAccessClearing Clearing, string ThingJid, string NodeId, string SourceId, string Partition)
+		{
+			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+			HashSet<string> Marked = new(StringComparer.Ordinal);
+
+			foreach (NotificationRecord Record in await GetRecordsAsync())
+			{
+				if (Record.State == NotificationState.Consumed)
+					continue;
+
+				ThingAccessRequest? Request = RequestOf(Record);
+				if (Request is not null && Request.IsClearedBy(Clearing, ThingJid, NodeId, SourceId, Partition))
+					await MarkRecordAnsweredAsync(Service, Record, Marked);
+			}
+
+			await ServiceRef.NotificationService.DeleteResolvedEvents(
+				new LegacyThingRequestResolver(Other => Other.IsClearedBy(Clearing, ThingJid, NodeId, SourceId, Partition)));
+
+			await TidyInTurnAsync();
+		}
+
+		/// <summary>
+		/// Removes the push copies that no longer point to a request that waits: a push from anyone but the account's
+		/// provisioning service, and a push copy whose message copy has come. A push copy the user answered, which only a
+		/// request to connect can be, marks its message copy answered as it goes.
+		/// </summary>
+		/// <returns>A task that completes when the push copies are removed.</returns>
+		private static async Task TidyAsync()
+		{
+			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+			List<(NotificationRecord Record, ThingAccessRequest Request)> Messages = [];
+			List<(NotificationRecord Record, ThingAccessRequest Request)> Pushes = [];
+
+			foreach (NotificationRecord Record in await GetRecordsAsync())
+			{
+				ThingAccessRequest? Request = RequestOf(Record);
+
+				if (Request is null)
+					continue;
+				else if (Request.IsPushCopy)
+					Pushes.Add((Record, Request));
+				else
+					Messages.Add((Record, Request));
+			}
+
+			List<string> Remove = [];
+			HashSet<string> Marked = new(StringComparer.Ordinal);
+
+			foreach ((NotificationRecord Record, ThingAccessRequest Request) Push in Pushes)
+			{
+				if (!IsTrusted(Push.Request))
+				{
+					Remove.Add(Push.Record.Id);
+					continue;
+				}
+
+				int i = Messages.FindIndex(Message => Message.Request.IsSameAs(Push.Request));
+				if (i < 0)
+					continue;
+
+				NotificationRecord MessageRecord = Messages[i].Record;
+				if (Push.Record.State == NotificationState.Consumed && MessageRecord.State != NotificationState.Consumed)
+					await MarkRecordAnsweredAsync(Service, MessageRecord, Marked);
+
+				Remove.Add(Push.Record.Id);
+			}
+
+			if (Remove.Count > 0)
+				await Service.DeleteAsync(Remove, CancellationToken.None);
+		}
+
+		/// <summary>
+		/// Marks a record answered: by its kind and its sender as well as its correlation ID, so an answer can never mark
+		/// someone else's request, or, for a record without a correlation ID such as a push copy, on its own.
+		/// </summary>
+		/// <param name="Service">The notification service.</param>
+		/// <param name="Record">The record.</param>
+		/// <param name="Marked">The correlation IDs already marked, which are not marked again.</param>
+		/// <returns>A task that completes when the record is marked.</returns>
+		private static async Task MarkRecordAnsweredAsync(INotificationServiceV2 Service, NotificationRecord Record, HashSet<string> Marked)
+		{
+			string? Sender = NotificationRequests.Describe(Record.Action, Record.Channel, Record.EntityId, Record.CorrelationId,
+				Record.ExtrasJson)?.RequestorAddress;
+
+			if (!string.IsNullOrEmpty(Record.CorrelationId) && Sender is not null)
+			{
+				if (Marked.Add(Record.CorrelationId))
+					await Service.MarkAnsweredAsync(NotificationRequestKind.ThingAccess, Sender, Record.CorrelationId, CancellationToken.None);
+			}
+			else
+				await Service.MarkConsumedAsync(Record.Id, CancellationToken.None);
+		}
+
+		/// <summary>
+		/// Gets if a push copy comes from the account's own provisioning service, as the push rules now say.
+		/// </summary>
+		/// <param name="Request">The push copy.</param>
+		/// <returns>If it can be trusted.</returns>
+		private static bool IsTrusted(ThingAccessRequest Request)
+		{
+			return ThingAccessRules.IsFromOwnService(Request.Sender, ServiceRef.TagProfile.ProvisioningJid);
+		}
+
+		/// <summary>
+		/// Keeps a pushed access request from anyone but the account's provisioning service from being stored, shown or opened.
+		/// </summary>
+		/// <param name="Intent">A notification that comes.</param>
+		/// <returns>What to ignore of it.</returns>
+		private static NotificationFilterDecision IgnoreUntrustedPush(NotificationIntent Intent)
+		{
+			if (!string.Equals(Intent.Channel, Constants.PushChannels.Provisioning, StringComparison.OrdinalIgnoreCase))
+				return NotificationFilterDecision.None;
+
+			ThingAccessRequest? Request = RequestOf(Intent.EntityId, Intent.Extras);
+			if (Request is null || !Request.IsPushCopy || IsTrusted(Request))
+				return NotificationFilterDecision.None;
+
+			return new NotificationFilterDecision(true, true, true);
+		}
+
+		/// <summary>
+		/// Tidies the push copies when a record on the channel of the access requests comes, changes or goes, since a message
+		/// copy may have come for a push copy.
+		/// </summary>
+		/// <param name="Sender">The notification service.</param>
+		/// <param name="Args">The record.</param>
+		/// <returns>A completed task; tidying goes on in the background.</returns>
+		private static Task Service_OnNotificationAdded(object? Sender, NotificationRecordEventArgs Args)
+		{
+			if (string.Equals(Args.Record.Channel, Constants.PushChannels.Provisioning, StringComparison.OrdinalIgnoreCase))
+				_ = TidyInTurnAsync();
+
+			return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Tidies the push copies, one tidy at a time, and logs what goes wrong.
+		/// </summary>
+		/// <remarks>
+		/// A call returns at once when another call already waits for its turn, since that one has not read the records yet and
+		/// will see every change made so far.
+		/// </remarks>
+		/// <returns>A task that completes when the push copies are tidied, or at once when a tidy already waits.</returns>
+		private static async Task TidyInTurnAsync()
+		{
+			if (Interlocked.Exchange(ref tidyPending, 1) == 1)
+				return;
+
+			await tidyLock.WaitAsync();
+			try
+			{
+				Interlocked.Exchange(ref tidyPending, 0);
+				await TidyAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			finally
+			{
+				tidyLock.Release();
+			}
+		}
+
+		/// <summary>
+		/// Gets the name of the one who asks: the name the user knows them by, or their address.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The name.</returns>
+		public static async Task<string> RemoteNameAsync(ThingAccessRequest Request)
+		{
+			try
+			{
+				return await ContactInfo.GetFriendlyName(new CaseInsensitiveString(ThingAccessRequest.BareJidOf(Request.RemoteJid)));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return ThingAccessRequest.BareJidOf(Request.RemoteJid);
+			}
+		}
+
+		/// <summary>
+		/// Gets the name of the thing asked about: its name in the app, or else its address.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The name.</returns>
+		public static async Task<string> ThingNameAsync(ThingAccessRequest Request)
+		{
+			try
+			{
+				return await ContactInfo.GetFriendlyName(new CaseInsensitiveString(Request.ThingJid), Request.SourceId, Request.Partition,
+					Request.NodeId);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return Request.ThingJid;
+			}
+		}
+
+		/// <summary>
+		/// Finds when a request was made: when its newest record came.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The time, in UTC, or null if no record of it is found.</returns>
+		public static async Task<DateTime?> FindAskedAtAsync(ThingAccessRequest Request)
+		{
+			try
+			{
+				foreach (NotificationRecord Record in await GetRecordsAsync())
+				{
+					ThingAccessRequest? Other = RequestOf(Record);
+					if (Other is not null && Request.IsSameAs(Other))
+						return Record.TimestampCreated;
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Says when a request came, as Home and the notification list do: the time today, "Yesterday", the weekday in the
+		/// last week, or else the date.
+		/// </summary>
+		/// <param name="Utc">When it came, in UTC.</param>
+		/// <returns>The text, or empty if it is not known.</returns>
+		public static string TimeTextOf(DateTime Utc)
+		{
+			if (Utc == DateTime.MinValue)
+				return string.Empty;
+
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+			DateTime Local = DateTime.SpecifyKind(Utc, DateTimeKind.Utc).ToLocalTime();
+
+			return ThingAccessRules.AskedDayOf(Local, DateTime.Today) switch
+			{
+				ThingAskedDay.Today => Local.ToString("t", Culture),
+				ThingAskedDay.Yesterday => ServiceRef.Localizer[nameof(AppResources.Yesterday)].Value,
+				ThingAskedDay.ThisWeek => Local.ToString("dddd", Culture),
+				_ => Local.ToString("d", Culture)
+			};
+		}
+
+		/// <summary>
+		/// Reads the request an opened notification holds.
+		/// </summary>
+		/// <param name="EntityId">The notification's entity.</param>
+		/// <param name="Extras">The notification's extras.</param>
+		/// <returns>The request, or null if the notification holds none that can be answered.</returns>
+		private static ThingAccessRequest? RequestOf(string? EntityId, IReadOnlyDictionary<string, string> Extras)
+		{
+			Dictionary<string, string> IgnoringCase = new(StringComparer.OrdinalIgnoreCase);
+
+			foreach (KeyValuePair<string, string> Extra in Extras)
+				IgnoringCase[Extra.Key] = Extra.Value;
+
+			return ThingAccessRequest.FromExtras(EntityId, IgnoringCase);
+		}
+
+		/// <summary>
+		/// Gets the stored notifications on the channel of the access requests, newest first.
+		/// </summary>
+		/// <returns>The records.</returns>
+		private static Task<IReadOnlyList<NotificationRecord>> GetRecordsAsync()
+		{
+			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+
+			return Service.GetAsync(new NotificationQuery()
+			{
+				Channels = [Constants.PushChannels.Provisioning]
+			}, CancellationToken.None);
+		}
+	}
+}

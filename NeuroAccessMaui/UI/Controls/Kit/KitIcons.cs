@@ -251,6 +251,26 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Moon = Parse("M20 14.5A8.5 8.5 0 1 1 9.5 4a8 8 0 0 0 10.5 10.5z");
 
 		/// <summary>
+		/// Three dots, for a menu of more actions.
+		/// </summary>
+		public static readonly Geometry More = Parse("M5 12h.01 M12 12h.01 M19 12h.01");
+
+		/// <summary>
+		/// A line that rises and falls, for readings from a thing.
+		/// </summary>
+		public static readonly Geometry Readings = Parse("M3 17l5-6 4 4 8-9");
+
+		/// <summary>
+		/// Sliders, for the settings that control a thing.
+		/// </summary>
+		public static readonly Geometry Controls = Parse("M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M16 4a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M10 10a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M18 16a2 2 0 1 1 0 4a2 2 0 1 1 0-4z");
+
+		/// <summary>
+		/// An arrow out of a tray, for sharing.
+		/// </summary>
+		public static readonly Geometry Share = Parse("M12 15V3 M7 8l5-5 5 5 M5 14v6h14v-6");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

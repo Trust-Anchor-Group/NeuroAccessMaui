@@ -1,0 +1,83 @@
+using NeuroAccessMaui.UI.Controls.Kit;
+using NeuroAccessMaui.UI.Pages.Things;
+using NeuroAccessMaui.UI.Pages.Things.ViewThing;
+
+namespace NeuroAccessMaui.UnitTests.Things;
+
+/// <summary>Checks the state a thing is shown in, how a reading shows what the thing says about a value, and how the tiles share a row.</summary>
+[TestClass, TestCategory("Unit")]
+public sealed class ThingDisplayRulesTests
+{
+	/// <summary>Shows a thing that was last seen online as online, whatever else is known.</summary>
+	[TestMethod]
+	public void Test_01_Online_WinsOverAll()
+	{
+		Assert.AreEqual(ThingStatus.Online, ThingStatusRules.Decide(true, true, false, true));
+		Assert.AreEqual(ThingStatus.Online, ThingStatusRules.Decide(true, false, true, true));
+	}
+
+	/// <summary>Shows a followed thing as offline, or as waiting while its owner has not answered.</summary>
+	[TestMethod]
+	public void Test_02_Followed_OfflineOrWaiting()
+	{
+		Assert.AreEqual(ThingStatus.Offline, ThingStatusRules.Decide(true, true, false, false));
+		Assert.AreEqual(ThingStatus.WaitingForOwner, ThingStatusRules.Decide(true, false, true, false));
+		Assert.AreEqual(ThingStatus.NotConnected, ThingStatusRules.Decide(true, false, false, false));
+	}
+
+	/// <summary>Shows a thing the app does not follow as not connected, since its state can't be known.</summary>
+	[TestMethod]
+	public void Test_03_NotFollowed_NotConnected()
+	{
+		Assert.AreEqual(ThingStatus.NotConnected, ThingStatusRules.Decide(false, false, false, false));
+		Assert.AreEqual(ThingStatus.NotConnected, ThingStatusRules.Decide(false, true, true, false));
+	}
+
+	/// <summary>Says every state in words, on a chip coloured teal when online and orange while waiting.</summary>
+	[TestMethod]
+	public void Test_04_States_WordsAndTints()
+	{
+		HashSet<string> Words = [];
+		foreach (ThingStatus Status in Enum.GetValues<ThingStatus>())
+			Assert.IsTrue(Words.Add(ThingStatusRules.TextKey(Status)), Status.ToString());
+
+		Assert.AreEqual(Tint.Teal, ThingStatusRules.TintOf(ThingStatus.Online));
+		Assert.AreEqual(Tint.Orange, ThingStatusRules.TintOf(ThingStatus.WaitingForOwner));
+		Assert.AreEqual(Tint.Grey, ThingStatusRules.TintOf(ThingStatus.Offline));
+		Assert.AreEqual(Tint.Grey, ThingStatusRules.TintOf(ThingStatus.NotConnected));
+	}
+
+	/// <summary>Shows an error before a warning, a warning before a missing value, and that before an estimate.</summary>
+	[TestMethod]
+	public void Test_05_ReadingQuality_Priority()
+	{
+		Assert.AreEqual(ThingReadingQuality.Normal, ThingReadingQualities.Of(32));
+		Assert.AreEqual(ThingReadingQuality.Estimated, ThingReadingQualities.Of(4));
+		Assert.AreEqual(ThingReadingQuality.Estimated, ThingReadingQualities.Of(8));
+		Assert.AreEqual(ThingReadingQuality.Missing, ThingReadingQualities.Of(1 | 4));
+		Assert.AreEqual(ThingReadingQuality.Warning, ThingReadingQualities.Of(128 | 1));
+		Assert.AreEqual(ThingReadingQuality.Error, ThingReadingQualities.Of(256 | 128));
+	}
+
+	/// <summary>Shows no chip on a plain reading, and a word on the others, red for an error and orange for a warning.</summary>
+	[TestMethod]
+	public void Test_06_ReadingQuality_ChipOnlyWhenSaid()
+	{
+		Assert.IsNull(ThingReadingQualities.TextKey(ThingReadingQuality.Normal));
+		Assert.AreEqual("ThingReadingError", ThingReadingQualities.TextKey(ThingReadingQuality.Error));
+		Assert.AreEqual(Tint.Red, ThingReadingQualities.TintOf(ThingReadingQuality.Error));
+		Assert.AreEqual(Tint.Orange, ThingReadingQualities.TintOf(ThingReadingQuality.Warning));
+		Assert.AreEqual(Tint.Grey, ThingReadingQualities.TintOf(ThingReadingQuality.Estimated));
+	}
+
+	/// <summary>Puts four tiles in a row, and two when the phone's text is large.</summary>
+	[TestMethod]
+	public void Test_07_Tiles_TwoPerRowWithLargeText()
+	{
+		Assert.AreEqual(4, ThingTileLayout.PerRowFor(1.0));
+		Assert.AreEqual(4, ThingTileLayout.PerRowFor(1.15));
+		Assert.AreEqual(2, ThingTileLayout.PerRowFor(1.2));
+		Assert.AreEqual(2, ThingTileLayout.PerRowFor(2.0));
+		Assert.AreEqual(4, ThingTileLayout.PerRowFor(double.NaN));
+	}
+}

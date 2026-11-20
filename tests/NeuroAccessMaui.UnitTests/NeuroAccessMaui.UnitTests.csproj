@@ -77,5 +77,21 @@
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycKeepChoiceGroup.cs" Link="Kyc/Sources/KycKeepChoiceGroup.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycKeepRules.cs" Link="Kyc/Sources/KycKeepRules.cs" />
     <None Include="../../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml" Link="Kyc/Sources/PersonalId.xml" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessKind.cs" Link="Things/Sources/ThingAccessKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessScope.cs" Link="Things/Sources/ThingAccessScope.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingReadingTypes.cs" Link="Things/Sources/ThingReadingTypes.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAskedDay.cs" Link="Things/Sources/ThingAskedDay.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessRequest.cs" Link="Things/Sources/ThingAccessRequest.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessRules.cs" Link="Things/Sources/ThingAccessRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessTexts.cs" Link="Things/Sources/ThingAccessTexts.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingStatus.cs" Link="Things/Sources/ThingStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingStatusRules.cs" Link="Things/Sources/ThingStatusRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingPlace.cs" Link="Things/Sources/ThingPlace.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingReadingQuality.cs" Link="Things/Sources/ThingReadingQuality.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingReadingQualities.cs" Link="Things/Sources/ThingReadingQualities.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingTileLayout.cs" Link="Things/Sources/ThingTileLayout.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingDenialXml.cs" Link="Things/Sources/ThingDenialXml.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessClearing.cs" Link="Things/Sources/ThingAccessClearing.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingReleaseXml.cs" Link="Things/Sources/ThingReleaseXml.cs" />
   </ItemGroup>
 </Project>

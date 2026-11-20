@@ -8105,4 +8105,289 @@ Document read. You can move your iPhone.</value>
   <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
     <value>Organization representative</value>
   </data>
+  <data name="ThingsMyThings" xml:space="preserve">
+    <value>My things</value>
+  </data>
+  <data name="ThingsChooseThing" xml:space="preserve">
+    <value>Choose a thing</value>
+  </data>
+  <data name="ThingsWhatAreThey" xml:space="preserve">
+    <value>What are smart things?</value>
+  </data>
+  <data name="ThingsExplanation" xml:space="preserve">
+    <value>Smart things are sensors, meters, locks and other devices on the internet. Add one by scanning the code on it. Then you can read it, control it and chat with it.</value>
+  </data>
+  <data name="ThingsAccessExplanation" xml:space="preserve">
+    <value>When someone asks to use one of your things, it shows under Needs you. You decide what they can see or change, and who else the answer applies to.</value>
+  </data>
+  <data name="ThingsAddThing" xml:space="preserve">
+    <value>Add a thing</value>
+  </data>
+  <data name="ThingsEmptyTitle" xml:space="preserve">
+    <value>No things yet</value>
+  </data>
+  <data name="ThingsEmptyBody" xml:space="preserve">
+    <value>Scan the code on a thing to add it.</value>
+  </data>
+  <data name="ThingsYours" xml:space="preserve">
+    <value>Yours</value>
+  </data>
+  <data name="ThingsSharedWithYou" xml:space="preserve">
+    <value>Shared with you</value>
+  </data>
+  <data name="ThingYours" xml:space="preserve">
+    <value>Yours</value>
+  </data>
+  <data name="ThingShared" xml:space="preserve">
+    <value>Shared with you</value>
+  </data>
+  <data name="ThingStatusWaiting" xml:space="preserve">
+    <value>Waiting for owner</value>
+  </data>
+  <data name="ThingStatusNotConnected" xml:space="preserve">
+    <value>Not connected</value>
+  </data>
+  <data name="ThingReadings" xml:space="preserve">
+    <value>Readings</value>
+  </data>
+  <data name="ThingControls" xml:space="preserve">
+    <value>Controls</value>
+  </data>
+  <data name="ThingSeeAllReadings" xml:space="preserve">
+    <value>See all readings</value>
+  </data>
+  <data name="ThingUpdatedAt" xml:space="preserve">
+    <value>Updated {0}</value>
+  </data>
+  <data name="ThingReadingWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="ThingReadingError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ThingReadingEstimated" xml:space="preserve">
+    <value>Estimated</value>
+  </data>
+  <data name="ThingReadingMissing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="ThingPlace" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="ThingMapAttribution" xml:space="preserve">
+    <value>© OpenStreetMap contributors</value>
+  </data>
+  <data name="ThingIsOffline" xml:space="preserve">
+    <value>{0} is offline right now. Try again when it is online.</value>
+  </data>
+  <data name="ThingAccessHeading" xml:space="preserve">
+    <value>Access</value>
+  </data>
+  <data name="ThingAccessIntro" xml:space="preserve">
+    <value>When someone asks to use {0}, you decide.</value>
+  </data>
+  <data name="ThingAccessDecisionsHere" xml:space="preserve">
+    <value>Answers given on this phone</value>
+  </data>
+  <data name="ThingAccessAllowed" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="ThingAccessDenied" xml:space="preserve">
+    <value>Denied</value>
+  </data>
+  <data name="ThingAccessReset" xml:space="preserve">
+    <value>Reset access</value>
+  </data>
+  <data name="ThingAccessResetQuestion" xml:space="preserve">
+    <value>Reset access to {0}? Every answer given is forgotten, so everyone must ask again.</value>
+  </data>
+  <data name="ThingAccessResetDetails" xml:space="preserve">
+    <value>Reset access to {0}</value>
+  </data>
+  <data name="ThingAccessResetDone" xml:space="preserve">
+    <value>Access reset. Everyone must ask again.</value>
+  </data>
+  <data name="ThingAccessKindConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="ThingMenuAdd" xml:space="preserve">
+    <value>Add to My things</value>
+  </data>
+  <data name="ThingMenuAddHint" xml:space="preserve">
+    <value>Asks the owner to let you connect</value>
+  </data>
+  <data name="ThingMenuRemove" xml:space="preserve">
+    <value>Remove from My things</value>
+  </data>
+  <data name="ThingMenuRemoveHint" xml:space="preserve">
+    <value>You stop seeing when it is online</value>
+  </data>
+  <data name="ThingMenuCopyLinkHint" xml:space="preserve">
+    <value>So others can find it</value>
+  </data>
+  <data name="ThingMenuRelease" xml:space="preserve">
+    <value>Release this thing</value>
+  </data>
+  <data name="ThingMenuReleaseHint" xml:space="preserve">
+    <value>Someone else can then claim it</value>
+  </data>
+  <data name="ThingReleaseQuestion" xml:space="preserve">
+    <value>Release {0}? It leaves My things, and someone else can claim it.</value>
+  </data>
+  <data name="ThingReleaseDetails" xml:space="preserve">
+    <value>Release {0}</value>
+  </data>
+  <data name="ThingReleased" xml:space="preserve">
+    <value>{0} was released. Someone else can now claim it.</value>
+  </data>
+  <data name="ThingClaimIntro" xml:space="preserve">
+    <value>This code belongs to a thing. Add it to make it yours, and decide who may use it.</value>
+  </data>
+  <data name="ThingClaimFindable" xml:space="preserve">
+    <value>Others can find it</value>
+  </data>
+  <data name="ThingClaimFindableHint" xml:space="preserve">
+    <value>Lists it in the directory, so others can find it and ask to use it. This can't be turned on later.</value>
+  </data>
+  <data name="ThingAccessConnectTitle" xml:space="preserve">
+    <value>{0} wants to connect to {1}</value>
+  </data>
+  <data name="ThingAccessReadTitle" xml:space="preserve">
+    <value>{0} wants readings from {1}</value>
+  </data>
+  <data name="ThingAccessReadHeading" xml:space="preserve">
+    <value>{0} wants to see readings from {1}</value>
+  </data>
+  <data name="ThingAccessControlTitle" xml:space="preserve">
+    <value>{0} wants to control {1}</value>
+  </data>
+  <data name="ThingAccessConnectBody" xml:space="preserve">
+    <value>You decide if they can connect</value>
+  </data>
+  <data name="ThingAccessReadBody" xml:space="preserve">
+    <value>You decide what they can see</value>
+  </data>
+  <data name="ThingAccessControlBody" xml:space="preserve">
+    <value>You decide what they can change</value>
+  </data>
+  <data name="ThingAccessConnectDetails" xml:space="preserve">
+    <value>Let {0} connect to {1}</value>
+  </data>
+  <data name="ThingAccessReadDetails" xml:space="preserve">
+    <value>Let {0} see readings from {1}</value>
+  </data>
+  <data name="ThingAccessControlDetails" xml:space="preserve">
+    <value>Let {0} control {1}</value>
+  </data>
+  <data name="ThingAccessSubjectDomain" xml:space="preserve">
+    <value>anyone at {0}</value>
+  </data>
+  <data name="ThingAccessSubjectAnyone" xml:space="preserve">
+    <value>anyone</value>
+  </data>
+  <data name="ThingAccessScopeCaller" xml:space="preserve">
+    <value>Only {0}</value>
+  </data>
+  <data name="ThingAccessScopeDomain" xml:space="preserve">
+    <value>Anyone at {0}</value>
+  </data>
+  <data name="ThingAccessScopeAnyone" xml:space="preserve">
+    <value>Anyone</value>
+  </data>
+  <data name="ThingAccessSelected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="ThingAccessWhatTheySee" xml:space="preserve">
+    <value>What they can see</value>
+  </data>
+  <data name="ThingAccessWhatTheyChange" xml:space="preserve">
+    <value>What they can change</value>
+  </data>
+  <data name="ThingAccessWhoItAppliesTo" xml:space="preserve">
+    <value>Who it applies to</value>
+  </data>
+  <data name="ThingAccessUndoHint" xml:space="preserve">
+    <value>To undo this later, reset access on the thing's page.</value>
+  </data>
+  <data name="ThingAccessConnectHint" xml:space="preserve">
+    <value>If you allow it, they can see when {0} is online and chat with it.</value>
+  </data>
+  <data name="ThingAccessOffline" xml:space="preserve">
+    <value>You can answer when the app is connected again.</value>
+  </data>
+  <data name="ThingAccessAllow" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="ThingAccessDeny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="ThingAccessAskedAt" xml:space="preserve">
+    <value>Asked at {0}</value>
+  </data>
+  <data name="ThingAccessAskedYesterday" xml:space="preserve">
+    <value>Asked yesterday</value>
+  </data>
+  <data name="ThingAccessAskedOn" xml:space="preserve">
+    <value>Asked on {0}</value>
+  </data>
+  <data name="ThingReadingsNow" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="ThingReadingsStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ThingReadingsHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="ThingReadingsIdentity" xml:space="preserve">
+    <value>Identity</value>
+  </data>
+  <data name="ThingReadingsCalculated" xml:space="preserve">
+    <value>Calculated</value>
+  </data>
+  <data name="ThingReadingsPeaks" xml:space="preserve">
+    <value>Peaks</value>
+  </data>
+  <data name="ThingAccessAllValues" xml:space="preserve">
+    <value>This covers all its values, of the kinds you choose.</value>
+  </data>
+  <data name="ThingAccessAllSettings" xml:space="preserve">
+    <value>This covers all its settings.</value>
+  </data>
+  <data name="ThingAccessNoLongerWaiting" xml:space="preserve">
+    <value>This request can't be answered any more. The thing may have been released, or its access reset. They can ask again.</value>
+  </data>
+  <data name="ThingAccessOldRequest" xml:space="preserve">
+    <value>This request was saved by an earlier version of the app and can't be answered here. To let them ask again, reset access on the thing's page.</value>
+  </data>
+  <data name="ThingNeedsConnection" xml:space="preserve">
+    <value>You can do this when the app is connected again.</value>
+  </data>
+  <data name="ThingClaimDetails" xml:space="preserve">
+    <value>Add {0} as yours</value>
+  </data>
+  <data name="ThingClaimThisDetails" xml:space="preserve">
+    <value>Add this thing as yours</value>
+  </data>
+  <data name="ThingsEmptyPickBody" xml:space="preserve">
+    <value>You have no things to share yet.</value>
+  </data>
+  <data name="ThingAccessArriving" xml:space="preserve">
+    <value>The rest of this request is still on its way. You can answer it when it has arrived, which happens once the app is connected.</value>
+  </data>
+  <data name="ThingAccessAllValuesLater" xml:space="preserve">
+    <value>With every value on, they can also read values the thing adds later.</value>
+  </data>
+  <data name="ThingAccessAllSettingsLater" xml:space="preserve">
+    <value>With every setting on, they can also change settings the thing adds later.</value>
+  </data>
+  <data name="ThingReleaseFailed" xml:space="preserve">
+    <value>{0} could not be released. Try again later.</value>
+  </data>
+  <data name="ThingReleaseFailedUnreachable" xml:space="preserve">
+    <value>{0} could not be released. It must be online and accept being released. Make sure it is online, then try again.</value>
+  </data>
+  <data name="ThingReleaseFailedNotFound" xml:space="preserve">
+    <value>{0} could not be released, because the server does not list it as yours.</value>
+  </data>
 </root>

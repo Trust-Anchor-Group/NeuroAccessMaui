@@ -46,6 +46,14 @@ Dynamic key sources:
 | ItemWalletMainToken | Token ID |
 | ItemWalletMainPayment | "p" + payment ID for a payment waiting to be picked up, or "e" + transaction ID |
 | ItemWalletAddService | The payment service's type and ID, joined with \| |
+| ItemThingsListRequest | The notification record's Id, or the old event's ObjectId |
+| ItemThingsListThing | The stored thing's ObjectId |
+| ItemThingsThingReading / ItemThingsReadingsValue | The field name as the thing names it |
+| ItemThingsThingDetail | The tag name |
+| ItemThingsThingDecision | The stored answer's ObjectId |
+| ItemThingsAccessType | One of now, status, history, identity, calculated, peaks |
+| ItemThingsAccessName | The value or setting name |
+| ItemThingsAccessScope | caller, domain or anyone |
 | ControlKycProcessPage | Current page's schema ID |
 | InputKycProcessField | Identity-property mapping, composite `BDATE`, or unmapped schema ID |
 | LabelKycSummaryValue | Summary identity-property mapping |

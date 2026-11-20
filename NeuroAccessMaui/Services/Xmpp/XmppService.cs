@@ -41,6 +41,7 @@ using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Onboarding;
+using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using NeuroAccessMaui.UI.Popups.Xmpp.ReportOrBlock;
 using NeuroAccessMaui.UI.Popups.Xmpp.ReportType;
 using NeuroAccessMaui.UI.Popups.Xmpp.SubscribeTo;
@@ -764,6 +765,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				ServiceRef.TagProfile.StepChanged += this.TagProfile_StepChanged;
 				ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
 				ConversationStore.Start();
+				ThingAccessNotifications.Start();
 				if (ServiceRef.TagProfile.ShouldCreateClient())
 					await this.CreateXmppClient(false);
 				CancellationToken.ThrowIfCancellationRequested();
@@ -5001,64 +5003,66 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task ProvisioningClient_IsFriendQuestion(object? Sender, IsFriendEventArgs e)
 		{
-			if (e.From.IndexOfAny(clientChars) < 0)
+			if (IsOwnProvisioningService(e.From))
 			{
-				string Title = ServiceRef.Localizer[nameof(AppResources.NotificationPresenceAccessTitle), e.From];
-				string Body = ServiceRef.Localizer[nameof(AppResources.NotificationPresenceAccessBody)];
-
-				NotificationIntent Intent = new()
-				{
-					Channel = Constants.PushChannels.Provisioning,
-					Title = Title,
-					Body = Body,
-					Action = NotificationAction.OpenPresenceRequest,
-					EntityId = e.From,
-					CorrelationId = e.Key
-				};
-
-				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
+				ThingAccessRequest Request = new(ThingAccessKind.Connect, e.JID, e.RemoteJID, e.Key) { ProvisioningService = e.From };
+				await StoreThingAccessRequestAsync(Request);
 			}
 		}
 
 		private async Task ProvisioningClient_CanReadQuestion(object? Sender, CanReadEventArgs e)
 		{
-			if (e.From.IndexOfAny(clientChars) < 0)
+			if (IsOwnProvisioningService(e.From))
 			{
-				string Title = ServiceRef.Localizer[nameof(AppResources.NotificationReadAccessTitle), e.From];
-				string Body = ServiceRef.Localizer[nameof(AppResources.NotificationReadAccessBody)];
-
-				NotificationIntent Intent = new()
+				ThingAccessRequest Request = new(ThingAccessKind.Read, e.JID, e.RemoteJID, e.Key)
 				{
-					Channel = Constants.PushChannels.Provisioning,
-					Title = Title,
-					Body = Body,
-					Action = NotificationAction.OpenPresenceRequest,
-					EntityId = e.From,
-					CorrelationId = e.Key
+					ProvisioningService = e.From,
+					NodeId = e.NodeId ?? string.Empty,
+					SourceId = e.SourceId ?? string.Empty,
+					Partition = e.Partition ?? string.Empty,
+					ReadingTypes = (ThingReadingTypes)(int)e.FieldTypes,
+					Fields = e.Fields
 				};
-
-				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
+				await StoreThingAccessRequestAsync(Request);
 			}
+		}
+
+		/// <summary>
+		/// Gets if a question about one of the user's things comes from the account's own provisioning service, the only
+		/// one whose questions are stored and answered. A question from anywhere else is ignored.
+		/// </summary>
+		/// <param name="From">The address the question came from.</param>
+		/// <returns>If it is the account's provisioning service.</returns>
+		private static bool IsOwnProvisioningService(string From)
+		{
+			string? Provisioning = ServiceRef.TagProfile.ProvisioningJid;
+			return From.IndexOfAny(clientChars) < 0 && !string.IsNullOrEmpty(Provisioning) &&
+				string.Equals(From, Provisioning, StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>
+		/// Stores a question about one of the user's things as a notification, so it waits under Needs you.
+		/// </summary>
+		/// <param name="Request">The question.</param>
+		private static async Task StoreThingAccessRequestAsync(ThingAccessRequest Request)
+		{
+			NotificationIntent Intent = await ThingAccessNotifications.CreateIntentAsync(Request);
+			await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
 		}
 
 		private async Task ProvisioningClient_CanControlQuestion(object? Sender, CanControlEventArgs e)
 		{
-			if (e.From.IndexOfAny(clientChars) < 0)
+			if (IsOwnProvisioningService(e.From))
 			{
-				string Title = ServiceRef.Localizer[nameof(AppResources.NotificationControlAccessTitle), e.From];
-				string Body = ServiceRef.Localizer[nameof(AppResources.NotificationControlAccessBody)];
-
-				NotificationIntent Intent = new()
+				ThingAccessRequest Request = new(ThingAccessKind.Control, e.JID, e.RemoteJID, e.Key)
 				{
-					Channel = Constants.PushChannels.Provisioning,
-					Title = Title,
-					Body = Body,
-					Action = NotificationAction.OpenPresenceRequest,
-					EntityId = e.From,
-					CorrelationId = e.Key
+					ProvisioningService = e.From,
+					NodeId = e.NodeId ?? string.Empty,
+					SourceId = e.SourceId ?? string.Empty,
+					Partition = e.Partition ?? string.Empty,
+					Parameters = e.Parameters
 				};
-
-				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
+				await StoreThingAccessRequestAsync(Request);
 			}
 		}
 

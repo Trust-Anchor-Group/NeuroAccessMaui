@@ -1,0 +1,180 @@
+namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
+{
+	/// <summary>
+	/// Maps an access request to what the user is asked, as names of localized texts: the line in Needs you and in the
+	/// notification list, the heading of the request page, the line on the PIN sheet, and the words for its choices.
+	/// </summary>
+	/// <remarks>
+	/// Plain .NET without MAUI, so unit tests can link it and check that every text exists in each language kept by hand.
+	/// </remarks>
+	public static class ThingAccessTexts
+	{
+		/// <summary>
+		/// Gets the text of the request's notification title, with the one who asks as {0} and the thing as {1}.
+		/// </summary>
+		/// <param name="Kind">What is asked.</param>
+		/// <returns>The name of the text.</returns>
+		public static string TitleKey(ThingAccessKind Kind)
+		{
+			return Kind switch
+			{
+				ThingAccessKind.Read => "ThingAccessReadTitle",
+				ThingAccessKind.Control => "ThingAccessControlTitle",
+				_ => "ThingAccessConnectTitle"
+			};
+		}
+
+		/// <summary>
+		/// Gets the text of the request page's heading, with the one who asks as {0} and the thing as {1}.
+		/// </summary>
+		/// <param name="Kind">What is asked.</param>
+		/// <returns>The name of the text.</returns>
+		public static string HeadingKey(ThingAccessKind Kind)
+		{
+			return Kind == ThingAccessKind.Read ? "ThingAccessReadHeading" : TitleKey(Kind);
+		}
+
+		/// <summary>
+		/// Gets the text of the line under the request's title: what the user decides.
+		/// </summary>
+		/// <param name="Kind">What is asked.</param>
+		/// <returns>The name of the text.</returns>
+		public static string BodyKey(ThingAccessKind Kind)
+		{
+			return Kind switch
+			{
+				ThingAccessKind.Read => "ThingAccessReadBody",
+				ThingAccessKind.Control => "ThingAccessControlBody",
+				_ => "ThingAccessConnectBody"
+			};
+		}
+
+		/// <summary>
+		/// Gets the text of the line on the PIN sheet when the user allows, with who it applies to as {0} and the thing as {1}.
+		/// </summary>
+		/// <param name="Kind">What is asked.</param>
+		/// <returns>The name of the text.</returns>
+		public static string AllowDetailsKey(ThingAccessKind Kind)
+		{
+			return Kind switch
+			{
+				ThingAccessKind.Read => "ThingAccessReadDetails",
+				ThingAccessKind.Control => "ThingAccessControlDetails",
+				_ => "ThingAccessConnectDetails"
+			};
+		}
+
+		/// <summary>
+		/// Gets the word for what was asked, as the thing's page lists the answers given.
+		/// </summary>
+		/// <param name="Kind">What was asked.</param>
+		/// <returns>The name of the text.</returns>
+		public static string KindKey(ThingAccessKind Kind)
+		{
+			return Kind switch
+			{
+				ThingAccessKind.Read => "ThingReadings",
+				ThingAccessKind.Control => "ThingControls",
+				_ => "ThingAccessKindConnect"
+			};
+		}
+
+		/// <summary>
+		/// Gets the text of a choice of who an answer applies to: with the one who asks as {0}, or their domain as {0}.
+		/// </summary>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <returns>The name of the text.</returns>
+		public static string ScopeKey(ThingAccessScope Scope)
+		{
+			return Scope switch
+			{
+				ThingAccessScope.Domain => "ThingAccessScopeDomain",
+				ThingAccessScope.Anyone => "ThingAccessScopeAnyone",
+				_ => "ThingAccessScopeCaller"
+			};
+		}
+
+		/// <summary>
+		/// Gets the text that names who an answer applies to inside a sentence, such as the line on the PIN sheet, or null when
+		/// it is the one who asks, named by their name.
+		/// </summary>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <returns>The name of the text, with the domain as {0}, or null.</returns>
+		public static string? SubjectKey(ThingAccessScope Scope)
+		{
+			return Scope switch
+			{
+				ThingAccessScope.Domain => "ThingAccessSubjectDomain",
+				ThingAccessScope.Anyone => "ThingAccessSubjectAnyone",
+				_ => null
+			};
+		}
+
+		/// <summary>
+		/// Gets the word for a kind of value.
+		/// </summary>
+		/// <param name="Type">The kind of value.</param>
+		/// <returns>The name of the text.</returns>
+		public static string ReadingTypeKey(ThingReadingTypes Type)
+		{
+			return Type switch
+			{
+				ThingReadingTypes.Identity => "ThingReadingsIdentity",
+				ThingReadingTypes.Status => "ThingReadingsStatus",
+				ThingReadingTypes.Calculated => "ThingReadingsCalculated",
+				ThingReadingTypes.Peaks => "ThingReadingsPeaks",
+				ThingReadingTypes.History => "ThingReadingsHistory",
+				_ => "ThingReadingsNow"
+			};
+		}
+
+		/// <summary>
+		/// Gets the text that says when a request was made: with the time, the weekday or the date as {0}, or none for
+		/// yesterday.
+		/// </summary>
+		/// <param name="Day">How to say when it was made.</param>
+		/// <returns>The name of the text.</returns>
+		public static string AskedKey(ThingAskedDay Day)
+		{
+			return Day switch
+			{
+				ThingAskedDay.Today => "ThingAccessAskedAt",
+				ThingAskedDay.Yesterday => "ThingAccessAskedYesterday",
+				_ => "ThingAccessAskedOn"
+			};
+		}
+
+		/// <summary>
+		/// Gets a stable key for a kind of value, for automation ids.
+		/// </summary>
+		/// <param name="Type">The kind of value.</param>
+		/// <returns>The key.</returns>
+		public static string ReadingTypeId(ThingReadingTypes Type)
+		{
+			return Type switch
+			{
+				ThingReadingTypes.Identity => "identity",
+				ThingReadingTypes.Status => "status",
+				ThingReadingTypes.Calculated => "calculated",
+				ThingReadingTypes.Peaks => "peaks",
+				ThingReadingTypes.History => "history",
+				_ => "now"
+			};
+		}
+
+		/// <summary>
+		/// Gets a stable key for a choice of who an answer applies to, for automation ids.
+		/// </summary>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <returns>The key.</returns>
+		public static string ScopeId(ThingAccessScope Scope)
+		{
+			return Scope switch
+			{
+				ThingAccessScope.Domain => "domain",
+				ThingAccessScope.Anyone => "anyone",
+				_ => "caller"
+			};
+		}
+	}
+}

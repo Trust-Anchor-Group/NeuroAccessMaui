@@ -1,0 +1,137 @@
+using System.Xml.Linq;
+using NeuroAccessMaui.UI.Pages.Things;
+using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
+using NeuroAccessMaui.UI.Pages.Things.ViewThing;
+
+namespace NeuroAccessMaui.UnitTests.Things;
+
+/// <summary>Checks the mapping from an access request, and a thing's state, to what the user is shown, and that every text exists in each language kept by hand.</summary>
+[TestClass, TestCategory("Unit")]
+public sealed class ThingAccessTextsTests
+{
+	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
+
+	/// <summary>Asks the question that fits each kind of request.</summary>
+	[TestMethod]
+	public void Test_01_EachKind_ItsQuestion()
+	{
+		Assert.AreEqual("ThingAccessConnectTitle", ThingAccessTexts.TitleKey(ThingAccessKind.Connect));
+		Assert.AreEqual("ThingAccessReadTitle", ThingAccessTexts.TitleKey(ThingAccessKind.Read));
+		Assert.AreEqual("ThingAccessControlTitle", ThingAccessTexts.TitleKey(ThingAccessKind.Control));
+
+		Assert.AreEqual("ThingAccessConnectTitle", ThingAccessTexts.HeadingKey(ThingAccessKind.Connect));
+		Assert.AreEqual("ThingAccessReadHeading", ThingAccessTexts.HeadingKey(ThingAccessKind.Read));
+		Assert.AreEqual("ThingAccessControlTitle", ThingAccessTexts.HeadingKey(ThingAccessKind.Control));
+
+		Assert.AreEqual("ThingAccessConnectBody", ThingAccessTexts.BodyKey(ThingAccessKind.Connect));
+		Assert.AreEqual("ThingAccessReadBody", ThingAccessTexts.BodyKey(ThingAccessKind.Read));
+		Assert.AreEqual("ThingAccessControlBody", ThingAccessTexts.BodyKey(ThingAccessKind.Control));
+
+		Assert.AreEqual("ThingAccessConnectDetails", ThingAccessTexts.AllowDetailsKey(ThingAccessKind.Connect));
+		Assert.AreEqual("ThingAccessReadDetails", ThingAccessTexts.AllowDetailsKey(ThingAccessKind.Read));
+		Assert.AreEqual("ThingAccessControlDetails", ThingAccessTexts.AllowDetailsKey(ThingAccessKind.Control));
+	}
+
+	/// <summary>Names the one who asks by name, and others by words that fit inside a sentence.</summary>
+	[TestMethod]
+	public void Test_02_Scopes_ChoiceAndSubject()
+	{
+		Assert.AreEqual("ThingAccessScopeCaller", ThingAccessTexts.ScopeKey(ThingAccessScope.Caller));
+		Assert.AreEqual("ThingAccessScopeDomain", ThingAccessTexts.ScopeKey(ThingAccessScope.Domain));
+		Assert.AreEqual("ThingAccessScopeAnyone", ThingAccessTexts.ScopeKey(ThingAccessScope.Anyone));
+
+		Assert.IsNull(ThingAccessTexts.SubjectKey(ThingAccessScope.Caller));
+		Assert.AreEqual("ThingAccessSubjectDomain", ThingAccessTexts.SubjectKey(ThingAccessScope.Domain));
+		Assert.AreEqual("ThingAccessSubjectAnyone", ThingAccessTexts.SubjectKey(ThingAccessScope.Anyone));
+	}
+
+	/// <summary>Gives every kind of value, and every choice of who, a stable automation key of its own.</summary>
+	[TestMethod]
+	public void Test_03_AutomationKeys_Distinct()
+	{
+		HashSet<string> TypeIds = [];
+		foreach (ThingReadingTypes Type in SingleTypes())
+			Assert.IsTrue(TypeIds.Add(ThingAccessTexts.ReadingTypeId(Type)), Type.ToString());
+
+		HashSet<string> ScopeIds = [];
+		foreach (ThingAccessScope Scope in Enum.GetValues<ThingAccessScope>())
+			Assert.IsTrue(ScopeIds.Add(ThingAccessTexts.ScopeId(Scope)), Scope.ToString());
+	}
+
+	/// <summary>Has every text the mapping names, with the same placeholders, in English, Swedish, Spanish and Portuguese.</summary>
+	[TestMethod]
+	public void Test_04_EveryText_InEachHandKeptLanguage()
+	{
+		Dictionary<string, int> Keys = new(StringComparer.Ordinal);
+
+		foreach (ThingAccessKind Kind in Enum.GetValues<ThingAccessKind>())
+		{
+			Keys[ThingAccessTexts.TitleKey(Kind)] = 2;
+			Keys[ThingAccessTexts.HeadingKey(Kind)] = 2;
+			Keys[ThingAccessTexts.BodyKey(Kind)] = 0;
+			Keys[ThingAccessTexts.AllowDetailsKey(Kind)] = 2;
+			Keys[ThingAccessTexts.KindKey(Kind)] = 0;
+		}
+
+		Keys[ThingAccessTexts.ScopeKey(ThingAccessScope.Caller)] = 1;
+		Keys[ThingAccessTexts.ScopeKey(ThingAccessScope.Domain)] = 1;
+		Keys[ThingAccessTexts.ScopeKey(ThingAccessScope.Anyone)] = 0;
+		Keys[ThingAccessTexts.SubjectKey(ThingAccessScope.Domain)!] = 1;
+		Keys[ThingAccessTexts.SubjectKey(ThingAccessScope.Anyone)!] = 0;
+		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.Today)] = 1;
+		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.Yesterday)] = 0;
+		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.ThisWeek)] = 1;
+
+		foreach (ThingReadingTypes Type in SingleTypes())
+			Keys[ThingAccessTexts.ReadingTypeKey(Type)] = 0;
+
+		foreach (string? Condition in new[] { "not-allowed", "item-not-found", null })
+			Keys[ThingReleaseXml.FailureKey(Condition)] = 1;
+
+		foreach (ThingStatus Status in Enum.GetValues<ThingStatus>())
+			Keys[ThingStatusRules.TextKey(Status)] = 0;
+
+		foreach (ThingReadingQuality Quality in Enum.GetValues<ThingReadingQuality>())
+		{
+			string? Key = ThingReadingQualities.TextKey(Quality);
+			if (Key is not null)
+				Keys[Key] = 0;
+		}
+
+		foreach (string Code in handKeptLanguages)
+		{
+			Dictionary<string, string> Values = ReadResources(Code);
+
+			foreach (KeyValuePair<string, int> Entry in Keys)
+			{
+				Assert.IsTrue(Values.TryGetValue(Entry.Key, out string? Value), $"{Code}: missing {Entry.Key}.");
+
+				for (int i = 0; i < Entry.Value; i++)
+					Assert.IsTrue(Value.Contains("{" + i + "}", StringComparison.Ordinal), $"{Code}: {Entry.Key} lacks {{{i}}}.");
+			}
+		}
+	}
+
+	private static IEnumerable<ThingReadingTypes> SingleTypes()
+	{
+		return ThingAccessRules.TypesToOffer(ThingReadingTypes.All);
+	}
+
+	private static Dictionary<string, string> ReadResources(string Code)
+	{
+		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
+		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
+		Dictionary<string, string> Values = new(StringComparer.Ordinal);
+
+		foreach (XElement Entry in Document.Root!.Elements("data"))
+		{
+			string? Key = (string?)Entry.Attribute("name");
+			string? Value = Entry.Element("value")?.Value;
+
+			if (Key is not null && Value is not null)
+				Values[Key] = Value;
+		}
+
+		return Values;
+	}
+}

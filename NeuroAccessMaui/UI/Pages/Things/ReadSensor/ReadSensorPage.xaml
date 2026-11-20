@@ -1,100 +1,125 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Things.ReadSensor.ReadSensorPage"
-							 x:DataType="viewmodel:ReadSensorViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ReadSensor"
-							 xmlns:model="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ReadSensor.Model"
-							 xmlns:things="clr-namespace:NeuroAccessMaui.UI.Pages.Things">
+					  x:Class="NeuroAccessMaui.UI.Pages.Things.ReadSensor.ReadSensorPage"
+					  x:DataType="viewmodel:ReadSensorViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ReadSensor"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:model="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ReadSensor.Model"
+					  xmlns:things="clr-namespace:NeuroAccessMaui.UI.Pages.Things"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenThingsReadings}">
 	<VisualElement.Resources>
 		<DataTemplate x:Key="DefaultTemplate">
 			<Grid />
 		</DataTemplate>
 
-		<DataTemplate x:Key="HeaderModelTemplate" x:DataType="model:HeaderModel">
-			<Label Text="{Binding Path=Label}" HorizontalOptions="Center"
-				   Margin="{DynamicResource SmallTopMargins}" VerticalOptions="Start"/>
+		<!-- A heading for a group of values: what the thing says about itself, a kind of value, or errors -->
+		<DataTemplate x:Key="HeaderModelTemplate"
+					  x:DataType="model:HeaderModel">
+			<Label Margin="0,16,0,4"
+				   FontFamily="SpaceGroteskSemiBold"
+				   FontSize="{StaticResource FontSize2xl}"
+				   LineBreakMode="WordWrap"
+				   SemanticProperties.HeadingLevel="Level2"
+				   Text="{Binding Label}"
+				   TextColor="{DynamicResource ContentPrimaryWL}" />
 		</DataTemplate>
 
-		<DataTemplate x:Key="TagTemplate" x:DataType="things:HumanReadableTag">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto">
-				<Label Grid.Column="0" Grid.Row="0" Text="{Binding Path=LocalizedName}" Style="{DynamicResource KeyLabel}" LineBreakMode="WordWrap"/>
-				<Label Grid.Column="1" Grid.Row="0" LineBreakMode="WordWrap" Text="{Binding Path=LocalizedValue}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ReadSensorViewModel}}, x:DataType=viewmodel:ReadSensorViewModel}" CommandParameter="{Binding}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
+		<!-- What the thing says about itself. A tap opens a link, or copies the value. -->
+		<DataTemplate x:Key="TagTemplate"
+					  x:DataType="things:HumanReadableTag">
+			<controls:TemplatedButton Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ReadSensorViewModel}}, x:DataType=viewmodel:ReadSensorViewModel}"
+									  CommandParameter="{Binding .}"
+									  SemanticProperties.Description="{Binding LocalizedName}"
+									  SemanticProperties.Hint="{Binding LocalizedValue}">
+				<kit:DetailRow InputTransparent="True"
+							   Title="{Binding LocalizedName}"
+							   Value="{Binding LocalizedValue}" />
+			</controls:TemplatedButton>
 		</DataTemplate>
 
-		<DataTemplate x:Key="FieldModelTemplate" x:DataType="model:FieldModel">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto">
-				<Label Grid.Column="0" Grid.Row="0" Text="{Binding Path=Name}" Style="{DynamicResource KeyLabel}" LineBreakMode="WordWrap"/>
-				<Label Grid.Column="1" Grid.Row="0" LineBreakMode="WordWrap" Text="{Binding Path=ValueString}" Style="{DynamicResource ClickableValueLabel}"
-					   HorizontalTextAlignment="{Binding HorizontalAlignment}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ReadSensorViewModel}}, x:DataType=viewmodel:ReadSensorViewModel}" CommandParameter="{Binding}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
+		<!-- A value. A tap copies it. -->
+		<DataTemplate x:Key="FieldModelTemplate"
+					  x:DataType="model:FieldModel">
+			<controls:TemplatedButton Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ReadSensorViewModel}}, x:DataType=viewmodel:ReadSensorViewModel}"
+									  CommandParameter="{Binding .}"
+									  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsReadingsValue}}}"
+									  SemanticProperties.Description="{Binding Name}"
+									  SemanticProperties.Hint="{Binding ValueString}">
+				<kit:DetailRow InputTransparent="True"
+							   Title="{Binding Name}"
+							   Value="{Binding ValueString}" />
+			</controls:TemplatedButton>
 		</DataTemplate>
 
-		<DataTemplate x:Key="ErrorModelTemplate" x:DataType="model:ErrorModel">
-			<Label LineBreakMode="WordWrap" Text="{Binding Path=ErrorMessage}" Style="{DynamicResource AlertLabel}">
-				<Label.GestureRecognizers>
-					<TapGestureRecognizer Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ReadSensorViewModel}}, x:DataType=viewmodel:ReadSensorViewModel}" CommandParameter="{Binding}" />
-				</Label.GestureRecognizers>
-			</Label>
+		<!-- An error the thing reports. A tap copies it. -->
+		<DataTemplate x:Key="ErrorModelTemplate"
+					  x:DataType="model:ErrorModel">
+			<controls:TemplatedButton Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ReadSensorViewModel}}, x:DataType=viewmodel:ReadSensorViewModel}"
+									  CommandParameter="{Binding .}"
+									  SemanticProperties.Description="{Binding ErrorMessage}">
+				<Label VerticalOptions="Center"
+					   Padding="0,8"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeMd}"
+					   InputTransparent="True"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding ErrorMessage}"
+					   TextColor="{DynamicResource TnPDangerContentWL}" />
+			</controls:TemplatedButton>
 		</DataTemplate>
 
-		<DataTemplate x:Key="GraphModelTemplate" x:DataType="model:GraphModel">
-			<!-- workaround to make the images display on IOS, without a fixed height the layouts does not update properly -->
+		<!-- Values over time, as a graph. Without a fixed height, iOS does not update the layout when the image comes. -->
+		<DataTemplate x:Key="GraphModelTemplate"
+					  x:DataType="model:GraphModel">
 			<VerticalStackLayout HeightRequest="200">
-				<Image Source="{Binding Image}" IsVisible="{Binding HasImage}" />
+				<Image IsVisible="{Binding HasImage}"
+					   Source="{Binding Image}" />
 			</VerticalStackLayout>
 		</DataTemplate>
 
 		<viewmodel:SensorDataTemplateSelector x:Key="ItemStyleSelector"
-														  DefaultTemplate="{StaticResource DefaultTemplate}"
-														  HeaderTemplate="{StaticResource HeaderModelTemplate}"
-														  FieldTemplate="{StaticResource FieldModelTemplate}"
-														  GraphTemplate="{StaticResource GraphModelTemplate}"
-														  ErrorTemplate="{StaticResource ErrorModelTemplate}"
-														  TagTemplate="{StaticResource TagTemplate}"/>
+											  DefaultTemplate="{StaticResource DefaultTemplate}"
+											  ErrorTemplate="{StaticResource ErrorModelTemplate}"
+											  FieldTemplate="{StaticResource FieldModelTemplate}"
+											  GraphTemplate="{StaticResource GraphModelTemplate}"
+											  HeaderTemplate="{StaticResource HeaderModelTemplate}"
+											  TagTemplate="{StaticResource TagTemplate}" />
 	</VisualElement.Resources>
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<controls:Background/>
+	<Grid RowDefinitions="Auto,Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<Grid RowDefinitions="auto, *" Margin="{DynamicResource MediumMargins}"> 
-			<controls:ImageButton Grid.Row="0" Grid.Column="0" HorizontalOptions="Start" Command="{Binding GoBackCommand}"
-											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonThingsReadingsBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize ThingReadings}" />
 
-			<Label Grid.Row="0" Grid.Column="1" Text="{l:Localize SensorData}" Style="{DynamicResource PageTitleLabel}" HorizontalOptions="End" HorizontalTextAlignment="End"/>
-			<Border Style="{DynamicResource BorderSet}" Grid.Row="1">
-				<Grid RowDefinitions="auto, auto, *" RowSpacing="{DynamicResource SmallSpacing}" >
-					<Label Grid.Row="0" Text="{l:Localize SensorDataText}" Style="{DynamicResource InfoLabel}" VerticalOptions="Start"/>
-					<Label Grid.Row="1" Text="{Binding Path=Status}" Style="{DynamicResource InfoLabel}" VerticalOptions="Center" IsVisible="{Binding Path=HasStatus}"/>
-					<Border Style="{DynamicResource BorderSubSet}" Grid.Row="2">
-						<CollectionView x:Name="SensorData"
-										ItemsSource="{Binding SensorData}"
-										ItemTemplate="{StaticResource ItemStyleSelector}"
-										ItemSizingStrategy="MeasureAllItems"
-										SelectionMode="None" VerticalScrollBarVisibility="Always">
-							<CollectionView.ItemsLayout>
-								<LinearItemsLayout Orientation="Vertical" ItemSpacing="{DynamicResource SmallSpacing}"/>
-							</CollectionView.ItemsLayout>
-						</CollectionView>
-					</Border>
-				</Grid>
-			</Border>
-		</Grid>
+		<!-- How the reading goes, in words -->
+		<Label Grid.Row="1"
+			   Margin="20,0,20,8"
+			   IsVisible="{Binding HasStatus}"
+			   Style="{StaticResource KitQuietLabel}"
+			   AutomationId="{x:Static automation:AutomationIds.LabelThingsReadingsStatus}"
+			   SemanticProperties.Description="{Binding Status}"
+			   Text="{Binding Status}" />
+
+		<Border Grid.Row="2"
+				Margin="16,0,16,16"
+				Padding="16,0,16,8"
+				Style="{StaticResource KitCard}">
+			<CollectionView x:Name="SensorData"
+							AutomationId="{x:Static automation:AutomationIds.ControlThingsReadingsList}"
+							ItemSizingStrategy="MeasureAllItems"
+							ItemTemplate="{StaticResource ItemStyleSelector}"
+							ItemsSource="{Binding SensorData}"
+							SelectionMode="None" />
+		</Border>
 	</Grid>
 </base:BaseContentPage>

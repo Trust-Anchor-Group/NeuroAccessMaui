@@ -101,7 +101,7 @@ public sealed class NotificationRequestsTests
 		Assert.IsTrue(Request.StaysUntilAnswered);
 	}
 
-	/// <summary>Reads a contact request, which waits until answered, and an access request for a thing, which leaves when opened.</summary>
+	/// <summary>Reads a contact request and an access request for a thing, which both wait until answered.</summary>
 	[TestMethod]
 	public void Test_07_PresenceRequests_ContactAndThing()
 	{
@@ -115,7 +115,7 @@ public sealed class NotificationRequestsTests
 
 		Assert.IsNotNull(Thing);
 		Assert.AreEqual(NotificationRequestKind.ThingAccess, Thing.Kind);
-		Assert.IsFalse(Thing.StaysUntilAnswered);
+		Assert.IsTrue(Thing.StaysUntilAnswered);
 	}
 
 	/// <summary>Finds nothing to answer in notifications that only inform, or whose action it does not know.</summary>
@@ -162,6 +162,7 @@ public sealed class NotificationRequestsTests
 		Assert.IsTrue(NotificationRequests.StaysAnsweredWhenRepeated(NotificationRequestKind.ContractAccess));
 		Assert.IsFalse(NotificationRequests.StaysAnsweredWhenRepeated(NotificationRequestKind.ContactRequest));
 		Assert.IsTrue(NotificationRequests.StaysAnsweredWhenRepeated(NotificationRequestKind.ContractInvitation));
+		Assert.IsFalse(NotificationRequests.StaysAnsweredWhenRepeated(NotificationRequestKind.ThingAccess));
 		Assert.IsFalse(NotificationRequests.StaysAnsweredWhenRepeated(NotificationRequestKind.None));
 	}
 
@@ -175,7 +176,7 @@ public sealed class NotificationRequestsTests
 		Assert.IsFalse(NotificationRequests.OpeningConsumes(NotificationRequestKind.ContractAccess));
 		Assert.IsFalse(NotificationRequests.OpeningConsumes(NotificationRequestKind.ContactRequest));
 		Assert.IsFalse(NotificationRequests.OpeningConsumes(NotificationRequestKind.ContractInvitation));
-		Assert.IsTrue(NotificationRequests.OpeningConsumes(NotificationRequestKind.ThingAccess));
+		Assert.IsFalse(NotificationRequests.OpeningConsumes(NotificationRequestKind.ThingAccess));
 		Assert.IsTrue(NotificationRequests.OpeningConsumes(NotificationRequestKind.None));
 	}
 
@@ -225,7 +226,8 @@ public sealed class NotificationRequestsTests
 			NotificationRequestKind.PeerReview,
 			NotificationRequestKind.ContractAccess,
 			NotificationRequestKind.ContractInvitation,
-			NotificationRequestKind.ContactRequest
+			NotificationRequestKind.ContactRequest,
+			NotificationRequestKind.ThingAccess
 		];
 
 		foreach (NotificationRequestKind Kind in Kinds)

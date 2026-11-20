@@ -473,7 +473,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Provisioning}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'toJid': ToJid, 'remoteJid': RemoteJid },",
-					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'isFriend' }",
+					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'isFriend', 'sender': GetAttribute(Stanza,'from') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -498,7 +498,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Provisioning}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'toJid': ToJid, 'remoteJid': RemoteJid },",
-					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canRead' }",
+					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canRead', 'sender': GetAttribute(Stanza,'from') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -523,7 +523,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Provisioning}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'toJid': ToJid, 'remoteJid': RemoteJid },",
-					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canControl' }",
+					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canControl', 'sender': GetAttribute(Stanza,'from') }",
 					"}")));
 
 			return Definitions;

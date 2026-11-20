@@ -55,6 +55,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 						this.RegistryJid = ServiceRef.XmppService.RegistryServiceJid;
 				}
 			}
+
+			foreach (HumanReadableTag Tag in this.Tags)
+				this.Details.Add(new ThingDetailItem(Tag, this.Details.Count > 0));
+
+			this.HasDetails = this.Details.Count > 0;
 		}
 
 		/// <inheritdoc/>
@@ -83,7 +88,17 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 		public ObservableCollection<HumanReadableTag> Tags { get; }
 
 		/// <summary>
-		/// Gets or sets whether a user can claim a thing.
+		/// The tags in the code, as rows of the details card.
+		/// </summary>
+		public ObservableCollection<ThingDetailItem> Details { get; } = [];
+
+		/// <summary>
+		/// If the code says anything about the thing.
+		/// </summary>
+		public bool HasDetails { get; }
+
+		/// <summary>
+		/// If the thing is listed in the directory, so others can find it and ask to use it.
 		/// </summary>
 		[ObservableProperty]
 		private bool makePublic;
@@ -108,6 +123,19 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 				return LabelClicked(string.Empty, s, s);
 			else
 				return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Opens a tag's link, or copies its value.
+		/// </summary>
+		/// <param name="Item">The tag's row.</param>
+		[RelayCommand]
+		private static Task OpenDetailAsync(ThingDetailItem? Item)
+		{
+			if (Item is null)
+				return Task.CompletedTask;
+
+			return LabelClicked(Item.Tag.Name, Item.Tag.Value, Item.Tag.LocalizedValue);
 		}
 
 		/// <summary>
@@ -261,7 +289,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 				if (string.IsNullOrEmpty(this.Uri))
 					return;
 
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ClaimThing, true))
+				string? ThingName = GetFriendlyName(this.Tags);
+				string Details = string.IsNullOrWhiteSpace(ThingName)
+					? ServiceRef.Localizer[nameof(AppResources.ThingClaimThisDetails)]
+					: ServiceRef.Localizer[nameof(AppResources.ThingClaimDetails), ThingName];
+
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ClaimThing, true, Details))
 					return;
 
 				(bool Succeeded, NodeResultEventArgs? e) = await ServiceRef.NetworkService.TryRequest(() =>

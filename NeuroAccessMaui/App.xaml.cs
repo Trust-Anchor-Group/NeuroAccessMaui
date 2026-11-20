@@ -68,6 +68,7 @@ using NeuroAccessMaui.UI.Pages.Things.CanRead;
 using NeuroAccessMaui.UI.Pages.Things.IsFriend;
 using NeuroAccessMaui.UI.Pages.Things.MyThings;
 using NeuroAccessMaui.UI.Pages.Things.ReadSensor;
+using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using NeuroAccessMaui.UI.Pages.Things.ViewClaimThing;
 using NeuroAccessMaui.UI.Pages.Things.ViewThing;
 using NeuroAccessMaui.UI.Pages.Utility;
@@ -804,6 +805,7 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(CanControlPage), typeof(CanControlPage));
 			Routing.RegisterRoute(nameof(CanReadPage), typeof(CanReadPage));
 			Routing.RegisterRoute(nameof(IsFriendPage), typeof(IsFriendPage));
+			Routing.RegisterRoute(nameof(ThingAccessPage), typeof(ThingAccessPage));
 			Routing.RegisterRoute(nameof(MyThingsPage), typeof(MyThingsPage));
 			Routing.RegisterRoute(nameof(ReadSensorPage), typeof(ReadSensorPage));
 			Routing.RegisterRoute(nameof(ViewClaimThingPage), typeof(ViewClaimThingPage));

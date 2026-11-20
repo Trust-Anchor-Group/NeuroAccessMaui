@@ -24308,5 +24308,860 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("KycOrganizationRepresentativeTitle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My things.
+        /// </summary>
+        public static string ThingsMyThings {
+            get {
+                return ResourceManager.GetString("ThingsMyThings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a thing.
+        /// </summary>
+        public static string ThingsChooseThing {
+            get {
+                return ResourceManager.GetString("ThingsChooseThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What are smart things?.
+        /// </summary>
+        public static string ThingsWhatAreThey {
+            get {
+                return ResourceManager.GetString("ThingsWhatAreThey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Smart things are sensors, meters, locks and other devices on the internet. Add one by scanning the code on it. Then you can read it, control it and chat with it..
+        /// </summary>
+        public static string ThingsExplanation {
+            get {
+                return ResourceManager.GetString("ThingsExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When someone asks to use one of your things, it shows under Needs you. You decide what they can see or change, and who else the answer applies to..
+        /// </summary>
+        public static string ThingsAccessExplanation {
+            get {
+                return ResourceManager.GetString("ThingsAccessExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add a thing.
+        /// </summary>
+        public static string ThingsAddThing {
+            get {
+                return ResourceManager.GetString("ThingsAddThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No things yet.
+        /// </summary>
+        public static string ThingsEmptyTitle {
+            get {
+                return ResourceManager.GetString("ThingsEmptyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan the code on a thing to add it..
+        /// </summary>
+        public static string ThingsEmptyBody {
+            get {
+                return ResourceManager.GetString("ThingsEmptyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yours.
+        /// </summary>
+        public static string ThingsYours {
+            get {
+                return ResourceManager.GetString("ThingsYours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shared with you.
+        /// </summary>
+        public static string ThingsSharedWithYou {
+            get {
+                return ResourceManager.GetString("ThingsSharedWithYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yours.
+        /// </summary>
+        public static string ThingYours {
+            get {
+                return ResourceManager.GetString("ThingYours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shared with you.
+        /// </summary>
+        public static string ThingShared {
+            get {
+                return ResourceManager.GetString("ThingShared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for owner.
+        /// </summary>
+        public static string ThingStatusWaiting {
+            get {
+                return ResourceManager.GetString("ThingStatusWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not connected.
+        /// </summary>
+        public static string ThingStatusNotConnected {
+            get {
+                return ResourceManager.GetString("ThingStatusNotConnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Readings.
+        /// </summary>
+        public static string ThingReadings {
+            get {
+                return ResourceManager.GetString("ThingReadings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Controls.
+        /// </summary>
+        public static string ThingControls {
+            get {
+                return ResourceManager.GetString("ThingControls", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See all readings.
+        /// </summary>
+        public static string ThingSeeAllReadings {
+            get {
+                return ResourceManager.GetString("ThingSeeAllReadings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updated {0}.
+        /// </summary>
+        public static string ThingUpdatedAt {
+            get {
+                return ResourceManager.GetString("ThingUpdatedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warning.
+        /// </summary>
+        public static string ThingReadingWarning {
+            get {
+                return ResourceManager.GetString("ThingReadingWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error.
+        /// </summary>
+        public static string ThingReadingError {
+            get {
+                return ResourceManager.GetString("ThingReadingError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Estimated.
+        /// </summary>
+        public static string ThingReadingEstimated {
+            get {
+                return ResourceManager.GetString("ThingReadingEstimated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Missing.
+        /// </summary>
+        public static string ThingReadingMissing {
+            get {
+                return ResourceManager.GetString("ThingReadingMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Place.
+        /// </summary>
+        public static string ThingPlace {
+            get {
+                return ResourceManager.GetString("ThingPlace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to © OpenStreetMap contributors.
+        /// </summary>
+        public static string ThingMapAttribution {
+            get {
+                return ResourceManager.GetString("ThingMapAttribution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is offline right now. Try again when it is online..
+        /// </summary>
+        public static string ThingIsOffline {
+            get {
+                return ResourceManager.GetString("ThingIsOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access.
+        /// </summary>
+        public static string ThingAccessHeading {
+            get {
+                return ResourceManager.GetString("ThingAccessHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When someone asks to use {0}, you decide..
+        /// </summary>
+        public static string ThingAccessIntro {
+            get {
+                return ResourceManager.GetString("ThingAccessIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Answers given on this phone.
+        /// </summary>
+        public static string ThingAccessDecisionsHere {
+            get {
+                return ResourceManager.GetString("ThingAccessDecisionsHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allowed.
+        /// </summary>
+        public static string ThingAccessAllowed {
+            get {
+                return ResourceManager.GetString("ThingAccessAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Denied.
+        /// </summary>
+        public static string ThingAccessDenied {
+            get {
+                return ResourceManager.GetString("ThingAccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access.
+        /// </summary>
+        public static string ThingAccessReset {
+            get {
+                return ResourceManager.GetString("ThingAccessReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access to {0}? Every answer given is forgotten, so everyone must ask again..
+        /// </summary>
+        public static string ThingAccessResetQuestion {
+            get {
+                return ResourceManager.GetString("ThingAccessResetQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access to {0}.
+        /// </summary>
+        public static string ThingAccessResetDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessResetDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access reset. Everyone must ask again..
+        /// </summary>
+        public static string ThingAccessResetDone {
+            get {
+                return ResourceManager.GetString("ThingAccessResetDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect.
+        /// </summary>
+        public static string ThingAccessKindConnect {
+            get {
+                return ResourceManager.GetString("ThingAccessKindConnect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to My things.
+        /// </summary>
+        public static string ThingMenuAdd {
+            get {
+                return ResourceManager.GetString("ThingMenuAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asks the owner to let you connect.
+        /// </summary>
+        public static string ThingMenuAddHint {
+            get {
+                return ResourceManager.GetString("ThingMenuAddHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from My things.
+        /// </summary>
+        public static string ThingMenuRemove {
+            get {
+                return ResourceManager.GetString("ThingMenuRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You stop seeing when it is online.
+        /// </summary>
+        public static string ThingMenuRemoveHint {
+            get {
+                return ResourceManager.GetString("ThingMenuRemoveHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to So others can find it.
+        /// </summary>
+        public static string ThingMenuCopyLinkHint {
+            get {
+                return ResourceManager.GetString("ThingMenuCopyLinkHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release this thing.
+        /// </summary>
+        public static string ThingMenuRelease {
+            get {
+                return ResourceManager.GetString("ThingMenuRelease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone else can then claim it.
+        /// </summary>
+        public static string ThingMenuReleaseHint {
+            get {
+                return ResourceManager.GetString("ThingMenuReleaseHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release {0}? It leaves My things, and someone else can claim it..
+        /// </summary>
+        public static string ThingReleaseQuestion {
+            get {
+                return ResourceManager.GetString("ThingReleaseQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release {0}.
+        /// </summary>
+        public static string ThingReleaseDetails {
+            get {
+                return ResourceManager.GetString("ThingReleaseDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was released. Someone else can now claim it..
+        /// </summary>
+        public static string ThingReleased {
+            get {
+                return ResourceManager.GetString("ThingReleased", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code belongs to a thing. Add it to make it yours, and decide who may use it..
+        /// </summary>
+        public static string ThingClaimIntro {
+            get {
+                return ResourceManager.GetString("ThingClaimIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Others can find it.
+        /// </summary>
+        public static string ThingClaimFindable {
+            get {
+                return ResourceManager.GetString("ThingClaimFindable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lists it in the directory, so others can find it and ask to use it. This can't be turned on later..
+        /// </summary>
+        public static string ThingClaimFindableHint {
+            get {
+                return ResourceManager.GetString("ThingClaimFindableHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants to connect to {1}.
+        /// </summary>
+        public static string ThingAccessConnectTitle {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants readings from {1}.
+        /// </summary>
+        public static string ThingAccessReadTitle {
+            get {
+                return ResourceManager.GetString("ThingAccessReadTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants to see readings from {1}.
+        /// </summary>
+        public static string ThingAccessReadHeading {
+            get {
+                return ResourceManager.GetString("ThingAccessReadHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants to control {1}.
+        /// </summary>
+        public static string ThingAccessControlTitle {
+            get {
+                return ResourceManager.GetString("ThingAccessControlTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You decide if they can connect.
+        /// </summary>
+        public static string ThingAccessConnectBody {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You decide what they can see.
+        /// </summary>
+        public static string ThingAccessReadBody {
+            get {
+                return ResourceManager.GetString("ThingAccessReadBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You decide what they can change.
+        /// </summary>
+        public static string ThingAccessControlBody {
+            get {
+                return ResourceManager.GetString("ThingAccessControlBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let {0} connect to {1}.
+        /// </summary>
+        public static string ThingAccessConnectDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let {0} see readings from {1}.
+        /// </summary>
+        public static string ThingAccessReadDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessReadDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let {0} control {1}.
+        /// </summary>
+        public static string ThingAccessControlDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessControlDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to anyone at {0}.
+        /// </summary>
+        public static string ThingAccessSubjectDomain {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to anyone.
+        /// </summary>
+        public static string ThingAccessSubjectAnyone {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectAnyone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only {0}.
+        /// </summary>
+        public static string ThingAccessScopeCaller {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeCaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone at {0}.
+        /// </summary>
+        public static string ThingAccessScopeDomain {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone.
+        /// </summary>
+        public static string ThingAccessScopeAnyone {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeAnyone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selected.
+        /// </summary>
+        public static string ThingAccessSelected {
+            get {
+                return ResourceManager.GetString("ThingAccessSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What they can see.
+        /// </summary>
+        public static string ThingAccessWhatTheySee {
+            get {
+                return ResourceManager.GetString("ThingAccessWhatTheySee", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What they can change.
+        /// </summary>
+        public static string ThingAccessWhatTheyChange {
+            get {
+                return ResourceManager.GetString("ThingAccessWhatTheyChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who it applies to.
+        /// </summary>
+        public static string ThingAccessWhoItAppliesTo {
+            get {
+                return ResourceManager.GetString("ThingAccessWhoItAppliesTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To undo this later, reset access on the thing's page..
+        /// </summary>
+        public static string ThingAccessUndoHint {
+            get {
+                return ResourceManager.GetString("ThingAccessUndoHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you allow it, they can see when {0} is online and chat with it..
+        /// </summary>
+        public static string ThingAccessConnectHint {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can answer when the app is connected again..
+        /// </summary>
+        public static string ThingAccessOffline {
+            get {
+                return ResourceManager.GetString("ThingAccessOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow.
+        /// </summary>
+        public static string ThingAccessAllow {
+            get {
+                return ResourceManager.GetString("ThingAccessAllow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deny.
+        /// </summary>
+        public static string ThingAccessDeny {
+            get {
+                return ResourceManager.GetString("ThingAccessDeny", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked at {0}.
+        /// </summary>
+        public static string ThingAccessAskedAt {
+            get {
+                return ResourceManager.GetString("ThingAccessAskedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked yesterday.
+        /// </summary>
+        public static string ThingAccessAskedYesterday {
+            get {
+                return ResourceManager.GetString("ThingAccessAskedYesterday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked on {0}.
+        /// </summary>
+        public static string ThingAccessAskedOn {
+            get {
+                return ResourceManager.GetString("ThingAccessAskedOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Now.
+        /// </summary>
+        public static string ThingReadingsNow {
+            get {
+                return ResourceManager.GetString("ThingReadingsNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status.
+        /// </summary>
+        public static string ThingReadingsStatus {
+            get {
+                return ResourceManager.GetString("ThingReadingsStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string ThingReadingsHistory {
+            get {
+                return ResourceManager.GetString("ThingReadingsHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Identity.
+        /// </summary>
+        public static string ThingReadingsIdentity {
+            get {
+                return ResourceManager.GetString("ThingReadingsIdentity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calculated.
+        /// </summary>
+        public static string ThingReadingsCalculated {
+            get {
+                return ResourceManager.GetString("ThingReadingsCalculated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Peaks.
+        /// </summary>
+        public static string ThingReadingsPeaks {
+            get {
+                return ResourceManager.GetString("ThingReadingsPeaks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This covers all its values, of the kinds you choose..
+        /// </summary>
+        public static string ThingAccessAllValues {
+            get {
+                return ResourceManager.GetString("ThingAccessAllValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This covers all its settings..
+        /// </summary>
+        public static string ThingAccessAllSettings {
+            get {
+                return ResourceManager.GetString("ThingAccessAllSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request can't be answered any more. The thing may have been released, or its access reset. They can ask again..
+        /// </summary>
+        public static string ThingAccessNoLongerWaiting {
+            get {
+                return ResourceManager.GetString("ThingAccessNoLongerWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request was saved by an earlier version of the app and can't be answered here. To let them ask again, reset access on the thing's page..
+        /// </summary>
+        public static string ThingAccessOldRequest {
+            get {
+                return ResourceManager.GetString("ThingAccessOldRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can do this when the app is connected again..
+        /// </summary>
+        public static string ThingNeedsConnection {
+            get {
+                return ResourceManager.GetString("ThingNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} as yours.
+        /// </summary>
+        public static string ThingClaimDetails {
+            get {
+                return ResourceManager.GetString("ThingClaimDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add this thing as yours.
+        /// </summary>
+        public static string ThingClaimThisDetails {
+            get {
+                return ResourceManager.GetString("ThingClaimThisDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no things to share yet..
+        /// </summary>
+        public static string ThingsEmptyPickBody {
+            get {
+                return ResourceManager.GetString("ThingsEmptyPickBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The rest of this request is still on its way. You can answer it when it has arrived, which happens once the app is connected..
+        /// </summary>
+        public static string ThingAccessArriving {
+            get {
+                return ResourceManager.GetString("ThingAccessArriving", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With every value on, they can also read values the thing adds later..
+        /// </summary>
+        public static string ThingAccessAllValuesLater {
+            get {
+                return ResourceManager.GetString("ThingAccessAllValuesLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With every setting on, they can also change settings the thing adds later..
+        /// </summary>
+        public static string ThingAccessAllSettingsLater {
+            get {
+                return ResourceManager.GetString("ThingAccessAllSettingsLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} could not be released. Try again later..
+        /// </summary>
+        public static string ThingReleaseFailed {
+            get {
+                return ResourceManager.GetString("ThingReleaseFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} could not be released. It must be online and accept being released. Make sure it is online, then try again..
+        /// </summary>
+        public static string ThingReleaseFailedUnreachable {
+            get {
+                return ResourceManager.GetString("ThingReleaseFailedUnreachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} could not be released, because the server does not list it as yours..
+        /// </summary>
+        public static string ThingReleaseFailedNotFound {
+            get {
+                return ResourceManager.GetString("ThingReleaseFailedNotFound", resourceCulture);
+            }
+        }
     }
 }

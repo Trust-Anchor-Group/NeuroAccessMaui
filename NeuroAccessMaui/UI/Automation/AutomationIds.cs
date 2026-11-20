@@ -2914,6 +2914,286 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusRetry = "button_kyc_status_retry";
 
+    /// <summary>Identifies My things: the requests that need the user, their own things and the things shared with them.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ScreenThingsList = "screen_things_list";
+
+    /// <summary>Identifies going back from My things.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ButtonThingsListBack = "button_things_list_back";
+
+    /// <summary>Identifies the question mark that explains smart things.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ButtonThingsListExplain = "button_things_list_explain";
+
+    /// <summary>Identifies adding a thing by scanning its code, in My things.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ButtonThingsListAdd = "button_things_list_add";
+
+    /// <summary>Identifies the chip that says Smart things is a preview.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string LabelThingsListPreview = "label_things_list_preview";
+
+    /// <summary>Identifies the spinner while My things loads.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ControlThingsListLoading = "control_things_list_loading";
+
+    /// <summary>Identifies Needs you in My things, which is hidden while no request waits.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ControlThingsListNeedsyou = "control_things_list_needsyou";
+
+    /// <summary>Identifies a request under Needs you in My things, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ItemThingsListRequest = "item_things_list_request";
+
+    /// <summary>Identifies the user's own things in My things, hidden while there are none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ControlThingsListYours = "control_things_list_yours";
+
+    /// <summary>Identifies the things shared with the user in My things, hidden while there are none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ControlThingsListShared = "control_things_list_shared";
+
+    /// <summary>Identifies a thing in My things, keyed by the stored thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ItemThingsListThing = "item_things_list_thing";
+
+    /// <summary>Identifies the empty My things, shown when there are no things and no requests.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ControlThingsListEmpty = "control_things_list_empty";
+
+    /// <summary>Identifies adding a thing from the empty My things.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string ButtonThingsListEmptyadd = "button_things_list_emptyadd";
+
+    /// <summary>Identifies the sheet that explains smart things.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/ThingsExplainerPopup.cs.</remarks>
+    public const string PopupThingsListExplain = "popup_things_list_explain";
+
+    /// <summary>Identifies a thing's page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ScreenThingsThing = "screen_things_thing";
+
+    /// <summary>Identifies going back from a thing's page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingBack = "button_things_thing_back";
+
+    /// <summary>Identifies the menu of a thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingMore = "button_things_thing_more";
+
+    /// <summary>Identifies a thing's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingName = "label_things_thing_name";
+
+    /// <summary>Identifies where a thing is, under its name, hidden when its tags do not say.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingPlace = "label_things_thing_place";
+
+    /// <summary>Identifies whether a thing is online, in words.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingStatus = "label_things_thing_status";
+
+    /// <summary>Identifies whether a thing is the user's own or shared with them.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingOwner = "label_things_thing_owner";
+
+    /// <summary>Identifies the Readings tile of a thing that gives readings.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingReadings = "button_things_thing_readings";
+
+    /// <summary>Identifies the Controls tile of a thing that can be controlled.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingControls = "button_things_thing_controls";
+
+    /// <summary>Identifies the Chat tile of a thing, hidden for things with other things behind them and things behind another.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingChat = "button_things_thing_chat";
+
+    /// <summary>Identifies the Share tile of a thing, which shows its code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingShare = "button_things_thing_share";
+
+    /// <summary>Identifies a thing's latest readings, hidden until the thing has answered.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ControlThingsThingReadings = "control_things_thing_readings";
+
+    /// <summary>Identifies one of a thing's latest readings, keyed by the value's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ItemThingsThingReading = "item_things_thing_reading";
+
+    /// <summary>Identifies See all readings on a thing's page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingAllreadings = "button_things_thing_allreadings";
+
+    /// <summary>Identifies when a thing's latest readings were read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingUpdated = "label_things_thing_updated";
+
+    /// <summary>Identifies where a thing is, on a map and as an address, hidden when its tags do not say.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ControlThingsThingPlace = "control_things_thing_place";
+
+    /// <summary>Identifies what a thing says about itself, hidden when it says nothing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ControlThingsThingDetails = "control_things_thing_details";
+
+    /// <summary>Identifies one thing a thing says about itself, keyed by the tag's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ItemThingsThingDetail = "item_things_thing_detail";
+
+    /// <summary>Identifies the Access card of the user's own thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ControlThingsThingAccess = "control_things_thing_access";
+
+    /// <summary>Identifies an answer given on this phone about a thing, keyed by the stored answer.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ItemThingsThingDecision = "item_things_thing_decision";
+
+    /// <summary>Identifies resetting a thing's access.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ButtonThingsThingResetaccess = "button_things_thing_resetaccess";
+
+    /// <summary>Identifies the menu of a thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string PopupThingsThingMenu = "popup_things_thing_menu";
+
+    /// <summary>Identifies adding a thing to My things, in its menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuAdd = "button_things_menu_add";
+
+    /// <summary>Identifies removing a thing from My things, in its menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuRemove = "button_things_menu_remove";
+
+    /// <summary>Identifies copying a thing's link, in its menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuCopylink = "button_things_menu_copylink";
+
+    /// <summary>Identifies releasing the user's own thing, in its menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuRelease = "button_things_menu_release";
+
+    /// <summary>Identifies the page where the owner of a thing answers a request to connect to it, read it or control it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ScreenThingsAccess = "screen_things_access";
+
+    /// <summary>Identifies closing an access request, which leaves it for later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessClose = "button_things_access_close";
+
+    /// <summary>Identifies an access request that can't be answered any more.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessMissing = "control_things_access_missing";
+
+    /// <summary>Identifies who asks, what, and about which thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessTitle = "label_things_access_title";
+
+    /// <summary>Identifies the chip that says the one who asks has a verified ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessVerified = "label_things_access_verified";
+
+    /// <summary>Identifies when an access request was made.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessAsked = "label_things_access_asked";
+
+    /// <summary>Identifies the notice that an access request can be answered once the app is connected.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessOffline = "label_things_access_offline";
+
+    /// <summary>Identifies what allowing a request to connect lets them do.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessConnecthint = "label_things_access_connecthint";
+
+    /// <summary>Identifies the kinds of values someone may read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessTypes = "control_things_access_types";
+
+    /// <summary>Identifies a kind of value someone may read, keyed by the kind.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ItemThingsAccessType = "item_things_access_type";
+
+    /// <summary>Identifies the spinner while a thing's values or settings are asked for.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessLoading = "control_things_access_loading";
+
+    /// <summary>Identifies the values or settings someone may read or change, by name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessNames = "control_things_access_names";
+
+    /// <summary>Identifies a value or setting someone may read or change, keyed by its name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ItemThingsAccessName = "item_things_access_name";
+
+    /// <summary>Identifies who an answer applies to.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessScopes = "control_things_access_scopes";
+
+    /// <summary>Identifies a choice of who an answer applies to, keyed by the choice.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ItemThingsAccessScope = "item_things_access_scope";
+
+    /// <summary>Identifies saying no to an access request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessDeny = "button_things_access_deny";
+
+    /// <summary>Identifies allowing an access request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessAllow = "button_things_access_allow";
+
+    /// <summary>Identifies leaving an access request for later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessLater = "button_things_access_later";
+
+    /// <summary>Identifies all of a thing's readings.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ReadSensor/ReadSensorPage.xaml.</remarks>
+    public const string ScreenThingsReadings = "screen_things_readings";
+
+    /// <summary>Identifies going back from a thing's readings.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ReadSensor/ReadSensorPage.xaml.</remarks>
+    public const string ButtonThingsReadingsBack = "button_things_readings_back";
+
+    /// <summary>Identifies how reading a thing goes, in words.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ReadSensor/ReadSensorPage.xaml.</remarks>
+    public const string LabelThingsReadingsStatus = "label_things_readings_status";
+
+    /// <summary>Identifies the list of a thing's readings.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ReadSensor/ReadSensorPage.xaml.</remarks>
+    public const string ControlThingsReadingsList = "control_things_readings_list";
+
+    /// <summary>Identifies one of a thing's readings, keyed by the value's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ReadSensor/ReadSensorPage.xaml.</remarks>
+    public const string ItemThingsReadingsValue = "item_things_readings_value";
+
+    /// <summary>Identifies the page that adds a thing whose code was scanned.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewClaimThing/ViewClaimThingPage.xaml.</remarks>
+    public const string ScreenThingsClaim = "screen_things_claim";
+
+    /// <summary>Identifies going back from adding a thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewClaimThing/ViewClaimThingPage.xaml.</remarks>
+    public const string ButtonThingsClaimBack = "button_things_claim_back";
+
+    /// <summary>Identifies what a thing's code says about it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewClaimThing/ViewClaimThingPage.xaml.</remarks>
+    public const string ControlThingsClaimDetails = "control_things_claim_details";
+
+    /// <summary>Identifies the switch that lists an added thing in the directory.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewClaimThing/ViewClaimThingPage.xaml.</remarks>
+    public const string InputThingsClaimFindable = "input_things_claim_findable";
+
+    /// <summary>Identifies adding a scanned thing as the user's own.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewClaimThing/ViewClaimThingPage.xaml.</remarks>
+    public const string ButtonThingsClaimAdd = "button_things_claim_add";
+
+    /// <summary>Identifies the line that says an answer covers all values or settings, shown when the thing's names are not known.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessAllnames = "label_things_access_allnames";
+
+    /// <summary>Identifies the banner that says the rest of a pushed request to read or control is still on its way, so it can't be answered yet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessArriving = "label_things_access_arriving";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -2970,6 +3250,15 @@ public static class AutomationIds
         InputKycProcessKeep,
         ControlKycStatusState,
         ButtonKycStatusFix,
+        ItemThingsListRequest,
+        ItemThingsListThing,
+        ItemThingsThingReading,
+        ItemThingsThingDetail,
+        ItemThingsThingDecision,
+        ItemThingsAccessType,
+        ItemThingsAccessName,
+        ItemThingsAccessScope,
+        ItemThingsReadingsValue,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

@@ -18,6 +18,7 @@ using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionContract;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
+using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Main;
 using NeuroAccessMaui.UI.Popups.Contacts;
@@ -134,6 +135,10 @@ namespace NeuroAccessMaui.Services.Notification
 		/// </summary>
 		private async Task<NotificationRouteResult> RoutePresenceAsync(NotificationIntent Intent, CancellationToken CancellationToken)
 		{
+			// A question about one of the user's things opens its own page; the rest are contact requests.
+			if (string.Equals(Intent.Channel, Constants.PushChannels.Provisioning, StringComparison.OrdinalIgnoreCase))
+				return await ThingAccessNotifications.RouteAsync(Intent);
+
 			await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage));
 
 			ContactRequest? Request = ContactRequests.Find(Intent.EntityId);
@@ -143,8 +148,7 @@ namespace NeuroAccessMaui.Services.Notification
 				return NotificationRouteResult.Success;
 			}
 
-			bool IsContactRequest = !string.Equals(Intent.Channel, Constants.PushChannels.Provisioning, StringComparison.OrdinalIgnoreCase);
-			if (IsContactRequest && ServiceRef.XmppService.IsOnline)
+			if (ServiceRef.XmppService.IsOnline)
 				return NotificationRouteResult.NoLongerWaiting;
 
 			return NotificationRouteResult.Success;
