@@ -20,7 +20,12 @@ namespace NeuroAccessMaui.Services.Identity.Card
 			// The application is judged on its own, without the identity in use, so an approved basic ID is not taken for an
 			// approved application.
 			KycApplicationStatus Application = KycApplicationStatusResolver.Resolve(Reference, null, ServiceRef.TagProfile.IdentityApplication);
-			IdCardApplicationStatus Status = IdCardStateMapper.StatusFromName(Application.Kind.ToString());
+			// An application sent without a preview is still being checked while the KYC service calls it final.
+			bool IsDirectApplication = Reference is not null && string.IsNullOrWhiteSpace(Reference.PreviewIdentityId) &&
+				string.IsNullOrWhiteSpace(Reference.ReservedPreviewIdentityId) &&
+				string.IsNullOrWhiteSpace(ServiceRef.TagProfile.IdentityApplication?[Constants.XmppProperties.Preview]);
+			IdCardApplicationStatus Status = IdCardStateMapper.StatusOfDirect(IdCardStateMapper.StatusFromName(Application.Kind.ToString()),
+				IsDirectApplication);
 			bool NeverSent = Reference is not null && IdCardStateMapper.IsUnsent(Reference.IdentityStage != KycIdentityApplicationStage.None,
 				Reference.CreatedIdentityId, Reference.PreviewIdentityId, Reference.FinalIdentityId);
 			IdCardApplicationStage Stage = IdCardStateMapper.StageOf(Status, NeverSent);

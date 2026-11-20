@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Threading.Channels;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc.Domain;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
@@ -692,6 +693,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.IdentityStage = Identity.State == IdentityState.Approved
 					? KycIdentityApplicationStage.Completed
 					: KycIdentityApplicationStage.FinalPendingApproval;
+				Reference.AdoptedIdentityId = null;
 				if (SubmissionTransition)
 					KycService.SetSubmittedTelemetry(Reference, UsedNfc);
 				Reference.ApplicationReview = null;
@@ -736,6 +738,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.FinalIdentityId = null;
 				Reference.FinalIdentityState = null;
 				Reference.IdentityStage = KycIdentityApplicationStage.PreviewPendingReview;
+				Reference.AdoptedIdentityId = null;
 				Reference.CreatedIdentityId = Identity.Id;
 				Reference.CreatedIdentityState = Identity.State;
 				if (SubmissionTransition)
@@ -1064,13 +1067,30 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// <summary>
 		/// Clears stored submission information from the reference.
 		/// </summary>
-		public async Task ClearSubmissionAsync(KycReference Reference)
+		/// <remarks>
+		/// A page may hold an older copy of the reference than the saved one, so the submission is cleared on the saved copy,
+		/// and the caller's copy follows it. Saving the caller's copy could otherwise write old data back.
+		/// </remarks>
+		public Task ClearSubmissionAsync(KycReference Reference)
+		{
+			return this.ClearSubmissionAsync(Reference, false);
+		}
+
+		/// <inheritdoc/>
+		public async Task ClearSubmissionAsync(KycReference Reference, bool KeepEvidence)
 		{
 			if (Reference is null)
 				return;
+
+			KycReference CallerReference = Reference;
 			AsyncLock Lock = this.GetLockFor(Reference);
 			await using (await Lock.LockAsync().ConfigureAwait(false))
 			{
+				KycReference? PersistedReference = await LoadSubmissionReferenceAsync(CallerReference).ConfigureAwait(false);
+				if (PersistedReference is null)
+					return;
+				Reference = PersistedReference;
+
 				Reference.CreatedIdentityId = null;
 				Reference.CreatedIdentityState = null;
 				Reference.ReservedPreviewIdentityId = null;
@@ -1079,17 +1099,120 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.FinalIdentityId = null;
 				Reference.FinalIdentityState = null;
 				Reference.IdentityStage = KycIdentityApplicationStage.None;
-				Reference.TravelDocumentMrz = null;
-				Reference.TravelDocumentMrzUpdatedUtc = null;
-				Reference.NfcReadoutXml = null;
-				Reference.NfcReadoutUpdatedUtc = null;
-				Reference.NfcVerifiedFieldIds = null;
+				Reference.AdoptedIdentityId = null;
+				if (!KeepEvidence)
+					ClearEvidence(Reference);
 				Reference.SubmittedKycTemplateId = null;
 				Reference.SubmittedVerificationMethod = null;
 				Reference.Version++;
 				Reference.UpdatedUtc = DateTime.UtcNow;
 				await SaveReferenceAsync(Reference);
+
+				if (!ReferenceEquals(Reference, CallerReference))
+					CopySubmissionAndEvidence(Reference, CallerReference);
 			}
+		}
+
+		/// <inheritdoc/>
+		public async Task<KycReference?> FindReferenceForIdentityAsync(LegalIdentity Identity)
+		{
+			if (Identity is null || string.IsNullOrWhiteSpace(Identity.Id))
+				return null;
+
+			KycReference? ById = await this.FindReferenceByIdentityIdAsync(Identity.Id).ConfigureAwait(false);
+			if (ById is not null)
+				return ById;
+
+			try
+			{
+				// A final application made from a preview may not be recorded yet, so its link to the preview finds the
+				// application that sent the preview.
+				IEnumerable<KycReference> References = await Database.Find<KycReference>().ConfigureAwait(false);
+				return References
+					.Where(Reference => Reference.MatchesFinalIdentity(Identity))
+					.OrderByDescending(Reference => Reference.UpdatedUtc)
+					.FirstOrDefault();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, this.GetClassAndMethod(MethodBase.GetCurrentMethod()));
+				return null;
+			}
+		}
+
+		/// <inheritdoc/>
+		public async Task AdoptApplicationAsync(KycReference Reference, LegalIdentity Identity)
+		{
+			if (Reference is null || Identity is null || string.IsNullOrWhiteSpace(Identity.Id))
+				return;
+
+			KycReference CallerReference = Reference;
+			AsyncLock Lock = this.GetLockFor(Reference);
+			await using (await Lock.LockAsync().ConfigureAwait(false))
+			{
+				KycReference? PersistedReference = await LoadSubmissionReferenceAsync(CallerReference).ConfigureAwait(false);
+				if (PersistedReference is null)
+					return;
+				Reference = PersistedReference;
+
+				Reference.ReservedPreviewIdentityId = null;
+				Reference.ReservedFieldIds = null;
+				Reference.PreviewIdentityId = null;
+				Reference.PreviewIdentityState = null;
+				Reference.CreatedIdentityId = Identity.Id;
+				Reference.CreatedIdentityState = Identity.State;
+				Reference.FinalIdentityId = Identity.Id;
+				Reference.FinalIdentityState = Identity.State;
+				Reference.IdentityStage = Identity.State == IdentityState.Approved
+					? KycIdentityApplicationStage.Completed
+					: KycIdentityApplicationStage.FinalPendingApproval;
+				Reference.AdoptedIdentityId = Identity.Id;
+				Reference.ApplicationReview = null;
+				Reference.ReviewedFieldFingerprints = null;
+				Reference.ReviewedIdentityId = null;
+				ClearEvidence(Reference);
+				Reference.SubmittedKycTemplateId = null;
+				Reference.SubmittedVerificationMethod = null;
+				Reference.Version++;
+				Reference.UpdatedUtc = DateTime.UtcNow;
+				await SaveReferenceAsync(Reference);
+
+				if (!ReferenceEquals(Reference, CallerReference))
+				{
+					CopySubmissionAndEvidence(Reference, CallerReference);
+					CallerReference.ReservedFieldIds = null;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Clears the scanned document and its chip check from a reference.
+		/// </summary>
+		/// <param name="Reference">The reference.</param>
+		private static void ClearEvidence(KycReference Reference)
+		{
+			Reference.TravelDocumentMrz = null;
+			Reference.TravelDocumentMrzUpdatedUtc = null;
+			Reference.NfcReadoutXml = null;
+			Reference.NfcReadoutUpdatedUtc = null;
+			Reference.NfcVerifiedFieldIds = null;
+		}
+
+		/// <summary>
+		/// Lets a caller's copy of a reference follow the saved copy's submission, its scanned document and its chip check.
+		/// </summary>
+		/// <param name="Source">The saved copy.</param>
+		/// <param name="Target">The caller's copy.</param>
+		private static void CopySubmissionAndEvidence(KycReference Source, KycReference Target)
+		{
+			CopySubmissionState(Source, Target);
+			Target.TravelDocumentMrz = Source.TravelDocumentMrz;
+			Target.TravelDocumentMrzUpdatedUtc = Source.TravelDocumentMrzUpdatedUtc;
+			Target.NfcReadoutXml = Source.NfcReadoutXml;
+			Target.NfcReadoutUpdatedUtc = Source.NfcReadoutUpdatedUtc;
+			Target.NfcVerifiedFieldIds = Source.NfcVerifiedFieldIds;
+			Target.SubmittedKycTemplateId = Source.SubmittedKycTemplateId;
+			Target.SubmittedVerificationMethod = Source.SubmittedVerificationMethod;
 		}
 
 		/// <summary>
@@ -1119,6 +1242,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.InvalidPhotos = null;
 				Reference.InvalidClaimDetails = null;
 				Reference.InvalidPhotoDetails = null;
+				TakeReviewedFingerprints(Reference, Clone);
 				Reference.Version++;
 				Reference.UpdatedUtc = DateTime.UtcNow;
 				await SaveReferenceAsync(Reference).ConfigureAwait(false);
@@ -1126,6 +1250,36 @@ namespace NeuroAccessMaui.Services.Kyc
 			}
 
 			this.RaiseApplicationReviewUpdated(Reference, Clone);
+		}
+
+		/// <summary>
+		/// Keeps fingerprints of the values the provider reviewed, the first time it asks for changes to an application, so
+		/// the pages can tell which details the user has changed since.
+		/// </summary>
+		/// <remarks>
+		/// Later reviews of the same application keep the first fingerprints, since the user may have changed details in the
+		/// meantime. An application sent again gets new ones with its first review.
+		/// </remarks>
+		/// <param name="Reference">The saved reference, holding the values that were sent.</param>
+		/// <param name="Review">The review.</param>
+		private static void TakeReviewedFingerprints(KycReference Reference, ApplicationReview Review)
+		{
+			if (!IdCardStateMapper.AsksForChanges(Review))
+				return;
+
+			string? ApplicationId = Reference.GetActiveApplicationIdentityId();
+			if (Reference.ReviewedFieldFingerprints is not null &&
+				string.Equals(Reference.ReviewedIdentityId, ApplicationId, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+
+			IEnumerable<KeyValuePair<string, string?>> Values = (Reference.Fields ?? Array.Empty<KycFieldValue>())
+				.Where(Field => Field is not null && !string.IsNullOrWhiteSpace(Field.FieldId))
+				.Select(Field => new KeyValuePair<string, string?>(Field.FieldId, Field.Value));
+
+			Reference.ReviewedFieldFingerprints = KycReviewFingerprints.Take(Values);
+			Reference.ReviewedIdentityId = ApplicationId;
 		}
 
 		/// <summary>
@@ -1149,6 +1303,9 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.InvalidPhotos = null;
 				Reference.InvalidClaimDetails = null;
 				Reference.InvalidPhotoDetails = null;
+				Reference.ReviewedFieldFingerprints = null;
+				Reference.ReviewedIdentityId = null;
+				Reference.AdoptedIdentityId = null;
 				Reference.CreatedIdentityId = null;
 				Reference.CreatedIdentityState = null;
 				Reference.ReservedPreviewIdentityId = null;
@@ -1293,6 +1450,9 @@ namespace NeuroAccessMaui.Services.Kyc
 			Target.InvalidPhotos = Source.InvalidPhotos;
 			Target.InvalidClaimDetails = Source.InvalidClaimDetails;
 			Target.InvalidPhotoDetails = Source.InvalidPhotoDetails;
+			Target.ReviewedFieldFingerprints = Source.ReviewedFieldFingerprints;
+			Target.ReviewedIdentityId = Source.ReviewedIdentityId;
+			Target.AdoptedIdentityId = Source.AdoptedIdentityId;
 			Target.Version = Source.Version;
 			Target.UpdatedUtc = Source.UpdatedUtc;
 		}

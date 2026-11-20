@@ -93,5 +93,22 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingDenialXml.cs" Link="Things/Sources/ThingDenialXml.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessClearing.cs" Link="Things/Sources/ThingAccessClearing.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingReleaseXml.cs" Link="Things/Sources/ThingReleaseXml.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycWithdrawCheck.cs" Link="Kyc/Sources/KycWithdrawCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycWithdrawRules.cs" Link="Kyc/Sources/KycWithdrawRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycLoadSequence.cs" Link="Kyc/Sources/KycLoadSequence.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycServerApplication.cs" Link="Kyc/Sources/KycServerApplication.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycSendCheckKind.cs" Link="Kyc/Sources/KycSendCheckKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycSendCheck.cs" Link="Kyc/Sources/KycSendCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycPendingApplications.cs" Link="Kyc/Sources/KycPendingApplications.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycFixProgress.cs" Link="Kyc/Sources/KycFixProgress.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycSteps.cs" Link="Kyc/Sources/KycSteps.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycSummaryHeader.cs" Link="Kyc/Sources/KycSummaryHeader.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReplaceCheck.cs" Link="Kyc/Sources/KycReplaceCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReplaceFacts.cs" Link="Kyc/Sources/KycReplaceFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReplaceRules.cs" Link="Kyc/Sources/KycReplaceRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycAdoptionDecision.cs" Link="Kyc/Sources/KycAdoptionDecision.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycAdoptionRules.cs" Link="Kyc/Sources/KycAdoptionRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycReviewFingerprints.cs" Link="Kyc/Sources/KycReviewFingerprints.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycMappingMatcher.cs" Link="Kyc/Sources/KycMappingMatcher.cs" />
   </ItemGroup>
 </Project>

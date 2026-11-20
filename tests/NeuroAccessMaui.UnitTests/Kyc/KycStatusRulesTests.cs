@@ -187,4 +187,18 @@ public sealed class KycStatusRulesTests
 		Assert.AreEqual("checking", KycStatusRules.KeyOf(KycStatusState.Checking));
 		Assert.AreEqual("error", KycStatusRules.KeyOf(KycStatusState.LoadFailed));
 	}
+
+	/// <summary>Offers to turn on notifications only while the application is checked or the ID is made, only when they are
+	/// off, and only on phones that can ask.</summary>
+	[TestMethod]
+	public void Test_15_ShowsNotificationsOffer_WhileWaiting()
+	{
+		Assert.IsTrue(KycStatusRules.ShowsNotificationsOffer(KycStatusState.Checking, false, true));
+		Assert.IsTrue(KycStatusRules.ShowsNotificationsOffer(KycStatusState.WaitingForPeople, false, true));
+		Assert.IsTrue(KycStatusRules.ShowsNotificationsOffer(KycStatusState.Finishing, false, true));
+		Assert.IsFalse(KycStatusRules.ShowsNotificationsOffer(KycStatusState.Checking, true, true));
+		Assert.IsFalse(KycStatusRules.ShowsNotificationsOffer(KycStatusState.Checking, false, false));
+		Assert.IsFalse(KycStatusRules.ShowsNotificationsOffer(KycStatusState.NeedsChanges, false, true));
+		Assert.IsFalse(KycStatusRules.ShowsNotificationsOffer(KycStatusState.Approved, false, true));
+	}
 }

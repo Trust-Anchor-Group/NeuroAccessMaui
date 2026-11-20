@@ -3194,6 +3194,46 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
     public const string LabelThingsAccessArriving = "label_things_access_arriving";
 
+    /// <summary>Identifies the offer to turn on notifications on the application status page; absent while notifications are on.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusNotifications = "control_kyc_status_notifications";
+
+    /// <summary>Identifies turning notifications on from the application status page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusNotifications = "button_kyc_status_notifications";
+
+    /// <summary>Identifies how many details are left to fix on the application status page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string LabelKycStatusLeft = "label_kyc_status_left";
+
+    /// <summary>Identifies saying that the details read from the document chip are wrong.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessChipwrong = "button_kyc_process_chipwrong";
+
+    /// <summary>Identifies the photo and name card at the top of Check and send; absent when the form has no name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessHeader = "control_kyc_process_header";
+
+    /// <summary>Identifies the name on the photo and name card of Check and send.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessName = "label_kyc_process_name";
+
+    /// <summary>Identifies how many details are left to fix, in the summary's footer.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessLeft = "label_kyc_process_left";
+
+    /// <summary>Identifies the sheet that offers to scan the document again or type the details in.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
+    public const string PopupKycChipdetails = "popup_kyc_chipdetails";
+
+    /// <summary>Identifies scanning the document again, on the chip details sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
+    public const string ButtonKycChipdetailsScan = "button_kyc_chipdetails_scan";
+
+    /// <summary>Identifies typing the details in instead of the chip, on the chip details sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
+    public const string ButtonKycChipdetailsType = "button_kyc_chipdetails_type";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

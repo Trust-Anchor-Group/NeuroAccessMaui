@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NeuroAccessMaui.CustomPermissions;
 using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
@@ -39,7 +40,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// The page says where the application is, in the same states as the ID card on Home (<see cref="KycStatusRules"/>).
 	/// While it is checked, it shows a timeline, the people who confirm the user when the provider has peer review on, and
 	/// lets the user withdraw it. When the reviewer asks for changes, it lists one item per detail or photo, or shows the
-	/// reviewer's message on its own (<see cref="KycNeedsChanges"/>).
+	/// reviewer's message on its own (<see cref="KycNeedsChanges"/>), and counts what is left to change.
+	/// </para>
+	/// <para>
+	/// The latest load wins (<see cref="KycLoadSequence"/>): a load reads everything into locals, and only the latest one
+	/// shows what it read. Withdraw, asking someone to confirm the user, and fixing a detail act on the application the page
+	/// showed when it was drawn, never on what a later load may read.
 	/// </para>
 	/// <para>
 	/// The provider's peer review setting comes from the broker's application attributes: <c>peerReview</c> and
@@ -50,10 +56,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	{
 		private readonly KycProcessNavigationArgs? navigationArguments;
 		private readonly IAuthenticationService authenticationService;
-		private KycReference? reference;
-		private KycApplicationStatus? status;
+		private readonly KycLoadSequence loads = new KycLoadSequence();
+		private KycReference? shownReference;
+		private KycApplicationStatus? shownStatus;
+		private KycStatusState shownState = KycStatusState.NotSent;
+		private string? shownApplicationId;
+		private string? shownSentApplicationId;
+		private int? fixesLeft;
 		private ServiceProviderWithLegalId[]? suggestedReviewers;
-		private int loadVersion;
 		private bool hasAppeared;
 		private bool isSubscribed;
 
@@ -187,6 +197,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private bool hasSuggestedReviewers;
 
 		/// <summary>
+		/// Gets or sets a value indicating whether the page offers to turn on notifications, so the user hears when the
+		/// application is decided.
+		/// </summary>
+		[ObservableProperty]
+		private bool showNotifications;
+
+		/// <summary>
 		/// Gets or sets a value indicating whether the user can withdraw the application.
 		/// </summary>
 		[ObservableProperty]
@@ -203,6 +220,19 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		[ObservableProperty]
 		private KycStatusAction primaryAction = KycStatusAction.SeeWhatYouSent;
+
+		/// <summary>
+		/// Gets or sets how many details are left to change before the application can be sent again, such as "2 things
+		/// left to fix".
+		/// </summary>
+		[ObservableProperty]
+		private string fixesLeftText = string.Empty;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the footer says how many details are left to change.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasFixesLeft;
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
@@ -225,7 +255,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			await base.OnAppearingAsync();
 
-			// Coming back from the form, the application may have been changed or sent again.
+			// Coming back from the form, the application may have been changed or sent again, and coming back from the
+			// phone's settings, notifications may have been turned on.
 			if (this.hasAppeared)
 				await this.LoadAsync(true);
 
@@ -268,6 +299,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						await this.LoadAsync(true);
 						break;
 
+					case KycStatusAction.SeeWhatYouSent when this.IsAdoptedApplicationShown:
+						await this.OpenSentIdentityAsync();
+						break;
+
 					default:
 						await this.OpenFormAsync(null);
 						break;
@@ -307,6 +342,24 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Asks to turn on notifications. When the user has said no before, the phone's settings are offered.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task TurnOnNotificationsAsync()
+		{
+			try
+			{
+				bool Allowed = await ServiceRef.PermissionService.CheckNotificationPermissionAsync();
+				await ServiceRef.SettingsService.SaveState(Constants.Settings.PushNotificationAsked, true);
+				this.ShowNotifications = KycStatusRules.ShowsNotificationsOffer(this.shownState, Allowed, CanAskForNotifications);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -406,22 +459,25 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Withdraws the application, after the user confirms and enters the PIN.
+		/// Withdraws the application the page shows, after the user confirms and enters the PIN. If the application changed
+		/// while the user confirmed, nothing is withdrawn and the page shows it as it is now.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task WithdrawAsync()
 		{
-			LegalIdentity? Application = KycApplicationWithdrawal.SentApplicationOf(this.reference);
-			if (!this.CanWithdraw || Application is null)
+			KycReference? Reference = this.shownReference;
+			string? ApplicationId = this.shownSentApplicationId;
+			if (!this.CanWithdraw || Reference is null || string.IsNullOrWhiteSpace(ApplicationId))
 				return;
 
-			if (await KycApplicationWithdrawal.WithdrawAsync(this.reference, Application, true))
+			KycWithdrawOutcome Outcome = await KycApplicationWithdrawal.WithdrawAsync(Reference, ApplicationId);
+			if (Outcome is KycWithdrawOutcome.Withdrawn or KycWithdrawOutcome.Changed)
 				await this.LoadAsync(true);
 		}
 
 		/// <summary>
-		/// Sends a request to confirm the user's details to someone with a digital ID. The request is signed with the user's
-		/// keys, so the user confirms it once with the PIN first.
+		/// Sends a request to confirm the user's details to someone with a digital ID, for the application the page shows.
+		/// The request is signed with the user's keys, so the user confirms it once with the PIN first.
 		/// </summary>
 		/// <param name="ReviewerId">The legal ID of the person or service asked.</param>
 		/// <param name="ReviewerName">Their name, if known, for the PIN line and the confirmation.</param>
@@ -429,8 +485,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// service. The request is not sent when it returns false.</param>
 		private async Task SendPeerReviewRequestAsync(string? ReviewerId, string? ReviewerName, Func<Task<bool>>? BeforeSending)
 		{
-			LegalIdentity? ToReview = KycApplicationWithdrawal.SentApplicationOf(this.reference);
-			if (ToReview is null || string.IsNullOrEmpty(ReviewerId))
+			string? ShownApplicationId = this.shownSentApplicationId;
+			LegalIdentity? ToReview = KycApplicationWithdrawal.SentApplicationOf(this.shownReference);
+			if (ToReview is null || string.IsNullOrEmpty(ReviewerId) || !KycWithdrawRules.SameApplication(ToReview.Id, ShownApplicationId))
 				return;
 
 			bool Named = !string.IsNullOrWhiteSpace(ReviewerName);
@@ -440,6 +497,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.RequestPeerReview, true, Details))
 				return;
+
+			// The application may have been decided, or replaced, while the user entered the PIN.
+			if (!KycWithdrawRules.SameApplication(ServiceRef.TagProfile.IdentityApplication?.Id, ToReview.Id))
+			{
+				await ServiceRef.ToastService.ShowTextAsync(L(nameof(AppResources.KycApplicationChangedWhileConfirming)));
+				await this.LoadAsync(true);
+				return;
+			}
 
 			try
 			{
@@ -485,23 +550,45 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Opens the form of the application, at a detail when one is given.
+		/// Opens the form of the application the page shows, at a detail when one is given.
 		/// </summary>
 		/// <param name="Mapping">The mapping of the detail to open, or null to open the form where it resumes.</param>
 		private async Task OpenFormAsync(string? Mapping)
 		{
-			if (this.reference is null)
+			KycReference? Reference = this.shownReference;
+			if (Reference is null)
 			{
 				await this.ReturnToApplicationsAsync();
 				return;
 			}
 
-			KycProcessNavigationArgs Args = new KycProcessNavigationArgs(this.reference)
+			KycProcessNavigationArgs Args = new KycProcessNavigationArgs(Reference)
 			{
 				OpenMapping = Mapping
 			};
 
 			await ServiceRef.NavigationService.GoToAsync(nameof(KycProcessPage), Args);
+		}
+
+		/// <summary>
+		/// Gets a value indicating whether the application shown was taken over from the server rather than sent from this
+		/// application's form, so the form's values are not what was sent.
+		/// </summary>
+		private bool IsAdoptedApplicationShown =>
+			KycWithdrawRules.SameApplication(this.shownReference?.AdoptedIdentityId, this.shownApplicationId);
+
+		/// <summary>
+		/// Shows what was sent as the server holds it, for an application taken over from the server.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task OpenSentIdentityAsync()
+		{
+			string? ApplicationId = this.shownApplicationId;
+			if (string.IsNullOrWhiteSpace(ApplicationId))
+				return;
+
+			LegalIdentity Identity = await ServiceRef.XmppService.GetLegalIdentity(ApplicationId);
+			await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(Identity));
 		}
 
 		private async Task OpenApprovedIdentityAsync()
@@ -513,7 +600,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 			}
 
-			string? ActiveIdentityId = this.status?.ActiveIdentityId ?? this.reference?.GetActiveApplicationIdentityId();
+			string? ActiveIdentityId = this.shownStatus?.ActiveIdentityId ?? this.shownReference?.GetActiveApplicationIdentityId();
 
 			if (!string.IsNullOrWhiteSpace(ActiveIdentityId) &&
 				(Identity is null || !string.Equals(Identity.Id, ActiveIdentityId, StringComparison.OrdinalIgnoreCase)))
@@ -561,7 +648,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			await MainThread.InvokeOnMainThreadAsync(async () =>
 			{
-				if (this.reference is not null && this.reference.MatchesIdentityId(E.Identity.Id))
+				KycReference? Shown = this.shownReference;
+				if (Shown is not null && Shown.MatchesIdentityId(E.Identity.Id))
 				{
 					if (E.Identity.State == IdentityState.Approved)
 					{
@@ -622,51 +710,63 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Loads the application status from the KYC reference and the profile identities.
+		/// Loads the application status from the KYC reference and the profile identities. Everything is read into locals
+		/// first, and only shown when no newer load has started meanwhile.
 		/// </summary>
 		/// <param name="ReloadReference">Whether to read the latest saved copy of the reference, so updates received while the
 		/// page was open are shown.</param>
 		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task LoadAsync(bool ReloadReference)
 		{
-			int Version = ++this.loadVersion;
+			int Load = this.loads.Begin();
 			this.SetIsBusy(true);
 			try
 			{
 				IdentityApplicationGateDecision? Decision = null;
-				this.reference ??= this.navigationArguments?.Reference;
+				KycReference? Reference = this.shownReference ?? this.navigationArguments?.Reference;
 
-				if (ReloadReference && this.reference is not null)
-					this.reference = await this.ReloadReferenceAsync(this.reference);
+				if (ReloadReference && Reference is not null)
+					Reference = await ReloadReferenceAsync(Reference);
 
-				if (this.reference is null)
+				if (Reference is null)
 				{
 					Decision = await ServiceRef.IdentityApplicationGateService.EvaluateAsync();
-					this.reference = Decision.Reference;
+					Reference = Decision.Reference;
 				}
 
-				this.status = KycApplicationStatusResolver.Resolve(
-					this.reference,
-					ServiceRef.TagProfile.LegalIdentity,
-					ServiceRef.TagProfile.IdentityApplication);
-
-				IdCardApplicationStatus ApplicationStatus = IdCardStateMapper.StatusFromName(this.status.Kind.ToString());
+				LegalIdentity? ProfileApplication = ServiceRef.TagProfile.IdentityApplication;
+				KycApplicationStatus Status = KycApplicationStatusResolver.Resolve(Reference, ServiceRef.TagProfile.LegalIdentity, ProfileApplication);
+				IdCardApplicationStatus ResolvedStatus = IdCardStateMapper.StatusFromName(Status.Kind.ToString());
+				bool IsDirect = KycApplicationWithdrawal.IsDirectApplication(Reference);
+				IdCardApplicationStatus ApplicationStatus = KycStatusRules.StatusOf(ResolvedStatus, IsDirect);
+				int Confirmed = KycStatusRules.ConfirmedCountFor(Status.ActiveIdentityId, ProfileApplication?.Id, ServiceRef.TagProfile.NrReviews);
 				KycStatusState State = Decision?.Route == IdentityApplicationRoute.ShowApprovedIdentity
 					? KycStatusState.Approved
-					: KycStatusRules.StateOf(ApplicationStatus, this.reference?.ApplicationReview, ServiceRef.TagProfile.NrReviews);
+					: KycStatusRules.StateOf(ApplicationStatus, Reference?.ApplicationReview, Confirmed);
 
-				KycNeedsChangesList NeedsChanges = State is KycStatusState.NeedsChanges or KycStatusState.NotApproved
-					? await this.BuildNeedsChangesAsync()
-					: KycNeedsChangesList.Empty;
+				(KycNeedsChangesList NeedsChanges, int? Left) = State is KycStatusState.NeedsChanges or KycStatusState.NotApproved
+					? await BuildNeedsChangesAsync(Reference)
+					: (KycNeedsChangesList.Empty, (int?)null);
 
-				if (Version != this.loadVersion)
+				string? SentApplicationId = KycApplicationWithdrawal.SentApplicationOf(Reference)?.Id;
+				bool MayWithdraw = KycApplicationWithdrawal.MayWithdraw(Reference);
+				bool OffersNotifications = KycStatusRules.ShowsNotificationsOffer(State, await NotificationsAllowedAsync(), CanAskForNotifications);
+
+				if (!this.loads.IsLatest(Load))
 					return;
 
-				this.IsError = false;
-				this.ApplyState(State, ApplicationStatus, NeedsChanges);
+				this.shownReference = Reference;
+				this.shownStatus = Status;
+				this.shownState = State;
+				this.shownApplicationId = Status.ActiveIdentityId;
+				this.shownSentApplicationId = SentApplicationId;
+				this.fixesLeft = State == KycStatusState.NeedsChanges ? Left : null;
 
-				if (KycStatusRules.ShowsPeerReview(State, true, 1) && KycApplicationWithdrawal.SentApplicationOf(this.reference) is not null)
-					_ = this.LoadPeerReviewAsync(State, Version);
+				this.IsError = false;
+				this.ApplyState(State, NeedsChanges, Confirmed, MayWithdraw, OffersNotifications);
+
+				if (KycStatusRules.ShowsPeerReview(State, true, 1) && SentApplicationId is not null)
+					_ = this.LoadPeerReviewAsync(State, Load);
 				else
 					this.ShowPeers = false;
 			}
@@ -674,18 +774,34 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				ServiceRef.LogService.LogException(Ex);
 
-				if (Version == this.loadVersion)
+				if (this.loads.IsLatest(Load))
 					this.ApplyError();
 			}
 			finally
 			{
-				this.IsLoading = false;
-				this.SetIsBusy(false);
+				// An older load leaves the page to the newer one, which shows the page when it is done.
+				if (this.loads.IsLatest(Load))
+				{
+					this.IsLoading = false;
+					this.SetIsBusy(false);
+				}
 			}
 		}
 
-		private async Task<KycReference> ReloadReferenceAsync(KycReference Current)
+		/// <summary>
+		/// Reads the saved copy of the application on the phone, which follows the server while the page shows an older copy.
+		/// </summary>
+		/// <param name="Current">The copy the page has.</param>
+		/// <returns>The saved copy, or the page's copy when no saved copy is found.</returns>
+		private static async Task<KycReference> ReloadReferenceAsync(KycReference Current)
 		{
+			if (!string.IsNullOrEmpty(Current.ObjectId))
+			{
+				KycReference? Saved = await Database.TryLoadObject<KycReference>(Current.ObjectId);
+				if (Saved is not null)
+					return Saved;
+			}
+
 			string? IdentityId = Current.GetActiveApplicationIdentityId();
 			if (string.IsNullOrWhiteSpace(IdentityId))
 				return Current;
@@ -698,30 +814,79 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Lists what the reviewer asked the user to change, with the names the form uses for the details.
+		/// Lists what the reviewer asked the user to change, with the names the form uses for the details, and counts what
+		/// is left to change.
 		/// </summary>
-		/// <returns>The details to change, or the reviewer's message.</returns>
-		private async Task<KycNeedsChangesList> BuildNeedsChangesAsync()
+		/// <param name="Reference">The application on the phone.</param>
+		/// <returns>The details to change, or the reviewer's message, and how many details are left to change, or null when
+		/// that is not known.</returns>
+		private static async Task<(KycNeedsChangesList List, int? Left)> BuildNeedsChangesAsync(KycReference? Reference)
 		{
-			ApplicationReview? Review = this.reference?.ApplicationReview;
-			if (Review is null || this.reference is null)
-				return KycNeedsChangesList.Empty;
+			ApplicationReview? Review = Reference?.ApplicationReview;
+			if (Review is null || Reference is null)
+				return (KycNeedsChangesList.Empty, (int?)null);
 
 			KycProcess? Process = null;
 			try
 			{
-				Process = await this.reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+				Process = await Reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
 
-			return KycNeedsChanges.Build(
+			KycNeedsChangesList List = KycNeedsChanges.Build(
 				Review,
 				Mapping => Process is null ? null : FindFieldLabel(Process, Mapping),
 				Mapping => Process?.IsMappingEditable(Mapping) == true,
 				Quote);
+
+			int? Left = Process is null ? (int?)null : FixesLeftOf(List, Process, Reference);
+			return (List, Left);
+		}
+
+		/// <summary>
+		/// Counts the details the reviewer named, that the form can open, and that the user has not changed since the review.
+		/// </summary>
+		/// <param name="List">What the reviewer asked the user to change.</param>
+		/// <param name="Process">The form.</param>
+		/// <param name="Reference">The application on the phone, with its saved values and the fingerprints of the values
+		/// that were reviewed.</param>
+		/// <returns>The number left, or null when the app kept no fingerprints for this application's review.</returns>
+		private static int? FixesLeftOf(KycNeedsChangesList List, KycProcess Process, KycReference Reference)
+		{
+			if (!List.HasItems ||
+				Reference.ReviewedFieldFingerprints is null ||
+				!KycWithdrawRules.SameApplication(Reference.ReviewedIdentityId, Reference.GetActiveApplicationIdentityId()))
+			{
+				return null;
+			}
+
+			IEnumerable<KeyValuePair<string, string?>> Values = (Reference.Fields ?? Array.Empty<KycFieldValue>())
+				.Where(Field => Field is not null && !string.IsNullOrWhiteSpace(Field.FieldId))
+				.Select(Field => new KeyValuePair<string, string?>(Field.FieldId, Field.Value));
+			HashSet<string> Changed = KycReviewFingerprints.ChangedFields(Reference.ReviewedFieldFingerprints, Values);
+
+			return KycFixProgress.Left(List.Items, FieldMappingsOf(Process), Changed);
+		}
+
+		/// <summary>
+		/// Lists the mappings of each field of the form, by field identifier.
+		/// </summary>
+		/// <param name="Process">The form.</param>
+		/// <returns>The mappings of each field.</returns>
+		private static IEnumerable<KeyValuePair<string, IReadOnlyCollection<string>>> FieldMappingsOf(KycProcess Process)
+		{
+			foreach (KycPage Page in Process.Pages)
+			{
+				IEnumerable<ObservableKycField> Fields = Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields));
+				foreach (ObservableKycField Field in Fields)
+				{
+					IReadOnlyCollection<string> Mappings = Field.Mappings.Select(Map => Map.Key).ToList();
+					yield return new KeyValuePair<string, IReadOnlyCollection<string>>(Field.Id, Mappings);
+				}
+			}
 		}
 
 		/// <summary>
@@ -732,23 +897,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <returns>The label, or null when the form has no such detail.</returns>
 		private static string? FindFieldLabel(KycProcess Process, string Mapping)
 		{
-			bool IsBirthDate = string.Equals(Mapping, KycNeedsChanges.BirthDateMapping, StringComparison.OrdinalIgnoreCase);
+			List<ObservableKycField> Fields = Process.Pages
+				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+				.Where(Field => !string.IsNullOrWhiteSpace(Field.Label?.Text))
+				.ToList();
 
-			foreach (KycPage Page in Process.Pages)
-			{
-				IEnumerable<ObservableKycField> Fields = Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields));
-				foreach (ObservableKycField Field in Fields)
-				{
-					bool Matches = Field.Mappings.Any(Map =>
-						string.Equals(Map.Key, Mapping, StringComparison.OrdinalIgnoreCase) ||
-						(IsBirthDate && KycNeedsChanges.NormalizeClaim(Map.Key) == KycNeedsChanges.BirthDateMapping));
+			// The field with the very mapping names the detail best; otherwise the field the form opens for it.
+			ObservableKycField? Field = Fields.FirstOrDefault(Candidate =>
+					Candidate.Mappings.Any(Map => string.Equals(Map.Key, Mapping, StringComparison.OrdinalIgnoreCase))) ??
+				Fields.FirstOrDefault(Candidate => Candidate.Mappings.Any(Map => KycMappingMatcher.Matches(Mapping, Map.Key)));
 
-					if (Matches && !string.IsNullOrWhiteSpace(Field.Label?.Text))
-						return Field.Label.Text;
-				}
-			}
-
-			return null;
+			return Field?.Label?.Text;
 		}
 
 		/// <summary>
@@ -762,19 +921,50 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
+		/// Gets if the phone can ask the user to allow notifications.
+		/// </summary>
+		private static bool CanAskForNotifications =>
+			DeviceInfo.Platform == DevicePlatform.Android || DeviceInfo.Platform == DevicePlatform.iOS;
+
+		/// <summary>
+		/// Gets if the app may show notifications. When that can't be read, it counts as allowed, so the page doesn't offer
+		/// something it can't check.
+		/// </summary>
+		/// <returns>If notifications are allowed.</returns>
+		private static async Task<bool> NotificationsAllowedAsync()
+		{
+			if (!CanAskForNotifications)
+				return true;
+
+			try
+			{
+				return await Microsoft.Maui.ApplicationModel.Permissions.CheckStatusAsync<NotificationPermission>() ==
+					Microsoft.Maui.ApplicationModel.PermissionStatus.Granted;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return true;
+			}
+		}
+
+		/// <summary>
 		/// Shows a state: the chip, the heading, the timeline, what to change, and the actions.
 		/// </summary>
 		/// <param name="State">The state.</param>
-		/// <param name="ApplicationStatus">The application's status, which decides if it can be withdrawn.</param>
 		/// <param name="NeedsChanges">What the reviewer asked the user to change, if anything.</param>
-		private void ApplyState(KycStatusState State, IdCardApplicationStatus ApplicationStatus, KycNeedsChangesList NeedsChanges)
+		/// <param name="Confirmed">How many people have confirmed the application shown.</param>
+		/// <param name="MayWithdraw">If the application can be withdrawn now.</param>
+		/// <param name="OffersNotifications">If the page offers to turn on notifications.</param>
+		private void ApplyState(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed, bool MayWithdraw, bool OffersNotifications)
 		{
 			this.StateKey = KycStatusRules.KeyOf(State);
 			this.ChipTint = KycStatusRules.TintOf(State);
 			this.PrimaryAction = KycStatusRules.ActionOf(State);
-			this.CanWithdraw = KycStatusRules.CanWithdraw(ApplicationStatus, KycApplicationWithdrawal.SentApplicationOf(this.reference) is not null);
+			this.CanWithdraw = MayWithdraw;
+			this.ShowNotifications = OffersNotifications;
 
-			(string Chip, string Title, string Description) = this.TextsOf(State, NeedsChanges);
+			(string Chip, string Title, string Description) = this.TextsOf(State, NeedsChanges, Confirmed);
 			this.ChipText = Chip;
 			this.TitleText = Title;
 			this.DescriptionText = Description;
@@ -786,7 +976,25 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.HasIssues = this.Issues.Count > 0;
 			this.MessageText = NeedsChanges.ShowsMessageOnly && NeedsChanges.Message is not null ? Quote(NeedsChanges.Message) : null;
 
+			this.ApplyFixesLeft();
 			this.BuildTimeline(State);
+		}
+
+		/// <summary>
+		/// Says how many details are left to change. The main action only opens the form, so it stays on; the form's Send
+		/// waits until none is left.
+		/// </summary>
+		private void ApplyFixesLeft()
+		{
+			int Left = this.PrimaryAction == KycStatusAction.FixAndSend ? this.fixesLeft ?? 0 : 0;
+
+			this.HasFixesLeft = Left > 0;
+			this.FixesLeftText = Left switch
+			{
+				0 => string.Empty,
+				1 => L(nameof(AppResources.KycFixesLeftOne)),
+				_ => ServiceRef.Localizer[nameof(AppResources.KycFixesLeft), Left]
+			};
 		}
 
 		/// <summary>
@@ -795,6 +1003,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private void ApplyError()
 		{
 			this.IsError = true;
+			this.fixesLeft = null;
 			this.StateKey = KycStatusRules.KeyOf(KycStatusState.LoadFailed);
 			this.ChipTint = KycStatusRules.TintOf(KycStatusState.LoadFailed);
 			this.PrimaryAction = KycStatusRules.ActionOf(KycStatusState.LoadFailed);
@@ -804,11 +1013,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.PrimaryActionText = L(nameof(AppResources.TryAgain));
 			this.CanWithdraw = false;
 			this.ShowPeers = false;
+			this.ShowNotifications = false;
 			this.ShowTimeline = false;
 			this.HasIssues = false;
 			this.MessageText = null;
 			this.Issues.Clear();
 			this.StatusRows.Clear();
+			this.ApplyFixesLeft();
 		}
 
 		/// <summary>
@@ -816,8 +1027,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		/// <param name="State">The state.</param>
 		/// <param name="NeedsChanges">What the reviewer asked the user to change, if anything.</param>
+		/// <param name="Confirmed">How many people have confirmed the application shown.</param>
 		/// <returns>The texts.</returns>
-		private (string Chip, string Title, string Description) TextsOf(KycStatusState State, KycNeedsChangesList NeedsChanges)
+		private (string Chip, string Title, string Description) TextsOf(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed)
 		{
 			switch (State)
 			{
@@ -825,7 +1037,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return (L(nameof(AppResources.IdCardChipNotSent)), L(nameof(AppResources.IdCardNotSentTitle)), L(nameof(AppResources.IdCardNotSentBody)));
 
 				case KycStatusState.WaitingForPeople:
-					int Confirmed = ServiceRef.TagProfile.NrReviews;
 					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.IdCardWaitingTitle)),
 						Confirmed == 1 ? L(nameof(AppResources.IdCardWaitingBodyOne)) : ServiceRef.Localizer[nameof(AppResources.IdCardWaitingBodyMany), Confirmed]);
 
@@ -940,13 +1151,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets when the application was sent, in local time, from the application the profile holds.
+		/// Gets when the application shown was sent, in local time, from the application the profile holds.
 		/// </summary>
 		/// <returns>The time, or an empty string when it is not known.</returns>
 		private string SentText()
 		{
 			LegalIdentity? Application = ServiceRef.TagProfile.IdentityApplication;
-			string? ActiveIdentityId = this.status?.ActiveIdentityId;
+			string? ActiveIdentityId = this.shownApplicationId;
 
 			if (Application is null ||
 				string.IsNullOrWhiteSpace(ActiveIdentityId) ||
@@ -965,29 +1176,32 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// the user when it does.
 		/// </summary>
 		/// <param name="State">The state the page shows.</param>
-		/// <param name="Version">The load that asked, so an answer that comes after a newer load is dropped.</param>
-		private async Task LoadPeerReviewAsync(KycStatusState State, int Version)
+		/// <param name="Load">The load that asked, so an answer that comes after a newer load is dropped.</param>
+		private async Task LoadPeerReviewAsync(KycStatusState State, int Load)
 		{
 			try
 			{
 				IdApplicationAttributesEventArgs Attributes = await ServiceRef.XmppService.GetIdApplicationAttributes();
 				int Needed = Attributes.NrReviewers;
-				int Confirmed = ServiceRef.TagProfile.NrReviews;
 				bool Show = KycStatusRules.ShowsPeerReview(State, Attributes.PeerReview, Needed);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
-					if (Version != this.loadVersion)
+					if (!this.loads.IsLatest(Load))
 						return;
 
-					this.ShowPeers = Show && KycApplicationWithdrawal.SentApplicationOf(this.reference) is not null;
+					// The profile counts confirmations for its own application only.
+					int Confirmed = KycStatusRules.ConfirmedCountFor(this.shownApplicationId, ServiceRef.TagProfile.IdentityApplication?.Id,
+						ServiceRef.TagProfile.NrReviews);
+
+					this.ShowPeers = Show && this.shownSentApplicationId is not null;
 					this.PeersCountText = ServiceRef.Localizer[nameof(AppResources.KycPeersCount), Math.Min(Confirmed, Needed), Needed];
 					this.PeersDescription = Needed == 1
 						? L(nameof(AppResources.KycPeersDescriptionOne))
 						: ServiceRef.Localizer[nameof(AppResources.KycPeersDescription), Needed];
 				});
 
-				if (Show && Version == this.loadVersion)
+				if (Show && this.loads.IsLatest(Load))
 					await this.LoadSuggestedReviewersAsync();
 			}
 			catch (Exception Ex)
@@ -995,7 +1209,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ServiceRef.LogService.LogException(Ex);
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
-					if (Version == this.loadVersion)
+					if (this.loads.IsLatest(Load))
 						this.ShowPeers = false;
 				});
 			}

@@ -28,6 +28,49 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public const int TimelineSteps = 3;
 
 		/// <summary>
+		/// Gets the status the Personal ID pages work with. An application sent directly, without a preview, is recorded by
+		/// the KYC service as a final application waiting for approval, but the provider is still checking it, so it counts
+		/// as waiting for review. A final application made from an approved preview is being finished.
+		/// </summary>
+		/// <param name="Status">The application's status, as the KYC service resolves it.</param>
+		/// <param name="IsDirectApplication">If the application was sent without a preview.</param>
+		/// <returns>The status to show and act on.</returns>
+		public static IdCardApplicationStatus StatusOf(IdCardApplicationStatus Status, bool IsDirectApplication)
+		{
+			return IsDirectApplication && Status == IdCardApplicationStatus.FinalPendingApproval
+				? IdCardApplicationStatus.PendingReview
+				: Status;
+		}
+
+		/// <summary>
+		/// Gets how many people have confirmed the application shown. The profile counts confirmations only for the
+		/// application it holds, so another application shows none.
+		/// </summary>
+		/// <param name="ShownApplicationId">The identifier of the application the page shows.</param>
+		/// <param name="ProfileApplicationId">The identifier of the application the profile holds, if any.</param>
+		/// <param name="ProfileCount">How many confirmations the profile counts for its application.</param>
+		/// <returns>The number of confirmations of the application shown.</returns>
+		public static int ConfirmedCountFor(string? ShownApplicationId, string? ProfileApplicationId, int ProfileCount)
+		{
+			return KycWithdrawRules.SameApplication(ShownApplicationId, ProfileApplicationId) ? Math.Max(0, ProfileCount) : 0;
+		}
+
+		/// <summary>
+		/// Gets if the page offers to turn on notifications, so the user hears when the application is decided: only while
+		/// the application is checked or the ID is made, only when notifications are off, and only on phones that can ask.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <param name="NotificationsAllowed">If the app may show notifications.</param>
+		/// <param name="CanAskForNotifications">If the phone can ask the user to allow notifications.</param>
+		/// <returns>If the page shows the offer.</returns>
+		public static bool ShowsNotificationsOffer(KycStatusState State, bool NotificationsAllowed, bool CanAskForNotifications)
+		{
+			return CanAskForNotifications &&
+				!NotificationsAllowed &&
+				State is KycStatusState.Checking or KycStatusState.WaitingForPeople or KycStatusState.Finishing;
+		}
+
+		/// <summary>
 		/// Gets the state of an application.
 		/// </summary>
 		/// <param name="Status">The application's status, as the KYC service resolves it.</param>

@@ -275,6 +275,31 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <summary>
+		/// Gets or sets fingerprints of the form's values when the provider first asked for changes to the application, as
+		/// <c>fieldId=hash</c>, so the pages can tell which details the user has changed since.
+		/// </summary>
+		/// <remarks>
+		/// Null when the provider has not asked for changes, or did so before the app kept fingerprints. See
+		/// <see cref="Models.KycReviewFingerprints"/>.
+		/// </remarks>
+		[DefaultValueNull]
+		public string[]? ReviewedFieldFingerprints { get; set; }
+
+		/// <summary>
+		/// Gets or sets the identifier of the application whose review <see cref="ReviewedFieldFingerprints"/> was taken for.
+		/// </summary>
+		[DefaultValueNull]
+		public string? ReviewedIdentityId { get; set; }
+
+		/// <summary>
+		/// Gets or sets the identifier of an application this reference took over because it already waited for review on the
+		/// server, instead of sending a second one. The form's values were not sent with it, so what was sent is read from the
+		/// server. Null for an application sent from this reference.
+		/// </summary>
+		[DefaultValueNull]
+		public string? AdoptedIdentityId { get; set; }
+
+		/// <summary>
 		/// Gets the identity identifier that should currently be treated as the active application.
 		/// </summary>
 		[IgnoreMember]

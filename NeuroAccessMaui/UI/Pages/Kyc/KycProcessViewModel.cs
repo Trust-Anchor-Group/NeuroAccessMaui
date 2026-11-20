@@ -22,6 +22,7 @@ using NeuroAccessMaui.Services.Kyc.ViewModels;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Photos;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.MVVM.Building;
@@ -44,6 +45,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// </summary>
 	public partial class KycProcessViewModel : BaseViewModel, IDisposable, IKeyboardInsetAware
 	{
+		/// <summary>
+		/// The standard tag of a legal ID's photo of its holder, as the ID pages read it.
+		/// </summary>
+		private const string profilePhotoMapping = "ProfilePhoto";
+
 		private readonly IKycService kycService = ServiceRef.KycService;
 		private readonly KycActionRegistry actionRegistry = ServiceRef.Provider.GetRequiredService<KycActionRegistry>();
 		private readonly KycEvidenceValidationService evidenceValidationService = ServiceRef.Provider.GetRequiredService<KycEvidenceValidationService>();
@@ -60,6 +66,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private readonly ReentrancyGuard applyGuard = new();
 		private IKycPageAction? currentPageAction;
 		private int currentPageActionRefreshVersion;
+		private int? fixesLeft;
+		private string? withdrawnByUserId;
+		private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
+		private Tuple<string, ImageSource>? summaryPhotoCache;
 		private static readonly HashSet<string> manualDocumentAttachmentTags = new(StringComparer.OrdinalIgnoreCase)
 		{
 			"Passport",
@@ -189,12 +199,79 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasVerifiedDetails))]
+		[NotifyPropertyChangedFor(nameof(CanReportChipDetails))]
 		private ObservableCollection<KycVerifiedDetailItem> verifiedDetails = new ObservableCollection<KycVerifiedDetailItem>();
 
 		/// <summary>
 		/// Gets a value indicating whether the current form page holds details read from the document's chip.
 		/// </summary>
 		public bool HasVerifiedDetails => this.VerifiedDetails.Count > 0;
+
+		/// <summary>
+		/// Gets a value indicating whether the user can say that details read from the chip are wrong, which they can until
+		/// the application is sent. The chip's details can't be changed, so the way out is to scan the document again, or to
+		/// type the details in without the chip.
+		/// </summary>
+		public bool CanReportChipDetails => this.HasVerifiedDetails && !this.ApplicationSentPublic;
+
+		/// <summary>
+		/// Gets or sets the user's full name, from the standard name details, for the card at the top of the summary. The card
+		/// is hidden while it is empty, such as when the form has no name.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasSummaryHeader))]
+		private string summaryName = string.Empty;
+
+		/// <summary>
+		/// Gets a value indicating whether the summary starts with a card of the user's photo and name.
+		/// </summary>
+		public bool HasSummaryHeader => !string.IsNullOrWhiteSpace(this.SummaryName);
+
+		/// <summary>
+		/// Gets or sets the line under the name: the birth date and nationality or country, when the form has them.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasSummaryBorn))]
+		private string summaryBornText = string.Empty;
+
+		/// <summary>
+		/// Gets a value indicating whether the card shows the birth date or the country.
+		/// </summary>
+		public bool HasSummaryBorn => !string.IsNullOrWhiteSpace(this.SummaryBornText);
+
+		/// <summary>
+		/// Gets or sets the line that says which document's chip was read, such as "Passport, chip read".
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasSummaryDocument))]
+		private string summaryDocumentText = string.Empty;
+
+		/// <summary>
+		/// Gets a value indicating whether the card says which document's chip was read.
+		/// </summary>
+		public bool HasSummaryDocument => !string.IsNullOrWhiteSpace(this.SummaryDocumentText);
+
+		/// <summary>
+		/// Gets or sets the photo of the user taken for the application, or null when there is none.
+		/// </summary>
+		[ObservableProperty]
+		private ImageSource? summaryPhoto;
+
+		/// <summary>
+		/// Gets a value indicating whether the summary says how many details the reviewer named are left to change, in which
+		/// case the application can't be sent again yet.
+		/// </summary>
+		public bool HasFixesLeft => this.IsInSummary && !this.ApplicationSentPublic && (this.fixesLeft ?? 0) > 0;
+
+		/// <summary>
+		/// Gets how many details are left to change, such as "2 things left to fix", or an empty string when none is.
+		/// </summary>
+		public string FixesLeftText => (this.fixesLeft ?? 0) switch
+		{
+			<= 0 => string.Empty,
+			1 => ServiceRef.Localizer[nameof(AppResources.KycFixesLeftOne)],
+			int Left => ServiceRef.Localizer[nameof(AppResources.KycFixesLeft), Left]
+		};
 
 		[ObservableProperty] private string? errorDescription;
 		[ObservableProperty] private bool hasErrorDescription;
@@ -270,9 +347,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public string? HeaderCaption => this.ShowStepProgress ? this.ProgressStepText : null;
 
 		/// <summary>
-		/// Gets a value indicating whether the footer says that sending is confirmed with the PIN.
+		/// Gets a value indicating whether the footer says that sending is confirmed with the PIN. While details the reviewer
+		/// named are left to change, the footer says how many instead.
 		/// </summary>
-		public bool ShowPinNote => this.IsInSummary && !this.ApplicationSentPublic && !this.IsSubmitting;
+		public bool ShowPinNote => this.IsInSummary && !this.ApplicationSentPublic && !this.IsSubmitting && !this.HasFixesLeft;
 
 		partial void OnIsSubmittingChanged(bool value)
 		{
@@ -342,9 +420,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public event EventHandler<ObservableKycField>? FieldRevealRequested;
 
 		/// <summary>
-		/// Gets the one-based step shown to the user, where the summary is the last step.
+		/// Gets where the user is in the form: 1 for its first shown page, and one more than the number of shown pages for the
+		/// summary. 0 when it is not known.
 		/// </summary>
-		public int DisplayedStepIndex
+		private int FormPosition
 		{
 			get
 			{
@@ -364,8 +443,24 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the number of steps shown to the user: the visible pages and the summary, where the user also chooses which
-		/// optional details the finished identity shows.
+		/// Gets a value indicating whether the application starts by scanning the document to read its chip, which is then the
+		/// first step, as the scan page counts it.
+		/// </summary>
+		private bool HasScanStep =>
+			this.process is not null &&
+			this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
+			this.process.EvidencePolicy.TravelDocument.Nfc.Enabled &&
+			ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported;
+
+		/// <summary>
+		/// Gets the one-based step shown to the user, where the summary is the last step. When the application starts by
+		/// scanning the document, the scan is the first step (<see cref="KycSteps"/>).
+		/// </summary>
+		public int DisplayedStepIndex => KycSteps.Number(this.FormPosition, this.HasScanStep);
+
+		/// <summary>
+		/// Gets the number of steps shown to the user: the scan of the document when there is one, the visible pages, and the
+		/// summary, where the user also chooses which optional details the finished identity shows.
 		/// </summary>
 		public int DisplayedStepTotal
 		{
@@ -375,10 +470,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return 0;
 
 				int VisibleCount = this.Pages.Count(Page => Page.IsVisible(this.process.Values));
-				if (VisibleCount == 0)
-					return 0;
-
-				return VisibleCount + 1;
+				return KycSteps.Total(VisibleCount, this.HasScanStep);
 			}
 		}
 
@@ -409,7 +501,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		public bool HasReviewIssues => this.ReviewIssues.Count > 0;
 
-		public bool ShouldShowUnvalidatedBanner => this.HasUnvalidatedItems && this.InvalidatedItems.Count == 0 && this.kycReference?.GetEffectiveApplicationIdentityState() == IdentityState.Created;
+		/// <summary>
+		/// Gets a value indicating whether the summary offers to replace the application that waits for review with one
+		/// without the details that wait for a person to check them. It uses the one guard for withdrawing
+		/// (<see cref="KycApplicationWithdrawal.MayWithdraw"/>), so it is never offered while the ID is being made.
+		/// </summary>
+		public bool ShouldShowUnvalidatedBanner => this.HasUnvalidatedItems &&
+			this.InvalidatedItems.Count == 0 &&
+			KycApplicationWithdrawal.MayWithdraw(this.kycReference);
 		public bool ShouldShowRejectionBanner => ((!string.IsNullOrEmpty(this.kycReference?.ApplicationReview?.Code)) && this.kycReference?.ApplicationReview?.Code != "ManualReview") || this.kycReference?.GetEffectiveApplicationIdentityState() == IdentityState.Rejected;
 
 		private void SetEditingFromSummary(bool value)
@@ -426,7 +525,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Gets a value indicating whether the first page of the form is shown, where the header's button closes the form
 		/// instead of going back a step.
 		/// </summary>
-		public bool IsFirstStep => this.ShowForm && !this.editingFromSummary && this.DisplayedStepIndex == 1;
+		public bool IsFirstStep => this.ShowForm && !this.editingFromSummary && this.FormPosition == 1;
 
 		/// <summary>
 		/// Gets the spoken name of the header's button: Close on the first page of the form, and Back otherwise.
@@ -867,18 +966,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			return -1;
 		}
 
+		/// <summary>
+		/// Gets if a field holds the detail a mapping names, with the one matcher the form, the summary and the fix count all
+		/// use (<see cref="KycMappingMatcher"/>).
+		/// </summary>
+		/// <param name="Field">The field.</param>
+		/// <param name="MappingKey">The mapping that names the detail.</param>
+		/// <returns>If the field holds the detail.</returns>
 		private static bool FieldMatches(ObservableKycField Field, string MappingKey)
 		{
-			foreach (KycMapping Map in Field.Mappings)
-			{
-				if (string.Equals(Map.Key, MappingKey, StringComparison.OrdinalIgnoreCase)) return true;
-				if (MappingKey.Equals("BDATE", StringComparison.OrdinalIgnoreCase) &&
-					(string.Equals(Map.Key, Constants.XmppProperties.BirthDay, StringComparison.OrdinalIgnoreCase) ||
-					 string.Equals(Map.Key, Constants.XmppProperties.BirthMonth, StringComparison.OrdinalIgnoreCase) ||
-					 string.Equals(Map.Key, Constants.XmppProperties.BirthYear, StringComparison.OrdinalIgnoreCase))) return true;
-				if (MappingKey.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase) && Map.Key.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase)) return true;
-			}
-			return false;
+			return Field.Mappings.Any(Map => KycMappingMatcher.Matches(MappingKey, Map.Key));
 		}
 
 		partial void OnApplicationSentPublicChanged(bool value)
@@ -892,6 +989,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 			this.OnPropertyChanged(nameof(this.ShowBottomBar));
 			this.OnPropertyChanged(nameof(this.CanChangeKeepChoices));
+			this.OnPropertyChanged(nameof(this.CanReportChipDetails));
+			this.OnPropertyChanged(nameof(this.HasFixesLeft));
 			this.OnPropertyChanged(nameof(this.SummaryTitle));
 			this.OnPropertyChanged(nameof(this.ShowSendNote));
 			this.OnPropertyChanged(nameof(this.ShowPinNote));
@@ -1197,8 +1296,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		private bool CanExecuteNext()
 		{
+			// An application that needs changes is sent again once every detail the reviewer named has been changed.
 			if (this.IsInSummary || this.IsInIdContents)
-				return !this.ApplicationSentPublic;
+				return !this.ApplicationSentPublic && !this.HasFixesLeft;
 			if (this.CurrentPage is null) return false;
 			IEnumerable<ObservableKycField> Fields = this.CurrentPage.VisibleFields;
 			if (this.CurrentPageSections is not null)
@@ -1318,6 +1418,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				try { this.UnsubscribeProcessHandlers(); } catch { }
 				try { this.pageRefreshTask.Dispose(); } catch { }
+				this.lifetime.Cancel();
+				this.lifetime.Dispose();
 				ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityApplicationChanged;
 			}
 			this.disposedValue = true;
@@ -1419,6 +1521,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.HeaderStepCount));
 			this.OnPropertyChanged(nameof(this.HeaderCaption));
 			this.OnPropertyChanged(nameof(this.NextButtonText));
+			this.OnPropertyChanged(nameof(this.HasFixesLeft));
 			this.OnPropertyChanged(nameof(this.ShowPinNote));
 			this.OnPropertyChanged(nameof(this.IsFirstStep));
 			this.OnPropertyChanged(nameof(this.HeaderBackDescription));
@@ -1611,6 +1714,49 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
+		/// Offers a way out when details read from the document's chip are wrong. The chip's details can't be changed, so the
+		/// user can scan the document again, or type the details in without the chip when the provider does not require it.
+		/// Either way the chip read and its reserved preview are let go, so nothing unverified carries the chip's mark.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ReportChipDetailsAsync()
+		{
+			if (this.kycReference is null || this.process is null || !this.CanReportChipDetails)
+				return;
+
+			try
+			{
+				bool CanTypeIn = !this.process.EvidencePolicy.TravelDocument.Nfc.Required;
+				KycChipDetailsChoice Choice = await KycChipDetailsSheet.AskAsync(CanTypeIn);
+
+				if (Choice == KycChipDetailsChoice.None)
+					return;
+
+				// The reserved preview holds the chip's details on the server, and is never sent now, so it is obsoleted there
+				// too, or remembered as abandoned when the server can't be reached.
+				string ReservedPreviewIdentityId = this.kycReference.ReservedPreviewIdentityId?.Trim() ?? string.Empty;
+				bool IsUnsentReservation = this.kycReference.IsUnsubmittedReservedPreviewIdentity(ReservedPreviewIdentityId);
+
+				await this.AbandonTravelDocumentAttemptAsync();
+
+				if (IsUnsentReservation)
+					await KycApplicationWithdrawal.ObsoleteOrAbandonAsync(ReservedPreviewIdentityId);
+
+				// The page's fields were drawn as read from the chip, so they are drawn again as fields to type in.
+				this.CurrentPage = null;
+				this.SetCurrentPage(this.currentPageIndex);
+
+				if (Choice == KycChipDetailsChoice.ScanAgain)
+					await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
 		/// Sends the user to the chip read when the application cannot be sent yet: a document was scanned but its chip has not
 		/// been read, or the reserved preview identity cannot be fetched or no longer holds what the form holds.
 		/// </summary>
@@ -1679,112 +1825,145 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		[RelayCommand]
 		private async Task ExecuteApplyAsync()
 		{
-			if (this.applicationSent) return;
-			if (!await this.applyGuard.RunIfNotBusy(async () =>
+			await this.ApplyAsync();
+		}
+
+		/// <summary>
+		/// Sends the application, with the PIN as the only confirmation.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ApplyAsync()
+		{
+			if (this.applicationSent)
+				return;
+
+			await this.applyGuard.RunIfNotBusy(async () =>
 			{
-				if (this.process is null || this.kycReference is null)
-				{
-					return;
-				}
+				await this.SendCoreAsync(false, true);
+			});
+		}
 
-				this.RefreshDerivedEvidenceState();
-				await this.BuildMappedValuesAsync();
-				if (await this.TryRedirectToChipReadAsync())
-					return;
+		/// <summary>
+		/// Sends the application. Before anything is sent, the server is asked for the user's own applications, so a second
+		/// application never waits for review next to the first (<see cref="MaySendNewApplicationAsync"/>). Callers run it
+		/// under the guard that keeps two sends from running at once.
+		/// </summary>
+		/// <param name="AlreadyConfirmed">If the user has confirmed sending with the PIN already, as part of replacing the
+		/// application that waited for review, so the PIN is not asked for again.</param>
+		/// <param name="CheckServer">If the server is asked for the user's own applications first. Replacing an application
+		/// asks before the PIN instead.</param>
+		/// <returns>If the application was sent.</returns>
+		private async Task<bool> SendCoreAsync(bool AlreadyConfirmed, bool CheckServer)
+		{
+			if (this.applicationSent || this.process is null || this.kycReference is null)
+				return false;
 
-				KycEvidenceValidationResult EvidenceValidation = this.evidenceValidationService.Validate(this.process, this.kycReference);
-				if (!EvidenceValidation.CanSubmit)
-				{
-					string Title = EvidenceValidation.TitleResourceKey is null
-						? ServiceRef.Localizer[nameof(AppResources.ErrorTitle)]
-						: ServiceRef.Localizer[EvidenceValidation.TitleResourceKey];
-					string Message = EvidenceValidation.MessageResourceKey is null
-						? ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)]
-						: ServiceRef.Localizer[EvidenceValidation.MessageResourceKey];
-					await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.Ok)]);
-					return;
-				}
+			this.RefreshDerivedEvidenceState();
+			await this.BuildMappedValuesAsync();
+			if (await this.TryRedirectToChipReadAsync())
+				return false;
 
-				// The PIN is the only confirmation: its line says what is sent, as the summary does.
+			KycEvidenceValidationResult EvidenceValidation = this.evidenceValidationService.Validate(this.process, this.kycReference);
+			if (!EvidenceValidation.CanSubmit)
+			{
+				string Title = EvidenceValidation.TitleResourceKey is null
+					? ServiceRef.Localizer[nameof(AppResources.ErrorTitle)]
+					: ServiceRef.Localizer[EvidenceValidation.TitleResourceKey];
+				string Message = EvidenceValidation.MessageResourceKey is null
+					? ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)]
+					: ServiceRef.Localizer[EvidenceValidation.MessageResourceKey];
+				await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				return false;
+			}
+
+			if (CheckServer && !await this.MaySendNewApplicationAsync(null))
+				return false;
+
+			// The PIN is the only confirmation: its line says what is sent, as the summary does.
+			if (!AlreadyConfirmed)
+			{
 				IAuthenticationService Auth = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 				if (!await Auth.AuthenticateUserAsync(AuthenticationPurpose.SignApplication, true,
 					ServiceRef.Localizer[nameof(AppResources.KycSendPinDetails)]))
 				{
-					return;
+					return false;
 				}
-				if (this.attachments is null || this.mappedValues is null) return;
-				this.AddNfcReadoutAttachment();
-				KycApplicationContentSet SubmissionContent = this.contentPolicyService.BuildFirstApplicationContent(
-					this.process.ApplicationPolicy,
-					this.mappedValues,
-					this.attachments);
-				bool UsedNfc = this.HasNfcReadout;
-				(bool CanSubmitWithKeys, bool GenerateNewKeys) = await this.ResolveSubmissionKeyGenerationAsync(this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview);
-				if (!CanSubmitWithKeys)
+			}
+			if (this.attachments is null || this.mappedValues is null) return false;
+			this.AddNfcReadoutAttachment();
+			KycApplicationContentSet SubmissionContent = this.contentPolicyService.BuildFirstApplicationContent(
+				this.process.ApplicationPolicy,
+				this.mappedValues,
+				this.attachments);
+			bool UsedNfc = this.HasNfcReadout;
+			(bool CanSubmitWithKeys, bool GenerateNewKeys) = await this.ResolveSubmissionKeyGenerationAsync(this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview);
+			if (!CanSubmitWithKeys)
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				return false;
+			}
+
+			(bool Succeeded, LegalIdentity? Added) = await this.SendApplicationAsync(SubmissionContent, GenerateNewKeys);
+			if (Succeeded && Added is not null)
+			{
+				if (!this.ValidateReservedPreviewSubmissionIdentity(Added))
 				{
 					await ServiceRef.UiService.DisplayAlert(
 						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
 						ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)],
 						ServiceRef.Localizer[nameof(AppResources.Ok)]);
-					return;
+					return false;
 				}
 
-				(bool Succeeded, LegalIdentity? Added) = await this.SendApplicationAsync(SubmissionContent, GenerateNewKeys);
-				if (Succeeded && Added is not null)
+				await ServiceRef.TagProfile.SetIdentityApplication(Added, true);
+				this.applicationSent = true;
+				NotifyApplicationSubmitted();
+				if (this.kycReference is not null)
 				{
-					if (!this.ValidateReservedPreviewSubmissionIdentity(Added))
+					try
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)],
-							ServiceRef.Localizer[nameof(AppResources.Ok)]);
-						return;
+						if (this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview)
+							await this.kycService.ApplyPreviewSubmissionAsync(this.kycReference, Added, UsedNfc);
+						else
+							await this.kycService.ApplySubmissionAsync(this.kycReference, Added, UsedNfc);
 					}
-
-					await ServiceRef.TagProfile.SetIdentityApplication(Added, true);
-					this.applicationSent = true;
-					NotifyApplicationSubmitted();
-					if (this.kycReference is not null)
-					{
-						try
-						{
-							if (this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview)
-								await this.kycService.ApplyPreviewSubmissionAsync(this.kycReference, Added, UsedNfc);
-							else
-								await this.kycService.ApplySubmissionAsync(this.kycReference, Added, UsedNfc);
-						}
-						catch (Exception Ex) { ServiceRef.LogService.LogException(Ex); }
-					}
-					this.ErrorDescription = null;
-					this.HasErrorDescription = false;
-					this.InvalidatedItems.Clear();
-					this.UnvalidatedItems.Clear();
-					this.ReviewIssues.Clear();
-					this.NeedsChangesMessage = null;
-					this.UnvalidatedSummaryText = string.Empty;
-					this.OnPropertyChanged(nameof(this.HasReviewIssues));
-					this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
-					this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
-					this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
-					this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
-					this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
-					this.RemovePendingAndResubmitCommand?.NotifyCanExecuteChanged();
-					foreach (LegalIdentityAttachment LocalAttachment in this.attachments)
-					{
-						Attachment? Match = Added.Attachments.FirstOrDefault(a => string.Equals(a.FileName, LocalAttachment.FileName, StringComparison.OrdinalIgnoreCase));
-						if (Match != null && LocalAttachment.Data is not null && LocalAttachment.ContentType is not null)
-						{
-							await ServiceRef.AttachmentCacheService.Add(Match.Url, Added.Id, true, LocalAttachment.Data, LocalAttachment.ContentType);
-						}
-					}
-					this.applicationId = Added.Id;
-					this.ApplicationSentPublic = true;
-					int AnchorAfterApply = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
-					this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterApply, CurrentPageIndex = AnchorAfterApply >= 0 ? AnchorAfterApply : this.navigation.CurrentPageIndex };
-					this.NotifyNavigationChanged();
-					await this.OpenStatusAfterSendAsync();
+					catch (Exception Ex) { ServiceRef.LogService.LogException(Ex); }
 				}
-			})) return;
+				this.ErrorDescription = null;
+				this.HasErrorDescription = false;
+				this.InvalidatedItems.Clear();
+				this.UnvalidatedItems.Clear();
+				this.ReviewIssues.Clear();
+				this.NeedsChangesMessage = null;
+				this.UnvalidatedSummaryText = string.Empty;
+				this.OnPropertyChanged(nameof(this.HasReviewIssues));
+				this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
+				this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
+				this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
+				this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
+				this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
+				this.RemovePendingAndResubmitCommand?.NotifyCanExecuteChanged();
+				foreach (LegalIdentityAttachment LocalAttachment in this.attachments)
+				{
+					Attachment? Match = Added.Attachments.FirstOrDefault(Candidate => string.Equals(Candidate.FileName, LocalAttachment.FileName, StringComparison.OrdinalIgnoreCase));
+					if (Match is not null && LocalAttachment.Data is not null && LocalAttachment.ContentType is not null)
+					{
+						await ServiceRef.AttachmentCacheService.Add(Match.Url, Added.Id, true, LocalAttachment.Data, LocalAttachment.ContentType);
+					}
+				}
+				this.applicationId = Added.Id;
+				this.ApplicationSentPublic = true;
+				int AnchorAfterApply = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
+				this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterApply, CurrentPageIndex = AnchorAfterApply >= 0 ? AnchorAfterApply : this.navigation.CurrentPageIndex };
+				this.NotifyNavigationChanged();
+				await this.OpenStatusAfterSendAsync();
+				return true;
+			}
+
+			return false;
 		}
 
 		/// <summary>
@@ -1800,6 +1979,194 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			await ServiceRef.NavigationService.PopToRootAsync();
 			await ServiceRef.NavigationService.GoToAsync(nameof(KycApplicationStatusPage), Args);
+		}
+
+		/// <summary>
+		/// Asks the server for the user's own applications before a new one is sent, so a second application never waits for
+		/// review next to the first. When one already waits, nothing is sent and its status is shown instead, as
+		/// <see cref="KycAdoptionRules"/> decides. When the server can't be asked, nothing is sent and the user is told to try
+		/// again.
+		/// </summary>
+		/// <remarks>
+		/// <para>
+		/// The server lists the account's own legal identities with their states (<c>getLegalIdentities</c>), but not
+		/// previews, so the application the profile holds is also read on its own when the list does not have it.
+		/// Applications the app has withdrawn but could not yet obsolete, the ID in use and the reserved preview the new
+		/// application completes do not count. A direct application sent to the server removes the earlier ones that wait,
+		/// so a second application waiting for review can only come from previews.
+		/// </para>
+		/// <para>
+		/// The check can't be cancelled on the server, so an answer that comes after the user has left the form is dropped.
+		/// </para>
+		/// </remarks>
+		/// <param name="ReplacingId">The application that is about to be withdrawn and replaced, which does not count, or null.</param>
+		/// <returns>If the new application may be sent.</returns>
+		private async Task<bool> MaySendNewApplicationAsync(string? ReplacingId)
+		{
+			CancellationToken Lifetime;
+			try
+			{
+				Lifetime = this.lifetime.Token;
+			}
+			catch (ObjectDisposedException)
+			{
+				return false;
+			}
+
+			string? TrackedId = ServiceRef.TagProfile.IdentityApplication?.Id;
+			List<string?> Excluded = new List<string?>
+			{
+				ReplacingId,
+				ServiceRef.TagProfile.LegalIdentity?.Id,
+				this.kycReference?.ReservedPreviewIdentityId
+			};
+			List<LegalIdentity> OnServer;
+
+			try
+			{
+				LegalIdentity[] Listed = await ServiceRef.XmppService.GetLegalIdentities().WaitAsync(Lifetime);
+				OnServer = Listed.Where(Identity => Identity is not null && !string.IsNullOrWhiteSpace(Identity.Id)).ToList();
+				Excluded.AddRange(await this.kycService.GetAbandonedApplicationIdentityIdsAsync().WaitAsync(Lifetime));
+
+				if (!string.IsNullOrWhiteSpace(TrackedId) &&
+					!Excluded.Any(Id => KycPendingApplications.SameIdentity(Id, TrackedId)) &&
+					!OnServer.Any(Identity => KycPendingApplications.SameIdentity(Identity.Id, TrackedId)))
+				{
+					LegalIdentity? TrackedOnServer = await ReadOwnApplicationAsync(TrackedId).WaitAsync(Lifetime);
+					if (TrackedOnServer is not null)
+						OnServer.Add(TrackedOnServer);
+				}
+			}
+			catch (OperationCanceledException)
+			{
+				return false;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.CheckPendingApplications"));
+				if (!this.IsStillShown(Lifetime))
+					return false;
+
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycCantCheckApplications)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				return false;
+			}
+
+			if (!this.IsStillShown(Lifetime))
+				return false;
+
+			List<KycServerApplication> Applications = OnServer
+				.Select(Identity => new KycServerApplication(Identity.Id, Identity.State == IdentityState.Created, Identity.Created))
+				.ToList();
+			KycSendCheck Check = KycPendingApplications.Check(Applications, Excluded, TrackedId);
+			if (Check.Kind == KycSendCheckKind.Send)
+				return true;
+
+			LegalIdentity? Waiting = OnServer.FirstOrDefault(Identity => KycPendingApplications.SameIdentity(Identity.Id, Check.ApplicationId));
+			if (Waiting is null)
+				return true;
+
+			KycReference? Owner = await this.kycService.FindReferenceForIdentityAsync(Waiting);
+			bool CanSign = await CanSignForAsync(Waiting);
+			bool HasPreviewLink = !string.IsNullOrWhiteSpace(Waiting[Constants.XmppProperties.Preview]);
+			KycAdoptionDecision Decision = KycAdoptionRules.Decide(Owner is not null, HasPreviewLink, CanSign);
+
+			ServiceRef.LogService.LogInformational("KycSendFoundApplicationWaiting",
+				new KeyValuePair<string, object?>("Check", Check.Kind.ToString()),
+				new KeyValuePair<string, object?>("Decision", Decision.ToString()),
+				new KeyValuePair<string, object?>("ApplicationId", Waiting.Id));
+
+			if (!this.IsStillShown(Lifetime))
+				return false;
+
+			if (Decision == KycAdoptionDecision.SendNormally)
+				return true;
+
+			await this.ShowWaitingApplicationAsync(Waiting, Owner, Check.Kind == KycSendCheckKind.Adopt, Lifetime);
+			return false;
+		}
+
+		/// <summary>
+		/// Gets if the form is still the page the user sees, and still alive, so a late answer may act.
+		/// </summary>
+		/// <param name="Lifetime">The form's lifetime.</param>
+		/// <returns>If the form is still shown.</returns>
+		private bool IsStillShown(CancellationToken Lifetime)
+		{
+			BaseContentPage? Page = ServiceRef.NavigationService.CurrentPage;
+			return !Lifetime.IsCancellationRequested &&
+				!this.disposedValue &&
+				(Page is null || ReferenceEquals(Page.BindingContext, this));
+		}
+
+		/// <summary>
+		/// Reads one of the user's own applications from the server, also a preview, which the server's list leaves out.
+		/// </summary>
+		/// <param name="IdentityId">The application's identifier.</param>
+		/// <returns>The application, or null when the server no longer has it.</returns>
+		private static async Task<LegalIdentity?> ReadOwnApplicationAsync(string IdentityId)
+		{
+			try
+			{
+				return await ServiceRef.XmppService.GetLegalIdentity(IdentityId);
+			}
+			catch (Waher.Networking.XMPP.StanzaErrors.ItemNotFoundException)
+			{
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Gets if the phone's keys can sign for an identity. An identity they can't sign for is never taken in, since once
+		/// approved it would replace the ID in use with one the phone can't use.
+		/// </summary>
+		/// <param name="Identity">The identity.</param>
+		/// <returns>If the phone can sign for it. When that can't be told, it can't.</returns>
+		private static async Task<bool> CanSignForAsync(LegalIdentity Identity)
+		{
+			try
+			{
+				return await ServiceRef.XmppService.CanSignWithCurrentKeysAsync(Identity);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Shows an application that already waits for review, instead of sending a second one. The application on the phone
+		/// that follows it shows its status; when nothing follows it, the open application takes it over. One the profile does
+		/// not hold is taken into the profile.
+		/// </summary>
+		/// <param name="Waiting">The application that waits for review.</param>
+		/// <param name="Owner">The application on the phone that follows it, or null when none does.</param>
+		/// <param name="Adopt">If the profile does not hold it yet.</param>
+		/// <param name="Lifetime">The form's lifetime, so nothing is shown after the user has left.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ShowWaitingApplicationAsync(LegalIdentity Waiting, KycReference? Owner, bool Adopt, CancellationToken Lifetime)
+		{
+			if (Owner is null && this.kycReference is not null)
+			{
+				// Nothing on the phone follows it, and it links to no preview, so this application takes it over. Its earlier
+				// preview, scanned document and chip check are let go, since the server holds none of them for this application.
+				await this.ForgetReservedPreviewIdentityAsync();
+				await this.kycService.AdoptApplicationAsync(this.kycReference, Waiting);
+				Owner = this.kycReference;
+			}
+
+			if (Owner is null || !this.IsStillShown(Lifetime))
+				return;
+
+			if (Adopt)
+				await ServiceRef.TagProfile.SetIdentityApplication(Waiting, true);
+
+			await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.KycApplicationAlreadyWaiting)]);
+			await ServiceRef.NavigationService.PopToRootAsync();
+			await ServiceRef.NavigationService.GoToAsync(nameof(KycApplicationStatusPage), new KycProcessNavigationArgs(Owner));
 		}
 
 		private async Task<(bool CanSubmit, bool GenerateNewKeys)> ResolveSubmissionKeyGenerationAsync(bool PreviewMode)
@@ -1959,6 +2326,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						await this.ReturnToApplicationsAsync();
 						return;
 					}
+					else if (E.Identity.State == IdentityState.Obsoleted && KycWithdrawRules.SameApplication(E.Identity.Id, this.withdrawnByUserId))
+					{
+						// The user withdrew it here to replace it, and the replacement follows, so nothing went wrong.
+					}
 					else if (E.Identity.State == IdentityState.Rejected || E.Identity.State == IdentityState.Obsoleted || E.Identity.State == IdentityState.Compromised)
 					{
 						this.applicationSent = false;
@@ -2029,11 +2400,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ISet<string> Invalid = KycSummary.BuildInvalidMappingSet(this.kycReference);
 				KycSummaryModel Model = KycSummary.Generate(this.process, this.mappedValues, this.attachments, Invalid);
 				// Wait until the summary is applied, so callers can decide on the next step from the keep choices it builds.
-				await MainThread.InvokeOnMainThreadAsync(() => this.ApplySummaryModel(Model));
+				// The photo is decoded here, off the main thread, and only when it changed.
+				ImageSource? Photo = this.PhotoOfUser();
+				await MainThread.InvokeOnMainThreadAsync(() => this.ApplySummaryModel(Model, Photo));
 			});
 		}
 
-		private void ApplySummaryModel(KycSummaryModel model)
+		private void ApplySummaryModel(KycSummaryModel model, ImageSource? Photo)
 		{
 			this.PersonalInformationSummary = new ObservableCollection<DisplayQuad>(model.Get(KycSummary.Personal)?.Items ?? Array.Empty<DisplayQuad>());
 			this.AddressInformationSummary = new ObservableCollection<DisplayQuad>(model.Get(KycSummary.Address)?.Items ?? Array.Empty<DisplayQuad>());
@@ -2052,7 +2425,106 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.HasCompanyRepresentative = this.CompanyRepresentativeSummary.Count > 0;
 			this.KeepChoices = new ObservableCollection<KycKeepChoiceItem>(this.BuildKeepChoices(model));
 			this.AlwaysKeptText = this.BuildAlwaysKeptText(model);
+			this.ApplySummaryHeader(model, Photo);
 			this.UpdateReviewIndicators();
+		}
+
+		/// <summary>
+		/// Fills the card at the top of the summary: the photo of the user, the name, the birth date with the nationality or
+		/// country, and which document's chip was read. It uses only the standard legal ID details, never a field of a
+		/// particular form, and is hidden when the form has no name.
+		/// </summary>
+		/// <param name="Model">The summary model holding the displayed details.</param>
+		/// <param name="Photo">The photo of the user, decoded off the main thread, or null.</param>
+		private void ApplySummaryHeader(KycSummaryModel Model, ImageSource? Photo)
+		{
+			this.SummaryName = KycSummaryHeader.NameOf(
+				this.MappedValueOf(Constants.XmppProperties.FirstName),
+				this.MappedValueOf(Constants.XmppProperties.MiddleNames),
+				this.MappedValueOf(Constants.XmppProperties.LastNames));
+
+			string? BirthDate = SummaryValueOf(Model, Constants.CustomXmppProperties.BirthDate);
+			string? Country = SummaryValueOf(Model, Constants.XmppProperties.Nationality) ?? SummaryValueOf(Model, Constants.XmppProperties.Country);
+			string Born = string.IsNullOrWhiteSpace(BirthDate) ? string.Empty : ServiceRef.Localizer[nameof(AppResources.KycSummaryBorn), BirthDate];
+			this.SummaryBornText = KycSummaryHeader.LineOf(Born, Country);
+
+			string Mrz = this.kycReference?.TravelDocumentMrz ?? string.Empty;
+			if (string.IsNullOrWhiteSpace(this.kycReference?.NfcReadoutXml))
+				this.SummaryDocumentText = string.Empty;
+			else if (KycSummaryHeader.IsPassport(Mrz))
+				this.SummaryDocumentText = ServiceRef.Localizer[nameof(AppResources.KycSummaryPassportChipRead)];
+			else if (KycSummaryHeader.IsIdCard(Mrz))
+				this.SummaryDocumentText = ServiceRef.Localizer[nameof(AppResources.KycSummaryIdCardChipRead)];
+			else
+				this.SummaryDocumentText = ServiceRef.Localizer[nameof(AppResources.KycSummaryChipRead)];
+
+			this.SummaryPhoto = Photo;
+		}
+
+		/// <summary>
+		/// Gets the value the application sends for a property.
+		/// </summary>
+		/// <param name="Name">The property's name, such as <c>FIRST</c>.</param>
+		/// <returns>The value, or null when the application has none.</returns>
+		private string? MappedValueOf(string Name)
+		{
+			return this.mappedValues
+				.FirstOrDefault(Property => string.Equals(Property.Name, Name, StringComparison.OrdinalIgnoreCase))?
+				.Value;
+		}
+
+		/// <summary>
+		/// Gets the value the summary shows for a detail, such as a birth date or a country name written out.
+		/// </summary>
+		/// <param name="Model">The summary model.</param>
+		/// <param name="Mapping">The detail's mapping.</param>
+		/// <returns>The value, or null when the summary has no such detail.</returns>
+		private static string? SummaryValueOf(KycSummaryModel Model, string Mapping)
+		{
+			string? Value = Model.Sections
+				.Where(Section => !string.Equals(Section.Id, KycSummary.Attachments, StringComparison.OrdinalIgnoreCase))
+				.SelectMany(Section => Section.Items)
+				.FirstOrDefault(Item => string.Equals(Item.Mapping, Mapping, StringComparison.OrdinalIgnoreCase))?
+				.Value;
+
+			return string.IsNullOrWhiteSpace(Value) ? null : Value;
+		}
+
+		/// <summary>
+		/// Gets the photo of the user taken for the application: the photo field with the standard tag of a legal ID's photo
+		/// of its holder.
+		/// </summary>
+		/// <returns>The photo, or null when the form has none or it was not taken.</returns>
+		private ImageSource? PhotoOfUser()
+		{
+			if (this.process is null)
+				return null;
+
+			IEnumerable<ObservableKycField> Fields = this.process.Pages
+				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)));
+			ObservableImageField? Photo = Fields
+				.OfType<ObservableImageField>()
+				.FirstOrDefault(Field => !string.IsNullOrWhiteSpace(Field.StringValue) &&
+					Field.Mappings.Any(Map => string.Equals(Map.Key, profilePhotoMapping, StringComparison.OrdinalIgnoreCase)));
+			if (Photo?.StringValue is not string Base64)
+				return null;
+
+			// The same photo is decoded once; a new photo replaces the decoded one.
+			Tuple<string, ImageSource>? Cached = this.summaryPhotoCache;
+			if (Cached is not null && string.Equals(Cached.Item1, Base64, StringComparison.Ordinal))
+				return Cached.Item2;
+
+			try
+			{
+				byte[] Bytes = Convert.FromBase64String(Base64);
+				ImageSource Source = ImageSource.FromStream(() => new MemoryStream(Bytes));
+				this.summaryPhotoCache = new Tuple<string, ImageSource>(Base64, Source);
+				return Source;
+			}
+			catch (FormatException)
+			{
+				return null;
+			}
 		}
 
 		/// <summary>
@@ -2223,18 +2695,87 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			await this.BuildMappedValuesAsync();
 		}
 
-		[RelayCommand(CanExecute = nameof(ShouldShowUnvalidatedBanner))]
+		/// <summary>
+		/// Gets a value indicating whether the summary offers to replace the application that waits for review: it may be
+		/// withdrawn now, and it holds details that wait for a person to check them, which the new application leaves out.
+		/// Whether the replacement can be sent is checked when the user taps it, so the user is told why when it can't.
+		/// </summary>
+		public bool CanReplaceWithoutUnvalidated => this.ShouldShowUnvalidatedBanner && this.HasUnvalidatedFieldsToClear();
+
+		/// <summary>
+		/// Replaces the application that waits for review with one without the details that wait for a person to check them.
+		/// It is one act, run under the same guard as sending, so a tap on Send meanwhile can't start a second send.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanReplaceWithoutUnvalidated))]
 		private async Task RemovePendingAndResubmitAsync()
 		{
-			string Confirmation = ServiceRef.Localizer[nameof(AppResources.KycConfirmRemovePending), false];
-			if (!await AreYouSure(Confirmation))
+			await this.applyGuard.RunIfNotBusy(this.ReplacePendingAsync);
+		}
+
+		/// <summary>
+		/// Replaces the application that waits for review. Everything is checked first: that the replacement can be sent with
+		/// what was sent, minus only the details left out (<see cref="KycReplaceRules"/>), and that the server holds no other
+		/// application waiting for review. Then the user answers one question and enters one PIN. After the PIN the
+		/// application is read again, and nothing is withdrawn or sent when it changed meanwhile. The scanned document and its
+		/// chip check stay through the withdrawal, so the replacement carries what was sent. If the replacement can't be sent
+		/// after the withdrawal, the user is told so plainly, and the form is ready to send it with one PIN.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ReplacePendingAsync()
+		{
+			KycReference? Reference = this.kycReference;
+			LegalIdentity? Pending = KycApplicationWithdrawal.SentApplicationOf(Reference);
+			if (Reference is null || Pending is null || this.process is null)
 				return;
 
-			if (!await this.RevokeCurrentApplicationAsync(false))
+			KycReplaceCheck Check = KycReplaceRules.Check(this.ReplaceFactsOf(Reference));
+			if (Check != KycReplaceCheck.Replace)
+			{
+				if (Check == KycReplaceCheck.NeedsOwnChipCheck)
+				{
+					await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.KycReplaceNotPossibleTitle)],
+						ServiceRef.Localizer[nameof(AppResources.KycReplaceNeedsChipCheck)],
+						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				}
+
+				return;
+			}
+
+			string PendingId = Pending.Id;
+			if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.KycReplaceConfirm)]))
 				return;
 
-			if (!await this.ClearUnvalidatedFieldsAsync())
+			// Nothing is withdrawn unless the server can be reached and holds no other application that waits for review.
+			if (!await this.MaySendNewApplicationAsync(PendingId))
 				return;
+
+			// One PIN for the whole act. The new application is signed, so the purpose is signing an application, which is a
+			// strong one.
+			IAuthenticationService Auth = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
+			if (!await Auth.AuthenticateUserAsync(AuthenticationPurpose.SignApplication, true,
+				ServiceRef.Localizer[nameof(AppResources.KycReplacePinDetails)]))
+			{
+				return;
+			}
+
+			// The server tells the phone the application was obsoleted, which is not news when the user withdrew it here.
+			this.withdrawnByUserId = PendingId;
+			KycWithdrawOutcome Outcome = await KycApplicationWithdrawal.WithdrawConfirmedAsync(Reference, PendingId, true);
+
+			if (Outcome == KycWithdrawOutcome.Changed)
+			{
+				await this.ReloadReferenceAsync();
+				return;
+			}
+
+			if (Outcome != KycWithdrawOutcome.Withdrawn)
+				return;
+
+			// The server's update of the withdrawn application can swap the page's copy meanwhile, so the saved copy is read.
+			await this.ReloadReferenceAsync();
+			await this.ShowWithdrawnAsync();
+			await this.ClearUnvalidatedFieldsAsync();
 
 			if (this.process is not null && this.kycReference is not null)
 			{
@@ -2242,14 +2783,133 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
 				}
-				catch (Exception ex)
+				catch (Exception Ex)
 				{
-					ServiceRef.LogService.LogException(ex);
+					ServiceRef.LogService.LogException(Ex);
 				}
 			}
 
+			if (!await this.SendCoreAsync(true, false))
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSent)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			}
+		}
+
+		/// <summary>
+		/// Gathers what decides if the application that waits for review can be replaced in place.
+		/// </summary>
+		/// <param name="Reference">The application on the phone.</param>
+		/// <returns>The facts.</returns>
+		private KycReplaceFacts ReplaceFactsOf(KycReference Reference)
+		{
+			KycNfcEvidencePolicy? Chip = this.process?.EvidencePolicy.TravelDocument.Nfc;
+
+			return new KycReplaceFacts
+			{
+				MayWithdraw = KycApplicationWithdrawal.MayWithdraw(Reference),
+				HasDetailsToLeaveOut = this.HasUnvalidatedFieldsToClear(),
+				IsPreview = this.process?.ApplicationPolicy.Mode == KycApplicationMode.Preview,
+				ChipEnabled = Chip?.Enabled == true,
+				ChipRequired = Chip?.Required == true,
+				PhoneReadsChips = ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported,
+				HasChipCheck = !string.IsNullOrWhiteSpace(Reference.NfcReadoutXml),
+				HasScannedDocument = Reference.HasFullTravelDocumentMrz
+			};
+		}
+
+		/// <summary>
+		/// Gets the mappings of the details and photos that wait for a person to check them.
+		/// </summary>
+		/// <returns>The mappings, and the file names and base names of the photos.</returns>
+		private HashSet<string> UnvalidatedMappingKeys()
+		{
+			HashSet<string> MappingKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			ApplicationReview? Review = this.kycReference?.ApplicationReview;
+			if (Review is null)
+				return MappingKeys;
+
+			foreach (string Claim in Review.UnvalidatedClaims ?? Array.Empty<string>())
+			{
+				if (!string.IsNullOrWhiteSpace(Claim))
+					MappingKeys.Add(Claim.Trim());
+			}
+			foreach (string Photo in Review.UnvalidatedPhotos ?? Array.Empty<string>())
+			{
+				if (!string.IsNullOrWhiteSpace(Photo))
+				{
+					string Trimmed = Photo.Trim();
+					MappingKeys.Add(Trimmed);
+					string? BaseName = Path.GetFileNameWithoutExtension(Trimmed);
+					if (!string.IsNullOrWhiteSpace(BaseName))
+						MappingKeys.Add(BaseName.Trim());
+				}
+			}
+
+			return MappingKeys;
+		}
+
+		/// <summary>
+		/// Checks if a field of the form holds a value for a detail or photo that waits for a person to check it, so a new
+		/// application can leave it out.
+		/// </summary>
+		/// <returns>If there is such a value.</returns>
+		private bool HasUnvalidatedFieldsToClear()
+		{
+			if (this.process is null)
+				return false;
+
+			HashSet<string> MappingKeys = this.UnvalidatedMappingKeys();
+			if (MappingKeys.Count == 0)
+				return false;
+
+			return this.process.Pages
+				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+				.Any(Field => !string.IsNullOrWhiteSpace(Field.StringValue) && Field.Mappings.Any(Map => MappingKeys.Contains(Map.Key)));
+		}
+
+		/// <summary>
+		/// Shows the summary of an application that was withdrawn, so it can be changed and sent again.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ShowWithdrawnAsync()
+		{
+			this.ApplicationSentPublic = false;
+			this.applicationSent = false;
+			this.RefreshDerivedEvidenceState();
+
 			await this.BuildMappedValuesAsync();
-			await this.ExecuteApplyAsync();
+			int AnchorAfterRevoke = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
+			this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterRevoke, CurrentPageIndex = AnchorAfterRevoke >= 0 ? AnchorAfterRevoke : this.navigation.CurrentPageIndex };
+			this.SetEditingFromSummary(false);
+			this.NotifyNavigationChanged();
+		}
+
+		/// <summary>
+		/// Reads the saved copy of the application again, such as after it changed while the user confirmed, or after it was
+		/// withdrawn, and shows it as it is.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ReloadReferenceAsync()
+		{
+			string? ObjectId = this.kycReference?.ObjectId;
+			if (!string.IsNullOrEmpty(ObjectId))
+			{
+				try
+				{
+					KycReference? Saved = await Waher.Persistence.Database.TryLoadObject<KycReference>(ObjectId);
+					if (Saved is not null)
+						this.kycReference = Saved;
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+
+			this.UpdateReviewIndicators();
 		}
 
 		private async Task<bool> ClearUnvalidatedFieldsAsync()
@@ -2258,23 +2918,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return false;
 
 			ApplicationReview review = this.kycReference.ApplicationReview;
-			HashSet<string> mappingKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			foreach (string Claim in review.UnvalidatedClaims ?? Array.Empty<string>())
-			{
-				if (!string.IsNullOrWhiteSpace(Claim))
-					mappingKeys.Add(Claim.Trim());
-			}
-			foreach (string Photo in review.UnvalidatedPhotos ?? Array.Empty<string>())
-			{
-				if (!string.IsNullOrWhiteSpace(Photo))
-				{
-					string trimmed = Photo.Trim();
-					mappingKeys.Add(trimmed);
-					string? baseName = Path.GetFileNameWithoutExtension(trimmed);
-					if (!string.IsNullOrWhiteSpace(baseName))
-						mappingKeys.Add(baseName.Trim());
-				}
-			}
+			HashSet<string> mappingKeys = this.UnvalidatedMappingKeys();
 
 			if (mappingKeys.Count == 0)
 				return false;
@@ -2320,34 +2964,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				}
 			}
 			return cleared;
-		}
-
-		/// <summary>
-		/// Withdraws the application that was sent, so the summary can be changed and sent again.
-		/// </summary>
-		/// <param name="RequireConfirmation">If the user is asked to confirm before the PIN, or has confirmed already.</param>
-		/// <returns>If the application was withdrawn, or there was none to withdraw.</returns>
-		private async Task<bool> RevokeCurrentApplicationAsync(bool RequireConfirmation)
-		{
-			LegalIdentity? Application = KycApplicationWithdrawal.SentApplicationOf(this.kycReference);
-			bool HadApplication = Application is not null;
-
-			if (!await KycApplicationWithdrawal.WithdrawAsync(this.kycReference, Application, RequireConfirmation))
-				return false;
-
-			this.ApplicationSentPublic = false;
-			this.applicationSent = false;
-
-			if (HadApplication)
-			{
-				await this.BuildMappedValuesAsync();
-				int AnchorAfterRevoke = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
-				this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterRevoke, CurrentPageIndex = AnchorAfterRevoke >= 0 ? AnchorAfterRevoke : this.navigation.CurrentPageIndex };
-				this.SetEditingFromSummary(false);
-				this.NotifyNavigationChanged();
-			}
-
-			return true;
 		}
 
 		private bool ClearFields(IEnumerable<ObservableKycField> fields, HashSet<string> mappingKeys)
@@ -2412,14 +3028,54 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				}
 			}
 
+			this.fixesLeft = this.CountFixesLeft();
+
 			this.OnPropertyChanged(nameof(this.HasReviewIssues));
 			this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
 			this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
+			this.OnPropertyChanged(nameof(this.CanReplaceWithoutUnvalidated));
 			this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
 			this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
 			this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
 			this.OnPropertyChanged(nameof(this.NextButtonText));
+			this.OnPropertyChanged(nameof(this.HasFixesLeft));
+			this.OnPropertyChanged(nameof(this.FixesLeftText));
+			this.OnPropertyChanged(nameof(this.ShowPinNote));
 			this.RemovePendingAndResubmitCommand?.NotifyCanExecuteChanged();
+			MainThread.BeginInvokeOnMainThread(this.NextCommand.NotifyCanExecuteChanged);
+		}
+
+		/// <summary>
+		/// Counts the details the reviewer named, that the form can open, and that the user has not changed since the review.
+		/// </summary>
+		/// <returns>The number left, or null when the app kept no fingerprints for this application's review, so nothing is
+		/// held back.</returns>
+		private int? CountFixesLeft()
+		{
+			KycReference? Reference = this.kycReference;
+			if (this.process is null ||
+				this.ReviewIssues.Count == 0 ||
+				Reference?.ReviewedFieldFingerprints is null ||
+				!KycWithdrawRules.SameApplication(Reference.ReviewedIdentityId, Reference.GetActiveApplicationIdentityId()))
+			{
+				return null;
+			}
+
+			IEnumerable<KeyValuePair<string, string?>> Values = KycReference.CreatePersistentFields(this.process)
+				.Select(Field => new KeyValuePair<string, string?>(Field.FieldId, Field.Value));
+			HashSet<string> Changed = KycReviewFingerprints.ChangedFields(Reference.ReviewedFieldFingerprints, Values);
+
+			List<KeyValuePair<string, IReadOnlyCollection<string>>> FieldMappings = new List<KeyValuePair<string, IReadOnlyCollection<string>>>();
+			foreach (KycPage Page in this.process.Pages)
+			{
+				foreach (ObservableKycField Field in Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+				{
+					IReadOnlyCollection<string> Mappings = Field.Mappings.Select(Map => Map.Key).ToList();
+					FieldMappings.Add(new KeyValuePair<string, IReadOnlyCollection<string>>(Field.Id, Mappings));
+				}
+			}
+
+			return KycFixProgress.Left(this.ReviewIssues, FieldMappings, Changed);
 		}
 
 		/// <summary>

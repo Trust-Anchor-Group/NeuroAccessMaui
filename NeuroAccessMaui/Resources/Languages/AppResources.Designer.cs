@@ -25163,5 +25163,230 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ThingReleaseFailedNotFound", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application changed while you confirmed, so nothing was done..
+        /// </summary>
+        public static string KycApplicationChangedWhileConfirming {
+            get {
+                return ResourceManager.GetString("KycApplicationChangedWhileConfirming", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send a new application without the details that wait for a person to check them? The application waiting for review is withdrawn and replaced..
+        /// </summary>
+        public static string KycReplaceConfirm {
+            get {
+                return ResourceManager.GetString("KycReplaceConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replace your application waiting for review with a new one..
+        /// </summary>
+        public static string KycReplacePinDetails {
+            get {
+                return ResourceManager.GetString("KycReplacePinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't check your applications with your ID provider, so nothing was sent. Check your connection and try again..
+        /// </summary>
+        public static string KycCantCheckApplications {
+            get {
+                return ResourceManager.GetString("KycCantCheckApplications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You already have an application waiting for review, so a new one wasn't sent..
+        /// </summary>
+        public static string KycApplicationAlreadyWaiting {
+            get {
+                return ResourceManager.GetString("KycApplicationAlreadyWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get told when it's ready.
+        /// </summary>
+        public static string KycNotifyTitle {
+            get {
+                return ResourceManager.GetString("KycNotifyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on notifications, so you don't have to check..
+        /// </summary>
+        public static string KycNotifyBody {
+            get {
+                return ResourceManager.GetString("KycNotifyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on notifications.
+        /// </summary>
+        public static string KycNotifyButton {
+            get {
+                return ResourceManager.GetString("KycNotifyButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 thing left to fix.
+        /// </summary>
+        public static string KycFixesLeftOne {
+            get {
+                return ResourceManager.GetString("KycFixesLeftOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} things left to fix.
+        /// </summary>
+        public static string KycFixesLeft {
+            get {
+                return ResourceManager.GetString("KycFixesLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Something is wrong.
+        /// </summary>
+        public static string KycChipWrongButton {
+            get {
+                return ResourceManager.GetString("KycChipWrongButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are the details wrong?.
+        /// </summary>
+        public static string KycChipWrongTitle {
+            get {
+                return ResourceManager.GetString("KycChipWrongTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details read from the chip are verified, so they can't be changed here..
+        /// </summary>
+        public static string KycChipWrongBody {
+            get {
+                return ResourceManager.GetString("KycChipWrongBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan your document again.
+        /// </summary>
+        public static string KycChipWrongScanAgain {
+            get {
+                return ResourceManager.GetString("KycChipWrongScanAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read the chip again, for example from another document..
+        /// </summary>
+        public static string KycChipWrongScanAgainHint {
+            get {
+                return ResourceManager.GetString("KycChipWrongScanAgainHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type your details in.
+        /// </summary>
+        public static string KycChipWrongTypeIn {
+            get {
+                return ResourceManager.GetString("KycChipWrongTypeIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider then checks them without the chip..
+        /// </summary>
+        public static string KycChipWrongTypeInHint {
+            get {
+                return ResourceManager.GetString("KycChipWrongTypeInHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Born {0}.
+        /// </summary>
+        public static string KycSummaryBorn {
+            get {
+                return ResourceManager.GetString("KycSummaryBorn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Passport, chip read.
+        /// </summary>
+        public static string KycSummaryPassportChipRead {
+            get {
+                return ResourceManager.GetString("KycSummaryPassportChipRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID card, chip read.
+        /// </summary>
+        public static string KycSummaryIdCardChipRead {
+            get {
+                return ResourceManager.GetString("KycSummaryIdCardChipRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document chip read.
+        /// </summary>
+        public static string KycSummaryChipRead {
+            get {
+                return ResourceManager.GetString("KycSummaryChipRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't replace this application.
+        /// </summary>
+        public static string KycReplaceNotPossibleTitle {
+            get {
+                return ResourceManager.GetString("KycReplaceNotPossibleTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This application carries a chip check made for it, and a new application needs one of its own. To send one without these details, withdraw this application on its status page and apply again. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceNeedsChipCheck {
+            get {
+                return ResourceManager.GetString("KycReplaceNeedsChipCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not sent yet.
+        /// </summary>
+        public static string KycReplaceNotSentTitle {
+            get {
+                return ResourceManager.GetString("KycReplaceNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application waiting for review was withdrawn, but the new one couldn't be sent. Check it and send it again..
+        /// </summary>
+        public static string KycReplaceNotSent {
+            get {
+                return ResourceManager.GetString("KycReplaceNotSent", resourceCulture);
+            }
+        }
     }
 }

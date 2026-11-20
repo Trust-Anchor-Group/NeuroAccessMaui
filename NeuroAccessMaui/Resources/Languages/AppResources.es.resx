@@ -8486,4 +8486,79 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ThingReleaseFailedNotFound" xml:space="preserve">
     <value>No se pudo liberar {0}, porque el servidor no la tiene registrada como tuya.</value>
   </data>
+  <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
+    <value>Tu solicitud cambió mientras confirmabas, así que no se hizo nada.</value>
+  </data>
+  <data name="KycReplaceConfirm" xml:space="preserve">
+    <value>¿Enviar una nueva solicitud sin los datos que esperan que una persona los revise? La solicitud que espera revisión se retira y se reemplaza.</value>
+  </data>
+  <data name="KycReplacePinDetails" xml:space="preserve">
+    <value>Reemplaza tu solicitud que espera revisión por una nueva.</value>
+  </data>
+  <data name="KycCantCheckApplications" xml:space="preserve">
+    <value>No pudimos comprobar tus solicitudes con el proveedor del ID, así que no se envió nada. Revisa tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="KycApplicationAlreadyWaiting" xml:space="preserve">
+    <value>Ya tienes una solicitud esperando revisión, así que no se envió una nueva.</value>
+  </data>
+  <data name="KycNotifyTitle" xml:space="preserve">
+    <value>Recibe un aviso cuando esté lista</value>
+  </data>
+  <data name="KycNotifyBody" xml:space="preserve">
+    <value>Activa las notificaciones para no tener que comprobarlo.</value>
+  </data>
+  <data name="KycNotifyButton" xml:space="preserve">
+    <value>Activar notificaciones</value>
+  </data>
+  <data name="KycFixesLeftOne" xml:space="preserve">
+    <value>Queda 1 cosa por corregir</value>
+  </data>
+  <data name="KycFixesLeft" xml:space="preserve">
+    <value>Quedan {0} cosas por corregir</value>
+  </data>
+  <data name="KycChipWrongButton" xml:space="preserve">
+    <value>Algo no está bien</value>
+  </data>
+  <data name="KycChipWrongTitle" xml:space="preserve">
+    <value>¿Los datos son incorrectos?</value>
+  </data>
+  <data name="KycChipWrongBody" xml:space="preserve">
+    <value>Los datos leídos del chip están verificados, así que no se pueden cambiar aquí.</value>
+  </data>
+  <data name="KycChipWrongScanAgain" xml:space="preserve">
+    <value>Escanea tu documento de nuevo</value>
+  </data>
+  <data name="KycChipWrongScanAgainHint" xml:space="preserve">
+    <value>Vuelve a leer el chip, por ejemplo de otro documento.</value>
+  </data>
+  <data name="KycChipWrongTypeIn" xml:space="preserve">
+    <value>Escribe tus datos</value>
+  </data>
+  <data name="KycChipWrongTypeInHint" xml:space="preserve">
+    <value>El proveedor del ID los revisará sin el chip.</value>
+  </data>
+  <data name="KycSummaryBorn" xml:space="preserve">
+    <value>Nació el {0}</value>
+  </data>
+  <data name="KycSummaryPassportChipRead" xml:space="preserve">
+    <value>Pasaporte, chip leído</value>
+  </data>
+  <data name="KycSummaryIdCardChipRead" xml:space="preserve">
+    <value>Documento de identidad, chip leído</value>
+  </data>
+  <data name="KycSummaryChipRead" xml:space="preserve">
+    <value>Chip del documento leído</value>
+  </data>
+  <data name="KycReplaceNotPossibleTitle" xml:space="preserve">
+    <value>No se puede reemplazar esta solicitud</value>
+  </data>
+  <data name="KycReplaceNeedsChipCheck" xml:space="preserve">
+    <value>Esta solicitud lleva una comprobación del chip hecha para ella, y una nueva solicitud necesita la suya. Para enviar una sin estos datos, retira esta solicitud en su página de estado y vuelve a solicitarla. No se cambió nada.</value>
+  </data>
+  <data name="KycReplaceNotSentTitle" xml:space="preserve">
+    <value>Aún no se ha enviado</value>
+  </data>
+  <data name="KycReplaceNotSent" xml:space="preserve">
+    <value>Tu solicitud que esperaba revisión se retiró, pero la nueva no se pudo enviar. Revísala y vuelve a enviarla.</value>
+  </data>
 </root>

@@ -6,6 +6,7 @@ using Microsoft.Maui.ApplicationModel;
 using NeuroAccess.Nfc;
 using NeuroAccess.Nfc.TravelDocuments;
 using NeuroAccessMaui.OCR.Models;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Data.PersonalNumbers;
@@ -200,6 +201,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		[ObservableProperty]
 		private bool isStateResolved;
+
+		/// <summary>
+		/// Gets or sets the line under the page's title that says which step of the application the scan is, such as "Step 1
+		/// of 5", or null while it is not known.
+		/// </summary>
+		[ObservableProperty]
+		private string? headerCaption;
 
 		/// <summary>
 		/// Gets a value indicating whether MRZ evidence has been captured.
@@ -507,6 +515,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					await this.ContinueToApplicationAsync(BackMethod.Pop2);
 					return;
 				}
+
+				await this.UpdateHeaderCaptionAsync();
 
 				string SavedMrz = this.reference?.TravelDocumentMrz ?? string.Empty;
 				bool HasInsufficientSavedMrz = !string.IsNullOrWhiteSpace(SavedMrz) &&
@@ -977,6 +987,44 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			await this.StopActiveNfcSessionAsync();
 			await base.GoBack();
+		}
+
+		/// <summary>
+		/// Says which step of the application the scan is, as the form counts the steps (<see cref="KycSteps"/>): the first
+		/// one, or the last one when the chip is read right before the application is sent.
+		/// </summary>
+		/// <remarks>
+		/// The form's pages are counted as they are once the document is scanned, since a scanned document stands in for the
+		/// pages of document photos.
+		/// </remarks>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task UpdateHeaderCaptionAsync()
+		{
+			if (this.reference is null)
+				return;
+
+			try
+			{
+				KycProcess? Process = await this.reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+				if (Process is null)
+					return;
+
+				Dictionary<string, string?> Values = new Dictionary<string, string?>(Process.Values)
+				{
+					[KycReference.TravelDocumentNfcCompletedEvidenceFieldId] = "true"
+				};
+				int VisiblePages = Process.Pages.Count(Page => Page.IsVisible(Values));
+				int StepTotal = KycSteps.Total(VisiblePages, true);
+				int StepNumber = KycSteps.ScanStepNumber(VisiblePages, this.readChip);
+
+				this.HeaderCaption = StepTotal > 0
+					? ServiceRef.Localizer[nameof(AppResources.ContractWizardStepFormat), false, StepNumber, StepTotal]
+					: null;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		private async Task<bool> IsNfcFlowAvailableAsync()

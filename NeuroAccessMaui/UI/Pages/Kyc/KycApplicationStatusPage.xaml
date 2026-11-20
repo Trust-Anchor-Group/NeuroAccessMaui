@@ -315,6 +315,38 @@
 										 LabelData="{l:Localize KycSuggestedReviewers}" />
 				</VerticalStackLayout>
 
+				<!-- Turn on notifications, so the user hears when the application is decided, while notifications are off -->
+				<Border IsVisible="{Binding ShowNotifications}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusNotifications}">
+					<Grid ColumnDefinitions="Auto,*"
+						  RowDefinitions="Auto,Auto"
+						  ColumnSpacing="12"
+						  RowSpacing="12">
+						<kit:Avatar VerticalOptions="Start"
+									Icon="{x:Static kit:KitIcons.Notifications}"
+									IsTile="True"
+									Size="Small"
+									Tint="Teal" />
+						<VerticalStackLayout Grid.Column="1"
+											 Spacing="4">
+							<Label Style="{StaticResource StatusRowTitle}"
+								   Text="{l:Localize KycNotifyTitle}" />
+							<Label Style="{StaticResource StatusRowSubtitle}"
+								   Text="{l:Localize KycNotifyBody}" />
+						</VerticalStackLayout>
+						<controls:TextButton Grid.Row="1"
+											 Grid.Column="1"
+											 HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 Command="{Binding TurnOnNotificationsCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusNotifications}"
+											 LabelData="{l:Localize KycNotifyButton}" />
+					</Grid>
+				</Border>
+
 				<!-- Withdraw the application while it waits for a decision -->
 				<controls:TemplatedButton HorizontalOptions="Center"
 										  MinimumHeightRequest="48"
@@ -334,17 +366,25 @@
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- The main action of the state -->
+		<!-- The main action of the state, and how many details named are left to change -->
 		<VerticalStackLayout Grid.Row="2"
 							 IsVisible="{Binding ShowFooter}"
 							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
 			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
 					 Color="{DynamicResource SurfaceDividerWL}" />
-			<VerticalStackLayout Padding="16,12,16,16">
+			<VerticalStackLayout Padding="16,12,16,16"
+								 Spacing="8">
 				<controls:TextButton Command="{Binding PrimaryActionCommand}"
 									 Style="{DynamicResource FilledTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusOpen}"
 									 LabelData="{Binding PrimaryActionText}" />
+				<Label HorizontalTextAlignment="Center"
+					   IsVisible="{Binding HasFixesLeft}"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusLeft}"
+					   Text="{Binding FixesLeftText}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
 		</VerticalStackLayout>
 	</Grid>

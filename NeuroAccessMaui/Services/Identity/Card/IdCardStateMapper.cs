@@ -24,6 +24,16 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		#region From the KYC service
 
 		/// <summary>
+		/// Gets the status of an application sent without a preview, which the KYC service records as a final application
+		/// waiting for approval while the provider still checks it.
+		/// </summary>
+		/// <param name="Status">The application's status.</param>
+		/// <param name="IsDirectApplication">If it was sent without a preview, a reserved preview or a link to a preview.</param>
+		/// <returns>The status to show.</returns>
+		public static IdCardApplicationStatus StatusOfDirect(IdCardApplicationStatus Status, bool IsDirectApplication) =>
+			IsDirectApplication && Status == IdCardApplicationStatus.FinalPendingApproval ? IdCardApplicationStatus.PendingReview : Status;
+
+		/// <summary>
 		/// Reads an application status by its name, as the KYC service names it.
 		/// </summary>
 		/// <param name="Name">The name of the status, such as <c>PendingReview</c>.</param>

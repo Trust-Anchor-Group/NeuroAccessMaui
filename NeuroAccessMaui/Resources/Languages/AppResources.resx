@@ -8390,4 +8390,79 @@ Document read. You can move your iPhone.</value>
   <data name="ThingReleaseFailedNotFound" xml:space="preserve">
     <value>{0} could not be released, because the server does not list it as yours.</value>
   </data>
+  <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
+    <value>Your application changed while you confirmed, so nothing was done.</value>
+  </data>
+  <data name="KycReplaceConfirm" xml:space="preserve">
+    <value>Send a new application without the details that wait for a person to check them? The application waiting for review is withdrawn and replaced.</value>
+  </data>
+  <data name="KycReplacePinDetails" xml:space="preserve">
+    <value>Replace your application waiting for review with a new one.</value>
+  </data>
+  <data name="KycCantCheckApplications" xml:space="preserve">
+    <value>We couldn't check your applications with your ID provider, so nothing was sent. Check your connection and try again.</value>
+  </data>
+  <data name="KycApplicationAlreadyWaiting" xml:space="preserve">
+    <value>You already have an application waiting for review, so a new one wasn't sent.</value>
+  </data>
+  <data name="KycNotifyTitle" xml:space="preserve">
+    <value>Get told when it's ready</value>
+  </data>
+  <data name="KycNotifyBody" xml:space="preserve">
+    <value>Turn on notifications, so you don't have to check.</value>
+  </data>
+  <data name="KycNotifyButton" xml:space="preserve">
+    <value>Turn on notifications</value>
+  </data>
+  <data name="KycFixesLeftOne" xml:space="preserve">
+    <value>1 thing left to fix</value>
+  </data>
+  <data name="KycFixesLeft" xml:space="preserve">
+    <value>{0} things left to fix</value>
+  </data>
+  <data name="KycChipWrongButton" xml:space="preserve">
+    <value>Something is wrong</value>
+  </data>
+  <data name="KycChipWrongTitle" xml:space="preserve">
+    <value>Are the details wrong?</value>
+  </data>
+  <data name="KycChipWrongBody" xml:space="preserve">
+    <value>Details read from the chip are verified, so they can't be changed here.</value>
+  </data>
+  <data name="KycChipWrongScanAgain" xml:space="preserve">
+    <value>Scan your document again</value>
+  </data>
+  <data name="KycChipWrongScanAgainHint" xml:space="preserve">
+    <value>Read the chip again, for example from another document.</value>
+  </data>
+  <data name="KycChipWrongTypeIn" xml:space="preserve">
+    <value>Type your details in</value>
+  </data>
+  <data name="KycChipWrongTypeInHint" xml:space="preserve">
+    <value>Your ID provider then checks them without the chip.</value>
+  </data>
+  <data name="KycSummaryBorn" xml:space="preserve">
+    <value>Born {0}</value>
+  </data>
+  <data name="KycSummaryPassportChipRead" xml:space="preserve">
+    <value>Passport, chip read</value>
+  </data>
+  <data name="KycSummaryIdCardChipRead" xml:space="preserve">
+    <value>ID card, chip read</value>
+  </data>
+  <data name="KycSummaryChipRead" xml:space="preserve">
+    <value>Document chip read</value>
+  </data>
+  <data name="KycReplaceNotPossibleTitle" xml:space="preserve">
+    <value>Can't replace this application</value>
+  </data>
+  <data name="KycReplaceNeedsChipCheck" xml:space="preserve">
+    <value>This application carries a chip check made for it, and a new application needs one of its own. To send one without these details, withdraw this application on its status page and apply again. Nothing was changed.</value>
+  </data>
+  <data name="KycReplaceNotSentTitle" xml:space="preserve">
+    <value>Not sent yet</value>
+  </data>
+  <data name="KycReplaceNotSent" xml:space="preserve">
+    <value>Your application waiting for review was withdrawn, but the new one couldn't be sent. Check it and send it again.</value>
+  </data>
 </root>

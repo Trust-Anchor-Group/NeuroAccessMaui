@@ -85,12 +85,13 @@
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Close, and the name of the step -->
+		<!-- Close, the name of the step, and which step of the application it is -->
 		<kit:PageHeader Grid.Row="0"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonKycTravelClose}"
 						BackCommand="{Binding GoBackCommand}"
 						BackDescription="{l:Localize Close}"
 						BackIcon="{x:Static kit:KitIcons.Close}"
+						Caption="{Binding HeaderCaption}"
 						IsCompact="True"
 						Title="{l:Localize KycTravelDocumentTitle}" />
 

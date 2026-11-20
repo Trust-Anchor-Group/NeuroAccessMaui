@@ -4,8 +4,12 @@ using System.Threading.Tasks;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
+using NeuroAccessMaui.Services.UI.Toasts;
 using Waher.Networking.XMPP.Contracts;
+using Waher.Persistence;
+using Waher.Security;
 
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
@@ -13,10 +17,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// Withdraws an application for a Personal ID that was sent and waits for a decision.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// Withdrawing can't be undone and affects the provider, so it needs a strong confirmation with the
-	/// <see cref="AuthenticationPurpose.RevokeApplication"/> purpose. If the server can't obsolete the application now, for
-	/// example when offline, it is remembered as abandoned instead, so withdrawing never fails for the user: an abandoned
-	/// application is never adopted, and is obsoleted once the server can be reached.
+	/// <see cref="AuthenticationPurpose.RevokeApplication"/> purpose. After the PIN, the application is read again, from the
+	/// phone and from the server: it must be the one the user confirmed, still waiting for review, or nothing is done. This
+	/// keeps an application the provider approved during the PIN, and whose ID is being made, from being thrown away.
+	/// </para>
+	/// <para>
+	/// If the server can't obsolete the application now, for example when offline, it is remembered as abandoned instead, so
+	/// withdrawing never fails for the user: an abandoned application is never adopted, and is obsoleted once the server can
+	/// be reached.
+	/// </para>
 	/// </remarks>
 	internal static class KycApplicationWithdrawal
 	{
@@ -37,59 +48,134 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Withdraws one sent application.
+		/// Gets if an application on the phone was sent directly, without a preview, see
+		/// <see cref="KycWithdrawRules.IsDirectApplication"/>. A sent application that links to a preview is a final
+		/// application being made, never a direct one.
 		/// </summary>
-		/// <param name="Reference">The application on the phone, if known, whose submission is cleared.</param>
-		/// <param name="Application">The sent application to withdraw, from <see cref="SentApplicationOf"/>, or null when
-		/// nothing was sent, so only the submission on the phone is cleared.</param>
-		/// <param name="RequireConfirmation">If the user is asked to confirm before the PIN, or the caller has asked already.</param>
-		/// <returns>If the application was withdrawn, or there was none to withdraw.</returns>
-		public static async Task<bool> WithdrawAsync(KycReference? Reference, LegalIdentity? Application, bool RequireConfirmation)
+		/// <param name="Reference">The application on the phone.</param>
+		/// <returns>If it was sent without a preview.</returns>
+		public static bool IsDirectApplication(KycReference? Reference)
 		{
-			if (Application is null)
-			{
-				if (Reference is not null)
-					await ServiceRef.KycService.ClearSubmissionAsync(Reference);
-
-				return true;
-			}
-
-			if (RequireConfirmation && !await BaseViewModel.AreYouSure(ServiceRef.Localizer[nameof(AppResources.KycWithdrawConfirm)]))
+			if (Reference is null)
 				return false;
+
+			string? PreviewLink = SentApplicationOf(Reference)?[Constants.XmppProperties.Preview];
+			return KycWithdrawRules.IsDirectApplication(Reference.PreviewIdentityId, Reference.ReservedPreviewIdentityId, PreviewLink);
+		}
+
+		/// <summary>
+		/// Gets the status of an application on the phone, as the ID card reads it.
+		/// </summary>
+		/// <param name="Reference">The application on the phone.</param>
+		/// <returns>The status.</returns>
+		public static IdCardApplicationStatus StatusOf(KycReference? Reference)
+		{
+			KycApplicationStatus Status = KycApplicationStatusResolver.Resolve(
+				Reference,
+				ServiceRef.TagProfile.LegalIdentity,
+				ServiceRef.TagProfile.IdentityApplication);
+
+			return IdCardStateMapper.StatusFromName(Status.Kind.ToString());
+		}
+
+		/// <summary>
+		/// The one guard for "may this application be withdrawn now", used by the status page and by the form alike: a sent
+		/// application that the profile holds and that waits for review. Never while the ID is being made.
+		/// </summary>
+		/// <param name="Reference">The application on the phone.</param>
+		/// <returns>If it may be withdrawn.</returns>
+		public static bool MayWithdraw(KycReference? Reference)
+		{
+			return KycWithdrawRules.MayWithdraw(StatusOf(Reference), IsDirectApplication(Reference), SentApplicationOf(Reference)?.Id);
+		}
+
+		/// <summary>
+		/// Asks the user to confirm, then for the PIN, and withdraws the application if it is still the one confirmed.
+		/// </summary>
+		/// <param name="Reference">The application on the phone, as the page shows it.</param>
+		/// <param name="ConfirmedApplicationId">The identifier of the sent application the page shows.</param>
+		/// <returns>How it ended.</returns>
+		public static async Task<KycWithdrawOutcome> WithdrawAsync(KycReference Reference, string ConfirmedApplicationId)
+		{
+			if (!await BaseViewModel.AreYouSure(ServiceRef.Localizer[nameof(AppResources.KycWithdrawConfirm)]))
+				return KycWithdrawOutcome.Cancelled;
 
 			IAuthenticationService Authentication = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 			if (!await Authentication.AuthenticateUserAsync(AuthenticationPurpose.RevokeApplication, true,
 				ServiceRef.Localizer[nameof(AppResources.KycWithdrawPinDetails)]))
 			{
-				return false;
+				return KycWithdrawOutcome.Cancelled;
+			}
+
+			return await WithdrawConfirmedAsync(Reference, ConfirmedApplicationId, false);
+		}
+
+		/// <summary>
+		/// Withdraws an application the user has already confirmed with the PIN, as part of a larger act such as replacing
+		/// it. The application is read again first, from the phone and from the server, and nothing is done when it changed
+		/// while the user confirmed.
+		/// </summary>
+		/// <param name="Reference">The application on the phone. Its copy follows the cleared submission.</param>
+		/// <param name="ConfirmedApplicationId">The identifier of the sent application the user confirmed withdrawing.</param>
+		/// <param name="KeepEvidence">If the scanned document and its chip check stay with the application on the phone, so
+		/// an application that replaces the withdrawn one carries them too.</param>
+		/// <returns>How it ended.</returns>
+		public static async Task<KycWithdrawOutcome> WithdrawConfirmedAsync(KycReference Reference, string ConfirmedApplicationId, bool KeepEvidence)
+		{
+			KycReference Current = await ReloadAsync(Reference);
+			LegalIdentity? Sent = SentApplicationOf(Current);
+			bool? PendingOnServer = Sent is null ? null : await IsPendingOnServerAsync(Sent.Id);
+			KycWithdrawCheck Check = KycWithdrawRules.CheckAfterConfirmation(
+				ConfirmedApplicationId,
+				Sent?.Id,
+				Sent?.State == IdentityState.Created,
+				PendingOnServer,
+				StatusOf(Current),
+				IsDirectApplication(Current));
+
+			if (Check != KycWithdrawCheck.Withdraw || Sent is null)
+			{
+				ServiceRef.LogService.LogInformational("KycWithdrawSkippedChanged",
+					new KeyValuePair<string, object?>("ConfirmedApplicationId", ConfirmedApplicationId),
+					new KeyValuePair<string, object?>("SentApplicationId", Sent?.Id ?? string.Empty),
+					new KeyValuePair<string, object?>("PendingOnServer", PendingOnServer?.ToString() ?? "unknown"));
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.KycApplicationChangedWhileConfirming)]);
+				return KycWithdrawOutcome.Changed;
 			}
 
 			try
 			{
-				await ObsoleteOrAbandonAsync(Application.Id);
+				// The profile held the application when the withdrawal started. The server's own update of the withdrawn
+				// application can empty the profile before the call below returns, so only another application in the profile
+				// keeps the submission.
+				string WithdrawnId = Sent.Id;
+				await ObsoleteOrAbandonAsync(WithdrawnId);
 
-				// Only the application withdrawn leaves the profile; a newer one sent meanwhile stays.
-				if (string.Equals(ServiceRef.TagProfile.IdentityApplication?.Id, Application.Id, StringComparison.OrdinalIgnoreCase))
-					await ServiceRef.TagProfile.SetIdentityApplication(null, true);
+				string? ProfileApplicationIdNow = ServiceRef.TagProfile.IdentityApplication?.Id;
+				if (KycWithdrawRules.ClearsSubmissionAfterWithdraw(WithdrawnId, ProfileApplicationIdNow))
+				{
+					if (KycWithdrawRules.SameApplication(ProfileApplicationIdNow, WithdrawnId))
+						await ServiceRef.TagProfile.SetIdentityApplication(null, true);
 
-				if (Reference is not null)
-					await ServiceRef.KycService.ClearSubmissionAsync(Reference);
+					await ServiceRef.KycService.ClearSubmissionAsync(Reference, KeepEvidence);
+				}
 
-				return true;
+				return KycWithdrawOutcome.Withdrawn;
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
-				return false;
+				return KycWithdrawOutcome.Failed;
 			}
 		}
 
 		/// <summary>
-		/// Obsoletes a withdrawn application on the server, or remembers it as abandoned when the server can't do it now.
+		/// Obsoletes an application on the server, or remembers it as abandoned when the server can't do it now.
 		/// </summary>
 		/// <param name="IdentityId">The identity identifier of the application.</param>
-		private static async Task ObsoleteOrAbandonAsync(string IdentityId)
+		/// <returns>A task representing the asynchronous operation.</returns>
+		public static async Task ObsoleteOrAbandonAsync(string IdentityId)
 		{
 			try
 			{
@@ -104,6 +190,54 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.CancelApplication"));
 				await ServiceRef.KycService.AddAbandonedApplicationIdentityIdAsync(IdentityId);
 			}
+		}
+
+		/// <summary>
+		/// Asks the server if an application still waits for review.
+		/// </summary>
+		/// <param name="IdentityId">The application's identifier.</param>
+		/// <returns>If it waits for review, false when the server no longer has it, or null when the server could not be
+		/// asked.</returns>
+		private static async Task<bool?> IsPendingOnServerAsync(string IdentityId)
+		{
+			try
+			{
+				LegalIdentity Identity = await ServiceRef.XmppService.GetLegalIdentity(IdentityId);
+				return Identity.State == IdentityState.Created;
+			}
+			catch (Waher.Networking.XMPP.StanzaErrors.ItemNotFoundException)
+			{
+				return false;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Reads the saved copy of an application on the phone, which follows the server while a page shows an older copy.
+		/// </summary>
+		/// <param name="Reference">The page's copy.</param>
+		/// <returns>The saved copy, or the page's copy when it can't be read.</returns>
+		private static async Task<KycReference> ReloadAsync(KycReference Reference)
+		{
+			try
+			{
+				if (!string.IsNullOrEmpty(Reference.ObjectId))
+				{
+					KycReference? Saved = await Database.TryLoadObject<KycReference>(Reference.ObjectId);
+					if (Saved is not null)
+						return Saved;
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			return Reference;
 		}
 	}
 }

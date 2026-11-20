@@ -153,6 +153,31 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task ClearSubmissionAsync(KycReference Reference);
 
 		/// <summary>
+		/// Clears stored submission details for a withdrawn application.
+		/// </summary>
+		/// <param name="Reference">Reference to update. Its copy follows the saved one.</param>
+		/// <param name="KeepEvidence">If the scanned document and its chip check stay, so an application that replaces the
+		/// withdrawn one carries them too.</param>
+		Task ClearSubmissionAsync(KycReference Reference, bool KeepEvidence);
+
+		/// <summary>
+		/// Finds the stored application that follows an identity: by the identity's identifier, or, for a final application
+		/// made from a preview, by its link to that preview.
+		/// </summary>
+		/// <param name="Identity">The identity.</param>
+		/// <returns>The stored application, or null when none follows the identity.</returns>
+		Task<KycReference?> FindReferenceForIdentityAsync(LegalIdentity Identity);
+
+		/// <summary>
+		/// Lets a stored application take over an identity that already waits for review on the server and that nothing on the
+		/// phone follows. Earlier preview identifiers, the scanned document and its chip check are cleared, so the application
+		/// never claims anything the server doesn't hold.
+		/// </summary>
+		/// <param name="Reference">Reference to update. Its copy follows the saved one.</param>
+		/// <param name="Identity">The identity that waits for review.</param>
+		Task AdoptApplicationAsync(KycReference Reference, LegalIdentity Identity);
+
+		/// <summary>
 		/// Remembers an identity application the user cancelled while it could not be obsoleted on the server, so it is never
 		/// adopted and is obsoleted once the server can be reached.
 		/// </summary>

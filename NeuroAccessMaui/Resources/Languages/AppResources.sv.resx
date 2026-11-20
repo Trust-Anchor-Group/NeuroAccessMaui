@@ -8486,4 +8486,79 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ThingReleaseFailedNotFound" xml:space="preserve">
     <value>{0} kunde inte släppas, eftersom servern inte har den registrerad som din.</value>
   </data>
+  <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
+    <value>Din ansökan ändrades medan du bekräftade, så inget gjordes.</value>
+  </data>
+  <data name="KycReplaceConfirm" xml:space="preserve">
+    <value>Skicka en ny ansökan utan de uppgifter som väntar på att en person ska kontrollera dem? Ansökan som väntar på granskning dras tillbaka och ersätts.</value>
+  </data>
+  <data name="KycReplacePinDetails" xml:space="preserve">
+    <value>Ersätt din ansökan som väntar på granskning med en ny.</value>
+  </data>
+  <data name="KycCantCheckApplications" xml:space="preserve">
+    <value>Vi kunde inte kontrollera dina ansökningar hos ID-utfärdaren, så inget skickades. Kontrollera anslutningen och försök igen.</value>
+  </data>
+  <data name="KycApplicationAlreadyWaiting" xml:space="preserve">
+    <value>Du har redan en ansökan som väntar på granskning, så ingen ny skickades.</value>
+  </data>
+  <data name="KycNotifyTitle" xml:space="preserve">
+    <value>Få veta när det är klart</value>
+  </data>
+  <data name="KycNotifyBody" xml:space="preserve">
+    <value>Slå på notifieringar, så slipper du kolla själv.</value>
+  </data>
+  <data name="KycNotifyButton" xml:space="preserve">
+    <value>Slå på notifieringar</value>
+  </data>
+  <data name="KycFixesLeftOne" xml:space="preserve">
+    <value>1 sak kvar att rätta</value>
+  </data>
+  <data name="KycFixesLeft" xml:space="preserve">
+    <value>{0} saker kvar att rätta</value>
+  </data>
+  <data name="KycChipWrongButton" xml:space="preserve">
+    <value>Något stämmer inte</value>
+  </data>
+  <data name="KycChipWrongTitle" xml:space="preserve">
+    <value>Är uppgifterna fel?</value>
+  </data>
+  <data name="KycChipWrongBody" xml:space="preserve">
+    <value>Uppgifter från chippet är verifierade, så de kan inte ändras här.</value>
+  </data>
+  <data name="KycChipWrongScanAgain" xml:space="preserve">
+    <value>Skanna din handling igen</value>
+  </data>
+  <data name="KycChipWrongScanAgainHint" xml:space="preserve">
+    <value>Läs chippet igen, till exempel från en annan handling.</value>
+  </data>
+  <data name="KycChipWrongTypeIn" xml:space="preserve">
+    <value>Skriv in dina uppgifter</value>
+  </data>
+  <data name="KycChipWrongTypeInHint" xml:space="preserve">
+    <value>ID-utfärdaren granskar dem då utan chippet.</value>
+  </data>
+  <data name="KycSummaryBorn" xml:space="preserve">
+    <value>Född {0}</value>
+  </data>
+  <data name="KycSummaryPassportChipRead" xml:space="preserve">
+    <value>Pass, chippet läst</value>
+  </data>
+  <data name="KycSummaryIdCardChipRead" xml:space="preserve">
+    <value>ID-kort, chippet läst</value>
+  </data>
+  <data name="KycSummaryChipRead" xml:space="preserve">
+    <value>Handlingens chip läst</value>
+  </data>
+  <data name="KycReplaceNotPossibleTitle" xml:space="preserve">
+    <value>Ansökan kan inte ersättas</value>
+  </data>
+  <data name="KycReplaceNeedsChipCheck" xml:space="preserve">
+    <value>Ansökan har en chipkontroll som gjordes för just den, och en ny ansökan behöver en egen. Om du vill skicka en utan de här uppgifterna drar du tillbaka ansökan på dess statussida och ansöker igen. Inget har ändrats.</value>
+  </data>
+  <data name="KycReplaceNotSentTitle" xml:space="preserve">
+    <value>Inte skickad än</value>
+  </data>
+  <data name="KycReplaceNotSent" xml:space="preserve">
+    <value>Din ansökan som väntade på granskning drogs tillbaka, men den nya kunde inte skickas. Kontrollera den och skicka den igen.</value>
+  </data>
 </root>

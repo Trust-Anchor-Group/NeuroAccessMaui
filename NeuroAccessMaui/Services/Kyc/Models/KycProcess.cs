@@ -128,29 +128,15 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 			return false;
 		}
 
+		/// <summary>
+		/// Gets if a field holds the detail a mapping names, with the one matcher the pages also use (<see cref="KycMappingMatcher"/>).
+		/// </summary>
+		/// <param name="Field">The field.</param>
+		/// <param name="Mapping">The mapping that names the detail.</param>
+		/// <returns>If the field holds the detail.</returns>
 		private static bool FieldMatchesMapping(ObservableKycField Field, string Mapping)
 		{
-			foreach (KycMapping Map in Field.Mappings)
-			{
-				if (string.Equals(Map.Key, Mapping, StringComparison.OrdinalIgnoreCase))
-					return true;
-
-				if (Mapping.Equals(Constants.CustomXmppProperties.BirthDate, StringComparison.OrdinalIgnoreCase) &&
-					(string.Equals(Map.Key, Constants.XmppProperties.BirthDay, StringComparison.OrdinalIgnoreCase) ||
-					 string.Equals(Map.Key, Constants.XmppProperties.BirthMonth, StringComparison.OrdinalIgnoreCase) ||
-					 string.Equals(Map.Key, Constants.XmppProperties.BirthYear, StringComparison.OrdinalIgnoreCase)))
-				{
-					return true;
-				}
-
-				if (Mapping.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase) &&
-					Map.Key.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase))
-				{
-					return true;
-				}
-			}
-
-			return false;
+			return Field.Mappings.Any(Map => KycMappingMatcher.Matches(Mapping, Map.Key));
 		}
 
 		private bool FindMapping(string Mapping)

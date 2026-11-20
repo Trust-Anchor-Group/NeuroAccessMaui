@@ -659,6 +659,15 @@
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
 					</Border>
+					<!-- The chip's details can't be changed, so the way out is to scan again or to type them in -->
+					<controls:TextButton HorizontalOptions="Start"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding CanReportChipDetails}"
+										 Command="{Binding ReportChipDetailsCommand}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessChipwrong}"
+										 LabelData="{l:Localize KycChipWrongButton}" />
 				</VerticalStackLayout>
 
 				<!-- Fields directly on the page -->
@@ -702,6 +711,36 @@
 								 Spacing="16">
 				<Label Style="{StaticResource KycPageHeading}"
 					   Text="{Binding SummaryTitle}" />
+
+				<!-- The user's photo and name, from the standard name details; hidden when the form has no name -->
+				<Border IsVisible="{Binding HasSummaryHeader}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycProcessHeader}">
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="16">
+						<kit:Avatar VerticalOptions="Center"
+									IsTile="True"
+									Name="{Binding SummaryName}"
+									Photo="{Binding SummaryPhoto}"
+									Size="ExtraLarge" />
+						<VerticalStackLayout Grid.Column="1"
+											 VerticalOptions="Center"
+											 Spacing="4">
+							<Label FontFamily="SpaceGroteskBold"
+								   FontSize="{StaticResource FontSize2xl}"
+								   LineBreakMode="WordWrap"
+								   AutomationId="{x:Static automation:AutomationIds.LabelKycProcessName}"
+								   Text="{Binding SummaryName}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Label IsVisible="{Binding HasSummaryBorn}"
+								   Style="{StaticResource KycRowSubtitle}"
+								   Text="{Binding SummaryBornText}" />
+							<Label IsVisible="{Binding HasSummaryDocument}"
+								   Style="{StaticResource KycRowSubtitle}"
+								   Text="{Binding SummaryDocumentText}" />
+						</VerticalStackLayout>
+					</Grid>
+				</Border>
 
 				<!-- The application was sent and is being checked, so nothing can be changed -->
 				<Border IsVisible="{Binding ApplicationSentPublic}"
@@ -766,6 +805,7 @@
 						<controls:TextButton HorizontalOptions="Start"
 											 MinimumHeightRequest="48"
 											 MinimumWidthRequest="48"
+											 IsVisible="{Binding CanReplaceWithoutUnvalidated}"
 											 Command="{Binding RemovePendingAndResubmitCommand}"
 											 Style="{DynamicResource SecondTextButton}"
 											 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessReapply}"
@@ -947,6 +987,14 @@
 					   FontFamily="HaasGroteskRegular"
 					   FontSize="{StaticResource FontSizeCaption}"
 					   Text="{l:Localize WalletConfirmWithPin}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<!-- While details the reviewer named are left to change, sending waits and the footer says how many -->
+				<Label HorizontalTextAlignment="Center"
+					   IsVisible="{Binding HasFixesLeft}"
+					   FontFamily="HaasGroteskRegular"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelKycProcessLeft}"
+					   Text="{Binding FixesLeftText}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
 		</VerticalStackLayout>
