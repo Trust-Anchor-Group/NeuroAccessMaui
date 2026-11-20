@@ -18,6 +18,23 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		private const bool allowsAnyoneForReadAndControl = false;
 
 		/// <summary>
+		/// If the user can allow everyone who shows a token. It is off because the server does not check that the one who shows
+		/// a token holds it. In iotbroker <c>Waher.Service.IoTBroker/Provisioning/ProvisioningComponent.cs</c>,
+		/// <c>AddValidTokens</c> (lines 516-531) only challenges tokens found in its certificate store, which is kept in memory
+		/// (line 172) and keyed by the bare token (line 431), while tokens are handed out as address and token (line 434), so
+		/// a token as it is used is never challenged; the tokens then go into the rules unchecked (lines 812-820 and 861), where
+		/// <c>Rules/IfUserToken.cs</c> (lines 13-19) and its siblings match them as plain strings. For a request to control,
+		/// <c>TokenChallengeResponse</c> (lines 506-507) even turns a passed challenge into a no. Allowing a token would so
+		/// allow anyone who repeats the token. Saying no to a token stays possible. Turn this on when the server is fixed.
+		/// </summary>
+		private const bool allowsAllowByToken = false;
+
+		/// <summary>
+		/// How many tokens of each kind the page lists as choices. More are counted, and not listed.
+		/// </summary>
+		public const int MaxTokenChoicesPerKind = 3;
+
+		/// <summary>
 		/// The kinds of values, in the order the page shows them: the ones people ask for most first.
 		/// </summary>
 		private static readonly ThingReadingTypes[] typeOrder =
@@ -186,6 +203,21 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
+		/// Gets if the user can allow, rather than only say no, for a choice of whom. Anyone follows
+		/// <see cref="AllowsScope"/>. A token scope is for saying no only, unless <see cref="allowsAllowByToken"/> is on.
+		/// </summary>
+		/// <param name="Kind">What is asked.</param>
+		/// <param name="Scope">Who the answer would apply to.</param>
+		/// <returns>If an answer that allows can apply to them.</returns>
+		public static bool CanAllowFor(ThingAccessKind Kind, ThingAccessScope Scope)
+		{
+			if (!AllowsScope(Kind, Scope))
+				return false;
+
+			return !IsTokenScope(Scope) || allowsAllowByToken;
+		}
+
+		/// <summary>
 		/// Gets if a scope applies to everyone who shows a token: a user, service or device token.
 		/// </summary>
 		/// <param name="Scope">Who an answer applies to.</param>
@@ -197,22 +229,112 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 		/// <summary>
 		/// Gets the token choices a request offers: one for each token it carries, users first, then services, then devices,
-		/// each token once. A request to connect carries none the server takes.
+		/// each token once and exactly as it came. A token with a space or other white space in it is left out, since the
+		/// library and the server split the tokens on spaces. A request to connect carries none the server takes.
 		/// </summary>
 		/// <param name="Request">The request.</param>
 		/// <returns>The token scopes, each with its token, in the page's order.</returns>
 		public static IReadOnlyList<KeyValuePair<ThingAccessScope, string>> TokenScopesFor(ThingAccessRequest Request)
 		{
+			return TokenScopesFor(Request, int.MaxValue, out _);
+		}
+
+		/// <summary>
+		/// Gets the token choices a request offers, as <see cref="TokenScopesFor(ThingAccessRequest)"/> does, at most a number of
+		/// each kind.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <param name="MaxPerKind">How many tokens of each kind to list.</param>
+		/// <param name="Unlisted">How many tokens were left out because there were more.</param>
+		/// <returns>The token scopes, each with its token, in the page's order.</returns>
+		public static IReadOnlyList<KeyValuePair<ThingAccessScope, string>> TokenScopesFor(ThingAccessRequest Request, int MaxPerKind,
+			out int Unlisted)
+		{
 			List<KeyValuePair<ThingAccessScope, string>> Result = [];
+			Unlisted = 0;
 
 			if (Request.Kind == ThingAccessKind.Connect)
 				return Result;
 
-			AddTokens(Result, ThingAccessScope.User, Request.UserTokens);
-			AddTokens(Result, ThingAccessScope.Service, Request.ServiceTokens);
-			AddTokens(Result, ThingAccessScope.Device, Request.DeviceTokens);
+			Unlisted += AddTokens(Result, ThingAccessScope.User, Request.UserTokens, MaxPerKind);
+			Unlisted += AddTokens(Result, ThingAccessScope.Service, Request.ServiceTokens, MaxPerKind);
+			Unlisted += AddTokens(Result, ThingAccessScope.Device, Request.DeviceTokens, MaxPerKind);
 
 			return Result;
+		}
+
+		/// <summary>
+		/// Gets if a token can be offered as a choice: it has characters, and none of them is white space, so it is sent back
+		/// exactly as it came.
+		/// </summary>
+		/// <param name="Token">The token.</param>
+		/// <returns>If it can be offered.</returns>
+		public static bool IsUsableToken(string? Token)
+		{
+			return !string.IsNullOrEmpty(Token) && !Token.Any(char.IsWhiteSpace);
+		}
+
+		/// <summary>
+		/// Finds the answer given on this phone that the server applies to a request, among the answers about its rule, newest
+		/// first, and if each covers the request. For a request to read or control, the server keeps the answers in order and
+		/// the first that matches decides (iotbroker <c>ProvisioningComponent.cs</c> lines 859-864 and 1274-1279, and
+		/// <c>Rules/NodeRule.cs</c> lines 92-102, which adds each answer last), so the oldest that covers it applies. For a
+		/// request to connect, the server keeps one answer for the one who asks, one for their domain and one for anyone, and
+		/// changes it in place (lines 1430-1484), and looks in that order (lines 582-599), so the newest answer for the one who asks
+		/// applies, else the newest for the domain, else the newest for anyone.
+		/// </summary>
+		/// <param name="Kind">What is asked.</param>
+		/// <param name="Scopes">Who each answer applies to, newest first.</param>
+		/// <param name="Covers">If each answer covers the request, newest first.</param>
+		/// <returns>The answer's place in the lists, or -1 if none applies.</returns>
+		public static int IndexOfApplying(ThingAccessKind Kind, IReadOnlyList<ThingAccessScope> Scopes, IReadOnlyList<bool> Covers)
+		{
+			int c = Math.Min(Scopes.Count, Covers.Count);
+
+			if (Kind != ThingAccessKind.Connect)
+			{
+				for (int i = c - 1; i >= 0; i--)
+				{
+					if (Covers[i])
+						return i;
+				}
+
+				return -1;
+			}
+
+			foreach (ThingAccessScope Scope in new[] { ThingAccessScope.Caller, ThingAccessScope.Domain, ThingAccessScope.Anyone })
+			{
+				for (int i = 0; i < c; i++)
+				{
+					if (Covers[i] && Scopes[i] == Scope)
+						return i;
+				}
+			}
+
+			return -1;
+		}
+
+		/// <summary>
+		/// Gets if an answer can be sent after an earlier answer to the same request was not confirmed: only the same answer
+		/// again, since the server may have taken the earlier one, and a different one would then change nothing.
+		/// </summary>
+		/// <param name="UnconfirmedAllow">If the unconfirmed answer allowed, or null if there is none.</param>
+		/// <param name="Allow">If the answer to send allows.</param>
+		/// <returns>If it can be sent.</returns>
+		public static bool CanSendAfterUnconfirmed(bool? UnconfirmedAllow, bool Allow)
+		{
+			return UnconfirmedAllow is null || UnconfirmedAllow.Value == Allow;
+		}
+
+		/// <summary>
+		/// Gets if the error to an answer means it is not confirmed rather than refused: no answer came in time, which the
+		/// client reports as recipient-unavailable. The server may still have taken the answer.
+		/// </summary>
+		/// <param name="Condition">The error's condition, or null if no answer came at all.</param>
+		/// <returns>If the answer is not confirmed.</returns>
+		public static bool IsUnconfirmed(string? Condition)
+		{
+			return Condition is null or "recipient-unavailable";
 		}
 
 		/// <summary>
@@ -305,23 +427,37 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Adds the token choices of one kind.
+		/// Adds the token choices of one kind, each usable token once and exactly as it came, at most a number of them.
 		/// </summary>
 		/// <param name="Result">The choices so far.</param>
 		/// <param name="Scope">The kind of token, as a token scope.</param>
 		/// <param name="Tokens">The tokens, or null.</param>
-		private static void AddTokens(List<KeyValuePair<ThingAccessScope, string>> Result, ThingAccessScope Scope, string[]? Tokens)
+		/// <param name="Max">How many to add.</param>
+		/// <returns>How many usable tokens were left out because there were more.</returns>
+		private static int AddTokens(List<KeyValuePair<ThingAccessScope, string>> Result, ThingAccessScope Scope, string[]? Tokens, int Max)
 		{
 			if (Tokens is null)
-				return;
+				return 0;
 
 			HashSet<string> Seen = new(StringComparer.Ordinal);
+			int Added = 0;
+			int Left = 0;
 
 			foreach (string Token in Tokens)
 			{
-				if (!string.IsNullOrWhiteSpace(Token) && Seen.Add(Token.Trim()))
-					Result.Add(new KeyValuePair<ThingAccessScope, string>(Scope, Token.Trim()));
+				if (!IsUsableToken(Token) || !Seen.Add(Token))
+					continue;
+
+				if (Added < Max)
+				{
+					Result.Add(new KeyValuePair<ThingAccessScope, string>(Scope, Token));
+					Added++;
+				}
+				else
+					Left++;
 			}
+
+			return Left;
 		}
 
 		/// <summary>

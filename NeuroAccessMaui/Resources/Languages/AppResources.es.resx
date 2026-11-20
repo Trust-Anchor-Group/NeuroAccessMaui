@@ -8742,22 +8742,22 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Quitar todo</value>
   </data>
   <data name="ThingAccessScopeUser" xml:space="preserve">
-    <value>El usuario {0}, desde cualquier dirección</value>
+    <value>Cualquiera que muestre el token de usuario {0}, sin verificar</value>
   </data>
   <data name="ThingAccessScopeService" xml:space="preserve">
-    <value>El servicio {0}, desde cualquier dirección</value>
+    <value>Cualquiera que muestre el token de servicio {0}, sin verificar</value>
   </data>
   <data name="ThingAccessScopeDevice" xml:space="preserve">
-    <value>El dispositivo {0}, desde cualquier dirección</value>
+    <value>Cualquiera que muestre el token de dispositivo {0}, sin verificar</value>
   </data>
   <data name="ThingAccessSubjectUser" xml:space="preserve">
-    <value>el usuario {0}, desde cualquier dirección</value>
+    <value>cualquiera que muestre el token de usuario {0}, sin verificar</value>
   </data>
   <data name="ThingAccessSubjectService" xml:space="preserve">
-    <value>el servicio {0}, desde cualquier dirección</value>
+    <value>cualquiera que muestre el token de servicio {0}, sin verificar</value>
   </data>
   <data name="ThingAccessSubjectDevice" xml:space="preserve">
-    <value>el dispositivo {0}, desde cualquier dirección</value>
+    <value>cualquiera que muestre el token de dispositivo {0}, sin verificar</value>
   </data>
   <data name="ThingReleaseNotConfirmed" xml:space="preserve">
     <value>El servidor no ha confirmado que {0} se haya liberado. Aún puede liberarse cuando la cosa responda, así que vuelve a abrirla más tarde para comprobarlo.</value>
@@ -9091,5 +9091,14 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="IdSharedAttachedFiles" xml:space="preserve">
     <value>Archivos adjuntos</value>
+  </data>
+  <data name="ThingAccessMoreTokens" xml:space="preserve">
+    <value>No se muestran {0} tokens más.</value>
+  </data>
+  <data name="ThingAccessTokenDenyOnly" xml:space="preserve">
+    <value>Cualquiera puede mostrar un token, porque el servidor no lo comprueba. Para un token, solo puedes decir que no.</value>
+  </data>
+  <data name="ThingAccessUnconfirmed" xml:space="preserve">
+    <value>El servidor no confirmó tu respuesta a tiempo. Puede que se haya recibido igualmente, así que solo se puede volver a enviar la misma respuesta.</value>
   </data>
 </root>

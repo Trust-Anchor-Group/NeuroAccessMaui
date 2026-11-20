@@ -25930,7 +25930,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The user {0}, from any address.
+        ///   Looks up a localized string similar to Anyone who shows the user token {0}, not verified.
         /// </summary>
         public static string ThingAccessScopeUser {
             get {
@@ -25939,7 +25939,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The service {0}, from any address.
+        ///   Looks up a localized string similar to Anyone who shows the service token {0}, not verified.
         /// </summary>
         public static string ThingAccessScopeService {
             get {
@@ -25948,7 +25948,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The device {0}, from any address.
+        ///   Looks up a localized string similar to Anyone who shows the device token {0}, not verified.
         /// </summary>
         public static string ThingAccessScopeDevice {
             get {
@@ -25957,7 +25957,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to the user {0}, from any address.
+        ///   Looks up a localized string similar to anyone who shows the user token {0}, not verified.
         /// </summary>
         public static string ThingAccessSubjectUser {
             get {
@@ -25966,7 +25966,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to the service {0}, from any address.
+        ///   Looks up a localized string similar to anyone who shows the service token {0}, not verified.
         /// </summary>
         public static string ThingAccessSubjectService {
             get {
@@ -25975,7 +25975,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to the device {0}, from any address.
+        ///   Looks up a localized string similar to anyone who shows the device token {0}, not verified.
         /// </summary>
         public static string ThingAccessSubjectDevice {
             get {
@@ -26979,6 +26979,33 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string IdSharedAttachedFiles {
             get {
                 return ResourceManager.GetString("IdSharedAttachedFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} more tokens are not listed..
+        /// </summary>
+        public static string ThingAccessMoreTokens {
+            get {
+                return ResourceManager.GetString("ThingAccessMoreTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone can show a token, since the server does not check it. For a token, you can only say no..
+        /// </summary>
+        public static string ThingAccessTokenDenyOnly {
+            get {
+                return ResourceManager.GetString("ThingAccessTokenDenyOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server did not confirm your answer in time. It may still have been received, so only the same answer can be sent again..
+        /// </summary>
+        public static string ThingAccessUnconfirmed {
+            get {
+                return ResourceManager.GetString("ThingAccessUnconfirmed", resourceCulture);
             }
         }
     }

@@ -39,6 +39,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// </summary>
 		private static readonly ConcurrentDictionary<string, DateTime> firstSeen = new(StringComparer.Ordinal);
 
+		/// <summary>
+		/// The answers the server did not confirm in time, by request, while the app runs. Only the same answer can be sent
+		/// again for such a request.
+		/// </summary>
+		private static readonly ConcurrentDictionary<string, ThingAccessAnswer> unconfirmed = new(StringComparer.Ordinal);
+
 		private static readonly SemaphoreSlim tidyLock = new(1, 1);
 		private static readonly object connectionLock = new();
 		private static DateTime? connectedSinceUtc;
@@ -275,6 +281,36 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
+		/// Keeps an answer the server did not confirm in time, so the page lets the user send only the same answer again until
+		/// the request's real state is known.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <param name="Answer">The answer sent.</param>
+		public static void RememberUnconfirmed(ThingAccessRequest Request, ThingAccessAnswer Answer)
+		{
+			unconfirmed[PushKeyOf(Request)] = Answer;
+		}
+
+		/// <summary>
+		/// Gets the answer to a request that the server did not confirm, if any.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The answer, or null.</returns>
+		public static ThingAccessAnswer? UnconfirmedAnswerOf(ThingAccessRequest Request)
+		{
+			return unconfirmed.TryGetValue(PushKeyOf(Request), out ThingAccessAnswer? Answer) ? Answer : null;
+		}
+
+		/// <summary>
+		/// Forgets an unconfirmed answer, once the server has confirmed an answer or the request no longer waits.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		public static void ForgetUnconfirmed(ThingAccessRequest Request)
+		{
+			unconfirmed.TryRemove(PushKeyOf(Request), out _);
+		}
+
+		/// <summary>
 		/// Removes a request without answering it: every record of it, its push copies and its message copy. The server is told
 		/// nothing, as with an unanswered request.
 		/// </summary>
@@ -443,9 +479,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Gets the key a push copy is known by while the app runs: its question, key, thing and the one who asks.
+		/// Gets the key a request is known by while the app runs, the same for its push copy and its message copy: its
+		/// question, key, thing and the one who asks.
 		/// </summary>
-		/// <param name="Request">The push copy.</param>
+		/// <param name="Request">The request.</param>
 		/// <returns>The key.</returns>
 		private static string PushKeyOf(ThingAccessRequest Request)
 		{

@@ -806,6 +806,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				await ThingAccessDecision.DeleteClearedAsync(ThingAccessClearing.Release, this.thing.BareJid, this.thing.NodeId, this.thing.SourceId,
 					this.thing.Partition);
 				await this.MarkRequestsAnsweredAsync(ThingAccessClearing.Release);
+				await this.ForgetMainValueAsync();
 
 				if (!string.IsNullOrEmpty(this.thing.ObjectId))
 				{
@@ -1061,6 +1062,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				if (ServiceRef.XmppService.GetRosterItem(this.thing.BareJid) is not null)
 					ServiceRef.XmppService.RemoveRosterItem(this.thing.BareJid);
 
+				await this.ForgetMainValueAsync();
+
 				this.InContacts = false;
 				await this.GoBack();
 			}
@@ -1207,14 +1210,39 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		}
 
 		/// <summary>
-		/// Keeps the thing's main value, the first reading shown, so My things can show it without reading the thing.
+		/// Forgets the thing's main value, when it is released or removed from My things, so nothing about it is kept.
+		/// </summary>
+		/// <returns>A task that completes when the value is forgotten.</returns>
+		private async Task ForgetMainValueAsync()
+		{
+			if (this.thing is null)
+				return;
+
+			this.savedMainValue = null;
+
+			try
+			{
+				await ThingLastValue.DeleteAsync(this.thing.ThingNotificationCategoryKey);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Keeps the thing's main value, the first reading shown, so My things can show it without reading the thing. Only a
+		/// thing in My things keeps one.
 		/// </summary>
 		/// <param name="Value">The value.</param>
 		/// <returns>A task that completes when the value is kept.</returns>
 		private async Task SaveMainValueAsync(string Value)
 		{
-			if (this.thing is null || string.IsNullOrWhiteSpace(Value) || string.Equals(Value, this.savedMainValue, StringComparison.Ordinal))
+			if (this.thing is null || !this.InContacts || string.IsNullOrWhiteSpace(Value) ||
+				string.Equals(Value, this.savedMainValue, StringComparison.Ordinal))
+			{
 				return;
+			}
 
 			this.savedMainValue = Value;
 

@@ -90,7 +90,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		public string Token { get; set; } = string.Empty;
 
 		/// <summary>
-		/// The name of the token's certificate, as the user saw it when answering, or empty.
+		/// The short form of the token, as the page showed it, or empty. It is never a name from the token's certificate, which
+		/// the app does not check.
 		/// </summary>
 		[DefaultValueStringEmpty]
 		public string TokenName { get; set; } = string.Empty;
@@ -104,10 +105,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <param name="Allowed">If the user allowed.</param>
 		/// <param name="NamesAllowed">How many values or settings were allowed, or 0 for all of them.</param>
 		/// <param name="Token">The token the answer applies to, for a token scope, or null.</param>
-		/// <param name="TokenName">The name of the token's certificate, as the user saw it, or null.</param>
 		/// <returns>A task that completes when the answer is stored.</returns>
 		public static async Task AddAsync(ThingAccessRequest Request, string RemoteName, ThingAccessScope Scope, bool Allowed, int NamesAllowed,
-			string? Token, string? TokenName)
+			string? Token)
 		{
 			ThingAccessDecision Decision = new()
 			{
@@ -124,7 +124,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 				Decided = DateTime.UtcNow,
 				Key = Request.Key,
 				Token = Token ?? string.Empty,
-				TokenName = TokenName ?? string.Empty
+				TokenName = string.IsNullOrEmpty(Token) ? string.Empty : ThingAccessTexts.ShortTokenName(Token)
 			};
 
 			await Database.Insert(Decision);
@@ -145,13 +145,20 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Finds the newest answer given on this phone that covers a request: about the same rule, when the answer kept its
-		/// key, and for the one who asks, their domain, anyone, or a token they show.
+		/// Finds the answer given on this phone that the server applies to a request, among those about the same rule, when the
+		/// answer kept its key, that cover the one who asks, their domain, anyone, or a token they show. See
+		/// <see cref="ThingAccessRules.IndexOfApplying"/> for which applies: the oldest for a request to read or control, the
+		/// newest for the one who asks, else their domain, else anyone, for a request to connect.
 		/// </summary>
+		/// <remarks>
+		/// Answers given on other phones are not known here, so the server may apply one of those instead.
+		/// </remarks>
 		/// <param name="Request">The request.</param>
 		/// <returns>The answer, or null if this phone has none that covers it.</returns>
 		public static async Task<ThingAccessDecision?> FindForAsync(ThingAccessRequest Request)
 		{
+			List<ThingAccessDecision> Found = [];
+
 			foreach (ThingAccessDecision Decision in await FindAsync(Request.ThingJid, Request.NodeId, Request.SourceId, Request.Partition))
 			{
 				if (Decision.Kind != Request.Kind)
@@ -160,12 +167,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 				if (!string.IsNullOrEmpty(Decision.Key) && !string.Equals(Decision.Key, Request.Key, StringComparison.Ordinal))
 					continue;
 
-				if (ThingAccessRules.Covers(Decision.Scope, Decision.Token, Decision.RemoteJid, Request))
-					return Decision;
+				Found.Add(Decision);
 			}
 
-			return null;
+			int i = ThingAccessRules.IndexOfApplying(Request.Kind, [.. Found.Select(Decision => Decision.Scope)],
+				[.. Found.Select(Decision => ThingAccessRules.Covers(Decision.Scope, Decision.Token, Decision.RemoteJid, Request))]);
+
+			return i < 0 ? null : Found[i];
 		}
+
 
 		/// <summary>
 		/// Forgets the answers the server forgot when the owner reset a thing's access or released it: for the whole thing,

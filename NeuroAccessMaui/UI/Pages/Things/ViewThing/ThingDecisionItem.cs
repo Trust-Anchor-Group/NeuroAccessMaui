@@ -38,7 +38,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 
 		/// <summary>
 		/// Says who an answer applies to: the one who asked, by name, anyone at their domain, anyone, or anyone who shows a
-		/// token, named by its certificate when the user saw that name.
+		/// token, by the short form of the token, not checked.
 		/// </summary>
 		/// <param name="Decision">The answer.</param>
 		/// <returns>Who it applies to, in words.</returns>
@@ -50,9 +50,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 					ThingAccessRequest.DomainOf(Decision.RemoteJid)].Value,
 				ThingAccessScope.Anyone => ServiceRef.Localizer[ThingAccessTexts.ScopeKey(ThingAccessScope.Anyone)].Value,
 				ThingAccessScope.User or ThingAccessScope.Service or ThingAccessScope.Device =>
-					ServiceRef.Localizer[ThingAccessTexts.ScopeKey(Decision.Scope), string.IsNullOrWhiteSpace(Decision.TokenName)
-						? ThingAccessTexts.ShortTokenName(Decision.Token)
-						: Decision.TokenName].Value,
+					ServiceRef.Localizer[ThingAccessTexts.ScopeKey(Decision.Scope), ThingAccessTexts.ShortTokenName(Decision.Token)].Value,
 				_ => string.IsNullOrWhiteSpace(Decision.RemoteName) ? ThingAccessRequest.BareJidOf(Decision.RemoteJid) : Decision.RemoteName
 			};
 		}

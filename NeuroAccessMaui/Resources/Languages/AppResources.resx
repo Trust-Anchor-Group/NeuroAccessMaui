@@ -8646,22 +8646,22 @@ Document read. You can move your iPhone.</value>
     <value>Clear all</value>
   </data>
   <data name="ThingAccessScopeUser" xml:space="preserve">
-    <value>The user {0}, from any address</value>
+    <value>Anyone who shows the user token {0}, not verified</value>
   </data>
   <data name="ThingAccessScopeService" xml:space="preserve">
-    <value>The service {0}, from any address</value>
+    <value>Anyone who shows the service token {0}, not verified</value>
   </data>
   <data name="ThingAccessScopeDevice" xml:space="preserve">
-    <value>The device {0}, from any address</value>
+    <value>Anyone who shows the device token {0}, not verified</value>
   </data>
   <data name="ThingAccessSubjectUser" xml:space="preserve">
-    <value>the user {0}, from any address</value>
+    <value>anyone who shows the user token {0}, not verified</value>
   </data>
   <data name="ThingAccessSubjectService" xml:space="preserve">
-    <value>the service {0}, from any address</value>
+    <value>anyone who shows the service token {0}, not verified</value>
   </data>
   <data name="ThingAccessSubjectDevice" xml:space="preserve">
-    <value>the device {0}, from any address</value>
+    <value>anyone who shows the device token {0}, not verified</value>
   </data>
   <data name="ThingReleaseNotConfirmed" xml:space="preserve">
     <value>The server has not confirmed that {0} was released. The release may still go through once the thing answers, so open it again later to check.</value>
@@ -8995,5 +8995,14 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="IdSharedAttachedFiles" xml:space="preserve">
     <value>Attached files</value>
+  </data>
+  <data name="ThingAccessMoreTokens" xml:space="preserve">
+    <value>{0} more tokens are not listed.</value>
+  </data>
+  <data name="ThingAccessTokenDenyOnly" xml:space="preserve">
+    <value>Anyone can show a token, since the server does not check it. For a token, you can only say no.</value>
+  </data>
+  <data name="ThingAccessUnconfirmed" xml:space="preserve">
+    <value>The server did not confirm your answer in time. It may still have been received, so only the same answer can be sent again.</value>
   </data>
 </root>

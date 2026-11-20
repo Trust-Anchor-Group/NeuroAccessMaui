@@ -3786,6 +3786,18 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
     public const string ButtonIdentityCardTheircode = "button_identity_card_theircode";
 
+    /// <summary>Identifies the banner that says an answer was not confirmed in time, so only the same answer can be sent again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessUnconfirmed = "label_things_access_unconfirmed";
+
+    /// <summary>Identifies the line that says how many more tokens the one who asks showed than the page lists.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessMoretokens = "label_things_access_moretokens";
+
+    /// <summary>Identifies the line that says an answer for a token can only say no, shown while a token is chosen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessTokendenyonly = "label_things_access_tokendenyonly";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

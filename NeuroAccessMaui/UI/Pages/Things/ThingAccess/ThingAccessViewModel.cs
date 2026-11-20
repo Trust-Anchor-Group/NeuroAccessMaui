@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
-using System.Security.Cryptography.X509Certificates;
 using System.Xml;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -53,6 +52,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		private IReadOnlyList<string> offeredNames = [];
 		private bool watchesArrival;
 		private CancellationTokenSource? lostCheck;
+		private ThingAccessAnswer? unconfirmedAnswer;
 
 		/// <summary>
 		/// Creates the view model for an access request.
@@ -267,17 +267,51 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <summary>
 		/// If the page shows the kinds of values to choose among, for a request to read whose question has come.
 		/// </summary>
-		public bool ShowsReadChoices => this.IsRead && !this.IsArriving && !this.IsAnswered;
+		public bool ShowsReadChoices => this.IsRead && !this.IsArriving && !this.IsAnswered && !this.IsAwaitingConfirmation;
 
 		/// <summary>
 		/// If the page shows the settings to choose among, for a request to control whose question has come.
 		/// </summary>
-		public bool ShowsControlChoices => this.IsControl && !this.IsArriving && !this.IsAnswered;
+		public bool ShowsControlChoices => this.IsControl && !this.IsArriving && !this.IsAnswered && !this.IsAwaitingConfirmation;
 
 		/// <summary>
 		/// If the page shows who the answer can apply to.
 		/// </summary>
-		public bool ShowsScopes => this.HasRequest && !this.IsAnswered && !this.IsLost;
+		public bool ShowsScopes => this.HasRequest && !this.IsAnswered && !this.IsLost && !this.IsAwaitingConfirmation;
+
+		/// <summary>
+		/// If an answer was sent and the server did not confirm it in time. It may still have been received, so the page sends
+		/// only the same answer again, and hides the choices.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsReadChoices))]
+		[NotifyPropertyChangedFor(nameof(ShowsControlChoices))]
+		[NotifyPropertyChangedFor(nameof(ShowsScopes))]
+		[NotifyPropertyChangedFor(nameof(ShowsNames))]
+		[NotifyPropertyChangedFor(nameof(ShowsAllNames))]
+		[NotifyPropertyChangedFor(nameof(ShowsFutureNames))]
+		[NotifyPropertyChangedFor(nameof(ShowsTokenDenyOnly))]
+		[NotifyCanExecuteChangedFor(nameof(AllowCommand))]
+		[NotifyCanExecuteChangedFor(nameof(DenyCommand))]
+		private bool isAwaitingConfirmation;
+
+		/// <summary>
+		/// How many tokens the one who asks showed that are not listed as choices, in words, or empty when all are listed.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsMoreTokens))]
+		private string moreTokensText = string.Empty;
+
+		/// <summary>
+		/// If the page says that more tokens were shown than it lists.
+		/// </summary>
+		public bool ShowsMoreTokens => !string.IsNullOrEmpty(this.MoreTokensText);
+
+		/// <summary>
+		/// If the page says that an answer for the chosen token can only say no, since the server does not check tokens.
+		/// </summary>
+		public bool ShowsTokenDenyOnly => !this.IsAwaitingConfirmation && this.request is not null && this.ChosenChoice is ThingScopeChoice Choice &&
+			ThingAccessRules.IsTokenScope(Choice.Scope) && !ThingAccessRules.CanAllowFor(this.request.Kind, Choice.Scope);
 
 		/// <summary>
 		/// If the page shows the bar with Deny, Allow and Decide later.
@@ -322,7 +356,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <summary>
 		/// If the page lists the names to choose among: there are some, and the request can be answered.
 		/// </summary>
-		public bool ShowsNames => this.HasNames && !this.IsArriving && !this.IsAnswered;
+		public bool ShowsNames => this.HasNames && !this.IsArriving && !this.IsAnswered && !this.IsAwaitingConfirmation;
 
 		/// <summary>
 		/// If the names of the thing's values or settings are being asked for. The user can't allow meanwhile, since the
@@ -342,8 +376,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <summary>
 		/// If the page says an answer covers all values or settings, because the thing's names are not known.
 		/// </summary>
-		public bool ShowsAllNames => (this.IsRead || this.IsControl) && !this.IsArriving && !this.IsAnswered && !this.IsLoadingNames &&
-			!this.HasNames;
+		public bool ShowsAllNames => (this.IsRead || this.IsControl) && !this.IsArriving && !this.IsAnswered && !this.IsAwaitingConfirmation &&
+			!this.IsLoadingNames && !this.HasNames;
 
 		/// <summary>
 		/// What allowing every name of a request for all of them covers: also the values or settings the thing adds later.
@@ -354,8 +388,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// If the page says that the answer also covers values or settings the thing adds later: the request asked for all of
 		/// them, and every name listed is on, so the answer allows all, not only those listed.
 		/// </summary>
-		public bool ShowsFutureNames => (this.IsRead || this.IsControl) && !this.IsArriving && !this.IsAnswered && !this.IsLoadingNames &&
-			this.HasNames && this.request is not null && AskedNamesOf(this.request) is null && this.Names.All(Choice => Choice.IsChosen);
+		public bool ShowsFutureNames => (this.IsRead || this.IsControl) && !this.IsArriving && !this.IsAnswered && !this.IsAwaitingConfirmation &&
+			!this.IsLoadingNames && this.HasNames && this.request is not null && AskedNamesOf(this.request) is null &&
+			this.Names.All(Choice => Choice.IsChosen);
 
 		/// <summary>
 		/// The text of the action that turns every kind of value and every name on, or off when they all are, or empty when
@@ -390,11 +425,31 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			this.IsConnected && !this.IsAnswering;
 
 		/// <summary>
-		/// If the user can allow: they can answer, and they allow something.
+		/// If the user can allow: they can answer, they allow something, and an answer that allows can apply to whom they chose,
+		/// which a token can't (see <see cref="ThingAccessRules.CanAllowFor"/>). After an answer the server did not confirm, only
+		/// that same answer can be sent again.
 		/// </summary>
-		public bool CanAllow => this.CanAnswer && this.request is not null &&
-			ThingAccessRules.CanAllow(this.request.Kind, this.ChosenTypes, this.IsLoadingNames, AskedNamesOf(this.request) is not null,
-				this.offeredNames.Count, this.ChosenNames.Count());
+		public bool CanAllow
+		{
+			get
+			{
+				if (!this.CanAnswer || this.request is null)
+					return false;
+
+				if (this.unconfirmedAnswer is not null)
+					return ThingAccessRules.CanSendAfterUnconfirmed(this.unconfirmedAnswer.Allow, true);
+
+				return ThingAccessRules.CanAllowFor(this.request.Kind, this.ChosenChoice?.Scope ?? ThingAccessScope.Caller) &&
+					ThingAccessRules.CanAllow(this.request.Kind, this.ChosenTypes, this.IsLoadingNames, AskedNamesOf(this.request) is not null,
+						this.offeredNames.Count, this.ChosenNames.Count());
+			}
+		}
+
+		/// <summary>
+		/// If the user can say no: they can answer, unless an answer that allowed was not confirmed, which only that same answer
+		/// can follow.
+		/// </summary>
+		public bool CanDeny => this.CanAnswer && ThingAccessRules.CanSendAfterUnconfirmed(this.unconfirmedAnswer?.Allow, false);
 
 		/// <summary>
 		/// If the page can be left: not while an answer is being sent.
@@ -431,11 +486,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// </summary>
 		private ThingScopeChoice? ChosenChoice => this.Scopes.FirstOrDefault(Choice => Choice.IsChosen);
 
-		/// <summary>
-		/// Who the answer applies to.
-		/// </summary>
-		private ThingAccessScope ChosenScope => this.ChosenChoice?.Scope ?? ThingAccessScope.Caller;
-
 		#endregion
 
 		/// <inheritdoc/>
@@ -462,7 +512,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 				bool Waits = this.legacyEvent is not null || await ThingAccessNotifications.IsWaitingAsync(Request);
 
 				if (!Waits)
+				{
+					ThingAccessNotifications.ForgetUnconfirmed(Request);
 					await this.ShowAnsweredAsync(Request);
+				}
+				else
+				{
+					ThingAccessAnswer? Unconfirmed = ThingAccessNotifications.UnconfirmedAnswerOf(Request);
+					await MainThread.InvokeOnMainThreadAsync(() => this.ApplyUnconfirmed(Unconfirmed));
+				}
 
 				await this.ShowRequestAsync(Request);
 				MainThread.BeginInvokeOnMainThread(this.UpdateLost);
@@ -530,8 +588,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 		/// <summary>
 		/// Lists who the answer can apply to: the one who asks, everyone who shows one of the tokens they showed, their domain,
-		/// and anyone where that is allowed. The choice made so far is kept. The names of the tokens' certificates are asked
-		/// for, and shown when they come. Runs on the main thread.
+		/// and anyone where that is allowed. The choice made so far is kept. A token is shown by its kind and a short form of
+		/// it, as not verified, and never by a name from its certificate: the app checks no certificate, and asks for none,
+		/// since the address in a token is the asker's to choose. At most <see cref="ThingAccessRules.MaxTokenChoicesPerKind"/>
+		/// tokens of each kind are listed, and the page says how many more there are. Runs on the main thread.
 		/// </summary>
 		/// <param name="Request">The request.</param>
 		/// <param name="Remote">The name of the one who asks.</param>
@@ -540,6 +600,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			ThingScopeChoice? Chosen = this.ChosenChoice;
 			ThingAccessScope ChosenScope = Chosen?.Scope ?? ThingAccessScope.Caller;
 			string? ChosenToken = Chosen?.Token;
+			int Unlisted = 0;
 
 			this.Scopes.Clear();
 
@@ -553,79 +614,39 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 				int i = 0;
 
-				foreach (KeyValuePair<ThingAccessScope, string> Token in ThingAccessRules.TokenScopesFor(Request))
+				foreach (KeyValuePair<ThingAccessScope, string> Token in ThingAccessRules.TokenScopesFor(Request,
+					ThingAccessRules.MaxTokenChoicesPerKind, out Unlisted))
 				{
-					string Name = ThingAccessTexts.ShortTokenName(Token.Value);
-					ThingScopeChoice Choice = new(Token.Key, DescribeScope(Token.Key, Remote, Request.RemoteJid, Name),
+					string ShortName = ThingAccessTexts.ShortTokenName(Token.Value);
+					ThingScopeChoice Choice = new(Token.Key, DescribeScope(Token.Key, Remote, Request.RemoteJid, ShortName),
 						Token.Key == ChosenScope && string.Equals(Token.Value, ChosenToken, StringComparison.Ordinal), Token.Value,
-						ThingAccessTexts.TokenScopeId(Token.Key, i++));
+						ThingAccessTexts.TokenScopeId(Token.Key, i++))
+					{
+						TokenName = ShortName
+					};
 
 					this.Scopes.Add(Choice);
-					this.AskTokenName(Choice, Remote, Request.RemoteJid);
 				}
 			}
 
 			if (!this.Scopes.Any(Choice => Choice.IsChosen) && this.Scopes.Count > 0)
 				this.Scopes[0].IsChosen = true;
+
+			this.MoreTokensText = Unlisted > 0 ? ServiceRef.Localizer[nameof(AppResources.ThingAccessMoreTokens), Unlisted].Value : string.Empty;
+			this.OnPropertyChanged(nameof(this.ShowsTokenDenyOnly));
 		}
 
 		/// <summary>
-		/// Asks for the certificate of a token choice's token, and names the choice by it when it comes.
+		/// Shows that an answer was not confirmed, so only the same answer can be sent again, or that there is none. Runs on the
+		/// main thread.
 		/// </summary>
-		/// <param name="Choice">The token choice.</param>
-		/// <param name="Remote">The name of the one who asks.</param>
-		/// <param name="RemoteJid">The address of the one who asks.</param>
-		private void AskTokenName(ThingScopeChoice Choice, string Remote, string RemoteJid)
+		/// <param name="Answer">The answer the server did not confirm, or null.</param>
+		private void ApplyUnconfirmed(ThingAccessAnswer? Answer)
 		{
-			if (string.IsNullOrEmpty(Choice.Token) || !this.IsConnected)
-				return;
-
-			try
-			{
-				ServiceRef.XmppService.GetCertificate(Choice.Token, (Sender, Args) =>
-				{
-					string? Name = Args.Ok ? NameOf(Args.Certificate) : null;
-
-					if (!string.IsNullOrWhiteSpace(Name))
-					{
-						MainThread.BeginInvokeOnMainThread(() =>
-						{
-							Choice.TokenName = Name;
-							Choice.Text = DescribeScope(Choice.Scope, Remote, RemoteJid, Name);
-						});
-					}
-
-					return Task.CompletedTask;
-				}, null);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
-		}
-
-		/// <summary>
-		/// Gets the name of a token's certificate: its friendly name, or else the simple name of its subject.
-		/// </summary>
-		/// <param name="Certificate">The certificate, if any.</param>
-		/// <returns>The name, or null if it has none.</returns>
-		private static string? NameOf(X509Certificate2? Certificate)
-		{
-			if (Certificate is null)
-				return null;
-
-			try
-			{
-				if (!string.IsNullOrWhiteSpace(Certificate.FriendlyName))
-					return Certificate.FriendlyName;
-			}
-			catch (PlatformNotSupportedException)
-			{
-				// Some platforms keep no friendly name; the subject names the certificate then.
-			}
-
-			string Subject = Certificate.GetNameInfo(X509NameType.SimpleName, false);
-			return string.IsNullOrWhiteSpace(Subject) ? null : Subject;
+			this.unconfirmedAnswer = Answer;
+			this.IsAwaitingConfirmation = Answer is not null;
+			this.AllowCommand.NotifyCanExecuteChanged();
+			this.DenyCommand.NotifyCanExecuteChanged();
 		}
 
 		/// <summary>
@@ -754,7 +775,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		[RelayCommand]
 		private void ToggleType(ThingTypeChoice? Choice)
 		{
-			if (Choice is null)
+			if (Choice is null || this.IsAwaitingConfirmation)
 				return;
 
 			Choice.IsChosen = !Choice.IsChosen;
@@ -768,6 +789,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		[RelayCommand]
 		private void ToggleAll()
 		{
+			if (this.IsAwaitingConfirmation)
+				return;
+
 			bool Choose = !this.AllChosen;
 
 			foreach (ThingTypeChoice Type in this.Types)
@@ -788,11 +812,14 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		[RelayCommand]
 		private void SelectScope(ThingScopeChoice? Choice)
 		{
-			if (Choice is null)
+			if (Choice is null || this.IsAwaitingConfirmation)
 				return;
 
 			foreach (ThingScopeChoice Scope in this.Scopes)
 				Scope.IsChosen = ReferenceEquals(Scope, Choice);
+
+			this.AllowCommand.NotifyCanExecuteChanged();
+			this.OnPropertyChanged(nameof(this.ShowsTokenDenyOnly));
 		}
 
 		/// <summary>
@@ -843,22 +870,47 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			if (this.request is null)
 				return;
 
-			if (!await this.authenticationService.AuthenticateUserAsync(allowPurpose, true, this.DescribeAllow(this.request)))
+			ThingAccessAnswer? Answer = this.AnswerFor(this.request, true);
+			if (Answer is null)
 				return;
 
-			await this.AnswerAsync(this.request, true);
+			if (!await this.authenticationService.AuthenticateUserAsync(allowPurpose, true, this.DescribeAllow(this.request, Answer)))
+				return;
+
+			await this.AnswerAsync(this.request, Answer);
 		}
 
 		/// <summary>
 		/// Says no. Nothing is shared and the user's keys are not used, so no PIN is asked for.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(CanAnswer))]
+		[RelayCommand(CanExecute = nameof(CanDeny))]
 		private async Task DenyAsync()
 		{
 			if (this.request is null)
 				return;
 
-			await this.AnswerAsync(this.request, false);
+			ThingAccessAnswer? Answer = this.AnswerFor(this.request, false);
+			if (Answer is null)
+				return;
+
+			await this.AnswerAsync(this.request, Answer);
+		}
+
+		/// <summary>
+		/// Gets the answer to send: the one the server did not confirm, when there is one, or else what the user chose.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <param name="Allow">If the user allows.</param>
+		/// <returns>The answer, or null if it can't be sent, since an unconfirmed answer said the opposite.</returns>
+		private ThingAccessAnswer? AnswerFor(ThingAccessRequest Request, bool Allow)
+		{
+			if (this.unconfirmedAnswer is not null)
+				return this.unconfirmedAnswer.Allow == Allow ? this.unconfirmedAnswer : null;
+
+			ThingScopeChoice? Choice = this.ChosenChoice;
+			string[]? Names = Allow ? ThingAccessRules.NamesToSend(AskedNamesOf(Request), this.offeredNames, this.ChosenNames) : null;
+
+			return new ThingAccessAnswer(Allow, Choice?.Scope ?? ThingAccessScope.Caller, Choice?.Token, Names, this.ChosenTypes);
 		}
 
 		/// <summary>
@@ -908,19 +960,18 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// Sends the answer, marks the request and those it also answers as answered, keeps the answer for the thing's page,
 		/// and goes back. Nothing is sent for a request that no longer waits; the page then shows what was answered. When the
 		/// server says the request no longer waits, because the thing's access was reset or the thing released, the request is
-		/// marked answered and the user is told.
+		/// marked answered and the user is told. When no answer comes in time, the answer is kept as not confirmed, and only
+		/// the same answer can be sent again: the server may have taken it, and keeps the first answer that matches.
 		/// </summary>
 		/// <param name="Request">The request.</param>
-		/// <param name="Allow">If the user allows.</param>
-		private async Task AnswerAsync(ThingAccessRequest Request, bool Allow)
+		/// <param name="Answer">The answer.</param>
+		private async Task AnswerAsync(ThingAccessRequest Request, ThingAccessAnswer Answer)
 		{
-			ThingScopeChoice? Choice = this.ChosenChoice;
-			ThingAccessScope Scope = Choice?.Scope ?? ThingAccessScope.Caller;
-			string? Token = Choice?.Token;
-			string[]? NamesToSend = Allow ? ThingAccessRules.NamesToSend(AskedNamesOf(Request), this.offeredNames, this.ChosenNames) : null;
-
 			// An empty list of names allows all of them, so it is never sent. CanAllow keeps the user from getting here with one.
-			if (NamesToSend is { Length: 0 })
+			if (Answer.Names is { Length: 0 })
+				return;
+
+			if (!ThingAccessRules.CanSendAfterUnconfirmed(this.unconfirmedAnswer?.Allow, Answer.Allow))
 				return;
 
 			this.IsAnswering = true;
@@ -928,20 +979,29 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			{
 				if (this.legacyEvent is null && !await ThingAccessNotifications.IsWaitingAsync(Request))
 				{
+					ThingAccessNotifications.ForgetUnconfirmed(Request);
+					this.ApplyUnconfirmed(null);
 					await this.ShowAnsweredAsync(Request);
 					return;
 				}
 
-				Exception? Error = await this.SendAsync(Request, Allow, Scope, Token, NamesToSend);
+				Exception? Error = await SendAsync(Request, Answer);
 
 				if (Error is not null)
 				{
 					if (Error is StanzaExceptionException Stanza && ThingAccessRules.IsNoLongerWaiting(Stanza.ErrorStanzaName))
 					{
+						ThingAccessNotifications.ForgetUnconfirmed(Request);
 						await this.MarkAnsweredAsync(Request, ThingAccessScope.Caller, null);
 						await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ThingAccessHeading)],
 							ServiceRef.Localizer[nameof(AppResources.ThingAccessNoLongerWaiting)]);
 						await ServiceRef.NavigationService.GoBackAsync();
+					}
+					else if (Error is TimeoutException ||
+						(Error is StanzaExceptionException Late && ThingAccessRules.IsUnconfirmed(Late.ErrorStanzaName)))
+					{
+						ThingAccessNotifications.RememberUnconfirmed(Request, Answer);
+						this.ApplyUnconfirmed(Answer);
 					}
 					else
 						await ServiceRef.UiService.DisplayException(Error);
@@ -949,11 +1009,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 					return;
 				}
 
-				await this.MarkAnsweredAsync(Request, Scope, Token);
+				ThingAccessNotifications.ForgetUnconfirmed(Request);
+				await this.MarkAnsweredAsync(Request, Answer.Scope, Answer.Token);
 
 				try
 				{
-					await ThingAccessDecision.AddAsync(Request, this.RemoteName, Scope, Allow, NamesToSend?.Length ?? 0, Token, Choice?.TokenName);
+					await ThingAccessDecision.AddAsync(Request, this.RemoteName, Answer.Scope, Answer.Allow, Answer.Names?.Length ?? 0, Answer.Token);
 				}
 				catch (Exception Ex)
 				{
@@ -977,18 +1038,24 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// Sends the answer to the server that asked, and waits for it to confirm. A no to read or control a node behind
 		/// another thing is written here, with the node, since the library leaves the node out of a no and the server would
 		/// refuse it. An answer for anyone, or for a token, is sent only where <see cref="ThingAccessRules.AllowsScope"/>
-		/// allows it.
+		/// allows it, and an answer that allows only where <see cref="ThingAccessRules.CanAllowFor"/> does, so a token can
+		/// only be told no. A token is sent exactly as it came.
 		/// </summary>
 		/// <param name="Request">The request.</param>
-		/// <param name="Allow">If the user allows.</param>
-		/// <param name="Scope">Who the answer applies to.</param>
-		/// <param name="Token">The token, for a token scope.</param>
-		/// <param name="NamesToSend">The values or settings allowed, or null for all.</param>
+		/// <param name="Answer">The answer.</param>
 		/// <returns>Null if the server confirmed, else why not.</returns>
-		private async Task<Exception?> SendAsync(ThingAccessRequest Request, bool Allow, ThingAccessScope Scope, string? Token, string[]? NamesToSend)
+		private static async Task<Exception?> SendAsync(ThingAccessRequest Request, ThingAccessAnswer Answer)
 		{
-			if (!ThingAccessRules.AllowsScope(Request.Kind, Scope) || (ThingAccessRules.IsTokenScope(Scope) && string.IsNullOrEmpty(Token)))
+			bool Allow = Answer.Allow;
+			ThingAccessScope Scope = Answer.Scope;
+			string? Token = Answer.Token;
+			string[]? NamesToSend = Answer.Names;
+
+			if (!ThingAccessRules.AllowsScope(Request.Kind, Scope) || (Allow && !ThingAccessRules.CanAllowFor(Request.Kind, Scope)) ||
+				(ThingAccessRules.IsTokenScope(Scope) && !ThingAccessRules.IsUsableToken(Token)))
+			{
 				return new NotSupportedException(ServiceRef.Localizer[nameof(AppResources.UnableToRespond)]);
+			}
 
 			string Service = ServiceOf(Request);
 			string TokenValue = Token ?? string.Empty;
@@ -1011,7 +1078,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			switch (Request.Kind)
 			{
 				case ThingAccessKind.Read:
-					FieldType FieldTypes = (FieldType)(int)this.ChosenTypes;
+					FieldType FieldTypes = (FieldType)(int)Answer.Types;
 
 					switch (Scope)
 					{
@@ -1434,14 +1501,14 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// Writes the line the PIN sheet shows when the user allows: whom it lets do what with which thing.
 		/// </summary>
 		/// <param name="Request">The request.</param>
+		/// <param name="Answer">The answer.</param>
 		/// <returns>The line.</returns>
-		private string DescribeAllow(ThingAccessRequest Request)
+		private string DescribeAllow(ThingAccessRequest Request, ThingAccessAnswer Answer)
 		{
-			ThingScopeChoice? Choice = this.ChosenChoice;
-			ThingAccessScope Scope = Choice?.Scope ?? ThingAccessScope.Caller;
+			ThingAccessScope Scope = Answer.Scope;
 			string? SubjectKey = ThingAccessTexts.SubjectKey(Scope);
 			string Argument = ThingAccessRules.IsTokenScope(Scope)
-				? Choice?.TokenName ?? ThingAccessTexts.ShortTokenName(Choice?.Token ?? string.Empty)
+				? ThingAccessTexts.ShortTokenName(Answer.Token ?? string.Empty)
 				: ThingAccessRequest.DomainOf(Request.RemoteJid);
 			string Subject = SubjectKey is null ? this.RemoteName : ServiceRef.Localizer[SubjectKey, Argument];
 

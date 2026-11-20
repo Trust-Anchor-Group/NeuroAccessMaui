@@ -8742,22 +8742,22 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Avmarkera alla</value>
   </data>
   <data name="ThingAccessScopeUser" xml:space="preserve">
-    <value>Användaren {0}, från vilken adress som helst</value>
+    <value>Alla som visar användartoken {0}, inte verifierad</value>
   </data>
   <data name="ThingAccessScopeService" xml:space="preserve">
-    <value>Tjänsten {0}, från vilken adress som helst</value>
+    <value>Alla som visar tjänstetoken {0}, inte verifierad</value>
   </data>
   <data name="ThingAccessScopeDevice" xml:space="preserve">
-    <value>Enheten {0}, från vilken adress som helst</value>
+    <value>Alla som visar enhetstoken {0}, inte verifierad</value>
   </data>
   <data name="ThingAccessSubjectUser" xml:space="preserve">
-    <value>användaren {0}, från vilken adress som helst</value>
+    <value>alla som visar användartoken {0}, inte verifierad</value>
   </data>
   <data name="ThingAccessSubjectService" xml:space="preserve">
-    <value>tjänsten {0}, från vilken adress som helst</value>
+    <value>alla som visar tjänstetoken {0}, inte verifierad</value>
   </data>
   <data name="ThingAccessSubjectDevice" xml:space="preserve">
-    <value>enheten {0}, från vilken adress som helst</value>
+    <value>alla som visar enhetstoken {0}, inte verifierad</value>
   </data>
   <data name="ThingReleaseNotConfirmed" xml:space="preserve">
     <value>Servern har inte bekräftat att {0} har släppts. Det kan fortfarande ske när saken svarar, så öppna den igen senare och kontrollera.</value>
@@ -9091,5 +9091,14 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="IdSharedAttachedFiles" xml:space="preserve">
     <value>Bifogade filer</value>
+  </data>
+  <data name="ThingAccessMoreTokens" xml:space="preserve">
+    <value>{0} tokens till visas inte.</value>
+  </data>
+  <data name="ThingAccessTokenDenyOnly" xml:space="preserve">
+    <value>Vem som helst kan visa en token, eftersom servern inte kontrollerar den. För en token kan du bara säga nej.</value>
+  </data>
+  <data name="ThingAccessUnconfirmed" xml:space="preserve">
+    <value>Servern bekräftade inte ditt svar i tid. Det kan ändå ha kommit fram, så bara samma svar kan skickas igen.</value>
   </data>
 </root>

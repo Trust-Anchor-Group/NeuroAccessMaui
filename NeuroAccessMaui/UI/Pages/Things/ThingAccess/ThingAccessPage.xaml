@@ -115,6 +115,14 @@
 								Text="{l:Localize ThingAccessLost}"
 								Tint="Orange" />
 
+				<!-- An answer the server did not confirm in time: only the same answer can be sent again -->
+				<kit:InfoBanner IsVisible="{Binding IsAwaitingConfirmation}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessUnconfirmed}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize ThingAccessUnconfirmed}"
+								Tint="Orange" />
+
 				<!-- What allowing a request to connect lets them do -->
 				<Label Margin="4,0"
 					   IsVisible="{Binding IsConnect}"
@@ -246,6 +254,18 @@
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
+					<!-- More tokens than the page lists -->
+					<Label Margin="4,0"
+						   IsVisible="{Binding ShowsMoreTokens}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessMoretokens}"
+						   Text="{Binding MoreTokensText}" />
+					<!-- A token can only be told no, since the server does not check who shows it -->
+					<Label Margin="4,0"
+						   IsVisible="{Binding ShowsTokenDenyOnly}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessTokendenyonly}"
+						   Text="{l:Localize ThingAccessTokenDenyOnly}" />
 					<Label Margin="4,0"
 						   Style="{StaticResource KitQuietLabel}"
 						   Text="{l:Localize ThingAccessUndoHint}" />

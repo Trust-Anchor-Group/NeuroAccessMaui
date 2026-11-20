@@ -310,4 +310,85 @@ public sealed class ThingAccessRulesTests
 		Assert.IsFalse(ThingAccessRules.MayDeletePushCopy(Stored, Stored.AddMinutes(9), Grace));
 		Assert.IsTrue(ThingAccessRules.MayDeletePushCopy(Stored, Stored.AddMinutes(10), Grace));
 	}
+
+	/// <summary>Never lets the user allow for a token or, for reading and controlling, for anyone, while their switches are off; saying no to a token stays possible.</summary>
+	[TestMethod]
+	public void Test_15_CanAllowFor_NotTokensNorAnyone()
+	{
+		foreach (ThingAccessKind Kind in new[] { ThingAccessKind.Read, ThingAccessKind.Control })
+		{
+			foreach (ThingAccessScope Scope in new[] { ThingAccessScope.User, ThingAccessScope.Service, ThingAccessScope.Device })
+			{
+				Assert.IsFalse(ThingAccessRules.CanAllowFor(Kind, Scope), $"{Kind} {Scope}");
+				Assert.IsTrue(ThingAccessRules.AllowsScope(Kind, Scope), $"{Kind} {Scope}: a no stays possible.");
+			}
+
+			Assert.IsFalse(ThingAccessRules.CanAllowFor(Kind, ThingAccessScope.Anyone), Kind.ToString());
+			Assert.IsTrue(ThingAccessRules.CanAllowFor(Kind, ThingAccessScope.Caller), Kind.ToString());
+			Assert.IsTrue(ThingAccessRules.CanAllowFor(Kind, ThingAccessScope.Domain), Kind.ToString());
+		}
+
+		Assert.IsTrue(ThingAccessRules.CanAllowFor(ThingAccessKind.Connect, ThingAccessScope.Anyone));
+		Assert.IsFalse(ThingAccessRules.CanAllowFor(ThingAccessKind.Connect, ThingAccessScope.User));
+	}
+
+	/// <summary>Lists tokens exactly as they came, never trimmed, leaves out those with white space in them, and lists at most a few of each kind, counting the rest.</summary>
+	[TestMethod]
+	public void Test_16_TokenScopesFor_CappedAndUntrimmed()
+	{
+		ThingAccessRequest Read = new(ThingAccessKind.Read, "hub@example.org", "anna@example.com", "k1")
+		{
+			UserTokens = ["a:1", "a:2", "a:3", "a:4", "a:5", "a:1", "bad token", "tab\u0009token", " lead"],
+			DeviceTokens = ["d:1"]
+		};
+
+		IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Listed = ThingAccessRules.TokenScopesFor(Read, 3, out int Unlisted);
+
+		CollectionAssert.AreEqual(new[] { "a:1", "a:2", "a:3", "d:1" }, Listed.Select(Choice => Choice.Value).ToArray());
+		Assert.AreEqual(2, Unlisted, "a:4 and a:5; the repeat and the tokens with white space are not counted.");
+		Assert.IsTrue(ThingAccessRules.IsUsableToken("provisioning.example.org:QUJD"));
+		Assert.IsFalse(ThingAccessRules.IsUsableToken(" QUJD"));
+		Assert.IsFalse(ThingAccessRules.IsUsableToken("QU JD"));
+		Assert.IsFalse(ThingAccessRules.IsUsableToken(string.Empty));
+		Assert.IsFalse(ThingAccessRules.IsUsableToken(null));
+	}
+
+	/// <summary>Shows, for reading and controlling, the oldest answer that covers the request, since the server applies the first rule that matches.</summary>
+	[TestMethod]
+	public void Test_17_IndexOfApplying_ReadOldestFirst()
+	{
+		ThingAccessScope[] Scopes = [ThingAccessScope.Caller, ThingAccessScope.Domain, ThingAccessScope.Caller];
+		bool[] Covers = [true, true, false];
+
+		Assert.AreEqual(1, ThingAccessRules.IndexOfApplying(ThingAccessKind.Read, Scopes, Covers), "The domain answer came first.");
+		Assert.AreEqual(1, ThingAccessRules.IndexOfApplying(ThingAccessKind.Control, Scopes, Covers));
+		Assert.AreEqual(-1, ThingAccessRules.IndexOfApplying(ThingAccessKind.Read, Scopes, [false, false, false]));
+	}
+
+	/// <summary>Shows, for connecting, the newest answer for the one who asks, else for their domain, else for anyone, as the server looks them up.</summary>
+	[TestMethod]
+	public void Test_18_IndexOfApplying_ConnectCallerThenDomain()
+	{
+		ThingAccessScope[] Scopes = [ThingAccessScope.Anyone, ThingAccessScope.Domain, ThingAccessScope.Caller, ThingAccessScope.Caller];
+
+		Assert.AreEqual(2, ThingAccessRules.IndexOfApplying(ThingAccessKind.Connect, Scopes, [true, true, true, true]),
+			"The newest answer for the one who asks wins over newer ones for the domain or anyone.");
+		Assert.AreEqual(1, ThingAccessRules.IndexOfApplying(ThingAccessKind.Connect, Scopes, [true, true, false, false]));
+		Assert.AreEqual(0, ThingAccessRules.IndexOfApplying(ThingAccessKind.Connect, Scopes, [true, false, false, false]));
+	}
+
+	/// <summary>After an answer the server did not confirm, lets only the same answer be sent again; a missing answer or recipient-unavailable is not confirmed.</summary>
+	[TestMethod]
+	public void Test_19_Unconfirmed_OnlyTheSameAnswer()
+	{
+		Assert.IsTrue(ThingAccessRules.CanSendAfterUnconfirmed(null, true));
+		Assert.IsTrue(ThingAccessRules.CanSendAfterUnconfirmed(null, false));
+		Assert.IsTrue(ThingAccessRules.CanSendAfterUnconfirmed(true, true));
+		Assert.IsFalse(ThingAccessRules.CanSendAfterUnconfirmed(true, false));
+		Assert.IsFalse(ThingAccessRules.CanSendAfterUnconfirmed(false, true));
+
+		Assert.IsTrue(ThingAccessRules.IsUnconfirmed(null));
+		Assert.IsTrue(ThingAccessRules.IsUnconfirmed("recipient-unavailable"));
+		Assert.IsFalse(ThingAccessRules.IsUnconfirmed("bad-request"));
+	}
 }
