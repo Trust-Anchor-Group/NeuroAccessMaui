@@ -153,7 +153,7 @@
 					<kit:SectionHeader Title="{l:Localize SettingsYourId}" />
 					<VerticalStackLayout>
 						<kit:ListRow IsVisible="{Binding HasIdentity}"
-									 Command="{Binding ShowIdCommand}"
+									 Command="{Binding ShowPersonalDetailsCommand}"
 									 Accessory="Chevron"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsPersonaldetails}"
 									 CardPosition="First"
@@ -270,16 +270,18 @@
 					</VerticalStackLayout>
 				</VerticalStackLayout>
 
-				<!-- Your ID on this phone: move it, report it as misused, or start over. Hidden while the app has no ID. -->
+				<!-- Your ID on this phone: move it, report it as misused, or start over, as Your ID decides them. Report shows only
+					 while the ID can still be misused. Hidden while none of them shows, such as while the app has no ID. -->
 				<VerticalStackLayout Spacing="8"
-									 IsVisible="{Binding HasIdentity}"
+									 IsVisible="{Binding IdActions.HasPhoneActions}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlMainSettingsIdonphone}">
 					<kit:SectionHeader Title="{l:Localize SettingsIdOnPhone}" />
 					<VerticalStackLayout>
-						<kit:ListRow Command="{Binding TransferCommand}"
+						<kit:ListRow IsVisible="{Binding IdActions.ShowsMove}"
+									 Command="{Binding TransferCommand}"
 									 Style="{StaticResource NeedsConnectionRow}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsTransferidentity}"
-									 CardPosition="First"
+									 CardPosition="{Binding MoveCardPosition}"
 									 DividerInset="68"
 									 Subtitle="{l:Localize SettingsMovePhoneHint}"
 									 Title="{l:Localize SettingsMovePhone}">
@@ -290,24 +292,27 @@
 											Tint="Blue" />
 							</kit:ListRow.Leading>
 						</kit:ListRow>
-						<kit:ListRow Command="{Binding CompromiseCommand}"
+						<kit:ListRow IsVisible="{Binding IdActions.ShowsReportMisused}"
+									 Command="{Binding CompromiseCommand}"
 									 Style="{StaticResource NeedsConnectionRow}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsReportmisused}"
-									 CardPosition="Middle"
+									 CardPosition="{Binding ReportCardPosition}"
 									 DividerInset="68"
-									 Subtitle="{l:Localize SettingsReportMisusedHint}"
-									 Title="{l:Localize SettingsReportMisused}">
+									 IsDanger="True"
+									 Subtitle="{l:Localize IdReportItAsMisusedHint}"
+									 Title="{l:Localize IdReportItAsMisused}">
 							<kit:ListRow.Leading>
 								<kit:Avatar Icon="{x:Static kit:KitIcons.Warning}"
 											IsTile="True"
 											Size="Small"
-											Tint="Orange" />
+											Tint="Red" />
 							</kit:ListRow.Leading>
 						</kit:ListRow>
-						<kit:ListRow Command="{Binding RevokeCommand}"
+						<kit:ListRow IsVisible="{Binding IdActions.ShowsStartOver}"
+									 Command="{Binding RevokeCommand}"
 									 Style="{StaticResource NeedsConnectionRow}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsRevokeidentity}"
-									 CardPosition="Last"
+									 CardPosition="{Binding StartOverCardPosition}"
 									 DividerInset="68"
 									 Subtitle="{l:Localize SettingsStartOverHint}"
 									 Title="{l:Localize SettingsStartOver}">

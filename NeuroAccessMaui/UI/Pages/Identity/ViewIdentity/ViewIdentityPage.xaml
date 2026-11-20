@@ -1,653 +1,472 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<base:BaseContentPage
-    x:Class="NeuroAccessMaui.UI.Pages.Identity.ViewIdentity.ViewIdentityPage"
-    AutomationId="{x:Static automation:AutomationIds.ScreenIdentityCard}"
-    xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-    xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-    xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-    xmlns:helpers="clr-namespace:NeuroAccessMaui.Helpers"
-    xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-    xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-    xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.ObjectModel"
-    xmlns:photos="clr-namespace:NeuroAccessMaui.Services.UI.Photos"
-    xmlns:res="clr-namespace:NeuroAccessMaui.Resources.Languages;assembly=NeuroAccessMaui"
-    xmlns:root="clr-namespace:NeuroAccessMaui"
-    xmlns:skiaLottie="clr-namespace:SkiaSharp.Extended.UI.Controls;assembly=SkiaSharp.Extended.UI"
-    xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-    xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.ViewIdentity"
-	xmlns:ext="clr-namespace:NeuroAccessMaui.MarkupExtensions"
-	x:Name="ThisPage"
-    x:DataType="viewmodel:ViewIdentityViewModel"
-	ui:SafeArea.Mode="Top">
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Identity.ViewIdentity.ViewIdentityPage"
+					  x:DataType="viewmodel:ViewIdentityViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.ViewIdentity"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:photos="clr-namespace:NeuroAccessMaui.Services.UI.Photos"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenIdentityCard}">
 
-    <VisualElement.Resources>
-        <Style
-            x:Key="CardBorder"
-            BasedOn="{StaticResource BorderSet}"
-            TargetType="Border">
-            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
-        </Style>
-        <Style
-            x:Key="FieldGroupBorder"
-            BasedOn="{StaticResource BorderSubSet}"
-            TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource SurfaceElevation2WL}" />
-            <Setter Property="StrokeShape" Value="RoundRectangle 8" />
-            <Setter Property="Margin" Value="16,0,16,16" />
-            <Setter Property="Padding" Value="16" />
-        </Style>
-        <Style
-            x:Key="QrBorder"
-            BasedOn="{StaticResource BorderSet}"
-            TargetType="Border">
-            <Setter Property="Shadow" Value="{x:Null}" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
-            <Setter Property="WidthRequest" Value="175" />
-            <Setter Property="HeightRequest" Value="175" />
-            <Setter Property="TranslationY" Value="-85" />
-        </Style>
+	<VisualElement.Resources>
+		<!-- The ID's card: in the main colour while the ID can be used, else a plain card -->
+		<Style x:Key="IdCardBorder"
+			   BasedOn="{StaticResource KitCard}"
+			   TargetType="Border">
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="Border"
+							 Value="True">
+					<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+					<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
 
-        <Style
-            x:Key="FriendlyNameLabel"
-            ApplyToDerivedTypes="False"
-            TargetType="Label">
-            <Setter Property="FontFamily" Value="SpaceGroteskBold" />
-            <Setter Property="FontSize" Value="{StaticResource FontSize5xl}" />
-            <Setter Property="LineBreakMode" Value="WordWrap" />
-            <Setter Property="HorizontalTextAlignment" Value="Center" />
-            <Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
-        </Style>
-        <Style
-            x:Key="SubTextLabel"
-            ApplyToDerivedTypes="False"
-            BasedOn="{StaticResource FriendlyNameLabel}"
-            TargetType="Label">
-            <Setter Property="FontFamily" Value="SpaceGroteskMedium" />
-            <Setter Property="FontSize" Value="{StaticResource FontSizeXl}" />
-            <Setter Property="LineBreakMode" Value="WordWrap" />
-            <Setter Property="HorizontalTextAlignment" Value="Center" />
-            <Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
-        </Style>
-        <Style
-            x:Key="AgeLabel"
-            ApplyToDerivedTypes="False"
-            BasedOn="{StaticResource FriendlyNameLabel}"
-            TargetType="Label">
-            <Setter Property="FontFamily" Value="SpaceGroteskBold" />
-            <Setter Property="FontSize" Value="{StaticResource FontSize5xl}" />
-            <Setter Property="LineBreakMode" Value="WordWrap" />
-            <Setter Property="HorizontalTextAlignment" Value="Center" />
-        </Style>
+		<!-- The name on the card -->
+		<Style x:Key="IdCardName"
+			   TargetType="Label">
+			<Setter Property="FontFamily" Value="SpaceGroteskBold" />
+			<Setter Property="FontSize" Value="{StaticResource FontSize4xl}" />
+			<Setter Property="LineBreakMode" Value="WordWrap" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="Label"
+							 Value="True">
+					<Setter Property="TextColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
 
-        <Style x:Key="StatusPillBorder" TargetType="Border">
-            <Setter Property="BackgroundColor" Value="{DynamicResource TnPNeutralv300bgWL}" />
-            <Setter Property="VisualStateManager.VisualStateGroups">
-                <VisualStateGroupList>
-                    <VisualStateGroup Name="StatusStates">
+		<!-- The other lines on the card -->
+		<Style x:Key="IdCardLine"
+			   TargetType="Label">
+			<Setter Property="FontFamily" Value="HaasGroteskRegular" />
+			<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
+			<Setter Property="LineBreakMode" Value="WordWrap" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="Label"
+							 Value="True">
+					<Setter Property="TextColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
 
-                        <VisualState Name="Created">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="{DynamicResource TnPWarningbgWL}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState Name="Compromised">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="{DynamicResource TnPWarningbgWL}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState Name="Approved">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="{DynamicResource TnPSuccessbgWL}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState Name="Rejected">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="{DynamicResource TnPDangerbgWL}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                        <VisualState Name="Obsoleted">
-                            <VisualState.Setters>
-                                <Setter Property="BackgroundColor" Value="{DynamicResource TnPDangerbgWL}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateGroupList>
+		<!-- An action that needs a connection is dimmed while the app is offline or connecting. The notice at the top says why. -->
+		<Style x:Key="NeedsConnectionRow"
+			   TargetType="kit:ListRow">
+			<Style.Triggers>
+				<Trigger Property="IsEnabled" TargetType="kit:ListRow" Value="False">
+					<Setter Property="Opacity" Value="0.45" />
+				</Trigger>
+			</Style.Triggers>
+		</Style>
 
-            </Setter>
-        </Style>
-        <Style x:Key="StatusPillLabel" TargetType="Label">
-            <Setter Property="FontSize" Value="{StaticResource FontSize2xs}" />
-            <Setter Property="FontFamily" Value="SpaceGroteskBold" />
-            <Setter Property="TextColor" Value="{DynamicResource TnPNeutralv300ContentWL}" />
-            <Setter Property="Text" Value="{l:Localize NotAvailable}" />
-            <Style.Triggers>
-                <DataTrigger
-                    Binding="{Binding IdentityState}"
-                    TargetType="Label"
-                    Value="Created">
-                    <Setter Property="Text" Value="{l:Localize IdentityState_Created}" />
-                    <Setter Property="TextColor" Value="{DynamicResource TnPWarningContentWL}" />
-                </DataTrigger>
-                <DataTrigger
-                    Binding="{Binding IdentityState}"
-                    TargetType="Label"
-                    Value="Compromised"> 
-                    <Setter Property="Text" Value="{l:Localize IdentityState_Compromised}" />
-                    <Setter Property="TextColor" Value="{DynamicResource TnPWarningContentWL}" />
-                </DataTrigger>
-                <DataTrigger
-                    Binding="{Binding IdentityState}"
-                    TargetType="Label"
-                    Value="Approved">
-                    <Setter Property="Text" Value="{l:Localize IdentityState_Approved}" />
-                    <Setter Property="TextColor" Value="{DynamicResource TnPSuccessContentWL}" />
-                </DataTrigger>
-                <DataTrigger
-                    Binding="{Binding IdentityState}"
-                    TargetType="Label"
-                    Value="Rejected">
-                    <Setter Property="Text" Value="{l:Localize IdentityState_Rejected}" />
-                    <Setter Property="TextColor" Value="{DynamicResource TnPDangerContentWL}" />
-                </DataTrigger>
-                <DataTrigger
-                    Binding="{Binding IdentityState}"
-                    TargetType="Label"
-                    Value="Obsoleted">
-                    <Setter Property="Text" Value="{l:Localize IdentityState_Obsoleted}" />
-                    <Setter Property="TextColor" Value="{DynamicResource TnPDangerContentWL}" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
+		<!-- One detail of the ID. Tapping it copies its value. Its automation ids are keyed by the detail's schema key, never
+			 by its value. -->
+		<DataTemplate x:Key="FieldTemplate"
+					  x:DataType="viewmodel:IdentityFieldItem">
+			<kit:DetailRow AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelIdentityCardFieldname}}}"
+						   SemanticProperties.Hint="{l:Localize IdTapToCopy}"
+						   ShowsDivider="{Binding ShowsDivider}"
+						   Title="{Binding Label}"
+						   Value="{Binding Value}"
+						   ValueAutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelIdentityCardFieldvalue}}}">
+				<kit:DetailRow.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding CopyFieldCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewIdentityViewModel}}, x:DataType=viewmodel:ViewIdentityViewModel}"
+										  CommandParameter="{Binding .}" />
+				</kit:DetailRow.GestureRecognizers>
+			</kit:DetailRow>
+		</DataTemplate>
+	</VisualElement.Resources>
 
-        <!--  Field Styles  -->
-        <Style x:Key="FieldKeyLabel" TargetType="Label">
-            <Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
-            <Setter Property="FontFamily" Value="SpaceGroteskRegular" />
-            <Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
-        </Style>
-        <Style x:Key="FieldValueLabel" TargetType="Label">
-            <Setter Property="FontSize" Value="{StaticResource FontSizeLg}" />
-            <Setter Property="FontFamily" Value="SpaceGroteskRegular" />
-            <Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
-        </Style>
-        <Style x:Key="FieldTitleLabel" TargetType="Label">
-            <Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
-            <Setter Property="FontFamily" Value="SpaceGroteskBold" />
-            <Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
-        </Style>
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-        <DataTemplate x:Key="DefaultFieldTemplate" x:DataType="objectModel:ObservableFieldItem">
-            <VerticalStackLayout>
-                <Label Style="{DynamicResource FieldKeyLabel}" Text="{Binding Label}" />
-                <Label Style="{DynamicResource FieldValueLabel}" Text="{Binding Value}" />
-            </VerticalStackLayout>
-        </DataTemplate>
+		<!-- "Your ID", "Your other ID", or whose ID it is -->
+		<kit:PageHeader Grid.Row="0"
+						AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardTitle}"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{Binding Heading}" />
 
-        <DataTemplate x:Key="ClickableFieldTemplate" x:DataType="objectModel:ObservableFieldItem">
-            <Grid ColumnDefinitions="*, auto" RowDefinitions="auto, auto">
-                <Grid.GestureRecognizers>
-					<TapGestureRecognizer Command="{Binding FieldTappedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewIdentityViewModel}}, x:DataType=viewmodel:ViewIdentityViewModel}" CommandParameter="{Binding Value}" />
-                </Grid.GestureRecognizers>
+		<ScrollView Grid.Row="1"
+					AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardScroll}">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-                <Label
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelIdentityCardFieldname}}}"
-                    Style="{DynamicResource FieldKeyLabel}"
-                    Text="{Binding Label}" />
-                <controls:SvgView
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    Aspect="AspectFit"
-                    HeightRequest="16"
-                    Source="content_copy.svg"
-                    TintColor="{DynamicResource ContentSecondaryWL}"
-                    WidthRequest="16" />
-                <Label
-                    Grid.Row="1"
-                    Grid.ColumnSpan="2"
-                    AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelIdentityCardFieldvalue}}}"
-                    Style="{DynamicResource FieldValueLabel}"
-                    Text="{Binding Value}"
-                    TextColor="{DynamicResource ContentLinkWL}" />
-            </Grid>
-        </DataTemplate>
+				<!-- While the app is offline: moving the ID and reporting it need a connection -->
+				<kit:InfoBanner IsVisible="{Binding ShowsOffline}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardOffline}"
+								Icon="{x:Static kit:KitIcons.Offline}"
+								Text="{l:Localize IdNeedsConnection}" />
 
-        <DataTemplate x:Key="CountryFieldTemplate" x:DataType="objectModel:ObservableFieldItem">
-            <VerticalStackLayout>
-                <Label Style="{DynamicResource FieldKeyLabel}" Text="{Binding Label}" />
-                <Label Style="{DynamicResource FieldValueLabel}" Text="{Binding Value, Converter={converters:CountryCodeToFlagAndName}}" />
-            </VerticalStackLayout>
-        </DataTemplate>
+				<!-- While the app is still connecting: the same actions wait for it -->
+				<kit:InfoBanner IsVisible="{Binding ShowsConnecting}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardConnecting}"
+								ShowsProgress="True"
+								Text="{l:Localize IdWaitsForConnection}" />
 
-        <DataTemplate x:Key="GenderFieldTemplate" x:DataType="objectModel:ObservableFieldItem">
-            <VerticalStackLayout>
-                <Label Style="{DynamicResource FieldKeyLabel}" Text="{Binding Label}" />
-                <Label Style="{DynamicResource FieldValueLabel}" Text="{Binding Value, Converter={converters:GenderCodeToSymbolAndLabel}}" />
-            </VerticalStackLayout>
-        </DataTemplate>
+				<!-- While the ID is read the first time. Everything below stays hidden until then. -->
+				<ActivityIndicator HorizontalOptions="Center"
+								   Margin="0,16"
+								   IsVisible="{Binding IsLoading}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardLoading}"
+								   Color="{DynamicResource ContentAccessWL}"
+								   IsRunning="{Binding IsLoading}"
+								   SemanticProperties.Description="{l:Localize HomeLoading}" />
 
-        <viewmodel:ObservableFieldItemDictionarySelector x:Key="FieldSelector" DefaultTemplate="{StaticResource DefaultFieldTemplate}">
-            <viewmodel:ObservableFieldItemDictionarySelector.Templates>
-                <viewmodel:TemplateMapping Key="{x:Static root:Constants+CustomXmppProperties.Neuro_Id}" Template="{StaticResource ClickableFieldTemplate}" />
-                <viewmodel:TemplateMapping Key="{x:Static root:Constants+XmppProperties.Jid}" Template="{StaticResource ClickableFieldTemplate}" />
-                <viewmodel:TemplateMapping Key="{x:Static root:Constants+XmppProperties.DeviceId}" Template="{StaticResource ClickableFieldTemplate}" />
-                <viewmodel:TemplateMapping Key="{x:Static root:Constants+XmppProperties.Country}" Template="{StaticResource CountryFieldTemplate}" />
-                <viewmodel:TemplateMapping Key="{x:Static root:Constants+XmppProperties.Nationality}" Template="{StaticResource CountryFieldTemplate}" />
-                <viewmodel:TemplateMapping Key="{x:Static root:Constants+XmppProperties.Gender}" Template="{StaticResource GenderFieldTemplate}" />
-            </viewmodel:ObservableFieldItemDictionarySelector.Templates>
+				<!-- When the app has no ID for the user: the page says so once, and offers to apply for one -->
+				<kit:EmptyState IsVisible="{Binding HasNoId}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardApply}"
+								ActionCommand="{Binding RenewCommand}"
+								ActionText="{l:Localize IdApplications}"
+								AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardEmpty}"
+								Body="{l:Localize IdNoIdBody}"
+								Icon="{x:Static kit:KitIcons.IdCard}"
+								Title="{l:Localize IdNoIdTitle}" />
 
-        </viewmodel:ObservableFieldItemDictionarySelector>
+				<!-- The ID's card: what the ID is called and its state on one row, the picture, the name, and when the person was
+					 born and the ID is valid until. Its automation id is keyed by the state. -->
+				<Border IsVisible="{Binding HasCard}"
+						Style="{StaticResource IdCardBorder}"
+						AutomationId="{Binding StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlIdentityCardSummary}}}">
+					<Grid>
+						<!-- A large shield behind the card's text, only while the ID can be used. The negative margins keep it from
+							 making the card taller or wider. -->
+						<Path HorizontalOptions="End"
+							  VerticalOptions="Start"
+							  Margin="0,-28,-40,-100"
+							  IsVisible="{Binding UsesAccentCard}"
+							  Style="{StaticResource KitLineIcon}"
+							  AutomationProperties.IsInAccessibleTree="False"
+							  Data="{x:Static kit:KitIcons.Verified}"
+							  InputTransparent="True"
+							  Opacity="0.12"
+							  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+							  StrokeThickness="{StaticResource ThinStrokeThickness}"
+							  kit:LineIcon.Size="176" />
 
-        <Style
-            x:Key="IconBorder"
-            ApplyToDerivedTypes="False"
-            BasedOn="{StaticResource BorderSet}"
-            TargetType="Border">
-            <Setter Property="BackgroundColor" Value="{DynamicResource ButtonNeutralNavButtonsbgActiveWL}" />
-            <Setter Property="Padding" Value="{DynamicResource MediumMargins}" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="WidthRequest" Value="40" />
-            <Setter Property="HeightRequest" Value="40" />
-            <Setter Property="HorizontalOptions" Value="Start" />
-            <Setter Property="StrokeShape">
-                <RoundRectangle CornerRadius="8" />
-            </Setter>
+						<VerticalStackLayout Spacing="16">
+							<!-- What the ID is called, and its state. The chip moves under the name of the ID when both don't fit. -->
+							<FlexLayout AlignItems="Center"
+										JustifyContent="SpaceBetween"
+										Wrap="Wrap">
+								<Label Margin="0,0,8,0"
+									   IsVisible="{Binding HasKind}"
+									   Style="{StaticResource IdCardLine}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardKind}"
+									   FontFamily="HaasGroteskMedium"
+									   Text="{Binding KindText}" />
+								<kit:StatusChip AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardState}"
+												Icon="{Binding Card.ChipIcon}"
+												Text="{Binding Card.ChipText}"
+												Tint="{Binding Card.ChipTint}" />
+							</FlexLayout>
 
-        </Style>
-    </VisualElement.Resources>
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="16">
+								<kit:Avatar Grid.Column="0"
+											VerticalOptions="Start"
+											ColorKey="{Binding ColorKey}"
+											IsTile="True"
+											Name="{Binding PersonName}"
+											Photo="{Binding ProfilePhoto}"
+											Size="Portrait"
+											Tint="{Binding Card.AvatarTint}" />
+								<VerticalStackLayout Grid.Column="1"
+													 VerticalOptions="Center"
+													 Spacing="4">
+									<Label IsVisible="{Binding HasDisplayName}"
+										   Style="{StaticResource IdCardName}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardName}"
+										   SemanticProperties.HeadingLevel="Level2"
+										   Text="{Binding DisplayName}" />
+									<Label IsVisible="{Binding HasBornText}"
+										   Style="{StaticResource IdCardLine}"
+										   Text="{Binding BornText}" />
+									<Label IsVisible="{Binding Card.HasValidUntil}"
+										   Style="{StaticResource IdCardLine}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardValiduntil}"
+										   Text="{Binding Card.ValidUntilText}" />
+								</VerticalStackLayout>
+							</Grid>
 
-    <Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
-        <Grid.RowDefinitions>
-            <!--  top bar  -->
-            <RowDefinition Height="auto" />
-            <!--  ID CARD  -->
-            <RowDefinition Height="*" />
-            <RowDefinition Height="90" />
-            <!--  Padding between Card and bottom  -->
-			<RowDefinition Height="50" />
-			<RowDefinition Height="{Binding SuperSafeAreaBottom}" />
-			<!--  Bottom sheet  -->
-            <RowDefinition Height="50" />
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <controls:Background Grid.Row="1" Grid.RowSpan="5" />
+							<!-- What the state of the user's own ID means, and what happens next -->
+							<Label IsVisible="{Binding HasBody}"
+								   Style="{StaticResource IdCardLine}"
+								   FontSize="{StaticResource FontSizeMd}"
+								   Text="{Binding Body}" />
+						</VerticalStackLayout>
+					</Grid>
+				</Border>
 
-        <skiaLottie:SKLottieView
-            x:Name="RainbowView"
-            Grid.Row="0"
-            Grid.RowSpan="5"
-            AbsoluteLayout.LayoutBounds="0,0,1,1"
-            AbsoluteLayout.LayoutFlags="All"
-            HorizontalOptions="Center"
-            IsVisible="{Binding IsApproved}"
-            RepeatCount="-1"
-            Rotation="90"
-            Source="background.json" />
-
-		<!--  TOP BAR  -->
-        <Grid
-            Grid.Row="0"
-            Margin="16,8,16,0"
-            ColumnDefinitions="auto,*,auto"
-            RowDefinitions="auto">
-            <controls:SvgButton
-                Grid.Row="0"
-                Grid.Column="0"
-                Command="{Binding GoBackCommand}"
-                AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardBack}"
-                Style="{DynamicResource IconButton}"
-                SvgSource="close.svg" />
-
-            <controls:UriImage
-                Grid.Row="0"
-                Grid.Column="1"
-                Aspect="AspectFit"
-                ErrorPlaceholder="neuro_b"
-                HorizontalOptions="Center"
-                Source="{Binding BannerUri}"
-                WidthRequest="100"
-				HeightRequest="24" />
-
-            <controls:SvgButton
-                Grid.Row="0"
-                Grid.Column="2"
-                Command="{Binding ShareCommand}"
-                Style="{DynamicResource IconButton}"
-                SvgSource="share.svg" />
-        </Grid>
-
-        <!--  QR Code Shadow  -->
-        <Border
-            Grid.Row="2"
-            BackgroundColor="Transparent"
-            HeightRequest="150"
-            StrokeShape="RoundRectangle 16"
-            Style="{DynamicResource BorderSet}"
-            TranslationY="0"
-            WidthRequest="150" />
-
-        <!--  ID CARD  -->
-        <Grid Grid.Row="1" Grid.RowSpan="2">
-            <Border
-                Margin="16,8,16,8"
-                Padding="0"
-                Style="{DynamicResource CardBorder}">
-                <Grid>
-                    <!--  BG  -->
-                    <ContentView>
-                        <AbsoluteLayout>
-                            <controls:SvgView Scale="1.1" Source="id_background.svg" />
-                        </AbsoluteLayout>
-                    </ContentView>
-
-                    <!--  TIMER  -->
-                    <Border
-                        Margin="16"
-                        BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-                        HeightRequest="38"
-                        HorizontalOptions="End"
-                        IsVisible="{Binding HasTimer}"
-                        StrokeShape="RoundRectangle 8"
-                        VerticalOptions="End"
-                        WidthRequest="50">
-                        <Label
-                            Margin="8,4,8,4"
-                            FontFamily="SpaceGroteskBold"
-                            HorizontalOptions="Center"
-                            HorizontalTextAlignment="Center"
-                            Style="{DynamicResource SubTextLabel}"
-                            Text="{Binding TimerSeconds}"
-                            VerticalOptions="Start" />
-                    </Border>
-
-                    <Border
-                        Margin="16"
-                        helpers:VisualStateProperties.State="{Binding IdentityState}"
-                        HorizontalOptions="Start"
-                        StrokeShape="RoundRectangle 16"
-                        Style="{DynamicResource StatusPillBorder}"
-                        VerticalOptions="End">
-
-                        <Label
-                            Margin="4,2"
-                            HorizontalOptions="Center"
-                            Style="{DynamicResource StatusPillLabel}"
-                            AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardState}"
-                            VerticalOptions="Center" />
-                    </Border>
-                </Grid>
-            </Border>
-        </Grid>
-
-        <!--  CARD CONTENT  -->
-        <Grid
-            Grid.Row="1"
-            Margin="{DynamicResource MediumMargins}"
-            Padding="0,16,0,8"
-            RowDefinitions="auto, *"
-            WidthRequest="250">
-            <VerticalStackLayout
-                Grid.Row="0"
-                Margin="0"
-                Padding="0"
-                HorizontalOptions="Center"
-                Spacing="{DynamicResource SmallSpacing}">
-				<Grid HeightRequest="{Binding ProfileImageSideLength}" WidthRequest="{Binding ProfileImageSideLength}">
-                    <controls:ConditionView Condition="{Binding LoadPhotosTask.IsRunning}">
-                        <controls:ConditionView.True>
-                            <ActivityIndicator
-                                HeightRequest="50"
-                                HorizontalOptions="Center"
-                                IsRunning="True"
-                                VerticalOptions="Center"
-                                WidthRequest="50" />
-                        </controls:ConditionView.True>
-                        <controls:ConditionView.False>
-                            <Border Background="{DynamicResource SurfaceElevation2WL}" StrokeShape="RoundRectangle 16">
-                                <controls:ConditionView Condition="{Binding HasProfilePhoto}">
-                                    <controls:ConditionView.True>
-                                        <Image
-                                            Aspect="AspectFit"
-                                            Source="{Binding ProfilePhoto}"
-                                            HeightRequest="{Binding ProfileImageSideLength}"
-                                            WidthRequest="{Binding ProfileImageSideLength}" />
-                                    </controls:ConditionView.True>
-                                    <controls:ConditionView.False>
-                                        <controls:SvgView
-                                            Aspect="AspectFit"
-                                            HeightRequest="70"
-                                            Source="person.svg"
-                                            WidthRequest="70" />
-                                    </controls:ConditionView.False>
-                                </controls:ConditionView>
-
-                            </Border>
-                        </controls:ConditionView.False>
-                    </controls:ConditionView>
-                    <!-- Water mark
-					<Grid VerticalOptions="End"
-						  HorizontalOptions="Start"
-						  WidthRequest="50"
-						  HeightRequest="50"
-						  IsVisible="{Binding HasProfilePhoto}">
-						<Border Background="{DynamicResource SurfaceElevation1}"
-								StrokeShape="RoundRectangle 0 16 0 0">
-
+				<!-- Show my ID and Share, side by side and of equal width. Show my ID is the one main button. The texts wrap rather
+					 than being cut off with large text. -->
+				<Grid ColumnDefinitions="*,*"
+					  ColumnSpacing="8"
+					  IsVisible="{Binding Actions.ShowsShowId}">
+					<controls:TemplatedButton Grid.Column="0"
+											  MinimumHeightRequest="48"
+											  MinimumWidthRequest="48"
+											  Command="{Binding ShowMyIdCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardShowid}"
+											  SemanticProperties.Description="{l:Localize IdCardShowMyId}">
+						<Border InputTransparent="True"
+								Style="{DynamicResource FilledTextButtonBorder}">
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="8">
+								<Path Grid.Column="0"
+									  VerticalOptions="Center"
+									  Style="{StaticResource KitLineIcon}"
+									  AutomationProperties.IsInAccessibleTree="False"
+									  Data="{x:Static kit:KitIcons.QrCode}"
+									  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+									  kit:LineIcon.Size="18" />
+								<Label Grid.Column="1"
+									   VerticalOptions="Center"
+									   HorizontalTextAlignment="Center"
+									   Style="{DynamicResource FilledTextButtonLabel}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize IdCardShowMyId}" />
+							</Grid>
 						</Border>
-					</Grid>-->
-                    <Grid
-                        HeightRequest="50"
-                        HorizontalOptions="End"
-                        IsVisible="{Binding HasAge}"
-                        VerticalOptions="End"
-                        WidthRequest="50">
-                        <Border Background="{DynamicResource SurfaceElevation1WL}" StrokeShape="RoundRectangle 16 0 0 0">
-                            <Label
-                                HorizontalOptions="Center"
-                                Style="{DynamicResource AgeLabel}"
-                                Text="{Binding AgeText}"
-                                VerticalOptions="Center" />
-                        </Border>
-                    </Grid>
+					</controls:TemplatedButton>
+					<controls:TemplatedButton Grid.Column="1"
+											  MinimumHeightRequest="48"
+											  MinimumWidthRequest="48"
+											  Command="{Binding ShareCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardShare}"
+											  SemanticProperties.Description="{l:Localize Share}">
+						<Border InputTransparent="True"
+								Style="{DynamicResource SecondTextButtonBorder}">
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="8">
+								<Path Grid.Column="0"
+									  VerticalOptions="Center"
+									  Style="{StaticResource KitLineIcon}"
+									  AutomationProperties.IsInAccessibleTree="False"
+									  Data="{x:Static kit:KitIcons.Share}"
+									  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+									  kit:LineIcon.Size="18" />
+								<Label Grid.Column="1"
+									   VerticalOptions="Center"
+									   HorizontalTextAlignment="Center"
+									   Style="{DynamicResource SecondTextButtonLabel}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize Share}" />
+							</Grid>
+						</Border>
+					</controls:TemplatedButton>
+				</Grid>
 
-                </Grid>
+				<!-- For someone else's ID: message them, and add or remove them as a contact -->
+				<FlexLayout Margin="0,0,0,-8"
+							IsVisible="{Binding Actions.HasContactActions}"
+							AlignItems="Start"
+							Wrap="Wrap">
+					<controls:TextButton Margin="0,0,8,8"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding Actions.ShowsMessage}"
+										 Command="{Binding MessageCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardChat}"
+										 LabelData="{l:Localize Message}" />
+					<controls:TextButton Margin="0,0,8,8"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding Actions.ShowsAddContact}"
+										 Command="{Binding AddContactCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardAddcontact}"
+										 LabelData="{l:Localize AddContact}" />
+					<controls:TextButton Margin="0,0,8,8"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding Actions.ShowsRemoveContact}"
+										 Command="{Binding RemoveContactCommand}"
+										 Style="{DynamicResource OutlinedTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardRemovecontact}"
+										 LabelData="{l:Localize ContactRemove}" />
+				</FlexLayout>
 
-                <Label Style="{DynamicResource FriendlyNameLabel}" Text="{Binding FriendlyName}" AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardName}" />
-                <Label Style="{DynamicResource SubTextLabel}" Text="{Binding SubText}" />
+				<!-- The photos in the ID. Tapping one shows it large. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasPhotos}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardPhotos}">
+					<kit:SectionHeader Title="{l:Localize Photos}" />
+					<FlexLayout Margin="0,0,0,-8"
+								AlignItems="Start"
+								BindableLayout.ItemsSource="{Binding Photos}"
+								Wrap="Wrap">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="photos:Photo">
+								<controls:TemplatedButton Margin="0,0,8,8"
+														  MinimumHeightRequest="48"
+														  MinimumWidthRequest="48"
+														  Command="{Binding OpenPhotoCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewIdentityViewModel}}, x:DataType=viewmodel:ViewIdentityViewModel}"
+														  CommandParameter="{Binding Attachment}"
+														  AutomationId="{Binding Attachment.Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonIdentityCardPhoto}}}"
+														  SemanticProperties.Description="{l:Localize IdOpenPhoto}">
+									<Border HeightRequest="72"
+											WidthRequest="72"
+											InputTransparent="True"
+											StrokeThickness="0">
+										<Border.StrokeShape>
+											<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+										</Border.StrokeShape>
+										<Image Aspect="AspectFill"
+											   Rotation="{Binding Rotation}"
+											   Source="{Binding Source}" />
+									</Border>
+								</controls:TemplatedButton>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</FlexLayout>
+				</VerticalStackLayout>
 
-            </VerticalStackLayout>
-            <VerticalStackLayout
-                Grid.Row="1"
-                Margin="0,0,0,4"
-                VerticalOptions="End">
-                <Label
-                    FontSize="{StaticResource FontSizeSm}"
-                    Style="{DynamicResource SubTextLabel}"
-                    Text="{l:Localize Path=ExpiresFormat,
-                                      Arg={Binding ExpireDate}}" />
-            </VerticalStackLayout>
-        </Grid>
+				<!-- What the ID holds: personal details, an organization, and other details. A group the ID has nothing in is
+					 hidden; its automation id stays so a test can tell it is absent. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasPersonalFields}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardPersonal}">
+					<kit:SectionHeader Title="{l:Localize SettingsPersonalDetails}" />
+					<Border Padding="16,4"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource FieldTemplate}"
+											 BindableLayout.ItemsSource="{Binding PersonalFields}" />
+					</Border>
+				</VerticalStackLayout>
 
-        <!--  QR Code  -->
-        <Border
-            Grid.Row="2"
-            HeightRequest="150"
-            Style="{DynamicResource QrBorder}"
-            TranslationY="0"
-            WidthRequest="150">
-            <Image
-                HorizontalOptions="Center"
-                Source="{Binding QrCode}"
-                AutomationId="{x:Static automation:AutomationIds.ImageIdentityCardQr}"
-                TranslationX="0">
-                <Image.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding QrTappedCommand}" NumberOfTapsRequired="1" />
-                </Image.GestureRecognizers>
-            </Image>
-        </Border>
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasOrganizationFields}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardOrganization}">
+					<kit:SectionHeader Title="{l:Localize PetitionSharedOrganization}" />
+					<Border Padding="16,4"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource FieldTemplate}"
+											 BindableLayout.ItemsSource="{Binding OrganizationFields}" />
+					</Border>
+				</VerticalStackLayout>
 
-        <skiaLottie:SKConfettiView
-            x:Name="ConfettiView"
-            Grid.RowSpan="5"
-            HorizontalOptions="Fill"
-            InputTransparent="True"
-            IsAnimationEnabled="{Binding ShouldCelebrate}"
-            VerticalOptions="Fill" />
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasOtherFields}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardOther}">
+					<kit:SectionHeader Title="{l:Localize OtherInformation}" />
+					<Border Padding="16,4"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource FieldTemplate}"
+											 BindableLayout.ItemsSource="{Binding OtherFields}" />
+					</Border>
+				</VerticalStackLayout>
 
-        <Grid Grid.Row="1" Grid.RowSpan="5">
-            <controls:BottomSheetView
-                x:Name="BottomSheet"
-                MaxExpandedHeight="-1"
-                VerticalOptions="End">
-                <controls:BottomSheetView.HeaderContent>
-                    <VerticalStackLayout Padding="2" Background="{DynamicResource SurfaceElevation1WL}">
-                        <controls:SvgView
-                            Aspect="Fill"
-                            HeightRequest="24"
-                            Source="swipe_up.svg"
-                            TintColor="{DynamicResource ContentAccessWL}"
-                            WidthRequest="24" />
-                        <Label
-                            FontFamily="SpaceGroteskBold"
-                            FontSize="{StaticResource FontSizeLg}"
-                            HorizontalOptions="Center"
-                            HorizontalTextAlignment="Center"
-                            Text="{l:Localize SwipeForDetails}"
-                            AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardDetails}"
-							   TextColor="{DynamicResource ContentAccessWL}"
-							   Margin="{ext:SafeInsets Type=Bottom}" />
-                    </VerticalStackLayout>
-                </controls:BottomSheetView.HeaderContent>
-                <controls:BottomSheetView.MainContent>
-                    <ContentView>
-                        <ScrollView HorizontalOptions="Fill" VerticalOptions="Fill" AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardScroll}">
-                            <VerticalStackLayout Background="{DynamicResource SurfaceElevation1WL}">
-                                <controls:TextButton
-                                    Margin="16"
-                                    Command="{Binding AddContactCommand}"
-                                    AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardAddcontact}"
-                                    HorizontalOptions="Fill"
-                                    IsVisible="{Binding CanAddContact}"
-                                    LabelData="{l:Localize AddContact}"
-                                    Style="{DynamicResource FilledTextButton}" />
+				<!-- About this ID: who issued it and when it was approved, and the technical details on a sheet -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasCard}">
+					<kit:SectionHeader Title="{l:Localize IdAboutThisId}" />
+					<Border Padding="0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout>
+							<VerticalStackLayout Padding="16,4"
+												 IsVisible="{Binding HasAboutFields}"
+												 BindableLayout.ItemTemplate="{StaticResource FieldTemplate}"
+												 BindableLayout.ItemsSource="{Binding AboutFields}" />
+							<BoxView IsVisible="{Binding HasAboutFields}"
+									 Style="{StaticResource ListCardRowDivider}" />
+							<kit:ListRow Command="{Binding ShowTechnicalCommand}"
+										 Accessory="Chevron"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardTechnical}"
+										 Subtitle="{l:Localize ContactTechnicalDetailsHint}"
+										 Title="{l:Localize TechnicalDetails}" />
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
 
-                                <controls:TextButton
-                                    Margin="16"
-                                    Command="{Binding RemoveContactCommand}"
-                                    AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardRemovecontact}"
-                                    HorizontalOptions="Fill"
-                                    IsVisible="{Binding CanRemoveContact}"
-                                    LabelData="{l:Localize RemoveContact}"
-                                    Style="{DynamicResource FilledTextButton}" />
+				<!-- The actions on the user's own ID: renew it, move it and see its older IDs, then reporting it, which can't be
+					 undone. Starting over is on Profile. Hidden for anyone else's ID; the automation id stays so a test can tell
+					 they are absent. -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding Actions.HasOwnActions}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardOwnactions}">
+					<VerticalStackLayout IsVisible="{Binding Actions.ShowsChangeActions}">
+						<kit:ListRow IsVisible="{Binding Actions.ShowsRenew}"
+									 Command="{Binding RenewCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardRenew}"
+									 CardPosition="{Binding RenewCardPosition}"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsIdApplicationsHint}"
+									 Title="{l:Localize IdRenewOrChange}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Document}"
+											IsTile="True"
+											Size="Small"
+											Tint="Teal" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow IsVisible="{Binding Actions.ShowsMove}"
+									 Command="{Binding MoveToNewPhoneCommand}"
+									 Style="{StaticResource NeedsConnectionRow}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardTransfer}"
+									 CardPosition="{Binding MoveCardPosition}"
+									 DividerInset="68"
+									 Subtitle="{l:Localize SettingsMovePhoneHint}"
+									 Title="{l:Localize SettingsMovePhone}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.MovePhone}"
+											IsTile="True"
+											Size="Small"
+											Tint="Blue" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow IsVisible="{Binding ShowsOlderIds}"
+									 Command="{Binding ShowOlderIdsCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardOlderids}"
+									 CardPosition="{Binding OlderIdsCardPosition}"
+									 DividerInset="68"
+									 Title="{l:Localize IdOlderIds}"
+									 TrailingText="{Binding OlderIdsCountText}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Clock}"
+											IsTile="True"
+											Size="Small"
+											Tint="Grey" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+					</VerticalStackLayout>
 
-								<controls:TextButton
-									Margin="16,0,16,8"
-									Command="{Binding OpenChatCommand}"
-                                    AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardChat}"
-									IsVisible="{Binding IsThirdPartyIdentity}"
-									HorizontalOptions="Fill"
-									LabelData="{l:Localize Chat}"
-									Style="{DynamicResource FilledTextButton}" />
-
-                                <!--  Photos  -->
-                                <Border IsVisible="{Binding HasPhotos}" Style="{DynamicResource FieldGroupBorder}">
-                                    <Grid RowDefinitions="auto, auto" RowSpacing="16">
-                                        <Label
-                                            Grid.Row="0"
-                                            Style="{DynamicResource FieldTitleLabel}"
-                                            Text="{l:Localize Photos}" />
-                                        <FlexLayout
-                                            Grid.Row="1"
-                                            AlignContent="Center"
-                                            BindableLayout.ItemsSource="{Binding Photos}"
-                                            Direction="Row"
-                                            JustifyContent="Start"
-                                            Wrap="Wrap">
-                                            <BindableLayout.ItemTemplate>
-                                                <DataTemplate x:DataType="photos:Photo">
-                                                    <Image
-                                                        Margin="2"
-                                                        Aspect="Fill"
-                                                        HeightRequest="64"
-                                                        Rotation="{Binding Rotation}"
-                                                        Source="{Binding Source}"
-                                                        WidthRequest="64">
-                                                        <Image.GestureRecognizers>
-                                                            <TapGestureRecognizer Command="{Binding ImageTappedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewIdentityViewModel}}, x:DataType=viewmodel:ViewIdentityViewModel}" CommandParameter="{Binding Attachment}" />
-                                                        </Image.GestureRecognizers>
-                                                    </Image>
-                                                </DataTemplate>
-                                            </BindableLayout.ItemTemplate>
-                                        </FlexLayout>
-                                    </Grid>
-                                </Border>
-
-                                <!--  FIELDS  -->
-                                <!--  Should probably be virtualized with collectionview  -->
-                                <Border IsVisible="{Binding HasPersonalFields}" Style="{DynamicResource FieldGroupBorder}">
-                                    <!--  Title + BindableLayout  -->
-                                    <VerticalStackLayout Spacing="16">
-                                        <Label Style="{DynamicResource FieldTitleLabel}" Text="{l:Localize PersonalInformation}" />
-                                        <VerticalStackLayout
-                                            BindableLayout.ItemTemplateSelector="{DynamicResource FieldSelector}"
-                                            BindableLayout.ItemsSource="{Binding PersonalFields}"
-                                            HorizontalOptions="Fill"
-                                            Spacing="16" />
-                                    </VerticalStackLayout>
-                                </Border>
-
-                                <Border IsVisible="{Binding HasOrganizationFields}" Style="{DynamicResource FieldGroupBorder}">
-                                    <!--  Title + BindableLayout  -->
-                                    <VerticalStackLayout Spacing="16">
-                                        <Label Style="{DynamicResource FieldTitleLabel}" Text="{l:Localize OrganizationalInformation}" />
-                                        <VerticalStackLayout
-                                            BindableLayout.ItemTemplateSelector="{DynamicResource FieldSelector}"
-                                            BindableLayout.ItemsSource="{Binding OrganizationFields}"
-                                            HorizontalOptions="Fill"
-                                            Spacing="16" />
-                                    </VerticalStackLayout>
-                                </Border>
-
-                                <Border IsVisible="{Binding HasTechnicalFields}" Style="{DynamicResource FieldGroupBorder}">
-                                    <!--  Title + BindableLayout  -->
-                                    <VerticalStackLayout Spacing="16">
-                                        <Label Style="{DynamicResource FieldTitleLabel}" Text="{l:Localize Technical}" />
-                                        <VerticalStackLayout
-                                            BindableLayout.ItemTemplateSelector="{DynamicResource FieldSelector}"
-                                            BindableLayout.ItemsSource="{Binding TechnicalFields}"
-                                            HorizontalOptions="Fill"
-                                            Spacing="16" />
-                                    </VerticalStackLayout>
-                                </Border>
-
-                                <Border IsVisible="{Binding HasOtherFields}" Style="{DynamicResource FieldGroupBorder}">
-                                    <!--  Title + BindableLayout  -->
-                                    <VerticalStackLayout Spacing="16">
-                                        <Label Style="{DynamicResource FieldTitleLabel}" Text="{l:Localize OtherInformation}" />
-                                        <VerticalStackLayout
-                                            BindableLayout.ItemTemplateSelector="{DynamicResource FieldSelector}"
-                                            BindableLayout.ItemsSource="{Binding OtherFields}"
-                                            HorizontalOptions="Fill"
-                                            Spacing="16" />
-                                    </VerticalStackLayout>
-                                </Border>
-                            </VerticalStackLayout>
-                        </ScrollView>
-                    </ContentView>
-                </controls:BottomSheetView.MainContent>
-            </controls:BottomSheetView>
-        </Grid>
-
-		<Grid.GestureRecognizers>
-			<SwipeGestureRecognizer Direction="Up" Swiped="SwipeGestureRecognizer_Swiped"/>
-		</Grid.GestureRecognizers>
+					<!-- Reporting the ID as misused blocks it for good, so it is drawn as a danger action, and says so in words -->
+					<kit:ListRow IsVisible="{Binding Actions.ShowsReportMisused}"
+								 Command="{Binding ReportMisusedCommand}"
+								 Style="{StaticResource NeedsConnectionRow}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardReportmisused}"
+								 CardPosition="Only"
+								 DividerInset="68"
+								 IsDanger="True"
+								 Subtitle="{l:Localize IdReportItAsMisusedHint}"
+								 Title="{l:Localize IdReportItAsMisused}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{x:Static kit:KitIcons.Warning}"
+										IsTile="True"
+										Size="Small"
+										Tint="Red" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
+				</VerticalStackLayout>
+			</VerticalStackLayout>
+		</ScrollView>
 	</Grid>
 </base:BaseContentPage>

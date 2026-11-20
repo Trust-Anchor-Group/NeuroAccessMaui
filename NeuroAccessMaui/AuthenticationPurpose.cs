@@ -203,6 +203,11 @@
 		/// <summary>
 		/// Allow someone to connect to, read or control one of the user's things.
 		/// </summary>
-		AnswerThingAccess
+		AnswerThingAccess,
+
+		/// <summary>
+		/// Send the user's whole ID to someone: a contact request, or the ID in a chat.
+		/// </summary>
+		ShareIdentity
 	}
 }

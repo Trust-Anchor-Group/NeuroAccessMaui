@@ -15,7 +15,11 @@ Dynamic key sources:
 | ItemSettingsLanguageOption | Language code |
 | ItemSharedPhonecountryOption | Country Alpha2 |
 | DevItemPlatformCatalogScenario | Subject and scenario keys |
-| LabelIdentityCardFieldname / Fieldvalue | Property schema key |
+| LabelIdentityCardFieldname / Fieldvalue | Property schema key, on the ID page and on its technical details sheet; ABOUT_ISSUED_BY and ABOUT_APPROVED for the rows under About this ID |
+| ControlIdentityCardSummary | ID card state key from `IdCardStateMapper.KeyOf`; for someone else's ID or an older one, the key of the state its identity gives: basic, verified, checking, notapproved, expired, blocked, replaced |
+| ItemIdentityOlderids | The older ID's identity ID, on the sheet of older IDs |
+| ButtonIdentityCardPhoto | The photo attachment's ID |
+| ButtonIdentityCardCopy | Property schema key: IDENTITY_ID, JID, DEVICE_ID |
 | ItemApplicationsCatalogTemplate / LabelApplicationsCatalogTemplatename / Templatetype | Source.ItemId |
 | ItemContactsListContact | Contact card UID, or the stored contact's object ID in a list a caller passes in |
 | ItemContactsListRequest | Requester's chat address |

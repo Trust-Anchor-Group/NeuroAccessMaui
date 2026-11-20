@@ -12,6 +12,7 @@ using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Contacts.ContactCard;
 using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Popups.Groups;
 using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
@@ -600,7 +601,8 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 		}
 
 		/// <summary>
-		/// Adds a member to the user's contacts, and sends them a request.
+		/// Adds a member to the user's contacts, and sends them a request. The request carries the user's whole ID, so the user
+		/// first sees what the member gets and confirms who they are; nothing is saved or sent unless the user goes on.
 		/// </summary>
 		private async Task AddMemberContactAsync(GroupMemberItem Item)
 		{
@@ -609,9 +611,15 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 
 			try
 			{
-				Contact Added = await ContactStore.AddOrUpdateAsync(Item.Address, null, Item.Member.Name);
-				ServiceRef.XmppService.RequestPresenceSubscription(Item.Address, ContactRequests.OwnIdentityXml());
-				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Added.DisplayName]);
+				// A member's name in a group is one they chose, so the sheet shows their whole chat address.
+				Contact? Added = null;
+				bool Sent = await OwnIdActions.SendContactRequestAsync(Item.Address, null, async () =>
+				{
+					Added = await ContactStore.AddOrUpdateAsync(Item.Address, null, Item.Member.Name);
+				});
+
+				if (Sent && Added is not null)
+					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Added.DisplayName]);
 			}
 			catch (Exception Ex)
 			{

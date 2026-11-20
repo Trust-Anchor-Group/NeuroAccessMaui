@@ -19,6 +19,7 @@ using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Main;
@@ -1604,8 +1605,9 @@ namespace NeuroAccessMaui.Services.Contracts
 
 		/// <inheritdoc/>
 		/// <remarks>
-		/// The petition is signed with the user's keys. The user first chooses to ask, and then confirms with a fresh PIN or a
-		/// strong fingerprint or face check. Nothing is sent if the user says no or doesn't confirm.
+		/// The petition is signed with the user's keys, and carries the user's whole ID. The user first sees, on a sheet, that
+		/// the owner gets the user's ID and what that is, and then confirms with a fresh PIN or a strong fingerprint or face
+		/// check, with a line that names the owner. Nothing is sent if the user stops or doesn't confirm.
 		/// </remarks>
 		public Task PetitionLegalIdentity(string LegalId, string Purpose)
 		{
@@ -1614,17 +1616,8 @@ namespace NeuroAccessMaui.Services.Contracts
 				try
 				{
 					string? Owner = await GetKnownPersonNameAsync(null, null, LegalId);
-					string Question = Owner is null
-						? ServiceRef.Localizer[nameof(AppResources.IdentityNotVisibleAskRequestUnnamed)]
-						: ServiceRef.Localizer[nameof(AppResources.IdentityNotVisibleAskRequest), Owner];
 
-					bool Ask = await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.IdentityNotVisible)],
-						Question,
-						ServiceRef.Localizer[nameof(AppResources.RequestIdentity)],
-						ServiceRef.Localizer[nameof(AppResources.Cancel)]);
-
-					if (!Ask || !await this.ConfirmIdentityPetitionAsync())
+					if (!await this.ConfirmIdentityPetitionAsync(Owner, 1))
 						return;
 
 					bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(LegalId, Guid.NewGuid().ToString(), Purpose));
@@ -1645,13 +1638,17 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
-		/// Asks the user to confirm a request to see someone's identity, which is signed with the user's keys: a fresh PIN or
-		/// a strong fingerprint or face check, every time.
+		/// Asks the user before a request to see someone's identity, which is signed with the user's keys and carries the
+		/// user's whole ID: a sheet that says so and lists what the owner gets, and then a fresh PIN or a strong fingerprint or
+		/// face check, every time, with a line that names who is asked. The same sheet and line are used everywhere the app
+		/// asks for an identity.
 		/// </summary>
-		/// <returns>If the user confirmed.</returns>
-		private Task<bool> ConfirmIdentityPetitionAsync()
+		/// <param name="Owner">The name of the one asked, if the app has one.</param>
+		/// <param name="Count">How many people are asked at once.</param>
+		/// <returns>If the user went on and confirmed.</returns>
+		private Task<bool> ConfirmIdentityPetitionAsync(string? Owner, int Count)
 		{
-			return this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true);
+			return OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, Owner, Count);
 		}
 
 		/// <summary>
@@ -2052,7 +2049,9 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <inheritdoc/>
 		public async Task<string?> RequestIdentityAsync(CaseInsensitiveString LegalId, string Purpose)
 		{
-			if (!await this.ConfirmIdentityPetitionAsync())
+			string? Owner = await GetKnownPersonNameAsync(null, null, LegalId.Value);
+
+			if (!await this.ConfirmIdentityPetitionAsync(Owner, 1))
 				return null;
 
 			try
@@ -2078,7 +2077,12 @@ namespace NeuroAccessMaui.Services.Contracts
 				.Where(LegalId => !string.IsNullOrEmpty(LegalId?.Value))
 				.DistinctBy(LegalId => LegalId.Value, StringComparer.OrdinalIgnoreCase)];
 
-			if (ToRequest.Count == 0 || !await this.ConfirmIdentityPetitionAsync())
+			if (ToRequest.Count == 0)
+				return [];
+
+			string? Owner = ToRequest.Count == 1 ? await GetKnownPersonNameAsync(null, null, ToRequest[0].Value) : null;
+
+			if (!await this.ConfirmIdentityPetitionAsync(Owner, ToRequest.Count))
 				return [];
 
 			List<string> Sent = [];

@@ -1,8 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
-using System.Xml;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -15,22 +12,19 @@ using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI;
-using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
-using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
+using NeuroAccessMaui.UI.Pages.Identity;
+using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Main.Home;
 using NeuroAccessMaui.UI.Pages.Main.NfcTester;
 using NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace;
 using NeuroAccessMaui.UI.Pages.Onboarding;
-using NeuroAccessMaui.UI.Popups.QR;
 using NeuroAccessMaui.UI.Popups.Settings;
-using Waher.Content.Xml;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
-using Waher.Networking.XMPP.StanzaErrors;
 
 namespace NeuroAccessMaui.UI.Pages.Main.Settings
 {
@@ -40,13 +34,16 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 	/// freeing up space, and about the app.
 	/// </summary>
 	/// <remarks>
-	/// The summary shows the ID card from <see cref="IIdCardService"/>, in the words Home uses for it. Unlocking, the PIN and
-	/// the actions on the ID go through <see cref="IAuthenticationService"/>.
+	/// The summary shows the ID card from <see cref="IIdCardService"/>, in the words Home uses for it. Unlocking and the PIN go
+	/// through <see cref="IAuthenticationService"/>. Showing and sharing the ID, and the actions on it, go through
+	/// <see cref="OwnIdActions"/>, and which of them show is decided by <see cref="IdentityViewRules.ActionsFor"/>, so Profile
+	/// and Your ID behave the same.
 	/// </remarks>
 	public partial class SettingsViewModel : XmppViewModel
 	{
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 		private readonly IIdCardService idCardService;
+		private readonly OwnIdActions ownIdActions;
 
 		/// <summary>
 		/// Counts the readings of the ID card, so a slow reading never replaces a newer one.
@@ -78,7 +75,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 			: base()
 		{
 			this.idCardService = ServiceRef.Provider.GetRequiredService<IIdCardService>();
+			this.ownIdActions = new OwnIdActions(this.authenticationService);
 			this.HasIdentity = ServiceRef.TagProfile.LegalIdentity is not null;
+			this.IdActions = ActionsOf(ServiceRef.TagProfile.LegalIdentity, false);
 			this.ReadSwitches();
 			this.ReadTexts();
 		}
@@ -293,6 +292,15 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		private bool hasIdentity;
 
 		/// <summary>
+		/// Which actions on the ID show, as Your ID decides them: moving it, reporting it as misused, and starting over.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(MoveCardPosition))]
+		[NotifyPropertyChangedFor(nameof(ReportCardPosition))]
+		[NotifyPropertyChangedFor(nameof(StartOverCardPosition))]
+		private IdentityPageActions idActions = new();
+
+		/// <summary>
 		/// If the summary of the ID shows.
 		/// </summary>
 		public bool HasCard => this.Card is not null;
@@ -322,6 +330,21 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		public ListCardPosition ApplicationsCardPosition => this.HasIdentity ? ListCardPosition.Last : ListCardPosition.Only;
 
 		/// <summary>
+		/// Where "Move to a new phone" sits in the card of the ID on this phone.
+		/// </summary>
+		public ListCardPosition MoveCardPosition => PositionOf(false, this.IdActions.ShowsReportMisused || this.IdActions.ShowsStartOver);
+
+		/// <summary>
+		/// Where "Report ID as misused" sits in the card of the ID on this phone.
+		/// </summary>
+		public ListCardPosition ReportCardPosition => PositionOf(this.IdActions.ShowsMove, this.IdActions.ShowsStartOver);
+
+		/// <summary>
+		/// Where "Start over with a new ID" sits in the card of the ID on this phone.
+		/// </summary>
+		public ListCardPosition StartOverCardPosition => PositionOf(this.IdActions.ShowsMove || this.IdActions.ShowsReportMisused, false);
+
+		/// <summary>
 		/// Reads the ID card, and the user's name and photo for the summary.
 		/// </summary>
 		private async Task LoadCardAsync()
@@ -336,6 +359,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 				string? LegalFirstName = ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName];
 				string? Name = Loaded.FullName ?? CardName ?? LegalFirstName;
 				bool Identified = ServiceRef.TagProfile.LegalIdentity is not null;
+				IdentityPageActions Actions = ActionsOf(Loaded.Identity, Loaded.CanShowId);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -345,6 +369,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 					this.Card = Shown;
 					this.DisplayName = Name;
 					this.HasIdentity = Identified;
+					this.IdActions = Actions;
 					this.CardFailed = false;
 					this.IsCardLoading = false;
 
@@ -393,6 +418,17 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		}
 
 		/// <summary>
+		/// Decides which actions on the user's ID Profile offers, as Your ID does.
+		/// </summary>
+		/// <param name="Identity">The user's ID, if any.</param>
+		/// <param name="CanShowId">If the ID can be shown, from the ID card.</param>
+		/// <returns>The actions.</returns>
+		private static IdentityPageActions ActionsOf(LegalIdentity? Identity, bool CanShowId)
+		{
+			return IdentityViewRules.ActionsFor(IdentityViewer.Own, OwnIdActions.StatusOf(Identity), CanShowId, false, false);
+		}
+
+		/// <summary>
 		/// Reads the ID card again, after it could not be read.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
@@ -402,10 +438,26 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		}
 
 		/// <summary>
+		/// Shows the code of the user's ID for someone to scan, after they have confirmed who they are.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private static async Task ShowIdAsync()
+		{
+			try
+			{
+				await OwnIdActions.ShowMyIdAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
 		/// Shows the user's ID and what it says about them, after they have confirmed who they are.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
-		private async Task ShowIdAsync()
+		private async Task ShowPersonalDetailsAsync()
 		{
 			try
 			{
@@ -419,25 +471,19 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		}
 
 		/// <summary>
-		/// Shows the code of the user's ID, for someone else to scan, after the user has confirmed who they are.
+		/// Shares the user's ID: a sheet that lists what the other person gets, with the phone's share menu and a link to copy.
+		/// Each of them asks the user to confirm who they are, once the user has seen what is shared.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task ShareIdAsync()
 		{
 			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
-			if (Identity is null)
+			if (Identity is null || !(this.Card?.ShowsShowId ?? false))
 				return;
 
 			try
 			{
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ViewId))
-					return;
-
-				string IdUri = Constants.UriSchemes.CreateIdUri(Identity.Id);
-				int Size = Constants.QrCode.DefaultImageWidth * Constants.QrCode.DefaultResolutionScale;
-				byte[] Png = await Task.Run(() => QrCode.GeneratePng(IdUri, Size, Size));
-
-				await ServiceRef.PopupService.PushAsync(new ShowQRPopup(Png, IdUri, ServiceRef.Localizer[nameof(AppResources.SettingsYourId)]));
+				await ShareIdSheet.ShowAsync(Identity);
 			}
 			catch (Exception Ex)
 			{
@@ -856,193 +902,33 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		#region Your ID on this phone
 
 		/// <summary>
-		/// Moves the user's ID to a new phone: after the user has confirmed and entered the PIN, the app makes a one-time code
-		/// for the new phone to scan.
+		/// Moves the user's ID to a new phone: after the user has chosen to on a sheet and entered the PIN, the app makes a
+		/// one-time code for the new phone to scan.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanExecuteCommands))]
-		private async Task TransferAsync()
+		private Task TransferAsync()
 		{
-			if (ServiceRef.TagProfile.LegalIdentity is null)
-				return;
-
-			try
-			{
-				if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.SettingsMovePhoneConfirm)]))
-					return;
-
-				string? Password = await this.authenticationService.InputPasswordAsync(AuthenticationPurpose.TransferIdentity);
-				if (Password is null)
-					return;
-
-				this.SetIsBusy(true);
-
-				try
-				{
-					StringBuilder Xml = new();
-					XmlWriterSettings Settings = XML.WriterSettings(false, true);
-
-					using (XmlWriter Output = XmlWriter.Create(Xml, Settings))
-					{
-						Output.WriteStartElement("Transfer", ContractsClient.NamespaceOnboarding);
-
-						await ServiceRef.XmppService.ExportSigningKeys(Output);
-
-						Output.WriteStartElement("Pin");
-						Output.WriteAttributeString("pin", Password);
-						Output.WriteEndElement();
-
-						Output.WriteStartElement("Account", ContractsClient.NamespaceOnboarding);
-						Output.WriteAttributeString("domain", ServiceRef.TagProfile.Domain);
-						Output.WriteAttributeString("userName", ServiceRef.TagProfile.Account);
-						Output.WriteAttributeString("password", ServiceRef.TagProfile.XmppPasswordHash);
-
-						if (!string.IsNullOrEmpty(ServiceRef.TagProfile.XmppPasswordHashMethod))
-							Output.WriteAttributeString("passwordMethod", ServiceRef.TagProfile.XmppPasswordHashMethod);
-
-						Output.WriteEndElement();
-						Output.WriteEndElement();
-					}
-
-					using RandomNumberGenerator Rnd = RandomNumberGenerator.Create();
-					byte[] Data = Encoding.UTF8.GetBytes(Xml.ToString());
-					byte[] Key = new byte[16];
-					byte[] IV = new byte[16];
-
-					Rnd.GetBytes(Key);
-					Rnd.GetBytes(IV);
-
-					using Aes Aes = Aes.Create();
-					Aes.BlockSize = 128;
-					Aes.KeySize = 256;
-					Aes.Mode = CipherMode.CBC;
-					Aes.Padding = PaddingMode.PKCS7;
-
-					using ICryptoTransform Transform = Aes.CreateEncryptor(Key, IV);
-					byte[] Encrypted = Transform.TransformFinalBlock(Data, 0, Data.Length);
-
-					Xml.Clear();
-
-					using (XmlWriter Output = XmlWriter.Create(Xml, Settings))
-					{
-						Output.WriteStartElement("Info", ContractsClient.NamespaceOnboarding);
-						Output.WriteAttributeString("base64", Convert.ToBase64String(Encrypted));
-						Output.WriteAttributeString("once", "true");
-						Output.WriteAttributeString("expires", XML.Encode(DateTime.UtcNow.AddMinutes(1)));
-						Output.WriteEndElement();
-					}
-
-					XmlElement Response = await ServiceRef.XmppService.IqSetAsync(Constants.Domains.OnboardingDomain, Xml.ToString());
-
-					foreach (XmlNode N in Response.ChildNodes)
-					{
-						if (N is XmlElement Info && Info.LocalName == "Code" && Info.NamespaceURI == ContractsClient.NamespaceOnboarding)
-						{
-							string Code = XML.Attribute(Info, "code");
-							string Url = "obinfo:" + Constants.Domains.IdDomain + ":" + Code + ":" +
-								Convert.ToBase64String(Key) + ":" + Convert.ToBase64String(IV);
-
-							await ServiceRef.XmppService.AddTransferCode(Code);
-							await ServiceRef.NavigationService.GoToAsync(nameof(TransferIdentityPage), new TransferIdentityNavigationArgs(Url));
-							return;
-						}
-					}
-
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.UnexpectedResponse)]);
-				}
-				finally
-				{
-					this.SetIsBusy(false);
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-			}
+			return this.ownIdActions.MoveToNewPhoneAsync(this.SetIsBusy);
 		}
 
 		/// <summary>
-		/// Reports the user's ID as misused, after the user has confirmed, so nobody can use it any more, and lets the user
-		/// get a new ID.
+		/// Reports the user's ID as misused, after the user has chosen to on a sheet and confirmed who they are, so nobody can
+		/// use it any more, and lets the user get a new ID.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanExecuteCommands))]
-		private async Task CompromiseAsync()
+		private Task CompromiseAsync()
 		{
-			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
-			if (Identity is null)
-				return;
-
-			try
-			{
-				if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.SettingsReportMisusedConfirm)]))
-					return;
-
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ReportAsCompromized, true))
-					return;
-
-				(bool Succeeded, LegalIdentity? CompromisedIdentity) = await ServiceRef.NetworkService.TryRequest(
-					() => ServiceRef.XmppService.CompromiseLegalIdentity(Identity.Id));
-
-				if (Succeeded && CompromisedIdentity is not null)
-				{
-					await ServiceRef.TagProfile.CompromiseLegalIdentity(CompromisedIdentity);
-					await ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage), new OnboardingNavigationArgs() { Scenario = OnboardingScenario.ReverifyIdentity });
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-			}
+			return this.ownIdActions.ReportMisusedAsync();
 		}
 
 		/// <summary>
-		/// Starts over with a new ID, after the user has confirmed: the ID is removed from the app, and the user applies again.
+		/// Starts over with a new ID, after the user has chosen to on a sheet and confirmed who they are: the ID is removed
+		/// from the app, and the user applies again.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanExecuteCommands))]
-		private async Task RevokeAsync()
+		private Task RevokeAsync()
 		{
-			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
-			if (Identity is null)
-				return;
-
-			try
-			{
-				if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.AreYouSureYouWantToRevokeYourLegalIdentity)]))
-					return;
-
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.RevokeIdentity, true))
-					return;
-
-				(bool Succeeded, LegalIdentity? RevokedIdentity) = await ServiceRef.NetworkService.TryRequest(async () =>
-				{
-					try
-					{
-						return await ServiceRef.XmppService.ObsoleteLegalIdentity(Identity.Id);
-					}
-					catch (ForbiddenException)
-					{
-						return null;
-					}
-				});
-
-				if (Succeeded)
-				{
-					if (RevokedIdentity is not null)
-						await ServiceRef.TagProfile.RevokeLegalIdentity(RevokedIdentity);
-					else
-						await ServiceRef.TagProfile.ClearLegalIdentity();
-
-					await ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage), new OnboardingNavigationArgs() { Scenario = OnboardingScenario.ReverifyIdentity });
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-			}
+			return this.ownIdActions.StartOverAsync();
 		}
 
 		#endregion

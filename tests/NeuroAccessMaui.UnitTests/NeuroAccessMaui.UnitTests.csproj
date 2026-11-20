@@ -110,5 +110,18 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycAdoptionRules.cs" Link="Kyc/Sources/KycAdoptionRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycReviewFingerprints.cs" Link="Kyc/Sources/KycReviewFingerprints.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycMappingMatcher.cs" Link="Kyc/Sources/KycMappingMatcher.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdentityViewer.cs" Link="Identity/Sources/IdentityViewer.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdKind.cs" Link="Identity/Sources/IdKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdentityPageActions.cs" Link="Identity/Sources/IdentityPageActions.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdentityViewRules.cs" Link="Identity/Sources/IdentityViewRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdHeading.cs" Link="Identity/Sources/IdHeading.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/OwnIdShareAct.cs" Link="Identity/Sources/OwnIdShareAct.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/OwnIdShareCheck.cs" Link="Identity/Sources/OwnIdShareCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdShareRules.cs" Link="Identity/Sources/IdShareRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdRequestRules.cs" Link="Identity/Sources/IdRequestRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdRequestWording.cs" Link="Identity/Sources/IdRequestWording.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/PaymentIdStep.cs" Link="Identity/Sources/PaymentIdStep.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/PaymentIdOutcome.cs" Link="Identity/Sources/PaymentIdOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/SharedDetailRules.cs" Link="Identity/Sources/SharedDetailRules.cs" />
   </ItemGroup>
 </Project>

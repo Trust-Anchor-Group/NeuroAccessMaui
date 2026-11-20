@@ -275,7 +275,24 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				AvatarSize.Large => 48,
 				AvatarSize.ExtraLarge => 56,
 				AvatarSize.Hero => 88,
+				AvatarSize.Portrait => 72,
+				AvatarSize.PortraitSmall => 48,
 				_ => 44
+			};
+		}
+
+		/// <summary>
+		/// The height of an avatar of a size. Only the portrait sizes are taller than wide.
+		/// </summary>
+		/// <param name="Value">The size.</param>
+		/// <returns>The height, in device-independent units.</returns>
+		public static double HeightOf(AvatarSize Value)
+		{
+			return Value switch
+			{
+				AvatarSize.Portrait => 90,
+				AvatarSize.PortraitSmall => 60,
+				_ => Dimension(Value)
 			};
 		}
 
@@ -305,13 +322,14 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			double Side = Dimension(Size);
 
 			this.root.WidthRequest = Side;
-			this.root.HeightRequest = Side;
+			this.root.HeightRequest = HeightOf(Size);
 
-			this.shape.StrokeShape = this.IsTile ? KitShapes.Rounded(TileRadiusKey(Size)) : new RoundRectangle { CornerRadius = Side / 2 };
+			bool IsPortrait = Size is AvatarSize.Portrait or AvatarSize.PortraitSmall;
+			this.shape.StrokeShape = this.IsTile || IsPortrait ? KitShapes.Rounded(TileRadiusKey(Size)) : new RoundRectangle { CornerRadius = Side / 2 };
 
 			this.initialsLabel.SetDynamicResource(Label.FontSizeProperty, InitialsFontSizeKey(Size));
 
-			double IconSide = Size == AvatarSize.Hero ? 40 : Size == AvatarSize.ExtraLarge ? 28 : 22;
+			double IconSide = Size is AvatarSize.Hero or AvatarSize.Portrait ? 40 : Size is AvatarSize.ExtraLarge or AvatarSize.PortraitSmall ? 28 : 22;
 			LineIcon.Apply(this.iconPath, IconSide);
 
 			double DotSide = Size >= AvatarSize.ExtraLarge ? 16 : 12;
@@ -369,6 +387,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				AvatarSize.Large => "FontSizeLg",
 				AvatarSize.ExtraLarge => "FontSize2xl",
 				AvatarSize.Hero => "FontSize7xl",
+				AvatarSize.Portrait => "FontSize5xl",
+				AvatarSize.PortraitSmall => "FontSizeXl",
 				_ => "FontSizeMd"
 			};
 		}

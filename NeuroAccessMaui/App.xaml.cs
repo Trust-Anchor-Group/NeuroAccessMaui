@@ -39,6 +39,7 @@ using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
 using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
+using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Kyc;
@@ -774,6 +775,7 @@ namespace NeuroAccessMaui
 			// Identity
 			Routing.RegisterRoute(nameof(TransferIdentityPage), typeof(TransferIdentityPage));
 			Routing.RegisterRoute(nameof(ViewIdentityPage), typeof(ViewIdentityPage));
+			Routing.RegisterRoute(nameof(ShowIdPage), typeof(ShowIdPage));
 
 			// Main
 			Routing.RegisterRoute(nameof(CalculatorPage), typeof(CalculatorPage));

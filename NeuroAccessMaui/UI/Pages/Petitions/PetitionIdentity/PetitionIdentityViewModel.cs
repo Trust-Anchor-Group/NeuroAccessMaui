@@ -3,11 +3,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.UI.Controls.Kit;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
@@ -19,11 +19,11 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 {
 	/// <summary>
 	/// View model for the page where someone asks to see the user's ID. Sharing gives them the whole ID, never a part of it,
-	/// so the page lists all that the ID holds. Sharing asks for the PIN or a strong fingerprint or face check once.
+	/// so the page lists all that the ID holds. Sharing asks for the PIN or a strong fingerprint or face check once, through
+	/// <see cref="OwnIdActions.ShareAsync"/>, as every way of showing or sending the user's ID does.
 	/// </summary>
 	public partial class PetitionIdentityViewModel : BaseViewModel
 	{
-		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 		private readonly PhotosLoader photosLoader;
 		private readonly string? requestorFullJid;
 		private readonly string? requestedIdentityId;
@@ -241,16 +241,13 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 
 		/// <summary>
 		/// Shares the user's ID, once the user has confirmed with the PIN or a strong fingerprint or face check, and offers to
-		/// add the one who asked to the contacts.
+		/// add the one who asked to the contacts. The check, and the line on the PIN sheet that names the one who asked, come
+		/// from <see cref="OwnIdActions.ShareAsync"/>.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanShare))]
 		private async Task AcceptAsync()
 		{
-			string Details = ServiceRef.Localizer[nameof(AppResources.PetitionShareIdDetails), this.RequestorName];
-			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true, Details))
-				return;
-
-			if (!await this.SendAnswerAsync(true))
+			if (!await OwnIdActions.ShareAsync(OwnIdShareAct.AnswerRequest, this.RequestorName, () => this.SendAnswerAsync(true)))
 				return;
 
 			if (!this.ThirdPartyInContacts && this.RequestorIdentity is not null)

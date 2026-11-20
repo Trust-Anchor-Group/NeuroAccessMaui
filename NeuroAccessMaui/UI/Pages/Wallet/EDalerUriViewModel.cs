@@ -17,6 +17,7 @@ using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Main.Calculator;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
 using NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt;
@@ -795,6 +796,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 					return;
 				}
 
+				// An encrypted message needs the recipient's ID. When the app can't read it, it must be asked for, which the
+				// payment's PIN doesn't cover: the page stops, and offers to ask on its own sheet, before anything is paid.
+				bool RecipientIsId = this.ToType == EntityType.LegalId;
+				LegalIdentity? Recipient = this.EncryptMessage && RecipientIsId ? await this.TryGetRecipientIdentityAsync() : null;
+
+				if (IdRequestRules.PaymentStepFor(this.EncryptMessage, RecipientIsId, Recipient is not null) == PaymentIdStep.AskForRecipientId)
+				{
+					await this.AskForRecipientIdAsync();
+					return;
+				}
+
 				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOnline, true,
 					this.ConfirmText(nameof(AppResources.WalletConfirmSend), this.RecipientTitle)))
 				{
@@ -803,39 +815,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 				string Uri;
 
-				if (this.EncryptMessage && this.ToType == EntityType.LegalId)
+				if (Recipient is not null)
 				{
-					try
-					{
-						LegalIdentity LegalIdentity = await ServiceRef.XmppService.GetLegalIdentity(this.To);
-						Uri = await ServiceRef.XmppService.CreateFullEDalerPaymentUri(LegalIdentity, this.Amount ?? 0, this.AmountExtra,
-							this.Currency ?? string.Empty, 3, this.Message ?? string.Empty);
-					}
-					catch (ForbiddenException)
-					{
-						// This happens if you try to view someone else's legal identity.
-						// When this happens, try to send a petition to view it instead.
-						// Normal operation. Should not be logged.
-						// The petition is signed with the user's keys. The user confirmed this tap a moment ago with a fresh PIN or
-						// strong biometric check, for the payment, and no payment is signed now, so the petition is the one
-						// signature of the tap and isn't confirmed again.
-
-						this.NotPaid = true;
-
-						MainThread.BeginInvokeOnMainThread(async () =>
-						{
-							bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(
-								this.To, Guid.NewGuid().ToString(), ServiceRef.Localizer[nameof(AppResources.EncryptedPayment)]));
-
-							if (Succeeded)
-							{
-								await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
-									ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentForEncryption)]);
-							}
-						});
-
-						return;
-					}
+					Uri = await ServiceRef.XmppService.CreateFullEDalerPaymentUri(Recipient, this.Amount ?? 0, this.AmountExtra,
+						this.Currency ?? string.Empty, 3, this.Message ?? string.Empty);
 				}
 				else
 				{
@@ -859,6 +842,51 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				this.NotPaid = true;
 				ServiceRef.LogService.LogException(Ex);
 				await ShowFailedAsync(Ex, PaymentContext.Send, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
+			}
+		}
+
+		/// <summary>
+		/// Reads the ID of the payment's recipient, whose key encrypts the message.
+		/// </summary>
+		/// <returns>The ID, or null when it isn't open to the user and must be asked for.</returns>
+		private async Task<LegalIdentity?> TryGetRecipientIdentityAsync()
+		{
+			try
+			{
+				return await ServiceRef.XmppService.GetLegalIdentity(this.To);
+			}
+			catch (ForbiddenException)
+			{
+				// Someone else's ID is open to the user only once they have said yes. Normal, so not logged.
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Offers to ask the payment's recipient for their ID, which the app needs to encrypt the message. A sheet says that
+		/// the request carries the user's whole ID and lists what the recipient gets; Continue asks the user to confirm who
+		/// they are, with a line that names the recipient, and only then sends the request. Cancel sends nothing. Nothing is
+		/// paid either way, and the page keeps the amount and the message, so the user can pay again once the recipient has
+		/// answered, or send the message unencrypted.
+		/// </summary>
+		private async Task AskForRecipientIdAsync()
+		{
+			this.NotPaid = true;
+
+			string? Name = string.IsNullOrEmpty(this.FriendlyName) ? null : this.FriendlyName;
+			bool Agreed = await OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, true, Name);
+			PaymentIdOutcome Outcome = IdRequestRules.AfterPaymentIdAsk(Agreed);
+
+			if (!Outcome.SendsIdRequest)
+				return;
+
+			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(
+				this.To, Guid.NewGuid().ToString(), ServiceRef.Localizer[nameof(AppResources.EncryptedPayment)]));
+
+			if (Succeeded)
+			{
+				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
+					ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentForEncryption)]);
 			}
 		}
 
@@ -1269,10 +1297,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 				string NeuroId = Scan.Identifier;
 
-				// Asking for the identity, to get the address the payment is sent to, is signed with the user's keys. The
-				// user confirms it with a fresh PIN or a strong biometric check, and the recipient changes only once they
-				// have, so a cancelled prompt leaves the recipient they had. The answer comes as an event.
-				bool Confirmed = await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true);
+				// Asking for the identity, to get the address the payment is sent to, is signed with the user's keys and carries
+				// the user's whole ID. A sheet says so and lists what they get, the user then confirms with a fresh PIN or a
+				// strong biometric check, and the recipient changes only once they have, so a cancelled sheet or prompt leaves
+				// the recipient they had. The answer comes as an event.
+				bool Confirmed = await OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, null);
 				RecipientChoice Current = new(this.To, this.ToType == EntityType.LegalId, false);
 				RecipientChoice Choice = ScannedRecipient.AfterPrompt(Current, NeuroId, Confirmed);
 

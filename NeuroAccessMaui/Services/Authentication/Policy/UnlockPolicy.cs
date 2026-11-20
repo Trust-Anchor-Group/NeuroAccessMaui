@@ -55,6 +55,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				AuthenticationPurpose.ProposeContract or
 				AuthenticationPurpose.PetitionIdentity or
 				AuthenticationPurpose.TransferIdentity or
+				AuthenticationPurpose.ShareIdentity or
 				AuthenticationPurpose.PayOnline or
 				AuthenticationPurpose.PayOffline or
 				AuthenticationPurpose.SendPayment or

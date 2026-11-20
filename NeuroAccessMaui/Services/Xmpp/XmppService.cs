@@ -39,6 +39,7 @@ using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.Services.Wallet;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
@@ -1913,27 +1914,36 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 					if (Item is null || (Item.State != SubscriptionState.Both && Item.State != SubscriptionState.To))
 					{
-						SubscribeToViewModel SubscribeToViewModel = new(e.FromBareJID);
-						SubscribeToPopup SubscribeToPopup = new(SubscribeToViewModel);
+						// Asking back is the user's choice. With an ID, the send sheet and the PIN ask, since the request carries
+						// the whole ID; without one, the plain question asks. Both run after this handler has returned, so incoming
+						// messages don't wait while they are open. The sheet names the sender by their checked ID, or else by their
+						// whole address.
+						string Address = e.FromBareJID;
+						string? VerifiedName = RemoteIdentity is null ? null : FriendlyName;
 
-						await ServiceRef.PopupService.PushAsync(SubscribeToPopup);
-						bool? SubscribeTo = await SubscribeToViewModel.Result;
-
-						if (SubscribeTo.HasValue && SubscribeTo.Value)
+						MainThread.BeginInvokeOnMainThread(async () =>
 						{
-							string IdXml;
-
-							if (ServiceRef.TagProfile.LegalIdentity is null)
-								IdXml = string.Empty;
-							else
+							try
 							{
-								StringBuilder Xml = new();
-								ServiceRef.TagProfile.LegalIdentity.Serialize(Xml, true, true, true, true, true, true, true);
-								IdXml = Xml.ToString();
-							}
+								if (ServiceRef.TagProfile.LegalIdentity is null)
+								{
+									SubscribeToViewModel SubscribeToViewModel = new(Address);
+									SubscribeToPopup SubscribeToPopup = new(SubscribeToViewModel);
 
-							await e.Client.RequestPresenceSubscription(e.FromBareJID, IdXml);
-						}
+									await ServiceRef.PopupService.PushAsync(SubscribeToPopup);
+									bool? SubscribeTo = await SubscribeToViewModel.Result;
+
+									if (SubscribeTo != true)
+										return;
+								}
+
+								await OwnIdActions.SendContactRequestAsync(Address, VerifiedName);
+							}
+							catch (Exception Ex)
+							{
+								ServiceRef.LogService.LogException(Ex);
+							}
+						});
 					}
 					break;
 

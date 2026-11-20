@@ -18,19 +18,23 @@ public sealed class PetitionIdentityAnswerTests
 		Assert.IsFalse(Body.Contains("OwnIdentityXml", StringComparison.Ordinal), "The user's ID is not attached to anything.");
 		Assert.IsFalse(Body.Contains("SendPetitionIdentityResponse", StringComparison.Ordinal), "The request is not answered.");
 		Assert.IsFalse(Body.Contains("AuthenticateUserAsync", StringComparison.Ordinal), "Nothing to confirm, since nothing is sent.");
+		Assert.IsFalse(Body.Contains("OwnIdActions", StringComparison.Ordinal), "Nothing goes through the way the app sends the user's ID.");
 	}
 
-	/// <summary>Sharing the ID asks for a fresh PIN or strong check with the purpose for sharing an ID, before anything is sent.</summary>
+	/// <summary>Sharing the ID goes through the one way the app shows or sends the user's ID, as an answer to a request, which
+	/// asks for a fresh PIN or strong check before anything is sent. The purpose and the fresh check of that way are tested in
+	/// Identity/IdShareRulesTests.</summary>
 	[TestMethod]
 	public void Test_02_Share_AsksFirst()
 	{
 		string Body = MethodBody("private async Task AcceptAsync()");
 
-		int Ask = Body.IndexOf("AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity, true", StringComparison.Ordinal);
+		int Ask = Body.IndexOf("OwnIdActions.ShareAsync(OwnIdShareAct.AnswerRequest", StringComparison.Ordinal);
 		int Send = Body.IndexOf("SendAnswerAsync(true)", StringComparison.Ordinal);
 
-		Assert.IsTrue(Ask >= 0, "Sharing asks with the purpose for sharing an ID, and a fresh check.");
-		Assert.IsTrue(Send > Ask, "The answer is sent only after the check.");
+		Assert.IsTrue(Ask >= 0, "Sharing goes through the one method, as an answer to a request.");
+		Assert.IsTrue(Send > Ask, "The answer is sent only by that method, after its check.");
+		Assert.AreEqual(Body.LastIndexOf("SendAnswerAsync(true)", StringComparison.Ordinal), Send, "The answer is sent in one place.");
 	}
 
 	private static string MethodBody(string Signature)

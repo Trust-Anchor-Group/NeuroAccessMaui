@@ -3,7 +3,9 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	/// <summary>
 	/// A line of a details card: a quiet name, and its value at the end, such as "Expires" and "Fri 20 Nov". The rows of one
 	/// card are stacked, with a line above each row but the first. A row is at least 48 high and grows with its text; the
-	/// name and the value each wrap in their half, so neither is pushed out at large text sizes.
+	/// name and the value each wrap in their half, so neither is pushed out at large text sizes. A value whose longest word
+	/// doesn't fit in its half, such as a phone number or an e-mail address at a large text size, moves under the name, so
+	/// it is never broken in the middle of a word.
 	/// </summary>
 	public class DetailRow : ContentView
 	{
@@ -61,6 +63,12 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		private readonly Label titleLabel;
 		private readonly Label valueLabel;
 		private readonly ContentView trailing;
+		private readonly Grid line;
+
+		/// <summary>
+		/// If the value shows under the name, because its longest word is too wide for its half of the row.
+		/// </summary>
+		private bool valueBelow;
 
 		/// <summary>
 		/// Creates a details row.
@@ -96,7 +104,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				IsVisible = false
 			};
 
-			Grid Line = new()
+			this.line = new Grid
 			{
 				ColumnDefinitions =
 				{
@@ -104,17 +112,23 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 					new ColumnDefinition(GridLength.Star),
 					new ColumnDefinition(GridLength.Auto)
 				},
+				RowDefinitions =
+				{
+					new RowDefinition(GridLength.Auto),
+					new RowDefinition(GridLength.Auto)
+				},
 				ColumnSpacing = 12,
 				Padding = new Thickness(0, 8),
 				MinimumHeightRequest = 48
 			};
-			Line.Add(this.titleLabel, 0, 0);
-			Line.Add(this.valueLabel, 1, 0);
-			Line.Add(this.trailing, 2, 0);
+			this.line.Add(this.titleLabel, 0, 0);
+			this.line.Add(this.valueLabel, 1, 0);
+			this.line.Add(this.trailing, 2, 0);
+			Grid.SetRowSpan(this.trailing, 2);
 
 			this.Content = new VerticalStackLayout
 			{
-				Children = { this.divider, Line }
+				Children = { this.divider, this.line }
 			};
 		}
 
@@ -163,6 +177,15 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			set => this.SetValue(TrailingContentProperty, value);
 		}
 
+		/// <inheritdoc/>
+		protected override Size MeasureOverride(double WidthConstraint, double HeightConstraint)
+		{
+			// The value's place is decided before the row is measured, so the row measures the value last, at the width it
+			// gets, and draws it once, in the right place.
+			this.PlaceValue(WidthConstraint);
+			return base.MeasureOverride(WidthConstraint, HeightConstraint);
+		}
+
 		private static void OnTitleChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
 			((DetailRow)Bindable).titleLabel.Text = NewValue as string;
@@ -188,6 +211,77 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			DetailRow Row = (DetailRow)Bindable;
 			Row.trailing.Content = NewValue as View;
 			Row.trailing.IsVisible = NewValue is not null;
+		}
+
+		/// <summary>
+		/// Decides if the value shows beside the name or under it, before the row is measured: under it when the value's
+		/// longest word is wider than the value's half of the row. The decision depends only on the text, its size and the
+		/// width the row gets, so it doesn't flip back and forth.
+		/// </summary>
+		/// <param name="RowWidth">The width the row gets.</param>
+		private void PlaceValue(double RowWidth)
+		{
+			string? Text = this.valueLabel.Text;
+			if (double.IsInfinity(RowWidth) || RowWidth <= 0 || string.IsNullOrWhiteSpace(Text) || this.valueLabel.Handler is null)
+				return;
+
+			// The width of the value on one line. The row measures the label again, at the width it gets, right after this.
+			double OneLine = this.valueLabel.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
+			double LongestWord = OneLine * LongestWordLength(Text) / Text.Length;
+			bool Below = LongestWord > this.HalfWidth(RowWidth);
+			if (Below == this.valueBelow)
+				return;
+
+			this.valueBelow = Below;
+			this.ApplyValuePlacement();
+		}
+
+		/// <summary>
+		/// Gets the width of each half of the row, beside the trailing content.
+		/// </summary>
+		/// <param name="RowWidth">The width the row gets.</param>
+		/// <returns>The width of one half.</returns>
+		private double HalfWidth(double RowWidth)
+		{
+			double TrailingWidth = this.trailing.IsVisible ? this.trailing.Measure(double.PositiveInfinity, double.PositiveInfinity).Width : 0;
+			double Room = RowWidth - this.line.Padding.HorizontalThickness - 2 * this.line.ColumnSpacing - TrailingWidth;
+			return Math.Max(Room / 2, 0);
+		}
+
+		/// <summary>
+		/// Puts the value beside the name, aligned to the end, or under it across the row, aligned to the start.
+		/// </summary>
+		private void ApplyValuePlacement()
+		{
+			bool Below = this.valueBelow;
+
+			Grid.SetColumnSpan(this.titleLabel, Below ? 2 : 1);
+			Grid.SetRow(this.valueLabel, Below ? 1 : 0);
+			Grid.SetColumn(this.valueLabel, Below ? 0 : 1);
+			Grid.SetColumnSpan(this.valueLabel, Below ? 2 : 1);
+			this.valueLabel.HorizontalTextAlignment = Below ? TextAlignment.Start : TextAlignment.End;
+			this.valueLabel.Margin = Below ? new Thickness(0, 2, 0, 0) : new Thickness(0);
+		}
+
+		/// <summary>
+		/// Gets the length of the longest word in a text, in characters.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		/// <returns>The length, at least 1.</returns>
+		private static int LongestWordLength(string Text)
+		{
+			int Longest = 1;
+			int Current = 0;
+
+			foreach (char Ch in Text)
+			{
+				if (char.IsWhiteSpace(Ch))
+					Current = 0;
+				else if (++Current > Longest)
+					Longest = Current;
+			}
+
+			return Longest;
 		}
 	}
 }

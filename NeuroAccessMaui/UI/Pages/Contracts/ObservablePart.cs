@@ -377,14 +377,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			if (!this.CanRequestIdentity)
 				return;
 
-			bool Request = await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.IdentityNotVisible)],
-				ServiceRef.Localizer[nameof(AppResources.IdentityNotVisibleAskRequest), this.FriendlyName ?? this.LegalId],
-				ServiceRef.Localizer[nameof(AppResources.RequestIdentity)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
-
-			if (Request)
-				await this.RequestIdentityAsync();
+			// The request sheet says what asking sends, and asks.
+			await this.RequestIdentityAsync();
 		}
 
 		/// <summary>

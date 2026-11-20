@@ -34,6 +34,6 @@ internal sealed class PinWorkflow
 		AccountScreen Account = new AccountScreen(this.session);
 		Account.OpenIdentity(RequirePin: true);
 		Account.RejectPin(Old);
-		Account.EnterPin(New, AutomationIds.ScreenIdentityCard);
+		Account.EnterPin(New, AutomationIds.ScreenIdentityShowid);
 	}
 }

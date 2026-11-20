@@ -271,6 +271,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Share = Parse("M12 15V3 M7 8l5-5 5 5 M5 14v6h14v-6");
 
 		/// <summary>
+		/// A code of squares, for showing a code for someone to scan, such as Show my ID.
+		/// </summary>
+		public static readonly Geometry QrCode = Parse("M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 18h2v2h-2z");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

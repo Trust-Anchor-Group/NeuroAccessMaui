@@ -8465,4 +8465,163 @@ Document read. You can move your iPhone.</value>
   <data name="KycReplaceNotSent" xml:space="preserve">
     <value>Your application waiting for review was withdrawn, but the new one couldn't be sent. Check it and send it again.</value>
   </data>
+  <data name="IdTheirIdTitle" xml:space="preserve">
+    <value>{0}'s ID</value>
+  </data>
+  <data name="IdBornOn" xml:space="preserve">
+    <value>Born {0}</value>
+  </data>
+  <data name="IdAboutThisId" xml:space="preserve">
+    <value>About this ID</value>
+  </data>
+  <data name="IdRenewOrChange" xml:space="preserve">
+    <value>Renew or change details</value>
+  </data>
+  <data name="IdNeedsConnection" xml:space="preserve">
+    <value>You're offline. Moving your ID and reporting it need a connection.</value>
+  </data>
+  <data name="IdWholeIdBody" xml:space="preserve">
+    <value>Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get all of it, with everything below, and can keep a copy.</value>
+  </data>
+  <data name="IdWhatTheyGet" xml:space="preserve">
+    <value>What they get</value>
+  </data>
+  <data name="IdBrightnessNote" xml:space="preserve">
+    <value>The screen stays on at full brightness while this page is open. The page closes by itself after a minute.</value>
+  </data>
+  <data name="IdShareTitle" xml:space="preserve">
+    <value>Share your ID</value>
+  </data>
+  <data name="IdShareCode" xml:space="preserve">
+    <value>Share the code</value>
+  </data>
+  <data name="IdCopyField" xml:space="preserve">
+    <value>Copy {0}</value>
+  </data>
+  <data name="IdReportConfirm" xml:space="preserve">
+    <value>Report and block it</value>
+  </data>
+  <data name="IdStartOverConfirm" xml:space="preserve">
+    <value>Start over</value>
+  </data>
+  <data name="IdMovePhoneConfirm" xml:space="preserve">
+    <value>Move my ID</value>
+  </data>
+  <data name="IdReportMisusedDetails" xml:space="preserve">
+    <value>Block your ID for good</value>
+  </data>
+  <data name="IdStartOverDetails" xml:space="preserve">
+    <value>Remove your ID from the app and start over</value>
+  </data>
+  <data name="IdQrDescription" xml:space="preserve">
+    <value>The code for your ID. Tap to copy its link.</value>
+  </data>
+  <data name="IdOpenPhoto" xml:space="preserve">
+    <value>Open photo</value>
+  </data>
+  <data name="IdWaitsForConnection" xml:space="preserve">
+    <value>Connecting. Moving your ID and reporting it work once the app is connected.</value>
+  </data>
+  <data name="IdShareDetails" xml:space="preserve">
+    <value>Share your whole ID</value>
+  </data>
+  <data name="IdSendDetails" xml:space="preserve">
+    <value>Send your whole ID to {0}</value>
+  </data>
+  <data name="IdSendTitle" xml:space="preserve">
+    <value>Send your ID to {0}?</value>
+  </data>
+  <data name="IdSendContactBody" xml:space="preserve">
+    <value>{0} gets your whole ID with your contact request, with everything below, and can keep a copy.</value>
+  </data>
+  <data name="IdSendChatBody" xml:space="preserve">
+    <value>{0} gets your whole ID in the chat, with everything below, and can keep a copy.</value>
+  </data>
+  <data name="IdCantShowNow" xml:space="preserve">
+    <value>Your ID can't be shown now. Only an approved ID that hasn't expired can be shown.</value>
+  </data>
+  <data name="IdScanTheirCodeInstead" xml:space="preserve">
+    <value>Scan their code instead</value>
+  </data>
+  <data name="IdVerifiedBy" xml:space="preserve">
+    <value>Verified by {0}</value>
+  </data>
+  <data name="IdYourOtherIdTitle" xml:space="preserve">
+    <value>Your other ID</value>
+  </data>
+  <data name="IdIssuedBy" xml:space="preserve">
+    <value>Issued by</value>
+  </data>
+  <data name="IdOlderIds" xml:space="preserve">
+    <value>Older IDs</value>
+  </data>
+  <data name="IdOlderIdTitle" xml:space="preserve">
+    <value>ID from {0}</value>
+  </data>
+  <data name="IdOlderIdUndated" xml:space="preserve">
+    <value>Older ID</value>
+  </data>
+  <data name="IdNoIdTitle" xml:space="preserve">
+    <value>No ID in the app yet</value>
+  </data>
+  <data name="IdNoIdBody" xml:space="preserve">
+    <value>Apply for an ID to show who you are, sign and pay.</value>
+  </data>
+  <data name="IdTapToCopy" xml:space="preserve">
+    <value>Tap to copy</value>
+  </data>
+  <data name="IdReportItAsMisused" xml:space="preserve">
+    <value>Report it as misused</value>
+  </data>
+  <data name="IdReportItAsMisusedHint" xml:space="preserve">
+    <value>Blocks this ID for good, if your phone is stolen or someone used it</value>
+  </data>
+  <data name="IdSendTitleUnnamed" xml:space="preserve">
+    <value>Send your ID?</value>
+  </data>
+  <data name="IdSendContactBodyUnnamed" xml:space="preserve">
+    <value>They get your whole ID with your contact request, with everything below, and can keep a copy.</value>
+  </data>
+  <data name="IdSendChatBodyUnnamed" xml:space="preserve">
+    <value>They get your whole ID in the chat, with everything below, and can keep a copy.</value>
+  </data>
+  <data name="IdSharedFilesForAnHour" xml:space="preserve">
+    <value>They can open the photo and attached files for an hour</value>
+  </data>
+  <data name="IdSharedOtherDetailsAndFiles" xml:space="preserve">
+    <value>Other details and files</value>
+  </data>
+  <data name="IdRequestTitle" xml:space="preserve">
+    <value>Ask {0} to show their ID?</value>
+  </data>
+  <data name="IdRequestTitleUnnamed" xml:space="preserve">
+    <value>Ask to see this ID?</value>
+  </data>
+  <data name="IdRequestTitleMany" xml:space="preserve">
+    <value>Ask {0} people to show their ID?</value>
+  </data>
+  <data name="IdRequestBody" xml:space="preserve">
+    <value>Their ID isn't open to you, so they are asked to show it. The request carries your whole ID, with everything below, so they see it too.</value>
+  </data>
+  <data name="IdRequestPaymentTitle" xml:space="preserve">
+    <value>Ask {0} for their ID?</value>
+  </data>
+  <data name="IdRequestPaymentTitleUnnamed" xml:space="preserve">
+    <value>Ask the recipient for their ID?</value>
+  </data>
+  <data name="IdRequestPaymentBody" xml:space="preserve">
+    <value>To encrypt the message, the app needs the recipient's ID, so they must be asked for it. The request carries your whole ID, with everything below. The payment isn't sent now: pay again once they have answered, or send the message unencrypted.</value>
+  </data>
+  <data name="IdRequestDetails" xml:space="preserve">
+    <value>Ask {0} to show their ID</value>
+  </data>
+  <data name="IdRequestDetailsUnnamed" xml:space="preserve">
+    <value>Ask to see this ID</value>
+  </data>
+  <data name="IdRequestDetailsMany" xml:space="preserve">
+    <value>Ask {0} people to show their ID</value>
+  </data>
+  <data name="IdRequestPaymentDetails" xml:space="preserve">
+    <value>Ask {0} for their ID, to encrypt the payment's message</value>
+  </data>
 </root>

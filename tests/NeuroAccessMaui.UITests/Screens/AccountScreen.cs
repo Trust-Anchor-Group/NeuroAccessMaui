@@ -20,9 +20,9 @@ internal sealed class AccountScreen
 		if (RequirePin)
 			this.AssertPin();
 		else if (Authenticated)
-			this.Ui.Find(AutomationIds.ScreenIdentityCard);
-		else if (this.Ui.Any(AutomationIds.ScreenIdentityCard, AutomationIds.PopupSecurityPassword) == AutomationIds.PopupSecurityPassword)
-			this.EnterPin(this.session.Settings.Pin(), AutomationIds.ScreenIdentityCard);
+			this.Ui.Find(AutomationIds.ScreenIdentityShowid);
+		else if (this.Ui.Any(AutomationIds.ScreenIdentityShowid, AutomationIds.PopupSecurityPassword) == AutomationIds.PopupSecurityPassword)
+			this.EnterPin(this.session.Settings.Pin(), AutomationIds.ScreenIdentityShowid);
 	}
 
 	internal void AssertPin()
@@ -59,7 +59,7 @@ internal sealed class AccountScreen
 		this.Ui.LabelMatches(AutomationIds.LabelSecurityPasswordError, Value => Templates.Any(Template => MatchesTemplate(Template, Value)),
 			"a wrong PIN message with the tries left", Popup);
 		this.AssertPin();
-		Assert.IsTrue(this.Ui.FindAll(AutomationIds.ScreenIdentityCard, Visible: false).Count == 0,
+		Assert.IsTrue(this.Ui.FindAll(AutomationIds.ScreenIdentityShowid, Visible: false).Count == 0,
 			"Identity must not open after a rejected password.");
 	}
 
@@ -88,6 +88,9 @@ internal sealed class AccountScreen
 	internal void RevokeIdentity()
 	{
 		this.SettingsAction(AutomationIds.ButtonMainSettingsRevokeidentity);
-		this.Ui.Confirm(this.Text["Confirm"], this.Text["AreYouSureYouWantToRevokeYourLegalIdentity"], this.Text["Yes"], this.Text["No"]);
+		// Start over asks on its own sheet; the PIN follows.
+		this.Ui.Find(AutomationIds.PopupIdentityStartover);
+		this.Ui.Click(AutomationIds.ButtonIdentityStartoverConfirm, AutomationIds.PopupIdentityStartover);
+		this.Ui.Hidden(AutomationIds.PopupIdentityStartover);
 	}
 }

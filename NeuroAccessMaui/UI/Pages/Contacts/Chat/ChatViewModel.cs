@@ -24,6 +24,7 @@ using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Things.MyThings;
 using NeuroAccessMaui.UI.Pages.Wallet;
@@ -331,7 +332,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// <summary>
 		/// If the user's ID can be shared.
 		/// </summary>
-		public bool CanShareMyId => ServiceRef.TagProfile.LegalIdentity is not null;
+		public bool CanShareMyId => ServiceRef.TagProfile.LegalIdentity is not null && !this.isGroup;
 
 		/// <summary>
 		/// If a payment can be shared. Notes to yourself have no one to pay.
@@ -1598,6 +1599,15 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			if (Contact is null)
 				return;
 
+			// The user's own ID, picked or scanned, is sent as "My ID" is: after the send sheet and the PIN.
+			string? PickedId = Contact.LegalIdentity?.Id ?? Contact.LegalId?.Value;
+			string? OwnId = ServiceRef.TagProfile.LegalIdentity?.Id;
+			if (!string.IsNullOrEmpty(OwnId) && string.Equals(PickedId, OwnId, StringComparison.OrdinalIgnoreCase))
+			{
+				await this.ShareMyIdAsync();
+				return;
+			}
+
 			if (Contact.LegalIdentity is not null)
 				await this.SendMarkdownAsync(IdentityMarkdown(Contact.LegalIdentity));
 			else if (!string.IsNullOrEmpty(Contact.LegalId))
@@ -1606,19 +1616,67 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 				await this.SendMarkdownAsync("![" + MarkdownDocument.Encode(Contact.FriendlyName) + "](xmpp:" + Contact.BareJid + "?subscribe)");
 		}
 
-		private Task ShareMyIdAsync()
+		/// <summary>
+		/// Sends the user's whole ID in the chat, once the user has seen what the other person gets and confirmed who they are.
+		/// Never in a group, where every member, and everyone who joins later, would get it.
+		/// </summary>
+		/// <returns>A task that completes when the ID is sent, or the user stopped.</returns>
+		private async Task ShareMyIdAsync()
 		{
-			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
-			return Identity is null ? Task.CompletedTask : this.SendMarkdownAsync(IdentityMarkdown(Identity));
+			if (this.isGroup)
+				return;
+
+			string? VerifiedName = await this.VerifiedNameAsync();
+			await OwnIdActions.SendInChatAsync(VerifiedName, this.bareJid, IdentityXml => this.SendMarkdownAsync(IdentityMarkdown(IdentityXml)));
 		}
 
+		/// <summary>
+		/// Gets the name the sheets use for the one the chat is with: the name in their checked ID, if the user has it. A name
+		/// they chose for themselves isn't used, so the sheet then shows their whole chat address.
+		/// </summary>
+		/// <returns>The name, or null.</returns>
+		private async Task<string?> VerifiedNameAsync()
+		{
+			if (this.isSelfChat)
+				return this.FriendlyName;
+
+			try
+			{
+				Contact? Card = await ContactStore.FindByChatAddressAsync(this.bareJid);
+				return Card?.LegalIdentity is null ? null : ContactInfo.GetFriendlyName(Card.LegalIdentity);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Writes someone's ID as a chat message holds it.
+		/// </summary>
+		/// <param name="Identity">The ID.</param>
+		/// <returns>The message.</returns>
 		private static string IdentityMarkdown(LegalIdentity Identity)
+		{
+			StringBuilder Xml = new();
+			Identity.Serialize(Xml, true, true, true, true, true, true, true);
+
+			return IdentityMarkdown(Xml.ToString());
+		}
+
+		/// <summary>
+		/// Writes an ID, as XML, as a chat message holds it.
+		/// </summary>
+		/// <param name="IdentityXml">The ID, as XML.</param>
+		/// <returns>The message.</returns>
+		private static string IdentityMarkdown(string IdentityXml)
 		{
 			StringBuilder Markdown = new();
 
 			Markdown.Append("```");
 			Markdown.AppendLine(Constants.UriSchemes.IotId);
-			Identity.Serialize(Markdown, true, true, true, true, true, true, true);
+			Markdown.Append(IdentityXml);
 			Markdown.AppendLine();
 			Markdown.AppendLine("```");
 
@@ -1938,19 +1996,26 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 						return true;
 					}
 
-					int At = Jid.IndexOf('@');
-					string Name = At > 0 ? Jid[..At] : Jid;
-
-					if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
-						ServiceRef.Localizer[nameof(AppResources.ContactAddQuestion), Name],
-						ServiceRef.Localizer[nameof(AppResources.ContactAdd)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+					// The request carries the user's whole ID, so the send sheet asks, naming the whole address, as nothing checked
+					// says who it is. The contact is saved only once the user has agreed. Without an ID, nothing is shared, so the
+					// user is asked here instead.
+					if (ServiceRef.TagProfile.LegalIdentity is null &&
+						!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
+							ServiceRef.Localizer[nameof(AppResources.ContactAddQuestion), IdShareRules.CleanAddress(Jid) ?? Jid],
+							ServiceRef.Localizer[nameof(AppResources.ContactAdd)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
 					{
 						return true;
 					}
 
-					Contact Added = await ContactStore.AddOrUpdateAsync(Jid, null, null);
-					ServiceRef.XmppService.RequestPresenceSubscription(Jid, ContactRequests.OwnIdentityXml());
-					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Added.DisplayName]);
+					Contact? Added = null;
+					bool Sent = await OwnIdActions.SendContactRequestAsync(Jid, null, async () =>
+					{
+						Added = await ContactStore.AddOrUpdateAsync(Jid, null, null);
+					});
+
+					if (Sent && Added is not null)
+						await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Added.DisplayName]);
+
 					return true;
 
 				default:

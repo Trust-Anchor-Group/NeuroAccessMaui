@@ -17,6 +17,7 @@ using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Contacts.EditContact;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Popups.Groups;
@@ -676,21 +677,57 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			if (this.refreshing || string.IsNullOrEmpty(this.ChatAddressText))
 				return;
 
+			if (value)
+			{
+				_ = this.AskToSeeOnlineAsync();
+				return;
+			}
+
 			try
 			{
-				if (value)
-					ServiceRef.XmppService.RequestPresenceSubscription(this.ChatAddressText, ContactRequests.OwnIdentityXml());
-				else
-					ServiceRef.XmppService.RequestPresenceUnsubscription(this.ChatAddressText);
+				ServiceRef.XmppService.RequestPresenceUnsubscription(this.ChatAddressText);
 
-				this.SeeOnlineHint = value ? ServiceRef.Localizer[nameof(AppResources.ContactSeeOnlinePending), this.Name] : string.Empty;
-				this.PresenceText = value ? this.PresenceText : string.Empty;
+				this.SeeOnlineHint = string.Empty;
+				this.PresenceText = string.Empty;
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				_ = ServiceRef.UiService.DisplayException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Asks the contact to let the user see when they are online. The request carries the user's whole ID, so the user
+		/// first sees what the contact gets and confirms who they are. If the user stops, the switch goes back.
+		/// </summary>
+		private async Task AskToSeeOnlineAsync()
+		{
+			string Address = this.ChatAddressText;
+
+			// The sheet names the contact by their checked ID; without one, by their whole chat address.
+			LegalIdentity? Checked = this.contact?.LegalIdentity;
+			string? VerifiedName = Checked is null ? null : ContactInfo.GetFriendlyName(Checked);
+
+			try
+			{
+				if (await OwnIdActions.SendContactRequestAsync(Address, VerifiedName))
+				{
+					await MainThread.InvokeOnMainThreadAsync(() =>
+					{
+						this.SeeOnlineHint = ServiceRef.Localizer[nameof(AppResources.ContactSeeOnlinePending), this.Name];
+					});
+					return;
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+
+			// Nothing was sent, so the switch shows again what the user and the contact share.
+			MainThread.BeginInvokeOnMainThread(this.ShowSharing);
 		}
 
 		partial void OnLetsSeeOnlineChanged(bool value)

@@ -8561,4 +8561,163 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycReplaceNotSent" xml:space="preserve">
     <value>Din ansökan som väntade på granskning drogs tillbaka, men den nya kunde inte skickas. Kontrollera den och skicka den igen.</value>
   </data>
+  <data name="IdTheirIdTitle" xml:space="preserve">
+    <value>ID för {0}</value>
+  </data>
+  <data name="IdBornOn" xml:space="preserve">
+    <value>Född {0}</value>
+  </data>
+  <data name="IdAboutThisId" xml:space="preserve">
+    <value>Om det här ID:t</value>
+  </data>
+  <data name="IdRenewOrChange" xml:space="preserve">
+    <value>Förnya eller ändra uppgifter</value>
+  </data>
+  <data name="IdNeedsConnection" xml:space="preserve">
+    <value>Du är offline. Att flytta ditt ID och anmäla det kräver anslutning.</value>
+  </data>
+  <data name="IdWholeIdBody" xml:space="preserve">
+    <value>Den som skannar koden eller öppnar länken kan be om ditt ID. Om du säger ja, eller redan har delat det med dem, får de hela ID:t med allt som står nedan och kan spara en kopia.</value>
+  </data>
+  <data name="IdWhatTheyGet" xml:space="preserve">
+    <value>Det här får de</value>
+  </data>
+  <data name="IdBrightnessNote" xml:space="preserve">
+    <value>Skärmen är tänd med full ljusstyrka medan sidan är öppen. Sidan stängs av sig själv efter en minut.</value>
+  </data>
+  <data name="IdShareTitle" xml:space="preserve">
+    <value>Dela ditt ID</value>
+  </data>
+  <data name="IdShareCode" xml:space="preserve">
+    <value>Dela koden</value>
+  </data>
+  <data name="IdCopyField" xml:space="preserve">
+    <value>Kopiera {0}</value>
+  </data>
+  <data name="IdReportConfirm" xml:space="preserve">
+    <value>Anmäl och spärra det</value>
+  </data>
+  <data name="IdStartOverConfirm" xml:space="preserve">
+    <value>Börja om</value>
+  </data>
+  <data name="IdMovePhoneConfirm" xml:space="preserve">
+    <value>Flytta mitt ID</value>
+  </data>
+  <data name="IdReportMisusedDetails" xml:space="preserve">
+    <value>Spärra ditt ID för gott</value>
+  </data>
+  <data name="IdStartOverDetails" xml:space="preserve">
+    <value>Ta bort ditt ID från appen och börja om</value>
+  </data>
+  <data name="IdQrDescription" xml:space="preserve">
+    <value>Koden för ditt ID. Tryck för att kopiera länken.</value>
+  </data>
+  <data name="IdOpenPhoto" xml:space="preserve">
+    <value>Öppna foto</value>
+  </data>
+  <data name="IdWaitsForConnection" xml:space="preserve">
+    <value>Ansluter. Att flytta ditt ID och anmäla det går när appen är ansluten.</value>
+  </data>
+  <data name="IdShareDetails" xml:space="preserve">
+    <value>Dela hela ditt ID</value>
+  </data>
+  <data name="IdSendDetails" xml:space="preserve">
+    <value>Skicka hela ditt ID till {0}</value>
+  </data>
+  <data name="IdSendTitle" xml:space="preserve">
+    <value>Skicka ditt ID till {0}?</value>
+  </data>
+  <data name="IdSendContactBody" xml:space="preserve">
+    <value>{0} får hela ditt ID med din kontaktförfrågan, med allt som står nedan, och kan spara en kopia.</value>
+  </data>
+  <data name="IdSendChatBody" xml:space="preserve">
+    <value>{0} får hela ditt ID i chatten, med allt som står nedan, och kan spara en kopia.</value>
+  </data>
+  <data name="IdCantShowNow" xml:space="preserve">
+    <value>Ditt ID kan inte visas nu. Bara ett godkänt ID som inte har gått ut kan visas.</value>
+  </data>
+  <data name="IdScanTheirCodeInstead" xml:space="preserve">
+    <value>Skanna deras kod i stället</value>
+  </data>
+  <data name="IdVerifiedBy" xml:space="preserve">
+    <value>Verifierat av {0}</value>
+  </data>
+  <data name="IdYourOtherIdTitle" xml:space="preserve">
+    <value>Ditt andra ID</value>
+  </data>
+  <data name="IdIssuedBy" xml:space="preserve">
+    <value>Utfärdat av</value>
+  </data>
+  <data name="IdOlderIds" xml:space="preserve">
+    <value>Äldre ID</value>
+  </data>
+  <data name="IdOlderIdTitle" xml:space="preserve">
+    <value>ID från {0}</value>
+  </data>
+  <data name="IdOlderIdUndated" xml:space="preserve">
+    <value>Äldre ID</value>
+  </data>
+  <data name="IdNoIdTitle" xml:space="preserve">
+    <value>Inget ID i appen än</value>
+  </data>
+  <data name="IdNoIdBody" xml:space="preserve">
+    <value>Ansök om ett ID för att visa vem du är, signera och betala.</value>
+  </data>
+  <data name="IdTapToCopy" xml:space="preserve">
+    <value>Tryck för att kopiera</value>
+  </data>
+  <data name="IdReportItAsMisused" xml:space="preserve">
+    <value>Anmäl det som missbrukat</value>
+  </data>
+  <data name="IdReportItAsMisusedHint" xml:space="preserve">
+    <value>Spärrar ID:t för gott, om telefonen har stulits eller någon har använt det</value>
+  </data>
+  <data name="IdSendTitleUnnamed" xml:space="preserve">
+    <value>Skicka ditt ID?</value>
+  </data>
+  <data name="IdSendContactBodyUnnamed" xml:space="preserve">
+    <value>De får hela ditt ID med din kontaktförfrågan, med allt som står nedan, och kan spara en kopia.</value>
+  </data>
+  <data name="IdSendChatBodyUnnamed" xml:space="preserve">
+    <value>De får hela ditt ID i chatten, med allt som står nedan, och kan spara en kopia.</value>
+  </data>
+  <data name="IdSharedFilesForAnHour" xml:space="preserve">
+    <value>De kan öppna fotot och bifogade filer i en timme</value>
+  </data>
+  <data name="IdSharedOtherDetailsAndFiles" xml:space="preserve">
+    <value>Andra uppgifter och filer</value>
+  </data>
+  <data name="IdRequestTitle" xml:space="preserve">
+    <value>Be {0} att visa sitt ID?</value>
+  </data>
+  <data name="IdRequestTitleUnnamed" xml:space="preserve">
+    <value>Be att få se det här ID:t?</value>
+  </data>
+  <data name="IdRequestTitleMany" xml:space="preserve">
+    <value>Be {0} personer att visa sitt ID?</value>
+  </data>
+  <data name="IdRequestBody" xml:space="preserve">
+    <value>Deras ID är inte öppet för dig, så de ombeds visa det. Förfrågan innehåller hela ditt ID med allt som står nedan, så de ser det också.</value>
+  </data>
+  <data name="IdRequestPaymentTitle" xml:space="preserve">
+    <value>Be {0} om sitt ID?</value>
+  </data>
+  <data name="IdRequestPaymentTitleUnnamed" xml:space="preserve">
+    <value>Be mottagaren om sitt ID?</value>
+  </data>
+  <data name="IdRequestPaymentBody" xml:space="preserve">
+    <value>För att kryptera meddelandet behöver appen mottagarens ID, så mottagaren måste tillfrågas. Förfrågan innehåller hela ditt ID med allt som står nedan. Betalningen skickas inte nu: betala igen när mottagaren har svarat, eller skicka meddelandet okrypterat.</value>
+  </data>
+  <data name="IdRequestDetails" xml:space="preserve">
+    <value>Be {0} att visa sitt ID</value>
+  </data>
+  <data name="IdRequestDetailsUnnamed" xml:space="preserve">
+    <value>Be att få se det här ID:t</value>
+  </data>
+  <data name="IdRequestDetailsMany" xml:space="preserve">
+    <value>Be {0} personer att visa sitt ID</value>
+  </data>
+  <data name="IdRequestPaymentDetails" xml:space="preserve">
+    <value>Be {0} om sitt ID för att kryptera betalningens meddelande</value>
+  </data>
 </root>

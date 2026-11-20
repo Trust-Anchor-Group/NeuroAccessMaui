@@ -12,6 +12,7 @@ using NeuroAccessMaui.Services.Contacts.VCard;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contacts.ContactCard;
+using NeuroAccessMaui.UI.Pages.Identity;
 using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
@@ -326,9 +327,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 				if (NewChatAddress is not null)
 				{
 					// Adding someone sends them a request. Once they accept, their app sends one back, and both can chat and see
-					// when the other is online.
-					ServiceRef.XmppService.RequestPresenceSubscription(NewChatAddress, ContactRequests.OwnIdentityXml());
-					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Contact.DisplayName]);
+					// when the other is online. The request carries the user's whole ID, so the user first sees what they get and
+					// confirms who they are; if the user stops, the contact is kept without a request. The address was typed in,
+					// and nothing checked says whose it is, so the sheet shows the whole address.
+					if (await OwnIdActions.SendContactRequestAsync(NewChatAddress, null))
+						await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Contact.DisplayName]);
 
 					// The card replaces this page, so going back from it returns to where the contact was added from.
 					await ServiceRef.NavigationService.GoToAsync(nameof(ContactCardPage), new ContactCardNavigationArgs(Contact), BackMethod.Pop2);

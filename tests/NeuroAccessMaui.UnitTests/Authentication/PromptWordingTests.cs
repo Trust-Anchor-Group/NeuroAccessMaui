@@ -51,6 +51,7 @@ public sealed class PromptWordingTests
 		[AuthenticationPurpose.ApplyForPersonalId] = PromptWording.Kind.Unlock,
 		[AuthenticationPurpose.ChangePassword] = PromptWording.Kind.Unlock,
 		[AuthenticationPurpose.RequestPeerReview] = PromptWording.Kind.Signature,
+		[AuthenticationPurpose.ShareIdentity] = PromptWording.Kind.Unlock,
 		[AuthenticationPurpose.AnswerThingAccess] = PromptWording.Kind.Unlock
 	};
 

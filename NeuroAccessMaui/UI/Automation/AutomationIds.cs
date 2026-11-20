@@ -381,17 +381,9 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
     public const string ButtonIdentityCardBack = "button_identity_card_back";
 
-    /// <summary>Identifies the localized header for expanding identity details.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
-    public const string LabelIdentityCardDetails = "label_identity_card_details";
-
     /// <summary>Identifies the identity details scrolling region.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
     public const string ControlIdentityCardScroll = "control_identity_card_scroll";
-
-    /// <summary>Identifies the real identity QR image and its copy interaction.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
-    public const string ImageIdentityCardQr = "image_identity_card_qr";
 
     /// <summary>Identifies adding the displayed third-party identity as a contact.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
@@ -3234,6 +3226,246 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
     public const string ButtonKycChipdetailsType = "button_kyc_chipdetails_type";
 
+    /// <summary>Identifies the heading of the ID page: Your ID, or whose ID it is.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string LabelIdentityCardTitle = "label_identity_card_title";
+
+    /// <summary>Identifies what the user's own ID is called: Personal ID or Basic ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string LabelIdentityCardKind = "label_identity_card_kind";
+
+    /// <summary>Identifies when a verified ID is valid until.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string LabelIdentityCardValiduntil = "label_identity_card_validuntil";
+
+    /// <summary>Namespaces the ID's card on the ID page by its state key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardSummary = "control_identity_card_summary";
+
+    /// <summary>Identifies the ID page while it first reads the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardLoading = "control_identity_card_loading";
+
+    /// <summary>Identifies the notice on the ID page that the app is offline.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardOffline = "control_identity_card_offline";
+
+    /// <summary>Identifies Show my ID on the ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardShowid = "button_identity_card_showid";
+
+    /// <summary>Identifies Share on the ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardShare = "button_identity_card_share";
+
+    /// <summary>Identifies the photos of the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardPhotos = "control_identity_card_photos";
+
+    /// <summary>Namespaces opening a photo of the ID by its attachment ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardPhoto = "button_identity_card_photo";
+
+    /// <summary>Identifies the personal details of the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardPersonal = "control_identity_card_personal";
+
+    /// <summary>Identifies the organization details of the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardOrganization = "control_identity_card_organization";
+
+    /// <summary>Identifies the other details of the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardOther = "control_identity_card_other";
+
+    /// <summary>Identifies opening the technical details of the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardTechnical = "button_identity_card_technical";
+
+    /// <summary>Identifies the actions for the user's own ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardOwnactions = "control_identity_card_ownactions";
+
+    /// <summary>Identifies renewing or changing the details of the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardRenew = "button_identity_card_renew";
+
+    /// <summary>Identifies moving the user's ID to a new phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardTransfer = "button_identity_card_transfer";
+
+    /// <summary>Identifies reporting the user's ID as misused.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardReportmisused = "button_identity_card_reportmisused";
+
+    /// <summary>Identifies the sheet with the technical details of an ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdTechnicalSheet.cs.</remarks>
+    public const string PopupIdentityCardTechnical = "popup_identity_card_technical";
+
+    /// <summary>Namespaces copying a technical detail of an ID by its property schema key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdTechnicalSheet.cs.</remarks>
+    public const string ButtonIdentityCardCopy = "button_identity_card_copy";
+
+    /// <summary>Identifies the Show my ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ScreenIdentityShowid = "screen_identity_showid";
+
+    /// <summary>Identifies the heading of the Show my ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string LabelIdentityShowidTitle = "label_identity_showid_title";
+
+    /// <summary>Identifies closing the Show my ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ButtonIdentityShowidClose = "button_identity_showid_close";
+
+    /// <summary>Identifies the name on the Show my ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string LabelIdentityShowidName = "label_identity_showid_name";
+
+    /// <summary>Identifies the state of the ID on the Show my ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string LabelIdentityShowidState = "label_identity_showid_state";
+
+    /// <summary>Identifies the code for the user's ID; a tap copies its link.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ImageIdentityShowidQr = "image_identity_showid_qr";
+
+    /// <summary>Identifies what the one who scans the code gets.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidShared = "control_identity_showid_shared";
+
+    /// <summary>Identifies scanning the other person's code from Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ButtonIdentityShowidScan = "button_identity_showid_scan";
+
+    /// <summary>Identifies the sheet that shares the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
+    public const string PopupIdentityShare = "popup_identity_share";
+
+    /// <summary>Identifies what the one who gets the code gets, on the Share sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
+    public const string ControlIdentityShareShared = "control_identity_share_shared";
+
+    /// <summary>Identifies sharing the code through the phone's share menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
+    public const string ButtonIdentityShareSend = "button_identity_share_send";
+
+    /// <summary>Identifies copying the link to the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
+    public const string ButtonIdentityShareCopy = "button_identity_share_copy";
+
+    /// <summary>Identifies the sheet that asks before the user's ID is moved to a new phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string PopupIdentityMove = "popup_identity_move";
+
+    /// <summary>Identifies going ahead with moving the ID to a new phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityMoveConfirm = "button_identity_move_confirm";
+
+    /// <summary>Identifies not moving the ID to a new phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityMoveCancel = "button_identity_move_cancel";
+
+    /// <summary>Identifies the sheet that asks before the user's ID is reported as misused.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string PopupIdentityReport = "popup_identity_report";
+
+    /// <summary>Identifies going ahead with reporting the ID as misused, which blocks it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityReportConfirm = "button_identity_report_confirm";
+
+    /// <summary>Identifies not reporting the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityReportCancel = "button_identity_report_cancel";
+
+    /// <summary>Identifies the sheet that asks before the user starts over with a new ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string PopupIdentityStartover = "popup_identity_startover";
+
+    /// <summary>Identifies going ahead with removing the ID and starting over.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityStartoverConfirm = "button_identity_startover_confirm";
+
+    /// <summary>Identifies not starting over.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityStartoverCancel = "button_identity_startover_cancel";
+
+    /// <summary>Identifies the sheet that lists what someone gets before the user's ID is sent with a contact request or in a chat.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdSendSheet.cs.</remarks>
+    public const string PopupIdentitySend = "popup_identity_send";
+
+    /// <summary>Identifies the list of what the other person gets, on the sheet before the user's ID is sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdSendSheet.cs.</remarks>
+    public const string ControlIdentitySendShared = "control_identity_send_shared";
+
+    /// <summary>Identifies going on to send the user's ID, which then asks for the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdSendSheet.cs.</remarks>
+    public const string ButtonIdentitySendContinue = "button_identity_send_continue";
+
+    /// <summary>Identifies not sending the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdSendSheet.cs.</remarks>
+    public const string ButtonIdentitySendCancel = "button_identity_send_cancel";
+
+    /// <summary>Identifies the sheet that lists the user's older IDs.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/OlderIdsSheet.cs.</remarks>
+    public const string PopupIdentityOlderids = "popup_identity_olderids";
+
+    /// <summary>Namespaces an older ID on the sheet of older IDs by the ID's number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/OlderIdsSheet.cs.</remarks>
+    public const string ItemIdentityOlderids = "item_identity_olderids";
+
+    /// <summary>Identifies Older IDs on Your ID, shown while the user has older IDs.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardOlderids = "button_identity_card_olderids";
+
+    /// <summary>Identifies the notice on the ID page that the actions on the ID wait for the app to connect.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardConnecting = "control_identity_card_connecting";
+
+    /// <summary>Identifies Your ID while the app has no ID for the user.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardEmpty = "control_identity_card_empty";
+
+    /// <summary>Identifies opening the ID applications from Your ID while the app has no ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardApply = "button_identity_card_apply";
+
+    /// <summary>Identifies the notice on Show my ID that the ID can't be shown now.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidUnavailable = "control_identity_showid_unavailable";
+
+    /// <summary>Identifies the sheet that asks before the app asks someone to show their ID, which sends the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string PopupIdentityRequest = "popup_identity_request";
+
+    /// <summary>Identifies the list of what the one asked gets, on the sheet before an ID request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ControlIdentityRequestShared = "control_identity_request_shared";
+
+    /// <summary>Identifies going on with an ID request, which then asks for the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityRequestContinue = "button_identity_request_continue";
+
+    /// <summary>Identifies not asking for the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityRequestCancel = "button_identity_request_cancel";
+
+    /// <summary>Identifies the sheet on the send page that offers to ask the recipient for their ID, to encrypt the message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string PopupIdentityPaymentrequest = "popup_identity_paymentrequest";
+
+    /// <summary>Identifies the list of what the recipient gets, on the payment's ID request sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ControlIdentityPaymentrequestShared = "control_identity_paymentrequest_shared";
+
+    /// <summary>Identifies going on to ask the payment's recipient for their ID, which then asks for the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityPaymentrequestContinue = "button_identity_paymentrequest_continue";
+
+    /// <summary>Identifies not asking the payment's recipient for their ID; nothing is sent and the payment page keeps the message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityPaymentrequestCancel = "button_identity_paymentrequest_cancel";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -3299,6 +3531,10 @@ public static class AutomationIds
         ItemThingsAccessName,
         ItemThingsAccessScope,
         ItemThingsReadingsValue,
+        ControlIdentityCardSummary,
+        ButtonIdentityCardPhoto,
+        ButtonIdentityCardCopy,
+        ItemIdentityOlderids,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
@@ -3405,6 +3641,12 @@ public static class AutomationIds
         "button_main_apps_identity",
         "label_main_home_needsyouempty",
         "control_kyc_process_contents",
+        "label_identity_card_details",
+        "image_identity_card_qr",
+        "button_identity_card_startover",
+        "popup_identity_confirm",
+        "button_identity_confirm_yes",
+        "button_identity_confirm_cancel",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

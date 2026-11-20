@@ -22,6 +22,7 @@ using NeuroAccessMaui.UI.Pages.Contacts.EditContact;
 using NeuroAccessMaui.UI.Pages.Contacts.Export;
 using NeuroAccessMaui.UI.Pages.Contacts.Import;
 using NeuroAccessMaui.UI.Pages.Contacts.MyCard;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
@@ -723,8 +724,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 				Contact Card = await ContactStore.AddOrUpdateAsync(ChatAddress, Scan.Identity, null);
 
-				ServiceRef.XmppService.RequestPresenceSubscription(Card.ChatAddress, ContactRequests.OwnIdentityXml());
-				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Card.DisplayName]);
+				// The request carries the user's whole ID, so the user first sees what they get and confirms who they are. If the
+				// user stops, the contact is kept without a request.
+				if (await OwnIdActions.SendContactRequestAsync(Card.ChatAddress, ContactInfo.GetFriendlyName(Scan.Identity)))
+					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Card.DisplayName]);
 
 				await this.OpenCardAsync(Card);
 			}

@@ -1,6 +1,6 @@
-using System.Text;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.UI.Pages.Identity;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Abuse;
 
@@ -84,14 +84,14 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
-		/// Accepts a request. The person becomes a contact, and a request is sent back, so both can chat and see when the other
-		/// is online.
+		/// Accepts a request. The person becomes a contact, the request is answered and removed, and then a request is sent
+		/// back, so both can chat and see when the other is online.
 		/// </summary>
 		/// <param name="Request">The request.</param>
 		/// <returns>The contact.</returns>
 		public static async Task<Contact> AcceptAsync(ContactRequest Request)
 		{
-			await ConnectBothWaysAsync(Request);
+			await Request.Request.Accept();
 
 			Contact Contact = await ContactStore.AddOrUpdateAsync(Request.ChatAddress, Request.Identity, Request.Name);
 			if (Contact.IsBlocked || Contact.StoppedSharing)
@@ -102,31 +102,41 @@ namespace NeuroAccessMaui.Services.Contacts
 			}
 
 			await RemoveAsync(Request.ChatAddress);
+
+			// Asked last, so the contact is saved and the request answered whatever the user then decides.
+			await AskBackAsync(Request);
 			return Contact;
 		}
 
 		/// <summary>
-		/// What accepting a request does: the person may now see when the user is online, and a request is sent back, so that
-		/// the user may also see when they are online. Their app accepts the request sent back without asking, so one tap
-		/// connects both ways. Each side can later stop sharing with the switches on the contact card.
+		/// The second half of accepting a request: the person may now see when the user is online, and a request is sent back,
+		/// so that the user may also see when they are online. Their app accepts the request sent back without asking, so one
+		/// tap connects both ways. Each side can later stop sharing with the switches on the contact card.
 		/// </summary>
-		/// <param name="Request">The request that is accepted.</param>
+		/// <param name="Request">The request that was accepted.</param>
 		/// <remarks>
+		/// <para>
 		/// The other half is <see cref="IsAcceptedWithoutAsking"/>, which accepts the request sent back.
+		/// </para>
+		/// <para>
+		/// The request sent back carries the user's whole ID, so it goes through
+		/// <see cref="OwnIdActions.SendContactRequestAsync"/>, which first lists what the person gets and asks the user to
+		/// confirm who they are. The sheet names the person by their checked ID, or else by their whole chat address. If the
+		/// user stops there, the person may still see when the user is online, and nothing is sent back; the user can ask later
+		/// with the switch on the contact card.
+		/// </para>
 		/// </remarks>
-		private static async Task ConnectBothWaysAsync(ContactRequest Request)
+		private static async Task AskBackAsync(ContactRequest Request)
 		{
-			await Request.Request.Accept();
-
 			RosterItem? Item = ServiceRef.XmppService.GetRosterItem(Request.ChatAddress);
 			if (Item is null || (Item.State != SubscriptionState.To && Item.State != SubscriptionState.Both))
-				ServiceRef.XmppService.RequestPresenceSubscription(Request.ChatAddress, OwnIdentityXml());
+				await OwnIdActions.SendContactRequestAsync(Request.ChatAddress, Request.Identity is null ? null : Request.Name);
 		}
 
 		/// <summary>
 		/// If a request is accepted without asking the user: it is the request sent back by someone who accepted the user's own
 		/// request, or it comes from someone the user already shares with. This is the other half of
-		/// <see cref="ConnectBothWaysAsync"/>. If the user has stopped letting the person see when they are online, the
+		/// <see cref="AskBackAsync"/>. If the user has stopped letting the person see when they are online, the
 		/// request waits for the user to answer it.
 		/// </summary>
 		/// <param name="Item">The person's entry in the user's list on the server, if any.</param>
@@ -197,20 +207,6 @@ namespace NeuroAccessMaui.Services.Contacts
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
-		}
-
-		/// <summary>
-		/// The user's own ID, as XML to send with a request, so the other person sees who is asking. Empty if the user has no ID.
-		/// </summary>
-		/// <returns>The XML.</returns>
-		public static string OwnIdentityXml()
-		{
-			if (ServiceRef.TagProfile.LegalIdentity is null)
-				return string.Empty;
-
-			StringBuilder Xml = new();
-			ServiceRef.TagProfile.LegalIdentity.Serialize(Xml, true, true, true, true, true, true, true);
-			return Xml.ToString();
 		}
 
 		private static INotificationServiceV2 Notifications => ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();

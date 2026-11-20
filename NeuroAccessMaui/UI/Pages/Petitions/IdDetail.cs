@@ -1,5 +1,7 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Data;
+using NeuroAccessMaui.UI.Pages.Identity;
 using Waher.Networking.XMPP.Contracts;
 
 namespace NeuroAccessMaui.UI.Pages.Petitions
@@ -34,7 +36,9 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 
 		/// <summary>
 		/// Lists what sharing an ID gives the other side. The whole ID is shared, never a part of it, so every kind of detail
-		/// the ID holds is listed, with the address spelled out.
+		/// the ID holds is listed, with the address spelled out, and the list says that the photo and attached files are
+		/// included and can be opened for an hour. Details of other kinds, and files that are not photos, get a row of their
+		/// own. Every sheet and page that shares or sends the user's ID, or asks for someone else's, uses this one list.
 		/// </summary>
 		/// <param name="Identity">The ID that is shared.</param>
 		/// <returns>The details, in the order the page shows them.</returns>
@@ -45,14 +49,20 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 			if (Identity is null)
 				return [];
 
-			bool HasPhoto = Identity.Attachments?.Any(Attachment => Attachment.ContentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false) ?? false;
+			string?[] ContentTypes = [.. (Identity.Attachments ?? []).Select(Attachment => Attachment.ContentType)];
+			bool HasPhoto = ContentTypes.Any(SharedDetailRules.IsPhoto);
+			bool HasOtherFiles = SharedDetailRules.HasOtherFiles(ContentTypes);
+			bool HasOtherDetails = SharedDetailRules.HasOtherDetails((Identity.Properties ?? [])
+				.Where(Property => !string.IsNullOrWhiteSpace(Property.Value))
+				.Select(Property => Property.Name));
 			bool HasName = Has(Identity, Constants.XmppProperties.FirstName) || Has(Identity, Constants.XmppProperties.LastNames) ||
 				Has(Identity, Constants.XmppProperties.FullName);
+			string FilesForAnHour = ServiceRef.Localizer[nameof(AppResources.IdSharedFilesForAnHour)].Value;
 
 			if (HasName || HasPhoto)
 			{
 				Items.Add((HasPhoto ? ServiceRef.Localizer[nameof(AppResources.PetitionSharedNameAndPhoto)].Value
-					: ServiceRef.Localizer[nameof(AppResources.Name)].Value, null));
+					: ServiceRef.Localizer[nameof(AppResources.Name)].Value, HasPhoto ? FilesForAnHour : null));
 			}
 
 			if (Has(Identity, Constants.XmppProperties.BirthYear))
@@ -83,6 +93,13 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 			if (Has(Identity, Constants.XmppProperties.Phone) || Has(Identity, Constants.XmppProperties.EMail))
 				Items.Add((ServiceRef.Localizer[nameof(AppResources.PetitionSharedPhoneAndEmail)].Value, null));
 
+			// Everything else the ID holds is shared too, so the list says so rather than leave it out.
+			if (HasOtherDetails || HasOtherFiles)
+			{
+				Items.Add((ServiceRef.Localizer[nameof(AppResources.IdSharedOtherDetailsAndFiles)].Value,
+					HasOtherFiles && !HasPhoto ? FilesForAnHour : null));
+			}
+
 			List<IdDetail> Result = [];
 			for (int i = 0; i < Items.Count; i++)
 				Result.Add(new IdDetail(Items[i].Title, Items[i].Value, i > 0));
@@ -102,7 +119,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 		}
 
 		/// <summary>
-		/// Joins the values of some properties of an ID with commas, leaving out those it does not hold.
+		/// Joins the values of some properties of an ID with commas, leaving out those it does not hold. A country is written
+		/// by its name, not its code.
 		/// </summary>
 		/// <param name="Identity">The ID.</param>
 		/// <param name="Names">The properties' names, in order.</param>
@@ -110,10 +128,27 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 		private static string JoinParts(LegalIdentity Identity, params string[] Names)
 		{
 			IEnumerable<string> Parts = Names
-				.Select(Name => Identity[Name]?.Trim() ?? string.Empty)
+				.Select(Name => ShownValue(Name, Identity[Name]?.Trim() ?? string.Empty))
 				.Where(Value => Value.Length > 0);
 
 			return string.Join(", ", Parts);
+		}
+
+		/// <summary>
+		/// Gets a property's value as the list shows it: a country by its name, as the ID page shows it, and anything else as
+		/// it is.
+		/// </summary>
+		/// <param name="Name">The property's name.</param>
+		/// <param name="Value">The property's value, trimmed.</param>
+		/// <returns>The value to show.</returns>
+		private static string ShownValue(string Name, string Value)
+		{
+			if (Value.Length == 0)
+				return Value;
+
+			return Name is Constants.XmppProperties.Country or Constants.XmppProperties.OrgCountry
+				? ISO_3166_1.ToName(Value) ?? Value
+				: Value;
 		}
 	}
 }

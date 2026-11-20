@@ -7,7 +7,6 @@ using EDaler;
 using Microsoft.Extensions.DependencyInjection;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
@@ -19,7 +18,7 @@ using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
-using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Main.Home;
 using NeuroAccessMaui.UI.Pages.Main.Settings;
@@ -45,7 +44,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		/// </summary>
 		private const int maxNeedsYou = 3;
 
-		private readonly IAuthenticationService authenticationService = ServiceRef.AuthenticationService;
 		private readonly INotificationServiceV2 notificationService;
 		private readonly IIdCardService idCardService;
 
@@ -776,15 +774,14 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Shows the user's ID, after they have confirmed who they are.
+		/// Shows the code of the user's ID for someone to scan, after they have confirmed who they are.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
-		private async Task ShowIdAsync()
+		private static async Task ShowIdAsync()
 		{
 			try
 			{
-				if (await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ViewId))
-					await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage));
+				await OwnIdActions.ShowMyIdAsync();
 			}
 			catch (Exception Ex)
 			{

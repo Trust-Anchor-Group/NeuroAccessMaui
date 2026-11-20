@@ -52,6 +52,7 @@ using NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
 using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
+using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Kyc;
@@ -262,6 +263,7 @@ namespace NeuroAccessMaui.UI
 			// Identity
 			Builder.Services.AddTransient<TransferIdentityPage, TransferIdentityViewModel>();
 			Builder.Services.AddTransient<ViewIdentityPage, ViewIdentityViewModel>();
+			Builder.Services.AddTransient<ShowIdPage, ShowIdViewModel>();
 
 			// Main
 			Builder.Services.AddSingleton<CustomShell>();

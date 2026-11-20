@@ -25388,5 +25388,482 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("KycReplaceNotSent", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s ID.
+        /// </summary>
+        public static string IdTheirIdTitle {
+            get {
+                return ResourceManager.GetString("IdTheirIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Born {0}.
+        /// </summary>
+        public static string IdBornOn {
+            get {
+                return ResourceManager.GetString("IdBornOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About this ID.
+        /// </summary>
+        public static string IdAboutThisId {
+            get {
+                return ResourceManager.GetString("IdAboutThisId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew or change details.
+        /// </summary>
+        public static string IdRenewOrChange {
+            get {
+                return ResourceManager.GetString("IdRenewOrChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline. Moving your ID and reporting it need a connection..
+        /// </summary>
+        public static string IdNeedsConnection {
+            get {
+                return ResourceManager.GetString("IdNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get all of it, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdWholeIdBody {
+            get {
+                return ResourceManager.GetString("IdWholeIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What they get.
+        /// </summary>
+        public static string IdWhatTheyGet {
+            get {
+                return ResourceManager.GetString("IdWhatTheyGet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The screen stays on at full brightness while this page is open. The page closes by itself after a minute..
+        /// </summary>
+        public static string IdBrightnessNote {
+            get {
+                return ResourceManager.GetString("IdBrightnessNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share your ID.
+        /// </summary>
+        public static string IdShareTitle {
+            get {
+                return ResourceManager.GetString("IdShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the code.
+        /// </summary>
+        public static string IdShareCode {
+            get {
+                return ResourceManager.GetString("IdShareCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy {0}.
+        /// </summary>
+        public static string IdCopyField {
+            get {
+                return ResourceManager.GetString("IdCopyField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report and block it.
+        /// </summary>
+        public static string IdReportConfirm {
+            get {
+                return ResourceManager.GetString("IdReportConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over.
+        /// </summary>
+        public static string IdStartOverConfirm {
+            get {
+                return ResourceManager.GetString("IdStartOverConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move my ID.
+        /// </summary>
+        public static string IdMovePhoneConfirm {
+            get {
+                return ResourceManager.GetString("IdMovePhoneConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block your ID for good.
+        /// </summary>
+        public static string IdReportMisusedDetails {
+            get {
+                return ResourceManager.GetString("IdReportMisusedDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove your ID from the app and start over.
+        /// </summary>
+        public static string IdStartOverDetails {
+            get {
+                return ResourceManager.GetString("IdStartOverDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your ID. Tap to copy its link..
+        /// </summary>
+        public static string IdQrDescription {
+            get {
+                return ResourceManager.GetString("IdQrDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open photo.
+        /// </summary>
+        public static string IdOpenPhoto {
+            get {
+                return ResourceManager.GetString("IdOpenPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connecting. Moving your ID and reporting it work once the app is connected..
+        /// </summary>
+        public static string IdWaitsForConnection {
+            get {
+                return ResourceManager.GetString("IdWaitsForConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share your whole ID.
+        /// </summary>
+        public static string IdShareDetails {
+            get {
+                return ResourceManager.GetString("IdShareDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your whole ID to {0}.
+        /// </summary>
+        public static string IdSendDetails {
+            get {
+                return ResourceManager.GetString("IdSendDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your ID to {0}?.
+        /// </summary>
+        public static string IdSendTitle {
+            get {
+                return ResourceManager.GetString("IdSendTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} gets your whole ID with your contact request, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdSendContactBody {
+            get {
+                return ResourceManager.GetString("IdSendContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} gets your whole ID in the chat, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdSendChatBody {
+            get {
+                return ResourceManager.GetString("IdSendChatBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID can't be shown now. Only an approved ID that hasn't expired can be shown..
+        /// </summary>
+        public static string IdCantShowNow {
+            get {
+                return ResourceManager.GetString("IdCantShowNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their code instead.
+        /// </summary>
+        public static string IdScanTheirCodeInstead {
+            get {
+                return ResourceManager.GetString("IdScanTheirCodeInstead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified by {0}.
+        /// </summary>
+        public static string IdVerifiedBy {
+            get {
+                return ResourceManager.GetString("IdVerifiedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your other ID.
+        /// </summary>
+        public static string IdYourOtherIdTitle {
+            get {
+                return ResourceManager.GetString("IdYourOtherIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Issued by.
+        /// </summary>
+        public static string IdIssuedBy {
+            get {
+                return ResourceManager.GetString("IdIssuedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Older IDs.
+        /// </summary>
+        public static string IdOlderIds {
+            get {
+                return ResourceManager.GetString("IdOlderIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID from {0}.
+        /// </summary>
+        public static string IdOlderIdTitle {
+            get {
+                return ResourceManager.GetString("IdOlderIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Older ID.
+        /// </summary>
+        public static string IdOlderIdUndated {
+            get {
+                return ResourceManager.GetString("IdOlderIdUndated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No ID in the app yet.
+        /// </summary>
+        public static string IdNoIdTitle {
+            get {
+                return ResourceManager.GetString("IdNoIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply for an ID to show who you are, sign and pay..
+        /// </summary>
+        public static string IdNoIdBody {
+            get {
+                return ResourceManager.GetString("IdNoIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap to copy.
+        /// </summary>
+        public static string IdTapToCopy {
+            get {
+                return ResourceManager.GetString("IdTapToCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report it as misused.
+        /// </summary>
+        public static string IdReportItAsMisused {
+            get {
+                return ResourceManager.GetString("IdReportItAsMisused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocks this ID for good, if your phone is stolen or someone used it.
+        /// </summary>
+        public static string IdReportItAsMisusedHint {
+            get {
+                return ResourceManager.GetString("IdReportItAsMisusedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your ID?.
+        /// </summary>
+        public static string IdSendTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get your whole ID with your contact request, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdSendContactBodyUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendContactBodyUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get your whole ID in the chat, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdSendChatBodyUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendChatBodyUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can open the photo and attached files for an hour.
+        /// </summary>
+        public static string IdSharedFilesForAnHour {
+            get {
+                return ResourceManager.GetString("IdSharedFilesForAnHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other details and files.
+        /// </summary>
+        public static string IdSharedOtherDetailsAndFiles {
+            get {
+                return ResourceManager.GetString("IdSharedOtherDetailsAndFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to show their ID?.
+        /// </summary>
+        public static string IdRequestTitle {
+            get {
+                return ResourceManager.GetString("IdRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see this ID?.
+        /// </summary>
+        public static string IdRequestTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} people to show their ID?.
+        /// </summary>
+        public static string IdRequestTitleMany {
+            get {
+                return ResourceManager.GetString("IdRequestTitleMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Their ID isn't open to you, so they are asked to show it. The request carries your whole ID, with everything below, so they see it too..
+        /// </summary>
+        public static string IdRequestBody {
+            get {
+                return ResourceManager.GetString("IdRequestBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} for their ID?.
+        /// </summary>
+        public static string IdRequestPaymentTitle {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask the recipient for their ID?.
+        /// </summary>
+        public static string IdRequestPaymentTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To encrypt the message, the app needs the recipient's ID, so they must be asked for it. The request carries your whole ID, with everything below. The payment isn't sent now: pay again once they have answered, or send the message unencrypted..
+        /// </summary>
+        public static string IdRequestPaymentBody {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to show their ID.
+        /// </summary>
+        public static string IdRequestDetails {
+            get {
+                return ResourceManager.GetString("IdRequestDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see this ID.
+        /// </summary>
+        public static string IdRequestDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} people to show their ID.
+        /// </summary>
+        public static string IdRequestDetailsMany {
+            get {
+                return ResourceManager.GetString("IdRequestDetailsMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} for their ID, to encrypt the payment's message.
+        /// </summary>
+        public static string IdRequestPaymentDetails {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentDetails", resourceCulture);
+            }
+        }
     }
 }

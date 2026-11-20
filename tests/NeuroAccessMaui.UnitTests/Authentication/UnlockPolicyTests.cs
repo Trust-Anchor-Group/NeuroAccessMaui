@@ -13,6 +13,7 @@ public sealed class UnlockPolicyTests
 		AuthenticationPurpose.SignPetition,
 		AuthenticationPurpose.SignApplication,
 		AuthenticationPurpose.RequestPeerReview,
+		AuthenticationPurpose.ShareIdentity,
 		AuthenticationPurpose.AnswerThingAccess,
 		AuthenticationPurpose.TagSignature,
 		AuthenticationPurpose.PetitionForSignatureReceived,

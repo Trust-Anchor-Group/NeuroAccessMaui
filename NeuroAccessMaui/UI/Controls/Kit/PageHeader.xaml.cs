@@ -33,6 +33,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			propertyChanged: OnIsCompactChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="IsQuiet"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty IsQuietProperty = BindableProperty.Create(
+			nameof(IsQuiet),
+			typeof(bool),
+			typeof(PageHeader),
+			false,
+			propertyChanged: OnIsCompactChanged);
+
+		/// <summary>
 		/// Identifies the <see cref="BackCommand"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty BackCommandProperty = BindableProperty.Create(
@@ -133,6 +143,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		{
 			get => (bool)this.GetValue(IsCompactProperty);
 			set => this.SetValue(IsCompactProperty, value);
+		}
+
+		/// <summary>
+		/// If the title is drawn as a quiet line, 16 in the body font's semibold, for a page shown over the others for a short
+		/// while, such as Show my ID. It stays the page's heading. Wins over <see cref="IsCompact"/>.
+		/// </summary>
+		public bool IsQuiet
+		{
+			get => (bool)this.GetValue(IsQuietProperty);
+			set => this.SetValue(IsQuietProperty, value);
 		}
 
 		/// <summary>
@@ -251,8 +271,24 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 		private static void OnIsCompactChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
-			PageHeader Header = (PageHeader)Bindable;
-			Header.TitleLabel.SetDynamicResource(Label.FontSizeProperty, (bool)NewValue ? "FontSize3xl" : "FontSize6xl");
+			((PageHeader)Bindable).ApplyTitleStyle();
+		}
+
+		/// <summary>
+		/// Sizes the title: quiet, compact or full.
+		/// </summary>
+		private void ApplyTitleStyle()
+		{
+			if (this.IsQuiet)
+			{
+				this.TitleLabel.FontFamily = "HaasGroteskMedium";
+				this.TitleLabel.SetDynamicResource(Label.FontSizeProperty, "FontSizeLg");
+			}
+			else
+			{
+				this.TitleLabel.FontFamily = "SpaceGroteskBold";
+				this.TitleLabel.SetDynamicResource(Label.FontSizeProperty, this.IsCompact ? "FontSize3xl" : "FontSize6xl");
+			}
 		}
 
 		private static void OnBackAutomationIdChanged(BindableObject Bindable, object OldValue, object NewValue)

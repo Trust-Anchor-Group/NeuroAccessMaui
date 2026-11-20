@@ -106,11 +106,20 @@ internal sealed class ContactsScreen
 	/// <summary>Waits for the result of opening a peer's identity link and returns true when a petition was sent instead of the identity opening.</summary>
 	internal bool AwaitPetitionSent()
 	{
-		string Result = this.Ui.Wait(() => this.Ui.TextElements(Value => Value == this.Text["PetitionSent"]).Count > 0
-			? "sent" : this.Ui.Visible(AutomationIds.ScreenIdentityCard) ? "approved" : null, "the petition to be sent or the identity to open", 120);
-		if (Result == "sent")
-			this.Ui.Text(this.Text["Ok"]).Click();
-		return Result == "sent";
+		string Result = this.Ui.Wait(() => this.Ui.Visible(AutomationIds.PopupIdentityRequest) ? "ask"
+			: this.Ui.Visible(AutomationIds.ScreenIdentityCard) ? "approved" : null, "the ID request sheet or the identity to open", 120);
+		if (Result == "approved")
+			return false;
+		// Asking for the peer's ID sends the user's own: the sheet lists it, then the PIN.
+		this.Ui.Click(AutomationIds.ButtonIdentityRequestContinue, AutomationIds.PopupIdentityRequest);
+		this.Ui.Hidden(AutomationIds.PopupIdentityRequest);
+		this.Ui.Enter(AutomationIds.InputSecurityPasswordValue, this.session.Settings.Pin(), AutomationIds.PopupSecurityPassword);
+		this.Ui.Click(AutomationIds.ButtonSecurityPasswordEnter, AutomationIds.PopupSecurityPassword);
+		this.Ui.Hidden(AutomationIds.PopupSecurityPassword);
+		this.Ui.Wait(() => this.Ui.TextElements(Value => Value == this.Text["PetitionSent"]).Count > 0 ? "sent" : null,
+			"the petition to be sent", 120);
+		this.Ui.Text(this.Text["Ok"]).Click();
+		return true;
 	}
 
 	/// <summary>Opens an incoming identity petition, which the app usually opens by itself, and returns whether it is already approved.</summary>
@@ -179,18 +188,31 @@ internal sealed class ContactsScreen
 	/// <summary>Saves the peer shown on the open identity or petition screen as a contact, unless it already is one.</summary>
 	internal void AddContact()
 	{
+		// The identity page and the petition page each have their own pair of contact actions.
+		string[] Remove = new[] { AutomationIds.ButtonIdentityCardRemovecontact, AutomationIds.ButtonPetitionsIdentityRemovecontact };
+		string[] Add = new[] { AutomationIds.ButtonIdentityCardAddcontact, AutomationIds.ButtonPetitionsIdentityAddcontact };
 		for (int i = 0; i < 15; i++)
 		{
-			if (this.Ui.TextElements(Value => Value == this.Text["RemoveContact"]).Count > 0)
+			if (Remove.Any(Id => this.Ui.Visible(Id)))
 				return;
-			if (this.Ui.TextElements(Value => Value == this.Text["AddContact"]).Count > 0)
+			string? AddId = Add.FirstOrDefault(Id => this.Ui.Visible(Id));
+			if (AddId is not null)
 			{
-				this.Ui.Text(this.Text["AddContact"]).Click();
-				this.Ui.Text(this.Text["RemoveContact"]);
-				Assert.IsTrue(this.Ui.TextElements(Value => Value == this.Text["AddContact"]).Count == 0, "Add Contact remains visible after saving.");
+				this.Ui.Click(AddId);
+				if (AddId == AutomationIds.ButtonIdentityCardAddcontact)
+				{
+					// Adding a contact from an ID page sends the user's ID with the request: a sheet lists it, then the PIN.
+					this.Ui.Find(AutomationIds.PopupIdentitySend);
+					this.Ui.Click(AutomationIds.ButtonIdentitySendContinue, AutomationIds.PopupIdentitySend);
+					this.Ui.Hidden(AutomationIds.PopupIdentitySend);
+					new AccountScreen(this.session).EnterPin(this.session.Settings.Pin(), AutomationIds.ScreenIdentityCard);
+				}
+				this.Ui.Any(Remove);
+				Assert.IsFalse(this.Ui.Visible(AddId), "Add contact remains visible after saving.");
 				return;
 			}
-			this.Ui.Scroll();
+			// The actions sit near the top of an ID page, which an earlier step may have scrolled down: look up first, then down.
+			this.Ui.Scroll(Down: i >= 5);
 		}
 		Assert.Fail("Contact actions could not be reached by scrolling.");
 	}

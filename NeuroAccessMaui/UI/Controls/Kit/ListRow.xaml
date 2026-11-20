@@ -39,7 +39,8 @@
 				<Grid ColumnDefinitions="*,Auto"
 					  HorizontalOptions="Start"
 					  ColumnSpacing="6">
-					<Label FontFamily="HaasGroteskMedium"
+					<Label x:Name="TitleLabel"
+						   FontFamily="HaasGroteskMedium"
 						   FontSize="{StaticResource FontSizeLg}"
 						   LineBreakMode="WordWrap"
 						   Text="{Binding Title, Source={x:Reference ThisRow}}"

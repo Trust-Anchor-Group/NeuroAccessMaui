@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Text;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,6 +10,7 @@ using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Popups.Xmpp.RemoveSubscription;
 using NeuroAccessMaui.UI.Popups.Xmpp.SubscribeTo;
@@ -505,27 +505,25 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			}
 			else
 			{
-				SubscribeToViewModel ViewModel = new(this.BareJid);
-				SubscribeToPopup Page = new(ViewModel);
-
-				await ServiceRef.PopupService.PushAsync(Page);
-				bool? SubscribeTo = await ViewModel.Result;
-
-				if (SubscribeTo.HasValue && SubscribeTo.Value)
+				// The request carries the user's whole ID, so it goes through the one way the app sends it, whose sheet asks. Only
+				// a user without an ID, who sends nothing about themselves, is asked here instead.
+				if (ServiceRef.TagProfile.LegalIdentity is null)
 				{
-					string IdXml;
+					SubscribeToViewModel ViewModel = new(this.BareJid);
+					SubscribeToPopup Page = new(ViewModel);
 
-					if (ServiceRef.TagProfile.LegalIdentity is null)
-						IdXml = string.Empty;
-					else
+					await ServiceRef.PopupService.PushAsync(Page);
+					bool? SubscribeTo = await ViewModel.Result;
+
+					if (!SubscribeTo.HasValue || !SubscribeTo.Value)
 					{
-						StringBuilder Xml = new();
-						ServiceRef.TagProfile.LegalIdentity.Serialize(Xml, true, true, true, true, true, true, true);
-						IdXml = Xml.ToString();
+						this.OnPropertyChanged(nameof(this.IsFriend));
+						return;
 					}
-
-					ServiceRef.XmppService.RequestPresenceSubscription(this.BareJid, IdXml);
 				}
+
+				LegalIdentity? Checked = this.LegalIdentity;
+				await OwnIdActions.SendContactRequestAsync(this.BareJid, Checked is null ? null : ContactInfo.GetFriendlyName(Checked));
 			}
 
 			this.OnPropertyChanged(nameof(this.IsFriend));

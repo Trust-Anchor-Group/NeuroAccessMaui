@@ -99,6 +99,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			propertyChanged: OnTrailingContentChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="IsDanger"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty IsDangerProperty = BindableProperty.Create(
+			nameof(IsDanger),
+			typeof(bool),
+			typeof(ListRow),
+			false,
+			propertyChanged: OnIsDangerChanged);
+
+		/// <summary>
 		/// Identifies the <see cref="IsVerified"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty IsVerifiedProperty = BindableProperty.Create(
@@ -231,6 +241,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
+		/// If the row does something that can't be undone, such as reporting an ID as misused. Its title is then in the danger
+		/// colour; the title itself says what happens, so this is never told by colour alone.
+		/// </summary>
+		public bool IsDanger
+		{
+			get => (bool)this.GetValue(IsDangerProperty);
+			set => this.SetValue(IsDangerProperty, value);
+		}
+
+		/// <summary>
 		/// If the verified mark is shown after the title.
 		/// </summary>
 		public bool IsVerified
@@ -333,6 +353,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			Size Arranged = base.ArrangeOverride(Bounds);
 			this.PlaceTrailingText(Bounds.Width);
 			return Arranged;
+		}
+
+		private static void OnIsDangerChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			((ListRow)Bindable).TitleLabel.SetDynamicResource(Label.TextColorProperty, (bool)NewValue ? "TnPDangerContentWL" : "ContentPrimaryWL");
 		}
 
 		private static void OnLeadingChanged(BindableObject Bindable, object OldValue, object NewValue)

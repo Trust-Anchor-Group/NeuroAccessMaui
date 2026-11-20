@@ -28,6 +28,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// <summary>
 		/// 88 units, for the person a page is about.
 		/// </summary>
-		Hero
+		Hero,
+
+		/// <summary>
+		/// A portrait picture, 72 wide and 90 high, as on Your ID. Always drawn as a tile.
+		/// </summary>
+		Portrait,
+
+		/// <summary>
+		/// A small portrait picture, 48 wide and 60 high, as on Show my ID. Always drawn as a tile.
+		/// </summary>
+		PortraitSmall
 	}
 }
