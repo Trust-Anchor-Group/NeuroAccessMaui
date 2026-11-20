@@ -23,6 +23,24 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <exception cref="ArgumentException">If the request is about connecting.</exception>
 		public static string Write(ThingAccessRequest Request, ThingAccessScope Scope, string Namespace)
 		{
+			return Write(Request, Scope, Namespace, null);
+		}
+
+		/// <summary>
+		/// Writes the answer no to a request to read or control a node, for whom it applies to, as the library writes the
+		/// range: the one who asked, their domain, anyone, or anyone who shows a token.
+		/// </summary>
+		/// <param name="Request">The request. It must be about reading or controlling.</param>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <param name="Namespace">The namespace of the owner's part of the provisioning protocol.</param>
+		/// <param name="Token">The token, for a token scope.</param>
+		/// <returns>The answer, as the content of an IQ set to the server that asked.</returns>
+		/// <exception cref="ArgumentException">If the request is about connecting, or a token scope has no token.</exception>
+		public static string Write(ThingAccessRequest Request, ThingAccessScope Scope, string Namespace, string? Token)
+		{
+			if (ThingAccessRules.IsTokenScope(Scope) && string.IsNullOrEmpty(Token))
+				throw new ArgumentException("A token scope needs its token.", nameof(Token));
+
 			string Element = Request.Kind switch
 			{
 				ThingAccessKind.Read => "canReadRule",
@@ -68,6 +86,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			{
 				ThingAccessScope.Domain => "<fromDomain/>",
 				ThingAccessScope.Anyone => "<all/>",
+				ThingAccessScope.User => "<fromUser token='" + Encode(Token ?? string.Empty) + "'/>",
+				ThingAccessScope.Service => "<fromService token='" + Encode(Token ?? string.Empty) + "'/>",
+				ThingAccessScope.Device => "<fromDevice token='" + Encode(Token ?? string.Empty) + "'/>",
 				_ => "<fromJid/>"
 			});
 

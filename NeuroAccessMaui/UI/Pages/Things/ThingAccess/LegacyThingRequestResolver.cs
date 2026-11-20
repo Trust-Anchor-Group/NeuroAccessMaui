@@ -17,7 +17,18 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <param name="Answered">The request answered.</param>
 		/// <param name="Scope">Who the answer applies to.</param>
 		public LegacyThingRequestResolver(ThingAccessRequest Answered, ThingAccessScope Scope)
-			: this(Other => Answered.Answers(Other, Scope))
+			: this(Answered, Scope, null)
+		{
+		}
+
+		/// <summary>
+		/// Finds the requests an answer also answers, also those of everyone who shows the token it names.
+		/// </summary>
+		/// <param name="Answered">The request answered.</param>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <param name="Token">The token the answer names, for a token scope, or null.</param>
+		public LegacyThingRequestResolver(ThingAccessRequest Answered, ThingAccessScope Scope, string? Token)
+			: this(Other => Answered.Answers(Other, Scope, Token))
 		{
 		}
 

@@ -100,15 +100,41 @@
 											 CardPosition="{Binding CardPosition}"
 											 DividerInset="68"
 											 Title="{Binding Name}"
-											 TrailingDescription="{Binding StatusText}">
+											 TrailingDescription="{Binding SpokenTrailing}">
+									<!-- The thing's symbol, with a badge that counts the requests about it that wait -->
 									<kit:ListRow.Leading>
-										<qr:QrCodeSymbolView Kind="Thing"
-															 SymbolSize="40" />
+										<Grid>
+											<qr:QrCodeSymbolView Kind="Thing"
+																 SymbolSize="40" />
+											<controls:Badge VerticalOptions="Start"
+															HorizontalOptions="End"
+															Margin="0,-6,-6,0"
+															IsVisible="{Binding HasRequests}"
+															Style="{StaticResource KitCountBadge}"
+															AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelThingsListRequests}}}"
+															SemanticProperties.Description="{Binding RequestsText}"
+															Text="{Binding RequestsBadge}" />
+										</Grid>
 									</kit:ListRow.Leading>
+									<!-- The main value from the last time the thing's page read it, or how many things are behind it, above its state -->
 									<kit:ListRow.TrailingContent>
-										<kit:StatusChip AutomationProperties.IsInAccessibleTree="False"
-														Text="{Binding StatusText}"
-														Tint="{Binding StatusTint}" />
+										<VerticalStackLayout HorizontalOptions="End"
+															 Spacing="4">
+											<Label HorizontalOptions="End"
+												   HorizontalTextAlignment="End"
+												   IsVisible="{Binding HasValue}"
+												   AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelThingsListValue}}}"
+												   AutomationProperties.IsInAccessibleTree="False"
+												   FontFamily="HaasGroteskMedium"
+												   FontSize="{StaticResource FontSizeMd}"
+												   LineBreakMode="WordWrap"
+												   Text="{Binding Value}"
+												   TextColor="{DynamicResource ContentPrimaryWL}" />
+											<kit:StatusChip HorizontalOptions="End"
+															AutomationProperties.IsInAccessibleTree="False"
+															Text="{Binding StatusText}"
+															Tint="{Binding StatusTint}" />
+										</VerticalStackLayout>
 									</kit:ListRow.TrailingContent>
 								</kit:ListRow>
 							</DataTemplate>
@@ -131,15 +157,41 @@
 											 CardPosition="{Binding CardPosition}"
 											 DividerInset="68"
 											 Title="{Binding Name}"
-											 TrailingDescription="{Binding StatusText}">
+											 TrailingDescription="{Binding SpokenTrailing}">
+									<!-- The thing's symbol, with a badge that counts the requests about it that wait -->
 									<kit:ListRow.Leading>
-										<qr:QrCodeSymbolView Kind="Thing"
-															 SymbolSize="40" />
+										<Grid>
+											<qr:QrCodeSymbolView Kind="Thing"
+																 SymbolSize="40" />
+											<controls:Badge VerticalOptions="Start"
+															HorizontalOptions="End"
+															Margin="0,-6,-6,0"
+															IsVisible="{Binding HasRequests}"
+															Style="{StaticResource KitCountBadge}"
+															AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelThingsListRequests}}}"
+															SemanticProperties.Description="{Binding RequestsText}"
+															Text="{Binding RequestsBadge}" />
+										</Grid>
 									</kit:ListRow.Leading>
+									<!-- The main value from the last time the thing's page read it, or how many things are behind it, above its state -->
 									<kit:ListRow.TrailingContent>
-										<kit:StatusChip AutomationProperties.IsInAccessibleTree="False"
-														Text="{Binding StatusText}"
-														Tint="{Binding StatusTint}" />
+										<VerticalStackLayout HorizontalOptions="End"
+															 Spacing="4">
+											<Label HorizontalOptions="End"
+												   HorizontalTextAlignment="End"
+												   IsVisible="{Binding HasValue}"
+												   AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelThingsListValue}}}"
+												   AutomationProperties.IsInAccessibleTree="False"
+												   FontFamily="HaasGroteskMedium"
+												   FontSize="{StaticResource FontSizeMd}"
+												   LineBreakMode="WordWrap"
+												   Text="{Binding Value}"
+												   TextColor="{DynamicResource ContentPrimaryWL}" />
+											<kit:StatusChip HorizontalOptions="End"
+															AutomationProperties.IsInAccessibleTree="False"
+															Text="{Binding StatusText}"
+															Tint="{Binding StatusTint}" />
+										</VerticalStackLayout>
 									</kit:ListRow.TrailingContent>
 								</kit:ListRow>
 							</DataTemplate>

@@ -8720,4 +8720,94 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="IdRequestPaymentDetails" xml:space="preserve">
     <value>Pedir o ID de {0} para criptografar a mensagem do pagamento</value>
   </data>
+  <data name="ThingAccessAnsweredAllowed" xml:space="preserve">
+    <value>Você permitiu isto em {0}, para {1}.</value>
+  </data>
+  <data name="ThingAccessAnsweredDenied" xml:space="preserve">
+    <value>Você recusou isto em {0}, para {1}.</value>
+  </data>
+  <data name="ThingAccessAnsweredUnknown" xml:space="preserve">
+    <value>Este pedido já foi respondido, ou não espera mais uma resposta.</value>
+  </data>
+  <data name="ThingAccessAnsweredHint" xml:space="preserve">
+    <value>A primeira resposta continua valendo. Para mudá-la, redefina o acesso na página da coisa.</value>
+  </data>
+  <data name="ThingAccessLost" xml:space="preserve">
+    <value>Não foi possível carregar este pedido. Ele pode ter sido respondido em outro aparelho, ou expirou. A pessoa pode pedir de novo.</value>
+  </data>
+  <data name="ThingAccessRemove" xml:space="preserve">
+    <value>Remover sem responder</value>
+  </data>
+  <data name="ThingAccessRemoveQuestion" xml:space="preserve">
+    <value>Remover este pedido sem responder? {0} não é avisado e pode pedir de novo.</value>
+  </data>
+  <data name="ThingAccessAddContact" xml:space="preserve">
+    <value>Adicionar {0} aos contatos</value>
+  </data>
+  <data name="ThingAccessContactAdded" xml:space="preserve">
+    <value>{0} foi adicionado aos seus contatos.</value>
+  </data>
+  <data name="ThingAccessAboutCaller" xml:space="preserve">
+    <value>Sobre {0}</value>
+  </data>
+  <data name="ThingAccessChooseAll" xml:space="preserve">
+    <value>Escolher tudo</value>
+  </data>
+  <data name="ThingAccessClearAll" xml:space="preserve">
+    <value>Limpar tudo</value>
+  </data>
+  <data name="ThingAccessScopeUser" xml:space="preserve">
+    <value>O usuário {0}, de qualquer endereço</value>
+  </data>
+  <data name="ThingAccessScopeService" xml:space="preserve">
+    <value>O serviço {0}, de qualquer endereço</value>
+  </data>
+  <data name="ThingAccessScopeDevice" xml:space="preserve">
+    <value>O dispositivo {0}, de qualquer endereço</value>
+  </data>
+  <data name="ThingAccessSubjectUser" xml:space="preserve">
+    <value>o usuário {0}, de qualquer endereço</value>
+  </data>
+  <data name="ThingAccessSubjectService" xml:space="preserve">
+    <value>o serviço {0}, de qualquer endereço</value>
+  </data>
+  <data name="ThingAccessSubjectDevice" xml:space="preserve">
+    <value>o dispositivo {0}, de qualquer endereço</value>
+  </data>
+  <data name="ThingReleaseNotConfirmed" xml:space="preserve">
+    <value>O servidor não confirmou que {0} foi liberada. A liberação ainda pode acontecer quando a coisa responder, então abra-a de novo mais tarde para conferir.</value>
+  </data>
+  <data name="ThingLive" xml:space="preserve">
+    <value>Ao vivo</value>
+  </data>
+  <data name="ThingsBehindOne" xml:space="preserve">
+    <value>1 coisa</value>
+  </data>
+  <data name="ThingsBehindMany" xml:space="preserve">
+    <value>{0} coisas</value>
+  </data>
+  <data name="ThingMenuFollow" xml:space="preserve">
+    <value>Ver quando está online</value>
+  </data>
+  <data name="ThingMenuFollowHint" xml:space="preserve">
+    <value>Pede de novo ao dono para deixar você ver quando ela está online</value>
+  </data>
+  <data name="ThingMenuUnfollow" xml:space="preserve">
+    <value>Parar de ver quando está online</value>
+  </data>
+  <data name="ThingMenuUnfollowHint" xml:space="preserve">
+    <value>Ela continua em Minhas coisas, e você pode pedir de novo</value>
+  </data>
+  <data name="ThingChatUnreadOne" xml:space="preserve">
+    <value>1 mensagem não lida</value>
+  </data>
+  <data name="ThingChatUnreadMany" xml:space="preserve">
+    <value>{0} mensagens não lidas</value>
+  </data>
+  <data name="ThingRequestsWaitingOne" xml:space="preserve">
+    <value>1 pedido aguardando</value>
+  </data>
+  <data name="ThingRequestsWaitingMany" xml:space="preserve">
+    <value>{0} pedidos aguardando</value>
+  </data>
 </root>

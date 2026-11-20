@@ -10,6 +10,7 @@
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:thing="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ViewThing"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenThingsAccess}">
 
 	<Grid RowDefinitions="Auto,*,Auto"
@@ -65,6 +66,29 @@
 							   AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessAsked}"
 							   Text="{Binding AskedText}" />
 					</FlexLayout>
+					<!-- A person the contacts do not have yet can be added -->
+					<controls:TextButton HorizontalOptions="Center"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding ShowsAddContact}"
+										 Command="{Binding AddContactCommand}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessAddcontact}"
+										 LabelData="{Binding AddContactText}" />
+				</VerticalStackLayout>
+
+				<!-- A request that no longer waits: what was answered, and how to change it -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding IsAnswered}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsAccessAnswered}">
+					<kit:InfoBanner AnnouncesChanges="True"
+									AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessAnswered}"
+									Icon="{x:Static kit:KitIcons.Check}"
+									Text="{Binding AnsweredText}"
+									Tint="Teal" />
+					<Label Margin="4,0"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize ThingAccessAnsweredHint}" />
 				</VerticalStackLayout>
 
 				<!-- Answering needs a connection -->
@@ -76,12 +100,20 @@
 								Tint="Grey" />
 
 				<!-- A push told about a request to read or control; it can be answered when the whole question has come -->
-				<kit:InfoBanner IsVisible="{Binding IsArriving}"
+				<kit:InfoBanner IsVisible="{Binding ShowsArriving}"
 								AnnouncesChanges="True"
 								AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessArriving}"
 								Icon="{x:Static kit:KitIcons.Clock}"
 								Text="{l:Localize ThingAccessArriving}"
 								Tint="Grey" />
+
+				<!-- The rest never came, a while after the app connected; the request can only be removed -->
+				<kit:InfoBanner IsVisible="{Binding IsLost}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessLost}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize ThingAccessLost}"
+								Tint="Orange" />
 
 				<!-- What allowing a request to connect lets them do -->
 				<Label Margin="4,0"
@@ -93,7 +125,10 @@
 				<!-- What they can see or change: the kinds of values, and the values or settings by name -->
 				<VerticalStackLayout Spacing="8"
 									 IsVisible="{Binding ShowsReadChoices}">
-					<kit:SectionHeader Title="{l:Localize ThingAccessWhatTheySee}" />
+					<kit:SectionHeader ActionAutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessToggleread}"
+									   ActionCommand="{Binding ToggleAllCommand}"
+									   ActionText="{Binding ToggleAllText}"
+									   Title="{l:Localize ThingAccessWhatTheySee}" />
 					<FlexLayout IsVisible="{Binding HasTypes}"
 								AutomationId="{x:Static automation:AutomationIds.ControlThingsAccessTypes}"
 								BindableLayout.ItemsSource="{Binding Types}"
@@ -143,6 +178,9 @@
 				</VerticalStackLayout>
 
 				<kit:SectionHeader IsVisible="{Binding ShowsControlChoices}"
+								   ActionAutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessTogglecontrol}"
+								   ActionCommand="{Binding ToggleAllCommand}"
+								   ActionText="{Binding ToggleAllText}"
 								   Title="{l:Localize ThingAccessWhatTheyChange}" />
 
 				<ActivityIndicator HorizontalOptions="Center"
@@ -152,7 +190,7 @@
 								   IsRunning="{Binding IsLoadingNames}"
 								   SemanticProperties.Description="{l:Localize HomeLoading}" />
 
-				<VerticalStackLayout IsVisible="{Binding HasNames}"
+				<VerticalStackLayout IsVisible="{Binding ShowsNames}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlThingsAccessNames}"
 									 BindableLayout.ItemsSource="{Binding Names}"
 									 controls:ListCard.IsEnabled="True">
@@ -179,11 +217,12 @@
 				<Label Margin="4,0"
 					   IsVisible="{Binding ShowsFutureNames}"
 					   Style="{StaticResource KitQuietLabel}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessFuturenames}"
 					   Text="{Binding FutureNamesText}" />
 
 				<!-- Who the answer applies to. It can only be undone by resetting the thing's access. -->
 				<VerticalStackLayout Spacing="8"
-									 IsVisible="{Binding HasRequest}">
+									 IsVisible="{Binding ShowsScopes}">
 					<kit:SectionHeader Title="{l:Localize ThingAccessWhoItAppliesTo}" />
 					<VerticalStackLayout AutomationId="{x:Static automation:AutomationIds.ControlThingsAccessScopes}"
 										 BindableLayout.ItemsSource="{Binding Scopes}"
@@ -211,29 +250,112 @@
 						   Style="{StaticResource KitQuietLabel}"
 						   Text="{l:Localize ThingAccessUndoHint}" />
 				</VerticalStackLayout>
+
+				<!-- What the app knows about the one who asks, from their own tags. A tap opens a link, or copies the value. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasCallerDetails}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsAccessCaller}">
+					<kit:SectionHeader Title="{Binding CallerDetailsTitle}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding CallerDetails}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="thing:ThingDetailItem">
+									<controls:TemplatedButton Command="{Binding OpenDetailCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ThingAccessViewModel}}, x:DataType=viewmodel:ThingAccessViewModel}"
+															  CommandParameter="{Binding .}"
+															  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsAccessCallerdetail}}}"
+															  SemanticProperties.Description="{Binding Title}"
+															  SemanticProperties.Hint="{Binding Value}">
+										<kit:DetailRow InputTransparent="True"
+													   ShowsDivider="{Binding ShowsDivider}"
+													   Title="{Binding Title}"
+													   Value="{Binding Value}" />
+									</controls:TemplatedButton>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- What the thing asked about says about itself. A tap opens a link, or copies the value. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasThingDetails}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsAccessThing}">
+					<kit:SectionHeader Title="{Binding ThingDetailsTitle}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding ThingDetails}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="thing:ThingDetailItem">
+									<controls:TemplatedButton Command="{Binding OpenDetailCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ThingAccessViewModel}}, x:DataType=viewmodel:ThingAccessViewModel}"
+															  CommandParameter="{Binding .}"
+															  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsAccessThingdetail}}}"
+															  SemanticProperties.Description="{Binding Title}"
+															  SemanticProperties.Hint="{Binding Value}">
+										<kit:DetailRow InputTransparent="True"
+													   ShowsDivider="{Binding ShowsDivider}"
+													   Title="{Binding Title}"
+													   Value="{Binding Value}" />
+									</controls:TemplatedButton>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Remove the request without answering; the one who asks is told nothing and can ask again -->
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding ShowsRemove}"
+									 Command="{Binding RemoveCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessRemove}"
+									 LabelData="{l:Localize ThingAccessRemove}" />
 			</VerticalStackLayout>
 		</ScrollView>
 
 		<!-- Say no, or allow with the PIN; or leave it under Needs you for later -->
 		<VerticalStackLayout Grid.Row="2"
-							 IsVisible="{Binding HasRequest}"
+							 IsVisible="{Binding ShowsAnswerBar}"
 							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
 			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
 					 Color="{DynamicResource SurfaceDividerWL}" />
 			<VerticalStackLayout Padding="16,12,16,16"
 								 Spacing="8">
-				<Grid ColumnDefinitions="*,*"
+				<!-- Deny is the kit's danger button. Allow shows a lock, since it asks for the PIN. -->
+				<Grid ColumnDefinitions="*,2*"
 					  ColumnSpacing="8">
 					<controls:TextButton Grid.Column="0"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
 										 Command="{Binding DenyCommand}"
-										 Style="{DynamicResource SecondTextButton}"
+										 Style="{DynamicResource FilledTextButtonDecline}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessDeny}"
 										 LabelData="{l:Localize ThingAccessDeny}" />
-					<controls:TextButton Grid.Column="1"
-										 Command="{Binding AllowCommand}"
-										 Style="{DynamicResource FilledTextButton}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessAllow}"
-										 LabelData="{l:Localize ThingAccessAllow}" />
+					<controls:TemplatedButton Grid.Column="1"
+											  MinimumHeightRequest="48"
+											  MinimumWidthRequest="48"
+											  Command="{Binding AllowCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessAllow}"
+											  SemanticProperties.Description="{l:Localize ThingAccessAllow}">
+						<Border InputTransparent="True"
+								Style="{DynamicResource FilledTextButtonBorder}">
+							<HorizontalStackLayout HorizontalOptions="Center"
+												   Spacing="8">
+								<Path VerticalOptions="Center"
+									  Style="{StaticResource KitLineIcon}"
+									  AutomationProperties.IsInAccessibleTree="False"
+									  Data="{x:Static kit:KitIcons.Lock}"
+									  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+									  kit:LineIcon.Size="18" />
+								<Label VerticalOptions="Center"
+									   Style="{DynamicResource FilledTextButtonLabel}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize ThingAccessAllow}" />
+							</HorizontalStackLayout>
+						</Border>
+					</controls:TemplatedButton>
 				</Grid>
 				<controls:TextButton HorizontalOptions="Center"
 									 MinimumHeightRequest="48"

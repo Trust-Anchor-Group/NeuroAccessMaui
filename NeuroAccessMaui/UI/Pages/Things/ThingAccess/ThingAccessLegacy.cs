@@ -27,7 +27,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 					SourceId = Read.SourceId ?? string.Empty,
 					Partition = Read.PartitionId ?? string.Empty,
 					ReadingTypes = (ThingReadingTypes)(int)Read.FieldTypes,
-					Fields = Read.Fields
+					Fields = Read.Fields,
+					UserTokens = TokensOf(Read.UserTokens),
+					ServiceTokens = TokensOf(Read.ServiceTokens),
+					DeviceTokens = TokensOf(Read.DeviceTokens)
 				},
 				CanControlNotificationEvent Control => new ThingAccessRequest(ThingAccessKind.Control, Event.BareJid, Event.RemoteJid, Event.Key)
 				{
@@ -35,13 +38,29 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 					NodeId = Control.NodeId ?? string.Empty,
 					SourceId = Control.SourceId ?? string.Empty,
 					Partition = Control.PartitionId ?? string.Empty,
-					Parameters = Control.Parameters
+					Parameters = Control.Parameters,
+					UserTokens = TokensOf(Control.UserTokens),
+					ServiceTokens = TokensOf(Control.ServiceTokens),
+					DeviceTokens = TokensOf(Control.DeviceTokens)
 				},
 				_ => new ThingAccessRequest(ThingAccessKind.Connect, Event.BareJid, Event.RemoteJid, Event.Key)
 				{
 					ProvisioningService = Event.ProvisioningService
 				}
 			};
+		}
+
+		/// <summary>
+		/// Gets the tokens an older event kept.
+		/// </summary>
+		/// <param name="Tokens">The tokens, or null.</param>
+		/// <returns>The tokens' values, or null if there are none.</returns>
+		private static string[]? TokensOf(ProvisioningToken[]? Tokens)
+		{
+			if (Tokens is null || Tokens.Length == 0)
+				return null;
+
+			return [.. Tokens.Select(Token => Token.Token)];
 		}
 
 		/// <summary>

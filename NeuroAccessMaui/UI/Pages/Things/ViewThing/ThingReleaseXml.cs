@@ -38,9 +38,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		}
 
 		/// <summary>
-		/// Gets the text that tells the user why a thing was not released, with the thing as {0}.
+		/// Gets the text that tells the user why a thing was not released, or that the release is not confirmed, with the thing
+		/// as {0}.
 		/// </summary>
-		/// <param name="Condition">The server's error condition, or null if the server did not answer.</param>
+		/// <remarks>
+		/// The server answers only after it has asked the thing, and keeps trying the thing longer than the app waits. When the
+		/// app stops waiting, the client says recipient-unavailable, or nothing comes at all. The release may then still go
+		/// through, so it is not confirmed rather than failed.
+		/// </remarks>
+		/// <param name="Condition">The error condition, or null if no answer came in time.</param>
 		/// <returns>The name of the text.</returns>
 		public static string FailureKey(string? Condition)
 		{
@@ -48,8 +54,19 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			{
 				"not-allowed" => "ThingReleaseFailedUnreachable",
 				"item-not-found" => "ThingReleaseFailedNotFound",
+				null or "recipient-unavailable" => "ThingReleaseNotConfirmed",
 				_ => "ThingReleaseFailed"
 			};
+		}
+
+		/// <summary>
+		/// Gets if a release whose answer never came in time may still go through, so the app says it is not confirmed.
+		/// </summary>
+		/// <param name="Condition">The error condition, or null if no answer came in time.</param>
+		/// <returns>If the release is not confirmed, rather than refused.</returns>
+		public static bool IsUnconfirmed(string? Condition)
+		{
+			return Condition is null or "recipient-unavailable";
 		}
 
 		/// <summary>

@@ -77,6 +77,21 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		public const string SenderKey = "sender";
 
 		/// <summary>
+		/// The extra that holds the user tokens the one who asks showed, as a JSON array.
+		/// </summary>
+		public const string UserTokensKey = "userTokens";
+
+		/// <summary>
+		/// The extra that holds the service tokens the one who asks showed, as a JSON array.
+		/// </summary>
+		public const string ServiceTokensKey = "serviceTokens";
+
+		/// <summary>
+		/// The extra that holds the device tokens the one who asks showed, as a JSON array.
+		/// </summary>
+		public const string DeviceTokensKey = "deviceTokens";
+
+		/// <summary>
 		/// The question when someone asks to connect.
 		/// </summary>
 		public const string ConnectQuestion = "isFriend";
@@ -182,6 +197,21 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		public string[]? Parameters { get; init; }
 
 		/// <summary>
+		/// The user tokens the one who asks showed, when they ask to read or control, or null.
+		/// </summary>
+		public string[]? UserTokens { get; init; }
+
+		/// <summary>
+		/// The service tokens the one who asks showed, when they ask to read or control, or null.
+		/// </summary>
+		public string[]? ServiceTokens { get; init; }
+
+		/// <summary>
+		/// The device tokens the one who asks showed, when they ask to read or control, or null.
+		/// </summary>
+		public string[]? DeviceTokens { get; init; }
+
+		/// <summary>
 		/// If the thing is a node behind another thing, rather than a thing of its own.
 		/// </summary>
 		public bool IsNode => this.NodeId.Length > 0 || this.SourceId.Length > 0 || this.Partition.Length > 0;
@@ -276,6 +306,13 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			else if (this.Kind == ThingAccessKind.Control && this.Parameters is not null)
 				Extras[ParametersKey] = JsonSerializer.Serialize(this.Parameters);
 
+			if (this.Kind != ThingAccessKind.Connect)
+			{
+				AddNames(Extras, UserTokensKey, this.UserTokens);
+				AddNames(Extras, ServiceTokensKey, this.ServiceTokens);
+				AddNames(Extras, DeviceTokensKey, this.DeviceTokens);
+			}
+
 			return Extras;
 		}
 
@@ -316,7 +353,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 				Partition = ValueOf(Extras, PartitionKey) ?? string.Empty,
 				ReadingTypes = Types,
 				Fields = Kind == ThingAccessKind.Read ? NamesOf(ValueOf(Extras, FieldsKey)) : null,
-				Parameters = Kind == ThingAccessKind.Control ? NamesOf(ValueOf(Extras, ParametersKey)) : null
+				Parameters = Kind == ThingAccessKind.Control ? NamesOf(ValueOf(Extras, ParametersKey)) : null,
+				UserTokens = Kind == ThingAccessKind.Connect ? null : NamesOf(ValueOf(Extras, UserTokensKey)),
+				ServiceTokens = Kind == ThingAccessKind.Connect ? null : NamesOf(ValueOf(Extras, ServiceTokensKey)),
+				DeviceTokens = Kind == ThingAccessKind.Connect ? null : NamesOf(ValueOf(Extras, DeviceTokensKey))
 			};
 		}
 
@@ -333,6 +373,20 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <returns>If the answer also answers the other request.</returns>
 		public bool Answers(ThingAccessRequest Other, ThingAccessScope Scope)
 		{
+			return this.Answers(Other, Scope, null);
+		}
+
+		/// <summary>
+		/// Gets if an answer to this request also answers another waiting request, as
+		/// <see cref="Answers(ThingAccessRequest, ThingAccessScope)"/> does. An answer for a token also answers the requests about
+		/// the same rule of everyone who shows that token.
+		/// </summary>
+		/// <param name="Other">The other request.</param>
+		/// <param name="Scope">To whom the answer applies.</param>
+		/// <param name="Token">The token the answer names, for a token scope, or null.</param>
+		/// <returns>If the answer also answers the other request.</returns>
+		public bool Answers(ThingAccessRequest Other, ThingAccessScope Scope, string? Token)
+		{
 			if (!this.IsAboutSameRule(Other))
 				return false;
 
@@ -341,12 +395,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			if (SameCaller || this.Kind == ThingAccessKind.Connect)
 				return SameCaller;
 
-			return Scope switch
-			{
-				ThingAccessScope.Anyone => true,
-				ThingAccessScope.Domain => string.Equals(DomainOf(Other.RemoteJid), DomainOf(this.RemoteJid), StringComparison.OrdinalIgnoreCase),
-				_ => false
-			};
+			return ThingAccessRules.Covers(Scope, Token, this.RemoteJid, Other);
 		}
 
 		/// <summary>
@@ -439,6 +488,18 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			int i = Jid.IndexOf('/');
 
 			return i < 0 ? Jid.Trim() : Jid[..i].Trim();
+		}
+
+		/// <summary>
+		/// Adds a list of names to the extras, as a JSON array, when there is one.
+		/// </summary>
+		/// <param name="Extras">The extras.</param>
+		/// <param name="Key">The extra's key.</param>
+		/// <param name="Names">The names, or null.</param>
+		private static void AddNames(Dictionary<string, string> Extras, string Key, string[]? Names)
+		{
+			if (Names is not null && Names.Length > 0)
+				Extras[Key] = JsonSerializer.Serialize(Names);
 		}
 
 		/// <summary>

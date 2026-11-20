@@ -43,6 +43,22 @@ public sealed class ThingAccessTextsTests
 		Assert.IsNull(ThingAccessTexts.SubjectKey(ThingAccessScope.Caller));
 		Assert.AreEqual("ThingAccessSubjectDomain", ThingAccessTexts.SubjectKey(ThingAccessScope.Domain));
 		Assert.AreEqual("ThingAccessSubjectAnyone", ThingAccessTexts.SubjectKey(ThingAccessScope.Anyone));
+
+		Assert.AreEqual("ThingAccessScopeUser", ThingAccessTexts.ScopeKey(ThingAccessScope.User));
+		Assert.AreEqual("ThingAccessScopeService", ThingAccessTexts.ScopeKey(ThingAccessScope.Service));
+		Assert.AreEqual("ThingAccessScopeDevice", ThingAccessTexts.ScopeKey(ThingAccessScope.Device));
+		Assert.AreEqual("ThingAccessSubjectUser", ThingAccessTexts.SubjectKey(ThingAccessScope.User));
+		Assert.AreEqual("ThingAccessSubjectService", ThingAccessTexts.SubjectKey(ThingAccessScope.Service));
+		Assert.AreEqual("ThingAccessSubjectDevice", ThingAccessTexts.SubjectKey(ThingAccessScope.Device));
+	}
+
+	/// <summary>Names a token by its first characters and an ellipsis when its certificate's name is not known, and a short token whole.</summary>
+	[TestMethod]
+	public void Test_02a_ShortTokenName_FirstCharacters()
+	{
+		Assert.AreEqual("abcdefgh\u2026", ThingAccessTexts.ShortTokenName(" abcdefghijklmnop "));
+		Assert.AreEqual("abc", ThingAccessTexts.ShortTokenName("abc"));
+		Assert.AreEqual("user_1", ThingAccessTexts.TokenScopeId(ThingAccessScope.User, 1));
 	}
 
 	/// <summary>Gives every kind of value, and every choice of who, a stable automation key of its own.</summary>
@@ -78,6 +94,19 @@ public sealed class ThingAccessTextsTests
 		Keys[ThingAccessTexts.ScopeKey(ThingAccessScope.Anyone)] = 0;
 		Keys[ThingAccessTexts.SubjectKey(ThingAccessScope.Domain)!] = 1;
 		Keys[ThingAccessTexts.SubjectKey(ThingAccessScope.Anyone)!] = 0;
+
+		foreach (ThingAccessScope Scope in new[] { ThingAccessScope.User, ThingAccessScope.Service, ThingAccessScope.Device })
+		{
+			Keys[ThingAccessTexts.ScopeKey(Scope)] = 1;
+			Keys[ThingAccessTexts.SubjectKey(Scope)!] = 1;
+		}
+
+		Keys[ThingRowRules.CountKey(1)!] = 0;
+		Keys[ThingRowRules.CountKey(2)!] = 1;
+		Keys[ThingRowRules.UnreadKey(1)!] = 0;
+		Keys[ThingRowRules.UnreadKey(2)!] = 1;
+		Keys[ThingRowRules.WaitingKey(1)!] = 0;
+		Keys[ThingRowRules.WaitingKey(2)!] = 1;
 		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.Today)] = 1;
 		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.Yesterday)] = 0;
 		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.ThisWeek)] = 1;
@@ -85,7 +114,7 @@ public sealed class ThingAccessTextsTests
 		foreach (ThingReadingTypes Type in SingleTypes())
 			Keys[ThingAccessTexts.ReadingTypeKey(Type)] = 0;
 
-		foreach (string? Condition in new[] { "not-allowed", "item-not-found", null })
+		foreach (string? Condition in new[] { "not-allowed", "item-not-found", "service-unavailable", null })
 			Keys[ThingReleaseXml.FailureKey(Condition)] = 1;
 
 		foreach (ThingStatus Status in Enum.GetValues<ThingStatus>())

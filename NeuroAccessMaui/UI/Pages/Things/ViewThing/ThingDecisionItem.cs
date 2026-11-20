@@ -27,19 +27,34 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 
 			this.Id = Decision.ObjectId ?? string.Empty;
 			this.ShowsDivider = ShowsDivider;
-			this.Title = Decision.Scope switch
-			{
-				ThingAccessScope.Domain => ServiceRef.Localizer[ThingAccessTexts.ScopeKey(ThingAccessScope.Domain),
-					ThingAccessRequest.DomainOf(Decision.RemoteJid)].Value,
-				ThingAccessScope.Anyone => ServiceRef.Localizer[ThingAccessTexts.ScopeKey(ThingAccessScope.Anyone)].Value,
-				_ => string.IsNullOrWhiteSpace(Decision.RemoteName) ? ThingAccessRequest.BareJidOf(Decision.RemoteJid) : Decision.RemoteName
-			};
+			this.Title = WhoOf(Decision);
 			this.Subtitle = What + ", " + Local.ToString("d", Culture);
 			this.Name = Decision.Scope == ThingAccessScope.Caller ? this.Title : null;
 			this.Icon = Decision.Scope == ThingAccessScope.Caller ? null : KitIcons.Group;
 			this.ColorKey = Decision.Scope == ThingAccessScope.Caller ? ThingAccessRequest.BareJidOf(Decision.RemoteJid) : this.Title;
 			this.AnswerText = ServiceRef.Localizer[Decision.Allowed ? nameof(AppResources.ThingAccessAllowed) : nameof(AppResources.ThingAccessDenied)];
 			this.AnswerTint = Decision.Allowed ? Tint.Teal : Tint.Red;
+		}
+
+		/// <summary>
+		/// Says who an answer applies to: the one who asked, by name, anyone at their domain, anyone, or anyone who shows a
+		/// token, named by its certificate when the user saw that name.
+		/// </summary>
+		/// <param name="Decision">The answer.</param>
+		/// <returns>Who it applies to, in words.</returns>
+		public static string WhoOf(ThingAccessDecision Decision)
+		{
+			return Decision.Scope switch
+			{
+				ThingAccessScope.Domain => ServiceRef.Localizer[ThingAccessTexts.ScopeKey(ThingAccessScope.Domain),
+					ThingAccessRequest.DomainOf(Decision.RemoteJid)].Value,
+				ThingAccessScope.Anyone => ServiceRef.Localizer[ThingAccessTexts.ScopeKey(ThingAccessScope.Anyone)].Value,
+				ThingAccessScope.User or ThingAccessScope.Service or ThingAccessScope.Device =>
+					ServiceRef.Localizer[ThingAccessTexts.ScopeKey(Decision.Scope), string.IsNullOrWhiteSpace(Decision.TokenName)
+						? ThingAccessTexts.ShortTokenName(Decision.Token)
+						: Decision.TokenName].Value,
+				_ => string.IsNullOrWhiteSpace(Decision.RemoteName) ? ThingAccessRequest.BareJidOf(Decision.RemoteJid) : Decision.RemoteName
+			};
 		}
 
 		/// <summary>

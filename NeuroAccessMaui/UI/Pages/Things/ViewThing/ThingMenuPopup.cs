@@ -8,7 +8,8 @@ using NeuroAccessMaui.UI.Popups;
 namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 {
 	/// <summary>
-	/// The menu of a thing: add it to My things or remove it, copy its link, and release it when it is the user's own.
+	/// The menu of a thing: add it to My things or remove it, see or stop seeing when it is online, copy its link, and release
+	/// it when it is the user's own.
 	/// </summary>
 	public sealed class ThingMenuPopup : BottomSheetPopup
 	{
@@ -21,7 +22,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		/// <param name="CanAdd">If the thing can be added to My things.</param>
 		/// <param name="CanRemove">If the thing can be removed from My things.</param>
 		/// <param name="CanRelease">If the thing is the user's own, so it can be released.</param>
-		public ThingMenuPopup(string ThingName, bool CanAdd, bool CanRemove, bool CanRelease)
+		/// <param name="CanFollow">If the user can ask again to see when the thing is online.</param>
+		/// <param name="CanUnfollow">If the user can stop seeing when the thing is online.</param>
+		public ThingMenuPopup(string ThingName, bool CanAdd, bool CanRemove, bool CanRelease, bool CanFollow, bool CanUnfollow)
 		{
 			this.AutomationId = AutomationIds.PopupThingsThingMenu;
 
@@ -43,6 +46,22 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 					false, ThingMenuChoice.Remove);
 				RemoveRow.AutomationId = AutomationIds.ButtonThingsMenuRemove;
 				Rows.Add(RemoveRow);
+			}
+
+			if (CanFollow)
+			{
+				View FollowRow = this.CreateChoice(KitIcons.Add, nameof(AppResources.ThingMenuFollow), nameof(AppResources.ThingMenuFollowHint), false,
+					ThingMenuChoice.Follow);
+				FollowRow.AutomationId = AutomationIds.ButtonThingsMenuFollow;
+				Rows.Add(FollowRow);
+			}
+
+			if (CanUnfollow)
+			{
+				View UnfollowRow = this.CreateChoice(KitIcons.Offline, nameof(AppResources.ThingMenuUnfollow), nameof(AppResources.ThingMenuUnfollowHint),
+					false, ThingMenuChoice.Unfollow);
+				UnfollowRow.AutomationId = AutomationIds.ButtonThingsMenuUnfollow;
+				Rows.Add(UnfollowRow);
 			}
 
 			View CopyLinkRow = this.CreateChoice(KitIcons.Copy, nameof(AppResources.CopyLink), nameof(AppResources.ThingMenuCopyLinkHint), false,
@@ -68,10 +87,13 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		/// <param name="CanAdd">If the thing can be added to My things.</param>
 		/// <param name="CanRemove">If the thing can be removed from My things.</param>
 		/// <param name="CanRelease">If the thing is the user's own, so it can be released.</param>
+		/// <param name="CanFollow">If the user can ask again to see when the thing is online.</param>
+		/// <param name="CanUnfollow">If the user can stop seeing when the thing is online.</param>
 		/// <returns>What the user chose, or null if the menu was closed.</returns>
-		public static async Task<ThingMenuChoice?> ShowAsync(string ThingName, bool CanAdd, bool CanRemove, bool CanRelease)
+		public static async Task<ThingMenuChoice?> ShowAsync(string ThingName, bool CanAdd, bool CanRemove, bool CanRelease, bool CanFollow,
+			bool CanUnfollow)
 		{
-			ThingMenuPopup Sheet = new(ThingName, CanAdd, CanRemove, CanRelease);
+			ThingMenuPopup Sheet = new(ThingName, CanAdd, CanRemove, CanRelease, CanFollow, CanUnfollow);
 			await ShowSheetAsync(Sheet);
 			return await Sheet.result.Task;
 		}

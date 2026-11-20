@@ -57,7 +57,10 @@ Dynamic key sources:
 | ItemThingsThingDecision | The stored answer's ObjectId |
 | ItemThingsAccessType | One of now, status, history, identity, calculated, peaks |
 | ItemThingsAccessName | The value or setting name |
-| ItemThingsAccessScope | caller, domain or anyone |
+| ItemThingsAccessScope | caller, domain or anyone, or user_N, service_N or device_N for the request's Nth token of that kind |
+| ItemThingsAccessCallerdetail / ItemThingsAccessThingdetail | The tag name |
+| ItemThingsThingRequest | The notification record's Id |
+| LabelThingsListValue / LabelThingsListRequests | The stored thing's ObjectId |
 | ControlKycProcessPage | Current page's schema ID |
 | InputKycProcessField | Identity-property mapping, composite `BDATE`, or unmapped schema ID |
 | LabelKycSummaryValue | Summary identity-property mapping |

@@ -46,6 +46,27 @@ public sealed class ThingDenialXmlTests
 		StringAssert.Contains(Xml, "<nd id='A&amp;B &lt;1&gt;'/>");
 	}
 
+	/// <summary>Writes a no to read a node for everyone who shows a token, as the library writes a token range.</summary>
+	[TestMethod]
+	public void Test_05_ReadNode_TokenNo()
+	{
+		ThingAccessRequest Request = new(ThingAccessKind.Read, "hub@example.org", "anna@example.com", "k5") { NodeId = "N1" };
+
+		Assert.AreEqual("<canReadRule xmlns='urn:nf:iot:prov:o:1.0' jid='hub@example.org' remoteJid='anna@example.com' key='k5' result='false'>" +
+			"<nd id='N1'/><fromUser token='u&apos;1'/></canReadRule>", ThingDenialXml.Write(Request, ThingAccessScope.User, ns, "u'1"));
+		StringAssert.Contains(ThingDenialXml.Write(Request, ThingAccessScope.Service, ns, "s1"), "<fromService token='s1'/>");
+		StringAssert.Contains(ThingDenialXml.Write(Request, ThingAccessScope.Device, ns, "d1"), "<fromDevice token='d1'/>");
+	}
+
+	/// <summary>Refuses a token range without its token.</summary>
+	[TestMethod]
+	public void Test_06_TokenScope_NeedsToken()
+	{
+		ThingAccessRequest Request = new(ThingAccessKind.Control, "hub@example.org", "anna@example.com", "k6") { NodeId = "N1" };
+
+		Assert.ThrowsExactly<ArgumentException>(() => ThingDenialXml.Write(Request, ThingAccessScope.User, ns, null));
+	}
+
 	/// <summary>Refuses a request to connect, which has no rule per node.</summary>
 	[TestMethod]
 	public void Test_04_Connect_Refused()

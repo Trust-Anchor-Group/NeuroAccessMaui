@@ -10,6 +10,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 	public static class ThingAccessTexts
 	{
 		/// <summary>
+		/// How many characters of a token name it, when its certificate's name is not known.
+		/// </summary>
+		private const int shortTokenLength = 8;
+
+		/// <summary>
 		/// Gets the text of the request's notification title, with the one who asks as {0} and the thing as {1}.
 		/// </summary>
 		/// <param name="Kind">What is asked.</param>
@@ -80,7 +85,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Gets the text of a choice of who an answer applies to: with the one who asks as {0}, or their domain as {0}.
+		/// Gets the text of a choice of who an answer applies to: with the one who asks as {0}, their domain as {0}, or the
+		/// token's name as {0}.
 		/// </summary>
 		/// <param name="Scope">Who the answer applies to.</param>
 		/// <returns>The name of the text.</returns>
@@ -90,6 +96,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			{
 				ThingAccessScope.Domain => "ThingAccessScopeDomain",
 				ThingAccessScope.Anyone => "ThingAccessScopeAnyone",
+				ThingAccessScope.User => "ThingAccessScopeUser",
+				ThingAccessScope.Service => "ThingAccessScopeService",
+				ThingAccessScope.Device => "ThingAccessScopeDevice",
 				_ => "ThingAccessScopeCaller"
 			};
 		}
@@ -99,15 +108,29 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// it is the one who asks, named by their name.
 		/// </summary>
 		/// <param name="Scope">Who the answer applies to.</param>
-		/// <returns>The name of the text, with the domain as {0}, or null.</returns>
+		/// <returns>The name of the text, with the domain or the token's name as {0}, or null.</returns>
 		public static string? SubjectKey(ThingAccessScope Scope)
 		{
 			return Scope switch
 			{
 				ThingAccessScope.Domain => "ThingAccessSubjectDomain",
 				ThingAccessScope.Anyone => "ThingAccessSubjectAnyone",
+				ThingAccessScope.User => "ThingAccessSubjectUser",
+				ThingAccessScope.Service => "ThingAccessSubjectService",
+				ThingAccessScope.Device => "ThingAccessSubjectDevice",
 				_ => null
 			};
+		}
+
+		/// <summary>
+		/// Gets how a token is named when its certificate's name is not known: its first characters, then an ellipsis.
+		/// </summary>
+		/// <param name="Token">The token.</param>
+		/// <returns>The short name.</returns>
+		public static string ShortTokenName(string Token)
+		{
+			string Trimmed = Token.Trim();
+			return Trimmed.Length <= shortTokenLength ? Trimmed : Trimmed[..shortTokenLength] + "\u2026";
 		}
 
 		/// <summary>
@@ -173,8 +196,22 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			{
 				ThingAccessScope.Domain => "domain",
 				ThingAccessScope.Anyone => "anyone",
+				ThingAccessScope.User => "user",
+				ThingAccessScope.Service => "service",
+				ThingAccessScope.Device => "device",
 				_ => "caller"
 			};
+		}
+
+		/// <summary>
+		/// Gets a stable key for a token choice, for automation ids: the scope's key and the token's place among the choices.
+		/// </summary>
+		/// <param name="Scope">The token scope.</param>
+		/// <param name="Index">The token's place among the token choices, from 0.</param>
+		/// <returns>The key.</returns>
+		public static string TokenScopeId(ThingAccessScope Scope, int Index)
+		{
+			return ScopeId(Scope) + "_" + Index.ToString(System.Globalization.CultureInfo.InvariantCulture);
 		}
 	}
 }

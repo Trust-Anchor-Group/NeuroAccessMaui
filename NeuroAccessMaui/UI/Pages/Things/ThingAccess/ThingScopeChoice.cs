@@ -17,10 +17,24 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <param name="Text">The choice, in words.</param>
 		/// <param name="IsChosen">If it is chosen at first.</param>
 		public ThingScopeChoice(ThingAccessScope Scope, string Text, bool IsChosen)
+			: this(Scope, Text, IsChosen, null, ThingAccessTexts.ScopeId(Scope))
+		{
+		}
+
+		/// <summary>
+		/// Creates a choice for everyone who shows a token.
+		/// </summary>
+		/// <param name="Scope">The token scope.</param>
+		/// <param name="Text">The choice, in words.</param>
+		/// <param name="IsChosen">If it is chosen at first.</param>
+		/// <param name="Token">The token.</param>
+		/// <param name="Id">A stable key for the row's automation id.</param>
+		public ThingScopeChoice(ThingAccessScope Scope, string Text, bool IsChosen, string? Token, string Id)
 		{
 			this.Scope = Scope;
 			this.Text = Text;
-			this.Id = ThingAccessTexts.ScopeId(Scope);
+			this.Token = Token;
+			this.Id = Id;
 			this.IsChosen = IsChosen;
 		}
 
@@ -30,9 +44,20 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		public ThingAccessScope Scope { get; }
 
 		/// <summary>
-		/// The choice, in words.
+		/// The token the answer applies to, for a token scope, or null.
 		/// </summary>
-		public string Text { get; }
+		public string? Token { get; }
+
+		/// <summary>
+		/// The name of the token's certificate, once it is known, or null.
+		/// </summary>
+		public string? TokenName { get; set; }
+
+		/// <summary>
+		/// The choice, in words. A token choice names the token's certificate once it is known.
+		/// </summary>
+		[ObservableProperty]
+		private string text = string.Empty;
 
 		/// <summary>
 		/// A stable key for the row's automation id.

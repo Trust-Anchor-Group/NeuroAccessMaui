@@ -169,14 +169,159 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 		/// <summary>
 		/// Gets if an answer can apply to a choice of whom. Anyone is for requests to connect only, unless
-		/// <see cref="allowsAnyoneForReadAndControl"/> is on.
+		/// <see cref="allowsAnyoneForReadAndControl"/> is on. The token scopes are for requests to read or control only, since
+		/// the server takes tokens only in those answers.
 		/// </summary>
 		/// <param name="Kind">What is asked.</param>
 		/// <param name="Scope">Who the answer would apply to.</param>
 		/// <returns>If the answer can apply to them.</returns>
 		public static bool AllowsScope(ThingAccessKind Kind, ThingAccessScope Scope)
 		{
-			return Scope != ThingAccessScope.Anyone || Kind == ThingAccessKind.Connect || allowsAnyoneForReadAndControl;
+			return Scope switch
+			{
+				ThingAccessScope.Anyone => Kind == ThingAccessKind.Connect || allowsAnyoneForReadAndControl,
+				ThingAccessScope.User or ThingAccessScope.Service or ThingAccessScope.Device => Kind != ThingAccessKind.Connect,
+				_ => true
+			};
+		}
+
+		/// <summary>
+		/// Gets if a scope applies to everyone who shows a token: a user, service or device token.
+		/// </summary>
+		/// <param name="Scope">Who an answer applies to.</param>
+		/// <returns>If it is a token scope.</returns>
+		public static bool IsTokenScope(ThingAccessScope Scope)
+		{
+			return Scope is ThingAccessScope.User or ThingAccessScope.Service or ThingAccessScope.Device;
+		}
+
+		/// <summary>
+		/// Gets the token choices a request offers: one for each token it carries, users first, then services, then devices,
+		/// each token once. A request to connect carries none the server takes.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The token scopes, each with its token, in the page's order.</returns>
+		public static IReadOnlyList<KeyValuePair<ThingAccessScope, string>> TokenScopesFor(ThingAccessRequest Request)
+		{
+			List<KeyValuePair<ThingAccessScope, string>> Result = [];
+
+			if (Request.Kind == ThingAccessKind.Connect)
+				return Result;
+
+			AddTokens(Result, ThingAccessScope.User, Request.UserTokens);
+			AddTokens(Result, ThingAccessScope.Service, Request.ServiceTokens);
+			AddTokens(Result, ThingAccessScope.Device, Request.DeviceTokens);
+
+			return Result;
+		}
+
+		/// <summary>
+		/// Gets the tokens of one kind a request carries.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <param name="Scope">The kind of token, as a token scope.</param>
+		/// <returns>The tokens, or none for a scope that is not a token scope.</returns>
+		public static string[] TokensOf(ThingAccessRequest Request, ThingAccessScope Scope)
+		{
+			return Scope switch
+			{
+				ThingAccessScope.User => Request.UserTokens ?? [],
+				ThingAccessScope.Service => Request.ServiceTokens ?? [],
+				ThingAccessScope.Device => Request.DeviceTokens ?? [],
+				_ => []
+			};
+		}
+
+		/// <summary>
+		/// Gets if an answer given on this phone covers a request: the one who asked, anyone at their domain, anyone, or anyone
+		/// who shows the token the answer named.
+		/// </summary>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <param name="Token">The token the answer named, for a token scope.</param>
+		/// <param name="AnsweredRemoteJid">The address of the one whose request was answered.</param>
+		/// <param name="Request">The request.</param>
+		/// <returns>If the answer covers the request.</returns>
+		public static bool Covers(ThingAccessScope Scope, string? Token, string AnsweredRemoteJid, ThingAccessRequest Request)
+		{
+			if (string.Equals(ThingAccessRequest.BareJidOf(AnsweredRemoteJid), ThingAccessRequest.BareJidOf(Request.RemoteJid),
+				StringComparison.OrdinalIgnoreCase))
+			{
+				return true;
+			}
+
+			return Scope switch
+			{
+				ThingAccessScope.Anyone => true,
+				ThingAccessScope.Domain => string.Equals(ThingAccessRequest.DomainOf(AnsweredRemoteJid),
+					ThingAccessRequest.DomainOf(Request.RemoteJid), StringComparison.OrdinalIgnoreCase),
+				ThingAccessScope.User or ThingAccessScope.Service or ThingAccessScope.Device =>
+					!string.IsNullOrEmpty(Token) && TokensOf(Request, Scope).Contains(Token, StringComparer.Ordinal),
+				_ => false
+			};
+		}
+
+		/// <summary>
+		/// Gets if a request still waits for the user's answer, from the states of its copies: its message copy decides when it
+		/// has come, since the push copy is only a pointer to it; else its push copy.
+		/// </summary>
+		/// <param name="HasMessageCopy">If the message copy has come.</param>
+		/// <param name="MessageCopyWaits">If the message copy waits.</param>
+		/// <param name="PushCopyWaits">If a push copy waits.</param>
+		/// <returns>If the request waits.</returns>
+		public static bool IsWaiting(bool HasMessageCopy, bool MessageCopyWaits, bool PushCopyWaits)
+		{
+			return HasMessageCopy ? MessageCopyWaits : PushCopyWaits;
+		}
+
+		/// <summary>
+		/// Gets when a push copy whose message copy has not come counts as lost: a while after the app first saw it, and a
+		/// while after the app connected, since a message kept for the phone comes right after it connects. Until the app is
+		/// connected, it is not lost.
+		/// </summary>
+		/// <param name="FirstSeenUtc">When the app first saw the push copy, in UTC.</param>
+		/// <param name="ConnectedSinceUtc">When the app connected, in UTC, or null while it is not connected.</param>
+		/// <param name="Wait">How long to wait.</param>
+		/// <returns>When it counts as lost, in UTC, or null while the app is not connected.</returns>
+		public static DateTime? LostAt(DateTime FirstSeenUtc, DateTime? ConnectedSinceUtc, TimeSpan Wait)
+		{
+			if (ConnectedSinceUtc is not DateTime Connected)
+				return null;
+
+			DateTime Latest = FirstSeenUtc > Connected ? FirstSeenUtc : Connected;
+			return Latest + Wait;
+		}
+
+		/// <summary>
+		/// Gets if a push copy that has a message copy may be deleted: only once it is older than a while, so a tap on its
+		/// system notification, which stores it again just before opening it, never finds it gone.
+		/// </summary>
+		/// <param name="StoredUtc">When the push copy was last stored, in UTC.</param>
+		/// <param name="NowUtc">Now, in UTC.</param>
+		/// <param name="Grace">How long a stored push copy is kept.</param>
+		/// <returns>If it may be deleted.</returns>
+		public static bool MayDeletePushCopy(DateTime StoredUtc, DateTime NowUtc, TimeSpan Grace)
+		{
+			return NowUtc - StoredUtc >= Grace;
+		}
+
+		/// <summary>
+		/// Adds the token choices of one kind.
+		/// </summary>
+		/// <param name="Result">The choices so far.</param>
+		/// <param name="Scope">The kind of token, as a token scope.</param>
+		/// <param name="Tokens">The tokens, or null.</param>
+		private static void AddTokens(List<KeyValuePair<ThingAccessScope, string>> Result, ThingAccessScope Scope, string[]? Tokens)
+		{
+			if (Tokens is null)
+				return;
+
+			HashSet<string> Seen = new(StringComparer.Ordinal);
+
+			foreach (string Token in Tokens)
+			{
+				if (!string.IsNullOrWhiteSpace(Token) && Seen.Add(Token.Trim()))
+					Result.Add(new KeyValuePair<ThingAccessScope, string>(Scope, Token.Trim()));
+			}
 		}
 
 		/// <summary>

@@ -1,9 +1,11 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Notification;
+using Waher.Networking.XMPP;
 using Waher.Persistence;
 
 namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
@@ -17,7 +19,29 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 	/// </summary>
 	public static class ThingAccessNotifications
 	{
+		/// <summary>
+		/// How long a push copy is kept after its message copy has come, so a tap on its system notification still finds it.
+		/// </summary>
+		private static readonly TimeSpan pushCopyGrace = TimeSpan.FromMinutes(10);
+
+		/// <summary>
+		/// How long the app waits, connected, for the message copy of a push copy before the push copy counts as lost.
+		/// </summary>
+		private static readonly TimeSpan lostWait = TimeSpan.FromMinutes(2);
+
+		/// <summary>
+		/// How long the app waits, connected, for the message copy of a push copy before the push copy counts as lost.
+		/// </summary>
+		public static TimeSpan LostWait => lostWait;
+
+		/// <summary>
+		/// When the app first saw each push copy while running, by request.
+		/// </summary>
+		private static readonly ConcurrentDictionary<string, DateTime> firstSeen = new(StringComparer.Ordinal);
+
 		private static readonly SemaphoreSlim tidyLock = new(1, 1);
+		private static readonly object connectionLock = new();
+		private static DateTime? connectedSinceUtc;
 		private static int started;
 		private static int tidyPending;
 
@@ -64,6 +88,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 				INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 				_ = Service.AddIgnoreFilter(IgnoreUntrustedPush);
 				Service.OnNotificationAdded += Service_OnNotificationAdded;
+
+				ServiceRef.XmppService.ConnectionStateChanged += XmppService_ConnectionStateChanged;
+				if (ServiceRef.XmppService.IsOnline)
+				{
+					lock (connectionLock)
+					{
+						connectedSinceUtc ??= DateTime.UtcNow;
+					}
+				}
 			}
 			catch (Exception Ex)
 			{
@@ -168,7 +201,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Finds the message copy of a request, which holds the whole question, if it has come.
+		/// Finds the message copy of a request, which holds the whole question, if it has come: the newest, waiting or not. The
+		/// request page decides from <see cref="IsWaitingAsync"/> if it can still be answered.
 		/// </summary>
 		/// <param name="Request">The request, usually a push copy.</param>
 		/// <returns>The message copy, or null if none has come.</returns>
@@ -185,13 +219,105 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
+		/// Gets if a request still waits for the user's answer: its message copy waits, or, before the message copy has come, a
+		/// push copy waits. A request with no record at all does not wait.
+		/// </summary>
+		/// <remarks>
+		/// The server keeps every answer to a rule in order and the first that matches decides, so a second answer to an
+		/// answered request would change nothing. The request page sends nothing for a request that does not wait.
+		/// </remarks>
+		/// <param name="Request">The request.</param>
+		/// <returns>If it waits.</returns>
+		public static async Task<bool> IsWaitingAsync(ThingAccessRequest Request)
+		{
+			bool HasMessageCopy = false;
+			bool MessageCopyWaits = false;
+			bool PushCopyWaits = false;
+
+			foreach (NotificationRecord Record in await GetRecordsAsync())
+			{
+				ThingAccessRequest? Other = RequestOf(Record);
+				if (Other is null || !Other.IsSameAs(Request))
+					continue;
+
+				NotificationRequestKind Kind = NotificationRequests.Classify(Record.Action, Record.Channel, Record.ExtrasJson);
+				bool Waits = NotificationRequests.IsWaiting(Kind, Record.State);
+
+				if (Other.IsPushCopy)
+					PushCopyWaits |= Waits;
+				else
+				{
+					HasMessageCopy = true;
+					MessageCopyWaits |= Waits;
+				}
+			}
+
+			return ThingAccessRules.IsWaiting(HasMessageCopy, MessageCopyWaits, PushCopyWaits);
+		}
+
+		/// <summary>
+		/// Gets when a push copy whose message copy has not come counts as lost, so the request page stops saying it is on its
+		/// way: once the app has been connected for a while, and saw the push copy a while ago.
+		/// </summary>
+		/// <param name="PushCopy">The push copy.</param>
+		/// <returns>When it counts as lost, in UTC, or null while the app is not connected.</returns>
+		public static DateTime? LostAtUtc(ThingAccessRequest PushCopy)
+		{
+			DateTime FirstSeen = firstSeen.GetOrAdd(PushKeyOf(PushCopy), DateTime.UtcNow);
+			DateTime? ConnectedSince;
+
+			lock (connectionLock)
+			{
+				ConnectedSince = connectedSinceUtc;
+			}
+
+			return ThingAccessRules.LostAt(FirstSeen, ConnectedSince, lostWait);
+		}
+
+		/// <summary>
+		/// Removes a request without answering it: every record of it, its push copies and its message copy. The server is told
+		/// nothing, as with an unanswered request.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>A task that completes when the records are removed.</returns>
+		public static async Task RemoveAsync(ThingAccessRequest Request)
+		{
+			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+			List<string> Remove = [];
+
+			foreach (NotificationRecord Record in await GetRecordsAsync())
+			{
+				ThingAccessRequest? Other = RequestOf(Record);
+				if (Other is not null && Other.IsSameAs(Request))
+					Remove.Add(Record.Id);
+			}
+
+			if (Remove.Count > 0)
+				await Service.DeleteAsync(Remove, CancellationToken.None);
+		}
+
+		/// <summary>
 		/// Marks every waiting record that an answer answers, so the requests leave Needs you everywhere: the request itself,
 		/// its copies, and the requests of others the answer applies to.
 		/// </summary>
 		/// <param name="Answered">The request answered.</param>
 		/// <param name="Scope">Who the answer applies to.</param>
 		/// <returns>A task that completes when the records are marked.</returns>
-		public static async Task MarkAnsweredAsync(ThingAccessRequest Answered, ThingAccessScope Scope)
+		public static Task MarkAnsweredAsync(ThingAccessRequest Answered, ThingAccessScope Scope)
+		{
+			return MarkAnsweredAsync(Answered, Scope, null);
+		}
+
+		/// <summary>
+		/// Marks every waiting record that an answer answers, as
+		/// <see cref="MarkAnsweredAsync(ThingAccessRequest, ThingAccessScope)"/> does, also those of everyone who shows the
+		/// token the answer names.
+		/// </summary>
+		/// <param name="Answered">The request answered.</param>
+		/// <param name="Scope">Who the answer applies to.</param>
+		/// <param name="Token">The token the answer names, for a token scope, or null.</param>
+		/// <returns>A task that completes when the records are marked.</returns>
+		public static async Task MarkAnsweredAsync(ThingAccessRequest Answered, ThingAccessScope Scope, string? Token)
 		{
 			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 			IReadOnlyList<NotificationRecord> Records = await GetRecordsAsync();
@@ -204,7 +330,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 				ThingAccessRequest? Other = RequestOf(Record);
 				bool Answers = Other is not null
-					? Answered.Answers(Other, Scope)
+					? Answered.Answers(Other, Scope, Token)
 					: Answered.Kind == ThingAccessKind.Connect && string.Equals(Record.CorrelationId, Answered.Key, StringComparison.Ordinal);
 
 				if (Answers)
@@ -217,7 +343,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <summary>
 		/// Marks every waiting request the server forgot when the owner reset a thing's access or released it, with the requests
 		/// the app kept the way it did before the notification records. Those who asked must ask again. See
-		/// <see cref="ThingAccessRules.IsCleared"/> for which requests go.
+		/// <see cref="ThingAccessRules.IsCleared"/> for which requests go. A push copy, which does not say its node, may go on a
+		/// guess, so it is deleted rather than marked: marked, it would look answered, and its message copy with it.
 		/// </summary>
 		/// <param name="Clearing">What the owner did.</param>
 		/// <param name="ThingJid">The thing's address.</param>
@@ -229,16 +356,22 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 			HashSet<string> Marked = new(StringComparer.Ordinal);
+			List<string> Remove = [];
 
 			foreach (NotificationRecord Record in await GetRecordsAsync())
 			{
-				if (Record.State == NotificationState.Consumed)
+				ThingAccessRequest? Request = RequestOf(Record);
+				if (Request is null || !Request.IsClearedBy(Clearing, ThingJid, NodeId, SourceId, Partition))
 					continue;
 
-				ThingAccessRequest? Request = RequestOf(Record);
-				if (Request is not null && Request.IsClearedBy(Clearing, ThingJid, NodeId, SourceId, Partition))
+				if (Request.IsPushCopy)
+					Remove.Add(Record.Id);
+				else if (Record.State != NotificationState.Consumed)
 					await MarkRecordAnsweredAsync(Service, Record, Marked);
 			}
+
+			if (Remove.Count > 0)
+				await Service.DeleteAsync(Remove, CancellationToken.None);
 
 			await ServiceRef.NotificationService.DeleteResolvedEvents(
 				new LegacyThingRequestResolver(Other => Other.IsClearedBy(Clearing, ThingJid, NodeId, SourceId, Partition)));
@@ -247,11 +380,13 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Removes the push copies that no longer point to a request that waits: a push from anyone but the account's
-		/// provisioning service, and a push copy whose message copy has come. A push copy the user answered, which only a
-		/// request to connect can be, marks its message copy answered as it goes.
+		/// Looks after the push copies: a push from anyone but the account's provisioning service is deleted. A push copy whose
+		/// message copy has come leaves Needs you at once, as consumed, and is deleted only once it is older than
+		/// <see cref="pushCopyGrace"/>, since a tap on its system notification stores it again and then opens it by its ID; the
+		/// tap then opens the message copy by the request's key. A request to connect that the user answered from its push
+		/// copy, as this phone's answers say, marks its message copy answered.
 		/// </summary>
-		/// <returns>A task that completes when the push copies are removed.</returns>
+		/// <returns>A task that completes when the push copies are looked after.</returns>
 		private static async Task TidyAsync()
 		{
 			INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
@@ -272,6 +407,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 			List<string> Remove = [];
 			HashSet<string> Marked = new(StringComparer.Ordinal);
+			DateTime Now = DateTime.UtcNow;
 
 			foreach ((NotificationRecord Record, ThingAccessRequest Request) Push in Pushes)
 			{
@@ -281,19 +417,59 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 					continue;
 				}
 
-				int i = Messages.FindIndex(Message => Message.Request.IsSameAs(Push.Request));
-				if (i < 0)
+				firstSeen.TryAdd(PushKeyOf(Push.Request), Now);
+
+				if (!Messages.Exists(Message => Message.Request.IsSameAs(Push.Request)))
 					continue;
 
-				NotificationRecord MessageRecord = Messages[i].Record;
-				if (Push.Record.State == NotificationState.Consumed && MessageRecord.State != NotificationState.Consumed)
-					await MarkRecordAnsweredAsync(Service, MessageRecord, Marked);
+				if (ThingAccessRules.MayDeletePushCopy(Push.Record.TimestampCreated, Now, pushCopyGrace))
+					Remove.Add(Push.Record.Id);
+				else if (Push.Record.State != NotificationState.Consumed)
+					await Service.MarkConsumedAsync(Push.Record.Id, CancellationToken.None);
+			}
 
-				Remove.Add(Push.Record.Id);
+			foreach ((NotificationRecord Record, ThingAccessRequest Request) Message in Messages)
+			{
+				if (Message.Request.Kind != ThingAccessKind.Connect || Message.Record.State == NotificationState.Consumed)
+					continue;
+
+				ThingAccessDecision? Decision = await ThingAccessDecision.FindForAsync(Message.Request);
+				if (Decision is not null && string.Equals(Decision.Key, Message.Request.Key, StringComparison.Ordinal))
+					await MarkRecordAnsweredAsync(Service, Message.Record, Marked);
 			}
 
 			if (Remove.Count > 0)
 				await Service.DeleteAsync(Remove, CancellationToken.None);
+		}
+
+		/// <summary>
+		/// Gets the key a push copy is known by while the app runs: its question, key, thing and the one who asks.
+		/// </summary>
+		/// <param name="Request">The push copy.</param>
+		/// <returns>The key.</returns>
+		private static string PushKeyOf(ThingAccessRequest Request)
+		{
+			return string.Join("|", Request.Question, Request.Key, ThingAccessRequest.BareJidOf(Request.ThingJid).ToLowerInvariant(),
+				ThingAccessRequest.BareJidOf(Request.RemoteJid).ToLowerInvariant());
+		}
+
+		/// <summary>
+		/// Notes when the app connected, so a push copy whose message copy never comes can count as lost.
+		/// </summary>
+		/// <param name="Sender">The XMPP service.</param>
+		/// <param name="NewState">The connection's new state.</param>
+		/// <returns>A completed task.</returns>
+		private static Task XmppService_ConnectionStateChanged(object? Sender, XmppState NewState)
+		{
+			lock (connectionLock)
+			{
+				if (NewState == XmppState.Connected)
+					connectedSinceUtc ??= DateTime.UtcNow;
+				else
+					connectedSinceUtc = null;
+			}
+
+			return Task.CompletedTask;
 		}
 
 		/// <summary>

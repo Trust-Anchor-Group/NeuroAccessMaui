@@ -3466,6 +3466,86 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
     public const string ButtonIdentityPaymentrequestCancel = "button_identity_paymentrequest_cancel";
 
+    /// <summary>Identifies adding the one who asks to the contacts, shown when the contacts do not have them.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessAddcontact = "button_things_access_addcontact";
+
+    /// <summary>Identifies the part of an access request that no longer waits, shown instead of the choices.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessAnswered = "control_things_access_answered";
+
+    /// <summary>Identifies the line that says what was answered to an access request that no longer waits.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessAnswered = "label_things_access_answered";
+
+    /// <summary>Identifies the banner that says the rest of a pushed access request could not be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessLost = "label_things_access_lost";
+
+    /// <summary>Identifies choosing or clearing every kind of value and every name of a request to read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessToggleread = "button_things_access_toggleread";
+
+    /// <summary>Identifies choosing or clearing every setting of a request to control.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessTogglecontrol = "button_things_access_togglecontrol";
+
+    /// <summary>Identifies the line that says an answer with every name on also covers what the thing adds later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessFuturenames = "label_things_access_futurenames";
+
+    /// <summary>Identifies what the app knows about the one who asks, from their own tags, hidden when it knows nothing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessCaller = "control_things_access_caller";
+
+    /// <summary>Identifies a tag of the one who asks, keyed by the tag's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ItemThingsAccessCallerdetail = "item_things_access_callerdetail";
+
+    /// <summary>Identifies removing an access request without answering it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessRemove = "button_things_access_remove";
+
+    /// <summary>Identifies a thing's value on its row in My things: its main value from the last time its page read it, or how many things are behind it. Keyed by the stored thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string LabelThingsListValue = "label_things_list_value";
+
+    /// <summary>Identifies the Live chip on a thing's readings, shown while the page reads the thing again now and then.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingLive = "label_things_thing_live";
+
+    /// <summary>Identifies the requests about the user's own thing that wait for an answer, on the thing's page, hidden while none wait.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ControlThingsThingRequests = "control_things_thing_requests";
+
+    /// <summary>Identifies a request about the thing that waits for an answer, on the thing's page, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ItemThingsThingRequest = "item_things_thing_request";
+
+    /// <summary>Identifies what the thing asked about says about itself, on an access request, hidden when the app does not know it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessThing = "control_things_access_thing";
+
+    /// <summary>Identifies a tag of the thing asked about, on an access request, keyed by the tag's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ItemThingsAccessThingdetail = "item_things_access_thingdetail";
+
+    /// <summary>Identifies asking the owner again to see when a thing in My things is online, in the thing's menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuFollow = "button_things_menu_follow";
+
+    /// <summary>Identifies no longer seeing when a thing in My things is online, in the thing's menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuUnfollow = "button_things_menu_unfollow";
+
+    /// <summary>Identifies the badge on a thing's Chat tile that counts its unread messages, hidden when none are unread.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingChatunread = "label_things_thing_chatunread";
+
+    /// <summary>Identifies the badge on a thing's row in My things that counts the requests about it that wait, keyed by the stored thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string LabelThingsListRequests = "label_things_list_requests";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -3535,6 +3615,11 @@ public static class AutomationIds
         ButtonIdentityCardPhoto,
         ButtonIdentityCardCopy,
         ItemIdentityOlderids,
+        ItemThingsAccessCallerdetail,
+        LabelThingsListValue,
+        ItemThingsThingRequest,
+        ItemThingsAccessThingdetail,
+        LabelThingsListRequests,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

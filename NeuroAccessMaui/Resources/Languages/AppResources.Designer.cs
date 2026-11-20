@@ -25865,5 +25865,275 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("IdRequestPaymentDetails", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You allowed this on {0}, for {1}..
+        /// </summary>
+        public static string ThingAccessAnsweredAllowed {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You said no to this on {0}, for {1}..
+        /// </summary>
+        public static string ThingAccessAnsweredDenied {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request has already been answered, or no longer waits for an answer..
+        /// </summary>
+        public static string ThingAccessAnsweredUnknown {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The first answer stays in force. To change it, reset access on the thing's page..
+        /// </summary>
+        public static string ThingAccessAnsweredHint {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request could not be loaded. It may have been answered on another device, or it expired. They can ask again..
+        /// </summary>
+        public static string ThingAccessLost {
+            get {
+                return ResourceManager.GetString("ThingAccessLost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove without answering.
+        /// </summary>
+        public static string ThingAccessRemove {
+            get {
+                return ResourceManager.GetString("ThingAccessRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this request without answering? {0} is not told, and can ask again..
+        /// </summary>
+        public static string ThingAccessRemoveQuestion {
+            get {
+                return ResourceManager.GetString("ThingAccessRemoveQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} to contacts.
+        /// </summary>
+        public static string ThingAccessAddContact {
+            get {
+                return ResourceManager.GetString("ThingAccessAddContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was added to your contacts..
+        /// </summary>
+        public static string ThingAccessContactAdded {
+            get {
+                return ResourceManager.GetString("ThingAccessContactAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About {0}.
+        /// </summary>
+        public static string ThingAccessAboutCaller {
+            get {
+                return ResourceManager.GetString("ThingAccessAboutCaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose all.
+        /// </summary>
+        public static string ThingAccessChooseAll {
+            get {
+                return ResourceManager.GetString("ThingAccessChooseAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear all.
+        /// </summary>
+        public static string ThingAccessClearAll {
+            get {
+                return ResourceManager.GetString("ThingAccessClearAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The user {0}, from any address.
+        /// </summary>
+        public static string ThingAccessScopeUser {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The service {0}, from any address.
+        /// </summary>
+        public static string ThingAccessScopeService {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The device {0}, from any address.
+        /// </summary>
+        public static string ThingAccessScopeDevice {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the user {0}, from any address.
+        /// </summary>
+        public static string ThingAccessSubjectUser {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the service {0}, from any address.
+        /// </summary>
+        public static string ThingAccessSubjectService {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the device {0}, from any address.
+        /// </summary>
+        public static string ThingAccessSubjectDevice {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server has not confirmed that {0} was released. The release may still go through once the thing answers, so open it again later to check..
+        /// </summary>
+        public static string ThingReleaseNotConfirmed {
+            get {
+                return ResourceManager.GetString("ThingReleaseNotConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Live.
+        /// </summary>
+        public static string ThingLive {
+            get {
+                return ResourceManager.GetString("ThingLive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 thing.
+        /// </summary>
+        public static string ThingsBehindOne {
+            get {
+                return ResourceManager.GetString("ThingsBehindOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} things.
+        /// </summary>
+        public static string ThingsBehindMany {
+            get {
+                return ResourceManager.GetString("ThingsBehindMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See when it is online.
+        /// </summary>
+        public static string ThingMenuFollow {
+            get {
+                return ResourceManager.GetString("ThingMenuFollow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asks the owner again to let you see when it is online.
+        /// </summary>
+        public static string ThingMenuFollowHint {
+            get {
+                return ResourceManager.GetString("ThingMenuFollowHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop seeing when it is online.
+        /// </summary>
+        public static string ThingMenuUnfollow {
+            get {
+                return ResourceManager.GetString("ThingMenuUnfollow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It stays in My things, and you can ask again.
+        /// </summary>
+        public static string ThingMenuUnfollowHint {
+            get {
+                return ResourceManager.GetString("ThingMenuUnfollowHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 unread message.
+        /// </summary>
+        public static string ThingChatUnreadOne {
+            get {
+                return ResourceManager.GetString("ThingChatUnreadOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} unread messages.
+        /// </summary>
+        public static string ThingChatUnreadMany {
+            get {
+                return ResourceManager.GetString("ThingChatUnreadMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 request waiting.
+        /// </summary>
+        public static string ThingRequestsWaitingOne {
+            get {
+                return ResourceManager.GetString("ThingRequestsWaitingOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} requests waiting.
+        /// </summary>
+        public static string ThingRequestsWaitingMany {
+            get {
+                return ResourceManager.GetString("ThingRequestsWaitingMany", resourceCulture);
+            }
+        }
     }
 }

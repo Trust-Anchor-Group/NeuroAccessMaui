@@ -5031,7 +5031,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 					SourceId = e.SourceId ?? string.Empty,
 					Partition = e.Partition ?? string.Empty,
 					ReadingTypes = (ThingReadingTypes)(int)e.FieldTypes,
-					Fields = e.Fields
+					Fields = e.Fields,
+					UserTokens = e.UserTokens,
+					ServiceTokens = e.ServiceTokens,
+					DeviceTokens = e.DeviceTokens
 				};
 				await StoreThingAccessRequestAsync(Request);
 			}
@@ -5070,7 +5073,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 					NodeId = e.NodeId ?? string.Empty,
 					SourceId = e.SourceId ?? string.Empty,
 					Partition = e.Partition ?? string.Empty,
-					Parameters = e.Parameters
+					Parameters = e.Parameters,
+					UserTokens = e.UserTokens,
+					ServiceTokens = e.ServiceTokens,
+					DeviceTokens = e.DeviceTokens
 				};
 				await StoreThingAccessRequestAsync(Request);
 			}

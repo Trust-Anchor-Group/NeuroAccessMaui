@@ -3,6 +3,7 @@ using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
+using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 
 namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 {
@@ -37,6 +38,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		/// The request's notification record ID, or the older event's object ID. It also keys the row's automation id.
 		/// </summary>
 		public string Id { get; }
+
+		/// <summary>
+		/// The request, when the record holds one that can be read, so the request can be counted on its thing's row.
+		/// </summary>
+		public ThingAccessRequest? Request { get; init; }
 
 		/// <summary>
 		/// Who asks, what, and about which thing.

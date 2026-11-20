@@ -8720,4 +8720,94 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="IdRequestPaymentDetails" xml:space="preserve">
     <value>Pedir su ID a {0} para cifrar el mensaje del pago</value>
   </data>
+  <data name="ThingAccessAnsweredAllowed" xml:space="preserve">
+    <value>Lo permitiste el {0}, para {1}.</value>
+  </data>
+  <data name="ThingAccessAnsweredDenied" xml:space="preserve">
+    <value>Lo rechazaste el {0}, para {1}.</value>
+  </data>
+  <data name="ThingAccessAnsweredUnknown" xml:space="preserve">
+    <value>Esta solicitud ya se ha respondido o ya no espera respuesta.</value>
+  </data>
+  <data name="ThingAccessAnsweredHint" xml:space="preserve">
+    <value>La primera respuesta sigue vigente. Para cambiarla, restablece el acceso en la página de la cosa.</value>
+  </data>
+  <data name="ThingAccessLost" xml:space="preserve">
+    <value>No se pudo cargar esta solicitud. Puede que se haya respondido en otro dispositivo o que haya caducado. Se puede volver a pedir.</value>
+  </data>
+  <data name="ThingAccessRemove" xml:space="preserve">
+    <value>Quitar sin responder</value>
+  </data>
+  <data name="ThingAccessRemoveQuestion" xml:space="preserve">
+    <value>¿Quitar esta solicitud sin responder? No se avisa a {0}, que puede volver a pedirlo.</value>
+  </data>
+  <data name="ThingAccessAddContact" xml:space="preserve">
+    <value>Añadir a {0} a contactos</value>
+  </data>
+  <data name="ThingAccessContactAdded" xml:space="preserve">
+    <value>{0} se ha añadido a tus contactos.</value>
+  </data>
+  <data name="ThingAccessAboutCaller" xml:space="preserve">
+    <value>Sobre {0}</value>
+  </data>
+  <data name="ThingAccessChooseAll" xml:space="preserve">
+    <value>Elegir todo</value>
+  </data>
+  <data name="ThingAccessClearAll" xml:space="preserve">
+    <value>Quitar todo</value>
+  </data>
+  <data name="ThingAccessScopeUser" xml:space="preserve">
+    <value>El usuario {0}, desde cualquier dirección</value>
+  </data>
+  <data name="ThingAccessScopeService" xml:space="preserve">
+    <value>El servicio {0}, desde cualquier dirección</value>
+  </data>
+  <data name="ThingAccessScopeDevice" xml:space="preserve">
+    <value>El dispositivo {0}, desde cualquier dirección</value>
+  </data>
+  <data name="ThingAccessSubjectUser" xml:space="preserve">
+    <value>el usuario {0}, desde cualquier dirección</value>
+  </data>
+  <data name="ThingAccessSubjectService" xml:space="preserve">
+    <value>el servicio {0}, desde cualquier dirección</value>
+  </data>
+  <data name="ThingAccessSubjectDevice" xml:space="preserve">
+    <value>el dispositivo {0}, desde cualquier dirección</value>
+  </data>
+  <data name="ThingReleaseNotConfirmed" xml:space="preserve">
+    <value>El servidor no ha confirmado que {0} se haya liberado. Aún puede liberarse cuando la cosa responda, así que vuelve a abrirla más tarde para comprobarlo.</value>
+  </data>
+  <data name="ThingLive" xml:space="preserve">
+    <value>En vivo</value>
+  </data>
+  <data name="ThingsBehindOne" xml:space="preserve">
+    <value>1 cosa</value>
+  </data>
+  <data name="ThingsBehindMany" xml:space="preserve">
+    <value>{0} cosas</value>
+  </data>
+  <data name="ThingMenuFollow" xml:space="preserve">
+    <value>Ver cuándo está en línea</value>
+  </data>
+  <data name="ThingMenuFollowHint" xml:space="preserve">
+    <value>Vuelve a pedir al propietario que te deje ver cuándo está en línea</value>
+  </data>
+  <data name="ThingMenuUnfollow" xml:space="preserve">
+    <value>Dejar de ver cuándo está en línea</value>
+  </data>
+  <data name="ThingMenuUnfollowHint" xml:space="preserve">
+    <value>Sigue en Mis cosas y puedes volver a pedirlo</value>
+  </data>
+  <data name="ThingChatUnreadOne" xml:space="preserve">
+    <value>1 mensaje sin leer</value>
+  </data>
+  <data name="ThingChatUnreadMany" xml:space="preserve">
+    <value>{0} mensajes sin leer</value>
+  </data>
+  <data name="ThingRequestsWaitingOne" xml:space="preserve">
+    <value>1 solicitud en espera</value>
+  </data>
+  <data name="ThingRequestsWaitingMany" xml:space="preserve">
+    <value>{0} solicitudes en espera</value>
+  </data>
 </root>

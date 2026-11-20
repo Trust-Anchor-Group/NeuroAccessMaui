@@ -313,6 +313,42 @@ public sealed class ThingAccessRequestTests
 		Assert.IsFalse(ReadPush().IsClearedBy(Release, "hub@example.org", string.Empty, string.Empty, string.Empty), "A push may be about a node.");
 	}
 
+	/// <summary>Keeps the tokens a request to read carries, and reads them back; a request to connect keeps none.</summary>
+	[TestMethod]
+	public void Test_11d_Tokens_RoundTripThroughExtras()
+	{
+		ThingAccessRequest Read = new(ThingAccessKind.Read, "hub@example.org", "anna@example.com", "k40")
+		{
+			ProvisioningService = "provisioning.example.org",
+			UserTokens = ["u1"],
+			ServiceTokens = ["s1", "s2"],
+			DeviceTokens = ["d1"]
+		};
+		ThingAccessRequest Connect = new(ThingAccessKind.Connect, "hub@example.org", "anna@example.com", "k41") { UserTokens = ["u1"] };
+
+		ThingAccessRequest? Back = ThingAccessRequest.FromExtras(null, IgnoringCase(Read.ToExtras()));
+
+		Assert.IsNotNull(Back);
+		CollectionAssert.AreEqual(new[] { "u1" }, Back.UserTokens);
+		CollectionAssert.AreEqual(new[] { "s1", "s2" }, Back.ServiceTokens);
+		CollectionAssert.AreEqual(new[] { "d1" }, Back.DeviceTokens);
+		Assert.IsFalse(Connect.ToExtras().ContainsKey(ThingAccessRequest.UserTokensKey));
+	}
+
+	/// <summary>Answers, with an answer for a token, the requests about the same rule of everyone who shows that token, and no others.</summary>
+	[TestMethod]
+	public void Test_11e_TokenAnswer_AnswersThoseWithTheToken()
+	{
+		ThingAccessRequest Anna = new(ThingAccessKind.Control, "hub@example.org", "anna@example.com", "k42") { NodeId = "N1", UserTokens = ["u1"] };
+		ThingAccessRequest Bob = new(ThingAccessKind.Control, "hub@example.org", "bob@example.org", "k42") { NodeId = "N1", UserTokens = ["u1"] };
+		ThingAccessRequest Carl = new(ThingAccessKind.Control, "hub@example.org", "carl@example.org", "k42") { NodeId = "N1" };
+
+		Assert.IsTrue(Anna.Answers(Bob, ThingAccessScope.User, "u1"));
+		Assert.IsFalse(Anna.Answers(Carl, ThingAccessScope.User, "u1"));
+		Assert.IsFalse(Anna.Answers(Bob, ThingAccessScope.Caller, null));
+		Assert.IsTrue(Anna.Answers(Anna, ThingAccessScope.User, "u1"), "A request always answers itself.");
+	}
+
 	/// <summary>Reads the domain and the address without a resource.</summary>
 	[TestMethod]
 	public void Test_12_DomainAndBareJid()

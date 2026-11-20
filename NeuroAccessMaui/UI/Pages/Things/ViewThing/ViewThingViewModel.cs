@@ -49,11 +49,19 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		private static readonly TimeSpan responseTimeout = TimeSpan.FromSeconds(30);
 
 		/// <summary>
-		/// How long the app waits for a release, which the server only answers after it has asked the thing.
+		/// How long the app waits for a release, which the server only answers after it has asked the thing. A release that
+		/// is not answered in time is not confirmed, since the server may still release the thing.
 		/// </summary>
 		private static readonly TimeSpan releaseTimeout = TimeSpan.FromSeconds(60);
 
+		/// <summary>
+		/// How often the page reads the thing again while it is shown and the thing is online.
+		/// </summary>
+		private static readonly TimeSpan liveInterval = TimeSpan.FromSeconds(30);
+
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
+		private readonly Services.Notification.INotificationServiceV2 notificationService =
+			ServiceRef.Provider.GetRequiredService<Services.Notification.INotificationServiceV2>();
 		/// <summary>
 		/// The latest presences, by address. It is used from the connection's thread and the main thread, so it is locked.
 		/// </summary>
@@ -61,6 +69,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		private readonly ContactInfo? thing;
 		private SensorDataClientRequest? readout;
 		private bool readoutStarted;
+		private bool isShown;
+		private Window? window;
+		private CancellationTokenSource? liveRefresh;
+		private string? savedMainValue;
 
 		/// <summary>
 		/// Creates the view model for a thing's page.
@@ -116,6 +128,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			await base.OnInitializeAsync();
 
 			ServiceRef.XmppService.OnPresence += this.Xmpp_OnPresence;
+			Services.Chat.ConversationStore.Changed += this.ConversationStore_Changed;
+			this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
+			_ = this.UpdateUnreadChatAsync();
 			ServiceRef.XmppService.OnRosterItemAdded += this.Xmpp_OnRosterItemChanged;
 			ServiceRef.XmppService.OnRosterItemUpdated += this.Xmpp_OnRosterItemChanged;
 			ServiceRef.XmppService.OnRosterItemRemoved += this.Xmpp_OnRosterItemRemoved;
@@ -129,17 +144,45 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		public override async Task OnAppearingAsync()
 		{
 			await base.OnAppearingAsync();
+
+			this.isShown = true;
+			this.window = Application.Current?.Windows.FirstOrDefault();
+			if (this.window is not null)
+			{
+				this.window.Stopped += this.Window_Stopped;
+				this.window.Resumed += this.Window_Resumed;
+			}
+
+			this.UpdateLiveRefresh();
+
 			await this.LoadDecisionsAsync();
+			await this.LoadRequestsAsync();
+		}
+
+		/// <inheritdoc/>
+		public override async Task OnDisappearingAsync()
+		{
+			this.isShown = false;
+			this.ForgetWindow();
+			this.StopLiveRefresh();
+
+			await base.OnDisappearingAsync();
 		}
 
 		/// <inheritdoc/>
 		public override async Task OnDisposeAsync()
 		{
 			ServiceRef.XmppService.OnPresence -= this.Xmpp_OnPresence;
+			Services.Chat.ConversationStore.Changed -= this.ConversationStore_Changed;
+			this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
 			ServiceRef.XmppService.OnRosterItemAdded -= this.Xmpp_OnRosterItemChanged;
 			ServiceRef.XmppService.OnRosterItemUpdated -= this.Xmpp_OnRosterItemChanged;
 			ServiceRef.XmppService.OnRosterItemRemoved -= this.Xmpp_OnRosterItemRemoved;
 			ServiceRef.TagProfile.Changed -= this.TagProfile_Changed;
+
+			this.isShown = false;
+			this.ForgetWindow();
+			this.StopLiveRefresh();
 
 			await this.CancelReadoutAsync();
 			await base.OnDisposeAsync();
@@ -345,6 +388,50 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		private bool hasDecisions;
 
 		/// <summary>
+		/// The requests about the thing that wait for the user's answer, newest first.
+		/// </summary>
+		public ObservableCollection<MyThings.ThingRequestItem> Requests { get; } = [];
+
+		/// <summary>
+		/// If requests about the thing wait for the user's answer.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasRequests;
+
+		/// <summary>
+		/// How many chat messages from the thing are unread, as the chats count them. A muted chat counts none.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasUnreadChat))]
+		[NotifyPropertyChangedFor(nameof(UnreadChatBadge))]
+		[NotifyPropertyChangedFor(nameof(UnreadChatText))]
+		private int unreadChatCount;
+
+		/// <summary>
+		/// If the Chat tile shows a badge with the unread messages.
+		/// </summary>
+		public bool HasUnreadChat => this.UnreadChatCount > 0;
+
+		/// <summary>
+		/// The badge's text: how many messages are unread.
+		/// </summary>
+		public string UnreadChatBadge => ThingRowRules.BadgeText(this.UnreadChatCount) ?? string.Empty;
+
+		/// <summary>
+		/// How many messages are unread, in words, as screen readers say it, or empty when none are.
+		/// </summary>
+		public string UnreadChatText => ThingRowRules.UnreadKey(this.UnreadChatCount) is string Key
+			? ServiceRef.Localizer[Key, this.UnreadChatCount].Value
+			: string.Empty;
+
+		/// <summary>
+		/// If the page reads the thing again now and then, while it is shown and the thing is online. The Readings card then
+		/// says Live.
+		/// </summary>
+		[ObservableProperty]
+		private bool isLive;
+
+		/// <summary>
 		/// If a request is running, so the tiles wait.
 		/// </summary>
 		[ObservableProperty]
@@ -504,7 +591,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task MoreAsync()
 		{
-			ThingMenuChoice? Choice = await ThingMenuPopup.ShowAsync(this.FriendlyName, this.CanAdd, this.CanRemove, this.IsOwner);
+			bool Follows = this.FollowsPresence();
+			ThingMenuChoice? Choice = await ThingMenuPopup.ShowAsync(this.FriendlyName, this.CanAdd, this.CanRemove, this.IsOwner,
+				this.InContacts && !Follows, this.InContacts && Follows);
 
 			switch (Choice)
 			{
@@ -523,6 +612,81 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				case ThingMenuChoice.Release:
 					await this.ReleaseAsync();
 					break;
+
+				case ThingMenuChoice.Follow:
+					await this.FollowAsync();
+					break;
+
+				case ThingMenuChoice.Unfollow:
+					await this.UnfollowAsync();
+					break;
+			}
+		}
+
+		/// <summary>
+		/// Gets if the user sees when the thing is online: the thing lets the user see its presence.
+		/// </summary>
+		/// <returns>If the user sees its presence.</returns>
+		private bool FollowsPresence()
+		{
+			if (this.thing is null)
+				return false;
+
+			try
+			{
+				RosterItem? Item = ServiceRef.XmppService.GetRosterItem(this.thing.BareJid);
+				return Item is not null && (Item.State == SubscriptionState.To || Item.State == SubscriptionState.Both);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Asks the thing's owner again to let the user see when it is online.
+		/// </summary>
+		private async Task FollowAsync()
+		{
+			if (this.thing is null)
+				return;
+
+			try
+			{
+				ServiceRef.XmppService.RequestPresenceSubscription(this.thing.BareJid);
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ARequestHasBeenSentToTheOwner)]);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Stops seeing when the thing is online. The thing stays in My things, and the user can ask again.
+		/// </summary>
+		private async Task UnfollowAsync()
+		{
+			if (this.thing is null)
+				return;
+
+			try
+			{
+				ServiceRef.XmppService.RequestPresenceUnsubscription(this.thing.BareJid);
+
+				lock (this.presences)
+				{
+					this.presences.Remove(this.thing.BareJid);
+				}
+
+				await this.CalcThingIsOnline();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
 			}
 		}
 
@@ -630,6 +794,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.DisownThing, true, Details))
 					return;
 
+				// Not released, or not confirmed: the user may still own the thing, so nothing changes on the phone.
 				string? FailureKey = await DisownAsync(this.thing);
 				if (FailureKey is not null)
 				{
@@ -687,6 +852,120 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			{
 				ServiceRef.LogService.LogException(Ex);
 				return ThingReleaseXml.FailureKey(Ex.ErrorStanzaName);
+			}
+			catch (XmppException Ex)
+			{
+				// The request ended without the server's reason, so the release is not confirmed.
+				ServiceRef.LogService.LogException(Ex);
+				return ThingReleaseXml.FailureKey(null);
+			}
+		}
+
+		/// <summary>
+		/// Counts the unread chat messages from the thing, as the chats keep them, and shows the count on the Chat tile.
+		/// </summary>
+		/// <returns>A task that completes when the count is shown.</returns>
+		private async Task UpdateUnreadChatAsync()
+		{
+			if (this.thing is null)
+				return;
+
+			try
+			{
+				Services.Chat.Conversation? Chat = await Services.Chat.ConversationStore.FindAsync(this.thing.BareJid);
+				int Count = Chat is null || Chat.Muted ? 0 : Chat.UnreadCount;
+
+				MainThread.BeginInvokeOnMainThread(() => this.UnreadChatCount = Count);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Counts the unread chat messages again when a chat changes.
+		/// </summary>
+		/// <param name="Sender">Unused.</param>
+		/// <param name="Args">Unused.</param>
+		private void ConversationStore_Changed(object? Sender, EventArgs Args)
+		{
+			_ = this.UpdateUnreadChatAsync();
+		}
+
+		/// <summary>
+		/// Lists the waiting requests again when a record on the channel of the access requests comes, changes or goes.
+		/// </summary>
+		/// <param name="Sender">The notification service.</param>
+		/// <param name="Args">The record.</param>
+		/// <returns>A completed task; the list is loaded in the background.</returns>
+		private Task NotificationService_OnNotificationAdded(object? Sender, Services.Notification.NotificationRecordEventArgs Args)
+		{
+			if (string.Equals(Args.Record.Channel, Constants.PushChannels.Provisioning, StringComparison.OrdinalIgnoreCase))
+				_ = this.LoadRequestsAsync();
+
+			return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Opens a request about the thing, as a tap on it in Needs you does.
+		/// </summary>
+		/// <param name="Item">The request.</param>
+		[RelayCommand]
+		private async Task OpenRequestAsync(MyThings.ThingRequestItem? Item)
+		{
+			if (Item is null)
+				return;
+
+			try
+			{
+				if (Item.LegacyEvent is not null)
+					await Item.LegacyEvent.Open();
+				else
+					await this.notificationService.OpenAsync(Item.Id, CancellationToken.None);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Lists the requests about the thing that wait for the user's answer, when it is the user's own: about the thing or the
+		/// node, and pushed requests about the thing, which do not say their node.
+		/// </summary>
+		private async Task LoadRequestsAsync()
+		{
+			if (this.thing is null || !this.IsOwner)
+				return;
+
+			try
+			{
+				string ThingJid = this.thing.BareJid;
+				string NodeId = this.thing.NodeId ?? string.Empty;
+				string SourceId = this.thing.SourceId ?? string.Empty;
+				string Partition = this.thing.Partition ?? string.Empty;
+
+				List<MyThings.ThingRequestItem> Found = await MyThings.MyThingsViewModel.LoadRequestsAsync(Request =>
+					string.Equals(ThingAccessRequest.BareJidOf(Request.ThingJid), ThingJid, StringComparison.OrdinalIgnoreCase) &&
+					(Request.IsPushCopy || (string.Equals(Request.NodeId, NodeId, StringComparison.Ordinal) &&
+					string.Equals(Request.SourceId, SourceId, StringComparison.Ordinal) &&
+					string.Equals(Request.Partition, Partition, StringComparison.Ordinal))));
+
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					this.Requests.Clear();
+
+					foreach (MyThings.ThingRequestItem Item in Found)
+						this.Requests.Add(Item);
+
+					this.HasRequests = this.Requests.Count > 0;
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -839,18 +1118,30 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		}
 
 		/// <summary>
-		/// Asks the thing for its latest values, once, when it is a sensor and online, and shows the first few.
+		/// Asks the thing for its latest values, once, when it is a sensor and online, and shows the first few. The live refresh
+		/// reads it again later.
 		/// </summary>
 		private async Task ReadLatestAsync()
 		{
 			if (this.readoutStarted || this.thing is null || !this.IsSensor || !this.IsConnected)
 				return;
 
+			if (await this.StartReadoutAsync())
+				this.readoutStarted = true;
+		}
+
+		/// <summary>
+		/// Asks the thing for its current values, unless a readout is running.
+		/// </summary>
+		/// <returns>If a readout was started.</returns>
+		private async Task<bool> StartReadoutAsync()
+		{
+			if (this.thing is null || !this.IsSensor || !this.IsConnected || this.readout is not null)
+				return false;
+
 			string? FullJid = this.GetFullJid();
 			if (string.IsNullOrEmpty(FullJid))
-				return;
-
-			this.readoutStarted = true;
+				return false;
 
 			try
 			{
@@ -862,10 +1153,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				this.readout = Request;
 				Request.OnFieldsReceived += this.Readout_OnFieldsReceived;
 				Request.OnStateChanged += this.Readout_OnStateChanged;
+				return true;
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
+				return false;
 			}
 		}
 
@@ -877,29 +1170,186 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			{
 				foreach (Waher.Things.SensorData.Field Field in Fields)
 				{
-					if (this.Readings.Count >= maxReadings)
-						break;
+					int i = IndexOfReading(this.Readings, Field.Name);
 
-					if (this.Readings.Any(Reading => string.Equals(Reading.Name, Field.Name, StringComparison.Ordinal)))
-						continue;
-
-					this.Readings.Add(new ThingReadingItem(Field.Name, Field.ValueString, (int)Field.QoS, this.Readings.Count > 0));
+					if (i >= 0)
+						this.Readings[i] = new ThingReadingItem(Field.Name, Field.ValueString, (int)Field.QoS, i > 0);
+					else if (this.Readings.Count < maxReadings)
+						this.Readings.Add(new ThingReadingItem(Field.Name, Field.ValueString, (int)Field.QoS, this.Readings.Count > 0));
 				}
 
 				this.HasReadings = this.Readings.Count > 0;
 				this.UpdatedText = ServiceRef.Localizer[nameof(AppResources.ThingUpdatedAt),
 					DateTime.Now.ToString("t", LocalizationManager.Current.CurrentCulture)];
+
+				if (this.Readings.Count > 0)
+					_ = this.SaveMainValueAsync(this.Readings[0].Value);
 			});
 
 			return Task.CompletedTask;
 		}
 
+		/// <summary>
+		/// Finds a reading by its name.
+		/// </summary>
+		/// <param name="Readings">The readings shown.</param>
+		/// <param name="Name">The reading's name.</param>
+		/// <returns>Its place, or -1 if it is not shown.</returns>
+		private static int IndexOfReading(ObservableCollection<ThingReadingItem> Readings, string Name)
+		{
+			for (int i = 0; i < Readings.Count; i++)
+			{
+				if (string.Equals(Readings[i].Name, Name, StringComparison.Ordinal))
+					return i;
+			}
+
+			return -1;
+		}
+
+		/// <summary>
+		/// Keeps the thing's main value, the first reading shown, so My things can show it without reading the thing.
+		/// </summary>
+		/// <param name="Value">The value.</param>
+		/// <returns>A task that completes when the value is kept.</returns>
+		private async Task SaveMainValueAsync(string Value)
+		{
+			if (this.thing is null || string.IsNullOrWhiteSpace(Value) || string.Equals(Value, this.savedMainValue, StringComparison.Ordinal))
+				return;
+
+			this.savedMainValue = Value;
+
+			try
+			{
+				await ThingLastValue.SaveAsync(this.thing.ThingNotificationCategoryKey, Value);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
 		private Task Readout_OnStateChanged(object? Sender, SensorDataReadoutState NewState)
 		{
 			if (NewState is SensorDataReadoutState.Done or SensorDataReadoutState.Failure or SensorDataReadoutState.Cancelled)
-				this.readout = null;
+			{
+				if (Sender is SensorDataClientRequest Request)
+				{
+					Request.OnFieldsReceived -= this.Readout_OnFieldsReceived;
+					Request.OnStateChanged -= this.Readout_OnStateChanged;
+
+					if (ReferenceEquals(Request, this.readout))
+						this.readout = null;
+				}
+				else
+					this.readout = null;
+			}
 
 			return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Starts or stops reading the thing again now and then: only while the page is shown, the app is in front and
+		/// connected, and the thing is an online sensor. Runs on the main thread.
+		/// </summary>
+		private void UpdateLiveRefresh()
+		{
+			if (this.isShown && this.window is not null && this.IsSensor && this.IsThingOnline && this.IsConnected)
+				this.StartLiveRefresh();
+			else
+				this.StopLiveRefresh();
+		}
+
+		/// <summary>
+		/// Starts reading the thing again now and then, unless it already does.
+		/// </summary>
+		private void StartLiveRefresh()
+		{
+			if (this.liveRefresh is not null)
+				return;
+
+			CancellationTokenSource Cancel = new();
+			this.liveRefresh = Cancel;
+			this.IsLive = true;
+
+			_ = this.RefreshLiveAsync(Cancel.Token);
+		}
+
+		/// <summary>
+		/// Stops reading the thing again.
+		/// </summary>
+		private void StopLiveRefresh()
+		{
+			CancellationTokenSource? Cancel = this.liveRefresh;
+			this.liveRefresh = null;
+
+			if (Cancel is not null)
+			{
+				Cancel.Cancel();
+				Cancel.Dispose();
+			}
+
+			if (MainThread.IsMainThread)
+				this.IsLive = false;
+			else
+				MainThread.BeginInvokeOnMainThread(() => this.IsLive = false);
+		}
+
+		/// <summary>
+		/// Reads the thing again every <see cref="liveInterval"/>, until stopped.
+		/// </summary>
+		/// <param name="Cancel">Stops the refresh.</param>
+		/// <returns>A task that completes when the refresh stops.</returns>
+		private async Task RefreshLiveAsync(CancellationToken Cancel)
+		{
+			try
+			{
+				while (!Cancel.IsCancellationRequested)
+				{
+					await Task.Delay(liveInterval, Cancel);
+					await this.StartReadoutAsync();
+				}
+			}
+			catch (OperationCanceledException)
+			{
+				// The page left, the app went to the background, or the thing went offline.
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Stops listening to the window's state.
+		/// </summary>
+		private void ForgetWindow()
+		{
+			if (this.window is null)
+				return;
+
+			this.window.Stopped -= this.Window_Stopped;
+			this.window.Resumed -= this.Window_Resumed;
+			this.window = null;
+		}
+
+		/// <summary>
+		/// Stops the live refresh when the app goes to the background.
+		/// </summary>
+		/// <param name="Sender">The window.</param>
+		/// <param name="Args">Unused.</param>
+		private void Window_Stopped(object? Sender, EventArgs Args)
+		{
+			this.StopLiveRefresh();
+		}
+
+		/// <summary>
+		/// Starts the live refresh again when the app comes back, if the page is shown.
+		/// </summary>
+		/// <param name="Sender">The window.</param>
+		/// <param name="Args">Unused.</param>
+		private void Window_Resumed(object? Sender, EventArgs Args)
+		{
+			MainThread.BeginInvokeOnMainThread(this.UpdateLiveRefresh);
 		}
 
 		/// <summary>
@@ -998,6 +1448,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 					this.IsThingOnline = Online;
 					this.StatusText = ServiceRef.Localizer[ThingStatusRules.TextKey(Online ? ThingStatus.Online : Status)];
 					this.StatusTint = ThingStatusRules.TintOf(Online ? ThingStatus.Online : Status);
+					this.UpdateLiveRefresh();
 				});
 
 				if (Online)
@@ -1068,6 +1519,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 					this.ReadSensorCommand.NotifyCanExecuteChanged();
 					this.ControlActuatorCommand.NotifyCanExecuteChanged();
 					this.ChatCommand.NotifyCanExecuteChanged();
+					this.UpdateLiveRefresh();
+					break;
+
+				case nameof(this.IsSensor):
+					this.UpdateLiveRefresh();
 					break;
 
 				case nameof(this.ShowsChat):

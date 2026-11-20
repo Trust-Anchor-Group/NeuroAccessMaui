@@ -23,6 +23,16 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		/// <summary>
 		/// Release the user's own thing, so someone else can claim it.
 		/// </summary>
-		Release
+		Release,
+
+		/// <summary>
+		/// Ask the owner again to let the user see when a thing in My things is online.
+		/// </summary>
+		Follow,
+
+		/// <summary>
+		/// Stop seeing when a thing in My things is online, and keep it in My things.
+		/// </summary>
+		Unfollow
 	}
 }

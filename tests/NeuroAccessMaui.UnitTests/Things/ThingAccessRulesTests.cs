@@ -171,6 +171,23 @@ public sealed class ThingAccessRulesTests
 		Assert.IsFalse(ThingAccessRules.AllowsScope(ThingAccessKind.Control, ThingAccessScope.Anyone));
 	}
 
+	/// <summary>Lets an answer apply to a token only for a request to read or control, as the server takes tokens only there.</summary>
+	[TestMethod]
+	public void Test_08f_AllowsScope_TokensToReadOrControl()
+	{
+		foreach (ThingAccessScope Scope in new[] { ThingAccessScope.User, ThingAccessScope.Service, ThingAccessScope.Device })
+		{
+			Assert.IsTrue(ThingAccessRules.IsTokenScope(Scope), Scope.ToString());
+			Assert.IsTrue(ThingAccessRules.AllowsScope(ThingAccessKind.Read, Scope), Scope.ToString());
+			Assert.IsTrue(ThingAccessRules.AllowsScope(ThingAccessKind.Control, Scope), Scope.ToString());
+			Assert.IsFalse(ThingAccessRules.AllowsScope(ThingAccessKind.Connect, Scope), Scope.ToString());
+		}
+
+		Assert.IsFalse(ThingAccessRules.IsTokenScope(ThingAccessScope.Caller));
+		Assert.IsFalse(ThingAccessRules.IsTokenScope(ThingAccessScope.Domain));
+		Assert.IsFalse(ThingAccessRules.IsTokenScope(ThingAccessScope.Anyone));
+	}
+
 	/// <summary>Trusts a push only from the account's own provisioning service, a service address without @ or /.</summary>
 	[TestMethod]
 	public void Test_08d_IsFromOwnService_OnlyTheAccounts()
@@ -217,5 +234,80 @@ public sealed class ThingAccessRulesTests
 		Assert.AreEqual(ThingAskedDay.Yesterday, ThingAccessRules.AskedDayOf(new DateTime(2026, 11, 18, 23, 0, 0), Today));
 		Assert.AreEqual(ThingAskedDay.ThisWeek, ThingAccessRules.AskedDayOf(new DateTime(2026, 11, 13, 9, 0, 0), Today));
 		Assert.AreEqual(ThingAskedDay.Earlier, ThingAccessRules.AskedDayOf(new DateTime(2026, 11, 12, 9, 0, 0), Today));
+	}
+
+	/// <summary>Offers a choice for each token a request to read or control carries, users first, then services, then devices, each token once; a request to connect offers none.</summary>
+	[TestMethod]
+	public void Test_10_TokenScopesFor_InOrderOnce()
+	{
+		ThingAccessRequest Read = new(ThingAccessKind.Read, "hub@example.org", "anna@example.com", "k1")
+		{
+			DeviceTokens = ["d1"],
+			ServiceTokens = ["s1", "s2"],
+			UserTokens = ["u1", " u1 ", " "]
+		};
+		ThingAccessRequest Connect = new(ThingAccessKind.Connect, "hub@example.org", "anna@example.com", "k2") { UserTokens = ["u1"] };
+
+		CollectionAssert.AreEqual(new[]
+		{
+			new KeyValuePair<ThingAccessScope, string>(ThingAccessScope.User, "u1"),
+			new KeyValuePair<ThingAccessScope, string>(ThingAccessScope.Service, "s1"),
+			new KeyValuePair<ThingAccessScope, string>(ThingAccessScope.Service, "s2"),
+			new KeyValuePair<ThingAccessScope, string>(ThingAccessScope.Device, "d1")
+		}, ThingAccessRules.TokenScopesFor(Read).ToArray());
+		Assert.AreEqual(0, ThingAccessRules.TokenScopesFor(Connect).Count);
+		CollectionAssert.AreEqual(new[] { "s1", "s2" }, ThingAccessRules.TokensOf(Read, ThingAccessScope.Service));
+		Assert.AreEqual(0, ThingAccessRules.TokensOf(Read, ThingAccessScope.Domain).Length);
+	}
+
+	/// <summary>Knows an answer covers a request: the same one who asked, their domain, anyone, or a token the request carries.</summary>
+	[TestMethod]
+	public void Test_11_Covers_ByScopeAndToken()
+	{
+		ThingAccessRequest Bob = new(ThingAccessKind.Read, "hub@example.org", "bob@example.com/phone", "k1") { UserTokens = ["u1"] };
+
+		Assert.IsTrue(ThingAccessRules.Covers(ThingAccessScope.Caller, null, "bob@example.com", Bob));
+		Assert.IsFalse(ThingAccessRules.Covers(ThingAccessScope.Caller, null, "anna@example.com", Bob));
+		Assert.IsTrue(ThingAccessRules.Covers(ThingAccessScope.Domain, null, "anna@example.com", Bob));
+		Assert.IsFalse(ThingAccessRules.Covers(ThingAccessScope.Domain, null, "anna@example.org", Bob));
+		Assert.IsTrue(ThingAccessRules.Covers(ThingAccessScope.Anyone, null, "anna@example.org", Bob));
+		Assert.IsTrue(ThingAccessRules.Covers(ThingAccessScope.User, "u1", "anna@example.org", Bob));
+		Assert.IsFalse(ThingAccessRules.Covers(ThingAccessScope.User, "u2", "anna@example.org", Bob));
+		Assert.IsFalse(ThingAccessRules.Covers(ThingAccessScope.Service, "u1", "anna@example.org", Bob), "The token is a user token.");
+		Assert.IsFalse(ThingAccessRules.Covers(ThingAccessScope.User, null, "anna@example.org", Bob));
+	}
+
+	/// <summary>Lets the message copy decide if a request waits once it has come; before, the push copy does.</summary>
+	[TestMethod]
+	public void Test_12_IsWaiting_MessageCopyDecides()
+	{
+		Assert.IsTrue(ThingAccessRules.IsWaiting(true, true, false));
+		Assert.IsFalse(ThingAccessRules.IsWaiting(true, false, true), "Answered, though a push copy still waits.");
+		Assert.IsTrue(ThingAccessRules.IsWaiting(false, false, true));
+		Assert.IsFalse(ThingAccessRules.IsWaiting(false, false, false), "No record waits.");
+	}
+
+	/// <summary>Counts a push copy as lost only a while after the app saw it and a while after it connected, and never while it is not connected.</summary>
+	[TestMethod]
+	public void Test_13_LostAt_AfterSeenAndConnected()
+	{
+		DateTime Seen = new(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
+		TimeSpan Wait = TimeSpan.FromMinutes(2);
+
+		Assert.IsNull(ThingAccessRules.LostAt(Seen, null, Wait));
+		Assert.AreEqual(Seen + Wait, ThingAccessRules.LostAt(Seen, Seen.AddMinutes(-30), Wait), "Connected before the push came.");
+		Assert.AreEqual(Seen.AddMinutes(5) + Wait, ThingAccessRules.LostAt(Seen, Seen.AddMinutes(5), Wait), "Connected after.");
+	}
+
+	/// <summary>Keeps a push copy whose message copy has come for a while, so a tap on its system notification still finds it.</summary>
+	[TestMethod]
+	public void Test_14_MayDeletePushCopy_AfterGrace()
+	{
+		DateTime Stored = new(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
+		TimeSpan Grace = TimeSpan.FromMinutes(10);
+
+		Assert.IsFalse(ThingAccessRules.MayDeletePushCopy(Stored, Stored.AddSeconds(1), Grace), "Just stored again by a tap.");
+		Assert.IsFalse(ThingAccessRules.MayDeletePushCopy(Stored, Stored.AddMinutes(9), Grace));
+		Assert.IsTrue(ThingAccessRules.MayDeletePushCopy(Stored, Stored.AddMinutes(10), Grace));
 	}
 }

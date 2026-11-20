@@ -16,10 +16,21 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		/// </summary>
 		/// <param name="Thing">The thing, as the app keeps it.</param>
 		public ThingItem(ContactInfo Thing)
+			: this(Thing, null)
+		{
+		}
+
+		/// <summary>
+		/// Creates the row of a thing, with what it shows on its right.
+		/// </summary>
+		/// <param name="Thing">The thing, as the app keeps it.</param>
+		/// <param name="Value">How many things are behind it, or its main value from the last time its page read it, or null.</param>
+		public ThingItem(ContactInfo Thing, string? Value)
 		{
 			this.Thing = Thing;
 			this.Name = string.IsNullOrWhiteSpace(Thing.FriendlyName) ? Thing.BareJid.Value : Thing.FriendlyName;
 			this.RowKey = Thing.ObjectId ?? Thing.ThingNotificationCategoryKey;
+			this.Value = Value;
 			this.UpdateStatus();
 		}
 
@@ -39,6 +50,50 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		public string RowKey { get; }
 
 		/// <summary>
+		/// How many things are behind it, or its main value from the last time its page read it, or null to show none.
+		/// </summary>
+		public string? Value { get; }
+
+		/// <summary>
+		/// If the row shows a value.
+		/// </summary>
+		public bool HasValue => !string.IsNullOrEmpty(this.Value);
+
+		/// <summary>
+		/// What screen readers say for the right of the row: the value, if any, the state, and how many requests about the
+		/// thing wait, if any.
+		/// </summary>
+		public string SpokenTrailing => string.Join(", ", new[] { this.Value, this.StatusText, this.RequestsText }
+			.Where(Part => !string.IsNullOrEmpty(Part)));
+
+		/// <summary>
+		/// How many requests about the thing wait for the user, as Needs you lists them.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasRequests))]
+		[NotifyPropertyChangedFor(nameof(RequestsBadge))]
+		[NotifyPropertyChangedFor(nameof(RequestsText))]
+		[NotifyPropertyChangedFor(nameof(SpokenTrailing))]
+		private int requestCount;
+
+		/// <summary>
+		/// If requests about the thing wait, so the row shows a badge.
+		/// </summary>
+		public bool HasRequests => this.RequestCount > 0;
+
+		/// <summary>
+		/// The badge's text: how many requests wait.
+		/// </summary>
+		public string RequestsBadge => ThingRowRules.BadgeText(this.RequestCount) ?? string.Empty;
+
+		/// <summary>
+		/// How many requests wait, in words, as screen readers say it, or empty when none do.
+		/// </summary>
+		public string RequestsText => ThingRowRules.WaitingKey(this.RequestCount) is string Key
+			? ServiceRef.Localizer[Key, this.RequestCount].Value
+			: string.Empty;
+
+		/// <summary>
 		/// If the thing is the user's own.
 		/// </summary>
 		public bool IsOwn => this.Thing.Owner ?? false;
@@ -47,6 +102,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		/// The thing's state, in words.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(SpokenTrailing))]
 		private string statusText = string.Empty;
 
 		/// <summary>

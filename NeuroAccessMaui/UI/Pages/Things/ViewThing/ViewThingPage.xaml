@@ -11,6 +11,7 @@
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  xmlns:qr="clr-namespace:NeuroAccessMaui.UI.Pages.Main.QR"
+					  xmlns:mythings="clr-namespace:NeuroAccessMaui.UI.Pages.Things.MyThings"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenThingsThing}">
 
 	<Grid RowDefinitions="Auto,*"
@@ -92,14 +93,24 @@
 									FlexLayout.Grow="1"
 									Icon="{x:Static kit:KitIcons.Controls}"
 									Text="{l:Localize ThingControls}" />
-					<kit:ActionTile Margin="4,0,4,8"
-									IsVisible="{Binding ShowsChat}"
-									Command="{Binding ChatCommand}"
-									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingChat}"
-									FlexLayout.Basis="0"
-									FlexLayout.Grow="1"
-									Icon="{x:Static kit:KitIcons.Chats}"
-									Text="{l:Localize Chat}" />
+					<!-- The Chat tile, with a badge that counts the thing's unread messages -->
+					<Grid Margin="4,0,4,8"
+						  IsVisible="{Binding ShowsChat}"
+						  FlexLayout.Basis="0"
+						  FlexLayout.Grow="1">
+						<kit:ActionTile Command="{Binding ChatCommand}"
+										AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingChat}"
+										Icon="{x:Static kit:KitIcons.Chats}"
+										Text="{l:Localize Chat}" />
+						<controls:Badge VerticalOptions="Start"
+										HorizontalOptions="End"
+										Margin="0,6,6,0"
+										IsVisible="{Binding HasUnreadChat}"
+										Style="{StaticResource KitCountBadge}"
+										AutomationId="{x:Static automation:AutomationIds.LabelThingsThingChatunread}"
+										SemanticProperties.Description="{Binding UnreadChatText}"
+										Text="{Binding UnreadChatBadge}" />
+					</Grid>
 					<kit:ActionTile Margin="4,0,4,8"
 									Command="{Binding ShareCommand}"
 									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingShare}"
@@ -109,31 +120,52 @@
 									Text="{l:Localize Share}" />
 				</FlexLayout>
 
-				<!-- The latest values, read once when the page opens. Hidden until the thing has answered. -->
+				<!-- The latest values, read when the page opens, and again now and then while it is shown and the thing is online,
+					 which the Live chip says. Hidden until the thing has answered. -->
 				<VerticalStackLayout Spacing="8"
 									 IsVisible="{Binding HasReadings}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlThingsThingReadings}">
-					<kit:SectionHeader ActionAutomationId="{x:Static automation:AutomationIds.ButtonThingsThingAllreadings}"
-									   ActionCommand="{Binding ReadSensorCommand}"
-									   ActionText="{l:Localize ThingSeeAllReadings}"
-									   Title="{l:Localize ThingReadings}" />
+					<Grid ColumnDefinitions="Auto,Auto,*"
+						  ColumnSpacing="8">
+						<kit:SectionHeader Grid.Column="0"
+										   Title="{l:Localize ThingReadings}" />
+						<kit:StatusChip Grid.Column="1"
+										VerticalOptions="Center"
+										IsVisible="{Binding IsLive}"
+										AutomationId="{x:Static automation:AutomationIds.LabelThingsThingLive}"
+										Text="{l:Localize ThingLive}"
+										Tint="Teal" />
+					</Grid>
 					<Border Padding="16,0"
 							Style="{StaticResource KitCard}">
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Readings}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="viewmodel:ThingReadingItem">
-									<kit:DetailRow AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsThingReading}}}"
-												   ShowsDivider="{Binding ShowsDivider}"
-												   Title="{Binding Name}"
-												   Value="{Binding Value}">
-										<kit:DetailRow.TrailingContent>
-											<kit:StatusChip IsVisible="{Binding HasQuality}"
-															Text="{Binding QualityText}"
-															Tint="{Binding QualityTint}" />
-										</kit:DetailRow.TrailingContent>
-									</kit:DetailRow>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
+						<VerticalStackLayout>
+							<VerticalStackLayout BindableLayout.ItemsSource="{Binding Readings}">
+								<BindableLayout.ItemTemplate>
+									<DataTemplate x:DataType="viewmodel:ThingReadingItem">
+										<kit:DetailRow AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsThingReading}}}"
+													   ShowsDivider="{Binding ShowsDivider}"
+													   Title="{Binding Name}"
+													   Value="{Binding Value}">
+											<kit:DetailRow.TrailingContent>
+												<kit:StatusChip IsVisible="{Binding HasQuality}"
+																Text="{Binding QualityText}"
+																Tint="{Binding QualityTint}" />
+											</kit:DetailRow.TrailingContent>
+										</kit:DetailRow>
+									</DataTemplate>
+								</BindableLayout.ItemTemplate>
+							</VerticalStackLayout>
+							<!-- All the readings, inside the card -->
+							<BoxView Margin="-16,0"
+									 HeightRequest="{StaticResource ThinStrokeThickness}"
+									 Color="{DynamicResource SurfaceDividerWL}" />
+							<controls:TextButton HorizontalOptions="Start"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding ReadSensorCommand}"
+												 Style="{DynamicResource TransparentTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingAllreadings}"
+												 LabelData="{l:Localize ThingSeeAllReadings}" />
 						</VerticalStackLayout>
 					</Border>
 					<Label Margin="4,0"
@@ -207,6 +239,36 @@
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
 					</Border>
+				</VerticalStackLayout>
+
+				<!-- For the user's own things: the requests about it that wait for an answer. Hidden while none wait. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding HasRequests}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlThingsThingRequests}">
+					<kit:SectionHeader Title="{l:Localize ContractGroupNeedsAction}" />
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}"
+										 controls:ListCard.IsEnabled="True">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="mythings:ThingRequestItem">
+								<kit:ListRow Command="{Binding OpenRequestCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewThingViewModel}}, x:DataType=viewmodel:ViewThingViewModel}"
+											 CommandParameter="{Binding .}"
+											 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemThingsThingRequest}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{Binding Subtitle}"
+											 SubtitleMaxLines="3"
+											 Title="{Binding Title}"
+											 TrailingText="{Binding TimeText}">
+									<kit:ListRow.Leading>
+										<kit:Avatar ColorKey="{Binding ColorKey}"
+													Icon="{Binding Icon}"
+													Name="{Binding RequesterName}"
+													Size="Small" />
+									</kit:ListRow.Leading>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
 				</VerticalStackLayout>
 
 				<!-- For the user's own things: the answers given on this phone, and resetting access -->

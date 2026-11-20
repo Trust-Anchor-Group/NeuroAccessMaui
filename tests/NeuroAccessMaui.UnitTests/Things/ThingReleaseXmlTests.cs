@@ -34,13 +34,23 @@ public sealed class ThingReleaseXmlTests
 			ThingReleaseXml.Write("hub@example.org", "a'b<c&d", string.Empty, string.Empty, ns));
 	}
 
-	/// <summary>Tells the user why, as the server says: the thing could not be reached or did not accept, the server does not list it as theirs, or no answer.</summary>
+	/// <summary>Tells the user why, as the server says: the thing could not be reached or did not accept, the server does not list it as theirs, or another refusal.</summary>
 	[TestMethod]
 	public void Test_04_FailureKey_ByCondition()
 	{
 		Assert.AreEqual("ThingReleaseFailedUnreachable", ThingReleaseXml.FailureKey("not-allowed"));
 		Assert.AreEqual("ThingReleaseFailedNotFound", ThingReleaseXml.FailureKey("item-not-found"));
 		Assert.AreEqual("ThingReleaseFailed", ThingReleaseXml.FailureKey("service-unavailable"));
-		Assert.AreEqual("ThingReleaseFailed", ThingReleaseXml.FailureKey(null));
+	}
+
+	/// <summary>Says a release whose answer did not come in time is not confirmed, rather than failed, since the server may still release the thing.</summary>
+	[TestMethod]
+	public void Test_05_NoAnswer_NotConfirmed()
+	{
+		Assert.AreEqual("ThingReleaseNotConfirmed", ThingReleaseXml.FailureKey(null));
+		Assert.AreEqual("ThingReleaseNotConfirmed", ThingReleaseXml.FailureKey("recipient-unavailable"));
+		Assert.IsTrue(ThingReleaseXml.IsUnconfirmed(null));
+		Assert.IsTrue(ThingReleaseXml.IsUnconfirmed("recipient-unavailable"));
+		Assert.IsFalse(ThingReleaseXml.IsUnconfirmed("not-allowed"));
 	}
 }

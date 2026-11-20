@@ -123,5 +123,6 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/PaymentIdStep.cs" Link="Identity/Sources/PaymentIdStep.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/PaymentIdOutcome.cs" Link="Identity/Sources/PaymentIdOutcome.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/SharedDetailRules.cs" Link="Identity/Sources/SharedDetailRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingRowRules.cs" Link="Things/Sources/ThingRowRules.cs" />
   </ItemGroup>
 </Project>

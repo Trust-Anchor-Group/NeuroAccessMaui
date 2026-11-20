@@ -78,6 +78,24 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		public DateTime Decided { get; set; } = DateTime.MinValue;
 
 		/// <summary>
+		/// The key the server gave the question answered, or empty for answers kept before the app kept it.
+		/// </summary>
+		[DefaultValueStringEmpty]
+		public string Key { get; set; } = string.Empty;
+
+		/// <summary>
+		/// The token the answer applies to, for an answer to anyone who shows a token, or empty.
+		/// </summary>
+		[DefaultValueStringEmpty]
+		public string Token { get; set; } = string.Empty;
+
+		/// <summary>
+		/// The name of the token's certificate, as the user saw it when answering, or empty.
+		/// </summary>
+		[DefaultValueStringEmpty]
+		public string TokenName { get; set; } = string.Empty;
+
+		/// <summary>
 		/// Keeps an answer.
 		/// </summary>
 		/// <param name="Request">The request answered.</param>
@@ -85,8 +103,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <param name="Scope">Who the answer applies to.</param>
 		/// <param name="Allowed">If the user allowed.</param>
 		/// <param name="NamesAllowed">How many values or settings were allowed, or 0 for all of them.</param>
+		/// <param name="Token">The token the answer applies to, for a token scope, or null.</param>
+		/// <param name="TokenName">The name of the token's certificate, as the user saw it, or null.</param>
 		/// <returns>A task that completes when the answer is stored.</returns>
-		public static async Task AddAsync(ThingAccessRequest Request, string RemoteName, ThingAccessScope Scope, bool Allowed, int NamesAllowed)
+		public static async Task AddAsync(ThingAccessRequest Request, string RemoteName, ThingAccessScope Scope, bool Allowed, int NamesAllowed,
+			string? Token, string? TokenName)
 		{
 			ThingAccessDecision Decision = new()
 			{
@@ -100,7 +121,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 				RemoteName = RemoteName,
 				Allowed = Allowed,
 				NamesAllowed = Allowed ? NamesAllowed : 0,
-				Decided = DateTime.UtcNow
+				Decided = DateTime.UtcNow,
+				Key = Request.Key,
+				Token = Token ?? string.Empty,
+				TokenName = TokenName ?? string.Empty
 			};
 
 			await Database.Insert(Decision);
@@ -118,6 +142,29 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			IEnumerable<ThingAccessDecision> Found = await Database.Find<ThingAccessDecision>(ForThing(ThingJid, NodeId, SourceId, Partition));
 			return [.. Found.OrderByDescending(Decision => Decision.Decided)];
+		}
+
+		/// <summary>
+		/// Finds the newest answer given on this phone that covers a request: about the same rule, when the answer kept its
+		/// key, and for the one who asks, their domain, anyone, or a token they show.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The answer, or null if this phone has none that covers it.</returns>
+		public static async Task<ThingAccessDecision?> FindForAsync(ThingAccessRequest Request)
+		{
+			foreach (ThingAccessDecision Decision in await FindAsync(Request.ThingJid, Request.NodeId, Request.SourceId, Request.Partition))
+			{
+				if (Decision.Kind != Request.Kind)
+					continue;
+
+				if (!string.IsNullOrEmpty(Decision.Key) && !string.Equals(Decision.Key, Request.Key, StringComparison.Ordinal))
+					continue;
+
+				if (ThingAccessRules.Covers(Decision.Scope, Decision.Token, Decision.RemoteJid, Request))
+					return Decision;
+			}
+
+			return null;
 		}
 
 		/// <summary>

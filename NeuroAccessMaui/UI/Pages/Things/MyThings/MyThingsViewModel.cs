@@ -316,12 +316,19 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			{
 				List<ContactInfo> Things = await LoadThingsAsync();
 				List<ThingRequestItem> Requests = this.IsPicking ? [] : await LoadRequestsAsync();
+				Dictionary<string, string> LastValues = await LoadLastValuesAsync();
+				List<KeyValuePair<string, bool>> Addresses = [.. Things.Select(Thing =>
+					new KeyValuePair<string, bool>(Thing.BareJid.Value ?? string.Empty, IsNode(Thing)))];
 				List<ThingItem> Own = [];
 				List<ThingItem> Shared = [];
 
 				foreach (ContactInfo Thing in Things)
 				{
-					ThingItem Item = new(Thing);
+					int Behind = ThingRowRules.CountBehind(Thing.BareJid.Value ?? string.Empty, IsNode(Thing), Addresses);
+					string? CountKey = ThingRowRules.CountKey(Behind);
+					string? CountText = CountKey is null ? null : ServiceRef.Localizer[CountKey, Behind].Value;
+					string? LastValue = LastValues.TryGetValue(Thing.ThingNotificationCategoryKey, out string? Kept) ? Kept : null;
+					ThingItem Item = new(Thing, ThingRowRules.ValueOf(CountText, LastValue));
 
 					if (Item.IsOwn)
 						Own.Add(Item);
@@ -342,6 +349,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 
 					this.HasOwnThings = this.OwnThings.Count > 0;
 					this.HasSharedThings = this.SharedThings.Count > 0;
+					this.UpdateRequestCounts();
 					this.IsLoading = false;
 				});
 			}
@@ -383,7 +391,35 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 				this.Requests.Add(Request);
 
 			this.HasRequests = this.Requests.Count > 0;
+			this.UpdateRequestCounts();
 			this.RequestCount = this.HasRequests ? this.Requests.Count.ToString(CultureInfo.CurrentCulture) : null;
+		}
+
+		/// <summary>
+		/// Counts, on each thing's row, the requests about it that wait, from the requests Needs you lists. Runs on the main
+		/// thread, whenever the requests or the things are loaded again.
+		/// </summary>
+		private void UpdateRequestCounts()
+		{
+			foreach (ThingItem Item in this.OwnThings.Concat(this.SharedThings))
+			{
+				ContactInfo Thing = Item.Thing;
+				string RowJid = Thing.BareJid.Value ?? string.Empty;
+				int Count = 0;
+
+				foreach (ThingRequestItem Waiting in this.Requests)
+				{
+					ThingAccessRequest? Request = Waiting.Request;
+
+					if (Request is not null && ThingRowRules.IsAboutRow(ThingAccessRequest.BareJidOf(Request.ThingJid), Request.NodeId,
+						Request.SourceId, Request.Partition, RowJid, Thing.NodeId, Thing.SourceId, Thing.Partition))
+					{
+						Count++;
+					}
+				}
+
+				Item.RequestCount = Count;
+			}
 		}
 
 		/// <summary>
@@ -497,7 +533,18 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		/// it did before them.
 		/// </summary>
 		/// <returns>The requests, newest first.</returns>
-		private static async Task<List<ThingRequestItem>> LoadRequestsAsync()
+		private static Task<List<ThingRequestItem>> LoadRequestsAsync()
+		{
+			return LoadRequestsAsync(null);
+		}
+
+		/// <summary>
+		/// Loads the requests that wait for the user's answer, as Needs you lists them, or only those a test picks, such as the
+		/// requests about one thing. A record whose request can't be read is left out when a test is given.
+		/// </summary>
+		/// <param name="Picks">The test, or null for all requests.</param>
+		/// <returns>The requests, newest first.</returns>
+		internal static async Task<List<ThingRequestItem>> LoadRequestsAsync(Func<ThingAccessRequest, bool>? Picks)
 		{
 			List<(DateTime When, ThingRequestItem Item)> Found = [];
 
@@ -505,6 +552,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			{
 				ThingAccessRequest? Request = ThingAccessNotifications.RequestOf(Record);
 				ThingRequestItem Item;
+
+				if (Picks is not null && (Request is null || !Picks(Request)))
+					continue;
 
 				if (Request is null)
 				{
@@ -524,7 +574,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 					continue;
 
 				ThingAccessRequest? Request = ThingAccessLegacy.RequestOf(Question);
-				if (Request is null)
+				if (Request is null || (Picks is not null && !Picks(Request)))
 					continue;
 
 				string Id = Event.ObjectId ?? Request.CorrelationId;
@@ -550,7 +600,37 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			string Subtitle = ServiceRef.Localizer[ThingAccessTexts.BodyKey(Request.Kind)];
 
 			return new ThingRequestItem(Id, Title, Subtitle, ThingAccessNotifications.TimeTextOf(Received), RemoteName,
-				ThingAccessRequest.BareJidOf(Request.RemoteJid), LegacyEvent);
+				ThingAccessRequest.BareJidOf(Request.RemoteJid), LegacyEvent)
+			{
+				Request = Request
+			};
+		}
+
+		/// <summary>
+		/// Gets the main values the things' pages last read, by thing, or none if they can't be read.
+		/// </summary>
+		/// <returns>The values.</returns>
+		private static async Task<Dictionary<string, string>> LoadLastValuesAsync()
+		{
+			try
+			{
+				return await ThingLastValue.LoadAllAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return new Dictionary<string, string>(StringComparer.Ordinal);
+			}
+		}
+
+		/// <summary>
+		/// Gets if a thing is a node behind another thing.
+		/// </summary>
+		/// <param name="Thing">The thing.</param>
+		/// <returns>If it names a node.</returns>
+		private static bool IsNode(ContactInfo Thing)
+		{
+			return !string.IsNullOrEmpty(Thing.NodeId) || !string.IsNullOrEmpty(Thing.SourceId) || !string.IsNullOrEmpty(Thing.Partition);
 		}
 
 		/// <summary>
