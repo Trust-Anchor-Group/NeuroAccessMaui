@@ -3790,13 +3790,13 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
     public const string LabelThingsAccessUnconfirmed = "label_things_access_unconfirmed";
 
-    /// <summary>Identifies the line that says how many more tokens the one who asks showed than the page lists.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string LabelThingsAccessMoretokens = "label_things_access_moretokens";
-
     /// <summary>Identifies the line that says an answer for a token can only say no, shown while a token is chosen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
     public const string LabelThingsAccessTokendenyonly = "label_things_access_tokendenyonly";
+
+    /// <summary>Identifies the row that lists the tokens not listed at first on an access request, so each can be told no.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessShowalltokens = "button_things_access_showalltokens";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -3984,6 +3984,7 @@ public static class AutomationIds
         "popup_identity_confirm",
         "button_identity_confirm_yes",
         "button_identity_confirm_cancel",
+        "label_things_access_moretokens",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

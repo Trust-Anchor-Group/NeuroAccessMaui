@@ -9092,13 +9092,16 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdSharedAttachedFiles" xml:space="preserve">
     <value>Bifogade filer</value>
   </data>
-  <data name="ThingAccessMoreTokens" xml:space="preserve">
-    <value>{0} tokens till visas inte.</value>
-  </data>
   <data name="ThingAccessTokenDenyOnly" xml:space="preserve">
     <value>Vem som helst kan visa en token, eftersom servern inte kontrollerar den. För en token kan du bara säga nej.</value>
   </data>
   <data name="ThingAccessUnconfirmed" xml:space="preserve">
-    <value>Servern bekräftade inte ditt svar i tid. Det kan ändå ha kommit fram, så bara samma svar kan skickas igen.</value>
+    <value>Servern bekräftade inte ditt svar i tid. Det kan ändå ha kommit fram, så bara samma svar kan skickas igen. Återställ åtkomsten på sakens sida för att ångra ett tillåtande.</value>
+  </data>
+  <data name="ThingAccessMoreTokensOne" xml:space="preserve">
+    <value>Visa 1 token till</value>
+  </data>
+  <data name="ThingAccessMoreTokensMany" xml:space="preserve">
+    <value>Visa {0} tokens till</value>
   </data>
 </root>

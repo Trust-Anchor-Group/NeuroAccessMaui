@@ -9092,13 +9092,16 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="IdSharedAttachedFiles" xml:space="preserve">
     <value>Archivos adjuntos</value>
   </data>
-  <data name="ThingAccessMoreTokens" xml:space="preserve">
-    <value>No se muestran {0} tokens más.</value>
-  </data>
   <data name="ThingAccessTokenDenyOnly" xml:space="preserve">
     <value>Cualquiera puede mostrar un token, porque el servidor no lo comprueba. Para un token, solo puedes decir que no.</value>
   </data>
   <data name="ThingAccessUnconfirmed" xml:space="preserve">
-    <value>El servidor no confirmó tu respuesta a tiempo. Puede que se haya recibido igualmente, así que solo se puede volver a enviar la misma respuesta.</value>
+    <value>El servidor no confirmó tu respuesta a tiempo. Puede que se haya recibido igualmente, así que solo se puede volver a enviar la misma respuesta. Para deshacer un permiso, restablece el acceso en la página de la cosa.</value>
+  </data>
+  <data name="ThingAccessMoreTokensOne" xml:space="preserve">
+    <value>Mostrar 1 token más</value>
+  </data>
+  <data name="ThingAccessMoreTokensMany" xml:space="preserve">
+    <value>Mostrar {0} tokens más</value>
   </data>
 </root>

@@ -53,6 +53,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		private bool watchesArrival;
 		private CancellationTokenSource? lostCheck;
 		private ThingAccessAnswer? unconfirmedAnswer;
+		private List<ThingScopeChoice> unlistedTokens = [];
+		private bool showsAllTokens;
 
 		/// <summary>
 		/// Creates the view model for an access request.
@@ -296,14 +298,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		private bool isAwaitingConfirmation;
 
 		/// <summary>
-		/// How many tokens the one who asks showed that are not listed as choices, in words, or empty when all are listed.
+		/// The text of the row that lists the tokens not listed at first, with how many there are, or empty when all are listed.
+		/// It is also what screen readers say for the row.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowsMoreTokens))]
 		private string moreTokensText = string.Empty;
 
 		/// <summary>
-		/// If the page says that more tokens were shown than it lists.
+		/// If the page offers to list the tokens not listed at first, so every token can be told no.
 		/// </summary>
 		public bool ShowsMoreTokens => !string.IsNullOrEmpty(this.MoreTokensText);
 
@@ -591,7 +594,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// and anyone where that is allowed. The choice made so far is kept. A token is shown by its kind and a short form of
 		/// it, as not verified, and never by a name from its certificate: the app checks no certificate, and asks for none,
 		/// since the address in a token is the asker's to choose. At most <see cref="ThingAccessRules.MaxTokenChoicesPerKind"/>
-		/// tokens of each kind are listed, and the page says how many more there are. Runs on the main thread.
+		/// tokens of each kind are listed at first, then a row that lists the rest (see <see cref="ShowAllTokens"/>), so no
+		/// token is out of reach of a no. When the choice made so far is among the rest, all are listed. Runs on the main thread.
 		/// </summary>
 		/// <param name="Request">The request.</param>
 		/// <param name="Remote">The name of the one who asks.</param>
@@ -600,7 +604,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			ThingScopeChoice? Chosen = this.ChosenChoice;
 			ThingAccessScope ChosenScope = Chosen?.Scope ?? ThingAccessScope.Caller;
 			string? ChosenToken = Chosen?.Token;
-			int Unlisted = 0;
+			List<ThingScopeChoice> Rest = [];
 
 			this.Scopes.Clear();
 
@@ -613,27 +617,90 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 					continue;
 
 				int i = 0;
+				IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Listed = ThingAccessRules.SplitTokenScopes(Request,
+					ThingAccessRules.MaxTokenChoicesPerKind, out IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Unlisted);
 
-				foreach (KeyValuePair<ThingAccessScope, string> Token in ThingAccessRules.TokenScopesFor(Request,
-					ThingAccessRules.MaxTokenChoicesPerKind, out Unlisted))
-				{
-					string ShortName = ThingAccessTexts.ShortTokenName(Token.Value);
-					ThingScopeChoice Choice = new(Token.Key, DescribeScope(Token.Key, Remote, Request.RemoteJid, ShortName),
-						Token.Key == ChosenScope && string.Equals(Token.Value, ChosenToken, StringComparison.Ordinal), Token.Value,
-						ThingAccessTexts.TokenScopeId(Token.Key, i++))
-					{
-						TokenName = ShortName
-					};
+				foreach (KeyValuePair<ThingAccessScope, string> Token in Listed)
+					this.Scopes.Add(this.CreateTokenChoice(Token, Remote, Request.RemoteJid, ChosenScope, ChosenToken, i++));
 
-					this.Scopes.Add(Choice);
-				}
+				foreach (KeyValuePair<ThingAccessScope, string> Token in Unlisted)
+					Rest.Add(this.CreateTokenChoice(Token, Remote, Request.RemoteJid, ChosenScope, ChosenToken, i++));
 			}
+
+			this.unlistedTokens = Rest;
+
+			if (this.showsAllTokens || Rest.Any(Choice => Choice.IsChosen))
+				this.ShowAllTokens();
+			else
+				this.MoreTokensText = MoreTokensTextOf(Rest.Count);
 
 			if (!this.Scopes.Any(Choice => Choice.IsChosen) && this.Scopes.Count > 0)
 				this.Scopes[0].IsChosen = true;
 
-			this.MoreTokensText = Unlisted > 0 ? ServiceRef.Localizer[nameof(AppResources.ThingAccessMoreTokens), Unlisted].Value : string.Empty;
 			this.OnPropertyChanged(nameof(this.ShowsTokenDenyOnly));
+		}
+
+		/// <summary>
+		/// Creates a token choice, shown by the kind of token and its short form, as not verified.
+		/// </summary>
+		/// <param name="Token">The token scope and its token.</param>
+		/// <param name="Remote">The name of the one who asks.</param>
+		/// <param name="RemoteJid">The address of the one who asks.</param>
+		/// <param name="ChosenScope">Who the answer applied to so far.</param>
+		/// <param name="ChosenToken">The token chosen so far, or null.</param>
+		/// <param name="Index">The token's place among the token choices, for its automation id.</param>
+		/// <returns>The choice.</returns>
+		private ThingScopeChoice CreateTokenChoice(KeyValuePair<ThingAccessScope, string> Token, string Remote, string RemoteJid,
+			ThingAccessScope ChosenScope, string? ChosenToken, int Index)
+		{
+			string ShortName = ThingAccessTexts.ShortTokenName(Token.Value);
+
+			return new ThingScopeChoice(Token.Key, DescribeScope(Token.Key, Remote, RemoteJid, ShortName),
+				Token.Key == ChosenScope && string.Equals(Token.Value, ChosenToken, StringComparison.Ordinal), Token.Value,
+				ThingAccessTexts.TokenScopeId(Token.Key, Index))
+			{
+				TokenName = ShortName
+			};
+		}
+
+		/// <summary>
+		/// Lists the tokens not listed at first, after the others, so each of them can be told no.
+		/// </summary>
+		[RelayCommand]
+		private void ShowAllTokens()
+		{
+			if (this.unlistedTokens.Count == 0)
+			{
+				this.MoreTokensText = string.Empty;
+				return;
+			}
+
+			int Index = 0;
+
+			for (int i = 0; i < this.Scopes.Count; i++)
+			{
+				if (this.Scopes[i].Scope == ThingAccessScope.Caller || ThingAccessRules.IsTokenScope(this.Scopes[i].Scope))
+					Index = i + 1;
+			}
+
+			foreach (ThingScopeChoice Choice in this.unlistedTokens)
+				this.Scopes.Insert(Index++, Choice);
+
+			this.showsAllTokens = true;
+
+			this.unlistedTokens = [];
+			this.MoreTokensText = string.Empty;
+		}
+
+		/// <summary>
+		/// Says how many tokens are not listed at first, as the row that lists them.
+		/// </summary>
+		/// <param name="Count">How many are not listed.</param>
+		/// <returns>The text, or empty when all are listed.</returns>
+		private static string MoreTokensTextOf(int Count)
+		{
+			string? Key = ThingAccessTexts.MoreTokensKey(Count);
+			return Key is null ? string.Empty : ServiceRef.Localizer[Key, Count].Value;
 		}
 
 		/// <summary>

@@ -391,4 +391,54 @@ public sealed class ThingAccessRulesTests
 		Assert.IsTrue(ThingAccessRules.IsUnconfirmed("recipient-unavailable"));
 		Assert.IsFalse(ThingAccessRules.IsUnconfirmed("bad-request"));
 	}
+
+	/// <summary>Lets an answer for a token cover only a request that shows the token, also from the same one who asked, so an old no to a token does not hide a later yes to that person.</summary>
+	[TestMethod]
+	public void Test_20_Covers_TokenAnswerNeedsTheToken()
+	{
+		ThingAccessRequest WithToken = new(ThingAccessKind.Read, "hub@example.org", "x@example.com", "k1") { UserTokens = ["prov.example.org:T"] };
+		ThingAccessRequest WithoutToken = new(ThingAccessKind.Read, "hub@example.org", "x@example.com", "k1");
+
+		Assert.IsTrue(ThingAccessRules.Covers(ThingAccessScope.User, "prov.example.org:T", "x@example.com", WithToken));
+		Assert.IsFalse(ThingAccessRules.Covers(ThingAccessScope.User, "prov.example.org:T", "x@example.com", WithoutToken));
+		Assert.IsFalse(ThingAccessRules.Covers(ThingAccessScope.Device, "prov.example.org:T", "x@example.com", WithToken),
+			"The token was shown as a user token.");
+		Assert.IsTrue(ThingAccessRules.Covers(ThingAccessScope.Caller, null, "x@example.com/phone", WithoutToken));
+		Assert.IsTrue(ThingAccessRules.Covers(ThingAccessScope.Domain, null, "x@example.com", WithoutToken));
+	}
+
+	/// <summary>Shows the later yes, as the server applies it: X asked with token T and the owner said no to T; X asked again without T and the owner allowed X.</summary>
+	[TestMethod]
+	public void Test_21_ReadOnlyView_NoToTokenThenYesToCaller()
+	{
+		ThingAccessRequest Later = new(ThingAccessKind.Read, "hub@example.org", "x@example.com", "k1");
+
+		// The answers, newest first: the yes to X, then the no to token T.
+		ThingAccessScope[] Scopes = [ThingAccessScope.Caller, ThingAccessScope.User];
+		bool[] Covers =
+		[
+			ThingAccessRules.Covers(ThingAccessScope.Caller, null, "x@example.com", Later),
+			ThingAccessRules.Covers(ThingAccessScope.User, "prov.example.org:T", "x@example.com", Later)
+		];
+
+		Assert.AreEqual(0, ThingAccessRules.IndexOfApplying(ThingAccessKind.Read, Scopes, Covers), "The yes to X applies.");
+	}
+
+	/// <summary>Keeps every token in reach: those not listed at first are kept in order, not dropped.</summary>
+	[TestMethod]
+	public void Test_22_SplitTokenScopes_KeepsTheRest()
+	{
+		ThingAccessRequest Read = new(ThingAccessKind.Read, "hub@example.org", "anna@example.com", "k1")
+		{
+			UserTokens = ["a:1", "a:2", "a:3", "a:4", "a:5"],
+			ServiceTokens = ["s:1"]
+		};
+
+		IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Listed = ThingAccessRules.SplitTokenScopes(Read, 3,
+			out IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Rest);
+
+		CollectionAssert.AreEqual(new[] { "a:1", "a:2", "a:3", "s:1" }, Listed.Select(Choice => Choice.Value).ToArray());
+		CollectionAssert.AreEqual(new[] { "a:4", "a:5" }, Rest.Select(Choice => Choice.Value).ToArray());
+		Assert.IsTrue(Rest.All(Choice => Choice.Key == ThingAccessScope.User));
+	}
 }

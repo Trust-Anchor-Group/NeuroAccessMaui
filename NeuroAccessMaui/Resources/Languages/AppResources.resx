@@ -8996,13 +8996,16 @@ Document read. You can move your iPhone.</value>
   <data name="IdSharedAttachedFiles" xml:space="preserve">
     <value>Attached files</value>
   </data>
-  <data name="ThingAccessMoreTokens" xml:space="preserve">
-    <value>{0} more tokens are not listed.</value>
-  </data>
   <data name="ThingAccessTokenDenyOnly" xml:space="preserve">
     <value>Anyone can show a token, since the server does not check it. For a token, you can only say no.</value>
   </data>
   <data name="ThingAccessUnconfirmed" xml:space="preserve">
-    <value>The server did not confirm your answer in time. It may still have been received, so only the same answer can be sent again.</value>
+    <value>The server did not confirm your answer in time. It may still have been received, so only the same answer can be sent again. To undo an allow, reset access on the thing's page.</value>
+  </data>
+  <data name="ThingAccessMoreTokensOne" xml:space="preserve">
+    <value>Show 1 more token</value>
+  </data>
+  <data name="ThingAccessMoreTokensMany" xml:space="preserve">
+    <value>Show {0} more tokens</value>
   </data>
 </root>

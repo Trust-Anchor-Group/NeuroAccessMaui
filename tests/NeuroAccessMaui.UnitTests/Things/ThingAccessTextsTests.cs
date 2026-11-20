@@ -61,6 +61,27 @@ public sealed class ThingAccessTextsTests
 		Assert.AreEqual("user_1", ThingAccessTexts.TokenScopeId(ThingAccessScope.User, 1));
 	}
 
+	/// <summary>Shortens a token from after its last colon, since tokens begin with the address of the server that gave them; a token without a colon, or with nothing after it, is shortened whole.</summary>
+	[TestMethod]
+	public void Test_02b_ShortTokenName_AfterLastColon()
+	{
+		Assert.AreEqual("QUJDREVG\u2026", ThingAccessTexts.ShortTokenName("provisioning.example.org:QUJDREVGR0hJ"));
+		Assert.AreEqual("WFla", ThingAccessTexts.ShortTokenName("provisioning.example.org:WFla"));
+		Assert.AreEqual("cdefghij\u2026", ThingAccessTexts.ShortTokenName("a:b:cdefghijklm"));
+		Assert.AreEqual("provisio\u2026", ThingAccessTexts.ShortTokenName("provisioning.example.org:"), "Nothing after the colon.");
+		Assert.AreNotEqual(ThingAccessTexts.ShortTokenName("provisioning.example.org:AAAAAAAAAA"),
+			ThingAccessTexts.ShortTokenName("provisioning.example.org:BBBBBBBBBB"));
+	}
+
+	/// <summary>Names the row that lists the remaining tokens with one token or many, and none when all are listed.</summary>
+	[TestMethod]
+	public void Test_02c_MoreTokensKey_OneOrMany()
+	{
+		Assert.IsNull(ThingAccessTexts.MoreTokensKey(0));
+		Assert.AreEqual("ThingAccessMoreTokensOne", ThingAccessTexts.MoreTokensKey(1));
+		Assert.AreEqual("ThingAccessMoreTokensMany", ThingAccessTexts.MoreTokensKey(4));
+	}
+
 	/// <summary>Gives every kind of value, and every choice of who, a stable automation key of its own.</summary>
 	[TestMethod]
 	public void Test_03_AutomationKeys_Distinct()
@@ -107,6 +128,8 @@ public sealed class ThingAccessTextsTests
 		Keys[ThingRowRules.UnreadKey(2)!] = 1;
 		Keys[ThingRowRules.WaitingKey(1)!] = 0;
 		Keys[ThingRowRules.WaitingKey(2)!] = 1;
+		Keys[ThingAccessTexts.MoreTokensKey(1)!] = 0;
+		Keys[ThingAccessTexts.MoreTokensKey(2)!] = 1;
 		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.Today)] = 1;
 		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.Yesterday)] = 0;
 		Keys[ThingAccessTexts.AskedKey(ThingAskedDay.ThisWeek)] = 1;

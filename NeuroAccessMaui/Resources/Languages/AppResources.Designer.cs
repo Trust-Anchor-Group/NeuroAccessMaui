@@ -26983,15 +26983,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} more tokens are not listed..
-        /// </summary>
-        public static string ThingAccessMoreTokens {
-            get {
-                return ResourceManager.GetString("ThingAccessMoreTokens", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Anyone can show a token, since the server does not check it. For a token, you can only say no..
         /// </summary>
         public static string ThingAccessTokenDenyOnly {
@@ -27001,11 +26992,29 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The server did not confirm your answer in time. It may still have been received, so only the same answer can be sent again..
+        ///   Looks up a localized string similar to The server did not confirm your answer in time. It may still have been received, so only the same answer can be sent again. To undo an allow, reset access on the thing's page..
         /// </summary>
         public static string ThingAccessUnconfirmed {
             get {
                 return ResourceManager.GetString("ThingAccessUnconfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show 1 more token.
+        /// </summary>
+        public static string ThingAccessMoreTokensOne {
+            get {
+                return ResourceManager.GetString("ThingAccessMoreTokensOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show {0} more tokens.
+        /// </summary>
+        public static string ThingAccessMoreTokensMany {
+            get {
+                return ResourceManager.GetString("ThingAccessMoreTokensMany", resourceCulture);
             }
         }
     }

@@ -250,15 +250,34 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		public static IReadOnlyList<KeyValuePair<ThingAccessScope, string>> TokenScopesFor(ThingAccessRequest Request, int MaxPerKind,
 			out int Unlisted)
 		{
+			IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Listed = SplitTokenScopes(Request, MaxPerKind,
+				out IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Rest);
+
+			Unlisted = Rest.Count;
+			return Listed;
+		}
+
+		/// <summary>
+		/// Splits the token choices a request offers into those the page lists at first, at most a number of each kind, and the
+		/// rest, which the page lists when the user asks for all. Both keep the page's order, so every token can be told no.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <param name="MaxPerKind">How many tokens of each kind to list at first.</param>
+		/// <param name="Unlisted">The token choices not listed at first.</param>
+		/// <returns>The token choices listed at first.</returns>
+		public static IReadOnlyList<KeyValuePair<ThingAccessScope, string>> SplitTokenScopes(ThingAccessRequest Request, int MaxPerKind,
+			out IReadOnlyList<KeyValuePair<ThingAccessScope, string>> Unlisted)
+		{
 			List<KeyValuePair<ThingAccessScope, string>> Result = [];
-			Unlisted = 0;
+			List<KeyValuePair<ThingAccessScope, string>> Rest = [];
+			Unlisted = Rest;
 
 			if (Request.Kind == ThingAccessKind.Connect)
 				return Result;
 
-			Unlisted += AddTokens(Result, ThingAccessScope.User, Request.UserTokens, MaxPerKind);
-			Unlisted += AddTokens(Result, ThingAccessScope.Service, Request.ServiceTokens, MaxPerKind);
-			Unlisted += AddTokens(Result, ThingAccessScope.Device, Request.DeviceTokens, MaxPerKind);
+			AddTokens(Result, Rest, ThingAccessScope.User, Request.UserTokens, MaxPerKind);
+			AddTokens(Result, Rest, ThingAccessScope.Service, Request.ServiceTokens, MaxPerKind);
+			AddTokens(Result, Rest, ThingAccessScope.Device, Request.DeviceTokens, MaxPerKind);
 
 			return Result;
 		}
@@ -355,8 +374,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Gets if an answer given on this phone covers a request: the one who asked, anyone at their domain, anyone, or anyone
-		/// who shows the token the answer named.
+		/// Gets if an answer given on this phone covers a request, as the server's rule for it matches: an answer for the one
+		/// who asked covers their requests, one for their domain anyone at it, one for anyone everyone, and one for a token only
+		/// a request that shows that token, also from the same one who asked.
 		/// </summary>
 		/// <param name="Scope">Who the answer applies to.</param>
 		/// <param name="Token">The token the answer named, for a token scope.</param>
@@ -365,14 +385,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <returns>If the answer covers the request.</returns>
 		public static bool Covers(ThingAccessScope Scope, string? Token, string AnsweredRemoteJid, ThingAccessRequest Request)
 		{
-			if (string.Equals(ThingAccessRequest.BareJidOf(AnsweredRemoteJid), ThingAccessRequest.BareJidOf(Request.RemoteJid),
-				StringComparison.OrdinalIgnoreCase))
-			{
-				return true;
-			}
-
 			return Scope switch
 			{
+				ThingAccessScope.Caller => string.Equals(ThingAccessRequest.BareJidOf(AnsweredRemoteJid),
+					ThingAccessRequest.BareJidOf(Request.RemoteJid), StringComparison.OrdinalIgnoreCase),
 				ThingAccessScope.Anyone => true,
 				ThingAccessScope.Domain => string.Equals(ThingAccessRequest.DomainOf(AnsweredRemoteJid),
 					ThingAccessRequest.DomainOf(Request.RemoteJid), StringComparison.OrdinalIgnoreCase),
@@ -427,37 +443,38 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Adds the token choices of one kind, each usable token once and exactly as it came, at most a number of them.
+		/// Adds the token choices of one kind, each usable token once and exactly as it came: at most a number of them to the
+		/// choices listed at first, and the others to the rest.
 		/// </summary>
-		/// <param name="Result">The choices so far.</param>
+		/// <param name="Result">The choices listed at first, so far.</param>
+		/// <param name="Rest">The choices not listed at first, so far.</param>
 		/// <param name="Scope">The kind of token, as a token scope.</param>
 		/// <param name="Tokens">The tokens, or null.</param>
-		/// <param name="Max">How many to add.</param>
-		/// <returns>How many usable tokens were left out because there were more.</returns>
-		private static int AddTokens(List<KeyValuePair<ThingAccessScope, string>> Result, ThingAccessScope Scope, string[]? Tokens, int Max)
+		/// <param name="Max">How many to list at first.</param>
+		private static void AddTokens(List<KeyValuePair<ThingAccessScope, string>> Result, List<KeyValuePair<ThingAccessScope, string>> Rest,
+			ThingAccessScope Scope, string[]? Tokens, int Max)
 		{
 			if (Tokens is null)
-				return 0;
+				return;
 
 			HashSet<string> Seen = new(StringComparer.Ordinal);
 			int Added = 0;
-			int Left = 0;
 
 			foreach (string Token in Tokens)
 			{
 				if (!IsUsableToken(Token) || !Seen.Add(Token))
 					continue;
 
+				KeyValuePair<ThingAccessScope, string> Choice = new(Scope, Token);
+
 				if (Added < Max)
 				{
-					Result.Add(new KeyValuePair<ThingAccessScope, string>(Scope, Token));
+					Result.Add(Choice);
 					Added++;
 				}
 				else
-					Left++;
+					Rest.Add(Choice);
 			}
-
-			return Left;
 		}
 
 		/// <summary>

@@ -123,14 +123,37 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Gets how a token is named when its certificate's name is not known: its first characters, then an ellipsis.
+		/// Gets the short form a token is shown by: the first characters of the part after its last colon, then an ellipsis.
+		/// Tokens begin with the address of the server that gave them, as in address:token, which would read the same for
+		/// every token. A token without a colon, or with nothing after it, is shortened whole.
 		/// </summary>
 		/// <param name="Token">The token.</param>
-		/// <returns>The short name.</returns>
+		/// <returns>The short form.</returns>
 		public static string ShortTokenName(string Token)
 		{
 			string Trimmed = Token.Trim();
+			int i = Trimmed.LastIndexOf(':');
+
+			if (i >= 0 && i < Trimmed.Length - 1)
+				Trimmed = Trimmed[(i + 1)..];
+
 			return Trimmed.Length <= shortTokenLength ? Trimmed : Trimmed[..shortTokenLength] + "\u2026";
+		}
+
+		/// <summary>
+		/// Gets the text of the row that lists the tokens not listed at first, with their number as {0} when there are more
+		/// than one, or null when all are listed.
+		/// </summary>
+		/// <param name="Count">How many tokens are not listed.</param>
+		/// <returns>The name of the text, or null.</returns>
+		public static string? MoreTokensKey(int Count)
+		{
+			return Count switch
+			{
+				<= 0 => null,
+				1 => "ThingAccessMoreTokensOne",
+				_ => "ThingAccessMoreTokensMany"
+			};
 		}
 
 		/// <summary>

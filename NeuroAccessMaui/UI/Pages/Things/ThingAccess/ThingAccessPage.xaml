@@ -254,12 +254,16 @@
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>
 					</VerticalStackLayout>
-					<!-- More tokens than the page lists -->
-					<Label Margin="4,0"
-						   IsVisible="{Binding ShowsMoreTokens}"
-						   Style="{StaticResource KitQuietLabel}"
-						   AutomationId="{x:Static automation:AutomationIds.LabelThingsAccessMoretokens}"
-						   Text="{Binding MoreTokensText}" />
+					<!-- More tokens than the page lists at first: this row lists them all, so each can be told no -->
+					<controls:TextButton HorizontalOptions="Start"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding ShowsMoreTokens}"
+										 Command="{Binding ShowAllTokensCommand}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessShowalltokens}"
+										 LabelData="{Binding MoreTokensText}"
+										 SemanticProperties.Description="{Binding MoreTokensText}" />
 					<!-- A token can only be told no, since the server does not check who shows it -->
 					<Label Margin="4,0"
 						   IsVisible="{Binding ShowsTokenDenyOnly}"
