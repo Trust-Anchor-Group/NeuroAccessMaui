@@ -259,14 +259,16 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Requests subscription of presence information from a contact.
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
-		void RequestPresenceSubscription(string BareJid);
+		/// <returns>A task that completes when the request has been written to the connection, and fails if it could not be.</returns>
+		Task RequestPresenceSubscription(string BareJid);
 
 		/// <summary>
 		/// Requests subscription of presence information from a contact.
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
 		/// <param name="CustomXml">Custom XML to include in the subscription request.</param>
-		void RequestPresenceSubscription(string BareJid, string CustomXml);
+		/// <returns>A task that completes when the request has been written to the connection, and fails if it could not be.</returns>
+		Task RequestPresenceSubscription(string BareJid, string CustomXml);
 
 		/// <summary>
 		/// Requests unssubscription of presence information from a contact.

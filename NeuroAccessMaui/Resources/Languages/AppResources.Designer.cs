@@ -16363,24 +16363,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Identity not visible.
-        /// </summary>
-        public static string IdentityNotVisible {
-            get {
-                return ResourceManager.GetString("IdentityNotVisible", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You can't see the identity of {0}. Do you want to ask them to show it to you?.
-        /// </summary>
-        public static string IdentityNotVisibleAskRequest {
-            get {
-                return ResourceManager.GetString("IdentityNotVisibleAskRequest", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Identity request declined.
         /// </summary>
         public static string IdentityRequestDeclined {
@@ -19005,15 +18987,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string InviteNotSentTitle {
             get {
                 return ResourceManager.GetString("InviteNotSentTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You can't see the identity of {0}, so the app has no address to send the invitation to. Ask them to show it? Once they do, you can invite them from the contract..
-        /// </summary>
-        public static string InviteNeedsIdentity {
-            get {
-                return ResourceManager.GetString("InviteNeedsIdentity", resourceCulture);
             }
         }
         
@@ -22420,15 +22393,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You can't see this identity. Do you want to ask its owner to show it to you?.
-        /// </summary>
-        public static string IdentityNotVisibleAskRequestUnnamed {
-            get {
-                return ResourceManager.GetString("IdentityNotVisibleAskRequestUnnamed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Someone has reviewed your ID application. Do you want to add the review to it?.
         /// </summary>
         public static string PeerReviewAddPromptUnnamed {
@@ -22911,15 +22875,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SettingsReportMisused {
             get {
                 return ResourceManager.GetString("SettingsReportMisused", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to If your phone was lost, or someone else may have used your ID.
-        /// </summary>
-        public static string SettingsReportMisusedHint {
-            get {
-                return ResourceManager.GetString("SettingsReportMisusedHint", resourceCulture);
             }
         }
         
@@ -26907,6 +26862,123 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SignUpInviteNotNow {
             get {
                 return ResourceManager.GetString("SignUpInviteNotNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish sharing your ID first, then try again..
+        /// </summary>
+        public static string IdShareBusy {
+            get {
+                return ResourceManager.GetString("IdShareBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everyone in {0} gets your whole ID in the chat, with everything below, also people who join later, and can keep a copy..
+        /// </summary>
+        public static string IdSendGroupBody {
+            get {
+                return ResourceManager.GetString("IdSendGroupBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everyone in the group gets your whole ID in the chat, with everything below, also people who join later, and can keep a copy..
+        /// </summary>
+        public static string IdSendGroupBodyUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendGroupBodyUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your whole ID to everyone in {0}.
+        /// </summary>
+        public static string IdSendGroupDetails {
+            get {
+                return ResourceManager.GetString("IdSendGroupDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your whole ID to everyone in the group.
+        /// </summary>
+        public static string IdSendGroupDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendGroupDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask the recipient for their ID, to encrypt the payment's message.
+        /// </summary>
+        public static string IdRequestPaymentDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The message can't be encrypted, as the app has no ID for the recipient to encrypt it with. Nothing was paid. Turn off encryption to send the message as it is..
+        /// </summary>
+        public static string WalletCantEncrypt {
+            get {
+                return ResourceManager.GetString("WalletCantEncrypt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not invited yet: the app has no address for {0} until they show their ID..
+        /// </summary>
+        public static string InviteNotSentNotice {
+            get {
+                return ResourceManager.GetString("InviteNotSentNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show their code.
+        /// </summary>
+        public static string IdShowTheirCode {
+            get {
+                return ResourceManager.GetString("IdShowTheirCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can open the photo for an hour.
+        /// </summary>
+        public static string IdSharedPhotoForAnHour {
+            get {
+                return ResourceManager.GetString("IdSharedPhotoForAnHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can open the attached files for an hour.
+        /// </summary>
+        public static string IdSharedFilesOnlyForAnHour {
+            get {
+                return ResourceManager.GetString("IdSharedFilesOnlyForAnHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other details.
+        /// </summary>
+        public static string IdSharedOtherDetails {
+            get {
+                return ResourceManager.GetString("IdSharedOtherDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attached files.
+        /// </summary>
+        public static string IdSharedAttachedFiles {
+            get {
+                return ResourceManager.GetString("IdSharedAttachedFiles", resourceCulture);
             }
         }
     }

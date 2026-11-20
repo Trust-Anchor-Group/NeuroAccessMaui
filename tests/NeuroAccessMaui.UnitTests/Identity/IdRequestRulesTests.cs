@@ -29,12 +29,12 @@ public sealed class IdRequestRulesTests
 		Assert.AreEqual(IdRequestWording.Many, IdRequestRules.WordingFor(false, 2, true));
 	}
 
-	/// <summary>Says why a payment's recipient is asked, and names them when the app can.</summary>
+	/// <summary>Always says why a payment's recipient is asked, with a name or without.</summary>
 	[TestMethod]
 	public void Test_04_WordingFor_Payment()
 	{
 		Assert.AreEqual(IdRequestWording.Payment, IdRequestRules.WordingFor(true, 1, true));
-		Assert.AreEqual(IdRequestWording.Unnamed, IdRequestRules.WordingFor(true, 1, false));
+		Assert.AreEqual(IdRequestWording.Payment, IdRequestRules.WordingFor(true, 1, false));
 	}
 
 	/// <summary>Stops before paying, and offers to ask for the ID, when the message is encrypted for an ID the app can't
@@ -45,14 +45,37 @@ public sealed class IdRequestRulesTests
 		Assert.AreEqual(PaymentIdStep.AskForRecipientId, IdRequestRules.PaymentStepFor(true, true, false));
 	}
 
-	/// <summary>Pays at once when the message isn't encrypted, the payment doesn't go to an ID, or the ID can be read.</summary>
+	/// <summary>Pays at once when the message isn't encrypted, or the recipient's ID is there to encrypt it with.</summary>
 	[TestMethod]
 	public void Test_06_PaymentStepFor_Otherwise_Pays()
 	{
 		Assert.AreEqual(PaymentIdStep.Pay, IdRequestRules.PaymentStepFor(false, true, false));
-		Assert.AreEqual(PaymentIdStep.Pay, IdRequestRules.PaymentStepFor(true, false, false));
+		Assert.AreEqual(PaymentIdStep.Pay, IdRequestRules.PaymentStepFor(false, false, false));
 		Assert.AreEqual(PaymentIdStep.Pay, IdRequestRules.PaymentStepFor(true, true, true));
 		Assert.AreEqual(PaymentIdStep.Pay, IdRequestRules.PaymentStepFor(false, false, true));
+	}
+
+	/// <summary>Stops, and never sends the message in clear, when it is to be encrypted but the payment doesn't go to an ID,
+	/// such as after the recipient's answer gave their chat address.</summary>
+	[TestMethod]
+	public void Test_06a_PaymentStepFor_EncryptedWithoutId_CantEncrypt()
+	{
+		Assert.AreEqual(PaymentIdStep.CantEncrypt, IdRequestRules.PaymentStepFor(true, false, false));
+		Assert.AreEqual(PaymentIdStep.CantEncrypt, IdRequestRules.PaymentStepFor(true, false, true));
+	}
+
+	/// <summary>Pays a message that is to be encrypted only with the recipient's ID at hand, in every case.</summary>
+	[TestMethod]
+	public void Test_06b_PaymentStepFor_EncryptedPaysOnlyWithKey()
+	{
+		foreach (bool RecipientIsId in new[] { false, true })
+		{
+			foreach (bool Readable in new[] { false, true })
+			{
+				PaymentIdStep Step = IdRequestRules.PaymentStepFor(true, RecipientIsId, Readable);
+				Assert.AreEqual(RecipientIsId && Readable, Step == PaymentIdStep.Pay, $"{RecipientIsId}, {Readable}");
+			}
+		}
 	}
 
 	/// <summary>Continue, with the PIN, sends the request for the recipient's ID, and nothing else: the payment waits, and the

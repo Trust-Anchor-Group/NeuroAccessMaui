@@ -57,12 +57,19 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 				.Select(Property => Property.Name));
 			bool HasName = Has(Identity, Constants.XmppProperties.FirstName) || Has(Identity, Constants.XmppProperties.LastNames) ||
 				Has(Identity, Constants.XmppProperties.FullName);
-			string FilesForAnHour = ServiceRef.Localizer[nameof(AppResources.IdSharedFilesForAnHour)].Value;
 
+			// The photo row says how long the photo, and any other attached files, can be opened. Without a photo, the row of
+			// other details says it for the files.
 			if (HasName || HasPhoto)
 			{
-				Items.Add((HasPhoto ? ServiceRef.Localizer[nameof(AppResources.PetitionSharedNameAndPhoto)].Value
-					: ServiceRef.Localizer[nameof(AppResources.Name)].Value, HasPhoto ? FilesForAnHour : null));
+				string Title = HasName && HasPhoto ? ServiceRef.Localizer[nameof(AppResources.PetitionSharedNameAndPhoto)].Value
+					: HasName ? ServiceRef.Localizer[nameof(AppResources.Name)].Value
+					: ServiceRef.Localizer[nameof(AppResources.Photo)].Value;
+				string? ForAnHour = !HasPhoto ? null
+					: HasOtherFiles ? ServiceRef.Localizer[nameof(AppResources.IdSharedFilesForAnHour)].Value
+					: ServiceRef.Localizer[nameof(AppResources.IdSharedPhotoForAnHour)].Value;
+
+				Items.Add((Title, ForAnHour));
 			}
 
 			if (Has(Identity, Constants.XmppProperties.BirthYear))
@@ -93,11 +100,16 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 			if (Has(Identity, Constants.XmppProperties.Phone) || Has(Identity, Constants.XmppProperties.EMail))
 				Items.Add((ServiceRef.Localizer[nameof(AppResources.PetitionSharedPhoneAndEmail)].Value, null));
 
-			// Everything else the ID holds is shared too, so the list says so rather than leave it out.
+			// Everything else the ID holds is shared too, so the list says so rather than leave it out, naming only what the ID
+			// has.
 			if (HasOtherDetails || HasOtherFiles)
 			{
-				Items.Add((ServiceRef.Localizer[nameof(AppResources.IdSharedOtherDetailsAndFiles)].Value,
-					HasOtherFiles && !HasPhoto ? FilesForAnHour : null));
+				string Title = HasOtherDetails && HasOtherFiles ? ServiceRef.Localizer[nameof(AppResources.IdSharedOtherDetailsAndFiles)].Value
+					: HasOtherDetails ? ServiceRef.Localizer[nameof(AppResources.IdSharedOtherDetails)].Value
+					: ServiceRef.Localizer[nameof(AppResources.IdSharedAttachedFiles)].Value;
+				string? ForAnHour = HasOtherFiles && !HasPhoto ? ServiceRef.Localizer[nameof(AppResources.IdSharedFilesOnlyForAnHour)].Value : null;
+
+				Items.Add((Title, ForAnHour));
 			}
 
 			List<IdDetail> Result = [];

@@ -385,4 +385,15 @@ public sealed class IdentityViewRulesTests
 		Assert.IsFalse(IdentityViewRules.IsOlderId(ownId, Current.AddDays(-1), ownId, Current, null));
 		Assert.IsFalse(IdentityViewRules.IsOlderId(null, Current.AddDays(-1), ownId, Current, null));
 	}
+
+	/// <summary>Offers someone else's code, to show, share or copy, also without a chat address, as the old page did. The
+	/// user's own IDs keep their own ways to show their code.</summary>
+	[TestMethod]
+	public void Test_31_ActionsFor_TheirCode()
+	{
+		Assert.IsTrue(IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Approved, false, true, false).ShowsTheirCode);
+		Assert.IsTrue(IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Compromised, false, false, false).ShowsTheirCode);
+		Assert.IsFalse(IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, true, true, false).ShowsTheirCode);
+		Assert.IsFalse(IdentityViewRules.ActionsFor(IdentityViewer.OwnOther, IdCardIdentityStatus.Approved, true, true, false).ShowsTheirCode);
+	}
 }

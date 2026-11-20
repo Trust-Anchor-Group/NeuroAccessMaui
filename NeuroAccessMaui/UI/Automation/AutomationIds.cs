@@ -3782,6 +3782,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
     public const string ImageOnboardingAccountLogo = "image_onboarding_account_logo";
 
+    /// <summary>Identifies showing the code of someone else's ID, to share it or copy its link.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardTheircode = "button_identity_card_theircode";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

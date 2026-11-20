@@ -25,7 +25,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		Many,
 
 		/// <summary>
-		/// The recipient of a payment, whose ID is needed to encrypt its message: "Ask {name} for their ID".
+		/// The recipient of a payment, whose ID is needed to encrypt its message: "Ask {name} for their ID", or "Ask the
+		/// recipient for their ID" without a name.
 		/// </summary>
 		Payment
 	}

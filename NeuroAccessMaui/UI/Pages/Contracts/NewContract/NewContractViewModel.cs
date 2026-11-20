@@ -12,6 +12,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Markdown;
 using NeuroAccessMaui.UI.Pages.Contracts.InviteParts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
@@ -1442,14 +1443,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				return;
 			}
 
-			bool Request = await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.InviteNotSentTitle)],
-				ServiceRef.Localizer[nameof(AppResources.InviteNeedsIdentity), Names],
-				ServiceRef.Localizer[nameof(AppResources.RequestIdentity)],
-				ServiceRef.Localizer[nameof(AppResources.Later)]);
-
-			if (!Request)
-				return;
+			// Why the invite waits is a notice, not a question: the request sheet that follows asks, so one sheet and one PIN
+			// remain, and Cancel on the sheet leaves the request for later.
+			_ = ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.InviteNotSentNotice), Names]);
 
 			// One confirmation covers every request, so the user is asked once, not once per part.
 			IReadOnlyList<string> Sent = await ServiceRef.ContractOrchestratorService.RequestIdentitiesAsync(

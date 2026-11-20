@@ -35,6 +35,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 	{
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 
+		/// <summary>
+		/// The recipient's ID, as the recipient showed it in answer to the user's request, whose key encrypts the message. Kept
+		/// while the payment goes to that ID.
+		/// </summary>
+		private LegalIdentity? recipientIdentity;
+
 		private readonly EDalerUriNavigationArgs? navigationArguments;
 		private readonly IShareQrCode? shareQrCode;
 		private readonly TaskCompletionSource<string?>? uriToSend = null;
@@ -192,27 +198,32 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		{
 			try
 			{
-				// If we have petitioned this identity and response is positive, capture JID
+				// If we have petitioned this identity and response is positive, keep the identity, and capture JID unless the
+				// message is to be encrypted: then the payment keeps going to the ID, whose key encrypts it.
 				if (e.Response && e.RequestedIdentity is not null && this.ToType == EntityType.LegalId &&
 					string.Equals(this.To, e.RequestedIdentity.Id, StringComparison.OrdinalIgnoreCase))
 				{
-					string Jid = e.RequestedIdentity.GetJid();
-					if (!string.IsNullOrEmpty(Jid))
-					{
-						MainThread.BeginInvokeOnMainThread(async () =>
-						{
-							this.To = Jid;
-							this.ToType = EntityType.NetworkJid;
+					LegalIdentity Shown = e.RequestedIdentity;
+					string Jid = Shown.GetJid();
 
-							// Enrich contact info if possible
-							ContactInfo? InfoByJid = await ContactInfo.FindByBareJid(Jid);
-							if (InfoByJid is not null)
-							{
-								this.ToContact = new ContactInfoModel(InfoByJid);
-								this.ContactSelected = true;
-							}
-						});
-					}
+					MainThread.BeginInvokeOnMainThread(async () =>
+					{
+						this.recipientIdentity = Shown;
+
+						if (this.EncryptMessage || string.IsNullOrEmpty(Jid))
+							return;
+
+						this.To = Jid;
+						this.ToType = EntityType.NetworkJid;
+
+						// Enrich contact info if possible
+						ContactInfo? InfoByJid = await ContactInfo.FindByBareJid(Jid);
+						if (InfoByJid is not null)
+						{
+							this.ToContact = new ContactInfoModel(InfoByJid);
+							this.ContactSelected = true;
+						}
+					});
 				}
 			}
 			catch (Exception Ex)
@@ -797,14 +808,20 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				}
 
 				// An encrypted message needs the recipient's ID. When the app can't read it, it must be asked for, which the
-				// payment's PIN doesn't cover: the page stops, and offers to ask on its own sheet, before anything is paid.
+				// payment's PIN doesn't cover: the page stops, and offers to ask on its own sheet, before anything is paid. A
+				// message that is to be encrypted is never sent in clear.
 				bool RecipientIsId = this.ToType == EntityType.LegalId;
-				LegalIdentity? Recipient = this.EncryptMessage && RecipientIsId ? await this.TryGetRecipientIdentityAsync() : null;
+				LegalIdentity? Recipient = this.EncryptMessage && RecipientIsId ? await this.RecipientKeyAsync() : null;
 
-				if (IdRequestRules.PaymentStepFor(this.EncryptMessage, RecipientIsId, Recipient is not null) == PaymentIdStep.AskForRecipientId)
+				switch (IdRequestRules.PaymentStepFor(this.EncryptMessage, RecipientIsId, Recipient is not null))
 				{
-					await this.AskForRecipientIdAsync();
-					return;
+					case PaymentIdStep.AskForRecipientId:
+						await this.AskForRecipientIdAsync();
+						return;
+
+					case PaymentIdStep.CantEncrypt:
+						await this.ShowCantEncryptAsync();
+						return;
 				}
 
 				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PayOnline, true,
@@ -819,6 +836,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				{
 					Uri = await ServiceRef.XmppService.CreateFullEDalerPaymentUri(Recipient, this.Amount ?? 0, this.AmountExtra,
 						this.Currency ?? string.Empty, 3, this.Message ?? string.Empty);
+				}
+				else if (this.EncryptMessage)
+				{
+					// Never reached by the rule above; kept so a message that is to be encrypted can't leave in clear.
+					await this.ShowCantEncryptAsync();
+					return;
 				}
 				else
 				{
@@ -843,6 +866,32 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				ServiceRef.LogService.LogException(Ex);
 				await ShowFailedAsync(Ex, PaymentContext.Send, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
 			}
+		}
+
+		/// <summary>
+		/// Gets the ID of the payment's recipient, whose key encrypts the message: the one the recipient showed in answer to
+		/// the user's request, or else read now.
+		/// </summary>
+		/// <returns>The ID, or null when it isn't open to the user and must be asked for.</returns>
+		private async Task<LegalIdentity?> RecipientKeyAsync()
+		{
+			LegalIdentity? Shown = this.recipientIdentity;
+			if (Shown is not null && string.Equals(Shown.Id, this.To, StringComparison.OrdinalIgnoreCase))
+				return Shown;
+
+			return await this.TryGetRecipientIdentityAsync();
+		}
+
+		/// <summary>
+		/// Says that the message can't be encrypted, as the payment doesn't go to an ID, so nothing is paid. The page keeps
+		/// the amount and the message.
+		/// </summary>
+		private async Task ShowCantEncryptAsync()
+		{
+			this.NotPaid = true;
+
+			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.EncryptedPayment)],
+				ServiceRef.Localizer[nameof(AppResources.WalletCantEncrypt)]);
 		}
 
 		/// <summary>
@@ -874,7 +923,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			this.NotPaid = true;
 
 			string? Name = string.IsNullOrEmpty(this.FriendlyName) ? null : this.FriendlyName;
-			bool Agreed = await OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, true, Name);
+			bool Agreed = await OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, true, Name, 1, this.To);
 			PaymentIdOutcome Outcome = IdRequestRules.AfterPaymentIdAsk(Agreed);
 
 			if (!Outcome.SendsIdRequest)
@@ -900,6 +949,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			{
 				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
 					ServiceRef.Localizer[nameof(AppResources.PaymentAlreadySent)]);
+				return;
+			}
+
+			if (IdRequestRules.PaymentStepFor(this.EncryptMessage, this.ToType == EntityType.LegalId, true) == PaymentIdStep.CantEncrypt)
+			{
+				await this.ShowCantEncryptAsync();
 				return;
 			}
 
@@ -1050,6 +1105,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			{
 				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
 					ServiceRef.Localizer[nameof(AppResources.PaymentAlreadySent)]);
+				return;
+			}
+
+			if (IdRequestRules.PaymentStepFor(this.EncryptMessage, this.ToType == EntityType.LegalId, true) == PaymentIdStep.CantEncrypt)
+			{
+				await this.ShowCantEncryptAsync();
 				return;
 			}
 
@@ -1301,7 +1362,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				// the user's whole ID. A sheet says so and lists what they get, the user then confirms with a fresh PIN or a
 				// strong biometric check, and the recipient changes only once they have, so a cancelled sheet or prompt leaves
 				// the recipient they had. The answer comes as an event.
-				bool Confirmed = await OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, null);
+				ContactInfo? Known = await ContactInfo.FindByLegalId(NeuroId);
+				bool Confirmed = await OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, Known?.FriendlyName, 1, NeuroId);
 				RecipientChoice Current = new(this.To, this.ToType == EntityType.LegalId, false);
 				RecipientChoice Choice = ScannedRecipient.AfterPrompt(Current, NeuroId, Confirmed);
 

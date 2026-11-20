@@ -1819,23 +1819,39 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				if (N is XmlElement E && E.LocalName == "identity" && E.NamespaceURI == ContractsClient.NamespaceLegalIdentitiesCurrent)
 				{
-					RemoteIdentity = LegalIdentity.Parse(E);
-					if (RemoteIdentity is not null)
+					LegalIdentity? Attached = LegalIdentity.Parse(E);
+					if (Attached is not null)
 					{
-						FriendlyName = ContactInfo.GetFriendlyName(RemoteIdentity);
-
-						IdentityValidationEventArgs IdentityValidationEventArgs = await this.ContractsClient.ValidateAsync(RemoteIdentity);
+						IdentityValidationEventArgs IdentityValidationEventArgs = await this.ContractsClient.ValidateAsync(Attached);
 						IdentityStatus Status = IdentityValidationEventArgs.Status;
 						if (Status != IdentityStatus.Valid)
 						{
 							await e.Decline();
 
-							Log.Warning("Invalid ID received. Presence subscription declined.", e.FromBareJID, RemoteIdentity.Id, "IdValidationError",
+							Log.Warning("Invalid ID received. Presence subscription declined.", e.FromBareJID, Attached.Id, "IdValidationError",
 								new KeyValuePair<string, object?>("Recipient JID", this.BareJid),
 								new KeyValuePair<string, object?>("Sender JID", e.FromBareJID),
-								new KeyValuePair<string, object?>("Legal ID", RemoteIdentity.Id),
+								new KeyValuePair<string, object?>("Legal ID", Attached.Id),
 								new KeyValuePair<string, object?>("Validation", Status));
 							return;
+						}
+
+						// Valid signatures only say the ID is real. Another server does not stop a sender from attaching someone
+						// else's valid ID, so the ID counts as the sender's only when its own chat address is the sender's.
+						// Otherwise it is left out: the request is kept, and the sender is known by their address alone.
+						if (AttachedIdRules.IsChecked(true, Attached.GetJid(), e.FromBareJID))
+						{
+							RemoteIdentity = Attached;
+							FriendlyName = ContactInfo.GetFriendlyName(Attached);
+						}
+						else
+						{
+							Log.Warning("ID of another address attached to a presence subscription. The ID is ignored.", e.FromBareJID, Attached.Id,
+								"IdValidationError",
+								new KeyValuePair<string, object?>("Recipient JID", this.BareJid),
+								new KeyValuePair<string, object?>("Sender JID", e.FromBareJID),
+								new KeyValuePair<string, object?>("Legal ID", Attached.Id),
+								new KeyValuePair<string, object?>("ID JID", Attached.GetJid()));
 						}
 
 						break;
@@ -1937,7 +1953,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 										return;
 								}
 
-								await OwnIdActions.SendContactRequestAsync(Address, VerifiedName);
+								await OwnIdActions.SendContactRequestAsync(Address, VerifiedName, null, true);
 							}
 							catch (Exception Ex)
 							{
@@ -2778,9 +2794,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Requests subscription of presence information from a contact.
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
-		public void RequestPresenceSubscription(string BareJid)
+		/// <returns>A task that completes when the request has been written to the connection, and fails if it could not be.</returns>
+		public Task RequestPresenceSubscription(string BareJid)
 		{
-			this.XmppClient.RequestPresenceSubscription(BareJid);
+			return this.XmppClient.RequestPresenceSubscription(BareJid);
 		}
 
 		/// <summary>
@@ -2788,9 +2805,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
 		/// <param name="CustomXml">Custom XML to include in the subscription request.</param>
-		public void RequestPresenceSubscription(string BareJid, string CustomXml)
+		/// <returns>A task that completes when the request has been written to the connection, and fails if it could not be.</returns>
+		public Task RequestPresenceSubscription(string BareJid, string CustomXml)
 		{
-			this.XmppClient.RequestPresenceSubscription(BareJid, CustomXml);
+			return this.XmppClient.RequestPresenceSubscription(BareJid, CustomXml);
 		}
 
 		/// <summary>

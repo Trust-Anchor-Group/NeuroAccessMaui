@@ -522,8 +522,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 					}
 				}
 
-				LegalIdentity? Checked = this.LegalIdentity;
-				await OwnIdActions.SendContactRequestAsync(this.BareJid, Checked is null ? null : ContactInfo.GetFriendlyName(Checked));
+				await OwnIdActions.SendContactRequestAsync(this.BareJid, OwnIdActions.CheckedNameOf(this.LegalIdentity, this.BareJid));
 			}
 
 			this.OnPropertyChanged(nameof(this.IsFriend));

@@ -116,7 +116,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 					{
 						ShowsMessage = HasChatAddress,
 						ShowsAddContact = HasChatAddress && !IsContact,
-						ShowsRemoveContact = HasChatAddress && IsContact
+						ShowsRemoveContact = HasChatAddress && IsContact,
+						ShowsTheirCode = true
 					};
 
 				default:

@@ -51,6 +51,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		public bool ShowsRemoveContact { get; init; }
 
 		/// <summary>
+		/// If the code of someone else's ID can be shown, shared and its link copied. The code only lets whoever scans it ask
+		/// that person for their ID, so it needs no prompt.
+		/// </summary>
+		public bool ShowsTheirCode { get; init; }
+
+		/// <summary>
 		/// If the first card of actions on the user's own ID shows: renew, and move to a new phone.
 		/// </summary>
 		public bool ShowsChangeActions => this.ShowsRenew || this.ShowsMove;

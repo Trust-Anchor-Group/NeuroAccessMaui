@@ -947,6 +947,27 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		}
 
 		/// <summary>
+		/// Shows the code of someone else's ID, which can be shared through the phone's share menu or its link copied, as the
+		/// ID page always could. The code only lets whoever scans it ask that person for their ID, so nothing is asked of the
+		/// user.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ShowTheirCodeAsync()
+		{
+			if (this.Viewer != IdentityViewer.Other || this.identity is null)
+				return;
+
+			try
+			{
+				await this.OpenQrPopup(this.Heading);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
 		/// Opens a chat with the person whose ID it is.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]

@@ -91,13 +91,21 @@
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- "Your ID", "Your other ID", or whose ID it is -->
+		<!-- "Your ID", "Your other ID", or whose ID it is. Someone else's ID has their code at the end, to show, share or copy. -->
 		<kit:PageHeader Grid.Row="0"
 						AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardTitle}"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardBack}"
 						BackCommand="{Binding GoBackCommand}"
 						IsCompact="True"
-						Title="{Binding Heading}" />
+						Title="{Binding Heading}">
+			<kit:PageHeader.TrailingContent>
+				<kit:HeaderButton IsVisible="{Binding Actions.ShowsTheirCode}"
+								  Command="{Binding ShowTheirCodeCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardTheircode}"
+								  Icon="{x:Static kit:KitIcons.QrCode}"
+								  SemanticProperties.Description="{l:Localize IdShowTheirCode}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
 		<ScrollView Grid.Row="1"
 					AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardScroll}">
@@ -226,6 +234,7 @@
 						<Border InputTransparent="True"
 								Style="{DynamicResource FilledTextButtonBorder}">
 							<Grid ColumnDefinitions="Auto,*"
+								  HorizontalOptions="Center"
 								  ColumnSpacing="8">
 								<Path Grid.Column="0"
 									  VerticalOptions="Center"
@@ -252,6 +261,7 @@
 						<Border InputTransparent="True"
 								Style="{DynamicResource SecondTextButtonBorder}">
 							<Grid ColumnDefinitions="Auto,*"
+								  HorizontalOptions="Center"
 								  ColumnSpacing="8">
 								<Path Grid.Column="0"
 									  VerticalOptions="Center"

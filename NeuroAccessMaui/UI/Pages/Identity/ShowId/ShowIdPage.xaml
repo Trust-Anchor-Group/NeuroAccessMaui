@@ -205,6 +205,7 @@
 			<Border InputTransparent="True"
 					Style="{DynamicResource SecondTextButtonBorder}">
 				<Grid ColumnDefinitions="Auto,*"
+					  HorizontalOptions="Center"
 					  ColumnSpacing="8">
 					<Path Grid.Column="0"
 						  VerticalOptions="Center"

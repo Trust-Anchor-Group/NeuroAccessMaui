@@ -349,7 +349,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 
 					await Database.Provider.Flush();
 
-					ServiceRef.XmppService.RequestPresenceSubscription(Info.BareJid);
+					await ServiceRef.XmppService.RequestPresenceSubscription(Info.BareJid);
 
 					await ServiceRef.NavigationService.GoToAsync(nameof(ViewThingPage), new ViewThingNavigationArgs(Info, []), Services.UI.BackMethod.Pop2);
 				}

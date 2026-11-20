@@ -108,7 +108,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			return Wording switch
 			{
 				IdRequestWording.Named => ServiceRef.Localizer[nameof(AppResources.IdRequestTitle), Name ?? string.Empty].Value,
-				IdRequestWording.Payment => ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentTitle), Name ?? string.Empty].Value,
+				IdRequestWording.Payment => Name is null
+					? ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentTitleUnnamed)].Value
+					: ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentTitle), Name].Value,
 				IdRequestWording.Many => ServiceRef.Localizer[nameof(AppResources.IdRequestTitleMany), Count].Value,
 				_ => ForPayment
 					? ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentTitleUnnamed)].Value

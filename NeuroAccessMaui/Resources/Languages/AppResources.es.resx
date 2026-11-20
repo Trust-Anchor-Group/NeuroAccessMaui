@@ -5507,12 +5507,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="IdentityDeclined" xml:space="preserve">
     <value>Solicitud rechazada</value>
   </data>
-  <data name="IdentityNotVisible" xml:space="preserve">
-    <value>Identidad no visible</value>
-  </data>
-  <data name="IdentityNotVisibleAskRequest" xml:space="preserve">
-    <value>No puedes ver la identidad de {0}. ¿Quieres pedirle que te la muestre?</value>
-  </data>
   <data name="IdentityRequestDeclined" xml:space="preserve">
     <value>Solicitud de identidad rechazada</value>
   </data>
@@ -6388,9 +6382,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="InviteNotSentTitle" xml:space="preserve">
     <value>Aún sin invitar</value>
-  </data>
-  <data name="InviteNeedsIdentity" xml:space="preserve">
-    <value>No puedes ver la identidad de {0}, así que la aplicación no tiene una dirección a la que enviar la invitación. ¿Quieres pedirles que la muestren? Cuando lo hagan, podrás invitarlos desde el contrato.</value>
   </data>
   <data name="InviteWaitingForIdentity" xml:space="preserve">
     <value>Aún no puedes ver la identidad de {0}, así que no se les invitó. Cuando acepten tu solicitud, podrás invitarlos desde el contrato.</value>
@@ -7568,9 +7559,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractCountOne" xml:space="preserve">
     <value>1 contrato</value>
   </data>
-  <data name="IdentityNotVisibleAskRequestUnnamed" xml:space="preserve">
-    <value>No puedes ver esta identidad. ¿Quieres pedirle a su titular que te la muestre?</value>
-  </data>
   <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
     <value>Alguien ha revisado tu solicitud de identificación. ¿Quieres añadir la revisión a la solicitud?</value>
   </data>
@@ -7732,9 +7720,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="SettingsReportMisused" xml:space="preserve">
     <value>Denunciar uso indebido del ID</value>
-  </data>
-  <data name="SettingsReportMisusedHint" xml:space="preserve">
-    <value>Si perdiste el teléfono o alguien más pudo usar tu ID</value>
   </data>
   <data name="SettingsReportMisusedConfirm" xml:space="preserve">
     <value>¿Denunciar uso indebido de tu ID? Se bloquea para siempre y nadie podrá usarlo, ni siquiera tú. Después solicitas un ID nuevo.</value>
@@ -9067,5 +9052,44 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="SignUpInviteNotNow" xml:space="preserve">
     <value>Este teléfono ya tiene una cuenta, así que ahora no se puede usar un código de invitación.</value>
+  </data>
+  <data name="IdShareBusy" xml:space="preserve">
+    <value>Termina primero de compartir tu ID y vuelve a intentarlo.</value>
+  </data>
+  <data name="IdSendGroupBody" xml:space="preserve">
+    <value>Todos en {0} reciben tu ID completo en el chat, con todo lo que aparece abajo, también quienes se unan más tarde, y pueden guardar una copia.</value>
+  </data>
+  <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
+    <value>Todos en el grupo reciben tu ID completo en el chat, con todo lo que aparece abajo, también quienes se unan más tarde, y pueden guardar una copia.</value>
+  </data>
+  <data name="IdSendGroupDetails" xml:space="preserve">
+    <value>Enviar tu ID completo a todos en {0}</value>
+  </data>
+  <data name="IdSendGroupDetailsUnnamed" xml:space="preserve">
+    <value>Enviar tu ID completo a todos en el grupo</value>
+  </data>
+  <data name="IdRequestPaymentDetailsUnnamed" xml:space="preserve">
+    <value>Pedir su ID al destinatario para cifrar el mensaje del pago</value>
+  </data>
+  <data name="WalletCantEncrypt" xml:space="preserve">
+    <value>El mensaje no se puede cifrar, porque la app no tiene el ID del destinatario para cifrarlo. No se ha pagado nada. Desactiva el cifrado para enviar el mensaje tal cual.</value>
+  </data>
+  <data name="InviteNotSentNotice" xml:space="preserve">
+    <value>Aún sin invitar: la app no tiene dirección para {0} hasta que muestren su ID.</value>
+  </data>
+  <data name="IdShowTheirCode" xml:space="preserve">
+    <value>Mostrar su código</value>
+  </data>
+  <data name="IdSharedPhotoForAnHour" xml:space="preserve">
+    <value>Puede abrir la foto durante una hora</value>
+  </data>
+  <data name="IdSharedFilesOnlyForAnHour" xml:space="preserve">
+    <value>Puede abrir los archivos adjuntos durante una hora</value>
+  </data>
+  <data name="IdSharedOtherDetails" xml:space="preserve">
+    <value>Otros datos</value>
+  </data>
+  <data name="IdSharedAttachedFiles" xml:space="preserve">
+    <value>Archivos adjuntos</value>
   </data>
 </root>

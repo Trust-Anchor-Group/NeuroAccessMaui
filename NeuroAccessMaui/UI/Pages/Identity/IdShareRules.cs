@@ -85,6 +85,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				OwnIdShareAct.CopyLink => new OwnIdShareCheck(AuthenticationPurpose.ViewId, false, false, false),
 				OwnIdShareAct.ContactRequest => new OwnIdShareCheck(AuthenticationPurpose.ShareIdentity, true, true, true),
 				OwnIdShareAct.ChatMessage => new OwnIdShareCheck(AuthenticationPurpose.ShareIdentity, true, true, true),
+				OwnIdShareAct.GroupMessage => new OwnIdShareCheck(AuthenticationPurpose.ShareIdentity, true, true, true),
 				OwnIdShareAct.AnswerRequest => new OwnIdShareCheck(AuthenticationPurpose.PetitionIdentity, true, false, true),
 				_ => throw new ArgumentOutOfRangeException(nameof(Act), Act, "No check is defined for the act.")
 			};

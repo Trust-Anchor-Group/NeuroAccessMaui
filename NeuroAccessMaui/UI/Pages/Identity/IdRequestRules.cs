@@ -21,14 +21,15 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <summary>
 		/// Chooses the words for asking someone, or several people, to show their ID.
 		/// </summary>
-		/// <param name="ForPayment">If the ID is needed to encrypt a payment's message.</param>
+		/// <param name="ForPayment">If the ID is needed to encrypt a payment's message. The words then always say so, with a
+		/// name or without.</param>
 		/// <param name="Count">How many people are asked at once.</param>
 		/// <param name="HasName">If the app has a name for the one asked.</param>
 		/// <returns>The words to use.</returns>
 		public static IdRequestWording WordingFor(bool ForPayment, int Count, bool HasName)
 		{
 			if (ForPayment)
-				return HasName ? IdRequestWording.Payment : IdRequestWording.Unnamed;
+				return IdRequestWording.Payment;
 
 			if (Count > 1)
 				return IdRequestWording.Many;
@@ -37,15 +38,22 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
-		/// Decides what the send page does when the user pays.
+		/// Decides what the send page does when the user pays. A message that is to be encrypted is never sent in clear: it is
+		/// paid only with the recipient's ID to encrypt it with.
 		/// </summary>
 		/// <param name="EncryptsMessage">If the user chose to encrypt the message.</param>
 		/// <param name="RecipientIsId">If the payment goes to an ID, whose key encrypts the message.</param>
-		/// <param name="RecipientIdReadable">If the app could read the recipient's ID.</param>
-		/// <returns>Pay now, or stop and offer to ask for the recipient's ID.</returns>
+		/// <param name="RecipientIdReadable">If the app has the recipient's ID, read now or shown by the recipient.</param>
+		/// <returns>Pay now; stop and offer to ask for the recipient's ID; or stop, as the message can't be encrypted.</returns>
 		public static PaymentIdStep PaymentStepFor(bool EncryptsMessage, bool RecipientIsId, bool RecipientIdReadable)
 		{
-			return EncryptsMessage && RecipientIsId && !RecipientIdReadable ? PaymentIdStep.AskForRecipientId : PaymentIdStep.Pay;
+			if (!EncryptsMessage)
+				return PaymentIdStep.Pay;
+
+			if (!RecipientIsId)
+				return PaymentIdStep.CantEncrypt;
+
+			return RecipientIdReadable ? PaymentIdStep.Pay : PaymentIdStep.AskForRecipientId;
 		}
 
 		/// <summary>

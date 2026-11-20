@@ -654,7 +654,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 
 			try
 			{
-				ServiceRef.XmppService.RequestPresenceSubscription(this.thing.BareJid);
+				await ServiceRef.XmppService.RequestPresenceSubscription(this.thing.BareJid);
 				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ARequestHasBeenSentToTheOwner)]);
 			}
 			catch (Exception Ex)
@@ -1020,7 +1020,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				RosterItem? Item = ServiceRef.XmppService.GetRosterItem(this.thing.BareJid);
 				if (Item is null || Item.State == SubscriptionState.None || Item.State == SubscriptionState.From)
 				{
-					ServiceRef.XmppService.RequestPresenceSubscription(this.thing.BareJid);
+					await ServiceRef.XmppService.RequestPresenceSubscription(this.thing.BareJid);
 					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ARequestHasBeenSentToTheOwner)]);
 				}
 

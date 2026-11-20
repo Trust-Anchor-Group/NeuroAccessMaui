@@ -30,7 +30,7 @@ public sealed class IdShareRulesTests
 	[TestMethod]
 	public void Test_02_Shares_AskToShareIdentity()
 	{
-		OwnIdShareAct[] Acts = [OwnIdShareAct.ContactRequest, OwnIdShareAct.ChatMessage];
+		OwnIdShareAct[] Acts = [OwnIdShareAct.ContactRequest, OwnIdShareAct.ChatMessage, OwnIdShareAct.GroupMessage];
 
 		foreach (OwnIdShareAct Act in Acts)
 			Assert.AreEqual(AuthenticationPurpose.ShareIdentity, IdShareRules.CheckFor(Act).Purpose, Act.ToString());
@@ -68,7 +68,7 @@ public sealed class IdShareRulesTests
 	[TestMethod]
 	public void Test_05_UndescribedSends_ListWhatTheyGet()
 	{
-		foreach (OwnIdShareAct Act in new[] { OwnIdShareAct.ContactRequest, OwnIdShareAct.ChatMessage })
+		foreach (OwnIdShareAct Act in new[] { OwnIdShareAct.ContactRequest, OwnIdShareAct.ChatMessage, OwnIdShareAct.GroupMessage })
 		{
 			OwnIdShareCheck Check = IdShareRules.CheckFor(Act);
 

@@ -121,16 +121,18 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <para>
 		/// The request sent back carries the user's whole ID, so it goes through
 		/// <see cref="OwnIdActions.SendContactRequestAsync"/>, which first lists what the person gets and asks the user to
-		/// confirm who they are. The sheet names the person by their checked ID, or else by their whole chat address. If the
-		/// user stops there, the person may still see when the user is online, and nothing is sent back; the user can ask later
-		/// with the switch on the contact card.
+		/// confirm who they are. The sheet names the person by the ID that came with their request only when that ID's own
+		/// chat address is theirs, or else by their whole chat address. It waits its turn if another share is open. If the user
+		/// stops there, the person may still see when the user is online, and nothing is sent back; the user can ask later with
+		/// the switch on the contact card.
 		/// </para>
 		/// </remarks>
 		private static async Task AskBackAsync(ContactRequest Request)
 		{
 			RosterItem? Item = ServiceRef.XmppService.GetRosterItem(Request.ChatAddress);
 			if (Item is null || (Item.State != SubscriptionState.To && Item.State != SubscriptionState.Both))
-				await OwnIdActions.SendContactRequestAsync(Request.ChatAddress, Request.Identity is null ? null : Request.Name);
+				await OwnIdActions.SendContactRequestAsync(Request.ChatAddress, OwnIdActions.CheckedNameOf(Request.Identity, Request.ChatAddress),
+					null, true);
 		}
 
 		/// <summary>

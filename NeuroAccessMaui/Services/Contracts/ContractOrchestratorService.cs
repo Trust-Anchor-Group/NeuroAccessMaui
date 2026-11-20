@@ -1617,7 +1617,7 @@ namespace NeuroAccessMaui.Services.Contracts
 				{
 					string? Owner = await GetKnownPersonNameAsync(null, null, LegalId);
 
-					if (!await this.ConfirmIdentityPetitionAsync(Owner, 1))
+					if (!await this.ConfirmIdentityPetitionAsync(Owner, 1, LegalId))
 						return;
 
 					bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(LegalId, Guid.NewGuid().ToString(), Purpose));
@@ -1645,10 +1645,11 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// </summary>
 		/// <param name="Owner">The name of the one asked, if the app has one.</param>
 		/// <param name="Count">How many people are asked at once.</param>
+		/// <param name="LegalId">The ID asked for, shown in full when the app has no name for its owner, when one is asked.</param>
 		/// <returns>If the user went on and confirmed.</returns>
-		private Task<bool> ConfirmIdentityPetitionAsync(string? Owner, int Count)
+		private Task<bool> ConfirmIdentityPetitionAsync(string? Owner, int Count, string? LegalId)
 		{
-			return OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, Owner, Count);
+			return OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, Owner, Count, LegalId);
 		}
 
 		/// <summary>
@@ -2051,7 +2052,7 @@ namespace NeuroAccessMaui.Services.Contracts
 		{
 			string? Owner = await GetKnownPersonNameAsync(null, null, LegalId.Value);
 
-			if (!await this.ConfirmIdentityPetitionAsync(Owner, 1))
+			if (!await this.ConfirmIdentityPetitionAsync(Owner, 1, LegalId.Value))
 				return null;
 
 			try
@@ -2082,7 +2083,7 @@ namespace NeuroAccessMaui.Services.Contracts
 
 			string? Owner = ToRequest.Count == 1 ? await GetKnownPersonNameAsync(null, null, ToRequest[0].Value) : null;
 
-			if (!await this.ConfirmIdentityPetitionAsync(Owner, ToRequest.Count))
+			if (!await this.ConfirmIdentityPetitionAsync(Owner, ToRequest.Count, ToRequest[0].Value))
 				return [];
 
 			List<string> Sent = [];

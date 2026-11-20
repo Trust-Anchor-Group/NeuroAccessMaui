@@ -1,10 +1,13 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
+using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Onboarding;
@@ -193,16 +196,24 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <param name="Send">Shows or sends the ID, once the user has agreed. Returns if it did.</param>
 		/// <param name="RecipientAddress">The chat address of the one who gets the ID, if known. Without a name, it is shown in
 		/// full, so a name someone chose for themselves never stands in for who they are.</param>
-		/// <returns>If the ID was shown or sent. False when the user stopped, when another share was already open, and when
-		/// nothing was shown or sent.</returns>
+		/// <param name="WaitsForTurn">If the share waits while another one is open, as one that runs in the background does,
+		/// such as asking back after a request. A share the user just tapped is refused instead, and the user is told to
+		/// finish the one that is open.</param>
+		/// <returns>If the ID was shown or sent. False when the user stopped, when another share was open, and when nothing was
+		/// shown or sent.</returns>
 		public static async Task<bool> ShareAsync(OwnIdShareAct Act, string? RecipientName, Func<Task<bool>> Send,
-			string? RecipientAddress = null)
+			string? RecipientAddress = null, bool WaitsForTurn = false)
 		{
 			ArgumentNullException.ThrowIfNull(Send);
 
-			// Only one share at a time: a second one, while the first one's sheet or prompt is open, is refused.
-			if (!await shareLock.WaitAsync(0))
+			// Only one share at a time, so only one sheet or prompt about the user's ID is ever open.
+			if (WaitsForTurn)
+				await shareLock.WaitAsync();
+			else if (!await shareLock.WaitAsync(0))
+			{
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.IdShareBusy)]);
 				return false;
+			}
 
 			try
 			{
@@ -247,8 +258,11 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// any. Without one, the sheet and the PIN sheet show the whole address.</param>
 		/// <param name="Prepare">Runs once the user has agreed, before the request is sent, such as saving the contact. Not
 		/// run when the user stops.</param>
+		/// <param name="WaitsForTurn">If the request waits while another share is open, as a request sent back in the
+		/// background does, instead of being refused.</param>
 		/// <returns>If the request was sent.</returns>
-		public static async Task<bool> SendContactRequestAsync(string Address, string? VerifiedName, Func<Task>? Prepare = null)
+		public static async Task<bool> SendContactRequestAsync(string Address, string? VerifiedName, Func<Task>? Prepare = null,
+			bool WaitsForTurn = false)
 		{
 			ArgumentException.ThrowIfNullOrEmpty(Address);
 
@@ -277,11 +291,13 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 					await Prepare();
 
 				return await SendRequestAsync(Address, IdentityXml(Identity));
-			}, Address);
+			}, Address, WaitsForTurn);
 		}
 
 		/// <summary>
-		/// Sends a contact request, and tells the user if it could not be sent.
+		/// Sends a contact request, and tells the user if it could not be sent: when writing it fails, or when the connection
+		/// was lost meanwhile, so it may never have left the phone. Only a request that was written while connected counts as
+		/// sent.
 		/// </summary>
 		/// <param name="Address">The chat address the request goes to.</param>
 		/// <param name="IdXml">The user's ID as XML, or an empty text for none.</param>
@@ -290,8 +306,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		{
 			try
 			{
-				ServiceRef.XmppService.RequestPresenceSubscription(Address, IdXml);
-				return true;
+				await ServiceRef.XmppService.RequestPresenceSubscription(Address, IdXml);
 			}
 			catch (Exception Ex)
 			{
@@ -299,18 +314,27 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				await ServiceRef.UiService.DisplayException(Ex);
 				return false;
 			}
+
+			if (ServiceRef.XmppService.IsOnline)
+				return true;
+
+			await ServiceRef.UiService.DisplayAlert(
+				ServiceRef.Localizer[nameof(AppResources.AppNotConnected)],
+				ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)]);
+			return false;
 		}
 
 		/// <summary>
 		/// Sends the user's whole ID in a chat message, once the user has seen what the other person gets and confirmed who
 		/// they are.
 		/// </summary>
-		/// <param name="VerifiedName">The name in the checked ID of the one the chat is with, if any. Without one, the sheet and
-		/// the PIN sheet show the whole chat address.</param>
-		/// <param name="Address">The chat address of the one the chat is with.</param>
+		/// <param name="VerifiedName">The name in the checked ID of the one the chat is with, or the group's name, if any.
+		/// Without one, the sheet and the PIN sheet show the whole chat address.</param>
+		/// <param name="Address">The chat address of the one the chat is with, or of the group.</param>
 		/// <param name="Send">Sends the message, given the user's ID as XML.</param>
+		/// <param name="ToGroup">If the chat is a group, so the sheet says that every member gets the ID.</param>
 		/// <returns>If the ID was sent.</returns>
-		public static Task<bool> SendInChatAsync(string? VerifiedName, string? Address, Func<string, Task> Send)
+		public static Task<bool> SendInChatAsync(string? VerifiedName, string? Address, Func<string, Task> Send, bool ToGroup = false)
 		{
 			ArgumentNullException.ThrowIfNull(Send);
 
@@ -318,11 +342,26 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			if (Identity is null)
 				return Task.FromResult(false);
 
-			return ShareAsync(OwnIdShareAct.ChatMessage, VerifiedName, async () =>
+			return ShareAsync(ToGroup ? OwnIdShareAct.GroupMessage : OwnIdShareAct.ChatMessage, VerifiedName, async () =>
 			{
 				await Send(IdentityXml(Identity));
 				return true;
 			}, Address);
+		}
+
+		/// <summary>
+		/// Gets the name the sheets may use for someone, from an ID the app has stored for them: only when the ID's own chat
+		/// address is theirs. Otherwise, or without an ID, the sheets show their whole address.
+		/// </summary>
+		/// <param name="Identity">The ID stored for them, if any.</param>
+		/// <param name="ChatAddress">Their chat address.</param>
+		/// <returns>The name in the ID, or null.</returns>
+		public static string? CheckedNameOf(LegalIdentity? Identity, string? ChatAddress)
+		{
+			if (Identity is null || !AttachedIdRules.IsOwnedBy(Identity.GetJid(), ChatAddress))
+				return null;
+
+			return ContactInfo.GetFriendlyName(Identity);
 		}
 
 		/// <summary>
@@ -335,13 +374,15 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <param name="ForPayment">If the ID is needed to encrypt a payment's message, which the sheet then says.</param>
 		/// <param name="Name">The name of the one asked, if the app has one. It is cleaned and shortened before it is shown.</param>
 		/// <param name="Count">How many people are asked at once.</param>
+		/// <param name="Address">What the app has instead of a name, such as the ID's number, shown in full when there is no
+		/// name.</param>
 		/// <returns>If the user went on and confirmed who they are. Nothing is asked of anyone otherwise.</returns>
 		public static async Task<bool> ConfirmIdRequestAsync(IAuthenticationService Authentication, bool ForPayment, string? Name,
-			int Count = 1)
+			int Count = 1, string? Address = null)
 		{
 			ArgumentNullException.ThrowIfNull(Authentication);
 
-			string? Cleaned = IdShareRules.CleanName(Name);
+			string? Cleaned = Count > 1 ? null : IdShareRules.RecipientLabel(Name, Address);
 			IdRequestWording Wording = IdRequestRules.WordingFor(ForPayment, Count, Cleaned is not null);
 
 			if (!await IdRequestSheet.AskAsync(ForPayment, Wording, Cleaned, Count, ServiceRef.TagProfile.LegalIdentity))
@@ -350,7 +391,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			string Details = Wording switch
 			{
 				IdRequestWording.Named => ServiceRef.Localizer[nameof(AppResources.IdRequestDetails), Cleaned ?? string.Empty].Value,
-				IdRequestWording.Payment => ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentDetails), Cleaned ?? string.Empty].Value,
+				IdRequestWording.Payment => Cleaned is null
+					? ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentDetailsUnnamed)].Value
+					: ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentDetails), Cleaned].Value,
 				IdRequestWording.Many => ServiceRef.Localizer[nameof(AppResources.IdRequestDetailsMany), Count].Value,
 				_ => ServiceRef.Localizer[nameof(AppResources.IdRequestDetailsUnnamed)].Value
 			};
@@ -390,6 +433,13 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			// The code and the link give nothing without the user's later yes, so they keep the plain check with no line.
 			if (Act is OwnIdShareAct.ShowCode or OwnIdShareAct.ShareCode or OwnIdShareAct.CopyLink)
 				return null;
+
+			if (Act == OwnIdShareAct.GroupMessage)
+			{
+				return Name is null
+					? ServiceRef.Localizer[nameof(AppResources.IdSendGroupDetailsUnnamed)].Value
+					: ServiceRef.Localizer[nameof(AppResources.IdSendGroupDetails), Name].Value;
+			}
 
 			if (Name is null)
 				return ServiceRef.Localizer[nameof(AppResources.IdShareDetails)].Value;

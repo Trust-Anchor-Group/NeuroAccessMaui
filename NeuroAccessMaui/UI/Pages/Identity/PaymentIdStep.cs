@@ -17,6 +17,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <summary>
 		/// Stop, and offer to ask the recipient for their ID. Nothing is paid.
 		/// </summary>
-		AskForRecipientId
+		AskForRecipientId,
+
+		/// <summary>
+		/// Stop, and say that the message can't be encrypted: it is to be encrypted, but the payment doesn't go to an ID, so
+		/// the app has no key to encrypt it with. Nothing is paid, and the message is never sent in clear.
+		/// </summary>
+		CantEncrypt
 	}
 }

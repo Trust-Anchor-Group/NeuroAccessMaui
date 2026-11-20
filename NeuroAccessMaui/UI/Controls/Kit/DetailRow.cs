@@ -222,13 +222,21 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		private void PlaceValue(double RowWidth)
 		{
 			string? Text = this.valueLabel.Text;
-			if (double.IsInfinity(RowWidth) || RowWidth <= 0 || string.IsNullOrWhiteSpace(Text) || this.valueLabel.Handler is null)
+			if (double.IsInfinity(RowWidth) || RowWidth <= 0 || this.valueLabel.Handler is null)
 				return;
 
-			// The width of the value on one line. The row measures the label again, at the width it gets, right after this.
-			double OneLine = this.valueLabel.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
-			double LongestWord = OneLine * LongestWordLength(Text) / Text.Length;
-			bool Below = LongestWord > this.HalfWidth(RowWidth);
+			// An emptied value goes back beside the name, so it leaves no empty line under it.
+			bool Below;
+			if (string.IsNullOrWhiteSpace(Text))
+				Below = false;
+			else
+			{
+				// The width of the value on one line. The row measures the label again, at the width it gets, right after this.
+				double OneLine = this.valueLabel.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
+				double LongestWord = OneLine * LongestWordLength(Text) / Text.Length;
+				Below = LongestWord > this.HalfWidth(RowWidth - this.Padding.HorizontalThickness);
+			}
+
 			if (Below == this.valueBelow)
 				return;
 

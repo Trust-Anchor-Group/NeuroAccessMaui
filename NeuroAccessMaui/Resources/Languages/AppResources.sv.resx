@@ -5507,12 +5507,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdentityDeclined" xml:space="preserve">
     <value>Förfrågan avböjd</value>
   </data>
-  <data name="IdentityNotVisible" xml:space="preserve">
-    <value>Identiteten syns inte</value>
-  </data>
-  <data name="IdentityNotVisibleAskRequest" xml:space="preserve">
-    <value>Du kan inte se identiteten för {0}. Vill du be om att få se den?</value>
-  </data>
   <data name="IdentityRequestDeclined" xml:space="preserve">
     <value>Identitetsförfrågan avböjd</value>
   </data>
@@ -6388,9 +6382,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="InviteNotSentTitle" xml:space="preserve">
     <value>Inte inbjudna än</value>
-  </data>
-  <data name="InviteNeedsIdentity" xml:space="preserve">
-    <value>Du kan inte se identiteten för {0}, så appen har ingen adress att skicka inbjudan till. Vill du be dem visa den? När de har gjort det kan du bjuda in dem från kontraktet.</value>
   </data>
   <data name="InviteWaitingForIdentity" xml:space="preserve">
     <value>Du kan inte se identiteten för {0} än, så de bjöds inte in. När de godkänner din förfrågan kan du bjuda in dem från kontraktet.</value>
@@ -7568,9 +7559,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractCountOne" xml:space="preserve">
     <value>1 kontrakt</value>
   </data>
-  <data name="IdentityNotVisibleAskRequestUnnamed" xml:space="preserve">
-    <value>Du kan inte se den här identiteten. Vill du be ägaren om att få se den?</value>
-  </data>
   <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
     <value>Någon har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
   </data>
@@ -7732,9 +7720,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="SettingsReportMisused" xml:space="preserve">
     <value>Anmäl ID som missbrukat</value>
-  </data>
-  <data name="SettingsReportMisusedHint" xml:space="preserve">
-    <value>Om telefonen har kommit bort, eller någon annan kan ha använt ditt ID</value>
   </data>
   <data name="SettingsReportMisusedConfirm" xml:space="preserve">
     <value>Anmäla ditt ID som missbrukat? Det spärras för gott, så ingen kan använda det, inte heller du. Sedan ansöker du om ett nytt ID.</value>
@@ -9067,5 +9052,44 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="SignUpInviteNotNow" xml:space="preserve">
     <value>Den här telefonen har redan ett konto, så en inbjudningskod kan inte användas nu.</value>
+  </data>
+  <data name="IdShareBusy" xml:space="preserve">
+    <value>Avsluta delningen av ditt ID först och försök sedan igen.</value>
+  </data>
+  <data name="IdSendGroupBody" xml:space="preserve">
+    <value>Alla i {0} får hela ditt ID i chatten, med allt som står nedan, även de som går med senare, och kan spara en kopia.</value>
+  </data>
+  <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
+    <value>Alla i gruppen får hela ditt ID i chatten, med allt som står nedan, även de som går med senare, och kan spara en kopia.</value>
+  </data>
+  <data name="IdSendGroupDetails" xml:space="preserve">
+    <value>Skicka hela ditt ID till alla i {0}</value>
+  </data>
+  <data name="IdSendGroupDetailsUnnamed" xml:space="preserve">
+    <value>Skicka hela ditt ID till alla i gruppen</value>
+  </data>
+  <data name="IdRequestPaymentDetailsUnnamed" xml:space="preserve">
+    <value>Be mottagaren om sitt ID för att kryptera betalningens meddelande</value>
+  </data>
+  <data name="WalletCantEncrypt" xml:space="preserve">
+    <value>Meddelandet kan inte krypteras, eftersom appen saknar mottagarens ID att kryptera det med. Inget har betalats. Stäng av krypteringen för att skicka meddelandet som det är.</value>
+  </data>
+  <data name="InviteNotSentNotice" xml:space="preserve">
+    <value>Inte inbjudna än: appen har ingen adress till {0} förrän de visar sitt ID.</value>
+  </data>
+  <data name="IdShowTheirCode" xml:space="preserve">
+    <value>Visa deras kod</value>
+  </data>
+  <data name="IdSharedPhotoForAnHour" xml:space="preserve">
+    <value>De kan öppna fotot i en timme</value>
+  </data>
+  <data name="IdSharedFilesOnlyForAnHour" xml:space="preserve">
+    <value>De kan öppna bifogade filer i en timme</value>
+  </data>
+  <data name="IdSharedOtherDetails" xml:space="preserve">
+    <value>Andra uppgifter</value>
+  </data>
+  <data name="IdSharedAttachedFiles" xml:space="preserve">
+    <value>Bifogade filer</value>
   </data>
 </root>

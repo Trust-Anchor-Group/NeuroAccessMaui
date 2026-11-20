@@ -705,9 +705,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 		{
 			string Address = this.ChatAddressText;
 
-			// The sheet names the contact by their checked ID; without one, by their whole chat address.
-			LegalIdentity? Checked = this.contact?.LegalIdentity;
-			string? VerifiedName = Checked is null ? null : ContactInfo.GetFriendlyName(Checked);
+			// The sheet names the contact by their stored ID, only if its own chat address is theirs; else by their whole address.
+			string? VerifiedName = OwnIdActions.CheckedNameOf(this.contact?.LegalIdentity, Address);
 
 			try
 			{

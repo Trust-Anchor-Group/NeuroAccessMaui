@@ -38,6 +38,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		ChatMessage,
 
 		/// <summary>
+		/// The user's whole ID, sent in a group chat, where every member gets it, also those who join later and read the
+		/// history.
+		/// </summary>
+		GroupMessage,
+
+		/// <summary>
 		/// Saying yes to someone's request to see the user's ID.
 		/// </summary>
 		AnswerRequest

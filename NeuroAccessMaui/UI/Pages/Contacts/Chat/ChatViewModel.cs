@@ -332,7 +332,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// <summary>
 		/// If the user's ID can be shared.
 		/// </summary>
-		public bool CanShareMyId => ServiceRef.TagProfile.LegalIdentity is not null && !this.isGroup;
+		public bool CanShareMyId => ServiceRef.TagProfile.LegalIdentity is not null;
 
 		/// <summary>
 		/// If a payment can be shared. Notes to yourself have no one to pay.
@@ -1617,22 +1617,21 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		}
 
 		/// <summary>
-		/// Sends the user's whole ID in the chat, once the user has seen what the other person gets and confirmed who they are.
-		/// Never in a group, where every member, and everyone who joins later, would get it.
+		/// Sends the user's whole ID in the chat, the ID's content and not only a link to it, once the user has seen what the
+		/// other person gets and confirmed who they are. In a group, the sheet names the group and says that every member gets
+		/// it, also those who join later.
 		/// </summary>
 		/// <returns>A task that completes when the ID is sent, or the user stopped.</returns>
 		private async Task ShareMyIdAsync()
 		{
-			if (this.isGroup)
-				return;
-
-			string? VerifiedName = await this.VerifiedNameAsync();
-			await OwnIdActions.SendInChatAsync(VerifiedName, this.bareJid, IdentityXml => this.SendMarkdownAsync(IdentityMarkdown(IdentityXml)));
+			string? VerifiedName = this.isGroup ? this.FriendlyName : await this.VerifiedNameAsync();
+			await OwnIdActions.SendInChatAsync(VerifiedName, this.bareJid, IdentityXml => this.SendMarkdownAsync(IdentityMarkdown(IdentityXml)),
+				this.isGroup);
 		}
 
 		/// <summary>
-		/// Gets the name the sheets use for the one the chat is with: the name in their checked ID, if the user has it. A name
-		/// they chose for themselves isn't used, so the sheet then shows their whole chat address.
+		/// Gets the name the sheets use for the one the chat is with: the name in their stored ID, if that ID's own chat address
+		/// is theirs. A name they chose for themselves isn't used, so the sheet then shows their whole chat address.
 		/// </summary>
 		/// <returns>The name, or null.</returns>
 		private async Task<string?> VerifiedNameAsync()
@@ -1643,7 +1642,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			try
 			{
 				Contact? Card = await ContactStore.FindByChatAddressAsync(this.bareJid);
-				return Card?.LegalIdentity is null ? null : ContactInfo.GetFriendlyName(Card.LegalIdentity);
+				return OwnIdActions.CheckedNameOf(Card?.LegalIdentity, this.bareJid);
 			}
 			catch (Exception Ex)
 			{

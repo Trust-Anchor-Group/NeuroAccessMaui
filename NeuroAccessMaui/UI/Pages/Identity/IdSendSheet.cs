@@ -9,8 +9,9 @@ using Waher.Networking.XMPP.Contracts;
 namespace NeuroAccessMaui.UI.Pages.Identity
 {
 	/// <summary>
-	/// A sheet that asks before the user's ID is sent to someone with a contact request or in a chat: it says plainly that
-	/// they get the whole ID and can keep a copy, and lists everything the ID holds. Continue is the one main action, and the
+	/// A sheet that asks before the user's ID is sent to someone with a contact request or in a chat, or to a group: it says
+	/// plainly that they get the whole ID and can keep a copy, and in a group that every member gets it, and lists everything
+	/// the ID holds. Continue is the one main action, and the
 	/// caller then asks the user to confirm who they are. Nothing is sent from here.
 	/// </summary>
 	public sealed class IdSendSheet : OwnIdSheet
@@ -83,13 +84,22 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
-		/// Gets what the sheet says happens: the whole ID goes with the contact request, or into the chat.
+		/// Gets what the sheet says happens: the whole ID goes with the contact request, into the chat, or to every member of
+		/// the group.
 		/// </summary>
 		/// <param name="Act">How the ID is sent.</param>
 		/// <param name="Name">The cleaned name or address, or null.</param>
 		/// <returns>The text.</returns>
 		private static string BodyOf(OwnIdShareAct Act, string? Name)
 		{
+			// In a group, every member gets the ID, also those who join later and read the history.
+			if (Act == OwnIdShareAct.GroupMessage)
+			{
+				return Name is null
+					? ServiceRef.Localizer[nameof(AppResources.IdSendGroupBodyUnnamed)].Value
+					: ServiceRef.Localizer[nameof(AppResources.IdSendGroupBody), Name].Value;
+			}
+
 			bool InChat = Act == OwnIdShareAct.ChatMessage;
 
 			if (Name is null)
