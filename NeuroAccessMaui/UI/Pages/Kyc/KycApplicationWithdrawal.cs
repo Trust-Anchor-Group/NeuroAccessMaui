@@ -107,7 +107,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return KycWithdrawOutcome.Cancelled;
 			}
 
-			return await WithdrawConfirmedAsync(Reference, ConfirmedApplicationId, false);
+			return await WithdrawConfirmedAsync(Reference, ConfirmedApplicationId);
 		}
 
 		/// <summary>
@@ -115,12 +115,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// it. The application is read again first, from the phone and from the server, and nothing is done when it changed
 		/// while the user confirmed.
 		/// </summary>
+		/// <remarks>
+		/// The scanned document stays with the application on the phone, so the next application sends the user to read the
+		/// chip again before it is sent, and a replacement carries the same document. The chip check never stays: it is tied
+		/// to the application it was made for. Once the server has withdrawn the application, the outcome is
+		/// <see cref="KycWithdrawOutcome.Withdrawn"/> even when tidying up on the phone fails, so the caller always tells the
+		/// user what happened.
+		/// </remarks>
 		/// <param name="Reference">The application on the phone. Its copy follows the cleared submission.</param>
 		/// <param name="ConfirmedApplicationId">The identifier of the sent application the user confirmed withdrawing.</param>
-		/// <param name="KeepEvidence">If the scanned document and its chip check stay with the application on the phone, so
-		/// an application that replaces the withdrawn one carries them too.</param>
 		/// <returns>How it ended.</returns>
-		public static async Task<KycWithdrawOutcome> WithdrawConfirmedAsync(KycReference Reference, string ConfirmedApplicationId, bool KeepEvidence)
+		public static async Task<KycWithdrawOutcome> WithdrawConfirmedAsync(KycReference Reference, string ConfirmedApplicationId)
 		{
 			KycReference Current = await ReloadAsync(Reference);
 			LegalIdentity? Sent = SentApplicationOf(Current);
@@ -143,40 +148,52 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return KycWithdrawOutcome.Changed;
 			}
 
+			string WithdrawnId = Sent.Id;
+			try
+			{
+				await ObsoleteOrAbandonAsync(WithdrawnId);
+			}
+			catch (Exception Ex)
+			{
+				// Neither withdrawn nor remembered for later, so the application may still wait for review.
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+				return KycWithdrawOutcome.Failed;
+			}
+
 			try
 			{
 				// The profile held the application when the withdrawal started. The server's own update of the withdrawn
-				// application can empty the profile before the call below returns, so only another application in the profile
+				// application can empty the profile before the call above returns, so only another application in the profile
 				// keeps the submission.
-				string WithdrawnId = Sent.Id;
-				await ObsoleteOrAbandonAsync(WithdrawnId);
-
 				string? ProfileApplicationIdNow = ServiceRef.TagProfile.IdentityApplication?.Id;
 				if (KycWithdrawRules.ClearsSubmissionAfterWithdraw(WithdrawnId, ProfileApplicationIdNow))
 				{
 					if (KycWithdrawRules.SameApplication(ProfileApplicationIdNow, WithdrawnId))
 						await ServiceRef.TagProfile.SetIdentityApplication(null, true);
 
-					await ServiceRef.KycService.ClearSubmissionAsync(Reference, KeepEvidence);
+					await ServiceRef.KycService.ClearSubmissionAsync(Reference, true);
 				}
-
-				return KycWithdrawOutcome.Withdrawn;
 			}
 			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-				return KycWithdrawOutcome.Failed;
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ClearWithdrawnApplication"));
 			}
+
+			return KycWithdrawOutcome.Withdrawn;
 		}
 
 		/// <summary>
-		/// Obsoletes an application on the server, or remembers it as abandoned when the server can't do it now.
+		/// Obsoletes an application on the server, or remembers it as abandoned when the server can't do it now. The
+		/// withdrawal is recorded first (<see cref="KycUserWithdrawals"/>), since the server's update that ends the
+		/// application can arrive before its answer, and must not be taken for a rejection by the provider.
 		/// </summary>
 		/// <param name="IdentityId">The identity identifier of the application.</param>
 		/// <returns>A task representing the asynchronous operation.</returns>
 		public static async Task ObsoleteOrAbandonAsync(string IdentityId)
 		{
+			ServiceRef.KycService.UserWithdrawals.Record(IdentityId, DateTime.UtcNow);
+
 			try
 			{
 				await ServiceRef.XmppService.ObsoleteLegalIdentity(IdentityId);

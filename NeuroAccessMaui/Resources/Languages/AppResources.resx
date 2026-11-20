@@ -8457,7 +8457,7 @@ Document read. You can move your iPhone.</value>
     <value>Can't replace this application</value>
   </data>
   <data name="KycReplaceNeedsChipCheck" xml:space="preserve">
-    <value>This application carries a chip check made for it, and a new application needs one of its own. To send one without these details, withdraw this application on its status page and apply again. Nothing was changed.</value>
+    <value>This application carries a chip check made for it, and a new application needs one of its own. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed.</value>
   </data>
   <data name="KycReplaceNotSentTitle" xml:space="preserve">
     <value>Not sent yet</value>
@@ -8713,5 +8713,14 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ThingRequestsWaitingMany" xml:space="preserve">
     <value>{0} requests waiting</value>
+  </data>
+  <data name="KycReplaceChipRequired" xml:space="preserve">
+    <value>Your ID provider requires your document's chip to be read for each application, and that can't be done while this one waits for review. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed.</value>
+  </data>
+  <data name="KycReplaceChipReadFirst" xml:space="preserve">
+    <value>Your document was scanned, so a new application reads its chip first, and that can't be done while this one waits for review. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed.</value>
+  </data>
+  <data name="KycReplaceOtherApplicationWaiting" xml:space="preserve">
+    <value>Another application of yours is waiting for review, so this one can't be replaced now. Nothing was changed.</value>
   </data>
 </root>

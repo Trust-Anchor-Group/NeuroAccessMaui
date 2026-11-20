@@ -1077,7 +1077,10 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <inheritdoc/>
-		public async Task ClearSubmissionAsync(KycReference Reference, bool KeepEvidence)
+		public KycUserWithdrawals UserWithdrawals { get; } = new KycUserWithdrawals();
+
+		/// <inheritdoc/>
+		public async Task ClearSubmissionAsync(KycReference Reference, bool KeepScannedDocument)
 		{
 			if (Reference is null)
 				return;
@@ -1100,7 +1103,9 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.FinalIdentityState = null;
 				Reference.IdentityStage = KycIdentityApplicationStage.None;
 				Reference.AdoptedIdentityId = null;
-				if (!KeepEvidence)
+				if (KeepScannedDocument)
+					ClearChipCheck(Reference);
+				else
 					ClearEvidence(Reference);
 				Reference.SubmittedKycTemplateId = null;
 				Reference.SubmittedVerificationMethod = null;
@@ -1109,7 +1114,10 @@ namespace NeuroAccessMaui.Services.Kyc
 				await SaveReferenceAsync(Reference);
 
 				if (!ReferenceEquals(Reference, CallerReference))
+				{
 					CopySubmissionAndEvidence(Reference, CallerReference);
+					CallerReference.ReservedFieldIds = null;
+				}
 			}
 		}
 
@@ -1193,9 +1201,20 @@ namespace NeuroAccessMaui.Services.Kyc
 		{
 			Reference.TravelDocumentMrz = null;
 			Reference.TravelDocumentMrzUpdatedUtc = null;
+			ClearChipCheck(Reference);
+		}
+
+		/// <summary>
+		/// Clears the chip check from a reference. A chip check is read with a key made from the application it was made for,
+		/// so it can never go with another application.
+		/// </summary>
+		/// <param name="Reference">The reference.</param>
+		private static void ClearChipCheck(KycReference Reference)
+		{
 			Reference.NfcReadoutXml = null;
 			Reference.NfcReadoutUpdatedUtc = null;
 			Reference.NfcVerifiedFieldIds = null;
+			Reference.ReservedFieldIds = null;
 		}
 
 		/// <summary>

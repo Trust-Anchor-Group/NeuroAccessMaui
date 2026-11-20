@@ -67,7 +67,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private IKycPageAction? currentPageAction;
 		private int currentPageActionRefreshVersion;
 		private int? fixesLeft;
-		private string? withdrawnByUserId;
 		private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
 		private Tuple<string, ImageSource>? summaryPhotoCache;
 		private static readonly HashSet<string> manualDocumentAttachmentTags = new(StringComparer.OrdinalIgnoreCase)
@@ -1918,48 +1917,58 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return false;
 				}
 
-				await ServiceRef.TagProfile.SetIdentityApplication(Added, true);
-				this.applicationSent = true;
-				NotifyApplicationSubmitted();
-				if (this.kycReference is not null)
+				// The application is sent. A failure in what follows only affects how it is shown, so it is logged, and the
+				// caller still learns that the application was sent.
+				try
 				{
-					try
+					await ServiceRef.TagProfile.SetIdentityApplication(Added, true);
+					this.applicationSent = true;
+					NotifyApplicationSubmitted();
+					if (this.kycReference is not null)
 					{
-						if (this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview)
-							await this.kycService.ApplyPreviewSubmissionAsync(this.kycReference, Added, UsedNfc);
-						else
-							await this.kycService.ApplySubmissionAsync(this.kycReference, Added, UsedNfc);
+						try
+						{
+							if (this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview)
+								await this.kycService.ApplyPreviewSubmissionAsync(this.kycReference, Added, UsedNfc);
+							else
+								await this.kycService.ApplySubmissionAsync(this.kycReference, Added, UsedNfc);
+						}
+						catch (Exception Ex) { ServiceRef.LogService.LogException(Ex); }
 					}
-					catch (Exception Ex) { ServiceRef.LogService.LogException(Ex); }
+					this.ErrorDescription = null;
+					this.HasErrorDescription = false;
+					this.InvalidatedItems.Clear();
+					this.UnvalidatedItems.Clear();
+					this.ReviewIssues.Clear();
+					this.NeedsChangesMessage = null;
+					this.UnvalidatedSummaryText = string.Empty;
+					this.OnPropertyChanged(nameof(this.HasReviewIssues));
+					this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
+					this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
+					this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
+					this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
+					this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
+					this.RemovePendingAndResubmitCommand?.NotifyCanExecuteChanged();
+					foreach (LegalIdentityAttachment LocalAttachment in this.attachments)
+					{
+						Attachment? Match = Added.Attachments.FirstOrDefault(Candidate => string.Equals(Candidate.FileName, LocalAttachment.FileName, StringComparison.OrdinalIgnoreCase));
+						if (Match is not null && LocalAttachment.Data is not null && LocalAttachment.ContentType is not null)
+						{
+							await ServiceRef.AttachmentCacheService.Add(Match.Url, Added.Id, true, LocalAttachment.Data, LocalAttachment.ContentType);
+						}
+					}
+					this.applicationId = Added.Id;
+					this.ApplicationSentPublic = true;
+					int AnchorAfterApply = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
+					this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterApply, CurrentPageIndex = AnchorAfterApply >= 0 ? AnchorAfterApply : this.navigation.CurrentPageIndex };
+					this.NotifyNavigationChanged();
+					await this.OpenStatusAfterSendAsync();
 				}
-				this.ErrorDescription = null;
-				this.HasErrorDescription = false;
-				this.InvalidatedItems.Clear();
-				this.UnvalidatedItems.Clear();
-				this.ReviewIssues.Clear();
-				this.NeedsChangesMessage = null;
-				this.UnvalidatedSummaryText = string.Empty;
-				this.OnPropertyChanged(nameof(this.HasReviewIssues));
-				this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
-				this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
-				this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
-				this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
-				this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
-				this.RemovePendingAndResubmitCommand?.NotifyCanExecuteChanged();
-				foreach (LegalIdentityAttachment LocalAttachment in this.attachments)
+				catch (Exception Ex)
 				{
-					Attachment? Match = Added.Attachments.FirstOrDefault(Candidate => string.Equals(Candidate.FileName, LocalAttachment.FileName, StringComparison.OrdinalIgnoreCase));
-					if (Match is not null && LocalAttachment.Data is not null && LocalAttachment.ContentType is not null)
-					{
-						await ServiceRef.AttachmentCacheService.Add(Match.Url, Added.Id, true, LocalAttachment.Data, LocalAttachment.ContentType);
-					}
+					ServiceRef.LogService.LogException(Ex);
 				}
-				this.applicationId = Added.Id;
-				this.ApplicationSentPublic = true;
-				int AnchorAfterApply = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
-				this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterApply, CurrentPageIndex = AnchorAfterApply >= 0 ? AnchorAfterApply : this.navigation.CurrentPageIndex };
-				this.NotifyNavigationChanged();
-				await this.OpenStatusAfterSendAsync();
+
 				return true;
 			}
 
@@ -2063,6 +2072,21 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			KycSendCheck Check = KycPendingApplications.Check(Applications, Excluded, TrackedId);
 			if (Check.Kind == KycSendCheckKind.Send)
 				return true;
+
+			// Replace acts only on the application the page shows. Another one that waits is never taken over then: the user is
+			// told, and nothing is withdrawn.
+			if (KycReplaceRules.OtherApplicationStops(ReplacingId is not null, Check.Kind))
+			{
+				if (this.IsStillShown(Lifetime))
+				{
+					await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.KycReplaceNotPossibleTitle)],
+						ServiceRef.Localizer[nameof(AppResources.KycReplaceOtherApplicationWaiting)],
+						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				}
+
+				return false;
+			}
 
 			LegalIdentity? Waiting = OnServer.FirstOrDefault(Identity => KycPendingApplications.SameIdentity(Identity.Id, Check.ApplicationId));
 			if (Waiting is null)
@@ -2301,6 +2325,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		private async Task XmppService_IdentityApplicationChanged(object? sender, LegalIdentityEventArgs E)
 		{
+			// The server ends an application the user withdrew here as rejected or obsoleted. That is not a decision by the
+			// provider, and the act that withdrew it updates the page, so nothing here changes, the page's copy included.
+			if (ServiceRef.KycService.UserWithdrawals.IsUserWithdrawal(E.Identity.Id,
+				E.Identity.State is IdentityState.Rejected or IdentityState.Obsoleted, DateTime.UtcNow))
+			{
+				return;
+			}
+
 			await MainThread.InvokeOnMainThreadAsync(async () =>
 			{
 				this.ApplicationSentPublic = ServiceRef.TagProfile.IdentityApplication is not null;
@@ -2325,10 +2357,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					{
 						await this.ReturnToApplicationsAsync();
 						return;
-					}
-					else if (E.Identity.State == IdentityState.Obsoleted && KycWithdrawRules.SameApplication(E.Identity.Id, this.withdrawnByUserId))
-					{
-						// The user withdrew it here to replace it, and the replacement follows, so nothing went wrong.
 					}
 					else if (E.Identity.State == IdentityState.Rejected || E.Identity.State == IdentityState.Obsoleted || E.Identity.State == IdentityState.Compromised)
 					{
@@ -2731,11 +2759,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			KycReplaceCheck Check = KycReplaceRules.Check(this.ReplaceFactsOf(Reference));
 			if (Check != KycReplaceCheck.Replace)
 			{
-				if (Check == KycReplaceCheck.NeedsOwnChipCheck)
+				string? Refusal = RefusalOf(Check);
+				if (Refusal is not null)
 				{
 					await ServiceRef.UiService.DisplayAlert(
 						ServiceRef.Localizer[nameof(AppResources.KycReplaceNotPossibleTitle)],
-						ServiceRef.Localizer[nameof(AppResources.KycReplaceNeedsChipCheck)],
+						ServiceRef.Localizer[Refusal],
 						ServiceRef.Localizer[nameof(AppResources.Ok)]);
 				}
 
@@ -2747,6 +2776,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 
 			// Nothing is withdrawn unless the server can be reached and holds no other application that waits for review.
+			// Replace acts only on the application the page shows, so another one that waits stops it.
 			if (!await this.MaySendNewApplicationAsync(PendingId))
 				return;
 
@@ -2759,10 +2789,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 			}
 
-			// The server tells the phone the application was obsoleted, which is not news when the user withdrew it here.
-			this.withdrawnByUserId = PendingId;
-			KycWithdrawOutcome Outcome = await KycApplicationWithdrawal.WithdrawConfirmedAsync(Reference, PendingId, true);
-
+			KycWithdrawOutcome Outcome = await KycApplicationWithdrawal.WithdrawConfirmedAsync(Reference, PendingId);
 			if (Outcome == KycWithdrawOutcome.Changed)
 			{
 				await this.ReloadReferenceAsync();
@@ -2772,30 +2799,66 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (Outcome != KycWithdrawOutcome.Withdrawn)
 				return;
 
-			// The server's update of the withdrawn application can swap the page's copy meanwhile, so the saved copy is read.
-			await this.ReloadReferenceAsync();
-			await this.ShowWithdrawnAsync();
-			await this.ClearUnvalidatedFieldsAsync();
-
-			if (this.process is not null && this.kycReference is not null)
+			// From here the waiting application is withdrawn, so any failure is told plainly, and the form is left ready to
+			// send the new application with one PIN.
+			bool Sent = false;
+			try
 			{
+				// The server's update of the withdrawn application can swap the page's copy meanwhile, so the saved copy is read.
+				await this.ReloadReferenceAsync();
+				await this.ShowWithdrawnAsync();
+				await this.ClearUnvalidatedFieldsAsync();
+
 				try
 				{
-					await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
+					if (this.process is not null && this.kycReference is not null)
+						await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
 				}
 				catch (Exception Ex)
 				{
+					// Saving the form is not needed to send it.
 					ServiceRef.LogService.LogException(Ex);
 				}
+
+				Sent = await this.SendCoreAsync(true, false);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ReplaceApplication"));
 			}
 
-			if (!await this.SendCoreAsync(true, false))
+			if (!KycReplaceRules.ReportsNotSent(Outcome, Sent))
+				return;
+
+			try
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSentTitle)],
-					ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSent)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				this.ShowReadyToSend();
 			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			await ServiceRef.UiService.DisplayAlert(
+				ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSentTitle)],
+				ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSent)],
+				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+		}
+
+		/// <summary>
+		/// Gets the message that says why the application that waits for review can't be replaced, and what to do instead.
+		/// </summary>
+		/// <param name="Check">Why it can't be replaced.</param>
+		/// <returns>The message's resource key, or null when nothing is said, because nothing was offered.</returns>
+		private static string? RefusalOf(KycReplaceCheck Check)
+		{
+			return Check switch
+			{
+				KycReplaceCheck.CarriesChipCheck => nameof(AppResources.KycReplaceNeedsChipCheck),
+				KycReplaceCheck.ChipRequired => nameof(AppResources.KycReplaceChipRequired),
+				KycReplaceCheck.ChipReadFirst => nameof(AppResources.KycReplaceChipReadFirst),
+				_ => null
+			};
 		}
 
 		/// <summary>
@@ -2876,15 +2939,25 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task ShowWithdrawnAsync()
 		{
-			this.ApplicationSentPublic = false;
-			this.applicationSent = false;
+			this.ShowReadyToSend();
 			this.RefreshDerivedEvidenceState();
-
 			await this.BuildMappedValuesAsync();
+		}
+
+		/// <summary>
+		/// Shows the summary with Send, once the application that waited for review is withdrawn, so the new application is
+		/// sent with one PIN. It only changes what the page shows.
+		/// </summary>
+		private void ShowReadyToSend()
+		{
+			this.applicationSent = false;
+			this.ApplicationSentPublic = false;
+
 			int AnchorAfterRevoke = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
 			this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorAfterRevoke, CurrentPageIndex = AnchorAfterRevoke >= 0 ? AnchorAfterRevoke : this.navigation.CurrentPageIndex };
 			this.SetEditingFromSummary(false);
 			this.NotifyNavigationChanged();
+			this.NextCommand.NotifyCanExecuteChanged();
 		}
 
 		/// <summary>

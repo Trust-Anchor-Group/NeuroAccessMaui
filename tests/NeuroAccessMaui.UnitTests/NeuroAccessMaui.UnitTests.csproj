@@ -124,5 +124,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/PaymentIdOutcome.cs" Link="Identity/Sources/PaymentIdOutcome.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/SharedDetailRules.cs" Link="Identity/Sources/SharedDetailRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingRowRules.cs" Link="Things/Sources/ThingRowRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycWithdrawOutcome.cs" Link="Kyc/Sources/KycWithdrawOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycUserWithdrawals.cs" Link="Kyc/Sources/KycUserWithdrawals.cs" />
   </ItemGroup>
 </Project>

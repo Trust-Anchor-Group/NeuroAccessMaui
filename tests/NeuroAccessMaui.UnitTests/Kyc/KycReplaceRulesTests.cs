@@ -3,11 +3,11 @@ using NeuroAccessMaui.UI.Pages.Kyc;
 namespace NeuroAccessMaui.UnitTests.Kyc;
 
 /// <summary>Checks that the application waiting for review is only replaced when the replacement carries what was sent, minus
-/// only the details left out, so nothing is withdrawn for a weaker application or for none.</summary>
+/// only the details left out, that each refusal has its own cause, and that a failure after the withdrawal is always told.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class KycReplaceRulesTests
 {
-	/// <summary>Replaces a direct application, which carries no chip check.</summary>
+	/// <summary>Replaces a direct application without a chip check.</summary>
 	[TestMethod]
 	public void Test_01_DirectApplication_Replaces()
 	{
@@ -16,41 +16,66 @@ public sealed class KycReplaceRulesTests
 
 	/// <summary>Replaces a preview without a chip check, on a phone that can't read chips, keeping the scanned document.</summary>
 	[TestMethod]
-	public void Test_02_PreviewWithoutChip_Replaces()
+	public void Test_02_PreviewWithoutChipCheck_Replaces()
 	{
 		Assert.AreEqual(KycReplaceCheck.Replace, KycReplaceRules.Check(Facts(HasScannedDocument: true, PhoneReadsChips: false)));
-		Assert.AreEqual(KycReplaceCheck.Replace, KycReplaceRules.Check(Facts(ChipEnabled: false, HasChipCheck: true)));
+		Assert.AreEqual(KycReplaceCheck.Replace, KycReplaceRules.Check(Facts(ChipEnabled: false, HasScannedDocument: true, PhoneReadsChips: true)));
 	}
 
-	/// <summary>Never replaces a preview that carries a chip check: the check belongs to that application, and the replacement
-	/// would go without it. This is the default form on a phone that reads chips.</summary>
+	/// <summary>Never carries a chip check into a replacement, whatever the mode or the form's chip setting: the check belongs
+	/// to the application it was made for.</summary>
 	[TestMethod]
-	public void Test_03_PreviewWithChipCheck_NeedsOwnChipCheck()
+	public void Test_03_AnyChipCheck_CarriesChipCheck()
 	{
-		Assert.AreEqual(KycReplaceCheck.NeedsOwnChipCheck, KycReplaceRules.Check(Facts(HasChipCheck: true, HasScannedDocument: true)));
+		Assert.AreEqual(KycReplaceCheck.CarriesChipCheck, KycReplaceRules.Check(Facts(HasChipCheck: true, HasScannedDocument: true)));
+		Assert.AreEqual(KycReplaceCheck.CarriesChipCheck, KycReplaceRules.Check(Facts(IsPreview: false, HasChipCheck: true)));
+		Assert.AreEqual(KycReplaceCheck.CarriesChipCheck, KycReplaceRules.Check(Facts(ChipEnabled: false, HasChipCheck: true)));
 	}
 
-	/// <summary>Never replaces when the provider requires the chip, since the replacement would need a chip check of its own and
-	/// would end up withdrawn with nothing sent.</summary>
+	/// <summary>Never replaces when the provider requires the chip, in either mode, since the replacement would be held back
+	/// without a chip check of its own and end up withdrawn with nothing sent.</summary>
 	[TestMethod]
-	public void Test_04_ChipRequired_NeedsOwnChipCheck()
+	public void Test_04_ChipRequired_HasItsOwnCause()
 	{
-		Assert.AreEqual(KycReplaceCheck.NeedsOwnChipCheck, KycReplaceRules.Check(Facts(ChipRequired: true)));
+		Assert.AreEqual(KycReplaceCheck.ChipRequired, KycReplaceRules.Check(Facts(ChipRequired: true)));
+		Assert.AreEqual(KycReplaceCheck.ChipRequired, KycReplaceRules.Check(Facts(IsPreview: false, ChipRequired: true)));
 	}
 
 	/// <summary>Never replaces when sending the replacement would first send the user to read the chip, after the withdrawal.</summary>
 	[TestMethod]
-	public void Test_05_ScannedDocumentOnChipPhone_NeedsOwnChipCheck()
+	public void Test_05_ScannedDocumentOnChipPhone_HasItsOwnCause()
 	{
-		Assert.AreEqual(KycReplaceCheck.NeedsOwnChipCheck, KycReplaceRules.Check(Facts(HasScannedDocument: true, PhoneReadsChips: true)));
+		Assert.AreEqual(KycReplaceCheck.ChipReadFirst, KycReplaceRules.Check(Facts(HasScannedDocument: true, PhoneReadsChips: true)));
 	}
 
 	/// <summary>Offers nothing while the application can't be withdrawn, or when no detail is left out.</summary>
 	[TestMethod]
 	public void Test_06_NotNowOrNothingToLeaveOut()
 	{
-		Assert.AreEqual(KycReplaceCheck.NotNow, KycReplaceRules.Check(Facts(MayWithdraw: false)));
-		Assert.AreEqual(KycReplaceCheck.NothingToLeaveOut, KycReplaceRules.Check(Facts(HasDetailsToLeaveOut: false)));
+		Assert.AreEqual(KycReplaceCheck.NotNow, KycReplaceRules.Check(Facts(MayWithdraw: false, HasChipCheck: true)));
+		Assert.AreEqual(KycReplaceCheck.NothingToLeaveOut, KycReplaceRules.Check(Facts(HasDetailsToLeaveOut: false, HasChipCheck: true)));
+	}
+
+	/// <summary>Stops Replace for any other application that waits for review, and never stops a plain send for it.</summary>
+	[TestMethod]
+	public void Test_07_OtherApplication_StopsOnlyReplace()
+	{
+		Assert.IsTrue(KycReplaceRules.OtherApplicationStops(true, KycSendCheckKind.Adopt));
+		Assert.IsTrue(KycReplaceRules.OtherApplicationStops(true, KycSendCheckKind.ShowTracked));
+		Assert.IsFalse(KycReplaceRules.OtherApplicationStops(true, KycSendCheckKind.Send));
+		Assert.IsFalse(KycReplaceRules.OtherApplicationStops(false, KycSendCheckKind.Adopt));
+	}
+
+	/// <summary>Tells the user the new application was not sent whenever the withdrawal happened and the send did not, and
+	/// says nothing more when nothing was withdrawn or the new application was sent.</summary>
+	[TestMethod]
+	public void Test_08_ReportsNotSent_AfterTheWithdrawal()
+	{
+		Assert.IsTrue(KycReplaceRules.ReportsNotSent(KycWithdrawOutcome.Withdrawn, false));
+		Assert.IsFalse(KycReplaceRules.ReportsNotSent(KycWithdrawOutcome.Withdrawn, true));
+		Assert.IsFalse(KycReplaceRules.ReportsNotSent(KycWithdrawOutcome.Changed, false));
+		Assert.IsFalse(KycReplaceRules.ReportsNotSent(KycWithdrawOutcome.Cancelled, false));
+		Assert.IsFalse(KycReplaceRules.ReportsNotSent(KycWithdrawOutcome.Failed, false));
 	}
 
 	private static KycReplaceFacts Facts(bool MayWithdraw = true, bool HasDetailsToLeaveOut = true, bool IsPreview = true,

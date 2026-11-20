@@ -646,6 +646,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		private async Task XmppService_IdentityApplicationChanged(object? Sender, LegalIdentityEventArgs E)
 		{
+			// The server ends an application the user withdrew here as rejected or obsoleted, before the withdrawal has
+			// finished. That is not a decision by the provider, and the withdrawal reads the status again when it is done.
+			if (ServiceRef.KycService.UserWithdrawals.IsUserWithdrawal(E.Identity.Id,
+				E.Identity.State is IdentityState.Rejected or IdentityState.Obsoleted, DateTime.UtcNow))
+			{
+				return;
+			}
+
 			await MainThread.InvokeOnMainThreadAsync(async () =>
 			{
 				KycReference? Shown = this.shownReference;

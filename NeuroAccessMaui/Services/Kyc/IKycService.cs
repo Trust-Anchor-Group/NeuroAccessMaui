@@ -153,12 +153,19 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task ClearSubmissionAsync(KycReference Reference);
 
 		/// <summary>
-		/// Clears stored submission details for a withdrawn application.
+		/// Clears stored submission details for a withdrawn application. The chip check is always cleared, since it is tied to
+		/// the application it was made for.
 		/// </summary>
 		/// <param name="Reference">Reference to update. Its copy follows the saved one.</param>
-		/// <param name="KeepEvidence">If the scanned document and its chip check stay, so an application that replaces the
-		/// withdrawn one carries them too.</param>
-		Task ClearSubmissionAsync(KycReference Reference, bool KeepEvidence);
+		/// <param name="KeepScannedDocument">If the scanned document stays, so the next application sends the user to read
+		/// the chip again before it is sent, and a replacement carries the same document.</param>
+		Task ClearSubmissionAsync(KycReference Reference, bool KeepScannedDocument);
+
+		/// <summary>
+		/// Gets the record of the applications the user withdrew on this phone, so the server's update that ends them is not
+		/// taken for news.
+		/// </summary>
+		KycUserWithdrawals UserWithdrawals { get; }
 
 		/// <summary>
 		/// Finds the stored application that follows an identity: by the identity's identifier, or, for a final application

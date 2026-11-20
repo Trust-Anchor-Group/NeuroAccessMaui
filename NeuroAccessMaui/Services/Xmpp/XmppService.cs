@@ -4114,6 +4114,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 			if (await this.TryHandleAbandonedApplicationIdentityUpdateAsync(e.Identity))
 				return;
 
+			// The server ends an application the user withdrew on this phone as rejected or obsoleted. That is the user's own act,
+			// not news from the provider, so no notification is stored for it.
+			bool WithdrawnByUser = ServiceRef.KycService.UserWithdrawals.IsUserWithdrawal(e.Identity.Id,
+				e.Identity.State is IdentityState.Rejected or IdentityState.Obsoleted, DateTime.UtcNow);
+
 			try
 			{
 				Ref = await ServiceRef.KycService.FindReferenceByIdentityIdAsync(e.Identity.Id);
@@ -4243,6 +4248,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			try
 			{
+				if (WithdrawnByUser)
+					return;
+
 				string Title;
 				string Body;
 

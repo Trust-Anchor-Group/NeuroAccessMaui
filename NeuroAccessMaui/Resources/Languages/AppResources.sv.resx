@@ -8553,7 +8553,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Ansökan kan inte ersättas</value>
   </data>
   <data name="KycReplaceNeedsChipCheck" xml:space="preserve">
-    <value>Ansökan har en chipkontroll som gjordes för just den, och en ny ansökan behöver en egen. Om du vill skicka en utan de här uppgifterna drar du tillbaka ansökan på dess statussida och ansöker igen. Inget har ändrats.</value>
+    <value>Ansökan har en chipkontroll som gjordes för just den, och en ny ansökan behöver en egen. Om du vill skicka en utan de här uppgifterna drar du tillbaka ansökan på dess statussida och ansöker igen; du läser då handlingens chip igen. Inget har ändrats.</value>
   </data>
   <data name="KycReplaceNotSentTitle" xml:space="preserve">
     <value>Inte skickad än</value>
@@ -8809,5 +8809,14 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ThingRequestsWaitingMany" xml:space="preserve">
     <value>{0} förfrågningar väntar</value>
+  </data>
+  <data name="KycReplaceChipRequired" xml:space="preserve">
+    <value>ID-utfärdaren kräver att handlingens chip läses för varje ansökan, och det går inte medan den här väntar på granskning. Om du vill skicka en utan de här uppgifterna drar du tillbaka ansökan på dess statussida och ansöker igen; du läser då handlingens chip igen. Inget har ändrats.</value>
+  </data>
+  <data name="KycReplaceChipReadFirst" xml:space="preserve">
+    <value>Din handling skannades, så en ny ansökan läser först dess chip, och det går inte medan den här väntar på granskning. Om du vill skicka en utan de här uppgifterna drar du tillbaka ansökan på dess statussida och ansöker igen; du läser då handlingens chip igen. Inget har ändrats.</value>
+  </data>
+  <data name="KycReplaceOtherApplicationWaiting" xml:space="preserve">
+    <value>En annan ansökan från dig väntar på granskning, så den här kan inte ersättas nu. Inget har ändrats.</value>
   </data>
 </root>

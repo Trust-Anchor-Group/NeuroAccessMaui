@@ -2,7 +2,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
 	/// Whether the application that waits for review can be replaced by one without the details that wait for a person to
-	/// check them, decided before anything is asked, withdrawn or sent.
+	/// check them, decided before anything is asked, withdrawn or sent. Each reason it can't has its own message, which says
+	/// what to do instead.
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI, so unit tests can link it.
@@ -25,9 +26,21 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		NothingToLeaveOut,
 
 		/// <summary>
-		/// The replacement needs a chip check of its own, since a chip check is tied to the application it was made for. It
-		/// can't be made while the application that waits for review is kept, so nothing is withdrawn.
+		/// The application carries a chip check, which is tied to it and can never go with another application. A new
+		/// application needs a chip check of its own, which can't be made while this one is kept.
 		/// </summary>
-		NeedsOwnChipCheck
+		CarriesChipCheck,
+
+		/// <summary>
+		/// The provider requires the document's chip to be read for each application, which can't be done while this one is
+		/// kept.
+		/// </summary>
+		ChipRequired,
+
+		/// <summary>
+		/// The document was scanned on a phone that reads chips, so sending the replacement would first send the user to read
+		/// the chip, which can't be done while this one is kept.
+		/// </summary>
+		ChipReadFirst
 	}
 }

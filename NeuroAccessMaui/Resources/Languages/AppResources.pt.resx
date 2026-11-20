@@ -8553,7 +8553,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Não é possível substituir esta solicitação</value>
   </data>
   <data name="KycReplaceNeedsChipCheck" xml:space="preserve">
-    <value>Esta solicitação traz uma verificação do chip feita para ela, e uma nova solicitação precisa da sua própria. Para enviar uma sem esses dados, retire esta solicitação na página de status e solicite novamente. Nada foi alterado.</value>
+    <value>Esta solicitação traz uma verificação do chip feita para ela, e uma nova solicitação precisa da sua própria. Para enviar uma sem esses dados, retire esta solicitação na página de status e solicite novamente; você lerá o chip do seu documento de novo. Nada foi alterado.</value>
   </data>
   <data name="KycReplaceNotSentTitle" xml:space="preserve">
     <value>Ainda não enviada</value>
@@ -8809,5 +8809,14 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="ThingRequestsWaitingMany" xml:space="preserve">
     <value>{0} pedidos aguardando</value>
+  </data>
+  <data name="KycReplaceChipRequired" xml:space="preserve">
+    <value>O emissor do ID exige que o chip do seu documento seja lido em cada solicitação, e isso não é possível enquanto esta aguarda análise. Para enviar uma sem esses dados, retire esta solicitação na página de status e solicite novamente; você lerá o chip do seu documento de novo. Nada foi alterado.</value>
+  </data>
+  <data name="KycReplaceChipReadFirst" xml:space="preserve">
+    <value>Seu documento foi digitalizado, então uma nova solicitação lê o chip primeiro, e isso não é possível enquanto esta aguarda análise. Para enviar uma sem esses dados, retire esta solicitação na página de status e solicite novamente; você lerá o chip do seu documento de novo. Nada foi alterado.</value>
+  </data>
+  <data name="KycReplaceOtherApplicationWaiting" xml:space="preserve">
+    <value>Outra solicitação sua aguarda análise, então esta não pode ser substituída agora. Nada foi alterado.</value>
   </data>
 </root>

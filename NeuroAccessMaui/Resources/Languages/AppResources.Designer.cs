@@ -25363,7 +25363,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This application carries a chip check made for it, and a new application needs one of its own. To send one without these details, withdraw this application on its status page and apply again. Nothing was changed..
+        ///   Looks up a localized string similar to This application carries a chip check made for it, and a new application needs one of its own. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed..
         /// </summary>
         public static string KycReplaceNeedsChipCheck {
             get {
@@ -26133,6 +26133,33 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ThingRequestsWaitingMany {
             get {
                 return ResourceManager.GetString("ThingRequestsWaitingMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider requires your document's chip to be read for each application, and that can't be done while this one waits for review. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceChipRequired {
+            get {
+                return ResourceManager.GetString("KycReplaceChipRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your document was scanned, so a new application reads its chip first, and that can't be done while this one waits for review. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceChipReadFirst {
+            get {
+                return ResourceManager.GetString("KycReplaceChipReadFirst", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another application of yours is waiting for review, so this one can't be replaced now. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceOtherApplicationWaiting {
+            get {
+                return ResourceManager.GetString("KycReplaceOtherApplicationWaiting", resourceCulture);
             }
         }
     }
