@@ -221,8 +221,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 
 		private void ViewModel_PropertyChanged(object? Sender, PropertyChangedEventArgs E)
 		{
-			if (E.PropertyName == nameof(CodeStepViewModel.NeedsNewCode))
+			if (E.PropertyName is nameof(CodeStepViewModel.NeedsNewCode) or nameof(CodeStepViewModel.CodeName) or nameof(CodeStepViewModel.CodeHint))
 			{
+				// Also after a language change, so the boxes' spoken name and hint follow it.
 				this.Refresh();
 			}
 			else if (E.PropertyName == nameof(CodeStepViewModel.IsCodeSent) && this.viewModel?.IsCodeSent == true)
@@ -253,7 +254,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 		/// <summary>
 		/// Draws the digits in their boxes. The box for the next digit is marked while the entry has the focus, and every box is
 		/// marked when the code is of no more use; the message under the boxes says why. The boxes' spoken name says what has
-		/// been typed, since they are the one stop screen readers get.
+		/// been typed, since they are the one stop screen readers get, and their hint says that activating them opens the
+		/// keyboard.
 		/// </summary>
 		private void Refresh()
 		{
@@ -271,8 +273,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 				this.cells[i].SetDynamicResource(Border.StrokeThicknessProperty, IsMarked ? "MediumStrokeThickness" : "ThinStrokeThickness");
 			}
 
-			string Name = ServiceRef.Localizer[nameof(AppResources.SignUpCodeLabel)];
+			string Name = this.viewModel?.CodeName ?? ServiceRef.Localizer[nameof(AppResources.SignUpCodeLabel)];
+			string Hint = this.viewModel?.CodeHint ?? ServiceRef.Localizer[nameof(AppResources.SignUpCodeHint)];
 			SemanticProperties.SetDescription(this.DigitsGrid, Code.Length == 0 ? Name : Name + ", " + string.Join(" ", Code.ToCharArray()));
+			SemanticProperties.SetHint(this.DigitsGrid, Hint);
 		}
 	}
 }

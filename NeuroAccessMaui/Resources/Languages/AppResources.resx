@@ -9008,4 +9008,13 @@ Document read. You can move your iPhone.</value>
   <data name="ThingAccessMoreTokensMany" xml:space="preserve">
     <value>Show {0} more tokens</value>
   </data>
+  <data name="SignUpTransferReplaceBody" xml:space="preserve">
+    <value>This code moves your account and ID from your old phone. It replaces the account {0}, which a sign-up that wasn't finished made on this phone.</value>
+  </data>
+  <data name="SignUpTransferNotReached" xml:space="preserve">
+    <value>The account from your old phone couldn't be reached. The account on this phone is kept. Check that you're online and try again.</value>
+  </data>
+  <data name="SignUpCodeHint" xml:space="preserve">
+    <value>Opens the keyboard to type the code</value>
+  </data>
 </root>

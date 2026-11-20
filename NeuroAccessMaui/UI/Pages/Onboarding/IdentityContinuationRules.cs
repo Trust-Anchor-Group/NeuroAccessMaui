@@ -4,49 +4,50 @@ using NeuroAccessMaui.UI.Pages.Kyc;
 namespace NeuroAccessMaui.UI.Pages.Onboarding
 {
 	/// <summary>
-	/// Decides if the step that sets up the basic ID continues an application it already sent, by marking it ready for
-	/// approval again, instead of applying again with new keys.
+	/// Decides what the step that sets up the basic ID does with an application it sent before: continue it by marking it
+	/// ready for approval again, take it in when the provider approved it meanwhile, or apply again with new keys.
 	/// </summary>
 	/// <remarks>
 	/// <para>Plain .NET without MAUI, so unit tests can link it.</para>
-	/// <para>An application is continued only when all of these hold:</para>
+	/// <para>An application is used again only when all of these hold:</para>
 	/// <list type="bullet">
-	/// <item>the scenario is not confirming the ID again, where the old keys may just have been reported as misused;</item>
-	/// <item>it is the application this visit sent, matched by the identifier remembered when applying;</item>
-	/// <item>it still waits for the provider;</item>
+	/// <item>it is the application the step sent, matched by the identifier remembered when applying;</item>
 	/// <item>the check for adopting an application that ID applications use, <see cref="KycAdoptionRules.Decide"/>, would
 	/// take it in: the phone's keys can sign for it, and it is neither followed by an ID application nor linked to a
 	/// preview;</item>
-	/// <item>it carries the phone number, email address and country just confirmed, so the provider's check can pass.</item>
+	/// <item>it carries the phone number, email address and country just confirmed.</item>
 	/// </list>
-	/// <para>Anything else is not continued, and the step applies again with new keys.</para>
+	/// <para>Such an application is taken in when it is approved, in any scenario: it carries keys the phone holds, and new
+	/// keys would make an approved ID unusable. It is continued when it still waits, except when the ID is confirmed again,
+	/// where a waiting application is never continued. Anything else is not used, and the step applies again with new
+	/// keys.</para>
 	/// </remarks>
 	public static class IdentityContinuationRules
 	{
 		/// <summary>
-		/// Decides if a waiting application is continued.
+		/// Decides what is done with an application the step sent before.
 		/// </summary>
 		/// <param name="Scenario">The onboarding scenario.</param>
-		/// <param name="SentThisVisit">The identifier of the application this visit sent, or null if it sent none.</param>
+		/// <param name="Remembered">The identifier of the application the step sent, or null if it sent none.</param>
 		/// <param name="Candidate">The application at the provider.</param>
 		/// <param name="Confirmed">The details just confirmed.</param>
-		/// <returns>If the application is continued.</returns>
-		public static bool CanContinue(OnboardingScenario Scenario, string? SentThisVisit, WaitingApplication Candidate, ApplicationDetails Confirmed)
+		/// <returns>What is done with the application.</returns>
+		public static IdentityContinuation Decide(OnboardingScenario Scenario, string? Remembered, WaitingApplication Candidate, ApplicationDetails Confirmed)
 		{
-			if (Scenario == OnboardingScenario.ReverifyIdentity)
-				return false;
+			if (!KycPendingApplications.SameIdentity(Candidate.Id, Remembered))
+				return IdentityContinuation.ApplyAgain;
 
-			if (!KycPendingApplications.SameIdentity(Candidate.Id, SentThisVisit))
-				return false;
+			KycAdoptionDecision Adoption = KycAdoptionRules.Decide(Candidate.HasOwner, Candidate.HasPreviewLink, Candidate.CanSignWithCurrentKeys);
+			if (Adoption != KycAdoptionDecision.AttachToCurrent || !SameDetails(Candidate.Details, Confirmed))
+				return IdentityContinuation.ApplyAgain;
 
-			if (!Candidate.IsPending)
-				return false;
+			if (Candidate.IsApproved)
+				return IdentityContinuation.TakeIn;
 
-			KycAdoptionDecision Decision = KycAdoptionRules.Decide(Candidate.HasOwner, Candidate.HasPreviewLink, Candidate.CanSignWithCurrentKeys);
-			if (Decision != KycAdoptionDecision.AttachToCurrent)
-				return false;
+			if (Candidate.IsPending && Scenario != OnboardingScenario.ReverifyIdentity)
+				return IdentityContinuation.Continue;
 
-			return SameDetails(Candidate.Details, Confirmed);
+			return IdentityContinuation.ApplyAgain;
 		}
 
 		/// <summary>

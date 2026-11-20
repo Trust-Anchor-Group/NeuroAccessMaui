@@ -27017,5 +27017,32 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ThingAccessMoreTokensMany", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code moves your account and ID from your old phone. It replaces the account {0}, which a sign-up that wasn't finished made on this phone..
+        /// </summary>
+        public static string SignUpTransferReplaceBody {
+            get {
+                return ResourceManager.GetString("SignUpTransferReplaceBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account from your old phone couldn't be reached. The account on this phone is kept. Check that you're online and try again..
+        /// </summary>
+        public static string SignUpTransferNotReached {
+            get {
+                return ResourceManager.GetString("SignUpTransferNotReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens the keyboard to type the code.
+        /// </summary>
+        public static string SignUpCodeHint {
+            get {
+                return ResourceManager.GetString("SignUpCodeHint", resourceCulture);
+            }
+        }
     }
 }

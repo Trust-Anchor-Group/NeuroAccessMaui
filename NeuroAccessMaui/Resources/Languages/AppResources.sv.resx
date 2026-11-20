@@ -9104,4 +9104,13 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ThingAccessMoreTokensMany" xml:space="preserve">
     <value>Visa {0} tokens till</value>
   </data>
+  <data name="SignUpTransferReplaceBody" xml:space="preserve">
+    <value>Den här koden flyttar ditt konto och ditt ID från din gamla telefon. Det ersätter kontot {0}, som en registrering som inte slutfördes skapade på den här telefonen.</value>
+  </data>
+  <data name="SignUpTransferNotReached" xml:space="preserve">
+    <value>Kontot från din gamla telefon gick inte att nå. Kontot på den här telefonen behålls. Se till att du är uppkopplad och försök igen.</value>
+  </data>
+  <data name="SignUpCodeHint" xml:space="preserve">
+    <value>Öppnar tangentbordet så att du kan skriva koden</value>
+  </data>
 </root>

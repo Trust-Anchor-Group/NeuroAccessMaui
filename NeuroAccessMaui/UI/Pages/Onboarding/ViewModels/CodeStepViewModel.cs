@@ -150,6 +150,16 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		public abstract string ChangeDestinationText { get; }
 
 		/// <summary>
+		/// The spoken name of the code's boxes, in the app's language. The code entry adds the digits typed.
+		/// </summary>
+		public string CodeName => ServiceRef.Localizer[nameof(AppResources.SignUpCodeLabel)];
+
+		/// <summary>
+		/// What activating the code's boxes does, for screen readers, in the app's language.
+		/// </summary>
+		public string CodeHint => ServiceRef.Localizer[nameof(AppResources.SignUpCodeHint)];
+
+		/// <summary>
 		/// If the code entry offers to change the phone number or email address. It doesn't when the number or address on file
 		/// is confirmed as it is.
 		/// </summary>
@@ -614,6 +624,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		{
 			this.OnPropertyChanged(nameof(this.CountDownText));
 			this.OnPropertyChanged(nameof(this.ChangeDestinationText));
+			this.OnPropertyChanged(nameof(this.CodeName));
+			this.OnPropertyChanged(nameof(this.CodeHint));
 			this.RaiseCodeSentText();
 			this.OnLanguageChanged();
 		}

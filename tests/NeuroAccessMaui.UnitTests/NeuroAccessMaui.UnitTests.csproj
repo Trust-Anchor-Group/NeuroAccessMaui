@@ -148,5 +148,11 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/WaitingApplication.cs" Link="Onboarding/Sources/WaitingApplication.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuationRules.cs" Link="Onboarding/Sources/IdentityContinuationRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/AttachedIdRules.cs" Link="Identity/Sources/AttachedIdRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuation.cs" Link="Onboarding/Sources/IdentityContinuation.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentitySetupOutcome.cs" Link="Onboarding/Sources/IdentitySetupOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IIdentitySetupHost.cs" Link="Onboarding/Sources/IIdentitySetupHost.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentitySetupRunner.cs" Link="Onboarding/Sources/IdentitySetupRunner.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/InvitationUse.cs" Link="Onboarding/Sources/InvitationUse.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/InvitationRules.cs" Link="Onboarding/Sources/InvitationRules.cs" />
   </ItemGroup>
 </Project>

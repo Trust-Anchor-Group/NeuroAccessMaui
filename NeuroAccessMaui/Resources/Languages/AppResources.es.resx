@@ -9104,4 +9104,13 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ThingAccessMoreTokensMany" xml:space="preserve">
     <value>Mostrar {0} tokens más</value>
   </data>
+  <data name="SignUpTransferReplaceBody" xml:space="preserve">
+    <value>Este código pasa tu cuenta y tu identidad desde tu teléfono anterior. Sustituye a la cuenta {0}, que un registro sin terminar creó en este teléfono.</value>
+  </data>
+  <data name="SignUpTransferNotReached" xml:space="preserve">
+    <value>No se pudo acceder a la cuenta de tu teléfono anterior. Se mantiene la cuenta de este teléfono. Comprueba que tienes conexión y vuelve a intentarlo.</value>
+  </data>
+  <data name="SignUpCodeHint" xml:space="preserve">
+    <value>Abre el teclado para escribir el código</value>
+  </data>
 </root>

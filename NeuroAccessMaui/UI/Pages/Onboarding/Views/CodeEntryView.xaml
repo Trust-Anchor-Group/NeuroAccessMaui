@@ -95,7 +95,8 @@
 		</VerticalStackLayout>
 
 		<!-- The boxes show the digits; the entry behind them takes what is typed or pasted. Screen readers get one stop, the
-			 boxes, which say what has been typed; a tap on them opens the keyboard. -->
+			 boxes, which say what has been typed; a tap on them opens the keyboard. They are a button for screen readers, so a
+			 TalkBack double-tap reaches the tap. -->
 		<Grid>
 			<!-- Up to twelve characters, so a pasted code with spaces fits; only its six digits are kept -->
 			<Entry x:Name="CodeInput"
@@ -115,7 +116,8 @@
 
 			<Grid x:Name="DigitsGrid"
 				  ColumnDefinitions="*,*,*,*,*,*"
-				  ColumnSpacing="8">
+				  ColumnSpacing="8"
+				  controls:ButtonRole.IsButton="True">
 				<Grid.GestureRecognizers>
 					<TapGestureRecognizer Tapped="DigitsGrid_Tapped" />
 				</Grid.GestureRecognizers>

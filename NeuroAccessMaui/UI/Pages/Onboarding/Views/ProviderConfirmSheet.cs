@@ -11,8 +11,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 {
 	/// <summary>
 	/// A sheet that asks before an invite code, a link or a scanned code sets anything up: it names the provider, and for a
-	/// move from an old phone the account, with Continue as its main button and Cancel below it. Nothing is done here; the
-	/// caller applies the code only when the user continues.
+	/// move from an old phone the account, with Continue as its main button and Cancel below it. When the move replaces the
+	/// account an unfinished sign-up made on this phone, it says so and names that account. Nothing is done here; the caller
+	/// applies the code only when the user continues.
 	/// </summary>
 	public sealed class ProviderConfirmSheet : BottomSheetPopup
 	{
@@ -23,7 +24,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 		/// </summary>
 		/// <param name="Domain">The provider's domain.</param>
 		/// <param name="AccountName">For a move from an old phone, the account's username, otherwise null.</param>
-		private ProviderConfirmSheet(string Domain, string? AccountName)
+		/// <param name="ReplacedAccount">The account on this phone that the moved account replaces, otherwise null.</param>
+		private ProviderConfirmSheet(string Domain, string? AccountName, string? ReplacedAccount)
 		{
 			this.AutomationId = AutomationIds.PopupOnboardingProviderConfirm;
 
@@ -31,9 +33,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 			string HeaderText = IsTransfer
 				? ServiceRef.Localizer[nameof(AppResources.SignUpTransferTitle)]
 				: ServiceRef.Localizer[nameof(AppResources.SignUpProviderTitle), Domain];
-			string BodyText = IsTransfer
-				? ServiceRef.Localizer[nameof(AppResources.SignUpTransferBody)]
-				: ServiceRef.Localizer[nameof(AppResources.SignUpProviderBody)];
+			string BodyText = !IsTransfer
+				? ServiceRef.Localizer[nameof(AppResources.SignUpProviderBody)]
+				: string.IsNullOrEmpty(ReplacedAccount)
+					? ServiceRef.Localizer[nameof(AppResources.SignUpTransferBody)]
+					: ServiceRef.Localizer[nameof(AppResources.SignUpTransferReplaceBody), ReplacedAccount];
 
 			this.Add(this.CreateHeader(HeaderText, null));
 
@@ -86,10 +90,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 		/// </summary>
 		/// <param name="Domain">The provider's domain.</param>
 		/// <param name="AccountName">For a move from an old phone, the account's username, otherwise null.</param>
+		/// <param name="ReplacedAccount">The account on this phone that the moved account replaces, otherwise null.</param>
 		/// <returns>If the user chose to continue. Cancel, and closing the sheet, give <c>false</c>.</returns>
-		public static async Task<bool> AskAsync(string Domain, string? AccountName)
+		public static async Task<bool> AskAsync(string Domain, string? AccountName, string? ReplacedAccount)
 		{
-			ProviderConfirmSheet Sheet = new(Domain, AccountName);
+			ProviderConfirmSheet Sheet = new(Domain, AccountName, ReplacedAccount);
 			await ShowSheetAsync(Sheet);
 			return Sheet.confirmed;
 		}

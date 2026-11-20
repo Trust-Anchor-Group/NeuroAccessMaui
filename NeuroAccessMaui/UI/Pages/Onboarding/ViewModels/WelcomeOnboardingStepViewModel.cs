@@ -14,6 +14,8 @@ using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Onboarding.Views;
 using Waher.Networking.XMPP;
+using Waher.Networking.XMPP.Contracts;
+using Waher.Security;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
@@ -543,28 +545,14 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		/// <summary>
 		/// Reads a validated invitation, asks the user to agree to the provider it names, and for a move from an old phone to
-		/// the account, and only then applies it.
+		/// the account, and only then applies it. After an unfinished sign-up made an account, only a move from an old phone
+		/// is used, and the sheet says that its account replaces the one on this phone.
 		/// </summary>
 		/// <param name="Invitation">The validated invitation.</param>
 		/// <returns>Whether onboarding should advance to the next step.</returns>
 		private async Task<bool> ProcessInvitationAsync(Invitation Invitation)
 		{
 			ServiceRef.LogService.LogInformational("Processing invitation.");
-
-			// Once the profile has an account, an invitation can't choose another provider or bring another account.
-			if (HasAccount())
-			{
-				ServiceRef.LogService.LogInformational("Invitation refused: the profile already has an account.");
-				await MainThread.InvokeOnMainThreadAsync(async () =>
-				{
-					this.autoAdvanced = false;
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.SignUpInviteNotNow)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				});
-				return false;
-			}
 
 			InvitationContents? Contents;
 			try
@@ -583,21 +571,44 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				return false;
 			}
 
+			LegalIdentity? IdentityBefore = ServiceRef.TagProfile.LegalIdentity;
+			InvitationUse Use = InvitationRules.Decide(Contents.IsTransfer, HasAccount(), IdentityBefore?.State == IdentityState.Approved);
+			if (Use == InvitationUse.Refuse)
+			{
+				ServiceRef.LogService.LogInformational("Invitation refused: the profile already has an account.");
+				await MainThread.InvokeOnMainThreadAsync(async () =>
+				{
+					this.autoAdvanced = false;
+					await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+						ServiceRef.Localizer[nameof(AppResources.SignUpInviteNotNow)],
+						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				});
+				return false;
+			}
+
 			// Nothing the code sets up is applied before the user has seen the provider, and for a move the account, and agreed.
 			// A link opened from another app waits here too, so it never moves on by itself.
+			bool Replaces = Use == InvitationUse.ReplaceAccount;
 			string Domain = Contents.Domain;
 			string? AccountName = Contents.IsTransfer ? Contents.AccountName : null;
-			bool Agreed = await MainThread.InvokeOnMainThreadAsync(() => ProviderConfirmSheet.AskAsync(Domain, AccountName));
+			string? ReplacedAccount = Replaces ? ServiceRef.TagProfile.Account : null;
+			bool Agreed = await MainThread.InvokeOnMainThreadAsync(() => ProviderConfirmSheet.AskAsync(Domain, AccountName, ReplacedAccount));
 			if (!Agreed)
 			{
 				await this.CancelInvitationAsync();
 				return false;
 			}
 
+			// The provider of the account on this phone, put back if the account from the old phone can't be reached.
+			ProviderSettings? Previous = Replaces ? ProviderSettings.FromProfile() : null;
+			bool Moved = false;
+
 			try
 			{
 				ServiceRef.LogService.LogInformational("Invitation accepted.",
-					new KeyValuePair<string, object?>("Transfer", Contents.IsTransfer));
+					new KeyValuePair<string, object?>("Transfer", Contents.IsTransfer),
+					new KeyValuePair<string, object?>("ReplacesAccount", Replaces));
 				await SelectDomain(Contents.Domain, Contents.ApiKey, Contents.ApiSecret);
 
 				if (!Contents.IsTransfer)
@@ -615,6 +626,21 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 					new KeyValuePair<string, object?>("Success", Connected),
 					new KeyValuePair<string, object?>("HasLegalId", Context.HasLegalIdentity));
 
+				if (Replaces)
+				{
+					if (!Connected)
+					{
+						// The account on this phone stays as it was, with its provider.
+						Previous?.Restore();
+						Coordinator.ClearTransferContext();
+						this.MarkInviteAsInvalid(nameof(AppResources.SignUpTransferNotReached));
+						return false;
+					}
+
+					Moved = true;
+					await ForgetReplacedApplicationAsync(IdentityBefore);
+				}
+
 				if (Connected && Context.HasLegalIdentity)
 				{
 					MainThread.BeginInvokeOnMainThread(async () =>
@@ -629,8 +655,30 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
+				if (!Moved)
+					Previous?.Restore();
+
 				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
 				return false;
+			}
+		}
+
+		/// <summary>
+		/// Removes from the profile an application that the unfinished sign-up sent for the account that was just replaced,
+		/// when the old phone's account brought no identity in its place. An approved ID is never removed.
+		/// </summary>
+		/// <param name="Replaced">The identity the profile held before the move, if any.</param>
+		/// <returns>A task that completes when the profile is up to date.</returns>
+		private static async Task ForgetReplacedApplicationAsync(LegalIdentity? Replaced)
+		{
+			if (Replaced is null || Replaced.State == IdentityState.Approved)
+				return;
+
+			if (ServiceRef.TagProfile.LegalIdentity is LegalIdentity Current &&
+				string.Equals(Current.Id, Replaced.Id, StringComparison.OrdinalIgnoreCase))
+			{
+				ServiceRef.LogService.LogInformational("Removing the application of the replaced account from the profile.");
+				await ServiceRef.TagProfile.ClearLegalIdentity();
 			}
 		}
 

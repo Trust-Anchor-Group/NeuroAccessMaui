@@ -1,16 +1,15 @@
 using System;
+using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Kyc;
-using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls;
 using Waher.Networking.XMPP;
@@ -28,20 +27,23 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 	/// <remarks>
 	/// <para><see cref="AccountSetupRules"/> decides what the step shows: the app at work, the provider checking the
 	/// application, being offline, taking longer than usual, or a problem. The user can try again in the last three.</para>
-	/// <para>Applying and marking ready are two requests. When the second fails, the next attempt continues the application
-	/// this visit sent, if <see cref="IdentityContinuationRules"/> allows it, by marking it ready again. Otherwise the step
-	/// says that a new application is sent, and applies again with new keys. New keys are made on the first application of
-	/// each visit and after the provider turned an application down; a retry within the visit uses the same keys.</para>
+	/// <para><see cref="IdentitySetupRunner"/> sends the application. Applying and marking ready are two requests, and the
+	/// answer to the second can be lost after the provider got it. The runner remembers the application, and the next attempt
+	/// looks at it first: one approved meanwhile is taken in, one still waiting is marked ready again, and anything else is
+	/// replaced by a new application with new keys, which the step says. Every round stops once the profile holds an
+	/// identity or the step no longer shows. New keys are made on the first new application of each visit and after the
+	/// provider turned an application down; a retry within the visit uses the same keys. A failure never removes an identity
+	/// from the profile.</para>
 	/// </remarks>
 	public partial class CreateAccountOnboardingStepViewModel : BaseOnboardingStepViewModel
 	{
+		private readonly IdentitySetupRunner setup = new();
 		private bool hasAppliedForIdentity;
 		private bool callbacksRegistered;
-		private bool keysMade;
 		private bool isTakingLong;
 		private int attempt;
-		private string? sentIdentityId;
-		private string lastError = string.Empty;
+		private string? detailsError;
+		private string? setupAccount;
 
 		/// <summary>
 		/// Creates the view model of the step that sets up the basic ID.
@@ -69,7 +71,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		private string errorDetails = string.Empty;
 
 		/// <summary>
-		/// If an earlier application of this visit couldn't be continued, so a new one is sent.
+		/// If the application sent before couldn't be used, so a new one is being sent. It clears once an application is
+		/// sent, and on a problem.
 		/// </summary>
 		[ObservableProperty]
 		private bool isRestarted;
@@ -158,10 +161,13 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				ServiceRef.XmppService.ConnectionStateChanged += this.XmppService_ConnectionStateChanged;
 				ServiceRef.XmppService.LegalIdentityChanged += this.XmppContracts_LegalIdentityChanged;
 				ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
+				LocalizationManager.Current.PropertyChanged += this.LocalizationManager_PropertyChanged;
 				this.callbacksRegistered = true;
 			}
 
+			// The ID being confirmed again is set aside first. An identity this step has applied for or taken in is never removed.
 			if (this.CoordinatorViewModel?.Scenario == OnboardingScenario.ReverifyIdentity &&
+				!this.hasAppliedForIdentity &&
 				ServiceRef.TagProfile.LegalIdentity is LegalIdentity ExistingIdentity &&
 				ExistingIdentity.State == IdentityState.Approved)
 			{
@@ -178,9 +184,14 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <inheritdoc/>
 		internal override async Task OnActivatedAsync()
 		{
-			// A new visit: new keys for its first application, and only an application it sends itself may be continued.
-			if (!this.hasAppliedForIdentity)
-				this.StartVisit();
+			// A new visit, unless an application is being sent or the profile holds one: its first new application gets new
+			// keys. An application sent before and not yet in the profile is still looked at first.
+			if (!this.IsBusy && ServiceRef.TagProfile.LegalIdentity is null)
+			{
+				this.hasAppliedForIdentity = false;
+				this.setup.StartVisit();
+				this.IsRestarted = false;
+			}
 
 			this.LogoUri = CurrentLogoUri();
 			this.StartAttempt();
@@ -198,6 +209,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
 				ServiceRef.XmppService.LegalIdentityChanged -= this.XmppContracts_LegalIdentityChanged;
 				ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
+				LocalizationManager.Current.PropertyChanged -= this.LocalizationManager_PropertyChanged;
 				this.callbacksRegistered = false;
 			}
 
@@ -233,10 +245,22 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			MainThread.BeginInvokeOnMainThread(this.UpdateState);
 		}
 
+		private void LocalizationManager_PropertyChanged(object? Sender, PropertyChangedEventArgs E)
+		{
+			MainThread.BeginInvokeOnMainThread(() =>
+			{
+				this.OnPropertyChanged(nameof(this.Title));
+
+				// The details the step wrote are written again in the new language. Other details are left as they are.
+				if (this.detailsError is not null)
+					this.ErrorDetails = this.DetailsFor(this.detailsError);
+			});
+		}
+
 		partial void OnSetupStateChanged(AccountSetupState Value)
 		{
 			// The state shows in place of the one before, so it is said aloud for screen readers, but only while the step shows.
-			if (this.CoordinatorViewModel?.CurrentStep == this.Step)
+			if (this.IsStepShown())
 				ScreenReader.Announce(StateText(Value));
 		}
 
@@ -270,13 +294,12 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		}
 
 		/// <summary>
-		/// Starts a new visit: its first application gets new keys, and nothing from an earlier visit is continued.
+		/// Gets if this step is the one the user sees.
 		/// </summary>
-		private void StartVisit()
+		/// <returns>If the step shows.</returns>
+		private bool IsStepShown()
 		{
-			this.keysMade = false;
-			this.sentIdentityId = null;
-			this.IsRestarted = false;
+			return this.CoordinatorViewModel?.CurrentStep == this.Step;
 		}
 
 		/// <summary>
@@ -286,7 +309,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		{
 			this.ErrorMessage = string.Empty;
 			this.ErrorDetails = string.Empty;
-			this.lastError = string.Empty;
+			this.detailsError = null;
 			this.isTakingLong = false;
 			this.UpdateState();
 			_ = this.WatchTimeAsync(++this.attempt);
@@ -330,7 +353,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			if (!this.IsAccountCreated || ServiceRef.XmppService.State != XmppState.Connected)
 				return;
 
-			if (this.CoordinatorViewModel?.CurrentStep != this.Step)
+			if (!this.IsStepShown())
 				return;
 
 			// Only one application at a time. The guard is set before the first wait, so a second call can't slip past it.
@@ -353,168 +376,85 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				}
 			}
 
-			this.ErrorMessage = string.Empty;
+			// Also an attempt that starts by itself, after a reconnection or an identity change, gets a fresh time limit,
+			// slow state and details.
+			this.StartAttempt();
 			this.IsBusy = true;
 			this.UpdateState();
 
-			using CancellationTokenSource TimerCts = new(TimeSpan.FromSeconds(Constants.Timeouts.GenericRequest.Seconds));
-			LegalIdentity? Identity = null;
-
-			while (!TimerCts.Token.IsCancellationRequested)
+			// An application sent before belongs to the account it was sent for. After a move from an old phone replaced
+			// that account, it is forgotten.
+			string Account = ServiceRef.TagProfile.Account + "@" + ServiceRef.TagProfile.Domain;
+			if (!string.Equals(this.setupAccount, Account, StringComparison.OrdinalIgnoreCase))
 			{
-				try
-				{
-					if (this.sentIdentityId is not null)
-					{
-						// Marking ready failed before: continue that application if it may be, otherwise send a new one.
-						(LegalIdentity? Continued, bool MayContinue) = await this.TryContinueAsync(this.sentIdentityId);
-						Identity = Continued;
-
-						if (Identity is null && !MayContinue)
-						{
-							ServiceRef.LogService.LogInformational("Identity application can't be continued; applying again with new keys.");
-							this.sentIdentityId = null;
-							this.keysMade = false;
-							this.IsRestarted = true;
-						}
-					}
-
-					if (Identity is null && this.sentIdentityId is null)
-						Identity = await this.ApplyAsync();
-
-					if (Identity is not null)
-					{
-						await ServiceRef.TagProfile.SetLegalIdentity(Identity, true);
-						RegisterIdentityNotificationIgnoreFilter(Identity.Id);
-						break;
-					}
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-					this.lastError = Ex.GetType().Name + ": " + Ex.Message;
-				}
-
-				try
-				{
-					await Task.Delay(TimeSpan.FromSeconds(5), TimerCts.Token);
-				}
-				catch (TaskCanceledException)
-				{
-					break;
-				}
+				this.setup.Forget();
+				this.setupAccount = Account;
 			}
+
+			Property[] Properties = CreateProperties();
+			IdentitySetupHost Host = new(Properties, this.IsStepShown, this.OnRestarted);
+			OnboardingScenario Scenario = this.CoordinatorViewModel?.Scenario ?? OnboardingScenario.FullSetup;
+
+			using CancellationTokenSource TimerCts = new(TimeSpan.FromSeconds(Constants.Timeouts.GenericRequest.Seconds));
+			IdentitySetupOutcome Outcome = await this.setup.RunAsync(Host, Scenario, DetailsOf(Properties), () => PauseAsync(TimerCts.Token));
 
 			this.IsBusy = false;
-
-			if (Identity is null)
-			{
-				await ServiceRef.TagProfile.ClearLegalIdentity();
-				ServiceRef.LogService.LogWarning("Legal identity application failed during onboarding.");
-				this.hasAppliedForIdentity = false;
-				this.ErrorDetails = this.DetailsFor(this.lastError);
-				this.ErrorMessage = ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)];
-			}
-
+			this.ShowOutcome(Outcome);
 			this.UpdateState();
 		}
 
 		/// <summary>
-		/// Applies for the basic ID and marks the application ready for approval. The application's identifier is kept as soon
-		/// as it is known, so a failure to mark it ready can be continued.
+		/// Shows how an attempt ended. Nothing is removed from the profile here: after a lost answer, it may hold an identity
+		/// the provider has approved.
 		/// </summary>
-		/// <returns>The application, once marked ready.</returns>
-		/// <exception cref="Exception">If the provider could not be reached or refused a request.</exception>
-		private async Task<LegalIdentity> ApplyAsync()
+		/// <param name="Outcome">How the attempt ended.</param>
+		private void ShowOutcome(IdentitySetupOutcome Outcome)
 		{
-			bool MakeNewKeys = !this.keysMade;
-			Property[] Properties = CreateProperties();
-			(bool _, LegalIdentity? Applied) = await ServiceRef.NetworkService.TryRequest(
-				() => ServiceRef.XmppService.ApplyLegalIdentity(Properties, MakeNewKeys), true, false);
+			switch (Outcome)
+			{
+				case IdentitySetupOutcome.Sent:
+				case IdentitySetupOutcome.TakenIn:
+				case IdentitySetupOutcome.InProfile:
+					this.IsRestarted = false;
+					break;
 
-			if (Applied is null)
-				throw new InvalidOperationException("The provider sent no application back.");
+				case IdentitySetupOutcome.Stopped:
+					this.hasAppliedForIdentity = false;
+					break;
 
-			// The keys are in use once an application carries them, so a retry within the visit keeps them.
-			this.keysMade = true;
-			string AppliedId = Applied.Id;
-			this.sentIdentityId = AppliedId;
-
-			await ServiceRef.NetworkService.TryRequest(
-				() => ServiceRef.XmppService.ReadyLegalIdentityForApproval(AppliedId), true, false);
-			return Applied;
+				default:
+					ServiceRef.LogService.LogWarning("Legal identity application failed during onboarding.");
+					this.hasAppliedForIdentity = false;
+					this.IsRestarted = false;
+					this.detailsError = this.setup.LastError;
+					this.ErrorDetails = this.DetailsFor(this.detailsError);
+					this.ErrorMessage = ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)];
+					break;
+			}
 		}
 
 		/// <summary>
-		/// Continues the application this visit sent, by marking it ready for approval again, if it may be continued.
+		/// Shows that the application sent before can't be used, so a new one is being sent.
 		/// </summary>
-		/// <param name="IdentityId">The identifier of the application this visit sent.</param>
-		/// <returns>The application, when continued; otherwise null, and whether it may still be continued later, as when the
-		/// provider couldn't be asked.</returns>
-		/// <exception cref="Exception">If marking it ready failed, so it is tried again.</exception>
-		private async Task<(LegalIdentity? Identity, bool MayContinue)> TryContinueAsync(string IdentityId)
+		private void OnRestarted()
 		{
-			if (this.CoordinatorViewModel is not OnboardingViewModel Coordinator)
-				return (null, false);
-
-			LegalIdentity? Waiting;
-			try
-			{
-				Waiting = await ServiceRef.XmppService.GetLegalIdentity(IdentityId);
-			}
-			catch (Waher.Networking.XMPP.StanzaErrors.ItemNotFoundException)
-			{
-				return (null, false);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				this.lastError = Ex.GetType().Name + ": " + Ex.Message;
-				return (null, true);
-			}
-
-			if (Waiting is null)
-				return (null, false);
-
-			KycReference? Owner = await ServiceRef.KycService.FindReferenceForIdentityAsync(Waiting);
-			bool CanSign = await CanSignForAsync(Waiting);
-
-			WaitingApplication Candidate = new(
-				Waiting.Id,
-				Waiting.State == IdentityState.Created,
-				Owner is not null,
-				!string.IsNullOrWhiteSpace(Waiting[Constants.XmppProperties.Preview]),
-				CanSign,
-				new ApplicationDetails(
-					Waiting[Constants.XmppProperties.Phone] ?? string.Empty,
-					Waiting[Constants.XmppProperties.EMail] ?? string.Empty,
-					Waiting[Constants.XmppProperties.Country] ?? string.Empty));
-
-			ApplicationDetails Confirmed = DetailsOf(CreateProperties());
-			if (!IdentityContinuationRules.CanContinue(Coordinator.Scenario, this.sentIdentityId, Candidate, Confirmed))
-				return (null, false);
-
-			ServiceRef.LogService.LogInformational("Continuing the identity application this visit sent.");
-			string WaitingId = Waiting.Id;
-			await ServiceRef.NetworkService.TryRequest(
-				() => ServiceRef.XmppService.ReadyLegalIdentityForApproval(WaitingId), true, false);
-			return (Waiting, true);
+			this.IsRestarted = true;
 		}
 
 		/// <summary>
-		/// Gets if the phone's keys can sign for an identity. When that can't be told, they can't.
+		/// Waits between two rounds of an attempt.
 		/// </summary>
-		/// <param name="Identity">The identity.</param>
-		/// <returns>If the phone can sign for it.</returns>
-		private static async Task<bool> CanSignForAsync(LegalIdentity Identity)
+		/// <param name="Limit">Cancelled when the time for the attempt is up.</param>
+		/// <returns>If there is time for another round.</returns>
+		private static async Task<bool> PauseAsync(CancellationToken Limit)
 		{
 			try
 			{
-				return await ServiceRef.XmppService.CanSignWithCurrentKeysAsync(Identity);
+				await Task.Delay(TimeSpan.FromSeconds(5), Limit);
+				return true;
 			}
-			catch (Exception Ex)
+			catch (TaskCanceledException)
 			{
-				ServiceRef.LogService.LogException(Ex);
 				return false;
 			}
 		}
@@ -551,7 +491,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		}
 
 		/// <summary>
-		/// Writes the details of a problem for support: the step and the error text, never keys, codes or the PIN.
+		/// Writes the details of a problem for support, in the app's language: the step and the error text, never keys, codes
+		/// or the PIN.
 		/// </summary>
 		/// <param name="Error">The error text, or an empty string when the provider didn't answer in time.</param>
 		/// <returns>The details.</returns>
@@ -637,7 +578,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		/// <summary>
 		/// Tells the user that the provider turned the application down, forgets it, and goes back to the phone number. The
-		/// next application gets new keys.
+		/// next application gets new keys. Only a turned-down identity is removed from the profile, never an approved one.
 		/// </summary>
 		/// <param name="State">What became of the application.</param>
 		/// <returns>A task that completes when the phone number shows.</returns>
@@ -650,9 +591,12 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				_ => ServiceRef.Localizer[nameof(AppResources.YourApplicationWasRejected)]
 			};
 
-			await ServiceRef.TagProfile.ClearLegalIdentity();
+			if (ServiceRef.TagProfile.LegalIdentity is LegalIdentity InProfile && InProfile.State != IdentityState.Approved)
+				await ServiceRef.TagProfile.ClearLegalIdentity();
+
 			this.hasAppliedForIdentity = false;
-			this.StartVisit();
+			this.setup.Forget();
+			this.IsRestarted = false;
 
 			await ServiceRef.UiService.DisplayAlert(
 				ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
@@ -683,25 +627,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			if (!string.IsNullOrWhiteSpace(Value = ServiceRef.TagProfile?.SelectedCountry?.Trim() ?? string.Empty))
 				Model.CountryCode = Value;
 			return Model;
-		}
-
-		private static void RegisterIdentityNotificationIgnoreFilter(string IdentityId)
-		{
-			if (string.IsNullOrWhiteSpace(IdentityId))
-				return;
-
-			INotificationServiceV2 NotificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-			string IgnoredIdentityId = IdentityId;
-			NotificationService.AddIgnoreFilter((NotificationIntent Intent) =>
-			{
-				if (!string.Equals(Intent.Channel, NeuroAccessMaui.Constants.PushChannels.Identities, StringComparison.OrdinalIgnoreCase))
-					return NotificationFilterDecision.None;
-
-				if (!string.Equals(Intent.EntityId, IgnoredIdentityId, StringComparison.OrdinalIgnoreCase))
-					return NotificationFilterDecision.None;
-
-				return new NotificationFilterDecision(true, true, true);
-			});
 		}
 	}
 }
