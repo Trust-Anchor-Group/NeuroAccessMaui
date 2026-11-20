@@ -54,6 +54,11 @@ public sealed class RenderSession : IAsyncDisposable
             if (this.viewModel is not null)
                 await this.viewModel.OnDisposeAsync();
         }
+        catch (InvalidOperationException Ex)
+        {
+            // A production view model may let go of services that previews never start, such as the XMPP connection.
+            System.Diagnostics.Debug.WriteLine($"Preview teardown skipped a service: {Ex.Message}");
+        }
         finally { this.Content.BindingContext = null; }
     }
 }

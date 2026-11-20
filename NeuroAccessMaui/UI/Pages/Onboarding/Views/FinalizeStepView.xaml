@@ -1,48 +1,48 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <onboarding:BaseOnboardingView x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.FinalizeStepView"
-                               AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingFinalize}"
-                               xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-                               xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
-                               xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
-                               xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-                               xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                               xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-                               x:DataType="viewmodels:FinalizeOnboardingStepViewModel">
-    <Grid RowSpacing="{DynamicResource LargeSpacing}"
-          RowDefinitions="*, auto">
-        <Grid RowSpacing="{DynamicResource LargeSpacing}"
-              RowDefinitions="*, auto">
-            <VerticalStackLayout Grid.Row="0"
-                                 VerticalOptions="Center"
-                                 Spacing="{DynamicResource LargeSpacing}">
-                <VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-                    <Label Style="{DynamicResource PageTitleLabel}" AutomationId="{x:Static automation:AutomationIds.LabelOnboardingFinalizeTitle}"
-                           Text="{l:Localize OnboardingFinalizePageTitle}"
-                           HorizontalTextAlignment="Center" />
+							   x:DataType="viewmodels:FinalizeOnboardingStepViewModel"
+							   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+							   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+							   xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
+							   xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
+							   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
+							   AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingFinalize}">
+	<onboarding:BaseOnboardingView.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<views:SignUpStyles />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</onboarding:BaseOnboardingView.Resources>
 
-                    <Border WidthRequest="{Binding CheckmarkBackgroundSize}"
-							HeightRequest="{Binding CheckmarkBackgroundSize}"
-							StrokeShape="{Binding CheckmarkBackgroundStroke}"
-							BackgroundColor="{DynamicResource TnPSuccessbgWL}"
-							HorizontalOptions="Center"
-							Margin="{DynamicResource LargeBottomMargins}">
-                        <Path VerticalOptions="Center"
-                              HorizontalOptions="Center"
-                              HeightRequest="{Binding CheckmarkIconSize}"
-                              WidthRequest="{Binding CheckmarkIconSize}"
-                              Aspect="Uniform"
-                              Data="{x:Static ui:Geometries.SuccessCheckmarkPath}"
-                              Fill="{DynamicResource TnPSuccessContentWL}" />
-                    </Border>
-                </VerticalStackLayout>
-            </VerticalStackLayout>
-        </Grid>
+	<VerticalStackLayout Padding="0,48,0,0"
+						 Spacing="24">
+		<Border HorizontalOptions="Center"
+				Padding="16"
+				BackgroundColor="{DynamicResource TintTealbgWL}"
+				StrokeThickness="0">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="{DynamicResource SheetCornerRadius}" />
+			</Border.StrokeShape>
+			<Path Style="{StaticResource KitLineIcon}"
+				  Data="{x:Static kit:KitIcons.Check}"
+				  Stroke="{DynamicResource TintTealContentWL}"
+				  kit:LineIcon.Size="40" />
+		</Border>
 
-        <controls:TextButton Grid.Row="1" AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingFinalizeContinue}"
-                             VerticalOptions="End"
-                             Command="{Binding ContinueCommand}"
-                             Style="{DynamicResource FilledTextButton}"
-                             LabelData="{l:Localize Continue}" />
-    </Grid>
+		<Label HorizontalTextAlignment="Center"
+			   Style="{StaticResource SignUpTitle}"
+			   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingFinalizeTitle}"
+			   Text="{l:Localize SignUpDoneTitle}" />
+
+		<controls:TextButton HorizontalOptions="Fill"
+							 Command="{Binding ContinueCommand}"
+							 Style="{DynamicResource FilledTextButton}"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingFinalizeContinue}"
+							 LabelData="{l:Localize Continue}" />
+	</VerticalStackLayout>
 </onboarding:BaseOnboardingView>

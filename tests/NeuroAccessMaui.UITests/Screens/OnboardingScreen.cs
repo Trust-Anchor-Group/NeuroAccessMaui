@@ -34,7 +34,8 @@ internal sealed class OnboardingScreen
 	internal void AssertPrefilledPhone(string Phone)
 	{
 		this.Ui.Input(AutomationIds.InputOnboardingPhoneNumber, AutomationIds.ScreenOnboardingPhone, Expected: Phone);
-		this.Ui.Action(AutomationIds.ButtonOnboardingPhoneCountry, "1", true, AutomationIds.ScreenOnboardingPhone);
+		// The country can't be changed while the number on file is confirmed.
+		this.Ui.Action(AutomationIds.ButtonOnboardingPhoneCountry, "1", false, AutomationIds.ScreenOnboardingPhone);
 	}
 
 	internal void SelectUnitedStates()
@@ -52,14 +53,14 @@ internal sealed class OnboardingScreen
 	internal void SendCode()
 	{
 		this.Ui.Click(AutomationIds.ButtonOnboardingPhoneSendCode, AutomationIds.ScreenOnboardingPhone);
-		this.Ui.Find(AutomationIds.ScreenSecurityVerifycode);
+		this.Ui.Find(AutomationIds.ControlOnboardingPhoneCode);
 	}
 
-	/// <summary>Sends a code to an already verified phone and returns the screen shown next: the code entry or the finish page.</summary>
+	/// <summary>Sends a code to an already verified phone and returns what is shown next: the code entry or the finish page.</summary>
 	internal string SendCodeAgain()
 	{
 		this.Ui.Click(AutomationIds.ButtonOnboardingPhoneSendCode, AutomationIds.ScreenOnboardingPhone);
-		return this.Ui.Any(AutomationIds.ScreenOnboardingFinalize, AutomationIds.ScreenSecurityVerifycode);
+		return this.Ui.Any(AutomationIds.ScreenOnboardingFinalize, AutomationIds.ControlOnboardingPhoneCode);
 	}
 
 	/// <summary>Waits until either the phone page or the finish page can be acted on and returns that action's ID.</summary>
@@ -69,23 +70,21 @@ internal sealed class OnboardingScreen
 
 	internal void AssertCode()
 	{
-		string Screen = AutomationIds.ScreenSecurityVerifycode;
+		// The code is typed on the phone step itself, in its code section.
+		string Screen = AutomationIds.ControlOnboardingPhoneCode;
 		this.Ui.Find(Screen);
-		this.Ui.Find(AutomationIds.LabelSecurityVerifycodeTitle, Screen);
-		this.Ui.Find(AutomationIds.LabelSecurityVerifycodeDigits, Screen);
+		this.Ui.Find(AutomationIds.LabelOnboardingPhoneCodeTitle, Screen);
 		this.AssertDigits();
-		this.Ui.Enabled(AutomationIds.ButtonSecurityVerifycodeVerify, false, Screen);
-		string Resend = this.Ui.Read(AutomationIds.ButtonSecurityVerifycodeResend, Screen);
-		bool Ready = Resend == this.Text["ResendCode"];
-		Assert.IsTrue(Ready || this.Text.MatchesNumber("ResendCodeSeconds", Resend), $"Unexpected resend label '{Resend}'.");
-		this.Ui.Enabled(AutomationIds.ButtonSecurityVerifycodeResend, Ready, Screen);
-		this.Ui.Find(AutomationIds.ButtonSecurityVerifycodeBack, Screen, Ready: true);
+		this.Ui.Enabled(AutomationIds.ButtonOnboardingPhoneVerify, false, Screen);
+		// Either the wait before a new code can be sent, or the button that sends one.
+		this.Ui.Any(AutomationIds.LabelOnboardingPhoneCodeWait, AutomationIds.ButtonOnboardingPhoneResendCode);
+		this.Ui.Find(AutomationIds.ButtonOnboardingPhoneChange, Screen, Ready: true);
 	}
 
 	internal void EnterCode(string Code)
 	{
 		this.AssertDigits();
-		this.Ui.Click(AutomationIds.ControlSecurityVerifycodeDigits, AutomationIds.ScreenSecurityVerifycode);
+		this.Ui.Click(AutomationIds.ControlOnboardingPhoneCodeDigits, AutomationIds.ControlOnboardingPhoneCode);
 		IWebElement Input = this.session.Driver.SwitchTo().ActiveElement();
 		Assert.IsTrue(this.Ui.IsInput(Input) && Input.Enabled && string.IsNullOrEmpty(this.Ui.Value(Input)),
 			"The verification code input should be focused, enabled and empty.");
@@ -93,11 +92,8 @@ internal sealed class OnboardingScreen
 		this.Ui.HideKeyboard();
 	}
 
-	internal void VerifyCode()
-	{
-		this.Ui.Click(AutomationIds.ButtonSecurityVerifycodeVerify, AutomationIds.ScreenSecurityVerifycode);
-		this.Ui.Hidden(AutomationIds.ScreenSecurityVerifycode);
-	}
+	/// <summary>Waits for the code to be accepted. It is checked as soon as the sixth digit is typed.</summary>
+	internal void VerifyCode() => this.Ui.Hidden(AutomationIds.ControlOnboardingPhoneCode);
 
 	internal void EnterUsername(string Username)
 	{
@@ -119,7 +115,8 @@ internal sealed class OnboardingScreen
 	{
 		string Screen = AutomationIds.ScreenOnboardingPassword;
 		this.Ui.Find(Screen);
-		this.Ui.Find(AutomationIds.LabelOnboardingPasswordTitle, Screen);
+		// The PIN step's title sits in the page header.
+		this.Ui.Find(AutomationIds.LabelOnboardingPasswordTitle, AutomationIds.ScreenOnboardingRoot);
 		this.Ui.Find(AutomationIds.LabelOnboardingPasswordValue, Screen);
 		this.Ui.Find(AutomationIds.LabelOnboardingPasswordConfirmation, Screen);
 		this.Ui.Input(AutomationIds.InputOnboardingPasswordValue, Screen);
@@ -130,11 +127,13 @@ internal sealed class OnboardingScreen
 		this.Ui.Click(AutomationIds.ButtonOnboardingPasswordCreate, Screen);
 		if (TemporaryWarning)
 			this.Ui.Dialog(this.Text["WarningTitle"], Value => Value == this.Text["TestOtpUsed"], this.Text["Ok"]);
-		if (this.Ui.Any(AutomationIds.ScreenOnboardingBiometrics, AutomationIds.ScreenOnboardingFinalize) == AutomationIds.ScreenOnboardingBiometrics)
+		// Sign up goes straight to Home; changing the PIN and confirming the ID again end on the finish page.
+		string Next = this.Ui.Any(AutomationIds.ScreenOnboardingBiometrics, AutomationIds.ScreenOnboardingFinalize, AutomationIds.ScreenMainHome);
+		if (Next == AutomationIds.ScreenOnboardingBiometrics)
 		{
 			this.Ui.Find(AutomationIds.LabelOnboardingBiometricsTitle, AutomationIds.ScreenOnboardingBiometrics);
 			this.Ui.Click(AutomationIds.ButtonOnboardingBiometricsLater, AutomationIds.ScreenOnboardingBiometrics);
-			this.Ui.Find(AutomationIds.ScreenOnboardingFinalize);
+			this.Ui.Hidden(AutomationIds.ScreenOnboardingBiometrics);
 		}
 	}
 
@@ -199,7 +198,7 @@ internal sealed class OnboardingScreen
 
 	private void AssertDigits()
 	{
-		IWebElement Root = this.Ui.Find(AutomationIds.ControlSecurityVerifycodeDigits, AutomationIds.ScreenSecurityVerifycode);
+		IWebElement Root = this.Ui.Find(AutomationIds.ControlOnboardingPhoneCodeDigits, AutomationIds.ControlOnboardingPhoneCode);
 		int Cells = this.Ui.Labels(Root).Count;
 		Assert.IsTrue(Root.Enabled && Cells == 6, $"The verification code should show six enabled digit cells, found {Cells}.");
 	}

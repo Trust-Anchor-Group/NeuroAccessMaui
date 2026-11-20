@@ -1,37 +1,175 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <onboarding:BaseOnboardingView x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.CreateAccountStepView"
-                               AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingAccount}"
-                               xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-                               xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
-                               xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
-                               xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-                               xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                               x:DataType="viewmodels:CreateAccountOnboardingStepViewModel">
-    <Grid VerticalOptions="Center">
-        <VerticalStackLayout Spacing="{DynamicResource LargeSpacing}"
-                             VerticalOptions="Center">
-            <VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
-                <Label Style="{DynamicResource PageTitleLabel}" AutomationId="{x:Static automation:AutomationIds.LabelOnboardingAccountTitle}"
-                       Text="{l:Localize OnboardingAccountPageTitle}" />
-                <Label Text="{l:Localize OnboardingAccountPageDetails}" />
-            </VerticalStackLayout>
+							   x:DataType="viewmodels:CreateAccountOnboardingStepViewModel"
+							   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+							   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+							   xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
+							   xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
+							   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
+							   AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingAccount}">
+	<onboarding:BaseOnboardingView.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<views:SignUpStyles />
+			</ResourceDictionary.MergedDictionaries>
 
-            <ActivityIndicator VerticalOptions="Center"
-                               IsVisible="{Binding IsWaitingForIdentity}"
-                               IsRunning="{Binding IsWaitingForIdentity}" />
+			<!-- The tile with the icon of a state -->
+			<Style x:Key="SetupStateTile"
+				   TargetType="Border">
+				<Setter Property="HorizontalOptions"
+						Value="Start" />
+				<Setter Property="Padding"
+						Value="12" />
+				<Setter Property="StrokeThickness"
+						Value="0" />
+				<Setter Property="StrokeShape">
+					<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+				</Setter>
+			</Style>
+		</ResourceDictionary>
+	</onboarding:BaseOnboardingView.Resources>
 
-			<!-- Rarely used or shown, "Creating account" is sufficient. Page closes on error or success. Renable if needed for other changes
-            <Label Text="{Binding StatusMessage}"
-                   HorizontalOptions="Center"
-                   TextColor="{DynamicResource ContentPrimaryWL}"
-                   IsVisible="{Binding HasStatusMessage}" />
+	<!-- The state sits in the middle of the screen and Try again at the bottom; both scroll with the rest when the step is longer -->
+	<Grid RowDefinitions="*,Auto"
+		  RowSpacing="24"
+		  views:ViewportFill.IsEnabled="True">
+		<VerticalStackLayout Grid.Row="0"
+							 VerticalOptions="Center"
+							 Spacing="24">
+			<!-- An earlier application of this visit couldn't be continued, so a new one is sent -->
+			<kit:InfoBanner IsVisible="{Binding IsRestarted}"
+							AutomationId="{x:Static automation:AutomationIds.ControlOnboardingAccountRestarted}"
+							AnnouncesChanges="True"
+							Icon="{x:Static kit:KitIcons.Info}"
+							Text="{l:Localize SignUpSetupRestarted}"
+							Tint="Blue" />
 
-            <Label Text="{Binding ErrorMessage}"
-                   TextColor="{DynamicResource InputFieldsContentDangerv800}"
-                   HorizontalOptions="Center"
-                   IsVisible="{Binding HasError}" />
-			-->
-        </VerticalStackLayout>
-    </Grid>
+			<Grid>
+				<!-- The app at work. When it takes longer than usual, the line under the title says so, as the start of the app does. -->
+				<VerticalStackLayout Spacing="24"
+									 IsVisible="{Binding IsSettingUp}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlOnboardingAccountProgress}">
+					<!-- The operator's logo, once its branding is on the phone -->
+					<controls:UriImage HorizontalOptions="Center"
+									   HeightRequest="32"
+									   IsVisible="{Binding HasLogo}"
+									   AutomationId="{x:Static automation:AutomationIds.ImageOnboardingAccountLogo}"
+									   Aspect="AspectFit"
+									   Source="{Binding LogoUri}"
+									   AutomationProperties.IsInAccessibleTree="False" />
+					<ActivityIndicator HorizontalOptions="Center"
+									   HeightRequest="40"
+									   WidthRequest="40"
+									   Color="{DynamicResource ButtonAccessPrimarybgWL}"
+									   IsRunning="{Binding IsSettingUp}"
+									   AutomationProperties.IsInAccessibleTree="False" />
+
+					<VerticalStackLayout Spacing="8">
+						<Label HorizontalTextAlignment="Center"
+							   Style="{StaticResource SignUpTitle}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingAccountTitle}"
+							   Text="{l:Localize SignUpSettingUpTitle}" />
+						<Label HorizontalTextAlignment="Center"
+							   IsVisible="{Binding IsSlow, Converter={StaticResource InvertedBoolConverter}}"
+							   Style="{StaticResource KitQuietLabel}"
+							   Text="{l:Localize SignUpSettingUpBody}" />
+						<Label HorizontalTextAlignment="Center"
+							   IsVisible="{Binding IsSlow}"
+							   Style="{StaticResource KitQuietLabel}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingAccountSlow}"
+							   Text="{l:Localize SignUpSetupSlow}" />
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- The application is sent, and the provider checks it. The step moves on by itself once it is approved. -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsWaitingForApproval}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlOnboardingAccountWaiting}">
+					<Border Style="{StaticResource SetupStateTile}"
+							BackgroundColor="{DynamicResource TintBluebgWL}">
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Clock}"
+							  Stroke="{DynamicResource TintBlueContentWL}"
+							  kit:LineIcon.Size="32" />
+					</Border>
+					<VerticalStackLayout Spacing="8">
+						<Label Style="{StaticResource SignUpTitle}"
+							   Text="{l:Localize SignUpWaitingTitle}" />
+						<Label Style="{StaticResource KitQuietLabel}"
+							   Text="{l:Localize SignUpWaitingBody}" />
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- The phone is offline. Setting up goes on by itself once it is back online. -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsOffline}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlOnboardingAccountOffline}">
+					<Border Style="{StaticResource SetupStateTile}"
+							BackgroundColor="{DynamicResource TintGreybgWL}">
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Offline}"
+							  Stroke="{DynamicResource TintGreyContentWL}"
+							  kit:LineIcon.Size="32" />
+					</Border>
+					<VerticalStackLayout Spacing="8">
+						<Label Style="{StaticResource SignUpTitle}"
+							   Text="{l:Localize SignUpOfflineTitle}" />
+						<Label Style="{StaticResource KitQuietLabel}"
+							   Text="{l:Localize SignUpOfflineBody}" />
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- Something went wrong -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding HasError}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlOnboardingAccountError}">
+					<Border Style="{StaticResource SetupStateTile}"
+							BackgroundColor="{DynamicResource TintOrangebgWL}">
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Warning}"
+							  Stroke="{DynamicResource TintOrangeContentWL}"
+							  kit:LineIcon.Size="32" />
+					</Border>
+					<VerticalStackLayout Spacing="8">
+						<Label Style="{StaticResource SignUpTitle}"
+							   Text="{l:Localize SignUpSetupFailedTitle}" />
+						<Label Style="{StaticResource KitQuietLabel}"
+							   Text="{l:Localize SignUpSetupFailedBody}" />
+					</VerticalStackLayout>
+
+					<!-- The details for support: the step and the error text, never keys, codes or the PIN -->
+					<Border Style="{StaticResource KitCard}"
+							IsVisible="{Binding HasErrorDetails}"
+							AutomationId="{x:Static automation:AutomationIds.ControlOnboardingAccountDetails}">
+						<VerticalStackLayout Spacing="12">
+							<Label Style="{StaticResource SignUpFieldLabel}"
+								   Text="{l:Localize SignUpDetails}" />
+							<Label Style="{StaticResource KitQuietLabel}"
+								   Text="{Binding ErrorDetails}" />
+							<controls:TextButton HorizontalOptions="Start"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding CopyDetailsCommand}"
+												 Style="{DynamicResource OutlinedTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingAccountCopy}"
+												 LabelData="{l:Localize SignUpCopyDetails}" />
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+			</Grid>
+		</VerticalStackLayout>
+
+		<!-- Try again: when it takes longer than usual, when offline, and after a problem -->
+		<controls:TextButton Grid.Row="1"
+							 HorizontalOptions="Fill"
+							 IsVisible="{Binding CanRetry}"
+							 Command="{Binding RetryCommand}"
+							 Style="{DynamicResource FilledTextButton}"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingAccountRetry}"
+							 LabelData="{l:Localize TryAgain}" />
+	</Grid>
 </onboarding:BaseOnboardingView>

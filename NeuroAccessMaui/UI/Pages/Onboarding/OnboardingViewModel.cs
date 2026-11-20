@@ -21,6 +21,10 @@ using Waher.Security;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding
 {
+	/// <summary>
+	/// Coordinates the onboarding steps: which steps a scenario has, which are passed over, where the user is in the bar of
+	/// steps, and moving between them.
+	/// </summary>
 	public partial class OnboardingViewModel : BaseViewModel
 	{
 		private sealed record StepDescriptor(OnboardingStep Step, Func<bool> Include, Func<bool> Skip);
@@ -31,6 +35,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		private readonly List<OnboardingStep> scenarioSequence = new List<OnboardingStep>();
 		private readonly HashSet<OnboardingStep> loggedSkips = new HashSet<OnboardingStep>();
 		private readonly HashSet<OnboardingStep> completedSteps = new HashSet<OnboardingStep>();
+		private readonly HashSet<OnboardingStep> visitedSteps = new HashSet<OnboardingStep>();
 		private List<OnboardingStep> activeSequence = new List<OnboardingStep>();
 		private readonly OnboardingNavigationArgs navigationArgs;
 		private readonly OnboardingScenario scenario;
@@ -51,15 +56,39 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 
 		[ObservableProperty]
 		[NotifyCanExecuteChangedFor(nameof(GoBackCommand))]
+		[NotifyPropertyChangedFor(nameof(HeaderBackCommand))]
 		private bool canGoBack;
 
+		/// <summary>
+		/// The title in the page header, for the PIN step, whose title sits there in the compact style, or an empty string,
+		/// which hides it. The other steps show their title in the page.
+		/// </summary>
 		[ObservableProperty]
 		private string headerTitle = string.Empty;
+
+		/// <summary>
+		/// The quiet line under the bar of steps, such as "Sign up, step 2 of 4", or an empty string when there is no bar.
+		/// </summary>
+		[ObservableProperty]
+		private string headerCaption = string.Empty;
+
+		/// <summary>
+		/// The number of steps in the bar of steps, or 0 when there is no bar.
+		/// </summary>
+		[ObservableProperty]
+		private int headerStepCount;
+
+		/// <summary>
+		/// How many steps of the bar are filled: the number of the step shown.
+		/// </summary>
+		[ObservableProperty]
+		private double headerStepIndex;
 
 		[ObservableProperty]
 		private ObservableCollection<LanguageInfo> languages = new ObservableCollection<LanguageInfo>(App.SupportedLanguages);
 
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(LanguageDescription))]
 		private LanguageInfo selectedLanguage = App.SelectedLanguage;
 
 		public OnboardingViewModel()
@@ -82,6 +111,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 
 		public bool IsOnWelcomeStep => this.CurrentStep == OnboardingStep.Welcome;
 
+		/// <summary>
+		/// What the header's Back button does: going back a step, or nothing, which hides the button, when the user can't go
+		/// back from the step shown.
+		/// </summary>
+		public IAsyncRelayCommand? HeaderBackCommand => this.CanGoBack ? this.GoBackCommand : null;
+
+		/// <summary>
+		/// The spoken name of the language button, which says the language in use.
+		/// </summary>
+		public string LanguageDescription => ServiceRef.Localizer[nameof(AppResources.SignUpLanguage), this.SelectedLanguage?.MyNativeName ?? string.Empty];
+
 		public OnboardingScenario Scenario => this.scenario;
 
 		internal bool HasPendingTransfer => this.transferContext is not null;
@@ -97,10 +137,19 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 
 			this.stepViewModels[stepViewModel.Step] = stepViewModel;
 			stepViewModel.AttachCoordinator(this);
-			if (stepViewModel.Step == this.CurrentStep)
-			{
-				this.HeaderTitle = this.GetStepTitle(stepViewModel.Step);
-			}
+		}
+
+		/// <summary>
+		/// Forgets an account from an old phone that the user decided not to move.
+		/// </summary>
+		internal void ClearTransferContext()
+		{
+			if (this.transferContext is null)
+				return;
+
+			this.transferContext = null;
+			ServiceRef.LogService.LogInformational("Transfer context cleared.");
+			this.BuildActiveSequence();
 		}
 
 		internal Task ApplyTransferContextAsync(OnboardingTransferContext context)
@@ -152,153 +201,156 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			}
 		}
 
-        /// <summary>
-        /// Attempts to connect to the transferred account and import any provided legal identity definition.
-        /// </summary>
-        /// <param name="accountName">The account name.</param>
-        /// <param name="password">The password.</param>
-        /// <param name="passwordMethod">The password hashing method.</param>
-        /// <param name="legalIdentityJid">Optional legal identity JID to select, if provided.</param>
-        /// <param name="legalIdDefinition">Optional legal identity definition to import.</param>
-        /// <param name="pin">Optional local PIN to store.</param>
-        /// <returns>true if the connection Succeeded; otherwise, false.</returns>
-        internal static async Task<bool> ConnectToAccountAsync(string accountName, string password, string passwordMethod, string legalIdentityJid, XmlElement? legalIdDefinition, string pin)
-        {
-            ServiceRef.LogService.LogInformational("Attempting transferred account connection.",
-                new KeyValuePair<string, object?>("Account", accountName),
-                new KeyValuePair<string, object?>("Domain", ServiceRef.TagProfile.Domain));
+		/// <summary>
+		/// Attempts to connect to the transferred account and import any provided legal identity definition.
+		/// </summary>
+		/// <param name="AccountName">The account name.</param>
+		/// <param name="Password">The password.</param>
+		/// <param name="PasswordMethod">The password hashing method.</param>
+		/// <param name="LegalIdentityJid">Optional legal identity JID to select, if provided.</param>
+		/// <param name="LegalIdDefinition">Optional legal identity definition to import.</param>
+		/// <param name="Pin">Optional local PIN to store.</param>
+		/// <returns>true if the connection Succeeded; otherwise, false.</returns>
+		internal static async Task<bool> ConnectToAccountAsync(string AccountName, string Password, string PasswordMethod, string LegalIdentityJid, XmlElement? LegalIdDefinition, string Pin)
+		{
+			ServiceRef.LogService.LogInformational("Attempting transferred account connection.",
+				new KeyValuePair<string, object?>("Account", AccountName),
+				new KeyValuePair<string, object?>("Domain", ServiceRef.TagProfile.Domain));
 
-            try
-            {
-                async Task OnConnected(XmppClient client)
-                {
-                    ServiceRef.LogService.LogInformational("XMPP account connected. Discovering identities.");
-                    DateTime Now = DateTime.Now;
-                    LegalIdentity? CreatedIdentity = null;
-                    LegalIdentity? ApprovedIdentity = null;
-                    bool ServiceDiscoverySucceeded = ServiceRef.TagProfile.NeedsUpdating() ? await ServiceRef.XmppService.DiscoverServices(client) : true;
-                    ServiceRef.LogService.LogInformational($"Service discovery result: {ServiceDiscoverySucceeded}.");
-                    if (ServiceDiscoverySucceeded && !string.IsNullOrEmpty(ServiceRef.TagProfile.LegalJid))
-                    {
-                        bool DestroyContractsClient = false;
-                        if (!client.TryGetExtension(typeof(ContractsClient), out IXmppExtension Extension) || Extension is not ContractsClient contractsClient)
-                        {
-                            contractsClient = new ContractsClient(client, ServiceRef.TagProfile.LegalJid);
-                            DestroyContractsClient = true;
-                            ServiceRef.LogService.LogDebug("ContractsClient created for identity operations.");
-                        }
+			try
+			{
+				async Task OnConnected(XmppClient Client)
+				{
+					ServiceRef.LogService.LogInformational("XMPP account connected. Discovering identities.");
+					DateTime Now = DateTime.Now;
+					LegalIdentity? CreatedIdentity = null;
+					LegalIdentity? ApprovedIdentity = null;
+					bool ServiceDiscoverySucceeded = ServiceRef.TagProfile.NeedsUpdating() ? await ServiceRef.XmppService.DiscoverServices(Client) : true;
+					ServiceRef.LogService.LogInformational($"Service discovery result: {ServiceDiscoverySucceeded}.");
+					if (ServiceDiscoverySucceeded && !string.IsNullOrEmpty(ServiceRef.TagProfile.LegalJid))
+					{
+						bool DestroyContractsClient = false;
+						if (!Client.TryGetExtension(typeof(ContractsClient), out IXmppExtension Extension) || Extension is not ContractsClient Contracts)
+						{
+							Contracts = new ContractsClient(Client, ServiceRef.TagProfile.LegalJid);
+							DestroyContractsClient = true;
+							ServiceRef.LogService.LogDebug("ContractsClient created for identity operations.");
+						}
 
-                        try
-                        {
-                            if (legalIdDefinition is not null)
-                            {
-                                ServiceRef.LogService.LogInformational("Importing provided LegalId keys.");
-                                await contractsClient.ImportKeys(legalIdDefinition);
-                            }
+						try
+						{
+							if (LegalIdDefinition is not null)
+							{
+								ServiceRef.LogService.LogInformational("Importing provided LegalId keys.");
+								await Contracts.ImportKeys(LegalIdDefinition);
+							}
 
-                            LegalIdentity[] identities = await contractsClient.GetLegalIdentitiesAsync();
-                            ServiceRef.LogService.LogInformational($"Fetched {identities.Length} identities.");
-                            foreach (LegalIdentity identity in identities)
-                            {
-                                try
-                                {
-                                    if ((string.IsNullOrEmpty(legalIdentityJid) || string.Compare(legalIdentityJid, identity.Id, StringComparison.OrdinalIgnoreCase) == 0) &&
-                                        identity.HasClientSignature && identity.HasClientPublicKey && identity.From <= Now && identity.To >= Now &&
-                                        (identity.State == IdentityState.Approved || identity.State == IdentityState.Created) && identity.ValidateClientSignature() && await contractsClient.HasPrivateKey(identity))
-                                    {
-                                        if (identity.State == IdentityState.Approved)
-                                        {
-                                            ApprovedIdentity = identity;
-                                            break;
-                                        }
+							LegalIdentity[] Identities = await Contracts.GetLegalIdentitiesAsync();
+							ServiceRef.LogService.LogInformational($"Fetched {Identities.Length} identities.");
+							foreach (LegalIdentity Identity in Identities)
+							{
+								try
+								{
+									if ((string.IsNullOrEmpty(LegalIdentityJid) || string.Compare(LegalIdentityJid, Identity.Id, StringComparison.OrdinalIgnoreCase) == 0) &&
+										Identity.HasClientSignature && Identity.HasClientPublicKey && Identity.From <= Now && Identity.To >= Now &&
+										(Identity.State == IdentityState.Approved || Identity.State == IdentityState.Created) && Identity.ValidateClientSignature() && await Contracts.HasPrivateKey(Identity))
+									{
+										if (Identity.State == IdentityState.Approved)
+										{
+											ApprovedIdentity = Identity;
+											break;
+										}
 
-                                        CreatedIdentity ??= identity;
-                                    }
-                                }
-                                catch (Exception ex2)
-                                {
-                                    ServiceRef.LogService.LogException(ex2);
-                                }
-                            }
+										CreatedIdentity ??= Identity;
+									}
+								}
+								catch (Exception Ex2)
+								{
+									ServiceRef.LogService.LogException(Ex2);
+								}
+							}
 
-                            LegalIdentity? SelectedIdentity = ApprovedIdentity ?? CreatedIdentity;
-                            string SelectedId;
-                            if (SelectedIdentity is not null)
-                            {
-                                ServiceRef.LogService.LogInformational($"Selected identity '{SelectedIdentity.Id}' (State={SelectedIdentity.State}).");
-                                await ServiceRef.TagProfile.SetAccountAndLegalIdentity(accountName, client.PasswordHash, client.PasswordHashMethod, SelectedIdentity);
-                                SelectedId = SelectedIdentity.Id;
-                                ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
-                            }
-                            else
-                            {
-                                ServiceRef.LogService.LogInformational("No identity selected; storing account only.");
-                                ServiceRef.TagProfile.SetAccount(accountName, client.PasswordHash, client.PasswordHashMethod);
-                                SelectedId = string.Empty;
-                                ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
-                            }
+							LegalIdentity? SelectedIdentity = ApprovedIdentity ?? CreatedIdentity;
+							string SelectedId;
+							if (SelectedIdentity is not null)
+							{
+								ServiceRef.LogService.LogInformational($"Selected identity '{SelectedIdentity.Id}' (State={SelectedIdentity.State}).");
+								await ServiceRef.TagProfile.SetAccountAndLegalIdentity(AccountName, Client.PasswordHash, Client.PasswordHashMethod, SelectedIdentity);
+								SelectedId = SelectedIdentity.Id;
+								ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
+							}
+							else
+							{
+								ServiceRef.LogService.LogInformational("No identity selected; storing account only.");
+								ServiceRef.TagProfile.SetAccount(AccountName, Client.PasswordHash, Client.PasswordHashMethod);
+								SelectedId = string.Empty;
+								ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
+							}
 
-                            if (!string.IsNullOrEmpty(pin))
-                            {
-                                ServiceRef.LogService.LogInformational("Local PIN set from invitation.");
-                                ServiceRef.TagProfile.LocalPassword = pin;
-                            }
+							if (!string.IsNullOrEmpty(Pin))
+							{
+								ServiceRef.LogService.LogInformational("Local PIN set from invitation.");
+								ServiceRef.TagProfile.LocalPassword = Pin;
+							}
 
-                            foreach (LegalIdentity identity in identities)
-                            {
-                                if (identity.Id == SelectedId)
-                                    continue;
+							foreach (LegalIdentity Identity in Identities)
+							{
+								if (Identity.Id == SelectedId)
+									continue;
 
-                                switch (identity.State)
-                                {
-                                    case IdentityState.Approved:
-                                    case IdentityState.Created:
-                                        ServiceRef.LogService.LogDebug($"Obsoleting identity '{identity.Id}'.");
-                                        await contractsClient.ObsoleteLegalIdentityAsync(identity.Id);
-                                        break;
-                                }
-                            }
-                        }
-                        finally
-                        {
-                            if (DestroyContractsClient)
-                            {
-                                ServiceRef.LogService.LogDebug("Disposing temporary ContractsClient.");
-                                contractsClient.Dispose();
-                            }
-                        }
-                    }
-                }
+								switch (Identity.State)
+								{
+									case IdentityState.Approved:
+									case IdentityState.Created:
+										ServiceRef.LogService.LogDebug($"Obsoleting identity '{Identity.Id}'.");
+										await Contracts.ObsoleteLegalIdentityAsync(Identity.Id);
+										break;
+								}
+							}
+						}
+						finally
+						{
+							if (DestroyContractsClient)
+							{
+								ServiceRef.LogService.LogDebug("Disposing temporary ContractsClient.");
+								Contracts.Dispose();
+							}
+						}
+					}
+				}
 
-                (string HostName, int PortNumber, bool IsIp) = await ServiceRef.NetworkService.LookupXmppHostnameAndPort(ServiceRef.TagProfile.Domain ?? string.Empty);
-                ServiceRef.LogService.LogInformational($"Connecting to XMPP account Host='{HostName}' Port={PortNumber} IsIp={IsIp}.");
-                (bool Succeeded, string? ErrorMessage, string[]? _) = await ServiceRef.XmppService.TryConnectAndConnectToAccount(
-                    ServiceRef.TagProfile.Domain ?? string.Empty,
-                    IsIp,
-                    HostName,
-                    PortNumber,
-                    accountName,
-                    password,
-                    passwordMethod,
-                    Constants.LanguageCodes.Default,
-                    typeof(App).Assembly,
-                    OnConnected);
-                ServiceRef.LogService.LogInformational($"XMPP connect result: {(Succeeded ? "Succeeded" : "Failed")} Error='{ErrorMessage}'.");
-                if (!Succeeded && !string.IsNullOrEmpty(ErrorMessage))
-                    ServiceRef.LogService.LogWarning(ErrorMessage);
-                return Succeeded;
-            }
-            catch (Exception ex)
-            {
-                ServiceRef.LogService.LogException(ex);
-            }
+				(string HostName, int PortNumber, bool IsIp) = await ServiceRef.NetworkService.LookupXmppHostnameAndPort(ServiceRef.TagProfile.Domain ?? string.Empty);
+				ServiceRef.LogService.LogInformational($"Connecting to XMPP account Host='{HostName}' Port={PortNumber} IsIp={IsIp}.");
+				(bool Succeeded, string? ErrorMessage, string[]? _) = await ServiceRef.XmppService.TryConnectAndConnectToAccount(
+					ServiceRef.TagProfile.Domain ?? string.Empty,
+					IsIp,
+					HostName,
+					PortNumber,
+					AccountName,
+					Password,
+					PasswordMethod,
+					Constants.LanguageCodes.Default,
+					typeof(App).Assembly,
+					OnConnected);
+				ServiceRef.LogService.LogInformational($"XMPP connect result: {(Succeeded ? "Succeeded" : "Failed")} Error='{ErrorMessage}'.");
+				if (!Succeeded && !string.IsNullOrEmpty(ErrorMessage))
+					ServiceRef.LogService.LogWarning(ErrorMessage);
+				return Succeeded;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 
-            return false;
-        }
+			return false;
+		}
 
 		internal OnboardingStep? GetNextActiveStep(OnboardingStep step)
 		{
 			this.BuildActiveSequence();
+			if (this.activeSequence.Contains(step))
+				return OnboardingRules.NextShownStep(this.activeSequence, step, this.IsStepSkipped);
+
 			OnboardingStep? Candidate = this.FindStepInDirection(step, NavigationDirection.Forward);
 			if (!Candidate.HasValue)
 			{
@@ -335,6 +387,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		public override async Task OnInitializeAsync()
 		{
 			await base.OnInitializeAsync();
+
+			LocalizationManager.Current.PropertyChanged += this.LocalizationManager_PropertyChanged;
 
 			this.BuildActiveSequence();
 			if (this.allStepsSkippable)
@@ -442,11 +496,52 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			await this.MoveToStepAsync(Step, Direction);
 		}
 
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The page's view switcher keeps the step views and never disposes them, so the coordinator disposes the step view
+		/// models it registered. That ends their subscriptions to the language, the connection and the network.
+		/// </remarks>
+		public override async Task OnDisposeAsync()
+		{
+			LocalizationManager.Current.PropertyChanged -= this.LocalizationManager_PropertyChanged;
+
+			foreach (BaseOnboardingStepViewModel StepViewModel in this.stepViewModels.Values)
+			{
+				try
+				{
+					await StepViewModel.OnDisposeAsync();
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+
+			this.stepViewModels.Clear();
+			await base.OnDisposeAsync();
+		}
+
 		[RelayCommand]
 		private async Task ChangeLanguage()
 		{
 			await ServiceRef.PopupService.PushAsync<SelectLanguagePopup>();
+			this.RefreshLanguage();
+		}
+
+		/// <summary>
+		/// Shows the texts the coordinator makes in the language in use: the language button, the line under the bar of steps
+		/// and the title in the header.
+		/// </summary>
+		private void RefreshLanguage()
+		{
 			this.SelectedLanguage = App.SelectedLanguage;
+			this.OnPropertyChanged(nameof(this.LanguageDescription));
+			this.UpdateHeader(this.CurrentStep);
+		}
+
+		private void LocalizationManager_PropertyChanged(object? Sender, System.ComponentModel.PropertyChangedEventArgs E)
+		{
+			MainThread.BeginInvokeOnMainThread(this.RefreshLanguage);
 		}
 
 		[RelayCommand]
@@ -471,7 +566,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			this.descriptorMap.Clear();
 			this.scenarioSequence.Clear();
 
-			List<OnboardingStep> BaseSequence = this.GetBaseSequence(this.scenario);
+			IReadOnlyList<OnboardingStep> BaseSequence = OnboardingRules.BaseSequence(this.scenario);
 			foreach (OnboardingStep Step in BaseSequence)
 			{
 				this.scenarioSequence.Add(Step);
@@ -568,48 +663,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		}
 
 		/// <summary>
-		/// Generates the default sequence of onboarding steps for the specified onboarding scenario.
-		/// </summary>
-		/// <param name="onboardingScenario">The onboarding scenario for which to retrieve the base sequence of steps. Determines the set and order of steps
-		/// included in the returned list.</param>
-		/// <returns>A list of <see cref="OnboardingStep"/> values representing the base sequence for the given scenario. The list
-		/// reflects the recommended order of steps for the specified onboarding process.</returns>
-		private List<OnboardingStep> GetBaseSequence(OnboardingScenario onboardingScenario)
-		{
-			List<OnboardingStep> Sequence = new List<OnboardingStep>();
-			switch (onboardingScenario)
-			{
-				case OnboardingScenario.FullSetup:
-					Sequence.Add(OnboardingStep.Welcome);
-					Sequence.Add(OnboardingStep.ValidatePhone);
-					Sequence.Add(OnboardingStep.ValidateEmail);
-					Sequence.Add(OnboardingStep.NameEntry);
-					Sequence.Add(OnboardingStep.CreateAccount);
-					Sequence.Add(OnboardingStep.DefinePassword);
-					Sequence.Add(OnboardingStep.Biometrics);
-					Sequence.Add(OnboardingStep.Finalize);
-					break;
-				case OnboardingScenario.ChangePin:
-					Sequence.Add(OnboardingStep.DefinePassword);
-					Sequence.Add(OnboardingStep.Biometrics);
-					Sequence.Add(OnboardingStep.Finalize);
-					break;
-			case OnboardingScenario.ReverifyIdentity:
-				Sequence.Add(OnboardingStep.ValidatePhone);
-				Sequence.Add(OnboardingStep.ValidateEmail);
-				Sequence.Add(OnboardingStep.CreateAccount);
-				Sequence.Add(OnboardingStep.Finalize);
-				break;
-				default:
-					Sequence.Add(OnboardingStep.Welcome);
-					Sequence.Add(OnboardingStep.Finalize);
-					break;
-			}
-
-			return Sequence;
-		}
-
-		/// <summary>
 		/// Determines whether the specified onboarding step should be skipped and provides the reason if it is skipped.
 		/// </summary>
 		/// <remarks>The skip reason is provided as a string value in <paramref name="Reason"/> when the method
@@ -622,119 +675,72 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		/// <returns>true if the step should be skipped; otherwise, false.</returns>
 		private bool TryGetSkipReason(OnboardingStep Step, out string Reason)
 		{
-			ITagProfile Profile = ServiceRef.TagProfile;
-			bool HasEstablishedIdentity = this.HasEstablishedIdentity(Profile);
-			if (this.completedSteps.Contains(Step))
-			{
-				Reason = "StepCompleted";
-				return true;
-			}
-
-			switch (Step)
-			{
-				case OnboardingStep.Welcome:
-					// Always show Welcome Now.
-					break;
-			case OnboardingStep.ValidatePhone:
-				if (this.scenario != OnboardingScenario.ReverifyIdentity &&
-					(this.transferContext?.HasLegalIdentity == true || HasEstablishedIdentity))
-				{
-					Reason = "IdentityAlreadyEstablished";
-					return true;
-				}
-				break;
-			case OnboardingStep.ValidateEmail:
-				if (Profile.TestOtpTimestamp is not null)
-				{
-					Reason = "TemporaryOtpUsed";
-					return true;
-				}
-				if (this.scenario != OnboardingScenario.ReverifyIdentity &&
-					(this.transferContext?.HasLegalIdentity == true || HasEstablishedIdentity))
-				{
-					Reason = "IdentityAlreadyEstablished";
-					return true;
-				}
-					break;
-				case OnboardingStep.NameEntry:
-					if (this.scenario != OnboardingScenario.ReverifyIdentity &&
-						(!string.IsNullOrEmpty(Profile.Account) || this.transferContext is not null))
-					{
-						Reason = this.transferContext is not null ? "AccountTransferred" : "AccountAlreadySelected";
-						return true;
-					}
-					break;
-				case OnboardingStep.CreateAccount:
-					if (this.scenario != OnboardingScenario.ReverifyIdentity)
-					{
-						bool HasTransferIdentity = this.transferContext?.HasLegalIdentity == true;
-						bool HasApprovedIdentity = Profile.LegalIdentity is LegalIdentity identity && identity.State == IdentityState.Approved;
-						if (HasTransferIdentity || HasApprovedIdentity)
-						{
-							Reason = HasTransferIdentity ? "AccountTransferred" : "IdentityAlreadyPresent";
-							return true;
-						}
-					}
-					break;
-				case OnboardingStep.DefinePassword:
-					if (this.scenario != OnboardingScenario.ChangePin && Profile.HasLocalPassword)
-					{
-						Reason = "PasswordAlreadyDefined";
-						return true;
-					}
-					break;
-				case OnboardingStep.Biometrics:
-					if (Profile.AuthenticationMethod == AuthenticationMethod.Fingerprint)
-					{
-						Reason = "BiometricsAlreadyEnabled";
-						return true;
-					}
-					if (!ServiceRef.PlatformSpecific.SupportsFingerprintAuthentication)
-					{
-						Reason = "BiometricsUnavailable";
-						return true;
-					}
-					break;
-			}
-
-			Reason = string.Empty;
-			return false;
+			return OnboardingRules.TryGetSkipReason(Step, this.GetFacts(), out Reason);
 		}
 
-		private bool HasEstablishedIdentity(ITagProfile Profile)
+		/// <summary>
+		/// Gets if a step is passed over now. <see cref="OnboardingStep.Finalize"/> never is.
+		/// </summary>
+		/// <param name="Step">The step.</param>
+		/// <returns>If the step is passed over.</returns>
+		private bool IsStepSkipped(OnboardingStep Step)
 		{
-			if (Profile.LegalIdentity is LegalIdentity Identity)
-			{
-				return Identity.State == IdentityState.Approved || Identity.State == IdentityState.Created;
-			}
+			return Step != OnboardingStep.Finalize && this.TryGetSkipReason(Step, out _);
+		}
 
-			return false;
+		/// <summary>
+		/// Gathers what the rules need to know about the profile, the phone and a pending transfer.
+		/// </summary>
+		/// <returns>The facts.</returns>
+		private OnboardingFacts GetFacts()
+		{
+			ITagProfile Profile = ServiceRef.TagProfile;
+
+			return new OnboardingFacts
+			{
+				Scenario = this.scenario,
+				Identity = GetIdentityStatus(Profile.LegalIdentity),
+				HasAccount = !string.IsNullOrEmpty(Profile.Account),
+				HasPendingTransfer = this.transferContext is not null,
+				TransferIncludesIdentity = this.transferContext?.HasLegalIdentity == true,
+				HasLocalPassword = Profile.HasLocalPassword,
+				UsedTemporaryCode = Profile.TestOtpTimestamp is not null,
+				BiometricsOn = Profile.AuthenticationMethod == AuthenticationMethod.Fingerprint,
+				BiometricsSupported = ServiceRef.PlatformSpecific.SupportsFingerprintAuthentication,
+				CompletedSteps = this.completedSteps
+			};
+		}
+
+		/// <summary>
+		/// Gets where an identity stands, as far as onboarding needs to know.
+		/// </summary>
+		/// <param name="Identity">The identity in the profile, if any.</param>
+		/// <returns>The status.</returns>
+		private static OnboardingIdentityStatus GetIdentityStatus(LegalIdentity? Identity)
+		{
+			if (Identity is null)
+				return OnboardingIdentityStatus.None;
+
+			return Identity.State switch
+			{
+				IdentityState.Approved => OnboardingIdentityStatus.Approved,
+				IdentityState.Created => OnboardingIdentityStatus.Pending,
+				_ => OnboardingIdentityStatus.Other
+			};
 		}
 
 		private OnboardingStep ResolveInitialStep()
 		{
-			ITagProfile Profile = ServiceRef.TagProfile;
-			bool HasIdentity = this.HasEstablishedIdentity(Profile);
-			bool HasAccount = !string.IsNullOrEmpty(Profile.Account);
-			switch (this.scenario)
+			OnboardingFacts Facts = this.GetFacts();
+			OnboardingStep Step = OnboardingRules.InitialStep(Facts, this.activeSequence);
+
+			if (this.scenario == OnboardingScenario.FullSetup && Step == OnboardingStep.ValidatePhone)
 			{
-				case OnboardingScenario.FullSetup:
-					if (HasIdentity)
-						return OnboardingStep.DefinePassword;
-					if (HasAccount && !HasIdentity)
-					{
-						ServiceRef.LogService.LogInformational("Resuming FullSetup with existing account. Restarting 2FA.",
-							new KeyValuePair<string, object?>("Account", Profile.Account));
-						return OnboardingStep.ValidatePhone;
-					}
-					return OnboardingStep.Welcome;
-				case OnboardingScenario.ReverifyIdentity:
-					return OnboardingStep.ValidatePhone;
-				case OnboardingScenario.ChangePin:
-					return OnboardingStep.DefinePassword;
-				default:
-					return this.activeSequence.Count > 0 ? this.activeSequence[0] : OnboardingStep.Finalize;
+				ServiceRef.LogService.LogInformational("Resuming FullSetup with existing account. Restarting 2FA.",
+					new KeyValuePair<string, object?>("Account", ServiceRef.TagProfile.Account));
 			}
+
+			return Step;
 		}
 
 		private async Task MoveToStepAsync(OnboardingStep Step, NavigationDirection Direction)
@@ -742,8 +748,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			this.BuildActiveSequence();
 
 			OnboardingStep TargetStep = this.ResolveStepWithSkipping(Step, Direction);
+
+			// Sign-up goes straight to Home, which says what the basic ID is; the last page only opens the app.
+			if (TargetStep == OnboardingStep.Finalize && !OnboardingRules.ShowsFinishPage(this.scenario))
+			{
+				await this.CompleteOnboardingAsync(false);
+				return;
+			}
+
 			this.CurrentStep = TargetStep;
 			this.hasActivatedStep = true;
+			this.visitedSteps.Add(TargetStep);
 
 			try
 			{
@@ -755,8 +770,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 				this.isUpdatingSelection = false;
 			}
 
-			this.HeaderTitle = this.GetStepTitle(TargetStep);
 			this.CanGoBack = !IsBackRestrictedStep(TargetStep) && this.FindStepInDirection(TargetStep, NavigationDirection.Backward).HasValue;
+			this.UpdateHeader(TargetStep);
 
 			if (this.stepViewModels.TryGetValue(TargetStep, out BaseOnboardingStepViewModel? StepViewModel))
 			{
@@ -930,14 +945,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			return NavigationDirection.None;
 		}
 
-		private string GetStepTitle(OnboardingStep Step)
+		/// <summary>
+		/// Gets the title a step shows in the page header: only the PIN step has one there.
+		/// </summary>
+		/// <param name="Step">The step shown.</param>
+		/// <returns>The title, or an empty string, which hides it.</returns>
+		private string GetHeaderTitle(OnboardingStep Step)
 		{
-			if (this.stepViewModels.TryGetValue(Step, out BaseOnboardingStepViewModel? StepViewModel) && StepViewModel is not null && !string.IsNullOrWhiteSpace(StepViewModel.Title))
-			{
-				return StepViewModel.Title;
-			}
+			if (!OnboardingRules.HasTitleInHeader(Step))
+				return string.Empty;
 
-			return Step.ToString();
+			return this.stepViewModels.TryGetValue(Step, out BaseOnboardingStepViewModel? StepViewModel) ? StepViewModel.Title : string.Empty;
 		}
 
 		private async Task CompleteOnboardingAsync(bool EnsureFinalizeVisible = true, bool AllStepsSkipped = false)
@@ -1060,11 +1078,47 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			Backward = 2
 		}
 
-		private static bool IsBackRestrictedStep(OnboardingStep step)
+		private static bool IsBackRestrictedStep(OnboardingStep Step)
 		{
-			return step == OnboardingStep.DefinePassword ||
-				step == OnboardingStep.Biometrics ||
-				step == OnboardingStep.Finalize;
+			return OnboardingRules.IsBackRestricted(Step);
+		}
+
+		/// <summary>
+		/// Shows where the user is in the bar of steps. Only sign-up and confirming the phone and email again have a bar; a
+		/// part is counted when one of its steps is shown now, or was shown before.
+		/// </summary>
+		/// <param name="Step">The step shown.</param>
+		private void UpdateHeader(OnboardingStep Step)
+		{
+			this.HeaderTitle = this.GetHeaderTitle(Step);
+
+			SignUpPosition Position = this.scenario == OnboardingScenario.ChangePin
+				? SignUpPosition.None
+				: SignUpProgress.Of(Step, this.activeSequence, this.IsStepCounted);
+
+			if (!Position.IsShown)
+			{
+				this.HeaderStepCount = 0;
+				this.HeaderStepIndex = 0;
+				this.HeaderCaption = string.Empty;
+				return;
+			}
+
+			this.HeaderStepCount = Position.Count;
+			this.HeaderStepIndex = Position.Index;
+			this.HeaderCaption = this.scenario == OnboardingScenario.FullSetup
+				? ServiceRef.Localizer[nameof(AppResources.SignUpStepOf), Position.Index, Position.Count]
+				: ServiceRef.Localizer[nameof(AppResources.ContractWizardStepFormat), Position.Index, Position.Count];
+		}
+
+		/// <summary>
+		/// Gets if a step counts in the bar of steps: it is shown now, or was shown before.
+		/// </summary>
+		/// <param name="Step">The step.</param>
+		/// <returns>If the step is counted.</returns>
+		private bool IsStepCounted(OnboardingStep Step)
+		{
+			return this.visitedSteps.Contains(Step) || !this.IsStepSkipped(Step);
 		}
 	}
 }

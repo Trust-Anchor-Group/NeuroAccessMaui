@@ -132,6 +132,9 @@
   <data xml:space="preserve" name="Expired">
     <value>Utgången kod</value>
   </data>
+  <data xml:space="preserve" name="Wrong">
+    <value>Fel kod</value>
+  </data>
   <data xml:space="preserve" name="Suggestion">
     <value>Ogiltig med förslag</value>
   </data>
@@ -194,6 +197,9 @@
   </data>
   <data xml:space="preserve" name="ExpiredFailure">
     <value>Simulerat resultat: verifieringskoden har gått ut.</value>
+  </data>
+  <data xml:space="preserve" name="WrongFailure">
+    <value>Simulerat resultat: fel verifieringskod.</value>
   </data>
   <data xml:space="preserve" name="SimulationComplete">
     <value>Lokal simulering klar.</value>

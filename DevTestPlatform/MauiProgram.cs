@@ -59,6 +59,9 @@ public static class MauiProgram
         });
         Builder.Services.AddSingleton<IAnimationContextProvider, AnimationContextProvider>();
         Builder.Services.AddSingleton<IAnimationCoordinator, AnimationCoordinator>();
+        // The production views ask for these; previews never scan, read or open anything.
+        Builder.Services.AddSingleton<NeuroAccessMaui.Services.UI.QR.IQrService, PreviewQrService>();
+        Builder.Services.AddSingleton<NeuroAccessMaui.Links.ILinkService, PreviewLinkService>();
         Builder.Services.AddSingleton<CatalogRegistry>();
         Builder.Services.AddSingleton<ProductionScreenAdapter>();
         Builder.Services.AddSingleton<ScenarioSimulationService>();

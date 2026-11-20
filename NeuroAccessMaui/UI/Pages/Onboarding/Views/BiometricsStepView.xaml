@@ -1,122 +1,69 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <onboarding:BaseOnboardingView x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.BiometricsStepView"
-                               AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingBiometrics}"
-                               xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-                               xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
-                               xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
-                               xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-                               xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                               xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-                               x:DataType="viewmodels:BiometricsOnboardingStepViewModel">
-    <Grid RowSpacing="{DynamicResource LargeSpacing}" RowDefinitions="*, auto">
-        <VerticalStackLayout Grid.Row="0"
-                             VerticalOptions="Center"
-                             Spacing="{DynamicResource LargeSpacing}">
-            <Label Style="{DynamicResource PageTitleLabel}" AutomationId="{x:Static automation:AutomationIds.LabelOnboardingBiometricsTitle}"
-                   Text="{l:Localize OnboardingBiometricsPageTitle}"
-                   HorizontalTextAlignment="Center"
-                   Margin="{DynamicResource LargeBottomMargins}" />
+							   x:DataType="viewmodels:BiometricsOnboardingStepViewModel"
+							   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+							   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							   xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
+							   xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
+							   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
+							   AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingBiometrics}">
+	<onboarding:BaseOnboardingView.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<views:SignUpStyles />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</onboarding:BaseOnboardingView.Resources>
 
-            <HorizontalStackLayout VerticalOptions="Center"
-                                   HorizontalOptions="Center"
-                                   Spacing="{DynamicResource LargeSpacing}"
-                                   Margin="{DynamicResource LargeBottomMargins}">
-                <Border WidthRequest="{Binding AuthenticationBackgroundSize}"
-						HeightRequest="{Binding AuthenticationBackgroundSize}"
-						StrokeShape="{Binding AuthenticationBackgroundStroke}"
-						BackgroundColor="{DynamicResource ButtonAccessSecondarybgWL}"
-						HorizontalOptions="Center"
-						IsVisible="{Binding IsFingerprint}">
-                    <Path VerticalOptions="Center"
-                          HorizontalOptions="Center"
-                          HeightRequest="{Binding AuthenticationIconSize}"
-                          WidthRequest="{Binding AuthenticationIconSize}"
-                          Aspect="Uniform"
-                          Data="{x:Static ui:Geometries.FingerprintPath}"
-                          Fill="{DynamicResource ButtonAccessSecondaryContentWL}" />
-                </Border>
+	<!-- Fingerprint or face first, with the PIN as the backup -->
+	<VerticalStackLayout Padding="0,24,0,0"
+						 Spacing="24">
+		<Border HorizontalOptions="Center"
+				Padding="16"
+				BackgroundColor="{DynamicResource TintTealbgWL}"
+				StrokeThickness="0">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="{DynamicResource SheetCornerRadius}" />
+			</Border.StrokeShape>
+			<Path HeightRequest="40"
+				  WidthRequest="40"
+				  Aspect="Uniform"
+				  Data="{Binding MethodIcon}"
+				  Fill="{DynamicResource TintTealContentWL}"
+				  InputTransparent="True"
+				  AutomationProperties.IsInAccessibleTree="False" />
+		</Border>
 
-                <Border WidthRequest="{Binding AuthenticationBackgroundSize}"
-                       HeightRequest="{Binding AuthenticationBackgroundSize}"
-                       StrokeShape="{Binding AuthenticationBackgroundStroke}"
-                       BackgroundColor="{DynamicResource ButtonAccessSecondarybgWL}"
-                       HorizontalOptions="Center"
-                       IsVisible="{Binding IsFace}">
-                    <Path VerticalOptions="Center"
-                          HorizontalOptions="Center"
-                          HeightRequest="{Binding AuthenticationIconSize}"
-                          WidthRequest="{Binding AuthenticationIconSize}"
-                          Aspect="Uniform"
-                          Data="{x:Static ui:Geometries.FacePath}"
-                          Fill="{DynamicResource ButtonAccessSecondaryContentWL}" />
-                </Border>
-            </HorizontalStackLayout>
+		<VerticalStackLayout Spacing="8">
+			<Label HorizontalTextAlignment="Center"
+				   Style="{StaticResource SignUpTitle}"
+				   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingBiometricsTitle}"
+				   Text="{Binding Title}" />
+			<Label HorizontalTextAlignment="Center"
+				   Style="{StaticResource KitQuietLabel}"
+				   Text="{Binding BodyText}" />
+		</VerticalStackLayout>
 
-            <Label Style="{DynamicResource SectionTitleLabel}"
-                   Text="{Binding DetailText}"
-                   FontSize="{StaticResource FontSizeLg}"
-                   HorizontalOptions="Center" />
-        </VerticalStackLayout>
+		<controls:TextButton HorizontalOptions="Center"
+							 Command="{Binding ShowBiometricsInfoCommand}"
+							 Style="{DynamicResource TransparentTextButton}"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsInfo}"
+							 LabelData="{Binding WhatIsX}" />
 
-        <Grid HorizontalOptions="Fill"
-              VerticalOptions="End"
-              Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <controls:TemplatedButton Grid.Row="0"
-                                      Grid.ColumnSpan="2"
-                                      Margin="{DynamicResource LargeBottomMargins}"
-                                      HorizontalOptions="Center"
-                                      Command="{Binding ShowBiometricsInfoCommand}">
-                <HorizontalStackLayout Spacing="{DynamicResource SmallSpacing}">
-                    <Path VerticalOptions="Center"
-                          HeightRequest="20"
-                          WidthRequest="20"
-                          Aspect="Uniform"
-                          Data="{x:Static ui:Geometries.InfoCirclePath}"
-                          Fill="{DynamicResource TnPInfoContentWL}" />
-
-                    <Label VerticalOptions="Center"
-                           FontFamily="HaasGroteskRegular"
-                           FontSize="{StaticResource FontSizeSm}"
-                           Text="{Binding WhatIsX}"
-                           TextColor="{DynamicResource TnPInfoContentWL}" />
-                </HorizontalStackLayout>
-            </controls:TemplatedButton>
-
-            <controls:TemplatedButton Grid.Row="1"
-                                      Grid.Column="0"
-                                      Command="{Binding LaterCommand}" AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsLater}"
-                                      VerticalOptions="End">
-                <Border Style="{DynamicResource TransparentTemplateButtonBorder}"
-                        InputTransparent="True"
-                        HorizontalOptions="Fill">
-                    <Label Style="{DynamicResource TransparentTemplateButtonLabel}"
-                           HorizontalOptions="Center"
-                           Text="{l:Localize Later}" />
-                </Border>
-            </controls:TemplatedButton>
-
-            <controls:TemplatedButton Grid.Row="1"
-                                      Grid.Column="1"
-                                      Command="{Binding EnableCommand}" AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsEnable}"
-                                      VerticalOptions="End">
-                <Border Style="{DynamicResource FilledTemplateButtonBorder}"
-                        InputTransparent="True"
-                        HorizontalOptions="Fill">
-                    <Label Style="{DynamicResource FilledTemplateButtonLabel}"
-                           HorizontalOptions="Center"
-                           Text="{l:Localize Enable}" />
-                </Border>
-            </controls:TemplatedButton>
-        </Grid>
-    </Grid>
+		<VerticalStackLayout Spacing="8">
+			<controls:TextButton HorizontalOptions="Fill"
+								 Command="{Binding EnableCommand}"
+								 Style="{DynamicResource FilledTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsEnable}"
+								 LabelData="{Binding TurnOnText}" />
+			<controls:TextButton HorizontalOptions="Center"
+								 Command="{Binding LaterCommand}"
+								 Style="{DynamicResource SecondTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsLater}"
+								 LabelData="{l:Localize ContractNotNow}" />
+		</VerticalStackLayout>
+	</VerticalStackLayout>
 </onboarding:BaseOnboardingView>

@@ -54,6 +54,7 @@ public sealed class CatalogRegistry
             Add(Screen, "invalid", "Invalid", "Validation", "123");
             Add(Screen, "verifying", "Verifying", "Loading", OnboardingFixtures.code, true, "Pending");
             Add(Screen, "verified", "Verified", "HappyPaths", OnboardingFixtures.code, false, "Accepted");
+            Add(Screen, "wrong", "Wrong", "Errors", OnboardingFixtures.code, false, "WrongFailure");
             Add(Screen, "expired", "Expired", "EdgeCases", OnboardingFixtures.code, false, "ExpiredFailure");
             Add(Screen, "backend-error", "BackendError", "Errors", OnboardingFixtures.code, false, "BackendFailure");
         }
@@ -65,6 +66,7 @@ public sealed class CatalogRegistry
         Add("onboarding.username", "valid", "Valid", "HappyPaths", OnboardingFixtures.username);
         Add("onboarding.username", "invalid", "Suggestion", "Validation", "alex!");
         Add("onboarding.account", "creating", "CreatingIdentity", "Loading", "", true);
+        Add("onboarding.account", "backend-error", "BackendError", "Errors", "", false, "BackendFailure");
         Add("onboarding.pin", "empty", "Empty");
         Add("onboarding.pin", "matching", "Matching", "HappyPaths", OnboardingFixtures.pin);
         Add("onboarding.pin", "mismatch", "Mismatch", "Validation", OnboardingFixtures.pin);

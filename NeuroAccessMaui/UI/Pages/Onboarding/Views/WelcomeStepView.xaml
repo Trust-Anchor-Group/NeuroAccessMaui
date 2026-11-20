@@ -1,93 +1,228 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <onboarding:BaseOnboardingView x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.WelcomeStepView"
-                               xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                               xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-                               xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
-                               xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
-                               xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-                               xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-                               xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                               x:DataType="viewmodels:WelcomeOnboardingStepViewModel">
-    <onboarding:BaseOnboardingView.Resources>
-        <Style x:Key="GetStartedCompositeEntryLabel"
-               TargetType="Label"
-               BaseResourceKey="RegularCompositeEntryLabel">
-            <Setter Property="TextColor"
-                    Value="{DynamicResource InputFieldsContentSubhead}" />
-        </Style>
-    </onboarding:BaseOnboardingView.Resources>
+							   x:DataType="viewmodels:WelcomeOnboardingStepViewModel"
+							   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+							   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+							   xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
+							   xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
+							   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views">
+	<onboarding:BaseOnboardingView.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<views:SignUpStyles />
+			</ResourceDictionary.MergedDictionaries>
+
+			<!-- The tile in front of each thing the app is for -->
+			<Style x:Key="WelcomePointTile"
+				   TargetType="Border">
+				<Setter Property="VerticalOptions"
+						Value="Start" />
+				<Setter Property="Padding"
+						Value="8" />
+				<Setter Property="BackgroundColor"
+						Value="{DynamicResource TintTealbgWL}" />
+				<Setter Property="StrokeThickness"
+						Value="0" />
+				<Setter Property="StrokeShape">
+					<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+				</Setter>
+			</Style>
+
+			<Style x:Key="WelcomePointLabel"
+				   TargetType="Label">
+				<Setter Property="VerticalOptions"
+						Value="Center" />
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeMd}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
+		</ResourceDictionary>
+	</onboarding:BaseOnboardingView.Resources>
 
 	<controls:ConditionView Condition="{Binding IsBusy}">
 		<controls:ConditionView.True>
-			<ActivityIndicator IsRunning="True"
-							   VerticalOptions="Center" />
+			<ActivityIndicator VerticalOptions="Center"
+							   HorizontalOptions="Center"
+							   AutomationId="{x:Static automation:AutomationIds.ControlOnboardingProviderBusy}"
+							   Color="{DynamicResource ButtonAccessPrimarybgWL}"
+							   IsRunning="True"
+							   SemanticProperties.Description="{l:Localize SignUpWelcomeBusy}" />
 		</controls:ConditionView.True>
 		<controls:ConditionView.False>
-			<Grid RowDefinitions="*, auto" AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingProvider}">
-				<VerticalStackLayout Grid.Row="0" VerticalOptions="End" Spacing="16">
-					<VerticalStackLayout>
-						<Label Style="{DynamicResource PageTitleLabel}"
-							   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingProviderTitle}"
-							   FontSize="{StaticResource FontSizeDisplayMd}"
-							   Text="{l:Localize ActivateYourDigitalIdentity}"/>
+			<!-- No provider is named or shown here: it is known only after an invite code, a scanned code or the phone step. The
+				 buttons sit at the bottom of the screen, and scroll with the content when it is longer. -->
+			<Grid RowDefinitions="*,Auto"
+				  RowSpacing="24"
+				  AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingProvider}"
+				  views:ViewportFill.IsEnabled="True">
+				<VerticalStackLayout Grid.Row="0"
+									 VerticalOptions="Start"
+									 Spacing="24">
+					<Border HeightRequest="148"
+							IsVisible="{Binding IsHeroShown}"
+							BackgroundColor="{DynamicResource TintTealbgWL}"
+							StrokeThickness="0">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource PillCornerRadius}" />
+						</Border.StrokeShape>
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Verified}"
+							  Stroke="{DynamicResource TintTealContentWL}"
+							  kit:LineIcon.Size="80" />
+					</Border>
+
+					<Label Style="{StaticResource SignUpTitle}"
+						   FontSize="{StaticResource FontSize7xl}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingProviderTitle}"
+						   Text="{l:Localize SignUpWelcomeTitle}" />
+
+					<!-- What the app is for -->
+					<VerticalStackLayout Spacing="12">
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<Border Grid.Column="0"
+									Style="{StaticResource WelcomePointTile}">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.IdCard}"
+									  Stroke="{DynamicResource TintTealContentWL}"
+									  kit:LineIcon.Size="20" />
+							</Border>
+							<Label Grid.Column="1"
+								   Style="{StaticResource WelcomePointLabel}"
+								   Text="{l:Localize SignUpWelcomePoint1}" />
+						</Grid>
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<Border Grid.Column="0"
+									Style="{StaticResource WelcomePointTile}">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Document}"
+									  Stroke="{DynamicResource TintTealContentWL}"
+									  kit:LineIcon.Size="20" />
+							</Border>
+							<Label Grid.Column="1"
+								   Style="{StaticResource WelcomePointLabel}"
+								   Text="{l:Localize SignUpWelcomePoint2}" />
+						</Grid>
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<Border Grid.Column="0"
+									Style="{StaticResource WelcomePointTile}">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Chats}"
+									  Stroke="{DynamicResource TintTealContentWL}"
+									  kit:LineIcon.Size="20" />
+							</Border>
+							<Label Grid.Column="1"
+								   Style="{StaticResource WelcomePointLabel}"
+								   Text="{l:Localize SignUpWelcomePoint3}" />
+						</Grid>
 					</VerticalStackLayout>
 
-					<controls:SvgButton Command="{Binding ScanQrCodeCommand}"
-										AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderScanqr}"
-										Style="{DynamicResource PrimaryIconButton}"
-										LabelText="{l:Localize QrScanCode}"
-										SvgSource="scan_qr.svg"
-										LabelPosition="Right"
-										/>
+					<!-- An invite code: typed, pasted, or scanned below -->
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding IsInviteShown}"
+										 AutomationId="{x:Static automation:AutomationIds.ControlOnboardingProviderInvite}">
+						<Label Style="{StaticResource SignUpFieldLabel}"
+							   Text="{l:Localize SignUpInviteCodeLabel}" />
 
-					<controls:CompositeEntry LabelText="{l:Localize HaveAnInviteCodeQuestion}"
-											 AutomationId="{x:Static automation:AutomationIds.InputOnboardingProviderInvitecode}"
-											 Placeholder="{l:Localize PasteInviteCodeHere}"
-											 Style="{DynamicResource RegularCompositeEntry}"
-											 LabelStyle="{DynamicResource GetStartedCompositeEntryLabel}"
-											 BorderPadding="0"
-											 EntryData="{Binding InviteCode}"
-											 IsValid="{Binding InviteCodeIsValid, Mode=OneWay}">
-						<controls:CompositeEntry.RightView>
-							<Grid>
-								<controls:TemplatedButton Command="{Binding PasteInviteCodeCommand}"
-														  SemanticProperties.Description="{l:Localize Paste}">
-									<Border Style="{DynamicResource SecondaryButtonActiveBorder}" StrokeShape="RoundRectangle 0" Scale="1.05">
-										<Label Style="{DynamicResource SecondaryButtonActiveLabel}" FontSize="{StaticResource FontSizeSm}"
-										   Text="{l:Localize Paste}" />
-									</Border>
-								</controls:TemplatedButton>
+						<Border Style="{StaticResource SignUpFieldFrame}">
+							<Border.Triggers>
+								<DataTrigger Binding="{Binding ShowsInviteError}"
+											 TargetType="Border"
+											 Value="True">
+									<Setter Property="Stroke"
+											Value="{DynamicResource TnPDangerContentWL}" />
+									<Setter Property="StrokeThickness"
+											Value="{StaticResource MediumStrokeThickness}" />
+								</DataTrigger>
+							</Border.Triggers>
+
+							<Grid ColumnDefinitions="*,Auto"
+								  ColumnSpacing="8">
+								<Entry Grid.Column="0"
+									   Style="{StaticResource SignUpFieldEntry}"
+									   AutomationId="{x:Static automation:AutomationIds.InputOnboardingProviderInvitecode}"
+									   IsSpellCheckEnabled="False"
+									   IsTextPredictionEnabled="False"
+									   Keyboard="Plain"
+									   Placeholder="{l:Localize PasteInviteCodeHere}"
+									   Text="{Binding InviteCode}"
+									   SemanticProperties.Description="{l:Localize SignUpInviteCodeLabel}" />
+								<controls:TextButton Grid.Column="1"
+													 VerticalOptions="Center"
+													 Command="{Binding PasteInviteCodeCommand}"
+													 Style="{DynamicResource TransparentTextButton}"
+													 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderPaste}"
+													 LabelData="{l:Localize Paste}" />
 							</Grid>
-						</controls:CompositeEntry.RightView>
+						</Border>
 
-					</controls:CompositeEntry>
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="8"
+							  IsVisible="{Binding ShowsInviteError}"
+							  AutomationId="{x:Static automation:AutomationIds.LabelOnboardingProviderInviteError}">
+							<Path Grid.Column="0"
+								  VerticalOptions="Center"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Warning}"
+								  Stroke="{DynamicResource TnPDangerContentWL}"
+								  kit:LineIcon.Size="20" />
+							<Label Grid.Column="1"
+								   IsVisible="{Binding ShowsInviteError}"
+								   Style="{StaticResource SignUpErrorLabel}"
+								   Text="{l:Localize InvalidInvitationCode}"
+								   controls:ScreenReader.AnnouncesChanges="True" />
+						</Grid>
+					</VerticalStackLayout>
 
-					<Grid ColumnDefinitions="*, auto, *"
-						  ColumnSpacing="16">
-						<BoxView Grid.Column="0"
-								 BackgroundColor="{DynamicResource SurfaceDividerWL}"
-								 HeightRequest="1"
-								 VerticalOptions="Center" />
-						<Label Grid.Column="1"
-							   Text="{l:Localize Or}"
-							   HorizontalOptions="Center"
-							   VerticalOptions="Center"
-							   FontFamily="SpaceGroteskRegular"
-							   FontSize="{StaticResource FontSizeLg}"
-							   TextColor="{DynamicResource ContentSecondaryWL}" />
-						<BoxView Grid.Column="2"
-								 BackgroundColor="{DynamicResource SurfaceDividerWL}"
-								 HeightRequest="1"
-								 VerticalOptions="Center" />
-					</Grid>
+					<!-- Moving from an old phone: its code is scanned below -->
+					<Label IsVisible="{Binding IsTransferShown}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingProviderTransfer}"
+						   Text="{l:Localize SignUpOldPhoneSteps}" />
 
-					<controls:TextButton Style="{DynamicResource SecondaryButton}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderSelect}"
-										 LabelData="{l:Localize SelectForMe}"
-										 Command="{Binding SelectForMeCommand}" />
+					<controls:TextButton HorizontalOptions="Start"
+										 IsVisible="{Binding IsScanShown}"
+										 Command="{Binding ScanQrCodeCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderScanqr}"
+										 LabelData="{l:Localize ScanTitle}" />
 				</VerticalStackLayout>
 
+				<!-- Start without an invite: the phone step chooses the provider -->
+				<VerticalStackLayout Grid.Row="1"
+									 Spacing="8">
+					<controls:TextButton HorizontalOptions="Fill"
+										 Command="{Binding SelectForMeCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderSelect}"
+										 LabelData="{l:Localize IdCardGetStarted}" />
+					<Grid ColumnDefinitions="*,*"
+						  ColumnSpacing="8">
+						<controls:TextButton Grid.Column="0"
+											 HorizontalOptions="Fill"
+											 Command="{Binding ToggleInviteCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderInvite}"
+											 LabelData="{l:Localize SignUpHaveInviteCode}" />
+						<controls:TextButton Grid.Column="1"
+											 HorizontalOptions="Fill"
+											 Command="{Binding ToggleTransferCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderTransfer}"
+											 LabelData="{l:Localize SignUpFromOldPhone}" />
+					</Grid>
+				</VerticalStackLayout>
 			</Grid>
 		</controls:ConditionView.False>
 	</controls:ConditionView>

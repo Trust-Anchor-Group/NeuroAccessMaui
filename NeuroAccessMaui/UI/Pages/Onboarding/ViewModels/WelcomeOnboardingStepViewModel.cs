@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Xml;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.ApplicationModel;
@@ -13,7 +12,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.UI.Pages.Onboarding;
-using Waher.Content.Xml;
+using NeuroAccessMaui.UI.Pages.Onboarding.Views;
 using Waher.Networking.XMPP;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
@@ -63,13 +62,29 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// Gets or sets the invite code entered or scanned by the user.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsInviteError))]
 		private string? inviteCode;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the current invite code passes basic validation.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsInviteError))]
 		private bool inviteCodeIsValid = true;
+
+		/// <summary>
+		/// If the field for an invite code is shown, after the user said they have one.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsScanShown), nameof(IsHeroShown))]
+		private bool isInviteShown;
+
+		/// <summary>
+		/// If how to move from an old phone is shown, after the user said they come from one.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsScanShown), nameof(IsHeroShown))]
+		private bool isTransferShown;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether an invite payload is currently being processed.
@@ -81,7 +96,24 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <summary>
 		/// Gets the localized title displayed on the welcome step.
 		/// </summary>
-		public override string Title => ServiceRef.Localizer[nameof(AppResources.ActivateYourDigitalIdentity)];
+		public override string Title => ServiceRef.Localizer[nameof(AppResources.SignUpWelcomeTitle)];
+
+		/// <summary>
+		/// If the button that scans a code is shown: with the invite code field, and with how to move from an old phone.
+		/// </summary>
+		public bool IsScanShown => this.IsInviteShown || this.IsTransferShown;
+
+		/// <summary>
+		/// If the picture at the top is shown. It gives way to the invite code field or the steps for an old phone, so they
+		/// show near the top.
+		/// </summary>
+		public bool IsHeroShown => !this.IsScanShown;
+
+		/// <summary>
+		/// If the invite code in the field is shown as not valid. A problem with a scanned code or a link is told in a
+		/// message instead, so it never shows under an empty field.
+		/// </summary>
+		public bool ShowsInviteError => !this.InviteCodeIsValid && !string.IsNullOrWhiteSpace(this.InviteCode);
 
 		/// <summary>
 		/// Gets the text displayed on the (unused) next button.
@@ -122,6 +154,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		partial void OnInviteCodeChanged(string? value)
 		{
+			if (string.IsNullOrWhiteSpace(value))
+				this.InviteCodeIsValid = true;
+
 			if (this.autoAdvanced)
 			{
 				ServiceRef.LogService.LogDebug("Invite code change ignored: already auto-advanced.");
@@ -212,10 +247,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				new KeyValuePair<string, object?>("Prepared", PreparedInvitation is not null));
 
 			bool IsValid = BasicValidateInviteCode(InviteUrl, out string Trimmed);
-			MainThread.BeginInvokeOnMainThread(() => this.InviteCodeIsValid = IsValid);
 			if (!IsValid)
 			{
+				// The link is not in the invite code field, so the problem is told in a message, not under the field.
 				ServiceRef.LogService.LogWarning("Invite code failed basic validation.");
+				await MainThread.InvokeOnMainThreadAsync(async () =>
+				{
+					await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+						ServiceRef.Localizer[nameof(AppResources.InvalidInvitationCode)],
+						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				});
 				return;
 			}
 
@@ -296,6 +338,34 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 		}
 
+		/// <summary>
+		/// Shows or hides the field for an invite code.
+		/// </summary>
+		[RelayCommand]
+		private void ToggleInvite()
+		{
+			this.IsInviteShown = !this.IsInviteShown;
+			if (this.IsInviteShown)
+				this.IsTransferShown = false;
+			else
+				this.InviteCodeIsValid = true;
+		}
+
+		/// <summary>
+		/// Shows or hides how to move from an old phone.
+		/// </summary>
+		[RelayCommand]
+		private void ToggleTransfer()
+		{
+			this.IsTransferShown = !this.IsTransferShown;
+			if (this.IsTransferShown)
+				this.IsInviteShown = false;
+		}
+
+		/// <summary>
+		/// Starts sign-up without an invite code. No provider is chosen yet: the phone step lets the verification service
+		/// choose one from the number.
+		/// </summary>
 		[RelayCommand]
 		private async Task SelectForMe()
 		{
@@ -303,7 +373,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 			this.CancelPendingInviteProcessing();
 
-			if (!await this.PrepareAutomaticProviderSelectionAsync())
+			// With an account, the provider stays: it is where the account is.
+			if (!HasAccount() && !await this.PrepareAutomaticProviderSelectionAsync())
 			{
 				ServiceRef.LogService.LogWarning("Automatic provider preparation failed. Staying on Welcome step.");
 				return;
@@ -471,7 +542,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		}
 
 		/// <summary>
-		/// Applies a validated invitation: selects its provider, or prepares the transfer of its account.
+		/// Reads a validated invitation, asks the user to agree to the provider it names, and for a move from an old phone to
+		/// the account, and only then applies it.
 		/// </summary>
 		/// <param name="Invitation">The validated invitation.</param>
 		/// <returns>Whether onboarding should advance to the next step.</returns>
@@ -479,113 +551,120 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		{
 			ServiceRef.LogService.LogInformational("Processing invitation.");
 
-			XmlElement? LegalIdDefinition = null;
-			string? transferredAccount = null;
-			string? transferredPassword = null;
-			string? transferredPasswordMethod = null;
-			bool domainSelectedFromInvite = false;
+			// Once the profile has an account, an invitation can't choose another provider or bring another account.
+			if (HasAccount())
+			{
+				ServiceRef.LogService.LogInformational("Invitation refused: the profile already has an account.");
+				await MainThread.InvokeOnMainThreadAsync(async () =>
+				{
+					this.autoAdvanced = false;
+					await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+						ServiceRef.Localizer[nameof(AppResources.SignUpInviteNotNow)],
+						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				});
+				return false;
+			}
+
+			InvitationContents? Contents;
 			try
 			{
-				XmlElement? Root = Invitation.Definition.DocumentElement;
-				if (Root is null)
-					throw new FormatException("Invitation has no content.");
+				Contents = InvitationReader.Read(Invitation.Definition.DocumentElement);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				Contents = null;
+			}
 
-				LinkedList<XmlElement> ToProcess = new LinkedList<XmlElement>();
-				ToProcess.AddLast(Root);
-				while (ToProcess.First is not null)
-				{
-					XmlElement E = ToProcess.First.Value;
-					ToProcess.RemoveFirst();
-					ServiceRef.LogService.LogDebug($"Processing XML node '{E.LocalName}'.");
-					switch (E.LocalName)
-					{
-						case "ApiKey":
-							string ApiKey = XML.Attribute(E, "key");
-							string Secret = XML.Attribute(E, "secret");
-							string ApiDomain = XML.Attribute(E, "domain");
-							if (string.IsNullOrEmpty(ApiDomain))
-							{
-								ApiDomain = await ServiceRef.UiService.DisplayPrompt("Please enter the IP of your provider", "This is for developers and testers", "Enter", "Cancel") ?? string.Empty;
-							}
-							ServiceRef.LogService.LogInformational($"Selecting domain (ApiKey) '{ApiDomain}'.");
-							await SelectDomain(ApiDomain, ApiKey, Secret);
-							domainSelectedFromInvite = true;
-							break;
-						case "Account":
-							string UserName = XML.Attribute(E, "userName");
-							string Password = XML.Attribute(E, "password");
-							string PasswordMethod = XML.Attribute(E, "passwordMethod");
-							string AccDomain = XML.Attribute(E, "domain");
-							ServiceRef.LogService.LogInformational($"Selecting domain (Account) '{AccDomain}'. Capturing account transfer.");
-							await SelectDomain(AccDomain, string.Empty, string.Empty);
-							transferredAccount = UserName;
-							transferredPassword = Password;
-							transferredPasswordMethod = PasswordMethod;
-							break;
-						case "LegalId":
-							LegalIdDefinition = E;
-							ServiceRef.LogService.LogInformational("LegalId definition captured.");
-							break;
-						case "Transfer":
-							foreach (XmlNode N in E.ChildNodes)
-								if (N is XmlElement E2)
-									ToProcess.AddLast(E2);
-							ServiceRef.LogService.LogDebug("Transfer node expanded.");
-							break;
-						default:
-							ServiceRef.LogService.LogWarning($"Unexpected XML node '<{E.LocalName}>'.");
-							break;
-					}
-				}
-
-				bool advancedManually = false;
-				bool shouldAdvance = false;
-				if (!string.IsNullOrEmpty(transferredAccount) && transferredPassword is not null && transferredPasswordMethod is not null && this.CoordinatorViewModel is not null)
-				{
-					OnboardingTransferContext Context = new OnboardingTransferContext(transferredAccount, transferredPassword, transferredPasswordMethod, LegalIdDefinition);
-					await this.CoordinatorViewModel.ApplyTransferContextAsync(Context);
-					shouldAdvance = true;
-
-					bool Connected = await this.CoordinatorViewModel.TryFinalizeTransferAsync(false);
-					ServiceRef.LogService.LogInformational("Deferred transfer connection attempt finished.",
-						new KeyValuePair<string, object?>("Success", Connected),
-						new KeyValuePair<string, object?>("HasLegalId", Context.HasLegalIdentity));
-					if (Connected && Context.HasLegalIdentity)
-					{
-						advancedManually = true;
-						MainThread.BeginInvokeOnMainThread(async () =>
-						{
-							await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(OnboardingStep.DefinePassword);
-						});
-					}
-				}
-				else
-				{
-					if (domainSelectedFromInvite)
-					{
-						shouldAdvance = true;
-					}
-					else
-					{
-						this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
-						return false;
-					}
-				}
-
-				if (!advancedManually)
-				{
-					return shouldAdvance;
-				}
-
+			if (Contents is null)
+			{
+				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
 				return false;
+			}
+
+			// Nothing the code sets up is applied before the user has seen the provider, and for a move the account, and agreed.
+			// A link opened from another app waits here too, so it never moves on by itself.
+			string Domain = Contents.Domain;
+			string? AccountName = Contents.IsTransfer ? Contents.AccountName : null;
+			bool Agreed = await MainThread.InvokeOnMainThreadAsync(() => ProviderConfirmSheet.AskAsync(Domain, AccountName));
+			if (!Agreed)
+			{
+				await this.CancelInvitationAsync();
+				return false;
+			}
+
+			try
+			{
+				ServiceRef.LogService.LogInformational("Invitation accepted.",
+					new KeyValuePair<string, object?>("Transfer", Contents.IsTransfer));
+				await SelectDomain(Contents.Domain, Contents.ApiKey, Contents.ApiSecret);
+
+				if (!Contents.IsTransfer)
+					return true;
+
+				OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
+				if (Coordinator is null)
+					return false;
+
+				OnboardingTransferContext Context = new(Contents.AccountName, Contents.Password, Contents.PasswordMethod, Contents.LegalIdentity);
+				await Coordinator.ApplyTransferContextAsync(Context);
+
+				bool Connected = await Coordinator.TryFinalizeTransferAsync(false);
+				ServiceRef.LogService.LogInformational("Deferred transfer connection attempt finished.",
+					new KeyValuePair<string, object?>("Success", Connected),
+					new KeyValuePair<string, object?>("HasLegalId", Context.HasLegalIdentity));
+
+				if (Connected && Context.HasLegalIdentity)
+				{
+					MainThread.BeginInvokeOnMainThread(async () =>
+					{
+						await Coordinator.GoToStepCommand.ExecuteAsync(OnboardingStep.DefinePassword);
+					});
+					return false;
+				}
+
+				return true;
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
+				return false;
 			}
+		}
 
-			return false;
+		/// <summary>
+		/// Forgets an invitation the user didn't agree to, and shows the welcome page again. Nothing the code would have set
+		/// up has been applied.
+		/// </summary>
+		/// <returns>A task that completes when the welcome page shows.</returns>
+		private Task CancelInvitationAsync()
+		{
+			ServiceRef.LogService.LogInformational("Invitation declined.");
+
+			return MainThread.InvokeOnMainThreadAsync(async () =>
+			{
+				this.autoAdvanced = false;
+				this.InviteCode = null;
+
+				OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
+				if (Coordinator is null)
+					return;
+
+				Coordinator.ClearTransferContext();
+				if (Coordinator.CurrentStep != OnboardingStep.Welcome)
+					await Coordinator.GoToStepCommand.ExecuteAsync(OnboardingStep.Welcome);
+			});
+		}
+
+		/// <summary>
+		/// Gets if the profile already has an account, which fixes the provider.
+		/// </summary>
+		/// <returns>If there is an account.</returns>
+		private static bool HasAccount()
+		{
+			return !string.IsNullOrWhiteSpace(ServiceRef.TagProfile.Account);
 		}
 
 		private static async Task SelectDomain(string Domain, string Key, string Secret)

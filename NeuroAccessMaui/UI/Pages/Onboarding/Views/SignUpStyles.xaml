@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.SignUpStyles"
+					xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+	<!-- The heading of a step, such as "Your phone number" -->
+	<Style x:Key="SignUpTitle"
+		   TargetType="Label">
+		<Setter Property="FontFamily"
+				Value="SpaceGroteskBold" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSize6xl}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentPrimaryWL}" />
+		<Setter Property="SemanticProperties.HeadingLevel"
+				Value="Level1" />
+	</Style>
+
+	<!-- The name above a field, such as "Phone number" -->
+	<Style x:Key="SignUpFieldLabel"
+		   TargetType="Label">
+		<Setter Property="FontFamily"
+				Value="HaasGroteskMedium" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeMd}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentPrimaryWL}" />
+	</Style>
+
+	<!-- The box around a field. It grows with the text. -->
+	<Style x:Key="SignUpFieldFrame"
+		   TargetType="Border">
+		<Setter Property="Padding"
+				Value="12,0" />
+		<Setter Property="MinimumHeightRequest"
+				Value="52" />
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource SurfaceElevation1WL}" />
+		<Setter Property="Stroke"
+				Value="{DynamicResource SurfaceDividerWL}" />
+		<Setter Property="StrokeThickness"
+				Value="{StaticResource ThinStrokeThickness}" />
+		<Setter Property="StrokeShape">
+			<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+		</Setter>
+	</Style>
+
+	<Style x:Key="SignUpFieldEntry"
+		   TargetType="Entry">
+		<Setter Property="VerticalOptions"
+				Value="Center" />
+		<Setter Property="MinimumHeightRequest"
+				Value="48" />
+		<Setter Property="BackgroundColor"
+				Value="Transparent" />
+		<Setter Property="FontFamily"
+				Value="HaasGroteskRegular" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeLg}" />
+		<Setter Property="PlaceholderColor"
+				Value="{DynamicResource ContentSecondaryWL}" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentPrimaryWL}" />
+	</Style>
+
+	<!-- What is wrong with a field. A warning icon goes in front of it, so the colour is never the only sign. -->
+	<Style x:Key="SignUpErrorLabel"
+		   TargetType="Label">
+		<Setter Property="VerticalOptions"
+				Value="Center" />
+		<Setter Property="FontFamily"
+				Value="HaasGroteskMedium" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeSm}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource TnPDangerContentWL}" />
+	</Style>
+
+	<!-- A short note at the end of a step, such as what the phone number is used for -->
+	<Style x:Key="SignUpNote"
+		   TargetType="Label">
+		<Setter Property="HorizontalTextAlignment"
+				Value="Center" />
+		<Setter Property="FontFamily"
+				Value="HaasGroteskRegular" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeCaption}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentSecondaryWL}" />
+	</Style>
+</ResourceDictionary>

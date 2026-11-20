@@ -1,90 +1,169 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <onboarding:BaseOnboardingView x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.ValidatePhoneStepView"
-                               AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingPhone}"
-                               xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-                               xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
-                               xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
-                               xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-                               xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                               xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-                               xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-                               x:DataType="viewmodels:ValidatePhoneOnboardingStepViewModel">
-    <VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-        <VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
-            <Label Style="{DynamicResource PageTitleLabel}" AutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneTitle}"
-                   Text="{l:Localize OnboardingPhonePageTitle}" />
+							   x:DataType="viewmodels:ValidatePhoneOnboardingStepViewModel"
+							   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+							   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+							   xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
+							   xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
+							   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
+							   AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingPhone}">
+	<onboarding:BaseOnboardingView.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<views:SignUpStyles />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</onboarding:BaseOnboardingView.Resources>
 
-            <Label Text="{l:Localize OnboardingPhonePageDetails}" />
+	<!-- The note sits at the bottom of the screen, and scrolls with the rest when the step is longer -->
+	<Grid RowDefinitions="*,Auto"
+		  RowSpacing="24"
+		  views:ViewportFill.IsEnabled="True">
+		<VerticalStackLayout Grid.Row="0"
+							 VerticalOptions="Start"
+							 Spacing="24">
+			<!-- The provider, once an invite code or a code from an old phone has chosen one. Without one, nothing is shown. -->
+			<Grid ColumnDefinitions="Auto,*"
+				  ColumnSpacing="8"
+				  IsVisible="{Binding HasProvider}"
+				  AutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneProvider}">
+				<Path Grid.Column="0"
+					  VerticalOptions="Center"
+					  Style="{StaticResource KitLineIcon}"
+					  Data="{x:Static kit:KitIcons.Verified}"
+					  Stroke="{DynamicResource ContentAccessWL}"
+					  kit:LineIcon.Size="20" />
+				<Label Grid.Column="1"
+					   VerticalOptions="Center"
+					   Style="{StaticResource SignUpFieldLabel}"
+					   Text="{Binding ProviderText}"
+					   TextColor="{DynamicResource ContentAccessWL}" />
+			</Grid>
 
-            <VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-                <Label Style="{DynamicResource SectionTitleLabel}"
-                       Text="{l:Localize PhoneSectionTitle}" AutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneNumber}" />
+			<!-- The number. A code is sent to it by text message. -->
+			<VerticalStackLayout Spacing="24"
+								 IsVisible="{Binding IsDestinationShown}">
+				<VerticalStackLayout Spacing="8">
+					<Label Style="{StaticResource SignUpTitle}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneTitle}"
+						   Text="{l:Localize SignUpPhoneTitle}" />
+					<Label Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize SignUpPhoneBody}" />
+				</VerticalStackLayout>
 
-                <Border Padding="{DynamicResource EditMediumMargins}"
-                        Style="{DynamicResource ItemOuterBorder}"
-                        BackgroundColor="{DynamicResource InputFieldsSurfaceBackgroundActive}"
-                        Stroke="{DynamicResource InputFieldsSurfaceStroke}">
-                    <Grid RowDefinitions="auto"
-                          ColumnDefinitions="auto,*"
-                          ColumnSpacing="{DynamicResource MediumSpacing}">
-                        <HorizontalStackLayout Grid.Column="0" AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneCountry}"
-                                               VerticalOptions="Fill"
-                                               Spacing="{DynamicResource SmallSpacing}">
-                            <HorizontalStackLayout.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelectPhoneCodeCommand}" />
-                            </HorizontalStackLayout.GestureRecognizers>
+				<VerticalStackLayout Spacing="8">
+					<Label Style="{StaticResource SignUpFieldLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneNumber}"
+						   Text="{l:Localize PhoneNr}" />
 
-                            <Label VerticalOptions="Center"
-                                   Text="{Binding SelectedCountry.DialCode}" />
+					<Border Style="{StaticResource SignUpFieldFrame}">
+						<Border.Triggers>
+							<DataTrigger Binding="{Binding ShowValidationError}"
+										 TargetType="Border"
+										 Value="True">
+								<Setter Property="Stroke"
+										Value="{DynamicResource TnPDangerContentWL}" />
+								<Setter Property="StrokeThickness"
+										Value="{StaticResource MediumStrokeThickness}" />
+							</DataTrigger>
+						</Border.Triggers>
 
-                            <Path VerticalOptions="Center"
-                                  HeightRequest="5"
-                                  WidthRequest="10"
-                                  Aspect="Uniform"
-                                  Data="{x:Static ui:Geometries.DropDownArrowPath}"
-                                  Fill="{DynamicResource InputFieldsContentPrimary}" />
-                        </HorizontalStackLayout>
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="8">
+							<!-- The country's dialling code. The code itself is its own label. -->
+							<controls:TemplatedButton Grid.Column="0"
+													  VerticalOptions="Center"
+													  Command="{Binding SelectPhoneCodeCommand}"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneCountry}"
+													  SemanticProperties.Description="{Binding CountryDescription}">
+								<HorizontalStackLayout VerticalOptions="Center"
+													   Spacing="4">
+									<Label VerticalOptions="Center"
+										   FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeLg}"
+										   Text="+"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+									<Label VerticalOptions="Center"
+										   FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeLg}"
+										   Text="{Binding SelectedCountry.DialCode}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+									<Path VerticalOptions="Center"
+										  IsVisible="{Binding CanSelectPhoneCode}"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Chevron}"
+										  Rotation="90"
+										  Stroke="{DynamicResource ContentSecondaryWL}"
+										  kit:LineIcon.Size="16" />
+								</HorizontalStackLayout>
+							</controls:TemplatedButton>
 
-                        <Entry Grid.Column="1" AutomationId="{x:Static automation:AutomationIds.InputOnboardingPhoneNumber}"
-                               VerticalOptions="Center"
-                               IsSpellCheckEnabled="False"
-                               Keyboard="Telephone"
-                               Text="{Binding PhoneNumber}">
-                            <Entry.Behaviors>
-                                <!-- Remove binding of overall IsValid to avoid forcing invalid state; keep individual behaviors -->
-                                <mct:MultiValidationBehavior x:Name="PhoneValidator" Flags="ValidateOnValueChanged">
-                                    <mct:CharactersValidationBehavior IsValid="{Binding TypeIsValid}" RegexPattern="^\d*$" />
-                                    <mct:TextValidationBehavior IsValid="{Binding LengthIsValid}" RegexPattern="^$|^\d{4,}$" />
-                                </mct:MultiValidationBehavior>
-                            </Entry.Behaviors>
-                        </Entry>
-                    </Grid>
-                </Border>
+							<Entry Grid.Column="1"
+								   Style="{StaticResource SignUpFieldEntry}"
+								   AutomationId="{x:Static automation:AutomationIds.InputOnboardingPhoneNumber}"
+								   IsReadOnly="{Binding IsPhoneReadOnly}"
+								   IsSpellCheckEnabled="False"
+								   IsTextPredictionEnabled="False"
+								   Keyboard="Telephone"
+								   Text="{Binding PhoneNumber}"
+								   SemanticProperties.Description="{l:Localize PhoneNr}" />
+						</Grid>
+					</Border>
 
-                <Grid RowDefinitions="auto"
-                      ColumnDefinitions="auto,*"
-                      HorizontalOptions="Center"
-                      ColumnSpacing="{DynamicResource SmallSpacing}"
-                      IsVisible="{Binding ShowValidationError}">
-                    <Path Grid.Column="0"
-                          VerticalOptions="Center"
-                          HeightRequest="20"
-                          WidthRequest="20"
-                          Aspect="Uniform"
-                          Data="{x:Static ui:Geometries.InfoCirclePath}"
-                          Fill="{DynamicResource TnPDangerFigureWL}" />
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="8"
+						  IsVisible="{Binding ShowValidationError}"
+						  AutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneError}">
+						<Path Grid.Column="0"
+							  VerticalOptions="Center"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Warning}"
+							  Stroke="{DynamicResource TnPDangerContentWL}"
+							  kit:LineIcon.Size="20" />
+						<Label Grid.Column="1"
+							   Style="{StaticResource SignUpErrorLabel}"
+							   Text="{Binding LocalizedValidationError}"
+							   controls:ScreenReader.AnnouncesChanges="True" />
+					</Grid>
+				</VerticalStackLayout>
 
-                    <Label Grid.Column="1"
-                           VerticalOptions="Center"
-                           Text="{Binding LocalizedValidationError}"
-                           TextColor="{DynamicResource TnPDangerFigureWL}" />
-                </Grid>
-            </VerticalStackLayout>
-        </VerticalStackLayout>
+				<controls:TextButton HorizontalOptions="Fill"
+									 Command="{Binding SendCodeCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneSendCode}"
+									 LabelData="{Binding LocalizedSendCodeText}" />
 
-        <controls:TextButton Style="{DynamicResource FilledTextButton}" AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneSendCode}"
-                             Command="{Binding SendCodeCommand}"
-                             LabelData="{Binding LocalizedSendCodeText}" />
-    </VerticalStackLayout>
+				<!-- Back to the code that went to this number, while the wait for a new one runs -->
+				<controls:TextButton HorizontalOptions="Center"
+									 IsVisible="{Binding IsBackToCodeOffered}"
+									 Command="{Binding BackToCodeCommand}"
+									 Style="{DynamicResource SecondTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneBacktocode}"
+									 LabelData="{l:Localize SignUpBackToCode}" />
+			</VerticalStackLayout>
+
+			<!-- The code that was sent -->
+			<views:CodeEntryView IsVisible="{Binding IsCodeSent}"
+								 AutomationId="{x:Static automation:AutomationIds.ControlOnboardingPhoneCode}"
+								 ChangeAutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneChange}"
+								 CheckingAutomationId="{x:Static automation:AutomationIds.ControlOnboardingPhoneCodeChecking}"
+								 DigitsAutomationId="{x:Static automation:AutomationIds.ControlOnboardingPhoneCodeDigits}"
+								 ExpiredAutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneCodeExpired}"
+								 FailedAutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneCodeFailed}"
+								 InputAutomationId="{x:Static automation:AutomationIds.InputOnboardingPhoneCode}"
+								 ResendAutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneResendCode}"
+								 TitleAutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneCodeTitle}"
+								 VerifyAutomationId="{x:Static automation:AutomationIds.ButtonOnboardingPhoneVerify}"
+								 WaitAutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneCodeWait}"
+								 WrongAutomationId="{x:Static automation:AutomationIds.LabelOnboardingPhoneCodeWrong}" />
+		</VerticalStackLayout>
+
+		<Label Grid.Row="1"
+			   Style="{StaticResource SignUpNote}"
+			   Text="{l:Localize SignUpPrivacyNote}" />
+	</Grid>
 </onboarding:BaseOnboardingView>

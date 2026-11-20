@@ -8819,4 +8819,253 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="KycReplaceOtherApplicationWaiting" xml:space="preserve">
     <value>Outra solicitação sua aguarda análise, então esta não pode ser substituída agora. Nada foi alterado.</value>
   </data>
+  <data name="SignUpAccountLabel" xml:space="preserve">
+    <value>Conta</value>
+  </data>
+  <data name="SignUpBackToCode" xml:space="preserve">
+    <value>Voltar ao código</value>
+  </data>
+  <data name="SignUpBioBody" xml:space="preserve">
+    <value>É mais rápido que digitar seu PIN. Seu PIN continua funcionando, e você pode mudar isso no Perfil.</value>
+  </data>
+  <data name="SignUpBioTitleAny" xml:space="preserve">
+    <value>Desbloqueie com sua impressão digital ou seu rosto</value>
+  </data>
+  <data name="SignUpBioTitleFace" xml:space="preserve">
+    <value>Desbloqueie com seu rosto</value>
+  </data>
+  <data name="SignUpBioTitleFaceId" xml:space="preserve">
+    <value>Desbloqueie com o Face ID</value>
+  </data>
+  <data name="SignUpBioTurnOn" xml:space="preserve">
+    <value>Ativar</value>
+  </data>
+  <data name="SignUpBioTurnOnFace" xml:space="preserve">
+    <value>Ativar o desbloqueio facial</value>
+  </data>
+  <data name="SignUpChangeEmail" xml:space="preserve">
+    <value>E-mail errado? Altere</value>
+  </data>
+  <data name="SignUpChangeNumber" xml:space="preserve">
+    <value>Número errado? Altere</value>
+  </data>
+  <data name="SignUpCodeChecking" xml:space="preserve">
+    <value>Verificando o código</value>
+  </data>
+  <data name="SignUpCodeExpired" xml:space="preserve">
+    <value>Esse código expirou. Peça um novo código.</value>
+  </data>
+  <data name="SignUpCodeFailed" xml:space="preserve">
+    <value>Não conseguimos verificar o código. Confira se você está conectado e tente de novo.</value>
+  </data>
+  <data name="SignUpCodeLabel" xml:space="preserve">
+    <value>Código de 6 dígitos</value>
+  </data>
+  <data name="SignUpCodeSentEmail" xml:space="preserve">
+    <value>Enviamos um código de 6 dígitos por e-mail para {0}.</value>
+  </data>
+  <data name="SignUpCodeSentPhone" xml:space="preserve">
+    <value>Enviamos um código de 6 dígitos por SMS para {0}.</value>
+  </data>
+  <data name="SignUpCodeTitle" xml:space="preserve">
+    <value>Digite o código que enviamos</value>
+  </data>
+  <data name="SignUpCodeWrong" xml:space="preserve">
+    <value>Esse código não está certo, e cada código só pode ser testado uma vez. Peça um novo.</value>
+  </data>
+  <data name="SignUpCountryCode" xml:space="preserve">
+    <value>Código do país, +{0}</value>
+  </data>
+  <data name="SignUpDoneTitle" xml:space="preserve">
+    <value>Tudo pronto</value>
+  </data>
+  <data name="SignUpEmailBody" xml:space="preserve">
+    <value>Vamos enviar um código por e-mail para confirmar que o endereço é seu.</value>
+  </data>
+  <data name="SignUpEmailTitle" xml:space="preserve">
+    <value>Seu e-mail</value>
+  </data>
+  <data name="SignUpFromOldPhone" xml:space="preserve">
+    <value>Do meu telefone antigo</value>
+  </data>
+  <data name="SignUpHaveInviteCode" xml:space="preserve">
+    <value>Tenho um código de convite</value>
+  </data>
+  <data name="SignUpHelp" xml:space="preserve">
+    <value>Ajuda</value>
+  </data>
+  <data name="SignUpInviteCodeLabel" xml:space="preserve">
+    <value>Código de convite</value>
+  </data>
+  <data name="SignUpLanguage" xml:space="preserve">
+    <value>Idioma, {0}</value>
+  </data>
+  <data name="SignUpNewCodeIn" xml:space="preserve">
+    <value>Você pode pedir um novo código em {0}</value>
+  </data>
+  <data name="SignUpNewPinLabel" xml:space="preserve">
+    <value>Novo PIN</value>
+  </data>
+  <data name="SignUpNewPinTitle" xml:space="preserve">
+    <value>Escolha um novo PIN</value>
+  </data>
+  <data name="SignUpOfflineBody" xml:space="preserve">
+    <value>Sua identidade será preparada sozinha assim que você voltar a ter conexão.</value>
+  </data>
+  <data name="SignUpOfflineTitle" xml:space="preserve">
+    <value>Você está sem conexão</value>
+  </data>
+  <data name="SignUpOldPhoneSteps" xml:space="preserve">
+    <value>No seu telefone antigo, escolha Mudar para um novo telefone. Depois escaneie o código que aparecer.</value>
+  </data>
+  <data name="SignUpPhoneBody" xml:space="preserve">
+    <value>Vamos enviar um código por SMS para confirmar que o número é seu.</value>
+  </data>
+  <data name="SignUpPhoneTitle" xml:space="preserve">
+    <value>Seu número de telefone</value>
+  </data>
+  <data name="SignUpPinBody" xml:space="preserve">
+    <value>Você o usa para desbloquear o app e confirmar o que faz nele.</value>
+  </data>
+  <data name="SignUpPinHide" xml:space="preserve">
+    <value>Ocultar PIN</value>
+  </data>
+  <data name="SignUpPinRepeat" xml:space="preserve">
+    <value>Repita o PIN</value>
+  </data>
+  <data name="SignUpPinShow" xml:space="preserve">
+    <value>Mostrar PIN</value>
+  </data>
+  <data name="SignUpPinTitle" xml:space="preserve">
+    <value>Escolha um PIN</value>
+  </data>
+  <data name="SignUpPinUseDigits" xml:space="preserve">
+    <value>Usar só números</value>
+  </data>
+  <data name="SignUpPinUseLetters" xml:space="preserve">
+    <value>Usar letras também</value>
+  </data>
+  <data name="SignUpPrivacyNote" xml:space="preserve">
+    <value>Seu número e seu e-mail só são usados para falar com você e para ajudar a provar que sua identidade é sua.</value>
+  </data>
+  <data name="SignUpProviderBody" xml:space="preserve">
+    <value>Este código escolhe seu provedor de identidade. Ele confirma quem você é e guarda sua conta.</value>
+  </data>
+  <data name="SignUpProviderLabel" xml:space="preserve">
+    <value>Provedor de identidade</value>
+  </data>
+  <data name="SignUpProviderTitle" xml:space="preserve">
+    <value>Cadastrar-se com {0}?</value>
+  </data>
+  <data name="SignUpSavePin" xml:space="preserve">
+    <value>Salvar PIN</value>
+  </data>
+  <data name="SignUpSendCode" xml:space="preserve">
+    <value>Enviar código</value>
+  </data>
+  <data name="SignUpSendCodeIn" xml:space="preserve">
+    <value>Enviar código ({0})</value>
+  </data>
+  <data name="SignUpSendNewCode" xml:space="preserve">
+    <value>Enviar um novo código</value>
+  </data>
+  <data name="SignUpSettingUpBody" xml:space="preserve">
+    <value>Normalmente leva alguns segundos.</value>
+  </data>
+  <data name="SignUpSettingUpTitle" xml:space="preserve">
+    <value>Preparando sua identidade</value>
+  </data>
+  <data name="SignUpSetupFailedBody" xml:space="preserve">
+    <value>Confira se você está conectado e tente de novo.</value>
+  </data>
+  <data name="SignUpSetupFailedTitle" xml:space="preserve">
+    <value>Não conseguimos preparar sua identidade</value>
+  </data>
+  <data name="SignUpSetupSlow" xml:space="preserve">
+    <value>Isso está demorando mais que o normal. Confira se você está conectado.</value>
+  </data>
+  <data name="SignUpSigningUpWith" xml:space="preserve">
+    <value>Cadastrando com {0}</value>
+  </data>
+  <data name="SignUpStepOf" xml:space="preserve">
+    <value>Cadastro, etapa {0} de {1}</value>
+  </data>
+  <data name="SignUpTransferBody" xml:space="preserve">
+    <value>Este código muda sua conta e sua identidade do seu telefone antigo. Depois você escolhe um PIN para este telefone.</value>
+  </data>
+  <data name="SignUpTransferTitle" xml:space="preserve">
+    <value>Mudar sua conta para este telefone?</value>
+  </data>
+  <data name="SignUpUsernameBody" xml:space="preserve">
+    <value>É o nome da sua conta. Você não poderá alterá-lo depois.</value>
+  </data>
+  <data name="SignUpUsernameCreating" xml:space="preserve">
+    <value>Criando sua conta</value>
+  </data>
+  <data name="SignUpUsernameFree" xml:space="preserve">
+    <value>Este está livre</value>
+  </data>
+  <data name="SignUpUsernameNotAllowed" xml:space="preserve">
+    <value>Um nome de usuário não pode ter espaços nem sinais como @, / ou :.</value>
+  </data>
+  <data name="SignUpUsernameTaken" xml:space="preserve">
+    <value>Alguém já tem este nome de usuário.</value>
+  </data>
+  <data name="SignUpUsernameTitle" xml:space="preserve">
+    <value>Escolha um nome de usuário</value>
+  </data>
+  <data name="SignUpUsernameTry" xml:space="preserve">
+    <value>Você pode usar este</value>
+  </data>
+  <data name="SignUpUsernameUse" xml:space="preserve">
+    <value>Usar {0}</value>
+  </data>
+  <data name="SignUpWaitingBody" xml:space="preserve">
+    <value>Esta página continua sozinha assim que sua identidade for aprovada.</value>
+  </data>
+  <data name="SignUpWaitingTitle" xml:space="preserve">
+    <value>Seu provedor de identidade está verificando seus dados</value>
+  </data>
+  <data name="SignUpWelcomePoint1" xml:space="preserve">
+    <value>Prove quem você é, pessoalmente e online</value>
+  </data>
+  <data name="SignUpWelcomePoint2" xml:space="preserve">
+    <value>Assine acordos que ninguém pode alterar depois</value>
+  </data>
+  <data name="SignUpWelcomePoint3" xml:space="preserve">
+    <value>Converse, pague e compartilhe com pessoas que você conhece</value>
+  </data>
+  <data name="SignUpWelcomeTitle" xml:space="preserve">
+    <value>Sua identidade digital, guardada no seu telefone</value>
+  </data>
+  <data name="SignUpSetupRestarted" xml:space="preserve">
+    <value>Não foi possível continuar sua solicitação anterior, então uma nova está sendo enviada.</value>
+  </data>
+  <data name="SignUpWelcomeBusy" xml:space="preserve">
+    <value>Preparando</value>
+  </data>
+  <data name="SignUpBioFingerprintName" xml:space="preserve">
+    <value>o desbloqueio por impressão digital</value>
+  </data>
+  <data name="SignUpBioFaceName" xml:space="preserve">
+    <value>o desbloqueio facial</value>
+  </data>
+  <data name="SignUpDetails" xml:space="preserve">
+    <value>Detalhes</value>
+  </data>
+  <data name="SignUpCopyDetails" xml:space="preserve">
+    <value>Copiar detalhes para o suporte</value>
+  </data>
+  <data name="SignUpDetailsCopied" xml:space="preserve">
+    <value>Detalhes copiados</value>
+  </data>
+  <data name="SignUpDetailsStep" xml:space="preserve">
+    <value>Etapa: {0}</value>
+  </data>
+  <data name="SignUpSetupTimedOut" xml:space="preserve">
+    <value>O provedor de identidade não respondeu a tempo.</value>
+  </data>
+  <data name="SignUpInviteNotNow" xml:space="preserve">
+    <value>Este telefone já tem uma conta, então um código de convite não pode ser usado agora.</value>
+  </data>
 </root>

@@ -40,7 +40,6 @@ internal sealed class RegistrationWorkflow
 		Onboarding.VerifyCode();
 		Onboarding.EnterUsername(Username);
 		Onboarding.CreatePin(Pin, true);
-		Onboarding.Finish(false);
 		Onboarding.DismissNotifications();
 		Onboarding.AssertRegisteredHome();
 	}

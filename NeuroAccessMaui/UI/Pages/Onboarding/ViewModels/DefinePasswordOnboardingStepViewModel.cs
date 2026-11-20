@@ -10,14 +10,21 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.UI;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
 	/// <summary>
-	/// Onboarding step for defining a password or PIN. Shows strength feedback but only hard validation rules block continuation.
+	/// The onboarding step where the user chooses a PIN and repeats it. How strong a PIN with letters is, is shown, but only
+	/// hard rules, such as the length, keep the user from saving it.
 	/// </summary>
 	public partial class DefinePasswordOnboardingStepViewModel : BaseOnboardingStepViewModel
 	{
+		private bool hasLeftRepeat;
+
+		/// <summary>
+		/// Creates the view model of the PIN step.
+		/// </summary>
 		public DefinePasswordOnboardingStepViewModel() : base(OnboardingStep.DefinePassword) { }
 
 		public override async Task OnInitializeAsync()
@@ -32,27 +39,59 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			await base.OnDisposeAsync();
 		}
 
+		/// <inheritdoc/>
+		public override string Title => this.CoordinatorViewModel?.Scenario == OnboardingScenario.ChangePin
+			? ServiceRef.Localizer[nameof(AppResources.SignUpNewPinTitle)]
+			: ServiceRef.Localizer[nameof(AppResources.SignUpPinTitle)];
+
+		/// <summary>
+		/// The hint under the PIN, which says how long it must be.
+		/// </summary>
+		public string PinHint => ServiceRef.Localizer[nameof(AppResources.ParameterLengthAtLeast), Constants.Security.MinPasswordLength];
+
+		/// <summary>
+		/// If how strong the PIN is, is shown: for a PIN with letters, once something is typed.
+		/// </summary>
+		public bool ShowsStrength => this.IsAlphanumericKeyboardPreferred && !string.IsNullOrEmpty(this.PasswordText1);
+
+		/// <inheritdoc/>
+		internal override Task OnActivatedAsync()
+		{
+			this.OnPropertyChanged(nameof(this.Title));
+			return base.OnActivatedAsync();
+		}
+
 		private void LocalizationManagerEventHandler(object? sender, PropertyChangedEventArgs e)
 		{
+			this.OnPropertyChanged(nameof(this.Title));
+			this.OnPropertyChanged(nameof(this.PinHint));
+			this.OnPropertyChanged(nameof(this.PasswordVisibilityDescription));
 			this.OnPropertyChanged(nameof(this.LocalizedValidationError));
 			this.UpdateToggleKeyboardText();
 			this.UpdateSecurityScore();
 			this.UpdateCanContinue();
 		}
 
+		/// <summary>
+		/// The PIN.
+		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(PasswordsMatch))]
-		[NotifyPropertyChangedFor(nameof(IsPassword1NotValid))] // Added notification so visibility updates on text changes
-		[NotifyPropertyChangedFor(nameof(LocalizedValidationError))] // Update validation message on each text change
+		[NotifyPropertyChangedFor(nameof(PasswordsMatch), nameof(IsPassword1NotValid), nameof(IsPassword2NotValid))]
+		[NotifyPropertyChangedFor(nameof(LocalizedValidationError), nameof(ShowsStrength))]
 		private string? passwordText1;
 
+		/// <summary>
+		/// The PIN, repeated.
+		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(IsPassword2NotValid))]
-		[NotifyPropertyChangedFor(nameof(PasswordsMatch))]
+		[NotifyPropertyChangedFor(nameof(IsPassword2NotValid), nameof(PasswordsMatch))]
 		private string? passwordText2;
 
+		/// <summary>
+		/// If the PIN is hidden while it is typed.
+		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(PasswordVisibilityPathData))]
+		[NotifyPropertyChangedFor(nameof(PasswordVisibilityPathData), nameof(PasswordVisibilityDescription))]
 		private bool isPasswordHidden = true;
 
 		[ObservableProperty]
@@ -64,20 +103,26 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		[ObservableProperty]
 		private double securityBar3Percentage;
 
+		/// <summary>
+		/// The colour of how strong the PIN is. <see cref="SecurityText"/> says it in words.
+		/// </summary>
 		[ObservableProperty]
-		private Color securityTextColor = AppColors.WeakPasswordForeground;
+		private Tint securityTint = Tint.Red;
 
 		[ObservableProperty]
 		private string securityText = ServiceRef.Localizer[nameof(AppResources.PasswordWeakSecurity)];
 
-		[NotifyPropertyChangedFor(nameof(IsAlphanumericKeyboardPreferred))]
+		/// <summary>
+		/// The keyboard for the PIN: digits only, or letters too.
+		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsAlphanumericKeyboardPreferred), nameof(ShowsStrength))]
 		private Keyboard keyboardType = Keyboard.Numeric;
 
 		public bool IsAlphanumericKeyboardPreferred => this.KeyboardType != Keyboard.Numeric;
 
 		[ObservableProperty]
-		private string toggleKeyboardTypeText = ServiceRef.Localizer[nameof(AppResources.OnboardingDefinePasswordCreateAlphanumeric)];
+		private string toggleKeyboardTypeText = ServiceRef.Localizer[nameof(AppResources.SignUpPinUseLetters)];
 
 		partial void OnPasswordText1Changed(string? value)
 		{
@@ -104,17 +149,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 			if (Score >= Medium)
 			{
-				this.SecurityTextColor = AppColors.StrongPasswordForeground;
+				this.SecurityTint = Tint.Teal;
 				this.SecurityText = ServiceRef.Localizer[nameof(AppResources.PasswordStrongSecurity)];
 			}
 			else if (Score >= Low)
 			{
-				this.SecurityTextColor = AppColors.MediumPasswordForeground;
+				this.SecurityTint = Tint.Orange;
 				this.SecurityText = ServiceRef.Localizer[nameof(AppResources.PasswordMediumSecurity)];
 			}
 			else
 			{
-				this.SecurityTextColor = AppColors.WeakPasswordForeground;
+				this.SecurityTint = Tint.Red;
 				this.SecurityText = ServiceRef.Localizer[nameof(AppResources.PasswordWeakSecurity)];
 			}
 		}
@@ -137,24 +182,41 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		public Geometry PasswordVisibilityPathData => this.IsPasswordHidden ? Geometries.VisibilityOnPath : Geometries.VisibilityOffPath;
 
+		/// <summary>
+		/// The spoken name of the button that shows or hides the PIN.
+		/// </summary>
+		public string PasswordVisibilityDescription => this.IsPasswordHidden
+			? ServiceRef.Localizer[nameof(AppResources.SignUpPinShow)]
+			: ServiceRef.Localizer[nameof(AppResources.SignUpPinHide)];
+
 		public PasswordStrength PasswordStrength => ServiceRef.TagProfile.ValidatePasswordStrength(this.PasswordText1);
 
-		public bool PasswordsMatch
-		{
-			get
-			{
-				if (string.IsNullOrEmpty(this.PasswordText1))
-					return string.IsNullOrEmpty(this.PasswordText2);
-				return string.Equals(this.PasswordText1, this.PasswordText2, StringComparison.Ordinal);
-			}
-		}
+		/// <summary>
+		/// If the repeated PIN is the same as the PIN.
+		/// </summary>
+		public bool PasswordsMatch => PinEntryRules.Matches(this.PasswordText1, this.PasswordText2);
 
 		/// <summary>
 		/// True if first password violates hard rules. Soft warnings do not mark invalid.
 		/// </summary>
 		public bool IsPassword1NotValid => !string.IsNullOrEmpty(this.PasswordText1) && !this.PasswordIsAcceptable();
 
-		public bool IsPassword2NotValid => !this.IsPassword1NotValid && !this.PasswordsMatch;
+		/// <summary>
+		/// If the repeated PIN is shown as different from the PIN: once the repeat is as long as the PIN or the user has left
+		/// the field, and the PIN itself is fine.
+		/// </summary>
+		public bool IsPassword2NotValid => !this.IsPassword1NotValid &&
+			PinEntryRules.ShowsMismatch(this.PasswordText1, this.PasswordText2, this.hasLeftRepeat);
+
+		/// <summary>
+		/// Notes that the user has left the field for the repeated PIN, so a difference is shown even if it is shorter.
+		/// </summary>
+		[RelayCommand]
+		private void LeaveRepeat()
+		{
+			this.hasLeftRepeat = true;
+			this.OnPropertyChanged(nameof(this.IsPassword2NotValid));
+		}
 
 		public string LocalizedValidationError => GetLocalizedValidationError(this.PasswordStrength);
 
@@ -189,6 +251,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		[RelayCommand]
 		private void ToggleNumericPassword()
 		{
+			this.hasLeftRepeat = false;
 			this.PasswordText1 = string.Empty;
 			this.PasswordText2 = string.Empty;
 			this.KeyboardType = this.KeyboardType == Keyboard.Numeric ? Keyboard.Default : Keyboard.Numeric;
@@ -199,9 +262,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		private void UpdateToggleKeyboardText()
 		{
 			if (this.KeyboardType == Keyboard.Default)
-				this.ToggleKeyboardTypeText = ServiceRef.Localizer[nameof(AppResources.OnboardingDefinePasswordCreateNumeric)];
+				this.ToggleKeyboardTypeText = ServiceRef.Localizer[nameof(AppResources.SignUpPinUseDigits)];
 			else
-				this.ToggleKeyboardTypeText = ServiceRef.Localizer[nameof(AppResources.OnboardingDefinePasswordCreateAlphanumeric)];
+				this.ToggleKeyboardTypeText = ServiceRef.Localizer[nameof(AppResources.SignUpPinUseLetters)];
 		}
 
 		/// <summary>
@@ -255,6 +318,15 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			// and saved with the new PIN, the stored profile is read back, and only then is the lock cleared.
 			await ServiceRef.AuthenticationService.CompletePinResetAsync();
 
+			// The warning about a temporary code is shown before moving on, since sign-up may go straight to Home from here.
+			if (ServiceRef.TagProfile.TestOtpTimestamp is not null)
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.WarningTitle)],
+					ServiceRef.Localizer[nameof(AppResources.TestOtpUsed)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			}
+
 			if (this.CoordinatorViewModel is not null)
 			{
 				OnboardingStep? NextStep = this.CoordinatorViewModel.GetNextActiveStep(this.Step);
@@ -262,14 +334,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 					await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(NextStep.Value);
 				else
 					await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(OnboardingStep.Finalize);
-			}
-
-			if (ServiceRef.TagProfile.TestOtpTimestamp is not null)
-			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.WarningTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TestOtpUsed)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
 			}
 		}
 	}

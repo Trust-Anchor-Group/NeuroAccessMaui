@@ -126,5 +126,26 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingRowRules.cs" Link="Things/Sources/ThingRowRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycWithdrawOutcome.cs" Link="Kyc/Sources/KycWithdrawOutcome.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycUserWithdrawals.cs" Link="Kyc/Sources/KycUserWithdrawals.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingStep.cs" Link="Onboarding/Sources/OnboardingStep.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingScenario.cs" Link="Onboarding/Sources/OnboardingScenario.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingIdentityStatus.cs" Link="Onboarding/Sources/OnboardingIdentityStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingFacts.cs" Link="Onboarding/Sources/OnboardingFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingRules.cs" Link="Onboarding/Sources/OnboardingRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/SignUpPosition.cs" Link="Onboarding/Sources/SignUpPosition.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/SignUpProgress.cs" Link="Onboarding/Sources/SignUpProgress.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/SignUpText.cs" Link="Onboarding/Sources/SignUpText.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/CodeEntryState.cs" Link="Onboarding/Sources/CodeEntryState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/CodeCheckResult.cs" Link="Onboarding/Sources/CodeCheckResult.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/CodeEntryRules.cs" Link="Onboarding/Sources/CodeEntryRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/UsernameCheck.cs" Link="Onboarding/Sources/UsernameCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/UsernameRules.cs" Link="Onboarding/Sources/UsernameRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/PinEntryRules.cs" Link="Onboarding/Sources/PinEntryRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/AccountSetupState.cs" Link="Onboarding/Sources/AccountSetupState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/AccountSetupRules.cs" Link="Onboarding/Sources/AccountSetupRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/InvitationContents.cs" Link="Onboarding/Sources/InvitationContents.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/InvitationReader.cs" Link="Onboarding/Sources/InvitationReader.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/ApplicationDetails.cs" Link="Onboarding/Sources/ApplicationDetails.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/WaitingApplication.cs" Link="Onboarding/Sources/WaitingApplication.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuationRules.cs" Link="Onboarding/Sources/IdentityContinuationRules.cs" />
   </ItemGroup>
 </Project>

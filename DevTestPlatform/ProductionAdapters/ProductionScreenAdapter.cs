@@ -1,11 +1,12 @@
 using CommunityToolkit.Mvvm.Input;
 using DevTestPlatform.Catalog;
+using DevTestPlatform.Fixtures;
 using DevTestPlatform.Rendering;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages;
-using NeuroAccessMaui.UI.Pages.Main.VerifyCode;
+using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Onboarding.ViewModels;
 using NeuroAccessMaui.UI.Pages.Onboarding.Views;
 
@@ -33,15 +34,21 @@ public sealed class ProductionScreenAdapter
                     IsBusy = Scenario.IsBusy,
                     IsPhoneReadOnly = Scenario.Key == "read-only"
                 };
-                return new RenderSession(new ValidatePhoneStepView(Phone), Phone);
+                return new RenderSession(Offline(new ValidatePhoneStepView(Phone)), Phone);
             case "onboarding.email":
                 ValidateEmailOnboardingStepViewModel Email = new ValidateEmailOnboardingStepViewModel { EmailText = Scenario.Value, IsBusy = Scenario.IsBusy };
-                return new RenderSession(new ValidateEmailStepView(Email), Email);
+                return new RenderSession(Offline(new ValidateEmailStepView(Email)), Email);
             case "onboarding.username":
                 NameEntryOnboardingStepViewModel Username = new NameEntryOnboardingStepViewModel { Username = Scenario.Value };
                 return new RenderSession(new NameEntryStepView(Username), Username);
             case "onboarding.account":
-                CreateAccountOnboardingStepViewModel Account = new CreateAccountOnboardingStepViewModel { IsBusy = true };
+                CreateAccountOnboardingStepViewModel Account = new CreateAccountOnboardingStepViewModel { IsBusy = Scenario.IsBusy };
+                if (Scenario.Key == "backend-error")
+                {
+                    Account.ErrorMessage = "Please try again.";
+                    Account.ErrorDetails = "Step: CreateAccount" + Environment.NewLine + "TimeoutException: The request timed out.";
+                    Account.SetupState = AccountSetupState.Failed;
+                }
                 return new RenderSession(new CreateAccountStepView(Account), Account);
             case "onboarding.pin":
                 DefinePasswordOnboardingStepViewModel Password = new DefinePasswordOnboardingStepViewModel
@@ -57,11 +64,17 @@ public sealed class ProductionScreenAdapter
                 FinalizeOnboardingStepViewModel Finalize = new FinalizeOnboardingStepViewModel();
                 return new RenderSession(new FinalizeStepView(Finalize), Finalize);
             case "verification.phone-code":
+                ValidatePhoneOnboardingStepViewModel PhoneCode = new ValidatePhoneOnboardingStepViewModel
+                {
+                    SelectedCountry = ISO_3166_1.Countries.First(Country => Country.Alpha2 == "US"),
+                    PhoneNumber = OnboardingFixtures.phone
+                };
+                ShowCode(PhoneCode, Scenario);
+                return new RenderSession(Offline(new ValidatePhoneStepView(PhoneCode)), PhoneCode);
             case "verification.email-code":
-                string Destination = Screen.Key == "verification.phone-code" ? "+1 5551234" : "alex@example.com";
-                VerifyCodeViewModel Verification = new VerifyCodeViewModel(new VerifyCodeNavigationArgs(null, Destination)) { IsBusy = Scenario.IsBusy };
-                VerifyCodePage VerificationView = VerifyCodePage.CreateWithViewModel(Verification);
-                return new RenderSession(VerificationView, Verification, () => Verification.VerifyCodeText = Scenario.Value);
+                ValidateEmailOnboardingStepViewModel EmailCode = new ValidateEmailOnboardingStepViewModel { EmailText = OnboardingFixtures.email };
+                ShowCode(EmailCode, Scenario);
+                return new RenderSession(Offline(new ValidateEmailStepView(EmailCode)), EmailCode);
             case "components.text-button":
                 TextButton Button = new TextButton
                 {
@@ -86,5 +99,35 @@ public sealed class ProductionScreenAdapter
             default:
                 throw new InvalidOperationException($"No current-production adapter for {Screen.Key}.");
         }
+    }
+
+    /// <summary>Makes a step that would talk to the live verification service look only: sending a code, checking one and
+    /// asking for a new one go to the real service, so the preview takes no taps or typing.</summary>
+    /// <param name="View">The step's view.</param>
+    /// <returns>The same view.</returns>
+    private static View Offline(View View)
+    {
+        View.InputTransparent = true;
+        return View;
+    }
+
+    /// <summary>Opens a code step's code entry in a scenario's state. No code is ever checked: the code is set before the entry
+    /// is shown, and a code is only checked when its last digit is typed into a shown entry.</summary>
+    /// <param name="Step">The phone or email step.</param>
+    /// <param name="Scenario">The controlled visual state.</param>
+    private static void ShowCode(CodeStepViewModel Step, ScenarioDefinition Scenario)
+    {
+        Step.CodeText = Scenario.Value;
+        Step.IsCodeSent = true;
+        Step.CountDownSeconds = Scenario.Key == "empty" ? 0 : 30;
+        Step.CodeState = Scenario.Key switch
+        {
+            "verifying" => CodeEntryState.Checking,
+            "verified" => CodeEntryState.Accepted,
+            "wrong" => CodeEntryState.Wrong,
+            "expired" => CodeEntryState.Expired,
+            "backend-error" => CodeEntryState.Failed,
+            _ => CodeEntryState.Entering
+        };
     }
 }

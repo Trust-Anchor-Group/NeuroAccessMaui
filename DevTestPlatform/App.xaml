@@ -13,6 +13,8 @@
                 <ResourceDictionary Source="/Resources/Styles/CompositeInputViewStyles.xaml;assembly=NeuroAccessMaui" />
                 <ResourceDictionary Source="/Resources/Styles/EntryStyles.xaml;assembly=NeuroAccessMaui" />
                 <ResourceDictionary Source="/Resources/Styles/PickerStyles.xaml;assembly=NeuroAccessMaui" />
+                <ResourceDictionary Source="/Resources/Styles/IdentityFlowStyles.xaml;assembly=NeuroAccessMaui" />
+                <ResourceDictionary Source="/Resources/Styles/ListCardStyles.xaml;assembly=NeuroAccessMaui" />
                 <ResourceDictionary Source="/Resources/Templates/ObservableParameter.xaml;assembly=NeuroAccessMaui" />
                 <ResourceDictionary Source="/Resources/Templates/TabNavigationTemplates.xaml;assembly=NeuroAccessMaui" />
             </ResourceDictionary.MergedDictionaries>

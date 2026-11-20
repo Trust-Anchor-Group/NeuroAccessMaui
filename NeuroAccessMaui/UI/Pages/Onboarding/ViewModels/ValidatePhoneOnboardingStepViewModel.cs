@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,187 +7,96 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Data;
-using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Tag;
-using NeuroAccessMaui.Services.UI;
-using NeuroAccessMaui.UI.Pages.Main.VerifyCode;
 using NeuroAccessMaui.UI.Popups;
 using Waher.Content;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
 	/// <summary>
-	/// Onboarding step ViewModel for validating the phone number. Updated to mirror registration validation (continuous validation while typing).
+	/// The onboarding step that confirms the user's phone number with a code sent by text message. When no provider has been
+	/// chosen yet, the verification service chooses one from the number, so this is where the provider becomes known for
+	/// most users.
 	/// </summary>
-	public partial class ValidatePhoneOnboardingStepViewModel : BaseOnboardingStepViewModel, ICodeVerification
+	public partial class ValidatePhoneOnboardingStepViewModel : CodeStepViewModel
 	{
-		private bool codeVerified;
+		private string sentCountry = string.Empty;
+		private string sentDialCode = string.Empty;
 
 		/// <summary>
-		/// Creates a new instance of the <see cref="ValidatePhoneOnboardingStepViewModel"/> class.
+		/// Creates the view model of the phone number step.
 		/// </summary>
-		public ValidatePhoneOnboardingStepViewModel() : base(OnboardingStep.ValidatePhone)
+		public ValidatePhoneOnboardingStepViewModel()
+			: base(OnboardingStep.ValidatePhone)
 		{
-			// Initialize validation flags to true so UI does not show error state initially.
-			this.numberIsValid = true;
-			this.typeIsValid = true;
-			this.lengthIsValid = true;
-		}
-
-		/// <inheritdoc/>
-		public override async Task OnInitializeAsync()
-		{
-			await base.OnInitializeAsync();
-
-			LocalizationManager.Current.PropertyChanged += this.LocalizationManagerEventHandler;
-
-			if (App.Current is not null)
-			{
-				this.CountDownTimer = App.Current.Dispatcher.CreateTimer();
-				this.CountDownTimer.Interval = TimeSpan.FromMilliseconds(1000);
-				this.CountDownTimer.Tick += this.CountDownEventHandler;
-			}
-
-			string? ExistingNumber = ServiceRef.TagProfile.PhoneNumber;
-			if (string.IsNullOrEmpty(ExistingNumber))
-			{
-				try
-				{
-					ContentResponse Result = await InternetContent.PostAsync(
-						new Uri("https://" + Constants.Domains.IdDomain + "/ID/CountryCode.ws"),
-						string.Empty,
-						null,
-						App.ValidateCertificateCallback,
-						new KeyValuePair<string, string>("Accept", "application/json"));
-					Result.AssertOk();
-
-					if ((Result.Decoded is Dictionary<string, object> Response) &&
-						Response.TryGetValue("CountryCode", out object? CcObj) &&
-						CcObj is string CountryCodeStr &&
-						ISO_3166_1.TryGetCountryByCode(CountryCodeStr, out ISO_3166_Country? Country))
-					{
-						this.SelectedCountry = Country;
-					}
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-				}
-			}
-			else
-			{
-				this.ApplyStoredPhoneNumber(ExistingNumber);
-			}
-		}
-
-		/// <inheritdoc/>
-		public override async Task OnDisposeAsync()
-		{
-			LocalizationManager.Current.PropertyChanged -= this.LocalizationManagerEventHandler;
-
-			if (this.CountDownTimer is not null)
-			{
-				this.CountDownTimer.Stop();
-				this.CountDownTimer.Tick -= this.CountDownEventHandler;
-				this.CountDownTimer = null;
-			}
-
-			await base.OnDisposeAsync();
 		}
 
 		/// <summary>
-		/// Handles localization manager property changes to refresh localized strings.
-		/// </summary>
-		public void LocalizationManagerEventHandler(object? Sender, PropertyChangedEventArgs E)
-		{
-			this.OnPropertyChanged(nameof(this.Title));
-			this.OnPropertyChanged(nameof(this.Description));
-			this.OnPropertyChanged(nameof(this.LocalizedSendCodeText));
-			this.OnPropertyChanged(nameof(this.LocalizedValidationError));
-			this.OnPropertyChanged(nameof(this.ShowValidationError));
-		}
-
-		#region Observable Properties
-
-		/// <summary>
-		/// Gets or sets the currently selected country.
+		/// The country whose dialling code is put in front of the number.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(CountryDescription))]
+		[NotifyCanExecuteChangedFor(nameof(SendCodeCommand))]
 		private ISO_3166_Country selectedCountry = ISO_3166_1.DefaultCountry;
 
 		/// <summary>
-		/// Flag set when the number (digits &amp; length) is valid.
+		/// If the number is only digits, and long enough.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyCanExecuteChangedFor(nameof(SendCodeCommand))]
 		[NotifyPropertyChangedFor(nameof(ShowValidationError))]
-		private bool numberIsValid;
+		private bool numberIsValid = true;
 
 		/// <summary>
-		/// Flag set when only digits are present.
+		/// If the number is only digits.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(LocalizedValidationError))]
-		[NotifyPropertyChangedFor(nameof(ShowValidationError))]
+		[NotifyPropertyChangedFor(nameof(LocalizedValidationError), nameof(ShowValidationError))]
 		private bool typeIsValid = true;
 
 		/// <summary>
-		/// Flag set when length is valid.
+		/// If the number is long enough.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(LocalizedValidationError))]
-		[NotifyPropertyChangedFor(nameof(ShowValidationError))]
+		[NotifyPropertyChangedFor(nameof(LocalizedValidationError), nameof(ShowValidationError))]
 		private bool lengthIsValid = true;
 
 		/// <summary>
-		/// Gets or sets the remaining countdown seconds before resend is allowed.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(LocalizedSendCodeText))]
-		[NotifyCanExecuteChangedFor(nameof(SendCodeCommand))]
-		[NotifyCanExecuteChangedFor(nameof(ResendCodeCommand))]
-		private int countDownSeconds;
-
-		/// <summary>
-		/// Gets or sets the countdown timer instance.
-		/// </summary>
-		[ObservableProperty]
-		private IDispatcherTimer? countDownTimer;
-
-		/// <summary>
-		/// Raw phone number (without country code). Validation happens continuously while typing.
+		/// The number without the country's dialling code. It is checked as it is typed.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyCanExecuteChangedFor(nameof(SendCodeCommand))]
-		[NotifyPropertyChangedFor(nameof(LocalizedValidationError))]
-		[NotifyPropertyChangedFor(nameof(ShowValidationError))]
+		[NotifyPropertyChangedFor(nameof(LocalizedValidationError), nameof(ShowValidationError))]
 		private string phoneNumber = string.Empty;
 
 		/// <summary>
-		/// True if phone number fields should be read-only (account exists or scenario requires re-verification without change).
+		/// If the number can't be changed: when the identity is confirmed again, and when a sign-up resumes with an account, the
+		/// number already on file is confirmed.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(SelectPhoneCodeCommand))]
+		[NotifyPropertyChangedFor(nameof(CanSelectPhoneCode), nameof(CanChangeDestination))]
 		private bool isPhoneReadOnly;
 
-		#endregion
+		/// <inheritdoc/>
+		public override string Title => ServiceRef.Localizer[nameof(AppResources.SignUpPhoneTitle)];
 
-		#region Localization Helpers
-
-		public override string Title => ServiceRef.Localizer[nameof(AppResources.OnboardingPhonePageTitle)];
-		public override string Description => ServiceRef.Localizer[nameof(AppResources.OnboardingPhonePageDetails)];
-
+		/// <summary>
+		/// The text of the button that sends the code, with the time left while a code to the same number has to wait.
+		/// </summary>
 		public string LocalizedSendCodeText
 		{
 			get
 			{
-				if (this.CountDownSeconds > 0)
-					return ServiceRef.Localizer[nameof(AppResources.SendCodeSeconds), this.CountDownSeconds];
-				return ServiceRef.Localizer[nameof(AppResources.SendCode)];
+				if (this.IsSendHeldBack)
+					return ServiceRef.Localizer[nameof(AppResources.SignUpSendCodeIn), CodeEntryRules.FormatWait(this.CountDownSeconds)];
+
+				return ServiceRef.Localizer[nameof(AppResources.SignUpSendCode)];
 			}
 		}
 
 		/// <summary>
-		/// Localized validation error text.
+		/// What is wrong with the number, or an empty string.
 		/// </summary>
 		public string LocalizedValidationError
 		{
@@ -204,110 +111,229 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		}
 
 		/// <summary>
-		/// True if a validation error should be displayed.
+		/// If what is wrong with the number is shown.
 		/// </summary>
 		public bool ShowValidationError => !this.NumberIsValid && this.PhoneNumber.Length > 0;
 
-		#endregion
-
-		#region State & Derived
+		/// <summary>
+		/// If the code can be sent: the number is valid, and the wait between codes is over or the number is not the one the
+		/// last code went to.
+		/// </summary>
+		public bool CanSendCode => this.NumberIsValid && this.PhoneNumber.Length > 0 && !this.IsSendHeldBack && !this.IsBusy;
 
 		/// <summary>
-		/// Button enabled if number is valid and timer allows.
+		/// The line that names the provider the user signs up with, when an invite code or a code from an old phone has
+		/// chosen one, or an empty string.
 		/// </summary>
-		public bool CanSendCode => this.NumberIsValid && this.PhoneNumber.Length > 0 && this.CountDownSeconds <= 0 && !this.IsBusy;
-		public bool CanResendCode => this.CountDownSeconds <= 0;
-		public bool CanContinue => this.codeVerified;
+		public string ProviderText => OnboardingRules.NamesProvider(this.CoordinatorViewModel?.Scenario, ServiceRef.TagProfile.Domain)
+			? ServiceRef.Localizer[nameof(AppResources.SignUpSigningUpWith), ServiceRef.TagProfile.Domain ?? string.Empty]
+			: string.Empty;
 
-		#endregion
+		/// <summary>
+		/// If the line that names the provider is shown.
+		/// </summary>
+		public bool HasProvider => this.ProviderText.Length > 0;
 
-		private void ApplyStoredPhoneNumber(string StoredNumber)
+		/// <summary>
+		/// If another country can be chosen.
+		/// </summary>
+		public bool CanSelectPhoneCode => !this.IsPhoneReadOnly;
+
+		/// <summary>
+		/// The spoken name of the button that chooses the country, which says the dialling code in use.
+		/// </summary>
+		public string CountryDescription => ServiceRef.Localizer[nameof(AppResources.SignUpCountryCode), this.SelectedCountry.DialCode];
+
+		/// <inheritdoc/>
+		public override string ChangeDestinationText => ServiceRef.Localizer[nameof(AppResources.SignUpChangeNumber)];
+
+		/// <inheritdoc/>
+		public override bool CanChangeDestination => !this.IsPhoneReadOnly;
+
+		/// <inheritdoc/>
+		protected override string CurrentDestination => this.GetFullPhoneNumber();
+
+		/// <inheritdoc/>
+		protected override string SentToDisplay => SignUpText.GroupPhoneNumber(this.SentTo, this.sentDialCode);
+
+		/// <inheritdoc/>
+		protected override string CodeSentTemplate => ServiceRef.Localizer[nameof(AppResources.SignUpCodeSentPhone)];
+
+		/// <inheritdoc/>
+		protected override string SendFailedText => ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)];
+
+		/// <inheritdoc/>
+#if DEBUG
+		protected override int CodeWaitSeconds => 10;
+#else
+		protected override int CodeWaitSeconds => 300;
+#endif
+
+		/// <inheritdoc/>
+		public override async Task OnInitializeAsync()
 		{
-			string Trimmed = StoredNumber.Trim();
-			ISO_3166_Country? ResolvedCountry = null;
+			await base.OnInitializeAsync();
 
-			if (ISO_3166_1.TryGetCountryByCode(ServiceRef.TagProfile.SelectedCountry, out ISO_3166_Country? CountryFromProfile))
+			string? ExistingNumber = ServiceRef.TagProfile.PhoneNumber;
+			if (!string.IsNullOrEmpty(ExistingNumber))
 			{
-				ResolvedCountry = CountryFromProfile;
-			}
-			else if (ISO_3166_1.TryGetCountryByPhone(Trimmed, out ISO_3166_Country? CountryFromNumber))
-			{
-				ResolvedCountry = CountryFromNumber;
+				this.ApplyStoredPhoneNumber(ExistingNumber);
+				return;
 			}
 
-			if (ResolvedCountry is not null)
+			try
 			{
-				this.SelectedCountry = ResolvedCountry;
-				string Digits = Trimmed;
-				if (Digits.StartsWith("+", StringComparison.Ordinal))
+				ContentResponse Result = await InternetContent.PostAsync(
+					new Uri("https://" + Constants.Domains.IdDomain + "/ID/CountryCode.ws"),
+					string.Empty,
+					null,
+					App.ValidateCertificateCallback,
+					new KeyValuePair<string, string>("Accept", "application/json"));
+				Result.AssertOk();
+
+				if ((Result.Decoded is Dictionary<string, object> Response) &&
+					Response.TryGetValue("CountryCode", out object? CcObj) &&
+					CcObj is string CountryCodeStr &&
+					ISO_3166_1.TryGetCountryByCode(CountryCodeStr, out ISO_3166_Country? Country))
 				{
-					Digits = Digits[1..];
+					this.SelectedCountry = Country;
 				}
-
-				if (Digits.StartsWith(ResolvedCountry.DialCode, StringComparison.Ordinal))
-				{
-					Digits = Digits[ResolvedCountry.DialCode.Length..];
-				}
-
-				this.PhoneNumber = Digits;
 			}
-			else
+			catch (Exception Ex)
 			{
-				this.PhoneNumber = Trimmed.TrimStart('+');
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
+		/// <inheritdoc/>
 		internal override Task OnActivatedAsync()
 		{
-			// Determine read-only state: ReverifyIdentity scenario or FullSetup with existing account.
+			// The number on file is confirmed, not changed, when the identity is confirmed again or a sign-up resumes with an
+			// account.
 			OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
 			if (Coordinator is not null)
 			{
-				ITagProfile Profile = ServiceRef.TagProfile;
-				bool HasAccount = !string.IsNullOrEmpty(Profile.Account);
-				if (Coordinator.Scenario == OnboardingScenario.ReverifyIdentity || (Coordinator.Scenario == OnboardingScenario.FullSetup && HasAccount))
-				{
-					this.IsPhoneReadOnly = true;
-				}
-				else
-				{
-					this.IsPhoneReadOnly = false;
-				}
+				bool HasAccount = !string.IsNullOrEmpty(ServiceRef.TagProfile.Account);
+				this.IsPhoneReadOnly = Coordinator.Scenario == OnboardingScenario.ReverifyIdentity ||
+					(Coordinator.Scenario == OnboardingScenario.FullSetup && HasAccount);
 			}
 
 			if (string.IsNullOrEmpty(this.PhoneNumber) && !string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber))
-			{
 				this.ApplyStoredPhoneNumber(ServiceRef.TagProfile.PhoneNumber);
-			}
+
+			this.OnPropertyChanged(nameof(this.ProviderText));
+			this.OnPropertyChanged(nameof(this.HasProvider));
 
 			return base.OnActivatedAsync();
+		}
+
+		/// <inheritdoc/>
+		protected override void OnCountDownChanged()
+		{
+			this.OnPropertyChanged(nameof(this.LocalizedSendCodeText));
+			this.SendCodeCommand.NotifyCanExecuteChanged();
+		}
+
+		/// <inheritdoc/>
+		protected override void OnBusyChanged()
+		{
+			this.SendCodeCommand.NotifyCanExecuteChanged();
+		}
+
+		/// <inheritdoc/>
+		protected override void OnLanguageChanged()
+		{
+			this.OnPropertyChanged(nameof(this.Title));
+			this.OnPropertyChanged(nameof(this.LocalizedSendCodeText));
+			this.OnPropertyChanged(nameof(this.LocalizedValidationError));
+			this.OnPropertyChanged(nameof(this.CountryDescription));
+			this.OnPropertyChanged(nameof(this.ProviderText));
+		}
+
+		/// <inheritdoc/>
+		protected override async Task<bool> RequestCodeAsync(bool Resend)
+		{
+			Dictionary<string, object> Request = CreateSendRequest(Resend);
+			Request["Nr"] = this.SentTo;
+
+			Dictionary<string, object>? Response = await PostToServiceAsync("SendVerificationMessage.ws", Request);
+			return Response is not null && Response.TryGetValue("Status", out object? Status) && Status is bool Sent && Sent;
+		}
+
+		/// <inheritdoc/>
+		protected override Task<CodeCheckResult> CheckCodeAsync(string Code)
+		{
+			Dictionary<string, object> Request = new()
+			{
+				{ "Nr", this.SentTo },
+				{ "Code", CodeToNumber(Code) },
+				{ "Test", IsTestPurpose() }
+			};
+
+			return PostCheckAsync(Request, true);
+		}
+
+		/// <inheritdoc/>
+		protected override async Task OnCodeAcceptedAsync(CodeCheckResult Result)
+		{
+			PurposeUse Purpose = ServiceRef.TagProfile.Purpose;
+
+			ServiceRef.TagProfile.SetPhone(this.sentCountry, this.SentTo);
+			ServiceRef.TagProfile.SetPurpose(IsTestPurpose(), Purpose);
+			ServiceRef.TagProfile.TestOtpTimestamp = Result.IsTemporary ? DateTime.Now : null;
+
+			// Without an invitation, the verification service chooses the provider from the number.
+			if (string.IsNullOrEmpty(ServiceRef.TagProfile.Domain))
+			{
+				bool DefaultConnectivity;
+				try
+				{
+					(string HostName, int PortNumber, bool _) = await ServiceRef.NetworkService.LookupXmppHostnameAndPort(Result.Domain);
+					DefaultConnectivity = HostName == Result.Domain && PortNumber == Waher.Networking.XMPP.XmppCredentials.DefaultPort;
+				}
+				catch (Exception)
+				{
+					DefaultConnectivity = false;
+				}
+
+				ServiceRef.TagProfile.SetDomain(Result.Domain, DefaultConnectivity, Result.Key, Result.Secret);
+			}
+
+			if (this.CoordinatorViewModel is not null)
+			{
+				OnboardingStep? NextStep = this.CoordinatorViewModel.GetNextActiveStep(this.Step);
+				await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(NextStep ?? OnboardingStep.Finalize);
+			}
 		}
 
 		partial void OnPhoneNumberChanged(string value)
 		{
 			if (this.IsPhoneReadOnly)
 			{
-				// Ignore modifications when read-only; revert to stored value.
+				// The number on file is kept when it can't be changed.
 				if (!string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber))
-				{
 					this.ApplyStoredPhoneNumber(ServiceRef.TagProfile.PhoneNumber);
-				}
 				return;
 			}
+
 			bool TypeValid = value.All(char.IsDigit);
 			bool LengthValid = value.Length >= 4;
 			this.TypeIsValid = TypeValid;
 			this.LengthIsValid = LengthValid;
 			this.NumberIsValid = TypeValid && LengthValid;
-			this.SendCodeCommand.NotifyCanExecuteChanged();
-			this.OnPropertyChanged(nameof(this.LocalizedValidationError));
-			this.OnPropertyChanged(nameof(this.ShowValidationError));
+			this.OnDestinationChanged();
 		}
 
-		#region Commands
+		partial void OnSelectedCountryChanged(ISO_3166_Country value)
+		{
+			this.OnDestinationChanged();
+		}
 
-		[RelayCommand]
-		private async Task SelectPhoneCode()
+		/// <summary>
+		/// Lets the user choose another country.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanSelectPhoneCode))]
+		private async Task SelectPhoneCodeAsync()
 		{
 			SelectPhoneCodePopup Popup = new();
 			await ServiceRef.PopupService.PushAsync(Popup);
@@ -316,8 +342,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				this.SelectedCountry = Result;
 		}
 
+		/// <summary>
+		/// Sends a code to the number, and shows the code entry.
+		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanSendCode))]
-		private async Task SendCode()
+		private async Task SendCodeAsync()
 		{
 			if (!this.NumberIsValid)
 				return;
@@ -333,28 +362,18 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 					return;
 				}
 
-				string FullPhoneNumber = "+" + this.SelectedCountry.DialCode + this.PhoneNumber;
-				if (this.SelectedCountry.DialCode == "46")
-					FullPhoneNumber = "+" + this.SelectedCountry.DialCode + this.PhoneNumber.TrimStart('0');
+				string FullPhoneNumber = this.GetFullPhoneNumber();
+				Dictionary<string, object> Request = CreateSendRequest(this.ShouldResendTo());
+				Request["Nr"] = FullPhoneNumber;
 
-				ContentResponse SendResult = await InternetContent.PostAsync(
-					new Uri("https://" + Constants.Domains.IdDomain + "/ID/SendVerificationMessage.ws"),
-					new Dictionary<string, object>()
-					{
-						{ "Nr", FullPhoneNumber },
-						{ "AppName", Constants.Application.Name },
-						{ "Language", CultureInfo.CurrentCulture.TwoLetterISOLanguageName }
-					},
-					null,
-					App.ValidateCertificateCallback,
-					new KeyValuePair<string, string>("Accept", "application/json"));
-				SendResult.AssertOk();
+				Dictionary<string, object>? Response = await PostToServiceAsync("SendVerificationMessage.ws", Request);
 
-				if (SendResult.Decoded is Dictionary<string, object> SendResponse &&
-					SendResponse.TryGetValue("Status", out object? Obj) && Obj is bool SendStatus && SendStatus &&
-					SendResponse.TryGetValue("IsTemporary", out Obj) && Obj is bool SendIsTemporary)
+				if (Response is not null &&
+					Response.TryGetValue("Status", out object? Obj) && Obj is bool SendStatus && SendStatus &&
+					Response.TryGetValue("IsTemporary", out Obj) && Obj is bool SendIsTemporary)
 				{
-					if (!string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber) && (ServiceRef.TagProfile.TestOtpTimestamp is null) && SendIsTemporary)
+					// A number confirmed with a real code can't be swapped for a test number.
+					if (!string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber) && ServiceRef.TagProfile.TestOtpTimestamp is null && SendIsTemporary)
 					{
 						await ServiceRef.UiService.DisplayAlert(
 							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
@@ -362,29 +381,20 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 					}
 					else
 					{
-						this.StartTimer();
-						VerifyCodeNavigationArgs NavigationArgs = new(this, FullPhoneNumber);
-						await ServiceRef.NavigationService.GoToAsync(nameof(VerifyCodePage), NavigationArgs, BackMethod.Pop);
-						string? Code = await NavigationArgs.VarifyCode!.Task;
-						if (!string.IsNullOrEmpty(Code))
-						{
-							await this.VerifyCodeAsync(Code, FullPhoneNumber);
-						}
+						this.SentTo = FullPhoneNumber;
+						this.sentCountry = this.SelectedCountry.Alpha2;
+						this.sentDialCode = this.SelectedCountry.DialCode;
+						this.ShowCodeEntry();
 					}
 				}
 				else
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)]);
+					await this.ShowSendFailedAsync(null);
 				}
 			}
 			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)]);
+				await this.ShowSendFailedAsync(Ex);
 			}
 			finally
 			{
@@ -392,164 +402,51 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 		}
 
-		[RelayCommand(CanExecute = nameof(CanResendCode))]
-		private async Task ResendCode()
+		/// <summary>
+		/// Gets the number in international form. A leading zero is dropped for Swedish numbers.
+		/// </summary>
+		/// <returns>The number, with a plus and the country's dialling code.</returns>
+		private string GetFullPhoneNumber()
 		{
-			try
-			{
-				if (!ServiceRef.NetworkService.IsOnline)
-				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)]);
-					return;
-				}
-				string FullPhoneNumber = "+" + this.SelectedCountry.DialCode + this.PhoneNumber;
-				if (this.SelectedCountry.DialCode == "46")
-					FullPhoneNumber = "+" + this.SelectedCountry.DialCode + this.PhoneNumber.TrimStart('0');
-
-				ContentResponse SendResult = await InternetContent.PostAsync(
-					new Uri("https://" + Constants.Domains.IdDomain + "/ID/SendVerificationMessage.ws"),
-					new Dictionary<string, object>()
-					{
-						{ "Nr", FullPhoneNumber },
-						{ "AppName", Constants.Application.Name },
-						{ "Language", CultureInfo.CurrentCulture.TwoLetterISOLanguageName }
-					},
-					null,
-					App.ValidateCertificateCallback,
-					new KeyValuePair<string, string>("Accept", "application/json"));
-				SendResult.AssertOk();
-
-				if (SendResult.Decoded is Dictionary<string, object> SendResponse &&
-					SendResponse.TryGetValue("Status", out object? Obj) &&
-					Obj is bool SendStatus && SendStatus)
-				{
-					this.StartTimer();
-				}
-				else
-				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)]);
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)]);
-			}
+			string Number = this.SelectedCountry.DialCode == "46" ? this.PhoneNumber.TrimStart('0') : this.PhoneNumber;
+			return "+" + this.SelectedCountry.DialCode + Number;
 		}
 
-		#endregion
-
-		#region Verification Logic
-
-		private async Task VerifyCodeAsync(string code, string fullPhoneNumber)
+		/// <summary>
+		/// Gets if the profile is for teaching or trying things out, so the service marks the number as a test.
+		/// </summary>
+		/// <returns>If the purpose is a test.</returns>
+		private static bool IsTestPurpose()
 		{
-			try
-			{
-				PurposeUse Purpose = ServiceRef.TagProfile.Purpose;
-				bool IsTest = Purpose == PurposeUse.Educational || Purpose == PurposeUse.Experimental;
-
-				ContentResponse VerifyResult = await InternetContent.PostAsync(
-					new Uri("https://" + Constants.Domains.IdDomain + "/ID/VerifyNumber.ws"),
-					new Dictionary<string, object>()
-					{
-						{ "Nr", fullPhoneNumber },
-						{ "Code", int.Parse(code, NumberStyles.None, CultureInfo.InvariantCulture) },
-						{ "Test", IsTest }
-					},
-					null,
-					App.ValidateCertificateCallback,
-					new KeyValuePair<string, string>("Accept", "application/json"));
-				VerifyResult.AssertOk();
-
-				if (VerifyResult.Decoded is Dictionary<string, object> VerifyResponse &&
-					VerifyResponse.TryGetValue("Status", out object? Obj) && Obj is bool VerifyStatus && VerifyStatus &&
-					VerifyResponse.TryGetValue("Domain", out Obj) && Obj is string VerifyDomain &&
-					VerifyResponse.TryGetValue("Key", out Obj) && Obj is string VerifyKey &&
-					VerifyResponse.TryGetValue("Secret", out Obj) && Obj is string VerifySecret &&
-					VerifyResponse.TryGetValue("Temporary", out Obj) && Obj is bool VerifyIsTemporary)
-				{
-					ServiceRef.TagProfile.SetPhone(this.SelectedCountry.Alpha2, fullPhoneNumber);
-					ServiceRef.TagProfile.SetPurpose(IsTest, Purpose);
-					ServiceRef.TagProfile.TestOtpTimestamp = VerifyIsTemporary ? DateTime.Now : null;
-
-					if (string.IsNullOrEmpty(ServiceRef.TagProfile.Domain))
-					{
-						bool DefaultConnectivity;
-						try
-						{
-							(string HostName, int PortNumber, bool IsIpAddress) = await ServiceRef.NetworkService.LookupXmppHostnameAndPort(VerifyDomain);
-							DefaultConnectivity = HostName == VerifyDomain && PortNumber == Waher.Networking.XMPP.XmppCredentials.DefaultPort;
-						}
-						catch (Exception)
-						{
-							DefaultConnectivity = false;
-						}
-						ServiceRef.TagProfile.SetDomain(VerifyDomain, DefaultConnectivity, VerifyKey, VerifySecret);
-					}
-
-					this.codeVerified = true;
-					this.OnPropertyChanged(nameof(this.CanContinue));
-
-				if (this.CoordinatorViewModel is not null)
-				{
-					OnboardingStep? NextStep = this.CoordinatorViewModel.GetNextActiveStep(this.Step);
-					OnboardingStep TargetStep = NextStep ?? OnboardingStep.Finalize;
-					await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(TargetStep);
-				}
-				}
-				else
-				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.UnableToVerifyCode)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.UnableToVerifyCode)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
-			}
+			PurposeUse Purpose = ServiceRef.TagProfile.Purpose;
+			return Purpose == PurposeUse.Educational || Purpose == PurposeUse.Experimental;
 		}
 
-		#endregion
-
-		#region Timer
-
-		private void StartTimer()
+		private void ApplyStoredPhoneNumber(string StoredNumber)
 		{
-			if (this.CountDownTimer is not null)
-			{
-#if DEBUG
-				this.CountDownSeconds = 10;
-#else
-				this.CountDownSeconds = 300;
-#endif
-				if (!this.CountDownTimer.IsRunning)
-					this.CountDownTimer.Start();
-			}
-		}
+			string Trimmed = StoredNumber.Trim();
+			ISO_3166_Country? ResolvedCountry = null;
 
-		private void CountDownEventHandler(object? Sender, EventArgs E)
-		{
-			if (this.CountDownTimer is not null)
-			{
-				if (this.CountDownSeconds > 0)
-					this.CountDownSeconds--;
-				else
-					this.CountDownTimer.Stop();
-			}
-		}
+			if (ISO_3166_1.TryGetCountryByCode(ServiceRef.TagProfile.SelectedCountry, out ISO_3166_Country? CountryFromProfile))
+				ResolvedCountry = CountryFromProfile;
+			else if (ISO_3166_1.TryGetCountryByPhone(Trimmed, out ISO_3166_Country? CountryFromNumber))
+				ResolvedCountry = CountryFromNumber;
 
-		#endregion
+			if (ResolvedCountry is null)
+			{
+				this.PhoneNumber = Trimmed.TrimStart('+');
+				return;
+			}
+
+			this.SelectedCountry = ResolvedCountry;
+			string Digits = Trimmed;
+			if (Digits.StartsWith("+", StringComparison.Ordinal))
+				Digits = Digits[1..];
+
+			if (Digits.StartsWith(ResolvedCountry.DialCode, StringComparison.Ordinal))
+				Digits = Digits[ResolvedCountry.DialCode.Length..];
+
+			this.PhoneNumber = Digits;
+		}
 	}
 }

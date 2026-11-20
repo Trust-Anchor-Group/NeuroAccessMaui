@@ -613,6 +613,23 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<LegalIdentity> AddLegalIdentity(Property[] Props, bool GenerateNewKeys, params LegalIdentityAttachment[] Attachments);
 
 		/// <summary>
+		/// Applies for a legal identity without uploading attachments or marking it ready for approval, so a failure to mark it
+		/// ready can be followed by <see cref="ReadyLegalIdentityForApproval"/> for the same application.
+		/// </summary>
+		/// <param name="Props">The array holding all the values needed.</param>
+		/// <param name="GenerateNewKeys">If new keys should be generated.</param>
+		/// <returns>The application, in the Created state.</returns>
+		Task<LegalIdentity> ApplyLegalIdentity(Property[] Props, bool GenerateNewKeys);
+
+		/// <summary>
+		/// Marks an application for a legal identity ready for approval. The provider accepts this again for an application
+		/// that still waits, and starts its check again.
+		/// </summary>
+		/// <param name="LegalIdentityId">The identifier of the application.</param>
+		/// <returns>A task that completes when the provider has accepted it.</returns>
+		Task ReadyLegalIdentityForApproval(CaseInsensitiveString LegalIdentityId);
+
+		/// <summary>
 		/// Returns a list of legal identities.
 		/// </summary>
 		/// <param name="client">The Xmpp client instance. Can be null, in that case the default one is used.</param>

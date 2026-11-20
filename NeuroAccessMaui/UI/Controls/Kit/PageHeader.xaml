@@ -18,6 +18,11 @@
 						  Icon="{Binding BackIcon, Source={x:Reference ThisHeader}}"
 						  SemanticProperties.Description="{Binding BackDescription, Source={x:Reference ThisHeader}}" />
 
+		<ContentView Grid.Column="0"
+					 VerticalOptions="Center"
+					 IsVisible="{Binding HasLeading, Source={x:Reference ThisHeader}}"
+					 Content="{Binding LeadingContent, Source={x:Reference ThisHeader}}" />
+
 		<VerticalStackLayout Grid.Column="1"
 							 VerticalOptions="Center"
 							 Spacing="4">

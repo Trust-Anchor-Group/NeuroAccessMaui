@@ -1,101 +1,131 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <onboarding:BaseOnboardingView x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.NameEntryStepView"
-                               AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingUsername}"
-                               xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-                               xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
-                               xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
-                               xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-                               xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                               xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-                               xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-                               x:DataType="viewmodels:NameEntryOnboardingStepViewModel">
-    <onboarding:BaseOnboardingView.Resources>
-        <mct:IsStringNotNullOrEmptyConverter x:Key="OnlyShowNonEmpty" />
-        <mct:IsStringNullOrEmptyConverter x:Key="OnlyShowEmpty" />
-    </onboarding:BaseOnboardingView.Resources>
+							   x:DataType="viewmodels:NameEntryOnboardingStepViewModel"
+							   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+							   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+							   xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
+							   xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
+							   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
+							   AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingUsername}">
+	<onboarding:BaseOnboardingView.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<views:SignUpStyles />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</onboarding:BaseOnboardingView.Resources>
 
-    <Grid RowDefinitions="*,auto"
-          RowSpacing="{DynamicResource LargeSpacing}">
-        <VerticalStackLayout Grid.Row="0"
-                             Spacing="{DynamicResource LargeSpacing}"
-                             VerticalOptions="Center">
-            <Label Style="{DynamicResource PageTitleLabel}" AutomationId="{x:Static automation:AutomationIds.LabelOnboardingUsernameTitle}"
-                   Text="{l:Localize OnboardingNameEntryTitle}" />
+	<!-- Continue sits at the bottom of the screen, and scrolls with the rest when the step is longer -->
+	<Grid RowDefinitions="*,Auto"
+		  RowSpacing="24"
+		  views:ViewportFill.IsEnabled="True">
+		<VerticalStackLayout Grid.Row="0"
+							 VerticalOptions="Start"
+							 Spacing="24">
+			<VerticalStackLayout Spacing="8">
+				<Label Style="{StaticResource SignUpTitle}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingUsernameTitle}"
+					   Text="{l:Localize SignUpUsernameTitle}" />
+				<Label Style="{StaticResource KitQuietLabel}"
+					   Text="{l:Localize SignUpUsernameBody}" />
+			</VerticalStackLayout>
 
-            <VerticalStackLayout Spacing="{DynamicResource MediumSpacing}">
-                <controls:CompositeEntry x:Name="UsernameEntry" AutomationId="{x:Static automation:AutomationIds.InputOnboardingUsernameValue}"
-                                         Style="{DynamicResource RegularCompositeEntry}"
-                                         EntryData="{Binding Username}"
-                                         Placeholder="{l:Localize Username}"
-                                         IsValid="{Binding LocalizedValidationMessage, Converter={StaticResource OnlyShowEmpty}}" />
+			<!-- The username, and what is wrong with it -->
+			<VerticalStackLayout Spacing="8">
+				<Label Style="{StaticResource SignUpFieldLabel}"
+					   Text="{l:Localize Username}" />
 
-                <Grid RowDefinitions="auto,auto"
-                      ColumnDefinitions="auto,*"
-                      HorizontalOptions="Center"
-                      ColumnSpacing="{DynamicResource SmallSpacing}"
-                      IsVisible="{Binding LocalizedValidationMessage, Converter={StaticResource OnlyShowNonEmpty}}">
-                    <Path Grid.Column="0"
-                          VerticalOptions="Center"
-                          HeightRequest="20"
-                          WidthRequest="20"
-                          Aspect="Uniform"
-                          Data="{x:Static ui:Geometries.InfoCirclePath}"
-                          Fill="{DynamicResource InputFieldsContentDangerv800}" />
+				<Border Style="{StaticResource SignUpFieldFrame}">
+					<Border.Triggers>
+						<DataTrigger Binding="{Binding HasProblem}"
+									 TargetType="Border"
+									 Value="True">
+							<Setter Property="Stroke"
+									Value="{DynamicResource TnPDangerContentWL}" />
+							<Setter Property="StrokeThickness"
+									Value="{StaticResource MediumStrokeThickness}" />
+						</DataTrigger>
+					</Border.Triggers>
 
-                    <Label Grid.Column="1"
-                           VerticalOptions="Center"
-                           Text="{Binding LocalizedValidationMessage}"
-                           TextColor="{DynamicResource InputFieldsContentDangerv800}" />
+					<Grid ColumnDefinitions="*,Auto"
+						  ColumnSpacing="8">
+						<Entry Grid.Column="0"
+							   Style="{StaticResource SignUpFieldEntry}"
+							   AutomationId="{x:Static automation:AutomationIds.InputOnboardingUsernameValue}"
+							   IsSpellCheckEnabled="False"
+							   IsTextPredictionEnabled="False"
+							   Keyboard="Plain"
+							   Text="{Binding Username}"
+							   SemanticProperties.Description="{l:Localize Username}" />
+						<Path Grid.Column="1"
+							  VerticalOptions="Center"
+							  IsVisible="{Binding HasProblem}"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Warning}"
+							  Stroke="{DynamicResource TnPDangerContentWL}"
+							  kit:LineIcon.Size="20" />
+					</Grid>
+				</Border>
 
-                    <Grid Grid.Row="1"
-                          Grid.Column="1"
-                          ColumnDefinitions="auto,*"
-                          IsVisible="{Binding AlternativeName, Converter={StaticResource OnlyShowNonEmpty}}">
-                        <Label Grid.Column="0"
-                               HorizontalOptions="Start"
-                               Text="{l:Localize Alternative}"
-                               TextColor="{DynamicResource InputFieldsContentDangerv800}" />
+				<Label IsVisible="{Binding IsUsernameTaken}"
+					   Style="{StaticResource SignUpErrorLabel}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingUsernameTaken}"
+					   Text="{l:Localize SignUpUsernameTaken}"
+					   controls:ScreenReader.AnnouncesChanges="True" />
+				<Label IsVisible="{Binding IsUsernameNotAllowed}"
+					   Style="{StaticResource SignUpErrorLabel}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelOnboardingUsernameNotallowed}"
+					   Text="{l:Localize SignUpUsernameNotAllowed}"
+					   controls:ScreenReader.AnnouncesChanges="True" />
+			</VerticalStackLayout>
 
-                        <Label Grid.Column="1"
-                               Text="{Binding AlternativeName}"
-                               TextDecorations="Underline"
-                               LineBreakMode="CharacterWrap"
-                               TextColor="{DynamicResource ContentLinkWL}">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SelectNameCommand}"
-                                                      CommandParameter="{Binding AlternativeName}" />
-                            </Label.GestureRecognizers>
-                        </Label>
-                    </Grid>
-                </Grid>
-            </VerticalStackLayout>
-        </VerticalStackLayout>
+			<!-- A username to pick instead: one the provider says is free, or one without the characters a username can't have -->
+			<VerticalStackLayout Spacing="8"
+								 IsVisible="{Binding HasAlternative}">
+				<Label IsVisible="{Binding IsUsernameTaken}"
+					   Style="{StaticResource SignUpFieldLabel}"
+					   Text="{l:Localize SignUpUsernameFree}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<Label IsVisible="{Binding IsUsernameNotAllowed}"
+					   Style="{StaticResource SignUpFieldLabel}"
+					   Text="{l:Localize SignUpUsernameTry}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<controls:TextButton HorizontalOptions="Start"
+									 Command="{Binding SelectNameCommand}"
+									 CommandParameter="{Binding AlternativeName}"
+									 Style="{DynamicResource SecondTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingUsernameSuggestion}"
+									 LabelData="{Binding AlternativeName}"
+									 SemanticProperties.Description="{Binding AlternativeDescription}" />
+			</VerticalStackLayout>
 
-        <VerticalStackLayout Grid.Row="1"
-                             Spacing="{DynamicResource MediumSpacing}">
-            <Border Style="{DynamicResource AccentInfoBorder}"
-                    Padding="{DynamicResource SmallMargins}">
-                <Grid ColumnDefinitions="auto,*">
-                    <Path Grid.Column="0"
-                          HorizontalOptions="Center"
-                          VerticalOptions="Center"
-                          Data="{x:Static ui:Geometries.InfoCirclePath}"
-                          HeightRequest="24"
-                          WidthRequest="24"
-                          Aspect="Uniform"
-                          Fill="{DynamicResource TnPInfoContentWL}" />
-                    <Label Grid.Column="1"
-                           Style="{DynamicResource AccentInfoLabel}"
-                           Margin="{DynamicResource SmallLeftMargins}"
-                           Text="{l:Localize OnboardingNameEntryDetails}" />
-                </Grid>
-            </Border>
+			<Grid ColumnDefinitions="Auto,*"
+				  ColumnSpacing="8"
+				  IsVisible="{Binding IsBusy}"
+				  AutomationId="{x:Static automation:AutomationIds.ControlOnboardingUsernameBusy}">
+				<ActivityIndicator Grid.Column="0"
+								   VerticalOptions="Center"
+								   HeightRequest="20"
+								   WidthRequest="20"
+								   Color="{DynamicResource ContentAccessWL}"
+								   IsRunning="{Binding IsBusy}"
+								   AutomationProperties.IsInAccessibleTree="False" />
+				<Label Grid.Column="1"
+					   VerticalOptions="Center"
+					   Style="{StaticResource KitQuietLabel}"
+					   Text="{l:Localize SignUpUsernameCreating}" />
+			</Grid>
+		</VerticalStackLayout>
 
-            <controls:TextButton Command="{Binding CreateAccountCommand}" AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingUsernameContinue}"
-                                 Style="{DynamicResource FilledTextButton}"
-                                 LabelData="{Binding LocalizedContinueText}"
-                                 IsEnabled="{Binding CanCreateAccount}" />
-        </VerticalStackLayout>
-    </Grid>
+		<controls:TextButton Grid.Row="1"
+							 HorizontalOptions="Fill"
+							 Command="{Binding CreateAccountCommand}"
+							 Style="{DynamicResource FilledTextButton}"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingUsernameContinue}"
+							 LabelData="{Binding LocalizedContinueText}" />
+	</Grid>
 </onboarding:BaseOnboardingView>

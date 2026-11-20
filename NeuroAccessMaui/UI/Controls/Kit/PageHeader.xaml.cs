@@ -119,6 +119,26 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			null);
 
 		/// <summary>
+		/// Identifies the <see cref="LeadingContent"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty LeadingContentProperty = BindableProperty.Create(
+			nameof(LeadingContent),
+			typeof(View),
+			typeof(PageHeader),
+			null,
+			propertyChanged: OnLeadingContentChanged);
+
+		/// <summary>
+		/// Identifies the <see cref="TitleAutomationId"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty TitleAutomationIdProperty = BindableProperty.Create(
+			nameof(TitleAutomationId),
+			typeof(string),
+			typeof(PageHeader),
+			null,
+			propertyChanged: OnTitleAutomationIdChanged);
+
+		/// <summary>
 		/// Creates a page header.
 		/// </summary>
 		public PageHeader()
@@ -230,6 +250,29 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
+		/// Something at the start of the header, such as a Help button, shown only when the header has no Back button.
+		/// </summary>
+		public View? LeadingContent
+		{
+			get => (View?)this.GetValue(LeadingContentProperty);
+			set => this.SetValue(LeadingContentProperty, value);
+		}
+
+		/// <summary>
+		/// The automation id of the title, so a test can find the page's title in the header.
+		/// </summary>
+		public string? TitleAutomationId
+		{
+			get => (string?)this.GetValue(TitleAutomationIdProperty);
+			set => this.SetValue(TitleAutomationIdProperty, value);
+		}
+
+		/// <summary>
+		/// If the content at the start is shown: it is set, and there is no Back button in its place.
+		/// </summary>
+		public bool HasLeading => this.LeadingContent is not null && !this.HasBack;
+
+		/// <summary>
 		/// If the Back button is shown.
 		/// </summary>
 		public bool HasBack => this.BackCommand is not null;
@@ -256,7 +299,19 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 		private static void OnBackCommandChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
-			((PageHeader)Bindable).OnPropertyChanged(nameof(HasBack));
+			PageHeader Header = (PageHeader)Bindable;
+			Header.OnPropertyChanged(nameof(HasBack));
+			Header.OnPropertyChanged(nameof(HasLeading));
+		}
+
+		private static void OnLeadingContentChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			((PageHeader)Bindable).OnPropertyChanged(nameof(HasLeading));
+		}
+
+		private static void OnTitleAutomationIdChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			KitAutomation.Forward(((PageHeader)Bindable).TitleLabel, NewValue as string);
 		}
 
 		private static void OnCaptionChanged(BindableObject Bindable, object OldValue, object NewValue)

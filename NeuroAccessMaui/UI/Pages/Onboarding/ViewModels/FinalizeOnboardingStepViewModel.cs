@@ -1,31 +1,34 @@
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
-    public partial class FinalizeOnboardingStepViewModel : BaseOnboardingStepViewModel
-    {
-        public FinalizeOnboardingStepViewModel() : base(OnboardingStep.Finalize) { }
+	/// <summary>
+	/// The last onboarding step, which says that everything is set up and goes on to the app.
+	/// </summary>
+	public partial class FinalizeOnboardingStepViewModel : BaseOnboardingStepViewModel
+	{
+		/// <summary>
+		/// Creates the view model of the last step.
+		/// </summary>
+		public FinalizeOnboardingStepViewModel() : base(OnboardingStep.Finalize) { }
 
-        public override string Title => ServiceRef.Localizer[nameof(AppResources.OnboardingFinalizePageTitle)];
+		/// <inheritdoc/>
+		public override string Title => ServiceRef.Localizer[nameof(AppResources.SignUpDoneTitle)];
 
-        public override string Description => ServiceRef.Localizer[nameof(AppResources.SuccessTitle)];
+		/// <inheritdoc/>
+		public override string Description => ServiceRef.Localizer[nameof(AppResources.SuccessTitle)];
 
-        public double CheckmarkBackgroundSize => 120.0;
-
-        public RoundRectangle CheckmarkBackgroundStroke => new RoundRectangle { CornerRadius = this.CheckmarkBackgroundSize / 2 };
-
-        public double CheckmarkIconSize => 60.0;
-
-        [RelayCommand]
-        private async Task Continue()
-        {
-            if (this.CoordinatorViewModel is not null)
-                await this.CoordinatorViewModel.GoToNextCommand.ExecuteAsync(null);
-        }
-    }
+		/// <summary>
+		/// Finishes onboarding and opens the app.
+		/// </summary>
+		[RelayCommand]
+		private async Task ContinueAsync()
+		{
+			if (this.CoordinatorViewModel is not null)
+				await this.CoordinatorViewModel.GoToNextCommand.ExecuteAsync(null);
+		}
+	}
 }

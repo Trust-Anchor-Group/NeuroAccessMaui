@@ -3574,6 +3574,21 @@ namespace NeuroAccessMaui.Services.Xmpp
 			return await this.AddLegalIdentityInternalAsync(Props, GenerateNewKeys, false, Attachments);
 		}
 
+		/// <inheritdoc/>
+		public async Task<LegalIdentity> ApplyLegalIdentity(Property[] Props, bool GenerateNewKeys)
+		{
+			if (GenerateNewKeys)
+				await this.GenerateNewKeys();
+
+			return await this.ContractsClient.ApplyAsync(NormalizeCountryProperties(Props), false);
+		}
+
+		/// <inheritdoc/>
+		public async Task ReadyLegalIdentityForApproval(CaseInsensitiveString LegalIdentityId)
+		{
+			await this.ContractsClient.ReadyForApprovalAsync(LegalIdentityId);
+		}
+
 		private static Property[] NormalizeCountryProperties(Property[] Properties)
 		{
 			return Properties.Select(Property =>

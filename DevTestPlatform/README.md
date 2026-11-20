@@ -46,8 +46,8 @@ Developer labels use `DevResources.resx` with Swedish translations. Production p
 | --- | --- |
 | `onboarding.provider` | `default` |
 | `onboarding.phone` | `default`, `empty`, `valid`, `invalid`, `loading`, `code-sent`, `backend-error`, `network-error`, `country-us`, `country-se`, `read-only` |
-| `verification.phone-code` | `default`, `empty`, `invalid`, `verifying`, `verified`, `expired`, `backend-error` |
-| `verification.email-code` | `default`, `empty`, `invalid`, `verifying`, `verified`, `expired`, `backend-error` |
+| `verification.phone-code` | `default`, `empty`, `invalid`, `verifying`, `verified`, `wrong`, `expired`, `backend-error` |
+| `verification.email-code` | `default`, `empty`, `invalid`, `verifying`, `verified`, `wrong`, `expired`, `backend-error` |
 | `onboarding.email` | `default`, `empty`, `valid`, `invalid` |
 | `onboarding.username` | `empty`, `valid`, `invalid` (suggestion) |
 | `onboarding.account` | `creating` |

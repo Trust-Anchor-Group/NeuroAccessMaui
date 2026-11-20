@@ -1,101 +1,131 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Onboarding.OnboardingPage"
-                      x:Name="ThisPage"
-                      AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingRoot}"
-                      xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                      xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-                      xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-                      xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
-                      xmlns:tabs="clr-namespace:NeuroAccessMaui.UI.Controls"
-                      xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-                      xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-                      xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
-                      x:DataType="viewmodel:OnboardingViewModel">
-    <!-- Replicated layout structure from RegistrationPage for visual parity -->
-    <Grid x:Name="TheMainGrid" RowDefinitions="auto,*" ColumnDefinitions="*" BackgroundColor="Transparent">
-        <controls:Background Grid.RowSpan="2" />
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Onboarding.OnboardingPage"
+					  x:DataType="viewmodel:OnboardingViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenOnboardingRoot}">
 
-        <!-- Top bar identical styling -->
-        <Grid Grid.Row="0" RowDefinitions="auto" ColumnDefinitions="auto,*,auto">
-            <Grid.Padding>
-                <Thickness Left="{StaticResource LargeSpacing}" Top="{StaticResource LargeSpacing}" Right="{StaticResource LargeSpacing}" />
-            </Grid.Padding>
-            <!-- Existing account help (same icon & placement) -->
-            <controls:SvgButton SvgSource="question.svg" AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingRootExistingaccount}"
-                                Style="{DynamicResource IconButton}"
-                                Command="{Binding ExistingAccountCommand}"
-                                IsVisible="{Binding IsOnWelcomeStep}" />
-            <!-- Back button matches RegistrationPage using ImageButton geometry -->
-			<controls:SvgButton Grid.Column="0"
-                                Style="{DynamicResource IconButton}"
-                                SvgSource="close.svg"
-                                Command="{Binding GoBackCommand}"
-                                AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingRootBack}"
-                                IsVisible="{Binding CanGoBack}" />
-			<!-- Language change button with label -->
-            <controls:SvgButton Grid.Column="2"
-                                SvgSource="globe.svg"
-                                Style="{DynamicResource IconButton}"
-                                Command="{Binding ChangeLanguageCommand}"
-                                AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingRootLanguage}"
-                                LabelText="{Binding SelectedLanguage.MyNativeName}"
-                                LabelPosition="Left"
-                                HorizontalOptions="End"
-                                IsVisible="{Binding IsOnWelcomeStep}" />
-        </Grid>
+	<Grid x:Name="TheMainGrid"
+		  RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-        <!-- Scrollable content area mirroring RegistrationPage paddings & spacing -->
-        <ScrollView x:Name="TheMainScrollView" Grid.Row="1">
-            <Grid RowDefinitions="auto,*" Padding="{DynamicResource LargeMargins}" RowSpacing="{DynamicResource LargeSpacing}">
-                <!-- Optional logo section omitted (same as registration which commented logo) -->
-                <Grid x:Name="GridWithAnimation" Grid.Row="1">
-                    <!-- Use existing ViewSwitcher mechanism for onboarding steps inside visually identical container -->
-                    <tabs:ViewSwitcher x:Name="FlowSwitcher" SelectedStateKey="{Binding SelectedStateKey}" AutomationDescriptionTemplate="Onboarding step: {0}">
-                        <tabs:ViewSwitcher.StateViews>
-                            <tabs:ViewSwitcherStateView StateKey="Welcome">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:WelcomeStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                            <tabs:ViewSwitcherStateView StateKey="ValidatePhone">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:ValidatePhoneStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                            <tabs:ViewSwitcherStateView StateKey="ValidateEmail">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:ValidateEmailStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                            <tabs:ViewSwitcherStateView StateKey="NameEntry">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:NameEntryStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                            <tabs:ViewSwitcherStateView StateKey="CreateAccount">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:CreateAccountStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                            <tabs:ViewSwitcherStateView StateKey="DefinePassword">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:DefinePasswordStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                            <tabs:ViewSwitcherStateView StateKey="Biometrics">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:BiometricsStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                            <tabs:ViewSwitcherStateView StateKey="Finalize">
-                                <tabs:ViewSwitcherStateView.Content>
-                                    <views:FinalizeStepView x:FactoryMethod="Create" />
-                                </tabs:ViewSwitcherStateView.Content>
-                            </tabs:ViewSwitcherStateView>
-                        </tabs:ViewSwitcher.StateViews>
-                    </tabs:ViewSwitcher>
-                </Grid>
-            </Grid>
-        </ScrollView>
-    </Grid>
+		<!-- Back, or help on the welcome step; the bar of steps with the line under it; the PIN step's title in the compact
+			 style; and on the welcome step the language -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonOnboardingRootBack}"
+						BackCommand="{Binding HeaderBackCommand}"
+						Caption="{Binding HeaderCaption}"
+						IsCompact="True"
+						StepCount="{Binding HeaderStepCount}"
+						StepIndex="{Binding HeaderStepIndex}"
+						Title="{Binding HeaderTitle}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelOnboardingPasswordTitle}">
+			<kit:PageHeader.LeadingContent>
+				<kit:HeaderButton IsVisible="{Binding IsOnWelcomeStep}"
+								  Command="{Binding ExistingAccountCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingRootExistingaccount}"
+								  Icon="{x:Static kit:KitIcons.Help}"
+								  SemanticProperties.Description="{l:Localize SignUpHelp}" />
+			</kit:PageHeader.LeadingContent>
+			<kit:PageHeader.TrailingContent>
+				<HorizontalStackLayout Spacing="8"
+									   IsVisible="{Binding IsOnWelcomeStep}">
+					<!-- The language in use, by name -->
+					<controls:TemplatedButton Command="{Binding ChangeLanguageCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingRootLanguage}"
+											  SemanticProperties.Description="{Binding LanguageDescription}">
+						<Border Padding="12,0"
+								MinimumHeightRequest="48"
+								BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+								InputTransparent="True"
+								Stroke="{DynamicResource SurfaceDividerWL}"
+								StrokeThickness="{StaticResource ThinStrokeThickness}">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+							</Border.StrokeShape>
+							<Grid ColumnDefinitions="Auto,Auto"
+								  ColumnSpacing="8">
+								<Path Grid.Column="0"
+									  VerticalOptions="Center"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Language}"
+									  Stroke="{DynamicResource ContentPrimaryWL}"
+									  kit:LineIcon.Size="20" />
+								<Label Grid.Column="1"
+									   VerticalOptions="Center"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeSm}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding SelectedLanguage.MyNativeName}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+							</Grid>
+						</Border>
+					</controls:TemplatedButton>
+				</HorizontalStackLayout>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
+
+		<ScrollView x:Name="TheMainScrollView"
+					Grid.Row="1">
+			<!-- The steps keep the side padding themselves, so they look the same when shown on their own -->
+			<Grid x:Name="GridWithAnimation"
+				  Padding="0,8,0,32">
+				<!-- One view per step. The coordinator picks the step to show. -->
+				<controls:ViewSwitcher x:Name="FlowSwitcher"
+									   AutomationDescriptionTemplate="Onboarding step: {0}"
+									   SelectedStateKey="{Binding SelectedStateKey}">
+					<controls:ViewSwitcher.StateViews>
+						<controls:ViewSwitcherStateView StateKey="Welcome">
+							<controls:ViewSwitcherStateView.Content>
+								<views:WelcomeStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+						<controls:ViewSwitcherStateView StateKey="ValidatePhone">
+							<controls:ViewSwitcherStateView.Content>
+								<views:ValidatePhoneStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+						<controls:ViewSwitcherStateView StateKey="ValidateEmail">
+							<controls:ViewSwitcherStateView.Content>
+								<views:ValidateEmailStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+						<controls:ViewSwitcherStateView StateKey="NameEntry">
+							<controls:ViewSwitcherStateView.Content>
+								<views:NameEntryStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+						<controls:ViewSwitcherStateView StateKey="CreateAccount">
+							<controls:ViewSwitcherStateView.Content>
+								<views:CreateAccountStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+						<controls:ViewSwitcherStateView StateKey="DefinePassword">
+							<controls:ViewSwitcherStateView.Content>
+								<views:DefinePasswordStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+						<controls:ViewSwitcherStateView StateKey="Biometrics">
+							<controls:ViewSwitcherStateView.Content>
+								<views:BiometricsStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+						<controls:ViewSwitcherStateView StateKey="Finalize">
+							<controls:ViewSwitcherStateView.Content>
+								<views:FinalizeStepView x:FactoryMethod="Create" />
+							</controls:ViewSwitcherStateView.Content>
+						</controls:ViewSwitcherStateView>
+					</controls:ViewSwitcher.StateViews>
+				</controls:ViewSwitcher>
+			</Grid>
+		</ScrollView>
+	</Grid>
 </base:BaseContentPage>

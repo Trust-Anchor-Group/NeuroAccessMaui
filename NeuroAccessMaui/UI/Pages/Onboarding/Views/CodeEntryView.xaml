@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Name="ThisView"
+			 x:Class="NeuroAccessMaui.UI.Pages.Onboarding.Views.CodeEntryView"
+			 x:DataType="viewmodels:CodeStepViewModel"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+			 xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels">
+
+	<ContentView.Resources>
+		<!-- One box of the code: the digit typed, or empty -->
+		<Style x:Key="CodeCell"
+			   TargetType="Border">
+			<Setter Property="Padding"
+					Value="0,8" />
+			<Setter Property="MinimumHeightRequest"
+					Value="56" />
+			<Setter Property="BackgroundColor"
+					Value="{DynamicResource SurfaceElevation1WL}" />
+			<Setter Property="Stroke"
+					Value="{DynamicResource SurfaceDividerWL}" />
+			<Setter Property="StrokeThickness"
+					Value="{StaticResource ThinStrokeThickness}" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+			</Setter>
+		</Style>
+
+		<Style x:Key="CodeDigit"
+			   TargetType="Label">
+			<Setter Property="VerticalOptions"
+					Value="Center" />
+			<Setter Property="HorizontalOptions"
+					Value="Fill" />
+			<Setter Property="MinimumHeightRequest"
+					Value="32" />
+			<Setter Property="VerticalTextAlignment"
+					Value="Center" />
+			<Setter Property="HorizontalTextAlignment"
+					Value="Center" />
+			<Setter Property="FontFamily"
+					Value="SpaceGroteskSemiBold" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSize3xl}" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentPrimaryWL}" />
+		</Style>
+
+		<Style x:Key="CodeBody"
+			   TargetType="Label">
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeMd}" />
+			<Setter Property="LineBreakMode"
+					Value="WordWrap" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentSecondaryWL}" />
+		</Style>
+	</ContentView.Resources>
+
+	<!-- The code we sent: where it went, a link to change that, six boxes for the digits, what became of the check, and a
+		 new code once the wait is over -->
+	<VerticalStackLayout Spacing="24">
+		<VerticalStackLayout Spacing="8">
+			<Label x:Name="TitleLabel"
+				   FontFamily="SpaceGroteskBold"
+				   FontSize="{StaticResource FontSize6xl}"
+				   LineBreakMode="WordWrap"
+				   Text="{l:Localize SignUpCodeTitle}"
+				   TextColor="{DynamicResource ContentPrimaryWL}"
+				   SemanticProperties.HeadingLevel="Level1" />
+
+			<!-- Where the code went, in bold. A phone number is written with its dialling code apart. -->
+			<Label Style="{StaticResource CodeBody}">
+				<Label.FormattedText>
+					<FormattedString>
+						<Span Text="{Binding CodeSentBefore}" />
+						<Span FontFamily="HaasGroteskBold"
+							  Text="{Binding CodeSentDestination}"
+							  TextColor="{DynamicResource ContentPrimaryWL}" />
+						<Span Text="{Binding CodeSentAfter}" />
+					</FormattedString>
+				</Label.FormattedText>
+			</Label>
+
+			<controls:TextButton x:Name="ChangeButton"
+								 HorizontalOptions="Start"
+								 IsVisible="{Binding CanChangeDestination}"
+								 Command="{Binding ChangeDestinationCommand}"
+								 Style="{DynamicResource TransparentTextButton}"
+								 LabelData="{Binding ChangeDestinationText}" />
+		</VerticalStackLayout>
+
+		<!-- The boxes show the digits; the entry behind them takes what is typed or pasted. Screen readers get one stop, the
+			 boxes, which say what has been typed; a tap on them opens the keyboard. -->
+		<Grid>
+			<!-- Up to twelve characters, so a pasted code with spaces fits; only its six digits are kept -->
+			<Entry x:Name="CodeInput"
+				   VerticalOptions="End"
+				   HeightRequest="8"
+				   ClearButtonVisibility="Never"
+				   Focused="CodeInput_FocusChanged"
+				   IsSpellCheckEnabled="False"
+				   IsTextPredictionEnabled="False"
+				   Keyboard="Numeric"
+				   MaxLength="12"
+				   Opacity="0"
+				   Text="{Binding CodeText}"
+				   TextChanged="CodeInput_TextChanged"
+				   Unfocused="CodeInput_FocusChanged"
+				   AutomationProperties.IsInAccessibleTree="False" />
+
+			<Grid x:Name="DigitsGrid"
+				  ColumnDefinitions="*,*,*,*,*,*"
+				  ColumnSpacing="8">
+				<Grid.GestureRecognizers>
+					<TapGestureRecognizer Tapped="DigitsGrid_Tapped" />
+				</Grid.GestureRecognizers>
+
+				<Border x:Name="Cell1"
+						Grid.Column="0"
+						Style="{StaticResource CodeCell}">
+					<Label x:Name="Digit1"
+						   Style="{StaticResource CodeDigit}" />
+				</Border>
+				<Border x:Name="Cell2"
+						Grid.Column="1"
+						Style="{StaticResource CodeCell}">
+					<Label x:Name="Digit2"
+						   Style="{StaticResource CodeDigit}" />
+				</Border>
+				<Border x:Name="Cell3"
+						Grid.Column="2"
+						Style="{StaticResource CodeCell}">
+					<Label x:Name="Digit3"
+						   Style="{StaticResource CodeDigit}" />
+				</Border>
+				<Border x:Name="Cell4"
+						Grid.Column="3"
+						Style="{StaticResource CodeCell}">
+					<Label x:Name="Digit4"
+						   Style="{StaticResource CodeDigit}" />
+				</Border>
+				<Border x:Name="Cell5"
+						Grid.Column="4"
+						Style="{StaticResource CodeCell}">
+					<Label x:Name="Digit5"
+						   Style="{StaticResource CodeDigit}" />
+				</Border>
+				<Border x:Name="Cell6"
+						Grid.Column="5"
+						Style="{StaticResource CodeCell}">
+					<Label x:Name="Digit6"
+						   Style="{StaticResource CodeDigit}" />
+				</Border>
+			</Grid>
+		</Grid>
+
+		<!-- What became of the check. Each says it in words, not only in colour. -->
+		<Grid x:Name="CheckingRow"
+			  ColumnDefinitions="Auto,*"
+			  ColumnSpacing="8"
+			  IsVisible="{Binding IsChecking}">
+			<ActivityIndicator Grid.Column="0"
+							   VerticalOptions="Center"
+							   HeightRequest="20"
+							   WidthRequest="20"
+							   Color="{DynamicResource ContentAccessWL}"
+							   IsRunning="{Binding IsChecking}"
+							   AutomationProperties.IsInAccessibleTree="False" />
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   Style="{StaticResource CodeBody}"
+				   Text="{l:Localize SignUpCodeChecking}" />
+		</Grid>
+
+		<kit:InfoBanner x:Name="WrongBanner"
+						IsVisible="{Binding IsCodeWrong}"
+						AnnouncesChanges="True"
+						Icon="{x:Static kit:KitIcons.Warning}"
+						Text="{l:Localize SignUpCodeWrong}"
+						Tint="Red" />
+
+		<kit:InfoBanner x:Name="ExpiredBanner"
+						IsVisible="{Binding IsCodeExpired}"
+						AnnouncesChanges="True"
+						Icon="{x:Static kit:KitIcons.Clock}"
+						Text="{l:Localize SignUpCodeExpired}"
+						Tint="Orange" />
+
+		<kit:InfoBanner x:Name="FailedBanner"
+						IsVisible="{Binding IsCheckFailed}"
+						AnnouncesChanges="True"
+						Icon="{x:Static kit:KitIcons.Offline}"
+						Text="{l:Localize SignUpCodeFailed}"
+						Tint="Grey" />
+
+		<controls:TextButton x:Name="VerifyButton"
+							 HorizontalOptions="Fill"
+							 Command="{Binding VerifyCodeCommand}"
+							 Style="{DynamicResource FilledTextButton}"
+							 LabelData="{l:Localize Verify}" />
+
+		<!-- A new code: the time left while the user waits, and then the button -->
+		<Grid x:Name="WaitRow"
+			  ColumnDefinitions="Auto,*"
+			  ColumnSpacing="8"
+			  IsVisible="{Binding IsWaitingForNewCode}">
+			<Path Grid.Column="0"
+				  VerticalOptions="Center"
+				  Style="{StaticResource KitLineIcon}"
+				  Data="{x:Static kit:KitIcons.Clock}"
+				  Stroke="{DynamicResource ContentSecondaryWL}"
+				  kit:LineIcon.Size="20" />
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   Style="{StaticResource CodeBody}"
+				   Text="{Binding CountDownText}" />
+		</Grid>
+
+		<controls:TextButton x:Name="ResendButton"
+							 HorizontalOptions="Start"
+							 IsVisible="{Binding IsNewCodeOffered}"
+							 Command="{Binding ResendCodeCommand}"
+							 Style="{DynamicResource SecondTextButton}"
+							 LabelData="{l:Localize SignUpSendNewCode}" />
+	</VerticalStackLayout>
+</ContentView>

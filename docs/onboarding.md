@@ -1,6 +1,6 @@
 # Onboarding
 
-Onboarding is the flow that takes a new user from a fresh install to a working app: it picks a provider, verifies a phone number and an email address, creates an XMPP account, applies for a basic legal identity, and sets a local password and biometrics. The same flow, with fewer steps, changes the password and verifies the user again after the identity has been revoked or reported as compromised. This guide explains how the flow is built, what each step does, and how to change it.
+Onboarding is the flow that takes a new user from a fresh install to a working app, called sign-up in the interface: it picks a provider, verifies a phone number and an email address, creates an XMPP account with a username the user picks, applies for a basic legal identity, and sets a local password (the PIN) and biometrics. The same flow, with fewer steps, changes the password and verifies the user again after the identity has been revoked or reported as compromised. This guide explains how the flow is built, what each step does, and how to change it.
 
 - [How the flow is built](#how-the-flow-is-built)
 - [Scenarios](#scenarios)
@@ -35,12 +35,12 @@ flowchart LR
 
 How the coordinator moves:
 
-1. Each scenario has a fixed base sequence (`GetBaseSequence`). `InitializeDescriptors` registers a descriptor per step that says whether the step belongs to the scenario and whether it should be skipped now.
+1. Each scenario has a fixed base sequence (`OnboardingRules.BaseSequence`). The decisions of the flow are in plain classes without MAUI, so the unit tests in `tests/NeuroAccessMaui.UnitTests/Onboarding` cover them: [`OnboardingRules`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingRules.cs) for the steps, [`SignUpProgress`](../NeuroAccessMaui/UI/Pages/Onboarding/SignUpProgress.cs) for the bar of steps, [`CodeEntryRules`](../NeuroAccessMaui/UI/Pages/Onboarding/CodeEntryRules.cs) for the codes, [`UsernameRules`](../NeuroAccessMaui/UI/Pages/Onboarding/UsernameRules.cs), [`PinEntryRules`](../NeuroAccessMaui/UI/Pages/Onboarding/PinEntryRules.cs), [`AccountSetupRules`](../NeuroAccessMaui/UI/Pages/Onboarding/AccountSetupRules.cs), [`IdentityContinuationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuationRules.cs) and [`InvitationReader`](../NeuroAccessMaui/UI/Pages/Onboarding/InvitationReader.cs). `InitializeDescriptors` registers a descriptor per step that says whether the step belongs to the scenario and whether it should be skipped now.
 2. `BuildActiveSequence` lists the steps that belong to the scenario, in the order the descriptors were registered. Skipped steps stay in the list. The coordinator rebuilds the list before every move, so it reflects the current profile.
 3. `MoveToStepAsync` asks `ResolveStepWithSkipping` for the target. If the target should be skipped, the coordinator walks on in the direction of travel until it finds a step that should not. `Finalize` is never skipped.
-4. The coordinator sets `CurrentStep`, which switches the view through `SelectedStateKey`, updates the header title and the back button, and calls the step's `OnActivatedAsync`. The `ViewSwitcher` calls the step's `OnInitializeAsync` the first time it shows the view.
+4. The coordinator sets `CurrentStep`, which switches the view through `SelectedStateKey`, updates the kit `PageHeader` (the back button, the bar of steps with "Sign up, step 2 of 4" under it, and for the PIN step the title in the compact style), and calls the step's `OnActivatedAsync`. The `ViewSwitcher` calls the step's `OnInitializeAsync` the first time it shows the view.
 5. The shared Next command calls the current step's `OnNextAsync`, which can return `false` to stay. Many steps instead move on their own with `GoToStepCommand` when their work is done, such as after a code has been verified.
-6. When there is no step after the current one, `CompleteOnboardingAsync` shows `Finalize`, waits 300 ms, and sets [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) as the root. `LoadingPage` opens the main page when `TagProfile.IsComplete()` is true, that is when the profile has a legal identity and a local password, and opens onboarding again otherwise.
+6. When there is no step after the current one, `CompleteOnboardingAsync` shows `Finalize`, waits 300 ms, and sets [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) as the root. Sign-up (`FullSetup`) leaves out the `Finalize` page and goes straight on, since Home says what the basic ID is (`OnboardingRules.ShowsFinishPage`). `LoadingPage` opens the main page when `TagProfile.IsComplete()` is true, that is when the profile has a legal identity and a local password, and opens onboarding again otherwise.
 
 If every step of the scenario except `Finalize` should be skipped when the page opens, the coordinator goes straight to `Finalize` and completes.
 
@@ -56,39 +56,45 @@ The back button is disabled on `DefinePassword`, `Biometrics` and `Finalize`, so
 
 ## Steps
 
-The view models are in [`UI/Pages/Onboarding/ViewModels`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels) and the views in [`UI/Pages/Onboarding/Views`](../NeuroAccessMaui/UI/Pages/Onboarding/Views). The enum also has a `ContactSupport` value with a descriptor, but no scenario includes it and it has no view.
+The view models are in [`UI/Pages/Onboarding/ViewModels`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels) and the views in [`UI/Pages/Onboarding/Views`](../NeuroAccessMaui/UI/Pages/Onboarding/Views). The views use the kit and share their styles through `SignUpStyles`. The enum also has a `ContactSupport` value with a descriptor, but no scenario includes it and it has no view.
 
 ### Welcome
 
-[`WelcomeOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/WelcomeOnboardingStepViewModel.cs) offers three ways forward, and has no Next button:
+[`WelcomeOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/WelcomeOnboardingStepViewModel.cs) says what the app is for and offers three ways forward. It names no provider: until an invite code, a scanned code or the phone step chooses one, nothing of any provider is shown.
 
-- **Enter or paste an invitation code.** The code is checked for the `obinfo:` format as the user types, and processed half a second after the last change. See [Invitations and transfers](#invitations-and-transfers).
-- **Scan a QR code.** `QrService.ScanInvitationAsync` reads and checks the invitation before the scanner closes.
-- **Let the app choose.** `SelectForMe` clears any provider domain, API key and secret, and goes to `ValidatePhone`. The phone verification service then assigns a provider.
+- **Get started.** `SelectForMe` clears any provider domain, API key and secret, and goes to `ValidatePhone`. The phone verification service then assigns a provider.
+- **I have an invite code.** Shows a field where the user types or pastes an invitation code, and a button that scans one. A typed code is checked for the `obinfo:` format as the user types, and processed half a second after the last change.
+- **From my old phone.** Shows how to move the account from the old phone, and the button that scans the code the old phone shows.
 
-The question mark button in the page header, shown only on this step, opens [`OnboardingHelpPopup`](../NeuroAccessMaui/UI/Popups/OnboardingHelp/OnboardingHelpViewModel.cs). The popup, titled Recover Account, explains how to move an existing account from another device and offers to email support.
+Whatever brings an invitation, it is read first, and a sheet names the provider, and for a move from an old phone the account, with Continue and Cancel. Nothing is applied before the user continues; Cancel forgets the invitation and shows the welcome page again. A link opened from another app shows the same sheet and never moves on by itself. See [Invitations and transfers](#invitations-and-transfers).
 
-### ValidatePhone
+When the user comes back to this step after the account is made, Get started keeps the provider, since the account is there, and goes on to `ValidatePhone`; an invitation is refused with `SignUpInviteNotNow`, and nothing of it is applied.
 
-[`ValidatePhoneOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/ValidatePhoneOnboardingStepViewModel.cs) verifies a phone number with the service on `id.tagroot.io`:
+The question mark button at the start of the page header, shown only on this step, opens [`OnboardingHelpPopup`](../NeuroAccessMaui/UI/Popups/OnboardingHelp/OnboardingHelpViewModel.cs), which explains how to move an existing account from another device and offers to email support. The language button at the end of the header changes the app's language.
 
-1. When the profile has no phone number, the step asks `https://id.tagroot.io/ID/CountryCode.ws` for the user's country and preselects its dialing code. Otherwise it shows the stored number.
-2. The number must be digits only, at least four of them. For Swedish numbers (+46), a leading zero is dropped.
-3. Send code posts the number, the app name and the language to `/ID/SendVerificationMessage.ws`. The response says whether the code is temporary (see [Temporary OTPs and test numbers](#temporary-otps-and-test-numbers)).
-4. The step opens `VerifyCodePage` and posts the entered code to `/ID/VerifyNumber.ws`. The request marks the attempt as a test when the profile's purpose is educational or experimental.
-5. On success the step stores the number and its country in the profile. If no provider has been chosen yet, it stores the provider domain, API key and secret from the response. It then moves to the next step.
+### ValidatePhone and ValidateEmail
 
-The number is read-only in `ReverifyIdentity`, and in `FullSetup` when the profile already has an account, so that the user verifies the number already on file. The code can be sent again after 300 seconds, or 10 seconds in debug builds.
+[`ValidatePhoneOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/ValidatePhoneOnboardingStepViewModel.cs) and [`ValidateEmailOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/ValidateEmailOnboardingStepViewModel.cs) derive from [`CodeStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/CodeStepViewModel.cs). Each first asks for the number or address, then shows the code entry, [`CodeEntryView`](../NeuroAccessMaui/UI/Pages/Onboarding/Views/CodeEntryView.xaml), on the same step. `VerifyCodePage` is no longer used by onboarding.
 
-### ValidateEmail
+1. When the profile has no phone number, the phone step asks `https://id.tagroot.io/ID/CountryCode.ws` for the user's country and preselects its dialing code. Otherwise it shows the stored number. Once an invite code or a code from an old phone has chosen a provider, the step says "Signing up with" and the provider.
+2. The number must be digits only, at least four of them. For Swedish numbers (+46), a leading zero is dropped. The address must match `^[^@\s]+@[^@\s]+\.[^@\s]+$`.
+3. Send code posts the number (`Nr`) or the address (`EMail`), the app name and the language to `/ID/SendVerificationMessage.ws`. For a number, the response says whether the code is temporary (see [Temporary OTPs and test numbers](#temporary-otps-and-test-numbers)).
+4. The code entry says where the code went, in bold, with a phone number's dialing code apart. The code is checked with `/ID/VerifyNumber.ws` as soon as its sixth digit is typed, and with Verify. The phone request marks the attempt as a test when the profile's purpose is educational or experimental.
+5. On success the phone step stores the number and its country in the profile, and if no provider has been chosen yet, the provider domain, API key and secret from the response. The email step stores the address; if an account transfer is waiting it connects to it and goes to `DefinePassword`, otherwise it goes to `NameEntry`.
 
-[`ValidateEmailOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/ValidateEmailOnboardingStepViewModel.cs) works like the phone step, with the same two endpoints and the email address in the `EMail` field. The address must match `^[^@\s]+@[^@\s]+\.[^@\s]+$`, and the code can be sent again after 30 seconds.
+What the service does, and what the app does about it (`CodeEntryRules`):
 
-On success the step stores the address in the profile. If an account transfer is waiting, it connects to the transferred account and goes to `DefinePassword`. Otherwise it goes to `NameEntry`, and the coordinator passes on to `CreateAccount` when `NameEntry` is skipped or not part of the scenario.
+- The service removes a code before it compares it, so every code can be checked once, right or wrong, and a wrong code counts as a failed login. The app never sends a code again: a wrong code shows a message and a short wait (20 seconds, shown as a countdown) before a new code can be asked for.
+- A code waits an hour. Checking when none is waiting is answered with 400, which the app shows as a code that has run out; a new one can be asked for at once.
+- Sending again while a code waits makes a new code and counts as a failed login, unless the request says `Resend`, which sends the waiting code again. The app says `Resend` whenever the user hasn't tried the code.
+- After too many failed logins the service refuses to send (429) with a text that says until when, and the app shows that text.
+- A new code to the same number or address waits 300 seconds (10 in debug builds) for a phone and 30 for an email. "Change it" goes back to the number or address: a different one can have a code at once, and while the wait runs for the old one, a button goes back to its code entry.
+
+The number is read-only in `ReverifyIdentity`, and in `FullSetup` when the profile already has an account, so that the user verifies the number already on file.
 
 ### NameEntry
 
-[`NameEntryOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/NameEntryOnboardingStepViewModel.cs) creates the XMPP account. The user picks a user name, which must not contain characters that XMPP addresses forbid, such as spaces, `@`, `/` and `:`. The step generates a random password, calls `XmppService.TryConnectAndCreateAccount` with the provider's API key and secret, stores the account in the profile when it connects, and goes to `CreateAccount`. If the name is taken, the step suggests one of the alternatives the server returns. After each attempt the button waits three seconds.
+[`NameEntryOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/NameEntryOnboardingStepViewModel.cs) creates the XMPP account with a username the user picks. `UsernameRules` refuses spaces, control characters and the signs `" & ' / : < > @ | * ? \`, and suggests a username without them. The step generates a random password, calls `XmppService.TryConnectAndCreateAccount` with the provider's API key and secret, stores the account in the profile when it connects, and goes to `CreateAccount`. If the name is taken, the step offers one of the free alternatives the server returns. After each attempt the button waits three seconds.
 
 If the profile already has an account when the step first appears, it goes straight to `CreateAccount`.
 
@@ -98,27 +104,33 @@ Despite its name, [`CreateAccountOnboardingStepViewModel`](../NeuroAccessMaui/UI
 
 1. In `ReverifyIdentity`, it first clears an approved identity from the profile.
 2. It waits up to 10 seconds for the XMPP connection, and runs service discovery if the profile needs it.
-3. It builds a [`RegisterIdentityModel`](../NeuroAccessMaui/UI/Pages/Onboarding/RegisterIdentityModel.cs) with the verified phone number, email address and country, and calls `XmppService.AddLegalIdentity` with new keys and no attachments. It retries every 5 seconds for up to 30 seconds.
+3. It builds a [`RegisterIdentityModel`](../NeuroAccessMaui/UI/Pages/Onboarding/RegisterIdentityModel.cs) with the verified phone number, email address and country, applies with `XmppService.ApplyLegalIdentity`, with no attachments, remembers the application's identifier, and marks it ready with `XmppService.ReadyLegalIdentityForApproval`. It retries every 5 seconds for up to 30 seconds. It applies only while the step shows.
 4. When the application is sent, the step stores the identity in the profile and adds a notification filter so the user is not notified about this identity.
-5. It then follows the identity's state. `Approved` moves to `DefinePassword`. `Created` shows that the application has been sent and waits. `Rejected`, `Obsoleted` and `Compromised` show an error, clear the identity and go back to `ValidatePhone`.
+5. It then follows the identity's state. `Approved` moves to `DefinePassword`. `Created` shows that the provider is checking the application, and waits. `Rejected`, `Obsoleted` and `Compromised` show what happened, clear the identity and go back to `ValidatePhone`.
+
+New keys are made for the first application of each visit to the step and after the provider turned an application down. A retry within the visit uses the same keys.
+
+When marking the application ready fails, the next attempt reads the remembered application again and continues it, by marking it ready again, only if [`IdentityContinuationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuationRules.cs) allows it. That rule continues only the application this visit sent, matched by the remembered identifier, that still waits for the provider, that carries the phone number, email address and country just confirmed, and that the check ID applications use for adopting an application, [`KycAdoptionRules.Decide`](../NeuroAccessMaui/UI/Pages/Kyc/KycAdoptionRules.cs), would take in: the phone's keys can sign for it, and no ID application follows it and it links to no preview. It never continues in `ReverifyIdentity`. Anything else is not continued: the step says so with `SignUpSetupRestarted` and applies again with new keys. An application of an earlier visit, or of another phone, is never continued.
+
+`AccountSetupRules` decides what the step shows: the app at work, with the operator's logo when its branding is already on the phone; the provider checking the application; offline, which goes on by itself once the phone is back online; taking longer than usual after 30 seconds; or a problem. The last three offer Try again. A problem shows a card with details for support, the step and the error text, never keys, codes or the PIN, and a button that copies them. Screen readers hear each state as it shows.
 
 The provider decides whether and when to approve this identity. The full identity application with personal details is a separate flow, described in [kyc.md](kyc.md).
 
 ### DefinePassword
 
-[`DefinePasswordOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/DefinePasswordOnboardingStepViewModel.cs) sets the local password, called a PIN in the interface. It starts with a numeric keyboard, and the user can switch to letters and digits. The strength meter uses `TagProfile.CalculatePasswordScore`. Of the results of `TagProfile.ValidatePasswordStrength`, too few character classes is a warning, while too short, repeated or sequenced characters, and a password that contains the user's name, address, personal number, phone number or email address block Continue. The user types the password twice, and the two entries must match. Continue stores the password as `TagProfile.LocalPassword` and moves on. If a temporary OTP was used, the step then shows the `TestOtpUsed` warning.
+[`DefinePasswordOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/DefinePasswordOnboardingStepViewModel.cs) sets the local password, called a PIN in the interface. Its title is in the page header, and Save PIN sits in a bar at the bottom of the screen. It starts with a numeric keyboard, and the user can switch to letters and digits; for a PIN with letters, a chip says how strong it is, using `TagProfile.CalculatePasswordScore`. Of the results of `TagProfile.ValidatePasswordStrength`, too few character classes is a warning, while too short, repeated or sequenced characters, and a password that contains the user's name, address, personal number, phone number or email address block Save PIN. The user types the password twice; a difference is shown once the repeat is as long as the PIN, or the user leaves the field (`PinEntryRules`). Save PIN stores the password as `TagProfile.LocalPassword`, shows the `TestOtpUsed` warning if a temporary OTP was used, and moves on.
 
 ### Biometrics
 
-[`BiometricsOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/BiometricsOnboardingStepViewModel.cs) asks whether to use fingerprint or face authentication. Enable sets `TagProfile.AuthenticationMethod` to `Fingerprint`, and Later sets it to `Password`. Both mark the step as completed and go to `Finalize`.
+[`BiometricsOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/BiometricsOnboardingStepViewModel.cs) offers to unlock the app with the fingerprint or face, worded by the kind of check the phone has. Turn on sets `TagProfile.AuthenticationMethod` to `Fingerprint`, and keeps it only once the user has passed the check. Not now leaves the method as it is. Both mark the step as completed and go on.
 
 ### Finalize
 
-[`FinalizeOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/FinalizeOnboardingStepViewModel.cs) shows a success screen. Continue completes onboarding and returns to `LoadingPage`.
+[`FinalizeOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/FinalizeOnboardingStepViewModel.cs) says that everything is set, in `ChangePin` and `ReverifyIdentity`. Continue completes onboarding and returns to `LoadingPage`. Sign-up goes straight on instead.
 
 ## Skip rules
 
-`TryGetSkipReason` in `OnboardingViewModel` decides whether a step is passed over. The coordinator evaluates it on every move, so a step that becomes unnecessary during the flow is skipped from then on.
+`OnboardingRules.TryGetSkipReason` decides whether a step is passed over. The coordinator evaluates it on every move, so a step that becomes unnecessary during the flow is skipped from then on.
 
 | Step | Skipped when | Reason in the log |
 | --- | --- | --- |
@@ -155,17 +167,17 @@ obinfo:<domain>:<code>:<key>:<iv>
 
 A failure is logged as `OnboardingInvitationReadFailed` with the stage and the exception type only, since the message could reveal the invitation.
 
-The Welcome step then processes the elements of the invitation:
+The Welcome step then reads the elements of the invitation with `InvitationReader`, without applying them:
 
 | Element | Attributes | Effect |
 | --- | --- | --- |
-| `ApiKey` | `key`, `secret`, `domain` | Selects the provider with an API key and secret. Without `domain`, the app asks for the provider's address, which is meant for developers and testers. |
-| `Account` | `userName`, `password`, `passwordMethod`, `domain` | Selects the provider and prepares to sign in to the existing account |
+| `ApiKey` | `key`, `secret`, `domain` | Selects the provider with an API key and secret. Without `domain`, the invitation is invalid. |
+| `Account` | `userName`, `password`, `passwordMethod`, `domain` | Selects the provider and prepares to sign in to the existing account. Without `domain` or `userName`, the invitation is invalid. |
 | `LegalId` | | The exported signing keys, imported when the app signs in |
 | `Transfer` | | Contains the other elements, which are processed in turn |
-| Any other element | | Logged as unexpected and ignored. This includes the `Pin` element that a transfer contains. |
+| Any other element | | Ignored, and not logged. This includes the `Pin` element that a transfer contains. |
 
-An invitation with an `Account` creates an [`OnboardingTransferContext`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingTransferContext.cs) and connects at once through `OnboardingViewModel.ConnectToAccountAsync`, which:
+A sheet, `ProviderConfirmSheet`, then names the provider, and for an `Account` the username, with Continue and Cancel. Only when the user continues does the step select the provider. An invitation with an `Account` then creates an [`OnboardingTransferContext`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingTransferContext.cs) and connects through `OnboardingViewModel.ConnectToAccountAsync`, which:
 
 1. Signs in with the transferred credentials and runs service discovery if needed.
 2. Imports the keys from `LegalId`, if present.
@@ -198,15 +210,15 @@ After a temporary code:
 
 - The app stores the time in `TagProfile.TestOtpTimestamp`.
 - `ValidateEmail` is skipped.
-- `DefinePassword` shows the `TestOtpUsed` warning, which tells the user that the app will stop working in about a week. The app itself does not enforce this.
+- `DefinePassword` shows the `TestOtpUsed` warning when the PIN is saved, which tells the user that the app will stop working in about a week. The app itself does not enforce this.
 - If the profile already has a phone number that was not verified with a temporary code, the phone step refuses a number that would get one, with `SwitchingToTestPhoneNumberNotAllowed`.
 
 ## Adding or changing a step
 
 1. Add a value to [`OnboardingStep`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingStep.cs). The numbers are spaced by ten to leave room, but the order of steps comes from the descriptors, not from the numbers.
-2. Add the step to `GetBaseSequence` for each scenario that should include it.
+2. Add the step to `OnboardingRules.BaseSequence` for each scenario that should include it.
 3. Call `AddDescriptor` for it in `InitializeDescriptors`, at the position where it belongs. Keep this order and the base sequences in the same order, since the coordinator uses both to tell forward from backward.
-4. Add a case to `TryGetSkipReason` if the step can be skipped, to `ResolveInitialStep` if a scenario should start there, and to `IsBackRestrictedStep` if the user must not go back from it.
+4. Add a case to `OnboardingRules.TryGetSkipReason` if the step can be skipped, to `OnboardingRules.InitialStep` if a scenario should start there, to `OnboardingRules.IsBackRestricted` if the user must not go back from it, and to `SignUpProgress.PartOf` if it belongs in the bar of steps. Add unit tests for the rules you change.
 5. Write the view model. Derive from `BaseOnboardingStepViewModel`, pass the step to the base constructor, and override `Title`, `OnActivatedAsync`, `OnNextAsync` or `OnBackAsync` as needed.
 6. Write the view. Derive from `BaseOnboardingView`, add a static `Create` method, and take the view model in the constructor.
 7. Add a `ViewSwitcherStateView` to `OnboardingPage.xaml` whose `StateKey` is exactly the enum name, with the view created by `x:FactoryMethod="Create"`.
@@ -307,26 +319,34 @@ The coordinator and the steps log what they decide. Filter the log for these mes
 | `Resuming FullSetup with existing account. Restarting 2FA.` | `Account` | `FullSetup` started at `ValidatePhone` |
 | `Transfer context applied.` | `HasLegalIdentity` | An invitation contained an account |
 | `XMPP connect result: ...` | | The result of signing in to a transferred account |
+| `Invitation accepted.` | `Transfer` | The user continued on the sheet that names the provider |
+| `Invitation declined.` | | The user cancelled that sheet; nothing was applied |
+| `Transfer context cleared.` | | A pending account transfer was forgotten |
 | `Deferred transfer connection attempt finished.` | `Success`, `HasLegalId` | The Welcome step finished a transfer |
+| `Continuing the identity application this visit sent.` | | `CreateAccount` marks the application it sent ready again, instead of sending a new one |
+| `Identity application can't be continued; applying again with new keys.` | | `CreateAccount` found that the application it sent can't be continued |
 | `Legal identity application failed during onboarding.` | | `CreateAccount` gave up after 30 seconds |
 | `Onboarding completion triggered.` | `Scenario`, `Path` | The flow is about to return to `LoadingPage` |
 | `OnboardingInvitationReadFailed` | `Stage`, `ExceptionType` | An invitation could not be read |
 
 Tips:
 
-- If the app returns to onboarding after `Finalize`, the profile is not complete. Check that it has both a legal identity and a local password.
+- If the app returns to onboarding after the last step, the profile is not complete. Check that it has both a legal identity and a local password.
 - To test a fresh install, clear the app's data or reinstall it.
 - In debug builds, the phone code can be sent again after 10 seconds instead of five minutes.
-- `ResolveInitialStep` chooses where `FullSetup` starts from the profile, so a profile left halfway through a previous attempt starts at `ValidatePhone` or `DefinePassword` rather than `Welcome`.
+- `OnboardingRules.InitialStep` chooses where `FullSetup` starts from the profile, so a profile left halfway through a previous attempt starts at `ValidatePhone` or `DefinePassword` rather than `Welcome`.
 
 ## Related files
 
 | File | Role |
 | --- | --- |
 | [`OnboardingPage.xaml`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingPage.xaml) and [`OnboardingPage.xaml.cs`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingPage.xaml.cs) | The page, the step views and their registration |
-| [`OnboardingViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingViewModel.cs) | Scenarios, sequences, skip rules, navigation and account transfer |
+| [`OnboardingViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingViewModel.cs) | The coordinator: navigation, the page header and account transfer |
+| [`OnboardingRules`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingRules.cs) | Scenarios, sequences, skip rules, where a scenario starts and ends |
+| [`CodeStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/CodeStepViewModel.cs) and [`CodeEntryView`](../NeuroAccessMaui/UI/Pages/Onboarding/Views/CodeEntryView.xaml) | Sending and checking a code on the phone and email steps |
+| [`ProviderConfirmSheet`](../NeuroAccessMaui/UI/Pages/Onboarding/Views/ProviderConfirmSheet.cs) | The sheet that names the provider of an invitation before it is applied |
 | [`OnboardingStep`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingStep.cs) | The step enumeration |
-| [`OnboardingNavigationArgs`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingNavigationArgs.cs) | The navigation arguments and the `OnboardingScenario` enumeration |
+| [`OnboardingNavigationArgs`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingNavigationArgs.cs) and [`OnboardingScenario`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingScenario.cs) | The navigation arguments and the scenarios |
 | [`OnboardingTransferContext`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingTransferContext.cs) | The account details of a pending transfer |
 | [`RegisterIdentityModel`](../NeuroAccessMaui/UI/Pages/Onboarding/RegisterIdentityModel.cs) | The properties of the onboarding identity application |
 | [`OnboardingLink`](../NeuroAccessMaui/Links/OnboardingLink.cs) | Reading `obinfo:` invitations |

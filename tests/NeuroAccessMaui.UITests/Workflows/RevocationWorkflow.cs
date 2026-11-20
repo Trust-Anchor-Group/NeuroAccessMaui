@@ -38,7 +38,7 @@ internal sealed class RevocationWorkflow
 			Assert.IsTrue(Attempt < 2, "Phone verification returned to the phone step twice instead of finishing onboarding.");
 			Onboarding.AssertPhone(SendEnabled: true);
 			Onboarding.AssertPrefilledPhone(Phone);
-			if (Onboarding.SendCodeAgain() == AutomationIds.ScreenSecurityVerifycode)
+			if (Onboarding.SendCodeAgain() == AutomationIds.ControlOnboardingPhoneCode)
 			{
 				Onboarding.AssertCode();
 				Onboarding.EnterCode(await Otp.FetchAsync("+1" + Phone));

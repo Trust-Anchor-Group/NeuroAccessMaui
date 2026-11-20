@@ -205,8 +205,8 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/DefinePasswordStepView.xaml.</remarks>
     public const string ScreenOnboardingPassword = "screen_onboarding_password";
 
-    /// <summary>Identifies label onboarding password title.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/DefinePasswordStepView.xaml.</remarks>
+    /// <summary>Identifies the PIN step title, which sits in the page header in the compact style.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/OnboardingPage.xaml.</remarks>
     public const string LabelOnboardingPasswordTitle = "label_onboarding_password_title";
 
     /// <summary>Identifies input onboarding password value.</summary>
@@ -3545,6 +3545,242 @@ public static class AutomationIds
     /// <summary>Identifies the badge on a thing's row in My things that counts the requests about it that wait, keyed by the stored thing.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
     public const string LabelThingsListRequests = "label_things_list_requests";
+
+    /// <summary>Identifies the welcome step while an invite code or the start is being prepared.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string ControlOnboardingProviderBusy = "control_onboarding_provider_busy";
+
+    /// <summary>Identifies the button that shows or hides the field for an invite code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string ButtonOnboardingProviderInvite = "button_onboarding_provider_invite";
+
+    /// <summary>Identifies the button that shows or hides how to move from an old phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string ButtonOnboardingProviderTransfer = "button_onboarding_provider_transfer";
+
+    /// <summary>Identifies the invite code field and its message, shown after the user says they have a code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string ControlOnboardingProviderInvite = "control_onboarding_provider_invite";
+
+    /// <summary>Identifies pasting an invite code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string ButtonOnboardingProviderPaste = "button_onboarding_provider_paste";
+
+    /// <summary>Identifies the message that the invite code is not valid.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string LabelOnboardingProviderInviteError = "label_onboarding_provider_invite_error";
+
+    /// <summary>Identifies the steps for moving from an old phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string LabelOnboardingProviderTransfer = "label_onboarding_provider_transfer";
+
+    /// <summary>Identifies what is wrong with the phone number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneError = "label_onboarding_phone_error";
+
+    /// <summary>Identifies the entry of the code sent by text message, shown once a code is sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ControlOnboardingPhoneCode = "control_onboarding_phone_code";
+
+    /// <summary>Identifies the title of the phone code entry.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneCodeTitle = "label_onboarding_phone_code_title";
+
+    /// <summary>Identifies going back from the code to change the phone number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ButtonOnboardingPhoneChange = "button_onboarding_phone_change";
+
+    /// <summary>Identifies the six boxes of the phone code, which a tap focuses for typing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ControlOnboardingPhoneCodeDigits = "control_onboarding_phone_code_digits";
+
+    /// <summary>Identifies the hidden entry that takes the phone code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string InputOnboardingPhoneCode = "input_onboarding_phone_code";
+
+    /// <summary>Identifies the line shown while the phone code is checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ControlOnboardingPhoneCodeChecking = "control_onboarding_phone_code_checking";
+
+    /// <summary>Identifies the message that the phone code was wrong.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneCodeWrong = "label_onboarding_phone_code_wrong";
+
+    /// <summary>Identifies the message that the phone code has run out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneCodeExpired = "label_onboarding_phone_code_expired";
+
+    /// <summary>Identifies the message that the phone code could not be checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneCodeFailed = "label_onboarding_phone_code_failed";
+
+    /// <summary>Identifies checking the phone code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ButtonOnboardingPhoneVerify = "button_onboarding_phone_verify";
+
+    /// <summary>Identifies the time left before a new phone code can be asked for.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneCodeWait = "label_onboarding_phone_code_wait";
+
+    /// <summary>Identifies asking for a new phone code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ButtonOnboardingPhoneResendCode = "button_onboarding_phone_resend_code";
+
+    /// <summary>Identifies what is wrong with the email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailError = "label_onboarding_email_error";
+
+    /// <summary>Identifies the entry of the code sent by email, shown once a code is sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ControlOnboardingEmailCode = "control_onboarding_email_code";
+
+    /// <summary>Identifies the title of the email code entry.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailCodeTitle = "label_onboarding_email_code_title";
+
+    /// <summary>Identifies going back from the code to change the email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ButtonOnboardingEmailChange = "button_onboarding_email_change";
+
+    /// <summary>Identifies the six boxes of the email code, which a tap focuses for typing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ControlOnboardingEmailCodeDigits = "control_onboarding_email_code_digits";
+
+    /// <summary>Identifies the hidden entry that takes the email code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string InputOnboardingEmailCode = "input_onboarding_email_code";
+
+    /// <summary>Identifies the line shown while the email code is checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ControlOnboardingEmailCodeChecking = "control_onboarding_email_code_checking";
+
+    /// <summary>Identifies the message that the email code was wrong.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailCodeWrong = "label_onboarding_email_code_wrong";
+
+    /// <summary>Identifies the message that the email code has run out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailCodeExpired = "label_onboarding_email_code_expired";
+
+    /// <summary>Identifies the message that the email code could not be checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailCodeFailed = "label_onboarding_email_code_failed";
+
+    /// <summary>Identifies checking the email code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ButtonOnboardingEmailVerify = "button_onboarding_email_verify";
+
+    /// <summary>Identifies the time left before a new email code can be asked for.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailCodeWait = "label_onboarding_email_code_wait";
+
+    /// <summary>Identifies the message that someone already has the username.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string LabelOnboardingUsernameTaken = "label_onboarding_username_taken";
+
+    /// <summary>Identifies the message that the username has characters it cannot have.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string LabelOnboardingUsernameNotallowed = "label_onboarding_username_notallowed";
+
+    /// <summary>Identifies picking the username offered instead.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string ButtonOnboardingUsernameSuggestion = "button_onboarding_username_suggestion";
+
+    /// <summary>Identifies the line shown while the account is created.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string ControlOnboardingUsernameBusy = "control_onboarding_username_busy";
+
+    /// <summary>Identifies the state where the app sets up the basic ID, with its spinner and title.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ControlOnboardingAccountProgress = "control_onboarding_account_progress";
+
+    /// <summary>Identifies the message that the basic ID could not be set up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ControlOnboardingAccountError = "control_onboarding_account_error";
+
+    /// <summary>Identifies trying again to set up the basic ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ButtonOnboardingAccountRetry = "button_onboarding_account_retry";
+
+    /// <summary>Identifies what is wrong with the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/DefinePasswordStepView.xaml.</remarks>
+    public const string LabelOnboardingPasswordError = "label_onboarding_password_error";
+
+    /// <summary>Identifies how strong a PIN with letters is.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/DefinePasswordStepView.xaml.</remarks>
+    public const string LabelOnboardingPasswordStrength = "label_onboarding_password_strength";
+
+    /// <summary>Identifies the message that the repeated PIN is different.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/DefinePasswordStepView.xaml.</remarks>
+    public const string LabelOnboardingPasswordMismatch = "label_onboarding_password_mismatch";
+
+    /// <summary>Identifies the link that explains the fingerprint or face.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/BiometricsStepView.xaml.</remarks>
+    public const string ButtonOnboardingBiometricsInfo = "button_onboarding_biometrics_info";
+
+    /// <summary>Identifies the line that names the provider the user signs up with, shown once one is chosen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneProvider = "label_onboarding_phone_provider";
+
+    /// <summary>Identifies going back from the phone number to the code sent to it, while the wait for a new code runs.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ButtonOnboardingPhoneBacktocode = "button_onboarding_phone_backtocode";
+
+    /// <summary>Identifies going back from the email address to the code sent to it, while the wait for a new code runs.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ButtonOnboardingEmailBacktocode = "button_onboarding_email_backtocode";
+
+    /// <summary>Identifies the sheet that names the provider, and for a move the account, before an invitation is applied.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ProviderConfirmSheet.cs.</remarks>
+    public const string PopupOnboardingProviderConfirm = "popup_onboarding_provider_confirm";
+
+    /// <summary>Identifies the provider named on the invitation sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ProviderConfirmSheet.cs.</remarks>
+    public const string LabelOnboardingProviderConfirmProvider = "label_onboarding_provider_confirm_provider";
+
+    /// <summary>Identifies the account named on the invitation sheet for a move from an old phone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ProviderConfirmSheet.cs.</remarks>
+    public const string LabelOnboardingProviderConfirmAccount = "label_onboarding_provider_confirm_account";
+
+    /// <summary>Identifies continuing with the invitation, which applies it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ProviderConfirmSheet.cs.</remarks>
+    public const string ButtonOnboardingProviderConfirmContinue = "button_onboarding_provider_confirm_continue";
+
+    /// <summary>Identifies cancelling the invitation, which applies nothing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ProviderConfirmSheet.cs.</remarks>
+    public const string ButtonOnboardingProviderConfirmCancel = "button_onboarding_provider_confirm_cancel";
+
+    /// <summary>Identifies the state where the provider checks the application for the basic ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ControlOnboardingAccountWaiting = "control_onboarding_account_waiting";
+
+    /// <summary>Identifies the state where setting up the basic ID waits for the phone to be online.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ControlOnboardingAccountOffline = "control_onboarding_account_offline";
+
+    /// <summary>Identifies the line that says setting up the basic ID takes longer than usual.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string LabelOnboardingAccountSlow = "label_onboarding_account_slow";
+
+    /// <summary>Identifies showing or hiding the PIN while it is typed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/DefinePasswordStepView.xaml.</remarks>
+    public const string ButtonOnboardingPasswordVisibility = "button_onboarding_password_visibility";
+
+    /// <summary>Identifies the note that an earlier application couldn't be continued, so a new one is sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ControlOnboardingAccountRestarted = "control_onboarding_account_restarted";
+
+    /// <summary>Identifies the card with the details of a setup problem for support.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ControlOnboardingAccountDetails = "control_onboarding_account_details";
+
+    /// <summary>Identifies the button that copies the details of a setup problem for support.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ButtonOnboardingAccountCopy = "button_onboarding_account_copy";
+
+    /// <summary>Identifies the operator's logo above the spinner while the basic ID is set up.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
+    public const string ImageOnboardingAccountLogo = "image_onboarding_account_logo";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {

@@ -1,79 +1,115 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
+using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.Services.Localization;
 using Waher.Networking.XMPP;
-using Waher.Networking.XMPP.StanzaErrors; // Added for InternalServerErrorException
+using Waher.Networking.XMPP.StanzaErrors;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
+	/// <summary>
+	/// The onboarding step where the user picks a username and the account is created at the provider. When the username is
+	/// taken, the provider suggests a free one; when it has characters a username can't have, the step suggests one without
+	/// them.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="UsernameRules"/> decides what a username may contain. Only the provider can tell if a username is free,
+	/// when the account is created.
+	/// </remarks>
 	public partial class NameEntryOnboardingStepViewModel : BaseOnboardingStepViewModel, IDisposable
 	{
+		private const int suggestionNumberLimit = 10000;
 		private CancellationTokenSource? cooldownCts;
 		private bool disposed;
 
+		/// <summary>
+		/// The seconds left before the user can try again after an attempt to create the account.
+		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(IsInCooldown))]
-		[NotifyPropertyChangedFor(nameof(LocalizedContinueText))]
+		[NotifyPropertyChangedFor(nameof(IsInCooldown), nameof(LocalizedContinueText))]
 		private int cooldownSecondsLeft;
 
+		/// <summary>
+		/// The username the user typed.
+		/// </summary>
 		[ObservableProperty]
 		private string? username;
 
+		/// <summary>
+		/// If the username can be asked for: it has no characters a username can't have, and the provider hasn't said it is
+		/// taken.
+		/// </summary>
 		[ObservableProperty]
 		[NotifyCanExecuteChangedFor(nameof(CreateAccountCommand))]
 		private bool usernameIsValid;
 
+		/// <summary>
+		/// A username the user can pick instead: one the provider says is free, or one without the characters a username can't
+		/// have. Empty when there is none.
+		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasAlternative), nameof(AlternativeDescription))]
+		[NotifyCanExecuteChangedFor(nameof(CreateAccountCommand))]
 		private string? alternativeName;
 
+		/// <summary>
+		/// If the provider says someone already has the username.
+		/// </summary>
 		[ObservableProperty]
-		private string? localizedValidationMessage;
+		[NotifyPropertyChangedFor(nameof(HasProblem))]
+		private bool isUsernameTaken;
 
-		public NameEntryOnboardingStepViewModel() : base(OnboardingStep.NameEntry)
+		/// <summary>
+		/// If the username has a space, a sign or a control character that a username can't have.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasProblem))]
+		private bool isUsernameNotAllowed;
+
+		/// <summary>
+		/// Creates the view model of the username step.
+		/// </summary>
+		public NameEntryOnboardingStepViewModel()
+			: base(OnboardingStep.NameEntry)
 		{
 		}
 
-		public override async Task OnInitializeAsync()
-		{
-			await base.OnInitializeAsync();
+		/// <inheritdoc/>
+		public override string Title => ServiceRef.Localizer[nameof(AppResources.SignUpUsernameTitle)];
 
-			ServiceRef.XmppService.ConnectionStateChanged += this.XmppService_ConnectionStateChanged;
-
-			if (!string.IsNullOrEmpty(ServiceRef.TagProfile.Account) && this.CoordinatorViewModel is not null)
-			{
-				await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(OnboardingStep.CreateAccount);
-			}
-		}
-
-		public override async Task OnDisposeAsync()
-		{
-			ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
-			this.Dispose();
-
-			await base.OnDisposeAsync();
-		}
-
-		private Task XmppService_ConnectionStateChanged(object? _, XmppState __)
-		{
-			this.CreateAccountCommand.NotifyCanExecuteChanged();
-			return Task.CompletedTask;
-		}
-
+		/// <summary>
+		/// If the user waits before trying again.
+		/// </summary>
 		public bool IsInCooldown => this.CooldownSecondsLeft > 0;
 
+		/// <summary>
+		/// If the app is connected to the provider.
+		/// </summary>
 		public bool IsXmppConnected => ServiceRef.XmppService.State == XmppState.Connected;
 
+		/// <summary>
+		/// If something is wrong with the username, so the field is marked.
+		/// </summary>
+		public bool HasProblem => this.IsUsernameTaken || this.IsUsernameNotAllowed;
+
+		/// <summary>
+		/// If a username to pick instead is offered.
+		/// </summary>
+		public bool HasAlternative => !string.IsNullOrEmpty(this.AlternativeName);
+
+		/// <summary>
+		/// The spoken name of the button that picks the offered username.
+		/// </summary>
+		public string AlternativeDescription => ServiceRef.Localizer[nameof(AppResources.SignUpUsernameUse), this.AlternativeName ?? string.Empty];
+
+		/// <summary>
+		/// The text of the Continue button, with the seconds left while the user waits.
+		/// </summary>
 		public string LocalizedContinueText
 		{
 			get
@@ -85,46 +121,121 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 		}
 
+		/// <summary>
+		/// If the account can be created with the username now.
+		/// </summary>
 		public bool CanCreateAccount => this.UsernameIsValid &&
 			!string.IsNullOrEmpty(this.Username) &&
 			string.IsNullOrEmpty(this.AlternativeName) &&
 			!this.IsBusy &&
 			!this.IsInCooldown;
 
+		/// <inheritdoc/>
+		public override async Task OnInitializeAsync()
+		{
+			await base.OnInitializeAsync();
+
+			ServiceRef.XmppService.ConnectionStateChanged += this.XmppService_ConnectionStateChanged;
+			LocalizationManager.Current.PropertyChanged += this.LocalizationManager_PropertyChanged;
+
+			if (!string.IsNullOrEmpty(ServiceRef.TagProfile.Account) && this.CoordinatorViewModel is not null)
+			{
+				await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(OnboardingStep.CreateAccount);
+			}
+		}
+
+		/// <inheritdoc/>
+		public override async Task OnDisposeAsync()
+		{
+			ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
+			LocalizationManager.Current.PropertyChanged -= this.LocalizationManager_PropertyChanged;
+			this.Dispose();
+
+			await base.OnDisposeAsync();
+		}
+
+		/// <inheritdoc/>
+		public override void SetIsBusy(bool IsBusy)
+		{
+			bool Changed = this.IsBusy != IsBusy;
+			base.SetIsBusy(IsBusy);
+			if (Changed)
+				this.CreateAccountCommand.NotifyCanExecuteChanged();
+		}
+
+		/// <summary>
+		/// Disposes resources used by the NameEntryOnboardingStepViewModel.
+		/// </summary>
+		public void Dispose()
+		{
+			this.Dispose(true);
+			GC.SuppressFinalize(this);
+		}
+
+		/// <summary>
+		/// Disposes resources used by the NameEntryOnboardingStepViewModel.
+		/// </summary>
+		/// <param name="Disposing">True if called from Dispose; false if called from finalizer.</param>
+		protected virtual void Dispose(bool Disposing)
+		{
+			if (this.disposed)
+				return;
+			this.disposed = true;
+
+			if (Disposing)
+			{
+				this.cooldownCts?.Cancel();
+				this.cooldownCts?.Dispose();
+				this.cooldownCts = null;
+			}
+		}
+
+		private Task XmppService_ConnectionStateChanged(object? _, XmppState __)
+		{
+			this.CreateAccountCommand.NotifyCanExecuteChanged();
+			return Task.CompletedTask;
+		}
+
+		private void LocalizationManager_PropertyChanged(object? Sender, PropertyChangedEventArgs E)
+		{
+			this.OnPropertyChanged(nameof(this.Title));
+			this.OnPropertyChanged(nameof(this.LocalizedContinueText));
+			this.OnPropertyChanged(nameof(this.AlternativeDescription));
+		}
+
 		partial void OnUsernameChanged(string? value)
 		{
-			this.UsernameIsValid = IsValidUsernameString(value);
-			if (this.UsernameIsValid)
-			{
-				this.AlternativeName = string.Empty;
-				this.LocalizedValidationMessage = string.Empty;
-			}
-			else
-			{
-				this.LocalizedValidationMessage = ServiceRef.Localizer[nameof(AppResources.InvalidUsernameCharacters)];
-				this.AlternativeName = this.GenerateUsername(value);
-			}
+			UsernameCheck Check = UsernameRules.Check(value);
+
+			this.IsUsernameTaken = false;
+			this.IsUsernameNotAllowed = Check == UsernameCheck.NotAllowed;
+			this.UsernameIsValid = Check != UsernameCheck.NotAllowed;
+			this.AlternativeName = Check == UsernameCheck.NotAllowed
+				? UsernameRules.Suggest(value, Random.Shared.Next(0, suggestionNumberLimit))
+				: string.Empty;
 
 			this.CreateAccountCommand.NotifyCanExecuteChanged();
 		}
 
-		partial void OnAlternativeNameChanged(string? value)
-		{
-			this.CreateAccountCommand.NotifyCanExecuteChanged();
-		}
-
+		/// <summary>
+		/// Picks the offered username.
+		/// </summary>
+		/// <param name="Name">The username.</param>
 		[RelayCommand]
-		private void SelectName(string? name)
+		private void SelectName(string? Name)
 		{
-			if (string.IsNullOrEmpty(name))
+			if (string.IsNullOrEmpty(Name))
 				return;
 
-			this.Username = name;
+			this.Username = Name;
 			this.AlternativeName = string.Empty;
 		}
 
+		/// <summary>
+		/// Creates the account at the provider with the username and a random password, and goes on to set up the ID.
+		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanCreateAccount))]
-		private async Task CreateAccount()
+		private async Task CreateAccountAsync()
 		{
 			this.SetIsBusy(true);
 			try
@@ -176,10 +287,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 						if (Alternatives is not null && Alternatives.Length > 0)
 						{
-							Random Rnd = new Random();
+							// Someone has the username. The provider's own suggestions are free.
 							this.UsernameIsValid = false;
-							this.AlternativeName = Alternatives[Rnd.Next(0, Alternatives.Length)];
-							this.LocalizedValidationMessage = ServiceRef.Localizer[nameof(AppResources.UsernameNameAlreadyTaken)];
+							this.IsUsernameNotAllowed = false;
+							this.IsUsernameTaken = true;
+							this.AlternativeName = Alternatives[Random.Shared.Next(0, Alternatives.Length)];
 						}
 						else if (!Succeeded && !string.IsNullOrEmpty(ErrorMessage))
 						{
@@ -188,7 +300,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 								ServiceRef.Localizer[nameof(AppResources.Ok)]);
 						}
 
-						// Exit loop after first successful attempt or handled failure.
+						// Stop after an attempt that succeeded or a failure that has been handled.
 						break;
 					}
 					catch (InternalServerErrorException Ex)
@@ -197,8 +309,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 						{
 							InternalServerErrorRetried = true;
 							ServiceRef.LogService.LogWarning("Internal server error during account creation. Retrying once.");
-							continue; // Immediate retry
+							continue;
 						}
+
 						ServiceRef.LogService.LogException(Ex);
 						await ServiceRef.UiService.DisplayAlert(
 							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Ex.Message,
@@ -222,21 +335,13 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 		}
 
-		public override void SetIsBusy(bool isBusy)
-		{
-			bool changed = this.IsBusy != isBusy;
-			base.SetIsBusy(isBusy);
-			if (changed)
-				this.CreateAccountCommand.NotifyCanExecuteChanged();
-		}
-
-		private async Task StartCooldownAsync(int seconds = 3)
+		private async Task StartCooldownAsync(int Seconds = 3)
 		{
 			this.cooldownCts?.Cancel();
 			this.cooldownCts?.Dispose();
 			this.cooldownCts = new CancellationTokenSource();
 
-			this.CooldownSecondsLeft = seconds;
+			this.CooldownSecondsLeft = Seconds;
 			this.CreateAccountCommand.NotifyCanExecuteChanged();
 
 			try
@@ -249,190 +354,14 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 			catch (TaskCanceledException)
 			{
-				// Ignore
+				// The wait was cut short.
 			}
 			finally
 			{
 				if (this.CooldownSecondsLeft != 0)
-				{
 					this.CooldownSecondsLeft = 0;
-				}
+
 				this.CreateAccountCommand.NotifyCanExecuteChanged();
-			}
-		}
-
-		private static bool IsValidUsernameString(string? input)
-		{
-			if (string.IsNullOrEmpty(input))
-				return true;
-
-			foreach (char c in input)
-			{
-				switch (c)
-				{
-					case '"':
-					case '&':
-					case '\'':
-					case '/':
-					case ':':
-					case '<':
-					case '>':
-					case '@':
-					case ' ':
-					case '|':
-					case '\0':
-					case '\u0001':
-					case '\u0002':
-					case '\u0003':
-					case '\u0004':
-					case '\u0005':
-					case '\u0006':
-					case '\a':
-					case '\b':
-					case '\t':
-					case '\n':
-					case '\v':
-					case '\f':
-					case '\r':
-					case '\u000e':
-					case '\u000f':
-					case '\u0010':
-					case '\u0011':
-					case '\u0012':
-					case '\u0013':
-					case '\u0014':
-					case '\u0015':
-					case '\u0016':
-					case '\u0017':
-					case '\u0018':
-					case '\u0019':
-					case '\u001a':
-					case '\u001b':
-					case '\u001c':
-					case '\u001d':
-					case '\u001e':
-					case '\u001f':
-					case '*':
-					case '?':
-					case '\\':
-						return false;
-				}
-			}
-
-			return true;
-		}
-
-		private string? GenerateUsername(string? source)
-		{
-			if (string.IsNullOrWhiteSpace(source))
-				return string.Empty;
-
-			string normalizedSource = source.Normalize(NormalizationForm.FormC).ToLowerInvariant();
-
-			IEnumerable<string?> processedParts = normalizedSource
-				.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-				.Select(ReplaceInvalidUsernameCharacters)
-				.Where(processedPart => !string.IsNullOrEmpty(processedPart));
-
-			if (!processedParts.Any())
-				return string.Empty;
-
-			string result = string.Join(".", processedParts);
-
-			string randomDigits = new Random().Next(0, 10000).ToString("D4", CultureInfo.InvariantCulture);
-			result += randomDigits;
-
-			result = System.Text.RegularExpressions.Regex.Replace(result, @"\.+", ".");
-
-			return result;
-		}
-
-		private static string ReplaceInvalidUsernameCharacters(string input)
-		{
-			StringBuilder sb = new(input.Length);
-			foreach (char c in input)
-			{
-				switch (c)
-				{
-					case '"':
-					case '&':
-					case '\'':
-					case '/':
-					case ':':
-					case '<':
-					case '>':
-					case '@':
-					case ' ':
-					case '|':
-					case '\0':
-					case '\u0001':
-					case '\u0002':
-					case '\u0003':
-					case '\u0004':
-					case '\u0005':
-					case '\u0006':
-					case '\a':
-					case '\b':
-					case '\t':
-					case '\n':
-					case '\v':
-					case '\f':
-					case '\r':
-					case '\u000e':
-					case '\u000f':
-					case '\u0010':
-					case '\u0011':
-					case '\u0012':
-					case '\u0013':
-					case '\u0014':
-					case '\u0015':
-					case '\u0016':
-					case '\u0017':
-					case '\u0018':
-					case '\u0019':
-					case '\u001a':
-					case '\u001b':
-					case '\u001c':
-					case '\u001d':
-					case '\u001e':
-					case '\u001f':
-					case '*':
-					case '?':
-					case '\\':
-						break;
-					default:
-						sb.Append(c);
-						break;
-				}
-			}
-
-			return sb.ToString();
-		}
-
-		/// <summary>
-		/// Disposes resources used by the NameEntryOnboardingStepViewModel.
-		/// </summary>
-		public void Dispose()
-		{
-			this.Dispose(true);
-			GC.SuppressFinalize(this);
-		}
-
-		/// <summary>
-		/// Disposes resources used by the NameEntryOnboardingStepViewModel.
-		/// </summary>
-		/// <param name="disposing">True if called from Dispose; false if called from finalizer.</param>
-		protected virtual void Dispose(bool disposing)
-		{
-			if (this.disposed)
-				return;
-			this.disposed = true;
-
-			if (disposing)
-			{
-				this.cooldownCts?.Cancel();
-				this.cooldownCts?.Dispose();
-				this.cooldownCts = null;
 			}
 		}
 	}

@@ -132,6 +132,9 @@
   <data xml:space="preserve" name="Expired">
     <value>Expired code</value>
   </data>
+  <data xml:space="preserve" name="Wrong">
+    <value>Wrong code</value>
+  </data>
   <data xml:space="preserve" name="Suggestion">
     <value>Invalid with suggestion</value>
   </data>
@@ -194,6 +197,9 @@
   </data>
   <data xml:space="preserve" name="ExpiredFailure">
     <value>Simulated outcome: verification code expired.</value>
+  </data>
+  <data xml:space="preserve" name="WrongFailure">
+    <value>Simulated outcome: wrong verification code.</value>
   </data>
   <data xml:space="preserve" name="SimulationComplete">
     <value>Local simulation completed.</value>
