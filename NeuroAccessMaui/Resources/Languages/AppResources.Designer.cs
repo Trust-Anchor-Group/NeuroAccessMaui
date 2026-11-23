@@ -21727,15 +21727,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to People you chat, sign and pay with.
-        /// </summary>
-        public static string HomeContactsHint {
-            get {
-                return ResourceManager.GetString("HomeContactsHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Digital things you own, like tickets and shares.
         /// </summary>
         public static string HomeTokensHint {
@@ -27366,6 +27357,24 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string NotificationsRemoveRequestOnlyHere {
             get {
                 return ResourceManager.GetString("NotificationsRemoveRequestOnlyHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Agreements you sign with your ID.
+        /// </summary>
+        public static string HomeContractsHint {
+            get {
+                return ResourceManager.GetString("HomeContractsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} need you.
+        /// </summary>
+        public static string HomeContractsNeedYou {
+            get {
+                return ResourceManager.GetString("HomeContractsNeedYou", resourceCulture);
             }
         }
     }

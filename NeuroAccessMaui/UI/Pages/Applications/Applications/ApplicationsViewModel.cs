@@ -70,15 +70,9 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		public string BannerUriDark => ServiceRef.ThemeService.GetImageUri(Constants.Branding.BannerSmallDark);
 
 		/// <summary>
-		/// Gets the banner image URI for the current application theme.
+		/// Gets the banner image URI for the theme the app shows now, which is the phone's when the user follows it.
 		/// </summary>
-		public string BannerUri =>
-			Application.Current?.UserAppTheme switch
-			{
-				AppTheme.Dark => this.BannerUriDark,
-				AppTheme.Light => this.BannerUriLight,
-				_ => this.BannerUriLight
-			} ?? this.BannerUriLight;
+		public string BannerUri => Application.Current?.RequestedTheme == AppTheme.Dark ? this.BannerUriDark : this.BannerUriLight;
 		// Single current application (0 or 1)
 		[ObservableProperty]
 		private KycReference? currentApplication;
@@ -175,6 +169,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
 			ServiceRef.XmppService.LegalIdentityChanged += this.XmppService_LegalIdentityChanged;
 			ServiceRef.TagProfile.OnPropertiesChanged += this.TagProfile_OnPropertiesChanged;
+			ServiceRef.ThemeService.ThemeApplied += this.ThemeService_ThemeApplied;
 
 			await base.OnInitializeAsync();
 
@@ -186,11 +181,22 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityApplicationChanged;
 			ServiceRef.XmppService.LegalIdentityChanged -= this.XmppService_LegalIdentityChanged;
 			ServiceRef.TagProfile.OnPropertiesChanged -= this.TagProfile_OnPropertiesChanged;
+			ServiceRef.ThemeService.ThemeApplied -= this.ThemeService_ThemeApplied;
 
 			// If desired, cancel any in-flight load.
 			this.Loader.Cancel();
 
 			return base.OnDisposeAsync();
+		}
+
+		/// <summary>
+		/// Shows the banner for the theme that was applied, when the user or the phone switches, or branding arrives.
+		/// </summary>
+		/// <param name="Sender">The theme service.</param>
+		/// <param name="Args">Empty event arguments.</param>
+		private void ThemeService_ThemeApplied(object? Sender, EventArgs Args)
+		{
+			this.OnPropertyChanged(nameof(this.BannerUri));
 		}
 
 		private Task XmppService_IdentityApplicationChanged(object? Sender, LegalIdentityEventArgs e)

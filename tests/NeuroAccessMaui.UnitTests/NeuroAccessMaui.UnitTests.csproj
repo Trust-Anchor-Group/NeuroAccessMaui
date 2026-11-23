@@ -173,5 +173,8 @@
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycWithoutChip.cs" Link="Kyc/Sources/KycWithoutChip.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycDetailsSource.cs" Link="Kyc/Sources/KycDetailsSource.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycAfterLastPage.cs" Link="Kyc/Sources/KycAfterLastPage.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Theme/ThemeRules.cs" Link="Theme/Sources/ThemeRules.cs" />
+    <None Include="../../NeuroAccessMaui/Resources/Styles/Light.xaml" Link="Theme/Sources/Light.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../NeuroAccessMaui/Resources/Styles/Dark.xaml" Link="Theme/Sources/Dark.xaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

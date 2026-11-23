@@ -2513,7 +2513,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>Klass</value>
   </data>
   <data name="Contacts" xml:space="preserve">
-    <value>Kontakt</value>
+    <value>Kontakter</value>
   </data>
   <data name="ContactsDescription" xml:space="preserve">
     <value>Nedan finns alla kontakter i din kontaktbok. Klicka på valfri för att interagera med kontakten.</value>
@@ -7337,9 +7337,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeMoneyNeedsConnection" xml:space="preserve">
     <value>Att skicka och begära krediter kräver en anslutning.</value>
   </data>
-  <data name="HomeContactsHint" xml:space="preserve">
-    <value>Personer du chattar, skriver under och betalar med</value>
-  </data>
   <data name="HomeTokensHint" xml:space="preserve">
     <value>Digitala saker du äger, som biljetter och andelar</value>
   </data>
@@ -9220,5 +9217,11 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="NotificationsRemoveRequestOnlyHere" xml:space="preserve">
     <value>Du kan inte svara på den senare.</value>
+  </data>
+  <data name="HomeContractsHint" xml:space="preserve">
+    <value>Avtal du skriver under med ditt ID</value>
+  </data>
+  <data name="HomeContractsNeedYou" xml:space="preserve">
+    <value>{0} behöver dig</value>
   </data>
 </root>

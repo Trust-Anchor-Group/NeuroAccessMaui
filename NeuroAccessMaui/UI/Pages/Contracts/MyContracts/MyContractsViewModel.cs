@@ -109,8 +109,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		private bool isRefreshing;
 
 		/// <summary>
-		/// If the header has a Back button. A host that shows the list as part of its own page, such as the Contracts tab,
-		/// turns it off.
+		/// If the header has a Back button. A host that shows the list as part of its own page turns it off.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HeaderBackCommand))]
@@ -329,7 +328,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		private SelectContractAction action;
 
 		/// <summary>
-		/// If the list is the contracts inbox, grouped by what the contracts need. The Contracts tab shows it.
+		/// If the list is the contracts inbox, grouped by what the contracts need. Home's Contracts row opens it.
 		/// </summary>
 		public bool IsInbox => this.isInbox;
 
@@ -340,7 +339,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 
 		/// <summary>
 		/// What the header's Back button does: going back when the list is a page of its own, or nothing, which hides the
-		/// button, when a host such as the Contracts tab shows the list.
+		/// button, when a host shows the list inside its own page.
 		/// </summary>
 		public IAsyncRelayCommand? HeaderBackCommand => this.ShowsCloseAction ? this.GoBackCommand : null;
 
@@ -1190,7 +1189,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 
 		/// <summary>
 		/// Shows how many things need the user on the heading of the "Needs you" group: every contract and request, the same
-		/// count as on the Contracts tab. While a search is applied, the heading counts the matches instead. Called on the
+		/// count as on Home's Contracts row. While a search is applied, the heading counts the matches instead. Called on the
 		/// main thread.
 		/// </summary>
 		private void UpdateNeedsYouTotal()

@@ -326,7 +326,8 @@
 		  AutomationId="{x:Static automation:AutomationIds.ScreenContractsList}"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Back shows only when the list is a page of its own, as when picking a contract. The tab has none. -->
+		<!-- Back shows when the list is a page of its own, as it is when opened from Home, a notification or to pick a
+			 contract. A host that shows the list inside its own page turns it off. -->
 		<kit:PageHeader Grid.Row="0"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonContractsListBack}"
 						BackCommand="{Binding HeaderBackCommand}"
@@ -472,7 +473,7 @@
 					</VerticalStackLayout>
 				</CollectionView.Header>
 
-				<!-- A group's heading, and for Needs you, how many need the user, as on the Contracts tab. The heading shrinks and
+				<!-- A group's heading, and for Needs you, how many need the user, as on Home. The heading shrinks and
 					 wraps with large text, and the count moves to the next line when there is no room after it. -->
 				<CollectionView.GroupHeaderTemplate>
 					<DataTemplate x:DataType="objectmodel:ContractGroupModel">

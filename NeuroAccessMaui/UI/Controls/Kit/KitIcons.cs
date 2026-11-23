@@ -61,7 +61,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry Scan = Parse("M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M7 12h10");
 
 		/// <summary>
-		/// A document with lines, for the Contracts tab.
+		/// A document with lines, for contracts.
 		/// </summary>
 		public static readonly Geometry Contracts = Parse("M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h4");
 

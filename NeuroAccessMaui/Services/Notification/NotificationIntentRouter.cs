@@ -10,6 +10,7 @@ using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Main.Settings;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
@@ -226,10 +227,13 @@ namespace NeuroAccessMaui.Services.Notification
 			return NotificationRouteResult.Success;
 		}
 
+		/// <summary>
+		/// Opens the user's contracts as a page of their own, over whatever the user was looking at. Back returns there.
+		/// </summary>
 		private static Task GoToMyContractsAsync()
 		{
-			// The user's contracts are a tab of the main page, opened the way the other tabs are.
-			return ServiceRef.NavigationService.GoToAsync(nameof(MainPage), new MainNavigationArgs() { TargetTabKey = MainTabKeys.Contracts });
+			MyContractsNavigationArgs Args = new(ContractsListMode.Contracts);
+			return ServiceRef.NavigationService.GoToAsync(nameof(MyContractsPage), Args, Services.UI.BackMethod.Pop);
 		}
 
 		private async Task<NotificationRouteResult> RouteTokenAsync(NotificationIntent Intent, CancellationToken CancellationToken)

@@ -7,7 +7,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 {
 	/// <summary>
 	/// A sheet that says what contracts are, and how the list of contracts is ordered, opened from the question mark on the
-	/// Contracts tab.
+	/// list of contracts.
 	/// </summary>
 	public sealed class ContractsExplainerPopup : BottomSheetPopup
 	{

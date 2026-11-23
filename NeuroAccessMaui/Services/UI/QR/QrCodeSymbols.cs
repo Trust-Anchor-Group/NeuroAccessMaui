@@ -1,5 +1,4 @@
 using Microsoft.Maui.Controls.Shapes;
-using NeuroAccessMaui.UI.Pages.Main.Settings;
 
 namespace NeuroAccessMaui.Services.UI.QR
 {
@@ -52,7 +51,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 		/// <summary>
 		/// Whether the app is in dark mode, which picks the symbols' colours, as for the QR codes themselves.
 		/// </summary>
-		public static bool IsDarkMode => SettingsViewModel.CurrentDisplayMode == AppTheme.Dark;
+		public static bool IsDarkMode => Application.Current?.RequestedTheme == AppTheme.Dark;
 
 		/// <summary>
 		/// Gets the symbol of a kind of code.

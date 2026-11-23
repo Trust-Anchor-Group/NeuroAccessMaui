@@ -106,6 +106,19 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		#region Properties
 
 		/// <summary>
+		/// If the header has a Back button. The Contacts tab shows the list as part of the main page, and turns it off.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HeaderBackCommand))]
+		private bool showsBackButton = true;
+
+		/// <summary>
+		/// What the header's Back button does: going back when the list is a page of its own, or nothing, which hides the
+		/// button, when the Contacts tab shows the list.
+		/// </summary>
+		public IAsyncRelayCommand? HeaderBackCommand => this.ShowsBackButton ? this.GoBackCommand : null;
+
+		/// <summary>
 		/// If the list is shown as the user's contacts, rather than to pick a contact.
 		/// </summary>
 		[ObservableProperty]

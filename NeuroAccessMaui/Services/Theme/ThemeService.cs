@@ -3,10 +3,8 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Xml;
-using CommunityToolkit.Maui.Core;
 using NeuroAccessMaui.Resources.Styles;
 using NeuroAccessMaui.Services.Cache;
-using NeuroAccessMaui.UI;
 using Waher.Runtime.Inventory;
 
 namespace NeuroAccessMaui.Services.Theme
@@ -19,6 +17,11 @@ namespace NeuroAccessMaui.Services.Theme
 	/// NotSupported / FailedPermanent, subsequent calls are no-ops. Falls back to local theme on
 	/// unsupported or permanent failures.
 	/// </summary>
+	/// <remarks>
+	/// The colours change at once on every view, open or not, whenever the theme changes: when the user picks light, dark
+	/// or the phone's theme, when the phone switches while the app follows it, and when branding arrives. The service also
+	/// sets the system bars to match, see <see cref="SystemBars"/>.
+	/// </remarks>
 	[Singleton]
 	public sealed class ThemeService : IThemeService, IDisposable
 	{
@@ -48,18 +51,19 @@ namespace NeuroAccessMaui.Services.Theme
 		// Colour dictionaries merged on top of the bundled Light dictionary that App.xaml merges as the base layer.
 		// lightDict stays null while the bundled light colours apply unchanged. darkDict is created on first use.
 		// Provider branding replaces both with dictionaries that hold the provider's colours.
+		// Every one of them holds every colour key, see ThemeRules.ComposePalette.
+		private readonly Lazy<ResourceDictionary> bundledLight = new(() => new Light());
 		private ResourceDictionary? lightDict;
 		private ResourceDictionary? darkDict;
-		private ResourceDictionary? appliedDict;
-		private AppTheme? lastAppliedLocalTheme;
+		private Application? followedApplication;
 		private bool disposedValue;
 
 		/// <summary>
 		/// Initializes a new <see cref="ThemeService"/> instance with cache manager and synchronization primitives.
 		/// </summary>
 		/// <remarks>
-		/// Theme dictionaries are created on first use. The bundled light dictionary merged by App.xaml is adopted instead
-		/// of being inflated a second time.
+		/// Theme dictionaries are created on first use. The bundled light dictionary merged by App.xaml is adopted, and is only
+		/// inflated a second time when it must be merged again on top, or fill in colours a provider's branding leaves out.
 		/// </remarks>
 		public ThemeService()
 		{
@@ -82,9 +86,12 @@ namespace NeuroAccessMaui.Services.Theme
 		/// </summary>
 		public TaskCompletionSource ThemeLoaded { get; } = new();
 
+		/// <inheritdoc/>
+		public event EventHandler? ThemeApplied;
+
 		/// <summary>
 		/// Sets the desired application theme and applies its local resource dictionary. If Unspecified,
-		/// the system requested theme is used. Also updates status bar appearance when supported.
+		/// the system requested theme is used. Also sets the system bars to match.
 		/// </summary>
 		/// <param name="Theme">Desired theme or <see cref="AppTheme.Unspecified"/>.</param>
 		/// <remarks>
@@ -105,25 +112,22 @@ namespace NeuroAccessMaui.Services.Theme
 			{
 				ServiceRef.TagProfile.Theme = Theme;
 				Application? CurrentApplication = Application.Current;
-				if (CurrentApplication is not null && CurrentApplication.UserAppTheme != Theme)
-					CurrentApplication.UserAppTheme = Theme;
+				if (CurrentApplication is not null)
+				{
+					// A chosen theme gets its colours before MAUI is told, so code that reacts to RequestedThemeChanged reads
+					// the new colours. The phone's theme is only known once MAUI has been told to follow it, and its colours
+					// are then applied by Application_RequestedThemeChanged or the call below.
+					if (Theme != AppTheme.Unspecified)
+						this.ApplyLocalThemeOnMainThread(Theme);
+
+					if (CurrentApplication.UserAppTheme != Theme)
+						CurrentApplication.UserAppTheme = Theme;
+				}
 
 				this.ApplyLocalThemeOnMainThread(Theme);
 
-				// Platform specific status bar adjustments (iOS & MacCatalyst with supported versions)
-#if IOS || MACCATALYST
-				try
-				{
-					// The effective theme, so that "follow system" with a dark system theme gets light status bar content.
-					AppTheme EffectiveTheme = Application.Current?.RequestedTheme ?? Theme;
-					CommunityToolkit.Maui.Core.Platform.StatusBar.SetColor(AppColors.PrimaryBackground);
-					CommunityToolkit.Maui.Core.Platform.StatusBar.SetStyle(EffectiveTheme == AppTheme.Dark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent);
-				}
-				catch (Exception)
-				{
-					// Non-fatal: ignore status bar styling issues on unsupported platforms/versions.
-				}
-#endif
+				// Set on every start and every return to the app, not only when the colours change.
+				SystemBars.Apply();
 			}
 			catch (Exception Ex)
 			{
@@ -163,8 +167,15 @@ namespace NeuroAccessMaui.Services.Theme
 		/// Merges the colour dictionary for <paramref name="Theme"/> and removes the one for the other theme.
 		/// </summary>
 		/// <remarks>
-		/// Must run on the main thread. Every change to the merged dictionaries re-resolves all dynamic resources in the
-		/// visual tree, so nothing is changed when the requested dictionary is already the applied one.
+		/// <para>
+		/// Must run on the main thread. Nothing is changed when the requested dictionary is already the only one applied.
+		/// </para>
+		/// <para>
+		/// Adding a merged dictionary updates every view in the app that uses one of its colours through a dynamic resource,
+		/// but removing one updates nothing. So a change always adds the new theme's dictionary, which holds every colour
+		/// key, and a return to the bundled light colours merges them again on top instead of only removing the dark ones.
+		/// Views that are not shown, such as pages further back, read the colours again when they are shown.
+		/// </para>
 		/// </remarks>
 		/// <param name="Theme">Theme to apply. <see cref="AppTheme.Unspecified"/> follows the system theme.</param>
 		private void ApplyLocalThemeOnMainThread(AppTheme Theme)
@@ -173,6 +184,8 @@ namespace NeuroAccessMaui.Services.Theme
 			if (CurrentApplication is null)
 				return;
 
+			this.FollowThemeChanges(CurrentApplication);
+
 			if (Theme == AppTheme.Unspecified)
 				Theme = CurrentApplication.RequestedTheme;
 
@@ -180,22 +193,24 @@ namespace NeuroAccessMaui.Services.Theme
 				Theme = AppTheme.Light;
 
 			ICollection<ResourceDictionary> Merged = CurrentApplication.Resources.MergedDictionaries;
+			List<ResourceDictionary> Applied = [.. Merged.Where(IsThemeDictionary)];
 			ResourceDictionary? Target = this.GetThemeDictionary(Theme, Merged);
 
-			if (this.lastAppliedLocalTheme == Theme && ReferenceEquals(this.appliedDict, Target) &&
-				(Target is null || Merged.Contains(Target)))
-			{
-				return;
-			}
+			if (Target is null && Applied.Count > 0)
+				Target = this.lightDict = this.bundledLight.Value;
 
-			foreach (ResourceDictionary Dict in Merged.Where(Dict => !ReferenceEquals(Dict, Target) && IsThemeDictionary(Dict)).ToList())
+			bool IsApplied = Target is null ? Applied.Count == 0 : Applied.Count == 1 && ReferenceEquals(Applied[0], Target);
+			if (IsApplied)
+				return;
+
+			foreach (ResourceDictionary Dict in Applied)
 				Merged.Remove(Dict);
 
-			if (Target is not null && !Merged.Contains(Target))
+			if (Target is not null)
 				Merged.Add(Target);
 
-			this.appliedDict = Target;
-			this.lastAppliedLocalTheme = Theme;
+			SystemBars.Apply();
+			this.ThemeApplied?.Invoke(this, EventArgs.Empty);
 		}
 
 		/// <summary>
@@ -206,6 +221,7 @@ namespace NeuroAccessMaui.Services.Theme
 		/// <returns>The dictionary to merge, or <c>null</c> when the bundled light dictionary from App.xaml already applies.</returns>
 		private ResourceDictionary? GetThemeDictionary(AppTheme Theme, ICollection<ResourceDictionary> Merged)
 		{
+			// The bundled dark theme defines the same keys as the bundled light one, which a unit test checks.
 			if (Theme == AppTheme.Dark)
 				return this.darkDict ??= new Dark();
 
@@ -213,7 +229,37 @@ namespace NeuroAccessMaui.Services.Theme
 				return this.lightDict;
 
 			// App.xaml no longer merges the bundled light colours, so they are merged here instead.
-			return this.lightDict = new Light();
+			return this.lightDict = this.bundledLight.Value;
+		}
+
+		/// <summary>
+		/// Listens for changes of the app's effective theme, so the colours follow the phone while the app is shown.
+		/// </summary>
+		/// <param name="CurrentApplication">The running application.</param>
+		private void FollowThemeChanges(Application CurrentApplication)
+		{
+			if (ReferenceEquals(this.followedApplication, CurrentApplication))
+				return;
+
+			if (this.followedApplication is not null)
+				this.followedApplication.RequestedThemeChanged -= this.Application_RequestedThemeChanged;
+
+			CurrentApplication.RequestedThemeChanged += this.Application_RequestedThemeChanged;
+			this.followedApplication = CurrentApplication;
+		}
+
+		/// <summary>
+		/// Applies the colours of the effective theme when it changes. MAUI raises this both when the user's choice changes
+		/// and when the phone switches between light and dark while the app follows it.
+		/// </summary>
+		/// <param name="Sender">The application.</param>
+		/// <param name="Args">The new effective theme.</param>
+		private void Application_RequestedThemeChanged(object? Sender, AppThemeChangedEventArgs Args)
+		{
+			if (MainThread.IsMainThread)
+				this.TryApplyLocalThemeOnMainThread(AppTheme.Unspecified);
+			else
+				MainThread.BeginInvokeOnMainThread(() => this.TryApplyLocalThemeOnMainThread(AppTheme.Unspecified));
 		}
 
 		/// <summary>
@@ -637,8 +683,8 @@ namespace NeuroAccessMaui.Services.Theme
 			// Fetch and build the new dictionaries first, so the current theme stays merged while the fetch is in flight.
 			ResourceDictionary? LightColors = LightUri is null ? null : await this.LoadProviderDictionaryAsync(LightUri, "Light", Policy, CancellationToken, ForceNetwork);
 			ResourceDictionary? DarkColors = DarkUri is null ? null : await this.LoadProviderDictionaryAsync(DarkUri, "Dark", Policy, CancellationToken, ForceNetwork);
-			ResourceDictionary LightDict = CreateBrandingDictionary(LightColors);
-			ResourceDictionary DarkDict = CreateBrandingDictionary(DarkColors);
+			ResourceDictionary LightDict = this.CreateBrandingDictionary(LightColors);
+			ResourceDictionary DarkDict = this.CreateBrandingDictionary(DarkColors);
 
 			await MainThread.InvokeOnMainThreadAsync(() => this.ApplyBrandingOnMainThread(LightDict, DarkDict));
 		}
@@ -663,8 +709,8 @@ namespace NeuroAccessMaui.Services.Theme
 				else if (K.EndsWith("Dark", StringComparison.OrdinalIgnoreCase)) Dark[K[..^4]] = Orig[K];
 				else { Light[K] = Orig[K]; Dark[K] = Orig[K]; }
 			}
-			ResourceDictionary LightDict = CreateBrandingDictionary(Light);
-			ResourceDictionary DarkDict = CreateBrandingDictionary(Dark);
+			ResourceDictionary LightDict = this.CreateBrandingDictionary(Light);
+			ResourceDictionary DarkDict = this.CreateBrandingDictionary(Dark);
 
 			await MainThread.InvokeOnMainThreadAsync(() => this.ApplyBrandingOnMainThread(LightDict, DarkDict));
 		}
@@ -691,31 +737,15 @@ namespace NeuroAccessMaui.Services.Theme
 		/// Creates a theme dictionary that holds provider colours.
 		/// </summary>
 		/// <remarks>
-		/// Colours the provider does not define resolve from the bundled light dictionary that App.xaml merges below it.
+		/// Colours the provider does not define are copied from the bundled light theme, which they would otherwise resolve
+		/// from anyway, so the dictionary holds every colour key and a theme change updates every view.
 		/// </remarks>
-		/// <param name="Colors">Provider colours, or <c>null</c> if none could be loaded.</param>
+		/// <param name="Colors">Provider colours by resource key, or <c>null</c> if none could be loaded.</param>
 		/// <returns>A new dictionary flagged as a theme dictionary.</returns>
-		private static ResourceDictionary CreateBrandingDictionary(ResourceDictionary? Colors)
+		private ResourceDictionary CreateBrandingDictionary(IEnumerable<KeyValuePair<string, object>>? Colors)
 		{
 			ResourceDictionary Dict = new ResourceDictionary();
-			if (Colors is not null)
-			{
-				foreach (string K in Colors.Keys.OfType<string>())
-					Dict[K] = Colors[K];
-			}
-			Dict[localFlagKey] = true;
-			return Dict;
-		}
-
-		/// <summary>
-		/// Creates a theme dictionary that holds provider colours.
-		/// </summary>
-		/// <param name="Colors">Provider colours by resource key.</param>
-		/// <returns>A new dictionary flagged as a theme dictionary.</returns>
-		private static ResourceDictionary CreateBrandingDictionary(Dictionary<string, object> Colors)
-		{
-			ResourceDictionary Dict = new ResourceDictionary();
-			foreach (KeyValuePair<string, object> Kv in Colors)
+			foreach (KeyValuePair<string, object> Kv in ThemeRules.ComposePalette(this.bundledLight.Value, Colors))
 				Dict[Kv.Key] = Kv.Value;
 			Dict[localFlagKey] = true;
 			return Dict;
@@ -856,8 +886,10 @@ namespace NeuroAccessMaui.Services.Theme
 		{
 			if (!this.disposedValue)
 			{
-				if (disposing)
+				if (disposing && this.followedApplication is not null)
 				{
+					this.followedApplication.RequestedThemeChanged -= this.Application_RequestedThemeChanged;
+					this.followedApplication = null;
 				}
 				this.disposedValue = true;
 			}

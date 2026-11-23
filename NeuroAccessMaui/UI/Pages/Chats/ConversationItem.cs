@@ -216,7 +216,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		/// If the user sees when the person is online, and they are.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(OnlineColor))]
+		[NotifyPropertyChangedFor(nameof(OnlineColorKey))]
 		private bool showsOnlineStatus;
 
 		/// <summary>
@@ -225,13 +225,14 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		private Availability? onlineAvailability;
 
 		/// <summary>
-		/// The colour of the online dot: green when online, orange when away, red when busy.
+		/// The resource key of the online dot's colour: green when online, orange when away, red when busy. A key rather
+		/// than a colour, so the dot follows the theme when it changes.
 		/// </summary>
-		public Color OnlineColor => this.onlineAvailability switch
+		public string OnlineColorKey => this.onlineAvailability switch
 		{
-			Availability.Away or Availability.ExtendedAway => AppColors.TnPWarningContent,
-			Availability.DoNotDisturb => AppColors.TnPDangerContent,
-			_ => AppColors.TnPSuccessFigure
+			Availability.Away or Availability.ExtendedAway => "TnPWarningContentWL",
+			Availability.DoNotDisturb => "TnPDangerContentWL",
+			_ => "TnPSuccessFigureWL"
 		};
 
 		/// <summary>
@@ -260,7 +261,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 
 			this.onlineAvailability = Current;
 			this.ShowsOnlineStatus = Current is not null;
-			this.OnPropertyChanged(nameof(this.OnlineColor));
+			this.OnPropertyChanged(nameof(this.OnlineColorKey));
 		}
 
 		/// <summary>

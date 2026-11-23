@@ -338,14 +338,17 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		}
 
 		/// <summary>
-		/// A color representing the current connection state of the contact.
+		/// The resource key of the colour that shows the contact's connection state, for the online dot. A key rather than a
+		/// colour, so the dot follows the theme when it changes.
 		/// </summary>
-		public Color ConnectionColor
+		public string ConnectionColorKey
 		{
 			get
 			{
+				const string NotKnownKey = "ContentSecondaryWL";
+
 				if (string.IsNullOrEmpty(this.contact?.BareJid))
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				RosterItem? Item = null;
 				try
@@ -354,23 +357,23 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 				}
 				catch (Exception)
 				{
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 				}
 				if (Item is null)
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				if (Item.State != SubscriptionState.To && Item.State != SubscriptionState.Both)
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				if (!Item.HasLastPresence)
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				return Item.LastPresence.Availability switch
 				{
-					Availability.Online or Availability.Chat => AppColors.TnPSuccessFigure,
-					Availability.Away or Availability.ExtendedAway => AppColors.TnPWarningContent,
-					Availability.DoNotDisturb => AppColors.TnPDangerContent,
-					_ => AppColors.ContentSecondary,
+					Availability.Online or Availability.Chat => "TnPSuccessFigureWL",
+					Availability.Away or Availability.ExtendedAway => "TnPWarningContentWL",
+					Availability.DoNotDisturb => "TnPDangerContentWL",
+					_ => NotKnownKey,
 				};
 			}
 		}
@@ -533,7 +536,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// </summary>
 		public void PresenceUpdated()
 		{
-			this.OnPropertyChanged(nameof(this.ConnectionColor));
+			this.OnPropertyChanged(nameof(this.ConnectionColorKey));
 			this.OnPropertyChanged(nameof(this.ConnectionSecondaryColor));
 			this.OnPropertyChanged(nameof(this.IsFriend));
 			this.OnPropertyChanged(nameof(this.ShowsOnlineStatus));

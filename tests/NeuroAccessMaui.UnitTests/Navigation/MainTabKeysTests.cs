@@ -6,15 +6,16 @@ namespace NeuroAccessMaui.UnitTests.Navigation;
 [TestClass, TestCategory("Unit")]
 public sealed class MainTabKeysTests
 {
-	/// <summary>Shows Home, Wallet, Scan, Contracts and Chats, with Scan in the middle and no Apps tab.</summary>
+	/// <summary>Shows Home, Wallet, Scan, Contacts and Chats, with Scan in the middle, and neither an Apps nor a Contracts tab.</summary>
 	[TestMethod]
 	public void Test_01_Order_FiveTabsScanInTheMiddle()
 	{
 		CollectionAssert.AreEqual(
-			new[] { MainTabKeys.Home, MainTabKeys.Wallet, MainTabKeys.Scan, MainTabKeys.Contracts, MainTabKeys.Chats },
+			new[] { MainTabKeys.Home, MainTabKeys.Wallet, MainTabKeys.Scan, MainTabKeys.Contacts, MainTabKeys.Chats },
 			MainTabKeys.Order.ToArray());
 		Assert.AreEqual(MainTabKeys.Scan, MainTabKeys.Order[MainTabKeys.Order.Count / 2]);
 		CollectionAssert.DoesNotContain(MainTabKeys.Order.ToArray(), "apps");
+		CollectionAssert.DoesNotContain(MainTabKeys.Order.ToArray(), MainTabKeys.Contracts);
 	}
 
 	/// <summary>Treats only Scan as an action, ignoring case.</summary>
@@ -34,7 +35,7 @@ public sealed class MainTabKeysTests
 	{
 		Assert.AreEqual((int?)0, MainTabKeys.Resolve(MainTabKeys.Home, null));
 		Assert.AreEqual((int?)1, MainTabKeys.Resolve("Wallet", null));
-		Assert.AreEqual((int?)3, MainTabKeys.Resolve(MainTabKeys.Contracts, 1));
+		Assert.AreEqual((int?)3, MainTabKeys.Resolve(MainTabKeys.Contacts, 1));
 		Assert.AreEqual((int?)4, MainTabKeys.Resolve("CHATS", null));
 	}
 
@@ -63,5 +64,26 @@ public sealed class MainTabKeysTests
 		Assert.IsNull(MainTabKeys.Resolve(null, null));
 		Assert.IsNull(MainTabKeys.Resolve(null, -1));
 		Assert.IsNull(MainTabKeys.Resolve(null, MainTabKeys.Order.Count));
+	}
+
+	/// <summary>Selects no tab for the key of the old Contracts tab, whatever the index, since the contracts open as a page.</summary>
+	[TestMethod]
+	public void Test_07_Resolve_OldContractsKey_SelectsNoTab()
+	{
+		Assert.IsNull(MainTabKeys.Resolve(MainTabKeys.Contracts, null));
+		Assert.IsNull(MainTabKeys.Resolve("Contracts", 3));
+		Assert.IsNull(MainTabKeys.Resolve(" CONTRACTS ", 0));
+	}
+
+	/// <summary>Opens the contracts page only for the key of the old Contracts tab, ignoring case and spaces.</summary>
+	[TestMethod]
+	public void Test_08_OpensContracts_OnlyOldContractsKey()
+	{
+		Assert.IsTrue(MainTabKeys.OpensContracts(MainTabKeys.Contracts));
+		Assert.IsTrue(MainTabKeys.OpensContracts(" Contracts "));
+		Assert.IsFalse(MainTabKeys.OpensContracts(MainTabKeys.Contacts));
+		Assert.IsFalse(MainTabKeys.OpensContracts(MainTabKeys.Home));
+		Assert.IsFalse(MainTabKeys.OpensContracts(string.Empty));
+		Assert.IsFalse(MainTabKeys.OpensContracts(null));
 	}
 }

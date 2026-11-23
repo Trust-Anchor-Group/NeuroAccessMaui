@@ -151,9 +151,9 @@ namespace NeuroAccessMaui.UI.Controls
 			{
 				IsChecked = false,
 				HorizontalOptions = LayoutOptions.Center,
-				VerticalOptions = LayoutOptions.Center,
-				Color = AppColors.ButtonAccessPrimarybg
+				VerticalOptions = LayoutOptions.Center
 			};
+			this.negateCheckBox.SetDynamicResource(CheckBox.ColorProperty, "ButtonAccessPrimarybgWL");
 
 			this.negateCheckBox.CheckedChanged += (sender, args) => this.UpdateDuration();
 

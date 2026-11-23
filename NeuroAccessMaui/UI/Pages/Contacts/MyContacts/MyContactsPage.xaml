@@ -15,10 +15,10 @@
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Back, the title, and in the contacts Add and the menu -->
+		<!-- Back, except on the Contacts tab; the title; and in the contacts Add and the menu -->
 		<kit:PageHeader Grid.Row="0"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsListBack}"
-						BackCommand="{Binding GoBackCommand}"
+						BackCommand="{Binding HeaderBackCommand}"
 						Title="{Binding Description}">
 			<kit:PageHeader.TrailingContent>
 				<HorizontalStackLayout Spacing="8"
@@ -217,7 +217,7 @@
 										Name="{Binding FriendlyName}"
 										Photo="{Binding Photo}"
 										ShowsStatus="{Binding ShowsOnlineStatus}"
-										StatusColor="{Binding ConnectionColor}" />
+										StatusColorKey="{Binding ConnectionColorKey}" />
 						</kit:ListRow.Leading>
 						<kit:ListRow.TrailingContent>
 							<controls:Badge IsVisible="{Binding HasEvents}"

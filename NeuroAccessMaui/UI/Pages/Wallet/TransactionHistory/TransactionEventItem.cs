@@ -41,9 +41,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory
 		public string? TransactionType => ServiceRef.Localizer[nameof(AppResources.Transfer)].Value;
 
 		/// <summary>
-		/// Gets a color representing the type of transaction. Incoming (Change &gt;= 0) is green, outgoing is black.
+		/// Gets the resource key of the colour that shows the type of transaction. Incoming (Change &gt;= 0) is green,
+		/// outgoing has the text colour. A key rather than a colour, so the amount follows the theme when it changes.
 		/// </summary>
-		public Color ChangeColor => this.Change >= 0 ? AppColors.TnPSuccessContent : AppColors.ContentPrimary;
+		public string ChangeColorKey => this.Change >= 0 ? "TnPSuccessContentWL" : "ContentPrimaryWL";
 
 		public string TimestampStr
 		{

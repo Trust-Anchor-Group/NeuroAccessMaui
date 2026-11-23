@@ -112,6 +112,20 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Flow
 			BindableProperty.Create(nameof(Variables), typeof(IReadOnlyDictionary<string, object>), typeof(TokenFlowMap), null,
 				propertyChanged: (Bindable, OldValue, NewValue) => ((TokenFlowMap)Bindable).Build());
 
+		/// <summary>
+		/// The colour of the arrows, taken from the theme through a dynamic resource, so the arrows follow a theme change.
+		/// </summary>
+		private static readonly BindableProperty edgeColorProperty =
+			BindableProperty.Create("EdgeColor", typeof(Color), typeof(TokenFlowMap), null,
+				propertyChanged: (Bindable, OldValue, NewValue) => ((TokenFlowMap)Bindable).OnArrowColorsChanged());
+
+		/// <summary>
+		/// The colour of the arrows that leave the current step, taken from the theme like <see cref="edgeColorProperty"/>.
+		/// </summary>
+		private static readonly BindableProperty accentColorProperty =
+			BindableProperty.Create("AccentColor", typeof(Color), typeof(TokenFlowMap), null,
+				propertyChanged: (Bindable, OldValue, NewValue) => ((TokenFlowMap)Bindable).OnArrowColorsChanged());
+
 		private readonly Grid viewport;
 		private readonly AbsoluteLayout content;
 		private readonly GraphicsView edges;
@@ -140,6 +154,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Flow
 
 			// The arrows' labels say what the arrows show, so screen readers skip the drawing.
 			AutomationProperties.SetIsInAccessibleTree(this.edges, false);
+
+			this.SetDynamicResource(edgeColorProperty, "ContentSecondaryWL");
+			this.SetDynamicResource(accentColorProperty, "ContentAccessWL");
 
 			this.content = new AbsoluteLayout
 			{
@@ -196,6 +213,20 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Flow
 		/// Raised when the user taps a step's card or an arrow's label, after the selection has changed.
 		/// </summary>
 		public event EventHandler? SelectionTapped;
+
+		/// <summary>
+		/// Gives the drawing the theme's arrow colours, and draws the arrows again.
+		/// </summary>
+		private void OnArrowColorsChanged()
+		{
+			if (this.GetValue(edgeColorProperty) is Color EdgeColor)
+				this.drawable.EdgeColor = EdgeColor;
+
+			if (this.GetValue(accentColorProperty) is Color AccentColor)
+				this.drawable.AccentColor = AccentColor;
+
+			this.edges.Invalidate();
+		}
 
 		/// <summary>
 		/// The steps of the flow, in order, with the first step first.

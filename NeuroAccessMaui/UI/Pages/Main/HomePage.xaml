@@ -271,31 +271,29 @@
 									Text="{l:Localize HomeMoneyNeedsConnection}" />
 				</VerticalStackLayout>
 
-				<!-- Everything in the app that has no tab, each with one line that says what it is -->
+				<!-- Everything in the app that has no tab, each with one line that says what it is. Contracts comes first, with
+					 the number of contracts that need the user; the row says it in words to screen readers. -->
 				<VerticalStackLayout Spacing="8">
 					<kit:SectionHeader Title="{l:Localize HomeMoreInApp}" />
 					<VerticalStackLayout>
-						<kit:ListRow Command="{Binding OpenContactsCommand}"
-									 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeContacts}"
+						<kit:ListRow Command="{Binding OpenContractsCommand}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeContracts}"
 									 CardPosition="First"
 									 DividerInset="68"
-									 Subtitle="{l:Localize HomeContactsHint}"
-									 Title="{l:Localize Contacts}"
-									 TrailingDescription="{Binding ContactsCount}">
+									 Subtitle="{l:Localize HomeContractsHint}"
+									 Title="{l:Localize Contracts}"
+									 TrailingDescription="{Binding ContractsNeedYouDescription}">
 							<kit:ListRow.Leading>
-								<kit:Avatar Icon="{x:Static kit:KitIcons.Group}"
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Contracts}"
 											IsTile="True"
 											Size="Small"
-											Tint="Blue" />
+											Tint="Teal" />
 							</kit:ListRow.Leading>
 							<kit:ListRow.TrailingContent>
-								<Label IsVisible="{Binding HasContactsCount}"
-									   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeContactscount}"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="{StaticResource FontSizeCaption}"
-									   LineBreakMode="NoWrap"
-									   Text="{Binding ContactsCount}"
-									   TextColor="{DynamicResource ContentSecondaryWL}" />
+								<controls:Badge IsVisible="{Binding HasContractsNeedYou}"
+												Style="{StaticResource KitCountBadge}"
+												AutomationId="{x:Static automation:AutomationIds.LabelMainHomeContractscount}"
+												Text="{Binding ContractsNeedYouText}" />
 							</kit:ListRow.TrailingContent>
 						</kit:ListRow>
 

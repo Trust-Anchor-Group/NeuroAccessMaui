@@ -570,7 +570,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusApplications = "button_kyc_status_applications";
 
-    /// <summary>Identifies the saved contacts page.</summary>
+    /// <summary>Identifies the saved contacts, shown as the Contacts tab and as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ScreenContactsList = "screen_contacts_list";
 
@@ -578,7 +578,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ControlContactsListScroll = "control_contacts_list_scroll";
 
-    /// <summary>Identifies returning from contacts.</summary>
+    /// <summary>Identifies returning from the contacts opened as a page. The Contacts tab has none.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string ButtonContactsListBack = "button_contacts_list_back";
 
@@ -697,10 +697,6 @@ public static class AutomationIds
     /// <summary>Identifies the Scan tab, which opens the scanner.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
     public const string ButtonMainTabsScan = "button_main_tabs_scan";
-
-    /// <summary>Identifies the Contracts tab.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
-    public const string ButtonMainTabsContracts = "button_main_tabs_contracts";
 
     /// <summary>Identifies the Chats tab.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
@@ -1102,10 +1098,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
     public const string ScreenMainChats = "screen_main_chats";
 
-    /// <summary>Identifies opening the contacts from Chats.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
-    public const string ButtonMainChatsContacts = "button_main_chats_contacts";
-
     /// <summary>Identifies starting a new chat or group.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Chats/ChatsPage.xaml.</remarks>
     public const string ButtonMainChatsNew = "button_main_chats_new";
@@ -1470,7 +1462,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Groups/SharedGroupsPopup.cs.</remarks>
     public const string ItemGroupsSharedGroup = "item_groups_shared_group";
 
-    /// <summary>Identifies the list of the user's contracts, shown as the Contracts tab and as a page.</summary>
+    /// <summary>Identifies the list of the user's contracts, opened as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ScreenContractsList = "screen_contracts_list";
 
@@ -2142,10 +2134,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ControlMainHomeOffline = "control_main_home_offline";
 
-    /// <summary>Identifies the Contacts row under More in the app on Home.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ButtonMainHomeContacts = "button_main_home_contacts";
-
     /// <summary>Identifies the Tokens row under More in the app on Home.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeTokens = "button_main_home_tokens";
@@ -2186,10 +2174,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string LabelMainHomeIdcardValiduntil = "label_main_home_idcardvaliduntil";
 
-    /// <summary>Identifies the number of contacts on Home's Contacts row.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string LabelMainHomeContactscount = "label_main_home_contactscount";
-
     /// <summary>Identifies the spinner that holds the place of the provider's banner on Home until branding has loaded.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ControlMainHomeBannerloading = "control_main_home_bannerloading";
@@ -2214,7 +2198,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ButtonContractsListExplain = "button_contracts_list_explain";
 
-    /// <summary>Identifies New on the Contracts tab.</summary>
+    /// <summary>Identifies New on the list of contracts.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ButtonContractsListNew = "button_contracts_list_new";
 
@@ -3858,6 +3842,18 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
     public const string ButtonMainNotificationsUndo = "button_main_notifications_undo";
 
+    /// <summary>Identifies the Contacts tab.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainViewModel.cs.</remarks>
+    public const string ButtonMainTabsContacts = "button_main_tabs_contacts";
+
+    /// <summary>Identifies the Contracts row, at the top of More in the app on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeContracts = "button_main_home_contracts";
+
+    /// <summary>Identifies the number of contracts that need the user on Home's Contracts row.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeContractscount = "label_main_home_contractscount";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4049,6 +4045,10 @@ public static class AutomationIds
         "label_things_access_moretokens",
         "label_petitions_signature_signinwarning",
         "button_kyc_process_scan",
+        "button_main_tabs_contracts",
+        "button_main_home_contacts",
+        "label_main_home_contactscount",
+        "button_main_chats_contacts",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

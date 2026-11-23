@@ -51,6 +51,16 @@ namespace NeuroAccessMaui.Services.Theme
 		TaskCompletionSource ThemeLoaded { get; }
 
 		/// <summary>
+		/// Raised on the main thread after the colours of another theme have been applied: when the user picks light or
+		/// dark, when the phone switches while the app follows it, and when the provider's branding arrives.
+		/// </summary>
+		/// <remarks>
+		/// Views that use theme colours through dynamic resources update on their own. This event is for code that draws
+		/// with colour values or picks images by theme.
+		/// </remarks>
+		event EventHandler? ThemeApplied;
+
+		/// <summary>
 		/// Clears locally cached branding descriptors for the current provider domain.
 		/// </summary>
 		Task<int> ClearBrandingCacheForCurrentDomain();

@@ -539,23 +539,6 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		}
 
 		/// <summary>
-		/// Opens the contacts.
-		/// </summary>
-		[RelayCommand]
-		private async Task OpenContactsAsync()
-		{
-			try
-			{
-				await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage), new ContactListNavigationArgs(), BackMethod.Pop);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-			}
-		}
-
-		/// <summary>
 		/// Shows a contact request, where the user can accept it or not.
 		/// </summary>
 		/// <param name="Item">The request.</param>

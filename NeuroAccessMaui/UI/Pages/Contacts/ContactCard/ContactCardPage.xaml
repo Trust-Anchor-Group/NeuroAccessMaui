@@ -111,7 +111,7 @@
 								Photo="{Binding Photo}"
 								ShowsStatus="{Binding HasPresence}"
 								Size="Hero"
-								StatusColor="{Binding PresenceColor}" />
+								StatusColorKey="{Binding PresenceColorKey}" />
 					<Label HorizontalTextAlignment="Center"
 						   AutomationId="{x:Static automation:AutomationIds.LabelContactsCardName}"
 						   FontFamily="SpaceGroteskBold"

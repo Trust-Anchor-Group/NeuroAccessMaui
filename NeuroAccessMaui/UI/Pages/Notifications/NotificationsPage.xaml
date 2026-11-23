@@ -188,34 +188,63 @@
 				   TextColor="{DynamicResource ContentPrimaryWL}" />
 		</Border>
 
-		<!-- Edit, Done and Clear all, at the top, so they are found without scrolling. Each hides while it has nothing to do,
-			 and they wrap onto two lines with large text. -->
-		<FlexLayout Grid.Row="2"
-					Margin="16,0"
-					JustifyContent="End"
-					Wrap="Wrap">
-			<controls:TextButton MinimumHeightRequest="48"
-								 MinimumWidthRequest="48"
-								 IsVisible="{Binding ShowsEdit}"
-								 Command="{Binding EditCommand}"
-								 Style="{DynamicResource TransparentTextButton}"
-								 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsEdit}"
-								 LabelData="{l:Localize NotificationsEdit}" />
-			<controls:TextButton MinimumHeightRequest="48"
-								 MinimumWidthRequest="48"
-								 IsVisible="{Binding IsEditing}"
-								 Command="{Binding DoneEditingCommand}"
-								 Style="{DynamicResource TransparentTextButton}"
-								 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsDone}"
-								 LabelData="{l:Localize NotificationsEditDone}" />
-			<controls:TextButton MinimumHeightRequest="48"
-								 MinimumWidthRequest="48"
-								 IsVisible="{Binding CanClear}"
-								 Command="{Binding ClearAllCommand}"
-								 Style="{DynamicResource TransparentTextButton}"
-								 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsClear}"
-								 LabelData="{l:Localize NotificationsClearAllLabel}" />
-		</FlexLayout>
+		<!-- Clear all and Edit, or Done while the list is edited, on a line of their own between the header and the list, so
+			 they are found without scrolling. They are plain text, like the action of a section heading: Clear all starts where
+			 the headings start and Edit ends where the list ends, apart so one is not tapped for the other. Each hides while it
+			 has nothing to do. With nothing to edit there is nothing to clear either, so then the whole line hides. Clear all
+			 wraps with large text rather than pushing Edit off the line. -->
+		<Grid Grid.Row="2"
+			  ColumnDefinitions="*,Auto"
+			  Margin="16,0"
+			  ColumnSpacing="8"
+			  IsVisible="{Binding CanEdit}">
+			<controls:TemplatedButton Grid.Column="0"
+									  HorizontalOptions="Start"
+									  IsVisible="{Binding CanClear}"
+									  Command="{Binding ClearAllCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsClear}"
+									  SemanticProperties.Description="{l:Localize NotificationsClearAllLabel}">
+				<Label VerticalOptions="Center"
+					   Padding="4,0"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeMd}"
+					   InputTransparent="True"
+					   Text="{l:Localize NotificationsClearAllLabel}"
+					   TextColor="{DynamicResource ContentAccessWL}" />
+			</controls:TemplatedButton>
+
+			<controls:TemplatedButton Grid.Column="1"
+									  HorizontalOptions="End"
+									  IsVisible="{Binding ShowsEdit}"
+									  Command="{Binding EditCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsEdit}"
+									  SemanticProperties.Description="{l:Localize NotificationsEdit}">
+				<Label VerticalOptions="Center"
+					   Padding="4,0"
+					   HorizontalTextAlignment="End"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeMd}"
+					   InputTransparent="True"
+					   Text="{l:Localize NotificationsEdit}"
+					   TextColor="{DynamicResource ContentAccessWL}" />
+			</controls:TemplatedButton>
+
+			<controls:TemplatedButton Grid.Column="1"
+									  HorizontalOptions="End"
+									  IsVisible="{Binding IsEditing}"
+									  Command="{Binding DoneEditingCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsDone}"
+									  SemanticProperties.Description="{l:Localize NotificationsEditDone}">
+				<Label VerticalOptions="Center"
+					   Padding="4,0"
+					   HorizontalTextAlignment="End"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeMd}"
+					   InputTransparent="True"
+					   Text="{l:Localize NotificationsEditDone}"
+					   TextColor="{DynamicResource ContentAccessWL}" />
+			</controls:TemplatedButton>
+		</Grid>
 
 		<!-- What was removed last, with Undo. It stays until something else is removed or the page is left. -->
 		<kit:InfoBanner Grid.Row="3"
@@ -298,15 +327,21 @@
 										 controls:ListCard.IsEnabled="True" />
 				</VerticalStackLayout>
 
-				<!-- More of the older ones -->
-				<controls:TextButton HorizontalOptions="Center"
-									 MinimumHeightRequest="48"
-									 MinimumWidthRequest="48"
-									 IsVisible="{Binding HasMore}"
-									 Command="{Binding ShowMoreCommand}"
-									 Style="{DynamicResource TransparentTextButton}"
-									 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsMore}"
-									 LabelData="{l:Localize ShowMore}" />
+				<!-- More of the older ones, as plain text like the actions at the top -->
+				<controls:TemplatedButton HorizontalOptions="Center"
+										  IsVisible="{Binding HasMore}"
+										  Command="{Binding ShowMoreCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsMore}"
+										  SemanticProperties.Description="{l:Localize ShowMore}">
+					<Label VerticalOptions="Center"
+						   Padding="4,0"
+						   HorizontalTextAlignment="Center"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeMd}"
+						   InputTransparent="True"
+						   Text="{l:Localize ShowMore}"
+						   TextColor="{DynamicResource ContentAccessWL}" />
+				</controls:TemplatedButton>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

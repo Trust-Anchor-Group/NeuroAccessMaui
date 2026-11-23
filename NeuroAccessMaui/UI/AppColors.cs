@@ -4,138 +4,77 @@ namespace NeuroAccessMaui.UI
 	/// Static class that gives access to app-specific themed colors.
 	/// All colors are fetched directly from the current resources; there are no separate dark/light variants.
 	/// </summary>
+	/// <remarks>
+	/// Each property reads the colour of the theme applied now, but a view that is given the value keeps it when the theme
+	/// changes. Views should use the colour through a dynamic resource instead, with <c>{DynamicResource Key}</c> in XAML or
+	/// <c>SetDynamicResource</c> in C#.
+	/// </remarks>
 	public static class AppColors
 	{
-		private static Color? tnPSuccessBg;
-		private static Color? tnPWarningBg;
-		private static Color? tnPDangerBg;
-		private static Color? tnPSuccessContent;
-		private static Color? tnPWarningContent;
-		private static Color? tnPDangerContent;
-		private static Color? tnPSuccessFigure;
-		private static Color? tnPInfoBg;
-		private static Color? tnPInfoContent;
-		private static Color? buttonNeutralNavButtonsOnContainerbgActive;
-		private static Color? contentPrimary;
-		private static Color? contentSecondary;
-		private static Color? contentAccess;
+		/// <summary>
+		/// Background of a success message.
+		/// </summary>
+		public static Color TnPSuccessBg => AppStyles.TryGetResource<Color>("TnPSuccessbgWL")!;
 
-		public static Color TnPSuccessBg
-		{
-			get
-			{
-				tnPSuccessBg ??= AppStyles.TryGetResource<Color>("TnPSuccessbgWL");
-				return tnPSuccessBg!;
-			}
-		}
+		/// <summary>
+		/// Background of a warning.
+		/// </summary>
+		public static Color TnPWarningBg => AppStyles.TryGetResource<Color>("TnPWarningbgWL")!;
 
-		public static Color TnPWarningBg
-		{
-			get
-			{
-				tnPWarningBg ??= AppStyles.TryGetResource<Color>("TnPWarningbgWL");
-				return tnPWarningBg!;
-			}
-		}
+		/// <summary>
+		/// Background of an error or danger message.
+		/// </summary>
+		public static Color TnPDangerBg => AppStyles.TryGetResource<Color>("TnPDangerbgWL")!;
 
-		public static Color TnPDangerBg
-		{
-			get
-			{
-				tnPDangerBg ??= AppStyles.TryGetResource<Color>("TnPDangerbgWL");
-				return tnPDangerBg!;
-			}
-		}
+		/// <summary>
+		/// Text and icons of a success message.
+		/// </summary>
+		public static Color TnPSuccessContent => AppStyles.TryGetResource<Color>("TnPSuccessContentWL")!;
 
-		public static Color TnPSuccessContent
-		{
-			get
-			{
-				tnPSuccessContent ??= AppStyles.TryGetResource<Color>("TnPSuccessContentWL");
-				return tnPSuccessContent!;
-			}
-		}
+		/// <summary>
+		/// Figures and dots that show success, such as the online dot.
+		/// </summary>
+		public static Color TnPSuccessFigure => AppStyles.TryGetResource<Color>("TnPSuccessFigureWL")!;
 
-		public static Color TnPSuccessFigure
-		{
-			get
-			{
-				tnPSuccessFigure ??= AppStyles.TryGetResource<Color>("TnPSuccessFigureWL");
-				return tnPSuccessFigure!;
-			}
-		}
+		/// <summary>
+		/// Text and icons of a warning.
+		/// </summary>
+		public static Color TnPWarningContent => AppStyles.TryGetResource<Color>("TnPWarningContentWL")!;
 
-		public static Color TnPWarningContent
-		{
-			get
-			{
-				tnPWarningContent ??= AppStyles.TryGetResource<Color>("TnPWarningContentWL");
-				return tnPWarningContent!;
-			}
-		}
+		/// <summary>
+		/// Text and icons of an error or danger message.
+		/// </summary>
+		public static Color TnPDangerContent => AppStyles.TryGetResource<Color>("TnPDangerContentWL")!;
 
-		public static Color TnPDangerContent
-		{
-			get
-			{
-				tnPDangerContent ??= AppStyles.TryGetResource<Color>("TnPDangerContentWL");
-				return tnPDangerContent!;
-			}
-		}
+		/// <summary>
+		/// Background of an information message.
+		/// </summary>
+		public static Color TnPInfoBg => AppStyles.TryGetResource<Color>("TnPInfobgWL")!;
 
-		public static Color TnPInfoBg
-		{
-			get
-			{
-				tnPInfoBg ??= AppStyles.TryGetResource<Color>("TnPInfobgWL");
-				return tnPInfoBg!;
-			}
-		}
+		/// <summary>
+		/// Text and icons of an information message.
+		/// </summary>
+		public static Color TnPInfoContent => AppStyles.TryGetResource<Color>("TnPInfoContentWL")!;
 
-		public static Color TnPInfoContent
-		{
-			get
-			{
-				tnPInfoContent ??= AppStyles.TryGetResource<Color>("TnPInfoContentWL");
-				return tnPInfoContent!;
-			}
-		}
+		/// <summary>
+		/// Background of an active neutral button on a container.
+		/// </summary>
+		public static Color ButtonNeutralNavButtonsOnContainerbgActive => AppStyles.TryGetResource<Color>("ButtonNeutralNavButtonsOnContainerbgActiveWL")!;
 
-		public static Color ButtonNeutralNavButtonsOnContainerbgActive
-		{
-			get
-			{
-				buttonNeutralNavButtonsOnContainerbgActive ??= AppStyles.TryGetResource<Color>("ButtonNeutralNavButtonsOnContainerbgActiveWL");
-				return buttonNeutralNavButtonsOnContainerbgActive!;
-			}
-		}
+		/// <summary>
+		/// Primary text colour.
+		/// </summary>
+		public static Color ContentPrimary => AppStyles.TryGetResource<Color>("ContentPrimaryWL")!;
 
-		public static Color ContentPrimary
-		{
-			get
-			{
-				contentPrimary ??= AppStyles.TryGetResource<Color>("ContentPrimaryWL");
-				return contentPrimary!;
-			}
-		}
+		/// <summary>
+		/// Quiet text colour.
+		/// </summary>
+		public static Color ContentSecondary => AppStyles.TryGetResource<Color>("ContentSecondaryWL")!;
 
-		public static Color ContentSecondary
-		{
-			get
-			{
-				contentSecondary ??= AppStyles.TryGetResource<Color>("ContentSecondaryWL");
-				return contentSecondary!;
-			}
-		}
-
-		public static Color ContentAccess
-		{
-			get
-			{
-				contentAccess ??= AppStyles.TryGetResource<Color>("ContentAccessWL");
-				return contentAccess!;
-			}
-		}
+		/// <summary>
+		/// Teal accent text colour.
+		/// </summary>
+		public static Color ContentAccess => AppStyles.TryGetResource<Color>("ContentAccessWL")!;
 
 		/// <summary>
 		/// Primary foreground color.

@@ -38,7 +38,7 @@
 								  Stroke="{DynamicResource ContentSecondaryWL}" />
 						</Border>
 
-						<!-- The count, on Contracts and Chats. It hides itself without a count. The spoken name says it, so
+						<!-- The count, on Contacts and Chats. It hides itself without a count. The spoken name says it, so
 							 screen readers skip it. -->
 						<controls:Badge VerticalOptions="Start"
 										HorizontalOptions="End"

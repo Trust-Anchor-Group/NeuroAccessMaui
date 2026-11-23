@@ -211,7 +211,7 @@ The most widely used keys are `ContentPrimaryWL`, `SurfaceBackgroundWL`, `Conten
 
 The `Resources/Styles` folder also holds [`Colors.xaml`](../NeuroAccessMaui/Resources/Styles/Colors.xaml) (both themes in the V1 format) and [`colors-light.xaml`](../NeuroAccessMaui/Resources/Styles/colors-light.xaml) and [`colors-dark.xaml`](../NeuroAccessMaui/Resources/Styles/colors-dark.xaml) (output of the color generator). The app does not merge these files. They can drift from `Light.xaml` and `Dark.xaml`, so do not treat them as the current key set.
 
-The user picks Light, Dark or the system theme in Settings, and the choice is stored in the profile. When the user follows the system theme, the app picks up a change of system theme the next time it comes to the foreground.
+The user picks Light, Dark or the system theme in Settings, and the choice is stored in the profile. When the user follows the system theme, the app switches at once when the phone does.
 
 ## Creating color palettes
 
@@ -373,7 +373,8 @@ Branding reaches only the parts of the UI that read colors and images through th
 - In XAML, refer to colors with `{DynamicResource Key}`, for example `TextColor="{DynamicResource ContentPrimaryWL}"`. The app has no `StaticResource` references to color keys, and should not get any, because a static reference is resolved once and never follows a theme switch or branding.
 - Do not hard-code color values, and do not use `AppThemeBinding` with literal colors. The theme dictionaries already switch between light and dark, and a literal value bypasses branding.
 - In C#, bind a property to a key with `SetDynamicResource`, as [`CompositeInputView`](../NeuroAccessMaui/UI/Controls/Inputs/CompositeInputView.cs) does with `this.hintLabel.SetDynamicResource(Label.TextColorProperty, "ContentSecondaryWL")`.
-- [`AppColors`](../NeuroAccessMaui/UI/AppColors.cs) and `AppStyles.TryGetResource<Color>()` return a color value, not a reference. A control that gets such a value does not update when the theme or branding changes, and several `AppColors` properties keep the first value they read for the rest of the process. Prefer dynamic resources.
+- [`AppColors`](../NeuroAccessMaui/UI/AppColors.cs) and `AppStyles.TryGetResource<Color>()` return a color value, not a reference. They read the theme applied now, but a control that gets such a value does not update when the theme or branding changes. Prefer dynamic resources; when a binding picks the color, bind its key: `StatusColorKey` on `kit:Avatar`, or `theme:ThemeColor.Text` on a label.
+- Code that draws with color values or picks images by theme listens to `ServiceRef.ThemeService.ThemeApplied`, raised on the main thread after another theme's colors are applied.
 - To change the theme, call `ServiceRef.ThemeService.SetTheme(AppTheme.Dark)`. It stores the choice in the profile and swaps the theme dictionary. Setting `Application.Current.UserAppTheme` directly does not swap the dictionaries.
 - When you add a color key, add it to both `Light.xaml` and `Dark.xaml`. Brokers' existing palettes do not have the new key, so under their branding it shows the bundled light value until they add it. Mention new keys in the changelog so that brokers can update their palettes.
 
@@ -507,10 +508,6 @@ Check that the server answers a `HEAD` request for a missing item with `404`. An
 - The schema check passes a document whose root namespace has no matching schema. Such a descriptor is then ignored, but the attempt is reported as `Applied`.
 - Only a `404` answer to the `HEAD` check counts as "not found". A `HEAD` request that times out, or any status other than 404, 408, 502, 503 and 504, is a permanent failure, and a permanent failure for V2 skips V1.
 - Falling back to the bundled theme reapplies the dictionaries the service already holds. After a provider theme has been applied in a process, for example before a change of domain, that provider's colors stay until the app restarts.
-- The home and Applications pages choose the banner with `UserAppTheme`, so a user who follows a dark system theme sees the light banner there. The identity and KYC pages use the effective theme.
-- The first group of `AppColors` properties, such as `TnPSuccessBg` and `ContentPrimary`, caches the first value it reads and does not follow theme or branding changes.
-- No handler swaps the color dictionaries when the system theme changes while the app is in the foreground. It happens at the next foreground activation.
-- On iOS the status bar color is set when the theme is set, not when branding is applied, so it can show the bundled background color until the next foreground activation.
 
 ## Related docs
 

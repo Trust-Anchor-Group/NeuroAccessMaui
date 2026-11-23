@@ -29,15 +29,11 @@
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- The title, the contacts, and a new chat or group -->
+		<!-- The title, and a new chat or group -->
 		<kit:PageHeader Grid.Row="0"
 						Title="{l:Localize ChatsTitle}">
 			<kit:PageHeader.TrailingContent>
 				<HorizontalStackLayout Spacing="8">
-					<kit:HeaderButton Command="{Binding OpenContactsCommand}"
-									  AutomationId="{x:Static automation:AutomationIds.ButtonMainChatsContacts}"
-									  Icon="{x:Static kit:KitIcons.Group}"
-									  SemanticProperties.Description="{l:Localize Contacts}" />
 					<kit:HeaderButton Command="{Binding NewCommand}"
 									  AutomationId="{x:Static automation:AutomationIds.ButtonMainChatsNew}"
 									  Icon="M4 20l1-4 11-11 3 3-11 11z M14 7l3 3"
@@ -293,7 +289,7 @@
 										Photo="{Binding Photo}"
 										ShowsStatus="{Binding ShowsOnlineStatus}"
 										Size="Large"
-										StatusColor="{Binding OnlineColor}"
+										StatusColorKey="{Binding OnlineColorKey}"
 										Tint="{Binding AvatarTint}" />
 							<Grid Grid.Column="1"
 								  RowDefinitions="Auto,Auto"

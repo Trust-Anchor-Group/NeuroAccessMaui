@@ -15,11 +15,9 @@ internal sealed class ContactsScreen
 
 	internal void OpenList()
 	{
-		this.Ui.Find(AutomationIds.ScreenMainHome);
-		// Home keeps its scroll, so it goes back to the top first, and the Contacts row is then found scrolling down.
-		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeSettings, AutomationIds.ControlMainHomeScroll, Down: false);
-		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeContacts, AutomationIds.ControlMainHomeScroll);
-		this.Ui.Click(AutomationIds.ButtonMainHomeContacts, AutomationIds.ScreenMainHome);
+		// Contacts is a tab, so the list opens from the tab bar, whichever tab shows.
+		this.Ui.Find(AutomationIds.ScreenMainTabs);
+		this.Ui.Click(AutomationIds.ButtonMainTabsContacts, AutomationIds.ScreenMainTabs);
 		this.Ui.Find(AutomationIds.ScreenContactsList);
 	}
 

@@ -5,39 +5,30 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Chat;
-using NeuroAccessMaui.Services.Contracts;
-using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Controls.Tabs;
-using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using Waher.Networking.XMPP;
 
 namespace NeuroAccessMaui.UI.Pages.Main
 {
 	/// <summary>
-	/// The tab bar and the connection bar of the main page: the tabs, which one is shown, the counts on Contracts and Chats,
+	/// The tab bar and the connection bar of the main page: the tabs, which one is shown, the counts on Contacts and Chats,
 	/// and what the connection bar says.
 	/// </summary>
 	public partial class MainViewModel : BaseViewModel
 	{
-		/// <summary>
-		/// How long the count of contracts waiting for the user waits for more changes before it counts again, so a sync
-		/// that changes many contracts counts once.
-		/// </summary>
-		private static readonly TimeSpan contractsCountDelay = TimeSpan.FromMilliseconds(300);
-
 		private readonly ObservableCollection<TabDefinition> tabs;
-		private readonly TabDefinition contractsTab;
+		private readonly TabDefinition contactsTab;
 		private readonly TabDefinition chatsTab;
 		private readonly string countFormat;
 		private readonly string needsYouFormat;
 		private readonly string selectedFormat;
 		private readonly MainConnectionStatus connection = new();
 		private Window? window;
-		private INotificationServiceV2? notificationService;
 		private bool isSubscribed;
 
 		/// <summary>
@@ -59,11 +50,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		private int connectionVersion;
 
 		/// <summary>
-		/// Counts changes to stored contracts, so only the latest change in a burst counts the contracts again.
-		/// </summary>
-		private int contractsCountVersion;
-
-		/// <summary>
 		/// Initializes a new instance of the <see cref="MainViewModel"/> class.
 		/// </summary>
 		public MainViewModel()
@@ -73,7 +59,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			this.selectedFormat = ServiceRef.Localizer[nameof(AppResources.MainTabSelected)];
 
 			this.tabs = new ObservableCollection<TabDefinition>(MainTabKeys.Order.Select(this.CreateTab));
-			this.contractsTab = this.tabs.First(Tab => Tab.Key == MainTabKeys.Contracts);
+			this.contactsTab = this.tabs.First(Tab => Tab.Key == MainTabKeys.Contacts);
 			this.chatsTab = this.tabs.First(Tab => Tab.Key == MainTabKeys.Chats);
 
 			foreach (TabDefinition Tab in this.tabs)
@@ -121,11 +107,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			{
 				ServiceRef.XmppService.ConnectionStateChanged += this.XmppService_ConnectionStateChanged;
 				ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
-				ServiceRef.ContractStore.ContractChanged += this.ContractStore_ContractChanged;
-
-				// Requests to see a contract are listed under "Needs you" too, so a new one counts again.
-				this.notificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-				this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
+				ContactRequests.Changed += this.ContactRequests_Changed;
 
 				// The app closes its connection when its window stops, and opens it again when the window resumes.
 				this.window = Application.Current?.Windows.FirstOrDefault();
@@ -139,7 +121,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			}
 
 			MainThread.BeginInvokeOnMainThread(this.RefreshConnectionState);
-			_ = this.UpdateContractsBadgeAsync();
+			MainThread.BeginInvokeOnMainThread(this.UpdateContactsBadge);
 		}
 
 		/// <inheritdoc/>
@@ -151,13 +133,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			{
 				ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
 				ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
-				ServiceRef.ContractStore.ContractChanged -= this.ContractStore_ContractChanged;
-
-				if (this.notificationService is not null)
-				{
-					this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
-					this.notificationService = null;
-				}
+				ContactRequests.Changed -= this.ContactRequests_Changed;
 
 				if (this.window is not null)
 				{
@@ -210,12 +186,12 @@ namespace NeuroAccessMaui.UI.Pages.Main
 					Command = this.ScanCommand,
 					AutomationId = AutomationIds.ButtonMainTabsScan
 				},
-				MainTabKeys.Contracts => new TabDefinition
+				MainTabKeys.Contacts => new TabDefinition
 				{
 					Key = Key,
-					Title = ServiceRef.Localizer[nameof(AppResources.Contracts)],
-					IconData = KitIcons.Contracts,
-					AutomationId = AutomationIds.ButtonMainTabsContracts
+					Title = ServiceRef.Localizer[nameof(AppResources.Contacts)],
+					IconData = KitIcons.Group,
+					AutomationId = AutomationIds.ButtonMainTabsContacts
 				},
 				MainTabKeys.Chats => new TabDefinition
 				{
@@ -239,13 +215,29 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 		/// <summary>
 		/// Gives a tab the name screen readers say for it: its title, its count, and whether it is selected. The count on
-		/// Contracts is the contracts that need the user, and the count on Chats is new messages.
+		/// Contacts is the contact requests that wait for an answer, and the count on Chats is new messages.
 		/// </summary>
 		/// <param name="Tab">The tab.</param>
 		private void UpdateSpokenName(TabDefinition Tab)
 		{
-			string CountFormat = Tab.Key == MainTabKeys.Contracts ? this.needsYouFormat : this.countFormat;
+			string CountFormat = Tab.Key == MainTabKeys.Contacts ? this.needsYouFormat : this.countFormat;
 			Tab.SpokenName = TabSpokenName.Compose(Tab.Title, Tab.BadgeCount, Tab.IsSelected, CountFormat, this.selectedFormat);
+		}
+
+		/// <summary>
+		/// Shows a tab, as tapping it does. Home uses it to show Contacts for its "Add a contact" shortcut. Runs on the main
+		/// thread.
+		/// </summary>
+		/// <param name="Key">The tab's key, from <see cref="MainTabKeys"/>.</param>
+		/// <returns>If the tab is shown. An action, such as Scan, and an unknown key are not.</returns>
+		public bool SelectTab(string Key)
+		{
+			int? Index = MainTabKeys.Resolve(Key, null);
+			if (!Index.HasValue)
+				return false;
+
+			this.SelectedTabIndex = Index.Value;
+			return true;
 		}
 
 		/// <summary>
@@ -286,47 +278,19 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			}
 		}
 
-		private Task ContractStore_ContractChanged(object? Sender, ContractChangedEventArgs Args)
+		private void ContactRequests_Changed(object? Sender, EventArgs Args)
 		{
-			int Version = Interlocked.Increment(ref this.contractsCountVersion);
-			_ = this.UpdateContractsBadgeAfterDelayAsync(Version);
-			return Task.CompletedTask;
-		}
-
-		private Task NotificationService_OnNotificationAdded(object? Sender, NotificationRecordEventArgs Args)
-		{
-			if (string.Equals(Args.Record.Channel, Constants.PushChannels.Petitions, StringComparison.Ordinal))
-				_ = this.UpdateContractsBadgeAfterDelayAsync(Interlocked.Increment(ref this.contractsCountVersion));
-
-			return Task.CompletedTask;
+			MainThread.BeginInvokeOnMainThread(this.UpdateContactsBadge);
 		}
 
 		/// <summary>
-		/// Counts the contracts waiting for the user again, unless another change comes in during the wait.
+		/// Shows the number of contact requests that wait for an answer, the ones at the top of the contacts, on the Contacts
+		/// tab. Runs on the main thread.
 		/// </summary>
-		/// <param name="Version">The change this count is for.</param>
-		private async Task UpdateContractsBadgeAfterDelayAsync(int Version)
+		private void UpdateContactsBadge()
 		{
-			await Task.Delay(contractsCountDelay);
-
-			if (Version == Volatile.Read(ref this.contractsCountVersion))
-				await this.UpdateContractsBadgeAsync();
-		}
-
-		/// <summary>
-		/// Shows the number of contracts waiting for the user, the ones listed under "Needs you", on the Contracts tab.
-		/// </summary>
-		private async Task UpdateContractsBadgeAsync()
-		{
-			try
-			{
-				int Count = await ContractsNeedingYou.CountAsync();
-				MainThread.BeginInvokeOnMainThread(() => this.contractsTab.BadgeCount = Count > 0 ? Count : null);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
+			int Count = ContactRequests.Pending.Count;
+			this.contactsTab.BadgeCount = Count > 0 ? Count : null;
 		}
 
 		#endregion

@@ -8,8 +8,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 {
 	/// <summary>
 	/// Finds and counts what the "Needs you" group of the contracts list holds: contracts the user can sign or is invited to,
-	/// and requests from others to see one of the user's contracts. The list and the count on the Contracts tab both use it,
-	/// so they agree.
+	/// and requests from others to see one of the user's contracts. The list and the count on Home's Contracts row both use
+	/// it, so they agree.
 	/// </summary>
 	public static class ContractsNeedingYou
 	{

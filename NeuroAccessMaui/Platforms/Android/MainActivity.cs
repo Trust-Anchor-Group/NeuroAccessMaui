@@ -13,6 +13,7 @@ using NeuroAccessMaui.Services.Intents;
 using NeuroAccessMaui.Services.Nfc;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Push;
+using NeuroAccessMaui.Services.Theme;
 using Plugin.Firebase.CloudMessaging;
 using System.Runtime.Versioning;
 using System.Text;
@@ -143,6 +144,10 @@ namespace NeuroAccessMaui
 				this.Window.SetStatusBarColor(Android.Graphics.Color.Transparent);
 				this.Window.SetNavigationBarColor(Android.Graphics.Color.Transparent);
 			}
+
+			// The icons in the bars match the colours shown from the first frame. The theme service sets them again whenever
+			// the theme changes and whenever the app returns to the foreground.
+			SystemBars.Apply();
 		}
 
 		private void AttachKeyboardInsets()

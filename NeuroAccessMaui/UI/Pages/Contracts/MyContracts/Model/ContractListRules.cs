@@ -59,7 +59,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 
 		/// <summary>
 		/// Checks if a group's heading shows how many it holds. Only the group that needs the user does, matching the count on
-		/// the Contracts tab.
+		/// Home's Contracts row.
 		/// </summary>
 		/// <param name="Group">The group.</param>
 		/// <returns>If the heading shows a count.</returns>

@@ -7,6 +7,7 @@ using Microsoft.Maui.Devices;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Behaviors;
 using NeuroAccessMaui.Animations;
+using NeuroAccessMaui.Services.Theme;
 
 namespace NeuroAccessMaui.Services.UI
 {
@@ -128,23 +129,12 @@ namespace NeuroAccessMaui.Services.UI
             this.Dispatcher.Dispatch(async () => await this.InitializeLoadingPageAsync());
 
 #if !WINDOWS
-			AppTheme CurrentTheme = Microsoft.Maui.Controls.Application.Current?.RequestedTheme ?? AppTheme.Light;
-			StatusBarBehavior StatusBehaviour = new() { StatusBarColor = Colors.Transparent, StatusBarStyle = GetStatusBarStyle(CurrentTheme) };
+			// The behaviour keeps the status bar transparent over the shell, which draws edge to edge. The theme service sets
+			// the icons of the bars whenever the colours change; the behaviour is kept in step with it, so that it never sets
+			// an old style again.
+			StatusBarBehavior StatusBehaviour = new() { StatusBarColor = Colors.Transparent, StatusBarStyle = GetStatusBarStyle(SystemBars.UsesDarkIcons()) };
 			this.Behaviors.Add(StatusBehaviour);
-
-			if (Microsoft.Maui.Controls.Application.Current is not null)
-			{
-				// RequestedTheme is the effective theme: the user's choice in settings, or the system theme when the user
-				// has not picked one. MAUI raises this event for both kinds of change.
-				Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (s, e) =>
-				{
-					StatusBarStyle StatusStyle = GetStatusBarStyle(e.RequestedTheme);
-					if (MainThread.IsMainThread)
-						StatusBehaviour.StatusBarStyle = StatusStyle;
-					else
-						MainThread.BeginInvokeOnMainThread(() => StatusBehaviour.StatusBarStyle = StatusStyle);
-				};
-			}
+			ServiceRef.ThemeService.ThemeApplied += (Sender, Args) => StatusBehaviour.StatusBarStyle = GetStatusBarStyle(SystemBars.UsesDarkIcons());
 #endif
 			this.SizeChanged += this.OnShellSizeChanged;
         }
@@ -181,13 +171,13 @@ namespace NeuroAccessMaui.Services.UI
 
 #if !WINDOWS
         /// <summary>
-        /// Picks the status bar content style that stays readable on the given theme.
+		/// Picks the status bar content style that stays readable on the colours the app shows.
         /// </summary>
-        /// <param name="Theme">The effective app theme.</param>
-        /// <returns>Light content on a dark theme, dark content otherwise.</returns>
-        private static StatusBarStyle GetStatusBarStyle(AppTheme Theme)
+		/// <param name="DarkIcons">If the bars need dark icons, as <see cref="SystemBars.UsesDarkIcons"/> decides.</param>
+		/// <returns>Dark content for dark icons, light content otherwise.</returns>
+		private static StatusBarStyle GetStatusBarStyle(bool DarkIcons)
         {
-            return Theme == AppTheme.Dark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent;
+			return DarkIcons ? StatusBarStyle.DarkContent : StatusBarStyle.LightContent;
         }
 #endif
 

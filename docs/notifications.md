@@ -274,7 +274,7 @@ The page, with [`NotificationsViewModel`](../NeuroAccessMaui/UI/Pages/Notificati
 - Searches the loaded rows by title and subtitle.
 - Shows an icon and tint per kind of request or channel, and a dot on unread rows.
 - Opens a row with `OpenAsync`.
-- Has Edit and Clear all at the top, and removes rows as described in [Removing notifications](#removing-notifications).
+- Has Clear all and Edit (Done while the list is edited) as plain text actions on a line between the header and the list, and removes rows as described in [Removing notifications](#removing-notifications).
 - Reloads on `OnNotificationAdded` while it is visible.
 
 Other features read notification records as data, so a change to a producer's channel, action, correlation ID or extras can break them:

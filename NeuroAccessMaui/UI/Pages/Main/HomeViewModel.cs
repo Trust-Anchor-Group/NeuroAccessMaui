@@ -18,6 +18,7 @@ using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Main.Home;
@@ -44,6 +45,12 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		/// </summary>
 		private const int maxNeedsYou = 3;
 
+		/// <summary>
+		/// How long the count of contracts that need the user waits for more changes before it counts again, so a sync that
+		/// changes many contracts counts once.
+		/// </summary>
+		private static readonly TimeSpan contractsCountDelay = TimeSpan.FromMilliseconds(300);
+
 		private readonly INotificationServiceV2 notificationService;
 		private readonly IIdCardService idCardService;
 
@@ -56,6 +63,12 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		/// Counts the times the ID card is worked out, so only the latest result is shown.
 		/// </summary>
 		private int idCardVersion;
+
+		/// <summary>
+		/// Counts the changes to stored contracts and requests to see a contract, so only the latest change in a burst counts
+		/// the contracts again.
+		/// </summary>
+		private int contractsCountVersion;
 
 		/// <summary>
 		/// Counts the changes to the connection, so the offline notice only shows when the app is still offline after a
@@ -181,11 +194,14 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		private string? needsYouCount;
 
 		/// <summary>
-		/// The number of contacts, on the Contacts row, or null when there are none.
+		/// The number of contracts and requests to see a contract that need the user, on the Contracts row: what the contracts
+		/// list shows under "Needs you".
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasContactsCount))]
-		private string? contactsCount;
+		[NotifyPropertyChangedFor(nameof(HasContractsNeedYou))]
+		[NotifyPropertyChangedFor(nameof(ContractsNeedYouText))]
+		[NotifyPropertyChangedFor(nameof(ContractsNeedYouDescription))]
+		private int contractsNeedYouCount;
 
 		/// <summary>
 		/// If the ID card could not be worked out the last time it was read.
@@ -240,9 +256,24 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		public bool HasLoadError => this.IdCardFailed || this.NeedsYouFailed;
 
 		/// <summary>
-		/// If the Contacts row shows the number of contacts.
+		/// If the Contracts row shows how many contracts need the user.
 		/// </summary>
-		public bool HasContactsCount => !string.IsNullOrEmpty(this.ContactsCount);
+		public bool HasContractsNeedYou => this.ContractsNeedYouCount > 0;
+
+		/// <summary>
+		/// The number on the Contracts row, written as the contracts list writes it, such as "3" or "99+", or null while
+		/// nothing needs the user.
+		/// </summary>
+		public string? ContractsNeedYouText =>
+			ContractListRules.CountText(this.ContractsNeedYouCount, false, CultureInfo.CurrentCulture);
+
+		/// <summary>
+		/// What screen readers say for the number on the Contracts row, such as "2 need you", or null while nothing needs the
+		/// user.
+		/// </summary>
+		public string? ContractsNeedYouDescription => this.ContractsNeedYouCount > 0
+			? ServiceRef.Localizer[nameof(AppResources.HomeContractsNeedYou), this.ContractsNeedYouCount].Value
+			: null;
 
 		/// <summary>
 		/// The provider's large banner for the light theme.
@@ -255,9 +286,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		public string BannerUriDark => ServiceRef.ThemeService.GetImageUri(Constants.Branding.BannerLargeDark);
 
 		/// <summary>
-		/// The provider's banner for the theme the user chose.
+		/// The provider's banner for the theme the app shows now, which is the phone's when the user follows it.
 		/// </summary>
-		public string BannerUri => Application.Current?.UserAppTheme == AppTheme.Dark ? this.BannerUriDark : this.BannerUriLight;
+		public string BannerUri => Application.Current?.RequestedTheme == AppTheme.Dark ? this.BannerUriDark : this.BannerUriLight;
 
 		#endregion
 
@@ -361,7 +392,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
 			ServiceRef.KycService.ApplicationReviewUpdated += this.KycService_ApplicationReviewUpdated;
 			this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
-			ContactStore.Changed += this.ContactStore_Changed;
+			ServiceRef.ContractStore.ContractChanged += this.ContractStore_ContractChanged;
 
 			this.isSubscribed = true;
 		}
@@ -381,7 +412,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			ServiceRef.TagProfile.Changed -= this.TagProfile_Changed;
 			ServiceRef.KycService.ApplicationReviewUpdated -= this.KycService_ApplicationReviewUpdated;
 			this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
-			ContactStore.Changed -= this.ContactStore_Changed;
+			ServiceRef.ContractStore.ContractChanged -= this.ContractStore_ContractChanged;
 
 			this.isSubscribed = false;
 		}
@@ -391,11 +422,12 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		#region Loading
 
 		/// <summary>
-		/// Reads the ID card, the requests and the number of contacts, and ends the loading state the first time.
+		/// Reads the ID card, the requests and the number of contracts that need the user, and ends the loading state the first
+		/// time.
 		/// </summary>
 		private async Task RefreshAsync()
 		{
-			await Task.WhenAll(this.LoadIdCardAsync(), this.LoadNotificationsAsync(), this.LoadContactsCountAsync());
+			await Task.WhenAll(this.LoadIdCardAsync(), this.LoadNotificationsAsync(), this.LoadContractsCountAsync());
 			MainThread.BeginInvokeOnMainThread(() => this.IsLoading = false);
 		}
 
@@ -498,22 +530,31 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Counts the user's contacts, as the contacts list shows them, without the blocked ones.
+		/// Counts the contracts and requests to see a contract that need the user, as the contracts list's "Needs you" does.
 		/// </summary>
-		private async Task LoadContactsCountAsync()
+		private async Task LoadContractsCountAsync()
 		{
 			try
 			{
-				IReadOnlyList<Services.Contacts.Contact> Stored = await ContactStore.GetAllAsync();
-				int Count = Stored.Count(Item => !Item.IsBlocked);
-
-				MainThread.BeginInvokeOnMainThread(() =>
-					this.ContactsCount = Count > 0 ? Count.ToString(CultureInfo.CurrentCulture) : null);
+				int Count = await ContractsNeedingYou.CountAsync();
+				MainThread.BeginInvokeOnMainThread(() => this.ContractsNeedYouCount = Count);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Counts the contracts that need the user again, unless another change comes in during the wait.
+		/// </summary>
+		/// <param name="Version">The change this count is for.</param>
+		private async Task LoadContractsCountAfterDelayAsync(int Version)
+		{
+			await Task.Delay(contractsCountDelay);
+
+			if (Version == Volatile.Read(ref this.contractsCountVersion))
+				await this.LoadContractsCountAsync();
 		}
 
 		/// <summary>
@@ -704,12 +745,17 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 		private Task NotificationService_OnNotificationAdded(object? Sender, NotificationRecordEventArgs Args)
 		{
+			// A request to see a contract counts on the Contracts row too.
+			if (string.Equals(Args.Record.Channel, Constants.PushChannels.Petitions, StringComparison.Ordinal))
+				_ = this.LoadContractsCountAfterDelayAsync(Interlocked.Increment(ref this.contractsCountVersion));
+
 			return this.LoadNotificationsAsync();
 		}
 
-		private void ContactStore_Changed(object? Sender, EventArgs Args)
+		private Task ContractStore_ContractChanged(object? Sender, Services.Contracts.ContractChangedEventArgs Args)
 		{
-			_ = this.LoadContactsCountAsync();
+			_ = this.LoadContractsCountAfterDelayAsync(Interlocked.Increment(ref this.contractsCountVersion));
+			return Task.CompletedTask;
 		}
 
 		#endregion
@@ -904,13 +950,20 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Opens the contacts, where Add is at the top, to add a contact.
+		/// Shows the Contacts tab, where Add is at the top, to add a contact. Should Home show outside the main page, it opens
+		/// the contacts as a page instead.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task AddContactAsync()
 		{
 			try
 			{
+				if (ServiceRef.NavigationService.CurrentPage?.BindingContext is MainViewModel Tabs &&
+					Tabs.SelectTab(MainTabKeys.Contacts))
+				{
+					return;
+				}
+
 				await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage), BackMethod.Pop);
 			}
 			catch (Exception Ex)
@@ -924,14 +977,16 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		#region More in the app
 
 		/// <summary>
-		/// Opens the contacts.
+		/// Opens the user's contracts as a page, with those that need the user first, and New contract at the top. Back
+		/// returns to Home.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
-		private async Task OpenContactsAsync()
+		private async Task OpenContractsAsync()
 		{
 			try
 			{
-				await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage), BackMethod.Pop);
+				MyContractsNavigationArgs Args = new(ContractsListMode.Contracts);
+				await ServiceRef.NavigationService.GoToAsync(nameof(MyContractsPage), Args, BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{

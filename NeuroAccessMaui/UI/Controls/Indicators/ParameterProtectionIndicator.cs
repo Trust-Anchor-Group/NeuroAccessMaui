@@ -102,8 +102,7 @@ namespace NeuroAccessMaui.UI.Controls
 				BasedOn = AppStyles.RoundedBorder,
 				Setters =
 					 {
-						  new Setter { Property = BackgroundColorProperty, Value = AppColors.Purple15 },
-						  new Setter { Property = Border.PaddingProperty, Value = new Thickness(AppStyles.SmallSpacing, AppStyles.SmallSpacing/2) }
+							  new Setter { Property = Border.PaddingProperty, Value = new Thickness(AppStyles.SmallSpacing, AppStyles.SmallSpacing/2) }
 					 }
 			};
 
@@ -112,8 +111,7 @@ namespace NeuroAccessMaui.UI.Controls
 				BasedOn = AppStyles.RoundedBorder,
 				Setters =
 					 {
-						  new Setter { Property = BackgroundColorProperty, Value = AppColors.Blue20Affirm },
-						  new Setter { Property = Border.PaddingProperty, Value = new Thickness(AppStyles.SmallSpacing, AppStyles.SmallSpacing/2) }
+							  new Setter { Property = Border.PaddingProperty, Value = new Thickness(AppStyles.SmallSpacing, AppStyles.SmallSpacing/2) }
 					 }
 			};
 
@@ -121,8 +119,7 @@ namespace NeuroAccessMaui.UI.Controls
 			{
 				Setters =
 					 {
-						  new Setter { Property = Shape.FillProperty, Value = AppColors.Purple },
-						  new Setter { Property = VerticalOptionsProperty, Value = LayoutOptions.Fill },
+							  new Setter { Property = VerticalOptionsProperty, Value = LayoutOptions.Fill },
 						  new Setter { Property = HorizontalOptionsProperty, Value = LayoutOptions.Fill },
 					new Setter { Property = Shape.AspectProperty, Value = Stretch.Uniform },
 					new Setter { Property = WidthRequestProperty, Value = 18 },
@@ -134,8 +131,7 @@ namespace NeuroAccessMaui.UI.Controls
 			{
 				Setters =
 					 {
-						  new Setter { Property = Shape.FillProperty, Value = AppColors.Blue }, // Example color
-                    new Setter { Property = VerticalOptionsProperty, Value = LayoutOptions.Fill },
+						new Setter { Property = VerticalOptionsProperty, Value = LayoutOptions.Fill },
 						  new Setter { Property = HorizontalOptionsProperty, Value = LayoutOptions.Fill },
 					new Setter { Property = Shape.AspectProperty, Value = Stretch.Uniform },
 					new Setter { Property = WidthRequestProperty, Value = 18 },
@@ -147,8 +143,7 @@ namespace NeuroAccessMaui.UI.Controls
 			{
 				Setters =
 					 {
-						  new Setter { Property = Label.TextColorProperty, Value = AppColors.Purple },
-						  new Setter { Property = Label.FontSizeProperty, Value = 15 },
+							  new Setter { Property = Label.FontSizeProperty, Value = 15 },
 						  new Setter { Property = Label.LineBreakModeProperty, Value = LineBreakMode.WordWrap },
 						  new Setter { Property = Label.VerticalTextAlignmentProperty, Value = TextAlignment.Center },
 						  new Setter { Property = Label.HorizontalTextAlignmentProperty, Value = TextAlignment.Center }
@@ -159,8 +154,7 @@ namespace NeuroAccessMaui.UI.Controls
 			{
 				Setters =
 					 {
-						  new Setter { Property = Label.TextColorProperty, Value = AppColors.Blue },
-						  new Setter { Property = Label.FontSizeProperty, Value = 15 },
+							  new Setter { Property = Label.FontSizeProperty, Value = 15 },
 						  new Setter { Property = Label.LineBreakModeProperty, Value = LineBreakMode.WordWrap },
 						  new Setter { Property = Label.VerticalTextAlignmentProperty, Value = TextAlignment.Center },
 						  new Setter { Property = Label.HorizontalTextAlignmentProperty, Value = TextAlignment.Center }
@@ -184,6 +178,8 @@ namespace NeuroAccessMaui.UI.Controls
 				Style = TransientBorderStyle
 			};
 			TransientBorder.SetBinding(IsVisibleProperty, new Binding(nameof(this.IsTransient), source: this));
+			// Colours through dynamic resources, so they follow a theme change.
+			TransientBorder.SetDynamicResource(BackgroundColorProperty, "TnPAccent2bgWL");
 
 			Grid TransientInnerGrid = new Grid
 			{
@@ -207,6 +203,8 @@ namespace NeuroAccessMaui.UI.Controls
 				Style = TransientLabelStyle,
 			};
 			TransientLabel.SetBinding(Label.TextProperty, new Binding(nameof(this.TransientText), source: this));
+			TransientPath.SetDynamicResource(Shape.FillProperty, "TnPAccent2ContentWL");
+			TransientLabel.SetDynamicResource(Label.TextColorProperty, "TnPAccent2ContentWL");
 
 			Grid.SetColumn(TransientPath, 0);
 			Grid.SetColumn(TransientLabel, 1);
@@ -221,6 +219,7 @@ namespace NeuroAccessMaui.UI.Controls
 				Style = EncryptedBorderStyle
 			};
 			EncryptedBorder.SetBinding(IsVisibleProperty, new Binding(nameof(this.IsEncrypted), source: this));
+			EncryptedBorder.SetDynamicResource(BackgroundColorProperty, "TnPInfobgWL");
 
 			Grid EncryptedInnerGrid = new Grid
 			{
@@ -243,6 +242,8 @@ namespace NeuroAccessMaui.UI.Controls
 				Style = EncryptedLabelStyle,
 			};
 			EncryptedLabel.SetBinding(Label.TextProperty, new Binding(nameof(this.EncryptedText), source: this));
+			EncryptedPath.SetDynamicResource(Shape.FillProperty, "TnPInfoContentWL");
+			EncryptedLabel.SetDynamicResource(Label.TextColorProperty, "TnPInfoContentWL");
 
 			Grid.SetColumn(EncryptedPath, 0);
 			Grid.SetColumn(EncryptedLabel, 1);

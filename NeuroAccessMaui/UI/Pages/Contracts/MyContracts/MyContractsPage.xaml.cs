@@ -4,8 +4,8 @@ using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Views;
 namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 {
 	/// <summary>
-	/// A page that displays a list of the current user's contracts, or a picker of templates. As the Contracts tab, it shows
-	/// the user's contracts grouped by what they need, without a Back button.
+	/// A page that displays a list of the current user's contracts, grouped by what they need, or a picker of templates. It
+	/// opens as a page of its own, with a Back button.
 	/// </summary>
 	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class MyContractsPage
@@ -20,7 +20,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 
 		/// <summary>
 		/// Creates a new instance of the <see cref="MyContractsPage"/> class, for a host that shows the list without
-		/// navigating to it, such as the Contracts tab.
+		/// navigating to it.
 		/// </summary>
 		/// <remarks>
 		/// Internal, so dependency injection and routing only see the public constructor, which reads the navigation

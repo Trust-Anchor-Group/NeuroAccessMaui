@@ -7337,9 +7337,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="HomeMoneyNeedsConnection" xml:space="preserve">
     <value>Enviar y pedir créditos requiere conexión.</value>
   </data>
-  <data name="HomeContactsHint" xml:space="preserve">
-    <value>Personas con las que chateas, firmas y pagas</value>
-  </data>
   <data name="HomeTokensHint" xml:space="preserve">
     <value>Cosas digitales que posees, como entradas y participaciones</value>
   </data>
@@ -9220,5 +9217,11 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="NotificationsRemoveRequestOnlyHere" xml:space="preserve">
     <value>No podrás responderla más tarde.</value>
+  </data>
+  <data name="HomeContractsHint" xml:space="preserve">
+    <value>Acuerdos que firmas con tu ID</value>
+  </data>
+  <data name="HomeContractsNeedYou" xml:space="preserve">
+    <value>{0} te necesitan</value>
   </data>
 </root>

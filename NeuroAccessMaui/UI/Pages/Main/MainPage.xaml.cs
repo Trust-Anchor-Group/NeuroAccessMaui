@@ -1,16 +1,19 @@
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Chats;
+using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 
 namespace NeuroAccessMaui.UI.Pages.Main
 {
 	/// <summary>
-	/// The main page: the connection bar, the page of the selected tab, and the tab bar with Home, Wallet, Scan, Contracts
-	/// and Chats. Each tab keeps its page, and the page's state, while another tab is shown.
+	/// The main page: the connection bar, the page of the selected tab, and the tab bar with Home, Wallet, Scan, Contacts
+	/// and Chats. Each tab keeps its page, and the page's state, while another tab is shown. The contracts open as a page of
+	/// their own, from Home.
 	/// </summary>
 	public partial class MainPage
 	{
@@ -117,8 +120,8 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 					return WalletView;
 
-				case MainTabKeys.Contracts:
-					return this.CreateContractsView();
+				case MainTabKeys.Contacts:
+					return this.CreateContactsView();
 
 				case MainTabKeys.Chats:
 					return this.ResolveView<ChatsPage>(Key);
@@ -129,28 +132,32 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Creates the user's list of contracts, the same list the contracts page shows, without its close button.
+		/// Creates the user's contacts, the same list the contacts page shows, without its Back button.
 		/// </summary>
+		/// <remarks>
+		/// The list is given its arguments here, so it doesn't take the arguments of the navigation that opens the main page.
+		/// </remarks>
 		/// <returns>The list.</returns>
-		private View CreateContractsView()
+		private View CreateContactsView()
 		{
 			try
 			{
-				MyContractsPage ContractsPage = new(new MyContractsNavigationArgs(ContractsListMode.Contracts));
-				if (ContractsPage.BindingContext is MyContractsViewModel ContractsViewModel)
-					ContractsViewModel.ShowsCloseAction = false;
+				MyContactsPage ContactsPage = new(null);
+				if (ContactsPage.BindingContext is ContactListViewModel ContactsViewModel)
+					ContactsViewModel.ShowsBackButton = false;
 
-				return ContractsPage;
+				return ContactsPage;
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				return this.CreateFallbackView(MainTabKeys.Contracts);
+				return this.CreateFallbackView(MainTabKeys.Contacts);
 			}
 		}
 
 		/// <summary>
-		/// Shows the tab that the navigation arguments ask for, if any.
+		/// Shows the tab that the navigation arguments ask for, if any. A request for the Contracts tab the bar had before opens
+		/// the contracts page over the tabs instead.
 		/// </summary>
 		private void ApplyNavigationArgs()
 		{
@@ -158,9 +165,31 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			if (Args is null || this.BindingContext is not MainViewModel ViewModel)
 				return;
 
+			if (MainTabKeys.OpensContracts(Args.TargetTabKey))
+			{
+				_ = OpenContractsAsync();
+				return;
+			}
+
 			int? Index = MainTabKeys.Resolve(Args.TargetTabKey, Args.TargetTabIndex);
 			if (Index.HasValue)
 				ViewModel.SelectedTabIndex = Index.Value;
+		}
+
+		/// <summary>
+		/// Opens the user's contracts as a page of their own. Back returns to the tabs.
+		/// </summary>
+		private static async Task OpenContractsAsync()
+		{
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(MyContractsPage),
+					new MyContractsNavigationArgs(ContractsListMode.Contracts), BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		private View ResolveView<T>(string viewKey)

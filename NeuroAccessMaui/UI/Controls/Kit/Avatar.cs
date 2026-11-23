@@ -112,6 +112,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			null,
 			propertyChanged: OnStatusChanged);
 
+		/// <summary>
+		/// Identifies the <see cref="StatusColorKey"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty StatusColorKeyProperty = BindableProperty.Create(
+			nameof(StatusColorKey),
+			typeof(string),
+			typeof(Avatar),
+			null,
+			propertyChanged: OnStatusChanged);
+
 		private readonly Grid root;
 		private readonly Border shape;
 		private readonly Label initialsLabel;
@@ -256,10 +266,24 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// <summary>
 		/// The colour of the online dot.
 		/// </summary>
+		/// <remarks>
+		/// A colour value stays the same when the theme changes, unless it is set with a dynamic resource. A view model that
+		/// picks the colour sets <see cref="StatusColorKey"/> instead.
+		/// </remarks>
 		public Color? StatusColor
 		{
 			get => (Color?)this.GetValue(StatusColorProperty);
 			set => this.SetValue(StatusColorProperty, value);
+		}
+
+		/// <summary>
+		/// The resource key of the online dot's colour, such as <c>TnPSuccessFigureWL</c>. The dot follows the theme when it
+		/// changes. When set, it is used instead of <see cref="StatusColor"/>; set one or the other on an avatar, not both.
+		/// </summary>
+		public string? StatusColorKey
+		{
+			get => (string?)this.GetValue(StatusColorKeyProperty);
+			set => this.SetValue(StatusColorKeyProperty, value);
 		}
 
 		/// <summary>
@@ -309,8 +333,14 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		private static void OnStatusChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
 			Avatar Avatar = (Avatar)Bindable;
-			Avatar.statusDot.IsVisible = Avatar.ShowsStatus && Avatar.StatusColor is not null;
-			Avatar.statusDot.BackgroundColor = Avatar.StatusColor;
+			string? Key = Avatar.StatusColorKey;
+
+			Avatar.statusDot.IsVisible = Avatar.ShowsStatus && (!string.IsNullOrEmpty(Key) || Avatar.StatusColor is not null);
+
+			if (!string.IsNullOrEmpty(Key))
+				Avatar.statusDot.SetDynamicResource(VisualElement.BackgroundColorProperty, Key);
+			else
+				Avatar.statusDot.BackgroundColor = Avatar.StatusColor;
 		}
 
 		/// <summary>

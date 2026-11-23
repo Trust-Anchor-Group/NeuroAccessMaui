@@ -1,7 +1,6 @@
 using NeuroAccessMaui.Links;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.UI.Pages.Main.QR;
-using NeuroAccessMaui.UI.Pages.Main.Settings;
 using SkiaSharp;
 using Waher.Content.QR;
 using Waher.Content.QR.Encoding;
@@ -158,7 +157,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 
 			int i = Text.IndexOf(':');
 			string UriScheme = i < 0 ? string.Empty : Text[..i].ToLowerInvariant();
-			bool LightTheme = SettingsViewModel.CurrentDisplayMode != AppTheme.Dark;
+			bool LightTheme = Application.Current?.RequestedTheme != AppTheme.Dark;
 
 			switch (UriScheme)
 			{

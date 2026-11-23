@@ -109,10 +109,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 		public bool HasPresence => !string.IsNullOrEmpty(this.PresenceText);
 
 		/// <summary>
-		/// The colour of the online status dot on the avatar.
+		/// The resource key of the online status dot's colour on the avatar. A key rather than a colour, so the dot follows
+		/// the theme when it changes.
 		/// </summary>
 		[ObservableProperty]
-		private Color? presenceColor;
+		private string? presenceColorKey;
 
 		/// <summary>
 		/// The tint of the chip that says the contact's online status: teal when online, orange when away, red when busy.
@@ -461,20 +462,20 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 						case Availability.Online:
 						case Availability.Chat:
 							this.PresenceText = ServiceRef.Localizer[nameof(AppResources.ChatOnline)];
-							this.PresenceColor = AppColors.TnPSuccessFigure;
+							this.PresenceColorKey = "TnPSuccessFigureWL";
 							this.PresenceTint = Tint.Teal;
 							break;
 
 						case Availability.Away:
 						case Availability.ExtendedAway:
 							this.PresenceText = ServiceRef.Localizer[nameof(AppResources.ContactAway)];
-							this.PresenceColor = AppColors.TnPWarningContent;
+							this.PresenceColorKey = "TnPWarningContentWL";
 							this.PresenceTint = Tint.Orange;
 							break;
 
 						case Availability.DoNotDisturb:
 							this.PresenceText = ServiceRef.Localizer[nameof(AppResources.ContactBusy)];
-							this.PresenceColor = AppColors.TnPDangerContent;
+							this.PresenceColorKey = "TnPDangerContentWL";
 							this.PresenceTint = Tint.Red;
 							break;
 

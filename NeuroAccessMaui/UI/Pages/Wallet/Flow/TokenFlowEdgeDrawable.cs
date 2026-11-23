@@ -15,19 +15,27 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Flow
 		public IReadOnlyList<TokenFlowEdge> Edges { get; set; } = [];
 
 		/// <summary>
+		/// The colour of the arrows. <see cref="TokenFlowMap"/> sets it from the theme, and again when the theme changes.
+		/// </summary>
+		public Color EdgeColor { get; set; } = Colors.Gray;
+
+		/// <summary>
+		/// The colour of the arrows that leave the current step. <see cref="TokenFlowMap"/> sets it from the theme, and again
+		/// when the theme changes.
+		/// </summary>
+		public Color AccentColor { get; set; } = Colors.Teal;
+
+		/// <summary>
 		/// Draws the arrows.
 		/// </summary>
 		/// <param name="Canvas">The canvas to draw on.</param>
 		/// <param name="DirtyRect">The area to draw.</param>
 		public void Draw(ICanvas Canvas, RectF DirtyRect)
 		{
-			Color EdgeColor = GetColor("ContentSecondaryWL", Colors.Gray);
-			Color AccentColor = GetColor("ContentAccessWL", Colors.Teal);
-
 			foreach (TokenFlowEdge Edge in this.Edges)
 			{
 				(PointF Start, PointF Control1, PointF Control2, PointF End) = GetCurve(Edge);
-				Color Color = Edge.IsFromCurrent ? AccentColor : EdgeColor;
+				Color Color = Edge.IsFromCurrent ? this.AccentColor : this.EdgeColor;
 
 				PathF Path = new();
 				Path.MoveTo(Start);
@@ -141,20 +149,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Flow
 			Canvas.StrokeDashPattern = null;
 			Canvas.FillColor = Color;
 			Canvas.FillPath(Head);
-		}
-
-		/// <summary>
-		/// Gets a colour from the app's resources, which follow the light or dark theme.
-		/// </summary>
-		/// <param name="Key">The resource key.</param>
-		/// <param name="Fallback">The colour to use when the resource is missing.</param>
-		/// <returns>The colour.</returns>
-		private static Color GetColor(string Key, Color Fallback)
-		{
-			if (Application.Current?.Resources.TryGetValue(Key, out object? Value) == true && Value is Color Color)
-				return Color;
-
-			return Fallback;
 		}
 	}
 }
