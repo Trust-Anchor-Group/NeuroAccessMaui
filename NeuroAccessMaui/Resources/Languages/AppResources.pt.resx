@@ -3194,7 +3194,7 @@ Continue apenas se você confia na origem.</value>
     <value>Criar carteira</value>
   </data>
   <data name="CreateWalletDescription" xml:space="preserve">
-    <value>Você cria uma carteira colocando algum dinheiro nela. Esse dinheiro é chamado de eDaler e pode ser transferido para outras pessoas, online ou offline, ou ser usado para comprar serviços oferecidos.</value>
+    <value>Você cria uma carteira colocando alguns créditos nela. Esses créditos são chamados de eDaler e podem ser transferidos para outras pessoas, online ou offline, ou ser usados para comprar serviços oferecidos.</value>
   </data>
   <data name="Buy" xml:space="preserve">
     <value>Comprar</value>
@@ -7107,7 +7107,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Adicionar</value>
   </data>
   <data name="WalletAddMoney" xml:space="preserve">
-    <value>Adicionar dinheiro</value>
+    <value>Adicionar créditos</value>
   </data>
   <data name="WalletCashOut" xml:space="preserve">
     <value>Sacar</value>
@@ -7122,10 +7122,10 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>O que é a carteira?</value>
   </data>
   <data name="WalletExplanation" xml:space="preserve">
-    <value>Sua carteira guarda seu dinheiro e seus tokens. Você pode adicionar dinheiro com um serviço de pagamento, enviar dinheiro para outras pessoas, pedir que paguem você e sacar.</value>
+    <value>Sua carteira guarda seus créditos e seus tokens. Você pode adicionar créditos com um serviço de pagamento, enviar créditos para outras pessoas e pedir que paguem você.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>O dinheiro de um código de pagamento que você criou continua no seu saldo até que a pessoa use o código. Até lá, ele aparece como aguardando o recebimento e não pode ser sacado. Se o código expirar antes, nada é cobrado. O dinheiro reservado fica retido para um pagamento que você aceitou e não pode ser usado até esse pagamento terminar.</value>
+    <value>Os créditos de um código de pagamento que você criou continuam no seu saldo até que a pessoa use o código. Até lá, eles aparecem como aguardando o recebimento. Se o código expirar antes, nada é cobrado. Os créditos reservados ficam retidos para um pagamento que você aceitou e não podem ser usados até esse pagamento terminar.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Carregando tokens</value>
@@ -7158,10 +7158,10 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Não foi possível carregar os serviços de pagamento.</value>
   </data>
   <data name="WalletAddMoneyOffline" xml:space="preserve">
-    <value>Conecte-se à internet para adicionar dinheiro com um serviço de pagamento.</value>
+    <value>Conecte-se à internet para adicionar créditos com um serviço de pagamento.</value>
   </data>
   <data name="WalletAddMoneyNoServices" xml:space="preserve">
-    <value>Nenhum serviço de pagamento pode adicionar dinheiro à sua carteira ainda. Você ainda pode pedir que alguém pague você.</value>
+    <value>Nenhum serviço de pagamento pode adicionar créditos à sua carteira ainda. Você ainda pode pedir que alguém pague você.</value>
   </data>
   <data name="WalletServiceUsesContract" xml:space="preserve">
     <value>Você preenche e assina um contrato de compra</value>
@@ -7173,10 +7173,10 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Crie um código ou link que uma pessoa possa pagar</value>
   </data>
   <data name="WalletAddMoneyHowItWorks" xml:space="preserve">
-    <value>O serviço de pagamento abre uma página para receber o pagamento. Quando terminar, volte aqui e o dinheiro estará na sua carteira.</value>
+    <value>O serviço de pagamento abre uma página para receber o pagamento. Quando terminar, volte aqui e os créditos estarão na sua carteira.</value>
   </data>
   <data name="WalletAddMoneyWaiting" xml:space="preserve">
-    <value>Conclua o pagamento na página que foi aberta. Esta página mostra quando o dinheiro estiver na sua carteira.</value>
+    <value>Conclua o pagamento na página que foi aberta. Esta página mostra quando os créditos estiverem na sua carteira.</value>
   </data>
   <data name="WalletMoneyAdded" xml:space="preserve">
     <value>{0} foram adicionados à sua carteira.</value>
@@ -7206,7 +7206,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Pagar para</value>
   </data>
   <data name="WalletPayOutPick" xml:space="preserve">
-    <value>Escolha para onde vai o dinheiro.</value>
+    <value>Escolha para onde vão os créditos.</value>
   </data>
   <data name="WalletConfirmWithPin" xml:space="preserve">
     <value>Você confirma com seu PIN.</value>
@@ -7218,19 +7218,19 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Nenhum serviço de pagamento pode sacar da sua carteira ainda.</value>
   </data>
   <data name="WalletCashOutWaiting" xml:space="preserve">
-    <value>O serviço de pagamento está pagando o dinheiro. Esta página mostra quando terminar.</value>
+    <value>O serviço de pagamento está pagando os créditos. Esta página mostra quando terminar.</value>
   </data>
   <data name="WalletCashedOut" xml:space="preserve">
     <value>{0} foram pagos.</value>
   </data>
   <data name="WalletCashOutFailed" xml:space="preserve">
-    <value>Não foi possível pagar o dinheiro. Se ele saiu da sua carteira, será devolvido.</value>
+    <value>Não foi possível pagar os créditos. Se eles saíram da sua carteira, serão devolvidos.</value>
   </data>
   <data name="WalletMade" xml:space="preserve">
     <value>Criado</value>
   </data>
   <data name="WalletPendingInfo" xml:space="preserve">
-    <value>O dinheiro sai da sua carteira quando {0} usar o código. Até lá, ele continua no seu saldo, mas você não pode sacá-lo. Se o código expirar antes, nada é cobrado.</value>
+    <value>Os créditos saem da sua carteira quando {0} usar o código. Até lá, eles continuam no seu saldo. Se o código expirar antes, nada é cobrado.</value>
   </data>
   <data name="WalletShowCode" xml:space="preserve">
     <value>Mostrar código</value>
@@ -7248,7 +7248,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Código criado</value>
   </data>
   <data name="WalletAcceptInfo" xml:space="preserve">
-    <value>Ao aceitar, o dinheiro vai para a sua carteira. Você precisa de conexão.</value>
+    <value>Ao aceitar, os créditos vão para a sua carteira. Você precisa de conexão.</value>
   </data>
   <data name="WalletCodeExpired" xml:space="preserve">
     <value>Este código expirou, então não pode ser aceito.</value>
@@ -7257,7 +7257,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Você precisa de conexão para aceitar o pagamento.</value>
   </data>
   <data name="WalletPaymentAccepted" xml:space="preserve">
-    <value>O dinheiro está na sua carteira.</value>
+    <value>Os créditos estão na sua carteira.</value>
   </data>
   <data name="WalletPaymentNotAccepted" xml:space="preserve">
     <value>Não foi possível aceitar o pagamento.</value>
@@ -7308,7 +7308,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Este código já foi usado.</value>
   </data>
   <data name="WalletNotEnoughMoney" xml:space="preserve">
-    <value>Não há dinheiro suficiente na carteira que paga.</value>
+    <value>Não há créditos suficientes na carteira que paga.</value>
   </data>
   <data name="WalletPaymentCancelled" xml:space="preserve">
     <value>O pagamento foi cancelado.</value>
@@ -7326,16 +7326,16 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Atalhos</value>
   </data>
   <data name="HomeSendMoney" xml:space="preserve">
-    <value>Enviar dinheiro</value>
+    <value>Enviar créditos</value>
   </data>
   <data name="HomeRequestMoney" xml:space="preserve">
-    <value>Pedir dinheiro</value>
+    <value>Pedir créditos</value>
   </data>
   <data name="HomeNewContract" xml:space="preserve">
     <value>Novo contrato</value>
   </data>
   <data name="HomeMoneyNeedsConnection" xml:space="preserve">
-    <value>Enviar e pedir dinheiro exige conexão.</value>
+    <value>Enviar e pedir créditos exige conexão.</value>
   </data>
   <data name="HomeContactsHint" xml:space="preserve">
     <value>Pessoas com quem você conversa, assina e paga</value>
@@ -7605,7 +7605,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>O pagamento não foi concluído. O serviço de pagamento respondeu: {0}</value>
   </data>
   <data name="WalletCashOutFailedBecause" xml:space="preserve">
-    <value>Não foi possível pagar o dinheiro. Se ele saiu da sua carteira, será devolvido. O serviço de pagamento respondeu: {0}</value>
+    <value>Não foi possível pagar os créditos. Se eles saíram da sua carteira, serão devolvidos. O serviço de pagamento respondeu: {0}</value>
   </data>
   <data name="WalletSend" xml:space="preserve">
     <value>Enviar</value>

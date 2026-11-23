@@ -1,4 +1,5 @@
 using NeuroAccessMaui.UI.Controls.Kit;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 {
@@ -9,21 +10,14 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 	public partial class WalletPage
 	{
 		/// <summary>
-		/// How many action tiles the balance card has.
-		/// </summary>
-		private const int tileCount = 4;
-
-		/// <summary>
-		/// How many tiles a row holds when a tile's word doesn't fit in a quarter of the card.
-		/// </summary>
-		private const int narrowColumns = 2;
-
-		/// <summary>
 		/// The space a tile keeps on each side of its text, as <see cref="ActionTile"/> draws it.
 		/// </summary>
 		private const double tileTextPadding = 4;
 
-		private int tileColumns = tileCount;
+		/// <summary>
+		/// The number of columns the action tiles are placed in.
+		/// </summary>
+		private int tileColumns;
 
 		/// <summary>
 		/// Creates the Wallet page.
@@ -34,12 +28,16 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			this.BindingContext = ViewModel;
 			this.InitializeComponent();
 
+			// A tile that is switched off, such as Cash out, leaves no gap: the tiles that show share one row from the start.
+			List<ActionTile> Tiles = this.ShownTiles();
+			this.PlaceTiles(Tiles, WalletActionLayout.ColumnsFor(Tiles.Count, true));
+
 			this.ActionGrid.SizeChanged += this.ActionGrid_SizeChanged;
 		}
 
 		/// <summary>
-		/// Puts the action tiles in one row while each of their words fits in a quarter of the card, and in two rows of two
-		/// at large text sizes, so no word is broken in the middle. A tile's text may wrap between words.
+		/// Puts the action tiles that show in one row while each of their words fits in its share of the card, and in two
+		/// columns at large text sizes, so no word is broken in the middle. A tile's text may wrap between words.
 		/// </summary>
 		private void ActionGrid_SizeChanged(object? Sender, EventArgs Args)
 		{
@@ -47,29 +45,50 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			if (Width <= 0)
 				return;
 
-			double Spacing = this.ActionGrid.ColumnSpacing;
-			double QuarterWidth = (Width - (tileCount - 1) * Spacing) / tileCount;
-			bool Fits = this.LongestWordWidth() <= QuarterWidth - 2 * tileTextPadding;
+			List<ActionTile> Tiles = this.ShownTiles();
+			if (Tiles.Count == 0)
+				return;
 
-			int Columns = Fits ? tileCount : narrowColumns;
+			double Spacing = this.ActionGrid.ColumnSpacing;
+			double ShareWidth = (Width - (Tiles.Count - 1) * Spacing) / Tiles.Count;
+			bool Fits = this.LongestWordWidth(Tiles) <= ShareWidth - 2 * tileTextPadding;
+
+			int Columns = WalletActionLayout.ColumnsFor(Tiles.Count, Fits);
 			if (Columns == this.tileColumns)
 				return;
 
-			this.tileColumns = Columns;
-			this.PlaceTiles(Columns);
+			this.PlaceTiles(Tiles, Columns);
+		}
+
+		/// <summary>
+		/// Gets the action tiles that show, in their order on the card. Tiles that are switched off are left out.
+		/// </summary>
+		/// <returns>The tiles.</returns>
+		private List<ActionTile> ShownTiles()
+		{
+			List<ActionTile> Tiles = [];
+
+			foreach (IView Child in this.ActionGrid.Children)
+			{
+				if (Child is ActionTile Tile && Tile.IsVisible)
+					Tiles.Add(Tile);
+			}
+
+			return Tiles;
 		}
 
 		/// <summary>
 		/// Measures the longest word of the tiles' texts, in the tiles' font, with a label that is never seen.
 		/// </summary>
+		/// <param name="Tiles">The tiles that show.</param>
 		/// <returns>The width of the longest word.</returns>
-		private double LongestWordWidth()
+		private double LongestWordWidth(List<ActionTile> Tiles)
 		{
 			double Longest = 0;
 
-			foreach (IView Child in this.ActionGrid.Children)
+			foreach (ActionTile Tile in Tiles)
 			{
-				if (Child is not ActionTile Tile || string.IsNullOrEmpty(Tile.Text))
+				if (string.IsNullOrEmpty(Tile.Text))
 					continue;
 
 				foreach (string Word in Tile.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
@@ -84,31 +103,32 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		}
 
 		/// <summary>
-		/// Places the action tiles in a number of columns, filling the rows from the start.
+		/// Places the action tiles that show in a number of columns, filling the rows from the start. The last tile spans
+		/// the rest of its row, so no cell is left empty.
 		/// </summary>
+		/// <param name="Tiles">The tiles that show.</param>
 		/// <param name="Columns">The number of columns.</param>
-		private void PlaceTiles(int Columns)
+		private void PlaceTiles(List<ActionTile> Tiles, int Columns)
 		{
+			this.tileColumns = Columns;
+
 			this.ActionGrid.ColumnDefinitions.Clear();
 			this.ActionGrid.RowDefinitions.Clear();
 
 			for (int i = 0; i < Columns; i++)
 				this.ActionGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 
-			int Rows = (tileCount + Columns - 1) / Columns;
+			int Rows = WalletActionLayout.RowsFor(Tiles.Count, Columns);
 			for (int i = 0; i < Rows; i++)
 				this.ActionGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
-			int Index = 0;
-
-			foreach (IView Child in this.ActionGrid.Children)
+			for (int i = 0; i < Tiles.Count; i++)
 			{
-				if (Child is ActionTile Tile)
-				{
-					Grid.SetColumn(Tile, Index % Columns);
-					Grid.SetRow(Tile, Index / Columns);
-					Index++;
-				}
+				(int Row, int Column, int ColumnSpan) = WalletActionLayout.CellOf(i, Tiles.Count, Columns);
+
+				Grid.SetRow(Tiles[i], Row);
+				Grid.SetColumn(Tiles[i], Column);
+				Grid.SetColumnSpan(Tiles[i], ColumnSpan);
 			}
 		}
 	}

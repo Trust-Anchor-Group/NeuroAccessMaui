@@ -4705,7 +4705,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You create a wallet by putting some money in it. This money is called eDaler, and can be transferred to others, online or offline, or be used to purchase services offered..
+        ///   Looks up a localized string similar to You create a wallet by putting some credits in it. These credits are called eDaler, and can be transferred to others, online or offline, or be used to purchase services offered..
         /// </summary>
         public static string CreateWalletDescription {
             get {
@@ -21034,7 +21034,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Add money.
+        ///   Looks up a localized string similar to Add credits.
         /// </summary>
         public static string WalletAddMoney {
             get {
@@ -21079,7 +21079,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your wallet holds your money and your tokens. You can add money with a payment service, send money to people, ask people to pay you, and cash out..
+        ///   Looks up a localized string similar to Your wallet holds your credits and your tokens. You can add credits with a payment service, send credits to people, and ask people to pay you..
         /// </summary>
         public static string WalletExplanation {
             get {
@@ -21088,7 +21088,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Money in a payment code you made stays in your balance until the person uses the code. Until then it shows as waiting to be picked up, and it can't be cashed out. If the code expires first, nothing is taken. Reserved money is held for a payment you agreed to, and can't be used until that payment is done..
+        ///   Looks up a localized string similar to Credits in a payment code you made stay in your balance until the person uses the code. Until then they show as waiting to be picked up. If the code expires first, nothing is taken. Reserved credits are held for a payment you agreed to, and can't be used until that payment is done..
         /// </summary>
         public static string WalletReservedExplanation {
             get {
@@ -21187,7 +21187,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Connect to the internet to add money with a payment service..
+        ///   Looks up a localized string similar to Connect to the internet to add credits with a payment service..
         /// </summary>
         public static string WalletAddMoneyOffline {
             get {
@@ -21196,7 +21196,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No payment service can add money to your wallet yet. You can still ask someone to pay you..
+        ///   Looks up a localized string similar to No payment service can add credits to your wallet yet. You can still ask someone to pay you..
         /// </summary>
         public static string WalletAddMoneyNoServices {
             get {
@@ -21232,7 +21232,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The payment service opens a page to take the payment. When it's done, come back here and the money is in your wallet..
+        ///   Looks up a localized string similar to The payment service opens a page to take the payment. When it's done, come back here and the credits are in your wallet..
         /// </summary>
         public static string WalletAddMoneyHowItWorks {
             get {
@@ -21241,7 +21241,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Finish the payment on the page that opened. This page shows when the money is in your wallet..
+        ///   Looks up a localized string similar to Finish the payment on the page that opened. This page shows when the credits are in your wallet..
         /// </summary>
         public static string WalletAddMoneyWaiting {
             get {
@@ -21331,7 +21331,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pick where the money goes..
+        ///   Looks up a localized string similar to Pick where the credits go..
         /// </summary>
         public static string WalletPayOutPick {
             get {
@@ -21367,7 +21367,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The payment service is paying out the money. This page shows when it's done..
+        ///   Looks up a localized string similar to The payment service is paying out the credits. This page shows when it's done..
         /// </summary>
         public static string WalletCashOutWaiting {
             get {
@@ -21385,7 +21385,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The money couldn't be paid out. If it left your wallet, it is put back..
+        ///   Looks up a localized string similar to The credits couldn't be paid out. If they left your wallet, they are put back..
         /// </summary>
         public static string WalletCashOutFailed {
             get {
@@ -21403,7 +21403,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The money is taken from your wallet when {0} uses the code. Until then it stays in your balance, but you can't cash it out. If the code expires first, nothing is taken..
+        ///   Looks up a localized string similar to The credits are taken from your wallet when {0} uses the code. Until then they stay in your balance. If the code expires first, nothing is taken..
         /// </summary>
         public static string WalletPendingInfo {
             get {
@@ -21457,7 +21457,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Accepting moves the money into your wallet. You need a connection..
+        ///   Looks up a localized string similar to Accepting moves the credits into your wallet. You need a connection..
         /// </summary>
         public static string WalletAcceptInfo {
             get {
@@ -21484,7 +21484,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The money is in your wallet..
+        ///   Looks up a localized string similar to The credits are in your wallet..
         /// </summary>
         public static string WalletPaymentAccepted {
             get {
@@ -21637,7 +21637,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There isn't enough money in the wallet that pays..
+        ///   Looks up a localized string similar to There aren't enough credits in the wallet that pays..
         /// </summary>
         public static string WalletNotEnoughMoney {
             get {
@@ -21691,7 +21691,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Send money.
+        ///   Looks up a localized string similar to Send credits.
         /// </summary>
         public static string HomeSendMoney {
             get {
@@ -21700,7 +21700,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Request money.
+        ///   Looks up a localized string similar to Request credits.
         /// </summary>
         public static string HomeRequestMoney {
             get {
@@ -21718,7 +21718,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sending and requesting money need a connection..
+        ///   Looks up a localized string similar to Sending and requesting credits need a connection..
         /// </summary>
         public static string HomeMoneyNeedsConnection {
             get {
@@ -22528,7 +22528,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The money couldn't be paid out. If it left your wallet, it is put back. The payment service said: {0}.
+        ///   Looks up a localized string similar to The credits couldn't be paid out. If they left your wallet, they are put back. The payment service said: {0}.
         /// </summary>
         public static string WalletCashOutFailedBecause {
             get {

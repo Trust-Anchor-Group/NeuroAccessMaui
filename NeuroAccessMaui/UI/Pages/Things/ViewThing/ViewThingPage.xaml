@@ -73,31 +73,24 @@
 					</VerticalStackLayout>
 				</Grid>
 
-				<!-- What the user can do with it. Tiles the thing can't use are hidden, and the others share the row. -->
-				<FlexLayout x:Name="Tiles"
-							Margin="-4,0"
-							Wrap="NoWrap">
-					<kit:ActionTile Margin="4,0,4,8"
-									IsVisible="{Binding IsSensor}"
+				<!-- What the user can do with it. Tiles the thing can't use are hidden, and the others share the row, or go two in
+					 a row when a word doesn't fit or the phone's text is large, see the code-behind. A grid measures each tile at
+					 its own width, so a tile grows with its text instead of cutting it off. -->
+				<Grid x:Name="Tiles"
+					  RowSpacing="8"
+					  ColumnSpacing="8">
+					<kit:ActionTile IsVisible="{Binding IsSensor}"
 									Command="{Binding ReadSensorCommand}"
 									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingReadings}"
-									FlexLayout.Basis="0"
-									FlexLayout.Grow="1"
 									Icon="{x:Static kit:KitIcons.Readings}"
 									Text="{l:Localize ThingReadings}" />
-					<kit:ActionTile Margin="4,0,4,8"
-									IsVisible="{Binding IsActuator}"
+					<kit:ActionTile IsVisible="{Binding IsActuator}"
 									Command="{Binding ControlActuatorCommand}"
 									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingControls}"
-									FlexLayout.Basis="0"
-									FlexLayout.Grow="1"
 									Icon="{x:Static kit:KitIcons.Controls}"
 									Text="{l:Localize ThingControls}" />
 					<!-- The Chat tile, with a badge that counts the thing's unread messages -->
-					<Grid Margin="4,0,4,8"
-						  IsVisible="{Binding ShowsChat}"
-						  FlexLayout.Basis="0"
-						  FlexLayout.Grow="1">
+					<Grid IsVisible="{Binding ShowsChat}">
 						<kit:ActionTile Command="{Binding ChatCommand}"
 										AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingChat}"
 										Icon="{x:Static kit:KitIcons.Chats}"
@@ -111,14 +104,20 @@
 										SemanticProperties.Description="{Binding UnreadChatText}"
 										Text="{Binding UnreadChatBadge}" />
 					</Grid>
-					<kit:ActionTile Margin="4,0,4,8"
-									Command="{Binding ShareCommand}"
+					<kit:ActionTile Command="{Binding ShareCommand}"
 									AutomationId="{x:Static automation:AutomationIds.ButtonThingsThingShare}"
-									FlexLayout.Basis="0"
-									FlexLayout.Grow="1"
 									Icon="{x:Static kit:KitIcons.Share}"
 									Text="{l:Localize Share}" />
-				</FlexLayout>
+
+					<!-- Measures the tiles' words, see the code-behind. It is never seen. -->
+					<Label x:Name="WordProbe"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeSm}"
+						   InputTransparent="True"
+						   LineBreakMode="NoWrap"
+						   Opacity="0"
+						   AutomationProperties.IsInAccessibleTree="False" />
+				</Grid>
 
 				<!-- The latest values, read when the page opens, and again now and then while it is shown and the thing is online,
 					 which the Live chip says. Hidden until the thing has answered. -->

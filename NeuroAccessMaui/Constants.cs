@@ -110,11 +110,6 @@ namespace NeuroAccessMaui
 			public const int MaxPasswordSequencedSymbols = 3;
 
 			/// <summary>
-			/// Maximum number of seconds screen recording is allowed.
-			/// </summary>
-			public const int MaxScreenRecordingTimeSeconds = 60 * 60;
-
-			/// <summary>
 			/// Maximum allowed consecutive repeating identical symbols before blocking
 			/// </summary>
 			public const int MaxPasswordRepeatingRun = 6;

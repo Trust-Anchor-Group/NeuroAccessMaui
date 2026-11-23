@@ -152,16 +152,15 @@
 									AutomationId="{x:Static automation:AutomationIds.LabelGroupsInfoLeft}"
 									Text="{l:Localize GroupsLeftNote}" />
 
-					<!-- What can be done: add people, share the invite link and mute -->
-					<FlexLayout Margin="-4,0"
-								IsVisible="{Binding IsActive}"
-								AlignItems="Stretch"
-								Direction="Row">
+					<!-- What can be done: add people, share the invite link and mute. The actions that show share the row in columns
+						 of the same width, see the code-behind. A grid measures each action at its own width, so it grows with its
+						 text instead of cutting it off. -->
+					<Grid x:Name="ActionRow"
+						  Margin="-4,0"
+						  IsVisible="{Binding IsActive}">
 						<controls:TemplatedButton IsVisible="{Binding CanAddPeople}"
 												  Command="{Binding AddPeopleCommand}"
 												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoAdd}"
-												  FlexLayout.Basis="0"
-												  FlexLayout.Grow="1"
 												  SemanticProperties.Description="{l:Localize GroupsAddPeopleTitle}">
 							<Border InputTransparent="True"
 									Style="{StaticResource ActionTile}">
@@ -179,8 +178,6 @@
 						<controls:TemplatedButton IsVisible="{Binding CanShareLink}"
 												  Command="{Binding ShareLinkCommand}"
 												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoLink}"
-												  FlexLayout.Basis="0"
-												  FlexLayout.Grow="1"
 												  SemanticProperties.Description="{l:Localize GroupsInviteLink}">
 							<Border InputTransparent="True"
 									Style="{StaticResource ActionTile}">
@@ -197,8 +194,6 @@
 						</controls:TemplatedButton>
 						<controls:TemplatedButton Command="{Binding ToggleMuteCommand}"
 												  AutomationId="{x:Static automation:AutomationIds.ButtonGroupsInfoMute}"
-												  FlexLayout.Basis="0"
-												  FlexLayout.Grow="1"
 												  SemanticProperties.Description="{Binding MuteText}">
 							<Border InputTransparent="True"
 									Style="{StaticResource ActionTile}">
@@ -213,7 +208,7 @@
 								</VerticalStackLayout>
 							</Border>
 						</controls:TemplatedButton>
-					</FlexLayout>
+					</Grid>
 
 					<!-- The members, in one card. A member who isn't in the user's contacts can be added. -->
 					<VerticalStackLayout Spacing="8">

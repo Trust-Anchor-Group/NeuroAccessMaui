@@ -75,8 +75,6 @@ namespace NeuroAccessMaui.Services
 
 			if (Disposing)
 			{
-				protectionTimer?.Dispose();
-				protectionTimer = null;
 				this.DetachInsetsListener();
 				this.rootView = null;
 			}
@@ -85,21 +83,55 @@ namespace NeuroAccessMaui.Services
 		}
 
 		/// <summary>
-		/// If screenshots and screen recording of the app are blocked. The app starts with them blocked, except in the
-		/// automation build, whose screens the UI tests capture. The main activity applies the value to its window when it is
-		/// created and each time it comes back, so it holds from the first frame.
+		/// The key under which the user's choice of blocking screenshots and screen recording is kept on the phone.
+		/// </summary>
+		private const string screenProtectionKey = "screen_protection_enabled";
+
+		/// <summary>
+		/// If screenshots and screen recording of the app are blocked. A new install starts with them blocked; after that the
+		/// app starts with the user's last choice. The automation build never blocks them, since the UI tests capture its
+		/// screens. The main activity applies the value to its window when it is created and each time it comes back, so it
+		/// holds from the first frame.
 		/// </summary>
 #if UI_AUTOMATION
 		private static bool screenProtected = false;
 #else
-		private static bool screenProtected = true;
+		private static bool screenProtected = ReadScreenProtection();
+
+		/// <summary>
+		/// Reads the user's last choice of blocking screenshots and screen recording. Blocked when no choice is kept yet, or it
+		/// can't be read.
+		/// </summary>
+		/// <returns>If screenshots and screen recording are blocked.</returns>
+		private static bool ReadScreenProtection()
+		{
+			try
+			{
+				return Preferences.Get(screenProtectionKey, true);
+			}
+			catch (Exception Ex)
+			{
+				Log.Exception(Ex);
+				return true;
+			}
+		}
 #endif
 
 		/// <summary>
-		/// Blocks screenshots and screen recording again when they have been allowed for
-		/// <see cref="Constants.Security.MaxScreenRecordingTimeSeconds"/>, so allowing them is never left on by mistake.
+		/// Keeps the user's choice of blocking screenshots and screen recording, so the app starts with it next time.
 		/// </summary>
-		private static Timer? protectionTimer = null;
+		/// <param name="Enabled">If screenshots and screen recording are blocked.</param>
+		private static void SaveScreenProtection(bool Enabled)
+		{
+			try
+			{
+				Preferences.Set(screenProtectionKey, Enabled);
+			}
+			catch (Exception Ex)
+			{
+				Log.Exception(Ex);
+			}
+		}
 
 		/// <summary>
 		/// If screen capture prohibition is supported
@@ -107,8 +139,8 @@ namespace NeuroAccessMaui.Services
 		public bool CanProhibitScreenCapture => true;
 
 		/// <summary>
-		/// If screen capture is prohibited or not. Allowing it lasts at most
-		/// <see cref="Constants.Security.MaxScreenRecordingTimeSeconds"/>; then it is prohibited again. Each change is sent as a
+		/// If screen capture is prohibited or not. The user's choice is kept on the phone and holds until they change it, also
+		/// after the app restarts. Each change is sent as a
 		/// <see cref="NeuroAccessMaui.UI.Pages.Main.Settings.ScreenProtectionChangedMessage"/>, so pages that show the setting
 		/// read it again.
 		/// </summary>
@@ -119,20 +151,12 @@ namespace NeuroAccessMaui.Services
 			{
 				try
 				{
-					protectionTimer?.Dispose();
-					protectionTimer = null;
-
 					bool Changed = screenProtected != value;
 					if (Changed)
 					{
 						this.SetScreenSecurityProtection(value);
 						screenProtected = value;
-					}
-
-					if (!value)
-					{
-						protectionTimer = new Timer(this.ProtectionTimerElapsed, null,
-							Constants.Security.MaxScreenRecordingTimeSeconds * 1000, Timeout.Infinite);
+						SaveScreenProtection(value);
 					}
 
 					if (Changed)
@@ -193,15 +217,6 @@ namespace NeuroAccessMaui.Services
 			{
 				Log.Exception(Ex);
 			}
-		}
-
-		/// <summary>
-		/// Blocks screenshots and screen recording again, once they have been allowed for the longest time allowed.
-		/// </summary>
-		/// <param name="P">Not used.</param>
-		private void ProtectionTimerElapsed(object? P)
-		{
-			MainThread.BeginInvokeOnMainThread(() => this.ProhibitScreenCapture = true);
 		}
 
 		/// <summary>

@@ -255,13 +255,12 @@
 						</VerticalStackLayout>
 					</Border>
 
-					<!-- Quick actions, sharing the width equally. Give appears once its template is found. More holds the rest. The gaps are padding inside each tile, since FlexLayout misplaces children with margins. -->
-					<FlexLayout Direction="Row"
-								AlignItems="Stretch"
-								Margin="-4,12,-4,0">
-						<controls:TemplatedButton FlexLayout.Grow="1"
-												  FlexLayout.Basis="0"
-												  Padding="4,0"
+					<!-- Quick actions, sharing the width equally, see the code-behind. Give appears once its template is found. More holds
+						 the rest. The gaps are padding inside each tile. A grid measures each action at its own width, so it grows with
+						 its text instead of cutting it off. -->
+					<Grid x:Name="QuickActions"
+						  Margin="-4,12,-4,0">
+						<controls:TemplatedButton Padding="4,0"
 												  Command="{Binding GiveCommand}"
 												  IsVisible="{Binding CanGive}"
 												  SemanticProperties.Description="{l:Localize Give}">
@@ -280,9 +279,7 @@
 							</Border>
 						</controls:TemplatedButton>
 
-						<controls:TemplatedButton FlexLayout.Grow="1"
-												  FlexLayout.Basis="0"
-												  Padding="4,0"
+						<controls:TemplatedButton Padding="4,0"
 												  Command="{Binding ShareCommand}"
 												  SemanticProperties.Description="{l:Localize Share}">
 							<Border Style="{DynamicResource ListCardActionTileBorder}">
@@ -300,9 +297,7 @@
 							</Border>
 						</controls:TemplatedButton>
 
-						<controls:TemplatedButton FlexLayout.Grow="1"
-												  FlexLayout.Basis="0"
-												  Padding="4,0"
+						<controls:TemplatedButton Padding="4,0"
 												  Command="{Binding ViewEventsCommand}"
 												  IsVisible="{Binding CanViewHistory}"
 												  SemanticProperties.Description="{Binding HistoryLabel}">
@@ -321,9 +316,7 @@
 							</Border>
 						</controls:TemplatedButton>
 
-						<controls:TemplatedButton FlexLayout.Grow="1"
-												  FlexLayout.Basis="0"
-												  Padding="4,0"
+						<controls:TemplatedButton Padding="4,0"
 												  Command="{Binding ToggleMoreCommand}"
 												  SemanticProperties.Description="{l:Localize More}">
 							<Border Style="{DynamicResource ListCardActionTileBorder}">
@@ -348,7 +341,7 @@
 								</VerticalStackLayout>
 							</Border>
 						</controls:TemplatedButton>
-					</FlexLayout>
+					</Grid>
 
 					<!-- More: selling or offering to buy, and the actions that are used less often. "Send to contact" is always
 						 there, so the rows above it have their divider below, and the rows after it above. -->

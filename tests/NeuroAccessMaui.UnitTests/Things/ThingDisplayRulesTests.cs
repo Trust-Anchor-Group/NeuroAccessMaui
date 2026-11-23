@@ -80,4 +80,18 @@ public sealed class ThingDisplayRulesTests
 		Assert.AreEqual(2, ThingTileLayout.PerRowFor(2.0));
 		Assert.AreEqual(4, ThingTileLayout.PerRowFor(double.NaN));
 	}
+
+	/// <summary>Puts all the tiles that show in one row while their words fit, else two in a row, and a lone tile alone.</summary>
+	[TestMethod]
+	public void Test_08_Tiles_ColumnsFollowWordsAndCount()
+	{
+		Assert.AreEqual(4, ThingTileLayout.ColumnsFor(4, 1.0, true));
+		Assert.AreEqual(3, ThingTileLayout.ColumnsFor(3, 1.0, true));
+		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(4, 1.0, false));
+		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(3, 1.0, false));
+		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(4, 2.0, true));
+		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(2, 2.0, false));
+		Assert.AreEqual(1, ThingTileLayout.ColumnsFor(1, 1.0, false));
+		Assert.AreEqual(1, ThingTileLayout.ColumnsFor(0, 1.0, true));
+	}
 }

@@ -445,11 +445,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		}
 
 		/// <summary>
-		/// Opens Cash out, where the user moves money out of the wallet through a payment service.
+		/// Opens Cash out, where the user moves credits out of the wallet through a payment service. Does nothing while
+		/// <see cref="WalletFeatures.IsCashOutEnabled"/> switches Cash out off.
 		/// </summary>
 		[RelayCommand]
 		private async Task CashOutAsync()
 		{
+			if (!WalletFeatures.IsCashOutEnabled)
+				return;
+
 			try
 			{
 				await ServiceRef.NavigationService.GoToAsync(nameof(SellEDalerPage), new EDalerBalanceNavigationArgs(this.FetchedBalance), BackMethod.Pop);

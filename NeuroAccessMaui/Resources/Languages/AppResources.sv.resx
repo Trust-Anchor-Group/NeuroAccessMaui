@@ -3194,7 +3194,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>Skapa plånbok</value>
   </data>
   <data name="CreateWalletDescription" xml:space="preserve">
-    <value>Du skapar en plånbok genom att lägga lite pengar i den. Dessa pengar kallas eDaler och kan överföras till andra, online eller offline, eller användas för att köpa tjänster som erbjuds.</value>
+    <value>Du skapar en plånbok genom att lägga några krediter i den. Dessa krediter kallas eDaler och kan överföras till andra, online eller offline, eller användas för att köpa tjänster som erbjuds.</value>
   </data>
   <data name="Buy" xml:space="preserve">
     <value>Köp</value>
@@ -7107,7 +7107,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Sätt in</value>
   </data>
   <data name="WalletAddMoney" xml:space="preserve">
-    <value>Sätt in pengar</value>
+    <value>Sätt in krediter</value>
   </data>
   <data name="WalletCashOut" xml:space="preserve">
     <value>Ta ut</value>
@@ -7122,10 +7122,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Vad är plånboken?</value>
   </data>
   <data name="WalletExplanation" xml:space="preserve">
-    <value>Plånboken rymmer dina pengar och dina token. Du kan sätta in pengar via en betaltjänst, skicka pengar till andra, be andra att betala dig och ta ut pengar.</value>
+    <value>Plånboken rymmer dina krediter och dina token. Du kan sätta in krediter via en betaltjänst, skicka krediter till andra och be andra att betala dig.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Pengar i en betalningskod du har skapat ligger kvar i ditt saldo tills mottagaren använder koden. Till dess visas de som väntande och kan inte tas ut. Om koden går ut först dras inget. Reserverade pengar hålls för en betalning du har godkänt och kan inte användas förrän betalningen är klar.</value>
+    <value>Krediter i en betalningskod du har skapat ligger kvar i ditt saldo tills mottagaren använder koden. Till dess visas de som väntande. Om koden går ut först dras inget. Reserverade krediter hålls för en betalning du har godkänt och kan inte användas förrän betalningen är klar.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Laddar token</value>
@@ -7158,10 +7158,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Betaltjänsterna kunde inte laddas.</value>
   </data>
   <data name="WalletAddMoneyOffline" xml:space="preserve">
-    <value>Anslut till internet för att sätta in pengar via en betaltjänst.</value>
+    <value>Anslut till internet för att sätta in krediter via en betaltjänst.</value>
   </data>
   <data name="WalletAddMoneyNoServices" xml:space="preserve">
-    <value>Ingen betaltjänst kan sätta in pengar i din plånbok ännu. Du kan fortfarande be någon att betala dig.</value>
+    <value>Ingen betaltjänst kan sätta in krediter i din plånbok ännu. Du kan fortfarande be någon att betala dig.</value>
   </data>
   <data name="WalletServiceUsesContract" xml:space="preserve">
     <value>Du fyller i och signerar ett köpavtal</value>
@@ -7173,10 +7173,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Skapa en kod eller länk som någon kan betala</value>
   </data>
   <data name="WalletAddMoneyHowItWorks" xml:space="preserve">
-    <value>Betaltjänsten öppnar en sida där du betalar. När det är klart kommer du tillbaka hit och pengarna finns i din plånbok.</value>
+    <value>Betaltjänsten öppnar en sida där du betalar. När det är klart kommer du tillbaka hit och krediterna finns i din plånbok.</value>
   </data>
   <data name="WalletAddMoneyWaiting" xml:space="preserve">
-    <value>Slutför betalningen på sidan som öppnades. Den här sidan visar när pengarna finns i din plånbok.</value>
+    <value>Slutför betalningen på sidan som öppnades. Den här sidan visar när krediterna finns i din plånbok.</value>
   </data>
   <data name="WalletMoneyAdded" xml:space="preserve">
     <value>{0} har satts in i din plånbok.</value>
@@ -7206,31 +7206,31 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Betala ut till</value>
   </data>
   <data name="WalletPayOutPick" xml:space="preserve">
-    <value>Välj vart pengarna ska.</value>
+    <value>Välj vart krediterna ska.</value>
   </data>
   <data name="WalletConfirmWithPin" xml:space="preserve">
     <value>Du bekräftar med din PIN-kod.</value>
   </data>
   <data name="WalletCashOutOffline" xml:space="preserve">
-    <value>Anslut till internet för att ta ut pengar.</value>
+    <value>Anslut till internet för att ta ut krediter.</value>
   </data>
   <data name="WalletCashOutNoServices" xml:space="preserve">
-    <value>Ingen betaltjänst kan ta ut pengar från din plånbok ännu.</value>
+    <value>Ingen betaltjänst kan ta ut krediter från din plånbok ännu.</value>
   </data>
   <data name="WalletCashOutWaiting" xml:space="preserve">
-    <value>Betaltjänsten betalar ut pengarna. Den här sidan visar när det är klart.</value>
+    <value>Betaltjänsten betalar ut krediterna. Den här sidan visar när det är klart.</value>
   </data>
   <data name="WalletCashedOut" xml:space="preserve">
     <value>{0} har betalats ut.</value>
   </data>
   <data name="WalletCashOutFailed" xml:space="preserve">
-    <value>Pengarna kunde inte betalas ut. Om de lämnade din plånbok sätts de tillbaka.</value>
+    <value>Krediterna kunde inte betalas ut. Om de lämnade din plånbok sätts de tillbaka.</value>
   </data>
   <data name="WalletMade" xml:space="preserve">
     <value>Skapad</value>
   </data>
   <data name="WalletPendingInfo" xml:space="preserve">
-    <value>Pengarna dras från din plånbok när {0} använder koden. Till dess ligger de kvar i ditt saldo, men du kan inte ta ut dem. Om koden går ut först dras inget.</value>
+    <value>Krediterna dras från din plånbok när {0} använder koden. Till dess ligger de kvar i ditt saldo. Om koden går ut först dras inget.</value>
   </data>
   <data name="WalletShowCode" xml:space="preserve">
     <value>Visa kod</value>
@@ -7248,7 +7248,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Koden skapad</value>
   </data>
   <data name="WalletAcceptInfo" xml:space="preserve">
-    <value>När du tar emot flyttas pengarna till din plånbok. Du behöver vara uppkopplad.</value>
+    <value>När du tar emot flyttas krediterna till din plånbok. Du behöver vara uppkopplad.</value>
   </data>
   <data name="WalletCodeExpired" xml:space="preserve">
     <value>Koden har gått ut och kan inte tas emot.</value>
@@ -7257,7 +7257,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Du behöver vara uppkopplad för att ta emot betalningen.</value>
   </data>
   <data name="WalletPaymentAccepted" xml:space="preserve">
-    <value>Pengarna finns i din plånbok.</value>
+    <value>Krediterna finns i din plånbok.</value>
   </data>
   <data name="WalletPaymentNotAccepted" xml:space="preserve">
     <value>Betalningen kunde inte tas emot.</value>
@@ -7308,7 +7308,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Koden har redan använts.</value>
   </data>
   <data name="WalletNotEnoughMoney" xml:space="preserve">
-    <value>Det finns inte tillräckligt med pengar i plånboken som betalar.</value>
+    <value>Det finns inte tillräckligt med krediter i plånboken som betalar.</value>
   </data>
   <data name="WalletPaymentCancelled" xml:space="preserve">
     <value>Betalningen avbröts.</value>
@@ -7326,16 +7326,16 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Genvägar</value>
   </data>
   <data name="HomeSendMoney" xml:space="preserve">
-    <value>Skicka pengar</value>
+    <value>Skicka krediter</value>
   </data>
   <data name="HomeRequestMoney" xml:space="preserve">
-    <value>Begär pengar</value>
+    <value>Begär krediter</value>
   </data>
   <data name="HomeNewContract" xml:space="preserve">
     <value>Nytt kontrakt</value>
   </data>
   <data name="HomeMoneyNeedsConnection" xml:space="preserve">
-    <value>Att skicka och begära pengar kräver en anslutning.</value>
+    <value>Att skicka och begära krediter kräver en anslutning.</value>
   </data>
   <data name="HomeContactsHint" xml:space="preserve">
     <value>Personer du chattar, skriver under och betalar med</value>
@@ -7605,7 +7605,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Betalningen gick inte igenom. Betaltjänsten svarade: {0}</value>
   </data>
   <data name="WalletCashOutFailedBecause" xml:space="preserve">
-    <value>Pengarna kunde inte betalas ut. Om de lämnade din plånbok sätts de tillbaka. Betaltjänsten svarade: {0}</value>
+    <value>Krediterna kunde inte betalas ut. Om de lämnade din plånbok sätts de tillbaka. Betaltjänsten svarade: {0}</value>
   </data>
   <data name="WalletSend" xml:space="preserve">
     <value>Skicka</value>
