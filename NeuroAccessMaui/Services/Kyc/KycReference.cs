@@ -204,10 +204,40 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// Gets or sets the identifiers of the fields that held a value when the chip was read for the reserved preview identity.
 		/// </summary>
 		/// <remarks>
-		/// The reservation fixes these values, so the fields stay read-only until the reservation is sent or forgotten.
+		/// Written by earlier versions of the app, which kept these fields read-only. It is no longer written or read:
+		/// <see cref="ReservedFieldFingerprints"/> tells if the form still holds what the reservation holds, and fields the user
+		/// typed in stay editable.
 		/// </remarks>
 		[DefaultValueNull]
 		public string[]? ReservedFieldIds { get; set; }
+
+		/// <summary>
+		/// Gets or sets the fingerprints of the form's values when the chip was read for the reserved preview identity, as
+		/// <see cref="KycReviewFingerprints.Take"/> takes them from <see cref="GetReservableFieldValues"/>.
+		/// </summary>
+		/// <remarks>
+		/// The reservation fixes the values it was made with. When a value differs from its fingerprint, the reservation is
+		/// outdated and the chip is read again after the last page (<see cref="KycDocumentRules.IsReservationOutdated"/>).
+		/// Null when the chip has not been read, or was read before the app kept these.
+		/// </remarks>
+		[DefaultValueNull]
+		public string[]? ReservedFieldFingerprints { get; set; }
+
+		/// <summary>
+		/// Gets or sets the identifiers of the fields the scanned machine-readable lines filled in.
+		/// </summary>
+		/// <remarks>
+		/// They stay locked while the scan is kept. Null when nothing was scanned, or the scan is older than this list.
+		/// </remarks>
+		[DefaultValueNull]
+		public string[]? ScannedFieldIds { get; set; }
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the user went on without reading the chip of the scanned document, which the
+		/// provider allows. The scanned details stay locked, and the form asks for photos of the document instead.
+		/// </summary>
+		[DefaultValue(false)]
+		public bool TravelDocumentChipSkipped { get; set; }
 
 		/// <summary>
 		/// Gets whether an unsubmitted NFC draft can be rescanned to recover missing field-verification metadata.
@@ -676,14 +706,18 @@ namespace NeuroAccessMaui.Services.Kyc
 				return;
 
 			bool HasNfcReadout = !string.IsNullOrWhiteSpace(this.NfcReadoutXml);
-			// The chip is read at the end of the form, so a scanned document already counts: otherwise the form would ask for the
-			// document photos that the chip read replaces. Leaving the chip read discards the scan, which brings those pages back.
-			Process.Values[KycReference.TravelDocumentNfcCompletedEvidenceFieldId] = HasNfcReadout || this.HasFullTravelDocumentMrz ? "true" : "false";
-			HashSet<string> VerifiedFieldIds = HasNfcReadout
-				? new HashSet<string>(this.NfcVerifiedFieldIds ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase)
-				: new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			if (HasNfcReadout && !string.IsNullOrWhiteSpace(this.ReservedPreviewIdentityId))
-				VerifiedFieldIds.UnionWith(this.ReservedFieldIds ?? Array.Empty<string>());
+			bool HasScan = this.HasFullTravelDocumentMrz;
+			// The chip is read after the last page of the form, so a scanned document already counts, unless the user went on
+			// without the chip: otherwise the form would ask for the document photos that the chip read replaces.
+			Process.Values[KycReference.TravelDocumentNfcCompletedEvidenceFieldId] =
+				KycDocumentRules.IsDocumentChecked(HasNfcReadout, HasScan, this.TravelDocumentChipSkipped) ? "true" : "false";
+			// Only details read from the document are locked. What the user typed stays editable after the chip read; a change
+			// outdates the chip read's reservation, and the chip is read again after the last page.
+			HashSet<string> VerifiedFieldIds = KycDocumentRules.LockedFieldIds(
+				HasScan,
+				this.ScannedFieldIds,
+				HasNfcReadout,
+				this.NfcVerifiedFieldIds);
 
 			foreach (KycPage Page in Process.Pages)
 			{
@@ -696,6 +730,23 @@ namespace NeuroAccessMaui.Services.Kyc
 						Field.IsReadOnly = VerifiedFieldIds.Contains(Field.Id);
 				}
 			}
+		}
+
+		/// <summary>
+		/// Gets the values of the form that a chip read's reservation holds: every field but photos, files and the derived
+		/// evidence value, by field identifier, empty ones included.
+		/// </summary>
+		/// <param name="Process">The process holding the form.</param>
+		/// <returns>The values, by field identifier.</returns>
+		public static IEnumerable<KeyValuePair<string, string?>> GetReservableFieldValues(KycProcess Process)
+		{
+			return Process.Pages
+				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+				.Where(Field => Field.FieldType != FieldType.Image &&
+					Field.FieldType != FieldType.File &&
+					!KycReference.IsDerivedProcessValue(Field.Id))
+				.Select(Field => new KeyValuePair<string, string?>(Field.Id, Field.StringValue))
+				.ToList();
 		}
 
 		/// <summary>

@@ -1,7 +1,7 @@
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
-	/// What the user chose to do when details read from the document's chip are wrong.
+	/// What the user chose to do when details read from the document, from its machine-readable lines or its chip, are wrong.
 	/// </summary>
 	public enum KycChipDetailsChoice
 	{
@@ -16,7 +16,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		ScanAgain,
 
 		/// <summary>
-		/// Type the details in, without the chip. The provider then checks them without the chip's mark.
+		/// Type the details in, letting the scanned document and its chip go. The provider then checks them without the chip.
 		/// </summary>
 		TypeIn
 	}

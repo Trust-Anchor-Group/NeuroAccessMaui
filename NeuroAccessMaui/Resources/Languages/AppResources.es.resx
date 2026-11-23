@@ -9167,4 +9167,19 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>Este ID no es válido ahora: ha caducado, ha sido sustituido o no está aprobado. No se añadió a nadie ni se envió nada. Pídeles el código de su ID actual.</value>
   </data>
+  <data name="KycLockedFromScan" xml:space="preserve">
+    <value>Leídos de tu documento. Estos datos no se pueden cambiar aquí.</value>
+  </data>
+  <data name="KycLockedDetail" xml:space="preserve">
+    <value>No se puede cambiar</value>
+  </data>
+  <data name="KycScanWrongBody" xml:space="preserve">
+    <value>Los datos leídos de tu documento no se pueden cambiar aquí.</value>
+  </data>
+  <data name="KycScanWrongScanAgainHint" xml:space="preserve">
+    <value>Escanéalo de nuevo, o escanea otro documento.</value>
+  </data>
+  <data name="KycTravelDocumentSummarySkipped" xml:space="preserve">
+    <value>Documento escaneado. Elegiste continuar sin el chip.</value>
+  </data>
 </root>

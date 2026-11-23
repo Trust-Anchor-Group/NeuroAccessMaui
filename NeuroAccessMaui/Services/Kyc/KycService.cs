@@ -1201,6 +1201,8 @@ namespace NeuroAccessMaui.Services.Kyc
 		{
 			Reference.TravelDocumentMrz = null;
 			Reference.TravelDocumentMrzUpdatedUtc = null;
+			Reference.ScannedFieldIds = null;
+			Reference.TravelDocumentChipSkipped = false;
 			ClearChipCheck(Reference);
 		}
 
@@ -1215,6 +1217,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			Reference.NfcReadoutUpdatedUtc = null;
 			Reference.NfcVerifiedFieldIds = null;
 			Reference.ReservedFieldIds = null;
+			Reference.ReservedFieldFingerprints = null;
 		}
 
 		/// <summary>
@@ -1227,9 +1230,12 @@ namespace NeuroAccessMaui.Services.Kyc
 			CopySubmissionState(Source, Target);
 			Target.TravelDocumentMrz = Source.TravelDocumentMrz;
 			Target.TravelDocumentMrzUpdatedUtc = Source.TravelDocumentMrzUpdatedUtc;
+			Target.ScannedFieldIds = Source.ScannedFieldIds;
+			Target.TravelDocumentChipSkipped = Source.TravelDocumentChipSkipped;
 			Target.NfcReadoutXml = Source.NfcReadoutXml;
 			Target.NfcReadoutUpdatedUtc = Source.NfcReadoutUpdatedUtc;
 			Target.NfcVerifiedFieldIds = Source.NfcVerifiedFieldIds;
+			Target.ReservedFieldFingerprints = Source.ReservedFieldFingerprints;
 			Target.SubmittedKycTemplateId = Source.SubmittedKycTemplateId;
 			Target.SubmittedVerificationMethod = Source.SubmittedVerificationMethod;
 		}
@@ -1335,9 +1341,12 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.IdentityStage = KycIdentityApplicationStage.None;
 				Reference.TravelDocumentMrz = null;
 				Reference.TravelDocumentMrzUpdatedUtc = null;
+				Reference.ScannedFieldIds = null;
+				Reference.TravelDocumentChipSkipped = false;
 				Reference.NfcReadoutXml = null;
 				Reference.NfcReadoutUpdatedUtc = null;
 				Reference.NfcVerifiedFieldIds = null;
+				Reference.ReservedFieldFingerprints = null;
 				Reference.SubmittedKycTemplateId = null;
 				Reference.SubmittedVerificationMethod = null;
 				if (ReusableSeedFields.Length > 0)

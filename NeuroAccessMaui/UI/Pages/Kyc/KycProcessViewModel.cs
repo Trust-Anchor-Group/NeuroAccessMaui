@@ -69,14 +69,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private int? fixesLeft;
 		private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
 		private Tuple<string, ImageSource>? summaryPhotoCache;
-		private static readonly HashSet<string> manualDocumentAttachmentTags = new(StringComparer.OrdinalIgnoreCase)
-		{
-			"Passport",
-			"IdCardFront",
-			"IdCardBack",
-			"DriverLicenseFront",
-			"DriverLicenseBack"
-		};
 
 		private List<Property> mappedValues;
 		private List<LegalIdentityAttachment> attachments;
@@ -194,7 +186,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool ShowNeedsChangesFallback => this.ShowNeedsChanges && !this.HasReviewIssues && !this.HasNeedsChangesMessage;
 
 		/// <summary>
-		/// Gets or sets the details on the current form page that were read from the document's chip.
+		/// Gets or sets the details on the current form page that were read from the document, from its scanned
+		/// machine-readable lines or from its chip, and are locked.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasVerifiedDetails))]
@@ -202,14 +195,21 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private ObservableCollection<KycVerifiedDetailItem> verifiedDetails = new ObservableCollection<KycVerifiedDetailItem>();
 
 		/// <summary>
-		/// Gets a value indicating whether the current form page holds details read from the document's chip.
+		/// Gets a value indicating whether the current form page holds locked details read from the document.
 		/// </summary>
 		public bool HasVerifiedDetails => this.VerifiedDetails.Count > 0;
 
 		/// <summary>
-		/// Gets a value indicating whether the user can say that details read from the chip are wrong, which they can until
-		/// the application is sent. The chip's details can't be changed, so the way out is to scan the document again, or to
-		/// type the details in without the chip.
+		/// Gets or sets a value indicating whether the locked details were read from the document's chip, so they are
+		/// verified, rather than only scanned from its machine-readable lines. The page says which above them.
+		/// </summary>
+		[ObservableProperty]
+		private bool areDetailsFromChip;
+
+		/// <summary>
+		/// Gets a value indicating whether the user can say that details read from the document are wrong, which they can
+		/// until the application is sent. Those details can't be changed, so the way out is to scan the document again, or to
+		/// type the details in without it when the provider does not require the chip.
 		/// </summary>
 		public bool CanReportChipDetails => this.HasVerifiedDetails && !this.ApplicationSentPublic;
 
@@ -279,31 +279,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		[ObservableProperty] private bool hasPersonalInformation;
 		[ObservableProperty] private bool hasAddressInformation;
 		[ObservableProperty] private bool hasAttachments;
-		[ObservableProperty] private string nfcEvidenceStatusText = string.Empty;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the document's chip has been read, so the application is sent with the chip
+		/// read. The summary offers no chip read: the chip is read right after the last page of the form.
+		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(CanOpenTravelDocumentFromSummary))]
-		[NotifyPropertyChangedFor(nameof(ShowTravelDocumentSummary))]
 		private bool hasNfcReadout;
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(CanOpenTravelDocumentFromSummary))]
-		[NotifyPropertyChangedFor(nameof(ShowTravelDocumentSummary))]
-		private bool hasManualDocumentEvidence;
-
-		/// <summary>
-		/// Gets a value indicating whether the summary should offer the document-chip flow.
-		/// </summary>
-		public bool CanOpenTravelDocumentFromSummary =>
-			this.process is not null &&
-			this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
-			this.process.EvidencePolicy.TravelDocument.Nfc.Enabled &&
-			ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported &&
-			((!this.HasNfcReadout && !this.HasManualDocumentEvidence) ||
-				this.kycReference?.CanRescanLegacyNfcReadout == true);
-
-		/// <summary>
-		/// Gets a value indicating whether the summary should show document-chip status or actions.
-		/// </summary>
-		public bool ShowTravelDocumentSummary => this.HasNfcReadout || this.CanOpenTravelDocumentFromSummary;
 		[ObservableProperty] private bool hasCompanyInformation;
 		[ObservableProperty] private bool hasCompanyAddress;
 		[ObservableProperty] private bool hasCompanyRepresentative;
@@ -693,8 +675,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 			this.process.Initialize();
 			this.RefreshDerivedEvidenceState();
-			this.OnPropertyChanged(nameof(this.CanOpenTravelDocumentFromSummary));
-			this.OnPropertyChanged(nameof(this.ShowTravelDocumentSummary));
 			bool ForceFormResume = this.navigationArguments?.ForceFormResume == true;
 			if (this.navigationArguments?.AbandonTravelDocumentAttempt == true)
 				await this.AbandonTravelDocumentAttemptAsync();
@@ -706,8 +686,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			bool Rejected = EffectiveApplicationState == IdentityState.Rejected && !string.IsNullOrEmpty(ActiveApplicationIdentityId);
 			this.applicationSent = Pending;
 			this.ApplicationSentPublic = Pending;
-			if (!Pending && !Rejected)
+			// While a chip read's reservation is held, a field the user emptied stays empty instead of being filled from the
+			// current ID, which would outdate the reservation.
+			if (KycDocumentRules.MayPrefillFromProfile(
+				Pending || Rejected,
+				!string.IsNullOrWhiteSpace(this.kycReference.ReservedPreviewIdentityId)))
+			{
 				this.PrefillFieldsFromProfile();
+			}
 
 			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
 
@@ -765,6 +751,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.CurrentPagePosition = FirstInvalid;
 					this.SetCurrentPage(FirstInvalid);
 				}
+				else if (this.WhatComesAfterLastPage() == KycAfterLastPage.ReadChip)
+					this.ShowLastPageBeforeChipRead();
 				else
 				{
 					await this.BuildMappedValuesAsync();
@@ -799,8 +787,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 			else
 			{
-				// Normal form resume
-				if (!string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml))
+				// Normal form resume. After the chip read, or after going on without the chip, which brings the pages of document
+				// photos back, the form opens where something is still needed.
+				if (KycDocumentRules.OpensWhereSomethingIsNeeded(
+					!string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml),
+					this.kycReference.TravelDocumentChipSkipped))
 				{
 					int FirstInvalid = await this.GetFirstInvalidVisiblePageIndexAsync();
 					this.currentPageIndex = FirstInvalid >= 0 ? FirstInvalid : this.GetFirstVisibleIndex();
@@ -811,7 +802,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						this.SetCurrentPage(this.currentPageIndex);
 					}
 
-					if (FirstInvalid < 0)
+					if (FirstInvalid < 0 && this.WhatComesAfterLastPage() == KycAfterLastPage.ReadChip)
+						this.ShowLastPageBeforeChipRead();
+					else if (FirstInvalid < 0)
 					{
 						await this.BuildMappedValuesAsync();
 						int AnchorIndex = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
@@ -860,6 +853,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.kycReference.NfcReadoutXml = null;
 			this.kycReference.NfcReadoutUpdatedUtc = null;
 			this.kycReference.NfcVerifiedFieldIds = null;
+			this.kycReference.ReservedFieldFingerprints = null;
+			this.kycReference.ScannedFieldIds = null;
+			this.kycReference.TravelDocumentChipSkipped = false;
 			this.kycReference.LastVisitedMode = "Form";
 			this.kycReference.LastVisitedPageId = null;
 			this.kycReference.Version++;
@@ -891,6 +887,139 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (this.Pages[I].IsVisible(this.process.Values)) return I;
 			}
 			return -1;
+		}
+
+		/// <summary>
+		/// Gets the index of the last page of the form that is shown.
+		/// </summary>
+		/// <returns>The index, or -1 when no page is shown.</returns>
+		private int GetLastVisibleIndex()
+		{
+			if (this.process is null) return -1;
+			this.RefreshDerivedEvidenceState();
+			for (int I = this.Pages.Count - 1; I >= 0; I--)
+			{
+				if (this.Pages[I].IsVisible(this.process.Values)) return I;
+			}
+			return -1;
+		}
+
+		/// <summary>
+		/// Gets a value indicating whether the provider's form offers the chip read and the phone can read chips.
+		/// </summary>
+		private bool IsChipOffered =>
+			this.process is not null &&
+			this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
+			this.process.EvidencePolicy.TravelDocument.Nfc.Enabled &&
+			ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported;
+
+		/// <summary>
+		/// Gets a value indicating whether the provider's form requires the chip, so sending waits for the chip read, as the
+		/// check before sending (<see cref="KycEvidenceValidationService"/>) decides.
+		/// </summary>
+		private bool IsChipRequired =>
+			this.process is not null &&
+			this.process.EvidencePolicy.TravelDocument.Nfc.Enabled &&
+			this.process.EvidencePolicy.TravelDocument.Nfc.Required;
+
+		/// <summary>
+		/// Decides what comes after the last page of the form (<see cref="KycDocumentRules.AfterLastPage"/>): the chip read,
+		/// which scans the document first when nothing is scanned, or the summary. Nothing comes before the summary once the
+		/// application is sent.
+		/// </summary>
+		/// <returns>What comes after the last page.</returns>
+		private KycAfterLastPage WhatComesAfterLastPage()
+		{
+			if (this.process is null || this.kycReference is null || this.applicationSent)
+				return KycAfterLastPage.Summary;
+
+			this.RefreshDerivedEvidenceState();
+			bool HasReadout = !string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml);
+
+			return KycDocumentRules.AfterLastPage(
+				this.IsChipOffered,
+				this.IsChipRequired,
+				this.kycReference.HasFullTravelDocumentMrz,
+				HasReadout,
+				this.kycReference.TravelDocumentChipSkipped,
+				HasReadout && this.IsReservationOutdated());
+		}
+
+		/// <summary>
+		/// Gets if the chip read's reservation no longer holds what the form holds, because a value differs from the one it had
+		/// when the chip was read (<see cref="KycDocumentRules.IsReservationOutdated"/>).
+		/// </summary>
+		/// <returns>If the reservation is outdated.</returns>
+		private bool IsReservationOutdated()
+		{
+			if (this.process is null || this.kycReference is null)
+				return false;
+
+			return KycDocumentRules.IsReservationOutdated(
+				!string.IsNullOrWhiteSpace(this.kycReference.ReservedPreviewIdentityId),
+				this.kycReference.ReservedFieldFingerprints,
+				KycReference.GetReservableFieldValues(this.process));
+		}
+
+		/// <summary>
+		/// Opens the chip read when it comes after the last page of the form, on the travel document page, which then leads
+		/// to the summary. With nothing scanned, which happens only when the provider requires the chip, the page scans the
+		/// document first. An outdated chip read and its reservation are let go first, since the reservation no longer holds
+		/// what the form holds; the scan is kept.
+		/// </summary>
+		/// <returns><c>true</c> if the chip read was opened, so the summary is not shown; otherwise, <c>false</c>.</returns>
+		private async Task<bool> TryOpenChipReadAsync()
+		{
+			if (this.kycReference is null || this.process is null || this.WhatComesAfterLastPage() != KycAfterLastPage.ReadChip)
+				return false;
+
+			if (!string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml))
+				await this.DiscardChipReadAsync();
+
+			await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
+			await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference)
+			{
+				ReadChip = true
+			});
+			return true;
+		}
+
+		/// <summary>
+		/// Lets go of a chip read whose reservation can't be sent, and of the reservation, so the chip is read again.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task DiscardChipReadAsync()
+		{
+			if (this.kycReference is null)
+				return;
+
+			await this.ForgetReservedPreviewIdentityAsync();
+			this.kycReference.NfcReadoutXml = null;
+			this.kycReference.NfcReadoutUpdatedUtc = null;
+			this.kycReference.NfcVerifiedFieldIds = null;
+			this.kycReference.ReservedFieldFingerprints = null;
+			this.kycReference.Version++;
+			this.kycReference.UpdatedUtc = DateTime.UtcNow;
+			await this.kycService.SaveKycReferenceAsync(this.kycReference);
+			this.RefreshDerivedEvidenceState();
+		}
+
+		/// <summary>
+		/// Shows the last page of the form instead of the summary, when the chip read comes before the summary. Continue on
+		/// that page opens the chip read.
+		/// </summary>
+		private void ShowLastPageBeforeChipRead()
+		{
+			int LastIndex = this.GetLastVisibleIndex();
+			if (LastIndex < 0)
+				return;
+
+			this.currentPageIndex = LastIndex;
+			this.navigation = this.navigation with { State = KycFlowState.Form, CurrentPageIndex = LastIndex };
+			this.CurrentPagePosition = LastIndex;
+			this.SetCurrentPage(LastIndex);
+			this.SetEditingFromSummary(false);
+			this.NotifyNavigationChanged();
 		}
 
 		private void RefreshDerivedEvidenceState()
@@ -1252,8 +1381,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Collects the details on a page that were read from the document's chip, which the page shows together in one
-		/// card instead of as inputs.
+		/// Collects the details on a page that were read from the document, from its scanned machine-readable lines or from
+		/// its chip, and are locked. The page shows them together in one card instead of as inputs, and says where they come
+		/// from (<see cref="KycDocumentRules.SourceOf"/>).
 		/// </summary>
 		/// <param name="Page">The page shown.</param>
 		private void UpdateVerifiedDetails(KycPage Page)
@@ -1274,6 +1404,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				Items.Add(new KycVerifiedDetailItem(Field, Label, Value, Items.Count > 0));
 			}
 
+			// The card says the details were read from the chip, and are verified, only when every one of them came from the chip.
+			this.AreDetailsFromChip = KycDocumentRules.SourceOf(
+				Items.Select(Item => Item.Field.Id),
+				!string.IsNullOrWhiteSpace(this.kycReference?.NfcReadoutXml),
+				this.kycReference?.NfcVerifiedFieldIds) == KycDetailsSource.Chip;
 			this.VerifiedDetails = new ObservableCollection<KycVerifiedDetailItem>(Items);
 		}
 
@@ -1356,6 +1491,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				KycNavigationSnapshot NextSnap = KycTransitions.Advance(ProcessState, VisibleIndices);
 				if (NextSnap.State == KycFlowState.Summary || NextSnap.State == KycFlowState.PendingSummary)
 				{
+					// The chip of a scanned document is read right after the last page, so the summary comes after it.
+					if (NextSnap.State == KycFlowState.Summary && await this.TryOpenChipReadAsync())
+						return;
+
 					await this.BuildMappedValuesAsync();
 					this.ScrollUp();
 					this.SetEditingFromSummary(false);
@@ -1443,6 +1582,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 			if (this.kycReference is not null && this.process is not null)
 				await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
+
+			// A detail typed in after the chip read, or a chip still to be read, sends the user to the chip read first.
+			if (await this.TryOpenChipReadAsync())
+				return;
+
 			await this.BuildMappedValuesAsync();
 			this.ScrollUp();
 			KycProcessState ProcessState = this.BuildProcessState();
@@ -1688,34 +1832,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.attachments.Add(new LegalIdentityAttachment(AttachmentName, ContentType, Data));
 		}
 
-		[RelayCommand]
-		private async Task OpenTravelDocumentAsync()
-		{
-			if (this.kycReference is null ||
-				this.process is null ||
-				this.process.ApplicationPolicy.Mode != KycApplicationMode.Preview ||
-				!this.process.EvidencePolicy.TravelDocument.Nfc.Enabled)
-			{
-				return;
-			}
-
-			if ((this.HasNfcReadout || !string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml)) &&
-				!this.kycReference.CanRescanLegacyNfcReadout)
-				return;
-
-			if (!ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported)
-				return;
-
-			await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference)
-			{
-				ReadChip = true
-			});
-		}
-
 		/// <summary>
-		/// Offers a way out when details read from the document's chip are wrong. The chip's details can't be changed, so the
-		/// user can scan the document again, or type the details in without the chip when the provider does not require it.
-		/// Either way the chip read and its reserved preview are let go, so nothing unverified carries the chip's mark.
+		/// Offers a way out when details read from the document, from its scanned machine-readable lines or from its chip,
+		/// are wrong. Those details can't be changed, so the user can scan the document again, or type the details in without
+		/// the document when the provider does not require the chip. Either way the scan, the chip read and its reserved
+		/// preview are let go, so nothing typed in carries the document's mark.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task ReportChipDetailsAsync()
@@ -1725,8 +1846,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			try
 			{
-				bool CanTypeIn = !this.process.EvidencePolicy.TravelDocument.Nfc.Required;
-				KycChipDetailsChoice Choice = await KycChipDetailsSheet.AskAsync(CanTypeIn);
+				bool CanTypeIn = KycDocumentRules.MayGoOnWithoutChip(this.IsChipRequired);
+				KycChipDetailsChoice Choice = await KycChipDetailsSheet.AskAsync(CanTypeIn, this.AreDetailsFromChip);
 
 				if (Choice == KycChipDetailsChoice.None)
 					return;
@@ -1741,7 +1862,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (IsUnsentReservation)
 					await KycApplicationWithdrawal.ObsoleteOrAbandonAsync(ReservedPreviewIdentityId);
 
-				// The page's fields were drawn as read from the chip, so they are drawn again as fields to type in.
+				// The page's fields were drawn as read from the document, so they are drawn again as fields to type in.
 				this.CurrentPage = null;
 				this.SetCurrentPage(this.currentPageIndex);
 
@@ -1756,11 +1877,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Sends the user to the chip read when the application cannot be sent yet: a document was scanned but its chip has not
-		/// been read, or the reserved preview identity cannot be fetched or no longer holds what the form holds.
+		/// Checks, right before sending, that the chip read can be sent: the reserved preview identity can be fetched and still
+		/// holds what the form holds. When it can't, the chip read is let go and the user is sent to read the chip again.
 		/// </summary>
 		/// <remarks>
-		/// The chip read happens at this point rather than earlier because a reservation fixes the claims of the preview, and the
+		/// The chip is read right after the last page of the form, before the summary (<see cref="TryOpenChipReadAsync"/>), so
+		/// in the normal flow this check passes. It guards against what only the server knows, such as a reservation it no
+		/// longer holds, and against a draft that reached the summary without the chip read
+		/// (<see cref="KycDocumentRules.MustReadChipBeforeSending"/>). A reservation fixes the claims of the preview, and the
 		/// final identity can only hold claims of the preview. The chip read is tied to the reservation, so a stale reservation
 		/// takes the chip read with it.
 		/// </remarks>
@@ -1795,21 +1919,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				IReadOnlyList<Property> ReservationProperties = await this.kycService
 					.PreparePreviewReservationPropertiesAsync(this.kycReference, CancellationToken.None);
 				if (ReservedIdentity is null || !KycTravelDocumentViewModel.ReservedIdentityMatches(ReservedIdentity, ReservationProperties))
-				{
-					await this.ForgetReservedPreviewIdentityAsync();
-					this.kycReference.NfcReadoutXml = null;
-					this.kycReference.NfcReadoutUpdatedUtc = null;
-					this.kycReference.NfcVerifiedFieldIds = null;
-					this.kycReference.Version++;
-					this.kycReference.UpdatedUtc = DateTime.UtcNow;
-					await this.kycService.SaveKycReferenceAsync(this.kycReference);
-					this.RefreshDerivedEvidenceState();
-				}
+					await this.DiscardChipReadAsync();
 			}
 
-			if (!this.kycReference.HasFullTravelDocumentMrz ||
-				!string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml) ||
-				!ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported)
+			// A user who chose to go on without the chip, which the provider allows, sends without it. When the provider requires
+			// the chip, the travel document page opens even with nothing scanned, and scans the document first.
+			if (!KycDocumentRules.MustReadChipBeforeSending(
+				this.IsChipOffered,
+				this.IsChipRequired,
+				this.kycReference.HasFullTravelDocumentMrz,
+				!string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml),
+				this.kycReference.TravelDocumentChipSkipped))
 			{
 				return false;
 			}
@@ -2446,8 +2566,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.HasAddressInformation = this.AddressInformationSummary.Count > 0;
 			this.HasAttachments = this.AttachmentInformationSummary.Count > 0;
 			this.HasNfcReadout = !string.IsNullOrWhiteSpace(this.kycReference?.NfcReadoutXml);
-			this.HasManualDocumentEvidence = this.HasPreparedManualDocumentEvidence();
-			this.NfcEvidenceStatusText = this.ResolveNfcEvidenceStatusText();
 			this.HasCompanyInformation = this.CompanyInformationSummary.Count > 0;
 			this.HasCompanyAddress = this.CompanyAddressSummary.Count > 0;
 			this.HasCompanyRepresentative = this.CompanyRepresentativeSummary.Count > 0;
@@ -2651,33 +2769,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
-		}
-
-		private bool HasPreparedManualDocumentEvidence()
-		{
-			if (this.attachments is null)
-				return false;
-
-			foreach (LegalIdentityAttachment Attachment in this.attachments)
-			{
-				string FileName = Attachment.FileName?.Trim() ?? string.Empty;
-				string FileStem = Path.GetFileNameWithoutExtension(FileName) ?? FileName;
-				if (manualDocumentAttachmentTags.Contains(FileStem))
-					return true;
-			}
-
-			return false;
-		}
-
-		private string ResolveNfcEvidenceStatusText()
-		{
-			if (!string.IsNullOrWhiteSpace(this.kycReference?.NfcReadoutXml))
-				return ServiceRef.Localizer["KycTravelDocumentSummaryReadoutReady"];
-
-			if (this.kycReference?.HasFullTravelDocumentMrz == true)
-				return ServiceRef.Localizer["KycTravelDocumentSummaryMrzReady"];
-
-			return ServiceRef.Localizer["KycTravelDocumentSummaryMissing"];
 		}
 
 		private KycProcessState BuildProcessState()

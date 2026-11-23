@@ -9167,4 +9167,19 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>Det här ID:t gäller inte nu: det har gått ut, ersatts eller är inte godkänt. Ingen lades till och inget skickades. Be om koden till deras nuvarande ID.</value>
   </data>
+  <data name="KycLockedFromScan" xml:space="preserve">
+    <value>Lästa från dokumentet. Uppgifterna kan inte ändras här.</value>
+  </data>
+  <data name="KycLockedDetail" xml:space="preserve">
+    <value>Kan inte ändras</value>
+  </data>
+  <data name="KycScanWrongBody" xml:space="preserve">
+    <value>Uppgifter som lästs från dokumentet kan inte ändras här.</value>
+  </data>
+  <data name="KycScanWrongScanAgainHint" xml:space="preserve">
+    <value>Skanna den igen, eller skanna en annan handling.</value>
+  </data>
+  <data name="KycTravelDocumentSummarySkipped" xml:space="preserve">
+    <value>Dokumentet är skannat. Du valde att fortsätta utan chip.</value>
+  </data>
 </root>

@@ -223,10 +223,11 @@
 									 Style="{DynamicResource FilledTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelScan}"
 									 LabelData="{l:Localize KycTravelDocumentPrimaryScanButton}" />
+				<!-- Going on without the chip is offered only when the provider does not require it -->
 				<controls:TextButton HorizontalOptions="Center"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
-									 IsVisible="{Binding ShowIntro}"
+									 IsVisible="{Binding ShowNoChipAction}"
 									 Command="{Binding ReturnToApplicationCommand}"
 									 Style="{DynamicResource OutlinedTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelUnsure}"

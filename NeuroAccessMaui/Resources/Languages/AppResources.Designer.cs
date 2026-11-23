@@ -27206,5 +27206,50 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ContactScanNotCurrent", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read from your document. These details can't be changed here..
+        /// </summary>
+        public static string KycLockedFromScan {
+            get {
+                return ResourceManager.GetString("KycLockedFromScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't be changed.
+        /// </summary>
+        public static string KycLockedDetail {
+            get {
+                return ResourceManager.GetString("KycLockedDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details read from your document can't be changed here..
+        /// </summary>
+        public static string KycScanWrongBody {
+            get {
+                return ResourceManager.GetString("KycScanWrongBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan it again, or scan another document..
+        /// </summary>
+        public static string KycScanWrongScanAgainHint {
+            get {
+                return ResourceManager.GetString("KycScanWrongScanAgainHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document scanned. You chose to go on without the chip..
+        /// </summary>
+        public static string KycTravelDocumentSummarySkipped {
+            get {
+                return ResourceManager.GetString("KycTravelDocumentSummarySkipped", resourceCulture);
+            }
+        }
     }
 }

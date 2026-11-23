@@ -81,6 +81,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			nameof(HasMrz),
 			nameof(CanStartNfc),
 			nameof(ShowIntro),
+			nameof(ShowNoChipAction),
 			nameof(ShowGuideStepper),
 			nameof(ShowMrzGuide),
 			nameof(ShowMrzGuideNotice),
@@ -127,6 +128,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private bool isMrzScanPending;
 		private bool hasReachedChipStep;
 		private bool continueToFormOnAppearing;
+		private bool chipRequired;
 		private bool disposedValue;
 
 		/// <summary>
@@ -225,6 +227,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool ShowIntro => !this.ShowSuccess && this.FlowState == KycTravelDocumentFlowState.Intro;
 
 		/// <summary>
+		/// Gets a value indicating whether the introduction offers to go on without the chip, for a document without one. It
+		/// doesn't when the provider requires the chip (<see cref="KycDocumentRules.MayGoOnWithoutChip"/>).
+		/// </summary>
+		public bool ShowNoChipAction => this.ShowIntro && KycDocumentRules.MayGoOnWithoutChip(this.chipRequired);
+
+		/// <summary>
 		/// Gets a value indicating whether the step guide should be shown. It appears once the user has chosen the chip
 		/// path, since the steps mean nothing while the user is still checking whether the document has a chip.
 		/// </summary>
@@ -294,12 +302,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets a value indicating whether the main recovery action should be shown.
 		/// </summary>
-		public bool ShowPrimaryRecoveryAction => this.ShowRecoveryActions && this.PrimaryRecoveryAction != TravelDocumentRecoveryAction.None;
+		public bool ShowPrimaryRecoveryAction => this.ShowRecoveryActions && this.MayOfferRecoveryAction(this.PrimaryRecoveryAction);
 
 		/// <summary>
 		/// Gets a value indicating whether the alternative recovery action should be shown.
 		/// </summary>
-		public bool ShowSecondaryRecoveryAction => this.ShowRecoveryActions && this.SecondaryRecoveryAction != TravelDocumentRecoveryAction.None;
+		public bool ShowSecondaryRecoveryAction => this.ShowRecoveryActions && this.MayOfferRecoveryAction(this.SecondaryRecoveryAction);
 
 		/// <summary>
 		/// Gets the label of the main recovery action.
@@ -312,9 +320,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public string SecondaryRecoveryText => this.GetRecoveryActionText(this.SecondaryRecoveryAction);
 
 		/// <summary>
-		/// Gets a value indicating whether the manual fallback action should be shown.
+		/// Gets a value indicating whether the action that goes on without the chip should be shown. It isn't when the provider
+		/// requires the chip (<see cref="KycDocumentRules.MayGoOnWithoutChip"/>).
 		/// </summary>
 		public bool ShowManualFallback => !this.ShowIntro && !this.HasReadout && !this.IsNfcBusy &&
+			KycDocumentRules.MayGoOnWithoutChip(this.chipRequired) &&
 			!(this.ShowPrimaryRecoveryAction && this.PrimaryRecoveryAction == TravelDocumentRecoveryAction.CloseFlow);
 
 		/// <summary>
@@ -467,6 +477,20 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.OnPropertyChanged(PropertyName);
 		}
 
+		/// <summary>
+		/// Gets if a recovery action may be offered. Every action may, except going on without the chip when the provider
+		/// requires it.
+		/// </summary>
+		/// <param name="Action">The recovery action.</param>
+		/// <returns>If the action may be offered.</returns>
+		private bool MayOfferRecoveryAction(TravelDocumentRecoveryAction Action)
+		{
+			if (Action == TravelDocumentRecoveryAction.None)
+				return false;
+
+			return Action != TravelDocumentRecoveryAction.CloseFlow || KycDocumentRules.MayGoOnWithoutChip(this.chipRequired);
+		}
+
 		private string GetRecoveryActionText(TravelDocumentRecoveryAction Action)
 		{
 			string ResourceKey = TravelDocumentPresentationMapper.GetActionResourceKey(Action);
@@ -536,6 +560,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.StatusText = this.ResolveInitialStatusText(HasInsufficientSavedMrz);
 				this.HasStatusText = !string.IsNullOrWhiteSpace(this.StatusText);
 				this.HasErrorState = HasInsufficientSavedMrz && !this.HasReadout;
+
+				// Whether the provider requires the chip is known only now, and the flow state may not have changed.
+				this.NotifyPresentationChanged();
 				this.LogFlowEvent("AppearingStateResolved");
 			}
 			finally
@@ -964,6 +991,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
+		/// <summary>
+		/// Goes on with the form, with the chip read or without it, as <see cref="KycDocumentRules.WithoutChip"/> decides.
+		/// Without the chip, a kept scan stays, with its details locked, when the provider allows sending without the chip,
+		/// and with nothing scanned the details are typed in. When the provider requires the chip, the page stays and keeps
+		/// the scan, since the application can't go on without the chip.
+		/// </summary>
+		/// <param name="BackMethod">How the navigation leaves this page.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task ContinueToApplicationAsync(BackMethod BackMethod)
 		{
 			await this.StopActiveNfcSessionAsync();
@@ -972,14 +1007,42 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (Reference is not null)
 			{
 				bool HasCompletedReadout = !string.IsNullOrWhiteSpace(Reference.NfcReadoutXml) || this.HasReadout;
+				KycWithoutChip Outcome = KycDocumentRules.WithoutChip(this.chipRequired, HasCompletedReadout, Reference.HasFullTravelDocumentMrz);
+				this.LogFlowEvent(
+					"ContinueToApplication",
+					new KeyValuePair<string, object?>("Outcome", Outcome.ToString()));
+
+				if (Outcome == KycWithoutChip.Blocked)
+					return;
+
+				if (Outcome == KycWithoutChip.KeepScan)
+					await this.SkipChipAsync(Reference);
+
 				await ServiceRef.NavigationService.GoToAsync(nameof(KycProcessPage), new KycProcessNavigationArgs(Reference)
 				{
-					ForceFormResume = !HasCompletedReadout,
-					AbandonTravelDocumentAttempt = !HasCompletedReadout
+					ForceFormResume = Outcome != KycWithoutChip.Continue,
+					AbandonTravelDocumentAttempt = Outcome == KycWithoutChip.StartOver
 				}, BackMethod);
 			}
 			else
 				await ServiceRef.NavigationService.GoBackAsync();
+		}
+
+		/// <summary>
+		/// Keeps the scanned document without its chip: the scanned details stay locked, the preview application the chip read
+		/// would have completed is let go, and the form asks for what the provider wants instead of the chip, such as photos
+		/// of the document.
+		/// </summary>
+		/// <param name="Reference">The application.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task SkipChipAsync(KycReference Reference)
+		{
+			await this.ForgetReservedPreviewIdentityAsync("ChipSkippedReservationForgotten");
+
+			Reference.TravelDocumentChipSkipped = true;
+			Reference.Version++;
+			Reference.UpdatedUtc = DateTime.UtcNow;
+			await ServiceRef.KycService.SaveKycReferenceAsync(Reference);
 		}
 
 		/// <inheritdoc/>
@@ -1027,14 +1090,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
+		/// <summary>
+		/// Gets if the chip can be read for the application: the phone reads chips, and the provider's form offers the chip
+		/// read. It also learns if the provider requires the chip, which decides if the page offers to go on without it.
+		/// </summary>
+		/// <returns>If the chip can be read.</returns>
 		private async Task<bool> IsNfcFlowAvailableAsync()
 		{
 			if (!this.nfcIsoDepSessionService.IsPlatformSupported || this.reference is null)
 				return false;
 
 			KycProcess? Process = await this.reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
-			return Process is not null &&
-				Process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
+			if (Process is null)
+				return false;
+
+			// The chip blocks sending only when it is offered and required, as the check before sending decides.
+			this.chipRequired = Process.EvidencePolicy.TravelDocument.Nfc.Enabled && Process.EvidencePolicy.TravelDocument.Nfc.Required;
+			return Process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
 				Process.EvidencePolicy.TravelDocument.Nfc.Enabled;
 		}
 
@@ -1142,6 +1214,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.reference.NfcReadoutXml = null;
 			this.reference.NfcReadoutUpdatedUtc = null;
 			this.reference.NfcVerifiedFieldIds = null;
+			this.reference.ReservedFieldFingerprints = null;
 			this.reference.Version++;
 			this.reference.UpdatedUtc = DateTime.UtcNow;
 			await ServiceRef.KycService.SaveKycReferenceAsync(this.reference);
@@ -1733,17 +1806,27 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.reference.NfcReadoutXml = ReadoutXml;
 				this.reference.NfcReadoutUpdatedUtc = DateTime.UtcNow;
 				this.reference.NfcVerifiedFieldIds = null;
+				this.reference.TravelDocumentChipSkipped = false;
 			}
 
+			// A new scan fills in the details it holds, which are locked from then on, and its chip is still to be read.
 			if (DocumentInformation is not null)
-				await this.ApplyMrzFieldsAsync(DocumentInformation);
+			{
+				this.reference.ScannedFieldIds = await this.ApplyMrzFieldsAsync(DocumentInformation);
+				this.reference.TravelDocumentChipSkipped = false;
+			}
 
 			if (DocumentData is not null && !string.IsNullOrWhiteSpace(ReadoutXml))
 				this.reference.NfcVerifiedFieldIds = await this.ApplyNfcFieldsAsync(DocumentData);
 
+			// The reservation holds the form's values as they are now. Their fingerprints tell later if a value the user typed
+			// has changed, which outdates the reservation; the fields themselves stay editable.
 			KycProcess? Process = await this.reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 			if (Process is not null && DocumentData is not null && !string.IsNullOrWhiteSpace(ReadoutXml))
-				this.reference.ReservedFieldIds = GetFilledFormFieldIds(Process);
+			{
+				this.reference.ReservedFieldIds = null;
+				this.reference.ReservedFieldFingerprints = KycReviewFingerprints.Take(KycReference.GetReservableFieldValues(Process));
+			}
 
 			this.reference.ApplyEvidenceStateToProcess(Process);
 			this.reference.Version++;
@@ -1759,27 +1842,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the form fields that hold a value when the chip is read, which the reserved preview identity then fixes.
+		/// Fills in the fields that map to the details the machine-readable lines hold.
 		/// </summary>
-		/// <remarks>
-		/// Photos are attachments, which the reservation does not hold. Fields that are still empty stay editable, so a form saved
-		/// before the chip read moved to the end of the flow can still be completed. The check before sending catches their values.
-		/// </remarks>
-		/// <param name="Process">The process holding the form values.</param>
-		/// <returns>The identifiers of the filled fields.</returns>
-		private static string[] GetFilledFormFieldIds(KycProcess Process)
-		{
-			return Process.Pages
-				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
-				.Where(Field => Field.FieldType != FieldType.Image &&
-					Field.FieldType != FieldType.File &&
-					!string.IsNullOrWhiteSpace(Field.StringValue))
-				.Select(Field => Field.Id)
-				.Distinct(StringComparer.OrdinalIgnoreCase)
-				.ToArray();
-		}
-
-		private async Task ApplyMrzFieldsAsync(DocumentInformation DocumentInformation)
+		/// <param name="DocumentInformation">The details read from the lines.</param>
+		/// <returns>The identifiers of the fields that were filled in, which stay locked while the scan is kept.</returns>
+		private async Task<string[]> ApplyMrzFieldsAsync(DocumentInformation DocumentInformation)
 		{
 			Dictionary<string, string> Values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 			{
@@ -1801,7 +1868,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (TryParseMrzBirthDate(DocumentInformation.DateOfBirth, out string DateOfBirth))
 				AddBirthDateMappings(Values, DateOfBirth);
 
-			await this.ApplyMappedFieldsAsync(Values, false);
+			return await this.ApplyMappedFieldsAsync(Values, true) ?? Array.Empty<string>();
 		}
 
 		private async Task<string[]?> ApplyNfcFieldsAsync(TravelDocumentData DocumentData)

@@ -639,27 +639,43 @@
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- Details read from the document's chip, which can't be changed here -->
+				<!-- Details read from the document, scanned from its lines or read from its chip, which can't be changed here -->
 				<VerticalStackLayout Spacing="12"
 									 IsVisible="{Binding HasVerifiedDetails}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlKycProcessVerified}">
-					<kit:InfoBanner Icon="{x:Static kit:KitIcons.Lock}"
+					<kit:InfoBanner IsVisible="{Binding AreDetailsFromChip}"
+									AutomationId="{x:Static automation:AutomationIds.LabelKycProcessLockedchip}"
+									Icon="{x:Static kit:KitIcons.Lock}"
 									Text="{l:Localize KycVerifiedFromChip}"
+									Tint="Teal" />
+					<kit:InfoBanner IsVisible="{Binding AreDetailsFromChip, Converter={StaticResource InvertedBoolConverter}}"
+									AutomationId="{x:Static automation:AutomationIds.LabelKycProcessLockedscan}"
+									Icon="{x:Static kit:KitIcons.Lock}"
+									Text="{l:Localize KycLockedFromScan}"
 									Tint="Teal" />
 					<Border Padding="16,4"
 							Style="{StaticResource KitCard}">
 						<VerticalStackLayout BindableLayout.ItemsSource="{Binding VerifiedDetails}">
 							<BindableLayout.ItemTemplate>
 								<DataTemplate x:DataType="local:KycVerifiedDetailItem">
+									<!-- Each locked detail carries a lock that a screen reader names, so it reads as locked -->
 									<kit:DetailRow ShowsDivider="{Binding ShowsDivider}"
 												   Title="{Binding Label}"
 												   Value="{Binding Value}"
-												   ValueAutomationId="{Binding Field, Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}" />
+												   ValueAutomationId="{Binding Field, Converter={automation:KycFieldKey Prefix={x:Static automation:AutomationIds.InputKycProcessField}}}">
+										<kit:DetailRow.TrailingContent>
+											<Path Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Lock}"
+												  SemanticProperties.Description="{l:Localize KycLockedDetail}"
+												  Stroke="{DynamicResource ContentSecondaryWL}"
+												  kit:LineIcon.Size="16" />
+										</kit:DetailRow.TrailingContent>
+									</kit:DetailRow>
 								</DataTemplate>
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
 					</Border>
-					<!-- The chip's details can't be changed, so the way out is to scan again or to type them in -->
+					<!-- Details read from the document can't be changed, so the way out is to scan again or to type them in -->
 					<controls:TextButton HorizontalOptions="Start"
 										 MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
@@ -884,26 +900,6 @@
 											 BindableLayout.ItemsSource="{Binding AttachmentInformationSummary}" />
 					</Border>
 				</VerticalStackLayout>
-
-				<!-- The document chip: read, or still to read -->
-				<Border IsVisible="{Binding ShowTravelDocumentSummary}"
-						Style="{StaticResource KitCard}">
-					<VerticalStackLayout Spacing="12">
-						<Label Padding="0"
-							   Style="{StaticResource KycSectionHeading}"
-							   Text="{l:Localize KycTravelDocumentSummaryTitle}" />
-						<Label Style="{StaticResource KycBody}"
-							   Text="{Binding NfcEvidenceStatusText}" />
-						<controls:TextButton HorizontalOptions="Start"
-											 MinimumHeightRequest="48"
-											 MinimumWidthRequest="48"
-											 IsVisible="{Binding CanOpenTravelDocumentFromSummary}"
-											 Command="{Binding OpenTravelDocumentCommand}"
-											 Style="{DynamicResource SecondTextButton}"
-											 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessScan}"
-											 LabelData="{l:Localize KycTravelDocumentOpenButton}" />
-					</VerticalStackLayout>
-				</Border>
 
 				<!-- What the finished ID shows: the details it always holds, and the optional ones the user chooses -->
 				<VerticalStackLayout Spacing="8"

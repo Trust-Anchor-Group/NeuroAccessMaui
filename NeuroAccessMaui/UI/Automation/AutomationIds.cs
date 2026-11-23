@@ -2794,10 +2794,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ButtonKycProcessReapply = "button_kyc_process_reapply";
 
-    /// <summary>Identifies scanning the document from the summary, to read its chip.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string ButtonKycProcessScan = "button_kyc_process_scan";
-
     /// <summary>Identifies what the finished ID shows, on the summary; absent when the template has no optional details.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ControlKycProcessShows = "control_kyc_process_shows";
@@ -3198,7 +3194,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string LabelKycStatusLeft = "label_kyc_status_left";
 
-    /// <summary>Identifies saying that the details read from the document chip are wrong.</summary>
+    /// <summary>Identifies saying that details read from the document, scanned or from its chip, are wrong.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ButtonKycProcessChipwrong = "button_kyc_process_chipwrong";
 
@@ -3822,6 +3818,14 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
     public const string ControlIdentityCardUnverified = "control_identity_card_unverified";
 
+    /// <summary>Identifies the note above locked details of a form page that were read from the document's chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessLockedchip = "label_kyc_process_lockedchip";
+
+    /// <summary>Identifies the note above locked details of a form page that were scanned from the document and whose chip is not read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessLockedscan = "label_kyc_process_lockedscan";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4009,6 +4013,7 @@ public static class AutomationIds
         "button_identity_confirm_yes",
         "button_identity_confirm_cancel",
         "label_things_access_moretokens",
+        "button_kyc_process_scan",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

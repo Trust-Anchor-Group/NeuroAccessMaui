@@ -27,15 +27,21 @@ flowchart TD
     C --> D
     D --> E[Draft KycReference with a copy of the template XML]
     E --> F{Preview mode with NFC enabled, on a device that can read chips?}
-    F -->|yes| G[Travel document page: scan MRZ, read chip]
+    F -->|yes| G[Travel document page: scan MRZ]
     F -->|no| H[Form pages]
-    G --> H
+    G --> H2[Form pages, scanned details locked]
     H --> I[ID contents step, only when the template has optional Keep entries]
     H --> J[Summary]
+    H2 --> M{After the last page: the chip required and unread, or a scan whose chip is unread and not skipped?}
+    M -->|yes| N[Travel document page: read chip]
+    M -->|no| J
+    N --> J
     I --> J
     J --> K[Apply: confirm, authenticate, sign and send]
     K --> L[Status page, review messages, approval]
 ```
+
+The chip is read as the step right after the last page of the form, before the summary, because reading it fixes the details of the preview application (see [Reading the chip](#reading-the-chip) and [Known limitations](#known-limitations)). The summary has no chip card, and Send doesn't open the chip read in the normal flow.
 
 A template chooses one of two application modes:
 
@@ -52,7 +58,7 @@ A template chooses one of two application modes:
 | Validation rules | [`KycRules`](../NeuroAccessMaui/Services/Kyc/Models/KycRules.cs) |
 | Transforms | [`IKycTransform` and `KycTransformRegistry`](../NeuroAccessMaui/Services/Kyc/Transforms/IKycTransform.cs) |
 | Draft storage | [`KycReference`](../NeuroAccessMaui/Services/Kyc/KycReference.cs) and [`KycReferenceSnapshot`](../NeuroAccessMaui/Services/Kyc/KycReferenceSnapshot.cs) |
-| Flow state | [`KycDomain`](../NeuroAccessMaui/Services/Kyc/Domain/KycDomain.cs), [`KycTransitions`](../NeuroAccessMaui/Services/Kyc/Domain/KycTransitions.cs), [`KycSummary`](../NeuroAccessMaui/Services/Kyc/Domain/KycSummary.cs), [`KycOrderingComparer`](../NeuroAccessMaui/Services/Kyc/Domain/KycOrderingComparer.cs) |
+| Flow state | [`KycDomain`](../NeuroAccessMaui/Services/Kyc/Domain/KycDomain.cs), [`KycTransitions`](../NeuroAccessMaui/Services/Kyc/Domain/KycTransitions.cs), [`KycSummary`](../NeuroAccessMaui/Services/Kyc/Domain/KycSummary.cs), [`KycOrderingComparer`](../NeuroAccessMaui/Services/Kyc/Domain/KycOrderingComparer.cs), and [`KycDocumentRules`](../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs) for locked details, the chip read and going on without it |
 | Application policy | [`KycContentPolicyService`](../NeuroAccessMaui/Services/Kyc/KycContentPolicyService.cs), [`KycPreviewPromotionService`](../NeuroAccessMaui/Services/Kyc/KycPreviewPromotionService.cs), [`KycEvidenceValidationService`](../NeuroAccessMaui/Services/Kyc/KycEvidenceValidationService.cs), [`KycApplicationStatus`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) |
 | Page actions | [`Services/Kyc/Actions`](../NeuroAccessMaui/Services/Kyc/Actions) |
 | Pages | [`ApplicationsPage`](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsViewModel.cs), [`KycProcessPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessViewModel.cs), [`KycApplicationStatusPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs), [`KycTravelDocumentPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentViewModel.cs), [`KycDocumentMrzScannerPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycDocumentMrzScannerViewModel.cs), [`KycProfilePhotoCameraPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycProfilePhotoCameraViewModel.cs) |
@@ -153,7 +159,7 @@ A `Condition` names another field with `FieldRef`, and optionally a value with `
 
 Fields that are hidden by a condition are neither validated nor sent.
 
-The app also sets the value `evidence.travelDocument.nfc.completed` to `true` or `false`, depending on whether a passport or ID card chip has been read. Use it as a `FieldRef` to show photo pages only to users who did not read the chip, as the bundled template does. You do not need to declare a field with that ID.
+The app also sets the value `evidence.travelDocument.nfc.completed` to `true` or `false`. It is `true` once a passport or ID card chip has been read, and also while a scanned document waits for its chip to be read at the end of the form. It is `false` when nothing was scanned, and when the user went on without the chip. Use it as a `FieldRef` to show photo pages only to users who did not read the chip, as the bundled template does. You do not need to declare a field with that ID.
 
 ### Validation rules
 
@@ -268,7 +274,7 @@ The ID contents step shows one switch per optional `Keep` entry, and groups `BDA
 | Attribute of `Nfc` | Default | Effect |
 | --- | --- | --- |
 | `enabled` | `false` | Offers the chip read. It works only in Preview mode. |
-| `required` | `false` | Blocks sending the application until the chip has been read |
+| `required` | `false` | Blocks sending the application until the chip has been read. The travel document page then never offers to go on without the chip. |
 | `attachmentName` | `NFC.xml` | The file name of the chip readout attachment |
 | `contentType` | `text/xml` | The content type of that attachment |
 
@@ -284,7 +290,7 @@ A page can show a built-in action card through its `Metadata`:
 </Metadata>
 ```
 
-`TravelDocumentNfc` is the only action. It shows a card that opens the chip reader. The card is visible in Preview mode when `Nfc enabled="true"`, the device can read chips, and no chip has been read yet. An unknown action name shows a disabled card that says the service is unavailable. `RequiredEvidence` children are parsed and not used. The bundled template uses no page actions, because a new application opens the chip reader before the form when chips can be read.
+`TravelDocumentNfc` is the only action. It shows a card that opens the chip reader. The card is visible in Preview mode when `Nfc enabled="true"`, the device can read chips, and no chip has been read yet. An unknown action name shows a disabled card that says the service is unavailable. `RequiredEvidence` children are parsed and not used. The bundled template uses no page actions, because a new application opens the document scanner before the form when chips can be read, and the chip is read as the step after the last page of the form.
 
 ### Example template
 
@@ -513,18 +519,18 @@ This section is for developers.
 
 ### Loading and resuming
 
-`KycProcessPage` gets the draft in [`KycProcessNavigationArgs`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessNavigationArgs.cs). `KycReference.GetProcess` parses the stored template XML with the current UI language, restores the saved field values and applies the evidence state: it sets `evidence.travelDocument.nfc.completed` and makes the fields filled from the chip read-only.
+`KycProcessPage` gets the draft in [`KycProcessNavigationArgs`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessNavigationArgs.cs). `KycReference.GetProcess` parses the stored template XML with the current UI language, restores the saved field values and applies the evidence state: it sets `evidence.travelDocument.nfc.completed` and locks the fields filled from the scanned document and from the chip. [`KycDocumentRules`](../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs) makes both decisions. See [Locked details](#locked-details).
 
-Unless the application is pending or rejected, empty editable fields with a mapping are filled from the properties of the user's current legal identity. Photo fields, and fields that map to an optional `Keep` entry that is left out by default, are not filled.
+Unless the application is pending or rejected, or a chip read's reserved preview identity is held, empty editable fields with a mapping are filled from the properties of the user's current legal identity (`KycDocumentRules.MayPrefillFromProfile`). Photo fields, and fields that map to an optional `Keep` entry that is left out by default, are not filled.
 
 The view model then picks where to resume:
 
 - A rejected application opens the summary with the review issues.
-- A draft last left on the summary opens the summary, or the first invalid page if any page is invalid.
-- A draft with a chip readout opens the first invalid page, or the summary.
+- A draft last left on the summary opens the summary, or the first invalid page if any page is invalid, or its last page when the chip read still comes before the summary.
+- A draft with a chip readout, or one where the user went on without the chip, opens the first invalid page, or the summary, or its last page when the chip has to be read again.
 - Otherwise the draft opens the page the user last visited.
 
-`ForceFormResume` in the navigation arguments opens the form instead of the summary. `AbandonTravelDocumentAttempt` discards the scanned MRZ, the chip readout and the reserved preview identity. The travel document page sets both when the user leaves it without a completed chip read.
+`ForceFormResume` in the navigation arguments opens the form instead of the summary. `AbandonTravelDocumentAttempt` discards the scanned MRZ, the chip readout and the reserved preview identity. The travel document page sets `ForceFormResume` when the user leaves it without a completed chip read, and sets `AbandonTravelDocumentAttempt` too when it keeps no scan (see [Going on without the chip](#going-on-without-the-chip)).
 
 ### Flow states
 
@@ -540,24 +546,41 @@ A form snapshot writes only the field values, the progress, the last page, the m
 
 When the template uses Preview mode with `Nfc enabled="true"` and the device can read ISO-DEP chips, a new application, or a draft with no field values and no saved MRZ or readout, opens [`KycTravelDocumentPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentViewModel.cs) before the form. On a device without chip support the page goes straight to the form. The page moves through the states `Intro`, `MrzGuide`, `MrzCapture`, `MrzCaptured`, `NfcReady`, `NfcReading`, `Success` and `Error`, and reopening it resumes at the right state from what the draft has saved.
 
+The page is used twice. First it only scans the MRZ, and returns to the form with the scanned details locked. When the user taps Continue on the last page of the form, the form opens it again with `ReadChip`, and it reads the chip and goes on to the summary. [`KycDocumentRules.AfterLastPage`](../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs) decides what comes after the last page:
+
+| Situation | After the last page |
+| --- | --- |
+| A scan whose chip is unread, and the user did not go on without it | The chip read |
+| The template requires the chip, and it is unread, even with nothing scanned | The travel document page: it scans the document first when needed, then reads the chip |
+| A chip read whose reservation is outdated, because a value of the form differs from the one it had at the read | The chip read again; the old read and its reservation are let go first, and the scan is kept |
+| The chip has been read, the user went on without it, nothing was scanned, or the phone or template doesn't offer the chip | The summary |
+
+The same check runs when the user returns to the summary after changing a detail, and when a draft would open at the summary: such a draft opens at its last page instead, where Continue starts the chip read. Sending checks it once more (`KycDocumentRules.MustReadChipBeforeSending`), and also asks the server if the reservation still holds what the form holds.
+
+When the chip is read, the draft keeps a fingerprint of each value of the form (`ReservedFieldFingerprints`, taken with `KycReviewFingerprints`), photos and files left out. A value that differs from its fingerprint later, or a field filled in or emptied since, makes the reservation outdated (`KycDocumentRules.IsReservationOutdated`). While the reservation is held, the form doesn't fill empty fields from the user's current ID, so a field the user emptied stays empty.
+
 ```mermaid
 sequenceDiagram
     participant U as User
     participant T as KycTravelDocumentPage
     participant S as KycDocumentMrzScannerPage
+    participant F as KycProcessPage
     participant B as Broker
     participant C as Document chip
     U->>T: Start
     T->>S: Open scanner
     S-->>T: MRZ read and checked
-    T->>T: Save MRZ, fill mapped fields
+    T->>T: Save MRZ, fill and lock mapped fields
+    T->>F: Form, scanned details locked
+    U->>F: Type the other details, Continue on the last page
+    F->>T: Read the chip
     T->>B: Reserve preview identity
     B-->>T: Reserved identity ID
     U->>C: Hold document to the phone
     T->>C: Authenticate with PACE or BAC, read data groups
     C-->>T: Data and signatures
     T->>T: Save readout, fill and lock mapped fields
-    T->>U: Continue to the form
+    T->>F: On to the summary
 ```
 
 ### Scanning the MRZ
@@ -572,7 +595,7 @@ sequenceDiagram
 
 The scanner returns its result through a `TaskCompletionSource` in [`KycDocumentMrzScannerNavigationArgs`](../NeuroAccessMaui/UI/Pages/Kyc/KycDocumentMrzScannerNavigationArgs.cs), with one of the outcomes in [`KycDocumentMrzScannerOutcome`](../NeuroAccessMaui/UI/Pages/Kyc/KycDocumentMrzScannerOutcome.cs): `Accepted`, `Cancelled`, `CameraPermissionDenied`, `CameraUnavailable` or `Failed`.
 
-After a successful scan the travel document page saves the MRZ in the draft and fills fields that map to `LAST`, `FIRST`, `MIDDLE`, `COUNTRY` (from the issuing state), `NATIONALITY`, `GENDER`, `PNR` (from the optional data, when it is a valid personal number for the issuing state) and the birth date keys. A full MRZ is 72, 88 or 90 characters without line breaks, and a shorter saved MRZ sends the user back to scan again.
+After a successful scan the travel document page saves the MRZ in the draft and fills fields that map to `LAST`, `FIRST`, `MIDDLE`, `COUNTRY` (from the issuing state), `NATIONALITY`, `GENDER`, `PNR` (from the optional data, when it is a valid personal number for the issuing state) and the birth date keys. It records the fields it filled in as `ScannedFieldIds`, and they stay locked while the scan is kept. A personal number the MRZ doesn't hold stays empty, editable and as optional as the template makes it. A full MRZ is 72, 88 or 90 characters without line breaks, and a shorter saved MRZ sends the user back to scan again.
 
 The older [`OcrService`](../NeuroAccessMaui/Services/Ocr/OcrService.cs) in `Services/Ocr` sends images to a Tesseract endpoint on the broker. Nothing in the KYC flow uses it.
 
@@ -596,12 +619,40 @@ When the user sends the application, the readout is attached as `NFC.xml`, or th
 | `RetryCurrentStep` | Lost connection, timeout, the user cancelled the system sheet, revocation status unknown | Starts the chip read again |
 | `RestartFlow` | Authentication failed, often because the MRZ was misread | Opens the scanner again |
 | `UseAnotherDocument` | A revoked certificate | Opens the scanner for another document |
-| `CloseFlow` | No NFC on the device, a missing iOS entitlement | Continues to the form without the chip |
+| `CloseFlow` | No NFC on the device, a missing iOS entitlement | Continues to the form without the chip. Not offered when the template requires the chip. |
 | `ContactSupport` | Data that does not match its hash, data groups that cannot be parsed, an invalid certificate, an old document type the reader does not support | Closes the page and keeps the scanned details |
 
 After a failed read the page uploads the partial readout to the reserved preview identity, so the broker can see what went wrong.
 
 Each attempt is logged as the telemetry event `TravelDocumentNfcScanTelemetry` with the template ID, outcome, failure code and duration.
+
+### Locked details
+
+Details read from the document are locked, so the user never types over what the document says. [`KycDocumentRules.LockedFieldIds`](../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs) puts the locked set together:
+
+- While the scan is kept, the fields the MRZ filled in (`ScannedFieldIds`).
+- Once the chip has been read, the fields the chip filled in (`NfcVerifiedFieldIds`).
+
+Nothing else is locked. Details the user typed, such as the address and the organization, stay editable after the chip read, keep their edit links in the summary, and are never said to be read from the document. Changing one makes the chip read's reservation outdated, so the chip is read again after the last page.
+
+A locked field is not drawn as an input. The form page shows the page's locked details together in one card, under a banner that says they were read from the chip only when the chip filled in every one of them, and that they were read from the document otherwise, and each detail has a lock icon that a screen reader reads as "Can't be changed". Only the fields neither source filled in are inputs, such as the address and the organization.
+
+"Something is wrong" under the card opens a sheet with two ways out: scan the document again, or, when the template does not require the chip, type the details in. Both let the scan, the chip read and the reserved preview identity go, which also unlocks the fields. A locked detail that a review names can't be opened from the summary or the status page; the user takes the same way out.
+
+### Going on without the chip
+
+The travel document page offers to go on without the chip in its introduction ("No, fill in manually"), as "Continue without chip", and as the recovery action `CloseFlow`. [`KycDocumentRules.WithoutChip`](../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs) decides what that does:
+
+| Situation | What happens |
+| --- | --- |
+| The chip has been read | The form goes on with the chip's details. |
+| The template requires the chip | Nothing: none of the three actions is offered, the page stays, and a scan is kept. The page offers to try the chip again. |
+| A document was scanned | The scan is kept and its details stay locked. The draft records `TravelDocumentChipSkipped`, the reserved preview identity is let go, and `evidence.travelDocument.nfc.completed` becomes `false`, so the template's pages of document photos show. Sending no longer waits for the chip. |
+| Nothing was scanned | The details are typed in, and the template's pages of document photos show, as before. |
+
+A chip read clears the skip, and so does a new scan.
+
+When the chip read that comes after the last page fails or is cancelled, the same rules apply. With the chip required, the page offers to try again, and closing it returns to the last page. On a phone that reads chips, the summary and Send stay out of reach until the chip has been read, whether or not a document was scanned: Continue on the last page, returning to the summary, a draft that would open at the summary, and Send all open the travel document page, which scans the document first when nothing is scanned. Without the requirement, "Continue without chip" keeps the scan locked and opens the form where the photos of the document are asked for.
 
 ### Taking photos
 
@@ -615,14 +666,15 @@ Without `CameraOnly`, the field uses the system camera or the photo gallery, thr
 
 `ExecuteApplyAsync` in [`KycProcessViewModel`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessViewModel.cs) sends the application:
 
-1. Checks the evidence policy with [`KycEvidenceValidationService`](../NeuroAccessMaui/Services/Kyc/KycEvidenceValidationService.cs). Only `Nfc enabled="true" required="true"` without a readout blocks sending.
-2. Asks the user to confirm and to authenticate.
-3. Adds the chip readout attachment and applies the content policy for the first application.
-4. Sends the application:
+1. Checks that the chip read can be sent. The chip was read before the summary, so this normally passes. When the reserved preview identity can't be fetched or no longer holds what the form holds, or a draft reached the summary with its chip unread (`KycDocumentRules.MustReadChipBeforeSending`), the chip read is opened instead.
+2. Checks the evidence policy with [`KycEvidenceValidationService`](../NeuroAccessMaui/Services/Kyc/KycEvidenceValidationService.cs). Only `Nfc enabled="true" required="true"` without a readout blocks sending.
+3. Asks the user to confirm and to authenticate.
+4. Adds the chip readout attachment and applies the content policy for the first application.
+5. Sends the application:
    - In Direct mode, with `XmppService.AddLegalIdentity`.
    - In Preview mode without a reservation, with `XmppService.AddPreviewLegalIdentity`, which applies for a preview, uploads the attachments and marks it ready for approval.
    - In Preview mode with a reserved preview, with `XmppService.CompletePreviewLegalIdentity`, which uploads the attachments to the reserved identity and marks it ready for approval. The properties of the reserved identity are the ones sent when it was reserved.
-5. Records the submission in the draft, caches the attachments, and shows the summary in its pending state, with options to ask a peer or a service provider to review the application.
+6. Records the submission in the draft, caches the attachments, and shows the summary in its pending state, with options to ask a peer or a service provider to review the application.
 
 ### Building properties and attachments
 
@@ -730,6 +782,8 @@ To look at what the scanner sees, build with the compile symbol `OCR_DEBUG_ARTIF
 - `TravelDocument required`, page `RequiredEvidence`, field `specialType`, `MinDpi`, `MaxFileSizeMB` and `AllowedFileTypes` are parsed or allowed but have no effect.
 - `personalNumberNormalize` takes the country from the first field whose ID contains "country", which can be the organization's country.
 - With a reserved preview, the preview identity carries the properties the form had when the chip step started, and the content policy is not applied to them. Values the user enters after that reach the broker only in the final identity.
+- The chip is read after the last page of the form, not right after the scan. Reading it reserves the preview identity with the form's values at that moment, the readout is tied to that reservation through the key seed, and the final identity holds only details the preview holds. A chip read before the address is typed in would leave the address out, or force a second chip read. Moving the chip read to right after the scan needs the broker to accept details added to a reserved preview, or a readout bound to an identity after the read.
+- A document without a chip symbol, or without an MRZ, such as a driver's license, is not scanned: "No, fill in manually" goes straight to the form.
 - The app keeps a single draft.
 
 ## Related docs

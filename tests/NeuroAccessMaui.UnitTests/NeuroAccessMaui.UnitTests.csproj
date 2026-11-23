@@ -162,5 +162,9 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IAccountMoveHost.cs" Link="Onboarding/Sources/IAccountMoveHost.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IAccountMoveSession.cs" Link="Onboarding/Sources/IAccountMoveSession.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/AccountMoveRunner.cs" Link="Onboarding/Sources/AccountMoveRunner.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs" Link="Kyc/Sources/KycDocumentRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycWithoutChip.cs" Link="Kyc/Sources/KycWithoutChip.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycDetailsSource.cs" Link="Kyc/Sources/KycDetailsSource.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycAfterLastPage.cs" Link="Kyc/Sources/KycAfterLastPage.cs" />
   </ItemGroup>
 </Project>

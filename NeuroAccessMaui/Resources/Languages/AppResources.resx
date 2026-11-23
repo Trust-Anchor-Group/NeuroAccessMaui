@@ -9071,4 +9071,19 @@ Document read. You can move your iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>This ID isn't valid now: it has expired, been replaced or isn't approved. Nobody was added and nothing was sent. Ask them for the code of their current ID.</value>
   </data>
+  <data name="KycLockedFromScan" xml:space="preserve">
+    <value>Read from your document. These details can't be changed here.</value>
+  </data>
+  <data name="KycLockedDetail" xml:space="preserve">
+    <value>Can't be changed</value>
+  </data>
+  <data name="KycScanWrongBody" xml:space="preserve">
+    <value>Details read from your document can't be changed here.</value>
+  </data>
+  <data name="KycScanWrongScanAgainHint" xml:space="preserve">
+    <value>Scan it again, or scan another document.</value>
+  </data>
+  <data name="KycTravelDocumentSummarySkipped" xml:space="preserve">
+    <value>Document scanned. You chose to go on without the chip.</value>
+  </data>
 </root>
