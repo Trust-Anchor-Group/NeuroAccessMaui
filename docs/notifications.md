@@ -8,6 +8,7 @@ This guide explains how Neuro-Access turns XMPP events and push messages into st
 - [Storing, merging and pruning](#storing-merging-and-pruning)
 - [Who shows what](#who-shows-what)
 - [Taps, actions and routing](#taps-actions-and-routing)
+- [Requests: waiting, answered and expired](#requests-waiting-answered-and-expired)
 - [The notifications page and other readers](#the-notifications-page-and-other-readers)
 - [Push notifications end to end](#push-notifications-end-to-end)
 - [Permissions](#permissions)
@@ -81,10 +82,12 @@ A producer describes an event as a `NotificationIntent`:
 | --- | --- |
 | `New` | A repeated event is merged into an existing record. |
 | `Delivered` | A new record is inserted. |
-| `Read` | `MarkReadAsync` is called, unless the record is already `Read` or `Consumed`. |
-| `Consumed` | `ConsumeAsync` or `MarkConsumedAsync` is called. This also resets `OccurrenceCount` to 1. |
+| `Read` | `MarkReadAsync` is called, a request is opened, or the user removes a request from the list, unless the record is already `Read` or `Consumed`. |
+| `Consumed` | A notice is opened, a request is answered (`MarkAnsweredAsync`), a request expires, or `MarkConsumedAsync` is called. This also resets `OccurrenceCount` to 1. |
 
-The UI treats `New` and `Delivered` alike as unread. Because a merge sets the state back to `New` and clears `ReadAt` and `ConsumedAt`, a repeated event makes a handled record unread again.
+The UI treats `New` and `Delivered` alike as unread. Because a merge sets the state back to `New` and clears `ReadAt`, `ConsumedAt` and `DismissedAt`, a repeated event makes a handled notice unread again. A repeated copy of an answered petition or invitation, or of a request the user removed that still waits, from the same sender, is ignored instead; see [Requests: waiting, answered and expired](#requests-waiting-answered-and-expired).
+
+`DismissedAt` is set when the user removes a request from the notification list. The record stays, with its state, so the request can still be answered where it lives; it is only left out of the list and of Needs you on Home.
 
 ### Sources
 
@@ -143,9 +146,10 @@ Both renderers attach the serialized intent to the OS notification. When the use
 1. Asks the filter registry for a decision, then works out whether to store and whether to render from `Presentation`. `IgnoreStore` turns off storing and `IgnoreRender` turns off rendering.
 2. If nothing is to be stored, it renders when allowed, logs "Notification ignored" and returns. Rendering still happens when only `IgnoreStore` was set.
 3. Looks for a stored record with the same `CorrelationId`, in any channel.
-4. If one exists and has the same `Action`, `EntityId` and `CorrelationId`, it merges: title, body, extras, source and presentation are replaced by the new values, the raw payload is replaced when the new one is not null, `TimestampCreated` is set to now, the state goes back to `New` and `OccurrenceCount` goes up by one. The record keeps its ID. It logs "Notification merged".
-5. Otherwise it inserts a new record in the `Delivered` state, logs "Notification stored" and prunes.
-6. Raises `OnNotificationAdded`, then renders if allowed.
+4. If one exists, has the same `Action`, `EntityId` and `CorrelationId`, and is an answered petition or invitation, or a request the user removed that still waits and the copy comes from the same sender, the new copy is ignored ("Notification already answered" or "Notification already removed").
+5. Otherwise, if one exists and has the same `Action`, `EntityId` and `CorrelationId`, it merges: title, body, extras, source and presentation are replaced by the new values, the raw payload is replaced when the new one is not null, `TimestampCreated` is set to now, the state goes back to `New` and `OccurrenceCount` goes up by one. The record keeps its ID. It logs "Notification merged".
+6. Otherwise it inserts a new record in the `Delivered` state, logs "Notification stored" and prunes.
+7. Raises `OnNotificationAdded`, then renders if allowed. A request that expires by itself (a website's sign-in) is marked answered when it expires, while the app runs.
 
 An intent without a `CorrelationId` never merges. Each one becomes a new record.
 
@@ -157,7 +161,7 @@ Two cases break that. When a record with the same correlation ID exists but is n
 
 ### Retention
 
-After each insert, `PruneAsync` keeps at most 100 records per channel and 1000 in total, deleting the oldest by `TimestampCreated` regardless of state. Merges do not prune.
+After each insert, `PruneAsync` keeps at most 100 records per channel and 1000 in total, deleting the oldest by `TimestampCreated`. A request that still waits for the user's answer is never pruned, unless the user removed it from the list and it can't be answered anywhere else (`NotificationRequests.IsPrunable`). Merges do not prune.
 
 ### Filters
 
@@ -200,7 +204,7 @@ On Android, `MainActivity.OnResume` cancels all of the app's OS notifications, s
 
 ## Taps, actions and routing
 
-`ConsumeAsync(Id, CancellationToken)` marks the record `Consumed`, rebuilds an intent from it and calls `INotificationIntentRouter.RouteAsync` with `FromUserInteraction` set to true. `MarkConsumedAsync` does the same without routing, for code that has already opened the page.
+`OpenAsync(Id, CancellationToken)`, and `ConsumeAsync`, which does the same for taps on OS notifications, marks a notice `Consumed` and a request `Read`, rebuilds an intent from the record and calls `INotificationIntentRouter.RouteAsync` with `FromUserInteraction` set to true. A request that has expired opens no page: it is marked answered, and the router's `ShowNoLongerAvailableAsync` says it is no longer available. On a tap that starts the app, that message waits for the first page and is shown by `ProcessPendingAsync`. `MarkConsumedAsync` marks a record consumed without routing, for code that has already opened the page.
 
 The router returns a [`NotificationRouteResult`](../NeuroAccessMaui/Services/Notification/NotificationRouteResult.cs):
 
@@ -230,23 +234,56 @@ A tap that starts the app arrives before any page exists, so it is deferred. [`L
 
 A push carries less data than the XMPP stanza, which is why the petition route first looks for a stored XMPP record of the same petition.
 
+## Requests: waiting, answered and expired
+
+[`NotificationRequests`](../NeuroAccessMaui/Services/Notification/NotificationRequests.cs) is the one set of rules for requests. It is plain .NET, and the unit tests in `tests/NeuroAccessMaui.UnitTests/Notifications` cover it. A request waits under Needs you, in the list and on Home, from when it comes until it is answered, declined or expires, or the user removes it. Opening it only marks it read. Once it is answered, declined or expired it is marked `Consumed` and is no longer listed (`IsListed`). Its record is kept, so a later copy of it, and the pages that show requests where they live, still find it.
+
+| Kind | Stored by | Answered where | Marked answered by |
+| --- | --- | --- | --- |
+| ID request | `XmppService` | `PetitionIdentityPage`, opened on arrival or from the notification | The page's answer, or the automatic no for a compromised or rejected ID in `ContractOrchestratorService` |
+| Signature | `XmppService` | `PetitionSignaturePage`, or a website sign-in confirmed on `SignInPage` | `PetitionSignatureAnswer`, the automatic no for a compromised or rejected ID, or expiry for a website sign-in |
+| Peer review | `XmppService` | `PetitionPeerReviewPage` | The page's answer, or the automatic no in `PeerReviewRequests` |
+| Contract access | `ContractOrchestratorService` | `PetitionContractPage`, from the notification or from Needs you in Contracts | `RespondToContractPetitionAsync` |
+| Contract invitation | `ContractOrchestratorService` | The contract, from the notification or from Contracts | Signing it, in the app or on another phone; the contract being deleted, obsoleted, rejected or failed; declining it deletes its records |
+| Contact request | `ContactRequests` | The contact request sheet, Contacts, Chats, the contact card | `ContactRequests.RemoveAsync` deletes its records; a tap on one that no longer waits, while connected, marks it answered |
+| Thing access | `ThingAccessNotifications` | `ThingAccessPage`, from the notification or My things | `ThingAccessNotifications.MarkAnsweredAsync` and `MarkAnsweredForThingAsync` |
+
+`MarkAnsweredAsync(Kind, Sender, CorrelationId)` marks only records with the same correlation ID, kind of request and sender, because whoever sends a petition chooses its ID. An invitation is matched by its contract instead.
+
+### Expiry
+
+A website's sign-in request is a signature request in the form a server's quick login gives: its petition ID is what it asks to sign, in Base64 for URLs (`IsWebsiteSignIn`). The server forgets a sign-in five minutes after it made the code, so the app marks such a request answered `SignInLifetime` (five minutes) after it came (`ExpiresAt`, `HasExpired`). `GetAsync` marks expired requests before it returns records, so every reader agrees, and a timer started when the request is stored marks it while the app runs. Every other request waits until it is answered.
+
+### Removing notifications
+
+The user removes one notification with a swipe to the left, or with the remove button each row shows while the list is edited. That button is the way without a swipe, for example with a screen reader. Clear all, at the top of the list, removes every notice. `DismissAsync` does the removing:
+
+- A notice is deleted (`DismissalOf` gives `Delete`).
+- A request is hidden (`Hide`): `DismissedAt` is set and it is marked read. It is not answered and whoever asked is not told. A later copy of it does not bring it back while it still waits, if the copy comes from the same sender (`StaysHiddenWhenRepeated`). Once the request is answered, the same person asking again is a new request and shows again; so does a copy from another sender, such as a real invitation to a contract after a forged one to the same contract was removed.
+- Removing a request that still waits asks first (`AsksBeforeDismissing`), and says where it can still be answered (`PlaceOf`): invitations and requests to see a contract in Contracts, contact requests in Contacts, access to things in My things. ID, signature and peer review requests live only in their notification, so the message says they can't be answered later.
+
+The page hides what was removed at once and offers Undo in a banner at the top. Nothing is changed on the phone until the user removes something else or leaves the page.
+
 ## The notifications page and other readers
 
 [`NotificationsPage`](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml) is opened from the bell on Home (`OpenNotificationsCommand` in [`HomeViewModel`](../NeuroAccessMaui/UI/Pages/Main/HomeViewModel.cs)). Home shows the number of unread records and refreshes it on `OnNotificationAdded`.
 
-The page:
+The page, with [`NotificationsViewModel`](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsViewModel.cs):
 
-- Loads records newest first, 15 at a time, as the user scrolls.
-- Filters between all and unread records, and searches the loaded records by title, body and channel.
-- Shows a channel icon from [`NotificationChannelToSvgConverter`](../NeuroAccessMaui/UI/Pages/Notifications/NotificationChannelToSvgConverter.cs) and a count when the same event arrived more than once.
-- Opens a record with `ConsumeAsync`, and offers mark as read, delete and clear all. Clear all deletes the records currently listed.
+- Lists the requests that wait for the user under Needs you, then the notices of today and of earlier days, newest first, 50 notices at a time with Show more.
+- Searches the loaded rows by title and subtitle.
+- Shows an icon and tint per kind of request or channel, and a dot on unread rows.
+- Opens a row with `OpenAsync`.
+- Has Edit and Clear all at the top, and removes rows as described in [Removing notifications](#removing-notifications).
 - Reloads on `OnNotificationAdded` while it is visible.
 
 Other features read notification records as data, so a change to a producer's channel, action, correlation ID or extras can break them:
 
 - [`TokenUnreadTracker`](../NeuroAccessMaui/Services/Wallet/Tokens/TokenUnreadTracker.cs) counts unread `Tokens` records per token ID and marks them read when the token's details are opened.
 - `MyContractsViewModel` lists unanswered requests to see a contract from `Petitions` records that have a `contractId` extra.
-- `ContractOrchestratorService` marks petition records consumed when it opens a petition page or the user answers a request to see a contract, and deletes a contract's records when the user declines the invitation.
+- `ContractsNeedingYou` lists the requests to see a contract under Needs you in Contracts, also those the user removed from the notification list.
+- `ThingAccessNotifications` reads the requests for access to things, also those the user removed from the notification list.
+- Home lists the newest requests under Needs you and counts unread records for the bell.
 
 Reading records looks like this:
 
@@ -259,7 +296,7 @@ IReadOnlyList<NotificationRecord> Unread = await NotificationService.GetAsync(ne
 }, CancellationToken.None);
 ```
 
-`OnNotificationAdded` is the only event. It is raised when a record is inserted, merged, marked read, consumed or deleted, and the arguments do not say which.
+`OnNotificationAdded` is the only event. It is raised when a record is inserted, merged, marked read, consumed, removed or deleted, and the arguments do not say which. Marking expired requests inside `GetAsync` raises no event.
 
 ## Push notifications end to end
 
@@ -501,7 +538,9 @@ The service logs every store, merge and ignore with the notification ID, channel
 - Tap handlers on both platforms pass the intent to `AddAsync` with its original presentation, so the renderer is called again for the tapped notification.
 - The `OpenPresenceRequest` and `OpenProfile` routes navigate and then return `Deferred`, so the intent is queued and `MyContactsPage` is opened a second time.
 - The token check runs at most once an hour per process, including when Firebase reports a new token.
-- The state labels on the notifications page ("New", "Read", "Opened") and the Android channel names are not localized.
+- The Android channel names are not localized.
+- On iOS, delivered OS notifications stay in Notification Center after the request is answered; Android removes all of the app's OS notifications when the app is opened.
+- A contact request answered on another phone, or withdrawn, stays under Needs you until the user taps it while connected.
 - `ChannelCounts` is not rebuilt from the database at start-up, because nothing calls `NotificationServiceV2.Load`, so it only reflects changes made in the current process. `WaitForAsync`, `ExpectAsync`, `DeepLink`, `NotificationSource.Local`, `RenderOnly` and `Transient` are not used by the app.
 - `IPushNotificationService.NewToken`, `OnNewToken` and `TryGetToken`, and the `Show*Notification` methods on `IPlatformSpecific`, are unused leftovers of the earlier push implementation.
 

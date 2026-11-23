@@ -3,8 +3,9 @@ using System.Text.Json;
 namespace NeuroAccessMaui.Services.Notification
 {
 	/// <summary>
-	/// Decides what a stored notification asks the user, if anything, how long it waits for an answer, and where the
-	/// notification list shows it. Home's Needs you, the notification list and the request pages all use it, so they agree.
+	/// Decides what a stored notification asks the user, if anything, how long it waits for an answer, where the notification
+	/// list shows it, and what removing it does. Home's Needs you, the notification list and the request pages all use it, so
+	/// they agree.
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI, so unit tests can link it. It reads the action, channel, entity, correlation ID and extras
@@ -83,6 +84,12 @@ namespace NeuroAccessMaui.Services.Notification
 		public const string FromKey = "from";
 
 		/// <summary>
+		/// How long a website's sign-in request can be answered after it came. The server that makes a sign-in code forgets
+		/// it five minutes after it made it, so an older request can't sign anyone in.
+		/// </summary>
+		public static readonly TimeSpan SignInLifetime = TimeSpan.FromMinutes(5);
+
+		/// <summary>
 		/// Decides what a notification asks the user to answer.
 		/// </summary>
 		/// <param name="Action">The notification's action, as stored: a name from <see cref="NotificationAction"/>.</param>
@@ -138,7 +145,8 @@ namespace NeuroAccessMaui.Services.Notification
 		/// Gets if a request stays under Needs you until it is answered, rather than leaving when it is opened. That needs
 		/// every way of answering it to mark it answered: the request pages do it for petitions, the contact requests remove
 		/// their notifications when answered, signing a contract marks its invitations answered, declining it removes them,
-		/// and the page of a question about one of the user's things marks the questions its answer covers.
+		/// and the page of a question about one of the user's things marks the questions its answer covers. A website's
+		/// sign-in request also leaves once it has expired, see <see cref="ExpiresAt"/>.
 		/// </summary>
 		/// <param name="Kind">What the notification asks.</param>
 		/// <returns>If the request waits until it is answered.</returns>
@@ -226,6 +234,181 @@ namespace NeuroAccessMaui.Services.Notification
 		public static bool IsUnread(NotificationState State)
 		{
 			return State is NotificationState.New or NotificationState.Delivered;
+		}
+
+		/// <summary>
+		/// Gets if the notification list, and Needs you on Home, show a stored notification: a notice until the user removes
+		/// it, and a request while it waits for an answer, unless the user removed it. A request that is answered, declined
+		/// or has expired is no longer listed. Its record is kept, so a later copy of the request, and the pages that show
+		/// requests where they live, still find it.
+		/// </summary>
+		/// <param name="Kind">What the notification asks.</param>
+		/// <param name="State">The notification's state.</param>
+		/// <param name="IsDismissed">If the user has removed it from the list.</param>
+		/// <returns>If it is listed.</returns>
+		public static bool IsListed(NotificationRequestKind Kind, NotificationState State, bool IsDismissed)
+		{
+			if (IsDismissed)
+				return false;
+
+			return Kind == NotificationRequestKind.None || State != NotificationState.Consumed;
+		}
+
+		/// <summary>
+		/// Gets what removing a notification from the list does: a notice is deleted, and a request is only hidden. A hidden
+		/// request is not answered, and whoever asked is not told. It can still be answered where it lives, see
+		/// <see cref="PlaceOf"/>, and an answer there still marks it.
+		/// </summary>
+		/// <param name="Kind">What the notification asks.</param>
+		/// <returns>What removing it does.</returns>
+		public static NotificationDismissal DismissalOf(NotificationRequestKind Kind)
+		{
+			return Kind == NotificationRequestKind.None ? NotificationDismissal.Delete : NotificationDismissal.Hide;
+		}
+
+		/// <summary>
+		/// Gets if removing a notification asks the user first: it does for a request that still waits for an answer, and
+		/// says what happens to the request. A notice is removed at once, with Undo.
+		/// </summary>
+		/// <param name="Kind">What the notification asks.</param>
+		/// <param name="State">The notification's state.</param>
+		/// <returns>If removing it asks first.</returns>
+		public static bool AsksBeforeDismissing(NotificationRequestKind Kind, NotificationState State)
+		{
+			return IsWaiting(Kind, State);
+		}
+
+		/// <summary>
+		/// Gets where a request can still be answered once the user has removed it from the notification list.
+		/// </summary>
+		/// <param name="Kind">What the notification asks.</param>
+		/// <returns>The place, or <see cref="NotificationRequestPlace.NotificationsOnly"/> when there is none.</returns>
+		public static NotificationRequestPlace PlaceOf(NotificationRequestKind Kind)
+		{
+			return Kind switch
+			{
+				NotificationRequestKind.ContractInvitation or
+				NotificationRequestKind.ContractAccess => NotificationRequestPlace.Contracts,
+				NotificationRequestKind.ContactRequest => NotificationRequestPlace.Contacts,
+				NotificationRequestKind.ThingAccess => NotificationRequestPlace.Things,
+				_ => NotificationRequestPlace.NotificationsOnly
+			};
+		}
+
+		/// <summary>
+		/// Gets if a request the user removed from the list stays removed when a copy of it comes again, such as a push after
+		/// the message, or a contact request the server sends again each time the app connects. The copy is then dropped.
+		/// That holds only while the removed request still waits, and only for a copy from the same one who asked:
+		/// <list type="bullet">
+		/// <item>Once the removed request is answered, a copy is a new request, for example the same person asking again for
+		/// access to the same thing, which must show and wait again.</item>
+		/// <item>A copy from someone else is another request that only shares the ID, for example a real invitation to a
+		/// contract after a forged one to the same contract was removed. It must not stay hidden with it.</item>
+		/// </list>
+		/// </summary>
+		/// <param name="Hidden">The removed request, as described by <see cref="Describe"/>.</param>
+		/// <param name="HiddenState">The removed request's state.</param>
+		/// <param name="Incoming">The copy that came, as described by <see cref="Describe"/>.</param>
+		/// <returns>If the copy is dropped and the removed request stays hidden.</returns>
+		public static bool StaysHiddenWhenRepeated(NotificationRequest? Hidden, NotificationState HiddenState, NotificationRequest? Incoming)
+		{
+			if (Hidden is null || Incoming is null || Hidden.Kind != Incoming.Kind || !IsWaiting(Hidden.Kind, HiddenState))
+				return false;
+
+			// An unknown sender on either side can't be shown to be the same, so the copy shows.
+			if (Hidden.RequestorAddress is null || Incoming.RequestorAddress is null)
+				return false;
+
+			return string.Equals(BareAddressOf(Hidden.RequestorAddress), BareAddressOf(Incoming.RequestorAddress),
+				StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>
+		/// Gets if a stored notification may be pruned when there are too many: anything but a request that still waits for
+		/// the user's answer, so others can't push a request out of Needs you, or out of where it lives, by sending many. A
+		/// request the user removed from the list that lives nowhere else can no longer be answered, so it may be pruned.
+		/// </summary>
+		/// <param name="Kind">What the notification asks.</param>
+		/// <param name="State">The notification's state.</param>
+		/// <param name="IsDismissed">If the user has removed it from the list.</param>
+		/// <returns>If it may be pruned.</returns>
+		public static bool IsPrunable(NotificationRequestKind Kind, NotificationState State, bool IsDismissed)
+		{
+			if (!IsWaiting(Kind, State))
+				return true;
+
+			return IsDismissed && PlaceOf(Kind) == NotificationRequestPlace.NotificationsOnly;
+		}
+
+		/// <summary>
+		/// Gets if a notification is a website's sign-in request: a request to sign in the form a server's sign-in gives,
+		/// whose petition ID is what it asks to sign, in Base64 for URLs.
+		/// </summary>
+		/// <remarks>
+		/// Anyone can choose a petition ID, so the form says nothing about who asks. It is only used to let the request
+		/// expire, which can only take the sender's own request out of Needs you sooner.
+		/// </remarks>
+		/// <param name="Action">The notification's action, as stored.</param>
+		/// <param name="Channel">The notification's channel.</param>
+		/// <param name="CorrelationId">The notification's correlation ID: the petition ID.</param>
+		/// <param name="ExtrasJson">The notification's extras.</param>
+		/// <returns>If it is a website's sign-in request.</returns>
+		public static bool IsWebsiteSignIn(string? Action, string? Channel, string? CorrelationId, string? ExtrasJson)
+		{
+			// Only petitions can be sign-ins, so the extras of other notifications are not read.
+			if (string.IsNullOrWhiteSpace(Action) || !Enum.TryParse(Action.Trim(), true, out NotificationAction Parsed) ||
+				Parsed != NotificationAction.OpenPetition)
+			{
+				return false;
+			}
+
+			IReadOnlyDictionary<string, string> Extras = ParseExtras(ExtrasJson);
+			if (Classify(Action, Channel, Extras) != NotificationRequestKind.Signature)
+				return false;
+
+			string? PetitionId = ValueOf(Extras, PetitionIdKey) ?? NonEmpty(CorrelationId);
+			string? Content = ValueOf(Extras, ContentToSignKey);
+
+			if (PetitionId is null || Content is null)
+				return false;
+
+			return string.Equals(PetitionId, ToBase64Url(Content), StringComparison.Ordinal);
+		}
+
+		/// <summary>
+		/// Gets when a request stops waiting by itself, because it can no longer be answered: a website's sign-in request
+		/// <see cref="SignInLifetime"/> after it came. Every other request waits until it is answered.
+		/// </summary>
+		/// <param name="Action">The notification's action, as stored.</param>
+		/// <param name="Channel">The notification's channel.</param>
+		/// <param name="CorrelationId">The notification's correlation ID.</param>
+		/// <param name="ExtrasJson">The notification's extras.</param>
+		/// <param name="ReceivedUtc">When the notification came, in UTC.</param>
+		/// <returns>When it expires, in UTC, or null if it waits until it is answered.</returns>
+		public static DateTime? ExpiresAt(string? Action, string? Channel, string? CorrelationId, string? ExtrasJson, DateTime ReceivedUtc)
+		{
+			if (!IsWebsiteSignIn(Action, Channel, CorrelationId, ExtrasJson))
+				return null;
+
+			return ReceivedUtc > DateTime.MaxValue - SignInLifetime ? DateTime.MaxValue : ReceivedUtc + SignInLifetime;
+		}
+
+		/// <summary>
+		/// Gets if a request has expired: it can no longer be answered, so it leaves Needs you as if answered. See
+		/// <see cref="ExpiresAt"/>.
+		/// </summary>
+		/// <param name="Action">The notification's action, as stored.</param>
+		/// <param name="Channel">The notification's channel.</param>
+		/// <param name="CorrelationId">The notification's correlation ID.</param>
+		/// <param name="ExtrasJson">The notification's extras.</param>
+		/// <param name="ReceivedUtc">When the notification came, in UTC.</param>
+		/// <param name="UtcNow">The time now, in UTC.</param>
+		/// <returns>If it has expired.</returns>
+		public static bool HasExpired(string? Action, string? Channel, string? CorrelationId, string? ExtrasJson, DateTime ReceivedUtc,
+			DateTime UtcNow)
+		{
+			DateTime? Expires = ExpiresAt(Action, Channel, CorrelationId, ExtrasJson, ReceivedUtc);
+			return Expires.HasValue && UtcNow >= Expires.Value;
 		}
 
 		/// <summary>
@@ -359,6 +542,16 @@ namespace NeuroAccessMaui.Services.Notification
 		private static string? ValueOf(IReadOnlyDictionary<string, string> Extras, string Key)
 		{
 			return Extras.TryGetValue(Key, out string? Value) ? NonEmpty(Value) : null;
+		}
+
+		/// <summary>
+		/// Turns Base64 into Base64 for URLs, without padding, the form a server's sign-in gives its petition IDs.
+		/// </summary>
+		/// <param name="Base64">The text in Base64.</param>
+		/// <returns>The same bytes in Base64 for URLs.</returns>
+		private static string ToBase64Url(string Base64)
+		{
+			return Base64.TrimEnd('=').Replace('+', '-').Replace('/', '_');
 		}
 
 		/// <summary>

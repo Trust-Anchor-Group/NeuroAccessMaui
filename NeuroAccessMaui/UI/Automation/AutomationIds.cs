@@ -2550,7 +2550,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
     public const string ButtonMainNotificationsMore = "button_main_notifications_more";
 
-    /// <summary>Identifies clearing the notifications that need no answer.</summary>
+    /// <summary>Identifies Clear all at the top of Notifications, which removes every notification that needs no answer, with Undo.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
     public const string ButtonMainNotificationsClear = "button_main_notifications_clear";
 
@@ -3834,6 +3834,30 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string LabelSignaturesSigninNoanswer = "label_signatures_signin_noanswer";
 
+    /// <summary>Identifies Edit at the top of Notifications, which shows a remove button on every row.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsEdit = "button_main_notifications_edit";
+
+    /// <summary>Identifies Done at the top of Notifications, which hides the remove buttons again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsDone = "button_main_notifications_done";
+
+    /// <summary>Identifies the remove button on a row of Notifications while the list is edited, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsRemove = "button_main_notifications_remove";
+
+    /// <summary>Identifies the remove action a swipe to the left shows on a row of Notifications, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsSwiperemove = "button_main_notifications_swiperemove";
+
+    /// <summary>Identifies the banner at the top of Notifications that says what was removed last.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string LabelMainNotificationsUndo = "label_main_notifications_undo";
+
+    /// <summary>Identifies Undo on the banner at the top of Notifications, which brings back what was removed last.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
+    public const string ButtonMainNotificationsUndo = "button_main_notifications_undo";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -3908,6 +3932,8 @@ public static class AutomationIds
         ItemThingsThingRequest,
         ItemThingsAccessThingdetail,
         LabelThingsListRequests,
+        ButtonMainNotificationsRemove,
+        ButtonMainNotificationsSwiperemove,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

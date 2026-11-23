@@ -534,6 +534,24 @@ namespace NeuroAccessMaui.Services.Notification
 			return null;
 		}
 
+		/// <inheritdoc/>
+		public async Task<bool> ShowNoLongerAvailableAsync(CancellationToken CancellationToken)
+		{
+			if (ServiceRef.NavigationService.CurrentPage is null)
+				return false;
+
+			try
+			{
+				await ShowPetitionNoLongerAvailableAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			return true;
+		}
+
 		private static async Task<NotificationRouteResult> ShowPetitionNoLongerAvailableAsync()
 		{
 			string Title = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];

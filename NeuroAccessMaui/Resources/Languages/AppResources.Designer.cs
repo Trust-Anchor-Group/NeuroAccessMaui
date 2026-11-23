@@ -23203,24 +23203,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Clear notifications.
-        /// </summary>
-        public static string NotificationsClear {
-            get {
-                return ResourceManager.GetString("NotificationsClear", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Clear the notifications that need nothing from you? Requests that wait for your answer stay..
-        /// </summary>
-        public static string NotificationsClearConfirm {
-            get {
-                return ResourceManager.GetString("NotificationsClearConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No notifications match your search..
         /// </summary>
         public static string NotificationsNoMatch {
@@ -27276,6 +27258,114 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PetitionDomainNotConfirmed {
             get {
                 return ResourceManager.GetString("PetitionDomainNotConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string NotificationsEdit {
+            get {
+                return ResourceManager.GetString("NotificationsEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string NotificationsEditDone {
+            get {
+                return ResourceManager.GetString("NotificationsEditDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove notification: {0}.
+        /// </summary>
+        public static string NotificationsRemoveItem {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo.
+        /// </summary>
+        public static string NotificationsUndo {
+            get {
+                return ResourceManager.GetString("NotificationsUndo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notification removed..
+        /// </summary>
+        public static string NotificationsRemovedOne {
+            get {
+                return ResourceManager.GetString("NotificationsRemovedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} notifications removed..
+        /// </summary>
+        public static string NotificationsRemovedMany {
+            get {
+                return ResourceManager.GetString("NotificationsRemovedMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this request?.
+        /// </summary>
+        public static string NotificationsRemoveRequestTitle {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It isn't answered, and the one who asked isn't told..
+        /// </summary>
+        public static string NotificationsRemoveRequestText {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can still answer it in Contracts..
+        /// </summary>
+        public static string NotificationsRemoveRequestInContracts {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestInContracts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can still answer it in Contacts..
+        /// </summary>
+        public static string NotificationsRemoveRequestInContacts {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can still answer it in My things..
+        /// </summary>
+        public static string NotificationsRemoveRequestInThings {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestInThings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't answer it later..
+        /// </summary>
+        public static string NotificationsRemoveRequestOnlyHere {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestOnlyHere", resourceCulture);
             }
         }
     }

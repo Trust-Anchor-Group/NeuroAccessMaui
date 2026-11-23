@@ -57,6 +57,8 @@
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequestKind.cs" Link="Notifications/Sources/NotificationRequestKind.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequest.cs" Link="Notifications/Sources/NotificationRequest.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequests.cs" Link="Notifications/Sources/NotificationRequests.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationDismissal.cs" Link="Notifications/Sources/NotificationDismissal.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequestPlace.cs" Link="Notifications/Sources/NotificationRequestPlace.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationSection.cs" Link="Notifications/Sources/NotificationSection.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationState.cs" Link="Notifications/Sources/NotificationState.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/ReviewStep.cs" Link="Notifications/Sources/ReviewStep.cs" />

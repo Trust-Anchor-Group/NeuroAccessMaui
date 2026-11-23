@@ -7829,12 +7829,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="NotificationsForPurpose" xml:space="preserve">
     <value>För: {0}</value>
   </data>
-  <data name="NotificationsClear" xml:space="preserve">
-    <value>Rensa aviseringar</value>
-  </data>
-  <data name="NotificationsClearConfirm" xml:space="preserve">
-    <value>Rensa aviseringarna som inte behöver något från dig? Förfrågningar som väntar på ditt svar finns kvar.</value>
-  </data>
   <data name="NotificationsNoMatch" xml:space="preserve">
     <value>Inga aviseringar matchar din sökning.</value>
   </data>
@@ -9190,5 +9184,41 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="PetitionDomainNotConfirmed" xml:space="preserve">
     <value>{0} anger en webbplats som inte kunde bekräftas. Signera bara om du vet vem som frågar.</value>
+  </data>
+  <data name="NotificationsEdit" xml:space="preserve">
+    <value>Redigera</value>
+  </data>
+  <data name="NotificationsEditDone" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="NotificationsRemoveItem" xml:space="preserve">
+    <value>Ta bort aviseringen: {0}</value>
+  </data>
+  <data name="NotificationsUndo" xml:space="preserve">
+    <value>Ångra</value>
+  </data>
+  <data name="NotificationsRemovedOne" xml:space="preserve">
+    <value>Aviseringen togs bort.</value>
+  </data>
+  <data name="NotificationsRemovedMany" xml:space="preserve">
+    <value>{0} aviseringar togs bort.</value>
+  </data>
+  <data name="NotificationsRemoveRequestTitle" xml:space="preserve">
+    <value>Ta bort förfrågan?</value>
+  </data>
+  <data name="NotificationsRemoveRequestText" xml:space="preserve">
+    <value>Den besvaras inte, och den som frågade får inte veta något.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInContracts" xml:space="preserve">
+    <value>Du kan fortfarande svara på den under Kontrakt.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInContacts" xml:space="preserve">
+    <value>Du kan fortfarande svara på den under Kontakt.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInThings" xml:space="preserve">
+    <value>Du kan fortfarande svara på den under Mina saker.</value>
+  </data>
+  <data name="NotificationsRemoveRequestOnlyHere" xml:space="preserve">
+    <value>Du kan inte svara på den senare.</value>
   </data>
 </root>

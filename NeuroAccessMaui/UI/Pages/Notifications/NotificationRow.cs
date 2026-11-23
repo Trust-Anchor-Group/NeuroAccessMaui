@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
@@ -10,7 +11,8 @@ using NeuroAccessMaui.UI.Controls.Kit;
 namespace NeuroAccessMaui.UI.Pages.Notifications
 {
 	/// <summary>
-	/// A row of the notification list: a request under Needs you, or something that only tells the user something.
+	/// A row of the notification list: a request under Needs you, or something that only tells the user something. A swipe,
+	/// or the remove button while the list is edited, removes it with <see cref="RemoveCommand"/>.
 	/// </summary>
 	public sealed partial class NotificationRow : ObservableObject, IListCardItem
 	{
@@ -24,8 +26,10 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 		/// <param name="Subtitle">The line under the title, if any.</param>
 		/// <param name="TimeText">When the notification came, in words.</param>
 		/// <param name="IsUnread">If the user has not read or opened it.</param>
+		/// <param name="IsWaiting">If it is a request that waits for the user's answer, under Needs you.</param>
+		/// <param name="RemoveCommand">The command that removes the row from the list, with the row as its parameter.</param>
 		public NotificationRow(string Id, NotificationRequestKind Kind, string? Channel, string Title, string? Subtitle, string TimeText,
-			bool IsUnread)
+			bool IsUnread, bool IsWaiting, ICommand? RemoveCommand)
 		{
 			this.Id = Id;
 			this.Kind = Kind;
@@ -34,6 +38,8 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 			this.Subtitle = Subtitle;
 			this.TimeText = TimeText;
 			this.IsUnread = IsUnread;
+			this.IsWaiting = IsWaiting;
+			this.RemoveCommand = RemoveCommand;
 		}
 
 		/// <summary>
@@ -76,6 +82,23 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 		/// If the user has not read or opened the notification. A dot shows it, and screen readers say it.
 		/// </summary>
 		public bool IsUnread { get; }
+
+		/// <summary>
+		/// If the row is a request that waits for the user's answer. Removing it asks first, and says what happens to the
+		/// request.
+		/// </summary>
+		public bool IsWaiting { get; }
+
+		/// <summary>
+		/// The command that removes the row from the list, with the row as its parameter. The swipe and the remove button
+		/// both use it, so the two ways behave alike.
+		/// </summary>
+		public ICommand? RemoveCommand { get; }
+
+		/// <summary>
+		/// What screen readers say for the remove button: that it removes this notification, by its title.
+		/// </summary>
+		public string RemoveDescription => ServiceRef.Localizer[nameof(AppResources.NotificationsRemoveItem), this.Title].Value;
 
 		/// <summary>
 		/// What screen readers say after the time: "Unread" for an unread notification, else nothing.
@@ -134,8 +157,10 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 		/// </summary>
 		/// <param name="Record">The notification.</param>
 		/// <param name="Request">What it asks, or null if it only informs.</param>
+		/// <param name="IsWaiting">If it is a request that waits for the user's answer.</param>
+		/// <param name="RemoveCommand">The command that removes the row from the list.</param>
 		/// <returns>The row.</returns>
-		public static NotificationRow From(NotificationRecord Record, NotificationRequest? Request)
+		public static NotificationRow From(NotificationRecord Record, NotificationRequest? Request, bool IsWaiting, ICommand? RemoveCommand)
 		{
 			NotificationRequestKind Kind = Request?.Kind ?? NotificationRequestKind.None;
 			string? Subtitle;
@@ -146,7 +171,7 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 				Subtitle = string.IsNullOrWhiteSpace(Record.Body) ? null : Record.Body.Trim();
 
 			return new NotificationRow(Record.Id, Kind, Record.Channel, Record.Title, Subtitle, TimeTextOf(Record.TimestampCreated),
-				NotificationRequests.IsUnread(Record.State));
+				NotificationRequests.IsUnread(Record.State), IsWaiting, RemoveCommand);
 		}
 
 		/// <summary>

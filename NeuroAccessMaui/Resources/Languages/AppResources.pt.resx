@@ -7829,12 +7829,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="NotificationsForPurpose" xml:space="preserve">
     <value>Para: {0}</value>
   </data>
-  <data name="NotificationsClear" xml:space="preserve">
-    <value>Limpar notificações</value>
-  </data>
-  <data name="NotificationsClearConfirm" xml:space="preserve">
-    <value>Limpar as notificações que não precisam de nada de você? Os pedidos que aguardam sua resposta continuam.</value>
-  </data>
   <data name="NotificationsNoMatch" xml:space="preserve">
     <value>Nenhuma notificação corresponde à sua pesquisa.</value>
   </data>
@@ -9190,5 +9184,41 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="PetitionDomainNotConfirmed" xml:space="preserve">
     <value>{0} indica um site que não pôde ser confirmado. Assine apenas se souber quem está pedindo.</value>
+  </data>
+  <data name="NotificationsEdit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="NotificationsEditDone" xml:space="preserve">
+    <value>Concluído</value>
+  </data>
+  <data name="NotificationsRemoveItem" xml:space="preserve">
+    <value>Remover a notificação: {0}</value>
+  </data>
+  <data name="NotificationsUndo" xml:space="preserve">
+    <value>Desfazer</value>
+  </data>
+  <data name="NotificationsRemovedOne" xml:space="preserve">
+    <value>Notificação removida.</value>
+  </data>
+  <data name="NotificationsRemovedMany" xml:space="preserve">
+    <value>{0} notificações removidas.</value>
+  </data>
+  <data name="NotificationsRemoveRequestTitle" xml:space="preserve">
+    <value>Remover este pedido?</value>
+  </data>
+  <data name="NotificationsRemoveRequestText" xml:space="preserve">
+    <value>Ele não é respondido, e quem pediu não é avisado.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInContracts" xml:space="preserve">
+    <value>Você ainda pode respondê-lo em Contratos.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInContacts" xml:space="preserve">
+    <value>Você ainda pode respondê-lo em Contatos.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInThings" xml:space="preserve">
+    <value>Você ainda pode respondê-lo em Minhas coisas.</value>
+  </data>
+  <data name="NotificationsRemoveRequestOnlyHere" xml:space="preserve">
+    <value>Você não poderá respondê-lo depois.</value>
   </data>
 </root>

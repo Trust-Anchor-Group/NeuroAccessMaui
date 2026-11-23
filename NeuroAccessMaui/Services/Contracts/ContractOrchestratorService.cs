@@ -886,6 +886,22 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
+		/// Gets if a contract no longer waits for the user to answer an invitation to it: it was deleted, the user has signed
+		/// it, here or on another phone, or it can no longer be signed.
+		/// </summary>
+		/// <param name="Result">The contract as just read from the server.</param>
+		/// <returns>If its invitations are answered.</returns>
+		private static bool InvitationHasEnded(ContractRefreshResult Result)
+		{
+			if (Result.Status == ContractRefreshStatus.Deleted)
+				return true;
+
+			ContractReference? Ref = Result.Reference;
+			return Ref is not null && (Ref.HasSigned || Ref.IsDeletedOnServer ||
+				Ref.State is ContractState.Obsoleted or ContractState.Deleted or ContractState.Failed or ContractState.Rejected);
+		}
+
+		/// <summary>
 		/// Marks the invitations to sign a contract answered, so they leave Needs you.
 		/// </summary>
 		/// <param name="ContractId">The contract's ID.</param>
@@ -974,6 +990,9 @@ namespace NeuroAccessMaui.Services.Contracts
 				ContractReference? Before = await ServiceRef.ContractStore.GetAsync(e.ContractId);
 				ContractRefreshResult Result = await ServiceRef.ContractSyncService.RefreshAsync(e.ContractId, ContractOrigin.Event, false, CancellationToken.None);
 
+				if (IsMyLegalId(e.LegalId) || InvitationHasEnded(Result))
+					await MarkInvitationsAnsweredAsync(e.ContractId);
+
 				if (Result.Status == ContractRefreshStatus.Deleted)
 				{
 					if (Before is not null)
@@ -992,6 +1011,9 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				ContractReference? Before = await ServiceRef.ContractStore.GetAsync(e.ContractId);
 				ContractRefreshResult Result = await ServiceRef.ContractSyncService.RefreshAsync(e.ContractId, ContractOrigin.Event, false, CancellationToken.None);
+
+				if (InvitationHasEnded(Result))
+					await MarkInvitationsAnsweredAsync(e.ContractId);
 
 				if (Result.Status == ContractRefreshStatus.Deleted)
 				{
@@ -1018,6 +1040,7 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				ContractReference? Before = await ServiceRef.ContractStore.GetAsync(e.ContractId);
 				await ServiceRef.ContractStore.MarkDeletedAsync(e.ContractId);
+				await MarkInvitationsAnsweredAsync(e.ContractId);
 
 				// When the user deleted the contract, the row is already gone, and nothing is said.
 				if (Before is not null)

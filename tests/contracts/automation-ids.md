@@ -38,6 +38,7 @@ Dynamic key sources:
 | ItemGroupsSharedGroup | The group's chat address |
 | ItemMainNotificationsRequest | The notification record's stable Id |
 | ItemMainNotificationsNotice | The notification record's stable Id |
+| ButtonMainNotificationsRemove / ButtonMainNotificationsSwiperemove | The notification record's stable Id |
 | ControlMainSettingsIdcard | ID card state key from `IdCardStateMapper.KeyOf`, the same keys as ControlMainHomeIdcard |
 | ItemContractsListContract | The contract ID |
 | ItemContractsListRequest | The petition ID, or else the notification record's Id |

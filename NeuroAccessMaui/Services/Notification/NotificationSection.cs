@@ -14,12 +14,13 @@ namespace NeuroAccessMaui.Services.Notification
 		NeedsYou,
 
 		/// <summary>
-		/// Something that came today and needs no answer, or a request that has been answered.
+		/// Something that came today and needs no answer. An answered request is not listed; see
+		/// <see cref="NotificationRequests.IsListed"/>.
 		/// </summary>
 		Today,
 
 		/// <summary>
-		/// Something that came before today and needs no answer, or a request that has been answered.
+		/// Something that came before today and needs no answer.
 		/// </summary>
 		Earlier
 	}

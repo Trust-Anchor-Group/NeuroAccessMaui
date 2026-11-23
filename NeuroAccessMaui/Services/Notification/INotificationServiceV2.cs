@@ -24,7 +24,8 @@ namespace NeuroAccessMaui.Services.Notification
 		/// Opens a notification, as a tap on it does, and routes it to its page. A request that stays until it is answered
 		/// (see <see cref="NotificationRequests.StaysUntilAnswered"/>) is only marked read, so it stays under Needs you until
 		/// its page marks it answered with <see cref="MarkAnsweredAsync"/>. Anything else is marked consumed. A request the
-		/// router finds no longer waiting is marked answered.
+		/// router finds no longer waiting is marked answered, and a request that has expired (see
+		/// <see cref="NotificationRequests.ExpiresAt"/>) is marked answered and says so instead of opening its page.
 		/// </summary>
 		/// <param name="Id">Notification identifier.</param>
 		/// <param name="CancellationToken">Cancellation token.</param>
@@ -74,7 +75,17 @@ namespace NeuroAccessMaui.Services.Notification
 		Task MarkConsumedAsync(string Id, CancellationToken CancellationToken);
 
 		/// <summary>
-		/// Retrieves notifications matching the query with optional paging.
+		/// Removes notifications from the notification list, as the user asked. A notice is deleted. A request is hidden: it
+		/// is not answered and whoever asked is not told, it can still be answered where it lives, and a later copy of it
+		/// does not bring it back. See <see cref="NotificationRequests.DismissalOf"/>.
+		/// </summary>
+		/// <param name="Ids">Notification identifiers.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		Task DismissAsync(IEnumerable<string> Ids, CancellationToken CancellationToken);
+
+		/// <summary>
+		/// Retrieves notifications matching the query with optional paging. Requests that have expired are marked answered
+		/// first, so every reader sees them as no longer waiting.
 		/// </summary>
 		/// <param name="Query">Query filter.</param>
 		/// <param name="CancellationToken">Cancellation token.</param>
@@ -143,7 +154,8 @@ namespace NeuroAccessMaui.Services.Notification
 		Task DeleteAsync(IEnumerable<string> Ids, CancellationToken CancellationToken);
 
 		/// <summary>
-		/// Attempts to route any pending deferred intents.
+		/// Attempts to route any pending deferred intents, and says that a request opened before the first page was shown,
+		/// such as by a tap that started the app, has expired.
 		/// </summary>
 		/// <param name="CancellationToken">Cancellation token.</param>
 		Task ProcessPendingAsync(CancellationToken CancellationToken);

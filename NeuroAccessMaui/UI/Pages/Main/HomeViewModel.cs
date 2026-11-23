@@ -454,6 +454,10 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				// The records come newest first.
 				foreach (NotificationRecord Record in Records)
 				{
+					// A request the user removed from Notifications is not listed here either.
+					if (Record.DismissedAt is not null)
+						continue;
+
 					NeedsYouKind Kind = NeedsYouClassifier.Classify(Record.Action, Record.Channel, Record.ExtrasJson);
 					if (Kind == NeedsYouKind.None)
 						continue;

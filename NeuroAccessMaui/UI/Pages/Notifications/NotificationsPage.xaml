@@ -12,7 +12,150 @@
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenMainNotifications}">
 
-	<Grid RowDefinitions="Auto,Auto,*"
+	<VisualElement.Resources>
+		<!-- A request under Needs you. A swipe to the left removes it, and so does the button at its end while the list is
+			 edited, which is the way without a swipe. Removing a request asks first. -->
+		<DataTemplate x:Key="RequestRowTemplate"
+					  x:DataType="viewmodel:NotificationRow">
+			<SwipeView BackgroundColor="{DynamicResource SurfaceBackgroundWL}"
+					   Threshold="120">
+				<SwipeView.RightItems>
+					<SwipeItems Mode="Execute">
+						<SwipeItemView Command="{Binding RemoveCommand}"
+									   CommandParameter="{Binding .}"
+									   AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonMainNotificationsSwiperemove}}}"
+									   SemanticProperties.Description="{Binding RemoveDescription}">
+							<Border Margin="8,0,0,0"
+									Padding="16,0"
+									MinimumWidthRequest="96"
+									BackgroundColor="{DynamicResource TintRedbgWL}"
+									StrokeThickness="0">
+								<Border.StrokeShape>
+									<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+								</Border.StrokeShape>
+								<VerticalStackLayout VerticalOptions="Center"
+													 Spacing="4">
+									<Path HorizontalOptions="Center"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Trash}"
+										  Stroke="{DynamicResource TintRedContentWL}" />
+									<Label HorizontalTextAlignment="Center"
+										   FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeCaption}"
+										   Text="{l:Localize RemoveFromList}"
+										   TextColor="{DynamicResource TintRedContentWL}" />
+								</VerticalStackLayout>
+							</Border>
+						</SwipeItemView>
+					</SwipeItems>
+				</SwipeView.RightItems>
+				<Grid ColumnDefinitions="*,Auto">
+					<kit:ListRow Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type viewmodel:NotificationsViewModel}}, x:DataType=viewmodel:NotificationsViewModel}"
+								 CommandParameter="{Binding .}"
+								 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainNotificationsRequest}}}"
+								 CardPosition="{Binding CardPosition}"
+								 DividerInset="68"
+								 Subtitle="{Binding Subtitle}"
+								 Title="{Binding Title}"
+								 TrailingDescription="{Binding UnreadDescription}"
+								 TrailingText="{Binding TimeText}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{Binding Icon}"
+										IsTile="True"
+										Size="Small"
+										Tint="{Binding Tint}" />
+						</kit:ListRow.Leading>
+						<kit:ListRow.TrailingContent>
+							<Ellipse HeightRequest="8"
+									 WidthRequest="8"
+									 IsVisible="{Binding IsUnread}"
+									 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
+						</kit:ListRow.TrailingContent>
+					</kit:ListRow>
+					<kit:HeaderButton Grid.Column="1"
+									  Margin="8,0,0,0"
+									  IsVisible="{Binding IsEditing, Source={RelativeSource AncestorType={x:Type viewmodel:NotificationsViewModel}}, x:DataType=viewmodel:NotificationsViewModel}"
+									  Command="{Binding RemoveCommand}"
+									  CommandParameter="{Binding .}"
+									  AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonMainNotificationsRemove}}}"
+									  Icon="{x:Static kit:KitIcons.Close}"
+									  SemanticProperties.Description="{Binding RemoveDescription}" />
+				</Grid>
+			</SwipeView>
+		</DataTemplate>
+
+		<!-- A notification under Today or Earlier, which needs no answer. It is removed the same ways, at once, with Undo. -->
+		<DataTemplate x:Key="NoticeRowTemplate"
+					  x:DataType="viewmodel:NotificationRow">
+			<SwipeView BackgroundColor="{DynamicResource SurfaceBackgroundWL}"
+					   Threshold="120">
+				<SwipeView.RightItems>
+					<SwipeItems Mode="Execute">
+						<SwipeItemView Command="{Binding RemoveCommand}"
+									   CommandParameter="{Binding .}"
+									   AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonMainNotificationsSwiperemove}}}"
+									   SemanticProperties.Description="{Binding RemoveDescription}">
+							<Border Margin="8,0,0,0"
+									Padding="16,0"
+									MinimumWidthRequest="96"
+									BackgroundColor="{DynamicResource TintRedbgWL}"
+									StrokeThickness="0">
+								<Border.StrokeShape>
+									<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+								</Border.StrokeShape>
+								<VerticalStackLayout VerticalOptions="Center"
+													 Spacing="4">
+									<Path HorizontalOptions="Center"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Trash}"
+										  Stroke="{DynamicResource TintRedContentWL}" />
+									<Label HorizontalTextAlignment="Center"
+										   FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeCaption}"
+										   Text="{l:Localize RemoveFromList}"
+										   TextColor="{DynamicResource TintRedContentWL}" />
+								</VerticalStackLayout>
+							</Border>
+						</SwipeItemView>
+					</SwipeItems>
+				</SwipeView.RightItems>
+				<Grid ColumnDefinitions="*,Auto">
+					<kit:ListRow Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type viewmodel:NotificationsViewModel}}, x:DataType=viewmodel:NotificationsViewModel}"
+								 CommandParameter="{Binding .}"
+								 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainNotificationsNotice}}}"
+								 CardPosition="{Binding CardPosition}"
+								 DividerInset="68"
+								 Subtitle="{Binding Subtitle}"
+								 Title="{Binding Title}"
+								 TrailingDescription="{Binding UnreadDescription}"
+								 TrailingText="{Binding TimeText}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{Binding Icon}"
+										IsTile="True"
+										Size="Small"
+										Tint="{Binding Tint}" />
+						</kit:ListRow.Leading>
+						<kit:ListRow.TrailingContent>
+							<Ellipse HeightRequest="8"
+									 WidthRequest="8"
+									 IsVisible="{Binding IsUnread}"
+									 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
+						</kit:ListRow.TrailingContent>
+					</kit:ListRow>
+					<kit:HeaderButton Grid.Column="1"
+									  Margin="8,0,0,0"
+									  IsVisible="{Binding IsEditing, Source={RelativeSource AncestorType={x:Type viewmodel:NotificationsViewModel}}, x:DataType=viewmodel:NotificationsViewModel}"
+									  Command="{Binding RemoveCommand}"
+									  CommandParameter="{Binding .}"
+									  AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonMainNotificationsRemove}}}"
+									  Icon="{x:Static kit:KitIcons.Close}"
+									  SemanticProperties.Description="{Binding RemoveDescription}" />
+				</Grid>
+			</SwipeView>
+		</DataTemplate>
+	</VisualElement.Resources>
+
+	<Grid RowDefinitions="Auto,Auto,Auto,Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
 		<kit:PageHeader Grid.Row="0"
@@ -45,7 +188,48 @@
 				   TextColor="{DynamicResource ContentPrimaryWL}" />
 		</Border>
 
-		<ScrollView Grid.Row="2">
+		<!-- Edit, Done and Clear all, at the top, so they are found without scrolling. Each hides while it has nothing to do,
+			 and they wrap onto two lines with large text. -->
+		<FlexLayout Grid.Row="2"
+					Margin="16,0"
+					JustifyContent="End"
+					Wrap="Wrap">
+			<controls:TextButton MinimumHeightRequest="48"
+								 MinimumWidthRequest="48"
+								 IsVisible="{Binding ShowsEdit}"
+								 Command="{Binding EditCommand}"
+								 Style="{DynamicResource TransparentTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsEdit}"
+								 LabelData="{l:Localize NotificationsEdit}" />
+			<controls:TextButton MinimumHeightRequest="48"
+								 MinimumWidthRequest="48"
+								 IsVisible="{Binding IsEditing}"
+								 Command="{Binding DoneEditingCommand}"
+								 Style="{DynamicResource TransparentTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsDone}"
+								 LabelData="{l:Localize NotificationsEditDone}" />
+			<controls:TextButton MinimumHeightRequest="48"
+								 MinimumWidthRequest="48"
+								 IsVisible="{Binding CanClear}"
+								 Command="{Binding ClearAllCommand}"
+								 Style="{DynamicResource TransparentTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsClear}"
+								 LabelData="{l:Localize NotificationsClearAllLabel}" />
+		</FlexLayout>
+
+		<!-- What was removed last, with Undo. It stays until something else is removed or the page is left. -->
+		<kit:InfoBanner Grid.Row="3"
+						Margin="16,0,16,8"
+						IsVisible="{Binding HasUndo}"
+						ActionAutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsUndo}"
+						ActionCommand="{Binding UndoCommand}"
+						ActionText="{l:Localize NotificationsUndo}"
+						AnnouncesChanges="True"
+						AutomationId="{x:Static automation:AutomationIds.LabelMainNotificationsUndo}"
+						Icon="{x:Static kit:KitIcons.Trash}"
+						Text="{Binding UndoText}" />
+
+		<ScrollView Grid.Row="4">
 			<VerticalStackLayout Padding="16,0,16,24"
 								 Spacing="16">
 
@@ -89,35 +273,9 @@
 									 AutomationId="{x:Static automation:AutomationIds.ControlMainNotificationsNeedsyou}">
 					<kit:SectionHeader Count="{Binding NeedsYouCount}"
 									   Title="{l:Localize ContractGroupNeedsAction}" />
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding NeedsYou}"
-										 controls:ListCard.IsEnabled="True">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="viewmodel:NotificationRow">
-								<kit:ListRow Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type viewmodel:NotificationsViewModel}}, x:DataType=viewmodel:NotificationsViewModel}"
-											 CommandParameter="{Binding .}"
-											 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainNotificationsRequest}}}"
-											 CardPosition="{Binding CardPosition}"
-											 DividerInset="68"
-											 Subtitle="{Binding Subtitle}"
-											 Title="{Binding Title}"
-											 TrailingDescription="{Binding UnreadDescription}"
-											 TrailingText="{Binding TimeText}">
-									<kit:ListRow.Leading>
-										<kit:Avatar Icon="{Binding Icon}"
-													IsTile="True"
-													Size="Small"
-													Tint="{Binding Tint}" />
-									</kit:ListRow.Leading>
-									<kit:ListRow.TrailingContent>
-										<Ellipse HeightRequest="8"
-												 WidthRequest="8"
-												 IsVisible="{Binding IsUnread}"
-												 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
-									</kit:ListRow.TrailingContent>
-								</kit:ListRow>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
+					<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource RequestRowTemplate}"
+										 BindableLayout.ItemsSource="{Binding NeedsYou}"
+										 controls:ListCard.IsEnabled="True" />
 				</VerticalStackLayout>
 
 				<!-- What came today and needs no answer. Hidden while nothing came today. -->
@@ -125,35 +283,9 @@
 									 IsVisible="{Binding HasToday}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlMainNotificationsToday}">
 					<kit:SectionHeader Title="{l:Localize Today}" />
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Today}"
-										 controls:ListCard.IsEnabled="True">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="viewmodel:NotificationRow">
-								<kit:ListRow Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type viewmodel:NotificationsViewModel}}, x:DataType=viewmodel:NotificationsViewModel}"
-											 CommandParameter="{Binding .}"
-											 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainNotificationsNotice}}}"
-											 CardPosition="{Binding CardPosition}"
-											 DividerInset="68"
-											 Subtitle="{Binding Subtitle}"
-											 Title="{Binding Title}"
-											 TrailingDescription="{Binding UnreadDescription}"
-											 TrailingText="{Binding TimeText}">
-									<kit:ListRow.Leading>
-										<kit:Avatar Icon="{Binding Icon}"
-													IsTile="True"
-													Size="Small"
-													Tint="{Binding Tint}" />
-									</kit:ListRow.Leading>
-									<kit:ListRow.TrailingContent>
-										<Ellipse HeightRequest="8"
-												 WidthRequest="8"
-												 IsVisible="{Binding IsUnread}"
-												 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
-									</kit:ListRow.TrailingContent>
-								</kit:ListRow>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
+					<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource NoticeRowTemplate}"
+										 BindableLayout.ItemsSource="{Binding Today}"
+										 controls:ListCard.IsEnabled="True" />
 				</VerticalStackLayout>
 
 				<!-- What came before today and needs no answer. Hidden while there is none. -->
@@ -161,57 +293,20 @@
 									 IsVisible="{Binding HasEarlier}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlMainNotificationsEarlier}">
 					<kit:SectionHeader Title="{l:Localize NotificationsEarlier}" />
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Earlier}"
-										 controls:ListCard.IsEnabled="True">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="viewmodel:NotificationRow">
-								<kit:ListRow Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type viewmodel:NotificationsViewModel}}, x:DataType=viewmodel:NotificationsViewModel}"
-											 CommandParameter="{Binding .}"
-											 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainNotificationsNotice}}}"
-											 CardPosition="{Binding CardPosition}"
-											 DividerInset="68"
-											 Subtitle="{Binding Subtitle}"
-											 Title="{Binding Title}"
-											 TrailingDescription="{Binding UnreadDescription}"
-											 TrailingText="{Binding TimeText}">
-									<kit:ListRow.Leading>
-										<kit:Avatar Icon="{Binding Icon}"
-													IsTile="True"
-													Size="Small"
-													Tint="{Binding Tint}" />
-									</kit:ListRow.Leading>
-									<kit:ListRow.TrailingContent>
-										<Ellipse HeightRequest="8"
-												 WidthRequest="8"
-												 IsVisible="{Binding IsUnread}"
-												 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
-									</kit:ListRow.TrailingContent>
-								</kit:ListRow>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
+					<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource NoticeRowTemplate}"
+										 BindableLayout.ItemsSource="{Binding Earlier}"
+										 controls:ListCard.IsEnabled="True" />
 				</VerticalStackLayout>
 
-				<!-- More of the older ones, and clearing those that need no answer -->
-				<VerticalStackLayout HorizontalOptions="Center"
-									 Spacing="4">
-					<controls:TextButton HorizontalOptions="Center"
-										 MinimumHeightRequest="48"
-										 MinimumWidthRequest="48"
-										 IsVisible="{Binding HasMore}"
-										 Command="{Binding ShowMoreCommand}"
-										 Style="{DynamicResource TransparentTextButton}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsMore}"
-										 LabelData="{l:Localize ShowMore}" />
-					<controls:TextButton HorizontalOptions="Center"
-										 MinimumHeightRequest="48"
-										 MinimumWidthRequest="48"
-										 IsVisible="{Binding CanClear}"
-										 Command="{Binding ClearCommand}"
-										 Style="{DynamicResource TransparentTextButton}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsClear}"
-										 LabelData="{l:Localize NotificationsClear}" />
-				</VerticalStackLayout>
+				<!-- More of the older ones -->
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding HasMore}"
+									 Command="{Binding ShowMoreCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainNotificationsMore}"
+									 LabelData="{l:Localize ShowMore}" />
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

@@ -7733,12 +7733,6 @@ Document read. You can move your iPhone.</value>
   <data name="NotificationsForPurpose" xml:space="preserve">
     <value>For: {0}</value>
   </data>
-  <data name="NotificationsClear" xml:space="preserve">
-    <value>Clear notifications</value>
-  </data>
-  <data name="NotificationsClearConfirm" xml:space="preserve">
-    <value>Clear the notifications that need nothing from you? Requests that wait for your answer stay.</value>
-  </data>
   <data name="NotificationsNoMatch" xml:space="preserve">
     <value>No notifications match your search.</value>
   </data>
@@ -9094,5 +9088,41 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="PetitionDomainNotConfirmed" xml:space="preserve">
     <value>{0} claims a website that couldn't be confirmed. Only sign if you know who is asking.</value>
+  </data>
+  <data name="NotificationsEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="NotificationsEditDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="NotificationsRemoveItem" xml:space="preserve">
+    <value>Remove notification: {0}</value>
+  </data>
+  <data name="NotificationsUndo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="NotificationsRemovedOne" xml:space="preserve">
+    <value>Notification removed.</value>
+  </data>
+  <data name="NotificationsRemovedMany" xml:space="preserve">
+    <value>{0} notifications removed.</value>
+  </data>
+  <data name="NotificationsRemoveRequestTitle" xml:space="preserve">
+    <value>Remove this request?</value>
+  </data>
+  <data name="NotificationsRemoveRequestText" xml:space="preserve">
+    <value>It isn't answered, and the one who asked isn't told.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInContracts" xml:space="preserve">
+    <value>You can still answer it in Contracts.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInContacts" xml:space="preserve">
+    <value>You can still answer it in Contacts.</value>
+  </data>
+  <data name="NotificationsRemoveRequestInThings" xml:space="preserve">
+    <value>You can still answer it in My things.</value>
+  </data>
+  <data name="NotificationsRemoveRequestOnlyHere" xml:space="preserve">
+    <value>You can't answer it later.</value>
   </data>
 </root>

@@ -24,12 +24,24 @@ namespace NeuroAccessMaui.Services.Notification
 		private const int DefaultSchemaVersion = 1;
 		private const int MaxPerChannel = 100;
 		private const int MaxTotal = 1000;
+
+		/// <summary>
+		/// The longest the service waits, while the app runs, to mark a request that expires. Requests that expire later are
+		/// marked by <see cref="GetAsync"/> when it next reads them.
+		/// </summary>
+		private static readonly TimeSpan maxExpiryWait = TimeSpan.FromHours(1);
 		private readonly INotificationIntentRouter intentRouter;
 		private readonly INotificationFilterRegistry filterRegistry;
 		private readonly INotificationRenderer renderer;
 		private readonly List<Expectation> expectations = [];
 		private readonly Dictionary<string, int> channelCounts = new(StringComparer.OrdinalIgnoreCase);
 		private readonly Queue<NotificationIntent> pendingRoutes = new();
+
+		/// <summary>
+		/// 1 while the message that an opened request is no longer available waits for the first page, else 0. Set when a tap
+		/// that starts the app opens a request that has expired; shown by <see cref="ProcessPendingAsync"/>.
+		/// </summary>
+		private int noLongerAvailablePending;
 
 		/// <summary>
 		/// Initializes a new instance of the <see cref="NotificationServiceV2"/> class.
@@ -137,6 +149,16 @@ namespace NeuroAccessMaui.Services.Notification
 					this.BuildLogProperties(Intent, Source, ExistingRecord.Id).ToArray());
 				return;
 			}
+			else if (ExistingRecord is not null && this.AreMergeCompatible(ExistingRecord, Record) && IsHiddenRequest(ExistingRecord, Record))
+			{
+				// A later copy of a request the user removed from the list while it still waits, such as its push, or a contact
+				// request the server sends again on connecting, must not bring it back. Any other copy is merged below, which
+				// lists it again.
+				ServiceRef.LogService.LogInformational(
+					"Notification already removed",
+					this.BuildLogProperties(Intent, Source, ExistingRecord.Id).ToArray());
+				return;
+			}
 			else if (ExistingRecord is not null && this.AreMergeCompatible(ExistingRecord, Record))
 			{
 				ExistingRecord.TimestampCreated = DateTime.UtcNow;
@@ -152,6 +174,7 @@ namespace NeuroAccessMaui.Services.Notification
 				ExistingRecord.State = NotificationState.New;
 				ExistingRecord.ReadAt = null;
 				ExistingRecord.ConsumedAt = null;
+				ExistingRecord.DismissedAt = null;
 				ExistingRecord.Presentation = Record.Presentation;
 				ExistingRecord.DeliveredAt = DateTime.UtcNow;
 				ExistingRecord.OccurrenceCount = ExistingRecord.OccurrenceCount > 0 ? ExistingRecord.OccurrenceCount + 1 : 1;
@@ -163,6 +186,7 @@ namespace NeuroAccessMaui.Services.Notification
 						.Append(new KeyValuePair<string, object?>("OccurrenceCount", ExistingRecord.OccurrenceCount))
 						.ToArray());
 				await this.RaiseAdded(ExistingRecord);
+				this.ExpireWhenDue(ExistingRecord);
 				if (shouldRender)
 				{
 					await this.renderer.RenderAsync(Intent, CancellationToken);
@@ -185,6 +209,7 @@ namespace NeuroAccessMaui.Services.Notification
 					.Append(new KeyValuePair<string, object?>("OccurrenceCount", Record.OccurrenceCount))
 					.ToArray());
 			await this.RaiseAdded(Record);
+			this.ExpireWhenDue(Record);
 			await this.PruneAsync(CancellationToken);
 			if (shouldRender)
 			{
@@ -329,6 +354,26 @@ namespace NeuroAccessMaui.Services.Notification
 		/// <param name="CancellationToken">Cancellation token.</param>
 		private async Task RouteOpenedAsync(NotificationRecord Record, CancellationToken CancellationToken)
 		{
+			// A request that can no longer be answered, such as a website's sign-in the server has forgotten, opens no page.
+			if (NotificationRequests.HasExpired(Record.Action, Record.Channel, Record.CorrelationId, Record.ExtrasJson,
+				Record.TimestampCreated, DateTime.UtcNow))
+			{
+				if (Record.State != NotificationState.Consumed)
+					await this.SetConsumedAsync(Record);
+
+				// A tap that starts the app comes before any page. The message is then shown once the first page is.
+				if (!await this.intentRouter.ShowNoLongerAvailableAsync(CancellationToken))
+				{
+					Interlocked.Exchange(ref this.noLongerAvailablePending, 1);
+
+					// The first page may have appeared, and processed what waits, between the check and now.
+					if (ServiceRef.NavigationService.CurrentPage is not null)
+						await this.ProcessPendingAsync(CancellationToken);
+				}
+
+				return;
+			}
+
 			NotificationIntent Intent = this.ToIntent(Record);
 			NotificationRouteResult result = await this.intentRouter.RouteAsync(Intent, true, CancellationToken);
 
@@ -377,14 +422,35 @@ namespace NeuroAccessMaui.Services.Notification
 		}
 
 		/// <summary>
-		/// Gets if a record may be pruned: anything but a request that still waits for the user's answer.
+		/// Gets if a record may be pruned: anything but a request that still waits for the user's answer, unless the user
+		/// removed it from the list and it can't be answered anywhere else. See <see cref="NotificationRequests.IsPrunable"/>.
 		/// </summary>
 		/// <param name="Record">The record.</param>
 		/// <returns>If it may be pruned.</returns>
 		private static bool IsPrunable(NotificationRecord Record)
 		{
 			NotificationRequestKind Kind = NotificationRequests.Classify(Record.Action, Record.Channel, Record.ExtrasJson);
-			return !NotificationRequests.IsWaiting(Kind, Record.State);
+			return NotificationRequests.IsPrunable(Kind, Record.State, Record.DismissedAt is not null);
+		}
+
+		/// <summary>
+		/// Gets if a record is a request the user removed from the list that a new copy does not bring back: it still waits,
+		/// and the copy comes from the same one who asked. See <see cref="NotificationRequests.StaysHiddenWhenRepeated"/>.
+		/// </summary>
+		/// <param name="Hidden">The stored record.</param>
+		/// <param name="Incoming">The new copy.</param>
+		/// <returns>If the copy is dropped.</returns>
+		private static bool IsHiddenRequest(NotificationRecord Hidden, NotificationRecord Incoming)
+		{
+			if (Hidden.DismissedAt is null)
+				return false;
+
+			NotificationRequest? HiddenRequest = NotificationRequests.Describe(Hidden.Action, Hidden.Channel, Hidden.EntityId,
+				Hidden.CorrelationId, Hidden.ExtrasJson);
+			NotificationRequest? IncomingRequest = NotificationRequests.Describe(Incoming.Action, Incoming.Channel, Incoming.EntityId,
+				Incoming.CorrelationId, Incoming.ExtrasJson);
+
+			return NotificationRequests.StaysHiddenWhenRepeated(HiddenRequest, Hidden.State, IncomingRequest);
 		}
 
 		/// <summary>
@@ -447,7 +513,12 @@ namespace NeuroAccessMaui.Services.Notification
 			List<NotificationRecord> Results = new();
 
 			IEnumerable<NotificationRecord> FromDb = await Database.Find<NotificationRecord>(nameof(NotificationRecord.TimestampCreated));
-			IEnumerable<NotificationRecord> Ordered = FromDb.OrderByDescending(Record => Record.TimestampCreated);
+			List<NotificationRecord> All = [.. FromDb];
+
+			// Every reader, such as Home's Needs you, sees a request that has expired as no longer waiting.
+			await ExpireDueAsync(All);
+
+			IEnumerable<NotificationRecord> Ordered = All.OrderByDescending(Record => Record.TimestampCreated);
 
 			foreach (NotificationRecord Record in Ordered)
 			{
@@ -542,8 +613,143 @@ namespace NeuroAccessMaui.Services.Notification
 		}
 
 		/// <inheritdoc/>
+		public async Task DismissAsync(IEnumerable<string> Ids, CancellationToken CancellationToken)
+		{
+			await App.WaitForCoreAsync(CancellationToken);
+
+			foreach (string Id in Ids)
+			{
+				NotificationRecord? Record = await this.LoadByIdAsync(Id);
+				if (Record is null)
+					continue;
+
+				NotificationRequestKind Kind = NotificationRequests.Classify(Record.Action, Record.Channel, Record.ExtrasJson);
+
+				if (NotificationRequests.DismissalOf(Kind) == NotificationDismissal.Delete)
+				{
+					await Database.Delete(Record);
+					this.DecrementChannelCount(Record.Channel);
+				}
+				else
+				{
+					// Hidden, the request is no longer news either, so it leaves the count of unread notifications.
+					DateTime Now = DateTime.UtcNow;
+					Record.DismissedAt = Now;
+
+					if (NotificationRequests.IsUnread(Record.State))
+					{
+						Record.State = NotificationState.Read;
+						Record.ReadAt = Now;
+					}
+
+					await Database.Update(Record);
+				}
+
+				ServiceRef.LogService.LogInformational("Notification removed by the user",
+					new KeyValuePair<string, object?>("NotificationId", Record.Id),
+					new KeyValuePair<string, object?>("Channel", Record.Channel),
+					new KeyValuePair<string, object?>("Action", Record.Action),
+					new KeyValuePair<string, object?>("Kind", Kind.ToString()));
+
+				await this.RaiseAdded(Record);
+			}
+		}
+
+		/// <summary>
+		/// Marks the requests among stored records that have expired as answered, so no reader lists them as waiting. The
+		/// records are changed in place; no event is raised, since the caller is reading them.
+		/// </summary>
+		/// <param name="Records">The records.</param>
+		private static async Task ExpireDueAsync(IEnumerable<NotificationRecord> Records)
+		{
+			DateTime Now = DateTime.UtcNow;
+
+			foreach (NotificationRecord Record in Records)
+			{
+				if (Record.State == NotificationState.Consumed ||
+					!NotificationRequests.HasExpired(Record.Action, Record.Channel, Record.CorrelationId, Record.ExtrasJson,
+						Record.TimestampCreated, Now))
+				{
+					continue;
+				}
+
+				Record.State = NotificationState.Consumed;
+				Record.ConsumedAt = Now;
+				Record.OccurrenceCount = 1;
+				await Database.Update(Record);
+
+				ServiceRef.LogService.LogInformational("Notification expired",
+					new KeyValuePair<string, object?>("NotificationId", Record.Id),
+					new KeyValuePair<string, object?>("Channel", Record.Channel),
+					new KeyValuePair<string, object?>("CorrelationId", Record.CorrelationId ?? string.Empty));
+			}
+		}
+
+		/// <summary>
+		/// Marks a request answered once it expires, while the app runs, so the lists that show it update then. Requests that
+		/// expire while the app is closed are marked by <see cref="GetAsync"/>.
+		/// </summary>
+		/// <param name="Record">The record just stored.</param>
+		private void ExpireWhenDue(NotificationRecord Record)
+		{
+			DateTime? Expires = NotificationRequests.ExpiresAt(Record.Action, Record.Channel, Record.CorrelationId, Record.ExtrasJson,
+				Record.TimestampCreated);
+
+			if (Expires.HasValue)
+				_ = this.ExpireAtAsync(Record.Id, Expires.Value);
+		}
+
+		/// <summary>
+		/// Waits until a request expires, and marks it answered unless it was answered or came again meanwhile.
+		/// </summary>
+		/// <param name="Id">The record's identifier.</param>
+		/// <param name="ExpiresUtc">When it expires, in UTC.</param>
+		private async Task ExpireAtAsync(string Id, DateTime ExpiresUtc)
+		{
+			try
+			{
+				TimeSpan Wait = ExpiresUtc - DateTime.UtcNow;
+
+				// A time far ahead, such as from a clock that was wrong, is left to GetAsync.
+				if (Wait > maxExpiryWait)
+					return;
+
+				if (Wait > TimeSpan.Zero)
+					await Task.Delay(Wait);
+
+				NotificationRecord? Record = await this.LoadByIdAsync(Id);
+				if (Record is null || Record.State == NotificationState.Consumed)
+					return;
+
+				// A copy that came meanwhile moved the time it came, and waits for its own expiry.
+				if (!NotificationRequests.HasExpired(Record.Action, Record.Channel, Record.CorrelationId, Record.ExtrasJson,
+					Record.TimestampCreated, DateTime.UtcNow))
+				{
+					return;
+				}
+
+				await this.SetConsumedAsync(Record);
+				ServiceRef.LogService.LogInformational("Notification expired",
+					new KeyValuePair<string, object?>("NotificationId", Record.Id),
+					new KeyValuePair<string, object?>("Channel", Record.Channel),
+					new KeyValuePair<string, object?>("CorrelationId", Record.CorrelationId ?? string.Empty));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <inheritdoc/>
 		public async Task ProcessPendingAsync(CancellationToken CancellationToken)
 		{
+			// An expired request opened before any page was shown says so now. If there is still no page, it waits again.
+			if (Interlocked.Exchange(ref this.noLongerAvailablePending, 0) == 1 &&
+				!await this.intentRouter.ShowNoLongerAvailableAsync(CancellationToken))
+			{
+				Interlocked.Exchange(ref this.noLongerAvailablePending, 1);
+			}
+
 			while (true)
 			{
 				NotificationIntent? intent = null;
