@@ -924,12 +924,18 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 
 				string? ApplicationId = ServiceRef.TagProfile.IdentityApplication?.Id;
 
+				string? Address = OwnAddress();
+
 				foreach (LegalIdentity Older in All.Where(Item => IdentityViewRules.IsOlderId(Item.Id, Item.Created, Own.Id, Own.Created, ApplicationId))
 					.OrderByDescending(Item => Item.Created))
 				{
-					// The user's own provider lists them, so they count as checked, also when one is opened while offline.
-					await ReceivedIdCheck.RememberCheckedAsync(Older);
-					Items.Add(OlderItemOf(Older));
+					// The list comes in an answer that Waher matches by its number alone, so an ID is listed only when it checks out
+					// now and holds the user's own address. A check that passes is recorded, so the ID shows as checked before when
+					// it is opened while offline; one that doesn't pass is neither listed nor recorded.
+					(IdCheck Check, DateTime _) = await ReceivedIdCheck.CheckAsync(Older);
+
+					if (IdCheckRules.ListsAsOlderId(Check, Older.GetJid(), Address))
+						Items.Add(OlderItemOf(Older));
 				}
 
 				await MainThread.InvokeOnMainThreadAsync(() =>

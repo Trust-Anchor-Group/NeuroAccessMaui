@@ -151,17 +151,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
-		/// Records that a copy of an ID came from a source the app trusts as the ID's own, such as the user's own provider
-		/// listing the user's older IDs, so the copy counts as checked before while the app is offline.
-		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <returns>A task that completes when the record is kept.</returns>
-		public static Task RememberCheckedAsync(LegalIdentity Identity)
-		{
-			return RememberAsync(Identity.Id, FingerprintOf(Identity), DateTime.UtcNow);
-		}
-
-		/// <summary>
 		/// Gets the fingerprint of a copy of an ID: a hash of everything its signatures cover, and the signatures.
 		/// </summary>
 		/// <param name="Identity">The ID.</param>

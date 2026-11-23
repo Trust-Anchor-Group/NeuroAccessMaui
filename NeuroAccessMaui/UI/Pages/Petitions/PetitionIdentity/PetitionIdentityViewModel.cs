@@ -481,24 +481,37 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		}
 
 		/// <summary>
-		/// Keeps a stored contact's ID up to date with a newer approved ID that came with the request.
+		/// Keeps a stored contact's ID up to date with a newer approved ID that came with the request. The request opens this
+		/// page with no tap, and only Waher has checked the ID, so it is stored only when the app's own check finds it authentic
+		/// now, it is valid now, and it is the sender's own ID (<see cref="IdCheckRules.MayStoreOnContact"/>). Otherwise nothing
+		/// is stored, and the page still shows the request.
 		/// </summary>
 		private async Task UpdateStoredIdentityAsync()
 		{
-			if (this.RequestorIdentity is null || string.IsNullOrEmpty(this.requestorFullJid))
+			LegalIdentity? Requestor = this.RequestorIdentity;
+			if (Requestor is null || string.IsNullOrEmpty(this.requestorFullJid))
 				return;
 
-			ContactInfo Info = await ContactInfo.FindByBareJid(XmppClient.GetBareJID(this.requestorFullJid));
+			string BareJid = XmppClient.GetBareJID(this.requestorFullJid);
+			ContactInfo Info = await ContactInfo.FindByBareJid(BareJid);
 
 			if (Info is not null &&
 				(Info.LegalIdentity is null || (
-				Info.LegalId != this.RequestorIdentity.Id &&
-				Info.LegalIdentity.Created < this.RequestorIdentity.Created &&
-				this.RequestorIdentity.State == IdentityState.Approved)))
+				Info.LegalId != Requestor.Id &&
+				Info.LegalIdentity.Created < Requestor.Created &&
+				Requestor.State == IdentityState.Approved)))
 			{
-				Info.LegalId = this.RequestorIdentity.Id;
-				Info.LegalIdentity = this.RequestorIdentity;
-				Info.FriendlyName = ContactInfo.GetFriendlyName(this.RequestorIdentity);
+				(IdCheck Check, DateTime _) = await ReceivedIdCheck.CheckAsync(Requestor);
+
+				if (!IdCheckRules.MayStoreOnContact(Check, ReceivedIdCheck.IsCurrent(Requestor), Requestor[Constants.XmppProperties.Jid],
+					BareJid))
+				{
+					return;
+				}
+
+				Info.LegalId = Requestor.Id;
+				Info.LegalIdentity = Requestor;
+				Info.FriendlyName = ContactInfo.GetFriendlyName(Requestor);
 
 				await Database.Update(Info);
 				await Database.Provider.Flush();

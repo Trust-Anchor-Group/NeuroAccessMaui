@@ -297,8 +297,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 
 			try
 			{
-				await this.UpdateStoredIdentityAsync();
-
+				// Nothing is stored on a contact from here: the identity under review is an application, nobody's ID, and the
+				// request reaches this page with no tap.
 				RequestorInfo Requestor = await RequestorInfo.ResolveAsync(this.RequestorIdentity, this.requestorFullJid);
 				MainThread.BeginInvokeOnMainThread(() =>
 				{
@@ -664,31 +664,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 		private static string Join(string Separator, params string?[] Parts)
 		{
 			return string.Join(Separator, Parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Select(Part => Part!.Trim()));
-		}
-
-		/// <summary>
-		/// Keeps a stored contact's ID up to date with a newer approved ID that came with the request.
-		/// </summary>
-		private async Task UpdateStoredIdentityAsync()
-		{
-			if (this.RequestorIdentity is null || string.IsNullOrEmpty(this.requestorFullJid))
-				return;
-
-			ContactInfo Info = await ContactInfo.FindByBareJid(XmppClient.GetBareJID(this.requestorFullJid));
-
-			if (Info is not null &&
-				(Info.LegalIdentity is null || (
-				Info.LegalId != this.RequestorIdentity.Id &&
-				Info.LegalIdentity.Created < this.RequestorIdentity.Created &&
-				this.RequestorIdentity.State == IdentityState.Approved)))
-			{
-				Info.LegalId = this.RequestorIdentity.Id;
-				Info.LegalIdentity = this.RequestorIdentity;
-				Info.FriendlyName = ContactInfo.GetFriendlyName(this.RequestorIdentity);
-
-				await Database.Update(Info);
-				await Database.Provider.Flush();
-			}
 		}
 	}
 }

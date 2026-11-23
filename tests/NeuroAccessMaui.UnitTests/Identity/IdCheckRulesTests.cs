@@ -124,4 +124,41 @@ public sealed class IdCheckRulesTests
 		Assert.IsFalse(IdCheckRules.MayStore(IdCheck.CouldNotCheck, true));
 		Assert.IsFalse(IdCheckRules.MayStore(IdCheck.NotAuthentic, true));
 	}
+
+	/// <summary>An ID that came with a request is stored on the sender's contact only when the app's own check found it
+	/// authentic now, it is valid now, and it holds the sender's own address, without regard to case or the device part.</summary>
+	[TestMethod]
+	public void Test_11_MayStoreOnContact_SendersCheckedCurrentId_True()
+	{
+		Assert.IsTrue(IdCheckRules.MayStoreOnContact(IdCheck.Checked, true, "bob@good.example", "bob@good.example"));
+		Assert.IsTrue(IdCheckRules.MayStoreOnContact(IdCheck.Checked, true, "Bob@Good.example", "bob@good.example/phone"));
+	}
+
+	/// <summary>Nothing is stored from an ID that only Waher checked, one that isn't current, or one that isn't the sender's,
+	/// such as a forged application with someone else's address.</summary>
+	[TestMethod]
+	public void Test_12_MayStoreOnContact_Otherwise_False()
+	{
+		Assert.IsFalse(IdCheckRules.MayStoreOnContact(IdCheck.NotAuthentic, true, "bob@good.example", "bob@good.example"));
+		Assert.IsFalse(IdCheckRules.MayStoreOnContact(IdCheck.CouldNotCheck, true, "bob@good.example", "bob@good.example"));
+		Assert.IsFalse(IdCheckRules.MayStoreOnContact(IdCheck.CheckedEarlier, true, "bob@good.example", "bob@good.example"));
+		Assert.IsFalse(IdCheckRules.MayStoreOnContact(IdCheck.Checked, false, "bob@good.example", "bob@good.example"), "Not current.");
+		Assert.IsFalse(IdCheckRules.MayStoreOnContact(IdCheck.Checked, true, "bob@good.example", "mallory@evil.example"),
+			"Someone else's ID.");
+		Assert.IsFalse(IdCheckRules.MayStoreOnContact(IdCheck.Checked, true, null, "bob@good.example"), "No address.");
+	}
+
+	/// <summary>An ID in the provider's list of the user's IDs is listed, and recorded, as an older ID only when it checks out
+	/// now and holds the user's own address; a raced or forged entry is left out.</summary>
+	[TestMethod]
+	public void Test_13_ListsAsOlderId()
+	{
+		Assert.IsTrue(IdCheckRules.ListsAsOlderId(IdCheck.Checked, "elin@example.org", "Elin@example.org"));
+		Assert.IsFalse(IdCheckRules.ListsAsOlderId(IdCheck.NotAuthentic, "elin@example.org", "elin@example.org"), "Forged copy.");
+		Assert.IsFalse(IdCheckRules.ListsAsOlderId(IdCheck.CouldNotCheck, "elin@example.org", "elin@example.org"));
+		Assert.IsFalse(IdCheckRules.ListsAsOlderId(IdCheck.CheckedEarlier, "elin@example.org", "elin@example.org"));
+		Assert.IsFalse(IdCheckRules.ListsAsOlderId(IdCheck.Checked, "bob@good.example", "elin@example.org"), "Someone else's ID.");
+		Assert.IsFalse(IdCheckRules.ListsAsOlderId(IdCheck.Checked, null, "elin@example.org"));
+		Assert.IsFalse(IdCheckRules.ListsAsOlderId(IdCheck.Checked, "elin@example.org", null));
+	}
 }

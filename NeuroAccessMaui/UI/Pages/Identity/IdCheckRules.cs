@@ -113,6 +113,35 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
+		/// Gets if an ID that came with someone's request, such as a request to see the user's ID, may be stored on the
+		/// sender's contact: it may be stored as <see cref="MayStore"/> says, and it is the sender's own ID, by its chat
+		/// address (<see cref="AttachedIdRules.IsChecked"/>).
+		/// </summary>
+		/// <param name="Check">What the app's own check of the ID found.</param>
+		/// <param name="IsCurrent">If the ID is approved and valid now.</param>
+		/// <param name="IdentityAddress">The chat address in the ID, if any.</param>
+		/// <param name="SenderAddress">The address the request came from.</param>
+		/// <returns>If the ID may be stored on the sender's contact.</returns>
+		public static bool MayStoreOnContact(IdCheck Check, bool IsCurrent, string? IdentityAddress, string? SenderAddress)
+		{
+			return MayStore(Check, IsCurrent) && AttachedIdRules.IsChecked(true, IdentityAddress, SenderAddress);
+		}
+
+		/// <summary>
+		/// Gets if an ID in the list of the user's IDs that the user's provider gives is listed as one of the user's older IDs,
+		/// and so recorded as checked: only when it checks out now and holds the user's own chat address. The list comes in an
+		/// answer that Waher matches by its number alone, so anything else in it may not be the user's.
+		/// </summary>
+		/// <param name="Check">What the app's own check of the ID found.</param>
+		/// <param name="IdentityAddress">The chat address in the ID, if any.</param>
+		/// <param name="OwnAddress">The user's chat address, if known.</param>
+		/// <returns>If the ID is listed as an older ID of the user's.</returns>
+		public static bool ListsAsOlderId(IdCheck Check, string? IdentityAddress, string? OwnAddress)
+		{
+			return Check == IdCheck.Checked && AttachedIdRules.IsOwnedBy(IdentityAddress, OwnAddress);
+		}
+
+		/// <summary>
 		/// Gets the key of the setting that keeps the record for an ID.
 		/// </summary>
 		/// <param name="LegalId">The ID's number.</param>
