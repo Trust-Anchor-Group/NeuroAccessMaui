@@ -8955,7 +8955,7 @@ Document read. You can move your iPhone.</value>
     <value>The ID provider didn't answer in time.</value>
   </data>
   <data name="SignUpInviteNotNow" xml:space="preserve">
-    <value>This phone already has an account, so an invite code can't be used now.</value>
+    <value>This phone already has an approved ID, so an invite code can't be used now.</value>
   </data>
   <data name="IdShareBusy" xml:space="preserve">
     <value>Finish sharing your ID first, then try again.</value>
@@ -9011,10 +9011,37 @@ Document read. You can move your iPhone.</value>
   <data name="SignUpTransferReplaceBody" xml:space="preserve">
     <value>This code moves your account and ID from your old phone. It replaces the account {0}, which a sign-up that wasn't finished made on this phone.</value>
   </data>
-  <data name="SignUpTransferNotReached" xml:space="preserve">
-    <value>The account from your old phone couldn't be reached. The account on this phone is kept. Check that you're online and try again.</value>
-  </data>
   <data name="SignUpCodeHint" xml:space="preserve">
     <value>Opens the keyboard to type the code</value>
+  </data>
+  <data name="SignUpStartOverTitle" xml:space="preserve">
+    <value>Start over with this provider?</value>
+  </data>
+  <data name="SignUpStartOverBody" xml:space="preserve">
+    <value>Your sign-up on this phone isn't finished. Starting over discards it, with its account, and you sign up again with the provider this code chooses.</value>
+  </data>
+  <data name="SignUpStartOverAccountLabel" xml:space="preserve">
+    <value>Discarded account</value>
+  </data>
+  <data name="SignUpStartOverButton" xml:space="preserve">
+    <value>Start over with this provider</value>
+  </data>
+  <data name="SignUpMoveNotReached" xml:space="preserve">
+    <value>The account from your old phone couldn't be reached. Nothing on this phone was changed. Check that you're online, then scan the code from your old phone again.</value>
+  </data>
+  <data name="SignUpMoveRefused" xml:space="preserve">
+    <value>The provider refused to move the account from your old phone. Nothing on this phone was changed. Scan the code from your old phone again, and if it's refused again, contact the provider.</value>
+  </data>
+  <data name="SignUpMoveTimedOut" xml:space="preserve">
+    <value>Moving the account from your old phone took too long and was stopped. Nothing on this phone was changed. Check that you're online, then scan the code from your old phone again.</value>
+  </data>
+  <data name="SignUpMoveFailed" xml:space="preserve">
+    <value>The account from your old phone couldn't be moved. Nothing on this phone was changed. Scan the code from your old phone again.</value>
+  </data>
+  <data name="SignUpMoveCleanupFailed" xml:space="preserve">
+    <value>Your account is on this phone now. Some older IDs on the account couldn't be closed. That doesn't affect the ID you use on this phone.</value>
+  </data>
+  <data name="SignUpMoveApprovedKept" xml:space="preserve">
+    <value>Your ID on this phone was approved, so the account from your old phone wasn't moved. Nothing on this phone was changed.</value>
   </data>
 </root>

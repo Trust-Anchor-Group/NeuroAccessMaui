@@ -18,6 +18,12 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		ReplaceAccount,
 
 		/// <summary>
+		/// The invitation only chooses a provider, and an unfinished sign-up made an account with nothing approved. The user is
+		/// offered to start over with that provider, which sets the unfinished sign-up aside.
+		/// </summary>
+		StartOver,
+
+		/// <summary>
 		/// The invitation is refused and nothing of it is applied.
 		/// </summary>
 		Refuse

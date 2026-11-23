@@ -161,188 +161,43 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			return Task.CompletedTask;
 		}
 
-		internal async Task<bool> TryFinalizeTransferAsync(bool showBusyOverlay)
+		/// <summary>
+		/// Moves the account of the pending old-phone code to this phone, with <see cref="AccountMoveRunner"/>: it ends with the
+		/// moved account in the profile, or with everything on this phone as it was. The code is forgotten once the move is done.
+		/// </summary>
+		/// <param name="showBusyOverlay">If the page shows that it is busy meanwhile.</param>
+		/// <returns>How the move ended; <see cref="AccountMoveOutcome.Failed"/> when no code is pending.</returns>
+		internal async Task<AccountMoveOutcome> TryFinalizeTransferAsync(bool showBusyOverlay)
 		{
-			OnboardingTransferContext? context = this.transferContext;
-			if (context is null)
-			{
-				return false;
-			}
+			OnboardingTransferContext? Context = this.transferContext;
+			if (Context is null)
+				return AccountMoveOutcome.Failed;
 
 			if (showBusyOverlay)
-			{
 				await MainThread.InvokeOnMainThreadAsync(() => this.SetIsBusy(true));
-			}
 
 			try
 			{
-				bool connected = await ConnectToAccountAsync(
-					context.AccountName,
-					context.Password,
-					context.PasswordMethod,
-					string.Empty,
-					context.LegalIdDefinition,
-					string.Empty);
+				AccountMoveRunner Runner = new();
+				AccountMoveOutcome Outcome = await Runner.MoveAsync(new AccountMoveHost(Context));
 
-				if (connected)
+				ServiceRef.LogService.LogInformational("Account move finished.",
+					new KeyValuePair<string, object?>("Outcome", Outcome.ToString()),
+					new KeyValuePair<string, object?>("Error", Runner.LastError));
+
+				if (Outcome is AccountMoveOutcome.Moved or AccountMoveOutcome.MovedCleanupFailed)
 				{
 					this.transferContext = null;
 					this.BuildActiveSequence();
 				}
 
-				return connected;
+				return Outcome;
 			}
 			finally
 			{
 				if (showBusyOverlay)
-				{
 					await MainThread.InvokeOnMainThreadAsync(() => this.SetIsBusy(false));
-				}
 			}
-		}
-
-		/// <summary>
-		/// Attempts to connect to the transferred account and import any provided legal identity definition.
-		/// </summary>
-		/// <param name="AccountName">The account name.</param>
-		/// <param name="Password">The password.</param>
-		/// <param name="PasswordMethod">The password hashing method.</param>
-		/// <param name="LegalIdentityJid">Optional legal identity JID to select, if provided.</param>
-		/// <param name="LegalIdDefinition">Optional legal identity definition to import.</param>
-		/// <param name="Pin">Optional local PIN to store.</param>
-		/// <returns>true if the connection Succeeded; otherwise, false.</returns>
-		internal static async Task<bool> ConnectToAccountAsync(string AccountName, string Password, string PasswordMethod, string LegalIdentityJid, XmlElement? LegalIdDefinition, string Pin)
-		{
-			ServiceRef.LogService.LogInformational("Attempting transferred account connection.",
-				new KeyValuePair<string, object?>("Account", AccountName),
-				new KeyValuePair<string, object?>("Domain", ServiceRef.TagProfile.Domain));
-
-			try
-			{
-				async Task OnConnected(XmppClient Client)
-				{
-					ServiceRef.LogService.LogInformational("XMPP account connected. Discovering identities.");
-					DateTime Now = DateTime.Now;
-					LegalIdentity? CreatedIdentity = null;
-					LegalIdentity? ApprovedIdentity = null;
-					bool ServiceDiscoverySucceeded = ServiceRef.TagProfile.NeedsUpdating() ? await ServiceRef.XmppService.DiscoverServices(Client) : true;
-					ServiceRef.LogService.LogInformational($"Service discovery result: {ServiceDiscoverySucceeded}.");
-					if (ServiceDiscoverySucceeded && !string.IsNullOrEmpty(ServiceRef.TagProfile.LegalJid))
-					{
-						bool DestroyContractsClient = false;
-						if (!Client.TryGetExtension(typeof(ContractsClient), out IXmppExtension Extension) || Extension is not ContractsClient Contracts)
-						{
-							Contracts = new ContractsClient(Client, ServiceRef.TagProfile.LegalJid);
-							DestroyContractsClient = true;
-							ServiceRef.LogService.LogDebug("ContractsClient created for identity operations.");
-						}
-
-						try
-						{
-							if (LegalIdDefinition is not null)
-							{
-								ServiceRef.LogService.LogInformational("Importing provided LegalId keys.");
-								await Contracts.ImportKeys(LegalIdDefinition);
-							}
-
-							LegalIdentity[] Identities = await Contracts.GetLegalIdentitiesAsync();
-							ServiceRef.LogService.LogInformational($"Fetched {Identities.Length} identities.");
-							foreach (LegalIdentity Identity in Identities)
-							{
-								try
-								{
-									if ((string.IsNullOrEmpty(LegalIdentityJid) || string.Compare(LegalIdentityJid, Identity.Id, StringComparison.OrdinalIgnoreCase) == 0) &&
-										Identity.HasClientSignature && Identity.HasClientPublicKey && Identity.From <= Now && Identity.To >= Now &&
-										(Identity.State == IdentityState.Approved || Identity.State == IdentityState.Created) && Identity.ValidateClientSignature() && await Contracts.HasPrivateKey(Identity))
-									{
-										if (Identity.State == IdentityState.Approved)
-										{
-											ApprovedIdentity = Identity;
-											break;
-										}
-
-										CreatedIdentity ??= Identity;
-									}
-								}
-								catch (Exception Ex2)
-								{
-									ServiceRef.LogService.LogException(Ex2);
-								}
-							}
-
-							LegalIdentity? SelectedIdentity = ApprovedIdentity ?? CreatedIdentity;
-							string SelectedId;
-							if (SelectedIdentity is not null)
-							{
-								ServiceRef.LogService.LogInformational($"Selected identity '{SelectedIdentity.Id}' (State={SelectedIdentity.State}).");
-								await ServiceRef.TagProfile.SetAccountAndLegalIdentity(AccountName, Client.PasswordHash, Client.PasswordHashMethod, SelectedIdentity);
-								SelectedId = SelectedIdentity.Id;
-								ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
-							}
-							else
-							{
-								ServiceRef.LogService.LogInformational("No identity selected; storing account only.");
-								ServiceRef.TagProfile.SetAccount(AccountName, Client.PasswordHash, Client.PasswordHashMethod);
-								SelectedId = string.Empty;
-								ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
-							}
-
-							if (!string.IsNullOrEmpty(Pin))
-							{
-								ServiceRef.LogService.LogInformational("Local PIN set from invitation.");
-								ServiceRef.TagProfile.LocalPassword = Pin;
-							}
-
-							foreach (LegalIdentity Identity in Identities)
-							{
-								if (Identity.Id == SelectedId)
-									continue;
-
-								switch (Identity.State)
-								{
-									case IdentityState.Approved:
-									case IdentityState.Created:
-										ServiceRef.LogService.LogDebug($"Obsoleting identity '{Identity.Id}'.");
-										await Contracts.ObsoleteLegalIdentityAsync(Identity.Id);
-										break;
-								}
-							}
-						}
-						finally
-						{
-							if (DestroyContractsClient)
-							{
-								ServiceRef.LogService.LogDebug("Disposing temporary ContractsClient.");
-								Contracts.Dispose();
-							}
-						}
-					}
-				}
-
-				(string HostName, int PortNumber, bool IsIp) = await ServiceRef.NetworkService.LookupXmppHostnameAndPort(ServiceRef.TagProfile.Domain ?? string.Empty);
-				ServiceRef.LogService.LogInformational($"Connecting to XMPP account Host='{HostName}' Port={PortNumber} IsIp={IsIp}.");
-				(bool Succeeded, string? ErrorMessage, string[]? _) = await ServiceRef.XmppService.TryConnectAndConnectToAccount(
-					ServiceRef.TagProfile.Domain ?? string.Empty,
-					IsIp,
-					HostName,
-					PortNumber,
-					AccountName,
-					Password,
-					PasswordMethod,
-					Constants.LanguageCodes.Default,
-					typeof(App).Assembly,
-					OnConnected);
-				ServiceRef.LogService.LogInformational($"XMPP connect result: {(Succeeded ? "Succeeded" : "Failed")} Error='{ErrorMessage}'.");
-				if (!Succeeded && !string.IsNullOrEmpty(ErrorMessage))
-					ServiceRef.LogService.LogWarning(ErrorMessage);
-				return Succeeded;
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
-
-			return false;
 		}
 
 		internal OnboardingStep? GetNextActiveStep(OnboardingStep step)

@@ -3798,6 +3798,26 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
     public const string ButtonThingsAccessShowalltokens = "button_things_access_showalltokens";
 
+    /// <summary>Identifies the sheet that offers to start sign-up over with the provider an invite code chooses.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
+    public const string PopupOnboardingStartover = "popup_onboarding_startover";
+
+    /// <summary>Identifies the provider named on the start-over sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
+    public const string LabelOnboardingStartoverProvider = "label_onboarding_startover_provider";
+
+    /// <summary>Identifies the unfinished sign-up's account, which starting over discards.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
+    public const string LabelOnboardingStartoverAccount = "label_onboarding_startover_account";
+
+    /// <summary>Identifies starting over with the provider, which sets the unfinished sign-up aside.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
+    public const string ButtonOnboardingStartoverConfirm = "button_onboarding_startover_confirm";
+
+    /// <summary>Identifies cancelling the start-over sheet, which changes nothing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
+    public const string ButtonOnboardingStartoverCancel = "button_onboarding_startover_cancel";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

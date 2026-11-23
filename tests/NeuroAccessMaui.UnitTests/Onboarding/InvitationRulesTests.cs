@@ -21,11 +21,11 @@ public sealed class InvitationRulesTests
 		Assert.AreEqual(InvitationUse.Apply, InvitationRules.Decide(true, false, false));
 	}
 
-	/// <summary>After an unfinished sign-up made an account, a code that only chooses a provider is refused.</summary>
+	/// <summary>After an unfinished sign-up made an account with nothing approved, a code that only chooses a provider offers to start over with it.</summary>
 	[TestMethod]
-	public void Test_03_Account_ProviderCode_Refused()
+	public void Test_03_Account_ProviderCode_OffersStartOver()
 	{
-		Assert.AreEqual(InvitationUse.Refuse, InvitationRules.Decide(false, true, false));
+		Assert.AreEqual(InvitationUse.StartOver, InvitationRules.Decide(false, true, false));
 	}
 
 	/// <summary>After an unfinished sign-up made an account, a code from an old phone is used, and its account replaces the one on this phone.</summary>
@@ -43,8 +43,8 @@ public sealed class InvitationRulesTests
 		Assert.AreEqual(InvitationUse.Refuse, InvitationRules.Decide(true, true, true));
 	}
 
-	/// <summary>A provider code read from its XML is refused after a sign-up made an account, and an old-phone code read
-	/// from its XML replaces the account.</summary>
+	/// <summary>A provider code read from its XML offers to start over after a sign-up made an account, and an old-phone
+	/// code read from its XML replaces the account.</summary>
 	[TestMethod]
 	public void Test_06_ReadInvitations_FollowTheRule()
 	{
@@ -54,8 +54,25 @@ public sealed class InvitationRulesTests
 
 		Assert.IsNotNull(Provider);
 		Assert.IsNotNull(OldPhone);
-		Assert.AreEqual(InvitationUse.Refuse, InvitationRules.Decide(Provider.IsTransfer, true, false));
+		Assert.AreEqual(InvitationUse.StartOver, InvitationRules.Decide(Provider.IsTransfer, true, false));
 		Assert.AreEqual(InvitationUse.ReplaceAccount, InvitationRules.Decide(OldPhone.IsTransfer, true, false));
+	}
+
+	/// <summary>An ID approved while the sheet is open turns the decision, made again once the user agrees, into a refusal,
+	/// for a move and for starting over alike.</summary>
+	[TestMethod]
+	public void Test_07_ApprovedWhileSheetOpen_DecidedAgain_Refused()
+	{
+		InvitationUse BeforeMove = InvitationRules.Decide(true, true, false);
+		InvitationUse BeforeStartOver = InvitationRules.Decide(false, true, false);
+
+		InvitationUse AfterMove = InvitationRules.Decide(true, true, true);
+		InvitationUse AfterStartOver = InvitationRules.Decide(false, true, true);
+
+		Assert.AreEqual(InvitationUse.ReplaceAccount, BeforeMove);
+		Assert.AreEqual(InvitationUse.StartOver, BeforeStartOver);
+		Assert.AreEqual(InvitationUse.Refuse, AfterMove);
+		Assert.AreEqual(InvitationUse.Refuse, AfterStartOver);
 	}
 
 	private static XmlElement Root(string Xml)

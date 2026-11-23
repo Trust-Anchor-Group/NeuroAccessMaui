@@ -5,10 +5,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 	/// </summary>
 	/// <remarks>
 	/// <para>Plain .NET without MAUI, so unit tests can link it.</para>
-	/// <para>Without an account, any valid invitation is used. Once an unfinished sign-up has made an account, the provider
-	/// is where that account is, so an invitation that only chooses a provider is refused; one that moves an account from
-	/// an old phone is used, and its account replaces the one on this phone. Once the profile holds an approved ID, no
-	/// invitation is used here.</para>
+	/// <para>Without an account, any valid invitation is used. Once an unfinished sign-up has made an account, an invitation
+	/// that moves an account from an old phone is used, and its account replaces the one on this phone; one that only
+	/// chooses a provider offers to start over with that provider, which sets the unfinished sign-up aside. Once the profile
+	/// holds an approved ID, no invitation is used here. The welcome step decides again, on the profile as it is then,
+	/// after the user agrees and before anything is applied.</para>
 	/// </remarks>
 	public static class InvitationRules
 	{
@@ -27,7 +28,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			if (!HasAccount)
 				return InvitationUse.Apply;
 
-			return IsTransfer ? InvitationUse.ReplaceAccount : InvitationUse.Refuse;
+			return IsTransfer ? InvitationUse.ReplaceAccount : InvitationUse.StartOver;
 		}
 	}
 }

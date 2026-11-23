@@ -26857,7 +26857,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This phone already has an account, so an invite code can't be used now..
+        ///   Looks up a localized string similar to This phone already has an approved ID, so an invite code can't be used now..
         /// </summary>
         public static string SignUpInviteNotNow {
             get {
@@ -27028,20 +27028,101 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The account from your old phone couldn't be reached. The account on this phone is kept. Check that you're online and try again..
-        /// </summary>
-        public static string SignUpTransferNotReached {
-            get {
-                return ResourceManager.GetString("SignUpTransferNotReached", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Opens the keyboard to type the code.
         /// </summary>
         public static string SignUpCodeHint {
             get {
                 return ResourceManager.GetString("SignUpCodeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over with this provider?.
+        /// </summary>
+        public static string SignUpStartOverTitle {
+            get {
+                return ResourceManager.GetString("SignUpStartOverTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your sign-up on this phone isn't finished. Starting over discards it, with its account, and you sign up again with the provider this code chooses..
+        /// </summary>
+        public static string SignUpStartOverBody {
+            get {
+                return ResourceManager.GetString("SignUpStartOverBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discarded account.
+        /// </summary>
+        public static string SignUpStartOverAccountLabel {
+            get {
+                return ResourceManager.GetString("SignUpStartOverAccountLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over with this provider.
+        /// </summary>
+        public static string SignUpStartOverButton {
+            get {
+                return ResourceManager.GetString("SignUpStartOverButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account from your old phone couldn't be reached. Nothing on this phone was changed. Check that you're online, then scan the code from your old phone again..
+        /// </summary>
+        public static string SignUpMoveNotReached {
+            get {
+                return ResourceManager.GetString("SignUpMoveNotReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The provider refused to move the account from your old phone. Nothing on this phone was changed. Scan the code from your old phone again, and if it's refused again, contact the provider..
+        /// </summary>
+        public static string SignUpMoveRefused {
+            get {
+                return ResourceManager.GetString("SignUpMoveRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Moving the account from your old phone took too long and was stopped. Nothing on this phone was changed. Check that you're online, then scan the code from your old phone again..
+        /// </summary>
+        public static string SignUpMoveTimedOut {
+            get {
+                return ResourceManager.GetString("SignUpMoveTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account from your old phone couldn't be moved. Nothing on this phone was changed. Scan the code from your old phone again..
+        /// </summary>
+        public static string SignUpMoveFailed {
+            get {
+                return ResourceManager.GetString("SignUpMoveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account is on this phone now. Some older IDs on the account couldn't be closed. That doesn't affect the ID you use on this phone..
+        /// </summary>
+        public static string SignUpMoveCleanupFailed {
+            get {
+                return ResourceManager.GetString("SignUpMoveCleanupFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID on this phone was approved, so the account from your old phone wasn't moved. Nothing on this phone was changed..
+        /// </summary>
+        public static string SignUpMoveApprovedKept {
+            get {
+                return ResourceManager.GetString("SignUpMoveApprovedKept", resourceCulture);
             }
         }
     }

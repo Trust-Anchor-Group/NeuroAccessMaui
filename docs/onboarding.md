@@ -35,7 +35,7 @@ flowchart LR
 
 How the coordinator moves:
 
-1. Each scenario has a fixed base sequence (`OnboardingRules.BaseSequence`). The decisions of the flow are in plain classes without MAUI, so the unit tests in `tests/NeuroAccessMaui.UnitTests/Onboarding` cover them: [`OnboardingRules`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingRules.cs) for the steps, [`SignUpProgress`](../NeuroAccessMaui/UI/Pages/Onboarding/SignUpProgress.cs) for the bar of steps, [`CodeEntryRules`](../NeuroAccessMaui/UI/Pages/Onboarding/CodeEntryRules.cs) for the codes, [`UsernameRules`](../NeuroAccessMaui/UI/Pages/Onboarding/UsernameRules.cs), [`PinEntryRules`](../NeuroAccessMaui/UI/Pages/Onboarding/PinEntryRules.cs), [`AccountSetupRules`](../NeuroAccessMaui/UI/Pages/Onboarding/AccountSetupRules.cs), [`IdentityContinuationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuationRules.cs) and [`IdentitySetupRunner`](../NeuroAccessMaui/UI/Pages/Onboarding/IdentitySetupRunner.cs) for setting up the basic ID, and [`InvitationReader`](../NeuroAccessMaui/UI/Pages/Onboarding/InvitationReader.cs) and [`InvitationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/InvitationRules.cs) for invitations. `InitializeDescriptors` registers a descriptor per step that says whether the step belongs to the scenario and whether it should be skipped now.
+1. Each scenario has a fixed base sequence (`OnboardingRules.BaseSequence`). The decisions of the flow are in plain classes without MAUI, so the unit tests in `tests/NeuroAccessMaui.UnitTests/Onboarding` cover them: [`OnboardingRules`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingRules.cs) for the steps, [`SignUpProgress`](../NeuroAccessMaui/UI/Pages/Onboarding/SignUpProgress.cs) for the bar of steps, [`CodeEntryRules`](../NeuroAccessMaui/UI/Pages/Onboarding/CodeEntryRules.cs) for the codes, [`UsernameRules`](../NeuroAccessMaui/UI/Pages/Onboarding/UsernameRules.cs), [`PinEntryRules`](../NeuroAccessMaui/UI/Pages/Onboarding/PinEntryRules.cs), [`AccountSetupRules`](../NeuroAccessMaui/UI/Pages/Onboarding/AccountSetupRules.cs), [`IdentityContinuationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuationRules.cs) and [`IdentitySetupRunner`](../NeuroAccessMaui/UI/Pages/Onboarding/IdentitySetupRunner.cs) for setting up the basic ID, and [`InvitationReader`](../NeuroAccessMaui/UI/Pages/Onboarding/InvitationReader.cs) and [`InvitationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/InvitationRules.cs) for invitations, and [`AccountMoveRunner`](../NeuroAccessMaui/UI/Pages/Onboarding/AccountMoveRunner.cs) for moving an account from an old phone. `InitializeDescriptors` registers a descriptor per step that says whether the step belongs to the scenario and whether it should be skipped now.
 2. `BuildActiveSequence` lists the steps that belong to the scenario, in the order the descriptors were registered. Skipped steps stay in the list. The coordinator rebuilds the list before every move, so it reflects the current profile.
 3. `MoveToStepAsync` asks `ResolveStepWithSkipping` for the target. If the target should be skipped, the coordinator walks on in the direction of travel until it finds a step that should not. `Finalize` is never skipped.
 4. The coordinator sets `CurrentStep`, which switches the view through `SelectedStateKey`, updates the kit `PageHeader` (the back button, the bar of steps with "Sign up, step 2 of 4" under it, and for the PIN step the title in the compact style), and calls the step's `OnActivatedAsync`. The `ViewSwitcher` calls the step's `OnInitializeAsync` the first time it shows the view.
@@ -68,7 +68,12 @@ The view models are in [`UI/Pages/Onboarding/ViewModels`](../NeuroAccessMaui/UI/
 
 Whatever brings an invitation, it is read first, and a sheet names the provider, and for a move from an old phone the account, with Continue and Cancel. Nothing is applied before the user continues; Cancel forgets the invitation and shows the welcome page again. A link opened from another app shows the same sheet and never moves on by itself. See [Invitations and transfers](#invitations-and-transfers).
 
-When the user comes back to this step after an unfinished sign-up made an account, `InvitationRules` decides what a code does. Get started keeps the provider, since the account is there, and goes on to `ValidatePhone`. A code that only chooses a provider is refused with `SignUpInviteNotNow`, and nothing of it is applied. A code from an old phone is still used: the sheet says, with `SignUpTransferReplaceBody`, that its account replaces the account on this phone, and names that account. Only when the old phone's account connects does it replace this one; an application the unfinished sign-up sent is then removed from the profile if the old phone's account brought no identity in its place. If the old phone's account can't be reached, the provider settings are put back, the account on this phone is kept, and `SignUpTransferNotReached` says so. Once the profile holds an approved ID, no code is used here.
+When the user comes back to this step after an unfinished sign-up made an account, [`InvitationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/InvitationRules.cs) decides what a code does, and decides again on the profile as it is once the user agrees on a sheet, so an ID approved while the sheet was open is never replaced or set aside.
+
+- Get started keeps the provider, since the account is there, and goes on to `ValidatePhone`.
+- A code that only chooses a provider shows [`StartOverSheet`](../NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs), which says that the unfinished sign-up is discarded, with its account, and offers "Start over with this provider". On yes, a waiting application is removed from the profile, the account and the earlier provider's service addresses are cleared, the new provider is selected, and sign-up goes on to `ValidatePhone`.
+- A code from an old phone is still used: `ProviderConfirmSheet` says, with `SignUpTransferReplaceBody`, that its account replaces the account on this phone, and names that account. The move is described under [Moving an account](#moving-an-account). Once it is done, an application the unfinished sign-up sent is removed from the profile, if the profile's identity is still that application and not approved.
+- Once the profile holds an approved ID, no code is used here, and `SignUpInviteNotNow` says so.
 
 The question mark button at the start of the page header, shown only on this step, opens [`OnboardingHelpPopup`](../NeuroAccessMaui/UI/Popups/OnboardingHelp/OnboardingHelpViewModel.cs), which explains how to move an existing account from another device and offers to email support. The language button at the end of the header changes the app's language.
 
@@ -177,14 +182,29 @@ The Welcome step then reads the elements of the invitation with `InvitationReade
 | `Transfer` | | Contains the other elements, which are processed in turn |
 | Any other element | | Ignored, and not logged. This includes the `Pin` element that a transfer contains. |
 
-A sheet, `ProviderConfirmSheet`, then names the provider, and for an `Account` the username, with Continue and Cancel. Only when the user continues does the step select the provider. An invitation with an `Account` then creates an [`OnboardingTransferContext`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingTransferContext.cs) and connects through `OnboardingViewModel.ConnectToAccountAsync`, which:
+A sheet, `ProviderConfirmSheet`, then names the provider, and for an `Account` the username, with Continue and Cancel. Only when the user continues does the step select the provider. An invitation with an `Account` then creates an [`OnboardingTransferContext`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingTransferContext.cs), with the account, its password, its provider and its keys, and moves the account as described next.
 
-1. Signs in with the transferred credentials and runs service discovery if needed.
-2. Imports the keys from `LegalId`, if present.
-3. Fetches the account's identities, and picks an approved identity, or else a pending one, that is valid today, has a valid client signature, and whose private key the app now holds.
-4. Stores the account and the chosen identity in the profile, and obsoletes the account's other approved and pending identities.
+If the move is done and the invitation contained an identity, onboarding goes to `DefinePassword`. Otherwise it moves to the next step, and an invitation with only an `ApiKey` moves to `ValidatePhone`. An invitation with neither is rejected as invalid.
 
-If the connection succeeds and the invitation contained an identity, onboarding goes to `DefinePassword`. Otherwise it moves to the next step, and an invitation with only an `ApiKey` moves to `ValidatePhone`. An invitation with neither is rejected as invalid.
+### Moving an account
+
+`OnboardingViewModel.TryFinalizeTransferAsync` runs [`AccountMoveRunner`](../NeuroAccessMaui/UI/Pages/Onboarding/AccountMoveRunner.cs), plain .NET that unit tests run with fakes, with [`AccountMoveHost`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/AccountMoveHost.cs) and [`AccountMoveSession`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/AccountMoveSession.cs). A move ends with the moved account in the profile, or with everything on this phone as it was:
+
+1. If the profile now holds an approved ID, the move stops before anything changes.
+2. [`AccountMoveBackup`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/AccountMoveBackup.cs) saves everything a move can change: the account, its password hash, the ID, the provider, its key and secret, the service addresses, and this phone's keys, the runtime settings under the contracts client's key prefix.
+3. The account's provider is selected. When it is another provider, the earlier provider's service addresses are cleared, so service discovery runs on the new provider; otherwise the legal service of the old provider would be asked, which refuses accounts of other servers (`GetLegalIdentitiesHandler` in the broker's `LegalComponent`).
+4. It signs in with the transferred credentials, runs service discovery when the provider changed or services are missing, and needs at least the legal service.
+5. It reads the account's identities. The broker answers this for any of its own accounts, without a signature, so no key is stored on this phone before it.
+6. If the profile now holds an approved ID, the move stops.
+7. It imports the keys from `LegalId`, if present. The contracts client writes them into this phone's key settings and stores the account's identity keys.
+8. It picks an approved identity, or else a pending one, that is valid today, has a valid client signature, and whose private key the app now holds.
+9. If the profile now holds an approved ID, the move stops.
+10. It stores the account and the chosen identity in the profile. This is the last step that can fail the move.
+11. It obsoletes the account's other approved and pending identities. A failure here doesn't undo the move.
+
+The move counts as done only when the profile holds the moved account. Any other end, also a timeout or a refusal halfway, puts everything saved back, has the app's contracts client load this phone's keys again, and removes the identity and contract keys stored for the moved account. An approved ID of the account on this phone that arrived meanwhile is kept. A request that gets no answer arrives as the XMPP library's made-up recipient-unavailable error, and counts as a timeout; forbidden, not allowed and not authorized answers count as a refusal.
+
+The user is told what happened: `SignUpMoveNotReached`, `SignUpMoveRefused`, `SignUpMoveTimedOut` or `SignUpMoveFailed`, each saying that nothing on this phone was changed and that scanning the code again tries again; `SignUpMoveApprovedKept` when an approved ID stopped the move, after which onboarding goes on to `DefinePassword`; or `SignUpMoveCleanupFailed` when the account was moved but some of its other IDs couldn't be closed. After a failed move the welcome step stays, and the pending code is forgotten.
 
 ### Where invitations come from
 
@@ -326,6 +346,9 @@ The coordinator and the steps log what they decide. Filter the log for these mes
 | `Identity application can't be continued; applying again with new keys.` | | `CreateAccount` found that the application it sent can't be used again |
 | `Legal identity application failed during onboarding.` | | `CreateAccount` gave up after 30 seconds |
 | `Removing the application of the replaced account from the profile.` | | A move from an old phone replaced the account of an unfinished sign-up |
+| `Account move finished.` | `Outcome`, `Error` | A move from an old phone ended; `Error` is the error's type and message |
+| `Account move undone; the earlier state is put back.` | | A move didn't end with the moved account in the profile |
+| `Unfinished sign-up set aside to start over with another provider.` | | The user started over with the provider a code chose |
 | `Onboarding completion triggered.` | `Scenario`, `Path` | The flow is about to return to `LoadingPage` |
 | `OnboardingInvitationReadFailed` | `Stage`, `ExceptionType` | An invitation could not be read |
 

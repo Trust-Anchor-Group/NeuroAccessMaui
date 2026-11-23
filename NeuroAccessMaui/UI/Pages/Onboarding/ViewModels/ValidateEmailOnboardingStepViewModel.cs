@@ -156,10 +156,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 			if (Coordinator.HasPendingTransfer)
 			{
-				bool Connected = await Coordinator.TryFinalizeTransferAsync(true);
+				AccountMoveOutcome Outcome = await Coordinator.TryFinalizeTransferAsync(true);
 				ServiceRef.LogService.LogInformational("Transfer connection attempted after email verification.",
-					new KeyValuePair<string, object?>("Success", Connected));
-				if (Connected)
+					new KeyValuePair<string, object?>("Outcome", Outcome.ToString()));
+				if (Outcome is AccountMoveOutcome.Moved or AccountMoveOutcome.MovedCleanupFailed)
 				{
 					await Coordinator.GoToStepCommand.ExecuteAsync(OnboardingStep.DefinePassword);
 					return;

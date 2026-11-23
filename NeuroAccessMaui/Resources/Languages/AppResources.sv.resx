@@ -9051,7 +9051,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>ID-leverantören svarade inte i tid.</value>
   </data>
   <data name="SignUpInviteNotNow" xml:space="preserve">
-    <value>Den här telefonen har redan ett konto, så en inbjudningskod kan inte användas nu.</value>
+    <value>Den här telefonen har redan ett godkänt ID, så en inbjudningskod kan inte användas nu.</value>
   </data>
   <data name="IdShareBusy" xml:space="preserve">
     <value>Avsluta delningen av ditt ID först och försök sedan igen.</value>
@@ -9107,10 +9107,37 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SignUpTransferReplaceBody" xml:space="preserve">
     <value>Den här koden flyttar ditt konto och ditt ID från din gamla telefon. Det ersätter kontot {0}, som en registrering som inte slutfördes skapade på den här telefonen.</value>
   </data>
-  <data name="SignUpTransferNotReached" xml:space="preserve">
-    <value>Kontot från din gamla telefon gick inte att nå. Kontot på den här telefonen behålls. Se till att du är uppkopplad och försök igen.</value>
-  </data>
   <data name="SignUpCodeHint" xml:space="preserve">
     <value>Öppnar tangentbordet så att du kan skriva koden</value>
+  </data>
+  <data name="SignUpStartOverTitle" xml:space="preserve">
+    <value>Börja om med den här leverantören?</value>
+  </data>
+  <data name="SignUpStartOverBody" xml:space="preserve">
+    <value>Din registrering på den här telefonen är inte klar. Om du börjar om tas den bort, med sitt konto, och du registrerar dig igen hos leverantören som koden väljer.</value>
+  </data>
+  <data name="SignUpStartOverAccountLabel" xml:space="preserve">
+    <value>Konto som tas bort</value>
+  </data>
+  <data name="SignUpStartOverButton" xml:space="preserve">
+    <value>Börja om med den här leverantören</value>
+  </data>
+  <data name="SignUpMoveNotReached" xml:space="preserve">
+    <value>Kontot från din gamla telefon gick inte att nå. Inget på den här telefonen har ändrats. Se till att du är uppkopplad och skanna sedan koden från din gamla telefon igen.</value>
+  </data>
+  <data name="SignUpMoveRefused" xml:space="preserve">
+    <value>Leverantören nekade flytten av kontot från din gamla telefon. Inget på den här telefonen har ändrats. Skanna koden från din gamla telefon igen, och kontakta leverantören om det nekas igen.</value>
+  </data>
+  <data name="SignUpMoveTimedOut" xml:space="preserve">
+    <value>Flytten av kontot från din gamla telefon tog för lång tid och avbröts. Inget på den här telefonen har ändrats. Se till att du är uppkopplad och skanna sedan koden från din gamla telefon igen.</value>
+  </data>
+  <data name="SignUpMoveFailed" xml:space="preserve">
+    <value>Kontot från din gamla telefon gick inte att flytta. Inget på den här telefonen har ändrats. Skanna koden från din gamla telefon igen.</value>
+  </data>
+  <data name="SignUpMoveCleanupFailed" xml:space="preserve">
+    <value>Ditt konto finns nu på den här telefonen. Några äldre ID:n på kontot gick inte att stänga. Det påverkar inte det ID du använder på den här telefonen.</value>
+  </data>
+  <data name="SignUpMoveApprovedKept" xml:space="preserve">
+    <value>Ditt ID på den här telefonen har godkänts, så kontot från din gamla telefon flyttades inte. Inget på den här telefonen har ändrats.</value>
   </data>
 </root>

@@ -9051,7 +9051,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>O provedor de identidade não respondeu a tempo.</value>
   </data>
   <data name="SignUpInviteNotNow" xml:space="preserve">
-    <value>Este telefone já tem uma conta, então um código de convite não pode ser usado agora.</value>
+    <value>Este telefone já tem uma identidade aprovada, então um código de convite não pode ser usado agora.</value>
   </data>
   <data name="IdShareBusy" xml:space="preserve">
     <value>Termine de compartilhar seu ID primeiro e tente de novo.</value>
@@ -9107,10 +9107,37 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="SignUpTransferReplaceBody" xml:space="preserve">
     <value>Este código muda sua conta e sua identidade do seu telefone antigo. Ele substitui a conta {0}, que um cadastro não concluído criou neste telefone.</value>
   </data>
-  <data name="SignUpTransferNotReached" xml:space="preserve">
-    <value>Não foi possível acessar a conta do seu telefone antigo. A conta deste telefone foi mantida. Confira se você está conectado e tente de novo.</value>
-  </data>
   <data name="SignUpCodeHint" xml:space="preserve">
     <value>Abre o teclado para digitar o código</value>
+  </data>
+  <data name="SignUpStartOverTitle" xml:space="preserve">
+    <value>Começar de novo com este provedor?</value>
+  </data>
+  <data name="SignUpStartOverBody" xml:space="preserve">
+    <value>Seu cadastro neste telefone não foi concluído. Ao começar de novo, ele é descartado, com sua conta, e você se cadastra outra vez com o provedor que este código escolhe.</value>
+  </data>
+  <data name="SignUpStartOverAccountLabel" xml:space="preserve">
+    <value>Conta descartada</value>
+  </data>
+  <data name="SignUpStartOverButton" xml:space="preserve">
+    <value>Começar de novo com este provedor</value>
+  </data>
+  <data name="SignUpMoveNotReached" xml:space="preserve">
+    <value>Não foi possível acessar a conta do seu telefone antigo. Nada foi alterado neste telefone. Confira se você está conectado e escaneie de novo o código do seu telefone antigo.</value>
+  </data>
+  <data name="SignUpMoveRefused" xml:space="preserve">
+    <value>O provedor recusou a mudança da conta do seu telefone antigo. Nada foi alterado neste telefone. Escaneie de novo o código do seu telefone antigo e, se for recusado outra vez, fale com o provedor.</value>
+  </data>
+  <data name="SignUpMoveTimedOut" xml:space="preserve">
+    <value>A mudança da conta do seu telefone antigo demorou demais e foi interrompida. Nada foi alterado neste telefone. Confira se você está conectado e escaneie de novo o código do seu telefone antigo.</value>
+  </data>
+  <data name="SignUpMoveFailed" xml:space="preserve">
+    <value>Não foi possível mudar a conta do seu telefone antigo. Nada foi alterado neste telefone. Escaneie de novo o código do seu telefone antigo.</value>
+  </data>
+  <data name="SignUpMoveCleanupFailed" xml:space="preserve">
+    <value>Sua conta já está neste telefone. Não foi possível encerrar algumas identidades antigas da conta. Isso não afeta a identidade que você usa neste telefone.</value>
+  </data>
+  <data name="SignUpMoveApprovedKept" xml:space="preserve">
+    <value>Sua identidade neste telefone foi aprovada, então a conta do seu telefone antigo não foi mudada. Nada foi alterado neste telefone.</value>
   </data>
 </root>

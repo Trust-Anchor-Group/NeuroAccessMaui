@@ -545,8 +545,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		/// <summary>
 		/// Reads a validated invitation, asks the user to agree to the provider it names, and for a move from an old phone to
-		/// the account, and only then applies it. After an unfinished sign-up made an account, only a move from an old phone
-		/// is used, and the sheet says that its account replaces the one on this phone.
+		/// the account, and only then applies it. After an unfinished sign-up made an account, a move from an old phone
+		/// replaces that account, and a code that only chooses a provider offers to start over with it. What is done is decided
+		/// again on the profile as it is once the user agrees, so an ID approved meanwhile is never replaced.
 		/// </summary>
 		/// <param name="Invitation">The validated invitation.</param>
 		/// <returns>Whether onboarding should advance to the next step.</returns>
@@ -571,21 +572,12 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				return false;
 			}
 
-			LegalIdentity? IdentityBefore = ServiceRef.TagProfile.LegalIdentity;
-			InvitationUse Use = InvitationRules.Decide(Contents.IsTransfer, HasAccount(), IdentityBefore?.State == IdentityState.Approved);
+			InvitationUse Use = DecideUse(Contents);
 			if (Use == InvitationUse.Refuse)
-			{
-				ServiceRef.LogService.LogInformational("Invitation refused: the profile already has an account.");
-				await MainThread.InvokeOnMainThreadAsync(async () =>
-				{
-					this.autoAdvanced = false;
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.SignUpInviteNotNow)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				});
-				return false;
-			}
+				return await this.RefuseInvitationAsync();
+
+			if (Use == InvitationUse.StartOver)
+				return await this.OfferStartOverAsync(Contents);
 
 			// Nothing the code sets up is applied before the user has seen the provider, and for a move the account, and agreed.
 			// A link opened from another app waits here too, so it never moves on by itself.
@@ -600,81 +592,207 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				return false;
 			}
 
-			// The provider of the account on this phone, put back if the account from the old phone can't be reached.
-			ProviderSettings? Previous = Replaces ? ProviderSettings.FromProfile() : null;
-			bool Moved = false;
+			// The profile may have changed while the sheet was open.
+			if (DecideUse(Contents) == InvitationUse.Refuse)
+				return await this.RefuseInvitationAsync();
 
 			try
 			{
 				ServiceRef.LogService.LogInformational("Invitation accepted.",
 					new KeyValuePair<string, object?>("Transfer", Contents.IsTransfer),
 					new KeyValuePair<string, object?>("ReplacesAccount", Replaces));
-				await SelectDomain(Contents.Domain, Contents.ApiKey, Contents.ApiSecret);
 
 				if (!Contents.IsTransfer)
+				{
+					await ProviderSelection.SelectAsync(Contents.Domain, Contents.ApiKey, Contents.ApiSecret,
+						ProviderSelection.IsOtherProvider(Contents.Domain));
 					return true;
-
-				OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
-				if (Coordinator is null)
-					return false;
-
-				OnboardingTransferContext Context = new(Contents.AccountName, Contents.Password, Contents.PasswordMethod, Contents.LegalIdentity);
-				await Coordinator.ApplyTransferContextAsync(Context);
-
-				bool Connected = await Coordinator.TryFinalizeTransferAsync(false);
-				ServiceRef.LogService.LogInformational("Deferred transfer connection attempt finished.",
-					new KeyValuePair<string, object?>("Success", Connected),
-					new KeyValuePair<string, object?>("HasLegalId", Context.HasLegalIdentity));
-
-				if (Replaces)
-				{
-					if (!Connected)
-					{
-						// The account on this phone stays as it was, with its provider.
-						Previous?.Restore();
-						Coordinator.ClearTransferContext();
-						this.MarkInviteAsInvalid(nameof(AppResources.SignUpTransferNotReached));
-						return false;
-					}
-
-					Moved = true;
-					await ForgetReplacedApplicationAsync(IdentityBefore);
 				}
 
-				if (Connected && Context.HasLegalIdentity)
-				{
-					MainThread.BeginInvokeOnMainThread(async () =>
-					{
-						await Coordinator.GoToStepCommand.ExecuteAsync(OnboardingStep.DefinePassword);
-					});
-					return false;
-				}
-
-				return true;
+				return await this.MoveAccountAsync(Contents);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				if (!Moved)
-					Previous?.Restore();
-
 				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
 				return false;
 			}
 		}
 
 		/// <summary>
+		/// Decides what is done with an invitation, on the profile as it is now.
+		/// </summary>
+		/// <param name="Contents">What the invitation brings.</param>
+		/// <returns>What is done with it.</returns>
+		private static InvitationUse DecideUse(InvitationContents Contents)
+		{
+			return InvitationRules.Decide(Contents.IsTransfer, HasAccount(), HasApprovedIdentity());
+		}
+
+		/// <summary>
+		/// Moves the account an old phone's code brings to this phone. The move either ends with that account in the profile,
+		/// or with everything on this phone as it was, and the user is told which.
+		/// </summary>
+		/// <param name="Contents">What the old phone's code brings.</param>
+		/// <returns>Whether onboarding should advance to the next step.</returns>
+		private async Task<bool> MoveAccountAsync(InvitationContents Contents)
+		{
+			OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
+			if (Coordinator is null)
+				return false;
+
+			LegalIdentity? IdentityBefore = ServiceRef.TagProfile.LegalIdentity;
+			OnboardingTransferContext Context = new(Contents.AccountName, Contents.Password, Contents.PasswordMethod, Contents.LegalIdentity,
+				Contents.Domain, Contents.ApiKey, Contents.ApiSecret);
+			await Coordinator.ApplyTransferContextAsync(Context);
+
+			AccountMoveOutcome Outcome = await Coordinator.TryFinalizeTransferAsync(false);
+
+			switch (Outcome)
+			{
+				case AccountMoveOutcome.Moved:
+				case AccountMoveOutcome.MovedCleanupFailed:
+					await ForgetReplacedApplicationAsync(IdentityBefore);
+
+					if (Outcome == AccountMoveOutcome.MovedCleanupFailed)
+						await ShowMoveOutcomeAsync(Outcome);
+
+					if (Context.HasLegalIdentity)
+					{
+						MainThread.BeginInvokeOnMainThread(async () =>
+						{
+							await Coordinator.GoToStepCommand.ExecuteAsync(OnboardingStep.DefinePassword);
+						});
+						return false;
+					}
+
+					return true;
+
+				case AccountMoveOutcome.ApprovedIdKept:
+					Coordinator.ClearTransferContext();
+					await ShowMoveOutcomeAsync(Outcome);
+					MainThread.BeginInvokeOnMainThread(async () =>
+					{
+						await Coordinator.GoToStepCommand.ExecuteAsync(OnboardingStep.DefinePassword);
+					});
+					return false;
+
+				default:
+					// Nothing on this phone changed. Scanning the code again tries the move again.
+					Coordinator.ClearTransferContext();
+					this.autoAdvanced = false;
+					await ShowMoveOutcomeAsync(Outcome);
+					return false;
+			}
+		}
+
+		/// <summary>
+		/// Tells the user how a move ended, when it didn't simply succeed.
+		/// </summary>
+		/// <param name="Outcome">How the move ended.</param>
+		/// <returns>A task that completes when the user has closed the message.</returns>
+		private static Task ShowMoveOutcomeAsync(AccountMoveOutcome Outcome)
+		{
+			string MessageKey = Outcome switch
+			{
+				AccountMoveOutcome.MovedCleanupFailed => nameof(AppResources.SignUpMoveCleanupFailed),
+				AccountMoveOutcome.ApprovedIdKept => nameof(AppResources.SignUpMoveApprovedKept),
+				AccountMoveOutcome.NotReached => nameof(AppResources.SignUpMoveNotReached),
+				AccountMoveOutcome.Refused => nameof(AppResources.SignUpMoveRefused),
+				AccountMoveOutcome.TimedOut => nameof(AppResources.SignUpMoveTimedOut),
+				_ => nameof(AppResources.SignUpMoveFailed)
+			};
+			string TitleKey = Outcome is AccountMoveOutcome.MovedCleanupFailed or AccountMoveOutcome.ApprovedIdKept
+				? nameof(AppResources.Information)
+				: nameof(AppResources.ErrorTitle);
+
+			return MainThread.InvokeOnMainThreadAsync(async () =>
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[TitleKey],
+					ServiceRef.Localizer[MessageKey],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			});
+		}
+
+		/// <summary>
+		/// Offers to start sign-up over with the provider a code chooses, after an unfinished sign-up made an account with
+		/// nothing approved. On yes, the unfinished sign-up is set aside and sign-up starts over with the new provider.
+		/// </summary>
+		/// <param name="Contents">What the code brings.</param>
+		/// <returns>Whether onboarding should advance to the next step.</returns>
+		private async Task<bool> OfferStartOverAsync(InvitationContents Contents)
+		{
+			string Domain = Contents.Domain;
+			string UnfinishedAccount = ServiceRef.TagProfile.Account ?? string.Empty;
+			bool Agreed = await MainThread.InvokeOnMainThreadAsync(() => StartOverSheet.AskAsync(Domain, UnfinishedAccount));
+			if (!Agreed)
+			{
+				await this.CancelInvitationAsync();
+				return false;
+			}
+
+			// The profile may have changed while the sheet was open: an approved ID is never set aside.
+			InvitationUse Use = DecideUse(Contents);
+			if (Use == InvitationUse.Refuse)
+				return await this.RefuseInvitationAsync();
+
+			try
+			{
+				if (Use == InvitationUse.StartOver)
+				{
+					ServiceRef.LogService.LogInformational("Unfinished sign-up set aside to start over with another provider.");
+
+					if (ServiceRef.TagProfile.LegalIdentity is LegalIdentity Pending && Pending.State != IdentityState.Approved)
+						await ServiceRef.TagProfile.ClearLegalIdentity();
+
+					ServiceRef.TagProfile.ClearAccount();
+					this.CoordinatorViewModel?.ClearTransferContext();
+				}
+
+				await ProviderSelection.SelectAsync(Contents.Domain, Contents.ApiKey, Contents.ApiSecret, true);
+				return true;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Refuses an invitation, since the profile holds an approved ID. Nothing of the invitation is applied.
+		/// </summary>
+		/// <returns>False, since onboarding doesn't advance.</returns>
+		private async Task<bool> RefuseInvitationAsync()
+		{
+			ServiceRef.LogService.LogInformational("Invitation refused: the profile holds an approved ID.");
+			await MainThread.InvokeOnMainThreadAsync(async () =>
+			{
+				this.autoAdvanced = false;
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					ServiceRef.Localizer[nameof(AppResources.SignUpInviteNotNow)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			});
+			return false;
+		}
+
+		/// <summary>
 		/// Removes from the profile an application that the unfinished sign-up sent for the account that was just replaced,
-		/// when the old phone's account brought no identity in its place. An approved ID is never removed.
+		/// when the old phone's account brought no identity in its place. Only the profile's current identity is looked at: it
+		/// is removed only while it is still that unfinished application, and never when it is approved.
 		/// </summary>
 		/// <param name="Replaced">The identity the profile held before the move, if any.</param>
 		/// <returns>A task that completes when the profile is up to date.</returns>
 		private static async Task ForgetReplacedApplicationAsync(LegalIdentity? Replaced)
 		{
-			if (Replaced is null || Replaced.State == IdentityState.Approved)
+			if (Replaced is null)
 				return;
 
 			if (ServiceRef.TagProfile.LegalIdentity is LegalIdentity Current &&
+				Current.State != IdentityState.Approved &&
 				string.Equals(Current.Id, Replaced.Id, StringComparison.OrdinalIgnoreCase))
 			{
 				ServiceRef.LogService.LogInformational("Removing the application of the replaced account from the profile.");
@@ -715,24 +833,13 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			return !string.IsNullOrWhiteSpace(ServiceRef.TagProfile.Account);
 		}
 
-		private static async Task SelectDomain(string Domain, string Key, string Secret)
+		/// <summary>
+		/// Gets if the profile holds an approved ID, which an invitation never replaces or sets aside.
+		/// </summary>
+		/// <returns>If there is an approved ID.</returns>
+		private static bool HasApprovedIdentity()
 		{
-			ServiceRef.LogService.LogDebug($"SelectDomain called for '{Domain}'.");
-			bool DefaultConnectivity;
-			try
-			{
-				(string HostName, int PortNumber, bool _) = await ServiceRef.NetworkService.LookupXmppHostnameAndPort(Domain);
-				DefaultConnectivity = HostName == Domain && PortNumber == XmppCredentials.DefaultPort;
-				ServiceRef.LogService.LogInformational($"Domain resolution: Host='{HostName}' Port={PortNumber} DefaultConnectivity={DefaultConnectivity}.");
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				DefaultConnectivity = false;
-			}
-			ServiceRef.TagProfile.SetDomain(Domain, DefaultConnectivity, Key, Secret);
-			ServiceRef.LogService.LogInformational("Domain selection stored in TagProfile.");
+			return ServiceRef.TagProfile.LegalIdentity?.State == IdentityState.Approved;
 		}
-
 	}
 }

@@ -154,5 +154,10 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentitySetupRunner.cs" Link="Onboarding/Sources/IdentitySetupRunner.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/InvitationUse.cs" Link="Onboarding/Sources/InvitationUse.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/InvitationRules.cs" Link="Onboarding/Sources/InvitationRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/AccountMoveOutcome.cs" Link="Onboarding/Sources/AccountMoveOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/AccountMoveRefusedException.cs" Link="Onboarding/Sources/AccountMoveRefusedException.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IAccountMoveHost.cs" Link="Onboarding/Sources/IAccountMoveHost.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IAccountMoveSession.cs" Link="Onboarding/Sources/IAccountMoveSession.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/AccountMoveRunner.cs" Link="Onboarding/Sources/AccountMoveRunner.cs" />
   </ItemGroup>
 </Project>
