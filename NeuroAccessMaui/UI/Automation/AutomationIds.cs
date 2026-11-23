@@ -2194,10 +2194,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ControlMainHomeBannerloading = "control_main_home_bannerloading";
 
-    /// <summary>Identifies the Needs you section on Home, which is hidden while nothing needs the user.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ControlMainHomeNeedsyou = "control_main_home_needsyou";
-
     /// <summary>Identifies the note on the PIN sheet that says why the PIN is asked for instead of the fingerprint or face.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
     public const string LabelSecurityPasswordNotice = "label_security_password_notice";
@@ -2209,10 +2205,6 @@ public static class AutomationIds
     /// <summary>Identifies the message that the PIN must unlock the app once before the fingerprint or face can set a new PIN.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
     public const string LabelSecurityForgotpinPinfirst = "label_security_forgotpin_pinfirst";
-
-    /// <summary>Identifies the line on the PIN sheet that says what the user confirms.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
-    public const string LabelSecurityPasswordDetails = "label_security_password_details";
 
     /// <summary>Identifies going back from the list of contracts opened as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
@@ -2298,6 +2290,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ButtonContractsListMore = "button_contracts_list_more";
 
+    /// <summary>Identifies the Needs you section on Home, which is hidden while nothing needs the user.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeNeedsyou = "control_main_home_needsyou";
+
     /// <summary>Identifies what the tokens are worth, per currency.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletPage.xaml.</remarks>
     public const string LabelWalletMainTokensworth = "label_wallet_main_tokensworth";
@@ -2333,6 +2329,10 @@ public static class AutomationIds
     /// <summary>Identifies what is wrong with the extra amount to request.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/RequestPayment/RequestPaymentPage.xaml.</remarks>
     public const string LabelWalletRequestExtraproblem = "label_wallet_request_extraproblem";
+
+    /// <summary>Identifies the line on the PIN sheet that says what the user confirms.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Password/CheckPasswordPopup.cs.</remarks>
+    public const string LabelSecurityPasswordDetails = "label_security_password_details";
 
     /// <summary>Identifies Back on Profile.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
@@ -2489,10 +2489,6 @@ public static class AutomationIds
     /// <summary>Identifies Delete on the unfinished ID application on Free up space.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
     public const string ButtonMainFreespaceDelete = "button_main_freespace_delete";
-
-    /// <summary>Identifies the line on Free up space that there is nothing to free up, shown when nothing can be removed and there is no unfinished ID application.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
-    public const string LabelMainFreespaceNothing = "label_main_freespace_nothing";
 
     /// <summary>Identifies going back from Notifications.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
@@ -2738,6 +2734,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string ButtonSignaturesSigninCancel = "button_signatures_signin_cancel";
 
+    /// <summary>Identifies the line on Free up space that there is nothing to free up, shown when nothing can be removed and there is no unfinished ID application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpacePage.xaml.</remarks>
+    public const string LabelMainFreespaceNothing = "label_main_freespace_nothing";
+
     /// <summary>Identifies the notice on a request to confirm someone's details that the app can't show in full, which can only be answered with no.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
     public const string LabelPetitionsPeerreviewCannotconfirm = "label_petitions_peerreview_cannotconfirm";
@@ -2893,10 +2893,6 @@ public static class AutomationIds
     /// <summary>Identifies typing the details in the form instead of reading the chip.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentPage.xaml.</remarks>
     public const string ButtonKycTravelManual = "button_kyc_travel_manual";
-
-    /// <summary>Identifies reading the application status again after it could not be read.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string ButtonKycStatusRetry = "button_kyc_status_retry";
 
     /// <summary>Identifies My things: the requests that need the user, their own things and the things shared with them.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
@@ -3170,54 +3166,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewClaimThing/ViewClaimThingPage.xaml.</remarks>
     public const string ButtonThingsClaimAdd = "button_things_claim_add";
 
-    /// <summary>Identifies the line that says an answer covers all values or settings, shown when the thing's names are not known.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string LabelThingsAccessAllnames = "label_things_access_allnames";
-
-    /// <summary>Identifies the banner that says the rest of a pushed request to read or control is still on its way, so it can't be answered yet.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string LabelThingsAccessArriving = "label_things_access_arriving";
-
-    /// <summary>Identifies the offer to turn on notifications on the application status page; absent while notifications are on.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string ControlKycStatusNotifications = "control_kyc_status_notifications";
-
-    /// <summary>Identifies turning notifications on from the application status page.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string ButtonKycStatusNotifications = "button_kyc_status_notifications";
-
-    /// <summary>Identifies how many details are left to fix on the application status page.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string LabelKycStatusLeft = "label_kyc_status_left";
-
-    /// <summary>Identifies saying that details read from the document, scanned or from its chip, are wrong.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string ButtonKycProcessChipwrong = "button_kyc_process_chipwrong";
-
-    /// <summary>Identifies the photo and name card at the top of Check and send; absent when the form has no name.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string ControlKycProcessHeader = "control_kyc_process_header";
-
-    /// <summary>Identifies the name on the photo and name card of Check and send.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string LabelKycProcessName = "label_kyc_process_name";
-
-    /// <summary>Identifies how many details are left to fix, in the summary's footer.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string LabelKycProcessLeft = "label_kyc_process_left";
-
-    /// <summary>Identifies the sheet that offers to scan the document again or type the details in.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
-    public const string PopupKycChipdetails = "popup_kyc_chipdetails";
-
-    /// <summary>Identifies scanning the document again, on the chip details sheet.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
-    public const string ButtonKycChipdetailsScan = "button_kyc_chipdetails_scan";
-
-    /// <summary>Identifies typing the details in instead of the chip, on the chip details sheet.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
-    public const string ButtonKycChipdetailsType = "button_kyc_chipdetails_type";
-
     /// <summary>Identifies the heading of the ID page: Your ID, or whose ID it is.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
     public const string LabelIdentityCardTitle = "label_identity_card_title";
@@ -3346,6 +3294,14 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
     public const string ButtonIdentityShareCopy = "button_identity_share_copy";
 
+    /// <summary>Identifies reading the application status again after it could not be read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusRetry = "button_kyc_status_retry";
+
+    /// <summary>Identifies the line that says an answer covers all values or settings, shown when the thing's names are not known.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessAllnames = "label_things_access_allnames";
+
     /// <summary>Identifies the sheet that asks before the user's ID is moved to a new phone.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
     public const string PopupIdentityMove = "popup_identity_move";
@@ -3426,117 +3382,9 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
     public const string ControlIdentityShowidUnavailable = "control_identity_showid_unavailable";
 
-    /// <summary>Identifies the sheet that asks before the app asks someone to show their ID, which sends the user's ID.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string PopupIdentityRequest = "popup_identity_request";
-
-    /// <summary>Identifies the list of what the one asked gets, on the sheet before an ID request.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ControlIdentityRequestShared = "control_identity_request_shared";
-
-    /// <summary>Identifies going on with an ID request, which then asks for the PIN.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ButtonIdentityRequestContinue = "button_identity_request_continue";
-
-    /// <summary>Identifies not asking for the ID.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ButtonIdentityRequestCancel = "button_identity_request_cancel";
-
-    /// <summary>Identifies the sheet on the send page that offers to ask the recipient for their ID, to encrypt the message.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string PopupIdentityPaymentrequest = "popup_identity_paymentrequest";
-
-    /// <summary>Identifies the list of what the recipient gets, on the payment's ID request sheet.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ControlIdentityPaymentrequestShared = "control_identity_paymentrequest_shared";
-
-    /// <summary>Identifies going on to ask the payment's recipient for their ID, which then asks for the PIN.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ButtonIdentityPaymentrequestContinue = "button_identity_paymentrequest_continue";
-
-    /// <summary>Identifies not asking the payment's recipient for their ID; nothing is sent and the payment page keeps the message.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ButtonIdentityPaymentrequestCancel = "button_identity_paymentrequest_cancel";
-
-    /// <summary>Identifies adding the one who asks to the contacts, shown when the contacts do not have them.</summary>
+    /// <summary>Identifies the banner that says the rest of a pushed request to read or control is still on its way, so it can't be answered yet.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ButtonThingsAccessAddcontact = "button_things_access_addcontact";
-
-    /// <summary>Identifies the part of an access request that no longer waits, shown instead of the choices.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ControlThingsAccessAnswered = "control_things_access_answered";
-
-    /// <summary>Identifies the line that says what was answered to an access request that no longer waits.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string LabelThingsAccessAnswered = "label_things_access_answered";
-
-    /// <summary>Identifies the banner that says the rest of a pushed access request could not be loaded.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string LabelThingsAccessLost = "label_things_access_lost";
-
-    /// <summary>Identifies choosing or clearing every kind of value and every name of a request to read.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ButtonThingsAccessToggleread = "button_things_access_toggleread";
-
-    /// <summary>Identifies choosing or clearing every setting of a request to control.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ButtonThingsAccessTogglecontrol = "button_things_access_togglecontrol";
-
-    /// <summary>Identifies the line that says an answer with every name on also covers what the thing adds later.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string LabelThingsAccessFuturenames = "label_things_access_futurenames";
-
-    /// <summary>Identifies what the app knows about the one who asks, from their own tags, hidden when it knows nothing.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ControlThingsAccessCaller = "control_things_access_caller";
-
-    /// <summary>Identifies a tag of the one who asks, keyed by the tag's name.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ItemThingsAccessCallerdetail = "item_things_access_callerdetail";
-
-    /// <summary>Identifies removing an access request without answering it.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ButtonThingsAccessRemove = "button_things_access_remove";
-
-    /// <summary>Identifies a thing's value on its row in My things: its main value from the last time its page read it, or how many things are behind it. Keyed by the stored thing.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
-    public const string LabelThingsListValue = "label_things_list_value";
-
-    /// <summary>Identifies the Live chip on a thing's readings, shown while the page reads the thing again now and then.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
-    public const string LabelThingsThingLive = "label_things_thing_live";
-
-    /// <summary>Identifies the requests about the user's own thing that wait for an answer, on the thing's page, hidden while none wait.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
-    public const string ControlThingsThingRequests = "control_things_thing_requests";
-
-    /// <summary>Identifies a request about the thing that waits for an answer, on the thing's page, keyed by its notification.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
-    public const string ItemThingsThingRequest = "item_things_thing_request";
-
-    /// <summary>Identifies what the thing asked about says about itself, on an access request, hidden when the app does not know it.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ControlThingsAccessThing = "control_things_access_thing";
-
-    /// <summary>Identifies a tag of the thing asked about, on an access request, keyed by the tag's name.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ItemThingsAccessThingdetail = "item_things_access_thingdetail";
-
-    /// <summary>Identifies asking the owner again to see when a thing in My things is online, in the thing's menu.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
-    public const string ButtonThingsMenuFollow = "button_things_menu_follow";
-
-    /// <summary>Identifies no longer seeing when a thing in My things is online, in the thing's menu.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
-    public const string ButtonThingsMenuUnfollow = "button_things_menu_unfollow";
-
-    /// <summary>Identifies the badge on a thing's Chat tile that counts its unread messages, hidden when none are unread.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
-    public const string LabelThingsThingChatunread = "label_things_thing_chatunread";
-
-    /// <summary>Identifies the badge on a thing's row in My things that counts the requests about it that wait, keyed by the stored thing.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
-    public const string LabelThingsListRequests = "label_things_list_requests";
+    public const string LabelThingsAccessArriving = "label_things_access_arriving";
 
     /// <summary>Identifies the welcome step while an invite code or the start is being prepared.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
@@ -3758,6 +3606,158 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/DefinePasswordStepView.xaml.</remarks>
     public const string ButtonOnboardingPasswordVisibility = "button_onboarding_password_visibility";
 
+    /// <summary>Identifies the offer to turn on notifications on the application status page; absent while notifications are on.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusNotifications = "control_kyc_status_notifications";
+
+    /// <summary>Identifies turning notifications on from the application status page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusNotifications = "button_kyc_status_notifications";
+
+    /// <summary>Identifies how many details are left to fix on the application status page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string LabelKycStatusLeft = "label_kyc_status_left";
+
+    /// <summary>Identifies saying that details read from the document, scanned or from its chip, are wrong.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessChipwrong = "button_kyc_process_chipwrong";
+
+    /// <summary>Identifies the photo and name card at the top of Check and send; absent when the form has no name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessHeader = "control_kyc_process_header";
+
+    /// <summary>Identifies the name on the photo and name card of Check and send.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessName = "label_kyc_process_name";
+
+    /// <summary>Identifies how many details are left to fix, in the summary's footer.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessLeft = "label_kyc_process_left";
+
+    /// <summary>Identifies the sheet that offers to scan the document again or type the details in.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
+    public const string PopupKycChipdetails = "popup_kyc_chipdetails";
+
+    /// <summary>Identifies scanning the document again, on the chip details sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
+    public const string ButtonKycChipdetailsScan = "button_kyc_chipdetails_scan";
+
+    /// <summary>Identifies typing the details in instead of the chip, on the chip details sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycChipDetailsSheet.cs.</remarks>
+    public const string ButtonKycChipdetailsType = "button_kyc_chipdetails_type";
+
+    /// <summary>Identifies the sheet that asks before the app asks someone to show their ID, which sends the user's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string PopupIdentityRequest = "popup_identity_request";
+
+    /// <summary>Identifies the list of what the one asked gets, on the sheet before an ID request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ControlIdentityRequestShared = "control_identity_request_shared";
+
+    /// <summary>Identifies going on with an ID request, which then asks for the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityRequestContinue = "button_identity_request_continue";
+
+    /// <summary>Identifies not asking for the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityRequestCancel = "button_identity_request_cancel";
+
+    /// <summary>Identifies the sheet on the send page that offers to ask the recipient for their ID, to encrypt the message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string PopupIdentityPaymentrequest = "popup_identity_paymentrequest";
+
+    /// <summary>Identifies the list of what the recipient gets, on the payment's ID request sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ControlIdentityPaymentrequestShared = "control_identity_paymentrequest_shared";
+
+    /// <summary>Identifies going on to ask the payment's recipient for their ID, which then asks for the PIN.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityPaymentrequestContinue = "button_identity_paymentrequest_continue";
+
+    /// <summary>Identifies not asking the payment's recipient for their ID; nothing is sent and the payment page keeps the message.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
+    public const string ButtonIdentityPaymentrequestCancel = "button_identity_paymentrequest_cancel";
+
+    /// <summary>Identifies adding the one who asks to the contacts, shown when the contacts do not have them.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessAddcontact = "button_things_access_addcontact";
+
+    /// <summary>Identifies the part of an access request that no longer waits, shown instead of the choices.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessAnswered = "control_things_access_answered";
+
+    /// <summary>Identifies the line that says what was answered to an access request that no longer waits.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessAnswered = "label_things_access_answered";
+
+    /// <summary>Identifies the banner that says the rest of a pushed access request could not be loaded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessLost = "label_things_access_lost";
+
+    /// <summary>Identifies choosing or clearing every kind of value and every name of a request to read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessToggleread = "button_things_access_toggleread";
+
+    /// <summary>Identifies choosing or clearing every setting of a request to control.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessTogglecontrol = "button_things_access_togglecontrol";
+
+    /// <summary>Identifies the line that says an answer with every name on also covers what the thing adds later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string LabelThingsAccessFuturenames = "label_things_access_futurenames";
+
+    /// <summary>Identifies what the app knows about the one who asks, from their own tags, hidden when it knows nothing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessCaller = "control_things_access_caller";
+
+    /// <summary>Identifies a tag of the one who asks, keyed by the tag's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ItemThingsAccessCallerdetail = "item_things_access_callerdetail";
+
+    /// <summary>Identifies removing an access request without answering it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ButtonThingsAccessRemove = "button_things_access_remove";
+
+    /// <summary>Identifies a thing's value on its row in My things: its main value from the last time its page read it, or how many things are behind it. Keyed by the stored thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string LabelThingsListValue = "label_things_list_value";
+
+    /// <summary>Identifies the Live chip on a thing's readings, shown while the page reads the thing again now and then.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingLive = "label_things_thing_live";
+
+    /// <summary>Identifies the requests about the user's own thing that wait for an answer, on the thing's page, hidden while none wait.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ControlThingsThingRequests = "control_things_thing_requests";
+
+    /// <summary>Identifies a request about the thing that waits for an answer, on the thing's page, keyed by its notification.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string ItemThingsThingRequest = "item_things_thing_request";
+
+    /// <summary>Identifies what the thing asked about says about itself, on an access request, hidden when the app does not know it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ControlThingsAccessThing = "control_things_access_thing";
+
+    /// <summary>Identifies a tag of the thing asked about, on an access request, keyed by the tag's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
+    public const string ItemThingsAccessThingdetail = "item_things_access_thingdetail";
+
+    /// <summary>Identifies asking the owner again to see when a thing in My things is online, in the thing's menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuFollow = "button_things_menu_follow";
+
+    /// <summary>Identifies no longer seeing when a thing in My things is online, in the thing's menu.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingMenuPopup.cs.</remarks>
+    public const string ButtonThingsMenuUnfollow = "button_things_menu_unfollow";
+
+    /// <summary>Identifies the badge on a thing's Chat tile that counts its unread messages, hidden when none are unread.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ViewThing/ViewThingPage.xaml.</remarks>
+    public const string LabelThingsThingChatunread = "label_things_thing_chatunread";
+
+    /// <summary>Identifies the badge on a thing's row in My things that counts the requests about it that wait, keyed by the stored thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsPage.xaml.</remarks>
+    public const string LabelThingsListRequests = "label_things_list_requests";
+
     /// <summary>Identifies the note that an earlier application couldn't be continued, so a new one is sent.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
     public const string ControlOnboardingAccountRestarted = "control_onboarding_account_restarted";
@@ -3790,6 +3790,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
     public const string ButtonThingsAccessShowalltokens = "button_things_access_showalltokens";
 
+    /// <summary>Identifies the notice on the ID page that the app could not check the ID shown.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardUnverified = "control_identity_card_unverified";
+
     /// <summary>Identifies the sheet that offers to start sign-up over with the provider an invite code chooses.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
     public const string PopupOnboardingStartover = "popup_onboarding_startover";
@@ -3810,18 +3814,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
     public const string ButtonOnboardingStartoverCancel = "button_onboarding_startover_cancel";
 
-    /// <summary>Identifies the notice on the ID page that the app could not check the ID shown.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
-    public const string ControlIdentityCardUnverified = "control_identity_card_unverified";
-
-    /// <summary>Identifies the note above locked details of a form page that were read from the document's chip.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string LabelKycProcessLockedchip = "label_kyc_process_lockedchip";
-
-    /// <summary>Identifies the note above locked details of a form page that were scanned from the document and whose chip is not read.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string LabelKycProcessLockedscan = "label_kyc_process_lockedscan";
-
     /// <summary>Identifies the mark on a signature request that the website asking is confirmed by its ID and by where the request comes from.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
     public const string LabelPetitionsSignatureDomainconfirmed = "label_petitions_signature_domainconfirmed";
@@ -3833,6 +3825,14 @@ public static class AutomationIds
     /// <summary>Identifies the notice that the website did not ask for the signature in time after the user confirmed the sign-in.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string LabelSignaturesSigninNoanswer = "label_signatures_signin_noanswer";
+
+    /// <summary>Identifies the note above locked details of a form page that were read from the document's chip.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessLockedchip = "label_kyc_process_lockedchip";
+
+    /// <summary>Identifies the note above locked details of a form page that were scanned from the document and whose chip is not read.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessLockedscan = "label_kyc_process_lockedscan";
 
     /// <summary>Identifies Edit at the top of Notifications, which shows a remove button on every row.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
@@ -4047,8 +4047,8 @@ public static class AutomationIds
         "button_identity_confirm_yes",
         "button_identity_confirm_cancel",
         "label_things_access_moretokens",
-        "button_kyc_process_scan",
         "label_petitions_signature_signinwarning",
+        "button_kyc_process_scan",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

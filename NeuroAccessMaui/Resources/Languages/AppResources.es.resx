@@ -7556,27 +7556,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="PeerReviewAdded" xml:space="preserve">
     <value>La revisión se añadió a tu solicitud de identificación.</value>
   </data>
-  <data name="ContractCountOne" xml:space="preserve">
-    <value>1 contrato</value>
-  </data>
-  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
-    <value>Alguien ha revisado tu solicitud de identificación. ¿Quieres añadir la revisión a la solicitud?</value>
-  </data>
-  <data name="PeerReviewKept" xml:space="preserve">
-    <value>La revisión se guarda en este teléfono para que puedas añadirla más tarde desde tu solicitud de identificación. La aplicación también te volverá a preguntar la próxima vez que se inicie.</value>
-  </data>
-  <data name="PeerReviewCantBeAdded" xml:space="preserve">
-    <value>La revisión de {0} no se puede añadir a tu solicitud de identificación. Puedes pedir a alguien que la revise.</value>
-  </data>
-  <data name="PeerReviewCantBeAddedUnnamed" xml:space="preserve">
-    <value>Esta revisión no se puede añadir a tu solicitud de identificación. Puedes pedir a alguien que la revise.</value>
-  </data>
-  <data name="PeerReviewOffline" xml:space="preserve">
-    <value>Necesitas estar en línea para añadir la revisión. Se guarda en este teléfono para que puedas añadirla más tarde.</value>
-  </data>
-  <data name="PeerReviewTitle" xml:space="preserve">
-    <value>Revisión por pares</value>
-  </data>
   <data name="WalletAmountUseComma" xml:space="preserve">
     <value>Usa una coma para los decimales, por ejemplo {0}.</value>
   </data>
@@ -7618,27 +7597,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="WalletCalculator" xml:space="preserve">
     <value>Calculadora</value>
-  </data>
-  <data name="NumberInvalid" xml:space="preserve">
-    <value>Introduce un número, por ejemplo {0}.</value>
-  </data>
-  <data name="NumberUseComma" xml:space="preserve">
-    <value>Usa una coma para los decimales, por ejemplo {0}.</value>
-  </data>
-  <data name="NumberUsePoint" xml:space="preserve">
-    <value>Usa un punto para los decimales, por ejemplo {0}.</value>
-  </data>
-  <data name="NumberBadFormat" xml:space="preserve">
-    <value>Revisa el número. Escríbelo como {0}.</value>
-  </data>
-  <data name="UnlockPayTitle" xml:space="preserve">
-    <value>Confirma el pago</value>
-  </data>
-  <data name="UnlockPayPinBody" xml:space="preserve">
-    <value>Introduce tu PIN para confirmar.</value>
-  </data>
-  <data name="UnlockBiometricsPayTitle" xml:space="preserve">
-    <value>Confirma con tu huella</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Perfil</value>
@@ -7808,20 +7766,23 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="FreeSpaceApplicationDeleted" xml:space="preserve">
     <value>Solicitud eliminada</value>
   </data>
-  <data name="FreeSpaceNothing" xml:space="preserve">
-    <value>Ahora mismo no hay nada que liberar.</value>
+  <data name="ContractCountOne" xml:space="preserve">
+    <value>1 contrato</value>
   </data>
-  <data name="FreeSpaceApplicationChanged" xml:space="preserve">
-    <value>La solicitud cambió mientras tanto, así que no se eliminó nada.</value>
+  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
+    <value>Alguien ha revisado tu solicitud de identificación. ¿Quieres añadir la revisión a la solicitud?</value>
   </data>
-  <data name="FreeSpaceKilobytes" xml:space="preserve">
-    <value>{0} KB</value>
+  <data name="PeerReviewKept" xml:space="preserve">
+    <value>La revisión se guarda en este teléfono para que puedas añadirla más tarde desde tu solicitud de identificación. La aplicación también te volverá a preguntar la próxima vez que se inicie.</value>
   </data>
-  <data name="FreeSpaceMegabytes" xml:space="preserve">
-    <value>{0} MB</value>
+  <data name="PeerReviewCantBeAdded" xml:space="preserve">
+    <value>La revisión de {0} no se puede añadir a tu solicitud de identificación. Puedes pedir a alguien que la revise.</value>
   </data>
-  <data name="FreeSpaceGigabytes" xml:space="preserve">
-    <value>{0} GB</value>
+  <data name="PeerReviewCantBeAddedUnnamed" xml:space="preserve">
+    <value>Esta revisión no se puede añadir a tu solicitud de identificación. Puedes pedir a alguien que la revise.</value>
+  </data>
+  <data name="PeerReviewOffline" xml:space="preserve">
+    <value>Necesitas estar en línea para añadir la revisión. Se guarda en este teléfono para que puedas añadirla más tarde.</value>
   </data>
   <data name="NotificationsEarlier" xml:space="preserve">
     <value>Anteriores</value>
@@ -7997,6 +7958,45 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="NotificationPeerReviewBody" xml:space="preserve">
     <value>Confirma los datos de su solicitud de ID.</value>
   </data>
+  <data name="PeerReviewTitle" xml:space="preserve">
+    <value>Revisión por pares</value>
+  </data>
+  <data name="NumberInvalid" xml:space="preserve">
+    <value>Introduce un número, por ejemplo {0}.</value>
+  </data>
+  <data name="NumberUseComma" xml:space="preserve">
+    <value>Usa una coma para los decimales, por ejemplo {0}.</value>
+  </data>
+  <data name="NumberUsePoint" xml:space="preserve">
+    <value>Usa un punto para los decimales, por ejemplo {0}.</value>
+  </data>
+  <data name="NumberBadFormat" xml:space="preserve">
+    <value>Revisa el número. Escríbelo como {0}.</value>
+  </data>
+  <data name="FreeSpaceNothing" xml:space="preserve">
+    <value>Ahora mismo no hay nada que liberar.</value>
+  </data>
+  <data name="FreeSpaceApplicationChanged" xml:space="preserve">
+    <value>La solicitud cambió mientras tanto, así que no se eliminó nada.</value>
+  </data>
+  <data name="FreeSpaceKilobytes" xml:space="preserve">
+    <value>{0} KB</value>
+  </data>
+  <data name="FreeSpaceMegabytes" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="FreeSpaceGigabytes" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="UnlockPayTitle" xml:space="preserve">
+    <value>Confirma el pago</value>
+  </data>
+  <data name="UnlockPayPinBody" xml:space="preserve">
+    <value>Introduce tu PIN para confirmar.</value>
+  </data>
+  <data name="UnlockBiometricsPayTitle" xml:space="preserve">
+    <value>Confirma con tu huella</value>
+  </data>
   <data name="PeerReviewAlsoHolds" xml:space="preserve">
     <value>La solicitud también incluye</value>
   </data>
@@ -8152,30 +8152,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycWithdrawPinDetails" xml:space="preserve">
     <value>Retira tu solicitud de identificación personal.</value>
-  </data>
-  <data name="KycStatusErrorTitle" xml:space="preserve">
-    <value>No se puede mostrar el estado ahora</value>
-  </data>
-  <data name="KycStatusErrorBody" xml:space="preserve">
-    <value>Comprueba tu conexión e inténtalo de nuevo.</value>
-  </data>
-  <data name="KycChangeDetailOf" xml:space="preserve">
-    <value>Cambiar {0}</value>
-  </data>
-  <data name="KycTakeNewPhotoOf" xml:space="preserve">
-    <value>Hacer una foto nueva para {0}</value>
-  </data>
-  <data name="KycTimelineFinishingBody" xml:space="preserve">
-    <value>Se está creando tu identificación. Tarda un minuto.</value>
-  </data>
-  <data name="KycOrganizationTitle" xml:space="preserve">
-    <value>Organización</value>
-  </data>
-  <data name="KycOrganizationAddressTitle" xml:space="preserve">
-    <value>Dirección de la organización</value>
-  </data>
-  <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
-    <value>Representante de la organización</value>
   </data>
   <data name="ThingsMyThings" xml:space="preserve">
     <value>Mis cosas</value>
@@ -8420,6 +8396,84 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ThingReadingsPeaks" xml:space="preserve">
     <value>Picos</value>
   </data>
+  <data name="IdTheirIdTitle" xml:space="preserve">
+    <value>ID de {0}</value>
+  </data>
+  <data name="IdBornOn" xml:space="preserve">
+    <value>Nació el {0}</value>
+  </data>
+  <data name="IdAboutThisId" xml:space="preserve">
+    <value>Sobre este ID</value>
+  </data>
+  <data name="IdRenewOrChange" xml:space="preserve">
+    <value>Renovar o cambiar datos</value>
+  </data>
+  <data name="IdNeedsConnection" xml:space="preserve">
+    <value>No tienes conexión. Para pasar tu ID o denunciarlo necesitas conexión.</value>
+  </data>
+  <data name="IdWholeIdBody" xml:space="preserve">
+    <value>Quien escanee este código o abra su enlace puede pedir tu ID. Si dices que sí, o ya lo has compartido con esa persona, recibe tu ID completo, con todo lo que aparece abajo, y puede guardar una copia.</value>
+  </data>
+  <data name="IdWhatTheyGet" xml:space="preserve">
+    <value>Lo que recibe</value>
+  </data>
+  <data name="IdBrightnessNote" xml:space="preserve">
+    <value>La pantalla se queda encendida con el brillo al máximo mientras esta página está abierta. La página se cierra sola después de un minuto.</value>
+  </data>
+  <data name="IdShareTitle" xml:space="preserve">
+    <value>Compartir tu ID</value>
+  </data>
+  <data name="IdShareCode" xml:space="preserve">
+    <value>Compartir el código</value>
+  </data>
+  <data name="IdCopyField" xml:space="preserve">
+    <value>Copiar {0}</value>
+  </data>
+  <data name="IdReportConfirm" xml:space="preserve">
+    <value>Denunciar y bloquearlo</value>
+  </data>
+  <data name="IdStartOverConfirm" xml:space="preserve">
+    <value>Empezar de nuevo</value>
+  </data>
+  <data name="IdMovePhoneConfirm" xml:space="preserve">
+    <value>Pasar mi ID</value>
+  </data>
+  <data name="IdReportMisusedDetails" xml:space="preserve">
+    <value>Bloquear tu ID para siempre</value>
+  </data>
+  <data name="IdStartOverDetails" xml:space="preserve">
+    <value>Quitar tu ID de la app y empezar de nuevo</value>
+  </data>
+  <data name="IdQrDescription" xml:space="preserve">
+    <value>El código de tu ID. Toca para copiar su enlace.</value>
+  </data>
+  <data name="IdOpenPhoto" xml:space="preserve">
+    <value>Abrir foto</value>
+  </data>
+  <data name="KycStatusErrorTitle" xml:space="preserve">
+    <value>No se puede mostrar el estado ahora</value>
+  </data>
+  <data name="KycStatusErrorBody" xml:space="preserve">
+    <value>Comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="KycChangeDetailOf" xml:space="preserve">
+    <value>Cambiar {0}</value>
+  </data>
+  <data name="KycTakeNewPhotoOf" xml:space="preserve">
+    <value>Hacer una foto nueva para {0}</value>
+  </data>
+  <data name="KycTimelineFinishingBody" xml:space="preserve">
+    <value>Se está creando tu identificación. Tarda un minuto.</value>
+  </data>
+  <data name="KycOrganizationTitle" xml:space="preserve">
+    <value>Organización</value>
+  </data>
+  <data name="KycOrganizationAddressTitle" xml:space="preserve">
+    <value>Dirección de la organización</value>
+  </data>
+  <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
+    <value>Representante de la organización</value>
+  </data>
   <data name="ThingAccessAllValues" xml:space="preserve">
     <value>Esto incluye todos sus valores, de los tipos que elijas.</value>
   </data>
@@ -8444,6 +8498,63 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ThingsEmptyPickBody" xml:space="preserve">
     <value>Aún no tienes cosas para compartir.</value>
   </data>
+  <data name="IdWaitsForConnection" xml:space="preserve">
+    <value>Conectando. Podrás pasar tu ID o denunciarlo cuando la app esté conectada.</value>
+  </data>
+  <data name="IdShareDetails" xml:space="preserve">
+    <value>Compartir tu ID completo</value>
+  </data>
+  <data name="IdSendDetails" xml:space="preserve">
+    <value>Enviar tu ID completo a {0}</value>
+  </data>
+  <data name="IdSendTitle" xml:space="preserve">
+    <value>¿Enviar tu ID a {0}?</value>
+  </data>
+  <data name="IdSendContactBody" xml:space="preserve">
+    <value>{0} recibe tu ID completo con tu solicitud de contacto, con todo lo que aparece abajo, y puede guardar una copia.</value>
+  </data>
+  <data name="IdSendChatBody" xml:space="preserve">
+    <value>{0} recibe tu ID completo en el chat, con todo lo que aparece abajo, y puede guardar una copia.</value>
+  </data>
+  <data name="IdCantShowNow" xml:space="preserve">
+    <value>Tu ID no se puede mostrar ahora. Solo se puede mostrar un ID aprobado que no haya caducado.</value>
+  </data>
+  <data name="IdScanTheirCodeInstead" xml:space="preserve">
+    <value>Escanear su código en su lugar</value>
+  </data>
+  <data name="IdVerifiedBy" xml:space="preserve">
+    <value>Verificado por {0}</value>
+  </data>
+  <data name="IdYourOtherIdTitle" xml:space="preserve">
+    <value>Tu otro ID</value>
+  </data>
+  <data name="IdIssuedBy" xml:space="preserve">
+    <value>Emitido por</value>
+  </data>
+  <data name="IdOlderIds" xml:space="preserve">
+    <value>ID anteriores</value>
+  </data>
+  <data name="IdOlderIdTitle" xml:space="preserve">
+    <value>ID del {0}</value>
+  </data>
+  <data name="IdOlderIdUndated" xml:space="preserve">
+    <value>ID anterior</value>
+  </data>
+  <data name="IdNoIdTitle" xml:space="preserve">
+    <value>Todavía no hay ningún ID en la app</value>
+  </data>
+  <data name="IdNoIdBody" xml:space="preserve">
+    <value>Solicita un ID para demostrar quién eres, firmar y pagar.</value>
+  </data>
+  <data name="IdTapToCopy" xml:space="preserve">
+    <value>Toca para copiar</value>
+  </data>
+  <data name="IdReportItAsMisused" xml:space="preserve">
+    <value>Denunciarlo como mal usado</value>
+  </data>
+  <data name="IdReportItAsMisusedHint" xml:space="preserve">
+    <value>Bloquea este ID para siempre si te robaron el teléfono o alguien lo usó</value>
+  </data>
   <data name="ThingAccessArriving" xml:space="preserve">
     <value>El resto de esta solicitud todavía está en camino. Podrás responder cuando haya llegado, lo que ocurre cuando la aplicación está conectada.</value>
   </data>
@@ -8461,6 +8572,219 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ThingReleaseFailedNotFound" xml:space="preserve">
     <value>No se pudo liberar {0}, porque el servidor no la tiene registrada como tuya.</value>
+  </data>
+  <data name="SignUpAccountLabel" xml:space="preserve">
+    <value>Cuenta</value>
+  </data>
+  <data name="SignUpBackToCode" xml:space="preserve">
+    <value>Volver al código</value>
+  </data>
+  <data name="SignUpBioBody" xml:space="preserve">
+    <value>Es más rápido que escribir tu PIN. Tu PIN sigue funcionando, y puedes cambiar esto en Perfil.</value>
+  </data>
+  <data name="SignUpBioTitleAny" xml:space="preserve">
+    <value>Desbloquea con tu huella o tu cara</value>
+  </data>
+  <data name="SignUpBioTitleFace" xml:space="preserve">
+    <value>Desbloquea con tu cara</value>
+  </data>
+  <data name="SignUpBioTitleFaceId" xml:space="preserve">
+    <value>Desbloquea con Face ID</value>
+  </data>
+  <data name="SignUpBioTurnOn" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="SignUpBioTurnOnFace" xml:space="preserve">
+    <value>Activar el desbloqueo facial</value>
+  </data>
+  <data name="SignUpChangeEmail" xml:space="preserve">
+    <value>¿Correo equivocado? Cámbialo</value>
+  </data>
+  <data name="SignUpChangeNumber" xml:space="preserve">
+    <value>¿Número equivocado? Cámbialo</value>
+  </data>
+  <data name="SignUpCodeChecking" xml:space="preserve">
+    <value>Comprobando el código</value>
+  </data>
+  <data name="SignUpCodeExpired" xml:space="preserve">
+    <value>Ese código ha caducado. Pide un código nuevo.</value>
+  </data>
+  <data name="SignUpCodeFailed" xml:space="preserve">
+    <value>No pudimos comprobar el código. Comprueba que tienes conexión y vuelve a intentarlo.</value>
+  </data>
+  <data name="SignUpCodeLabel" xml:space="preserve">
+    <value>Código de 6 dígitos</value>
+  </data>
+  <data name="SignUpCodeSentEmail" xml:space="preserve">
+    <value>Enviamos un código de 6 dígitos por correo a {0}.</value>
+  </data>
+  <data name="SignUpCodeSentPhone" xml:space="preserve">
+    <value>Enviamos un código de 6 dígitos por SMS al {0}.</value>
+  </data>
+  <data name="SignUpCodeTitle" xml:space="preserve">
+    <value>Escribe el código que te enviamos</value>
+  </data>
+  <data name="SignUpCodeWrong" xml:space="preserve">
+    <value>Ese código no es correcto, y cada código solo se puede probar una vez. Pide uno nuevo.</value>
+  </data>
+  <data name="SignUpCountryCode" xml:space="preserve">
+    <value>Prefijo del país, +{0}</value>
+  </data>
+  <data name="SignUpDoneTitle" xml:space="preserve">
+    <value>Todo listo</value>
+  </data>
+  <data name="SignUpEmailBody" xml:space="preserve">
+    <value>Te enviaremos un código por correo para comprobar que la dirección es tuya.</value>
+  </data>
+  <data name="SignUpEmailTitle" xml:space="preserve">
+    <value>Tu correo electrónico</value>
+  </data>
+  <data name="SignUpFromOldPhone" xml:space="preserve">
+    <value>Desde mi teléfono anterior</value>
+  </data>
+  <data name="SignUpHaveInviteCode" xml:space="preserve">
+    <value>Tengo un código de invitación</value>
+  </data>
+  <data name="SignUpHelp" xml:space="preserve">
+    <value>Ayuda</value>
+  </data>
+  <data name="SignUpInviteCodeLabel" xml:space="preserve">
+    <value>Código de invitación</value>
+  </data>
+  <data name="SignUpLanguage" xml:space="preserve">
+    <value>Idioma, {0}</value>
+  </data>
+  <data name="SignUpNewCodeIn" xml:space="preserve">
+    <value>Puedes pedir un código nuevo en {0}</value>
+  </data>
+  <data name="SignUpNewPinLabel" xml:space="preserve">
+    <value>PIN nuevo</value>
+  </data>
+  <data name="SignUpNewPinTitle" xml:space="preserve">
+    <value>Elige un PIN nuevo</value>
+  </data>
+  <data name="SignUpOfflineBody" xml:space="preserve">
+    <value>Tu identidad se prepara sola en cuanto vuelvas a tener conexión.</value>
+  </data>
+  <data name="SignUpOfflineTitle" xml:space="preserve">
+    <value>No tienes conexión</value>
+  </data>
+  <data name="SignUpOldPhoneSteps" xml:space="preserve">
+    <value>En tu teléfono anterior, elige Pasar a un teléfono nuevo. Luego escanea el código que aparece.</value>
+  </data>
+  <data name="SignUpPhoneBody" xml:space="preserve">
+    <value>Te enviaremos un código por SMS para comprobar que el número es tuyo.</value>
+  </data>
+  <data name="SignUpPhoneTitle" xml:space="preserve">
+    <value>Tu número de teléfono</value>
+  </data>
+  <data name="SignUpPinBody" xml:space="preserve">
+    <value>Lo usas para desbloquear la app y confirmar lo que haces en ella.</value>
+  </data>
+  <data name="SignUpPinHide" xml:space="preserve">
+    <value>Ocultar PIN</value>
+  </data>
+  <data name="SignUpPinRepeat" xml:space="preserve">
+    <value>Repite el PIN</value>
+  </data>
+  <data name="SignUpPinShow" xml:space="preserve">
+    <value>Mostrar PIN</value>
+  </data>
+  <data name="SignUpPinTitle" xml:space="preserve">
+    <value>Elige un PIN</value>
+  </data>
+  <data name="SignUpPinUseDigits" xml:space="preserve">
+    <value>Usar solo números</value>
+  </data>
+  <data name="SignUpPinUseLetters" xml:space="preserve">
+    <value>Usar también letras</value>
+  </data>
+  <data name="SignUpPrivacyNote" xml:space="preserve">
+    <value>Tu número y tu correo solo se usan para contactarte y para ayudar a demostrar que tu identidad es tuya.</value>
+  </data>
+  <data name="SignUpProviderBody" xml:space="preserve">
+    <value>Este código elige tu proveedor de identidad. Comprueba quién eres y guarda tu cuenta.</value>
+  </data>
+  <data name="SignUpProviderLabel" xml:space="preserve">
+    <value>Proveedor de identidad</value>
+  </data>
+  <data name="SignUpProviderTitle" xml:space="preserve">
+    <value>¿Registrarte con {0}?</value>
+  </data>
+  <data name="SignUpSavePin" xml:space="preserve">
+    <value>Guardar PIN</value>
+  </data>
+  <data name="SignUpSendNewCode" xml:space="preserve">
+    <value>Enviar un código nuevo</value>
+  </data>
+  <data name="SignUpSettingUpBody" xml:space="preserve">
+    <value>Normalmente tarda unos segundos.</value>
+  </data>
+  <data name="SignUpSettingUpTitle" xml:space="preserve">
+    <value>Preparando tu identidad</value>
+  </data>
+  <data name="SignUpSetupFailedBody" xml:space="preserve">
+    <value>Comprueba que tienes conexión y vuelve a intentarlo.</value>
+  </data>
+  <data name="SignUpSetupFailedTitle" xml:space="preserve">
+    <value>No pudimos preparar tu identidad</value>
+  </data>
+  <data name="SignUpSetupSlow" xml:space="preserve">
+    <value>Esto está tardando más de lo normal. Comprueba que tienes conexión.</value>
+  </data>
+  <data name="SignUpSigningUpWith" xml:space="preserve">
+    <value>Te registras con {0}</value>
+  </data>
+  <data name="SignUpStepOf" xml:space="preserve">
+    <value>Registro, paso {0} de {1}</value>
+  </data>
+  <data name="SignUpTransferBody" xml:space="preserve">
+    <value>Este código pasa tu cuenta y tu identidad desde tu teléfono anterior. Después eliges un PIN para este teléfono.</value>
+  </data>
+  <data name="SignUpTransferTitle" xml:space="preserve">
+    <value>¿Pasar tu cuenta a este teléfono?</value>
+  </data>
+  <data name="SignUpUsernameBody" xml:space="preserve">
+    <value>Es el nombre de tu cuenta. No podrás cambiarlo después.</value>
+  </data>
+  <data name="SignUpUsernameCreating" xml:space="preserve">
+    <value>Creando tu cuenta</value>
+  </data>
+  <data name="SignUpUsernameFree" xml:space="preserve">
+    <value>Este está libre</value>
+  </data>
+  <data name="SignUpUsernameNotAllowed" xml:space="preserve">
+    <value>Un nombre de usuario no puede tener espacios ni signos como @, / o :.</value>
+  </data>
+  <data name="SignUpUsernameTaken" xml:space="preserve">
+    <value>Alguien ya tiene este nombre de usuario.</value>
+  </data>
+  <data name="SignUpUsernameTitle" xml:space="preserve">
+    <value>Elige un nombre de usuario</value>
+  </data>
+  <data name="SignUpUsernameTry" xml:space="preserve">
+    <value>Puedes usar este</value>
+  </data>
+  <data name="SignUpUsernameUse" xml:space="preserve">
+    <value>Usar {0}</value>
+  </data>
+  <data name="SignUpWaitingBody" xml:space="preserve">
+    <value>Esta página continúa sola en cuanto se apruebe tu identidad.</value>
+  </data>
+  <data name="SignUpWaitingTitle" xml:space="preserve">
+    <value>Tu proveedor de identidad está revisando tus datos</value>
+  </data>
+  <data name="SignUpWelcomePoint1" xml:space="preserve">
+    <value>Demuestra quién eres, en persona y en línea</value>
+  </data>
+  <data name="SignUpWelcomePoint2" xml:space="preserve">
+    <value>Firma acuerdos que nadie puede cambiar después</value>
+  </data>
+  <data name="SignUpWelcomePoint3" xml:space="preserve">
+    <value>Chatea, paga y comparte con personas que conoces</value>
+  </data>
+  <data name="SignUpWelcomeTitle" xml:space="preserve">
+    <value>Tu identidad digital, guardada en tu teléfono</value>
   </data>
   <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
     <value>Tu solicitud cambió mientras confirmabas, así que no se hizo nada.</value>
@@ -8536,117 +8860,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycReplaceNotSent" xml:space="preserve">
     <value>Tu solicitud que esperaba revisión se retiró, pero la nueva no se pudo enviar. Revísala y vuelve a enviarla.</value>
-  </data>
-  <data name="IdTheirIdTitle" xml:space="preserve">
-    <value>ID de {0}</value>
-  </data>
-  <data name="IdBornOn" xml:space="preserve">
-    <value>Nació el {0}</value>
-  </data>
-  <data name="IdAboutThisId" xml:space="preserve">
-    <value>Sobre este ID</value>
-  </data>
-  <data name="IdRenewOrChange" xml:space="preserve">
-    <value>Renovar o cambiar datos</value>
-  </data>
-  <data name="IdNeedsConnection" xml:space="preserve">
-    <value>No tienes conexión. Para pasar tu ID o denunciarlo necesitas conexión.</value>
-  </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Quien escanee este código o abra su enlace puede pedir tu ID. Si dices que sí, o ya lo has compartido con esa persona, recibe tu ID completo, con todo lo que aparece abajo, y puede guardar una copia.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>Lo que recibe</value>
-  </data>
-  <data name="IdBrightnessNote" xml:space="preserve">
-    <value>La pantalla se queda encendida con el brillo al máximo mientras esta página está abierta. La página se cierra sola después de un minuto.</value>
-  </data>
-  <data name="IdShareTitle" xml:space="preserve">
-    <value>Compartir tu ID</value>
-  </data>
-  <data name="IdShareCode" xml:space="preserve">
-    <value>Compartir el código</value>
-  </data>
-  <data name="IdCopyField" xml:space="preserve">
-    <value>Copiar {0}</value>
-  </data>
-  <data name="IdReportConfirm" xml:space="preserve">
-    <value>Denunciar y bloquearlo</value>
-  </data>
-  <data name="IdStartOverConfirm" xml:space="preserve">
-    <value>Empezar de nuevo</value>
-  </data>
-  <data name="IdMovePhoneConfirm" xml:space="preserve">
-    <value>Pasar mi ID</value>
-  </data>
-  <data name="IdReportMisusedDetails" xml:space="preserve">
-    <value>Bloquear tu ID para siempre</value>
-  </data>
-  <data name="IdStartOverDetails" xml:space="preserve">
-    <value>Quitar tu ID de la app y empezar de nuevo</value>
-  </data>
-  <data name="IdQrDescription" xml:space="preserve">
-    <value>El código de tu ID. Toca para copiar su enlace.</value>
-  </data>
-  <data name="IdOpenPhoto" xml:space="preserve">
-    <value>Abrir foto</value>
-  </data>
-  <data name="IdWaitsForConnection" xml:space="preserve">
-    <value>Conectando. Podrás pasar tu ID o denunciarlo cuando la app esté conectada.</value>
-  </data>
-  <data name="IdShareDetails" xml:space="preserve">
-    <value>Compartir tu ID completo</value>
-  </data>
-  <data name="IdSendDetails" xml:space="preserve">
-    <value>Enviar tu ID completo a {0}</value>
-  </data>
-  <data name="IdSendTitle" xml:space="preserve">
-    <value>¿Enviar tu ID a {0}?</value>
-  </data>
-  <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} recibe tu ID completo con tu solicitud de contacto, con todo lo que aparece abajo, y puede guardar una copia.</value>
-  </data>
-  <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} recibe tu ID completo en el chat, con todo lo que aparece abajo, y puede guardar una copia.</value>
-  </data>
-  <data name="IdCantShowNow" xml:space="preserve">
-    <value>Tu ID no se puede mostrar ahora. Solo se puede mostrar un ID aprobado que no haya caducado.</value>
-  </data>
-  <data name="IdScanTheirCodeInstead" xml:space="preserve">
-    <value>Escanear su código en su lugar</value>
-  </data>
-  <data name="IdVerifiedBy" xml:space="preserve">
-    <value>Verificado por {0}</value>
-  </data>
-  <data name="IdYourOtherIdTitle" xml:space="preserve">
-    <value>Tu otro ID</value>
-  </data>
-  <data name="IdIssuedBy" xml:space="preserve">
-    <value>Emitido por</value>
-  </data>
-  <data name="IdOlderIds" xml:space="preserve">
-    <value>ID anteriores</value>
-  </data>
-  <data name="IdOlderIdTitle" xml:space="preserve">
-    <value>ID del {0}</value>
-  </data>
-  <data name="IdOlderIdUndated" xml:space="preserve">
-    <value>ID anterior</value>
-  </data>
-  <data name="IdNoIdTitle" xml:space="preserve">
-    <value>Todavía no hay ningún ID en la app</value>
-  </data>
-  <data name="IdNoIdBody" xml:space="preserve">
-    <value>Solicita un ID para demostrar quién eres, firmar y pagar.</value>
-  </data>
-  <data name="IdTapToCopy" xml:space="preserve">
-    <value>Toca para copiar</value>
-  </data>
-  <data name="IdReportItAsMisused" xml:space="preserve">
-    <value>Denunciarlo como mal usado</value>
-  </data>
-  <data name="IdReportItAsMisusedHint" xml:space="preserve">
-    <value>Bloquea este ID para siempre si te robaron el teléfono o alguien lo usó</value>
   </data>
   <data name="IdSendTitleUnnamed" xml:space="preserve">
     <value>¿Enviar tu ID?</value>
@@ -8795,224 +9008,11 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="KycReplaceOtherApplicationWaiting" xml:space="preserve">
     <value>Otra solicitud tuya espera revisión, así que esta no se puede reemplazar ahora. No se cambió nada.</value>
   </data>
-  <data name="SignUpAccountLabel" xml:space="preserve">
-    <value>Cuenta</value>
-  </data>
-  <data name="SignUpBackToCode" xml:space="preserve">
-    <value>Volver al código</value>
-  </data>
-  <data name="SignUpBioBody" xml:space="preserve">
-    <value>Es más rápido que escribir tu PIN. Tu PIN sigue funcionando, y puedes cambiar esto en Perfil.</value>
-  </data>
-  <data name="SignUpBioTitleAny" xml:space="preserve">
-    <value>Desbloquea con tu huella o tu cara</value>
-  </data>
-  <data name="SignUpBioTitleFace" xml:space="preserve">
-    <value>Desbloquea con tu cara</value>
-  </data>
-  <data name="SignUpBioTitleFaceId" xml:space="preserve">
-    <value>Desbloquea con Face ID</value>
-  </data>
-  <data name="SignUpBioTurnOn" xml:space="preserve">
-    <value>Activar</value>
-  </data>
-  <data name="SignUpBioTurnOnFace" xml:space="preserve">
-    <value>Activar el desbloqueo facial</value>
-  </data>
-  <data name="SignUpChangeEmail" xml:space="preserve">
-    <value>¿Correo equivocado? Cámbialo</value>
-  </data>
-  <data name="SignUpChangeNumber" xml:space="preserve">
-    <value>¿Número equivocado? Cámbialo</value>
-  </data>
-  <data name="SignUpCodeChecking" xml:space="preserve">
-    <value>Comprobando el código</value>
-  </data>
-  <data name="SignUpCodeExpired" xml:space="preserve">
-    <value>Ese código ha caducado. Pide un código nuevo.</value>
-  </data>
-  <data name="SignUpCodeFailed" xml:space="preserve">
-    <value>No pudimos comprobar el código. Comprueba que tienes conexión y vuelve a intentarlo.</value>
-  </data>
-  <data name="SignUpCodeLabel" xml:space="preserve">
-    <value>Código de 6 dígitos</value>
-  </data>
-  <data name="SignUpCodeSentEmail" xml:space="preserve">
-    <value>Enviamos un código de 6 dígitos por correo a {0}.</value>
-  </data>
-  <data name="SignUpCodeSentPhone" xml:space="preserve">
-    <value>Enviamos un código de 6 dígitos por SMS al {0}.</value>
-  </data>
-  <data name="SignUpCodeTitle" xml:space="preserve">
-    <value>Escribe el código que te enviamos</value>
-  </data>
-  <data name="SignUpCodeWrong" xml:space="preserve">
-    <value>Ese código no es correcto, y cada código solo se puede probar una vez. Pide uno nuevo.</value>
-  </data>
-  <data name="SignUpCountryCode" xml:space="preserve">
-    <value>Prefijo del país, +{0}</value>
-  </data>
-  <data name="SignUpDoneTitle" xml:space="preserve">
-    <value>Todo listo</value>
-  </data>
-  <data name="SignUpEmailBody" xml:space="preserve">
-    <value>Te enviaremos un código por correo para comprobar que la dirección es tuya.</value>
-  </data>
-  <data name="SignUpEmailTitle" xml:space="preserve">
-    <value>Tu correo electrónico</value>
-  </data>
-  <data name="SignUpFromOldPhone" xml:space="preserve">
-    <value>Desde mi teléfono anterior</value>
-  </data>
-  <data name="SignUpHaveInviteCode" xml:space="preserve">
-    <value>Tengo un código de invitación</value>
-  </data>
-  <data name="SignUpHelp" xml:space="preserve">
-    <value>Ayuda</value>
-  </data>
-  <data name="SignUpInviteCodeLabel" xml:space="preserve">
-    <value>Código de invitación</value>
-  </data>
-  <data name="SignUpLanguage" xml:space="preserve">
-    <value>Idioma, {0}</value>
-  </data>
-  <data name="SignUpNewCodeIn" xml:space="preserve">
-    <value>Puedes pedir un código nuevo en {0}</value>
-  </data>
-  <data name="SignUpNewPinLabel" xml:space="preserve">
-    <value>PIN nuevo</value>
-  </data>
-  <data name="SignUpNewPinTitle" xml:space="preserve">
-    <value>Elige un PIN nuevo</value>
-  </data>
-  <data name="SignUpOfflineBody" xml:space="preserve">
-    <value>Tu identidad se prepara sola en cuanto vuelvas a tener conexión.</value>
-  </data>
-  <data name="SignUpOfflineTitle" xml:space="preserve">
-    <value>No tienes conexión</value>
-  </data>
-  <data name="SignUpOldPhoneSteps" xml:space="preserve">
-    <value>En tu teléfono anterior, elige Pasar a un teléfono nuevo. Luego escanea el código que aparece.</value>
-  </data>
-  <data name="SignUpPhoneBody" xml:space="preserve">
-    <value>Te enviaremos un código por SMS para comprobar que el número es tuyo.</value>
-  </data>
-  <data name="SignUpPhoneTitle" xml:space="preserve">
-    <value>Tu número de teléfono</value>
-  </data>
-  <data name="SignUpPinBody" xml:space="preserve">
-    <value>Lo usas para desbloquear la app y confirmar lo que haces en ella.</value>
-  </data>
-  <data name="SignUpPinHide" xml:space="preserve">
-    <value>Ocultar PIN</value>
-  </data>
-  <data name="SignUpPinRepeat" xml:space="preserve">
-    <value>Repite el PIN</value>
-  </data>
-  <data name="SignUpPinShow" xml:space="preserve">
-    <value>Mostrar PIN</value>
-  </data>
-  <data name="SignUpPinTitle" xml:space="preserve">
-    <value>Elige un PIN</value>
-  </data>
-  <data name="SignUpPinUseDigits" xml:space="preserve">
-    <value>Usar solo números</value>
-  </data>
-  <data name="SignUpPinUseLetters" xml:space="preserve">
-    <value>Usar también letras</value>
-  </data>
-  <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Tu número y tu correo solo se usan para contactarte y para ayudar a demostrar que tu identidad es tuya.</value>
-  </data>
-  <data name="SignUpProviderBody" xml:space="preserve">
-    <value>Este código elige tu proveedor de identidad. Comprueba quién eres y guarda tu cuenta.</value>
-  </data>
-  <data name="SignUpProviderLabel" xml:space="preserve">
-    <value>Proveedor de identidad</value>
-  </data>
-  <data name="SignUpProviderTitle" xml:space="preserve">
-    <value>¿Registrarte con {0}?</value>
-  </data>
-  <data name="SignUpSavePin" xml:space="preserve">
-    <value>Guardar PIN</value>
-  </data>
   <data name="SignUpSendCode" xml:space="preserve">
     <value>Enviar código</value>
   </data>
   <data name="SignUpSendCodeIn" xml:space="preserve">
     <value>Enviar código ({0})</value>
-  </data>
-  <data name="SignUpSendNewCode" xml:space="preserve">
-    <value>Enviar un código nuevo</value>
-  </data>
-  <data name="SignUpSettingUpBody" xml:space="preserve">
-    <value>Normalmente tarda unos segundos.</value>
-  </data>
-  <data name="SignUpSettingUpTitle" xml:space="preserve">
-    <value>Preparando tu identidad</value>
-  </data>
-  <data name="SignUpSetupFailedBody" xml:space="preserve">
-    <value>Comprueba que tienes conexión y vuelve a intentarlo.</value>
-  </data>
-  <data name="SignUpSetupFailedTitle" xml:space="preserve">
-    <value>No pudimos preparar tu identidad</value>
-  </data>
-  <data name="SignUpSetupSlow" xml:space="preserve">
-    <value>Esto está tardando más de lo normal. Comprueba que tienes conexión.</value>
-  </data>
-  <data name="SignUpSigningUpWith" xml:space="preserve">
-    <value>Te registras con {0}</value>
-  </data>
-  <data name="SignUpStepOf" xml:space="preserve">
-    <value>Registro, paso {0} de {1}</value>
-  </data>
-  <data name="SignUpTransferBody" xml:space="preserve">
-    <value>Este código pasa tu cuenta y tu identidad desde tu teléfono anterior. Después eliges un PIN para este teléfono.</value>
-  </data>
-  <data name="SignUpTransferTitle" xml:space="preserve">
-    <value>¿Pasar tu cuenta a este teléfono?</value>
-  </data>
-  <data name="SignUpUsernameBody" xml:space="preserve">
-    <value>Es el nombre de tu cuenta. No podrás cambiarlo después.</value>
-  </data>
-  <data name="SignUpUsernameCreating" xml:space="preserve">
-    <value>Creando tu cuenta</value>
-  </data>
-  <data name="SignUpUsernameFree" xml:space="preserve">
-    <value>Este está libre</value>
-  </data>
-  <data name="SignUpUsernameNotAllowed" xml:space="preserve">
-    <value>Un nombre de usuario no puede tener espacios ni signos como @, / o :.</value>
-  </data>
-  <data name="SignUpUsernameTaken" xml:space="preserve">
-    <value>Alguien ya tiene este nombre de usuario.</value>
-  </data>
-  <data name="SignUpUsernameTitle" xml:space="preserve">
-    <value>Elige un nombre de usuario</value>
-  </data>
-  <data name="SignUpUsernameTry" xml:space="preserve">
-    <value>Puedes usar este</value>
-  </data>
-  <data name="SignUpUsernameUse" xml:space="preserve">
-    <value>Usar {0}</value>
-  </data>
-  <data name="SignUpWaitingBody" xml:space="preserve">
-    <value>Esta página continúa sola en cuanto se apruebe tu identidad.</value>
-  </data>
-  <data name="SignUpWaitingTitle" xml:space="preserve">
-    <value>Tu proveedor de identidad está revisando tus datos</value>
-  </data>
-  <data name="SignUpWelcomePoint1" xml:space="preserve">
-    <value>Demuestra quién eres, en persona y en línea</value>
-  </data>
-  <data name="SignUpWelcomePoint2" xml:space="preserve">
-    <value>Firma acuerdos que nadie puede cambiar después</value>
-  </data>
-  <data name="SignUpWelcomePoint3" xml:space="preserve">
-    <value>Chatea, paga y comparte con personas que conoces</value>
-  </data>
-  <data name="SignUpWelcomeTitle" xml:space="preserve">
-    <value>Tu identidad digital, guardada en tu teléfono</value>
   </data>
   <data name="SignUpSetupRestarted" xml:space="preserve">
     <value>No se pudo continuar tu solicitud anterior, así que se está enviando una nueva.</value>
@@ -9089,17 +9089,29 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ThingAccessUnconfirmed" xml:space="preserve">
     <value>El servidor no confirmó tu respuesta a tiempo. Puede que se haya recibido igualmente, así que solo se puede volver a enviar la misma respuesta. Para deshacer un permiso, restablece el acceso en la página de la cosa.</value>
   </data>
+  <data name="SignUpTransferReplaceBody" xml:space="preserve">
+    <value>Este código pasa tu cuenta y tu identidad desde tu teléfono anterior. Sustituye a la cuenta {0}, que un registro sin terminar creó en este teléfono.</value>
+  </data>
+  <data name="SignUpCodeHint" xml:space="preserve">
+    <value>Abre el teclado para escribir el código</value>
+  </data>
   <data name="ThingAccessMoreTokensOne" xml:space="preserve">
     <value>Mostrar 1 token más</value>
   </data>
   <data name="ThingAccessMoreTokensMany" xml:space="preserve">
     <value>Mostrar {0} tokens más</value>
   </data>
-  <data name="SignUpTransferReplaceBody" xml:space="preserve">
-    <value>Este código pasa tu cuenta y tu identidad desde tu teléfono anterior. Sustituye a la cuenta {0}, que un registro sin terminar creó en este teléfono.</value>
+  <data name="IdUnverifiedTitle" xml:space="preserve">
+    <value>ID sin verificar</value>
   </data>
-  <data name="SignUpCodeHint" xml:space="preserve">
-    <value>Abre el teclado para escribir el código</value>
+  <data name="IdUnverifiedChip" xml:space="preserve">
+    <value>Sin verificar</value>
+  </data>
+  <data name="IdUnverifiedBody" xml:space="preserve">
+    <value>Este ID no coincide con lo que dice el servicio que lo emitió, así que la app no muestra su contenido. Puede que sea falso.</value>
+  </data>
+  <data name="ContactScanNotChecked" xml:space="preserve">
+    <value>Este ID no coincide con lo que dice el servicio que lo emitió, así que no se añadió a nadie ni se envió nada. Puede que sea falso.</value>
   </data>
   <data name="SignUpStartOverTitle" xml:space="preserve">
     <value>¿Empezar de nuevo con este proveedor?</value>
@@ -9131,18 +9143,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="SignUpMoveApprovedKept" xml:space="preserve">
     <value>Tu identidad en este teléfono se aprobó, así que la cuenta de tu teléfono anterior no se pasó. No se ha cambiado nada en este teléfono.</value>
   </data>
-  <data name="IdUnverifiedTitle" xml:space="preserve">
-    <value>ID sin verificar</value>
-  </data>
-  <data name="IdUnverifiedChip" xml:space="preserve">
-    <value>Sin verificar</value>
-  </data>
-  <data name="IdUnverifiedBody" xml:space="preserve">
-    <value>Este ID no coincide con lo que dice el servicio que lo emitió, así que la app no muestra su contenido. Puede que sea falso.</value>
-  </data>
-  <data name="ContactScanNotChecked" xml:space="preserve">
-    <value>Este ID no coincide con lo que dice el servicio que lo emitió, así que no se añadió a nadie ni se envió nada. Puede que sea falso.</value>
-  </data>
   <data name="IdNotCheckedBody" xml:space="preserve">
     <value>La app no puede comprobar este ID ahora, porque está sin conexión o el servicio que lo emitió no respondió, así que aún no muestra lo que dice. Lo comprobará de nuevo cuando vuelva a tener conexión.</value>
   </data>
@@ -9158,6 +9158,18 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>Este ID no es válido ahora: ha caducado, ha sido sustituido o no está aprobado. No se añadió a nadie ni se envió nada. Pídeles el código de su ID actual.</value>
   </data>
+  <data name="SignInSigningIn" xml:space="preserve">
+    <value>Iniciando sesión en {0}</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>{0} no pidió tu firma a tiempo. Vuelve a iniciar sesión en el sitio web.</value>
+  </data>
+  <data name="PetitionDomainConfirmed" xml:space="preserve">
+    <value>Sitio web confirmado</value>
+  </data>
+  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
+    <value>{0} indica un sitio web que no se pudo confirmar. Firma solo si sabes quién te lo pide.</value>
+  </data>
   <data name="KycLockedFromScan" xml:space="preserve">
     <value>Leídos de tu documento. Estos datos no se pueden cambiar aquí.</value>
   </data>
@@ -9172,18 +9184,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycTravelDocumentSummarySkipped" xml:space="preserve">
     <value>Documento escaneado. Elegiste continuar sin el chip.</value>
-  </data>
-  <data name="SignInSigningIn" xml:space="preserve">
-    <value>Iniciando sesión en {0}</value>
-  </data>
-  <data name="SignInNoAnswer" xml:space="preserve">
-    <value>{0} no pidió tu firma a tiempo. Vuelve a iniciar sesión en el sitio web.</value>
-  </data>
-  <data name="PetitionDomainConfirmed" xml:space="preserve">
-    <value>Sitio web confirmado</value>
-  </data>
-  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
-    <value>{0} indica un sitio web que no se pudo confirmar. Firma solo si sabes quién te lo pide.</value>
   </data>
   <data name="NotificationsEdit" xml:space="preserve">
     <value>Editar</value>

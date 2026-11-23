@@ -22384,69 +22384,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1 contract.
-        /// </summary>
-        public static string ContractCountOne {
-            get {
-                return ResourceManager.GetString("ContractCountOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Someone has reviewed your ID application. Do you want to add the review to it?.
-        /// </summary>
-        public static string PeerReviewAddPromptUnnamed {
-            get {
-                return ResourceManager.GetString("PeerReviewAddPromptUnnamed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The review is kept on this phone, so you can add it later from your ID application. The app also asks you again the next time it starts..
-        /// </summary>
-        public static string PeerReviewKept {
-            get {
-                return ResourceManager.GetString("PeerReviewKept", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The review from {0} can't be added to your ID application. You can ask someone to review it..
-        /// </summary>
-        public static string PeerReviewCantBeAdded {
-            get {
-                return ResourceManager.GetString("PeerReviewCantBeAdded", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This review can't be added to your ID application. You can ask someone to review it..
-        /// </summary>
-        public static string PeerReviewCantBeAddedUnnamed {
-            get {
-                return ResourceManager.GetString("PeerReviewCantBeAddedUnnamed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You need to be online to add the review. It is kept on this phone, so you can add it later..
-        /// </summary>
-        public static string PeerReviewOffline {
-            get {
-                return ResourceManager.GetString("PeerReviewOffline", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Peer review.
-        /// </summary>
-        public static string PeerReviewTitle {
-            get {
-                return ResourceManager.GetString("PeerReviewTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Use a comma for decimals, as in {0}..
         /// </summary>
         public static string WalletAmountUseComma {
@@ -22569,69 +22506,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string WalletCalculator {
             get {
                 return ResourceManager.GetString("WalletCalculator", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Enter a number, such as {0}..
-        /// </summary>
-        public static string NumberInvalid {
-            get {
-                return ResourceManager.GetString("NumberInvalid", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use a comma for decimals, as in {0}..
-        /// </summary>
-        public static string NumberUseComma {
-            get {
-                return ResourceManager.GetString("NumberUseComma", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use a point for decimals, as in {0}..
-        /// </summary>
-        public static string NumberUsePoint {
-            get {
-                return ResourceManager.GetString("NumberUsePoint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check the number. Write it as in {0}..
-        /// </summary>
-        public static string NumberBadFormat {
-            get {
-                return ResourceManager.GetString("NumberBadFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Confirm the payment.
-        /// </summary>
-        public static string UnlockPayTitle {
-            get {
-                return ResourceManager.GetString("UnlockPayTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Enter your PIN to confirm..
-        /// </summary>
-        public static string UnlockPayPinBody {
-            get {
-                return ResourceManager.GetString("UnlockPayPinBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Confirm with your fingerprint.
-        /// </summary>
-        public static string UnlockBiometricsPayTitle {
-            get {
-                return ResourceManager.GetString("UnlockBiometricsPayTitle", resourceCulture);
             }
         }
         
@@ -23140,47 +23014,56 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There is nothing to free up right now..
+        ///   Looks up a localized string similar to 1 contract.
         /// </summary>
-        public static string FreeSpaceNothing {
+        public static string ContractCountOne {
             get {
-                return ResourceManager.GetString("FreeSpaceNothing", resourceCulture);
+                return ResourceManager.GetString("ContractCountOne", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The application changed in the meantime, so nothing was deleted..
+        ///   Looks up a localized string similar to Someone has reviewed your ID application. Do you want to add the review to it?.
         /// </summary>
-        public static string FreeSpaceApplicationChanged {
+        public static string PeerReviewAddPromptUnnamed {
             get {
-                return ResourceManager.GetString("FreeSpaceApplicationChanged", resourceCulture);
+                return ResourceManager.GetString("PeerReviewAddPromptUnnamed", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} KB.
+        ///   Looks up a localized string similar to The review is kept on this phone, so you can add it later from your ID application. The app also asks you again the next time it starts..
         /// </summary>
-        public static string FreeSpaceKilobytes {
+        public static string PeerReviewKept {
             get {
-                return ResourceManager.GetString("FreeSpaceKilobytes", resourceCulture);
+                return ResourceManager.GetString("PeerReviewKept", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} MB.
+        ///   Looks up a localized string similar to The review from {0} can't be added to your ID application. You can ask someone to review it..
         /// </summary>
-        public static string FreeSpaceMegabytes {
+        public static string PeerReviewCantBeAdded {
             get {
-                return ResourceManager.GetString("FreeSpaceMegabytes", resourceCulture);
+                return ResourceManager.GetString("PeerReviewCantBeAdded", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} GB.
+        ///   Looks up a localized string similar to This review can't be added to your ID application. You can ask someone to review it..
         /// </summary>
-        public static string FreeSpaceGigabytes {
+        public static string PeerReviewCantBeAddedUnnamed {
             get {
-                return ResourceManager.GetString("FreeSpaceGigabytes", resourceCulture);
+                return ResourceManager.GetString("PeerReviewCantBeAddedUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need to be online to add the review. It is kept on this phone, so you can add it later..
+        /// </summary>
+        public static string PeerReviewOffline {
+            get {
+                return ResourceManager.GetString("PeerReviewOffline", resourceCulture);
             }
         }
         
@@ -23707,6 +23590,123 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Peer review.
+        /// </summary>
+        public static string PeerReviewTitle {
+            get {
+                return ResourceManager.GetString("PeerReviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number, such as {0}..
+        /// </summary>
+        public static string NumberInvalid {
+            get {
+                return ResourceManager.GetString("NumberInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a comma for decimals, as in {0}..
+        /// </summary>
+        public static string NumberUseComma {
+            get {
+                return ResourceManager.GetString("NumberUseComma", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a point for decimals, as in {0}..
+        /// </summary>
+        public static string NumberUsePoint {
+            get {
+                return ResourceManager.GetString("NumberUsePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the number. Write it as in {0}..
+        /// </summary>
+        public static string NumberBadFormat {
+            get {
+                return ResourceManager.GetString("NumberBadFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is nothing to free up right now..
+        /// </summary>
+        public static string FreeSpaceNothing {
+            get {
+                return ResourceManager.GetString("FreeSpaceNothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application changed in the meantime, so nothing was deleted..
+        /// </summary>
+        public static string FreeSpaceApplicationChanged {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} KB.
+        /// </summary>
+        public static string FreeSpaceKilobytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceKilobytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} MB.
+        /// </summary>
+        public static string FreeSpaceMegabytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceMegabytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} GB.
+        /// </summary>
+        public static string FreeSpaceGigabytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceGigabytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm the payment.
+        /// </summary>
+        public static string UnlockPayTitle {
+            get {
+                return ResourceManager.GetString("UnlockPayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your PIN to confirm..
+        /// </summary>
+        public static string UnlockPayPinBody {
+            get {
+                return ResourceManager.GetString("UnlockPayPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm with your fingerprint.
+        /// </summary>
+        public static string UnlockBiometricsPayTitle {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsPayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The application also holds.
         /// </summary>
         public static string PeerReviewAlsoHolds {
@@ -24162,78 +24162,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycWithdrawPinDetails {
             get {
                 return ResourceManager.GetString("KycWithdrawPinDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The status can't be shown right now.
-        /// </summary>
-        public static string KycStatusErrorTitle {
-            get {
-                return ResourceManager.GetString("KycStatusErrorTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check your connection and try again..
-        /// </summary>
-        public static string KycStatusErrorBody {
-            get {
-                return ResourceManager.GetString("KycStatusErrorBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Change {0}.
-        /// </summary>
-        public static string KycChangeDetailOf {
-            get {
-                return ResourceManager.GetString("KycChangeDetailOf", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Take a new photo for {0}.
-        /// </summary>
-        public static string KycTakeNewPhotoOf {
-            get {
-                return ResourceManager.GetString("KycTakeNewPhotoOf", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID is being made. This takes a minute..
-        /// </summary>
-        public static string KycTimelineFinishingBody {
-            get {
-                return ResourceManager.GetString("KycTimelineFinishingBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Organization.
-        /// </summary>
-        public static string KycOrganizationTitle {
-            get {
-                return ResourceManager.GetString("KycOrganizationTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Organization address.
-        /// </summary>
-        public static string KycOrganizationAddressTitle {
-            get {
-                return ResourceManager.GetString("KycOrganizationAddressTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Organization representative.
-        /// </summary>
-        public static string KycOrganizationRepresentativeTitle {
-            get {
-                return ResourceManager.GetString("KycOrganizationRepresentativeTitle", resourceCulture);
             }
         }
         
@@ -24967,6 +24895,240 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0}'s ID.
+        /// </summary>
+        public static string IdTheirIdTitle {
+            get {
+                return ResourceManager.GetString("IdTheirIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Born {0}.
+        /// </summary>
+        public static string IdBornOn {
+            get {
+                return ResourceManager.GetString("IdBornOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About this ID.
+        /// </summary>
+        public static string IdAboutThisId {
+            get {
+                return ResourceManager.GetString("IdAboutThisId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew or change details.
+        /// </summary>
+        public static string IdRenewOrChange {
+            get {
+                return ResourceManager.GetString("IdRenewOrChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline. Moving your ID and reporting it need a connection..
+        /// </summary>
+        public static string IdNeedsConnection {
+            get {
+                return ResourceManager.GetString("IdNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get all of it, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdWholeIdBody {
+            get {
+                return ResourceManager.GetString("IdWholeIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What they get.
+        /// </summary>
+        public static string IdWhatTheyGet {
+            get {
+                return ResourceManager.GetString("IdWhatTheyGet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The screen stays on at full brightness while this page is open. The page closes by itself after a minute..
+        /// </summary>
+        public static string IdBrightnessNote {
+            get {
+                return ResourceManager.GetString("IdBrightnessNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share your ID.
+        /// </summary>
+        public static string IdShareTitle {
+            get {
+                return ResourceManager.GetString("IdShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the code.
+        /// </summary>
+        public static string IdShareCode {
+            get {
+                return ResourceManager.GetString("IdShareCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy {0}.
+        /// </summary>
+        public static string IdCopyField {
+            get {
+                return ResourceManager.GetString("IdCopyField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report and block it.
+        /// </summary>
+        public static string IdReportConfirm {
+            get {
+                return ResourceManager.GetString("IdReportConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over.
+        /// </summary>
+        public static string IdStartOverConfirm {
+            get {
+                return ResourceManager.GetString("IdStartOverConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move my ID.
+        /// </summary>
+        public static string IdMovePhoneConfirm {
+            get {
+                return ResourceManager.GetString("IdMovePhoneConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block your ID for good.
+        /// </summary>
+        public static string IdReportMisusedDetails {
+            get {
+                return ResourceManager.GetString("IdReportMisusedDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove your ID from the app and start over.
+        /// </summary>
+        public static string IdStartOverDetails {
+            get {
+                return ResourceManager.GetString("IdStartOverDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your ID. Tap to copy its link..
+        /// </summary>
+        public static string IdQrDescription {
+            get {
+                return ResourceManager.GetString("IdQrDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open photo.
+        /// </summary>
+        public static string IdOpenPhoto {
+            get {
+                return ResourceManager.GetString("IdOpenPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The status can't be shown right now.
+        /// </summary>
+        public static string KycStatusErrorTitle {
+            get {
+                return ResourceManager.GetString("KycStatusErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check your connection and try again..
+        /// </summary>
+        public static string KycStatusErrorBody {
+            get {
+                return ResourceManager.GetString("KycStatusErrorBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change {0}.
+        /// </summary>
+        public static string KycChangeDetailOf {
+            get {
+                return ResourceManager.GetString("KycChangeDetailOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take a new photo for {0}.
+        /// </summary>
+        public static string KycTakeNewPhotoOf {
+            get {
+                return ResourceManager.GetString("KycTakeNewPhotoOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is being made. This takes a minute..
+        /// </summary>
+        public static string KycTimelineFinishingBody {
+            get {
+                return ResourceManager.GetString("KycTimelineFinishingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization.
+        /// </summary>
+        public static string KycOrganizationTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization address.
+        /// </summary>
+        public static string KycOrganizationAddressTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationAddressTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization representative.
+        /// </summary>
+        public static string KycOrganizationRepresentativeTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationRepresentativeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This covers all its values, of the kinds you choose..
         /// </summary>
         public static string ThingAccessAllValues {
@@ -25039,6 +25201,177 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Connecting. Moving your ID and reporting it work once the app is connected..
+        /// </summary>
+        public static string IdWaitsForConnection {
+            get {
+                return ResourceManager.GetString("IdWaitsForConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share your whole ID.
+        /// </summary>
+        public static string IdShareDetails {
+            get {
+                return ResourceManager.GetString("IdShareDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your whole ID to {0}.
+        /// </summary>
+        public static string IdSendDetails {
+            get {
+                return ResourceManager.GetString("IdSendDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your ID to {0}?.
+        /// </summary>
+        public static string IdSendTitle {
+            get {
+                return ResourceManager.GetString("IdSendTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} gets your whole ID with your contact request, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdSendContactBody {
+            get {
+                return ResourceManager.GetString("IdSendContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} gets your whole ID in the chat, with everything below, and can keep a copy..
+        /// </summary>
+        public static string IdSendChatBody {
+            get {
+                return ResourceManager.GetString("IdSendChatBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID can't be shown now. Only an approved ID that hasn't expired can be shown..
+        /// </summary>
+        public static string IdCantShowNow {
+            get {
+                return ResourceManager.GetString("IdCantShowNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their code instead.
+        /// </summary>
+        public static string IdScanTheirCodeInstead {
+            get {
+                return ResourceManager.GetString("IdScanTheirCodeInstead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified by {0}.
+        /// </summary>
+        public static string IdVerifiedBy {
+            get {
+                return ResourceManager.GetString("IdVerifiedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your other ID.
+        /// </summary>
+        public static string IdYourOtherIdTitle {
+            get {
+                return ResourceManager.GetString("IdYourOtherIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Issued by.
+        /// </summary>
+        public static string IdIssuedBy {
+            get {
+                return ResourceManager.GetString("IdIssuedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Older IDs.
+        /// </summary>
+        public static string IdOlderIds {
+            get {
+                return ResourceManager.GetString("IdOlderIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID from {0}.
+        /// </summary>
+        public static string IdOlderIdTitle {
+            get {
+                return ResourceManager.GetString("IdOlderIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Older ID.
+        /// </summary>
+        public static string IdOlderIdUndated {
+            get {
+                return ResourceManager.GetString("IdOlderIdUndated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No ID in the app yet.
+        /// </summary>
+        public static string IdNoIdTitle {
+            get {
+                return ResourceManager.GetString("IdNoIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply for an ID to show who you are, sign and pay..
+        /// </summary>
+        public static string IdNoIdBody {
+            get {
+                return ResourceManager.GetString("IdNoIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap to copy.
+        /// </summary>
+        public static string IdTapToCopy {
+            get {
+                return ResourceManager.GetString("IdTapToCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report it as misused.
+        /// </summary>
+        public static string IdReportItAsMisused {
+            get {
+                return ResourceManager.GetString("IdReportItAsMisused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocks this ID for good, if your phone is stolen or someone used it.
+        /// </summary>
+        public static string IdReportItAsMisusedHint {
+            get {
+                return ResourceManager.GetString("IdReportItAsMisusedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The rest of this request is still on its way. You can answer it when it has arrived, which happens once the app is connected..
         /// </summary>
         public static string ThingAccessArriving {
@@ -25089,6 +25422,645 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ThingReleaseFailedNotFound {
             get {
                 return ResourceManager.GetString("ThingReleaseFailedNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account.
+        /// </summary>
+        public static string SignUpAccountLabel {
+            get {
+                return ResourceManager.GetString("SignUpAccountLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to the code.
+        /// </summary>
+        public static string SignUpBackToCode {
+            get {
+                return ResourceManager.GetString("SignUpBackToCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's quicker than typing your PIN. Your PIN still works, and you can change this in Profile..
+        /// </summary>
+        public static string SignUpBioBody {
+            get {
+                return ResourceManager.GetString("SignUpBioBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with your fingerprint or face.
+        /// </summary>
+        public static string SignUpBioTitleAny {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleAny", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with your face.
+        /// </summary>
+        public static string SignUpBioTitleFace {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with Face ID.
+        /// </summary>
+        public static string SignUpBioTitleFaceId {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on.
+        /// </summary>
+        public static string SignUpBioTurnOn {
+            get {
+                return ResourceManager.GetString("SignUpBioTurnOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on face unlock.
+        /// </summary>
+        public static string SignUpBioTurnOnFace {
+            get {
+                return ResourceManager.GetString("SignUpBioTurnOnFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong email? Change it.
+        /// </summary>
+        public static string SignUpChangeEmail {
+            get {
+                return ResourceManager.GetString("SignUpChangeEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong number? Change it.
+        /// </summary>
+        public static string SignUpChangeNumber {
+            get {
+                return ResourceManager.GetString("SignUpChangeNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking the code.
+        /// </summary>
+        public static string SignUpCodeChecking {
+            get {
+                return ResourceManager.GetString("SignUpCodeChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That code has run out. Ask for a new code..
+        /// </summary>
+        public static string SignUpCodeExpired {
+            get {
+                return ResourceManager.GetString("SignUpCodeExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't check the code. Check that you're online and try again..
+        /// </summary>
+        public static string SignUpCodeFailed {
+            get {
+                return ResourceManager.GetString("SignUpCodeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 6-digit code.
+        /// </summary>
+        public static string SignUpCodeLabel {
+            get {
+                return ResourceManager.GetString("SignUpCodeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We sent a 6-digit code by email to {0}..
+        /// </summary>
+        public static string SignUpCodeSentEmail {
+            get {
+                return ResourceManager.GetString("SignUpCodeSentEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We sent a 6-digit code by text message to {0}..
+        /// </summary>
+        public static string SignUpCodeSentPhone {
+            get {
+                return ResourceManager.GetString("SignUpCodeSentPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the code we sent you.
+        /// </summary>
+        public static string SignUpCodeTitle {
+            get {
+                return ResourceManager.GetString("SignUpCodeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That code isn't right, and a code can only be tried once. Ask for a new one..
+        /// </summary>
+        public static string SignUpCodeWrong {
+            get {
+                return ResourceManager.GetString("SignUpCodeWrong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Country code, +{0}.
+        /// </summary>
+        public static string SignUpCountryCode {
+            get {
+                return ResourceManager.GetString("SignUpCountryCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're all set.
+        /// </summary>
+        public static string SignUpDoneTitle {
+            get {
+                return ResourceManager.GetString("SignUpDoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We'll send you a code by email to check that the address is yours..
+        /// </summary>
+        public static string SignUpEmailBody {
+            get {
+                return ResourceManager.GetString("SignUpEmailBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address.
+        /// </summary>
+        public static string SignUpEmailTitle {
+            get {
+                return ResourceManager.GetString("SignUpEmailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From my old phone.
+        /// </summary>
+        public static string SignUpFromOldPhone {
+            get {
+                return ResourceManager.GetString("SignUpFromOldPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I have an invite code.
+        /// </summary>
+        public static string SignUpHaveInviteCode {
+            get {
+                return ResourceManager.GetString("SignUpHaveInviteCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help.
+        /// </summary>
+        public static string SignUpHelp {
+            get {
+                return ResourceManager.GetString("SignUpHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invite code.
+        /// </summary>
+        public static string SignUpInviteCodeLabel {
+            get {
+                return ResourceManager.GetString("SignUpInviteCodeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Language, {0}.
+        /// </summary>
+        public static string SignUpLanguage {
+            get {
+                return ResourceManager.GetString("SignUpLanguage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can ask for a new code in {0}.
+        /// </summary>
+        public static string SignUpNewCodeIn {
+            get {
+                return ResourceManager.GetString("SignUpNewCodeIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New PIN.
+        /// </summary>
+        public static string SignUpNewPinLabel {
+            get {
+                return ResourceManager.GetString("SignUpNewPinLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a new PIN.
+        /// </summary>
+        public static string SignUpNewPinTitle {
+            get {
+                return ResourceManager.GetString("SignUpNewPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setting up your ID goes on by itself once you're back online..
+        /// </summary>
+        public static string SignUpOfflineBody {
+            get {
+                return ResourceManager.GetString("SignUpOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline.
+        /// </summary>
+        public static string SignUpOfflineTitle {
+            get {
+                return ResourceManager.GetString("SignUpOfflineTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On your old phone, choose Move to a new phone. Then scan the code it shows..
+        /// </summary>
+        public static string SignUpOldPhoneSteps {
+            get {
+                return ResourceManager.GetString("SignUpOldPhoneSteps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We'll send you a code by text message to check that the number is yours..
+        /// </summary>
+        public static string SignUpPhoneBody {
+            get {
+                return ResourceManager.GetString("SignUpPhoneBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number.
+        /// </summary>
+        public static string SignUpPhoneTitle {
+            get {
+                return ResourceManager.GetString("SignUpPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You use it to unlock the app and to confirm what you do in it..
+        /// </summary>
+        public static string SignUpPinBody {
+            get {
+                return ResourceManager.GetString("SignUpPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide PIN.
+        /// </summary>
+        public static string SignUpPinHide {
+            get {
+                return ResourceManager.GetString("SignUpPinHide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Repeat the PIN.
+        /// </summary>
+        public static string SignUpPinRepeat {
+            get {
+                return ResourceManager.GetString("SignUpPinRepeat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show PIN.
+        /// </summary>
+        public static string SignUpPinShow {
+            get {
+                return ResourceManager.GetString("SignUpPinShow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a PIN.
+        /// </summary>
+        public static string SignUpPinTitle {
+            get {
+                return ResourceManager.GetString("SignUpPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use digits only.
+        /// </summary>
+        public static string SignUpPinUseDigits {
+            get {
+                return ResourceManager.GetString("SignUpPinUseDigits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use letters too.
+        /// </summary>
+        public static string SignUpPinUseLetters {
+            get {
+                return ResourceManager.GetString("SignUpPinUseLetters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your number and email are only used to reach you and to help prove your ID is yours..
+        /// </summary>
+        public static string SignUpPrivacyNote {
+            get {
+                return ResourceManager.GetString("SignUpPrivacyNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code chooses your ID provider. They check who you are and keep your account..
+        /// </summary>
+        public static string SignUpProviderBody {
+            get {
+                return ResourceManager.GetString("SignUpProviderBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID provider.
+        /// </summary>
+        public static string SignUpProviderLabel {
+            get {
+                return ResourceManager.GetString("SignUpProviderLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign up with {0}?.
+        /// </summary>
+        public static string SignUpProviderTitle {
+            get {
+                return ResourceManager.GetString("SignUpProviderTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save PIN.
+        /// </summary>
+        public static string SignUpSavePin {
+            get {
+                return ResourceManager.GetString("SignUpSavePin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send a new code.
+        /// </summary>
+        public static string SignUpSendNewCode {
+            get {
+                return ResourceManager.GetString("SignUpSendNewCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This usually takes a few seconds..
+        /// </summary>
+        public static string SignUpSettingUpBody {
+            get {
+                return ResourceManager.GetString("SignUpSettingUpBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setting up your ID.
+        /// </summary>
+        public static string SignUpSettingUpTitle {
+            get {
+                return ResourceManager.GetString("SignUpSettingUpTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check that you're online, then try again..
+        /// </summary>
+        public static string SignUpSetupFailedBody {
+            get {
+                return ResourceManager.GetString("SignUpSetupFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't set up your ID.
+        /// </summary>
+        public static string SignUpSetupFailedTitle {
+            get {
+                return ResourceManager.GetString("SignUpSetupFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is taking longer than usual. Check that you're online..
+        /// </summary>
+        public static string SignUpSetupSlow {
+            get {
+                return ResourceManager.GetString("SignUpSetupSlow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signing up with {0}.
+        /// </summary>
+        public static string SignUpSigningUpWith {
+            get {
+                return ResourceManager.GetString("SignUpSigningUpWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign up, step {0} of {1}.
+        /// </summary>
+        public static string SignUpStepOf {
+            get {
+                return ResourceManager.GetString("SignUpStepOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code moves your account and ID from your old phone. You then choose a PIN for this phone..
+        /// </summary>
+        public static string SignUpTransferBody {
+            get {
+                return ResourceManager.GetString("SignUpTransferBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move your account to this phone?.
+        /// </summary>
+        public static string SignUpTransferTitle {
+            get {
+                return ResourceManager.GetString("SignUpTransferTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's the name of your account. You can't change it later..
+        /// </summary>
+        public static string SignUpUsernameBody {
+            get {
+                return ResourceManager.GetString("SignUpUsernameBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Creating your account.
+        /// </summary>
+        public static string SignUpUsernameCreating {
+            get {
+                return ResourceManager.GetString("SignUpUsernameCreating", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This one is free.
+        /// </summary>
+        public static string SignUpUsernameFree {
+            get {
+                return ResourceManager.GetString("SignUpUsernameFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A username can't have spaces or signs such as @, / or :..
+        /// </summary>
+        public static string SignUpUsernameNotAllowed {
+            get {
+                return ResourceManager.GetString("SignUpUsernameNotAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone already has this username..
+        /// </summary>
+        public static string SignUpUsernameTaken {
+            get {
+                return ResourceManager.GetString("SignUpUsernameTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a username.
+        /// </summary>
+        public static string SignUpUsernameTitle {
+            get {
+                return ResourceManager.GetString("SignUpUsernameTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You could use this one.
+        /// </summary>
+        public static string SignUpUsernameTry {
+            get {
+                return ResourceManager.GetString("SignUpUsernameTry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use {0}.
+        /// </summary>
+        public static string SignUpUsernameUse {
+            get {
+                return ResourceManager.GetString("SignUpUsernameUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This page moves on by itself once your ID is approved..
+        /// </summary>
+        public static string SignUpWaitingBody {
+            get {
+                return ResourceManager.GetString("SignUpWaitingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider is checking your details.
+        /// </summary>
+        public static string SignUpWaitingTitle {
+            get {
+                return ResourceManager.GetString("SignUpWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prove who you are, in person and online.
+        /// </summary>
+        public static string SignUpWelcomePoint1 {
+            get {
+                return ResourceManager.GetString("SignUpWelcomePoint1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign agreements nobody can change afterwards.
+        /// </summary>
+        public static string SignUpWelcomePoint2 {
+            get {
+                return ResourceManager.GetString("SignUpWelcomePoint2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chat, pay and share with people you know.
+        /// </summary>
+        public static string SignUpWelcomePoint3 {
+            get {
+                return ResourceManager.GetString("SignUpWelcomePoint3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your digital ID, kept on your phone.
+        /// </summary>
+        public static string SignUpWelcomeTitle {
+            get {
+                return ResourceManager.GetString("SignUpWelcomeTitle", resourceCulture);
             }
         }
         
@@ -25314,339 +26286,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycReplaceNotSent {
             get {
                 return ResourceManager.GetString("KycReplaceNotSent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0}'s ID.
-        /// </summary>
-        public static string IdTheirIdTitle {
-            get {
-                return ResourceManager.GetString("IdTheirIdTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Born {0}.
-        /// </summary>
-        public static string IdBornOn {
-            get {
-                return ResourceManager.GetString("IdBornOn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to About this ID.
-        /// </summary>
-        public static string IdAboutThisId {
-            get {
-                return ResourceManager.GetString("IdAboutThisId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Renew or change details.
-        /// </summary>
-        public static string IdRenewOrChange {
-            get {
-                return ResourceManager.GetString("IdRenewOrChange", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You're offline. Moving your ID and reporting it need a connection..
-        /// </summary>
-        public static string IdNeedsConnection {
-            get {
-                return ResourceManager.GetString("IdNeedsConnection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get all of it, with everything below, and can keep a copy..
-        /// </summary>
-        public static string IdWholeIdBody {
-            get {
-                return ResourceManager.GetString("IdWholeIdBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to What they get.
-        /// </summary>
-        public static string IdWhatTheyGet {
-            get {
-                return ResourceManager.GetString("IdWhatTheyGet", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The screen stays on at full brightness while this page is open. The page closes by itself after a minute..
-        /// </summary>
-        public static string IdBrightnessNote {
-            get {
-                return ResourceManager.GetString("IdBrightnessNote", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Share your ID.
-        /// </summary>
-        public static string IdShareTitle {
-            get {
-                return ResourceManager.GetString("IdShareTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Share the code.
-        /// </summary>
-        public static string IdShareCode {
-            get {
-                return ResourceManager.GetString("IdShareCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Copy {0}.
-        /// </summary>
-        public static string IdCopyField {
-            get {
-                return ResourceManager.GetString("IdCopyField", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Report and block it.
-        /// </summary>
-        public static string IdReportConfirm {
-            get {
-                return ResourceManager.GetString("IdReportConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Start over.
-        /// </summary>
-        public static string IdStartOverConfirm {
-            get {
-                return ResourceManager.GetString("IdStartOverConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Move my ID.
-        /// </summary>
-        public static string IdMovePhoneConfirm {
-            get {
-                return ResourceManager.GetString("IdMovePhoneConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Block your ID for good.
-        /// </summary>
-        public static string IdReportMisusedDetails {
-            get {
-                return ResourceManager.GetString("IdReportMisusedDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Remove your ID from the app and start over.
-        /// </summary>
-        public static string IdStartOverDetails {
-            get {
-                return ResourceManager.GetString("IdStartOverDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The code for your ID. Tap to copy its link..
-        /// </summary>
-        public static string IdQrDescription {
-            get {
-                return ResourceManager.GetString("IdQrDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open photo.
-        /// </summary>
-        public static string IdOpenPhoto {
-            get {
-                return ResourceManager.GetString("IdOpenPhoto", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Connecting. Moving your ID and reporting it work once the app is connected..
-        /// </summary>
-        public static string IdWaitsForConnection {
-            get {
-                return ResourceManager.GetString("IdWaitsForConnection", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Share your whole ID.
-        /// </summary>
-        public static string IdShareDetails {
-            get {
-                return ResourceManager.GetString("IdShareDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send your whole ID to {0}.
-        /// </summary>
-        public static string IdSendDetails {
-            get {
-                return ResourceManager.GetString("IdSendDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send your ID to {0}?.
-        /// </summary>
-        public static string IdSendTitle {
-            get {
-                return ResourceManager.GetString("IdSendTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} gets your whole ID with your contact request, with everything below, and can keep a copy..
-        /// </summary>
-        public static string IdSendContactBody {
-            get {
-                return ResourceManager.GetString("IdSendContactBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} gets your whole ID in the chat, with everything below, and can keep a copy..
-        /// </summary>
-        public static string IdSendChatBody {
-            get {
-                return ResourceManager.GetString("IdSendChatBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID can't be shown now. Only an approved ID that hasn't expired can be shown..
-        /// </summary>
-        public static string IdCantShowNow {
-            get {
-                return ResourceManager.GetString("IdCantShowNow", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Scan their code instead.
-        /// </summary>
-        public static string IdScanTheirCodeInstead {
-            get {
-                return ResourceManager.GetString("IdScanTheirCodeInstead", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Verified by {0}.
-        /// </summary>
-        public static string IdVerifiedBy {
-            get {
-                return ResourceManager.GetString("IdVerifiedBy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your other ID.
-        /// </summary>
-        public static string IdYourOtherIdTitle {
-            get {
-                return ResourceManager.GetString("IdYourOtherIdTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Issued by.
-        /// </summary>
-        public static string IdIssuedBy {
-            get {
-                return ResourceManager.GetString("IdIssuedBy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Older IDs.
-        /// </summary>
-        public static string IdOlderIds {
-            get {
-                return ResourceManager.GetString("IdOlderIds", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ID from {0}.
-        /// </summary>
-        public static string IdOlderIdTitle {
-            get {
-                return ResourceManager.GetString("IdOlderIdTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Older ID.
-        /// </summary>
-        public static string IdOlderIdUndated {
-            get {
-                return ResourceManager.GetString("IdOlderIdUndated", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to No ID in the app yet.
-        /// </summary>
-        public static string IdNoIdTitle {
-            get {
-                return ResourceManager.GetString("IdNoIdTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Apply for an ID to show who you are, sign and pay..
-        /// </summary>
-        public static string IdNoIdBody {
-            get {
-                return ResourceManager.GetString("IdNoIdBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Tap to copy.
-        /// </summary>
-        public static string IdTapToCopy {
-            get {
-                return ResourceManager.GetString("IdTapToCopy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Report it as misused.
-        /// </summary>
-        public static string IdReportItAsMisused {
-            get {
-                return ResourceManager.GetString("IdReportItAsMisused", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Blocks this ID for good, if your phone is stolen or someone used it.
-        /// </summary>
-        public static string IdReportItAsMisusedHint {
-            get {
-                return ResourceManager.GetString("IdReportItAsMisusedHint", resourceCulture);
             }
         }
         
@@ -26092,429 +26731,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Account.
-        /// </summary>
-        public static string SignUpAccountLabel {
-            get {
-                return ResourceManager.GetString("SignUpAccountLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Back to the code.
-        /// </summary>
-        public static string SignUpBackToCode {
-            get {
-                return ResourceManager.GetString("SignUpBackToCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to It's quicker than typing your PIN. Your PIN still works, and you can change this in Profile..
-        /// </summary>
-        public static string SignUpBioBody {
-            get {
-                return ResourceManager.GetString("SignUpBioBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unlock with your fingerprint or face.
-        /// </summary>
-        public static string SignUpBioTitleAny {
-            get {
-                return ResourceManager.GetString("SignUpBioTitleAny", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unlock with your face.
-        /// </summary>
-        public static string SignUpBioTitleFace {
-            get {
-                return ResourceManager.GetString("SignUpBioTitleFace", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unlock with Face ID.
-        /// </summary>
-        public static string SignUpBioTitleFaceId {
-            get {
-                return ResourceManager.GetString("SignUpBioTitleFaceId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Turn on.
-        /// </summary>
-        public static string SignUpBioTurnOn {
-            get {
-                return ResourceManager.GetString("SignUpBioTurnOn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Turn on face unlock.
-        /// </summary>
-        public static string SignUpBioTurnOnFace {
-            get {
-                return ResourceManager.GetString("SignUpBioTurnOnFace", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Wrong email? Change it.
-        /// </summary>
-        public static string SignUpChangeEmail {
-            get {
-                return ResourceManager.GetString("SignUpChangeEmail", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Wrong number? Change it.
-        /// </summary>
-        public static string SignUpChangeNumber {
-            get {
-                return ResourceManager.GetString("SignUpChangeNumber", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Checking the code.
-        /// </summary>
-        public static string SignUpCodeChecking {
-            get {
-                return ResourceManager.GetString("SignUpCodeChecking", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to That code has run out. Ask for a new code..
-        /// </summary>
-        public static string SignUpCodeExpired {
-            get {
-                return ResourceManager.GetString("SignUpCodeExpired", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We couldn't check the code. Check that you're online and try again..
-        /// </summary>
-        public static string SignUpCodeFailed {
-            get {
-                return ResourceManager.GetString("SignUpCodeFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to 6-digit code.
-        /// </summary>
-        public static string SignUpCodeLabel {
-            get {
-                return ResourceManager.GetString("SignUpCodeLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We sent a 6-digit code by email to {0}..
-        /// </summary>
-        public static string SignUpCodeSentEmail {
-            get {
-                return ResourceManager.GetString("SignUpCodeSentEmail", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We sent a 6-digit code by text message to {0}..
-        /// </summary>
-        public static string SignUpCodeSentPhone {
-            get {
-                return ResourceManager.GetString("SignUpCodeSentPhone", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Enter the code we sent you.
-        /// </summary>
-        public static string SignUpCodeTitle {
-            get {
-                return ResourceManager.GetString("SignUpCodeTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to That code isn't right, and a code can only be tried once. Ask for a new one..
-        /// </summary>
-        public static string SignUpCodeWrong {
-            get {
-                return ResourceManager.GetString("SignUpCodeWrong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Country code, +{0}.
-        /// </summary>
-        public static string SignUpCountryCode {
-            get {
-                return ResourceManager.GetString("SignUpCountryCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You're all set.
-        /// </summary>
-        public static string SignUpDoneTitle {
-            get {
-                return ResourceManager.GetString("SignUpDoneTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We'll send you a code by email to check that the address is yours..
-        /// </summary>
-        public static string SignUpEmailBody {
-            get {
-                return ResourceManager.GetString("SignUpEmailBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your email address.
-        /// </summary>
-        public static string SignUpEmailTitle {
-            get {
-                return ResourceManager.GetString("SignUpEmailTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to From my old phone.
-        /// </summary>
-        public static string SignUpFromOldPhone {
-            get {
-                return ResourceManager.GetString("SignUpFromOldPhone", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to I have an invite code.
-        /// </summary>
-        public static string SignUpHaveInviteCode {
-            get {
-                return ResourceManager.GetString("SignUpHaveInviteCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Help.
-        /// </summary>
-        public static string SignUpHelp {
-            get {
-                return ResourceManager.GetString("SignUpHelp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Invite code.
-        /// </summary>
-        public static string SignUpInviteCodeLabel {
-            get {
-                return ResourceManager.GetString("SignUpInviteCodeLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Language, {0}.
-        /// </summary>
-        public static string SignUpLanguage {
-            get {
-                return ResourceManager.GetString("SignUpLanguage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You can ask for a new code in {0}.
-        /// </summary>
-        public static string SignUpNewCodeIn {
-            get {
-                return ResourceManager.GetString("SignUpNewCodeIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New PIN.
-        /// </summary>
-        public static string SignUpNewPinLabel {
-            get {
-                return ResourceManager.GetString("SignUpNewPinLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Choose a new PIN.
-        /// </summary>
-        public static string SignUpNewPinTitle {
-            get {
-                return ResourceManager.GetString("SignUpNewPinTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Setting up your ID goes on by itself once you're back online..
-        /// </summary>
-        public static string SignUpOfflineBody {
-            get {
-                return ResourceManager.GetString("SignUpOfflineBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You're offline.
-        /// </summary>
-        public static string SignUpOfflineTitle {
-            get {
-                return ResourceManager.GetString("SignUpOfflineTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to On your old phone, choose Move to a new phone. Then scan the code it shows..
-        /// </summary>
-        public static string SignUpOldPhoneSteps {
-            get {
-                return ResourceManager.GetString("SignUpOldPhoneSteps", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We'll send you a code by text message to check that the number is yours..
-        /// </summary>
-        public static string SignUpPhoneBody {
-            get {
-                return ResourceManager.GetString("SignUpPhoneBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your phone number.
-        /// </summary>
-        public static string SignUpPhoneTitle {
-            get {
-                return ResourceManager.GetString("SignUpPhoneTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You use it to unlock the app and to confirm what you do in it..
-        /// </summary>
-        public static string SignUpPinBody {
-            get {
-                return ResourceManager.GetString("SignUpPinBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Hide PIN.
-        /// </summary>
-        public static string SignUpPinHide {
-            get {
-                return ResourceManager.GetString("SignUpPinHide", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Repeat the PIN.
-        /// </summary>
-        public static string SignUpPinRepeat {
-            get {
-                return ResourceManager.GetString("SignUpPinRepeat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show PIN.
-        /// </summary>
-        public static string SignUpPinShow {
-            get {
-                return ResourceManager.GetString("SignUpPinShow", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Choose a PIN.
-        /// </summary>
-        public static string SignUpPinTitle {
-            get {
-                return ResourceManager.GetString("SignUpPinTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use digits only.
-        /// </summary>
-        public static string SignUpPinUseDigits {
-            get {
-                return ResourceManager.GetString("SignUpPinUseDigits", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use letters too.
-        /// </summary>
-        public static string SignUpPinUseLetters {
-            get {
-                return ResourceManager.GetString("SignUpPinUseLetters", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your number and email are only used to reach you and to help prove your ID is yours..
-        /// </summary>
-        public static string SignUpPrivacyNote {
-            get {
-                return ResourceManager.GetString("SignUpPrivacyNote", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This code chooses your ID provider. They check who you are and keep your account..
-        /// </summary>
-        public static string SignUpProviderBody {
-            get {
-                return ResourceManager.GetString("SignUpProviderBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ID provider.
-        /// </summary>
-        public static string SignUpProviderLabel {
-            get {
-                return ResourceManager.GetString("SignUpProviderLabel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sign up with {0}?.
-        /// </summary>
-        public static string SignUpProviderTitle {
-            get {
-                return ResourceManager.GetString("SignUpProviderTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Save PIN.
-        /// </summary>
-        public static string SignUpSavePin {
-            get {
-                return ResourceManager.GetString("SignUpSavePin", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Send code.
         /// </summary>
         public static string SignUpSendCode {
@@ -26529,222 +26745,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SignUpSendCodeIn {
             get {
                 return ResourceManager.GetString("SignUpSendCodeIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send a new code.
-        /// </summary>
-        public static string SignUpSendNewCode {
-            get {
-                return ResourceManager.GetString("SignUpSendNewCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This usually takes a few seconds..
-        /// </summary>
-        public static string SignUpSettingUpBody {
-            get {
-                return ResourceManager.GetString("SignUpSettingUpBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Setting up your ID.
-        /// </summary>
-        public static string SignUpSettingUpTitle {
-            get {
-                return ResourceManager.GetString("SignUpSettingUpTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check that you're online, then try again..
-        /// </summary>
-        public static string SignUpSetupFailedBody {
-            get {
-                return ResourceManager.GetString("SignUpSetupFailedBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We couldn't set up your ID.
-        /// </summary>
-        public static string SignUpSetupFailedTitle {
-            get {
-                return ResourceManager.GetString("SignUpSetupFailedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This is taking longer than usual. Check that you're online..
-        /// </summary>
-        public static string SignUpSetupSlow {
-            get {
-                return ResourceManager.GetString("SignUpSetupSlow", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Signing up with {0}.
-        /// </summary>
-        public static string SignUpSigningUpWith {
-            get {
-                return ResourceManager.GetString("SignUpSigningUpWith", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sign up, step {0} of {1}.
-        /// </summary>
-        public static string SignUpStepOf {
-            get {
-                return ResourceManager.GetString("SignUpStepOf", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This code moves your account and ID from your old phone. You then choose a PIN for this phone..
-        /// </summary>
-        public static string SignUpTransferBody {
-            get {
-                return ResourceManager.GetString("SignUpTransferBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Move your account to this phone?.
-        /// </summary>
-        public static string SignUpTransferTitle {
-            get {
-                return ResourceManager.GetString("SignUpTransferTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to It's the name of your account. You can't change it later..
-        /// </summary>
-        public static string SignUpUsernameBody {
-            get {
-                return ResourceManager.GetString("SignUpUsernameBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Creating your account.
-        /// </summary>
-        public static string SignUpUsernameCreating {
-            get {
-                return ResourceManager.GetString("SignUpUsernameCreating", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This one is free.
-        /// </summary>
-        public static string SignUpUsernameFree {
-            get {
-                return ResourceManager.GetString("SignUpUsernameFree", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A username can't have spaces or signs such as @, / or :..
-        /// </summary>
-        public static string SignUpUsernameNotAllowed {
-            get {
-                return ResourceManager.GetString("SignUpUsernameNotAllowed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Someone already has this username..
-        /// </summary>
-        public static string SignUpUsernameTaken {
-            get {
-                return ResourceManager.GetString("SignUpUsernameTaken", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Pick a username.
-        /// </summary>
-        public static string SignUpUsernameTitle {
-            get {
-                return ResourceManager.GetString("SignUpUsernameTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You could use this one.
-        /// </summary>
-        public static string SignUpUsernameTry {
-            get {
-                return ResourceManager.GetString("SignUpUsernameTry", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use {0}.
-        /// </summary>
-        public static string SignUpUsernameUse {
-            get {
-                return ResourceManager.GetString("SignUpUsernameUse", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This page moves on by itself once your ID is approved..
-        /// </summary>
-        public static string SignUpWaitingBody {
-            get {
-                return ResourceManager.GetString("SignUpWaitingBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID provider is checking your details.
-        /// </summary>
-        public static string SignUpWaitingTitle {
-            get {
-                return ResourceManager.GetString("SignUpWaitingTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Prove who you are, in person and online.
-        /// </summary>
-        public static string SignUpWelcomePoint1 {
-            get {
-                return ResourceManager.GetString("SignUpWelcomePoint1", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sign agreements nobody can change afterwards.
-        /// </summary>
-        public static string SignUpWelcomePoint2 {
-            get {
-                return ResourceManager.GetString("SignUpWelcomePoint2", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Chat, pay and share with people you know.
-        /// </summary>
-        public static string SignUpWelcomePoint3 {
-            get {
-                return ResourceManager.GetString("SignUpWelcomePoint3", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your digital ID, kept on your phone.
-        /// </summary>
-        public static string SignUpWelcomeTitle {
-            get {
-                return ResourceManager.GetString("SignUpWelcomeTitle", resourceCulture);
             }
         }
         
@@ -26974,6 +26974,24 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This code moves your account and ID from your old phone. It replaces the account {0}, which a sign-up that wasn't finished made on this phone..
+        /// </summary>
+        public static string SignUpTransferReplaceBody {
+            get {
+                return ResourceManager.GetString("SignUpTransferReplaceBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens the keyboard to type the code.
+        /// </summary>
+        public static string SignUpCodeHint {
+            get {
+                return ResourceManager.GetString("SignUpCodeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show 1 more token.
         /// </summary>
         public static string ThingAccessMoreTokensOne {
@@ -26992,20 +27010,38 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This code moves your account and ID from your old phone. It replaces the account {0}, which a sign-up that wasn't finished made on this phone..
+        ///   Looks up a localized string similar to Unverified ID.
         /// </summary>
-        public static string SignUpTransferReplaceBody {
+        public static string IdUnverifiedTitle {
             get {
-                return ResourceManager.GetString("SignUpTransferReplaceBody", resourceCulture);
+                return ResourceManager.GetString("IdUnverifiedTitle", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Opens the keyboard to type the code.
+        ///   Looks up a localized string similar to Unverified.
         /// </summary>
-        public static string SignUpCodeHint {
+        public static string IdUnverifiedChip {
             get {
-                return ResourceManager.GetString("SignUpCodeHint", resourceCulture);
+                return ResourceManager.GetString("IdUnverifiedChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so the app doesn't show what it says. It may be forged..
+        /// </summary>
+        public static string IdUnverifiedBody {
+            get {
+                return ResourceManager.GetString("IdUnverifiedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so nobody was added and nothing was sent. It may be forged..
+        /// </summary>
+        public static string ContactScanNotChecked {
+            get {
+                return ResourceManager.GetString("ContactScanNotChecked", resourceCulture);
             }
         }
         
@@ -27100,42 +27136,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unverified ID.
-        /// </summary>
-        public static string IdUnverifiedTitle {
-            get {
-                return ResourceManager.GetString("IdUnverifiedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unverified.
-        /// </summary>
-        public static string IdUnverifiedChip {
-            get {
-                return ResourceManager.GetString("IdUnverifiedChip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so the app doesn't show what it says. It may be forged..
-        /// </summary>
-        public static string IdUnverifiedBody {
-            get {
-                return ResourceManager.GetString("IdUnverifiedBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so nobody was added and nothing was sent. It may be forged..
-        /// </summary>
-        public static string ContactScanNotChecked {
-            get {
-                return ResourceManager.GetString("ContactScanNotChecked", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The app can't check this ID right now, as it's offline or the service that issued it didn't answer, so it doesn't show what the ID says yet. It checks again once it's back online..
         /// </summary>
         public static string IdNotCheckedBody {
@@ -27181,6 +27181,42 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Signing in to {0}.
+        /// </summary>
+        public static string SignInSigningIn {
+            get {
+                return ResourceManager.GetString("SignInSigningIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't ask for your signature in time. Start the sign-in on the website again..
+        /// </summary>
+        public static string SignInNoAnswer {
+            get {
+                return ResourceManager.GetString("SignInNoAnswer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Website confirmed.
+        /// </summary>
+        public static string PetitionDomainConfirmed {
+            get {
+                return ResourceManager.GetString("PetitionDomainConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} claims a website that couldn't be confirmed. Only sign if you know who is asking..
+        /// </summary>
+        public static string PetitionDomainNotConfirmed {
+            get {
+                return ResourceManager.GetString("PetitionDomainNotConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Read from your document. These details can't be changed here..
         /// </summary>
         public static string KycLockedFromScan {
@@ -27222,42 +27258,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycTravelDocumentSummarySkipped {
             get {
                 return ResourceManager.GetString("KycTravelDocumentSummarySkipped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Signing in to {0}.
-        /// </summary>
-        public static string SignInSigningIn {
-            get {
-                return ResourceManager.GetString("SignInSigningIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} didn't ask for your signature in time. Start the sign-in on the website again..
-        /// </summary>
-        public static string SignInNoAnswer {
-            get {
-                return ResourceManager.GetString("SignInNoAnswer", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Website confirmed.
-        /// </summary>
-        public static string PetitionDomainConfirmed {
-            get {
-                return ResourceManager.GetString("PetitionDomainConfirmed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} claims a website that couldn't be confirmed. Only sign if you know who is asking..
-        /// </summary>
-        public static string PetitionDomainNotConfirmed {
-            get {
-                return ResourceManager.GetString("PetitionDomainNotConfirmed", resourceCulture);
             }
         }
         

@@ -7556,27 +7556,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="PeerReviewAdded" xml:space="preserve">
     <value>Attesten har lagts till i din ID-ansökan.</value>
   </data>
-  <data name="ContractCountOne" xml:space="preserve">
-    <value>1 kontrakt</value>
-  </data>
-  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
-    <value>Någon har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
-  </data>
-  <data name="PeerReviewKept" xml:space="preserve">
-    <value>Attesten sparas på telefonen, så att du kan lägga till den senare från din ID-ansökan. Appen frågar dig också igen nästa gång den startar.</value>
-  </data>
-  <data name="PeerReviewCantBeAdded" xml:space="preserve">
-    <value>Attesten från {0} kan inte läggas till i din ID-ansökan. Du kan be någon att granska den.</value>
-  </data>
-  <data name="PeerReviewCantBeAddedUnnamed" xml:space="preserve">
-    <value>Den här attesten kan inte läggas till i din ID-ansökan. Du kan be någon att granska den.</value>
-  </data>
-  <data name="PeerReviewOffline" xml:space="preserve">
-    <value>Du måste vara uppkopplad för att lägga till attesten. Den sparas på telefonen, så att du kan lägga till den senare.</value>
-  </data>
-  <data name="PeerReviewTitle" xml:space="preserve">
-    <value>Attest</value>
-  </data>
   <data name="WalletAmountUseComma" xml:space="preserve">
     <value>Använd kommatecken för decimaler, till exempel {0}.</value>
   </data>
@@ -7618,27 +7597,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="WalletCalculator" xml:space="preserve">
     <value>Miniräknare</value>
-  </data>
-  <data name="NumberInvalid" xml:space="preserve">
-    <value>Ange ett tal, till exempel {0}.</value>
-  </data>
-  <data name="NumberUseComma" xml:space="preserve">
-    <value>Använd kommatecken för decimaler, till exempel {0}.</value>
-  </data>
-  <data name="NumberUsePoint" xml:space="preserve">
-    <value>Använd punkt för decimaler, till exempel {0}.</value>
-  </data>
-  <data name="NumberBadFormat" xml:space="preserve">
-    <value>Kontrollera talet. Skriv det som {0}.</value>
-  </data>
-  <data name="UnlockPayTitle" xml:space="preserve">
-    <value>Bekräfta betalningen</value>
-  </data>
-  <data name="UnlockPayPinBody" xml:space="preserve">
-    <value>Ange din PIN-kod för att bekräfta.</value>
-  </data>
-  <data name="UnlockBiometricsPayTitle" xml:space="preserve">
-    <value>Bekräfta med ditt fingeravtryck</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Profil</value>
@@ -7808,20 +7766,23 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="FreeSpaceApplicationDeleted" xml:space="preserve">
     <value>Ansökan raderad</value>
   </data>
-  <data name="FreeSpaceNothing" xml:space="preserve">
-    <value>Det finns inget att frigöra just nu.</value>
+  <data name="ContractCountOne" xml:space="preserve">
+    <value>1 kontrakt</value>
   </data>
-  <data name="FreeSpaceApplicationChanged" xml:space="preserve">
-    <value>Ansökan har ändrats under tiden, så inget raderades.</value>
+  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
+    <value>Någon har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
   </data>
-  <data name="FreeSpaceKilobytes" xml:space="preserve">
-    <value>{0} kB</value>
+  <data name="PeerReviewKept" xml:space="preserve">
+    <value>Attesten sparas på telefonen, så att du kan lägga till den senare från din ID-ansökan. Appen frågar dig också igen nästa gång den startar.</value>
   </data>
-  <data name="FreeSpaceMegabytes" xml:space="preserve">
-    <value>{0} MB</value>
+  <data name="PeerReviewCantBeAdded" xml:space="preserve">
+    <value>Attesten från {0} kan inte läggas till i din ID-ansökan. Du kan be någon att granska den.</value>
   </data>
-  <data name="FreeSpaceGigabytes" xml:space="preserve">
-    <value>{0} GB</value>
+  <data name="PeerReviewCantBeAddedUnnamed" xml:space="preserve">
+    <value>Den här attesten kan inte läggas till i din ID-ansökan. Du kan be någon att granska den.</value>
+  </data>
+  <data name="PeerReviewOffline" xml:space="preserve">
+    <value>Du måste vara uppkopplad för att lägga till attesten. Den sparas på telefonen, så att du kan lägga till den senare.</value>
   </data>
   <data name="NotificationsEarlier" xml:space="preserve">
     <value>Tidigare</value>
@@ -7997,6 +7958,45 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="NotificationPeerReviewBody" xml:space="preserve">
     <value>Bekräfta uppgifterna i deras ID-ansökan.</value>
   </data>
+  <data name="PeerReviewTitle" xml:space="preserve">
+    <value>Attest</value>
+  </data>
+  <data name="NumberInvalid" xml:space="preserve">
+    <value>Ange ett tal, till exempel {0}.</value>
+  </data>
+  <data name="NumberUseComma" xml:space="preserve">
+    <value>Använd kommatecken för decimaler, till exempel {0}.</value>
+  </data>
+  <data name="NumberUsePoint" xml:space="preserve">
+    <value>Använd punkt för decimaler, till exempel {0}.</value>
+  </data>
+  <data name="NumberBadFormat" xml:space="preserve">
+    <value>Kontrollera talet. Skriv det som {0}.</value>
+  </data>
+  <data name="FreeSpaceNothing" xml:space="preserve">
+    <value>Det finns inget att frigöra just nu.</value>
+  </data>
+  <data name="FreeSpaceApplicationChanged" xml:space="preserve">
+    <value>Ansökan har ändrats under tiden, så inget raderades.</value>
+  </data>
+  <data name="FreeSpaceKilobytes" xml:space="preserve">
+    <value>{0} kB</value>
+  </data>
+  <data name="FreeSpaceMegabytes" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="FreeSpaceGigabytes" xml:space="preserve">
+    <value>{0} GB</value>
+  </data>
+  <data name="UnlockPayTitle" xml:space="preserve">
+    <value>Bekräfta betalningen</value>
+  </data>
+  <data name="UnlockPayPinBody" xml:space="preserve">
+    <value>Ange din PIN-kod för att bekräfta.</value>
+  </data>
+  <data name="UnlockBiometricsPayTitle" xml:space="preserve">
+    <value>Bekräfta med ditt fingeravtryck</value>
+  </data>
   <data name="PeerReviewAlsoHolds" xml:space="preserve">
     <value>Ansökan innehåller också</value>
   </data>
@@ -8152,30 +8152,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycWithdrawPinDetails" xml:space="preserve">
     <value>Dra tillbaka din ansökan om personligt ID.</value>
-  </data>
-  <data name="KycStatusErrorTitle" xml:space="preserve">
-    <value>Statusen kan inte visas just nu</value>
-  </data>
-  <data name="KycStatusErrorBody" xml:space="preserve">
-    <value>Kontrollera din anslutning och försök igen.</value>
-  </data>
-  <data name="KycChangeDetailOf" xml:space="preserve">
-    <value>Ändra {0}</value>
-  </data>
-  <data name="KycTakeNewPhotoOf" xml:space="preserve">
-    <value>Ta ett nytt foto för {0}</value>
-  </data>
-  <data name="KycTimelineFinishingBody" xml:space="preserve">
-    <value>Ditt ID skapas. Det tar en minut.</value>
-  </data>
-  <data name="KycOrganizationTitle" xml:space="preserve">
-    <value>Organisation</value>
-  </data>
-  <data name="KycOrganizationAddressTitle" xml:space="preserve">
-    <value>Organisationens adress</value>
-  </data>
-  <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
-    <value>Organisationens företrädare</value>
   </data>
   <data name="ThingsMyThings" xml:space="preserve">
     <value>Mina saker</value>
@@ -8420,6 +8396,84 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ThingReadingsPeaks" xml:space="preserve">
     <value>Toppvärden</value>
   </data>
+  <data name="IdTheirIdTitle" xml:space="preserve">
+    <value>ID för {0}</value>
+  </data>
+  <data name="IdBornOn" xml:space="preserve">
+    <value>Född {0}</value>
+  </data>
+  <data name="IdAboutThisId" xml:space="preserve">
+    <value>Om det här ID:t</value>
+  </data>
+  <data name="IdRenewOrChange" xml:space="preserve">
+    <value>Förnya eller ändra uppgifter</value>
+  </data>
+  <data name="IdNeedsConnection" xml:space="preserve">
+    <value>Du är offline. Att flytta ditt ID och anmäla det kräver anslutning.</value>
+  </data>
+  <data name="IdWholeIdBody" xml:space="preserve">
+    <value>Den som skannar koden eller öppnar länken kan be om ditt ID. Om du säger ja, eller redan har delat det med dem, får de hela ID:t med allt som står nedan och kan spara en kopia.</value>
+  </data>
+  <data name="IdWhatTheyGet" xml:space="preserve">
+    <value>Det här får de</value>
+  </data>
+  <data name="IdBrightnessNote" xml:space="preserve">
+    <value>Skärmen är tänd med full ljusstyrka medan sidan är öppen. Sidan stängs av sig själv efter en minut.</value>
+  </data>
+  <data name="IdShareTitle" xml:space="preserve">
+    <value>Dela ditt ID</value>
+  </data>
+  <data name="IdShareCode" xml:space="preserve">
+    <value>Dela koden</value>
+  </data>
+  <data name="IdCopyField" xml:space="preserve">
+    <value>Kopiera {0}</value>
+  </data>
+  <data name="IdReportConfirm" xml:space="preserve">
+    <value>Anmäl och spärra det</value>
+  </data>
+  <data name="IdStartOverConfirm" xml:space="preserve">
+    <value>Börja om</value>
+  </data>
+  <data name="IdMovePhoneConfirm" xml:space="preserve">
+    <value>Flytta mitt ID</value>
+  </data>
+  <data name="IdReportMisusedDetails" xml:space="preserve">
+    <value>Spärra ditt ID för gott</value>
+  </data>
+  <data name="IdStartOverDetails" xml:space="preserve">
+    <value>Ta bort ditt ID från appen och börja om</value>
+  </data>
+  <data name="IdQrDescription" xml:space="preserve">
+    <value>Koden för ditt ID. Tryck för att kopiera länken.</value>
+  </data>
+  <data name="IdOpenPhoto" xml:space="preserve">
+    <value>Öppna foto</value>
+  </data>
+  <data name="KycStatusErrorTitle" xml:space="preserve">
+    <value>Statusen kan inte visas just nu</value>
+  </data>
+  <data name="KycStatusErrorBody" xml:space="preserve">
+    <value>Kontrollera din anslutning och försök igen.</value>
+  </data>
+  <data name="KycChangeDetailOf" xml:space="preserve">
+    <value>Ändra {0}</value>
+  </data>
+  <data name="KycTakeNewPhotoOf" xml:space="preserve">
+    <value>Ta ett nytt foto för {0}</value>
+  </data>
+  <data name="KycTimelineFinishingBody" xml:space="preserve">
+    <value>Ditt ID skapas. Det tar en minut.</value>
+  </data>
+  <data name="KycOrganizationTitle" xml:space="preserve">
+    <value>Organisation</value>
+  </data>
+  <data name="KycOrganizationAddressTitle" xml:space="preserve">
+    <value>Organisationens adress</value>
+  </data>
+  <data name="KycOrganizationRepresentativeTitle" xml:space="preserve">
+    <value>Organisationens företrädare</value>
+  </data>
   <data name="ThingAccessAllValues" xml:space="preserve">
     <value>Det gäller alla dess mätvärden, av de slag du väljer.</value>
   </data>
@@ -8444,6 +8498,63 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ThingsEmptyPickBody" xml:space="preserve">
     <value>Du har inga saker att dela än.</value>
   </data>
+  <data name="IdWaitsForConnection" xml:space="preserve">
+    <value>Ansluter. Att flytta ditt ID och anmäla det går när appen är ansluten.</value>
+  </data>
+  <data name="IdShareDetails" xml:space="preserve">
+    <value>Dela hela ditt ID</value>
+  </data>
+  <data name="IdSendDetails" xml:space="preserve">
+    <value>Skicka hela ditt ID till {0}</value>
+  </data>
+  <data name="IdSendTitle" xml:space="preserve">
+    <value>Skicka ditt ID till {0}?</value>
+  </data>
+  <data name="IdSendContactBody" xml:space="preserve">
+    <value>{0} får hela ditt ID med din kontaktförfrågan, med allt som står nedan, och kan spara en kopia.</value>
+  </data>
+  <data name="IdSendChatBody" xml:space="preserve">
+    <value>{0} får hela ditt ID i chatten, med allt som står nedan, och kan spara en kopia.</value>
+  </data>
+  <data name="IdCantShowNow" xml:space="preserve">
+    <value>Ditt ID kan inte visas nu. Bara ett godkänt ID som inte har gått ut kan visas.</value>
+  </data>
+  <data name="IdScanTheirCodeInstead" xml:space="preserve">
+    <value>Skanna deras kod i stället</value>
+  </data>
+  <data name="IdVerifiedBy" xml:space="preserve">
+    <value>Verifierat av {0}</value>
+  </data>
+  <data name="IdYourOtherIdTitle" xml:space="preserve">
+    <value>Ditt andra ID</value>
+  </data>
+  <data name="IdIssuedBy" xml:space="preserve">
+    <value>Utfärdat av</value>
+  </data>
+  <data name="IdOlderIds" xml:space="preserve">
+    <value>Äldre ID</value>
+  </data>
+  <data name="IdOlderIdTitle" xml:space="preserve">
+    <value>ID från {0}</value>
+  </data>
+  <data name="IdOlderIdUndated" xml:space="preserve">
+    <value>Äldre ID</value>
+  </data>
+  <data name="IdNoIdTitle" xml:space="preserve">
+    <value>Inget ID i appen än</value>
+  </data>
+  <data name="IdNoIdBody" xml:space="preserve">
+    <value>Ansök om ett ID för att visa vem du är, signera och betala.</value>
+  </data>
+  <data name="IdTapToCopy" xml:space="preserve">
+    <value>Tryck för att kopiera</value>
+  </data>
+  <data name="IdReportItAsMisused" xml:space="preserve">
+    <value>Anmäl det som missbrukat</value>
+  </data>
+  <data name="IdReportItAsMisusedHint" xml:space="preserve">
+    <value>Spärrar ID:t för gott, om telefonen har stulits eller någon har använt det</value>
+  </data>
   <data name="ThingAccessArriving" xml:space="preserve">
     <value>Resten av den här förfrågan är fortfarande på väg. Du kan svara när den har kommit fram, vilket sker när appen är ansluten.</value>
   </data>
@@ -8461,6 +8572,219 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ThingReleaseFailedNotFound" xml:space="preserve">
     <value>{0} kunde inte släppas, eftersom servern inte har den registrerad som din.</value>
+  </data>
+  <data name="SignUpAccountLabel" xml:space="preserve">
+    <value>Konto</value>
+  </data>
+  <data name="SignUpBackToCode" xml:space="preserve">
+    <value>Tillbaka till koden</value>
+  </data>
+  <data name="SignUpBioBody" xml:space="preserve">
+    <value>Det går snabbare än att skriva PIN-koden. PIN-koden fungerar fortfarande, och du kan ändra detta i Profil.</value>
+  </data>
+  <data name="SignUpBioTitleAny" xml:space="preserve">
+    <value>Lås upp med fingeravtryck eller ansikte</value>
+  </data>
+  <data name="SignUpBioTitleFace" xml:space="preserve">
+    <value>Lås upp med ditt ansikte</value>
+  </data>
+  <data name="SignUpBioTitleFaceId" xml:space="preserve">
+    <value>Lås upp med Face ID</value>
+  </data>
+  <data name="SignUpBioTurnOn" xml:space="preserve">
+    <value>Slå på</value>
+  </data>
+  <data name="SignUpBioTurnOnFace" xml:space="preserve">
+    <value>Slå på ansiktsupplåsning</value>
+  </data>
+  <data name="SignUpChangeEmail" xml:space="preserve">
+    <value>Fel e-post? Ändra den</value>
+  </data>
+  <data name="SignUpChangeNumber" xml:space="preserve">
+    <value>Fel nummer? Ändra det</value>
+  </data>
+  <data name="SignUpCodeChecking" xml:space="preserve">
+    <value>Kontrollerar koden</value>
+  </data>
+  <data name="SignUpCodeExpired" xml:space="preserve">
+    <value>Koden har gått ut. Be om en ny kod.</value>
+  </data>
+  <data name="SignUpCodeFailed" xml:space="preserve">
+    <value>Vi kunde inte kontrollera koden. Se till att du är uppkopplad och försök igen.</value>
+  </data>
+  <data name="SignUpCodeLabel" xml:space="preserve">
+    <value>Kod med 6 siffror</value>
+  </data>
+  <data name="SignUpCodeSentEmail" xml:space="preserve">
+    <value>Vi skickade en kod med 6 siffror i ett mejl till {0}.</value>
+  </data>
+  <data name="SignUpCodeSentPhone" xml:space="preserve">
+    <value>Vi skickade en kod med 6 siffror i ett sms till {0}.</value>
+  </data>
+  <data name="SignUpCodeTitle" xml:space="preserve">
+    <value>Skriv koden vi skickade</value>
+  </data>
+  <data name="SignUpCodeWrong" xml:space="preserve">
+    <value>Koden stämmer inte, och en kod kan bara prövas en gång. Be om en ny.</value>
+  </data>
+  <data name="SignUpCountryCode" xml:space="preserve">
+    <value>Landsnummer, +{0}</value>
+  </data>
+  <data name="SignUpDoneTitle" xml:space="preserve">
+    <value>Allt är klart</value>
+  </data>
+  <data name="SignUpEmailBody" xml:space="preserve">
+    <value>Vi skickar en kod i ett mejl för att se att adressen är din.</value>
+  </data>
+  <data name="SignUpEmailTitle" xml:space="preserve">
+    <value>Din e-postadress</value>
+  </data>
+  <data name="SignUpFromOldPhone" xml:space="preserve">
+    <value>Från min gamla telefon</value>
+  </data>
+  <data name="SignUpHaveInviteCode" xml:space="preserve">
+    <value>Jag har en inbjudningskod</value>
+  </data>
+  <data name="SignUpHelp" xml:space="preserve">
+    <value>Hjälp</value>
+  </data>
+  <data name="SignUpInviteCodeLabel" xml:space="preserve">
+    <value>Inbjudningskod</value>
+  </data>
+  <data name="SignUpLanguage" xml:space="preserve">
+    <value>Språk, {0}</value>
+  </data>
+  <data name="SignUpNewCodeIn" xml:space="preserve">
+    <value>Du kan be om en ny kod om {0}</value>
+  </data>
+  <data name="SignUpNewPinLabel" xml:space="preserve">
+    <value>Ny PIN-kod</value>
+  </data>
+  <data name="SignUpNewPinTitle" xml:space="preserve">
+    <value>Välj en ny PIN-kod</value>
+  </data>
+  <data name="SignUpOfflineBody" xml:space="preserve">
+    <value>Ditt ID ställs in av sig självt när du är uppkopplad igen.</value>
+  </data>
+  <data name="SignUpOfflineTitle" xml:space="preserve">
+    <value>Du är offline</value>
+  </data>
+  <data name="SignUpOldPhoneSteps" xml:space="preserve">
+    <value>På din gamla telefon väljer du Flytta till en ny telefon. Skanna sedan koden som visas.</value>
+  </data>
+  <data name="SignUpPhoneBody" xml:space="preserve">
+    <value>Vi skickar en kod i ett sms för att se att numret är ditt.</value>
+  </data>
+  <data name="SignUpPhoneTitle" xml:space="preserve">
+    <value>Ditt telefonnummer</value>
+  </data>
+  <data name="SignUpPinBody" xml:space="preserve">
+    <value>Du använder den för att låsa upp appen och bekräfta det du gör i den.</value>
+  </data>
+  <data name="SignUpPinHide" xml:space="preserve">
+    <value>Dölj PIN-koden</value>
+  </data>
+  <data name="SignUpPinRepeat" xml:space="preserve">
+    <value>Upprepa PIN-koden</value>
+  </data>
+  <data name="SignUpPinShow" xml:space="preserve">
+    <value>Visa PIN-koden</value>
+  </data>
+  <data name="SignUpPinTitle" xml:space="preserve">
+    <value>Välj en PIN-kod</value>
+  </data>
+  <data name="SignUpPinUseDigits" xml:space="preserve">
+    <value>Använd bara siffror</value>
+  </data>
+  <data name="SignUpPinUseLetters" xml:space="preserve">
+    <value>Använd bokstäver också</value>
+  </data>
+  <data name="SignUpPrivacyNote" xml:space="preserve">
+    <value>Ditt nummer och din e-post används bara för att nå dig och för att visa att ditt ID är ditt.</value>
+  </data>
+  <data name="SignUpProviderBody" xml:space="preserve">
+    <value>Den här koden väljer din ID-leverantör. Den kontrollerar vem du är och har hand om ditt konto.</value>
+  </data>
+  <data name="SignUpProviderLabel" xml:space="preserve">
+    <value>ID-leverantör</value>
+  </data>
+  <data name="SignUpProviderTitle" xml:space="preserve">
+    <value>Registrera dig hos {0}?</value>
+  </data>
+  <data name="SignUpSavePin" xml:space="preserve">
+    <value>Spara PIN-koden</value>
+  </data>
+  <data name="SignUpSendNewCode" xml:space="preserve">
+    <value>Skicka en ny kod</value>
+  </data>
+  <data name="SignUpSettingUpBody" xml:space="preserve">
+    <value>Det brukar ta några sekunder.</value>
+  </data>
+  <data name="SignUpSettingUpTitle" xml:space="preserve">
+    <value>Ditt ID ställs in</value>
+  </data>
+  <data name="SignUpSetupFailedBody" xml:space="preserve">
+    <value>Se till att du är uppkopplad och försök sedan igen.</value>
+  </data>
+  <data name="SignUpSetupFailedTitle" xml:space="preserve">
+    <value>Vi kunde inte ställa in ditt ID</value>
+  </data>
+  <data name="SignUpSetupSlow" xml:space="preserve">
+    <value>Det här tar längre tid än vanligt. Se till att du är uppkopplad.</value>
+  </data>
+  <data name="SignUpSigningUpWith" xml:space="preserve">
+    <value>Registrerar dig hos {0}</value>
+  </data>
+  <data name="SignUpStepOf" xml:space="preserve">
+    <value>Registrering, steg {0} av {1}</value>
+  </data>
+  <data name="SignUpTransferBody" xml:space="preserve">
+    <value>Den här koden flyttar ditt konto och ditt ID från din gamla telefon. Sedan väljer du en PIN-kod för den här telefonen.</value>
+  </data>
+  <data name="SignUpTransferTitle" xml:space="preserve">
+    <value>Flytta ditt konto till den här telefonen?</value>
+  </data>
+  <data name="SignUpUsernameBody" xml:space="preserve">
+    <value>Det är namnet på ditt konto. Du kan inte ändra det senare.</value>
+  </data>
+  <data name="SignUpUsernameCreating" xml:space="preserve">
+    <value>Skapar ditt konto</value>
+  </data>
+  <data name="SignUpUsernameFree" xml:space="preserve">
+    <value>Det här är ledigt</value>
+  </data>
+  <data name="SignUpUsernameNotAllowed" xml:space="preserve">
+    <value>Ett användarnamn kan inte ha mellanslag eller tecken som @, / eller :.</value>
+  </data>
+  <data name="SignUpUsernameTaken" xml:space="preserve">
+    <value>Någon har redan det här användarnamnet.</value>
+  </data>
+  <data name="SignUpUsernameTitle" xml:space="preserve">
+    <value>Välj ett användarnamn</value>
+  </data>
+  <data name="SignUpUsernameTry" xml:space="preserve">
+    <value>Du kan använda det här</value>
+  </data>
+  <data name="SignUpUsernameUse" xml:space="preserve">
+    <value>Använd {0}</value>
+  </data>
+  <data name="SignUpWaitingBody" xml:space="preserve">
+    <value>Sidan går vidare av sig själv när ditt ID har godkänts.</value>
+  </data>
+  <data name="SignUpWaitingTitle" xml:space="preserve">
+    <value>Din ID-leverantör kontrollerar dina uppgifter</value>
+  </data>
+  <data name="SignUpWelcomePoint1" xml:space="preserve">
+    <value>Visa vem du är, på plats och på nätet</value>
+  </data>
+  <data name="SignUpWelcomePoint2" xml:space="preserve">
+    <value>Skriv under avtal som ingen kan ändra i efteråt</value>
+  </data>
+  <data name="SignUpWelcomePoint3" xml:space="preserve">
+    <value>Chatta, betala och dela med folk du känner</value>
+  </data>
+  <data name="SignUpWelcomeTitle" xml:space="preserve">
+    <value>Ditt digitala ID, i din telefon</value>
   </data>
   <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
     <value>Din ansökan ändrades medan du bekräftade, så inget gjordes.</value>
@@ -8536,117 +8860,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycReplaceNotSent" xml:space="preserve">
     <value>Din ansökan som väntade på granskning drogs tillbaka, men den nya kunde inte skickas. Kontrollera den och skicka den igen.</value>
-  </data>
-  <data name="IdTheirIdTitle" xml:space="preserve">
-    <value>ID för {0}</value>
-  </data>
-  <data name="IdBornOn" xml:space="preserve">
-    <value>Född {0}</value>
-  </data>
-  <data name="IdAboutThisId" xml:space="preserve">
-    <value>Om det här ID:t</value>
-  </data>
-  <data name="IdRenewOrChange" xml:space="preserve">
-    <value>Förnya eller ändra uppgifter</value>
-  </data>
-  <data name="IdNeedsConnection" xml:space="preserve">
-    <value>Du är offline. Att flytta ditt ID och anmäla det kräver anslutning.</value>
-  </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Den som skannar koden eller öppnar länken kan be om ditt ID. Om du säger ja, eller redan har delat det med dem, får de hela ID:t med allt som står nedan och kan spara en kopia.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>Det här får de</value>
-  </data>
-  <data name="IdBrightnessNote" xml:space="preserve">
-    <value>Skärmen är tänd med full ljusstyrka medan sidan är öppen. Sidan stängs av sig själv efter en minut.</value>
-  </data>
-  <data name="IdShareTitle" xml:space="preserve">
-    <value>Dela ditt ID</value>
-  </data>
-  <data name="IdShareCode" xml:space="preserve">
-    <value>Dela koden</value>
-  </data>
-  <data name="IdCopyField" xml:space="preserve">
-    <value>Kopiera {0}</value>
-  </data>
-  <data name="IdReportConfirm" xml:space="preserve">
-    <value>Anmäl och spärra det</value>
-  </data>
-  <data name="IdStartOverConfirm" xml:space="preserve">
-    <value>Börja om</value>
-  </data>
-  <data name="IdMovePhoneConfirm" xml:space="preserve">
-    <value>Flytta mitt ID</value>
-  </data>
-  <data name="IdReportMisusedDetails" xml:space="preserve">
-    <value>Spärra ditt ID för gott</value>
-  </data>
-  <data name="IdStartOverDetails" xml:space="preserve">
-    <value>Ta bort ditt ID från appen och börja om</value>
-  </data>
-  <data name="IdQrDescription" xml:space="preserve">
-    <value>Koden för ditt ID. Tryck för att kopiera länken.</value>
-  </data>
-  <data name="IdOpenPhoto" xml:space="preserve">
-    <value>Öppna foto</value>
-  </data>
-  <data name="IdWaitsForConnection" xml:space="preserve">
-    <value>Ansluter. Att flytta ditt ID och anmäla det går när appen är ansluten.</value>
-  </data>
-  <data name="IdShareDetails" xml:space="preserve">
-    <value>Dela hela ditt ID</value>
-  </data>
-  <data name="IdSendDetails" xml:space="preserve">
-    <value>Skicka hela ditt ID till {0}</value>
-  </data>
-  <data name="IdSendTitle" xml:space="preserve">
-    <value>Skicka ditt ID till {0}?</value>
-  </data>
-  <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} får hela ditt ID med din kontaktförfrågan, med allt som står nedan, och kan spara en kopia.</value>
-  </data>
-  <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} får hela ditt ID i chatten, med allt som står nedan, och kan spara en kopia.</value>
-  </data>
-  <data name="IdCantShowNow" xml:space="preserve">
-    <value>Ditt ID kan inte visas nu. Bara ett godkänt ID som inte har gått ut kan visas.</value>
-  </data>
-  <data name="IdScanTheirCodeInstead" xml:space="preserve">
-    <value>Skanna deras kod i stället</value>
-  </data>
-  <data name="IdVerifiedBy" xml:space="preserve">
-    <value>Verifierat av {0}</value>
-  </data>
-  <data name="IdYourOtherIdTitle" xml:space="preserve">
-    <value>Ditt andra ID</value>
-  </data>
-  <data name="IdIssuedBy" xml:space="preserve">
-    <value>Utfärdat av</value>
-  </data>
-  <data name="IdOlderIds" xml:space="preserve">
-    <value>Äldre ID</value>
-  </data>
-  <data name="IdOlderIdTitle" xml:space="preserve">
-    <value>ID från {0}</value>
-  </data>
-  <data name="IdOlderIdUndated" xml:space="preserve">
-    <value>Äldre ID</value>
-  </data>
-  <data name="IdNoIdTitle" xml:space="preserve">
-    <value>Inget ID i appen än</value>
-  </data>
-  <data name="IdNoIdBody" xml:space="preserve">
-    <value>Ansök om ett ID för att visa vem du är, signera och betala.</value>
-  </data>
-  <data name="IdTapToCopy" xml:space="preserve">
-    <value>Tryck för att kopiera</value>
-  </data>
-  <data name="IdReportItAsMisused" xml:space="preserve">
-    <value>Anmäl det som missbrukat</value>
-  </data>
-  <data name="IdReportItAsMisusedHint" xml:space="preserve">
-    <value>Spärrar ID:t för gott, om telefonen har stulits eller någon har använt det</value>
   </data>
   <data name="IdSendTitleUnnamed" xml:space="preserve">
     <value>Skicka ditt ID?</value>
@@ -8795,224 +9008,11 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycReplaceOtherApplicationWaiting" xml:space="preserve">
     <value>En annan ansökan från dig väntar på granskning, så den här kan inte ersättas nu. Inget har ändrats.</value>
   </data>
-  <data name="SignUpAccountLabel" xml:space="preserve">
-    <value>Konto</value>
-  </data>
-  <data name="SignUpBackToCode" xml:space="preserve">
-    <value>Tillbaka till koden</value>
-  </data>
-  <data name="SignUpBioBody" xml:space="preserve">
-    <value>Det går snabbare än att skriva PIN-koden. PIN-koden fungerar fortfarande, och du kan ändra detta i Profil.</value>
-  </data>
-  <data name="SignUpBioTitleAny" xml:space="preserve">
-    <value>Lås upp med fingeravtryck eller ansikte</value>
-  </data>
-  <data name="SignUpBioTitleFace" xml:space="preserve">
-    <value>Lås upp med ditt ansikte</value>
-  </data>
-  <data name="SignUpBioTitleFaceId" xml:space="preserve">
-    <value>Lås upp med Face ID</value>
-  </data>
-  <data name="SignUpBioTurnOn" xml:space="preserve">
-    <value>Slå på</value>
-  </data>
-  <data name="SignUpBioTurnOnFace" xml:space="preserve">
-    <value>Slå på ansiktsupplåsning</value>
-  </data>
-  <data name="SignUpChangeEmail" xml:space="preserve">
-    <value>Fel e-post? Ändra den</value>
-  </data>
-  <data name="SignUpChangeNumber" xml:space="preserve">
-    <value>Fel nummer? Ändra det</value>
-  </data>
-  <data name="SignUpCodeChecking" xml:space="preserve">
-    <value>Kontrollerar koden</value>
-  </data>
-  <data name="SignUpCodeExpired" xml:space="preserve">
-    <value>Koden har gått ut. Be om en ny kod.</value>
-  </data>
-  <data name="SignUpCodeFailed" xml:space="preserve">
-    <value>Vi kunde inte kontrollera koden. Se till att du är uppkopplad och försök igen.</value>
-  </data>
-  <data name="SignUpCodeLabel" xml:space="preserve">
-    <value>Kod med 6 siffror</value>
-  </data>
-  <data name="SignUpCodeSentEmail" xml:space="preserve">
-    <value>Vi skickade en kod med 6 siffror i ett mejl till {0}.</value>
-  </data>
-  <data name="SignUpCodeSentPhone" xml:space="preserve">
-    <value>Vi skickade en kod med 6 siffror i ett sms till {0}.</value>
-  </data>
-  <data name="SignUpCodeTitle" xml:space="preserve">
-    <value>Skriv koden vi skickade</value>
-  </data>
-  <data name="SignUpCodeWrong" xml:space="preserve">
-    <value>Koden stämmer inte, och en kod kan bara prövas en gång. Be om en ny.</value>
-  </data>
-  <data name="SignUpCountryCode" xml:space="preserve">
-    <value>Landsnummer, +{0}</value>
-  </data>
-  <data name="SignUpDoneTitle" xml:space="preserve">
-    <value>Allt är klart</value>
-  </data>
-  <data name="SignUpEmailBody" xml:space="preserve">
-    <value>Vi skickar en kod i ett mejl för att se att adressen är din.</value>
-  </data>
-  <data name="SignUpEmailTitle" xml:space="preserve">
-    <value>Din e-postadress</value>
-  </data>
-  <data name="SignUpFromOldPhone" xml:space="preserve">
-    <value>Från min gamla telefon</value>
-  </data>
-  <data name="SignUpHaveInviteCode" xml:space="preserve">
-    <value>Jag har en inbjudningskod</value>
-  </data>
-  <data name="SignUpHelp" xml:space="preserve">
-    <value>Hjälp</value>
-  </data>
-  <data name="SignUpInviteCodeLabel" xml:space="preserve">
-    <value>Inbjudningskod</value>
-  </data>
-  <data name="SignUpLanguage" xml:space="preserve">
-    <value>Språk, {0}</value>
-  </data>
-  <data name="SignUpNewCodeIn" xml:space="preserve">
-    <value>Du kan be om en ny kod om {0}</value>
-  </data>
-  <data name="SignUpNewPinLabel" xml:space="preserve">
-    <value>Ny PIN-kod</value>
-  </data>
-  <data name="SignUpNewPinTitle" xml:space="preserve">
-    <value>Välj en ny PIN-kod</value>
-  </data>
-  <data name="SignUpOfflineBody" xml:space="preserve">
-    <value>Ditt ID ställs in av sig självt när du är uppkopplad igen.</value>
-  </data>
-  <data name="SignUpOfflineTitle" xml:space="preserve">
-    <value>Du är offline</value>
-  </data>
-  <data name="SignUpOldPhoneSteps" xml:space="preserve">
-    <value>På din gamla telefon väljer du Flytta till en ny telefon. Skanna sedan koden som visas.</value>
-  </data>
-  <data name="SignUpPhoneBody" xml:space="preserve">
-    <value>Vi skickar en kod i ett sms för att se att numret är ditt.</value>
-  </data>
-  <data name="SignUpPhoneTitle" xml:space="preserve">
-    <value>Ditt telefonnummer</value>
-  </data>
-  <data name="SignUpPinBody" xml:space="preserve">
-    <value>Du använder den för att låsa upp appen och bekräfta det du gör i den.</value>
-  </data>
-  <data name="SignUpPinHide" xml:space="preserve">
-    <value>Dölj PIN-koden</value>
-  </data>
-  <data name="SignUpPinRepeat" xml:space="preserve">
-    <value>Upprepa PIN-koden</value>
-  </data>
-  <data name="SignUpPinShow" xml:space="preserve">
-    <value>Visa PIN-koden</value>
-  </data>
-  <data name="SignUpPinTitle" xml:space="preserve">
-    <value>Välj en PIN-kod</value>
-  </data>
-  <data name="SignUpPinUseDigits" xml:space="preserve">
-    <value>Använd bara siffror</value>
-  </data>
-  <data name="SignUpPinUseLetters" xml:space="preserve">
-    <value>Använd bokstäver också</value>
-  </data>
-  <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Ditt nummer och din e-post används bara för att nå dig och för att visa att ditt ID är ditt.</value>
-  </data>
-  <data name="SignUpProviderBody" xml:space="preserve">
-    <value>Den här koden väljer din ID-leverantör. Den kontrollerar vem du är och har hand om ditt konto.</value>
-  </data>
-  <data name="SignUpProviderLabel" xml:space="preserve">
-    <value>ID-leverantör</value>
-  </data>
-  <data name="SignUpProviderTitle" xml:space="preserve">
-    <value>Registrera dig hos {0}?</value>
-  </data>
-  <data name="SignUpSavePin" xml:space="preserve">
-    <value>Spara PIN-koden</value>
-  </data>
   <data name="SignUpSendCode" xml:space="preserve">
     <value>Skicka kod</value>
   </data>
   <data name="SignUpSendCodeIn" xml:space="preserve">
     <value>Skicka kod ({0})</value>
-  </data>
-  <data name="SignUpSendNewCode" xml:space="preserve">
-    <value>Skicka en ny kod</value>
-  </data>
-  <data name="SignUpSettingUpBody" xml:space="preserve">
-    <value>Det brukar ta några sekunder.</value>
-  </data>
-  <data name="SignUpSettingUpTitle" xml:space="preserve">
-    <value>Ditt ID ställs in</value>
-  </data>
-  <data name="SignUpSetupFailedBody" xml:space="preserve">
-    <value>Se till att du är uppkopplad och försök sedan igen.</value>
-  </data>
-  <data name="SignUpSetupFailedTitle" xml:space="preserve">
-    <value>Vi kunde inte ställa in ditt ID</value>
-  </data>
-  <data name="SignUpSetupSlow" xml:space="preserve">
-    <value>Det här tar längre tid än vanligt. Se till att du är uppkopplad.</value>
-  </data>
-  <data name="SignUpSigningUpWith" xml:space="preserve">
-    <value>Registrerar dig hos {0}</value>
-  </data>
-  <data name="SignUpStepOf" xml:space="preserve">
-    <value>Registrering, steg {0} av {1}</value>
-  </data>
-  <data name="SignUpTransferBody" xml:space="preserve">
-    <value>Den här koden flyttar ditt konto och ditt ID från din gamla telefon. Sedan väljer du en PIN-kod för den här telefonen.</value>
-  </data>
-  <data name="SignUpTransferTitle" xml:space="preserve">
-    <value>Flytta ditt konto till den här telefonen?</value>
-  </data>
-  <data name="SignUpUsernameBody" xml:space="preserve">
-    <value>Det är namnet på ditt konto. Du kan inte ändra det senare.</value>
-  </data>
-  <data name="SignUpUsernameCreating" xml:space="preserve">
-    <value>Skapar ditt konto</value>
-  </data>
-  <data name="SignUpUsernameFree" xml:space="preserve">
-    <value>Det här är ledigt</value>
-  </data>
-  <data name="SignUpUsernameNotAllowed" xml:space="preserve">
-    <value>Ett användarnamn kan inte ha mellanslag eller tecken som @, / eller :.</value>
-  </data>
-  <data name="SignUpUsernameTaken" xml:space="preserve">
-    <value>Någon har redan det här användarnamnet.</value>
-  </data>
-  <data name="SignUpUsernameTitle" xml:space="preserve">
-    <value>Välj ett användarnamn</value>
-  </data>
-  <data name="SignUpUsernameTry" xml:space="preserve">
-    <value>Du kan använda det här</value>
-  </data>
-  <data name="SignUpUsernameUse" xml:space="preserve">
-    <value>Använd {0}</value>
-  </data>
-  <data name="SignUpWaitingBody" xml:space="preserve">
-    <value>Sidan går vidare av sig själv när ditt ID har godkänts.</value>
-  </data>
-  <data name="SignUpWaitingTitle" xml:space="preserve">
-    <value>Din ID-leverantör kontrollerar dina uppgifter</value>
-  </data>
-  <data name="SignUpWelcomePoint1" xml:space="preserve">
-    <value>Visa vem du är, på plats och på nätet</value>
-  </data>
-  <data name="SignUpWelcomePoint2" xml:space="preserve">
-    <value>Skriv under avtal som ingen kan ändra i efteråt</value>
-  </data>
-  <data name="SignUpWelcomePoint3" xml:space="preserve">
-    <value>Chatta, betala och dela med folk du känner</value>
-  </data>
-  <data name="SignUpWelcomeTitle" xml:space="preserve">
-    <value>Ditt digitala ID, i din telefon</value>
   </data>
   <data name="SignUpSetupRestarted" xml:space="preserve">
     <value>Din tidigare ansökan kunde inte fortsätta, så en ny skickas.</value>
@@ -9089,17 +9089,29 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ThingAccessUnconfirmed" xml:space="preserve">
     <value>Servern bekräftade inte ditt svar i tid. Det kan ändå ha kommit fram, så bara samma svar kan skickas igen. Återställ åtkomsten på sakens sida för att ångra ett tillåtande.</value>
   </data>
+  <data name="SignUpTransferReplaceBody" xml:space="preserve">
+    <value>Den här koden flyttar ditt konto och ditt ID från din gamla telefon. Det ersätter kontot {0}, som en registrering som inte slutfördes skapade på den här telefonen.</value>
+  </data>
+  <data name="SignUpCodeHint" xml:space="preserve">
+    <value>Öppnar tangentbordet så att du kan skriva koden</value>
+  </data>
   <data name="ThingAccessMoreTokensOne" xml:space="preserve">
     <value>Visa 1 token till</value>
   </data>
   <data name="ThingAccessMoreTokensMany" xml:space="preserve">
     <value>Visa {0} tokens till</value>
   </data>
-  <data name="SignUpTransferReplaceBody" xml:space="preserve">
-    <value>Den här koden flyttar ditt konto och ditt ID från din gamla telefon. Det ersätter kontot {0}, som en registrering som inte slutfördes skapade på den här telefonen.</value>
+  <data name="IdUnverifiedTitle" xml:space="preserve">
+    <value>Overifierat ID</value>
   </data>
-  <data name="SignUpCodeHint" xml:space="preserve">
-    <value>Öppnar tangentbordet så att du kan skriva koden</value>
+  <data name="IdUnverifiedChip" xml:space="preserve">
+    <value>Overifierat</value>
+  </data>
+  <data name="IdUnverifiedBody" xml:space="preserve">
+    <value>Det här ID:t stämmer inte enligt tjänsten som utfärdade det, så appen visar inte vad det säger. Det kan vara förfalskat.</value>
+  </data>
+  <data name="ContactScanNotChecked" xml:space="preserve">
+    <value>Det här ID:t stämmer inte enligt tjänsten som utfärdade det, så ingen lades till och inget skickades. Det kan vara förfalskat.</value>
   </data>
   <data name="SignUpStartOverTitle" xml:space="preserve">
     <value>Börja om med den här leverantören?</value>
@@ -9131,18 +9143,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SignUpMoveApprovedKept" xml:space="preserve">
     <value>Ditt ID på den här telefonen har godkänts, så kontot från din gamla telefon flyttades inte. Inget på den här telefonen har ändrats.</value>
   </data>
-  <data name="IdUnverifiedTitle" xml:space="preserve">
-    <value>Overifierat ID</value>
-  </data>
-  <data name="IdUnverifiedChip" xml:space="preserve">
-    <value>Overifierat</value>
-  </data>
-  <data name="IdUnverifiedBody" xml:space="preserve">
-    <value>Det här ID:t stämmer inte enligt tjänsten som utfärdade det, så appen visar inte vad det säger. Det kan vara förfalskat.</value>
-  </data>
-  <data name="ContactScanNotChecked" xml:space="preserve">
-    <value>Det här ID:t stämmer inte enligt tjänsten som utfärdade det, så ingen lades till och inget skickades. Det kan vara förfalskat.</value>
-  </data>
   <data name="IdNotCheckedBody" xml:space="preserve">
     <value>Appen kan inte kontrollera det här ID:t just nu, eftersom den är offline eller tjänsten som utfärdade det inte svarade, så den visar inte vad ID:t säger än. Den kontrollerar igen när den är online.</value>
   </data>
@@ -9158,6 +9158,18 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>Det här ID:t gäller inte nu: det har gått ut, ersatts eller är inte godkänt. Ingen lades till och inget skickades. Be om koden till deras nuvarande ID.</value>
   </data>
+  <data name="SignInSigningIn" xml:space="preserve">
+    <value>Loggar in på {0}</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>{0} bad inte om din signatur i tid. Starta inloggningen på webbplatsen igen.</value>
+  </data>
+  <data name="PetitionDomainConfirmed" xml:space="preserve">
+    <value>Webbplatsen är bekräftad</value>
+  </data>
+  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
+    <value>{0} anger en webbplats som inte kunde bekräftas. Signera bara om du vet vem som frågar.</value>
+  </data>
   <data name="KycLockedFromScan" xml:space="preserve">
     <value>Lästa från dokumentet. Uppgifterna kan inte ändras här.</value>
   </data>
@@ -9172,18 +9184,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycTravelDocumentSummarySkipped" xml:space="preserve">
     <value>Dokumentet är skannat. Du valde att fortsätta utan chip.</value>
-  </data>
-  <data name="SignInSigningIn" xml:space="preserve">
-    <value>Loggar in på {0}</value>
-  </data>
-  <data name="SignInNoAnswer" xml:space="preserve">
-    <value>{0} bad inte om din signatur i tid. Starta inloggningen på webbplatsen igen.</value>
-  </data>
-  <data name="PetitionDomainConfirmed" xml:space="preserve">
-    <value>Webbplatsen är bekräftad</value>
-  </data>
-  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
-    <value>{0} anger en webbplats som inte kunde bekräftas. Signera bara om du vet vem som frågar.</value>
   </data>
   <data name="NotificationsEdit" xml:space="preserve">
     <value>Redigera</value>
