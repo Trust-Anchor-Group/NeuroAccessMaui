@@ -153,7 +153,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 				if (Identity?.Attachments is null)
 					return;
 
-				(string? File, _, _) = await PhotosLoader.LoadPhotoAsTemporaryFile(Identity.Attachments,
+				(string? File, _, _) = await PhotosLoader.LoadPhotoAsTemporaryFile(Identity,
 					ProfilePhotos.Size * 2, ProfilePhotos.Size * 2);
 
 				if (!string.IsNullOrEmpty(File))

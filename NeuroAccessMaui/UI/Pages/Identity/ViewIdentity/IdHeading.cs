@@ -21,6 +21,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// <summary>
 		/// "{Name}'s ID": someone else's ID.
 		/// </summary>
-		TheirId
+		TheirId,
+
+		/// <summary>
+		/// "Unverified ID": an ID from someone else, or one that claims to be the user's, that the app can't find authentic. It
+		/// is never named by what it says.
+		/// </summary>
+		Unverified
 	}
 }

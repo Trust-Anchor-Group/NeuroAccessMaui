@@ -27125,5 +27125,86 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("SignUpMoveApprovedKept", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unverified ID.
+        /// </summary>
+        public static string IdUnverifiedTitle {
+            get {
+                return ResourceManager.GetString("IdUnverifiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unverified.
+        /// </summary>
+        public static string IdUnverifiedChip {
+            get {
+                return ResourceManager.GetString("IdUnverifiedChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so the app doesn't show what it says. It may be forged..
+        /// </summary>
+        public static string IdUnverifiedBody {
+            get {
+                return ResourceManager.GetString("IdUnverifiedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so nobody was added and nothing was sent. It may be forged..
+        /// </summary>
+        public static string ContactScanNotChecked {
+            get {
+                return ResourceManager.GetString("ContactScanNotChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't check this ID right now, as it's offline or the service that issued it didn't answer, so it doesn't show what the ID says yet. It checks again once it's back online..
+        /// </summary>
+        public static string IdNotCheckedBody {
+            get {
+                return ResourceManager.GetString("IdNotCheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app is offline, so it shows this ID as it was when it last checked it, on {0}. Nothing can be sent from here until it's back online..
+        /// </summary>
+        public static string IdCheckedEarlierBody {
+            get {
+                return ResourceManager.GetString("IdCheckedEarlierBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last checked {0}.
+        /// </summary>
+        public static string IdLastChecked {
+            get {
+                return ResourceManager.GetString("IdLastChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't check this ID just now, as it's offline or the service that issued it didn't answer. Nobody has been added and nothing has been sent..
+        /// </summary>
+        public static string ContactScanCouldNotCheck {
+            get {
+                return ResourceManager.GetString("ContactScanCouldNotCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID isn't valid now: it has expired, been replaced or isn't approved. Nobody was added and nothing was sent. Ask them for the code of their current ID..
+        /// </summary>
+        public static string ContactScanNotCurrent {
+            get {
+                return ResourceManager.GetString("ContactScanNotCurrent", resourceCulture);
+            }
+        }
     }
 }

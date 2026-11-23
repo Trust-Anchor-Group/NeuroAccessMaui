@@ -695,7 +695,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		}
 
 		/// <summary>
-		/// Scans someone's code and adds them: their card is saved from their ID, and they get a request.
+		/// Scans someone's code and adds them: their card is saved from their ID, and they get a request. Nothing is saved or
+		/// sent unless the ID read for the code is the one the code names, is found authentic now, and is valid now. When the
+		/// check can't run, the user is told why and can try again.
 		/// </summary>
 		private async Task ScanToAddAsync()
 		{
@@ -705,13 +707,26 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 			try
 			{
-				string? ChatAddress = Scan.Identity?[Constants.XmppProperties.Jid];
-
 				if (Scan.Identity is null)
 				{
 					// Their ID is not open to everyone, so it is opened by asking them for it.
 					await ServiceRef.ContractOrchestratorService.OpenLegalIdentity(Scan.Identifier,
 						ServiceRef.Localizer[nameof(AppResources.ScannedQrCode)]);
+					return;
+				}
+
+				// The request carries the user's whole ID, so it goes only to the address of an ID checked now and valid now. The
+				// ID read for the code may be a copy kept with the contacts, so it is checked as any ID from someone else.
+				LegalIdentity? Checked = await CheckScannedAsync(Scan.Identifier, Scan.Identity);
+				if (Checked is null)
+					return;
+
+				string? ChatAddress = Checked[Constants.XmppProperties.Jid];
+
+				if (!ReceivedIdCheck.IsCurrent(Checked))
+				{
+					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
+						ServiceRef.Localizer[nameof(AppResources.ContactScanNotCurrent)]);
 					return;
 				}
 
@@ -722,11 +737,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 					return;
 				}
 
-				Contact Card = await ContactStore.AddOrUpdateAsync(ChatAddress, Scan.Identity, null);
+				Contact Card = await ContactStore.AddOrUpdateAsync(ChatAddress, Checked, null);
 
 				// The request carries the user's whole ID, so the user first sees what they get and confirms who they are. If the
 				// user stops, the contact is kept without a request.
-				if (await OwnIdActions.SendContactRequestAsync(Card.ChatAddress, ContactInfo.GetFriendlyName(Scan.Identity)))
+				if (await OwnIdActions.SendContactRequestAsync(Card.ChatAddress, ContactInfo.GetFriendlyName(Checked)))
 					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Card.DisplayName]);
 
 				await this.OpenCardAsync(Card);
@@ -736,6 +751,45 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Checks the ID read for a scanned code, and says why when it can't be used. While the check can't run, for example
+		/// offline, the user can try again. A copy that doesn't check out, such as an old one kept with the contacts, is
+		/// replaced by the provider's own copy when the provider gives one.
+		/// </summary>
+		/// <param name="Identifier">The ID number the code names.</param>
+		/// <param name="Scanned">The ID read for the code.</param>
+		/// <returns>The copy found authentic now, or null.</returns>
+		private static async Task<LegalIdentity?> CheckScannedAsync(string Identifier, LegalIdentity Scanned)
+		{
+			IdCheck Check = string.Equals(Scanned.Id, Identifier, StringComparison.OrdinalIgnoreCase)
+				? (await ReceivedIdCheck.CheckAsync(Scanned)).Check
+				: IdCheck.NotAuthentic;
+
+			while (IdCheckRules.CanTryAgain(Check))
+			{
+				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
+					ServiceRef.Localizer[nameof(AppResources.ContactScanCouldNotCheck)],
+					ServiceRef.Localizer[nameof(AppResources.TryAgain)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				{
+					return null;
+				}
+
+				Check = (await ReceivedIdCheck.CheckAsync(Scanned)).Check;
+			}
+
+			if (Check == IdCheck.Checked)
+				return Scanned;
+
+			LegalIdentity? ProviderCopy = await ReceivedIdCheck.FromProviderAsync(Identifier);
+			if (ProviderCopy is not null)
+				return ProviderCopy;
+
+			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
+				ServiceRef.Localizer[nameof(AppResources.ContactScanNotChecked)]);
+
+			return null;
 		}
 
 		#endregion

@@ -646,6 +646,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<LegalIdentity> GetLegalIdentity(CaseInsensitiveString legalIdentityId);
 
 		/// <summary>
+		/// Gets a legal identity from the provider named in its number, over the user's server, never from the copies kept with
+		/// the contacts, which <see cref="GetLegalIdentity"/> returns first.
+		/// </summary>
+		/// <param name="LegalIdentityId">The id of the legal identity to retrieve.</param>
+		/// <returns>Legal identity object</returns>
+		Task<LegalIdentity> GetLegalIdentityFromProvider(string LegalIdentityId);
+
+		/// <summary>
 		/// Checks if a legal identity is in the contacts list.
 		/// </summary>
 		/// <param name="legalIdentityId">The id of the legal identity to retrieve.</param>
@@ -746,11 +754,21 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<bool> ImportSigningKeys(XmlElement Xml);
 
 		/// <summary>
-		/// Validates a legal identity.
+		/// Validates someone else's legal identity: it is approved and valid now, and its signatures check out with its
+		/// provider's key as the provider itself gave it. Its attachments are never downloaded.
 		/// </summary>
 		/// <param name="Identity">Legal Identity</param>
 		/// <returns>The validity of the identity.</returns>
 		Task<IdentityStatus> ValidateIdentity(LegalIdentity Identity);
+
+		/// <summary>
+		/// Checks that a legal identity is authentic, whatever its state and dates: it names a provider, its own signature
+		/// checks out with its own key, and its provider's signature checks out with the key the provider used when it last
+		/// changed the identity. Its attachments are not downloaded.
+		/// </summary>
+		/// <param name="Identity">Legal Identity</param>
+		/// <returns><see cref="IdentityStatus.Valid"/> when the signatures check out, otherwise why not.</returns>
+		Task<IdentityStatus> ValidateIdentitySignatures(LegalIdentity Identity);
 
 		#endregion
 

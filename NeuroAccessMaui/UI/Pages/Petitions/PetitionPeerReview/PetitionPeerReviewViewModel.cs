@@ -307,10 +307,10 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 						this.RequestorName = Requestor.Name;
 				});
 
-				Attachment[]? Attachments = this.RequestorIdentity?.Attachments;
-				if (Attachments is not null)
+				LegalIdentity? RequestorId = this.RequestorIdentity;
+				if (RequestorId?.Attachments is not null)
 				{
-					Photo? First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedId);
+					Photo? First = await this.photosLoader.LoadPhotos(RequestorId, SignWith.LatestApprovedId);
 					if (First?.Source is not null)
 						MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
 				}

@@ -340,7 +340,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 				if (Picture is null)
 					return;
 
-				(byte[]? Binary, string _, int Rotation) = await this.photosLoader.LoadOnePhoto(Picture, SignWith.LatestApprovedIdOrCurrentKeys);
+				(byte[]? Binary, string _, int Rotation) = await this.photosLoader.LoadOnePhoto(Identity, Picture,
+					SignWith.LatestApprovedIdOrCurrentKeys);
 				if (Binary is null)
 					return;
 

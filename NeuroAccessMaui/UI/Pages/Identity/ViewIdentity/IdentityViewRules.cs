@@ -94,10 +94,18 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// expired.</param>
 		/// <param name="HasChatAddress">If the identity shown has a chat address, which messages and contacts need.</param>
 		/// <param name="IsContact">If the person whose ID it is, is a contact.</param>
+		/// <param name="Check">What the check of an ID that is not the user's own found. Only an ID checked now offers
+		/// anything: one checked before, while the app is offline, or one that can't be found authentic offers nothing, so
+		/// nothing is sent to the address it holds.</param>
+		/// <param name="IsCurrent">If the ID is approved and valid now, from <see cref="IsCurrent"/>. Message and Add contact,
+		/// which send to the ID's address and treat it as current, need it.</param>
 		/// <returns>The actions.</returns>
 		public static IdentityPageActions ActionsFor(IdentityViewer Viewer, IdCardIdentityStatus Status, bool CanShowId,
-			bool HasChatAddress, bool IsContact)
+			bool HasChatAddress, bool IsContact, IdCheck Check = IdCheck.Checked, bool IsCurrent = true)
 		{
+			if (Viewer != IdentityViewer.Own && Check != IdCheck.Checked)
+				return new IdentityPageActions();
+
 			switch (Viewer)
 			{
 				case IdentityViewer.Own:
@@ -114,8 +122,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 				case IdentityViewer.Other:
 					return new IdentityPageActions
 					{
-						ShowsMessage = HasChatAddress,
-						ShowsAddContact = HasChatAddress && !IsContact,
+						ShowsMessage = HasChatAddress && IsCurrent,
+						ShowsAddContact = HasChatAddress && !IsContact && IsCurrent,
 						ShowsRemoveContact = HasChatAddress && IsContact,
 						ShowsTheirCode = true
 					};
@@ -137,12 +145,75 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		}
 
 		/// <summary>
+		/// Gets if the card is drawn in the main colour, with the shield, as a verified ID is: only for an ID checked now, in a
+		/// state that can be used. An ID checked only before, while the app is offline, is never drawn as verified.
+		/// </summary>
+		/// <param name="State">The state the card shows.</param>
+		/// <param name="Check">What the check found; the user's own ID counts as checked.</param>
+		/// <returns>If the card is drawn as a verified ID.</returns>
+		public static bool UsesAccentCard(IdCardState State, IdCheck Check)
+		{
+			return Check == IdCheck.Checked && UsesAccentCard(State);
+		}
+
+		/// <summary>
+		/// Gets if the page shows what an ID holds: its name, details and photos. The user's own ID always does. Any other ID,
+		/// such as one in a chat message, does when it was found authentic, now or before, whatever its state.
+		/// </summary>
+		/// <param name="Viewer">Whose ID it claims to be.</param>
+		/// <param name="Check">What the check found.</param>
+		/// <returns>If the ID's details show.</returns>
+		public static bool ShowsDetails(IdentityViewer Viewer, IdCheck Check)
+		{
+			return Viewer == IdentityViewer.Own || IdCheckRules.ShowsDetails(Check);
+		}
+
+		/// <summary>
+		/// Gets if the state the card shows means the ID can be used now: verified, about to expire, or the basic ID. Other
+		/// states, such as expired, replaced, waiting for approval or turned down, can't.
+		/// </summary>
+		/// <param name="State">The state the card shows.</param>
+		/// <returns>If the ID is current.</returns>
+		public static bool IsCurrent(IdCardState State)
+		{
+			return State is IdCardState.Verified or IdCardState.ExpiresSoon or IdCardState.BasicId;
+		}
+
+		/// <summary>
+		/// Gets if the card's chip says when the ID was last checked instead of its state: for an ID checked only before, in a
+		/// state that would otherwise read as verified.
+		/// </summary>
+		/// <param name="State">The state the card shows.</param>
+		/// <param name="Check">What the check found.</param>
+		/// <returns>If the chip says when the ID was last checked.</returns>
+		public static bool ShowsLastChecked(IdCardState State, IdCheck Check)
+		{
+			return Check == IdCheck.CheckedEarlier && State is IdCardState.Verified or IdCardState.ExpiresSoon;
+		}
+
+		/// <summary>
+		/// Gets the name the app may show for an ID: the name it holds when the page shows its details, and none otherwise.
+		/// </summary>
+		/// <param name="Name">The name the ID holds, if any.</param>
+		/// <param name="ShowsDetails">If the page shows the ID's details, from <see cref="ShowsDetails"/>.</param>
+		/// <returns>The name, or null.</returns>
+		public static string? ShownName(string? Name, bool ShowsDetails)
+		{
+			return ShowsDetails ? Name : null;
+		}
+
+		/// <summary>
 		/// Gets the heading of the ID page.
 		/// </summary>
 		/// <param name="Viewer">Whose ID it is.</param>
+		/// <param name="Check">What the check of an ID that is not the user's own found. An ID that can't be found authentic is
+		/// headed "Unverified ID", never by the name or owner it claims.</param>
 		/// <returns>Which heading the page shows.</returns>
-		public static IdHeading HeadingOf(IdentityViewer Viewer)
+		public static IdHeading HeadingOf(IdentityViewer Viewer, IdCheck Check = IdCheck.Checked)
 		{
+			if (!ShowsDetails(Viewer, Check))
+				return IdHeading.Unverified;
+
 			return Viewer switch
 			{
 				IdentityViewer.Own => IdHeading.YourId,

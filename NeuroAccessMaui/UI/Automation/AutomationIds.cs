@@ -3818,6 +3818,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
     public const string ButtonOnboardingStartoverCancel = "button_onboarding_startover_cancel";
 
+    /// <summary>Identifies the notice on the ID page that the app could not check the ID shown.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ControlIdentityCardUnverified = "control_identity_card_unverified";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

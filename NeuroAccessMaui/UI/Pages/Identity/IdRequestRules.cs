@@ -38,6 +38,51 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
+		/// Gets if an answer to a request for someone's ID is the answer to the request the app sent: the request's own
+		/// number, as the app made it, and not another one.
+		/// </summary>
+		/// <param name="PetitionId">The number of the request the answer is to.</param>
+		/// <param name="ExpectedPetitionId">The number of the request the app sent, if one waits.</param>
+		/// <returns>If it is the answer to that request.</returns>
+		public static bool IsAnswerTo(string? PetitionId, string? ExpectedPetitionId)
+		{
+			return !string.IsNullOrEmpty(PetitionId) && !string.IsNullOrEmpty(ExpectedPetitionId) &&
+				string.Equals(PetitionId, ExpectedPetitionId, StringComparison.Ordinal);
+		}
+
+		/// <summary>
+		/// Gets if the ID in an answer to the app's request counts: the answer is yes, it is the ID that was asked for, and it
+		/// validated.
+		/// </summary>
+		/// <param name="Response">If the answer is yes.</param>
+		/// <param name="IdentityId">The number of the ID in the answer, if any.</param>
+		/// <param name="ExpectedLegalId">The number of the ID that was asked for.</param>
+		/// <param name="SignaturesValid">If the ID in the answer validated.</param>
+		/// <returns>If the ID is taken.</returns>
+		public static bool AcceptsAnsweredId(bool Response, string? IdentityId, string? ExpectedLegalId, bool SignaturesValid)
+		{
+			return Response && SignaturesValid && !string.IsNullOrEmpty(IdentityId) && !string.IsNullOrEmpty(ExpectedLegalId) &&
+				string.Equals(IdentityId, ExpectedLegalId, StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>
+		/// Gets if an answer to a request for someone's ID counts: it answers the request the app sent, says yes, holds the ID
+		/// that was asked for, and that ID validated. Any other answer is ignored.
+		/// </summary>
+		/// <param name="Response">If the answer is yes.</param>
+		/// <param name="PetitionId">The number of the request the answer is to.</param>
+		/// <param name="ExpectedPetitionId">The number of the request the app sent, if one waits.</param>
+		/// <param name="IdentityId">The number of the ID in the answer, if any.</param>
+		/// <param name="ExpectedLegalId">The number of the ID that was asked for.</param>
+		/// <param name="SignaturesValid">If the ID in the answer validated.</param>
+		/// <returns>If the answer counts.</returns>
+		public static bool AcceptsIdResponse(bool Response, string? PetitionId, string? ExpectedPetitionId, string? IdentityId,
+			string? ExpectedLegalId, bool SignaturesValid)
+		{
+			return IsAnswerTo(PetitionId, ExpectedPetitionId) && AcceptsAnsweredId(Response, IdentityId, ExpectedLegalId, SignaturesValid);
+		}
+
+		/// <summary>
 		/// Decides what the send page does when the user pays. A message that is to be encrypted is never sent in clear: it is
 		/// paid only with the recipient's ID to encrypt it with.
 		/// </summary>

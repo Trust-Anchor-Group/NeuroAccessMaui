@@ -21,21 +21,22 @@ namespace NeuroAccessMaui.UI.Popups.Photos.Image
 		}
 
 		/// <summary>
-		/// Shows the attachments photos in the current view.
+		/// Shows the photos of an ID in the current view.
 		/// </summary>
-		/// <param name="attachments">The attachments to show.</param>
-		public void ShowPhotos(Attachment[] attachments)
+		/// <param name="Identity">The ID whose photos to show.</param>
+		public void ShowPhotos(LegalIdentity Identity)
 		{
-			if (attachments is null || attachments.Length <= 0)
+			Attachment[]? Attachments = Identity?.Attachments;
+			if (Identity is null || Attachments is null || Attachments.Length <= 0)
 				return;
 
-			Attachment[] ImageAttachments = attachments.GetImageAttachments().ToArray();
+			Attachment[] ImageAttachments = Attachments.GetImageAttachments().ToArray();
 			if (ImageAttachments.Length <= 0)
 				return;
 
 			this.IsVisible = true;
 
-			this.ViewModel<ImageViewModel>().LoadPhotos(attachments);
+			this.ViewModel<ImageViewModel>().LoadPhotos(Identity);
 			MainThread.BeginInvokeOnMainThread(async () =>
 			{
 				await this.PhotoViewer.FadeToAsync(1d, durationInMs, Easing.SinIn);

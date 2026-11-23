@@ -100,4 +100,59 @@ public sealed class IdRequestRulesTests
 		Assert.IsFalse(Outcome.SendsPayment);
 		Assert.IsTrue(Outcome.KeepsMessage);
 	}
+
+	private const string petitionId = "6f1d2c3b-aaaa-4bbb-8ccc-0123456789ab";
+	private const string askedId = "2c6f4e0a-2222@legal.example.org";
+
+	/// <summary>Takes a yes to the request the wallet sent, with the ID asked for, once that ID validates.</summary>
+	[TestMethod]
+	public void Test_09_AcceptsIdResponse_Matching_True()
+	{
+		Assert.IsTrue(IdRequestRules.AcceptsIdResponse(true, petitionId, petitionId, askedId, askedId, true));
+		Assert.IsTrue(IdRequestRules.AcceptsIdResponse(true, petitionId, petitionId, askedId.ToUpperInvariant(), askedId, true));
+	}
+
+	/// <summary>Ignores an answer to another request, or to none the wallet sent.</summary>
+	[TestMethod]
+	public void Test_10_AcceptsIdResponse_WrongPetitionId_False()
+	{
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, "another-request", petitionId, askedId, askedId, true));
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, petitionId.ToUpperInvariant(), petitionId, askedId, askedId, true));
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, petitionId, null, askedId, askedId, true));
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, null, petitionId, askedId, askedId, true));
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, string.Empty, string.Empty, askedId, askedId, true));
+	}
+
+	/// <summary>Ignores an answer to the right request that holds another ID than the one asked for.</summary>
+	[TestMethod]
+	public void Test_11_AcceptsIdResponse_WrongId_False()
+	{
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, petitionId, petitionId, "9999@legal.example.org", askedId, true));
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, petitionId, petitionId, null, askedId, true));
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, petitionId, petitionId, askedId, null, true));
+	}
+
+	/// <summary>Ignores the right ID in answer to the right request when it doesn't validate.</summary>
+	[TestMethod]
+	public void Test_12_AcceptsIdResponse_InvalidSignature_False()
+	{
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(true, petitionId, petitionId, askedId, askedId, false));
+		Assert.IsFalse(IdRequestRules.AcceptsAnsweredId(true, askedId, askedId, false));
+	}
+
+	/// <summary>A no takes no ID, also when one comes with it.</summary>
+	[TestMethod]
+	public void Test_13_AcceptsIdResponse_No_False()
+	{
+		Assert.IsFalse(IdRequestRules.AcceptsIdResponse(false, petitionId, petitionId, askedId, askedId, true));
+	}
+
+	/// <summary>Knows the answer to its own request by the request's number alone.</summary>
+	[TestMethod]
+	public void Test_14_IsAnswerTo()
+	{
+		Assert.IsTrue(IdRequestRules.IsAnswerTo(petitionId, petitionId));
+		Assert.IsFalse(IdRequestRules.IsAnswerTo(petitionId, "another-request"));
+		Assert.IsFalse(IdRequestRules.IsAnswerTo(null, null));
+	}
 }

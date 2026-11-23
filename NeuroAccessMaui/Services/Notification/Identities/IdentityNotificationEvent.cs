@@ -181,13 +181,14 @@ namespace NeuroAccessMaui.Services.Notification.Identities
 		/// </summary>
 		public override async Task Prepare()
 		{
-			if (this.identity?.Attachments is not null)
+			LegalIdentity? Identity = this.identity;
+			if (Identity?.Attachments is not null)
 			{
-				foreach (Attachment Attachment in this.identity.Attachments.GetImageAttachments())
+				foreach (Attachment Attachment in Identity.Attachments.GetImageAttachments())
 				{
 					try
 					{
-						await PhotosLoader.LoadPhoto(Attachment);
+						await PhotosLoader.LoadPhoto(Identity, Attachment);
 					}
 					catch (Exception ex)
 					{

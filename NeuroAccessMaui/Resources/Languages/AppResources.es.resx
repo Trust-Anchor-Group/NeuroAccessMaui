@@ -9140,4 +9140,31 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="SignUpMoveApprovedKept" xml:space="preserve">
     <value>Tu identidad en este teléfono se aprobó, así que la cuenta de tu teléfono anterior no se pasó. No se ha cambiado nada en este teléfono.</value>
   </data>
+  <data name="IdUnverifiedTitle" xml:space="preserve">
+    <value>ID sin verificar</value>
+  </data>
+  <data name="IdUnverifiedChip" xml:space="preserve">
+    <value>Sin verificar</value>
+  </data>
+  <data name="IdUnverifiedBody" xml:space="preserve">
+    <value>Este ID no coincide con lo que dice el servicio que lo emitió, así que la app no muestra su contenido. Puede que sea falso.</value>
+  </data>
+  <data name="ContactScanNotChecked" xml:space="preserve">
+    <value>Este ID no coincide con lo que dice el servicio que lo emitió, así que no se añadió a nadie ni se envió nada. Puede que sea falso.</value>
+  </data>
+  <data name="IdNotCheckedBody" xml:space="preserve">
+    <value>La app no puede comprobar este ID ahora, porque está sin conexión o el servicio que lo emitió no respondió, así que aún no muestra lo que dice. Lo comprobará de nuevo cuando vuelva a tener conexión.</value>
+  </data>
+  <data name="IdCheckedEarlierBody" xml:space="preserve">
+    <value>La app está sin conexión, así que muestra este ID tal como era cuando lo comprobó por última vez, el {0}. No se puede enviar nada desde aquí hasta que vuelva a tener conexión.</value>
+  </data>
+  <data name="IdLastChecked" xml:space="preserve">
+    <value>Comprobado por última vez el {0}</value>
+  </data>
+  <data name="ContactScanCouldNotCheck" xml:space="preserve">
+    <value>La app no pudo comprobar este ID ahora, porque está sin conexión o el servicio que lo emitió no respondió. No se ha añadido a nadie ni se ha enviado nada.</value>
+  </data>
+  <data name="ContactScanNotCurrent" xml:space="preserve">
+    <value>Este ID no es válido ahora: ha caducado, ha sido sustituido o no está aprobado. No se añadió a nadie ni se envió nada. Pídeles el código de su ID actual.</value>
+  </data>
 </root>

@@ -148,6 +148,9 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/WaitingApplication.cs" Link="Onboarding/Sources/WaitingApplication.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuationRules.cs" Link="Onboarding/Sources/IdentityContinuationRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/AttachedIdRules.cs" Link="Identity/Sources/AttachedIdRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdCheck.cs" Link="Identity/Sources/IdCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdCheckRules.cs" Link="Identity/Sources/IdCheckRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/AttachmentUrlRules.cs" Link="Identity/Sources/AttachmentUrlRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentityContinuation.cs" Link="Onboarding/Sources/IdentityContinuation.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IdentitySetupOutcome.cs" Link="Onboarding/Sources/IdentitySetupOutcome.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/IIdentitySetupHost.cs" Link="Onboarding/Sources/IIdentitySetupHost.cs" />

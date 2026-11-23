@@ -5,6 +5,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
+using NeuroAccessMaui.UI.Pages.Identity;
 using SkiaSharp;
 using Waher.Content.Markdown;
 using Waher.Content.Markdown.Model;
@@ -547,8 +548,12 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 						break;
 
 					case Constants.UriSchemes.IotId:
+						// Anyone can write an ID into a message, so it is named by what it says only once it is found authentic.
 						LegalIdentity Identity = LegalIdentity.Parse(Doc.DocumentElement);
-						Title = ContactInfo.GetFriendlyName(Identity);
+						(IdCheck Check, DateTime _) = await ReceivedIdCheck.CheckAsync(Identity);
+						Title = IdCheckRules.ShowsDetails(Check)
+							? ContactInfo.GetFriendlyName(Identity)
+							: ServiceRef.Localizer[nameof(AppResources.IdUnverifiedTitle)].Value;
 						Kind = MdEmbedKind.Identity;
 						break;
 

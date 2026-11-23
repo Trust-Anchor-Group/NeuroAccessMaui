@@ -9044,4 +9044,31 @@ Document read. You can move your iPhone.</value>
   <data name="SignUpMoveApprovedKept" xml:space="preserve">
     <value>Your ID on this phone was approved, so the account from your old phone wasn't moved. Nothing on this phone was changed.</value>
   </data>
+  <data name="IdUnverifiedTitle" xml:space="preserve">
+    <value>Unverified ID</value>
+  </data>
+  <data name="IdUnverifiedChip" xml:space="preserve">
+    <value>Unverified</value>
+  </data>
+  <data name="IdUnverifiedBody" xml:space="preserve">
+    <value>This ID doesn't check out with the service that issued it, so the app doesn't show what it says. It may be forged.</value>
+  </data>
+  <data name="ContactScanNotChecked" xml:space="preserve">
+    <value>This ID doesn't check out with the service that issued it, so nobody was added and nothing was sent. It may be forged.</value>
+  </data>
+  <data name="IdNotCheckedBody" xml:space="preserve">
+    <value>The app can't check this ID right now, as it's offline or the service that issued it didn't answer, so it doesn't show what the ID says yet. It checks again once it's back online.</value>
+  </data>
+  <data name="IdCheckedEarlierBody" xml:space="preserve">
+    <value>The app is offline, so it shows this ID as it was when it last checked it, on {0}. Nothing can be sent from here until it's back online.</value>
+  </data>
+  <data name="IdLastChecked" xml:space="preserve">
+    <value>Last checked {0}</value>
+  </data>
+  <data name="ContactScanCouldNotCheck" xml:space="preserve">
+    <value>The app couldn't check this ID just now, as it's offline or the service that issued it didn't answer. Nobody has been added and nothing has been sent.</value>
+  </data>
+  <data name="ContactScanNotCurrent" xml:space="preserve">
+    <value>This ID isn't valid now: it has expired, been replaced or isn't approved. Nobody was added and nothing was sent. Ask them for the code of their current ID.</value>
+  </data>
 </root>

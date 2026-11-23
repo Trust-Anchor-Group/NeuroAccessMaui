@@ -97,7 +97,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 			{
 				if (this.RequestorIdentity?.Attachments is not null)
 				{
-					Photo? First = await this.photosLoader.LoadPhotos(this.RequestorIdentity.Attachments, SignWith.LatestApprovedId);
+					Photo? First = await this.photosLoader.LoadPhotos(this.RequestorIdentity, SignWith.LatestApprovedId);
 
 					this.FirstPhotoSource = First?.Source;
 					this.FirstPhotoRotation = First?.Rotation ?? 0;

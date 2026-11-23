@@ -41,6 +41,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		/// </summary>
 		private LegalIdentity? recipientIdentity;
 
+		/// <summary>
+		/// The request for someone's ID that this page sent last and that waits for an answer: the request's number, as the app
+		/// made it, and the number of the ID asked for. Only the answer to it counts.
+		/// </summary>
+		private Tuple<string, string>? sentIdPetition;
+
 		private readonly EDalerUriNavigationArgs? navigationArguments;
 		private readonly IShareQrCode? shareQrCode;
 		private readonly TaskCompletionSource<string?>? uriToSend = null;
@@ -198,33 +204,58 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		{
 			try
 			{
-				// If we have petitioned this identity and response is positive, keep the identity, and capture JID unless the
-				// message is to be encrypted: then the payment keeps going to the ID, whose key encrypts it.
-				if (e.Response && e.RequestedIdentity is not null && this.ToType == EntityType.LegalId &&
-					string.Equals(this.To, e.RequestedIdentity.Id, StringComparison.OrdinalIgnoreCase))
+				// Only the answer to the request this page sent counts, any other is ignored. An answer ends the request.
+				Tuple<string, string>? Sent = this.sentIdPetition;
+				if (Sent is null || !IdRequestRules.IsAnswerTo(e.PetitionId, Sent.Item1))
+					return;
+
+				Interlocked.CompareExchange(ref this.sentIdPetition, null, Sent);
+
+				// This page handles the answer to its own request, also a no, which nothing else shows.
+				if (!e.Response)
 				{
-					LegalIdentity Shown = e.RequestedIdentity;
-					string Jid = Shown.GetJid();
-
-					MainThread.BeginInvokeOnMainThread(async () =>
-					{
-						this.recipientIdentity = Shown;
-
-						if (this.EncryptMessage || string.IsNullOrEmpty(Jid))
-							return;
-
-						this.To = Jid;
-						this.ToType = EntityType.NetworkJid;
-
-						// Enrich contact info if possible
-						ContactInfo? InfoByJid = await ContactInfo.FindByBareJid(Jid);
-						if (InfoByJid is not null)
-						{
-							this.ToContact = new ContactInfoModel(InfoByJid);
-							this.ContactSelected = true;
-						}
-					});
+					MainThread.BeginInvokeOnMainThread(async () => await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclined)],
+						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclinedText)],
+						ServiceRef.Localizer[nameof(AppResources.Ok)]));
+					return;
 				}
+
+				// The ID in the answer counts when it is the one asked for and it validates.
+				LegalIdentity? Answered = e.RequestedIdentity;
+				if (Answered is null || !IdRequestRules.AcceptsAnsweredId(e.Response, Answered.Id, Sent.Item2, true))
+					return;
+
+				bool SignaturesValid = await ReceivedIdCheck.IsValidAsync(Answered);
+				if (!IdRequestRules.AcceptsIdResponse(e.Response, e.PetitionId, Sent.Item1, Answered.Id, Sent.Item2, SignaturesValid))
+					return;
+
+				LegalIdentity Shown = Answered;
+				string Jid = Shown.GetJid();
+
+				// Keep the identity, and capture the address unless the message is to be encrypted: then the payment keeps going
+				// to the ID, whose key encrypts it. The page may have moved on to another recipient meanwhile.
+				MainThread.BeginInvokeOnMainThread(async () =>
+				{
+					if (this.ToType != EntityType.LegalId || !string.Equals(this.To, Shown.Id, StringComparison.OrdinalIgnoreCase))
+						return;
+
+					this.recipientIdentity = Shown;
+
+					if (this.EncryptMessage || string.IsNullOrEmpty(Jid))
+						return;
+
+					this.To = Jid;
+					this.ToType = EntityType.NetworkJid;
+
+					// Enrich contact info if possible
+					ContactInfo? InfoByJid = await ContactInfo.FindByBareJid(Jid);
+					if (InfoByJid is not null)
+					{
+						this.ToContact = new ContactInfoModel(InfoByJid);
+						this.ContactSelected = true;
+					}
+				});
 			}
 			catch (Exception Ex)
 			{
@@ -929,14 +960,31 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			if (!Outcome.SendsIdRequest)
 				return;
 
+			string LegalId = this.To;
+			string PetitionId = this.KeepIdPetition(LegalId);
+
 			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(
-				this.To, Guid.NewGuid().ToString(), ServiceRef.Localizer[nameof(AppResources.EncryptedPayment)]));
+				LegalId, PetitionId, ServiceRef.Localizer[nameof(AppResources.EncryptedPayment)]));
 
 			if (Succeeded)
 			{
 				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
 					ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentForEncryption)]);
 			}
+		}
+
+		/// <summary>
+		/// Makes the number of a new request for someone's ID, and keeps it with the number of the ID asked for, before the
+		/// request is sent, so its answer is known when it comes. It replaces any earlier request from this page.
+		/// </summary>
+		/// <param name="LegalId">The number of the ID asked for.</param>
+		/// <returns>The request's number.</returns>
+		private string KeepIdPetition(string LegalId)
+		{
+			string PetitionId = Guid.NewGuid().ToString();
+			this.sentIdPetition = new Tuple<string, string>(PetitionId, LegalId);
+
+			return PetitionId;
 		}
 
 		/// <summary>
@@ -1378,8 +1426,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 				try
 				{
+					string PetitionId = this.KeepIdPetition(NeuroId);
+
 					await ServiceRef.NetworkService.TryRequest(() =>
-						ServiceRef.XmppService.PetitionIdentity(NeuroId, Guid.NewGuid().ToString(), ServiceRef.Localizer[nameof(AppResources.Payment)])
+						ServiceRef.XmppService.PetitionIdentity(NeuroId, PetitionId, ServiceRef.Localizer[nameof(AppResources.Payment)])
 					);
 				}
 				catch (Exception Ex2)

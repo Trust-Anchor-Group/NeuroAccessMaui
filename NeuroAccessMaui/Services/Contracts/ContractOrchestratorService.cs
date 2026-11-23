@@ -48,6 +48,12 @@ namespace NeuroAccessMaui.Services.Contracts
 
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 		private readonly ConcurrentDictionary<string, string> identityPetitions = new(StringComparer.Ordinal);
+
+		/// <summary>
+		/// The requests for someone's ID that this app sent to open the ID when it is shown, by request number, with the number
+		/// of the ID asked for. Only an answer to one of these, or to one in <see cref="identityPetitions"/>, opens anything.
+		/// </summary>
+		private readonly ConcurrentDictionary<string, string> pagePetitions = new(StringComparer.Ordinal);
 		private readonly ConcurrentDictionary<string, string> contractPetitions = new(StringComparer.Ordinal);
 		private readonly Dictionary<string, CachedIdentityLookup> identityLookups = new(StringComparer.OrdinalIgnoreCase);
 		private readonly object identityLookupsLock = new();
@@ -310,14 +316,34 @@ namespace NeuroAccessMaui.Services.Contracts
 			try
 			{
 				LegalIdentity? Identity = e.Response ? e.RequestedIdentity : null;
+				string PetitionId = e.PetitionId ?? string.Empty;
 
-				if (!string.IsNullOrEmpty(e.PetitionId) && this.identityPetitions.TryRemove(e.PetitionId, out string? LegalId))
+				if (PetitionId.Length > 0 && this.identityPetitions.TryRemove(PetitionId, out string? LegalId))
 				{
-					await this.IdentityPetitionAnswered.Raise(this, new IdentityPetitionAnsweredEventArgs(e.PetitionId, LegalId, Identity is not null, Identity));
+					await this.IdentityPetitionAnswered.Raise(this, new IdentityPetitionAnsweredEventArgs(PetitionId, LegalId, Identity is not null, Identity));
 
 					// A contract page that asked updates the part in place.
 					if (ServiceRef.NavigationService.CurrentPage is NewContractPage or ViewContractPage)
 						return;
+				}
+				else if (PetitionId.Length == 0 || !this.pagePetitions.TryRemove(PetitionId, out LegalId))
+				{
+					// An answer to a request this app didn't send, or one another page handles itself, such as the send page's,
+					// opens nothing: a page opened by anyone's answer would load that ID's files with no tap.
+					ServiceRef.LogService.LogInformational("Answer to an ID request this app did not send here ignored.",
+						new KeyValuePair<string, object?>("PetitionId", PetitionId),
+						new KeyValuePair<string, object?>("Identity", e.RequestedIdentity?.Id));
+					return;
+				}
+
+				// The page shows only the ID that was asked for.
+				if (Identity is not null && !string.Equals(Identity.Id, LegalId, StringComparison.OrdinalIgnoreCase))
+				{
+					ServiceRef.LogService.LogWarning("Answer to an ID request holds another ID. Ignored.",
+						new KeyValuePair<string, object?>("PetitionId", PetitionId),
+						new KeyValuePair<string, object?>("Asked", LegalId),
+						new KeyValuePair<string, object?>("Identity", Identity.Id));
+					return;
 				}
 
 				if (Identity is null)
@@ -1620,8 +1646,14 @@ namespace NeuroAccessMaui.Services.Contracts
 					if (!await this.ConfirmIdentityPetitionAsync(Owner, 1, LegalId))
 						return;
 
-					bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(LegalId, Guid.NewGuid().ToString(), Purpose));
-					if (Succeeded)
+					// The request is kept, so only its answer opens the ID.
+					string PetitionId = Guid.NewGuid().ToString();
+					this.pagePetitions[PetitionId] = LegalId;
+
+					bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(LegalId, PetitionId, Purpose));
+					if (!Succeeded)
+						this.pagePetitions.TryRemove(PetitionId, out _);
+					else
 					{
 						await ServiceRef.UiService.DisplayAlert(
 							ServiceRef.Localizer[nameof(AppResources.PetitionSent)],

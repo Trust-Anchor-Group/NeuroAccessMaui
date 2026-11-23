@@ -1822,8 +1822,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 					LegalIdentity? Attached = LegalIdentity.Parse(E);
 					if (Attached is not null)
 					{
-						IdentityValidationEventArgs IdentityValidationEventArgs = await this.ContractsClient.ValidateAsync(Attached);
-						IdentityStatus Status = IdentityValidationEventArgs.Status;
+						// Without its attachments, which could make the phone sign for any server, and with its provider's key only as
+						// the provider itself gave it.
+						IdentityStatus Status = await this.ValidateIdentity(Attached);
 						if (Status != IdentityStatus.Valid)
 						{
 							await e.Decline();
@@ -1893,7 +1894,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			if ((RemoteIdentity is not null) && (RemoteIdentity.Attachments is not null))
 			{
-				(PhotoUrl, PhotoWidth, PhotoHeight) = await PhotosLoader.LoadPhotoAsTemporaryFile(RemoteIdentity.Attachments,
+				(PhotoUrl, PhotoWidth, PhotoHeight) = await PhotosLoader.LoadPhotoAsTemporaryFile(RemoteIdentity,
 					Constants.QrCode.DefaultImageWidth, Constants.QrCode.DefaultImageHeight);
 			}
 
@@ -2053,7 +2054,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			if (RemoteIdentity?.Attachments is not null)
 			{
-				(PhotoFile, _, _) = await PhotosLoader.LoadPhotoAsTemporaryFile(RemoteIdentity.Attachments,
+				(PhotoFile, _, _) = await PhotosLoader.LoadPhotoAsTemporaryFile(RemoteIdentity,
 					Constants.QrCode.DefaultImageWidth, Constants.QrCode.DefaultImageHeight);
 			}
 
@@ -2163,8 +2164,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				if (N is XmlElement E &&
 					E.LocalName == "qlRef" &&
 					E.NamespaceURI == XmppClient.NamespaceQuickLogin &&
-					RemoteBareJid.IndexOf('@') < 0 &&
-					RemoteBareJid.IndexOf('/') < 0)
+					AttachedIdRules.IsPlainDomain(e.FromBareJID))
 				{
 					LegalIdentity? RemoteIdentity = null;
 
@@ -2179,39 +2179,27 @@ namespace NeuroAccessMaui.Services.Xmpp
 						}
 					}
 
-					if (RemoteIdentity is not null)
+					if (RemoteIdentity is null)
+						continue;
+
+					// Validated without its attachments, which could make the phone sign for any server, and with its provider's key
+					// only as the provider itself gave it. The message is filed under the ID's address only when it comes from the
+					// ID's provider or the server of that address, and the ID is genuine. Otherwise it stays under the address it
+					// came from.
+					IdentityStatus Status = await this.ValidateIdentity(RemoteIdentity);
+					string Jid = RemoteIdentity.GetJid();
+
+					if (AttachedIdRules.AcceptsQuickLoginReference(e.FromBareJID, Status == IdentityStatus.Valid, RemoteIdentity.Id,
+						RemoteIdentity.Provider, Jid, XML.Attribute(E, "bareJid", string.Empty)))
 					{
-						IdentityStatus Status = await this.ValidateIdentity(RemoteIdentity);
-						if (Status != IdentityStatus.Valid)
-						{
-							Log.Warning("Message rejected because the embedded legal identity was not valid.",
-								new KeyValuePair<string, object?>("Identity", RemoteIdentity.Id),
-								new KeyValuePair<string, object?>("From", RemoteBareJid),
-								new KeyValuePair<string, object?>("Status", Status));
-							return;
-						}
-
-						string Jid = RemoteIdentity["JID"];
-
-						if (string.IsNullOrEmpty(Jid))
-						{
-							Log.Warning("Message rejected because the embedded legal identity lacked JID.",
-								new KeyValuePair<string, object?>("Identity", RemoteIdentity.Id),
-								new KeyValuePair<string, object?>("From", RemoteBareJid),
-								new KeyValuePair<string, object?>("Status", Status));
-							return;
-						}
-
-						if (!string.Equals(XML.Attribute(E, "bareJid", string.Empty), Jid, StringComparison.OrdinalIgnoreCase))
-						{
-							Log.Warning("Message rejected because the embedded legal identity had a different JID compared to the JID of the quick-login reference.",
-								new KeyValuePair<string, object?>("Identity", RemoteIdentity.Id),
-								new KeyValuePair<string, object?>("From", RemoteBareJid),
-								new KeyValuePair<string, object?>("Status", Status));
-							return;
-						}
-
 						RemoteBareJid = Jid;
+					}
+					else
+					{
+						Log.Warning("Quick-login reference not accepted. The message is filed under its sender.",
+							new KeyValuePair<string, object?>("Identity", RemoteIdentity.Id),
+							new KeyValuePair<string, object?>("From", e.FromBareJID),
+							new KeyValuePair<string, object?>("Status", Status));
 					}
 				}
 			}
@@ -3674,6 +3662,17 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <summary>
+		/// Gets a legal identity from the provider named in its number, over the user's server, never from the copies kept with
+		/// the contacts, which <see cref="GetLegalIdentity"/> returns first.
+		/// </summary>
+		/// <param name="LegalIdentityId">The id of the legal identity to retrieve.</param>
+		/// <returns>Legal identity object</returns>
+		public Task<LegalIdentity> GetLegalIdentityFromProvider(string LegalIdentityId)
+		{
+			return this.ContractsClient.GetLegalIdentityAsync(LegalIdentityId);
+		}
+
+		/// <summary>
 		/// Refreshes locally persisted pending identity applications from the legal service.
 		/// </summary>
 		/// <returns>A task representing the asynchronous operation.</returns>
@@ -4399,14 +4398,83 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <summary>
-		/// Validates a legal identity.
+		/// Validates someone else's legal identity: it is approved and valid now, by the app's own rules
+		/// (<see cref="IdCheckRules.IsCurrent"/>), and its signatures check out with its provider's key as the provider itself
+		/// gave it (<see cref="ValidateIdentitySignatures"/>). Its attachments are never downloaded, and Waher's own validation,
+		/// which reads the same key cache without asking who answered, is not used.
 		/// </summary>
 		/// <param name="Identity">Legal Identity</param>
 		/// <returns>The validity of the identity.</returns>
 		public async Task<IdentityStatus> ValidateIdentity(LegalIdentity Identity)
 		{
-			IdentityValidationEventArgs Result = await this.ContractsClient.ValidateAsync(Identity, true);
-			return Result.Status;
+			DateTime UtcNow = DateTime.UtcNow;
+			bool IsApproved = Identity.State == IdentityState.Approved;
+
+			if (!IdCheckRules.IsCurrent(IsApproved, Identity.From.ToUniversalTime(), Identity.To.ToUniversalTime(), UtcNow))
+			{
+				if (!IsApproved)
+					return IdentityStatus.NotApproved;
+
+				return UtcNow < Identity.From.ToUniversalTime() ? IdentityStatus.NotValidYet : IdentityStatus.NotValidAnymore;
+			}
+
+			return await this.ValidateIdentitySignatures(Identity);
+		}
+
+		/// <summary>
+		/// Checks that a legal identity is authentic, whatever its state and dates: it names a provider, its own signature
+		/// checks out with its own key, and its provider's signature checks out with the key the provider used when it last
+		/// changed the identity. The key counts only when the provider itself answered with it. Its attachments are not
+		/// downloaded. These are the checks of
+		/// <see cref="ContractsClient.ValidateAsync(LegalIdentity, bool, bool)"/> without those of state and dates.
+		/// </summary>
+		/// <param name="Identity">Legal Identity</param>
+		/// <returns><see cref="IdentityStatus.Valid"/> when the signatures check out, otherwise why not.</returns>
+		public async Task<IdentityStatus> ValidateIdentitySignatures(LegalIdentity Identity)
+		{
+			if (string.IsNullOrEmpty(Identity.Provider))
+				return IdentityStatus.NoTrustProvider;
+
+			if (string.IsNullOrEmpty(Identity.ClientKeyName) || Identity.ClientPubKey is null || Identity.ClientPubKey.Length == 0)
+				return IdentityStatus.NoClientPublicKey;
+
+			if (Identity.ClientSignature is null || Identity.ClientSignature.Length == 0)
+				return IdentityStatus.NoClientSignature;
+
+			StringBuilder Xml = new();
+			Identity.Serialize(Xml, false, false, false, false, false, false, false);
+
+			bool? ClientValid = this.ContractsClient.ValidateSignature(Identity, Encoding.UTF8.GetBytes(Xml.ToString()), Identity.ClientSignature);
+			if (!ClientValid.HasValue)
+				return IdentityStatus.ClientKeyNotRecognized;
+
+			if (!ClientValid.Value)
+				return IdentityStatus.ClientSignatureInvalid;
+
+			if (Identity.ServerSignature is null || Identity.ServerSignature.Length == 0)
+				return IdentityStatus.NoProviderSignature;
+
+			Xml.Clear();
+			Identity.Serialize(Xml, false, true, true, true, true, false, false);
+			byte[] Data = Encoding.UTF8.GetBytes(Xml.ToString());
+
+			TaskCompletionSource<KeyEventArgs> KeyResult = new();
+			await this.ContractsClient.GetServerPublicKey(Identity.Provider, Identity.Updated, (Sender, e) =>
+			{
+				KeyResult.TrySetResult(e);
+				return Task.CompletedTask;
+			}, null);
+
+			// The key counts only when the provider itself gave it. Waher matches answers by their number alone and keeps a key
+			// under the address it asked, so a key that anyone else answered with, also one kept from before, is never used.
+			KeyEventArgs Key = await KeyResult.Task;
+			if (!Key.Ok || Key.Key is null ||
+				!string.Equals(XmppClient.GetBareJID(Key.From ?? string.Empty), Identity.Provider, StringComparison.OrdinalIgnoreCase))
+			{
+				return IdentityStatus.NoProviderPublicKey;
+			}
+
+			return Key.Key.Verify(Data, Identity.ServerSignature) ? IdentityStatus.Valid : IdentityStatus.ProviderSignatureInvalid;
 		}
 
 		#endregion

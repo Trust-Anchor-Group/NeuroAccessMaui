@@ -225,10 +225,10 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 					this.HasSharedDetails = this.SharedDetails.Count > 0;
 				});
 
-				Attachment[]? Attachments = this.RequestorIdentity?.Attachments;
-				if (Attachments is not null)
+				LegalIdentity? RequestorId = this.RequestorIdentity;
+				if (RequestorId?.Attachments is not null)
 				{
-					Photo? First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedIdOrCurrentKeys);
+					Photo? First = await this.photosLoader.LoadPhotos(RequestorId, SignWith.LatestApprovedIdOrCurrentKeys);
 					if (First?.Source is not null)
 						MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
 				}

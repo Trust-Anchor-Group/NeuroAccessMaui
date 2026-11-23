@@ -12,6 +12,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
 using Waher.Networking.XMPP.Contracts;
@@ -72,18 +73,25 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				{
 					if (this.IsMe)
 						Identity = ServiceRef.TagProfile.LegalIdentity;
-					else if (PreparedIdentity is not null)
-						Identity = PreparedIdentity.Identity;
 					else
-						Identity = await ServiceRef.ContractOrchestratorService.TryGetLegalIdentity(this.LegalId, string.Empty);
+					{
+						// The ID read, here or by the scanner, may be a copy kept with the contacts, so it names the part only
+						// when it has the part's number and is found authentic.
+						LegalIdentity? Read = PreparedIdentity is not null
+							? PreparedIdentity.Identity
+							: await ServiceRef.ContractOrchestratorService.TryGetLegalIdentity(this.LegalId, string.Empty);
+
+						Identity = await this.CheckedIdentityAsync(Read);
+					}
 				}
 
-				// A protected identity may still be known from the contact list, or at least the contact's address.
+				// A protected identity may still be known from the contact list, or at least the contact's address. A kept ID is
+				// checked too, as an older version of the app kept IDs from chat messages without checking them.
 				bool HasContactAddress = false;
 				if (Identity is null)
 				{
 					ContactInfo? Info = await ContactInfo.FindByLegalId(this.LegalId);
-					Identity = Info?.LegalIdentity;
+					Identity = await this.CheckedIdentityAsync(Info?.LegalIdentity);
 					HasContactAddress = !string.IsNullOrWhiteSpace(Info?.BareJid);
 				}
 
@@ -125,8 +133,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			if (!string.Equals(e.LegalId, this.LegalId, StringComparison.OrdinalIgnoreCase))
 				return false;
 
-			if (e.Accepted && e.Identity is not null)
-				this.identity = e.Identity;
+			// The answer counts only with the ID that was asked for, and only once that ID is found authentic, so a part is
+			// never named by an ID that is not its own. Its state is shown wherever the ID is opened.
+			LegalIdentity? Answered = await this.CheckedIdentityAsync(e.Accepted ? e.Identity : null);
+			if (Answered is not null)
+				this.identity = Answered;
 
 			string FriendlyName = await this.GetFriendlyNameAsync();
 
@@ -141,6 +152,20 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			});
 
 			return true;
+		}
+
+		/// <summary>
+		/// Gets an ID for the part only when it has the part's number and is found authentic, now or before.
+		/// </summary>
+		/// <param name="Candidate">The ID, if any.</param>
+		/// <returns>The ID, or null.</returns>
+		private async Task<LegalIdentity?> CheckedIdentityAsync(LegalIdentity? Candidate)
+		{
+			if (Candidate is null || !string.Equals(Candidate.Id, this.LegalId, StringComparison.OrdinalIgnoreCase))
+				return null;
+
+			(IdCheck Check, DateTime _) = await ReceivedIdCheck.CheckAsync(Candidate);
+			return IdCheckRules.ShowsDetails(Check) ? Candidate : null;
 		}
 
 		private void NotifyIdentityChanged()

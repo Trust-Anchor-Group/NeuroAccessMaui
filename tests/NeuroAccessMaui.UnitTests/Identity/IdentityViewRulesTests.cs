@@ -1,4 +1,5 @@
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 
 namespace NeuroAccessMaui.UnitTests.Identity;
@@ -395,5 +396,136 @@ public sealed class IdentityViewRulesTests
 		Assert.IsTrue(IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Compromised, false, false, false).ShowsTheirCode);
 		Assert.IsFalse(IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, true, true, false).ShowsTheirCode);
 		Assert.IsFalse(IdentityViewRules.ActionsFor(IdentityViewer.OwnOther, IdCardIdentityStatus.Approved, true, true, false).ShowsTheirCode);
+	}
+
+	/// <summary>A forged "Approved" ID written into a chat message as a code block: it can't be found authentic, so it is
+	/// never drawn as verified, never named, and offers no Add contact, which would send the user's whole ID to the address
+	/// it claims, nor anything else.</summary>
+	[TestMethod]
+	public void Test_32_ForgedApprovedCodeBlockId_NeverVerified()
+	{
+		IdCheck Check = IdCheckRules.OutcomeOf(false, true, false);
+		bool ShowsDetails = IdentityViewRules.ShowsDetails(IdentityViewer.Other, Check);
+		IdCardState Claimed = IdentityViewRules.StateOf(IdCardIdentityStatus.Approved, false, true);
+		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Approved, false, true,
+			false, Check, true);
+
+		Assert.AreEqual(IdCheck.NotAuthentic, Check);
+		Assert.IsFalse(ShowsDetails);
+		Assert.AreEqual(IdCardState.Verified, Claimed, "The forged ID claims to be verified.");
+		Assert.IsFalse(IdentityViewRules.UsesAccentCard(Claimed, Check), "It is never drawn as a verified ID.");
+		Assert.AreEqual(IdHeading.Unverified, IdentityViewRules.HeadingOf(IdentityViewer.Other, Check), "It is not headed by a name.");
+		Assert.IsNull(IdentityViewRules.ShownName("Mallory Bank", ShowsDetails), "The name it holds is not shown.");
+		Assert.IsFalse(Actions.ShowsAddContact, "No Add contact, which would send the user's ID.");
+		Assert.IsFalse(Actions.ShowsMessage);
+		Assert.IsFalse(Actions.ShowsTheirCode);
+		Assert.IsFalse(Actions.ShowsRemoveContact);
+		Assert.IsFalse(Actions.HasContactActions);
+	}
+
+	/// <summary>A forged ID with the user's own chat address is not taken as another ID of the user's.</summary>
+	[TestMethod]
+	public void Test_33_ForgedIdWithOwnAddress_Unverified()
+	{
+		IdentityViewer Viewer = IdentityViewRules.ViewerOf("forged@legal.example.org", ownAddress, ownId, ownAddress);
+		IdCheck Check = IdCheckRules.OutcomeOf(false, true, false);
+
+		Assert.AreEqual(IdentityViewer.OwnOther, Viewer);
+		Assert.IsFalse(IdentityViewRules.ShowsDetails(Viewer, Check));
+		Assert.AreEqual(IdHeading.Unverified, IdentityViewRules.HeadingOf(Viewer, Check));
+		Assert.IsFalse(IdentityViewRules.ActionsFor(Viewer, IdCardIdentityStatus.Approved, true, true, false, Check).HasContactActions);
+	}
+
+	/// <summary>Shows the details of the user's own ID, and of any other ID found authentic now or before; nothing else.</summary>
+	[TestMethod]
+	public void Test_34_ShowsDetails()
+	{
+		Assert.IsTrue(IdentityViewRules.ShowsDetails(IdentityViewer.Own, IdCheck.NotAuthentic));
+		Assert.IsTrue(IdentityViewRules.ShowsDetails(IdentityViewer.Other, IdCheck.Checked));
+		Assert.IsTrue(IdentityViewRules.ShowsDetails(IdentityViewer.OwnOther, IdCheck.CheckedEarlier));
+		Assert.IsFalse(IdentityViewRules.ShowsDetails(IdentityViewer.Other, IdCheck.CouldNotCheck));
+		Assert.IsFalse(IdentityViewRules.ShowsDetails(IdentityViewer.Other, IdCheck.NotAuthentic));
+	}
+
+	/// <summary>An ID checked now and valid now is shown as before: verified, named, and with Add contact.</summary>
+	[TestMethod]
+	public void Test_35_CheckedCurrentId_ShownAsBefore()
+	{
+		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Approved, false, true,
+			false, IdCheck.Checked, IdentityViewRules.IsCurrent(IdCardState.Verified));
+
+		Assert.IsTrue(IdentityViewRules.UsesAccentCard(IdCardState.Verified, IdCheck.Checked));
+		Assert.AreEqual(IdHeading.TheirId, IdentityViewRules.HeadingOf(IdentityViewer.Other, IdCheck.Checked));
+		Assert.AreEqual("Erik Ek", IdentityViewRules.ShownName("Erik Ek", true));
+		Assert.IsTrue(Actions.ShowsAddContact);
+		Assert.IsTrue(Actions.ShowsMessage);
+	}
+
+	/// <summary>The user's own ID is never shown as unverified, as the app has it itself.</summary>
+	[TestMethod]
+	public void Test_36_OwnId_NeverUnverified()
+	{
+		Assert.AreEqual(IdHeading.YourId, IdentityViewRules.HeadingOf(IdentityViewer.Own, IdCheck.NotAuthentic));
+		Assert.IsTrue(IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, true, true, false,
+			IdCheck.NotAuthentic).ShowsShowId);
+	}
+
+	/// <summary>An authentic ID that has expired, been replaced or turned down shows its name and state, but offers nothing that
+	/// sends to its address or treats it as current: no Message or Add contact. Removing a contact and its code stay.</summary>
+	[TestMethod]
+	public void Test_37_AuthenticNotCurrent_DetailsButNoSending()
+	{
+		foreach (IdCardState State in new[] { IdCardState.Expired, IdCardState.Replaced, IdCardState.NotApproved, IdCardState.Blocked,
+			IdCardState.Checking })
+		{
+			bool IsCurrent = IdentityViewRules.IsCurrent(State);
+			IdentityPageActions NotContact = IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Obsoleted, false, true,
+				false, IdCheck.Checked, IsCurrent);
+			IdentityPageActions Contact = IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Obsoleted, false, true,
+				true, IdCheck.Checked, IsCurrent);
+
+			Assert.IsFalse(IsCurrent, State.ToString());
+			Assert.IsTrue(IdentityViewRules.ShowsDetails(IdentityViewer.Other, IdCheck.Checked));
+			Assert.AreEqual(IdHeading.TheirId, IdentityViewRules.HeadingOf(IdentityViewer.Other, IdCheck.Checked));
+			Assert.IsFalse(IdentityViewRules.UsesAccentCard(State, IdCheck.Checked));
+			Assert.IsFalse(NotContact.ShowsMessage, State.ToString());
+			Assert.IsFalse(NotContact.ShowsAddContact, State.ToString());
+			Assert.IsTrue(NotContact.ShowsTheirCode);
+			Assert.IsTrue(Contact.ShowsRemoveContact);
+		}
+	}
+
+	/// <summary>An ID found authentic only before, while the app is offline, shows its details, never as verified, says when it
+	/// was last checked instead, and offers nothing.</summary>
+	[TestMethod]
+	public void Test_38_CheckedEarlier_NeverVerifiedNoActions()
+	{
+		IdCheck Check = IdCheckRules.OutcomeOf(null, true, true);
+		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Approved, false, true,
+			true, Check, true);
+
+		Assert.AreEqual(IdCheck.CheckedEarlier, Check);
+		Assert.IsTrue(IdentityViewRules.ShowsDetails(IdentityViewer.Other, Check));
+		Assert.IsFalse(IdentityViewRules.UsesAccentCard(IdCardState.Verified, Check));
+		Assert.IsTrue(IdentityViewRules.ShowsLastChecked(IdCardState.Verified, Check));
+		Assert.IsTrue(IdentityViewRules.ShowsLastChecked(IdCardState.ExpiresSoon, Check));
+		Assert.IsFalse(IdentityViewRules.ShowsLastChecked(IdCardState.Expired, Check), "Its own state shows when it isn't usable.");
+		Assert.IsFalse(IdentityViewRules.ShowsLastChecked(IdCardState.Verified, IdCheck.Checked));
+		Assert.IsFalse(Actions.HasContactActions);
+		Assert.IsFalse(Actions.ShowsTheirCode);
+		Assert.AreEqual(IdHeading.YourOtherId, IdentityViewRules.HeadingOf(IdentityViewer.OwnOther, Check),
+			"An older ID of the user's, opened offline, is still the user's.");
+	}
+
+	/// <summary>An ID the app can't check now and hasn't checked before shows nothing it says and offers nothing.</summary>
+	[TestMethod]
+	public void Test_39_CouldNotCheck_Unverified()
+	{
+		IdCheck Check = IdCheckRules.OutcomeOf(null, true, false);
+
+		Assert.AreEqual(IdCheck.CouldNotCheck, Check);
+		Assert.AreEqual(IdHeading.Unverified, IdentityViewRules.HeadingOf(IdentityViewer.Other, Check));
+		Assert.IsFalse(IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Approved, false, true, true, Check)
+			.HasContactActions);
 	}
 }

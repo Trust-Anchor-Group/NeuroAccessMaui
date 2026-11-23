@@ -4,6 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
@@ -18,6 +19,7 @@ using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
@@ -37,10 +39,18 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 	/// names the person, shows what their ID holds, and offers to message them and to add or remove them as a contact.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The user's own ID takes its state, and whether it is a Personal ID or the basic ID, from <see cref="IIdCardService"/>.
 	/// The decisions about whose ID it is and what the page offers are made by <see cref="IdentityViewRules"/>. Showing,
 	/// sharing and sending the user's ID go through <see cref="OwnIdActions.ShareAsync"/>, and the actions on it through
 	/// <see cref="OwnIdActions"/>, as on Profile.
+	/// </para>
+	/// <para>
+	/// Any other ID, such as one sent in a chat message, is checked first with <see cref="ReceivedIdCheck"/>. An ID found
+	/// authentic shows what it holds, in whatever state it is, and its state decides what the page offers. An ID found
+	/// authentic only before, while the app is offline, shows as it was then, and offers nothing. An ID that can't be found
+	/// authentic is an unverified ID: the page shows nothing it says, stores nothing from it, and offers nothing.
+	/// </para>
 	/// </remarks>
 	public partial class ViewIdentityViewModel : QrXmppViewModel
 	{
@@ -59,6 +69,11 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// The key of "Approved" under "About this ID", which keys its automation ids.
 		/// </summary>
 		private const string aboutApprovedKey = "ABOUT_APPROVED";
+
+		/// <summary>
+		/// The key of the card's state for an ID the app could not check, which keys the card's automation id.
+		/// </summary>
+		private const string unverifiedStateKey = "unverified";
 
 		private readonly IAuthenticationService authenticationService;
 		private readonly IIdCardService idCardService;
@@ -115,6 +130,17 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private bool isSubscribed;
 
 		/// <summary>
+		/// The ID the page was opened with, by its fingerprint, and the copy of it that was found authentic now: the ID itself,
+		/// or its provider's copy. Kept so coming back to the page doesn't check the same copy again.
+		/// </summary>
+		private Tuple<string, LegalIdentity>? checkedIdentity;
+
+		/// <summary>
+		/// What the check of the ID shown found. The user's own ID counts as checked.
+		/// </summary>
+		private IdCheck shownCheck = IdCheck.Checked;
+
+		/// <summary>
 		/// Creates the view model for the ID page. The ID to show comes with the navigation arguments; without one, the page
 		/// shows the user's own ID.
 		/// </summary>
@@ -167,6 +193,13 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			this.OnPropertyChanged(nameof(this.ShowsOffline));
 			this.OnPropertyChanged(nameof(this.ShowsConnecting));
 			this.NotifyCommandsCanExecuteChanged();
+
+			// An ID that could not be checked now, for example while the app was offline, is checked again once it has connected.
+			if (State == XmppState.Connected && this.Viewer != IdentityViewer.Own && this.shownCheck != IdCheck.Checked)
+			{
+				_ = this.LoadAsync();
+				return;
+			}
 
 			// The older IDs are read from the server, so they are read again once the app has connected.
 			LegalIdentity? Shown = this.identity;
@@ -273,7 +306,30 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasCard))]
 		[NotifyPropertyChangedFor(nameof(StateKey))]
+		[NotifyPropertyChangedFor(nameof(ShowsAbout))]
 		private HomeIdCard? card;
+
+		/// <summary>
+		/// If the ID came from someone else and the app can't find it authentic, so the page shows nothing the ID says and
+		/// offers nothing.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsAbout))]
+		private bool isUnverified;
+
+		/// <summary>
+		/// What the notice above the actions says about the check of the ID, or null when there is nothing to say: that it may
+		/// be forged, that it can't be checked now, or when it was last checked while the app is offline.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasNotice))]
+		private string? notice;
+
+		/// <summary>
+		/// The icon of the notice about the check.
+		/// </summary>
+		[ObservableProperty]
+		private Geometry? noticeIcon;
 
 		/// <summary>
 		/// What the user's own ID is called, "Personal ID" or "Basic ID", or null when the card names no ID.
@@ -412,6 +468,16 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		public bool HasCard => this.Card is not null;
 
 		/// <summary>
+		/// If "About this ID" shows: for an ID found authentic.
+		/// </summary>
+		public bool ShowsAbout => this.HasCard && !this.IsUnverified;
+
+		/// <summary>
+		/// If the notice about the check shows.
+		/// </summary>
+		public bool HasNotice => !string.IsNullOrEmpty(this.Notice);
+
+		/// <summary>
 		/// The stable key of the card's state, which keys the card's automation id.
 		/// </summary>
 		public string? StateKey => this.Card?.StateKey;
@@ -487,13 +553,25 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			{
 				LegalIdentity? Own = ServiceRef.TagProfile.LegalIdentity;
 				LegalIdentity? Shown = this.args?.Identity;
-				IdentityViewer Viewer = Shown is null
-					? IdentityViewer.Own
-					: IdentityViewRules.ViewerOf(Shown.Id, Shown.GetJid(), Own?.Id, OwnAddress());
+				IdentityViewer Viewer = ViewerOf(Shown, Own);
+				IdCheck Check = IdCheck.Checked;
+				DateTime LastCheckedUtc = DateTime.MinValue;
 
 				// The user's own ID is shown as the app has it now, which can be newer than the one the page was opened with.
 				if (Viewer == IdentityViewer.Own)
 					Shown = Own ?? Shown;
+				else if (Shown is not null)
+				{
+					// Any other ID, such as one in a chat message, is shown only as the app could check it.
+					(Shown, Check, LastCheckedUtc) = await this.CheckAsync(Shown);
+					Viewer = ViewerOf(Shown, Own);
+
+					if (Viewer == IdentityViewer.Own)
+					{
+						Shown = Own ?? Shown;
+						Check = IdCheck.Checked;
+					}
+				}
 
 				if (Shown is null)
 				{
@@ -505,6 +583,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 						// The page is "Your ID" without an ID: it says so once, and offers to apply for one.
 						this.identity = null;
 						this.Viewer = IdentityViewer.Own;
+						this.shownCheck = IdCheck.Checked;
+						this.IsUnverified = false;
+						this.Notice = null;
 						this.Heading = HeadingOf(IdentityViewer.Own, string.Empty);
 						this.Card = null;
 						this.Actions = new IdentityPageActions();
@@ -521,10 +602,14 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 					return;
 				}
 
+				// Only an ID checked now is looked up among the contacts, and only one that is also valid now is stored on a contact.
+				// One that can't be found authentic shows nothing.
+				bool ShowsDetails = IdentityViewRules.ShowsDetails(Viewer, Check);
 				IdCard? OwnCard = Viewer == IdentityViewer.Own ? await this.ReadIdCardAsync() : null;
-				bool IsContact = Viewer == IdentityViewer.Other && await UpdateContactAsync(Shown);
+				bool IsContact = Viewer == IdentityViewer.Other && Check == IdCheck.Checked &&
+					await UpdateContactAsync(Shown, IdCheckRules.MayStore(Check, ReceivedIdCheck.IsCurrent(Shown)));
 				string ShownVersion = FieldsVersionOf(Shown);
-				IdentitySummaryFormatter.IdentityGroupsResult? Groups = ShownVersion == this.fieldsVersion
+				IdentitySummaryFormatter.IdentityGroupsResult? Groups = !ShowsDetails || ShownVersion == this.fieldsVersion
 					? null
 					: IdentitySummaryFormatter.BuildIdentityGroups(Shown);
 
@@ -536,16 +621,22 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 					this.identity = Shown;
 					this.Viewer = Viewer;
 					this.HasNoId = false;
-					this.ShowIdentity(Shown, Viewer, OwnCard, IsContact);
+					this.ShowIdentity(Shown, Viewer, OwnCard, IsContact, Check, LastCheckedUtc);
 
-					// Coming back to the page, the details are listed again only if the ID changed.
-					if (Groups is not null)
+					if (!ShowsDetails)
+						this.HideContent();
+					else
 					{
-						this.ShowFields(Shown, Groups);
-						this.fieldsVersion = ShownVersion;
+						// Coming back to the page, the details are listed again only if the ID changed.
+						if (Groups is not null)
+						{
+							this.ShowFields(Shown, Groups);
+							this.fieldsVersion = ShownVersion;
+						}
+
+						this.LoadPhotos(Shown);
 					}
 
-					this.LoadPhotos(Shown);
 					this.IsLoading = false;
 				});
 
@@ -557,6 +648,44 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 				ServiceRef.LogService.LogException(Ex);
 				await MainThread.InvokeOnMainThreadAsync(() => { this.IsLoading = false; });
 			}
+		}
+
+		/// <summary>
+		/// Checks an ID that is not the user's own before the page shows it. The user's own application is shown as the profile
+		/// has it. Any other ID is checked as it is, and when that doesn't find it authentic now, its provider is asked for its
+		/// copy, which it gives the user's own older IDs and IDs the user may see. The copy found authentic is kept for the
+		/// fingerprint of the ID the page was opened with, and is checked again each time, so an ID shown while the app is
+		/// offline never shows as checked now.
+		/// </summary>
+		/// <param name="Identity">The ID the page was opened with.</param>
+		/// <returns>The copy to show, what the check found, and when the copy was last found authentic.</returns>
+		private async Task<(LegalIdentity Shown, IdCheck Check, DateTime LastCheckedUtc)> CheckAsync(LegalIdentity Identity)
+		{
+			LegalIdentity? Application = ServiceRef.TagProfile.IdentityApplication;
+			if (Application is not null && string.Equals(Application.Id, Identity.Id, StringComparison.OrdinalIgnoreCase))
+				return (Application, IdCheck.Checked, DateTime.UtcNow);
+
+			string Fingerprint = ReceivedIdCheck.FingerprintOf(Identity);
+			Tuple<string, LegalIdentity>? Kept = this.checkedIdentity;
+			LegalIdentity Shown = Kept is not null && Kept.Item1 == Fingerprint ? Kept.Item2 : Identity;
+
+			(IdCheck Check, DateTime LastCheckedUtc) = await ReceivedIdCheck.CheckAsync(Shown);
+
+			if (Check != IdCheck.Checked)
+			{
+				LegalIdentity? ProviderCopy = await ReceivedIdCheck.FromProviderAsync(Identity.Id);
+				if (ProviderCopy is not null)
+				{
+					Shown = ProviderCopy;
+					Check = IdCheck.Checked;
+					LastCheckedUtc = DateTime.UtcNow;
+				}
+			}
+
+			if (Check == IdCheck.Checked)
+				this.checkedIdentity = new Tuple<string, LegalIdentity>(Fingerprint, Shown);
+
+			return (Shown, Check, LastCheckedUtc);
 		}
 
 		/// <summary>
@@ -583,32 +712,107 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// <param name="Viewer">Whose ID it is.</param>
 		/// <param name="OwnCard">The user's ID card, for the user's own ID, if it could be read.</param>
 		/// <param name="IsContact">If the person whose ID it is, is a contact.</param>
-		private void ShowIdentity(LegalIdentity Identity, IdentityViewer Viewer, IdCard? OwnCard, bool IsContact)
+		/// <param name="Check">What the check of an ID that is not the user's own found. One that can't be found authentic is
+		/// shown as an unverified ID, without anything it says.</param>
+		/// <param name="LastCheckedUtc">When the ID was last found authentic, for an ID found authentic only before.</param>
+		private void ShowIdentity(LegalIdentity Identity, IdentityViewer Viewer, IdCard? OwnCard, bool IsContact, IdCheck Check,
+			DateTime LastCheckedUtc)
 		{
+			bool ShowsDetails = IdentityViewRules.ShowsDetails(Viewer, Check);
 			IdCardIdentityStatus Status = OwnIdActions.StatusOf(Identity);
-			string? FullName = OwnCard is null ? FullNameOf(Identity) : OwnCard.FullName;
+			string? FullName = IdentityViewRules.ShownName(OwnCard is null ? FullNameOf(Identity) : OwnCard.FullName, ShowsDetails);
+			string? OrgName = IdentityViewRules.ShownName(Identity[Constants.XmppProperties.OrgName], ShowsDetails);
 
 			// As on the ID card, an approved ID is verified only when it has a name; an organization's name counts.
-			bool HasName = FullName is not null || !string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.OrgName]);
+			bool HasName = FullName is not null || !string.IsNullOrWhiteSpace(OrgName);
 			IdCard Card = OwnCard ?? CardOf(Identity, Status, Viewer, FullName, HasName);
 			HomeIdCard Shown = HomeIdCard.From(Card);
-			string FriendlyName = ContactInfo.GetFriendlyName(Identity);
+			string? FriendlyName = IdentityViewRules.ShownName(ContactInfo.GetFriendlyName(Identity), ShowsDetails);
 			string Address = Identity.GetJid();
 
+			if (!ShowsDetails)
+				Shown = UnverifiedCardOf(Shown);
+			else if (IdentityViewRules.ShowsLastChecked(Card.State, Check))
+				Shown = LastCheckedCardOf(Shown, LastCheckedUtc);
+
+			this.shownCheck = Viewer == IdentityViewer.Own ? IdCheck.Checked : Check;
 			this.Card = Shown;
-			this.UsesAccentCard = IdentityViewRules.UsesAccentCard(Card.State);
+			this.IsUnverified = !ShowsDetails;
+			this.ShowNotice(Viewer == IdentityViewer.Own ? IdCheck.Checked : Check, LastCheckedUtc);
+			this.UsesAccentCard = IdentityViewRules.UsesAccentCard(Card.State, this.shownCheck);
 			this.KindText = KindTextOf(IdentityViewRules.KindOf(Viewer, Card.State, Card.FullName is not null));
 			this.Body = Viewer == IdentityViewer.Own ? Shown.Body : null;
 			this.PersonName = IdentityViewRules.PersonNameOf(FullName, FriendlyName, Identity.Id);
-			this.DisplayName = IdentityViewRules.DisplayNameOf(FullName, FriendlyName, Identity.Id,
-				Identity[Constants.XmppProperties.Phone], Identity[Constants.XmppProperties.EMail]);
-			this.ColorKey = string.IsNullOrEmpty(Address) ? Identity.Id : Address;
-			this.BornText = BornTextOf(Identity);
-			this.Heading = HeadingOf(Viewer, this.DisplayName ?? Identity.Id);
-			this.Actions = IdentityViewRules.ActionsFor(Viewer, Status, Card.CanShowId, !string.IsNullOrEmpty(Address), IsContact);
+			this.DisplayName = ShowsDetails
+				? IdentityViewRules.DisplayNameOf(FullName, FriendlyName, Identity.Id,
+					Identity[Constants.XmppProperties.Phone], Identity[Constants.XmppProperties.EMail])
+				: null;
+			this.ColorKey = !ShowsDetails || string.IsNullOrEmpty(Address) ? Identity.Id : Address;
+			this.BornText = ShowsDetails ? BornTextOf(Identity) : null;
+			this.Heading = HeadingOf(Viewer, this.DisplayName ?? Identity.Id, this.shownCheck);
+			this.Actions = IdentityViewRules.ActionsFor(Viewer, Status, Card.CanShowId, !string.IsNullOrEmpty(Address), IsContact,
+				this.shownCheck, IdentityViewRules.IsCurrent(Card.State));
 
-			// The page links to the ID, for example when an NFC tag is programmed while it is open.
-			this.GenerateQrCode(Constants.UriSchemes.CreateIdUri(Identity.Id));
+			// The page links to the ID, for example when an NFC tag is programmed while it is open. An ID that isn't checked
+			// now is not passed on that way.
+			if (this.shownCheck == IdCheck.Checked)
+				this.GenerateQrCode(Constants.UriSchemes.CreateIdUri(Identity.Id));
+			else
+				this.RemoveQrCode();
+		}
+
+		/// <summary>
+		/// Shows what the notice says about the check of the ID: that it may be forged, that it can't be checked now, or, while
+		/// the app is offline, when it was last checked. Nothing for an ID checked now.
+		/// </summary>
+		/// <param name="Check">What the check found.</param>
+		/// <param name="LastCheckedUtc">When the ID was last found authentic.</param>
+		private void ShowNotice(IdCheck Check, DateTime LastCheckedUtc)
+		{
+			switch (Check)
+			{
+				case IdCheck.NotAuthentic:
+					this.Notice = ServiceRef.Localizer[nameof(AppResources.IdUnverifiedBody)].Value;
+					this.NoticeIcon = KitIcons.Warning;
+					break;
+
+				case IdCheck.CouldNotCheck:
+					this.Notice = ServiceRef.Localizer[nameof(AppResources.IdNotCheckedBody)].Value;
+					this.NoticeIcon = KitIcons.Offline;
+					break;
+
+				case IdCheck.CheckedEarlier:
+					this.Notice = ServiceRef.Localizer[nameof(AppResources.IdCheckedEarlierBody), DateText(LastCheckedUtc)].Value;
+					this.NoticeIcon = KitIcons.Offline;
+					break;
+
+				default:
+					this.Notice = null;
+					this.NoticeIcon = null;
+					break;
+			}
+		}
+
+		/// <summary>
+		/// Hides what an ID holds, its photos and its technical details, for an ID the app could not check.
+		/// </summary>
+		private void HideContent()
+		{
+			this.PersonalFields.Clear();
+			this.OrganizationFields.Clear();
+			this.OtherFields.Clear();
+			this.AboutFields.Clear();
+			this.HasPersonalFields = false;
+			this.HasOrganizationFields = false;
+			this.HasOtherFields = false;
+			this.HasAboutFields = false;
+			this.technicalFields = [];
+			this.fieldsVersion = null;
+
+			this.photosIdentityId = null;
+			this.Photos.Clear();
+			this.HasPhotos = false;
+			this.ProfilePhoto = null;
 		}
 
 		/// <summary>
@@ -675,7 +879,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 					if (!IsPhoto(Attachment))
 						continue;
 
-					(byte[]? Binary, string _, int Rotation) = await this.photosLoader.LoadOnePhoto(Attachment, SignWith.LatestApprovedIdOrCurrentKeys);
+					// The loader checks the ID, where the photo is, and that the photo is the ID's own.
+					(byte[]? Binary, string _, int Rotation) = await this.photosLoader.LoadOnePhoto(Identity, Attachment,
+						SignWith.LatestApprovedIdOrCurrentKeys);
 					if (Binary is not null)
 						Loaded.Add(new Photo(Binary, Rotation, Attachment));
 				}
@@ -721,6 +927,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 				foreach (LegalIdentity Older in All.Where(Item => IdentityViewRules.IsOlderId(Item.Id, Item.Created, Own.Id, Own.Created, ApplicationId))
 					.OrderByDescending(Item => Item.Created))
 				{
+					// The user's own provider lists them, so they count as checked, also when one is opened while offline.
+					await ReceivedIdCheck.RememberCheckedAsync(Older);
 					Items.Add(OlderItemOf(Older));
 				}
 
@@ -744,8 +952,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// contact.
 		/// </summary>
 		/// <param name="Identity">Their ID.</param>
+		/// <param name="MayStore">If the ID may be stored on the contact, from <see cref="IdCheckRules.MayStore"/>: checked now
+		/// and valid now. Otherwise the contact is only looked up.</param>
 		/// <returns>If they are a contact.</returns>
-		private static async Task<bool> UpdateContactAsync(LegalIdentity Identity)
+		private static async Task<bool> UpdateContactAsync(LegalIdentity Identity, bool MayStore)
 		{
 			string Address = Identity.GetJid();
 			if (string.IsNullOrEmpty(Address))
@@ -754,7 +964,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			try
 			{
 				ContactInfo? Info = await ContactInfo.FindByBareJid(Address);
-				if (Info is not null &&
+				if (MayStore && Info is not null &&
 					(Info.LegalIdentity is null ||
 					(Info.LegalId != Identity.Id &&
 					Info.LegalIdentity.Created < Identity.Created &&
@@ -770,7 +980,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 
 				// The contact card is what makes someone a contact. A newer approved ID refreshes it.
 				Contact? Card = await ContactStore.FindAsync(Address, Identity.Id);
-				if (Card is not null && Identity.State == IdentityState.Approved &&
+				if (MayStore && Card is not null && Identity.State == IdentityState.Approved &&
 					(Card.LegalIdentity is null || Card.LegalIdentity.Created < Identity.Created))
 				{
 					await ContactStore.AddOrUpdateAsync(Address, Identity, null);
@@ -911,6 +1121,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task ShowTechnicalAsync()
 		{
+			if (this.IsUnverified)
+				return;
+
 			try
 			{
 				await IdTechnicalSheet.ShowAsync(this.technicalFields);
@@ -926,16 +1139,17 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// </summary>
 		/// <param name="Attachment">The photo's attachment.</param>
 		[RelayCommand(AllowConcurrentExecutions = false)]
-		private static async Task OpenPhotoAsync(Attachment? Attachment)
+		private async Task OpenPhotoAsync(Attachment? Attachment)
 		{
-			if (Attachment is null)
+			LegalIdentity? Identity = this.identity;
+			if (Attachment is null || Identity is null || this.IsUnverified)
 				return;
 
 			try
 			{
 				ImagesPopup Popup = new()
 				{
-					BindingContext = new ImagesViewModel([Attachment])
+					BindingContext = new ImagesViewModel(Identity, [Attachment])
 				};
 
 				await ServiceRef.PopupService.PushAsync(Popup);
@@ -954,7 +1168,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task ShowTheirCodeAsync()
 		{
-			if (this.Viewer != IdentityViewer.Other || this.identity is null)
+			if (this.Viewer != IdentityViewer.Other || this.identity is null || !this.Actions.ShowsTheirCode)
 				return;
 
 			try
@@ -974,7 +1188,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private async Task MessageAsync()
 		{
 			LegalIdentity? Identity = this.identity;
-			if (Identity is null)
+			if (Identity is null || !this.Actions.ShowsMessage)
 				return;
 
 			string Address = Identity.GetJid();
@@ -1001,8 +1215,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task AddContactAsync()
 		{
+			// The request carries the user's whole ID, so it goes only to the address of an ID checked now and valid now.
 			LegalIdentity? Identity = this.identity;
-			if (Identity is null || this.Viewer != IdentityViewer.Other)
+			if (Identity is null || this.Viewer != IdentityViewer.Other || !this.Actions.ShowsAddContact)
 				return;
 
 			string BareJid = Identity.GetJid();
@@ -1079,7 +1294,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private async Task RemoveContactAsync()
 		{
 			LegalIdentity? Identity = this.identity;
-			if (Identity is null)
+			if (Identity is null || !this.Actions.ShowsRemoveContact)
 				return;
 
 			try
@@ -1144,6 +1359,64 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			string? Domain = ServiceRef.TagProfile.Domain;
 
 			return string.IsNullOrEmpty(Account) || string.IsNullOrEmpty(Domain) ? null : Account + "@" + Domain;
+		}
+
+		/// <summary>
+		/// Gets whose ID the page shows.
+		/// </summary>
+		/// <param name="Shown">The ID shown, or null for the user's own.</param>
+		/// <param name="Own">The ID the app uses for the user, if any.</param>
+		/// <returns>Whose ID it is.</returns>
+		private static IdentityViewer ViewerOf(LegalIdentity? Shown, LegalIdentity? Own)
+		{
+			return Shown is null
+				? IdentityViewer.Own
+				: IdentityViewRules.ViewerOf(Shown.Id, Shown.GetJid(), Own?.Id, OwnAddress());
+		}
+
+		/// <summary>
+		/// Gets what the card shows for an ID the app could not check: "Unverified" on a grey chip with a warning sign, no
+		/// person, and nothing the ID says, such as when it is valid until.
+		/// </summary>
+		/// <param name="Card">What the card would show for the ID.</param>
+		/// <returns>What the card shows instead.</returns>
+		private static HomeIdCard UnverifiedCardOf(HomeIdCard Card)
+		{
+			return Card with
+			{
+				StateKey = unverifiedStateKey,
+				ShowsPerson = false,
+				Name = null,
+				AvatarTint = Tint.Grey,
+				ChipText = ServiceRef.Localizer[nameof(AppResources.IdUnverifiedChip)].Value,
+				ChipTint = Tint.Grey,
+				ChipIcon = KitIcons.Warning,
+				ValidUntilText = null,
+				Title = null,
+				Body = null,
+				ShowsProgress = false,
+				ApplicationActionText = null,
+				ShowsShowId = false
+			};
+		}
+
+		/// <summary>
+		/// Gets what the card shows for an ID found authentic only before, while the app is offline, in a state that would read
+		/// as verified: when it was last checked, on a grey chip, and never "Verified".
+		/// </summary>
+		/// <param name="Card">What the card would show for the ID.</param>
+		/// <param name="LastCheckedUtc">When the ID was last found authentic.</param>
+		/// <returns>What the card shows instead.</returns>
+		private static HomeIdCard LastCheckedCardOf(HomeIdCard Card, DateTime LastCheckedUtc)
+		{
+			return Card with
+			{
+				AvatarTint = Tint.Grey,
+				ChipText = ServiceRef.Localizer[nameof(AppResources.IdLastChecked), DateText(LastCheckedUtc)].Value,
+				ChipTint = Tint.Grey,
+				ChipIcon = KitIcons.Clock,
+				ShowsShowId = false
+			};
 		}
 
 		/// <summary>
@@ -1229,11 +1502,13 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// </summary>
 		/// <param name="Viewer">Whose ID it is.</param>
 		/// <param name="Name">The name of the person or organization the ID is for.</param>
+		/// <param name="Check">What the check of the ID found. One that can't be found authentic is headed "Unverified ID".</param>
 		/// <returns>The heading.</returns>
-		private static string HeadingOf(IdentityViewer Viewer, string Name)
+		private static string HeadingOf(IdentityViewer Viewer, string Name, IdCheck Check = IdCheck.Checked)
 		{
-			return IdentityViewRules.HeadingOf(Viewer) switch
+			return IdentityViewRules.HeadingOf(Viewer, Check) switch
 			{
+				IdHeading.Unverified => ServiceRef.Localizer[nameof(AppResources.IdUnverifiedTitle)].Value,
 				IdHeading.TheirId => ServiceRef.Localizer[nameof(AppResources.IdTheirIdTitle), Name].Value,
 				IdHeading.YourOtherId => ServiceRef.Localizer[nameof(AppResources.IdYourOtherIdTitle)].Value,
 				_ => ServiceRef.Localizer[nameof(AppResources.SettingsYourId)].Value

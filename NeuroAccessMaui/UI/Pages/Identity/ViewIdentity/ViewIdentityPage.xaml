@@ -220,6 +220,14 @@
 					</Grid>
 				</Border>
 
+				<!-- For an ID from someone else: that it may be forged, that it can't be checked now, or, while the app is offline,
+					 when it was last checked -->
+				<kit:InfoBanner IsVisible="{Binding HasNotice}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardUnverified}"
+								Icon="{Binding NoticeIcon}"
+								Text="{Binding Notice}" />
+
 				<!-- Show my ID and Share, side by side and of equal width. Show my ID is the one main button. The texts wrap rather
 					 than being cut off with large text. -->
 				<Grid ColumnDefinitions="*,*"
@@ -382,9 +390,10 @@
 					</Border>
 				</VerticalStackLayout>
 
-				<!-- About this ID: who issued it and when it was approved, and the technical details on a sheet -->
+				<!-- About this ID: who issued it and when it was approved, and the technical details on a sheet. Hidden for an ID
+					 the app could not check. -->
 				<VerticalStackLayout Spacing="8"
-									 IsVisible="{Binding HasCard}">
+									 IsVisible="{Binding ShowsAbout}">
 					<kit:SectionHeader Title="{l:Localize IdAboutThisId}" />
 					<Border Padding="0"
 							Style="{StaticResource KitCard}">

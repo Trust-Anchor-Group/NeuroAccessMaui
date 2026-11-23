@@ -510,11 +510,11 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		/// </summary>
 		private async Task LoadPhotoAsync()
 		{
-			Attachment[]? Attachments = this.RequestorIdentity?.Attachments;
-			if (Attachments is null)
+			LegalIdentity? Requestor = this.RequestorIdentity;
+			if (Requestor?.Attachments is null)
 				return;
 
-			Photo? First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedId);
+			Photo? First = await this.photosLoader.LoadPhotos(Requestor, SignWith.LatestApprovedId);
 			if (First?.Source is not null)
 				MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
 		}

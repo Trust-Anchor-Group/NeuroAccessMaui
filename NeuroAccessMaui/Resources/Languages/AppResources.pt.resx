@@ -9140,4 +9140,31 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="SignUpMoveApprovedKept" xml:space="preserve">
     <value>Sua identidade neste telefone foi aprovada, então a conta do seu telefone antigo não foi mudada. Nada foi alterado neste telefone.</value>
   </data>
+  <data name="IdUnverifiedTitle" xml:space="preserve">
+    <value>ID não verificado</value>
+  </data>
+  <data name="IdUnverifiedChip" xml:space="preserve">
+    <value>Não verificado</value>
+  </data>
+  <data name="IdUnverifiedBody" xml:space="preserve">
+    <value>Este ID não confere com o serviço que o emitiu, por isso o app não mostra o que ele diz. Ele pode ser falso.</value>
+  </data>
+  <data name="ContactScanNotChecked" xml:space="preserve">
+    <value>Este ID não confere com o serviço que o emitiu, por isso ninguém foi adicionado e nada foi enviado. Ele pode ser falso.</value>
+  </data>
+  <data name="IdNotCheckedBody" xml:space="preserve">
+    <value>O app não consegue verificar este ID agora, porque está offline ou o serviço que o emitiu não respondeu, por isso ainda não mostra o que ele diz. Ele verifica de novo quando voltar a ficar online.</value>
+  </data>
+  <data name="IdCheckedEarlierBody" xml:space="preserve">
+    <value>O app está offline, por isso mostra este ID como estava na última verificação, em {0}. Nada pode ser enviado daqui até ele voltar a ficar online.</value>
+  </data>
+  <data name="IdLastChecked" xml:space="preserve">
+    <value>Verificado pela última vez em {0}</value>
+  </data>
+  <data name="ContactScanCouldNotCheck" xml:space="preserve">
+    <value>O app não conseguiu verificar este ID agora, porque está offline ou o serviço que o emitiu não respondeu. Ninguém foi adicionado e nada foi enviado.</value>
+  </data>
+  <data name="ContactScanNotCurrent" xml:space="preserve">
+    <value>Este ID não é válido agora: expirou, foi substituído ou não está aprovado. Ninguém foi adicionado e nada foi enviado. Peça o código do ID atual da pessoa.</value>
+  </data>
 </root>
