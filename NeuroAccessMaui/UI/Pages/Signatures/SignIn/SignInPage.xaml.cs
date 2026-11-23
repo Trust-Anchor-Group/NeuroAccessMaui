@@ -3,7 +3,8 @@ using NeuroAccessMaui.Services;
 namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 {
 	/// <summary>
-	/// The page that asks before the app starts signing in to a website from a scanned code.
+	/// The page that signs in to a website from a scanned code, with one confirmation by PIN or a strong fingerprint or face
+	/// check.
 	/// </summary>
 	public partial class SignInPage
 	{

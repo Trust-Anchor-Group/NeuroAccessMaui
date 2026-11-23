@@ -16,7 +16,7 @@
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Cancel, before anything is sent -->
+		<!-- Cancel; nothing is sent before the user signs in -->
 		<Grid Grid.Row="0"
 			  ColumnDefinitions="Auto,*"
 			  Padding="16,12,16,8"
@@ -76,7 +76,7 @@
 								Text="{l:Localize SignInNeedsApprovedId}"
 								Tint="Orange" />
 
-				<!-- What the website gets once the user signs on the next step -->
+				<!-- What the website gets once the user signs in -->
 				<Border Padding="16,12,16,0"
 						IsVisible="{Binding HasSharedDetails}"
 						Style="{StaticResource KitCard}">
@@ -132,11 +132,18 @@
 								Text="{l:Localize SignInWarning}"
 								Tint="Orange" />
 
-				<kit:InfoBanner IsVisible="{Binding IsSending}"
+				<kit:InfoBanner IsVisible="{Binding IsSigningIn}"
 								AnnouncesChanges="True"
 								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninSending}"
 								ShowsProgress="True"
-								Text="{Binding SendingText}" />
+								Text="{Binding SigningInText}" />
+
+				<kit:InfoBanner IsVisible="{Binding IsNoAnswer}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninNoanswer}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{Binding NoAnswerText}"
+								Tint="Orange" />
 
 				<kit:InfoBanner IsVisible="{Binding HasError}"
 								AnnouncesChanges="True"
@@ -147,17 +154,17 @@
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- Go on, which sends which ID signs in; or cancel -->
+		<!-- The one confirmation for the whole sign-in; or cancel -->
 		<VerticalStackLayout Grid.Row="2"
 							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
 			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
 					 Color="{DynamicResource SurfaceDividerWL}" />
 			<VerticalStackLayout Padding="16,12,16,16"
 								 Spacing="8">
-				<controls:TextButton Command="{Binding ContinueCommand}"
+				<controls:TextButton Command="{Binding SignInCommand}"
 									 Style="{DynamicResource FilledTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninContinue}"
-									 LabelData="{l:Localize Continue}" />
+									 LabelData="{l:Localize SignInWithPin}" />
 				<controls:TextButton Command="{Binding CloseCommand}"
 									 Style="{DynamicResource SecondTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninCancel}"

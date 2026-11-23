@@ -63,6 +63,11 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PeerReviewChecklist.cs" Link="Notifications/Sources/PeerReviewChecklist.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInRequest.cs" Link="Notifications/Sources/SignInRequest.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInSessions.cs" Link="Notifications/Sources/SignInSessions.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/ConfirmedSignIn.cs" Link="Signatures/Sources/ConfirmedSignIn.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInBinding.cs" Link="Signatures/Sources/SignInBinding.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInBindingResult.cs" Link="Signatures/Sources/SignInBindingResult.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/RequestorDomain.cs" Link="Signatures/Sources/RequestorDomain.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInAttempt.cs" Link="Signatures/Sources/SignInAttempt.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PeerReviewPolicy.cs" Link="Notifications/Sources/PeerReviewPolicy.cs" />
     <None Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityViewModel.cs" Link="Notifications/Sources/PetitionIdentityViewModel.cs.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusState.cs" Link="Kyc/Sources/KycStatusState.cs" />

@@ -7991,9 +7991,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="SignInNeedsApprovedId" xml:space="preserve">
     <value>Você precisa de um ID aprovado para entrar em sites.</value>
   </data>
-  <data name="SignInSending" xml:space="preserve">
-    <value>Contatando {0}</value>
-  </data>
   <data name="SignInFailed" xml:space="preserve">
     <value>Não foi possível contatar {0}. Tente novamente ou comece a entrada no site de novo.</value>
   </data>
@@ -9181,5 +9178,17 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="KycTravelDocumentSummarySkipped" xml:space="preserve">
     <value>Documento digitalizado. Você escolheu continuar sem o chip.</value>
+  </data>
+  <data name="SignInSigningIn" xml:space="preserve">
+    <value>Entrando em {0}</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>{0} não pediu sua assinatura a tempo. Comece a entrada no site de novo.</value>
+  </data>
+  <data name="PetitionDomainConfirmed" xml:space="preserve">
+    <value>Site confirmado</value>
+  </data>
+  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
+    <value>{0} indica um site que não pôde ser confirmado. Assine apenas se souber quem está pedindo.</value>
   </data>
 </root>

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.UI.Pages.Petitions;
 using Waher.Content.Xml;
 using Waher.Networking.XMPP.Contracts;
@@ -12,16 +13,19 @@ using Waher.Security;
 namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 {
 	/// <summary>
-	/// View model for the page that asks before the app starts signing in to a website from a scanned code. Nothing is sent
-	/// until the user agrees. Then the app tells the website's address which ID signs in, and the website asks for the
-	/// signature itself, on the signature request page, where the user confirms with the PIN once.
+	/// View model for the page that signs in to a website from a scanned code, in one step. It shows who asks and what they get,
+	/// and the user confirms once, with the PIN or a strong fingerprint or face check. Nothing is sent before that. Then the app
+	/// tells the website's address which ID signs in, and the website's signature request that follows is signed without a
+	/// second screen when it is bound to this sign-in; see <see cref="SignInBinding"/> and <see cref="SignInCompletion"/>.
 	/// </summary>
 	public partial class SignInViewModel : BaseViewModel
 	{
 		private const string signatureNamespace = "https://tagroot.io/schema/Signature";
 		private static readonly TimeSpan connectTimeout = TimeSpan.FromSeconds(10);
 
+		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 		private readonly SignInRequest? request;
+		private readonly SignInAttempt attempt = new(SignInSessions.Shared);
 
 		/// <summary>
 		/// Creates the view model for a scanned sign-in code.
@@ -37,7 +41,7 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		}
 
 		/// <summary>
-		/// What the website gets once the user signs: the ID, and the signature that proves it is the user's.
+		/// What the website gets once the user signs in: the ID, and the signature that proves it is the user's.
 		/// </summary>
 		public ObservableCollection<IdDetail> SharedDetails { get; } = [];
 
@@ -48,32 +52,46 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		[NotifyPropertyChangedFor(nameof(Heading))]
 		[NotifyPropertyChangedFor(nameof(AddressText))]
 		[NotifyPropertyChangedFor(nameof(HasAddressText))]
-		[NotifyPropertyChangedFor(nameof(SendingText))]
+		[NotifyPropertyChangedFor(nameof(SigningInText))]
+		[NotifyPropertyChangedFor(nameof(NoAnswerText))]
 		private string shownAddress = string.Empty;
 
 		/// <summary>
 		/// If the code could not be read.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(ContinueCommand))]
+		[NotifyCanExecuteChangedFor(nameof(SignInCommand))]
 		private bool isInvalid;
 
 		/// <summary>
 		/// If the user has no approved ID to sign in with.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(ContinueCommand))]
+		[NotifyCanExecuteChangedFor(nameof(SignInCommand))]
 		private bool needsApprovedId;
 
 		/// <summary>
-		/// If the app is telling the website which ID signs in.
+		/// If the app is signing in, from the confirmation until the website's signature request is answered.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(ContinueCommand))]
-		private bool isSending;
+		[NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+		private bool isSigningIn;
 
 		/// <summary>
-		/// What went wrong when the app told the website, or null.
+		/// If the sign-in is done. The page closes once it shows again.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+		private bool isSignedIn;
+
+		/// <summary>
+		/// If the website did not ask for the signature in time after the user confirmed.
+		/// </summary>
+		[ObservableProperty]
+		private bool isNoAnswer;
+
+		/// <summary>
+		/// What went wrong when signing in, or null.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasError))]
@@ -105,19 +123,19 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		public bool HasAddressText => this.AddressText is not null;
 
 		/// <summary>
-		/// What the page says while the app contacts the website.
+		/// What the page says while the app signs in.
 		/// </summary>
-		public string SendingText => ServiceRef.Localizer[nameof(AppResources.SignInSending), this.ShownAddress];
+		public string SigningInText => ServiceRef.Localizer[nameof(AppResources.SignInSigningIn), this.ShownAddress];
 
 		/// <summary>
-		/// If sending failed.
+		/// What the page says when the website did not ask for the signature in time.
+		/// </summary>
+		public string NoAnswerText => ServiceRef.Localizer[nameof(AppResources.SignInNoAnswer), this.ShownAddress];
+
+		/// <summary>
+		/// If signing in failed.
 		/// </summary>
 		public bool HasError => !string.IsNullOrEmpty(this.ErrorText);
-
-		/// <summary>
-		/// If the website has been told which ID signs in. The page closes once it shows again.
-		/// </summary>
-		public bool IsSent { get; private set; }
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
@@ -142,31 +160,65 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		{
 			await base.OnAppearingAsync();
 
-			// The signature request opened on top of this page. Once it is answered, the sign-in is done here too.
-			if (this.IsSent)
+			// The sign-in finished while another page was on top. It is done, so this page closes.
+			if (this.IsSignedIn)
 				MainThread.BeginInvokeOnMainThread(async () => await this.CloseAsync());
 		}
 
-		/// <summary>
-		/// If the user can go on: the code could be read, the user has an approved ID, and nothing is being sent.
-		/// </summary>
-		public bool CanContinue => !this.IsInvalid && !this.NeedsApprovedId && !this.IsSending;
+		/// <inheritdoc/>
+		public override async Task OnDisposeAsync()
+		{
+			this.attempt.Cancel();
+
+			await base.OnDisposeAsync();
+		}
 
 		/// <summary>
-		/// Tells the website's address which ID signs in. The website then asks for the signature, which the user confirms
-		/// with the PIN on the signature request page.
+		/// Leaves the page with the phone's back button. This cancels the sign-in before the page goes, as Cancel does.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(CanContinue))]
-		private async Task ContinueAsync()
+		public override async Task GoBack()
+		{
+			this.attempt.Cancel();
+
+			await base.GoBack();
+		}
+
+		/// <summary>
+		/// If the user can sign in: the code could be read, the user has an approved ID, and no sign-in is under way or done.
+		/// </summary>
+		public bool CanSignIn => !this.IsInvalid && !this.NeedsApprovedId && !this.IsSigningIn && !this.IsSignedIn;
+
+		/// <summary>
+		/// Signs in. The user confirms once, with the PIN or a strong fingerprint or face check. Then the app tells the website's
+		/// address which ID signs in, and waits while the website's signature request is signed. The page closes once it is.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanSignIn))]
+		private async Task SignInAsync()
 		{
 			SignInRequest? Request = this.request;
-			string? LegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
+			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+			string? LegalId = Identity?.Id;
 
-			if (Request is null || string.IsNullOrEmpty(LegalId))
+			if (Request is null || Identity is null || Identity.State != IdentityState.Approved || string.IsNullOrEmpty(LegalId))
 				return;
 
-			this.IsSending = true;
+			// A page that is closing or gone asks for no PIN.
+			if (this.attempt.IsCancelled)
+				return;
+
 			this.ErrorText = null;
+			this.IsNoAnswer = false;
+
+			string Details = ServiceRef.Localizer[nameof(AppResources.SignInDetails), this.ShownAddress];
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.TagSignature, true, Details))
+				return;
+
+			// The user may have left the page while the PIN was asked for. Then nothing is confirmed or sent.
+			if (this.attempt.IsCancelled)
+				return;
+
+			this.IsSigningIn = true;
+			ConfirmedSignIn? SignIn = null;
 
 			try
 			{
@@ -176,44 +228,122 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 					return;
 				}
 
-				StringBuilder Xml = new();
-				Xml.Append("<ql xmlns='");
-				Xml.Append(signatureNamespace);
-				Xml.Append("' key='");
-				Xml.Append(XML.Encode(Request.Key));
-				Xml.Append("' legalId='");
-				Xml.Append(XML.Encode(LegalId));
-				Xml.Append("'/>");
+				// The user may have cancelled while the app waited for the connection.
+				if (this.attempt.IsCancelled)
+					return;
 
-				// The server may send the signature request before it answers, so the sign-in is remembered first.
-				SignInSessions.Shared.Start(Request, DateTime.UtcNow);
-				await ServiceRef.XmppService.IqSetAsync(Request.Address, Xml.ToString());
+				// The server sends its signature request while it handles the message, so the confirmation is remembered first.
+				// Confirm gives null when the user has cancelled.
+				SignIn = this.attempt.Confirm(Request, LegalId, DateTime.UtcNow);
+				if (SignIn is null)
+					return;
 
-				this.IsSent = true;
+				if (this.attempt.IsCancelled)
+				{
+					SignInSessions.Shared.Forget(SignIn);
+					return;
+				}
 
-				// The signature request may already show on top of this page; then this page closes when it shows again.
-				if (ReferenceEquals(ServiceRef.NavigationService.CurrentPage?.BindingContext, this))
-					await this.CloseAsync();
+				bool Reached = true;
+
+				try
+				{
+					await ServiceRef.XmppService.IqSetAsync(Request.Address, BuildMessage(Request, LegalId));
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					Reached = false;
+
+					// Unless the website's signature request has already taken the sign-in, it is never signed.
+					SignInSessions.Shared.Forget(SignIn);
+				}
+
+				if (await this.WaitForAnswerAsync(SignIn, Reached))
+				{
+					this.IsSignedIn = true;
+
+					if (!this.attempt.IsCancelled && ReferenceEquals(ServiceRef.NavigationService.CurrentPage?.BindingContext, this))
+						await this.CloseAsync();
+				}
 			}
 			catch (Exception Ex)
 			{
-				SignInSessions.Shared.Forget(Request.Key);
+				if (SignIn is not null)
+					SignInSessions.Shared.Forget(SignIn);
+
 				ServiceRef.LogService.LogException(Ex);
-				this.ErrorText = ServiceRef.Localizer[nameof(AppResources.SignInFailed), this.ShownAddress];
+
+				if (!this.attempt.IsCancelled)
+					this.ErrorText = ServiceRef.Localizer[nameof(AppResources.SignInFailed), this.ShownAddress];
 			}
 			finally
 			{
-				this.IsSending = false;
+				this.IsSigningIn = false;
 			}
 		}
 
 		/// <summary>
-		/// Closes the page. Before the user agreed, nothing has been sent.
+		/// Closes the page. This cancels the sign-in: nothing more is confirmed or sent, and a confirmed sign-in that the website
+		/// has not asked to sign yet is dropped, so it is never signed.
 		/// </summary>
 		[RelayCommand]
 		private Task CloseAsync()
 		{
+			this.attempt.Cancel();
+
 			return ServiceRef.NavigationService.GoBackAsync();
+		}
+
+		/// <summary>
+		/// Waits until the website's signature request has been signed, or the time for it has run out, and shows what went
+		/// wrong if it was not signed.
+		/// </summary>
+		/// <param name="SignIn">The confirmed sign-in.</param>
+		/// <param name="Reached">If the website's address got the message that says which ID signs in.</param>
+		/// <returns>If the signature was sent.</returns>
+		private async Task<bool> WaitForAnswerAsync(ConfirmedSignIn SignIn, bool Reached)
+		{
+			TimeSpan Remaining = SignIn.Expires - DateTime.UtcNow;
+			if (Remaining > TimeSpan.Zero)
+				await Task.WhenAny(SignIn.Answered, Task.Delay(Remaining));
+
+			// No signature request took the sign-in in time. Unless one takes it in this very moment, it is never signed.
+			if (!SignIn.Answered.IsCompleted)
+				SignInSessions.Shared.Forget(SignIn);
+
+			bool Signed = await SignIn.Answered;
+
+			if (!Signed && !this.attempt.IsCancelled)
+			{
+				if (SignIn.IsTaken || !Reached)
+					this.ErrorText = ServiceRef.Localizer[nameof(AppResources.SignInFailed), this.ShownAddress];
+				else
+					this.IsNoAnswer = true;
+			}
+
+			return Signed;
+		}
+
+		/// <summary>
+		/// Builds the message that tells the website's address which ID signs in: the key from the code and the ID number.
+		/// </summary>
+		/// <param name="Request">The scanned sign-in code.</param>
+		/// <param name="LegalId">The user's ID.</param>
+		/// <returns>The message, as XML.</returns>
+		private static string BuildMessage(SignInRequest Request, string LegalId)
+		{
+			StringBuilder Xml = new();
+
+			Xml.Append("<ql xmlns='");
+			Xml.Append(signatureNamespace);
+			Xml.Append("' key='");
+			Xml.Append(XML.Encode(Request.Key));
+			Xml.Append("' legalId='");
+			Xml.Append(XML.Encode(LegalId));
+			Xml.Append("'/>");
+
+			return Xml.ToString();
 		}
 	}
 }

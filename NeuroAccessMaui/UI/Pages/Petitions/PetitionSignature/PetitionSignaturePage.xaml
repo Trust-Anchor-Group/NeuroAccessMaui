@@ -21,23 +21,23 @@
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureBack}"
 						BackCommand="{Binding GoBackCommand}"
 						IsCompact="True"
-						Title="{Binding HeaderTitle}" />
+						Title="{l:Localize Petition}" />
 
 		<ScrollView Grid.Row="1">
 			<VerticalStackLayout Padding="16,0,16,24"
 								 Spacing="16">
 
-				<!-- Who asks: a website, or a person, and the state of their ID in words -->
+				<!-- Who asks: a website with a confirmed domain by its domain only, else a person; the state of their ID in words -->
 				<VerticalStackLayout HorizontalOptions="Center"
 									 Spacing="12">
 					<kit:Avatar HorizontalOptions="Center"
-								IsVisible="{Binding IsWebsiteSignIn}"
+								IsVisible="{Binding IsDomainConfirmed}"
 								Icon="{x:Static kit:KitIcons.Language}"
 								IsTile="True"
 								Size="Hero"
 								Tint="Blue" />
 					<kit:Avatar HorizontalOptions="Center"
-								IsVisible="{Binding IsSignatureRequest}"
+								IsVisible="{Binding IsPersonView}"
 								ColorKey="{Binding RequestorColorKey}"
 								Name="{Binding RequestorName}"
 								Photo="{Binding RequestorPhoto}"
@@ -56,13 +56,19 @@
 									Icon="{x:Static kit:KitIcons.Verified}"
 									Text="{Binding State, Converter={converters:LocalizedState}}"
 									Tint="{Binding StateTint}" />
+					<kit:StatusChip HorizontalOptions="Center"
+									IsVisible="{Binding IsDomainConfirmed}"
+									AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureDomainconfirmed}"
+									Icon="{x:Static kit:KitIcons.Verified}"
+									Text="{l:Localize PetitionDomainConfirmed}"
+									Tint="Teal" />
 				</VerticalStackLayout>
 
-				<!-- A website sign-in the user did not start is a warning sign; so is a stranger asking -->
-				<kit:InfoBanner IsVisible="{Binding IsWebsiteSignIn}"
-								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureSigninwarning}"
+				<!-- A website that could not be confirmed is a warning sign; so is a stranger asking -->
+				<kit:InfoBanner IsVisible="{Binding IsDomainUnconfirmed}"
+								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureDomainunconfirmed}"
 								Icon="{x:Static kit:KitIcons.Warning}"
-								Text="{l:Localize SignInWarning}"
+								Text="{Binding DomainUnconfirmedText}"
 								Tint="Orange" />
 
 				<kit:InfoBanner IsVisible="{Binding IsNotInContacts}"
@@ -143,7 +149,7 @@
 				<controls:TextButton HorizontalOptions="Start"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
-									 IsVisible="{Binding HasRequestorIdentity}"
+									 IsVisible="{Binding CanSeeTheirId}"
 									 Command="{Binding SeeTheirIdCommand}"
 									 Style="{DynamicResource TransparentTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureSeeid}"
@@ -151,7 +157,7 @@
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- Say no, or sign with the PIN; an ordinary request can also wait under Needs you -->
+		<!-- Say no, or sign with the PIN; the request can also wait under Needs you -->
 		<VerticalStackLayout Grid.Row="2"
 							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
 			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
@@ -164,17 +170,16 @@
 										 Command="{Binding DeclineCommand}"
 										 Style="{DynamicResource SecondTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureDecline}"
-										 LabelData="{Binding DeclineText}" />
+										 LabelData="{l:Localize PetitionSayNo}" />
 					<controls:TextButton Grid.Column="1"
 										 Command="{Binding AcceptCommand}"
 										 Style="{DynamicResource FilledTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureAccept}"
-										 LabelData="{Binding AcceptText}" />
+										 LabelData="{l:Localize Sign}" />
 				</Grid>
 				<controls:TextButton HorizontalOptions="Center"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
-									 IsVisible="{Binding IsSignatureRequest}"
 									 Command="{Binding LaterCommand}"
 									 Style="{DynamicResource TransparentTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureLater}"

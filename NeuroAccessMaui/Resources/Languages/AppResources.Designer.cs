@@ -23689,15 +23689,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Contacting {0}.
-        /// </summary>
-        public static string SignInSending {
-            get {
-                return ResourceManager.GetString("SignInSending", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} couldn't be reached. Try again, or start the sign-in on the website again..
         /// </summary>
         public static string SignInFailed {
@@ -27249,6 +27240,42 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycTravelDocumentSummarySkipped {
             get {
                 return ResourceManager.GetString("KycTravelDocumentSummarySkipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signing in to {0}.
+        /// </summary>
+        public static string SignInSigningIn {
+            get {
+                return ResourceManager.GetString("SignInSigningIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't ask for your signature in time. Start the sign-in on the website again..
+        /// </summary>
+        public static string SignInNoAnswer {
+            get {
+                return ResourceManager.GetString("SignInNoAnswer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Website confirmed.
+        /// </summary>
+        public static string PetitionDomainConfirmed {
+            get {
+                return ResourceManager.GetString("PetitionDomainConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} claims a website that couldn't be confirmed. Only sign if you know who is asking..
+        /// </summary>
+        public static string PetitionDomainNotConfirmed {
+            get {
+                return ResourceManager.GetString("PetitionDomainNotConfirmed", resourceCulture);
             }
         }
     }

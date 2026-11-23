@@ -8,9 +8,10 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 	/// the website's key for this sign-in.
 	/// </summary>
 	/// <remarks>
-	/// Signing in has two steps. First the app tells the address which ID signs in, sending the key and the ID number. Then
-	/// the server behind that address sends a signature petition whose petition ID is the key, and whose content is the key's
-	/// bytes, which the user signs. Plain .NET without MAUI, so unit tests can link it.
+	/// Signing in has two steps on the wire. First the app tells the address which ID signs in, sending the key and the ID
+	/// number. Then the server behind that address sends a signature petition whose petition ID is the key, and whose content is
+	/// the key's bytes, which the app signs. The user confirms both at once, see <see cref="SignInSessions"/>. Plain .NET
+	/// without MAUI, so unit tests can link it.
 	/// </remarks>
 	public sealed class SignInRequest
 	{
@@ -104,7 +105,8 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		/// Gets if a petition's sender belongs to the address the app told which ID signs in: the same account when the code
 		/// names one, else an account on the same domain.
 		/// </summary>
-		/// <param name="RequestorFullJid">The sender's address, as the user's server gives it.</param>
+		/// <param name="RequestorFullJid">The sender's address, as the petition message names it. The trust provider that passed
+		/// the petition on writes it: the user's own, or the one that issued the requester's ID.</param>
 		/// <returns>If the sender belongs to the address.</returns>
 		public bool IsFrom(string? RequestorFullJid)
 		{
@@ -140,6 +142,18 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		}
 
 		/// <summary>
+		/// Gets if a text is a domain that can be shown as it is: plain ASCII letters, digits, hyphens and dots, with no empty
+		/// part, so it cannot be written with look-alike letters from another script or hide invisible characters.
+		/// </summary>
+		/// <param name="Domain">The text.</param>
+		/// <returns>If it is a plain domain.</returns>
+		public static bool IsPlainDomain(string? Domain)
+		{
+			return !string.IsNullOrEmpty(Domain) && !Domain.StartsWith('.') && !Domain.EndsWith('.') && !Domain.Contains("..") &&
+				Domain.All(IsDomainCharacter);
+		}
+
+		/// <summary>
 		/// Gets an address without its resource, the part after the first /.
 		/// </summary>
 		/// <param name="Address">The address.</param>
@@ -170,11 +184,8 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 			string Bare = BareOf(Address);
 			string Domain = DomainOf(Address);
 
-			if (Domain.Length == 0 || Domain.StartsWith('.') || Domain.EndsWith('.') || Domain.Contains("..") ||
-				!Domain.All(IsDomainCharacter))
-			{
+			if (!IsPlainDomain(Domain))
 				return false;
-			}
 
 			int At = Bare.IndexOf('@');
 			if (At < 0)

@@ -7895,9 +7895,6 @@ Document read. You can move your iPhone.</value>
   <data name="SignInNeedsApprovedId" xml:space="preserve">
     <value>You need an approved ID to sign in to websites.</value>
   </data>
-  <data name="SignInSending" xml:space="preserve">
-    <value>Contacting {0}</value>
-  </data>
   <data name="SignInFailed" xml:space="preserve">
     <value>{0} couldn't be reached. Try again, or start the sign-in on the website again.</value>
   </data>
@@ -9085,5 +9082,17 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="KycTravelDocumentSummarySkipped" xml:space="preserve">
     <value>Document scanned. You chose to go on without the chip.</value>
+  </data>
+  <data name="SignInSigningIn" xml:space="preserve">
+    <value>Signing in to {0}</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>{0} didn't ask for your signature in time. Start the sign-in on the website again.</value>
+  </data>
+  <data name="PetitionDomainConfirmed" xml:space="preserve">
+    <value>Website confirmed</value>
+  </data>
+  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
+    <value>{0} claims a website that couldn't be confirmed. Only sign if you know who is asking.</value>
   </data>
 </root>

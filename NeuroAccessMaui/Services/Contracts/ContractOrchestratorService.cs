@@ -296,6 +296,11 @@ namespace NeuroAccessMaui.Services.Contracts
 				}
 				else
 				{
+					// A website's request that completes a sign-in the user has just confirmed with the PIN is signed here, once,
+					// without a second screen. Every other request opens the signature request page.
+					if (await SignInCompletion.TryAnswerAsync(e))
+						return;
+
 					Identity = e.RequestorIdentity;
 
 					if (Identity is not null)
@@ -2178,7 +2183,7 @@ namespace NeuroAccessMaui.Services.Contracts
 
 		/// <summary>
 		/// A code to sign in to a website was scanned. Opens the page that shows who asks and what they get; nothing is sent
-		/// until the user agrees there.
+		/// until the user confirms there with the PIN or a strong fingerprint or face check.
 		/// </summary>
 		/// <param name="Request">The code's request, after the scheme.</param>
 		/// <returns>A task that completes when the page is open.</returns>
