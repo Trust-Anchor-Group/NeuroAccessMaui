@@ -10,8 +10,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
 	/// The sheet that opens when the user picks a review service to confirm their details. It says what the service is,
-	/// that it may open a web page or another app, and that nothing changes if it can't confirm them. Nothing is opened or
-	/// sent from the sheet; the page acts once the user chose to continue.
+	/// that it may ask questions in the app or open a web page or another app, and that nothing changes if it can't confirm
+	/// them. Nothing is opened or sent from the sheet; the page acts once the user chose to continue.
 	/// </summary>
 	public sealed class KycServiceSheet : BottomSheetPopup
 	{

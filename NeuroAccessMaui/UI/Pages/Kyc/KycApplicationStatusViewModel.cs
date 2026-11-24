@@ -74,6 +74,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private ServiceProviderWithLegalId[]? reviewServices;
 		private string? reviewServicesApplicationId;
 		private string? activeServicePetitionId;
+		private bool activeServiceHasAddress;
 		private bool hasAppeared;
 		private bool isSubscribed;
 
@@ -342,7 +343,29 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Gets or sets the line that says the page waits for the service.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ServiceStatusText))]
 		private string serviceWaitingText = string.Empty;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the app reads the service's questions now, before it shows them in the app
+		/// or opens the service's web page.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ServiceStatusText))]
+		private bool isGettingServiceQuestions;
+
+		/// <summary>
+		/// Gets or sets the line that says the app reads the service's questions.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ServiceStatusText))]
+		private string serviceQuestionsText = string.Empty;
+
+		/// <summary>
+		/// Gets what screen readers say about the service that works on the application: that the app reads its questions,
+		/// or that the page waits for it.
+		/// </summary>
+		public string ServiceStatusText => this.IsGettingServiceQuestions ? this.ServiceQuestionsText : this.ServiceWaitingText;
 
 		/// <summary>
 		/// Gets or sets the text of the button that opens the service again.
@@ -414,6 +437,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
 			ServiceRef.KycService.ApplicationReviewUpdated += this.KycService_ApplicationReviewUpdated;
 			ServiceRef.KycService.ReviewRequests.Changed += this.ReviewRequests_Changed;
+			ServiceRef.KycService.ReviewRequests.FetchingChanged += this.ReviewRequests_FetchingChanged;
 			ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
 			this.isSubscribed = true;
 
@@ -456,6 +480,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityApplicationChanged;
 				ServiceRef.KycService.ApplicationReviewUpdated -= this.KycService_ApplicationReviewUpdated;
 				ServiceRef.KycService.ReviewRequests.Changed -= this.ReviewRequests_Changed;
+				ServiceRef.KycService.ReviewRequests.FetchingChanged -= this.ReviewRequests_FetchingChanged;
 				ServiceRef.TagProfile.Changed -= this.TagProfile_Changed;
 				this.isSubscribed = false;
 			}
@@ -617,7 +642,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Opens again the last address the review service that works on the application pushed.
+		/// Opens again the last address the review service that works on the application pushed: its questions in the app
+		/// when it serves a form the app can show, or else its web page in the browser.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task OpenServiceAgainAsync()
@@ -1055,6 +1081,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private void ReviewRequests_Changed(object? Sender, EventArgs E)
 		{
 			this.ReloadOnMainThread();
+		}
+
+		/// <summary>
+		/// Shows, on the main thread, if the app reads the questions of the review service that works on the application.
+		/// </summary>
+		private void ReviewRequests_FetchingChanged(object? Sender, EventArgs E)
+		{
+			MainThread.BeginInvokeOnMainThread(this.ApplyGettingQuestions);
 		}
 
 		/// <summary>
@@ -1615,7 +1649,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.ActiveServiceLogoUrl = null;
 				this.ActiveServiceLogoWidth = 0;
 				this.ActiveServiceLogoHeight = 0;
-				this.CanOpenServiceAgain = false;
+				this.activeServiceHasAddress = false;
+				this.ApplyGettingQuestions();
 				return;
 			}
 
@@ -1625,9 +1660,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.ActiveServiceLogoWidth = Service.IconWidth;
 			this.ActiveServiceLogoHeight = Service.IconHeight;
 			this.ServiceWaitingText = ServiceRef.Localizer[nameof(AppResources.KycServiceWaitingFor), Name];
+			this.ServiceQuestionsText = ServiceRef.Localizer[nameof(AppResources.KycServiceGettingQuestions), Name];
 			this.OpenServiceAgainText = ServiceRef.Localizer[nameof(AppResources.KycServiceOpenAgain), Name];
-			this.CanOpenServiceAgain = Works && !string.IsNullOrWhiteSpace(Service.LastUrl);
+			this.activeServiceHasAddress = Works && !string.IsNullOrWhiteSpace(Service.LastUrl);
 			this.ServiceFailedTitle = ServiceRef.Localizer[nameof(AppResources.KycServiceFailedTitle), Name];
+			this.ApplyGettingQuestions();
+		}
+
+		/// <summary>
+		/// Shows if the app reads the questions of the review service that works on the application. Meanwhile the card says
+		/// so, and the service can't be opened again.
+		/// </summary>
+		private void ApplyGettingQuestions()
+		{
+			bool Getting = this.ShowServiceWaiting && ServiceRef.KycService.ReviewRequests.IsFetching(this.activeServicePetitionId);
+
+			this.IsGettingServiceQuestions = Getting;
+			this.CanOpenServiceAgain = this.activeServiceHasAddress && !Getting;
 		}
 
 		/// <summary>

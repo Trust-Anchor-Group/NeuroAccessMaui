@@ -199,7 +199,7 @@
 							<Grid ColumnDefinitions="Auto,*,Auto"
 								  ColumnSpacing="12"
 								  AutomationId="{x:Static automation:AutomationIds.ControlKycStatusActiveservice}"
-								  SemanticProperties.Description="{Binding ServiceWaitingText}">
+								  SemanticProperties.Description="{Binding ServiceStatusText}">
 								<!-- The service's initials, when it has no logo -->
 								<kit:Avatar VerticalOptions="Center"
 											IsVisible="{Binding ShowsLogo, Source={x:Reference ActiveServiceLogo}, Converter={StaticResource InvertedBoolConverter}, x:DataType=kit:LogoStrip}"
@@ -211,8 +211,14 @@
 													 Spacing="4">
 									<Label Style="{StaticResource StatusRowTitle}"
 										   Text="{Binding ActiveServiceName}" />
-									<Label Style="{StaticResource StatusRowSubtitle}"
+									<Label IsVisible="{Binding IsGettingServiceQuestions, Converter={StaticResource InvertedBoolConverter}}"
+										   Style="{StaticResource StatusRowSubtitle}"
 										   Text="{Binding ServiceWaitingText}" />
+									<!-- The app reads the service's questions, before it shows them or opens the service's web page -->
+									<Label IsVisible="{Binding IsGettingServiceQuestions}"
+										   Style="{StaticResource StatusRowSubtitle}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusServicequestions}"
+										   Text="{Binding ServiceQuestionsText}" />
 								</VerticalStackLayout>
 								<ActivityIndicator Grid.Column="2"
 												   VerticalOptions="Center"

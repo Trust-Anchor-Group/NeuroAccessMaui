@@ -120,6 +120,50 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <summary>
+		/// Gets if an address a review service pushed may still open once the app has read the service's questions, which can
+		/// take a while: only while the request waits for the service, for the profile's current application and at the same
+		/// address, while the application's page shows, and, for the first address that opens by itself, within
+		/// <see cref="AutoOpenWindow"/> after the user chose to continue. Otherwise nothing opens, and the user can open it
+		/// again.
+		/// </summary>
+		/// <param name="Request">The request, read again after the questions, or null when it is no longer kept.</param>
+		/// <param name="Url">The address the questions were read from.</param>
+		/// <param name="IsCurrentApplication">If the request is for the application the profile holds now.</param>
+		/// <param name="PageShown">If the application's page shows.</param>
+		/// <param name="ContinuedUtc">When the user chose to continue to the service, for the first address that opens by
+		/// itself, or null when the user asked to open it again.</param>
+		/// <param name="NowUtc">The time now, in UTC.</param>
+		/// <returns>If the questions or the web page may open.</returns>
+		public static bool MayOpenAfterFetch(KycReviewRequest? Request, string Url, bool IsCurrentApplication, bool PageShown,
+			DateTime? ContinuedUtc, DateTime NowUtc)
+		{
+			if (Request is null || !WaitsForService(Request) || !IsCurrentApplication || !PageShown)
+				return false;
+
+			if (!string.Equals(Request.LastUrl, Url, StringComparison.Ordinal))
+				return false;
+
+			return ContinuedUtc is null || OpensByItself(ContinuedUtc.Value, NowUtc, PageShown);
+		}
+
+		/// <summary>
+		/// Gets if an address a review service's questions came from may open in the browser, when the user chooses to
+		/// continue there: only while the request waits for the service, for the profile's current application, and the
+		/// address is still the last one the service pushed. An older address never opens once a newer one came.
+		/// </summary>
+		/// <param name="Request">The request, read again, or null when it is no longer kept.</param>
+		/// <param name="Url">The address the questions came from.</param>
+		/// <param name="IsCurrentApplication">If the request is for the application the profile holds now.</param>
+		/// <returns>If the address may open in the browser.</returns>
+		public static bool MayContinueInBrowser(KycReviewRequest? Request, string Url, bool IsCurrentApplication)
+		{
+			return Request is not null &&
+				WaitsForService(Request) &&
+				IsCurrentApplication &&
+				string.Equals(Request.LastUrl, Url, StringComparison.Ordinal);
+		}
+
+		/// <summary>
 		/// Gets if a review service the user chose for an application has answered or was cancelled. It is offered only after
 		/// the automatic result, so a message after that is never a new automatic result.
 		/// </summary>

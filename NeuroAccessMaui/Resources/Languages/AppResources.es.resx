@@ -9303,7 +9303,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Confirmar con {0}</value>
   </data>
   <data name="KycServiceSheetBody" xml:space="preserve">
-    <value>El proveedor del ID ofrece {0} como forma de confirmar tus datos. Puede abrir una página web u otra app; vuelve aquí cuando termines.</value>
+    <value>El proveedor del ID ofrece {0} como forma de confirmar tus datos. Puede hacerte algunas preguntas aquí en la app, o abrir una página web u otra app; vuelve aquí cuando termines.</value>
   </data>
   <data name="KycServiceSheetNoRisk" xml:space="preserve">
     <value>Si no puede confirmarte, nada cambia. Tu solicitud sigue esperando y puedes probar otra forma.</value>
@@ -9610,5 +9610,53 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ThingControlOutOfDate" xml:space="preserve">
     <value>Este control ha cambiado. Ciérralo y vuelve a abrirlo.</value>
+  </data>
+  <data name="KycServiceFormTitle" xml:space="preserve">
+    <value>Preguntas de {0}</value>
+  </data>
+  <data name="KycServiceFormSource" xml:space="preserve">
+    <value>De {0}</value>
+  </data>
+  <data name="KycServiceFormIntro" xml:space="preserve">
+    <value>Tus respuestas solo van a {0}. Ayudan a confirmar tu solicitud con el proveedor del ID.</value>
+  </data>
+  <data name="KycServiceFormSend" xml:space="preserve">
+    <value>Enviar a {0}</value>
+  </data>
+  <data name="KycServiceFormSent" xml:space="preserve">
+    <value>Enviado a {0}</value>
+  </data>
+  <data name="KycServiceGettingQuestions" xml:space="preserve">
+    <value>Obteniendo preguntas de {0}</value>
+  </data>
+  <data name="KycServiceFormFailedTitle" xml:space="preserve">
+    <value>No se pudo conectar con {0}</value>
+  </data>
+  <data name="KycServiceFormFailedText" xml:space="preserve">
+    <value>Tus respuestas se conservan. Inténtalo de nuevo o continúa en el navegador.</value>
+  </data>
+  <data name="KycServiceFormBrowser" xml:space="preserve">
+    <value>Continuar en el navegador</value>
+  </data>
+  <data name="KycServiceFormCheckTitle" xml:space="preserve">
+    <value>{0} te pide revisar algunas respuestas</value>
+  </data>
+  <data name="KycServiceFormCheckText" xml:space="preserve">
+    <value>Corrige las respuestas marcadas y vuelve a enviar.</value>
+  </data>
+  <data name="KycServiceFormEndedTitle" xml:space="preserve">
+    <value>No se envió nada</value>
+  </data>
+  <data name="KycServiceFormEndedText" xml:space="preserve">
+    <value>{0} ya no está trabajando en tu solicitud.</value>
+  </data>
+  <data name="KycServiceFormRefusedTitle" xml:space="preserve">
+    <value>{0} no pudo recibir tus respuestas</value>
+  </data>
+  <data name="KycServiceFormMoreTitle" xml:space="preserve">
+    <value>{0} tiene más preguntas</value>
+  </data>
+  <data name="KycServiceFormMoreText" xml:space="preserve">
+    <value>Continúa en el navegador para responderlas.</value>
   </data>
 </root>

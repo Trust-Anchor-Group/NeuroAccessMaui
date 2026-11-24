@@ -222,5 +222,14 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ControlForm/ThingControlRules.cs" Link="Things/Sources/ThingControlRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/FormBannerTone.cs" Link="Forms/Sources/FormBannerTone.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/FormResultKind.cs" Link="Forms/Sources/FormResultKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormLimits.cs" Link="Forms/Sources/ServiceFormLimits.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormCheck.cs" Link="Forms/Sources/ServiceFormCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormPostOutcome.cs" Link="Forms/Sources/ServiceFormPostOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormHiddenField.cs" Link="Forms/Sources/ServiceFormHiddenField.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormDocument.cs" Link="Forms/Sources/ServiceFormDocument.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormAnswer.cs" Link="Forms/Sources/ServiceFormAnswer.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormRules.cs" Link="Forms/Sources/ServiceFormRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormSubmitBody.cs" Link="Forms/Sources/ServiceFormSubmitBody.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormClient.cs" Link="Forms/Sources/ServiceFormClient.cs" />
   </ItemGroup>
 </Project>

@@ -9303,7 +9303,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Bekräfta med {0}</value>
   </data>
   <data name="KycServiceSheetBody" xml:space="preserve">
-    <value>ID-utfärdaren erbjuder {0} som ett sätt att bekräfta dina uppgifter. Det kan öppna en webbsida eller en annan app; kom tillbaka hit när du är klar.</value>
+    <value>ID-utfärdaren erbjuder {0} som ett sätt att bekräfta dina uppgifter. Det kan ställa några frågor här i appen, eller öppna en webbsida eller en annan app; kom tillbaka hit när du är klar.</value>
   </data>
   <data name="KycServiceSheetNoRisk" xml:space="preserve">
     <value>Om det inte kan bekräfta dig ändras ingenting. Din ansökan väntar kvar, och du kan prova ett annat sätt.</value>
@@ -9610,5 +9610,53 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ThingControlOutOfDate" xml:space="preserve">
     <value>Styrningen har ändrats. Stäng den och öppna den igen.</value>
+  </data>
+  <data name="KycServiceFormTitle" xml:space="preserve">
+    <value>Frågor från {0}</value>
+  </data>
+  <data name="KycServiceFormSource" xml:space="preserve">
+    <value>Från {0}</value>
+  </data>
+  <data name="KycServiceFormIntro" xml:space="preserve">
+    <value>Dina svar skickas bara till {0}. De hjälper till att bekräfta din ansökan hos ID-utfärdaren.</value>
+  </data>
+  <data name="KycServiceFormSend" xml:space="preserve">
+    <value>Skicka till {0}</value>
+  </data>
+  <data name="KycServiceFormSent" xml:space="preserve">
+    <value>Skickat till {0}</value>
+  </data>
+  <data name="KycServiceGettingQuestions" xml:space="preserve">
+    <value>Hämtar frågor från {0}</value>
+  </data>
+  <data name="KycServiceFormFailedTitle" xml:space="preserve">
+    <value>Kunde inte nå {0}</value>
+  </data>
+  <data name="KycServiceFormFailedText" xml:space="preserve">
+    <value>Dina svar finns kvar. Försök igen eller fortsätt i webbläsaren.</value>
+  </data>
+  <data name="KycServiceFormBrowser" xml:space="preserve">
+    <value>Fortsätt i webbläsaren</value>
+  </data>
+  <data name="KycServiceFormCheckTitle" xml:space="preserve">
+    <value>{0} ber dig kontrollera några svar</value>
+  </data>
+  <data name="KycServiceFormCheckText" xml:space="preserve">
+    <value>Rätta de markerade svaren och skicka igen.</value>
+  </data>
+  <data name="KycServiceFormEndedTitle" xml:space="preserve">
+    <value>Inget skickades</value>
+  </data>
+  <data name="KycServiceFormEndedText" xml:space="preserve">
+    <value>{0} arbetar inte längre med din ansökan.</value>
+  </data>
+  <data name="KycServiceFormRefusedTitle" xml:space="preserve">
+    <value>{0} kunde inte ta emot dina svar</value>
+  </data>
+  <data name="KycServiceFormMoreTitle" xml:space="preserve">
+    <value>{0} har fler frågor</value>
+  </data>
+  <data name="KycServiceFormMoreText" xml:space="preserve">
+    <value>Fortsätt i webbläsaren för att svara på dem.</value>
   </data>
 </root>

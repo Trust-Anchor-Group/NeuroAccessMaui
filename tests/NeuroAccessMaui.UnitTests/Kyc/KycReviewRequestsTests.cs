@@ -235,6 +235,49 @@ public sealed class KycReviewRequestsTests
 		Assert.IsFalse(KycReviewRequests.SameAddress(null, null));
 	}
 
+	/// <summary>Opens a service's questions or page, once they were read, only while the request still waits at the same
+	/// address for the current application, on the page, and the first address only shortly after Continue.</summary>
+	[TestMethod]
+	public void Test_13_MayOpenAfterFetch_StillWaitingOnThePage()
+	{
+		const string Url = "https://review.example.org/check?jwt=abc";
+		KycReviewRequest Service = Request("s1", KycReviewRequestKind.Service, "Example check");
+		Service.LastUrl = Url;
+		KycReviewRequest Person = Request("p1", KycReviewRequestKind.Person, "Johan Ek");
+		Person.LastUrl = Url;
+		KycReviewRequest Cancelled = KycReviewRequests.Cancel([Service], "s1")[0];
+
+		Assert.IsTrue(KycReviewRequests.MayOpenAfterFetch(Service, Url, true, true, null, asked.AddHours(1)));
+		Assert.IsTrue(KycReviewRequests.MayOpenAfterFetch(Service, Url, true, true, asked, asked.AddMinutes(2)));
+		Assert.IsFalse(KycReviewRequests.MayOpenAfterFetch(Service, Url, true, true, asked, asked.AddMinutes(2).AddSeconds(1)));
+		Assert.IsFalse(KycReviewRequests.MayOpenAfterFetch(Service, Url, true, false, null, asked));
+		Assert.IsFalse(KycReviewRequests.MayOpenAfterFetch(Service, Url, false, true, null, asked));
+		Assert.IsFalse(KycReviewRequests.MayOpenAfterFetch(Service, "https://review.example.org/other", true, true, null, asked));
+		Assert.IsFalse(KycReviewRequests.MayOpenAfterFetch(Cancelled, Url, true, true, null, asked));
+		Assert.IsFalse(KycReviewRequests.MayOpenAfterFetch(Person, Url, true, true, null, asked));
+		Assert.IsFalse(KycReviewRequests.MayOpenAfterFetch(null, Url, true, true, null, asked));
+	}
+
+	/// <summary>Continues in the browser from a service's questions only while the request still waits, for the current
+	/// application, and the address is still the last one the service pushed.</summary>
+	[TestMethod]
+	public void Test_14_MayContinueInBrowser_LastAddressWhileWaiting()
+	{
+		const string Url = "https://review.example.org/check?jwt=abc";
+		KycReviewRequest Service = Request("s1", KycReviewRequestKind.Service, "Example check");
+		Service.LastUrl = Url;
+		KycReviewRequest Newer = KycReviewRequests.SetAddress([Service], "s1", "https://review.example.org/check?jwt=def", asked)[0];
+		KycReviewRequest Cancelled = KycReviewRequests.Cancel([Service], "s1")[0];
+		KycReviewRequest Failed = KycReviewRequests.Answer([Service], "s1", false, asked)[0];
+
+		Assert.IsTrue(KycReviewRequests.MayContinueInBrowser(Service, Url, true));
+		Assert.IsFalse(KycReviewRequests.MayContinueInBrowser(Service, Url, false));
+		Assert.IsFalse(KycReviewRequests.MayContinueInBrowser(Newer, Url, true));
+		Assert.IsFalse(KycReviewRequests.MayContinueInBrowser(Cancelled, Url, true));
+		Assert.IsFalse(KycReviewRequests.MayContinueInBrowser(Failed, Url, true));
+		Assert.IsFalse(KycReviewRequests.MayContinueInBrowser(null, Url, true));
+	}
+
 	private static KycReviewRequest Request(string PetitionId, KycReviewRequestKind Kind, string Name)
 	{
 		return new KycReviewRequest

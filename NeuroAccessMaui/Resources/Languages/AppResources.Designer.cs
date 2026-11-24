@@ -27613,7 +27613,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID provider offers {0} as a way to confirm your details. It may open a web page or another app; come back here when you're done..
+        ///   Looks up a localized string similar to Your ID provider offers {0} as a way to confirm your details. It may ask you some questions here in the app, or open a web page or another app; come back here when you're done..
         /// </summary>
         public static string KycServiceSheetBody {
             get {
@@ -28536,6 +28536,150 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ThingControlOutOfDate {
             get {
                 return ResourceManager.GetString("ThingControlOutOfDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Questions from {0}.
+        /// </summary>
+        public static string KycServiceFormTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}.
+        /// </summary>
+        public static string KycServiceFormSource {
+            get {
+                return ResourceManager.GetString("KycServiceFormSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your answers go to {0} only. They help confirm your application with your ID provider..
+        /// </summary>
+        public static string KycServiceFormIntro {
+            get {
+                return ResourceManager.GetString("KycServiceFormIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send to {0}.
+        /// </summary>
+        public static string KycServiceFormSend {
+            get {
+                return ResourceManager.GetString("KycServiceFormSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent to {0}.
+        /// </summary>
+        public static string KycServiceFormSent {
+            get {
+                return ResourceManager.GetString("KycServiceFormSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Getting questions from {0}.
+        /// </summary>
+        public static string KycServiceGettingQuestions {
+            get {
+                return ResourceManager.GetString("KycServiceGettingQuestions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't reach {0}.
+        /// </summary>
+        public static string KycServiceFormFailedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your answers are kept. Try again, or continue in the browser..
+        /// </summary>
+        public static string KycServiceFormFailedText {
+            get {
+                return ResourceManager.GetString("KycServiceFormFailedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue in the browser.
+        /// </summary>
+        public static string KycServiceFormBrowser {
+            get {
+                return ResourceManager.GetString("KycServiceFormBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks you to check some answers.
+        /// </summary>
+        public static string KycServiceFormCheckTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormCheckTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix the marked answers, then send again..
+        /// </summary>
+        public static string KycServiceFormCheckText {
+            get {
+                return ResourceManager.GetString("KycServiceFormCheckText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was sent.
+        /// </summary>
+        public static string KycServiceFormEndedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormEndedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} no longer works on your application..
+        /// </summary>
+        public static string KycServiceFormEndedText {
+            get {
+                return ResourceManager.GetString("KycServiceFormEndedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't take your answers.
+        /// </summary>
+        public static string KycServiceFormRefusedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormRefusedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has more questions.
+        /// </summary>
+        public static string KycServiceFormMoreTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormMoreTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue in the browser to answer them..
+        /// </summary>
+        public static string KycServiceFormMoreText {
+            get {
+                return ResourceManager.GetString("KycServiceFormMoreText", resourceCulture);
             }
         }
     }

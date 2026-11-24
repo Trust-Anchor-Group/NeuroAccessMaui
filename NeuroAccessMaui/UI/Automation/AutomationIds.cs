@@ -4222,6 +4222,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
     public const string ButtonFormsColorDone = "button_forms_color_done";
 
+    /// <summary>Identifies the line that says the app reads the review service's questions, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string LabelKycStatusServicequestions = "label_kyc_status_servicequestions";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

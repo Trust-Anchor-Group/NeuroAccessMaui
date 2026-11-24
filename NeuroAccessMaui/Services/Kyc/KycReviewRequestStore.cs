@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using NeuroAccessMaui.Services.Forms;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Runtime.Settings;
 using Waher.Security;
@@ -19,6 +20,13 @@ namespace NeuroAccessMaui.Services.Kyc
 	/// shows; any other opens only when the user asks to open the service again.
 	/// </para>
 	/// <para>
+	/// An <c>https</c> address is first asked for the service's questions (<see cref="ServiceFormClient"/>). When it answers
+	/// with a form the app can show (<see cref="ServiceFormRules"/>), the form opens on the app's form page
+	/// (<see cref="KycServiceForm"/>); anything else, and an <c>http</c> address, opens in the browser as before. While the
+	/// questions are read, and until the form or the browser has opened, <see cref="IsFetching"/> tells the page so; once
+	/// they are read, nothing opens unless <see cref="KycReviewRequests.MayOpenAfterFetch"/> still allows it.
+	/// </para>
+	/// <para>
 	/// Reads and changes are serialized with one lock for the process, since there is one store. Every read and change also
 	/// lets go of the requests of an application that has ended.
 	/// </para>
@@ -29,11 +37,18 @@ namespace NeuroAccessMaui.Services.Kyc
 		private static readonly SemaphoreSlim storeLock = new SemaphoreSlim(1, 1);
 		private readonly ConcurrentDictionary<string, DateTime> continuedAt = new ConcurrentDictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
 		private volatile bool pageShown;
+		private volatile string? fetchingPetitionId;
+		private int opening;
 
 		/// <summary>
 		/// Raised after the kept requests changed, on any thread.
 		/// </summary>
 		public event EventHandler? Changed;
+
+		/// <summary>
+		/// Raised, on any thread, when the app starts or stops reading a review service's questions.
+		/// </summary>
+		public event EventHandler? FetchingChanged;
 
 		/// <summary>
 		/// Tells the store if the application's page shows, so a review service's first address only opens by itself while
@@ -43,6 +58,20 @@ namespace NeuroAccessMaui.Services.Kyc
 		public void SetPageShown(bool Shown)
 		{
 			this.pageShown = Shown;
+		}
+
+		/// <summary>
+		/// Gets if the app reads the questions of the review service that works on a request now, until it has shown them or
+		/// opened the service's web page.
+		/// </summary>
+		/// <param name="PetitionId">The identifier of the petition.</param>
+		/// <returns>If the service's questions are being read.</returns>
+		public bool IsFetching(string? PetitionId)
+		{
+			string? Fetching = this.fetchingPetitionId;
+			return Fetching is not null &&
+				!string.IsNullOrWhiteSpace(PetitionId) &&
+				string.Equals(Fetching, PetitionId.Trim(), StringComparison.OrdinalIgnoreCase);
 		}
 
 		/// <summary>
@@ -187,7 +216,8 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// Receives an address the server pushed for a petition. It is kept only for a request to a review service that still
 		/// waits, for the profile's current application, when it comes from the address that holds the service's legal ID, and
 		/// when it passes <see cref="KycServiceUrlRules"/>. The first address after the user chose to continue to the service
-		/// opens by itself, shortly after and while the application's page shows.
+		/// opens by itself, shortly after and while the application's page shows. It opens in the background, since reading
+		/// the service's questions first can take a while.
 		/// </summary>
 		/// <param name="PetitionId">The identifier of the petition the address is for.</param>
 		/// <param name="Url">The address.</param>
@@ -233,17 +263,20 @@ namespace NeuroAccessMaui.Services.Kyc
 			if (this.continuedAt.TryRemove(PetitionId, out DateTime ContinuedUtc) &&
 				KycReviewRequests.OpensByItself(ContinuedUtc, DateTime.UtcNow, this.pageShown))
 			{
-				await OpenAsync(Address);
+				// The message that brought the address is not held up while the service's questions are read.
+				string OpenedPetitionId = PetitionId;
+				_ = Task.Run(() => this.OpenServiceInBackgroundAsync(OpenedPetitionId, Address, ContinuedUtc));
 			}
 
 			return true;
 		}
 
 		/// <summary>
-		/// Opens the last address the review service that works on a request pushed, when the user asks to open it again.
+		/// Opens the last address the review service that works on a request pushed, when the user asks to open it again: its
+		/// questions in the app when it serves a form the app can show, or else the web page in the browser.
 		/// </summary>
 		/// <param name="PetitionId">The identifier of the petition.</param>
-		/// <returns>If the address was opened.</returns>
+		/// <returns>If the questions or the web page were opened.</returns>
 		public async Task<bool> OpenAddressAsync(string? PetitionId)
 		{
 			KycReviewRequest? Request = KycReviewRequests.Find(await this.UpdateAsync(Requests => Requests), PetitionId);
@@ -253,7 +286,165 @@ namespace NeuroAccessMaui.Services.Kyc
 				return false;
 			}
 
-			return await OpenAsync(Request.LastUrl);
+			return await this.OpenServiceAsync(Request.PetitionId, Request.LastUrl, null);
+		}
+
+		/// <summary>
+		/// Gets if a request still waits for the review service it was sent to, for the profile's current application, so
+		/// answers to the service's questions may be sent.
+		/// </summary>
+		/// <param name="PetitionId">The identifier of the petition.</param>
+		/// <returns>If the request still waits for the service.</returns>
+		public async Task<bool> StillWaitsAsync(string PetitionId)
+		{
+			KycReviewRequest? Request = KycReviewRequests.Find(await this.UpdateAsync(Requests => Requests), PetitionId);
+			return Request is not null && KycReviewRequests.WaitsForService(Request) && IsCurrentApplication(Request.ApplicationId);
+		}
+
+		/// <summary>
+		/// Opens a review service's address in the browser, when the user chooses to continue there from its questions, while
+		/// the request still waits for the service, for the current application and at that address. An older address
+		/// doesn't open once the service has pushed a newer one.
+		/// </summary>
+		/// <param name="PetitionId">The identifier of the petition.</param>
+		/// <param name="Url">The address the questions came from.</param>
+		/// <returns>If the request still waits for the service at that address, so the browser was asked to open it; false
+		/// when the request ended or the service pushed another address.</returns>
+		public async Task<bool> ContinueInBrowserAsync(string PetitionId, string Url)
+		{
+			KycReviewRequest? Request = KycReviewRequests.Find(await this.UpdateAsync(Requests => Requests), PetitionId);
+			bool Current = Request is not null && IsCurrentApplication(Request.ApplicationId);
+
+			if (!KycReviewRequests.MayContinueInBrowser(Request, Url, Current))
+				return false;
+
+			await OpenInBrowserAsync(Url);
+			return true;
+		}
+
+		/// <summary>
+		/// Opens the first address a review service pushed, in the background, and logs what goes wrong.
+		/// </summary>
+		/// <param name="PetitionId">The identifier of the petition.</param>
+		/// <param name="Url">The address, which passed <see cref="KycServiceUrlRules"/>.</param>
+		/// <param name="ContinuedUtc">When the user chose to continue to the service.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task OpenServiceInBackgroundAsync(string PetitionId, string Url, DateTime ContinuedUtc)
+		{
+			try
+			{
+				await this.OpenServiceAsync(PetitionId, Url, ContinuedUtc);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens an address a review service pushed. An <c>https</c> address is first asked for the service's questions; when
+		/// it answers with a form the app can show, the form opens in the app. Anything else, and an <c>http</c> address, opens
+		/// in the browser. Once the questions were read, nothing opens unless the request still waits for the service, for the
+		/// current application and at the same address, the application's page still shows, and, for the first address that
+		/// opens by itself, the time for that has not passed; the user can still open it again. The page says the questions
+		/// are being read until the form page or the browser has opened, so Open again doesn't show in between.
+		/// </summary>
+		/// <param name="PetitionId">The identifier of the petition.</param>
+		/// <param name="Url">The address, which passed <see cref="KycServiceUrlRules"/>.</param>
+		/// <param name="ContinuedUtc">When the user chose to continue to the service, for the first address that opens by
+		/// itself, or null when the user asked to open it again.</param>
+		/// <returns>If the questions or the web page were opened.</returns>
+		private async Task<bool> OpenServiceAsync(string PetitionId, string Url, DateTime? ContinuedUtc)
+		{
+			if (!ServiceFormRules.MayAskForForm(Url, out Uri? Address))
+				return await OpenInBrowserAsync(Url);
+
+			// One address opens at a time, so the questions never open twice.
+			if (Interlocked.CompareExchange(ref this.opening, 1, 0) != 0)
+				return false;
+
+			try
+			{
+				this.SetFetching(PetitionId);
+
+				ServiceFormAnswer Answer = await FetchQuestionsAsync(PetitionId, Address);
+
+				KycReviewRequest? Request = KycReviewRequests.Find(await this.UpdateAsync(Requests => Requests), PetitionId);
+				bool Current = Request is not null && IsCurrentApplication(Request.ApplicationId);
+
+				if (Request is null ||
+					!KycReviewRequests.MayOpenAfterFetch(Request, Url, Current, this.pageShown, ContinuedUtc, DateTime.UtcNow))
+				{
+					ServiceRef.LogService.LogInformational("An address a review service pushed is not opened, as the request or the page changed while its questions were read.",
+						new KeyValuePair<string, object?>("PetitionId", PetitionId));
+					return false;
+				}
+
+				if (Answer.Check == ServiceFormCheck.Form &&
+					Answer.Document is not null &&
+					await KycServiceForm.ShowAsync(this, Request, Url, Address, Answer.Document))
+				{
+					return true;
+				}
+
+				return await OpenInBrowserAsync(Url);
+			}
+			finally
+			{
+				this.SetFetching(null);
+				Interlocked.Exchange(ref this.opening, 0);
+			}
+		}
+
+		/// <summary>
+		/// Asks a review service's address for its questions. Only the status, the size and what the check found are logged.
+		/// </summary>
+		/// <param name="PetitionId">The identifier of the petition.</param>
+		/// <param name="Address">The <c>https</c> address.</param>
+		/// <returns>The answer, as checked. One that couldn't be read is not a form.</returns>
+		private static async Task<ServiceFormAnswer> FetchQuestionsAsync(string PetitionId, Uri Address)
+		{
+			try
+			{
+				ServiceFormAnswer Answer = await ServiceFormClient.Shared.FetchAsync(Address, KycServiceForm.LanguageOf(), CancellationToken.None);
+
+				ServiceRef.LogService.LogInformational("An address a review service pushed was asked for questions to show in the app.",
+					new KeyValuePair<string, object?>("PetitionId", PetitionId),
+					new KeyValuePair<string, object?>("Status", Answer.StatusCode),
+					new KeyValuePair<string, object?>("Check", Answer.Check.ToString()),
+					new KeyValuePair<string, object?>("Bytes", Answer.Bytes));
+
+				return Answer;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogWarning("An address a review service pushed could not be asked for questions.",
+					new KeyValuePair<string, object?>("PetitionId", PetitionId),
+					new KeyValuePair<string, object?>("Error", Ex.GetType().Name));
+
+				return new ServiceFormAnswer
+				{
+					Check = ServiceFormCheck.NetworkError
+				};
+			}
+		}
+
+		/// <summary>
+		/// Records which petition's questions are being read, and tells the page.
+		/// </summary>
+		/// <param name="PetitionId">The identifier of the petition, or null when none are read.</param>
+		private void SetFetching(string? PetitionId)
+		{
+			this.fetchingPetitionId = PetitionId?.Trim();
+
+			try
+			{
+				this.FetchingChanged?.Invoke(this, EventArgs.Empty);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <summary>
@@ -261,7 +452,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// </summary>
 		/// <param name="Url">The address.</param>
 		/// <returns>If it was opened.</returns>
-		private static async Task<bool> OpenAsync(string Url)
+		private static async Task<bool> OpenInBrowserAsync(string Url)
 		{
 			if (KycServiceUrlRules.Check(Url) != KycServiceUrlCheck.Allowed)
 				return false;

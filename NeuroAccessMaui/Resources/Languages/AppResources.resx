@@ -9207,7 +9207,7 @@ Document read. You can move your iPhone.</value>
     <value>Confirm with {0}</value>
   </data>
   <data name="KycServiceSheetBody" xml:space="preserve">
-    <value>Your ID provider offers {0} as a way to confirm your details. It may open a web page or another app; come back here when you're done.</value>
+    <value>Your ID provider offers {0} as a way to confirm your details. It may ask you some questions here in the app, or open a web page or another app; come back here when you're done.</value>
   </data>
   <data name="KycServiceSheetNoRisk" xml:space="preserve">
     <value>If it can't confirm you, nothing changes. Your application keeps waiting, and you can try another way.</value>
@@ -9514,5 +9514,53 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ThingControlOutOfDate" xml:space="preserve">
     <value>This control has changed. Close and open it again.</value>
+  </data>
+  <data name="KycServiceFormTitle" xml:space="preserve">
+    <value>Questions from {0}</value>
+  </data>
+  <data name="KycServiceFormSource" xml:space="preserve">
+    <value>From {0}</value>
+  </data>
+  <data name="KycServiceFormIntro" xml:space="preserve">
+    <value>Your answers go to {0} only. They help confirm your application with your ID provider.</value>
+  </data>
+  <data name="KycServiceFormSend" xml:space="preserve">
+    <value>Send to {0}</value>
+  </data>
+  <data name="KycServiceFormSent" xml:space="preserve">
+    <value>Sent to {0}</value>
+  </data>
+  <data name="KycServiceGettingQuestions" xml:space="preserve">
+    <value>Getting questions from {0}</value>
+  </data>
+  <data name="KycServiceFormFailedTitle" xml:space="preserve">
+    <value>Couldn't reach {0}</value>
+  </data>
+  <data name="KycServiceFormFailedText" xml:space="preserve">
+    <value>Your answers are kept. Try again, or continue in the browser.</value>
+  </data>
+  <data name="KycServiceFormBrowser" xml:space="preserve">
+    <value>Continue in the browser</value>
+  </data>
+  <data name="KycServiceFormCheckTitle" xml:space="preserve">
+    <value>{0} asks you to check some answers</value>
+  </data>
+  <data name="KycServiceFormCheckText" xml:space="preserve">
+    <value>Fix the marked answers, then send again.</value>
+  </data>
+  <data name="KycServiceFormEndedTitle" xml:space="preserve">
+    <value>Nothing was sent</value>
+  </data>
+  <data name="KycServiceFormEndedText" xml:space="preserve">
+    <value>{0} no longer works on your application.</value>
+  </data>
+  <data name="KycServiceFormRefusedTitle" xml:space="preserve">
+    <value>{0} couldn't take your answers</value>
+  </data>
+  <data name="KycServiceFormMoreTitle" xml:space="preserve">
+    <value>{0} has more questions</value>
+  </data>
+  <data name="KycServiceFormMoreText" xml:space="preserve">
+    <value>Continue in the browser to answer them.</value>
   </data>
 </root>
