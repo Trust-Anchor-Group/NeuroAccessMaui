@@ -4042,6 +4042,186 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusActiveservice = "control_kyc_status_activeservice";
 
+    /// <summary>Identifies the form page, which shows a form from a service or a thing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ScreenFormsForm = "screen_forms_form";
+
+    /// <summary>Identifies Close on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ButtonFormsFormClose = "button_forms_form_close";
+
+    /// <summary>Identifies the title of the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string LabelFormsFormTitle = "label_forms_form_title";
+
+    /// <summary>Namespaces the banner about the last send on the form page, by its tone.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ControlFormsFormResult = "control_forms_form_result";
+
+    /// <summary>Identifies Try again under the banner on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ButtonFormsFormRetry = "button_forms_form_retry";
+
+    /// <summary>Identifies the button that continues elsewhere, such as in the browser, on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ButtonFormsFormFallback = "button_forms_form_fallback";
+
+    /// <summary>Identifies the row of tabs, one for each page of a form, on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ControlFormsFormTabs = "control_forms_form_tabs";
+
+    /// <summary>Namespaces a tab on the form page, by the page position in the form.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ItemFormsFormTab = "item_forms_form_tab";
+
+    /// <summary>Identifies Undo my changes on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ButtonFormsFormUndo = "button_forms_form_undo";
+
+    /// <summary>Identifies the banner that counts the answers that need a fix, on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string LabelFormsFormErrors = "label_forms_form_errors";
+
+    /// <summary>Identifies the send or apply button on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ButtonFormsFormSubmit = "button_forms_form_submit";
+
+    /// <summary>Identifies the spinner in the send button while the form page sends.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/FormPage.xaml.</remarks>
+    public const string ControlFormsFormSending = "control_forms_form_sending";
+
+    /// <summary>Namespaces the error under an answer on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldView.xaml.</remarks>
+    public const string LabelFormsFieldError = "label_forms_field_error";
+
+    /// <summary>Namespaces a one-line text, secret or chat address input on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldText = "input_forms_field_text";
+
+    /// <summary>Namespaces the show or hide button of a secret on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ButtonFormsFieldReveal = "button_forms_field_reveal";
+
+    /// <summary>Namespaces Pick a contact of a chat address answer on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ButtonFormsFieldContact = "button_forms_field_contact";
+
+    /// <summary>Namespaces a number input on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldNumber = "input_forms_field_number";
+
+    /// <summary>Namespaces the minus button of a number on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ButtonFormsFieldDecrease = "button_forms_field_decrease";
+
+    /// <summary>Namespaces the plus button of a number on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ButtonFormsFieldIncrease = "button_forms_field_increase";
+
+    /// <summary>Namespaces the switch of a yes-or-no answer on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldSwitch = "input_forms_field_switch";
+
+    /// <summary>Namespaces the date picker of a date answer on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldDate = "input_forms_field_date";
+
+    /// <summary>Namespaces the time picker of a time answer on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldTime = "input_forms_field_time";
+
+    /// <summary>Namespaces the button that clears a date or time on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ButtonFormsFieldClear = "button_forms_field_clear";
+
+    /// <summary>Namespaces the hours input of a duration on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldHours = "input_forms_field_hours";
+
+    /// <summary>Namespaces the minutes input of a duration on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldMinutes = "input_forms_field_minutes";
+
+    /// <summary>Namespaces the seconds input of a duration on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldSeconds = "input_forms_field_seconds";
+
+    /// <summary>Namespaces the colour field that opens the colour sheet on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ButtonFormsFieldColor = "button_forms_field_color";
+
+    /// <summary>Namespaces the editor of a longer text or chat addresses on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string InputFormsFieldMultiline = "input_forms_field_multiline";
+
+    /// <summary>Namespaces an option of a choice shown in the form page, by the field variable and the option value.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ItemFormsFieldOption = "item_forms_field_option";
+
+    /// <summary>Namespaces the field that opens the option sheet of a choice on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ButtonFormsFieldChoose = "button_forms_field_choose";
+
+    /// <summary>Namespaces the locked box of a read-only answer on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string LabelFormsFieldReadonly = "label_forms_field_readonly";
+
+    /// <summary>Namespaces fixed text from a form on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string LabelFormsFieldFixed = "label_forms_field_fixed";
+
+    /// <summary>Namespaces an image that came inside a form on the form page, by the field variable.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormFieldTemplates.xaml.</remarks>
+    public const string ImageFormsFieldMedia = "image_forms_field_media";
+
+    /// <summary>Identifies the searchable sheet of options of a choice on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormOptionSheet.cs.</remarks>
+    public const string PopupFormsOptions = "popup_forms_options";
+
+    /// <summary>Identifies the search input of the option sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormOptionSheet.cs.</remarks>
+    public const string InputFormsOptionsSearch = "input_forms_options_search";
+
+    /// <summary>Namespaces an option in the option sheet, by the field variable and the option value.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormOptionSheet.cs.</remarks>
+    public const string ItemFormsOptionsOption = "item_forms_options_option";
+
+    /// <summary>Identifies the text that no option matches the search, in the option sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormOptionSheet.cs.</remarks>
+    public const string LabelFormsOptionsEmpty = "label_forms_options_empty";
+
+    /// <summary>Identifies Done in the option sheet of several choices.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormOptionSheet.cs.</remarks>
+    public const string ButtonFormsOptionsDone = "button_forms_options_done";
+
+    /// <summary>Identifies the colour sheet of a colour answer on the form page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
+    public const string PopupFormsColor = "popup_forms_color";
+
+    /// <summary>Identifies the colour code input of the colour sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
+    public const string InputFormsColorCode = "input_forms_color_code";
+
+    /// <summary>Identifies the red slider of the colour sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
+    public const string InputFormsColorRed = "input_forms_color_red";
+
+    /// <summary>Identifies the green slider of the colour sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
+    public const string InputFormsColorGreen = "input_forms_color_green";
+
+    /// <summary>Identifies the blue slider of the colour sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
+    public const string InputFormsColorBlue = "input_forms_color_blue";
+
+    /// <summary>Identifies the opacity slider of the colour sheet, for a colour with opacity.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
+    public const string InputFormsColorOpacity = "input_forms_color_opacity";
+
+    /// <summary>Identifies Done in the colour sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Forms/Fields/FormColorSheet.cs.</remarks>
+    public const string ButtonFormsColorDone = "button_forms_color_done";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4126,6 +4306,30 @@ public static class AutomationIds
         ItemKycStatusAsked,
         LabelApplicationsCatalogState,
         ItemApplicationsCatalogEarlier,
+        ControlFormsFormResult,
+        ItemFormsFormTab,
+        LabelFormsFieldError,
+        InputFormsFieldText,
+        ButtonFormsFieldReveal,
+        ButtonFormsFieldContact,
+        InputFormsFieldNumber,
+        ButtonFormsFieldDecrease,
+        ButtonFormsFieldIncrease,
+        InputFormsFieldSwitch,
+        InputFormsFieldDate,
+        InputFormsFieldTime,
+        ButtonFormsFieldClear,
+        InputFormsFieldHours,
+        InputFormsFieldMinutes,
+        InputFormsFieldSeconds,
+        ButtonFormsFieldColor,
+        InputFormsFieldMultiline,
+        ItemFormsFieldOption,
+        ButtonFormsFieldChoose,
+        LabelFormsFieldReadonly,
+        LabelFormsFieldFixed,
+        ImageFormsFieldMedia,
+        ItemFormsOptionsOption,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

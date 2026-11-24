@@ -50,6 +50,7 @@ using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
+using NeuroAccessMaui.UI.Pages.Forms;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
 using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
@@ -280,6 +281,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<FreeSpacePage, FreeSpaceViewModel>();
 			Builder.Services.AddTransient<VerifyCodePage, VerifyCodeViewModel>();
 			Builder.Services.AddTransient<XmppFormPage, XmppViewModel>();
+			Builder.Services.AddTransient<FormPage, FormViewModel>();
 			Builder.Services.AddTransient<ChatsPage, ChatsViewModel>();
 			Builder.Services.AddTransient<NfcTesterPage, NfcTesterViewModel>();
 			// Startup page

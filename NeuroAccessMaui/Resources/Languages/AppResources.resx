@@ -9299,4 +9299,187 @@ Document read. You can move your iPhone.</value>
   <data name="KycAskedAccepted" xml:space="preserve">
     <value>Not added yet</value>
   </data>
+  <data name="FormAnswersNeedFix" xml:space="preserve">
+    <value>{0} answers need a fix</value>
+  </data>
+  <data name="FormAppliedReadBack" xml:space="preserve">
+    <value>The values below are read back from {0}.</value>
+  </data>
+  <data name="FormAppliedTitle" xml:space="preserve">
+    <value>Changes applied.</value>
+  </data>
+  <data name="FormApplyChanges" xml:space="preserve">
+    <value>Apply {0} changes</value>
+  </data>
+  <data name="FormApplyNoChanges" xml:space="preserve">
+    <value>Apply changes</value>
+  </data>
+  <data name="FormApplyOneChange" xml:space="preserve">
+    <value>Apply 1 change</value>
+  </data>
+  <data name="FormApplyingChanges" xml:space="preserve">
+    <value>Applying {0} changes</value>
+  </data>
+  <data name="FormApplyingOneChange" xml:space="preserve">
+    <value>Applying 1 change</value>
+  </data>
+  <data name="FormChanged" xml:space="preserve">
+    <value>Changed</value>
+  </data>
+  <data name="FormChoose" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="FormClearAnswer" xml:space="preserve">
+    <value>Clear {0}</value>
+  </data>
+  <data name="FormColorBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="FormColorCode" xml:space="preserve">
+    <value>Colour code</value>
+  </data>
+  <data name="FormColorGreen" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="FormColorOpacity" xml:space="preserve">
+    <value>Opacity</value>
+  </data>
+  <data name="FormColorRed" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="FormContactHasNoAddress" xml:space="preserve">
+    <value>This contact has no chat address.</value>
+  </data>
+  <data name="FormDecrease" xml:space="preserve">
+    <value>Lower {0}</value>
+  </data>
+  <data name="FormDescriptionChanged" xml:space="preserve">
+    <value>{0}. Changed</value>
+  </data>
+  <data name="FormDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="FormErrorAtLeast" xml:space="preserve">
+    <value>The lowest allowed is {0}</value>
+  </data>
+  <data name="FormErrorAtMost" xml:space="preserve">
+    <value>The highest allowed is {0}</value>
+  </data>
+  <data name="FormErrorCantCheck" xml:space="preserve">
+    <value>This answer can't be checked on this phone</value>
+  </data>
+  <data name="FormErrorChoice" xml:space="preserve">
+    <value>Choose an answer</value>
+  </data>
+  <data name="FormErrorColor" xml:space="preserve">
+    <value>Enter a colour code with 6 characters, like FFB347</value>
+  </data>
+  <data name="FormErrorColorAlpha" xml:space="preserve">
+    <value>Enter a colour code with 8 characters, like FFB347FF</value>
+  </data>
+  <data name="FormErrorDateAndTime" xml:space="preserve">
+    <value>Pick both a date and a time</value>
+  </data>
+  <data name="FormErrorDuration" xml:space="preserve">
+    <value>Enter whole hours, minutes and seconds</value>
+  </data>
+  <data name="FormErrorFormat" xml:space="preserve">
+    <value>Check how this answer is written</value>
+  </data>
+  <data name="FormErrorNotAnOption" xml:space="preserve">
+    <value>Choose one of the options</value>
+  </data>
+  <data name="FormErrorNumber" xml:space="preserve">
+    <value>Enter a number</value>
+  </data>
+  <data name="FormErrorNumberRange" xml:space="preserve">
+    <value>Enter a number from {0} to {1}</value>
+  </data>
+  <data name="FormErrorOutOfRange" xml:space="preserve">
+    <value>This value isn't allowed</value>
+  </data>
+  <data name="FormErrorRange" xml:space="preserve">
+    <value>Enter a value from {0} to {1}</value>
+  </data>
+  <data name="FormErrorRequired" xml:space="preserve">
+    <value>Fill this in</value>
+  </data>
+  <data name="FormErrorSwitch" xml:space="preserve">
+    <value>Turn this on to continue</value>
+  </data>
+  <data name="FormErrorTooFew" xml:space="preserve">
+    <value>At least {0} are needed</value>
+  </data>
+  <data name="FormErrorTooFewOne" xml:space="preserve">
+    <value>At least 1 is needed</value>
+  </data>
+  <data name="FormErrorTooMany" xml:space="preserve">
+    <value>At most {0} are allowed</value>
+  </data>
+  <data name="FormErrorTooManyOne" xml:space="preserve">
+    <value>At most 1 is allowed</value>
+  </data>
+  <data name="FormErrorWholeNumber" xml:space="preserve">
+    <value>Enter a whole number</value>
+  </data>
+  <data name="FormHideSecret" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="FormIncrease" xml:space="preserve">
+    <value>Raise {0}</value>
+  </data>
+  <data name="FormNoOptionsMatch" xml:space="preserve">
+    <value>No options match your search.</value>
+  </data>
+  <data name="FormOneAnswerNeedsFix" xml:space="preserve">
+    <value>1 answer needs a fix</value>
+  </data>
+  <data name="FormOptionNotSelected" xml:space="preserve">
+    <value>{0}, not selected</value>
+  </data>
+  <data name="FormOptionSelected" xml:space="preserve">
+    <value>{0}, selected</value>
+  </data>
+  <data name="FormPageNumber" xml:space="preserve">
+    <value>Page {0}</value>
+  </data>
+  <data name="FormPickContact" xml:space="preserve">
+    <value>Pick a contact</value>
+  </data>
+  <data name="FormPickDate" xml:space="preserve">
+    <value>Pick a date</value>
+  </data>
+  <data name="FormPickTime" xml:space="preserve">
+    <value>Pick a time</value>
+  </data>
+  <data name="FormReadOnlySpoken" xml:space="preserve">
+    <value>{0}, {1}, can't be changed</value>
+  </data>
+  <data name="FormRequired" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="FormSending" xml:space="preserve">
+    <value>Sending</value>
+  </data>
+  <data name="FormShowSecret" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="FormTabNeedsFix" xml:space="preserve">
+    <value>{0}, needs a fix</value>
+  </data>
+  <data name="FormTooManySteps" xml:space="preserve">
+    <value>The form went on for more steps than the app allows, so it was closed.</value>
+  </data>
+  <data name="FormUndoChanges" xml:space="preserve">
+    <value>Undo my changes</value>
+  </data>
+  <data name="FormUnitHours" xml:space="preserve">
+    <value>h</value>
+  </data>
+  <data name="FormUnitMinutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="FormUnitSeconds" xml:space="preserve">
+    <value>s</value>
+  </data>
 </root>

@@ -213,5 +213,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Identity/ApplicationReviewError.cs" Link="Home/Sources/ApplicationReviewError.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewFacts.cs" Link="Kyc/Sources/KycReviewFacts.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycHeldReviews.cs" Link="Kyc/Sources/KycHeldReviews.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/FormSendMode.cs" Link="Forms/Sources/FormSendMode.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/Rules/*.cs" Link="Forms/Sources/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

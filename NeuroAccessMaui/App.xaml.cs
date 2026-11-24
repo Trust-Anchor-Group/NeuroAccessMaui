@@ -37,6 +37,7 @@ using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
+using NeuroAccessMaui.UI.Pages.Forms;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
 using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
@@ -787,6 +788,7 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(FreeSpacePage), typeof(FreeSpacePage));
 			Routing.RegisterRoute(nameof(VerifyCodePage), typeof(VerifyCodePage));
 			Routing.RegisterRoute(nameof(XmppFormPage), typeof(XmppFormPage));
+			Routing.RegisterRoute(nameof(FormPage), typeof(FormPage));
             Routing.RegisterRoute(nameof(NfcTesterPage), typeof(NfcTesterPage));
 
 			//Notifications

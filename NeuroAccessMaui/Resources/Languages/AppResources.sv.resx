@@ -9395,4 +9395,187 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycAskedAccepted" xml:space="preserve">
     <value>Inte tillagd än</value>
   </data>
+  <data name="FormAnswersNeedFix" xml:space="preserve">
+    <value>{0} svar behöver rättas</value>
+  </data>
+  <data name="FormAppliedReadBack" xml:space="preserve">
+    <value>Värdena nedan är lästa på nytt från {0}.</value>
+  </data>
+  <data name="FormAppliedTitle" xml:space="preserve">
+    <value>Ändringarna är gjorda.</value>
+  </data>
+  <data name="FormApplyChanges" xml:space="preserve">
+    <value>Gör {0} ändringar</value>
+  </data>
+  <data name="FormApplyNoChanges" xml:space="preserve">
+    <value>Gör ändringar</value>
+  </data>
+  <data name="FormApplyOneChange" xml:space="preserve">
+    <value>Gör 1 ändring</value>
+  </data>
+  <data name="FormApplyingChanges" xml:space="preserve">
+    <value>Skickar {0} ändringar</value>
+  </data>
+  <data name="FormApplyingOneChange" xml:space="preserve">
+    <value>Skickar 1 ändring</value>
+  </data>
+  <data name="FormChanged" xml:space="preserve">
+    <value>Ändrad</value>
+  </data>
+  <data name="FormChoose" xml:space="preserve">
+    <value>Välj</value>
+  </data>
+  <data name="FormClearAnswer" xml:space="preserve">
+    <value>Rensa {0}</value>
+  </data>
+  <data name="FormColorBlue" xml:space="preserve">
+    <value>Blå</value>
+  </data>
+  <data name="FormColorCode" xml:space="preserve">
+    <value>Färgkod</value>
+  </data>
+  <data name="FormColorGreen" xml:space="preserve">
+    <value>Grön</value>
+  </data>
+  <data name="FormColorOpacity" xml:space="preserve">
+    <value>Täckning</value>
+  </data>
+  <data name="FormColorRed" xml:space="preserve">
+    <value>Röd</value>
+  </data>
+  <data name="FormContactHasNoAddress" xml:space="preserve">
+    <value>Den här kontakten har ingen chattadress.</value>
+  </data>
+  <data name="FormDecrease" xml:space="preserve">
+    <value>Minska {0}</value>
+  </data>
+  <data name="FormDescriptionChanged" xml:space="preserve">
+    <value>{0}. Ändrad</value>
+  </data>
+  <data name="FormDone" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="FormErrorAtLeast" xml:space="preserve">
+    <value>Det lägsta tillåtna är {0}</value>
+  </data>
+  <data name="FormErrorAtMost" xml:space="preserve">
+    <value>Det högsta tillåtna är {0}</value>
+  </data>
+  <data name="FormErrorCantCheck" xml:space="preserve">
+    <value>Det här svaret kan inte kontrolleras på den här telefonen</value>
+  </data>
+  <data name="FormErrorChoice" xml:space="preserve">
+    <value>Välj ett svar</value>
+  </data>
+  <data name="FormErrorColor" xml:space="preserve">
+    <value>Ange en färgkod med 6 tecken, till exempel FFB347</value>
+  </data>
+  <data name="FormErrorColorAlpha" xml:space="preserve">
+    <value>Ange en färgkod med 8 tecken, till exempel FFB347FF</value>
+  </data>
+  <data name="FormErrorDateAndTime" xml:space="preserve">
+    <value>Välj både datum och tid</value>
+  </data>
+  <data name="FormErrorDuration" xml:space="preserve">
+    <value>Ange hela timmar, minuter och sekunder</value>
+  </data>
+  <data name="FormErrorFormat" xml:space="preserve">
+    <value>Kontrollera hur svaret är skrivet</value>
+  </data>
+  <data name="FormErrorNotAnOption" xml:space="preserve">
+    <value>Välj ett av alternativen</value>
+  </data>
+  <data name="FormErrorNumber" xml:space="preserve">
+    <value>Ange ett tal</value>
+  </data>
+  <data name="FormErrorNumberRange" xml:space="preserve">
+    <value>Ange ett tal från {0} till {1}</value>
+  </data>
+  <data name="FormErrorOutOfRange" xml:space="preserve">
+    <value>Det här värdet är inte tillåtet</value>
+  </data>
+  <data name="FormErrorRange" xml:space="preserve">
+    <value>Ange ett värde från {0} till {1}</value>
+  </data>
+  <data name="FormErrorRequired" xml:space="preserve">
+    <value>Fyll i det här</value>
+  </data>
+  <data name="FormErrorSwitch" xml:space="preserve">
+    <value>Slå på det här för att fortsätta</value>
+  </data>
+  <data name="FormErrorTooFew" xml:space="preserve">
+    <value>Minst {0} behövs</value>
+  </data>
+  <data name="FormErrorTooFewOne" xml:space="preserve">
+    <value>Minst 1 behövs</value>
+  </data>
+  <data name="FormErrorTooMany" xml:space="preserve">
+    <value>Högst {0} är tillåtna</value>
+  </data>
+  <data name="FormErrorTooManyOne" xml:space="preserve">
+    <value>Högst 1 är tillåten</value>
+  </data>
+  <data name="FormErrorWholeNumber" xml:space="preserve">
+    <value>Ange ett heltal</value>
+  </data>
+  <data name="FormHideSecret" xml:space="preserve">
+    <value>Dölj</value>
+  </data>
+  <data name="FormIncrease" xml:space="preserve">
+    <value>Öka {0}</value>
+  </data>
+  <data name="FormNoOptionsMatch" xml:space="preserve">
+    <value>Inga alternativ matchar sökningen.</value>
+  </data>
+  <data name="FormOneAnswerNeedsFix" xml:space="preserve">
+    <value>1 svar behöver rättas</value>
+  </data>
+  <data name="FormOptionNotSelected" xml:space="preserve">
+    <value>{0}, inte vald</value>
+  </data>
+  <data name="FormOptionSelected" xml:space="preserve">
+    <value>{0}, vald</value>
+  </data>
+  <data name="FormPageNumber" xml:space="preserve">
+    <value>Sida {0}</value>
+  </data>
+  <data name="FormPickContact" xml:space="preserve">
+    <value>Välj en kontakt</value>
+  </data>
+  <data name="FormPickDate" xml:space="preserve">
+    <value>Välj ett datum</value>
+  </data>
+  <data name="FormPickTime" xml:space="preserve">
+    <value>Välj en tid</value>
+  </data>
+  <data name="FormReadOnlySpoken" xml:space="preserve">
+    <value>{0}, {1}, kan inte ändras</value>
+  </data>
+  <data name="FormRequired" xml:space="preserve">
+    <value>Obligatorisk</value>
+  </data>
+  <data name="FormSending" xml:space="preserve">
+    <value>Skickar</value>
+  </data>
+  <data name="FormShowSecret" xml:space="preserve">
+    <value>Visa</value>
+  </data>
+  <data name="FormTabNeedsFix" xml:space="preserve">
+    <value>{0}, behöver rättas</value>
+  </data>
+  <data name="FormTooManySteps" xml:space="preserve">
+    <value>Formuläret fortsatte i fler steg än appen tillåter, så det stängdes.</value>
+  </data>
+  <data name="FormUndoChanges" xml:space="preserve">
+    <value>Ångra mina ändringar</value>
+  </data>
+  <data name="FormUnitHours" xml:space="preserve">
+    <value>h</value>
+  </data>
+  <data name="FormUnitMinutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="FormUnitSeconds" xml:space="preserve">
+    <value>s</value>
+  </data>
 </root>

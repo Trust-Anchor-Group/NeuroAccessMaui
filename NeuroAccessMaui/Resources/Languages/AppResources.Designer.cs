@@ -27890,5 +27890,554 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("KycAskedAccepted", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} answers need a fix.
+        /// </summary>
+        public static string FormAnswersNeedFix {
+            get {
+                return ResourceManager.GetString("FormAnswersNeedFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The values below are read back from {0}..
+        /// </summary>
+        public static string FormAppliedReadBack {
+            get {
+                return ResourceManager.GetString("FormAppliedReadBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changes applied..
+        /// </summary>
+        public static string FormAppliedTitle {
+            get {
+                return ResourceManager.GetString("FormAppliedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply {0} changes.
+        /// </summary>
+        public static string FormApplyChanges {
+            get {
+                return ResourceManager.GetString("FormApplyChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply changes.
+        /// </summary>
+        public static string FormApplyNoChanges {
+            get {
+                return ResourceManager.GetString("FormApplyNoChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply 1 change.
+        /// </summary>
+        public static string FormApplyOneChange {
+            get {
+                return ResourceManager.GetString("FormApplyOneChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Applying {0} changes.
+        /// </summary>
+        public static string FormApplyingChanges {
+            get {
+                return ResourceManager.GetString("FormApplyingChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Applying 1 change.
+        /// </summary>
+        public static string FormApplyingOneChange {
+            get {
+                return ResourceManager.GetString("FormApplyingOneChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changed.
+        /// </summary>
+        public static string FormChanged {
+            get {
+                return ResourceManager.GetString("FormChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose.
+        /// </summary>
+        public static string FormChoose {
+            get {
+                return ResourceManager.GetString("FormChoose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear {0}.
+        /// </summary>
+        public static string FormClearAnswer {
+            get {
+                return ResourceManager.GetString("FormClearAnswer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue.
+        /// </summary>
+        public static string FormColorBlue {
+            get {
+                return ResourceManager.GetString("FormColorBlue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Colour code.
+        /// </summary>
+        public static string FormColorCode {
+            get {
+                return ResourceManager.GetString("FormColorCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Green.
+        /// </summary>
+        public static string FormColorGreen {
+            get {
+                return ResourceManager.GetString("FormColorGreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opacity.
+        /// </summary>
+        public static string FormColorOpacity {
+            get {
+                return ResourceManager.GetString("FormColorOpacity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red.
+        /// </summary>
+        public static string FormColorRed {
+            get {
+                return ResourceManager.GetString("FormColorRed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contact has no chat address..
+        /// </summary>
+        public static string FormContactHasNoAddress {
+            get {
+                return ResourceManager.GetString("FormContactHasNoAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lower {0}.
+        /// </summary>
+        public static string FormDecrease {
+            get {
+                return ResourceManager.GetString("FormDecrease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}. Changed.
+        /// </summary>
+        public static string FormDescriptionChanged {
+            get {
+                return ResourceManager.GetString("FormDescriptionChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string FormDone {
+            get {
+                return ResourceManager.GetString("FormDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The lowest allowed is {0}.
+        /// </summary>
+        public static string FormErrorAtLeast {
+            get {
+                return ResourceManager.GetString("FormErrorAtLeast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The highest allowed is {0}.
+        /// </summary>
+        public static string FormErrorAtMost {
+            get {
+                return ResourceManager.GetString("FormErrorAtMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This answer can't be checked on this phone.
+        /// </summary>
+        public static string FormErrorCantCheck {
+            get {
+                return ResourceManager.GetString("FormErrorCantCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose an answer.
+        /// </summary>
+        public static string FormErrorChoice {
+            get {
+                return ResourceManager.GetString("FormErrorChoice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a colour code with 6 characters, like FFB347.
+        /// </summary>
+        public static string FormErrorColor {
+            get {
+                return ResourceManager.GetString("FormErrorColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a colour code with 8 characters, like FFB347FF.
+        /// </summary>
+        public static string FormErrorColorAlpha {
+            get {
+                return ResourceManager.GetString("FormErrorColorAlpha", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick both a date and a time.
+        /// </summary>
+        public static string FormErrorDateAndTime {
+            get {
+                return ResourceManager.GetString("FormErrorDateAndTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter whole hours, minutes and seconds.
+        /// </summary>
+        public static string FormErrorDuration {
+            get {
+                return ResourceManager.GetString("FormErrorDuration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check how this answer is written.
+        /// </summary>
+        public static string FormErrorFormat {
+            get {
+                return ResourceManager.GetString("FormErrorFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose one of the options.
+        /// </summary>
+        public static string FormErrorNotAnOption {
+            get {
+                return ResourceManager.GetString("FormErrorNotAnOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number.
+        /// </summary>
+        public static string FormErrorNumber {
+            get {
+                return ResourceManager.GetString("FormErrorNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number from {0} to {1}.
+        /// </summary>
+        public static string FormErrorNumberRange {
+            get {
+                return ResourceManager.GetString("FormErrorNumberRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This value isn't allowed.
+        /// </summary>
+        public static string FormErrorOutOfRange {
+            get {
+                return ResourceManager.GetString("FormErrorOutOfRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a value from {0} to {1}.
+        /// </summary>
+        public static string FormErrorRange {
+            get {
+                return ResourceManager.GetString("FormErrorRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill this in.
+        /// </summary>
+        public static string FormErrorRequired {
+            get {
+                return ResourceManager.GetString("FormErrorRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn this on to continue.
+        /// </summary>
+        public static string FormErrorSwitch {
+            get {
+                return ResourceManager.GetString("FormErrorSwitch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At least {0} are needed.
+        /// </summary>
+        public static string FormErrorTooFew {
+            get {
+                return ResourceManager.GetString("FormErrorTooFew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At least 1 is needed.
+        /// </summary>
+        public static string FormErrorTooFewOne {
+            get {
+                return ResourceManager.GetString("FormErrorTooFewOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At most {0} are allowed.
+        /// </summary>
+        public static string FormErrorTooMany {
+            get {
+                return ResourceManager.GetString("FormErrorTooMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At most 1 is allowed.
+        /// </summary>
+        public static string FormErrorTooManyOne {
+            get {
+                return ResourceManager.GetString("FormErrorTooManyOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a whole number.
+        /// </summary>
+        public static string FormErrorWholeNumber {
+            get {
+                return ResourceManager.GetString("FormErrorWholeNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide.
+        /// </summary>
+        public static string FormHideSecret {
+            get {
+                return ResourceManager.GetString("FormHideSecret", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Raise {0}.
+        /// </summary>
+        public static string FormIncrease {
+            get {
+                return ResourceManager.GetString("FormIncrease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No options match your search..
+        /// </summary>
+        public static string FormNoOptionsMatch {
+            get {
+                return ResourceManager.GetString("FormNoOptionsMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 answer needs a fix.
+        /// </summary>
+        public static string FormOneAnswerNeedsFix {
+            get {
+                return ResourceManager.GetString("FormOneAnswerNeedsFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, not selected.
+        /// </summary>
+        public static string FormOptionNotSelected {
+            get {
+                return ResourceManager.GetString("FormOptionNotSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, selected.
+        /// </summary>
+        public static string FormOptionSelected {
+            get {
+                return ResourceManager.GetString("FormOptionSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page {0}.
+        /// </summary>
+        public static string FormPageNumber {
+            get {
+                return ResourceManager.GetString("FormPageNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a contact.
+        /// </summary>
+        public static string FormPickContact {
+            get {
+                return ResourceManager.GetString("FormPickContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a date.
+        /// </summary>
+        public static string FormPickDate {
+            get {
+                return ResourceManager.GetString("FormPickDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a time.
+        /// </summary>
+        public static string FormPickTime {
+            get {
+                return ResourceManager.GetString("FormPickTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, can't be changed.
+        /// </summary>
+        public static string FormReadOnlySpoken {
+            get {
+                return ResourceManager.GetString("FormReadOnlySpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required.
+        /// </summary>
+        public static string FormRequired {
+            get {
+                return ResourceManager.GetString("FormRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending.
+        /// </summary>
+        public static string FormSending {
+            get {
+                return ResourceManager.GetString("FormSending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show.
+        /// </summary>
+        public static string FormShowSecret {
+            get {
+                return ResourceManager.GetString("FormShowSecret", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, needs a fix.
+        /// </summary>
+        public static string FormTabNeedsFix {
+            get {
+                return ResourceManager.GetString("FormTabNeedsFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The form went on for more steps than the app allows, so it was closed..
+        /// </summary>
+        public static string FormTooManySteps {
+            get {
+                return ResourceManager.GetString("FormTooManySteps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo my changes.
+        /// </summary>
+        public static string FormUndoChanges {
+            get {
+                return ResourceManager.GetString("FormUndoChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to h.
+        /// </summary>
+        public static string FormUnitHours {
+            get {
+                return ResourceManager.GetString("FormUnitHours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to min.
+        /// </summary>
+        public static string FormUnitMinutes {
+            get {
+                return ResourceManager.GetString("FormUnitMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to s.
+        /// </summary>
+        public static string FormUnitSeconds {
+            get {
+                return ResourceManager.GetString("FormUnitSeconds", resourceCulture);
+            }
+        }
     }
 }

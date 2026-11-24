@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="NeuroAccessMaui.UI.Pages.Forms.Fields.FormFieldView"
+			 x:DataType="fields:FormFieldItem"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+			 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+			 xmlns:fields="clr-namespace:NeuroAccessMaui.UI.Pages.Forms.Fields"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+	<!-- One answer: the label with its Required tag and changed dot, the description, the input, and its error. A screen
+		 reader hears the label, the tags and the description on the input itself, or on the first option of a list of
+		 options, so they are left out of its tree here. -->
+	<VerticalStackLayout Spacing="4">
+		<Grid ColumnDefinitions="Auto,*,Auto"
+			  ColumnSpacing="8">
+			<Ellipse Grid.Column="0"
+					 VerticalOptions="Center"
+					 HeightRequest="8"
+					 WidthRequest="8"
+					 IsVisible="{Binding IsMarked}"
+					 AutomationProperties.IsInAccessibleTree="False"
+					 Fill="{DynamicResource ButtonAccessPrimarybgWL}"
+					 InputTransparent="True" />
+
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   AutomationProperties.IsInAccessibleTree="False"
+				   LineBreakMode="WordWrap">
+				<Label.FormattedText>
+					<FormattedString>
+						<Span FontFamily="HaasGroteskBold"
+							  FontSize="{StaticResource FontSizeMd}"
+							  Text="{Binding Label}"
+							  TextColor="{DynamicResource ContentPrimaryWL}" />
+						<Span FontFamily="HaasGroteskBold"
+							  FontSize="{StaticResource FontSizeXs}"
+							  Text="{Binding RequiredSuffix}"
+							  TextColor="{DynamicResource ContentSecondaryWL}" />
+					</FormattedString>
+				</Label.FormattedText>
+			</Label>
+
+			<!-- The switch of a yes-or-no answer sits beside its label -->
+			<ContentView x:Name="TrailingHost"
+						 Grid.Column="2"
+						 VerticalOptions="Center"
+						 IsVisible="False" />
+		</Grid>
+
+		<Label IsVisible="{Binding HasDescriptionText}"
+			   AutomationProperties.IsInAccessibleTree="False"
+			   FontFamily="HaasGroteskRegular"
+			   FontSize="{StaticResource FontSizeCaption}"
+			   LineBreakMode="WordWrap"
+			   Text="{Binding DescriptionText}"
+			   TextColor="{DynamicResource ContentSecondaryWL}" />
+
+		<ContentView x:Name="InputHost"
+					 Margin="0,4,0,0"
+					 IsVisible="False" />
+
+		<Grid ColumnDefinitions="Auto,*"
+			  ColumnSpacing="8"
+			  IsVisible="{Binding HasVisibleError}">
+			<Path Grid.Column="0"
+				  VerticalOptions="Start"
+				  Style="{StaticResource KitLineIcon}"
+				  Data="{x:Static kit:KitIcons.Alert}"
+				  Stroke="{DynamicResource TnPDangerContentWL}"
+				  kit:LineIcon.Size="16" />
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelFormsFieldError}}}"
+				   controls:ScreenReader.AnnouncesChanges="True"
+				   FontFamily="HaasGroteskBold"
+				   FontSize="{StaticResource FontSizeSm}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding ErrorText}"
+				   TextColor="{DynamicResource TnPDangerContentWL}" />
+		</Grid>
+	</VerticalStackLayout>
+</ContentView>

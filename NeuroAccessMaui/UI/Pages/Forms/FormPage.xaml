@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Forms.FormPage"
+					  x:DataType="viewmodel:FormViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Forms"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:fields="clr-namespace:NeuroAccessMaui.UI.Pages.Forms.Fields"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenFormsForm}"
+					  ui:SafeArea.Mode="TopAndBottom">
+
+	<base:BaseContentPage.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<fields:FormFieldTemplates />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</base:BaseContentPage.Resources>
+
+	<Grid RowDefinitions="Auto,Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- The service's logo, when it has one -->
+		<kit:LogoStrip Grid.Row="0"
+					   LogoHeight="{Binding LogoHeight}"
+					   LogoUrl="{Binding LogoUrl}"
+					   LogoWidth="{Binding LogoWidth}"
+					   Name="{Binding LogoName}" />
+
+		<!-- Close, the title, and the line under it -->
+		<kit:PageHeader Grid.Row="1"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonFormsFormClose}"
+						BackCommand="{Binding GoBackCommand}"
+						BackDescription="{l:Localize Close}"
+						BackIcon="{x:Static kit:KitIcons.Close}"
+						Caption="{Binding HeaderSubtitle}"
+						IsCompact="True"
+						Title="{Binding HeaderTitle}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelFormsFormTitle}" />
+
+		<ScrollView x:Name="Scroller"
+					Grid.Row="2">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
+
+				<!-- Where the form comes from, what it is for, and its instructions -->
+				<VerticalStackLayout Padding="4,0"
+									 Spacing="8"
+									 IsVisible="{Binding HasHeaderTexts}">
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="8"
+						  IsVisible="{Binding HasSourceLine}">
+						<Path Grid.Column="0"
+							  VerticalOptions="Start"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Lock}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="16" />
+						<Label Grid.Column="1"
+							   VerticalOptions="Center"
+							   FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeSm}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding SourceLine}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+					</Grid>
+					<Label IsVisible="{Binding HasIntro}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeMd}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding Intro}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+					<Label IsVisible="{Binding HasInstructions}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeMd}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding Instructions}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+				</VerticalStackLayout>
+
+				<!-- What came back from the last send, with Try again and a way to continue elsewhere -->
+				<fields:FormBanner IsVisible="{Binding HasResult}"
+								   AnnouncesChanges="True"
+								   AutomationId="{Binding ResultToneKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlFormsFormResult}}}"
+								   Text="{Binding ResultText}"
+								   Title="{Binding ResultTitle}"
+								   Tone="{Binding ResultTone}" />
+				<FlexLayout Margin="0,-8,-8,0"
+							IsVisible="{Binding HasResultActions}"
+							Direction="Row"
+							Wrap="Wrap">
+					<controls:TextButton Margin="0,8,8,0"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding ShowsRetry}"
+										 Command="{Binding RetryCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonFormsFormRetry}"
+										 LabelData="{l:Localize TryAgain}" />
+					<controls:TextButton Margin="0,8,8,0"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding ShowsFallback}"
+										 Command="{Binding FallbackCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonFormsFormFallback}"
+										 LabelData="{Binding FallbackText}" />
+				</FlexLayout>
+
+				<!-- One tab for each page of the form -->
+				<Border Padding="4"
+						IsVisible="{Binding HasTabs}"
+						AutomationId="{x:Static automation:AutomationIds.ControlFormsFormTabs}"
+						BackgroundColor="{DynamicResource TintGreybgWL}"
+						StrokeThickness="0">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+					</Border.StrokeShape>
+					<FlexLayout BindableLayout.ItemsSource="{Binding Tabs}"
+								Direction="Row"
+								Wrap="Wrap">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:FormTabItem">
+								<controls:TemplatedButton Command="{Binding SelectCommand}"
+														  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemFormsFormTab}}}"
+														  FlexLayout.Grow="1"
+														  SemanticProperties.Description="{Binding SpokenName}">
+									<Border Padding="12,8"
+											MinimumHeightRequest="48"
+											InputTransparent="True"
+											StrokeThickness="0">
+										<Border.StrokeShape>
+											<RoundRectangle CornerRadius="{DynamicResource TileCornerRadius}" />
+										</Border.StrokeShape>
+										<Border.Triggers>
+											<DataTrigger Binding="{Binding IsSelected}"
+														 TargetType="Border"
+														 Value="True">
+												<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation1WL}" />
+											</DataTrigger>
+										</Border.Triggers>
+										<Grid VerticalOptions="Center"
+											  ColumnDefinitions="Auto,*">
+											<Path Grid.Column="0"
+												  Margin="0,0,4,0"
+												  IsVisible="{Binding HasErrors}"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Alert}"
+												  Stroke="{DynamicResource TnPDangerContentWL}"
+												  kit:LineIcon.Size="16" />
+											<Label Grid.Column="1"
+												   VerticalOptions="Center"
+												   HorizontalTextAlignment="Center"
+												   AutomationProperties.IsInAccessibleTree="False"
+												   FontFamily="HaasGroteskBold"
+												   FontSize="{StaticResource FontSizeSm}"
+												   LineBreakMode="WordWrap"
+												   Text="{Binding Label}"
+												   TextColor="{DynamicResource TintGreyContentWL}">
+												<Label.Triggers>
+													<DataTrigger Binding="{Binding IsSelected}"
+																 TargetType="Label"
+																 Value="True">
+														<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+													</DataTrigger>
+												</Label.Triggers>
+											</Label>
+										</Grid>
+									</Border>
+								</controls:TemplatedButton>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</FlexLayout>
+				</Border>
+
+				<!-- The groups of the tab shown: a heading for each section, and a card with its answers. Locked while sending. -->
+				<VerticalStackLayout IsEnabled="{Binding CanEdit}"
+									 Spacing="16"
+									 BindableLayout.ItemsSource="{Binding SelectedBlocks}">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="viewmodel:FormBlockItem">
+							<VerticalStackLayout Spacing="8">
+								<Label Margin="4,8,4,0"
+									   IsVisible="{Binding HasTitle}"
+									   FontFamily="SpaceGroteskBold"
+									   FontSize="{StaticResource FontSize2xl}"
+									   LineBreakMode="WordWrap"
+									   SemanticProperties.HeadingLevel="Level2"
+									   Text="{Binding Title}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+								<Border IsVisible="{Binding HasElements}"
+										Style="{StaticResource KitCard}">
+									<VerticalStackLayout Spacing="20"
+														 BindableLayout.ItemTemplateSelector="{StaticResource FormFieldSelector}"
+														 BindableLayout.ItemsSource="{Binding Elements}" />
+								</Border>
+							</VerticalStackLayout>
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
+
+				<!-- Undo my changes -->
+				<controls:TemplatedButton HorizontalOptions="Center"
+										  IsVisible="{Binding HasMarks}"
+										  Command="{Binding UndoCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonFormsFormUndo}"
+										  SemanticProperties.Description="{l:Localize FormUndoChanges}">
+					<Label Padding="8,0"
+						   MinimumHeightRequest="48"
+						   VerticalTextAlignment="Center"
+						   FontFamily="HaasGroteskBold"
+						   FontSize="{StaticResource FontSizeMd}"
+						   InputTransparent="True"
+						   LineBreakMode="WordWrap"
+						   Text="{l:Localize FormUndoChanges}"
+						   TextColor="{DynamicResource ContentAccessWL}" />
+				</controls:TemplatedButton>
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<!-- How many answers need a fix, and the send button, which shows a spinner while sending -->
+		<Grid Grid.Row="3"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView VerticalOptions="Start"
+					 HeightRequest="1"
+					 Color="{DynamicResource SurfaceDividerWL}"
+					 InputTransparent="True" />
+			<VerticalStackLayout Padding="16,12,16,20"
+								 Spacing="8">
+				<fields:FormBanner IsVisible="{Binding HasErrors}"
+								   AnnouncesChanges="True"
+								   AutomationId="{x:Static automation:AutomationIds.LabelFormsFormErrors}"
+								   Text="{Binding ErrorCountText}"
+								   Tone="Error" />
+				<controls:TemplatedButton Command="{Binding SendCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonFormsFormSubmit}"
+										  SemanticProperties.Description="{Binding SubmitText}">
+					<Border Padding="16,12"
+							MinimumHeightRequest="48"
+							BackgroundColor="{DynamicResource ButtonUniversalbgInactiveWL}"
+							InputTransparent="True"
+							StrokeThickness="0">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+						</Border.StrokeShape>
+						<Border.Triggers>
+							<DataTrigger Binding="{Binding SubmitLooksActive}"
+										 TargetType="Border"
+										 Value="True">
+								<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+							</DataTrigger>
+						</Border.Triggers>
+						<Grid VerticalOptions="Center"
+							  ColumnDefinitions="Auto,*">
+							<ActivityIndicator Grid.Column="0"
+											   Margin="0,0,8,0"
+											   HeightRequest="20"
+											   WidthRequest="20"
+											   IsVisible="{Binding IsSending}"
+											   AutomationId="{x:Static automation:AutomationIds.ControlFormsFormSending}"
+											   AutomationProperties.IsInAccessibleTree="False"
+											   IsRunning="{Binding IsSending}"
+											   Color="{DynamicResource ButtonAccessPrimaryContentWL}" />
+							<Label Grid.Column="1"
+								   VerticalTextAlignment="Center"
+								   HorizontalTextAlignment="Center"
+								   AutomationProperties.IsInAccessibleTree="False"
+								   FontFamily="HaasGroteskBold"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding SubmitText}"
+								   TextColor="{DynamicResource ButtonUniversalContentInactiveWL}">
+								<Label.Triggers>
+									<DataTrigger Binding="{Binding SubmitLooksActive}"
+												 TargetType="Label"
+												 Value="True">
+										<Setter Property="TextColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+									</DataTrigger>
+								</Label.Triggers>
+							</Label>
+						</Grid>
+					</Border>
+				</controls:TemplatedButton>
+			</VerticalStackLayout>
+		</Grid>
+	</Grid>
+</base:BaseContentPage>

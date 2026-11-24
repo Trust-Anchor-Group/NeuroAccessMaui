@@ -276,6 +276,31 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly Geometry QrCode = Parse("M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 18h2v2h-2z");
 
 		/// <summary>
+		/// A circle with an exclamation mark, for an answer that needs a fix.
+		/// </summary>
+		public static readonly Geometry Alert = Parse("M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M12 8v5 M12 16h.01");
+
+		/// <summary>
+		/// A calendar page, for picking a date.
+		/// </summary>
+		public static readonly Geometry Calendar = Parse("M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M3 10h18 M8 3v4 M16 3v4");
+
+		/// <summary>
+		/// An open eye, for showing a secret as typed.
+		/// </summary>
+		public static readonly Geometry Eye = Parse("M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z");
+
+		/// <summary>
+		/// An eye struck through, for masking a secret again.
+		/// </summary>
+		public static readonly Geometry EyeOff = Parse("M3 3l18 18 M10.6 5.1A10.9 10.9 0 0 1 12 5c6 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9 M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a10.6 10.6 0 0 0 5.4-1.5 M9.9 9.9a3 3 0 0 0 4.2 4.2");
+
+		/// <summary>
+		/// A minus sign, for lowering a number.
+		/// </summary>
+		public static readonly Geometry Minus = Parse("M5 12h14");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>
