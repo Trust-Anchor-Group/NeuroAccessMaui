@@ -412,15 +412,11 @@ namespace NeuroAccessMaui.Services.UI.Photos
 
 			if (Data is not null)
 			{
-				string FileName = await GetTemporaryFile(Data);
-				int Width;
-				int Height;
+				(int Width, int Height) = UprightSizeOf(Data);
+				if (Width <= 0 || Height <= 0)
+					return (null, 0, 0);
 
-				using (SKBitmap Bitmap = SKBitmap.Decode(Data))
-				{
-					Width = Bitmap.Width;
-					Height = Bitmap.Height;
-				}
+				string FileName = await GetTemporaryFile(Data);
 
 				double ScaleWidth = ((double)MaxWith) / Width;
 				double ScaleHeight = ((double)MaxHeight) / Height;
@@ -436,6 +432,27 @@ namespace NeuroAccessMaui.Services.UI.Photos
 			}
 			else
 				return (null, 0, 0);
+		}
+
+		/// <summary>
+		/// Gets the size of an image as it is shown: its stored size, with width and height swapped when its EXIF orientation
+		/// turns it a quarter, since the platform decoders show such a photo upright. Only the image's header is read.
+		/// </summary>
+		/// <param name="Data">The encoded image.</param>
+		/// <returns>The width and height as shown, or (0, 0) when the image can't be read.</returns>
+		private static (int Width, int Height) UprightSizeOf(byte[] Data)
+		{
+			using SKData Encoded = SKData.CreateCopy(Data);
+			using SKCodec? Codec = SKCodec.Create(Encoded);
+
+			if (Codec is null)
+				return (0, 0);
+
+			SKImageInfo Info = Codec.Info;
+			bool IsQuarterTurn = Codec.EncodedOrigin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or
+				SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+
+			return IsQuarterTurn ? (Info.Height, Info.Width) : (Info.Width, Info.Height);
 		}
 
 		#region From Waher.Content.Markdown.Model.Multimedia.ImageContent, with permission
