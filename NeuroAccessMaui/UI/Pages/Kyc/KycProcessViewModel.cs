@@ -978,10 +978,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				await this.DiscardChipReadAsync();
 
 			await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
+			// Back from the chip read returns to this form. Inherited, it would take the form's own Pop2 and land on the scan page
+			// under the form, which asks for the document to be scanned again.
 			await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference)
 			{
 				ReadChip = true
-			});
+			}, BackMethod.Pop);
 			return true;
 		}
 
@@ -1868,7 +1870,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.SetCurrentPage(this.currentPageIndex);
 
 				if (Choice == KycChipDetailsChoice.ScanAgain)
-					await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference));
+					await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference), BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
@@ -1935,10 +1937,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return false;
 			}
 
+			// Back from the chip read returns to this form, not to the scan page under it (see TryOpenChipReadAsync).
 			await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference)
 			{
 				ReadChip = true
-			});
+			}, BackMethod.Pop);
 			return true;
 		}
 
