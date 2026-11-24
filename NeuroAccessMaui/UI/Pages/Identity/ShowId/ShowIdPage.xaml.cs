@@ -4,8 +4,9 @@ using NeuroAccessMaui.Services;
 namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 {
 	/// <summary>
-	/// Show my ID: the code of the user's ID, large, for someone else to scan. While the code is shown, and the app is in the
-	/// foreground, the screen stays on at full brightness, so the code scans well, for at most the minute the page stays open.
+	/// Show my ID: the user's ID for a person in front of them, who checks it by looking, with the code of the ID to scan.
+	/// While the code is shown, and the app is in the foreground, the screen stays on at full brightness, so the ID reads and
+	/// the code scans well, for at most the minute the page stays open.
 	/// </summary>
 	/// <remarks>
 	/// The brightness follows one rule, applied in one place, <see cref="UpdateBrightness"/>: full while the page is shown,
@@ -13,6 +14,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 	/// a code shows and the minute is not up), and the phone's own otherwise. It runs when the page appears, when it is left
 	/// or closed, when the app goes to the background or comes back, and when the view model's rule changes, so the
 	/// brightness is always given back.
+	/// <para>
+	/// The band of light that sweeps across the ID card follows the same moments, in <see cref="UpdateSheen"/>: it moves while
+	/// the page is shown, the app is in the foreground and the page, not the code made large, shows, and stops otherwise.
+	/// </para>
 	/// </remarks>
 	public partial class ShowIdPage
 	{
@@ -94,7 +99,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 
 		private void ViewModel_PropertyChanged(object? Sender, PropertyChangedEventArgs Args)
 		{
-			if (Args.PropertyName == nameof(ShowIdViewModel.KeepsScreenBright))
+			if (Args.PropertyName is nameof(ShowIdViewModel.KeepsScreenBright) or nameof(ShowIdViewModel.ShowsPage))
 				this.UpdateBrightness();
 		}
 
@@ -156,6 +161,18 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 			bool Full = this.isShown && !this.isInBackground && this.BindingContext is ShowIdViewModel { KeepsScreenBright: true };
 			if (Full != this.isBright && this.SetFullBrightness(Full))
 				this.isBright = Full;
+
+			this.UpdateSheen();
+		}
+
+		/// <summary>
+		/// Moves the band of light across the ID card while the page is shown, the app is in the foreground and the page, not
+		/// the code made large, shows, and stops it otherwise, so no timer runs after the page is left or closed. Only
+		/// <see cref="UpdateBrightness"/> calls it, on the main thread.
+		/// </summary>
+		private void UpdateSheen()
+		{
+			this.IdCard.IsSheenRunning = this.isShown && !this.isInBackground && this.BindingContext is ShowIdViewModel { ShowsPage: true };
 		}
 
 		/// <summary>

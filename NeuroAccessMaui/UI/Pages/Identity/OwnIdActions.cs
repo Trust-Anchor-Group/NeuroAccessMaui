@@ -10,6 +10,7 @@ using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
+using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using Waher.Content.Xml;
 using Waher.Networking.XMPP.Contracts;
@@ -236,16 +237,32 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
-		/// Opens Show my ID, with the code of the user's ID for someone else to scan, once the user has confirmed who they are.
+		/// Opens Show my ID, the user's ID for a person in front of them, with the code of the ID to scan, once the user has
+		/// confirmed who they are.
 		/// </summary>
+		/// <param name="FromYourId">If Your ID opens it, so its "See all details" goes back to Your ID.</param>
 		/// <returns>If the page was opened.</returns>
-		public static Task<bool> ShowMyIdAsync()
+		public static Task<bool> ShowMyIdAsync(bool FromYourId = false)
 		{
 			return ShareAsync(OwnIdShareAct.ShowCode, null, async () =>
 			{
-				await ServiceRef.NavigationService.GoToAsync(nameof(ShowIdPage));
+				await ServiceRef.NavigationService.GoToAsync(nameof(ShowIdPage), new ShowIdNavigationArgs(FromYourId));
 				return true;
 			});
+		}
+
+		/// <summary>
+		/// Opens Your ID, the page where the user looks after their ID, once the user has confirmed who they are, as Profile
+		/// does.
+		/// </summary>
+		/// <returns>If the page was opened.</returns>
+		public static async Task<bool> OpenYourIdAsync()
+		{
+			if (!await ServiceRef.AuthenticationService.AuthenticateUserAsync(AuthenticationPurpose.ViewId))
+				return false;
+
+			await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage));
+			return true;
 		}
 
 		/// <summary>

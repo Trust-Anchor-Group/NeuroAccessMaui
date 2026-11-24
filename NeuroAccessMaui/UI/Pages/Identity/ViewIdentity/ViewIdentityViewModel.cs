@@ -22,6 +22,7 @@ using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Pages.Identity.IdentityCard;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Main.Home;
 using NeuroAccessMaui.UI.Popups.Image;
@@ -59,22 +60,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// </summary>
 		private const string profilePhotoPrefix = "ProfilePhoto";
 
-		/// <summary>
-		/// The key of "Issued by" under "About this ID", which keys its automation ids. It differs from the provider's key on
-		/// the technical details sheet, so each id shows once.
-		/// </summary>
-		private const string aboutIssuedByKey = "ABOUT_ISSUED_BY";
-
-		/// <summary>
-		/// The key of "Approved" under "About this ID", which keys its automation ids.
-		/// </summary>
-		private const string aboutApprovedKey = "ABOUT_APPROVED";
-
-		/// <summary>
-		/// The key of the card's state for an ID the app could not check, which keys the card's automation id.
-		/// </summary>
-		private const string unverifiedStateKey = "unverified";
-
 		private readonly IAuthenticationService authenticationService;
 		private readonly IIdCardService idCardService;
 		private readonly OwnIdActions ownIdActions;
@@ -106,6 +91,11 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// are built again only when this changes.
 		/// </summary>
 		private string? fieldsVersion;
+
+		/// <summary>
+		/// The ID's picture, once loaded, which the card shows.
+		/// </summary>
+		private ImageSource? profilePhoto;
 
 		/// <summary>
 		/// If the app is offline or could not connect, as opposed to connected or still connecting.
@@ -300,14 +290,18 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private bool hasNoId;
 
 		/// <summary>
-		/// What the card shows for the ID: its state in words, its chip, when it is valid until, and for the user's own ID,
-		/// what the state means. The words are the ones Home uses.
+		/// The state of the ID, in the words Home uses, as the card shows it.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasCard))]
-		[NotifyPropertyChangedFor(nameof(StateKey))]
 		[NotifyPropertyChangedFor(nameof(ShowsAbout))]
 		private HomeIdCard? card;
+
+		/// <summary>
+		/// What the ID card at the top shows, the same card Show my ID shows, or null while there is none.
+		/// </summary>
+		[ObservableProperty]
+		private IdentityCardFace? cardFace;
 
 		/// <summary>
 		/// If the ID came from someone else and the app can't find it authentic, so the page shows nothing the ID says and
@@ -332,51 +326,11 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private Geometry? noticeIcon;
 
 		/// <summary>
-		/// What the user's own ID is called, "Personal ID" or "Basic ID", or null when the card names no ID.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasKind))]
-		private string? kindText;
-
-		/// <summary>
 		/// The name at the top of the card: the person's or organization's name, or else the phone number or email address
 		/// the ID holds.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasDisplayName))]
 		private string? displayName;
-
-		/// <summary>
-		/// The name the picture's initials are made from, or null to show a person.
-		/// </summary>
-		[ObservableProperty]
-		private string? personName;
-
-		/// <summary>
-		/// The stable key that picks the colour of the picture: the chat address in the ID, or the ID's number.
-		/// </summary>
-		[ObservableProperty]
-		private string? colorKey;
-
-		/// <summary>
-		/// When the person was born, in words, or null when the ID has no date of birth.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasBornText))]
-		private string? bornText;
-
-		/// <summary>
-		/// What the state of the user's own ID means and what happens next, or null.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasBody))]
-		private string? body;
-
-		/// <summary>
-		/// If the card is drawn in the main colour, as an ID that can be used is.
-		/// </summary>
-		[ObservableProperty]
-		private bool usesAccentCard;
 
 		/// <summary>
 		/// Which actions the page offers.
@@ -400,12 +354,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		[NotifyPropertyChangedFor(nameof(MoveCardPosition))]
 		[NotifyPropertyChangedFor(nameof(OlderIdsCardPosition))]
 		private int olderIdsCount;
-
-		/// <summary>
-		/// The ID's picture, or null to show the initials.
-		/// </summary>
-		[ObservableProperty]
-		private ImageSource? profilePhoto;
 
 		/// <summary>
 		/// If the ID holds photos.
@@ -476,31 +424,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// If the notice about the check shows.
 		/// </summary>
 		public bool HasNotice => !string.IsNullOrEmpty(this.Notice);
-
-		/// <summary>
-		/// The stable key of the card's state, which keys the card's automation id.
-		/// </summary>
-		public string? StateKey => this.Card?.StateKey;
-
-		/// <summary>
-		/// If the card names the ID.
-		/// </summary>
-		public bool HasKind => !string.IsNullOrEmpty(this.KindText);
-
-		/// <summary>
-		/// If the card shows a name.
-		/// </summary>
-		public bool HasDisplayName => !string.IsNullOrEmpty(this.DisplayName);
-
-		/// <summary>
-		/// If the card says when the person was born.
-		/// </summary>
-		public bool HasBornText => !string.IsNullOrEmpty(this.BornText);
-
-		/// <summary>
-		/// If the card says what the state means.
-		/// </summary>
-		public bool HasBody => !string.IsNullOrEmpty(this.Body);
 
 		/// <summary>
 		/// If the notice shows that the actions on the ID need a connection, while the app is offline.
@@ -588,6 +511,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 						this.Notice = null;
 						this.Heading = HeadingOf(IdentityViewer.Own, string.Empty);
 						this.Card = null;
+						this.CardFace = null;
 						this.Actions = new IdentityPageActions();
 						this.fieldsVersion = null;
 						this.HasPersonalFields = false;
@@ -608,10 +532,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 				IdCard? OwnCard = Viewer == IdentityViewer.Own ? await this.ReadIdCardAsync() : null;
 				bool IsContact = Viewer == IdentityViewer.Other && Check == IdCheck.Checked &&
 					await UpdateContactAsync(Shown, IdCheckRules.MayStore(Check, ReceivedIdCheck.IsCurrent(Shown)));
-				string ShownVersion = FieldsVersionOf(Shown);
-				IdentitySummaryFormatter.IdentityGroupsResult? Groups = !ShowsDetails || ShownVersion == this.fieldsVersion
+				string ShownVersion = IdentityDetailGroups.VersionOf(Shown);
+				IdentityDetailGroups? Details = !ShowsDetails || ShownVersion == this.fieldsVersion
 					? null
-					: IdentitySummaryFormatter.BuildIdentityGroups(Shown);
+					: IdentityDetailGroups.Of(Shown);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -628,9 +552,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 					else
 					{
 						// Coming back to the page, the details are listed again only if the ID changed.
-						if (Groups is not null)
+						if (Details is not null)
 						{
-							this.ShowFields(Shown, Groups);
+							this.ShowFields(Details);
 							this.fieldsVersion = ShownVersion;
 						}
 
@@ -718,40 +642,19 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private void ShowIdentity(LegalIdentity Identity, IdentityViewer Viewer, IdCard? OwnCard, bool IsContact, IdCheck Check,
 			DateTime LastCheckedUtc)
 		{
-			bool ShowsDetails = IdentityViewRules.ShowsDetails(Viewer, Check);
-			IdCardIdentityStatus Status = OwnIdActions.StatusOf(Identity);
-			string? FullName = IdentityViewRules.ShownName(OwnCard is null ? FullNameOf(Identity) : OwnCard.FullName, ShowsDetails);
-			string? OrgName = IdentityViewRules.ShownName(Identity[Constants.XmppProperties.OrgName], ShowsDetails);
-
-			// As on the ID card, an approved ID is verified only when it has a name; an organization's name counts.
-			bool HasName = FullName is not null || !string.IsNullOrWhiteSpace(OrgName);
-			IdCard Card = OwnCard ?? CardOf(Identity, Status, Viewer, FullName, HasName);
-			HomeIdCard Shown = HomeIdCard.From(Card);
-			string? FriendlyName = IdentityViewRules.ShownName(ContactInfo.GetFriendlyName(Identity), ShowsDetails);
+			// The card is worked out as Show my ID works it out, so the two always match.
+			IdentityCardResult Result = IdentityCardBuilder.Build(Identity, Viewer, OwnCard, Check, LastCheckedUtc);
 			string Address = Identity.GetJid();
 
-			if (!ShowsDetails)
-				Shown = UnverifiedCardOf(Shown);
-			else if (IdentityViewRules.ShowsLastChecked(Card.State, Check))
-				Shown = LastCheckedCardOf(Shown, LastCheckedUtc);
-
-			this.shownCheck = Viewer == IdentityViewer.Own ? IdCheck.Checked : Check;
-			this.Card = Shown;
-			this.IsUnverified = !ShowsDetails;
-			this.ShowNotice(Viewer == IdentityViewer.Own ? IdCheck.Checked : Check, LastCheckedUtc);
-			this.UsesAccentCard = IdentityViewRules.UsesAccentCard(Card.State, this.shownCheck);
-			this.KindText = KindTextOf(IdentityViewRules.KindOf(Viewer, Card.State, Card.FullName is not null));
-			this.Body = Viewer == IdentityViewer.Own ? Shown.Body : null;
-			this.PersonName = IdentityViewRules.PersonNameOf(FullName, FriendlyName, Identity.Id);
-			this.DisplayName = ShowsDetails
-				? IdentityViewRules.DisplayNameOf(FullName, FriendlyName, Identity.Id,
-					Identity[Constants.XmppProperties.Phone], Identity[Constants.XmppProperties.EMail])
-				: null;
-			this.ColorKey = !ShowsDetails || string.IsNullOrEmpty(Address) ? Identity.Id : Address;
-			this.BornText = ShowsDetails ? BornTextOf(Identity) : null;
+			this.shownCheck = Result.ShownCheck;
+			this.Card = Result.Shown;
+			this.IsUnverified = !Result.ShowsDetails;
+			this.ShowNotice(Result.ShownCheck, LastCheckedUtc);
+			this.DisplayName = Result.DisplayName;
+			this.CardFace = Result.Face with { Photo = this.profilePhoto };
 			this.Heading = HeadingOf(Viewer, this.DisplayName ?? Identity.Id, this.shownCheck);
-			this.Actions = IdentityViewRules.ActionsFor(Viewer, Status, Card.CanShowId, !string.IsNullOrEmpty(Address), IsContact,
-				this.shownCheck, IdentityViewRules.IsCurrent(Card.State));
+			this.Actions = IdentityViewRules.ActionsFor(Viewer, Result.Status, Result.Card.CanShowId, !string.IsNullOrEmpty(Address),
+				IsContact, this.shownCheck, IdentityViewRules.IsCurrent(Result.Card.State));
 
 			// The page links to the ID, for example when an NFC tag is programmed while it is open. An ID that isn't checked
 			// now is not passed on that way.
@@ -782,7 +685,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 					break;
 
 				case IdCheck.CheckedEarlier:
-					this.Notice = ServiceRef.Localizer[nameof(AppResources.IdCheckedEarlierBody), DateText(LastCheckedUtc)].Value;
+					this.Notice = ServiceRef.Localizer[nameof(AppResources.IdCheckedEarlierBody), IdentityCardBuilder.DateText(LastCheckedUtc)].Value;
 					this.NoticeIcon = KitIcons.Offline;
 					break;
 
@@ -812,43 +715,40 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			this.photosIdentityId = null;
 			this.Photos.Clear();
 			this.HasPhotos = false;
-			this.ProfilePhoto = null;
+			this.ShowProfilePhoto(null);
 		}
 
 		/// <summary>
 		/// Shows what the ID holds, in the order of the page: personal details, an organization, other details, and who issued
-		/// the ID and when it was approved. The technical details are kept for their sheet.
+		/// the ID and when it was approved. The technical details are kept for their sheet. Show my ID groups and names them
+		/// the same way.
 		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <param name="Groups">The ID's details, grouped.</param>
-		private void ShowFields(LegalIdentity Identity, IdentitySummaryFormatter.IdentityGroupsResult Groups)
+		/// <param name="Details">The ID's details, grouped.</param>
+		private void ShowFields(IdentityDetailGroups Details)
 		{
-			// An ID for a service, which names a domain, has no person to describe.
-			bool IsForDomain = !string.IsNullOrEmpty(Identity.GetDomain());
-
-			Fill(this.PersonalFields, IsForDomain ? [] : Groups.Personal);
-			Fill(this.OrganizationFields, Groups.Organization);
-			Fill(this.OtherFields, Groups.Other);
-			this.AboutFields.Clear();
-			foreach (IdentityFieldItem Item in AboutItemsOf(Identity))
-				this.AboutFields.Add(Item);
+			Fill(this.PersonalFields, Details.Personal);
+			Fill(this.OrganizationFields, Details.Organization);
+			Fill(this.OtherFields, Details.Other);
+			Fill(this.AboutFields, Details.About);
 
 			this.HasPersonalFields = this.PersonalFields.Count > 0;
 			this.HasOrganizationFields = this.OrganizationFields.Count > 0;
 			this.HasOtherFields = this.OtherFields.Count > 0;
 			this.HasAboutFields = this.AboutFields.Count > 0;
 
-			this.technicalFields = ItemsOf(Groups.Technical.Where(Field => IsTechnicalField(Field.Key)));
+			this.technicalFields = Details.Technical;
 		}
 
 		/// <summary>
-		/// Gets the version of an ID whose details the page lists: its number, when it was last changed, and its state.
+		/// Shows the ID's picture on the card, or the initials when there is none.
 		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <returns>The version, as text.</returns>
-		private static string FieldsVersionOf(LegalIdentity Identity)
+		/// <param name="Picture">The picture, or null.</param>
+		private void ShowProfilePhoto(ImageSource? Picture)
 		{
-			return Identity.Id + "|" + Identity.Updated.Ticks.ToString(CultureInfo.InvariantCulture) + "|" + Identity.State.ToString();
+			this.profilePhoto = Picture;
+
+			if (this.CardFace is not null)
+				this.CardFace = this.CardFace with { Photo = Picture };
 		}
 
 		/// <summary>
@@ -896,7 +796,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 						this.Photos.Add(Photo);
 
 					this.HasPhotos = this.Photos.Count > 0;
-					this.ProfilePhoto = ProfilePhotoOf(Loaded);
+					this.ShowProfilePhoto(ProfilePhotoOf(Loaded));
 				});
 			}
 			catch (Exception Ex)
@@ -1006,7 +906,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		#region Commands
 
 		/// <summary>
-		/// Opens Show my ID, the code of the user's ID for someone else to scan, after the user has confirmed who they are.
+		/// Opens Show my ID, the user's ID for a person in front of them, after the user has confirmed who they are. Its "See
+		/// all details" comes back here.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task ShowMyIdAsync()
@@ -1016,7 +917,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 
 			try
 			{
-				await OwnIdActions.ShowMyIdAsync();
+				await OwnIdActions.ShowMyIdAsync(true);
 			}
 			catch (Exception Ex)
 			{
@@ -1381,129 +1282,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		}
 
 		/// <summary>
-		/// Gets what the card shows for an ID the app could not check: "Unverified" on a grey chip with a warning sign, no
-		/// person, and nothing the ID says, such as when it is valid until.
-		/// </summary>
-		/// <param name="Card">What the card would show for the ID.</param>
-		/// <returns>What the card shows instead.</returns>
-		private static HomeIdCard UnverifiedCardOf(HomeIdCard Card)
-		{
-			return Card with
-			{
-				StateKey = unverifiedStateKey,
-				ShowsPerson = false,
-				Name = null,
-				AvatarTint = Tint.Grey,
-				ChipText = ServiceRef.Localizer[nameof(AppResources.IdUnverifiedChip)].Value,
-				ChipTint = Tint.Grey,
-				ChipIcon = KitIcons.Warning,
-				ValidUntilText = null,
-				Title = null,
-				Body = null,
-				ShowsProgress = false,
-				ApplicationActionText = null,
-				ShowsShowId = false
-			};
-		}
-
-		/// <summary>
-		/// Gets what the card shows for an ID found authentic only before, while the app is offline, in a state that would read
-		/// as verified: when it was last checked, on a grey chip, and never "Verified".
-		/// </summary>
-		/// <param name="Card">What the card would show for the ID.</param>
-		/// <param name="LastCheckedUtc">When the ID was last found authentic.</param>
-		/// <returns>What the card shows instead.</returns>
-		private static HomeIdCard LastCheckedCardOf(HomeIdCard Card, DateTime LastCheckedUtc)
-		{
-			return Card with
-			{
-				AvatarTint = Tint.Grey,
-				ChipText = ServiceRef.Localizer[nameof(AppResources.IdLastChecked), DateText(LastCheckedUtc)].Value,
-				ChipTint = Tint.Grey,
-				ChipIcon = KitIcons.Clock,
-				ShowsShowId = false
-			};
-		}
-
-		/// <summary>
-		/// Works out the card for an ID that the ID card service does not describe: someone else's, another of the user's,
-		/// or the user's own when its card could not be read. The user's own ID gets its state by the service's rules.
-		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <param name="Status">The ID's state.</param>
-		/// <param name="Viewer">Whose ID it is.</param>
-		/// <param name="FullName">The full name in the ID, if any.</param>
-		/// <param name="HasName">If the ID has a person's or an organization's name, which an approved ID needs to be shown
-		/// as verified.</param>
-		/// <returns>The card.</returns>
-		private static IdCard CardOf(LegalIdentity Identity, IdCardIdentityStatus Status, IdentityViewer Viewer, string? FullName,
-			bool HasName)
-		{
-			DateTime Now = DateTime.UtcNow;
-			DateTime? ValidTo = Identity.To == DateTime.MinValue || Identity.To == DateTime.MaxValue
-				? null
-				: IdCardStateMapper.ToUtc(Identity.To);
-
-			IdCardFacts Facts = new()
-			{
-				IdentityStatus = Status,
-				IdentityHasName = FullName is not null,
-				IdentityValidTo = ValidTo,
-				Now = Now,
-				LocalOffset = TimeZoneInfo.Local.GetUtcOffset(Now)
-			};
-
-			bool IsOwn = Viewer == IdentityViewer.Own;
-
-			return new IdCard
-			{
-				State = IsOwn ? IdCardStateMapper.Map(Facts) : IdentityViewRules.StateOf(Status, IdCardStateMapper.IsExpired(Facts), HasName),
-				Identity = Identity,
-				FullName = FullName,
-				ValidTo = ValidTo,
-				DaysLeft = IdCardStateMapper.DaysLeft(Facts),
-				CanShowId = IsOwn && IdCardStateMapper.IsUsable(Facts)
-			};
-		}
-
-		/// <summary>
-		/// Gets the full name in an ID: its full name, or its first, middle and last names. An ID without both a first and a
-		/// last name has none, as the ID card service sees it.
-		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <returns>The name, or null if the ID has none.</returns>
-		private static string? FullNameOf(LegalIdentity Identity)
-		{
-			string? FullName = Identity[Constants.XmppProperties.FullName];
-			if (!string.IsNullOrWhiteSpace(FullName))
-				return FullName.Trim();
-
-			if (string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.FirstName]) ||
-				string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.LastNames]))
-			{
-				return null;
-			}
-
-			string Name = ContactInfo.GetFullName(Identity);
-			return string.IsNullOrWhiteSpace(Name) ? null : Name;
-		}
-
-		/// <summary>
-		/// Gets what an ID is called on its card.
-		/// </summary>
-		/// <param name="Kind">What the ID is.</param>
-		/// <returns>The name, or null when the card names no ID.</returns>
-		private static string? KindTextOf(IdKind Kind)
-		{
-			return Kind switch
-			{
-				IdKind.PersonalId => ServiceRef.Localizer[nameof(AppResources.PersonalId)].Value,
-				IdKind.BasicId => ServiceRef.Localizer[nameof(AppResources.IdCardChipBasic)].Value,
-				_ => null
-			};
-		}
-
-		/// <summary>
 		/// Gets the page's heading.
 		/// </summary>
 		/// <param name="Viewer">Whose ID it is.</param>
@@ -1530,51 +1308,15 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private static OlderIdItem OlderItemOf(LegalIdentity Identity)
 		{
 			IdCardIdentityStatus Status = OwnIdActions.StatusOf(Identity);
-			string? FullName = FullNameOf(Identity);
+			string? FullName = IdentityCardBuilder.FullNameOf(Identity);
 			bool HasName = FullName is not null || !string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.OrgName]);
-			IdCard Card = CardOf(Identity, Status, IdentityViewer.OwnOther, FullName, HasName);
+			IdCard Card = IdentityCardBuilder.CardOf(Identity, Status, IdentityViewer.OwnOther, FullName, HasName);
 
 			string Title = Identity.Created == DateTime.MinValue || Identity.Created == DateTime.MaxValue
 				? ServiceRef.Localizer[nameof(AppResources.IdOlderIdUndated)].Value
-				: ServiceRef.Localizer[nameof(AppResources.IdOlderIdTitle), DateText(Identity.Created)].Value;
+				: ServiceRef.Localizer[nameof(AppResources.IdOlderIdTitle), IdentityCardBuilder.DateText(Identity.Created)].Value;
 
 			return new OlderIdItem(Identity, Title, HomeIdCard.From(Card).ChipText);
-		}
-
-		/// <summary>
-		/// Gets what "About this ID" says: who issued the ID, and when it was approved.
-		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <returns>The details, with a line above each but the first. A detail the ID does not have is left out.</returns>
-		private static List<IdentityFieldItem> AboutItemsOf(LegalIdentity Identity)
-		{
-			List<IdentityFieldItem> Items = [];
-
-			string? Provider = IdentityViewRules.ProviderNameOf(Identity.Provider);
-			if (Provider is not null)
-			{
-				Items.Add(new IdentityFieldItem(aboutIssuedByKey,
-					ServiceRef.Localizer[nameof(AppResources.IdIssuedBy)].Value, Provider, false));
-			}
-
-			// An approved ID was last changed when it was approved.
-			if (Identity.State == IdentityState.Approved && Identity.Updated != DateTime.MinValue && Identity.Updated != DateTime.MaxValue)
-			{
-				Items.Add(new IdentityFieldItem(aboutApprovedKey,
-					ServiceRef.Localizer[nameof(AppResources.Approved)].Value, DateText(Identity.Updated), Items.Count > 0));
-			}
-
-			return Items;
-		}
-
-		/// <summary>
-		/// Writes a date as the ID card shows it, such as "19 Nov 2026", on the phone's calendar.
-		/// </summary>
-		/// <param name="Moment">The moment, in UTC or without a time zone, as the server sends it.</param>
-		/// <returns>The date in words.</returns>
-		private static string DateText(DateTime Moment)
-		{
-			return IdCardStateMapper.ToUtc(Moment).ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture);
 		}
 
 		/// <summary>
@@ -1592,131 +1334,16 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		}
 
 		/// <summary>
-		/// Says when the person was born, from the date of birth in an ID.
-		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <returns>The text, or null when the ID has no valid date of birth.</returns>
-		private static string? BornTextOf(LegalIdentity Identity)
-		{
-			if (!int.TryParse(Identity[Constants.XmppProperties.BirthDay], NumberStyles.Integer, CultureInfo.InvariantCulture, out int Day) ||
-				!int.TryParse(Identity[Constants.XmppProperties.BirthMonth], NumberStyles.Integer, CultureInfo.InvariantCulture, out int Month) ||
-				!int.TryParse(Identity[Constants.XmppProperties.BirthYear], NumberStyles.Integer, CultureInfo.InvariantCulture, out int Year))
-			{
-				return null;
-			}
-
-			if (Year < 1 || Year > 9999 || Month < 1 || Month > 12 || Day < 1 || Day > DateTime.DaysInMonth(Year, Month))
-				return null;
-
-			string Date = new DateTime(Year, Month, Day).ToString("d MMM yyyy", CultureInfo.CurrentCulture);
-			return ServiceRef.Localizer[nameof(AppResources.IdBornOn), Date].Value;
-		}
-
-		/// <summary>
-		/// Gets if a detail of the group of technical details shows on the technical details sheet. Its state shows on the
-		/// card, and when it is valid until on the card too.
-		/// </summary>
-		/// <param name="Key">The detail's schema key.</param>
-		/// <returns>If the detail shows on the sheet.</returns>
-		private static bool IsTechnicalField(string Key)
-		{
-			return Key is Constants.CustomXmppProperties.Neuro_Id or
-				Constants.XmppProperties.Jid or
-				Constants.CustomXmppProperties.Provider or
-				Constants.CustomXmppProperties.Created or
-				Constants.CustomXmppProperties.Updated or
-				Constants.XmppProperties.DeviceId;
-		}
-
-		/// <summary>
-		/// Puts details in a list the page shows, with a line above each but the first.
+		/// Puts details in a list the page shows.
 		/// </summary>
 		/// <param name="Target">The list.</param>
-		/// <param name="Fields">The details.</param>
-		private static void Fill(ObservableCollection<IdentityFieldItem> Target, IEnumerable<IdentitySummaryFormatter.DisplayField> Fields)
+		/// <param name="Items">The details, with a line above each but the first.</param>
+		private static void Fill(ObservableCollection<IdentityFieldItem> Target, IEnumerable<IdentityFieldItem> Items)
 		{
 			Target.Clear();
 
-			foreach (IdentityFieldItem Item in ItemsOf(Fields))
+			foreach (IdentityFieldItem Item in Items)
 				Target.Add(Item);
-		}
-
-		/// <summary>
-		/// Turns details into the items the page and the technical details sheet show, in plain words.
-		/// </summary>
-		/// <param name="Fields">The details.</param>
-		/// <returns>The items, with a line above each but the first.</returns>
-		private static List<IdentityFieldItem> ItemsOf(IEnumerable<IdentitySummaryFormatter.DisplayField> Fields)
-		{
-			List<IdentityFieldItem> Items = [];
-
-			foreach (IdentitySummaryFormatter.DisplayField Field in Fields)
-			{
-				if (string.IsNullOrWhiteSpace(Field.Value))
-					continue;
-
-				Items.Add(new IdentityFieldItem(Field.Key, LabelOf(Field), ValueOf(Field), Items.Count > 0));
-			}
-
-			return Items;
-		}
-
-		/// <summary>
-		/// Gets what a detail is, in plain words: the chat address and the ID number are named as on contact cards.
-		/// </summary>
-		/// <param name="Field">The detail.</param>
-		/// <returns>The label.</returns>
-		private static string LabelOf(IdentitySummaryFormatter.DisplayField Field)
-		{
-			return Field.Key switch
-			{
-				Constants.XmppProperties.Jid => ServiceRef.Localizer[nameof(AppResources.ContactChatAddress)].Value,
-				Constants.CustomXmppProperties.Neuro_Id => ServiceRef.Localizer[nameof(AppResources.ContactIdNumber)].Value,
-				_ => Field.Label
-			};
-		}
-
-		/// <summary>
-		/// Gets a detail's value as it is shown: a country by its name and a gender in words.
-		/// </summary>
-		/// <param name="Field">The detail.</param>
-		/// <returns>The value.</returns>
-		private static string ValueOf(IdentitySummaryFormatter.DisplayField Field)
-		{
-			switch (Field.Key)
-			{
-				case Constants.XmppProperties.Country:
-				case Constants.XmppProperties.Nationality:
-				case Constants.XmppProperties.OrgCountry:
-					return ISO_3166_1.ToName(Field.Value) ?? Field.Value;
-
-				case Constants.XmppProperties.Gender:
-					return GenderOf(Field.Value);
-
-				default:
-					return Field.Value;
-			}
-		}
-
-		/// <summary>
-		/// Gets a gender in words, from its letter or its code.
-		/// </summary>
-		/// <param name="Value">The letter or code.</param>
-		/// <returns>The gender in words, or the value if it is not known.</returns>
-		private static string GenderOf(string Value)
-		{
-			ISO_5218_Gender? Gender;
-
-			if (ISO_5218.LetterToGender(Value.ToUpperInvariant(), out Gender) && Gender is not null)
-				return ServiceRef.Localizer[Gender.LocalizedNameId].Value;
-
-			if (int.TryParse(Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int Code) &&
-				ISO_5218.CodeToGender(Code, out Gender) && Gender is not null)
-			{
-				return ServiceRef.Localizer[Gender.LocalizedNameId].Value;
-			}
-
-			return Value;
 		}
 
 		/// <summary>

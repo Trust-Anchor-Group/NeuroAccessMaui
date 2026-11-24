@@ -176,5 +176,6 @@
     <Compile Include="../../NeuroAccessMaui/Services/Theme/ThemeRules.cs" Link="Theme/Sources/ThemeRules.cs" />
     <None Include="../../NeuroAccessMaui/Resources/Styles/Light.xaml" Link="Theme/Sources/Light.xaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../NeuroAccessMaui/Resources/Styles/Dark.xaml" Link="Theme/Sources/Dark.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardRules.cs" Link="Identity/Sources/IdentityCardRules.cs" />
   </ItemGroup>
 </Project>

@@ -824,7 +824,32 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Shows the code of the user's ID for someone to scan, after they have confirmed who they are.
+		/// Opens Your ID, where the user looks after their ID, when the ID card is tapped, once the user has confirmed who they
+		/// are. Before the user has finished signing up there is no ID to look after, so the tap does what the card's button
+		/// does.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task OpenIdCardAsync()
+		{
+			try
+			{
+				if (this.idCard?.NeedsOnboarding ?? false)
+				{
+					await this.IdCardActionAsync();
+					return;
+				}
+
+				await OwnIdActions.OpenYourIdAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens Show my ID, the user's ID for a person in front of them, after the user has confirmed who they are.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private static async Task ShowIdAsync()

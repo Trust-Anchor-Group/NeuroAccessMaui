@@ -300,7 +300,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				AvatarSize.ExtraLarge => 56,
 				AvatarSize.Hero => 88,
 				AvatarSize.Portrait => 72,
-				AvatarSize.PortraitSmall => 48,
+				AvatarSize.PortraitLarge => 96,
 				_ => 44
 			};
 		}
@@ -315,7 +315,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			return Value switch
 			{
 				AvatarSize.Portrait => 90,
-				AvatarSize.PortraitSmall => 60,
+				AvatarSize.PortraitLarge => 120,
 				_ => Dimension(Value)
 			};
 		}
@@ -354,12 +354,12 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			this.root.WidthRequest = Side;
 			this.root.HeightRequest = HeightOf(Size);
 
-			bool IsPortrait = Size is AvatarSize.Portrait or AvatarSize.PortraitSmall;
+			bool IsPortrait = Size is AvatarSize.Portrait or AvatarSize.PortraitLarge;
 			this.shape.StrokeShape = this.IsTile || IsPortrait ? KitShapes.Rounded(TileRadiusKey(Size)) : new RoundRectangle { CornerRadius = Side / 2 };
 
 			this.initialsLabel.SetDynamicResource(Label.FontSizeProperty, InitialsFontSizeKey(Size));
 
-			double IconSide = Size is AvatarSize.Hero or AvatarSize.Portrait ? 40 : Size is AvatarSize.ExtraLarge or AvatarSize.PortraitSmall ? 28 : 22;
+			double IconSide = Size is AvatarSize.Hero or AvatarSize.Portrait or AvatarSize.PortraitLarge ? 40 : Size is AvatarSize.ExtraLarge ? 28 : 22;
 			LineIcon.Apply(this.iconPath, IconSide);
 
 			double DotSide = Size >= AvatarSize.ExtraLarge ? 16 : 12;
@@ -401,6 +401,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				AvatarSize.Large => "ButtonCornerRadius",
 				AvatarSize.ExtraLarge => "LargeCornerRadius",
 				AvatarSize.Hero => "CardCornerRadius",
+				AvatarSize.PortraitLarge => "ButtonCornerRadius",
 				_ => "TileCornerRadius"
 			};
 		}
@@ -418,7 +419,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				AvatarSize.ExtraLarge => "FontSize2xl",
 				AvatarSize.Hero => "FontSize7xl",
 				AvatarSize.Portrait => "FontSize5xl",
-				AvatarSize.PortraitSmall => "FontSizeXl",
+				AvatarSize.PortraitLarge => "FontSize7xl",
 				_ => "FontSizeMd"
 			};
 		}

@@ -370,11 +370,11 @@ public static class AutomationIds
     public const string ScreenIdentityCard = "screen_identity_card";
 
     /// <summary>Identifies the displayed identity lifecycle state.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
     public const string LabelIdentityCardState = "label_identity_card_state";
 
     /// <summary>Identifies the displayed identity friendly name.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
     public const string LabelIdentityCardName = "label_identity_card_name";
 
     /// <summary>Identifies closing the identity card through its real navigation command.</summary>
@@ -3151,15 +3151,15 @@ public static class AutomationIds
     public const string LabelIdentityCardTitle = "label_identity_card_title";
 
     /// <summary>Identifies what the user's own ID is called: Personal ID or Basic ID.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
     public const string LabelIdentityCardKind = "label_identity_card_kind";
 
     /// <summary>Identifies when a verified ID is valid until.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
     public const string LabelIdentityCardValiduntil = "label_identity_card_validuntil";
 
-    /// <summary>Namespaces the ID's card on the ID page by its state key.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    /// <summary>Namespaces the ID card, shared by the ID page and Show my ID, by its state key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
     public const string ControlIdentityCardSummary = "control_identity_card_summary";
 
     /// <summary>Identifies the ID page while it first reads the ID.</summary>
@@ -3238,25 +3238,9 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
     public const string ButtonIdentityShowidClose = "button_identity_showid_close";
 
-    /// <summary>Identifies the name on the Show my ID page.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
-    public const string LabelIdentityShowidName = "label_identity_showid_name";
-
-    /// <summary>Identifies the state of the ID on the Show my ID page.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
-    public const string LabelIdentityShowidState = "label_identity_showid_state";
-
-    /// <summary>Identifies the code for the user's ID; a tap copies its link.</summary>
+    /// <summary>Identifies the code for the user's ID; a tap makes it bigger.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
     public const string ImageIdentityShowidQr = "image_identity_showid_qr";
-
-    /// <summary>Identifies what the one who scans the code gets.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
-    public const string ControlIdentityShowidShared = "control_identity_showid_shared";
-
-    /// <summary>Identifies scanning the other person's code from Show my ID.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
-    public const string ButtonIdentityShowidScan = "button_identity_showid_scan";
 
     /// <summary>Identifies the sheet that shares the user's ID.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
@@ -3850,6 +3834,78 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string LabelMainHomeContractscount = "label_main_home_contractscount";
 
+    /// <summary>Identifies Show more on Show my ID, which opens and closes every detail in the ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ButtonIdentityShowidMore = "button_identity_showid_more";
+
+    /// <summary>Identifies the details of the ID on Show my ID, shown while Show more is open.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidDetails = "control_identity_showid_details";
+
+    /// <summary>Identifies the personal details of the ID on Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidPersonal = "control_identity_showid_personal";
+
+    /// <summary>Identifies the organization details of the ID on Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidOrganization = "control_identity_showid_organization";
+
+    /// <summary>Identifies the other details of the ID on Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidOther = "control_identity_showid_other";
+
+    /// <summary>Identifies the about-this-ID details of the ID on Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidAbout = "control_identity_showid_about";
+
+    /// <summary>Identifies the technical details of the ID on Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidTechnical = "control_identity_showid_technical";
+
+    /// <summary>Namespaces the name of a detail of the ID on Show my ID by its property schema key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string LabelIdentityShowidFieldname = "label_identity_showid_fieldname";
+
+    /// <summary>Namespaces the value of a detail of the ID on Show my ID by its property schema key.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string LabelIdentityShowidFieldvalue = "label_identity_showid_fieldvalue";
+
+    /// <summary>Identifies See all details on Show my ID, which opens the ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ButtonIdentityShowidAlldetails = "button_identity_showid_alldetails";
+
+    /// <summary>Identifies the code made bigger over Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ControlIdentityShowidLargecode = "control_identity_showid_largecode";
+
+    /// <summary>Identifies the code made bigger on Show my ID; a tap closes it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ImageIdentityShowidLargecode = "image_identity_showid_largecode";
+
+    /// <summary>Identifies closing the code made bigger on Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ButtonIdentityShowidLargecodeclose = "button_identity_showid_largecodeclose";
+
+    /// <summary>Identifies when the person was born, on the ID card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
+    public const string LabelIdentityCardBorn = "label_identity_card_born";
+
+    /// <summary>Identifies the person's nationality, on the ID card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
+    public const string LabelIdentityCardNationality = "label_identity_card_nationality";
+
+    /// <summary>Identifies who verified the ID, on the ID card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
+    public const string LabelIdentityCardVerifiedby = "label_identity_card_verifiedby";
+
+    /// <summary>Identifies the photo on the ID card.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
+    public const string ImageIdentityCardPhoto = "image_identity_card_photo";
+
+    /// <summary>Identifies the ID card on Home as a button; a tap opens the ID page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeIdcard = "button_main_home_idcard";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -3926,6 +3982,8 @@ public static class AutomationIds
         LabelThingsListRequests,
         ButtonMainNotificationsRemove,
         ButtonMainNotificationsSwiperemove,
+        LabelIdentityShowidFieldname,
+        LabelIdentityShowidFieldvalue,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
@@ -4045,6 +4103,10 @@ public static class AutomationIds
         "button_main_home_contacts",
         "label_main_home_contactscount",
         "button_main_chats_contacts",
+        "label_identity_showid_name",
+        "label_identity_showid_state",
+        "control_identity_showid_shared",
+        "button_identity_showid_scan",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

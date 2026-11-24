@@ -24949,15 +24949,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The screen stays on at full brightness while this page is open. The page closes by itself after a minute..
-        /// </summary>
-        public static string IdBrightnessNote {
-            get {
-                return ResourceManager.GetString("IdBrightnessNote", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Share your ID.
         /// </summary>
         public static string IdShareTitle {
@@ -25026,15 +25017,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string IdStartOverDetails {
             get {
                 return ResourceManager.GetString("IdStartOverDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The code for your ID. Tap to copy its link..
-        /// </summary>
-        public static string IdQrDescription {
-            get {
-                return ResourceManager.GetString("IdQrDescription", resourceCulture);
             }
         }
         
@@ -25251,15 +25233,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string IdCantShowNow {
             get {
                 return ResourceManager.GetString("IdCantShowNow", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Scan their code instead.
-        /// </summary>
-        public static string IdScanTheirCodeInstead {
-            get {
-                return ResourceManager.GetString("IdScanTheirCodeInstead", resourceCulture);
             }
         }
         
@@ -27375,6 +27348,96 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string HomeContractsNeedYou {
             get {
                 return ResourceManager.GetString("HomeContractsNeedYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show more.
+        /// </summary>
+        public static string IdShowMore {
+            get {
+                return ResourceManager.GetString("IdShowMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show less.
+        /// </summary>
+        public static string IdShowLess {
+            get {
+                return ResourceManager.GetString("IdShowLess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See all details.
+        /// </summary>
+        public static string IdSeeAllDetails {
+            get {
+                return ResourceManager.GetString("IdSeeAllDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Whoever scans this code can ask for your ID. If you say yes, or you have shared it with them before, they get all of it and can keep a copy. Tap the code to make it bigger..
+        /// </summary>
+        public static string IdShowCodeBody {
+            get {
+                return ResourceManager.GetString("IdShowCodeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your ID. Tap to make it bigger..
+        /// </summary>
+        public static string IdCodeDescription {
+            get {
+                return ResourceManager.GetString("IdCodeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your ID, made bigger. Tap to close..
+        /// </summary>
+        public static string IdCodeLargeDescription {
+            get {
+                return ResourceManager.GetString("IdCodeLargeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo of {0}.
+        /// </summary>
+        public static string IdPhotoOf {
+            get {
+                return ResourceManager.GetString("IdPhotoOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The photo in the ID.
+        /// </summary>
+        public static string IdPhotoInId {
+            get {
+                return ResourceManager.GetString("IdPhotoInId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nationality: {0}.
+        /// </summary>
+        public static string IdCardNationality {
+            get {
+                return ResourceManager.GetString("IdCardNationality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens Your ID.
+        /// </summary>
+        public static string IdOpensYourId {
+            get {
+                return ResourceManager.GetString("IdOpensYourId", resourceCulture);
             }
         }
     }

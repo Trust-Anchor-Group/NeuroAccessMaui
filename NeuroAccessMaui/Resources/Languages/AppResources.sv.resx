@@ -8414,9 +8414,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdWhatTheyGet" xml:space="preserve">
     <value>Det här får de</value>
   </data>
-  <data name="IdBrightnessNote" xml:space="preserve">
-    <value>Skärmen är tänd med full ljusstyrka medan sidan är öppen. Sidan stängs av sig själv efter en minut.</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Dela ditt ID</value>
   </data>
@@ -8440,9 +8437,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="IdStartOverDetails" xml:space="preserve">
     <value>Ta bort ditt ID från appen och börja om</value>
-  </data>
-  <data name="IdQrDescription" xml:space="preserve">
-    <value>Koden för ditt ID. Tryck för att kopiera länken.</value>
   </data>
   <data name="IdOpenPhoto" xml:space="preserve">
     <value>Öppna foto</value>
@@ -8515,9 +8509,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>Ditt ID kan inte visas nu. Bara ett godkänt ID som inte har gått ut kan visas.</value>
-  </data>
-  <data name="IdScanTheirCodeInstead" xml:space="preserve">
-    <value>Skanna deras kod i stället</value>
   </data>
   <data name="IdVerifiedBy" xml:space="preserve">
     <value>Verifierat av {0}</value>
@@ -9223,5 +9214,35 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="HomeContractsNeedYou" xml:space="preserve">
     <value>{0} behöver dig</value>
+  </data>
+  <data name="IdShowMore" xml:space="preserve">
+    <value>Visa mer</value>
+  </data>
+  <data name="IdShowLess" xml:space="preserve">
+    <value>Visa mindre</value>
+  </data>
+  <data name="IdSeeAllDetails" xml:space="preserve">
+    <value>Visa alla uppgifter</value>
+  </data>
+  <data name="IdShowCodeBody" xml:space="preserve">
+    <value>Den som skannar koden kan be om ditt ID. Om du säger ja, eller redan har delat det med dem, får de hela ID:t och kan spara en kopia. Tryck på koden för att göra den större.</value>
+  </data>
+  <data name="IdCodeDescription" xml:space="preserve">
+    <value>Koden för ditt ID. Tryck för att göra den större.</value>
+  </data>
+  <data name="IdCodeLargeDescription" xml:space="preserve">
+    <value>Koden för ditt ID, förstorad. Tryck för att stänga.</value>
+  </data>
+  <data name="IdPhotoOf" xml:space="preserve">
+    <value>Foto på {0}</value>
+  </data>
+  <data name="IdPhotoInId" xml:space="preserve">
+    <value>Fotot i ID:t</value>
+  </data>
+  <data name="IdCardNationality" xml:space="preserve">
+    <value>Nationalitet: {0}</value>
+  </data>
+  <data name="IdOpensYourId" xml:space="preserve">
+    <value>Öppnar Ditt ID</value>
   </data>
 </root>

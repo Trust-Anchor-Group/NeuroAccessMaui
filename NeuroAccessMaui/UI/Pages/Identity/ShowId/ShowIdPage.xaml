@@ -9,47 +9,30 @@
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.ShowId"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:identitycard="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.IdentityCard"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
-					  xmlns:petitions="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions"
+					  xmlns:viewidentity="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.ViewIdentity"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenIdentityShowid}">
 
 	<VisualElement.Resources>
-		<!-- The state of the ID under the name: in the main colour for a verified ID, else in the quiet colour. The words
-			 always say the state, so it is never told by colour alone. -->
-		<Style x:Key="StatusLabel"
-			   TargetType="Label">
-			<Setter Property="FontFamily" Value="HaasGroteskMedium" />
-			<Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
-			<Setter Property="LineBreakMode" Value="WordWrap" />
-			<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
-			<Style.Triggers>
-				<DataTrigger Binding="{Binding IsVerified}"
-							 TargetType="Label"
-							 Value="True">
-					<Setter Property="TextColor" Value="{DynamicResource ContentAccessWL}" />
-				</DataTrigger>
-			</Style.Triggers>
-		</Style>
-
-		<Style x:Key="StatusIcon"
-			   BasedOn="{StaticResource KitLineIcon}"
-			   TargetType="Path">
-			<Setter Property="Stroke" Value="{DynamicResource ContentSecondaryWL}" />
-			<Style.Triggers>
-				<DataTrigger Binding="{Binding IsVerified}"
-							 TargetType="Path"
-							 Value="True">
-					<Setter Property="Stroke" Value="{DynamicResource ContentAccessWL}" />
-				</DataTrigger>
-			</Style.Triggers>
-		</Style>
+		<!-- One detail of the ID under Show more, named as on Your ID. Its automation ids are keyed by the detail's schema key,
+			 never by its value. -->
+		<DataTemplate x:Key="DetailTemplate"
+					  x:DataType="viewidentity:IdentityFieldItem">
+			<kit:DetailRow AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelIdentityShowidFieldname}}}"
+						   ShowsDivider="{Binding ShowsDivider}"
+						   Title="{Binding Label}"
+						   Value="{Binding Value}"
+						   ValueAutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelIdentityShowidFieldvalue}}}" />
+		</DataTemplate>
 	</VisualElement.Resources>
 
-	<Grid RowDefinitions="Auto,*,Auto"
+	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
 		<!-- Close, and the title. The page is closed rather than left, so its button is Close. -->
 		<kit:PageHeader Grid.Row="0"
+						IsVisible="{Binding ShowsPage}"
 						AutomationId="{x:Static automation:AutomationIds.LabelIdentityShowidTitle}"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonIdentityShowidClose}"
 						BackCommand="{Binding GoBackCommand}"
@@ -58,7 +41,10 @@
 						IsQuiet="True"
 						Title="{l:Localize IdCardShowMyId}" />
 
-		<ScrollView Grid.Row="1">
+		<!-- The page is for a person in front of the user, who checks the ID by looking. Nothing on it sends, signs or changes
+			 anything. -->
+		<ScrollView Grid.Row="1"
+					IsVisible="{Binding ShowsPage}">
 			<VerticalStackLayout Padding="16,8,16,16"
 								 Spacing="16">
 
@@ -70,158 +56,189 @@
 								Text="{l:Localize IdCantShowNow}"
 								Tint="Orange" />
 
-				<!-- The user's picture, name and the state of the ID, and the code. Tapping the code copies its link. -->
-				<Border Padding="20"
+				<!-- The ID card, the same one Your ID shows, with a large picture and name, and a soft band of light that sweeps
+					 across it while the page is shown. The page starts and stops the band. -->
+				<identitycard:IdentityCardView x:Name="IdCard"
+											   BindingContext="{Binding CardFace}"
+											   IsLarge="True"
+											   ShowsSheen="True" />
+
+				<!-- Show more: every detail in the ID, grouped and named as on Your ID. It is closed each time the page opens.
+					 Screen readers hear if it is open or closed. -->
+				<controls:TemplatedButton IsVisible="{Binding CanShowId}"
+										  Command="{Binding ToggleMoreCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityShowidMore}"
+										  SemanticProperties.Description="{Binding MoreText}"
+										  SemanticProperties.Hint="{Binding MoreStateText}">
+					<Border Padding="16,12"
+							MinimumHeightRequest="48"
+							InputTransparent="True"
+							Style="{StaticResource KitCard}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+						</Border.StrokeShape>
+						<Grid ColumnDefinitions="*,Auto"
+							  ColumnSpacing="8">
+							<Label Grid.Column="0"
+								   VerticalOptions="Center"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding MoreText}"
+								   TextColor="{DynamicResource ContentAccessWL}" />
+							<!-- The chevron points down while closed, and up while open -->
+							<Path Grid.Column="1"
+								  VerticalOptions="Center"
+								  Style="{StaticResource KitLineIcon}"
+								  AutomationProperties.IsInAccessibleTree="False"
+								  Data="{x:Static kit:KitIcons.Chevron}"
+								  Rotation="90"
+								  Stroke="{DynamicResource ContentAccessWL}"
+								  kit:LineIcon.Size="20">
+								<Path.Triggers>
+									<DataTrigger Binding="{Binding IsShowingMore}"
+												 TargetType="Path"
+												 Value="True">
+										<Setter Property="Rotation" Value="-90" />
+									</DataTrigger>
+								</Path.Triggers>
+							</Path>
+						</Grid>
+					</Border>
+				</controls:TemplatedButton>
+
+				<!-- The details, while Show more is open. A group the ID has nothing in is hidden; its automation id stays so a test
+					 can tell it is absent. -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsShowingMore}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidDetails}">
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding HasPersonalFields}"
+										 AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidPersonal}">
+						<kit:SectionHeader Title="{l:Localize SettingsPersonalDetails}" />
+						<Border Padding="16,4"
+								Style="{StaticResource KitCard}">
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource DetailTemplate}"
+												 BindableLayout.ItemsSource="{Binding PersonalFields}" />
+						</Border>
+					</VerticalStackLayout>
+
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding HasOrganizationFields}"
+										 AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidOrganization}">
+						<kit:SectionHeader Title="{l:Localize PetitionSharedOrganization}" />
+						<Border Padding="16,4"
+								Style="{StaticResource KitCard}">
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource DetailTemplate}"
+												 BindableLayout.ItemsSource="{Binding OrganizationFields}" />
+						</Border>
+					</VerticalStackLayout>
+
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding HasOtherFields}"
+										 AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidOther}">
+						<kit:SectionHeader Title="{l:Localize OtherInformation}" />
+						<Border Padding="16,4"
+								Style="{StaticResource KitCard}">
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource DetailTemplate}"
+												 BindableLayout.ItemsSource="{Binding OtherFields}" />
+						</Border>
+					</VerticalStackLayout>
+
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding HasAboutFields}"
+										 AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidAbout}">
+						<kit:SectionHeader Title="{l:Localize IdAboutThisId}" />
+						<Border Padding="16,4"
+								Style="{StaticResource KitCard}">
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource DetailTemplate}"
+												 BindableLayout.ItemsSource="{Binding AboutFields}" />
+						</Border>
+					</VerticalStackLayout>
+
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding HasTechnicalFields}"
+										 AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidTechnical}">
+						<kit:SectionHeader Title="{l:Localize TechnicalDetails}" />
+						<Border Padding="16,4"
+								Style="{StaticResource KitCard}">
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource DetailTemplate}"
+												 BindableLayout.ItemsSource="{Binding TechnicalFields}" />
+						</Border>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- The code of the ID, for checking it digitally. A tap makes it bigger. -->
+				<Border Padding="16"
 						IsVisible="{Binding CanShowId}"
 						Style="{StaticResource KitCard}">
-					<Border.StrokeShape>
-						<RoundRectangle CornerRadius="{DynamicResource PillCornerRadius}" />
-					</Border.StrokeShape>
-					<VerticalStackLayout Spacing="16">
-						<Grid ColumnDefinitions="Auto,*"
-							  ColumnSpacing="12">
-							<kit:Avatar Grid.Column="0"
-										VerticalOptions="Center"
-										ColorKey="{Binding ColorKey}"
-										IsTile="True"
-										Name="{Binding PersonName}"
-										Photo="{Binding ProfilePhoto}"
-										Size="PortraitSmall"
-										Tint="{Binding Card.AvatarTint}" />
-							<VerticalStackLayout Grid.Column="1"
-												 VerticalOptions="Center"
-												 Spacing="4">
-								<Label IsVisible="{Binding HasDisplayName}"
-									   AutomationId="{x:Static automation:AutomationIds.LabelIdentityShowidName}"
-									   FontFamily="SpaceGroteskBold"
-									   FontSize="{StaticResource FontSize2xl}"
-									   LineBreakMode="WordWrap"
-									   SemanticProperties.HeadingLevel="Level2"
-									   Text="{Binding DisplayName}"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<Grid ColumnDefinitions="Auto,*"
-									  ColumnSpacing="4"
-									  IsVisible="{Binding HasStatus}">
-									<Path Grid.Column="0"
-										  VerticalOptions="Center"
-										  IsVisible="{Binding HasStatusIcon}"
-										  Style="{StaticResource StatusIcon}"
-										  AutomationProperties.IsInAccessibleTree="False"
-										  Data="{Binding StatusIcon}"
-										  kit:LineIcon.Size="14" />
-									<Label Grid.Column="1"
-										   VerticalOptions="Center"
-										   Style="{StaticResource StatusLabel}"
-										   AutomationId="{x:Static automation:AutomationIds.LabelIdentityShowidState}"
-										   Text="{Binding StatusText}" />
-								</Grid>
-							</VerticalStackLayout>
-						</Grid>
-
+					<VerticalStackLayout Spacing="12">
 						<Image HorizontalOptions="Fill"
 							   HeightRequest="272"
 							   Aspect="AspectFit"
 							   AutomationId="{x:Static automation:AutomationIds.ImageIdentityShowidQr}"
-							   SemanticProperties.Description="{l:Localize IdQrDescription}"
-							   Source="{Binding QrCode}">
+							   SemanticProperties.Description="{l:Localize IdCodeDescription}"
+							   Source="{Binding QrCode}"
+							   controls:ButtonRole.IsButton="True">
 							<Image.GestureRecognizers>
-								<TapGestureRecognizer Command="{Binding CopyLinkCommand}" />
+								<TapGestureRecognizer Command="{Binding ShowLargeCodeCommand}" />
 							</Image.GestureRecognizers>
 						</Image>
 
-						<!-- What whoever scans the code can do with it, in words that are true whether or not the ID is open to
-							 them already -->
+						<!-- What whoever scans the code can do with it, in words that are true whether or not the ID is open to them
+							 already -->
 						<Label HorizontalTextAlignment="Center"
-							   FontFamily="HaasGroteskRegular"
-							   FontSize="{StaticResource FontSizeMd}"
-							   LineBreakMode="WordWrap"
-							   Text="{l:Localize IdWholeIdBody}"
-							   TextColor="{DynamicResource ContentSecondaryWL}" />
+							   Style="{StaticResource KitQuietLabel}"
+							   Text="{l:Localize IdShowCodeBody}" />
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- What the other person gets: everything the ID holds, as a request for the ID lists it -->
-				<VerticalStackLayout Spacing="8"
-									 IsVisible="{Binding HasSharedDetails}"
-									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidShared}">
-					<kit:SectionHeader Title="{l:Localize IdWhatTheyGet}" />
-					<Border Padding="16,0"
-							Style="{StaticResource KitCard}">
-						<VerticalStackLayout BindableLayout.ItemsSource="{Binding SharedDetails}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="petitions:IdDetail">
-									<VerticalStackLayout>
-										<BoxView Margin="0"
-												 IsVisible="{Binding ShowsDivider}"
-												 Style="{StaticResource ListCardRowDivider}" />
-										<Grid ColumnDefinitions="Auto,*"
-											  Padding="0,12"
-											  ColumnSpacing="12"
-											  MinimumHeightRequest="48">
-											<Path VerticalOptions="Center"
-												  Style="{StaticResource KitLineIcon}"
-												  AutomationProperties.IsInAccessibleTree="False"
-												  Data="{x:Static kit:KitIcons.Check}"
-												  Stroke="{DynamicResource ContentAccessWL}"
-												  kit:LineIcon.Size="18" />
-											<VerticalStackLayout Grid.Column="1"
-																 VerticalOptions="Center"
-																 Spacing="4">
-												<Label FontFamily="HaasGroteskRegular"
-													   FontSize="{StaticResource FontSizeMd}"
-													   LineBreakMode="WordWrap"
-													   Text="{Binding Title}"
-													   TextColor="{DynamicResource ContentPrimaryWL}" />
-												<Label IsVisible="{Binding HasValue}"
-													   FontFamily="HaasGroteskRegular"
-													   FontSize="{StaticResource FontSizeSm}"
-													   LineBreakMode="WordWrap"
-													   Text="{Binding Value}"
-													   TextColor="{DynamicResource ContentSecondaryWL}" />
-											</VerticalStackLayout>
-										</Grid>
-									</VerticalStackLayout>
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-					</Border>
-				</VerticalStackLayout>
-
-				<kit:InfoBanner IsVisible="{Binding CanShowId}"
-								Icon="{x:Static kit:KitIcons.Sun}"
-								Text="{l:Localize IdBrightnessNote}" />
+				<!-- See all details: Your ID, where the user looks after the ID -->
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 Command="{Binding SeeAllDetailsCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityShowidAlldetails}"
+									 LabelData="{l:Localize IdSeeAllDetails}" />
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- Scanning the other person's code instead fills the width at the bottom. The text wraps rather than being cut off
-			 with large text. -->
-		<controls:TemplatedButton Grid.Row="2"
-								  Margin="16,8,16,24"
-								  MinimumHeightRequest="48"
-								  MinimumWidthRequest="48"
-								  Command="{Binding ScanTheirCodeCommand}"
-								  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityShowidScan}"
-								  SemanticProperties.Description="{l:Localize IdScanTheirCodeInstead}">
-			<Border InputTransparent="True"
-					Style="{DynamicResource SecondTextButtonBorder}">
-				<Grid ColumnDefinitions="Auto,*"
-					  HorizontalOptions="Center"
-					  ColumnSpacing="8">
-					<Path Grid.Column="0"
-						  VerticalOptions="Center"
-						  Style="{StaticResource KitLineIcon}"
-						  AutomationProperties.IsInAccessibleTree="False"
-						  Data="{x:Static kit:KitIcons.Scan}"
-						  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
-						  kit:LineIcon.Size="18" />
-					<Label Grid.Column="1"
-						   VerticalOptions="Center"
-						   HorizontalTextAlignment="Center"
-						   Style="{DynamicResource SecondTextButtonLabel}"
-						   LineBreakMode="WordWrap"
-						   Text="{l:Localize IdScanTheirCodeInstead}" />
-				</Grid>
-			</Border>
-		</controls:TemplatedButton>
+		<!-- The code made bigger, over the whole page. A tap on it or Close closes it, and so does Back. The page underneath is
+			 hidden meanwhile, so screen readers find only the code. -->
+		<Grid Grid.Row="0"
+			  Grid.RowSpan="2"
+			  RowDefinitions="*,Auto"
+			  Padding="16,24"
+			  RowSpacing="16"
+			  IsVisible="{Binding ShowsLargeCode}"
+			  AutomationId="{x:Static automation:AutomationIds.ControlIdentityShowidLargecode}"
+			  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding HideLargeCodeCommand}" />
+			</Grid.GestureRecognizers>
+
+			<Image Grid.Row="0"
+				   VerticalOptions="Center"
+				   HorizontalOptions="Fill"
+				   Aspect="AspectFit"
+				   AutomationId="{x:Static automation:AutomationIds.ImageIdentityShowidLargecode}"
+				   SemanticProperties.Description="{l:Localize IdCodeLargeDescription}"
+				   Source="{Binding QrCode}"
+				   controls:ButtonRole.IsButton="True">
+				<Image.GestureRecognizers>
+					<TapGestureRecognizer Command="{Binding HideLargeCodeCommand}" />
+				</Image.GestureRecognizers>
+			</Image>
+
+			<controls:TextButton Grid.Row="1"
+								 HorizontalOptions="Center"
+								 MinimumHeightRequest="48"
+								 MinimumWidthRequest="48"
+								 Command="{Binding HideLargeCodeCommand}"
+								 Style="{DynamicResource SecondTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityShowidLargecodeclose}"
+								 LabelData="{l:Localize Close}" />
+		</Grid>
 	</Grid>
 </base:BaseContentPage>

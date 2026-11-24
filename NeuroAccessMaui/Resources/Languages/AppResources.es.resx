@@ -8414,9 +8414,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="IdWhatTheyGet" xml:space="preserve">
     <value>Lo que recibe</value>
   </data>
-  <data name="IdBrightnessNote" xml:space="preserve">
-    <value>La pantalla se queda encendida con el brillo al máximo mientras esta página está abierta. La página se cierra sola después de un minuto.</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Compartir tu ID</value>
   </data>
@@ -8440,9 +8437,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="IdStartOverDetails" xml:space="preserve">
     <value>Quitar tu ID de la app y empezar de nuevo</value>
-  </data>
-  <data name="IdQrDescription" xml:space="preserve">
-    <value>El código de tu ID. Toca para copiar su enlace.</value>
   </data>
   <data name="IdOpenPhoto" xml:space="preserve">
     <value>Abrir foto</value>
@@ -8515,9 +8509,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>Tu ID no se puede mostrar ahora. Solo se puede mostrar un ID aprobado que no haya caducado.</value>
-  </data>
-  <data name="IdScanTheirCodeInstead" xml:space="preserve">
-    <value>Escanear su código en su lugar</value>
   </data>
   <data name="IdVerifiedBy" xml:space="preserve">
     <value>Verificado por {0}</value>
@@ -9223,5 +9214,35 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="HomeContractsNeedYou" xml:space="preserve">
     <value>{0} te necesitan</value>
+  </data>
+  <data name="IdShowMore" xml:space="preserve">
+    <value>Mostrar más</value>
+  </data>
+  <data name="IdShowLess" xml:space="preserve">
+    <value>Mostrar menos</value>
+  </data>
+  <data name="IdSeeAllDetails" xml:space="preserve">
+    <value>Ver todos los datos</value>
+  </data>
+  <data name="IdShowCodeBody" xml:space="preserve">
+    <value>Quien escanee este código puede pedir tu ID. Si dices que sí, o ya lo has compartido con esa persona, recibe tu ID completo y puede guardar una copia. Toca el código para agrandarlo.</value>
+  </data>
+  <data name="IdCodeDescription" xml:space="preserve">
+    <value>El código de tu ID. Toca para agrandarlo.</value>
+  </data>
+  <data name="IdCodeLargeDescription" xml:space="preserve">
+    <value>El código de tu ID, ampliado. Toca para cerrar.</value>
+  </data>
+  <data name="IdPhotoOf" xml:space="preserve">
+    <value>Foto de {0}</value>
+  </data>
+  <data name="IdPhotoInId" xml:space="preserve">
+    <value>La foto del ID</value>
+  </data>
+  <data name="IdCardNationality" xml:space="preserve">
+    <value>Nacionalidad: {0}</value>
+  </data>
+  <data name="IdOpensYourId" xml:space="preserve">
+    <value>Abre Tu ID</value>
   </data>
 </root>

@@ -2,8 +2,9 @@ using System.Text.RegularExpressions;
 
 namespace NeuroAccessMaui.UITests.Screens;
 
-/// <summary>Checks an identity: on Show my ID, which Home opens, or on the ID page, which Profile's Personal details and a scanned
-/// code open. The ID number is read on the ID page's technical details sheet.</summary>
+/// <summary>Checks an identity: on Show my ID, which Home opens, or on the ID page, which Profile's Personal details, Show my ID's
+/// See all details and a scanned code open. Both show the same ID card. The ID number is read on the ID page's technical details
+/// sheet.</summary>
 internal sealed class IdentityScreen
 {
 	private readonly UiSession session;
@@ -15,11 +16,9 @@ internal sealed class IdentityScreen
 	internal void AssertApproved()
 	{
 		string[] Approved = [this.session.Text["IdCardChipVerified"], this.session.Text["IdCardChipBasic"]];
-		// Show my ID states a verified Personal ID as a line that names the provider.
-		string VerifiedBy = @"\A" + Regex.Escape(this.session.Text["IdVerifiedBy"]).Replace(Regex.Escape("{0}"), ".+") + @"\z";
+		// Show my ID and the ID page show the same ID card, whose chip says the state.
 		string Screen = this.Ui.Any(AutomationIds.ScreenIdentityShowid, AutomationIds.ScreenIdentityCard);
-		string State = Screen == AutomationIds.ScreenIdentityShowid ? AutomationIds.LabelIdentityShowidState : AutomationIds.LabelIdentityCardState;
-		this.Ui.LabelMatches(State, Value => Approved.Contains(Value) || Regex.IsMatch(Value, VerifiedBy), "an approved ID's state", Screen);
+		this.Ui.LabelMatches(AutomationIds.LabelIdentityCardState, Value => Approved.Contains(Value), "an approved ID's state", Screen);
 	}
 
 	internal string ReadId()
@@ -44,8 +43,7 @@ internal sealed class IdentityScreen
 	{
 		this.AssertApproved();
 		string Screen = this.OnShowId ? AutomationIds.ScreenIdentityShowid : AutomationIds.ScreenIdentityCard;
-		string NameLabel = Screen == AutomationIds.ScreenIdentityShowid ? AutomationIds.LabelIdentityShowidName : AutomationIds.LabelIdentityCardName;
-		this.Ui.LabelMatches(NameLabel,
+		this.Ui.LabelMatches(AutomationIds.LabelIdentityCardName,
 			Value => Value == FirstName || Value.StartsWith(FirstName + " ", StringComparison.Ordinal), $"a name starting with '{FirstName}'", Screen);
 		Assert.AreEqual(ExpectedId, this.ReadId(), "The identity card shows another identity.");
 	}
@@ -74,26 +72,30 @@ internal sealed class IdentityScreen
 	{
 		this.AssertApproved();
 		this.session.SetClipboard("");
-		this.Ui.Image(AutomationIds.ImageIdentityShowidQr, AutomationIds.ScreenIdentityShowid);
-		this.Ui.Click(AutomationIds.ImageIdentityShowidQr, AutomationIds.ScreenIdentityShowid);
-		// The link only lets someone ask for the ID, so copying it asks for nothing and says so in a toast.
+		// Show my ID only shows the ID. The link is copied from Share on the ID page, which See all details opens.
+		if (this.OnShowId)
+			this.OpenOwnIdPage();
+
+		this.Ui.Click(AutomationIds.ButtonIdentityCardShare, AutomationIds.ScreenIdentityCard);
+		this.Ui.Find(AutomationIds.PopupIdentityShare);
+		this.Ui.Click(AutomationIds.ButtonIdentityShareCopy, AutomationIds.PopupIdentityShare);
+		this.Ui.Hidden(AutomationIds.PopupIdentityShare);
+		// The link only lets someone ask for the ID, so copying it asks for nothing more than opening the ID did, and says so in a toast.
 		this.Ui.Text(this.session.Text["IdCopiedSuccessfully"]);
 		string Link = this.session.GetClipboard();
 		Assert.IsTrue(Uri.TryCreate(Link, UriKind.Absolute, out _) && !Link.Any(char.IsWhiteSpace), $"Copied identity link '{Link}' is not a valid URI.");
 		return Link;
 	}
 
-	/// <summary>Goes from Show my ID to the user's own ID page: back to Home, then Profile and Personal details, with the PIN when
-	/// the app asks for it.</summary>
+	/// <summary>Goes from Show my ID to the user's own ID page with See all details, with the PIN when the app asks for it. The ID
+	/// page takes the place of Show my ID, so Back from it goes where Show my ID was opened from.</summary>
 	private void OpenOwnIdPage()
 	{
-		this.Ui.Click(AutomationIds.ButtonIdentityShowidClose, AutomationIds.ScreenIdentityShowid);
-		this.Ui.Hidden(AutomationIds.ScreenIdentityShowid);
-		AccountScreen Account = new AccountScreen(this.session);
-		Account.OpenSettings();
-		Account.SettingsAction(AutomationIds.ButtonMainSettingsPersonaldetails);
+		this.Ui.Reveal(AutomationIds.ButtonIdentityShowidAlldetails, AutomationIds.ScreenIdentityShowid);
+		this.Ui.Click(AutomationIds.ButtonIdentityShowidAlldetails, AutomationIds.ScreenIdentityShowid);
 		if (this.Ui.Any(AutomationIds.ScreenIdentityCard, AutomationIds.PopupSecurityPassword) == AutomationIds.PopupSecurityPassword)
-			Account.EnterPin(this.session.Settings.Pin(), AutomationIds.ScreenIdentityCard);
+			new AccountScreen(this.session).EnterPin(this.session.Settings.Pin(), AutomationIds.ScreenIdentityCard);
+		this.Ui.Hidden(AutomationIds.ScreenIdentityShowid);
 		this.Ui.Find(AutomationIds.ScreenIdentityCard);
 	}
 }

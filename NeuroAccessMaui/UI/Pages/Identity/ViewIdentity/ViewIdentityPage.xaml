@@ -9,57 +9,12 @@
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.ViewIdentity"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:identitycard="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.IdentityCard"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  xmlns:photos="clr-namespace:NeuroAccessMaui.Services.UI.Photos"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenIdentityCard}">
 
 	<VisualElement.Resources>
-		<!-- The ID's card: in the main colour while the ID can be used, else a plain card -->
-		<Style x:Key="IdCardBorder"
-			   BasedOn="{StaticResource KitCard}"
-			   TargetType="Border">
-			<Style.Triggers>
-				<DataTrigger Binding="{Binding UsesAccentCard}"
-							 TargetType="Border"
-							 Value="True">
-					<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
-					<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
-				</DataTrigger>
-			</Style.Triggers>
-		</Style>
-
-		<!-- The name on the card -->
-		<Style x:Key="IdCardName"
-			   TargetType="Label">
-			<Setter Property="FontFamily" Value="SpaceGroteskBold" />
-			<Setter Property="FontSize" Value="{StaticResource FontSize4xl}" />
-			<Setter Property="LineBreakMode" Value="WordWrap" />
-			<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
-			<Style.Triggers>
-				<DataTrigger Binding="{Binding UsesAccentCard}"
-							 TargetType="Label"
-							 Value="True">
-					<Setter Property="TextColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
-				</DataTrigger>
-			</Style.Triggers>
-		</Style>
-
-		<!-- The other lines on the card -->
-		<Style x:Key="IdCardLine"
-			   TargetType="Label">
-			<Setter Property="FontFamily" Value="HaasGroteskRegular" />
-			<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
-			<Setter Property="LineBreakMode" Value="WordWrap" />
-			<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
-			<Style.Triggers>
-				<DataTrigger Binding="{Binding UsesAccentCard}"
-							 TargetType="Label"
-							 Value="True">
-					<Setter Property="TextColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
-				</DataTrigger>
-			</Style.Triggers>
-		</Style>
-
 		<!-- An action that needs a connection is dimmed while the app is offline or connecting. The notice at the top says why. -->
 		<Style x:Key="NeedsConnectionRow"
 			   TargetType="kit:ListRow">
@@ -145,80 +100,9 @@
 								Icon="{x:Static kit:KitIcons.IdCard}"
 								Title="{l:Localize IdNoIdTitle}" />
 
-				<!-- The ID's card: what the ID is called and its state on one row, the picture, the name, and when the person was
-					 born and the ID is valid until. Its automation id is keyed by the state. -->
-				<Border IsVisible="{Binding HasCard}"
-						Style="{StaticResource IdCardBorder}"
-						AutomationId="{Binding StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlIdentityCardSummary}}}">
-					<Grid>
-						<!-- A large shield behind the card's text, only while the ID can be used. The negative margins keep it from
-							 making the card taller or wider. -->
-						<Path HorizontalOptions="End"
-							  VerticalOptions="Start"
-							  Margin="0,-28,-40,-100"
-							  IsVisible="{Binding UsesAccentCard}"
-							  Style="{StaticResource KitLineIcon}"
-							  AutomationProperties.IsInAccessibleTree="False"
-							  Data="{x:Static kit:KitIcons.Verified}"
-							  InputTransparent="True"
-							  Opacity="0.12"
-							  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
-							  StrokeThickness="{StaticResource ThinStrokeThickness}"
-							  kit:LineIcon.Size="176" />
-
-						<VerticalStackLayout Spacing="16">
-							<!-- What the ID is called, and its state. The chip moves under the name of the ID when both don't fit. -->
-							<FlexLayout AlignItems="Center"
-										JustifyContent="SpaceBetween"
-										Wrap="Wrap">
-								<Label Margin="0,0,8,0"
-									   IsVisible="{Binding HasKind}"
-									   Style="{StaticResource IdCardLine}"
-									   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardKind}"
-									   FontFamily="HaasGroteskMedium"
-									   Text="{Binding KindText}" />
-								<kit:StatusChip AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardState}"
-												Icon="{Binding Card.ChipIcon}"
-												Text="{Binding Card.ChipText}"
-												Tint="{Binding Card.ChipTint}" />
-							</FlexLayout>
-
-							<Grid ColumnDefinitions="Auto,*"
-								  ColumnSpacing="16">
-								<kit:Avatar Grid.Column="0"
-											VerticalOptions="Start"
-											ColorKey="{Binding ColorKey}"
-											IsTile="True"
-											Name="{Binding PersonName}"
-											Photo="{Binding ProfilePhoto}"
-											Size="Portrait"
-											Tint="{Binding Card.AvatarTint}" />
-								<VerticalStackLayout Grid.Column="1"
-													 VerticalOptions="Center"
-													 Spacing="4">
-									<Label IsVisible="{Binding HasDisplayName}"
-										   Style="{StaticResource IdCardName}"
-										   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardName}"
-										   SemanticProperties.HeadingLevel="Level2"
-										   Text="{Binding DisplayName}" />
-									<Label IsVisible="{Binding HasBornText}"
-										   Style="{StaticResource IdCardLine}"
-										   Text="{Binding BornText}" />
-									<Label IsVisible="{Binding Card.HasValidUntil}"
-										   Style="{StaticResource IdCardLine}"
-										   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardValiduntil}"
-										   Text="{Binding Card.ValidUntilText}" />
-								</VerticalStackLayout>
-							</Grid>
-
-							<!-- What the state of the user's own ID means, and what happens next -->
-							<Label IsVisible="{Binding HasBody}"
-								   Style="{StaticResource IdCardLine}"
-								   FontSize="{StaticResource FontSizeMd}"
-								   Text="{Binding Body}" />
-						</VerticalStackLayout>
-					</Grid>
-				</Border>
+				<!-- The ID's card, the same one Show my ID shows: what the ID is called and its state, the picture, the name, and when
+					 the person was born, their nationality, when the ID is valid until and who verified it -->
+				<identitycard:IdentityCardView BindingContext="{Binding CardFace}" />
 
 				<!-- For an ID from someone else: that it may be forged, that it can't be checked now, or, while the app is offline,
 					 when it was last checked -->

@@ -87,69 +87,77 @@
 						Style="{StaticResource KitCard}"
 						AutomationId="{Binding Card.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeIdcard}}}">
 					<VerticalStackLayout Spacing="12">
-						<!-- For a Personal ID, the person's picture and name. Then the state, and how long the ID is valid. Each part
-							 has its own line and wraps, so nothing is cut off with large text. -->
-						<Grid RowDefinitions="Auto,Auto,Auto"
-							  ColumnDefinitions="Auto,*">
-							<kit:Avatar Grid.RowSpan="3"
-										VerticalOptions="Center"
-										Margin="0,0,16,0"
-										IsVisible="{Binding Card.ShowsPerson}"
-										ColorKey="{Binding ProfileColorKey}"
-										Name="{Binding Card.Name}"
-										Size="ExtraLarge"
-										Tint="{Binding Card.AvatarTint}" />
-							<Label Grid.Row="0"
-								   Grid.Column="1"
-								   Margin="0,0,0,4"
-								   IsVisible="{Binding Card.ShowsPerson}"
-								   FontFamily="SpaceGroteskSemiBold"
-								   FontSize="{StaticResource FontSizeXl}"
-								   LineBreakMode="WordWrap"
-								   SemanticProperties.HeadingLevel="Level2"
-								   Text="{Binding Card.Name}"
-								   TextColor="{DynamicResource ContentPrimaryWL}" />
-							<kit:StatusChip Grid.Row="1"
-											Grid.Column="1"
-											AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardStatus}"
-											Icon="{Binding Card.ChipIcon}"
-											Text="{Binding Card.ChipText}"
-											Tint="{Binding Card.ChipTint}" />
-							<Label Grid.Row="2"
-								   Grid.Column="1"
-								   Margin="0,4,0,0"
-								   IsVisible="{Binding Card.HasValidUntil}"
-								   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardValiduntil}"
-								   FontFamily="HaasGroteskRegular"
-								   FontSize="{StaticResource FontSizeCaption}"
-								   LineBreakMode="WordWrap"
-								   Text="{Binding Card.ValidUntilText}"
-								   TextColor="{DynamicResource ContentSecondaryWL}" />
-						</Grid>
+						<!-- Tapping the card opens Your ID, where the user looks after the ID. The buttons below it do what they say. -->
+						<controls:TemplatedButton Command="{Binding OpenIdCardCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeIdcard}"
+												  SemanticProperties.Hint="{l:Localize IdOpensYourId}">
+							<VerticalStackLayout Spacing="12"
+												 InputTransparent="True">
+								<!-- For a Personal ID, the person's picture and name. Then the state, and how long the ID is valid. Each part
+									 has its own line and wraps, so nothing is cut off with large text. -->
+								<Grid RowDefinitions="Auto,Auto,Auto"
+									  ColumnDefinitions="Auto,*">
+									<kit:Avatar Grid.RowSpan="3"
+												VerticalOptions="Center"
+												Margin="0,0,16,0"
+												IsVisible="{Binding Card.ShowsPerson}"
+												ColorKey="{Binding ProfileColorKey}"
+												Name="{Binding Card.Name}"
+												Size="ExtraLarge"
+												Tint="{Binding Card.AvatarTint}" />
+									<Label Grid.Row="0"
+										   Grid.Column="1"
+										   Margin="0,0,0,4"
+										   IsVisible="{Binding Card.ShowsPerson}"
+										   FontFamily="SpaceGroteskSemiBold"
+										   FontSize="{StaticResource FontSizeXl}"
+										   LineBreakMode="WordWrap"
+										   SemanticProperties.HeadingLevel="Level2"
+										   Text="{Binding Card.Name}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+									<kit:StatusChip Grid.Row="1"
+													Grid.Column="1"
+													AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardStatus}"
+													Icon="{Binding Card.ChipIcon}"
+													Text="{Binding Card.ChipText}"
+													Tint="{Binding Card.ChipTint}" />
+									<Label Grid.Row="2"
+										   Grid.Column="1"
+										   Margin="0,4,0,0"
+										   IsVisible="{Binding Card.HasValidUntil}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardValiduntil}"
+										   FontFamily="HaasGroteskRegular"
+										   FontSize="{StaticResource FontSizeCaption}"
+										   LineBreakMode="WordWrap"
+										   Text="{Binding Card.ValidUntilText}"
+										   TextColor="{DynamicResource ContentSecondaryWL}" />
+								</Grid>
 
-						<!-- Otherwise a title that says what the user can do -->
-						<Label IsVisible="{Binding Card.ShowsTitle}"
-							   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardTitle}"
-							   FontFamily="SpaceGroteskSemiBold"
-							   FontSize="{StaticResource FontSizeXl}"
-							   LineBreakMode="WordWrap"
-							   SemanticProperties.HeadingLevel="Level2"
-							   Text="{Binding Card.Title}"
-							   TextColor="{DynamicResource ContentPrimaryWL}" />
+								<!-- Otherwise a title that says what the user can do -->
+								<Label IsVisible="{Binding Card.ShowsTitle}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardTitle}"
+									   FontFamily="SpaceGroteskSemiBold"
+									   FontSize="{StaticResource FontSizeXl}"
+									   LineBreakMode="WordWrap"
+									   SemanticProperties.HeadingLevel="Level2"
+									   Text="{Binding Card.Title}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
 
-						<!-- How far an application that is not sent has come. The text below says it in words. -->
-						<ProgressBar IsVisible="{Binding Card.ShowsProgress}"
-									 AutomationProperties.IsInAccessibleTree="False"
-									 Progress="{Binding Card.Progress}"
-									 ProgressColor="{DynamicResource ButtonAccessPrimarybgWL}" />
+								<!-- How far an application that is not sent has come. The text below says it in words. -->
+								<ProgressBar IsVisible="{Binding Card.ShowsProgress}"
+											 AutomationProperties.IsInAccessibleTree="False"
+											 Progress="{Binding Card.Progress}"
+											 ProgressColor="{DynamicResource ButtonAccessPrimarybgWL}" />
 
-						<Label IsVisible="{Binding Card.HasBody}"
-							   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardBody}"
-							   FontFamily="HaasGroteskRegular"
-							   FontSize="{StaticResource FontSizeSm}"
-							   LineBreakMode="WordWrap"
-							   Text="{Binding Card.Body}"
-							   TextColor="{DynamicResource ContentSecondaryWL}" />
+								<Label IsVisible="{Binding Card.HasBody}"
+									   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardBody}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeSm}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding Card.Body}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</VerticalStackLayout>
+						</controls:TemplatedButton>
 
 						<!-- The application button and Show my ID. Each is the main or the second button, as the state says. The
 							 negative margin takes back the space under the last line of buttons. -->

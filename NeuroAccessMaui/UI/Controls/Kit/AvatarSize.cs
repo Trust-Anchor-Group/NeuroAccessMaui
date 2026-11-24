@@ -36,8 +36,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		Portrait,
 
 		/// <summary>
-		/// A small portrait picture, 48 wide and 60 high, as on Show my ID. Always drawn as a tile.
+		/// A large portrait picture, 96 wide and 120 high, as on Show my ID. Always drawn as a tile.
 		/// </summary>
-		PortraitSmall
+		PortraitLarge
 	}
 }

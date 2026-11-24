@@ -8318,9 +8318,6 @@ Document read. You can move your iPhone.</value>
   <data name="IdWhatTheyGet" xml:space="preserve">
     <value>What they get</value>
   </data>
-  <data name="IdBrightnessNote" xml:space="preserve">
-    <value>The screen stays on at full brightness while this page is open. The page closes by itself after a minute.</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Share your ID</value>
   </data>
@@ -8344,9 +8341,6 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="IdStartOverDetails" xml:space="preserve">
     <value>Remove your ID from the app and start over</value>
-  </data>
-  <data name="IdQrDescription" xml:space="preserve">
-    <value>The code for your ID. Tap to copy its link.</value>
   </data>
   <data name="IdOpenPhoto" xml:space="preserve">
     <value>Open photo</value>
@@ -8419,9 +8413,6 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>Your ID can't be shown now. Only an approved ID that hasn't expired can be shown.</value>
-  </data>
-  <data name="IdScanTheirCodeInstead" xml:space="preserve">
-    <value>Scan their code instead</value>
   </data>
   <data name="IdVerifiedBy" xml:space="preserve">
     <value>Verified by {0}</value>
@@ -9127,5 +9118,35 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="HomeContractsNeedYou" xml:space="preserve">
     <value>{0} need you</value>
+  </data>
+  <data name="IdShowMore" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="IdShowLess" xml:space="preserve">
+    <value>Show less</value>
+  </data>
+  <data name="IdSeeAllDetails" xml:space="preserve">
+    <value>See all details</value>
+  </data>
+  <data name="IdShowCodeBody" xml:space="preserve">
+    <value>Whoever scans this code can ask for your ID. If you say yes, or you have shared it with them before, they get all of it and can keep a copy. Tap the code to make it bigger.</value>
+  </data>
+  <data name="IdCodeDescription" xml:space="preserve">
+    <value>The code for your ID. Tap to make it bigger.</value>
+  </data>
+  <data name="IdCodeLargeDescription" xml:space="preserve">
+    <value>The code for your ID, made bigger. Tap to close.</value>
+  </data>
+  <data name="IdPhotoOf" xml:space="preserve">
+    <value>Photo of {0}</value>
+  </data>
+  <data name="IdPhotoInId" xml:space="preserve">
+    <value>The photo in the ID</value>
+  </data>
+  <data name="IdCardNationality" xml:space="preserve">
+    <value>Nationality: {0}</value>
+  </data>
+  <data name="IdOpensYourId" xml:space="preserve">
+    <value>Opens Your ID</value>
   </data>
 </root>
