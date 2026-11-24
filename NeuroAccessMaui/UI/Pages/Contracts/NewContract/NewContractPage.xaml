@@ -76,10 +76,12 @@
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
 
-			<!-- The contract's text with the values filled in so far, opened over the step. The same button on every step. -->
+			<!-- The contract's text with the values filled in so far, opened over the step. The same button on every step,
+				 the full width of the content with its icon and words centred. -->
 			<controls:TemplatedButton Grid.Row="1"
-									  Grid.Column="1"
-									  HorizontalOptions="Start"
+									  Grid.Column="0"
+									  Grid.ColumnSpan="2"
+									  HorizontalOptions="Fill"
 									  Margin="0,12,0,0"
 									  MinimumHeightRequest="48"
 									  MinimumWidthRequest="48"
@@ -96,9 +98,9 @@
 					<Border.StrokeShape>
 						<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
 					</Border.StrokeShape>
-					<!-- A grid that doesn't fill: the button stays as wide as its words, and the text wraps with large text -->
+					<!-- Centred in the button; the words wrap with large text -->
 					<Grid ColumnDefinitions="auto,*"
-						  HorizontalOptions="Start"
+						  HorizontalOptions="Center"
 						  ColumnSpacing="8">
 						<Path Grid.Column="0"
 							  Style="{StaticResource KitLineIcon}"
@@ -107,6 +109,7 @@
 							  kit:LineIcon.Size="20" />
 						<Label Grid.Column="1"
 							   VerticalOptions="Center"
+							   HorizontalTextAlignment="Center"
 							   FontFamily="HaasGroteskBold"
 							   FontSize="{StaticResource FontSizeMd}"
 							   LineBreakMode="WordWrap"
