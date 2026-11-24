@@ -85,12 +85,6 @@
 								  Stroke="{Binding FeedbackColor}"
 								  StrokeLineCap="Round"
 								  StrokeThickness="{StaticResource BoldStrokeThickness}" />
-							<BoxView VerticalOptions="Center"
-									 Margin="20,0"
-									 HeightRequest="2"
-									 IsVisible="{Binding ShowScanLine}"
-									 AutomationId="{x:Static automation:AutomationIds.ImageMainQrscanScanline}"
-									 Color="{DynamicResource BrandColorsNeuroAccessWL}" />
 							<Path VerticalOptions="Center"
 								  HorizontalOptions="Center"
 								  HeightRequest="56"

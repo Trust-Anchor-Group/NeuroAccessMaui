@@ -39,7 +39,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(FeedbackColor), nameof(FeedbackDescription), nameof(ShowSuccess),
 			nameof(IsStarting), nameof(ShowCameraRecovery), nameof(ShowFeedbackMessage), nameof(ShowPreparationRetry),
-			nameof(ShowHint), nameof(ShowScanLine), nameof(ShowScanFrame), nameof(IsCameraPermissionMissing), nameof(IsCameraFailed))]
+			nameof(ShowHint), nameof(ShowScanFrame), nameof(IsCameraPermissionMissing), nameof(IsCameraFailed))]
 		private QrScannerState state = QrScannerState.Starting;
 
 		/// <summary>Gets or sets the camera selected for preview.</summary>
@@ -91,9 +91,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		/// <summary>Gets whether the hint about where codes come from shows, which it does unless feedback or a camera problem
 		/// takes its place.</summary>
 		public bool ShowHint => !this.ShowFeedbackMessage && !this.ShowCameraRecovery;
-
-		/// <summary>Gets whether the line across the frame shows, which it does while the camera looks for a code.</summary>
-		public bool ShowScanLine => this.IsAutomaticScan && this.State == QrScannerState.Scanning;
 
 		/// <summary>Gets whether the scan frame shows, which it does unless the camera can't be used.</summary>
 		public bool ShowScanFrame => !this.ShowCameraRecovery;

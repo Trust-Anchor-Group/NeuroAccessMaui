@@ -1630,10 +1630,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Scan/ScanNeedsIdPopup.cs.</remarks>
     public const string ButtonScanNeedsidNotnow = "button_scan_needsid_notnow";
 
-    /// <summary>Identifies the line across the frame, shown only while the camera looks for a code.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
-    public const string ImageMainQrscanScanline = "image_main_qrscan_scanline";
-
     /// <summary>Identifies the progress shown while the camera starts.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodePage.xaml.</remarks>
     public const string ControlMainQrscanStarting = "control_main_qrscan_starting";

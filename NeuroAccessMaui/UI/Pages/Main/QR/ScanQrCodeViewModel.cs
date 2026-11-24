@@ -219,7 +219,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		/// Gets or sets whether the QR scanning is automatic or manual.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(ShowScanLine))]
 		private bool isAutomaticScan = true;
 
 		partial void OnIsAutomaticScanChanged(bool value)
