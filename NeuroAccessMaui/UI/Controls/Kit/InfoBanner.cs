@@ -38,8 +38,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			nameof(Icon),
 			typeof(Geometry),
 			typeof(InfoBanner),
-			KitIcons.Info,
-			propertyChanged: OnIconChanged);
+			propertyChanged: OnIconChanged,
+			defaultValueCreator: _ => KitIcons.Info);
 
 		/// <summary>
 		/// Identifies the <see cref="ShowsProgress"/> bindable property.

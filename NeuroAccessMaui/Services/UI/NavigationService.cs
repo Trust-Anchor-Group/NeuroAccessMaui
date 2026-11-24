@@ -243,6 +243,7 @@ namespace NeuroAccessMaui.Services.UI
                         await asyncDisposable.DisposeAsync();
                     else if (removed is IDisposable disposable)
                         disposable.Dispose();
+                    ReleaseNativeViews(removed);
                 }
                 catch (Exception ex) when (App.IsLifecycleException(ex)) { }
                 catch (Exception ex)
@@ -402,6 +403,7 @@ namespace NeuroAccessMaui.Services.UI
                         await asyncDisposable.DisposeAsync();
                     else if (removed is IDisposable disposable)
                         disposable.Dispose();
+                    ReleaseNativeViews(removed);
                 }
                 catch (Exception ex) when (App.IsLifecycleException(ex)) { }
                 catch (Exception ex)
@@ -459,6 +461,27 @@ namespace NeuroAccessMaui.Services.UI
                     if (prop?.CanWrite == true)
                         prop.SetValue(obj, true);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Disconnects the handlers of a page that has left the stack, so its native views are let go at once.
+        /// </summary>
+        /// <remarks>
+        /// A removed page is never shown again. Without this, anything that still holds the page, such as a shared object
+        /// it subscribed to, also keeps every native view on it alive, and the app runs out of Java references after a
+        /// few dozen pages.
+        /// </remarks>
+        /// <param name="Page">The page that was removed.</param>
+        private static void ReleaseNativeViews(BaseContentPage Page)
+        {
+            try
+            {
+                Page.DisconnectHandlers();
+            }
+            catch (Exception Ex)
+            {
+                ServiceRef.LogService.LogException(Ex);
             }
         }
 
@@ -592,6 +615,7 @@ namespace NeuroAccessMaui.Services.UI
                         await asyncDisposable.DisposeAsync();
                     else if (removed is IDisposable disposable)
                         disposable.Dispose();
+                    ReleaseNativeViews(removed);
                 }
                 catch (Exception ex) when (App.IsLifecycleException(ex)) { }
                 catch (Exception ex)

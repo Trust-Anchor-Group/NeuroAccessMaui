@@ -68,7 +68,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			nameof(BackIcon),
 			typeof(Geometry),
 			typeof(PageHeader),
-			KitIcons.Back);
+			defaultValueCreator: _ => KitIcons.Back);
 
 		/// <summary>
 		/// Identifies the <see cref="BackAutomationId"/> bindable property.

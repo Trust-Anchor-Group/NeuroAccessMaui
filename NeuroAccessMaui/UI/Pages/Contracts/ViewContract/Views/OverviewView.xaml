@@ -498,6 +498,7 @@
 													HeightRequest="40"
 													WidthRequest="40"
 													Style="{DynamicResource ListCardEmptyTileBorder}"
+													StrokeDashArray="4,3"
 													StrokeShape="RoundRectangle 20">
 												<Label Style="{StaticResource AvatarLabel}"
 													   Text="?"

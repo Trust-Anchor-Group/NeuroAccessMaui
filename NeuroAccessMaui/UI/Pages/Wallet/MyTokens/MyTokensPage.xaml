@@ -308,12 +308,14 @@
 										   Text="{l:Localize TokensEmptyDescription}" />
 								</VerticalStackLayout>
 								<Border Style="{DynamicResource ListCardEmptyBorder}"
-										Margin="16,24,16,0">
+										Margin="16,24,16,0"
+										StrokeDashArray="4,3">
 									<Grid ColumnDefinitions="44,*"
 										  ColumnSpacing="14">
 										<Border Grid.Column="0"
 												Style="{DynamicResource ListCardEmptyTileBorder}"
-												AutomationProperties.IsInAccessibleTree="False">
+												AutomationProperties.IsInAccessibleTree="False"
+												StrokeDashArray="4,3">
 											<Path Data="{x:Static ui:Geometries.TokenPath}"
 												  Fill="{DynamicResource InputFieldsSurfaceStrokeInactive}"
 												  Aspect="Uniform"

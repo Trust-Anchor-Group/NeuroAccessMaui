@@ -17,7 +17,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			nameof(Icon),
 			typeof(Geometry),
 			typeof(EmptyState),
-			KitIcons.Info);
+			defaultValueCreator: _ => KitIcons.Info);
 
 		/// <summary>
 		/// Identifies the <see cref="Title"/> bindable property.

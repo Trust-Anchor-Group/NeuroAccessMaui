@@ -174,7 +174,9 @@
 				Value="NoWrap" />
 	</Style>
 
-	<!-- An empty list: a dashed outline in the shape of a row, with a hint -->
+	<!-- An empty list: a dashed outline in the shape of a row, with a hint. Each Border sets StrokeDashArray="4,3" itself:
+		 a dash array set here would be one collection shared by every such Border, and its change handlers would keep them
+		 all, with their pages, alive -->
 	<Style x:Key="ListCardEmptyBorder"
 		   ApplyToDerivedTypes="False"
 		   TargetType="Border">
@@ -186,8 +188,6 @@
 				Value="{DynamicResource InputFieldsSurfaceStrokeInactive}" />
 		<Setter Property="StrokeThickness"
 				Value="1.5" />
-		<Setter Property="StrokeDashArray"
-				Value="4,3" />
 		<Setter Property="StrokeShape"
 				Value="RoundRectangle 16" />
 	</Style>

@@ -8,27 +8,43 @@ namespace NeuroAccessMaui.UI
 	///
 	/// To view or edit an SVG Path, you can use online tools such as: https://yqnn.github.io/svg-path-editor/
 	/// </summary>
+	/// <remarks>
+	/// Each read gives a new geometry. A <see cref="Path"/> keeps a strong handler on the geometry it draws, so one shared
+	/// geometry would keep every icon that ever drew it, and with them their pages and native views, alive.
+	/// </remarks>
 	public static class Geometries
 	{
 		
-		public static readonly Geometry HamburgerIconPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The hamburger icon symbol.
+		/// </summary>
+		public static Geometry HamburgerIconPath => GeometryConverter.ParseStringToPathGeometry(
 		"""
 		M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z
 		"""
 		);
-		public static readonly Geometry ClipboardIconPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The clipboard icon symbol.
+		/// </summary>
+		public static Geometry ClipboardIconPath => GeometryConverter.ParseStringToPathGeometry(
 		"""
 		M16.5 1H4.5C3.4 1 2.5 1.9 2.5 3V17H4.5V3H16.5V1ZM19.5 5H8.5C7.4 5 6.5 5.9 6.5 7V21C6.5 22.1 7.4 23 8.5 23H19.5C20.6 23 21.5 22.1 21.5 21V7C21.5 5.9 20.6 5 19.5 5ZM19.5 21H8.5V7H19.5V21Z
 		"""
 		);
 
-		public static readonly Geometry ShareIconPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The share icon symbol.
+		/// </summary>
+		public static Geometry ShareIconPath => GeometryConverter.ParseStringToPathGeometry(
 		"""
 		M18.5 16.1191C17.74 16.1191 17.06 16.4191 16.54 16.8891L9.41 12.7391C9.46 12.5091 9.5 12.2791 9.5 12.0391C9.5 11.7991 9.46 11.5691 9.41 11.3391L16.46 7.22906C17 7.72906 17.71 8.03906 18.5 8.03906C20.16 8.03906 21.5 6.69906 21.5 5.03906C21.5 3.37906 20.16 2.03906 18.5 2.03906C16.84 2.03906 15.5 3.37906 15.5 5.03906C15.5 5.27906 15.54 5.50906 15.59 5.73906L8.54 9.84906C8 9.34906 7.29 9.03906 6.5 9.03906C4.84 9.03906 3.5 10.3791 3.5 12.0391C3.5 13.6991 4.84 15.0391 6.5 15.0391C7.29 15.0391 8 14.7291 8.54 14.2291L15.66 18.3891C15.61 18.5991 15.58 18.8191 15.58 19.0391C15.58 20.6491 16.89 21.9591 18.5 21.9591C20.11 21.9591 21.42 20.6491 21.42 19.0391C21.42 17.4291 20.11 16.1191 18.5 16.1191ZM18.5 4.03906C19.05 4.03906 19.5 4.48906 19.5 5.03906C19.5 5.58906 19.05 6.03906 18.5 6.03906C17.95 6.03906 17.5 5.58906 17.5 5.03906C17.5 4.48906 17.95 4.03906 18.5 4.03906ZM6.5 13.0391C5.95 13.0391 5.5 12.5891 5.5 12.0391C5.5 11.4891 5.95 11.0391 6.5 11.0391C7.05 11.0391 7.5 11.4891 7.5 12.0391C7.5 12.5891 7.05 13.0391 6.5 13.0391ZM18.5 20.0591C17.95 20.0591 17.5 19.6091 17.5 19.0591C17.5 18.5091 17.95 18.0591 18.5 18.0591C19.05 18.0591 19.5 18.5091 19.5 19.0591C19.5 19.6091 19.05 20.0591 18.5 20.0591Z	
 		"""
 		);
 
-		public static readonly Geometry PassportPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The passport symbol.
+		/// </summary>
+		public static Geometry PassportPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M3 14.4927V4C3 3.44772 3.44772 3 4 3H20C20.5523 3 21 3.44772 21 4V14.4927C21 14.8058 20.8303 15.0943 20.5566 15.2464C19.9653 15.5748 19.9653 16.4252 20.5566 16.7536C20.8303 16.9057 21 17.1942 21 17.5073V28C21 28.5523 20.5523 29 20 29H4C3.44772 29 3 28.5523 3 28V17.5073C3 17.1942 3.16975 16.9057 3.44345 16.7536C4.03471 16.4252 4.03471 15.5748 3.44345 15.2464C3.16975 15.0943 3 14.8058 3 14.4927Z
 			M10 7H6V8.5H10V7Z
@@ -43,7 +59,10 @@ namespace NeuroAccessMaui.UI
 			"""
 		);
 
-		public static readonly Geometry FlipCameraPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The flip camera symbol.
+		/// </summary>
+		public static Geometry FlipCameraPath => GeometryConverter.ParseStringToPathGeometry(
 		"""
 		M9 12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12C15 10.34 13.66 9 12 9C10.34 9 9 10.34 9 12Z
 		M8 10V8H5.09C6.47 5.61 9.05 4 12 4C15.72 4 18.85 6.56 19.74 10H21.8C20.87 5.44 16.84 2 12 2C8.73 2 5.82 3.58 4 6.01V4H2V10H8Z
@@ -51,43 +70,64 @@ namespace NeuroAccessMaui.UI
 		"""
 		);
 		
-		public static readonly Geometry LockPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The lock symbol.
+		/// </summary>
+		public static Geometry LockPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M11.9998 5.66667H11.3332V4.33333C11.3332 2.49333 9.83984 1 7.99984 1C6.15984 1 4.6665 2.49333 4.6665 4.33333V5.66667H3.99984C3.2665 5.66667 2.6665 6.26667 2.6665 7V13.6667C2.6665 14.4 3.2665 15 3.99984 15H11.9998C12.7332 15 13.3332 14.4 13.3332 13.6667V7C13.3332 6.26667 12.7332 5.66667 11.9998 5.66667ZM5.99984 4.33333C5.99984 3.22667 6.89317 2.33333 7.99984 2.33333C9.1065 2.33333 9.99984 3.22667 9.99984 4.33333V5.66667H5.99984V4.33333ZM11.9998 13.6667H3.99984V7H11.9998V13.6667ZM7.99984 11.6667C8.73317 11.6667 9.33317 11.0667 9.33317 10.3333C9.33317 9.6 8.73317 9 7.99984 9C7.2665 9 6.6665 9.6 6.6665 10.3333C6.6665 11.0667 7.2665 11.6667 7.99984 11.6667Z
 			"""
 		);
 
-		public static readonly Geometry ErrorPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The error symbol.
+		/// </summary>
+		public static Geometry ErrorPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M9.5 13H11.5V15H9.5V13ZM9.5 5H11.5V11H9.5V5ZM10.49 0C4.97 0 0.5 4.48 0.5 10C0.5 15.52 4.97 20 10.49 20C16.02 20 20.5 15.52 20.5 10C20.5 4.48 16.02 0 10.49 0ZM10.5 18C6.08 18 2.5 14.42 2.5 10C2.5 5.58 6.08 2 10.5 2C14.92 2 18.5 5.58 18.5 10C18.5 14.42 14.92 18 10.5 18Z
 			"""
 		);
 
-		public static readonly Geometry RolesPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The roles symbol.
+		/// </summary>
+		public static Geometry RolesPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M7 8.75C4.66 8.75 0 9.92 0 12.25V14H14V12.25C14 9.92 9.34 8.75 7 8.75ZM2.34 12C3.18 11.42 5.21 10.75 7 10.75C8.79 10.75 10.82 11.42 11.66 12H2.34ZM7 7C8.93 7 10.5 5.43 10.5 3.5C10.5 1.57 8.93 0 7 0C5.07 0 3.5 1.57 3.5 3.5C3.5 5.43 5.07 7 7 7ZM7 2C7.83 2 8.5 2.67 8.5 3.5C8.5 4.33 7.83 5 7 5C6.17 5 5.5 4.33 5.5 3.5C5.5 2.67 6.17 2 7 2ZM14.04 8.81C15.2 9.65 16 10.77 16 12.25V14H20V12.25C20 10.23 16.5 9.08 14.04 8.81ZM13 7C14.93 7 16.5 5.43 16.5 3.5C16.5 1.57 14.93 0 13 0C12.46 0 11.96 0.13 11.5 0.35C12.13 1.24 12.5 2.33 12.5 3.5C12.5 4.67 12.13 5.76 11.5 6.65C11.96 6.87 12.46 7 13 7Z
 			"""
 		);
 
-		public static readonly Geometry ContractEditPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The contract edit symbol.
+		/// </summary>
+		public static Geometry ContractEditPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M9.47001 7.02856V5.02453H18.488V7.02856H9.47001ZM9.47001 10.0346V8.03057H18.488V10.0346H9.47001ZM12.476 20.0547H6.46399C5.62899 20.0547 4.91924 19.7625 4.33473 19.178C3.75023 18.5935 3.45798 17.8837 3.45798 17.0487V14.0427H6.46399V0.0144628H21.494V9.05763C21.16 9.02423 20.8219 9.03676 20.4795 9.09521C20.1372 9.15366 19.8073 9.25803 19.49 9.40834V2.01849H8.468V14.0427H14.48L12.476 16.0467H5.46199V17.0487C5.46199 17.3326 5.55801 17.5706 5.75007 17.7626C5.94212 17.9547 6.18009 18.0507 6.46399 18.0507H12.476V20.0547ZM14.48 20.0547V16.9735L20.0161 11.4625C20.1664 11.3122 20.3334 11.2036 20.5171 11.1368C20.7008 11.07 20.8845 11.0366 21.0682 11.0366C21.2686 11.0366 21.4606 11.0742 21.6443 11.1493C21.828 11.2245 21.995 11.3372 22.1453 11.4875L23.0722 12.4144C23.2058 12.5647 23.3102 12.7317 23.3853 12.9154C23.4605 13.0991 23.498 13.2828 23.498 13.4665C23.498 13.6502 23.4646 13.8381 23.3978 14.0301C23.331 14.2222 23.2225 14.3934 23.0722 14.5437L17.5612 20.0547H14.48ZM15.983 18.5517H16.9349L19.966 15.4956L19.5151 15.0196L19.0391 14.5687L15.983 17.5998V18.5517ZM19.5151 15.0196L19.0391 14.5687L19.966 15.4956L19.5151 15.0196Z
 			M7.61717 7.64228V6.83872H4.39563L4.39548 2.42082C4.39548 2.01047 4.1498 1.64291 3.76936 1.48474L3.26592 1.27533C3.26711 1.25291 3.27264 1.23182 3.27264 1.20909C3.27264 0.544507 2.72935 0.00390625 2.06146 0.00390625C1.39357 0.00390625 0.850284 0.544508 0.850284 1.20909C0.850284 1.87368 1.39357 2.41428 2.06146 2.41428C2.41623 2.41428 2.73264 2.25908 2.95428 2.01656L3.45802 2.22596C3.53698 2.25879 3.58817 2.33527 3.58817 2.42081L3.58817 6.83871H2.84593C2.67877 6.37207 2.2349 6.03524 1.70922 6.03524C1.04134 6.03524 0.498047 6.57584 0.498047 7.24043C0.498047 7.90501 1.04134 8.44562 1.70922 8.44562C2.23475 8.44562 2.67877 8.10876 2.84593 7.64215H3.58817V12.06C3.58817 12.1456 3.53728 12.2218 3.45847 12.2546L2.95458 12.464C2.73278 12.2215 2.41638 12.0661 2.0616 12.0661C1.39372 12.0661 0.850427 12.6067 0.850427 13.2713C0.850427 13.9359 1.39372 14.4765 2.0616 14.4765C2.72949 14.4765 3.27278 13.9359 3.27278 13.2713C3.27278 13.2489 3.26726 13.2278 3.26606 13.2055L3.7695 12.9963C4.14966 12.8381 4.39562 12.4707 4.39562 12.0602V7.64228H7.61717Z
 			"""
 		);
 
-		public static readonly Geometry VisibilityOffPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The visibility off symbol.
+		/// </summary>
+		public static Geometry VisibilityOffPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12 5.97505C15.79 5.97505 19.17 8.10505 20.82 11.475C20.23 12.695 19.4 13.745 18.41 14.595L19.82 16.005C21.21 14.775 22.31 13.235 23 11.475C21.27 7.08505 17 3.97505 12 3.97505C10.73 3.97505 9.51 4.17505 8.36 4.54505L10.01 6.19505C10.66 6.06505 11.32 5.97505 12 5.97505ZM10.93 7.11505L13 9.18505C13.57 9.43505 14.03 9.89505 14.28 10.465L16.35 12.535C16.43 12.195 16.49 11.835 16.49 11.465C16.5 8.98505 14.48 6.97505 12 6.97505C11.63 6.97505 11.28 7.02505 10.93 7.11505ZM2.01 3.84505L4.69 6.52505C3.06 7.80505 1.77 9.50505 1 11.475C2.73 15.865 7 18.975 12 18.975C13.52 18.975 14.98 18.685 16.32 18.155L19.74 21.575L21.15 20.165L3.42 2.42505L2.01 3.84505ZM9.51 11.345L12.12 13.955C12.08 13.965 12.04 13.975 12 13.975C10.62 13.975 9.5 12.855 9.5 11.475C9.5 11.425 9.51 11.395 9.51 11.345ZM6.11 7.94505L7.86 9.69505C7.63 10.245 7.5 10.845 7.5 11.475C7.5 13.955 9.52 15.975 12 15.975C12.63 15.975 13.23 15.845 13.77 15.615L14.75 16.595C13.87 16.835 12.95 16.975 12 16.975C8.21 16.975 4.83 14.845 3.18 11.475C3.88 10.045 4.9 8.86505 6.11 7.94505Z			
 			"""
 		);
 
-		public static readonly Geometry VisibilityOnPath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The visibility on symbol.
+		/// </summary>
+		public static Geometry VisibilityOnPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12 6.5C15.79 6.5 19.17 8.63 20.82 12C19.17 15.37 15.79 17.5 12 17.5C8.21 17.5 4.83 15.37 3.18 12C4.83 8.63 8.21 6.5 12 6.5ZM12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5C17 19.5 21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5ZM12 9.5C13.38 9.5 14.5 10.62 14.5 12C14.5 13.38 13.38 14.5 12 14.5C10.62 14.5 9.5 13.38 9.5 12C9.5 10.62 10.62 9.5 12 9.5ZM12 7.5C9.52 7.5 7.5 9.52 7.5 12C7.5 14.48 9.52 16.5 12 16.5C14.48 16.5 16.5 14.48 16.5 12C16.5 9.52 14.48 7.5 12 7.5Z
 			"""
 		);
-		public static readonly Geometry FacePath = GeometryConverter.ParseStringToPathGeometry(
+		/// <summary>
+		/// The face symbol.
+		/// </summary>
+		public static Geometry FacePath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M36.8025 21.8632C36.8025 26.849 32.7606 30.8909 27.7747 30.8909C22.7889 30.8909 18.747 26.849 18.747 21.8632C18.747 16.8773 22.7889 12.8354 27.7747 12.8354C32.7606 12.8354 36.8025 16.8773 36.8025 21.8632Z
 			M15.7759 30.8909C14.4517 32.6164 13.4885 34.6623 13.0474 36.9095C12.3779 40.0047 14.8475 42.928 17.9827 42.928H37.5629C40.6049 42.928 43.0817 39.8793 42.4978 36.9085C42.0562 34.6619 41.0934 32.6159 39.7693 30.8909C37.0412 34.5419 32.6675 36.9095 27.7723 36.9095C22.8772 36.9095 18.5041 34.5419 15.7759 30.8909Z
@@ -101,7 +141,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Fingerprint path
 		/// </summary>
-		public static readonly Geometry FingerprintPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry FingerprintPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M54.0029 9.30408C53.714 9.30408 53.425 9.23184 53.1722 9.08737C46.2374 5.51164 40.2418 3.99466 33.0542 3.99466C25.9027 3.99466 19.1124 5.69223 12.9362 9.08737C12.0693 9.55691 10.9858 9.23184 10.4801 8.365C10.0106 7.49816 10.3356 6.37848 11.2025 5.90894C17.9205 2.26097 25.2887 0.382812 33.0542 0.382812C40.7474 0.382812 47.4655 2.08038 54.8336 5.87282C55.7366 6.34236 56.0617 7.42592 55.5921 8.29276C55.2671 8.9429 54.653 9.30408 54.0029 9.30408ZM2.31733 28.2663C1.95615 28.2663 1.59496 28.1579 1.2699 27.9412C0.439172 27.3633 0.258579 26.2437 0.836475 25.4129C4.41221 20.3563 8.96314 16.3833 14.3809 13.6022C25.7221 7.75099 40.2418 7.71487 51.6191 13.5661C57.0369 16.3472 61.5878 20.2841 65.1635 25.3046C65.7414 26.0992 65.5608 27.255 64.7301 27.8329C63.8994 28.4108 62.7797 28.2302 62.2018 27.3994C58.9511 22.8485 54.8336 19.2728 49.9576 16.7806C39.5916 11.4712 26.3361 11.4712 16.0062 16.8167C11.0941 19.345 6.97662 22.9569 3.72596 27.5078C3.43701 28.0135 2.89523 28.2663 2.31733 28.2663ZM24.8914 71.8613C24.4219 71.8613 23.9523 71.6807 23.6273 71.3195C20.4849 68.1772 18.7874 66.1546 16.3674 61.7843C13.8753 57.3417 12.575 51.9239 12.575 46.1088C12.575 35.3816 21.7491 26.641 33.0181 26.641C44.287 26.641 53.4611 35.3816 53.4611 46.1088C53.4611 47.1202 52.6665 47.9148 51.6552 47.9148C50.6439 47.9148 49.8493 47.1202 49.8493 46.1088C49.8493 37.3682 42.3005 30.2528 33.0181 30.2528C23.7356 30.2528 16.1868 37.3682 16.1868 46.1088C16.1868 51.3099 17.3426 56.1137 19.5459 60.0145C21.8574 64.1681 23.4467 65.9379 26.2278 68.7551C26.914 69.4775 26.914 70.5972 26.2278 71.3195C25.8305 71.6807 25.3609 71.8613 24.8914 71.8613ZM50.7884 65.1794C46.4903 65.1794 42.6978 64.0958 39.5916 61.9649C34.21 58.3169 30.9954 52.3935 30.9954 46.1088C30.9954 45.0975 31.79 44.3029 32.8013 44.3029C33.8127 44.3029 34.6073 45.0975 34.6073 46.1088C34.6073 51.2015 37.2078 56.0053 41.6143 58.967C44.1787 60.7007 47.1765 61.5314 50.7884 61.5314C51.6552 61.5314 53.0999 61.4231 54.5447 61.1702C55.5199 60.9897 56.459 61.6398 56.6396 62.6511C56.8202 63.6263 56.17 64.5654 55.1587 64.746C53.0999 65.1433 51.294 65.1794 50.7884 65.1794ZM43.5285 72.6198C43.3841 72.6198 43.2035 72.5837 43.059 72.5476C37.3162 70.9584 33.5598 68.8274 29.6229 64.9627C24.5663 59.9422 21.7852 53.2603 21.7852 46.1088C21.7852 40.2576 26.7696 35.49 32.9097 35.49C39.0499 35.49 44.0342 40.2576 44.0342 46.1088C44.0342 49.9735 47.3932 53.1158 51.5468 53.1158C55.7005 53.1158 59.0595 49.9735 59.0595 46.1088C59.0595 32.4922 47.321 21.4399 32.8736 21.4399C22.6159 21.4399 13.2251 27.1466 8.99926 35.9957C7.59064 38.9212 6.86827 42.3525 6.86827 46.1088C6.86827 48.9261 7.12109 53.3687 9.2882 59.1476C9.64939 60.0867 9.17985 61.1341 8.24077 61.4592C7.30169 61.8204 6.25425 61.3147 5.92918 60.4118C4.15938 55.6802 3.29253 50.9848 3.29253 46.1088C3.29253 41.7746 4.12326 37.8377 5.74859 34.4064C10.5524 24.3294 21.2073 17.7919 32.8736 17.7919C49.3075 17.7919 62.6713 30.4695 62.6713 46.0727C62.6713 51.9239 57.687 56.6916 51.5468 56.6916C45.4067 56.6916 40.4224 51.9239 40.4224 46.0727C40.4224 42.208 37.0633 39.0657 32.9097 39.0657C28.7561 39.0657 25.3971 42.208 25.3971 46.0727C25.3971 52.249 27.7809 58.0279 32.1512 62.3622C35.5825 65.7573 38.8693 67.6355 43.962 69.0441C44.9372 69.2969 45.4789 70.3082 45.2261 71.2473C45.0455 72.078 44.287 72.6198 43.5285 72.6198Z			
 			""");
@@ -109,7 +149,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Success Checkmark
 		/// </summary>
-		public static readonly Geometry SuccessCheckmarkPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry SuccessCheckmarkPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M27.9974 0.226562C12.9439 0.226562 0.726562 12.4439 0.726562 27.4974C0.726562 42.5509 12.9439 54.7682 27.9974 54.7682C43.0509 54.7682 55.2682 42.5509 55.2682 27.4974C55.2682 12.4439 43.0509 0.226562 27.9974 0.226562ZM20.607 39.1966L10.8168 29.4064C9.75321 28.3428 9.75321 26.6247 10.8168 25.5612C11.8803 24.4976 13.5984 24.4976 14.662 25.5612L22.5432 33.4152L41.3056 14.6528C42.3691 13.5893 44.0872 13.5893 45.1508 14.6528C46.2143 15.7164 46.2143 17.4345 45.1508 18.498L24.4522 39.1966C23.4159 40.2601 21.6706 40.2601 20.607 39.1966Z
 			""");
@@ -117,7 +157,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Show ID button icon
 		/// </summary>
-		public static readonly Geometry ShowIdIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ShowIdIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M18 9H14V10.5H18V9Z
 			M18 12H14V13.5H18V12Z
@@ -130,7 +170,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Scan QR code button icon
 		/// </summary>
-		public static readonly Geometry ScanQrIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ScanQrIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M9.5 6.5V9.5H6.5V6.5H9.5ZM11 5H5V11H11V5ZM9.5 14.5V17.5H6.5V14.5H9.5ZM11 13H5V19H11V13ZM17.5 6.5V9.5H14.5V6.5H17.5ZM19 5H13V11H19V5ZM13 13H14.5V14.5H13V13ZM14.5 14.5H16V16H14.5V14.5ZM16 13H17.5V14.5H16V13ZM13 16H14.5V17.5H13V16ZM14.5 17.5H16V19H14.5V17.5ZM16 16H17.5V17.5H16V16ZM17.5 14.5H19V16H17.5V14.5ZM17.5 17.5H19V19H17.5V17.5ZM22 7H20V4H17V2H22V7ZM22 22V17H20V20H17V22H22ZM2 22H7V20H4V17H2V22ZM2 2V7H4V4H7V2H2Z
 			""");
@@ -138,7 +178,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Curved lines used for the app background.
 		/// </summary>
-		public static readonly Geometry CurvedLinesPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CurvedLinesPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M-475.991 759.984C-475.991 759.984 -652.77 348.961 -281.049 373.456C90.6695 397.951 -163.291 -204.647 309.288 76.6778C781.869 358.006 536.859 -174.054 879.665 106.678
 			M-472.751 763.121C-472.751 763.121 -645.218 350.512 -275.418 377.794C94.3821 405.079 -153.548 -195.063 312.145 88.6345C778.004 372.895 541.702 -166.441 880.998 115.073
@@ -197,7 +237,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Back arrow
 		/// </summary>
-		public static readonly Geometry BackButtonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry BackButtonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M16 7H3.83L9.42 1.41L8 0L0 8L8 16L9.41 14.59L3.83 9H16V7Z
 			""");
@@ -205,7 +245,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Cog Icon
 		/// </summary>
-		public static readonly Geometry CogIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CogIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M10.0022 12c1.1 0 2-.9 2-2s-.9-2-2-2c-1.1 0-2 .9-2 2s.9 2 2 2Zm0-6c2.21 0 4 1.79 4 4s-1.79 4-4 4c-2.21 0-4-1.79-4-4 0-2.21 1.79-4 4-4Zm5.45 3.27-.14-1.13.89-.7 1.07-.85-.7-1.21-1.27.51-1.06.43-.91-.7c-.4-.3-.8-.53-1.23-.71l-1.06-.43-.35-2.48h-1.39l-.2 1.35-.16 1.13-1.06.43c-.41.17-.82.41-1.25.73l-.9.68-1.04-.42-1.27-.51-.7 1.21 1.08.84.89.7-.14 1.13c-.03.3-.05.53-.05.73s.02.43.05.74l.14 1.13-.89.7-1.08.84.7 1.21 1.27-.51 1.06-.43.91.7c.4.3.8.53 1.23.71l1.06.43.35 2.48h1.4l.2-1.35.16-1.13 1.06-.43c.41-.17.82-.41 1.25-.73l.9-.68 1.04.42 1.27.51.7-1.21-1.08-.84-.89-.7.14-1.13c.03-.3.05-.52.05-.73s-.01-.42-.05-.73Zm1.98 1.71 2.11 1.65c.19.15.24.42.12.64l-2 3.46c-.09.16-.26.25-.43.25-.06 0-.12-.01-.18-.03l-2.49-1c-.52.39-1.08.73-1.69.98l-.38 2.65c-.03.24-.24.42-.49.42h-4c-.25 0-.46-.18-.49-.42l-.38-2.65c-.61-.25-1.17-.58-1.69-.98l-2.49 1c-.05.02-.11.03-.17.03-.18 0-.35-.09-.44-.25l-2-3.46c-.12-.22-.07-.49.12-.64l2.11-1.65c-.04-.32-.07-.65-.07-.98s.03-.66.07-.98L.4622 7.37c-.19-.15-.25-.42-.12-.64l2-3.46c.09-.16.26-.25.43-.25.06 0 .12.01.18.03l2.49 1c.52-.39 1.08-.73 1.69-.98l.38-2.65c.03-.24.24-.42.49-.42h4c.25 0 .46.18.49.42l.38 2.65c.61.25 1.17.58 1.69.98l2.49-1c.05-.02.11-.03.17-.03.18 0 .35.09.44.25l2 3.46c.12.22.07.49-.12.64l-2.11 1.65c.04.32.07.64.07.98s-.03.66-.07.98Z
 			""");
@@ -213,7 +253,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Notification Icon
 		/// </summary>
-		public static readonly Geometry NotificationIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry NotificationIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M8 19.75c1.1 0 2-.9 2-2H6c0 1.1.9 2 2 2Zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V1.75C9.5.92 8.83.25 8 .25S6.5.92 6.5 1.75v.68C3.64 3.11 2 5.67 2 8.75v5l-2 2v1H16v-1l-2-2Zm-2 1H4v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6Z
 			""");
@@ -221,7 +261,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// History Icon
 		/// </summary>
-		public static readonly Geometry HistoryIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry HistoryIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12.5 0c-4.97 0-9 4.03-9 9H.5l3.89 3.89.07.14L8.5 9h-3c0-3.87 3.13-7 7-7 3.87 0 7 3.13 7 7 0 3.87-3.13 7-7 7-1.93 0-3.68-.79-4.94-2.06L6.14 15.36C7.77 16.99 10.01 18 12.5 18c4.97 0 9-4.03 9-9 0-4.97-4.03-9-9-9Zm-1 5v5l4.25 2.52.77-1.28L13 9.15V5H11.5Z
 			""");
@@ -230,7 +270,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Language selection.
 		/// </summary>
-		public static readonly Geometry LanguageSelectButtonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry LanguageSelectButtonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M10.49 0C4.97 0 0.5 4.48 0.5 10C0.5 15.52 4.97 20 10.49 20C16.02 20 20.5 15.52 20.5 10C20.5 4.48 16.02 0 10.49 0Z
 			M17.42 6H14.47C14.15 4.75 13.69 3.55 13.09 2.44C14.93 3.07 16.46 4.35 17.42 6Z
@@ -247,7 +287,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Information circle
 		/// </summary>
-		public static readonly Geometry InfoCirclePath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry InfoCirclePath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M9 5H11V7H9V5Z
 			M9 9H11V15H9V9Z
@@ -258,7 +298,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Circle
 		/// </summary>
-		public static readonly Geometry CirclePath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CirclePath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M10 18C5.59 18 2 14.41 2 10C2 5.59 5.59 2 10 2C14.41 2 18 5.59 18 10C18 14.41 14.41 18 10 18Z
 			""");
@@ -266,7 +306,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Drop-down arrow
 		/// </summary>
-		public static readonly Geometry DropDownArrowPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry DropDownArrowPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M0.333496 0.5L5.3335 5.5L10.3335 0.5H0.333496Z
 			""");
@@ -274,7 +314,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// E-Mail
 		/// </summary>
-		public static readonly Geometry EmailIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry EmailIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M20 2C20 0.9 19.1 0 18 0H2C0.9 0 0 0.9 0 2V14C0 15.1 0.9 16 2 16H18C19.1 16 20 15.1 20 14V2Z
 			M18 2L10 7L2 2H18Z
@@ -284,7 +324,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Account
 		/// </summary>
-		public static readonly Geometry AccountIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry AccountIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M8 2C9.1 2 10 2.9 10 4C10 5.1 9.1 6 8 6C6.9 6 6 5.1 6 4C6 2.9 6.9 2 8 2Z
 			M8 12C10.7 12 13.8 13.29 14 14H2C2.23 13.28 5.31 12 8 12Z
@@ -295,7 +335,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Take photo
 		/// </summary>
-		public static readonly Geometry CameraPhotoButtonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CameraPhotoButtonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M18 2H14.83L13 0H7L5.17 2H2C0.9 2 0 2.9 0 4V16C0 17.1 0.9 18 2 18H18C19.1 18 20 17.1 20 16V4C20 2.9 19.1 2 18 2Z
 			M18 16H2V4H6.05L7.88 2H12.12L13.95 4H18V16Z
@@ -306,7 +346,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Camera
 		/// </summary>
-		public static readonly Geometry CameraImageButtonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CameraImageButtonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M16 2V16H2V2H16Z
 			M16 0H2C0.9 0 0 0.9 0 2V16C0 17.1 0.9 18 2 18H16C17.1 18 18 17.1 18 16V2C18 0.9 17.1 0 16 0Z
@@ -316,7 +356,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Torch
 		/// </summary>
-		public static readonly Geometry CameraTorchButtonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CameraTorchButtonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12 0H0V6L2 9V20H10V9L12 6V0Z
 			M10 2V3H2V2H10Z
@@ -327,7 +367,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Switch side
 		/// </summary>
-		public static readonly Geometry CameraSwitchButtonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CameraSwitchButtonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M7 10C7 11.66 8.34 13 10 13C11.66 13 13 11.66 13 10C13 8.34 11.66 7 10 7C8.34 7 7 8.34 7 10Z
 			M6 8V6H3.09C4.47 3.61 7.05 2 10 2C13.72 2 16.85 4.56 17.74 8H19.8C18.87 3.44 14.84 0 10 0C6.73 0 3.82 1.58 2 4.01V2H0V8H6Z
@@ -337,7 +377,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Trash can
 		/// </summary>
-		public static readonly Geometry TrashCanButtonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry TrashCanButtonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M14 1.41049L12.59 0.000488281L7 5.59049L1.41 0.000488281L0 1.41049L5.59 7.00049L0 12.5905L1.41 14.0005L7 8.41049L12.59 14.0005L14 12.5905L8.41 7.00049L14 1.41049Z
 			""");
@@ -345,47 +385,47 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// User symbol for QR codes
 		/// </summary>
-		public static readonly Geometry UserIconPath = QrCodeSymbols.Person.Geometry;
+		public static Geometry UserIconPath => QrCodeSymbols.Person.Geometry;
 
 		/// <summary>
 		/// Onboarding symbol for QR codes
 		/// </summary>
-		public static readonly Geometry OnboardingIconPath = QrCodeSymbols.Invitation.Geometry;
+		public static Geometry OnboardingIconPath => QrCodeSymbols.Invitation.Geometry;
 
 		/// <summary>
 		/// eDaler symbol for QR codes
 		/// </summary>
-		public static readonly Geometry EDalerIconPath = QrCodeSymbols.Payment.Geometry;
+		public static Geometry EDalerIconPath => QrCodeSymbols.Payment.Geometry;
 
 		/// <summary>
 		/// Encrypted symbol for QR codes
 		/// </summary>
-		public static readonly Geometry Aes256IconPath = QrCodeSymbols.Encrypted.Geometry;
+		public static Geometry Aes256IconPath => QrCodeSymbols.Encrypted.Geometry;
 
 		/// <summary>
 		/// Signature symbol for QR codes
 		/// </summary>
-		public static readonly Geometry SignatureIconPath = QrCodeSymbols.SignIn.Geometry;
+		public static Geometry SignatureIconPath => QrCodeSymbols.SignIn.Geometry;
 
 		/// <summary>
 		/// Contract symbol for QR codes
 		/// </summary>
-		public static readonly Geometry ContractIconPath = QrCodeSymbols.Contract.Geometry;
+		public static Geometry ContractIconPath => QrCodeSymbols.Contract.Geometry;
 
 		/// <summary>
 		/// Things symbol for QR codes
 		/// </summary>
-		public static readonly Geometry ThingsIconPath = QrCodeSymbols.Thing.Geometry;
+		public static Geometry ThingsIconPath => QrCodeSymbols.Thing.Geometry;
 
 		/// <summary>
 		/// Token symbol for QR codes
 		/// </summary>
-		public static readonly Geometry TokenIconPath = QrCodeSymbols.Token.Geometry;
+		public static Geometry TokenIconPath => QrCodeSymbols.Token.Geometry;
 
 		/// <summary>
 		/// Approve provider
 		/// </summary>
-		public static readonly Geometry ApproveProviderIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ApproveProviderIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M19 5V2H17V5H14V7H17V10H19V7H22V5H19Z
 			M8 8C10.21 8 12 6.21 12 4C12 1.79 10.21 0 8 0C5.79 0 4 1.79 4 4C4 6.21 5.79 8 8 8Z
@@ -397,7 +437,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Change provider
 		/// </summary>
-		public static readonly Geometry ChangeProviderIconPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ChangeProviderIconPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M24 6.5H21.6V2.9H18V0.5H24V6.5Z
 			M24 24.5V18.5H21.6V22.1H18V24.5H24Z
@@ -412,7 +452,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Arrow up
 		/// </summary>
-		public static readonly Geometry ArrowUpPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ArrowUpPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M10.59 7.70508L6 3.12508L1.41 7.70508L0 6.29508L6 0.295078L12 6.29508L10.59 7.70508Z
 			""");
@@ -420,7 +460,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Arrow down
 		/// </summary>
-		public static readonly Geometry ArrowDownPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ArrowDownPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M1.41 0.294922L6 4.87492L10.59 0.294922L12 1.70492L6 7.70492L0 1.70492L1.41 0.294922Z
 			""");
@@ -428,7 +468,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Arrow right
 		/// </summary>
-		public static readonly Geometry ArrowRightPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ArrowRightPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M-7.7051 10.59-3.1251 6-7.7051 1.41-6.2951 0-.2951 6-6.2951 12-7.7051 10.59Z
 			""");
@@ -436,7 +476,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Calculator button glyph
 		/// </summary>
-		public static readonly Geometry CalculatorPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CalculatorPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3Z
 			M19 19H5V5H19V19Z
@@ -450,7 +490,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Duration button glyph
 		/// </summary>
-		public static readonly Geometry DurationPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry DurationPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M11.99 2C6.47 2 2 6.48 2 12C2 17.52 6.47 22 11.99 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 11.99 2Z
 			M12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12C20 16.42 16.42 20 12 20Z
@@ -460,7 +500,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Contract button glyph
 		/// </summary>
-		public static readonly Geometry ContractPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ContractPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M14 2H6C4.9 2 4.01 2.9 4.01 4L4 20C4 21.1 4.89 22 5.99 22H18C19.1 22 20 21.1 20 20V8L14 2Z
 			M16 18H8V16H16V18Z
@@ -471,7 +511,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Person button glyph
 		/// </summary>
-		public static readonly Geometry PersonPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry PersonPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12Z
 			M12 14C9.33 14 4 15.34 4 18V19C4 19.55 4.45 20 5 20H19C19.55 20 20 19.55 20 19V18C20 15.34 14.67 14 12 14Z
@@ -480,7 +520,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Attachment button glyph
 		/// </summary>
-		public static readonly Geometry AttachmentPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry AttachmentPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M16 6V17.5C16 19.71 14.21 21.5 12 21.5C9.79 21.5 8 19.71 8 17.5V5C8 3.62 9.12 2.5 10.5 2.5C11.88 2.5 13 3.62 13 5V15.5C13 16.05 12.55 16.5 12 16.5C11.45 16.5 11 16.05 11 15.5V6H9.5V15.5C9.5 16.88 10.62 18 12 18C13.38 18 14.5 16.88 14.5 15.5V5C14.5 2.79 12.71 1 10.5 1C8.29 1 6.5 2.79 6.5 5V17.5C6.5 20.54 8.96 23 12 23C15.04 23 17.5 20.54 17.5 17.5V6H16Z
 			""");
@@ -488,7 +528,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Camera button glyph
 		/// </summary>
-		public static readonly Geometry CameraPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CameraPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M14.12 5L15.95 7H20V19H4V7H8.05L9.88 5H14.12Z
 			M15 3H9L7.17 5H4C2.9 5 2 5.9 2 7V19C2 20.1 2.9 21 4 21H20C21.1 21 22 20.1 22 19V7C22 5.9 21.1 5 20 5H16.83L15 3Z
@@ -499,7 +539,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Microphone button glyph
 		/// </summary>
-		public static readonly Geometry MicrophonePath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry MicrophonePath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12 14.5C13.66 14.5 15 13.16 15 11.5V5.5C15 3.84 13.66 2.5 12 2.5C10.34 2.5 9 3.84 9 5.5V11.5C9 13.16 10.34 14.5 12 14.5Z
 			M17 11.5C17 14.26 14.76 16.5 12 16.5C9.24 16.5 7 14.26 7 11.5H5C5 15.03 7.61 17.93 11 18.42V21.5H13V18.42C16.39 17.93 19 15.03 19 11.5H17Z
@@ -510,7 +550,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Money button glyph
 		/// </summary>
-		public static readonly Geometry MoneyPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry MoneyPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12.3902 10.9C10.1202 10.31 9.39016 9.7 9.39016 8.75C9.39016 7.66 10.4002 6.9 12.0902 6.9C13.8702 6.9 14.5302 7.75 14.5902 9H16.8002C16.7302 7.28 15.6802 5.7 13.5902 5.19V3H10.5902V5.16C8.65016 5.58 7.09016 6.84 7.09016 8.77C7.09016 11.08 9.00016 12.23 11.7902 12.9C14.2902 13.5 14.7902 14.38 14.7902 15.31C14.7902 16 14.3002 17.1 12.0902 17.1C10.0302 17.1 9.22016 16.18 9.11016 15H6.91016C7.03016 17.19 8.67016 18.42 10.5902 18.83V21H13.5902V18.85C15.5402 18.48 17.0902 17.35 17.0902 15.3C17.0902 12.46 14.6602 11.49 12.3902 10.9Z
 			""");
@@ -518,7 +558,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Token button glyph
 		/// </summary>
-		public static readonly Geometry TokenPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry TokenPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12.97 2.67785C12.37 2.33785 11.63 2.33785 11.03 2.67785L4.03 6.56785L9.1 9.37785C9.83 8.61785 10.86 8.13785 12 8.13785C13.14 8.13785 14.17 8.61785 14.9 9.37785L19.97 6.55785L12.97 2.67785Z
 			M10 12.1379C10 11.0379 10.9 10.1379 12 10.1379C13.1 10.1379 14 11.0379 14 12.1379C14 13.2379 13.1 14.1379 12 14.1379C10.9 14.1379 10 13.2379 10 12.1379Z
@@ -529,7 +569,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Thing button glyph
 		/// </summary>
-		public static readonly Geometry ThingPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ThingPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M12.11 3.80902V2.07883H13.8402V0.348633H1.72874C0.777128 0.348633 -0.00146484 1.12722 -0.00146484 2.07883V15.9204C-0.00146484 16.872 0.777128 17.6506 1.72874 17.6506H13.8402V15.9204H10.3538C11.4179 15.1331 12.11 13.8788 12.11 12.46V8.13451H3.45895V12.46C3.45895 13.8788 4.15968 15.1331 5.21511 15.9204H1.72874V2.07883H3.45895V3.80902C3.45895 4.28483 3.84824 4.67412 4.32405 4.67412H11.2449C11.7207 4.67412 12.11 4.28483 12.11 3.80902Z
 			M7.78446 7.26941C8.26225 7.26941 8.64957 6.88209 8.64957 6.40431C8.64957 5.92653 8.26225 5.53922 7.78446 5.53922C7.30668 5.53922 6.91936 5.92653 6.91936 6.40431C6.91936 6.88209 7.30668 7.26941 7.78446 7.26941Z
@@ -539,7 +579,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Cancel button glyph
 		/// </summary>
-		public static readonly Geometry CancelPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CancelPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41Z
 			""");
@@ -547,7 +587,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Ellipsis button glyph
 		/// </summary>
-		public static readonly Geometry EllipsisPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry EllipsisPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M6 10C4.9 10 4 10.9 4 12C4 13.1 4.9 14 6 14C7.1 14 8 13.1 8 12C8 10.9 7.1 10 6 10Z
 			M18 10C16.9 10 16 10.9 16 12C16 13.1 16.9 14 18 14C19.1 14 20 13.1 20 12C20 10.9 19.1 10 18 10Z
@@ -557,7 +597,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Send button glyph
 		/// </summary>
-		public static readonly Geometry SendPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry SendPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M3.51 6.03L11.02 9.25L3.5 8.25L3.51 6.03Z
 			M11.01 14.75L3.5 17.97V15.75L11.01 14.75Z
@@ -567,7 +607,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Open folder
 		/// </summary>
-		public static readonly Geometry FolderOpenPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry FolderOpenPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M2 16C1.45 16 0.979167 15.8042 0.5875 15.4125C0.195833 15.0208 0 14.55 0 14V2C0 1.45 0.195833 0.979167 0.5875 0.5875C0.979167 0.195833 1.45 0 2 0H8L10 2H18C18.55 2 19.0208 2.19583 19.4125 2.5875C19.8042 2.97917 20 3.45 20 4H9.175L7.175 2H2V14L4.4 6H21.5L18.925 14.575C18.7917 15.0083 18.5458 15.3542 18.1875 15.6125C17.8292 15.8708 17.4333 16 17 16H2Z
 			M4.1 14H17L18.8 8H5.9L4.1 14Z
@@ -576,7 +616,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Closed folder
 		/// </summary>
-		public static readonly Geometry FolderClosedPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry FolderClosedPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M9.17 6L11.17 8H20V18H4V6H9.17Z
 			M10 4H4C2.9 4 2.01 4.9 2.01 6L2 18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V8C22 6.9 21.1 6 20 6H12L10 4Z
@@ -585,7 +625,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// Calendar, for something that happens on a date
 		/// </summary>
-		public static readonly Geometry CalendarPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry CalendarPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M20 3H19V1H17V3H7V1H5V3H4C2.9 3 2 3.9 2 5V21C2 22.1 2.9 23 4 23H20C21.1 23 22 22.1 22 21V5C22 3.9 21.1 3 20 3ZM20 21H4V8H20V21Z
 			""");
@@ -593,7 +633,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// A finger tapping, for something a person does
 		/// </summary>
-		public static readonly Geometry TapPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry TapPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M9 11.24V7.5C9 6.12 10.12 5 11.5 5C12.88 5 14 6.12 14 7.5V11.24C15.21 10.43 16 9.06 16 7.5C16 5.01 13.99 3 11.5 3C9.01 3 7 5.01 7 7.5C7 9.06 7.79 10.43 9 11.24Z
 			M18.84 15.87L14.3 13.61C14.13 13.54 13.95 13.5 13.76 13.5H13V7.5C13 6.67 12.33 6 11.5 6C10.67 6 10 6.67 10 7.5V18.24L6.57 17.52C6.49 17.51 6.42 17.49 6.33 17.49C6.02 17.49 5.74 17.62 5.54 17.82L4.75 18.62L9.69 23.56C9.96 23.83 10.34 24 10.75 24H17.54C18.29 24 18.87 23.45 18.98 22.72L19.73 17.45C19.74 17.38 19.75 17.31 19.75 17.25C19.75 16.63 19.37 16.09 18.84 15.87Z
@@ -602,7 +642,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// An arrow bending back, for replying to a message
 		/// </summary>
-		public static readonly Geometry ReplyPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry ReplyPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M10 9V5L3 12L10 19V14.9C15 14.9 18.5 16.5 21 20C20 15 17 10 10 9Z
 			""");
@@ -610,7 +650,7 @@ namespace NeuroAccessMaui.UI
 		/// <summary>
 		/// A pencil, for changing a text
 		/// </summary>
-		public static readonly Geometry EditPath = GeometryConverter.ParseStringToPathGeometry(
+		public static Geometry EditPath => GeometryConverter.ParseStringToPathGeometry(
 			"""
 			M3 17.25V21H6.75L17.81 9.94L14.06 6.19L3 17.25Z
 			M20.71 7.04C21.1 6.65 21.1 6.02 20.71 5.63L18.37 3.29C17.98 2.9 17.35 2.9 16.96 3.29L15.13 5.12L18.88 8.87L20.71 7.04Z

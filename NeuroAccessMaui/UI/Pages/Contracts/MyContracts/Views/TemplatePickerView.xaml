@@ -243,12 +243,14 @@
 						<Border Style="{DynamicResource ListCardEmptyBorder}"
 								Margin="0,12,0,0"
 								VerticalOptions="Start"
-								IsVisible="{Binding ShowNoTemplates}">
+								IsVisible="{Binding ShowNoTemplates}"
+								StrokeDashArray="4,3">
 							<Grid ColumnDefinitions="44,*"
 								  ColumnSpacing="14">
 								<Border Grid.Column="0"
 										Style="{DynamicResource ListCardEmptyTileBorder}"
-										AutomationProperties.IsInAccessibleTree="False" />
+										AutomationProperties.IsInAccessibleTree="False"
+										StrokeDashArray="4,3" />
 								<Label Grid.Column="1"
 									   Style="{DynamicResource IdentityFlowCaptionLabel}"
 									   VerticalOptions="Center"

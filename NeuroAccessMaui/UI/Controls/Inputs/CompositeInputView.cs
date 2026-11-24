@@ -240,7 +240,7 @@ namespace NeuroAccessMaui.UI.Controls
 
 		// ValidationIcon Property
 		public static readonly BindableProperty ValidationIconProperty =
-			 BindableProperty.Create(nameof(ValidationIcon), typeof(Geometry), typeof(CompositeInputView), Geometries.ErrorPath);
+			 BindableProperty.Create(nameof(ValidationIcon), typeof(Geometry), typeof(CompositeInputView), defaultValueCreator: _ => Geometries.ErrorPath);
 
 		public Geometry ValidationIcon
 		{
