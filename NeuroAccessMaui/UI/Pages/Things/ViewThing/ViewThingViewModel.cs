@@ -14,7 +14,7 @@ using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
-using NeuroAccessMaui.UI.Pages.Main.XmppForm;
+using NeuroAccessMaui.UI.Pages.Things.ControlForm;
 using NeuroAccessMaui.UI.Pages.Things.ReadSensor;
 using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using Waher.Networking.XMPP;
@@ -481,7 +481,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		private bool CanReadSensor => !this.IsWorking && this.IsConnected && this.IsSensor;
 
 		/// <summary>
-		/// Opens the thing's controls: asks the thing for its control form, and shows it.
+		/// Opens the thing's controls: asks the thing for its control form, and shows it on the form page, which sends only the
+		/// values the user changes.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanControlActuator))]
 		private async Task ControlActuatorAsync()
@@ -499,33 +500,20 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			this.IsWorking = true;
 			try
 			{
-				TaskCompletionSource<DataFormEventArgs> Done = new(TaskCreationOptions.RunContinuationsAsynchronously);
-				LanguageInfo SelectedLanguage = App.SelectedLanguage;
+				ThingReference? Node = this.IsNodeInConcentrator
+					? new ThingReference(this.thing.NodeId, this.thing.SourceId, this.thing.Partition)
+					: null;
+				ThingControlForm ThingControls = new(FullJid, Node, this.thing.FriendlyName, this.thing.BareJid);
 
-				Task Callback(object? Sender, DataFormEventArgs Args)
-				{
-					Done.TrySetResult(Args);
-					return Task.CompletedTask;
-				}
-
-				if (this.IsNodeInConcentrator)
-				{
-					ThingReference ThingRef = new(this.thing.NodeId, this.thing.SourceId, this.thing.Partition);
-					ServiceRef.XmppService.GetControlForm(FullJid, SelectedLanguage.Name, Callback, null, ThingRef);
-				}
-				else
-					ServiceRef.XmppService.GetControlForm(FullJid, SelectedLanguage.Name, Callback, null);
-
-				Task Finished = await Task.WhenAny(Done.Task, Task.Delay(responseTimeout));
-				if (Finished != Done.Task)
+				DataFormEventArgs? Response = await ThingControls.FetchAsync();
+				if (Response is null)
 				{
 					await ServiceRef.UiService.DisplayException(new TimeoutException());
 					return;
 				}
 
-				DataFormEventArgs Response = await Done.Task;
-				if (Response.Ok)
-					await ServiceRef.NavigationService.GoToAsync(nameof(XmppFormPage), new XmppFormNavigationArgs(Response.Form));
+				if (Response.Ok && Response.Form is not null)
+					await ThingControls.ShowAsync(Response.Form);
 				else
 					await ServiceRef.UiService.DisplayException(Response.StanzaError ?? new Exception(ServiceRef.Localizer[nameof(AppResources.UnableToRespond)]));
 			}

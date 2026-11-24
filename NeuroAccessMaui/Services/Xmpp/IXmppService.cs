@@ -1305,6 +1305,21 @@ namespace NeuroAccessMaui.Services.Xmpp
 			params ThingReference[] Nodes);
 
 		/// <summary>
+		/// Sends the values the user changed in a thing's control form to the thing that sent the form, for the nodes the form
+		/// was fetched for, and waits for the thing's answer. The request goes through the client connected now, even when the
+		/// form was fetched through an earlier one.
+		/// </summary>
+		/// <param name="Form">The control form, as <see cref="GetControlForm"/> got it, with the user's values set. Fields whose
+		/// value is not known, and read-only fields, are left out.</param>
+		/// <param name="Timeout">How long to wait for the answer.</param>
+		/// <param name="Cancellation">Stops waiting, when the user leaves.</param>
+		/// <returns>The answer, or null if none came in time. When the thing applied the changes, the answer's first element is
+		/// the control protocol's <c>resp</c> element, which lists the nodes and parameters the owner allowed when it allowed only
+		/// some.</returns>
+		/// <exception cref="OperationCanceledException">If <paramref name="Cancellation"/> stopped the wait.</exception>
+		Task<IqResultEventArgs?> SetControlFormAsync(DataForm Form, TimeSpan Timeout, CancellationToken Cancellation);
+
+		/// <summary>
 		/// Requests a sensor data readout.
 		/// </summary>
 		/// <param name="Destination">JID of sensor to read.</param>

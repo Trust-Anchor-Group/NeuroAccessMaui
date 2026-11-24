@@ -215,5 +215,12 @@
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycHeldReviews.cs" Link="Kyc/Sources/KycHeldReviews.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/FormSendMode.cs" Link="Forms/Sources/FormSendMode.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/Rules/*.cs" Link="Forms/Sources/%(Filename)%(Extension)" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ControlForm/ThingParamError.cs" Link="Things/Sources/ThingParamError.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ControlForm/ThingControlReply.cs" Link="Things/Sources/ThingControlReply.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ControlForm/ThingControlOutcomeKind.cs" Link="Things/Sources/ThingControlOutcomeKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ControlForm/ThingControlOutcome.cs" Link="Things/Sources/ThingControlOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ControlForm/ThingControlRules.cs" Link="Things/Sources/ThingControlRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/FormBannerTone.cs" Link="Forms/Sources/FormBannerTone.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Forms/FormResultKind.cs" Link="Forms/Sources/FormResultKind.cs" />
   </ItemGroup>
 </Project>

@@ -28439,5 +28439,104 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("FormUnitSeconds", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control.
+        /// </summary>
+        public static string ThingControlSubtitle {
+            get {
+                return ResourceManager.GetString("ThingControlSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} changes applied.
+        /// </summary>
+        public static string ThingControlSomeApplied {
+            get {
+                return ResourceManager.GetString("ThingControlSomeApplied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No changes applied.
+        /// </summary>
+        public static string ThingControlNoneApplied {
+            get {
+                return ResourceManager.GetString("ThingControlNoneApplied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The owner hasn't allowed you to change {0}..
+        /// </summary>
+        public static string ThingControlNotAllowed {
+            get {
+                return ResourceManager.GetString("ThingControlNotAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some changes may already be applied. Check the values below and try again..
+        /// </summary>
+        public static string ThingControlMayBeApplied {
+            get {
+                return ResourceManager.GetString("ThingControlMayBeApplied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't accept this value.
+        /// </summary>
+        public static string ThingControlValueRefused {
+            get {
+                return ResourceManager.GetString("ThingControlValueRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You aren't allowed to change {0}.
+        /// </summary>
+        public static string ThingControlForbidden {
+            get {
+                return ResourceManager.GetString("ThingControlForbidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't reach {0}.
+        /// </summary>
+        public static string ThingControlUnreachable {
+            get {
+                return ResourceManager.GetString("ThingControlUnreachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your changes are kept. Try again when it's online..
+        /// </summary>
+        public static string ThingControlChangesKept {
+            get {
+                return ResourceManager.GetString("ThingControlChangesKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't apply the changes.
+        /// </summary>
+        public static string ThingControlFailed {
+            get {
+                return ResourceManager.GetString("ThingControlFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This control has changed. Close and open it again..
+        /// </summary>
+        public static string ThingControlOutOfDate {
+            get {
+                return ResourceManager.GetString("ThingControlOutOfDate", resourceCulture);
+            }
+        }
     }
 }

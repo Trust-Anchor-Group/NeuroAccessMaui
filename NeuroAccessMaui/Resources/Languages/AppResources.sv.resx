@@ -9578,4 +9578,37 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="FormUnitSeconds" xml:space="preserve">
     <value>s</value>
   </data>
+  <data name="ThingControlSubtitle" xml:space="preserve">
+    <value>Styrning</value>
+  </data>
+  <data name="ThingControlSomeApplied" xml:space="preserve">
+    <value>{0} av {1} ändringar gjorda</value>
+  </data>
+  <data name="ThingControlNoneApplied" xml:space="preserve">
+    <value>Inga ändringar gjordes</value>
+  </data>
+  <data name="ThingControlNotAllowed" xml:space="preserve">
+    <value>Ägaren har inte gett dig lov att ändra {0}.</value>
+  </data>
+  <data name="ThingControlMayBeApplied" xml:space="preserve">
+    <value>Vissa ändringar kan redan vara gjorda. Kontrollera värdena nedan och försök igen.</value>
+  </data>
+  <data name="ThingControlValueRefused" xml:space="preserve">
+    <value>{0} godtog inte det här värdet</value>
+  </data>
+  <data name="ThingControlForbidden" xml:space="preserve">
+    <value>Du får inte ändra {0}</value>
+  </data>
+  <data name="ThingControlUnreachable" xml:space="preserve">
+    <value>Kunde inte nå {0}</value>
+  </data>
+  <data name="ThingControlChangesKept" xml:space="preserve">
+    <value>Dina ändringar finns kvar. Försök igen när den är online.</value>
+  </data>
+  <data name="ThingControlFailed" xml:space="preserve">
+    <value>{0} kunde inte göra ändringarna</value>
+  </data>
+  <data name="ThingControlOutOfDate" xml:space="preserve">
+    <value>Styrningen har ändrats. Stäng den och öppna den igen.</value>
+  </data>
 </root>

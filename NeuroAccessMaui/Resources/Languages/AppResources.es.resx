@@ -9578,4 +9578,37 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="FormUnitSeconds" xml:space="preserve">
     <value>s</value>
   </data>
+  <data name="ThingControlSubtitle" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="ThingControlSomeApplied" xml:space="preserve">
+    <value>{0} de {1} cambios aplicados</value>
+  </data>
+  <data name="ThingControlNoneApplied" xml:space="preserve">
+    <value>No se aplicó ningún cambio</value>
+  </data>
+  <data name="ThingControlNotAllowed" xml:space="preserve">
+    <value>El propietario no te ha permitido cambiar {0}.</value>
+  </data>
+  <data name="ThingControlMayBeApplied" xml:space="preserve">
+    <value>Puede que algunos cambios ya se hayan aplicado. Revisa los valores de abajo y vuelve a intentarlo.</value>
+  </data>
+  <data name="ThingControlValueRefused" xml:space="preserve">
+    <value>{0} no aceptó este valor</value>
+  </data>
+  <data name="ThingControlForbidden" xml:space="preserve">
+    <value>No tienes permiso para cambiar {0}</value>
+  </data>
+  <data name="ThingControlUnreachable" xml:space="preserve">
+    <value>No se pudo contactar con {0}</value>
+  </data>
+  <data name="ThingControlChangesKept" xml:space="preserve">
+    <value>Tus cambios se conservan. Inténtalo de nuevo cuando esté en línea.</value>
+  </data>
+  <data name="ThingControlFailed" xml:space="preserve">
+    <value>{0} no pudo aplicar los cambios</value>
+  </data>
+  <data name="ThingControlOutOfDate" xml:space="preserve">
+    <value>Este control ha cambiado. Ciérralo y vuelve a abrirlo.</value>
+  </data>
 </root>
