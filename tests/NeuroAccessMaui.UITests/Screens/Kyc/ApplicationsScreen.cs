@@ -27,10 +27,6 @@ internal sealed class ApplicationsScreen
 		string Key = this.session.Settings.Required("KYC_TEMPLATE_ITEM_ID");
 		string Item = AutomationIds.ForKey(AutomationIds.ItemApplicationsCatalogTemplate, Key);
 		this.Ui.Reveal(Item, AutomationIds.ControlApplicationsCatalogScroll);
-		this.Ui.Label(AutomationIds.ForKey(AutomationIds.LabelApplicationsCatalogTemplatename, Key),
-			this.session.Settings.Required("KYC_TEMPLATE_NAME"), Item);
-		this.Ui.Label(AutomationIds.ForKey(AutomationIds.LabelApplicationsCatalogTemplatetype, Key),
-			this.session.Text["IdentityApplication"], Item);
 		this.Ui.Click(Item, AutomationIds.ScreenApplicationsCatalog);
 		// A document/NFC template must fail here; never bypass its evidence requirement.
 		this.Ui.Find(AutomationIds.ScreenKycProcess);
@@ -39,20 +35,29 @@ internal sealed class ApplicationsScreen
 	internal void OpenExisting()
 	{
 		this.AssertDisplayed();
-		string State = this.Ui.Read(AutomationIds.LabelApplicationsCatalogCurrentstate, AutomationIds.ScreenApplicationsCatalog);
-		bool Review = State == this.session.Text["InReview"];
-		Assert.IsTrue(Review || State == this.session.Text["InProgress"], $"Resuming requires a draft or pending-review application, but the current one is '{State}'.");
+		string Draft = AutomationIds.ForKey(AutomationIds.LabelApplicationsCatalogState, "notsent");
+		string Found = this.Ui.Any(Draft,
+			AutomationIds.ForKey(AutomationIds.LabelApplicationsCatalogState, "checking"),
+			AutomationIds.ForKey(AutomationIds.LabelApplicationsCatalogState, "waitingforconfirmation"));
+		bool Review = Found != Draft;
 		this.Ui.Click(AutomationIds.ButtonApplicationsCatalogCurrent, AutomationIds.ScreenApplicationsCatalog);
 		if (Review)
 		{
 			this.Ui.Find(AutomationIds.ScreenKycStatus);
-			string Title = this.session.Settings.Required("KYC_REVIEW_STAGE") == "finalizing"
-				? this.session.Text["IdCardFinishingTitle"] : this.session.Text["IdCardCheckingTitle"];
-			this.Ui.Label(AutomationIds.LabelKycStatusTitle, Title, AutomationIds.ScreenKycStatus);
+			// The state key tells the states apart; a pending review may still be checked or already wait for confirmation.
+			string[] States = this.session.Settings.Required("KYC_REVIEW_STAGE") == "finalizing"
+				? new[] { AutomationIds.ForKey(AutomationIds.ControlKycStatusState, "finishing") }
+				: new[]
+				{
+					AutomationIds.ForKey(AutomationIds.ControlKycStatusState, "checking"),
+					AutomationIds.ForKey(AutomationIds.ControlKycStatusState, "waitingforpeople")
+				};
+			this.Ui.Any(States);
 			// The status page closes with the Close button in its header, which has an icon and a spoken name only.
 			this.Ui.Find(AutomationIds.ButtonKycStatusApplications, AutomationIds.ScreenKycStatus);
-			this.Ui.Action(AutomationIds.ButtonKycStatusOpen, this.session.Text["KycSeeWhatYouSent"], true, AutomationIds.ScreenKycStatus);
-			this.Ui.Click(AutomationIds.ButtonKycStatusOpen, AutomationIds.ScreenKycStatus);
+			// While the application waits, seeing what was sent is a quiet link in the page, not the footer button.
+			this.Ui.Action(AutomationIds.ButtonKycStatusSentdetails, this.session.Text["KycSeeWhatYouSent"], true, AutomationIds.ScreenKycStatus);
+			this.Ui.Click(AutomationIds.ButtonKycStatusSentdetails, AutomationIds.ScreenKycStatus);
 		}
 		this.Ui.Find(AutomationIds.ScreenKycProcess);
 	}
@@ -60,8 +65,8 @@ internal sealed class ApplicationsScreen
 	internal void AssertApproved()
 	{
 		this.AssertDisplayed();
-		this.Ui.Until(() => this.Ui.Read(AutomationIds.LabelApplicationsCatalogCurrentstate, AutomationIds.ScreenApplicationsCatalog)
-			== this.session.Text["IdentityState_Approved"], "the current application to be approved");
+		this.Ui.Until(() => this.Ui.Visible(AutomationIds.ForKey(AutomationIds.LabelApplicationsCatalogState, "approved"),
+			AutomationIds.ScreenApplicationsCatalog), "the current application to be approved");
 		this.Ui.Find(AutomationIds.ButtonApplicationsCatalogCurrent, AutomationIds.ScreenApplicationsCatalog, Ready: true);
 	}
 

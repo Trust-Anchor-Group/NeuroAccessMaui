@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Evaluarea inter pares acceptată</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Evaluarea inter pares a fost respinsă</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Petiția semnată a fost respinsă.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>O evaluare inter pares pe care ați solicitat-o a fost respinsă, din cauza unei erori de semnătură.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>Un coleg pe care l-ați solicitat să vă examineze cererea, a respins să o aprobe.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Aplicația nu a putut avea acces la cheile private ale identității. Aceasta înseamnă, de obicei, că identitatea a fost modificată în afara domeniului de aplicare al aplicației. Poate fi, de asemenea, rezultatul unei coruperi a datelor. Puteți încerca unul dintre cele două lucruri: Apăsați butonul Continuare, pentru a continua, fără tastele private. Aveți acces la aplicație, dar nu puteți semna nimic. Apoi puteți alege să aplicați din nou pentru o nouă identitate din meniul principal, cu noi chei private. De asemenea, puteți încerca să reparați baza de date, apăsând butonul Reparare. În acest din urmă caz, aplicația este închisă, iar data viitoare când aplicația este deschisă, se încearcă mai întâi o procedură de reparație.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Aplicație</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Aplicaţii</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Sigur doriți să revocați cererea de identitate curentă?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>E-mail</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Recenzori recomandați</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Scanare pentru autentificare</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Următoarele informații organizaționale au fost incluse în cererea pentru un ID de organizație.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Evaluările inter pares sunt activate. Acest lucru vă permite să solicitați colegilor (persoane cu ID-uri digitale deja aprobate) să vă examineze cererea și să o aprobe.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Personal ID</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Acum puteți scana codurile QR ale altor identități digitale, pentru a solicita mai multe informații despre acestea.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Solicitați o examinare</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Solicitați unui alt utilizator să vă examineze cererea.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Selectați unde doriți să trimiteți solicitarea de examinare.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Numărul de evaluări inter pares:</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>În așteptare de revizuire</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Aplicație curentă</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Aplicație de identitate</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Încărca</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>În recenzie</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>În curs de desfășurare</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Un cod PIN nu trebuie să conțină o serie consecutivă de {0} simboluri identice.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Aceste detalii nu au putut fi aprobate. Actualizați-le pe formular înainte de a le retrimite.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Câmpuri în așteptare</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Fotografii în așteptare</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Retrimiteți fără câmpuri în așteptare</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Aplicația dumneavoastră este în curs de revizuire manuală. Puteți aștepta rezultatul sau puteți ajusta elementele de mai jos pentru a încerca procesarea automată.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Aceste articole așteaptă revizuirea manuală. Le puteți păstra așa cum sunt sau le puteți ajusta pentru a încerca procesarea automată.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Unele detalii trimise nu au putut fi verificate. Atingeți pentru a revizui.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Adaugă la sold</value>

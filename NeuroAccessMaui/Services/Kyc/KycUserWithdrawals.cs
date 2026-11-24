@@ -29,6 +29,26 @@ namespace NeuroAccessMaui.Services.Kyc
 
 		private readonly object synch = new object();
 		private readonly Dictionary<string, DateTime> withdrawn = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+		private readonly Action<string>? ended;
+
+		/// <summary>
+		/// Initializes a new instance of the <see cref="KycUserWithdrawals"/> class.
+		/// </summary>
+		public KycUserWithdrawals()
+		{
+		}
+
+		/// <summary>
+		/// Initializes a new instance of the <see cref="KycUserWithdrawals"/> class, which also tells when the server has
+		/// ended an application the user withdrew here, so the withdrawal can be remembered for longer, such as for the list of
+		/// the user's applications. A withdrawal that fails is never told.
+		/// </summary>
+		/// <param name="Ended">Called with the application's identifier when the server's update that ends an application the
+		/// user withdrew here is seen.</param>
+		public KycUserWithdrawals(Action<string>? Ended)
+		{
+			this.ended = Ended;
+		}
 
 		/// <summary>
 		/// Remembers that the user is withdrawing an application on this phone. Call it before the request is sent, since the
@@ -60,11 +80,18 @@ namespace NeuroAccessMaui.Services.Kyc
 			if (!EndsApplication || string.IsNullOrWhiteSpace(IdentityId))
 				return false;
 
+			bool Withdrawn;
 			lock (this.synch)
 			{
-				return this.withdrawn.TryGetValue(LocalPartOf(IdentityId), out DateTime When) &&
+				Withdrawn = this.withdrawn.TryGetValue(LocalPartOf(IdentityId), out DateTime When) &&
 					NowUtc - When <= Lifetime;
 			}
+
+			// The server has ended the application the user withdrew, so the withdrawal succeeded.
+			if (Withdrawn)
+				this.ended?.Invoke(IdentityId.Trim());
+
+			return Withdrawn;
 		}
 
 		/// <summary>

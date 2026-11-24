@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Peer Review akzeptiert</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Peer-Review abgelehnt</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Die Unterschriftenpetition wurde abgelehnt.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>Ein von Ihnen beantragtes Peer-Review wurde aufgrund eines Signaturfehlers abgelehnt.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>Ein Peer, den Sie gebeten haben, Ihren Antrag zu prüfen, hat die Genehmigung abgelehnt.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Die Anwendung konnte nicht auf die privaten Schlüssel der Identität zugreifen. Dies bedeutet in der Regel, dass die Identität außerhalb des Bereichs der App geändert wurde. Es kann auch das Ergebnis einer Beschädigung von Daten sein. Sie können eines von zwei Dingen ausprobieren: Drücken Sie die Schaltfläche Weiter, um ohne die privaten Schlüssel fortzufahren. Sie erhalten Zugriff auf die App, können aber nichts signieren. Sie können dann im Hauptmenü eine neue Identität mit neuen privaten Schlüsseln beantragen. Sie können auch versuchen, die Datenbank zu reparieren, indem Sie auf die Schaltfläche Reparieren klicken. Im letzteren Fall wird die App geschlossen, und beim nächsten Öffnen der App wird zunächst ein Reparaturvorgang versucht.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Anwendung</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Anträge</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Sind Sie sicher, dass Sie den aktuellen Ausweisantrag widerrufen möchten?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>E-Mail</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Ausgewählte Rezensenten</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Scannen zur Authentifizierung</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Die folgenden Organisationsinformationen wurden in den Antrag für eine Organisations-ID aufgenommen.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Peer Reviews sind aktiviert. Auf diese Weise können Sie Peers (Personen mit bereits genehmigten digitalen IDs) auffordern, Ihren Antrag zu überprüfen und zu genehmigen.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Personalausweis</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Sie können jetzt die QR-Codes anderer digitaler Identitäten scannen, um weitere Informationen über sie anzufordern.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Überprüfung anfordern</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Bitten Sie einen anderen Benutzer, Ihre Bewerbung zu überprüfen.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Wählen Sie aus, wohin die Überprüfungsanfrage gesendet werden soll.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Anzahl der Peer Reviews:</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>Überprüfung ausstehend</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Aktuelle Anwendung</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Anwendung der Identität</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Hochladen</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>Im Rückblick</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>Im Gange</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Eine PIN darf keinen aufeinanderfolgenden Lauf {0} identischen Symbole enthalten.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Diese Angaben konnten nicht genehmigt werden. Aktualisieren Sie sie im Formular, bevor Sie sie erneut einreichen.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Ausstehende Felder</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Ausstehende Fotos</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Erneutes Einreichen ohne ausstehende Felder</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Ihre Anwendung wird derzeit manuell überprüft. Sie können auf das Ergebnis warten oder die folgenden Elemente anpassen, um die automatische Verarbeitung zu versuchen.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Diese Elemente warten auf eine manuelle Überprüfung. Sie können sie unverändert lassen oder anpassen, um die automatische Verarbeitung zu versuchen.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Einige eingereichte Angaben konnten nicht überprüft werden. Tippen Sie hier, um zu überprüfen.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Zum Saldo hinzufügen</value>

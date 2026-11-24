@@ -62,4 +62,25 @@ public sealed class KycUserWithdrawalsTests
 		Assert.IsTrue(Withdrawals.IsUserWithdrawal(withdrawnId, true, now + KycUserWithdrawals.Lifetime));
 		Assert.IsFalse(Withdrawals.IsUserWithdrawal(withdrawnId, true, now + KycUserWithdrawals.Lifetime + TimeSpan.FromSeconds(1)));
 	}
+
+	/// <summary>Tells a withdrawal as done only when the server's update that ends the application is seen, never when it is
+	/// only recorded, so a withdrawal that fails is never remembered.</summary>
+	[TestMethod]
+	public void Test_06_Ended_OnlyWhenTheServerEndedIt()
+	{
+		List<string> Ended = [];
+		KycUserWithdrawals Withdrawals = new(Ended.Add);
+
+		Withdrawals.Record(withdrawnId, now);
+		Assert.AreEqual(0, Ended.Count, "Recorded before the request is sent.");
+
+		Assert.IsFalse(Withdrawals.IsUserWithdrawal(withdrawnId, false, now.AddSeconds(1)));
+		Assert.AreEqual(0, Ended.Count, "An update that doesn't end the application.");
+
+		Assert.IsTrue(Withdrawals.IsUserWithdrawal(withdrawnId, true, now.AddSeconds(2)));
+		CollectionAssert.AreEqual(new[] { withdrawnId }, Ended);
+
+		Assert.IsFalse(Withdrawals.IsUserWithdrawal(otherId, true, now.AddSeconds(3)));
+		Assert.AreEqual(1, Ended.Count);
+	}
 }

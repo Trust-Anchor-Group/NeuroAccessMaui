@@ -110,6 +110,39 @@ public sealed class IdCardStateMapperTests
 		Assert.AreEqual(IdCardState.WaitingForPeople, IdCardStateMapper.Map(Facts));
 	}
 
+	/// <summary>Waits for confirmation, as the status page does, when the automatic check left details open and nobody has
+	/// confirmed them yet; asks for changes instead when the review also names details to fix.</summary>
+	[TestMethod]
+	public void Test_07a_WaitingForPeople_DetailsLeftOpen()
+	{
+		IdCardFacts Open = new()
+		{
+			IdentityStatus = IdCardIdentityStatus.Approved,
+			ApplicationStage = IdCardApplicationStage.Checking,
+			ReviewLeavesDetailsOpen = IdCardStateMapper.LeavesDetailsOpen(new ApplicationReview { UnvalidatedClaims = ["ADDR"] }),
+			Now = now
+		};
+		IdCardFacts OnlyTechnical = new()
+		{
+			IdentityStatus = IdCardIdentityStatus.Approved,
+			ApplicationStage = IdCardApplicationStage.Checking,
+			ReviewLeavesDetailsOpen = IdCardStateMapper.LeavesDetailsOpen(new ApplicationReview { UnvalidatedClaims = ["JID", "DEVICE_ID"] }),
+			Now = now
+		};
+		IdCardFacts OpenAndWrong = new()
+		{
+			IdentityStatus = IdCardIdentityStatus.Approved,
+			ApplicationStage = IdCardApplicationStage.Checking,
+			ReviewLeavesDetailsOpen = true,
+			ReviewAsksForChanges = true,
+			Now = now
+		};
+
+		Assert.AreEqual(IdCardState.WaitingForPeople, IdCardStateMapper.Map(Open));
+		Assert.AreEqual(IdCardState.Checking, IdCardStateMapper.Map(OnlyTechnical));
+		Assert.AreEqual(IdCardState.NeedsChanges, IdCardStateMapper.Map(OpenAndWrong));
+	}
+
 	/// <summary>Says the ID is almost ready while the final ID is made or approved.</summary>
 	[TestMethod]
 	public void Test_08_Finishing_FinalId()

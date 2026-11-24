@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Vertaisarviointi hyväksytty</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Vertaisarviointi hylätty</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Allekirjoitusvetoomus evättiin.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>Pyytämäsi vertaisarviointi on hylätty allekirjoitusvirheen vuoksi.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>Vertaisryhmä, jota pyysit tarkistamaan hakemuksesi, on hylännyt sen hyväksymisen.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Sovellus ei päässyt käsiksi henkilöllisyyden yksityisiin avaimiin. Tämä tarkoittaa yleensä, että identiteetti on muutettu sovelluksen soveltamisalan ulkopuolella. Se voi johtua myös tietojen vioittumisesta. Voit kokeilla jompaakumpaa kahdesta asiasta: Jatka painamalla Jatka-painiketta ilman yksityisiä näppäimiä. Saat pääsyn sovellukseen, mutta et voi allekirjoittaa mitään. Voit sitten hakea uutta henkilöllisyyttä uudelleen päävalikosta uusilla yksityisillä avaimilla. Voit myös yrittää korjata tietokannan painamalla Korjaa-painiketta. Jälkimmäisessä tapauksessa sovellus suljetaan, ja kun sovellus avataan seuraavan kerran, yritetään ensin korjausmenettelyä.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Sovellus</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Sovelluksia</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Haluatko varmasti peruuttaa nykyisen henkilöllisyystodistuksen?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>Sähköposti</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Suositellut arvioijat</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Todenna skannaamalla</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Seuraavat organisaatiotiedot on sisällytetty organisaatiotunnushakemukseen.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Vertaisarvioinnit ovat käytössä. Näin voit pyytää vertaisiasi (henkilöitä, joilla on jo hyväksytyt digitaaliset tunnukset) tarkistamaan hakemuksesi ja hyväksymään sen.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Henkilötunnus</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Voit nyt skannata muiden digitaalisten identiteettien QR-koodit ja pyytää niistä lisätietoja.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Pyydä tarkistusta</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Pyydä toista käyttäjää tarkistamaan hakemuksesi.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Valitse, minne tarkastuspyyntö lähetetään.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Vertaisarviointien määrä:</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>Odottaa tarkistusta</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Nykyinen hakemus</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Identiteetti-sovellus</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Lähettää tiedosto</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>Tarkastelussa</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>Liikkeellä</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>PIN-koodi ei saa sisältää peräkkäisiä {0} identtisiä symboleja.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Näitä yksityiskohtia ei voitu hyväksyä. Päivitä ne lomakkeella ennen kuin lähetät ne uudelleen.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Odottavat kentät</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Odottavat kuvat</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Lähetä uudelleen ilman odottavia kenttiä</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Hakemuksesi on manuaalisessa arvioinnissa. Voit odottaa tulosta tai säätää alla olevia kohteita kokeillaksesi automaattista käsittelyä.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Nämä kohteet odottavat manuaalista tarkistusta. Voit pitää ne sellaisenaan tai säätää niitä kokeilemaan automaattista käsittelyä.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Joitakin lähetettyjä tietoja ei voitu vahvistaa. Tarkista napauttamalla.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Lisää saldoon</value>

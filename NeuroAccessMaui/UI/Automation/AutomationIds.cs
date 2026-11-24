@@ -462,21 +462,9 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
     public const string ButtonApplicationsCatalogCurrent = "button_applications_catalog_current";
 
-    /// <summary>Identifies the current application's localized status.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
-    public const string LabelApplicationsCatalogCurrentstate = "label_applications_catalog_currentstate";
-
     /// <summary>Identifies an available server template by its stable item key within the active provider's NeuroAccessKyc node.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
     public const string ItemApplicationsCatalogTemplate = "item_applications_catalog_template";
-
-    /// <summary>Identifies a server template's visible name independently of its stable item key.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
-    public const string LabelApplicationsCatalogTemplatename = "label_applications_catalog_templatename";
-
-    /// <summary>Identifies a server template's localized application-type label.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
-    public const string LabelApplicationsCatalogTemplatetype = "label_applications_catalog_templatetype";
 
     /// <summary>Identifies returning from Applications to Home.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
@@ -2782,26 +2770,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusTimeline = "control_kyc_status_timeline";
 
-    /// <summary>Identifies the people who confirm the user; absent unless the provider has peer review on.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string ControlKycStatusPeers = "control_kyc_status_peers";
-
-    /// <summary>Identifies how many people have confirmed the user, of how many the provider asks for.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string LabelKycStatusPeers = "label_kyc_status_peers";
-
-    /// <summary>Identifies asking a contact with a digital ID to confirm the user.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string ButtonKycStatusAskcontact = "button_kyc_status_askcontact";
-
-    /// <summary>Identifies scanning someone's ID code to ask them to confirm the user.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string ButtonKycStatusScanpeer = "button_kyc_status_scanpeer";
-
-    /// <summary>Identifies the reviewers the provider suggests.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
-    public const string ButtonKycStatusSuggested = "button_kyc_status_suggested";
-
     /// <summary>Identifies withdrawing an application that waits for a decision.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusWithdraw = "button_kyc_status_withdraw";
@@ -3934,6 +3902,146 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
     public const string ImageWalletCashoutLogo = "image_wallet_cashout_logo";
 
+    /// <summary>Identifies the card of the details the automatic check could not confirm, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusOpen = "control_kyc_status_open";
+
+    /// <summary>Identifies the button that shows or hides the confirmed details, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusConfirmed = "button_kyc_status_confirmed";
+
+    /// <summary>Identifies the list of confirmed details, shown when unfolded, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusConfirmedlist = "control_kyc_status_confirmedlist";
+
+    /// <summary>Identifies the optional ways to confirm the user (review services and people), on the KYC status screen. Absent when none is offered.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusChoices = "control_kyc_status_choices";
+
+    /// <summary>Namespaces a review service card on the KYC status screen by the service's type and identifier.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ItemKycStatusService = "item_kyc_status_service";
+
+    /// <summary>Namespaces the logo strip of a review service card on the KYC status screen by the service's type and identifier.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ImageKycStatusServicelogo = "image_kyc_status_servicelogo";
+
+    /// <summary>Identifies the row that offers people who know the user, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusPeople = "button_kyc_status_people";
+
+    /// <summary>Identifies the section of the people and services the user asked, on the KYC status screen. Absent when nobody was asked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusAsked = "control_kyc_status_asked";
+
+    /// <summary>Identifies the count of confirmations the server counts, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string LabelKycStatusAskedcount = "label_kyc_status_askedcount";
+
+    /// <summary>Namespaces a row of a person or service the user asked, on the KYC status screen, by the petition ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ItemKycStatusAsked = "item_kyc_status_asked";
+
+    /// <summary>Identifies the button that asks someone else to confirm the user, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusAskelse = "button_kyc_status_askelse";
+
+    /// <summary>Identifies the state where a review service works on the application, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusServicewaiting = "control_kyc_status_servicewaiting";
+
+    /// <summary>Identifies the button that opens the review service again, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusServiceopen = "button_kyc_status_serviceopen";
+
+    /// <summary>Identifies the button that stops waiting for the review service, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusServicecancel = "button_kyc_status_servicecancel";
+
+    /// <summary>Identifies the card that says the review service could not confirm the user, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusServicefailed = "control_kyc_status_servicefailed";
+
+    /// <summary>Identifies the button that leaves the failure card and shows the ways to choose from, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusServicechoose = "button_kyc_status_servicechoose";
+
+    /// <summary>Identifies the link that opens the form to send the application again without the open details, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusSendagain = "button_kyc_status_sendagain";
+
+    /// <summary>Identifies the sheet about a review service.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycServiceSheet.cs.</remarks>
+    public const string PopupKycService = "popup_kyc_service";
+
+    /// <summary>Identifies the service's logo or icon on the sheet about a review service.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycServiceSheet.cs.</remarks>
+    public const string ImageKycServiceLogo = "image_kyc_service_logo";
+
+    /// <summary>Identifies the button that continues to the review service.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycServiceSheet.cs.</remarks>
+    public const string ButtonKycServiceContinue = "button_kyc_service_continue";
+
+    /// <summary>Identifies the button that closes the sheet about a review service without continuing.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycServiceSheet.cs.</remarks>
+    public const string ButtonKycServiceNotnow = "button_kyc_service_notnow";
+
+    /// <summary>Identifies the sheet that offers the ways to ask people who know the user.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycAskPeopleSheet.cs.</remarks>
+    public const string PopupKycAskpeople = "popup_kyc_askpeople";
+
+    /// <summary>Identifies the row that asks someone in the contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycAskPeopleSheet.cs.</remarks>
+    public const string ButtonKycAskpeopleContacts = "button_kyc_askpeople_contacts";
+
+    /// <summary>Identifies the row that scans someone's ID code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycAskPeopleSheet.cs.</remarks>
+    public const string ButtonKycAskpeopleScan = "button_kyc_askpeople_scan";
+
+    /// <summary>Identifies the sheet that asks if the user adds a confirmation to the application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycAddReviewSheet.cs.</remarks>
+    public const string PopupKycAddreview = "popup_kyc_addreview";
+
+    /// <summary>Identifies the button that adds the confirmation.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycAddReviewSheet.cs.</remarks>
+    public const string ButtonKycAddreviewAdd = "button_kyc_addreview_add";
+
+    /// <summary>Identifies the button that keeps the confirmation for later.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycAddReviewSheet.cs.</remarks>
+    public const string ButtonKycAddreviewLater = "button_kyc_addreview_later";
+
+    /// <summary>Namespaces the state chip of the current application on the applications screen by ApplicationListRules.KeyOf.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
+    public const string LabelApplicationsCatalogState = "label_applications_catalog_state";
+
+    /// <summary>Identifies the indicator shown while the earlier IDs are read, on the applications screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
+    public const string ControlApplicationsCatalogLoading = "control_applications_catalog_loading";
+
+    /// <summary>Identifies the section of earlier IDs on the applications screen. Absent when there are none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
+    public const string ControlApplicationsCatalogEarlier = "control_applications_catalog_earlier";
+
+    /// <summary>Namespaces an earlier ID row on the applications screen by its identity ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
+    public const string ItemApplicationsCatalogEarlier = "item_applications_catalog_earlier";
+
+    /// <summary>Identifies the error shown when the applications to start can't be read, on the applications screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
+    public const string LabelApplicationsCatalogError = "label_applications_catalog_error";
+
+    /// <summary>Identifies the button that loads more applications to start, on the applications screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
+    public const string ButtonApplicationsCatalogLoadmore = "button_applications_catalog_loadmore";
+
+    /// <summary>Identifies the quiet link that opens what the user sent, while the application waits, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusSentdetails = "button_kyc_status_sentdetails";
+
+    /// <summary>Identifies the name, status and spinner of the review service that works on the application, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusActiveservice = "control_kyc_status_activeservice";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -3949,8 +4057,6 @@ public static class AutomationIds
         LabelIdentityCardFieldname,
         LabelIdentityCardFieldvalue,
         ItemApplicationsCatalogTemplate,
-        LabelApplicationsCatalogTemplatename,
-        LabelApplicationsCatalogTemplatetype,
         ItemContactsListContact,
         ItemContactsListRequest,
         LabelContactsChatPeer,
@@ -4015,6 +4121,11 @@ public static class AutomationIds
         LabelContractsNewIncontract,
         LabelContractsNewRoleincontract,
         ImageWalletAddLogo,
+        ItemKycStatusService,
+        ImageKycStatusServicelogo,
+        ItemKycStatusAsked,
+        LabelApplicationsCatalogState,
+        ItemApplicationsCatalogEarlier,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>
@@ -4146,6 +4257,14 @@ public static class AutomationIds
         "label_petitions_signature_domainconfirmed",
         "label_petitions_signature_domainunconfirmed",
         "label_petitions_signature_notincontacts",
+        "control_kyc_status_peers",
+        "label_kyc_status_peers",
+        "button_kyc_status_askcontact",
+        "button_kyc_status_scanpeer",
+        "button_kyc_status_suggested",
+        "label_applications_catalog_currentstate",
+        "label_applications_catalog_templatename",
+        "label_applications_catalog_templatetype",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

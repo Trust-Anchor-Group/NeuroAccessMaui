@@ -1,6 +1,7 @@
 using System;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
 
@@ -147,7 +148,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			IdentityState? EffectiveApplicationState = Reference?.GetEffectiveApplicationIdentityState() ??
 				(IsUnsubmittedReservedPreviewApplication ? null : IdentityApplication?.State);
 			if ((EffectiveApplicationState == IdentityState.Created || EffectiveApplicationState is null) &&
-				IsTerminalApplicationReview(Reference?.ApplicationReview))
+				IsTerminalApplicationReview(Reference))
 			{
 				EffectiveApplicationState = IdentityState.Rejected;
 			}
@@ -263,11 +264,21 @@ namespace NeuroAccessMaui.Services.Kyc
 			};
 		}
 
-		private static bool IsTerminalApplicationReview(ApplicationReview? Review)
+		/// <summary>
+		/// Checks if the review stored with an application turns it down: the review is for that application, and it lists
+		/// details or photos that must be changed, or reports a mistake in what the user sent. A review that leaves details
+		/// open, or that reports a service or server error, never does, whatever its code says. A review service that could
+		/// not confirm the user is never stored as the application's review.
+		/// </summary>
+		/// <param name="Reference">The application on the phone, if any.</param>
+		/// <returns>If the review turns the application down.</returns>
+		private static bool IsTerminalApplicationReview(KycReference? Reference)
 		{
-			return Review is not null &&
-				!string.IsNullOrWhiteSpace(Review.Code) &&
-				!string.Equals(Review.Code, "ManualReview", StringComparison.OrdinalIgnoreCase);
+			if (Reference is null)
+				return false;
+
+			ApplicationReview? Review = Reference.ApplicationReview;
+			return IdCardStateMapper.IsInvalid(Review) && IdCardStateMapper.IsFor(Review, Reference.GetActiveApplicationIdentityId());
 		}
 	}
 }

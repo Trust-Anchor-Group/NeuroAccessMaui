@@ -185,6 +185,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddSingleton<IIdentityApplicationGateService, IdentityApplicationGateService>();
 			Builder.Services.AddSingleton<IIdCardService, IdCardService>();
 			Builder.Services.AddSingleton<IKycService, KycService>();
+			Builder.Services.AddSingleton<IKycReviewPrompt, KycReviewPrompt>();
 			Builder.Services.AddSingleton<KycEvidenceValidationService>();
 			Builder.Services.AddSingleton<IKycPreviewPromotionService, KycPreviewPromotionService>();
 			Builder.Services.AddSingleton<IKycPageAction, TravelDocumentNfcAction>();

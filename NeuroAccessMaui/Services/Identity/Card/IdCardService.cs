@@ -39,6 +39,8 @@ namespace NeuroAccessMaui.Services.Identity.Card
 				IdentityValidTo = ValidToOf(Identity),
 				ApplicationStage = Stage,
 				ReviewAsksForChanges = IdCardStateMapper.AsksForChanges(Reference?.ApplicationReview),
+				ReviewLeavesDetailsOpen = IdCardStateMapper.LeavesDetailsOpen(Reference?.ApplicationReview) &&
+					IdCardStateMapper.IsFor(Reference?.ApplicationReview, Application.ActiveIdentityId),
 				ConfirmedPeerReviews = ServiceRef.TagProfile.NrReviews,
 				Now = Now,
 				LocalOffset = TimeZoneInfo.Local.GetUtcOffset(Now)

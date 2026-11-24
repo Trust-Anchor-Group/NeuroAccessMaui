@@ -14,6 +14,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Actions;
 using NeuroAccessMaui.Services.Kyc.Domain;
@@ -490,7 +491,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool ShouldShowUnvalidatedBanner => this.HasUnvalidatedItems &&
 			this.InvalidatedItems.Count == 0 &&
 			KycApplicationWithdrawal.MayWithdraw(this.kycReference);
-		public bool ShouldShowRejectionBanner => ((!string.IsNullOrEmpty(this.kycReference?.ApplicationReview?.Code)) && this.kycReference?.ApplicationReview?.Code != "ManualReview") || this.kycReference?.GetEffectiveApplicationIdentityState() == IdentityState.Rejected;
+		public bool ShouldShowRejectionBanner => IdCardStateMapper.IsInvalid(this.kycReference?.ApplicationReview) || this.kycReference?.GetEffectiveApplicationIdentityState() == IdentityState.Rejected;
 
 		private void SetEditingFromSummary(bool value)
 		{
@@ -2801,6 +2802,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				PageStates.Add(new KycPageState(Page.Id, IsVisible, FieldStates));
 			}
 			return new KycProcessState(PageStates, this.navigation, this.applicationSent);
+		}
+
+		/// <summary>
+		/// Gets if the form shows an application: its stored application follows that identity. A review is only shown on
+		/// the form of the application it names.
+		/// </summary>
+		/// <param name="ApplicationId">The identifier of the application.</param>
+		/// <returns>If the form shows that application.</returns>
+		public bool ShowsApplication(string? ApplicationId)
+		{
+			return this.kycReference?.MatchesIdentityId(ApplicationId) == true;
 		}
 
 		public async Task ApplyApplicationReviewAsync(ApplicationReview review)

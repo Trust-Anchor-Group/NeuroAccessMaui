@@ -211,12 +211,17 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 				case IdCardState.WaitingForPeople:
 					return Common with
 					{
-						ChipText = Text(nameof(AppResources.IdCardChipChecking)),
-						ChipTint = Tint.Blue,
-						Title = Text(nameof(AppResources.IdCardWaitingTitle)),
-						Body = Card.ConfirmedPeerReviews == 1
-							? Text(nameof(AppResources.IdCardWaitingBodyOne))
-							: Text(nameof(AppResources.IdCardWaitingBodyMany), Card.ConfirmedPeerReviews),
+						ChipText = Text(nameof(AppResources.IdCardChipWaitingConfirmation)),
+						ChipTint = Tint.Orange,
+						Title = Card.ConfirmedPeerReviews > 0
+							? Text(nameof(AppResources.IdCardWaitingTitle))
+							: Text(nameof(AppResources.IdCardWaitingConfirmationTitle)),
+						Body = Card.ConfirmedPeerReviews switch
+						{
+							0 => Text(nameof(AppResources.IdCardWaitingConfirmationBody)),
+							1 => Text(nameof(AppResources.IdCardWaitingBodyOne)),
+							_ => Text(nameof(AppResources.IdCardWaitingBodyMany), Card.ConfirmedPeerReviews)
+						},
 						ApplicationActionText = Text(nameof(AppResources.IdCardSeeStatus))
 					};
 

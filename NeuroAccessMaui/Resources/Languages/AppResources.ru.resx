@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Рецензирование принято</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Рецензия отклонена</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Ходатайство о подписи было отклонено.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>Запрошенная вами рецензия была отклонена из-за ошибки подписи.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>Коллега, которого вы попросили рассмотреть вашу заявку, отклонил ее.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Приложению не удалось получить доступ к закрытым ключам удостоверения. Обычно это означает, что удостоверение было изменено за пределами приложения. Это также может быть результатом повреждения данных. Вы можете попробовать одно из двух: Нажмите кнопку «Продолжить», чтобы продолжить, без закрытых ключей. Вы получаете доступ к приложению, но не можете ничего подписывать. Затем вы можете повторно подать заявку на получение нового удостоверения в главном меню с новыми закрытыми ключами. Вы также можете попробовать восстановить базу данных, нажав кнопку Восстановить. В последнем случае приложение закрывается, и при следующем открытии приложения сначала предпринимается попытка восстановления.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Приложение</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Приложений</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Вы уверены, что хотите отозвать текущее заявление на получение удостоверения личности?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>Электронная почта</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Избранные рецензенты</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Сканирование для проверки подлинности</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>В заявку на получение идентификатора организации включены следующие организационные сведения.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Рецензирование включено. Это позволяет вам просить одноранговых узлов (людей с уже утвержденными цифровыми удостоверениями) рассмотреть вашу заявку и утвердить ее.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Личный идентификатор</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Теперь вы можете сканировать QR-коды других цифровых удостоверений личности, чтобы запросить дополнительную информацию о них.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Запросить отзыв</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Попросите другого пользователя проверить ваше приложение.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Выберите, куда отправить запрос на проверку.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Количество рецензий:</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>Ожидает рассмотрения</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Текущее применение</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Приложение для идентификации</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Закачать</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>На обзоре</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>Развиваться</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>PIN-код не должен содержать последовательный набор из {0} одинаковых символов.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Эти данные не могли быть утверждены. Обновите их в форме перед повторной отправкой.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Ожидающие поля</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Ожидающие фотографии</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Повторная отправка без ожидающих полей</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Ваша заявка проходит ручную проверку. Вы можете дождаться результата или настроить элементы ниже, чтобы попробовать автоматическую обработку.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Эти элементы ожидают ручной проверки. Вы можете оставить их как есть или настроить их для автоматической обработки.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Некоторые предоставленные данные не удалось проверить. Нажмите, чтобы просмотреть.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Добавить в баланс</value>

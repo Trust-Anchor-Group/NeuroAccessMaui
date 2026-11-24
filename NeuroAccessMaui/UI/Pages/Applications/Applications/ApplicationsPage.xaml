@@ -1,368 +1,148 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-                         AutomationId="{x:Static automation:AutomationIds.ScreenApplicationsCatalog}"
-                         xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-							 x:Class="NeuroAccessMaui.UI.Pages.Applications.Applications.ApplicationsPage"
-							 x:DataType="viewmodel:ApplicationsViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Applications.Applications"
-							 xmlns:service="clr-namespace:NeuroAccessMaui.Services.Kyc"
-							 xmlns:security="clr-namespace:Waher.Security;assembly=Waher.Security">
-							 
-	<base:BaseContentPage.Resources>
-	  <ResourceDictionary>
-		<Style TargetType="Label" x:Key="CardTitleLabel">
-		  <Setter Property="FontFamily" Value="SpaceGroteskBold"/>
-		  <Setter Property="FontSize" Value="{StaticResource FontSizeLg}"/>
-		  <Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}"/>
-		</Style>
-		<Style TargetType="Label" x:Key="CardSubtitleLabel">
-		  <Setter Property="FontFamily" Value="SpaceGroteskSemiBold"/>
-		  <Setter Property="FontSize" Value="{StaticResource FontSizeSm}"/>
-		  <Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}"/>
-		</Style>
-	  </ResourceDictionary>
-	</base:BaseContentPage.Resources>
+					  x:Class="NeuroAccessMaui.UI.Pages.Applications.Applications.ApplicationsPage"
+					  x:DataType="viewmodel:ApplicationsViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Applications.Applications"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenApplicationsCatalog}">
 
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}" Margin="16,8,16,0">
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<controls:Background/>
+		<!-- Back, and the title -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{l:Localize KycListTitle}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelApplicationsCatalogTitle}" />
 
-		<Grid ColumnDefinitions="auto, *, auto" RowDefinitions="auto, *">
-			<controls:SvgButton Command="{Binding GoBackCommand}"
-								AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogBack}"
-								SvgSource="close.svg"
-								Style="{DynamicResource IconButton}"
-								HorizontalOptions="Start"
-								Grid.Column="0"/>
+		<ScrollView Grid.Row="1"
+					AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogScroll}">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-            <Label AutomationId="{x:Static automation:AutomationIds.LabelApplicationsCatalogTitle}" Style="{DynamicResource PageTitleLabel}" Text="{l:Localize Applications}" HorizontalOptions="End" Grid.Column="2"/>
-			
-			<Grid Grid.ColumnSpan="3" Grid.Row="1">
-                <CollectionView AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogScroll}" ItemsSource="{Binding AvailableApplications}"
-								SelectionMode="None"
-								Margin="0">
-					<CollectionView.ItemsLayout>
-						<LinearItemsLayout Orientation="Vertical"
-										   ItemSpacing="8" />
-					</CollectionView.ItemsLayout>
-					<CollectionView.Header>
-						<VerticalStackLayout Spacing="8"
-											 Margin="0,8,0,0"
-											 Padding="0">
-							<Label Text="{l:Localize CurrentApplication}"
-								   TextColor="{DynamicResource ContentSecondaryWL}"
-								   FontSize="{StaticResource FontSizeLg}"
-								   FontFamily="SpaceGroteskBold"
-								   IsVisible="{Binding HasCurrentApplication}" />
-                            <controls:TemplatedButton AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogCurrent}" Command="{Binding OpenApplicationCommand}"
-													  IsVisible="{Binding HasCurrentApplication}"
-													  CommandParameter="{Binding CurrentApplication}"
-													  Margin="0"
-													  Padding="0">
-								<Border Style="{DynamicResource BorderSet}"
-										Margin="0"
-										Padding="16">
-									<Grid ColumnDefinitions="auto,*"
-										  RowDefinitions="auto,auto,auto,auto"
-										  RowSpacing="16">
-										<controls:UriImage Source="{Binding BannerUri}"
-														   Grid.Row="0"
-														   Grid.Column="0"
-														   HeightRequest="30"
-														   Aspect="AspectFit"
-														   VerticalOptions="Center"
-														   HorizontalOptions="Start" />
-										<controls:SvgButton Style="{DynamicResource IconButton}"
-															SvgSource="arrow_forward.svg"
-															Grid.Row="0"
-															Grid.Column="1"
-															HorizontalOptions="End"
-															InputTransparent="True"
-															Margin="0" />
-										<VerticalStackLayout Grid.Row="1"
-															 Grid.Column="0">
-											<Label Text="{Binding CurrentApplication.FriendlyName}"
-												   Style="{DynamicResource CardTitleLabel}" />
-											<Label Text="{l:Localize IdentityApplication}"
-												   Style="{DynamicResource CardSubtitleLabel}" />
-										</VerticalStackLayout>
-										<VerticalStackLayout Grid.Row="2"
-															 Grid.ColumnSpan="2"
-															 Spacing="4">
-											<VerticalStackLayout.Triggers>
-												<DataTrigger TargetType="VerticalStackLayout"
-															 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-															 Value="{x:Static security:IdentityState.Approved}">
-													<Setter Property="IsVisible"
-															Value="False" />
-												</DataTrigger>
-												<DataTrigger TargetType="VerticalStackLayout"
-															 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-															 Value="{x:Static security:IdentityState.Rejected}">
-													<Setter Property="IsVisible"
-															Value="False" />
-												</DataTrigger>
-												<DataTrigger TargetType="VerticalStackLayout"
-															 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-															 Value="{x:Static security:IdentityState.Obsoleted}">
-													<Setter Property="IsVisible"
-															Value="False" />
-												</DataTrigger>
-												<DataTrigger TargetType="VerticalStackLayout"
-															 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-															 Value="{x:Static security:IdentityState.Compromised}">
-													<Setter Property="IsVisible"
-															Value="False" />
-												</DataTrigger>
-											</VerticalStackLayout.Triggers>
+				<!-- The current application, with where it is in the ID card's words -->
+				<kit:ListRow IsVisible="{Binding HasCurrentApplication}"
+							 Command="{Binding OpenApplicationCommand}"
+							 CommandParameter="{Binding CurrentApplication}"
+							 Accessory="Chevron"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogCurrent}"
+							 CardPosition="Only"
+							 Subtitle="{Binding CurrentRow.DateText}"
+							 Title="{Binding CurrentRow.Kind}"
+							 TrailingDescription="{Binding CurrentRow.ChipText}">
+					<kit:ListRow.Leading>
+						<kit:Avatar Icon="{x:Static kit:KitIcons.IdCard}"
+									IsTile="True"
+									Size="Small"
+									Tint="Teal" />
+					</kit:ListRow.Leading>
+					<kit:ListRow.TrailingContent>
+						<kit:StatusChip HorizontalOptions="End"
+										AutomationId="{Binding CurrentRow.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelApplicationsCatalogState}}}"
+										AutomationProperties.IsInAccessibleTree="False"
+										Text="{Binding CurrentRow.ChipText}"
+										Tint="{Binding CurrentRow.ChipTint}" />
+					</kit:ListRow.TrailingContent>
+				</kit:ListRow>
 
-											<Grid ColumnDefinitions="*,Auto">
-												<Label Grid.Column="0"
-													   Text="{l:Localize Progress}"
-													   TextColor="{DynamicResource TnPInfoContentWL}">
-													<Label.Triggers>
-														<DataTrigger TargetType="Label"
-																	 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																	 Value="{x:Static security:IdentityState.Created}">
-															<Setter Property="TextColor"
-																	Value="{DynamicResource TnPWarningContentWL}" />
-														</DataTrigger>
-													</Label.Triggers>
-												</Label>
-												<Label Grid.Column="1"
-													   Text="{Binding CurrentApplication.Progress, StringFormat='{}{0:P0}'}"
-													   TextColor="{DynamicResource TnPInfoContentWL}">
-													<Label.Triggers>
-														<DataTrigger TargetType="Label"
-																	 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																	 Value="{x:Static security:IdentityState.Created}">
-															<Setter Property="TextColor"
-																	Value="{DynamicResource TnPWarningContentWL}" />
-														</DataTrigger>
-													</Label.Triggers>
-												</Label>
-											</Grid>
-											<controls:ProgressBar Progress="{Binding CurrentApplication.Progress}"
-																  HeightRequest="16"
-																  CornerRadius="32"
-																  TrackBrush="{DynamicResource TnPInfobgWL}"
-																  BarBrush="{DynamicResource TnPInfoFigureWL}"
-																  Margin="{DynamicResource SmallBottomMargins}">
-												<controls:ProgressBar.Triggers>
-													<DataTrigger TargetType="controls:ProgressBar"
-																 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																 Value="{x:Static security:IdentityState.Created}">
-														<Setter Property="TrackBrush"
-																Value="{DynamicResource TnPWarningbgWL}" />
-														<Setter Property="BarBrush"
-																Value="{DynamicResource TnPWarningFigureWL}" />
-													</DataTrigger>
-												</controls:ProgressBar.Triggers>
-											</controls:ProgressBar>
-										</VerticalStackLayout>
-										<Grid Grid.Row="3"
-											  Grid.ColumnSpan="2"
-											  ColumnDefinitions="*,Auto">
-											<Label Grid.Column="0"
-												   Text="{Binding CurrentApplication.UpdatedUtc, Converter={converters:DateTimeToLastUpdatedConverter}}"
-												   VerticalOptions="End"
-												   Style="{DynamicResource CardSubtitleLabel}"
-												   FontSize="{StaticResource FontSizeSm}" />
-											<Grid Grid.Column="1"
-												  RowDefinitions="*,auto">
-												<Border Grid.Row="1"
-														Padding="8,2,8,2"
-														Background="{DynamicResource TnPWarningbgWL}"
-														StrokeShape="RoundRectangle 10">
-													<Border.Triggers>
-														<DataTrigger TargetType="Border"
-																	 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																	 Value="{x:Static security:IdentityState.Created}">
-															<Setter Property="Background"
-																	Value="{DynamicResource TnPInfobgWL}" />
-														</DataTrigger>
-														<DataTrigger TargetType="Border"
-																	 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																	 Value="{x:Static security:IdentityState.Approved}">
-															<Setter Property="Background"
-																	Value="{DynamicResource TnPSuccessbgWL}" />
-														</DataTrigger>
-														<DataTrigger TargetType="Border"
-																	 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																	 Value="{x:Static security:IdentityState.Rejected}">
-															<Setter Property="Background"
-																	Value="{DynamicResource TnPDangerbgWL}" />
-														</DataTrigger>
-														<DataTrigger TargetType="Border"
-																	 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																	 Value="{x:Static security:IdentityState.Obsoleted}">
-															<Setter Property="Background"
-																	Value="{DynamicResource TnPDangerbgWL}" />
-														</DataTrigger>
-														<DataTrigger TargetType="Border"
-																	 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																	 Value="{x:Static security:IdentityState.Compromised}">
-															<Setter Property="Background"
-																	Value="{DynamicResource TnPDangerbgWL}" />
-														</DataTrigger>
-													</Border.Triggers>
-													<Label FontSize="{StaticResource FontSizeXs}"
-														   FontFamily="SpaceGroteskBold"
-                                                    AutomationId="{x:Static automation:AutomationIds.LabelApplicationsCatalogCurrentstate}"
-                                                    Text="{l:Localize InProgress}"
-														   TextColor="{DynamicResource TnPWarningContentWL}">
-														<Label.Triggers>
-															<DataTrigger TargetType="Label"
-																		 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																		 Value="{x:Static security:IdentityState.Created}">
-																<Setter Property="Text"
-																		Value="{l:Localize InReview}" />
-																<Setter Property="TextColor"
-																		Value="{DynamicResource TnPInfoContentWL}" />
-															</DataTrigger>
-															<DataTrigger TargetType="Label"
-																		 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																		 Value="{x:Static security:IdentityState.Approved}">
-																<Setter Property="Text"
-																		Value="{Binding CurrentApplication.EffectiveApplicationIdentityState, Converter={converters:LocalizedState}}" />
-																<Setter Property="TextColor"
-																		Value="{DynamicResource TnPSuccessContentWL}" />
-															</DataTrigger>
-															<DataTrigger TargetType="Label"
-																		 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																		 Value="{x:Static security:IdentityState.Rejected}">
-																<Setter Property="Text"
-																		Value="{Binding CurrentApplication.EffectiveApplicationIdentityState, Converter={converters:LocalizedState}}" />
-																<Setter Property="TextColor"
-																		Value="{DynamicResource TnPDangerContentWL}" />
-															</DataTrigger>
-															<DataTrigger TargetType="Label"
-																		 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																		 Value="{x:Static security:IdentityState.Obsoleted}">
-																<Setter Property="Text"
-																		Value="{Binding CurrentApplication.EffectiveApplicationIdentityState, Converter={converters:LocalizedState}}" />
-																<Setter Property="TextColor"
-																		Value="{DynamicResource TnPDangerContentWL}" />
-															</DataTrigger>
-															<DataTrigger TargetType="Label"
-																		 Binding="{Binding CurrentApplication.EffectiveApplicationIdentityState}"
-																		 Value="{x:Static security:IdentityState.Compromised}">
-																<Setter Property="Text"
-																		Value="{Binding CurrentApplication.EffectiveApplicationIdentityState, Converter={converters:LocalizedState}}" />
-																<Setter Property="TextColor"
-																		Value="{DynamicResource TnPDangerContentWL}" />
-															</DataTrigger>
-														</Label.Triggers>
-													</Label>
-												</Border>
-											</Grid>
-										</Grid>
-									</Grid>
-								</Border>
-							</controls:TemplatedButton>
-							<Label Text="{Binding AvailableLoader.ErrorMessage}"
-								   TextColor="{DynamicResource TnPDangerContentWL}"
-								   BackgroundColor="{DynamicResource TnPDangerbgWL}"
-								   Padding="12,8"
-								   FontSize="{StaticResource FontSizeSm}"
-								   FontFamily="SpaceGroteskSemiBold"
-								   IsVisible="{Binding AvailableLoader.IsFailed}">
-								<Label.Triggers>
-									<DataTrigger TargetType="Label"
-												 Binding="{Binding AvailableLoader.ErrorMessage}"
-												 Value="">
-										<Setter Property="IsVisible"
-												Value="False" />
-									</DataTrigger>
-									<DataTrigger TargetType="Label"
-												 Binding="{Binding AvailableLoader.ErrorMessage}"
-												 Value="{x:Null}">
-										<Setter Property="IsVisible"
-												Value="False" />
-									</DataTrigger>
-								</Label.Triggers>
-							</Label>
-							<Label Text="{l:Localize AvailableApplications}"
-								   TextColor="{DynamicResource ContentSecondaryWL}"
-								   FontSize="{StaticResource FontSizeLg}"
-								   FontFamily="SpaceGroteskBold"
-								   Margin="0,16,0,0"/>
-						</VerticalStackLayout>
-					</CollectionView.Header>
-					<CollectionView.EmptyView>
-						<ActivityIndicator IsRunning="True"
-										   IsVisible="{Binding AvailableLoader.IsRunning}"
-										   HeightRequest="48"
-										   WidthRequest="48"
-										   HorizontalOptions="Center"
-										   VerticalOptions="Center" />
-					</CollectionView.EmptyView>
-					<CollectionView.ItemTemplate>
-						<DataTemplate x:DataType="service:KycApplicationTemplate">
-                            <controls:TemplatedButton AutomationId="{Binding Source.ItemId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemApplicationsCatalogTemplate}}}" Margin="0"
-													  Command="{Binding Path=CreateNewApplicationCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ApplicationsViewModel}}, x:DataType=viewmodel:ApplicationsViewModel}"
-													  CommandParameter="{Binding .}">
-								<Border Style="{DynamicResource BorderSet}"
-										Margin="0"
-										Padding="16,24,16,24">
-									<Grid ColumnDefinitions="auto,*,auto"
-										  ColumnSpacing="16">
-										<Border Grid.Column="0"
-												StrokeShape="Ellipse"
-												Padding="8"
-												Background="{DynamicResource BrandColorsNeuroAccessa20WL}">
-											<controls:SvgView Source="person.svg"
-															  Aspect="AspectFit"
-															  WidthRequest="32"
-															  HeightRequest="32"
-															  VerticalOptions="Center"
-															  HorizontalOptions="Center"
-															  TintColor="{DynamicResource BrandColorsNeuroAccessv500WL}" />
-										</Border>
-										<Grid RowDefinitions="*,auto"
-											  Grid.Column="1"
-											  ColumnDefinitions="*"
-											  VerticalOptions="Center">
-                                            <Label AutomationId="{Binding Source.ItemId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelApplicationsCatalogTemplatename}}}" Text="{Binding DisplayName}"
-												   Style="{DynamicResource CardTitleLabel}"
-												   Grid.Row="0"
-												   LineBreakMode="TailTruncation"
-												   MaxLines="1" />
-                                            <Label AutomationId="{Binding Source.ItemId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelApplicationsCatalogTemplatetype}}}" Text="{l:Localize IdentityApplication}"
-												   Style="{DynamicResource CardSubtitleLabel}"
-												   Grid.Row="1"
-												   LineBreakMode="TailTruncation"
-												   MaxLines="2" />
-										</Grid>
-										<controls:SvgView Source="arrow_forward_ios.svg"
-														  Grid.Column="2"
-														  VerticalOptions="Center"
-														  WidthRequest="24"
-														  HeightRequest="24"
-														  TintColor="{DynamicResource ButtonNeutralNavButtonsContentActiveWL}" />
-									</Grid>
-								</Border>
-							</controls:TemplatedButton>
-						</DataTemplate>
-					</CollectionView.ItemTemplate>
-					<CollectionView.Footer>
-						<controls:TextButton Style="{DynamicResource PrimaryButton}"
-											 LabelData="{l:Localize LoadMore}"
-											 Command="{Binding LoadMoreAvailableApplicationsCommand}"
-											 IsVisible="{Binding HasMoreAvailableTemplates}"
-											 HorizontalOptions="Center"
-											 Margin="0,16,0,24" />
-					</CollectionView.Footer>
-				</CollectionView>
-			</Grid>
-		</Grid>
+				<!-- Reading the earlier IDs from the server -->
+				<ActivityIndicator HorizontalOptions="Center"
+								   IsVisible="{Binding IsLoadingEarlier}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogLoading}"
+								   Color="{DynamicResource ButtonAccessPrimarybgWL}"
+								   IsRunning="{Binding IsLoadingEarlier}"
+								   SemanticProperties.Description="{l:Localize HomeLoading}" />
+
+				<!-- The user's earlier IDs, newest first. Hidden while there are none. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding HasEarlier}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogEarlier}">
+					<kit:SectionHeader Title="{l:Localize KycListEarlier}" />
+					<VerticalStackLayout controls:ListCard.IsEnabled="True"
+										 BindableLayout.ItemsSource="{Binding EarlierRows}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:ApplicationRowItem">
+								<kit:ListRow Command="{Binding OpenEarlierCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ApplicationsViewModel}}, x:DataType=viewmodel:ApplicationsViewModel}"
+											 CommandParameter="{Binding .}"
+											 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemApplicationsCatalogEarlier}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{Binding DateText}"
+											 Title="{Binding Kind}"
+											 TrailingDescription="{Binding ChipText}">
+									<kit:ListRow.Leading>
+										<kit:Avatar Icon="{x:Static kit:KitIcons.IdCard}"
+													IsTile="True"
+													Size="Small"
+													Tint="Teal" />
+									</kit:ListRow.Leading>
+									<kit:ListRow.TrailingContent>
+										<kit:StatusChip HorizontalOptions="End"
+														AutomationProperties.IsInAccessibleTree="False"
+														Text="{Binding ChipText}"
+														Tint="{Binding ChipTint}" />
+									</kit:ListRow.TrailingContent>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- The applications the provider offers to start -->
+				<VerticalStackLayout Spacing="4">
+					<kit:SectionHeader Title="{l:Localize AvailableApplications}" />
+					<Label Padding="4,0"
+						   IsVisible="{Binding AvailableLoader.IsFailed}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelApplicationsCatalogError}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeSm}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding AvailableLoader.ErrorMessage}"
+						   TextColor="{DynamicResource TnPDangerContentWL}" />
+					<ActivityIndicator HorizontalOptions="Center"
+									   IsVisible="{Binding AvailableLoader.IsRunning}"
+									   Color="{DynamicResource ButtonAccessPrimarybgWL}"
+									   IsRunning="{Binding AvailableLoader.IsRunning}"
+									   SemanticProperties.Description="{l:Localize HomeLoading}" />
+					<VerticalStackLayout controls:ListCard.IsEnabled="True"
+										 BindableLayout.ItemsSource="{Binding TemplateRows}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:ApplicationTemplateItem">
+								<kit:ListRow Command="{Binding CreateNewApplicationCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ApplicationsViewModel}}, x:DataType=viewmodel:ApplicationsViewModel}"
+											 CommandParameter="{Binding Template}"
+											 Accessory="Chevron"
+											 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemApplicationsCatalogTemplate}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{l:Localize IdentityApplication}"
+											 Title="{Binding DisplayName}">
+									<kit:ListRow.Leading>
+										<kit:Avatar Icon="{x:Static kit:KitIcons.Add}"
+													IsTile="True"
+													Size="Small"
+													Tint="Grey" />
+									</kit:ListRow.Leading>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+					<controls:TextButton HorizontalOptions="Center"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding HasMoreAvailableTemplates}"
+										 Command="{Binding LoadMoreAvailableApplicationsCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogLoadmore}"
+										 LabelData="{l:Localize LoadMore}" />
+				</VerticalStackLayout>
+			</VerticalStackLayout>
+		</ScrollView>
 	</Grid>
 </base:BaseContentPage>

@@ -367,9 +367,19 @@ namespace NeuroAccessMaui.Services.Contracts
 
 				if (!e.Response)
 				{
+					// A review service that could not confirm the user is shown on the application's page, which says the
+					// application still waits. A person who said no is named here; for anyone else the words fit people and
+					// services alike.
+					Kyc.KycReviewRequest? Asked = await ServiceRef.KycService.ReviewRequests.AnswerAsync(e.PetitionId, false);
+					if (Asked?.Kind == Kyc.KycReviewRequestKind.Service)
+						return;
+
+					string? AskedName = Asked?.Name;
 					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.PeerReviewRejected)],
-						ServiceRef.Localizer[nameof(AppResources.APeerYouRequestedToReviewHasRejected)],
+						ServiceRef.Localizer[nameof(AppResources.KycNotConfirmedTitle)],
+						string.IsNullOrWhiteSpace(AskedName)
+							? ServiceRef.Localizer[nameof(AppResources.KycPersonDeclinedUnnamed)]
+							: ServiceRef.Localizer[nameof(AppResources.KycPersonDeclined), AskedName],
 						ServiceRef.Localizer[nameof(AppResources.Ok)]);
 
 					return;
@@ -400,12 +410,15 @@ namespace NeuroAccessMaui.Services.Contracts
 					if (!Result.HasValue || !Result.Value)
 					{
 						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.PeerReviewRejected)],
+							ServiceRef.Localizer[nameof(AppResources.KycNotConfirmedTitle)],
 							ServiceRef.Localizer[nameof(AppResources.APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError)],
 							ServiceRef.Localizer[nameof(AppResources.Ok)]);
 					}
 					else
 					{
+						// The person or service confirmed the details; it counts as confirmed once the user has added it.
+						await ServiceRef.KycService.ReviewRequests.AnswerAsync(e.PetitionId, true);
+
 						PendingPeerReview Review = new()
 						{
 							ApplicationId = ReviewedIdentity.Id,
@@ -736,15 +749,12 @@ namespace NeuroAccessMaui.Services.Contracts
 
 			this.offeredPeerReviews[PendingPeerReviews.Key(Review)] = DateTime.UtcNow;
 
-			string Question = ReviewerName is null
-				? ServiceRef.Localizer[nameof(AppResources.PeerReviewAddPromptUnnamed)]
-				: ServiceRef.Localizer[nameof(AppResources.PeerReviewAddPrompt), ReviewerName];
+			// A review service signs with its own legal ID, so its review is named after the service the user chose.
+			Kyc.KycReviewRequest? Service = await ServiceRef.KycService.ReviewRequests.ServiceOfReviewerAsync(Review.ApplicationId, Review.ReviewerId);
+			string? ServiceName = Service?.Name;
+			string? ConfirmedBy = string.IsNullOrWhiteSpace(ServiceName) ? ReviewerName : ServiceName;
 
-			bool Add = await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)],
-				Question,
-				ServiceRef.Localizer[nameof(AppResources.Add)],
-				ServiceRef.Localizer[nameof(AppResources.Later)]);
+			bool Add = await ServiceRef.Provider.GetRequiredService<Kyc.IKycReviewPrompt>().AskToAddConfirmationAsync(ConfirmedBy);
 
 			if (!Add)
 				return (PeerReviewOutcome.Later, ReviewerName);
@@ -764,6 +774,16 @@ namespace NeuroAccessMaui.Services.Contracts
 					await ServiceRef.TagProfile.IncrementNrPeerReviews();
 					return Updated;
 				}, true, false);
+
+				// Added, so the server counts it: only now is the request to that person or service confirmed.
+				try
+				{
+					await ServiceRef.KycService.ReviewRequests.AddedAsync(Review.ApplicationId, Review.ReviewerId);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
 
 				return (PeerReviewOutcome.Added, ReviewerName);
 			}

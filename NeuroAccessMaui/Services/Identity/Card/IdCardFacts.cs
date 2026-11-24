@@ -40,6 +40,12 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		public int ConfirmedPeerReviews { get; init; }
 
 		/// <summary>
+		/// If the automatic check of the current application left details open, with nothing wrong, so the application waits
+		/// for confirmation (<see cref="IdCardStateMapper.LeavesDetailsOpen"/>).
+		/// </summary>
+		public bool ReviewLeavesDetailsOpen { get; init; }
+
+		/// <summary>
 		/// The current time, in UTC.
 		/// </summary>
 		public DateTime Now { get; init; }

@@ -41,19 +41,17 @@
 						Value="{DynamicResource ContentSecondaryWL}" />
 			</Style>
 
-			<!-- A heading of a part of the page -->
-			<Style x:Key="StatusSectionHeading"
+			<!-- A detail in the card of details still open, or confirmed -->
+			<Style x:Key="StatusDetailLabel"
 				   TargetType="Label">
 				<Setter Property="FontFamily"
-						Value="SpaceGroteskSemiBold" />
+						Value="HaasGroteskRegular" />
 				<Setter Property="FontSize"
-						Value="{StaticResource FontSizeXl}" />
+						Value="{StaticResource FontSizeMd}" />
 				<Setter Property="LineBreakMode"
 						Value="WordWrap" />
 				<Setter Property="TextColor"
 						Value="{DynamicResource ContentPrimaryWL}" />
-				<Setter Property="SemanticProperties.HeadingLevel"
-						Value="Level2" />
 			</Style>
 		</ResourceDictionary>
 	</base:BaseContentPage.Resources>
@@ -184,7 +182,270 @@
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- Sent, being checked, and ready -->
+				<!-- The review service the user chose works now, as one card: its logo, its name, that the page waits for it with a
+					 spinner, and the ways to open it again or choose another way -->
+				<Border Padding="0"
+						IsVisible="{Binding ShowServiceWaiting}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusServicewaiting}">
+					<VerticalStackLayout>
+						<kit:LogoStrip x:Name="ActiveServiceLogo"
+									   LogoHeight="{Binding ActiveServiceLogoHeight}"
+									   LogoUrl="{Binding ActiveServiceLogoUrl}"
+									   LogoWidth="{Binding ActiveServiceLogoWidth}"
+									   Name="{Binding ActiveServiceName}" />
+						<VerticalStackLayout Padding="16"
+											 Spacing="8">
+							<Grid ColumnDefinitions="Auto,*,Auto"
+								  ColumnSpacing="12"
+								  AutomationId="{x:Static automation:AutomationIds.ControlKycStatusActiveservice}"
+								  SemanticProperties.Description="{Binding ServiceWaitingText}">
+								<!-- The service's initials, when it has no logo -->
+								<kit:Avatar VerticalOptions="Center"
+											IsVisible="{Binding ShowsLogo, Source={x:Reference ActiveServiceLogo}, Converter={StaticResource InvertedBoolConverter}, x:DataType=kit:LogoStrip}"
+											IsTile="True"
+											Name="{Binding ActiveServiceName}"
+											Size="Small" />
+								<VerticalStackLayout Grid.Column="1"
+													 VerticalOptions="Center"
+													 Spacing="4">
+									<Label Style="{StaticResource StatusRowTitle}"
+										   Text="{Binding ActiveServiceName}" />
+									<Label Style="{StaticResource StatusRowSubtitle}"
+										   Text="{Binding ServiceWaitingText}" />
+								</VerticalStackLayout>
+								<ActivityIndicator Grid.Column="2"
+												   VerticalOptions="Center"
+												   HeightRequest="24"
+												   WidthRequest="24"
+												   IsRunning="{Binding ShowServiceWaiting}"
+												   AutomationProperties.IsInAccessibleTree="False"
+												   Color="{DynamicResource ButtonAccessPrimarybgWL}" />
+							</Grid>
+							<controls:TextButton HorizontalOptions="Start"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 IsVisible="{Binding CanOpenServiceAgain}"
+												 Command="{Binding OpenServiceAgainCommand}"
+												 Style="{DynamicResource SecondTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusServiceopen}"
+												 LabelData="{Binding OpenServiceAgainText}" />
+							<controls:TextButton HorizontalOptions="Start"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding CancelServiceCommand}"
+												 Style="{DynamicResource TransparentTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusServicecancel}"
+												 LabelData="{l:Localize KycServiceCancel}" />
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- The review service could not confirm the user. The application still waits. -->
+				<Border IsVisible="{Binding ShowServiceFailed}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusServicefailed}">
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="12">
+						<kit:Avatar VerticalOptions="Start"
+									Icon="{x:Static kit:KitIcons.Warning}"
+									IsTile="True"
+									Size="Small"
+									Tint="Orange" />
+						<VerticalStackLayout Grid.Column="1"
+											 Spacing="4">
+							<Label Style="{StaticResource StatusRowTitle}"
+								   Text="{Binding ServiceFailedTitle}"
+								   SemanticProperties.HeadingLevel="Level2" />
+							<Label Style="{StaticResource StatusRowSubtitle}"
+								   Text="{l:Localize KycServiceFailedBody}" />
+							<controls:TextButton HorizontalOptions="Start"
+												 MinimumHeightRequest="48"
+												 MinimumWidthRequest="48"
+												 Command="{Binding ChooseAnotherWayCommand}"
+												 Style="{DynamicResource TransparentTextButton}"
+												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusServicechoose}"
+												 LabelData="{l:Localize KycServiceChooseAnother}" />
+						</VerticalStackLayout>
+					</Grid>
+				</Border>
+
+				<!-- The details the automatic check could not confirm, with the confirmed ones folded -->
+				<Border Padding="16,8"
+						IsVisible="{Binding ShowOpenDetails}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusOpen}">
+					<VerticalStackLayout>
+						<Label Padding="0,8,0,4"
+							   FontFamily="SpaceGroteskBold"
+							   FontSize="{StaticResource FontSizeCaption}"
+							   Text="{l:Localize KycStillOpen}"
+							   TextColor="{DynamicResource TintOrangeContentWL}"
+							   SemanticProperties.HeadingLevel="Level2" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding OpenDetails}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:KycReviewDetailItem">
+									<Grid ColumnDefinitions="Auto,*"
+										  MinimumHeightRequest="44"
+										  ColumnSpacing="12">
+										<Ellipse VerticalOptions="Center"
+												 HeightRequest="8"
+												 WidthRequest="8"
+												 Fill="{DynamicResource TintOrangeContentWL}" />
+										<Label Grid.Column="1"
+											   VerticalOptions="Center"
+											   Style="{StaticResource StatusDetailLabel}"
+											   Text="{Binding Title}" />
+									</Grid>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+						<!-- How many details were confirmed; a tap shows or hides them -->
+						<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+								 Margin="0,4,0,0"
+								 IsVisible="{Binding HasConfirmedDetails}"
+								 Color="{DynamicResource SurfaceDividerWL}" />
+						<controls:TemplatedButton MinimumHeightRequest="48"
+												  IsVisible="{Binding HasConfirmedDetails}"
+												  Command="{Binding ToggleConfirmedCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusConfirmed}"
+												  SemanticProperties.Description="{Binding ConfirmedToggleDescription}">
+							<Grid ColumnDefinitions="Auto,*,Auto"
+								  ColumnSpacing="12"
+								  InputTransparent="True">
+								<Border VerticalOptions="Center"
+										HeightRequest="24"
+										WidthRequest="24"
+										BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
+										StrokeThickness="0">
+									<Border.StrokeShape>
+										<Ellipse />
+									</Border.StrokeShape>
+									<Path Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Check}"
+										  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+										  kit:LineIcon.Size="16" />
+								</Border>
+								<Label Grid.Column="1"
+									   VerticalOptions="Center"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeMd}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding ConfirmedSummaryText}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+								<Label Grid.Column="2"
+									   VerticalOptions="Center"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeSm}"
+									   Text="{Binding ConfirmedToggleText}"
+									   TextColor="{DynamicResource ContentAccessWL}" />
+							</Grid>
+						</controls:TemplatedButton>
+						<VerticalStackLayout Padding="36,0,0,8"
+											 IsVisible="{Binding IsConfirmedExpanded}"
+											 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusConfirmedlist}"
+											 BindableLayout.ItemsSource="{Binding ConfirmedDetails}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:KycReviewDetailItem">
+									<Label MinimumHeightRequest="40"
+										   VerticalTextAlignment="Center"
+										   Style="{StaticResource StatusDetailLabel}"
+										   Text="{Binding Title}" />
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- The optional ways to confirm the user: review services first, then people who know them -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding ShowChoices}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusChoices}">
+					<kit:SectionHeader Title="{l:Localize KycFasterTitle}" />
+					<Label Padding="4,0"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize KycFasterBody}" />
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding HasServices}"
+										 BindableLayout.ItemsSource="{Binding Services}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:KycServiceItem">
+								<kit:ServiceCard Command="{Binding ChooseServiceCommand, Source={RelativeSource AncestorType={x:Type viewmodel:KycApplicationStatusViewModel}}, x:DataType=viewmodel:KycApplicationStatusViewModel}"
+												 CommandParameter="{Binding .}"
+												 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemKycStatusService}}}"
+												 LogoAutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ImageKycStatusServicelogo}}}"
+												 LogoHeight="{Binding LogoHeight}"
+												 LogoUrl="{Binding LogoUrl}"
+												 LogoWidth="{Binding LogoWidth}"
+												 ShowsChevron="True"
+												 Subtitle="{Binding Subtitle}"
+												 Title="{Binding Name}" />
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+					<kit:ListRow IsVisible="{Binding ShowPeopleChoice}"
+								 Command="{Binding AskPeopleCommand}"
+								 Accessory="Chevron"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusPeople}"
+								 CardPosition="Only"
+								 Subtitle="{Binding PeopleChoiceSubtitle}"
+								 Title="{l:Localize KycPeopleChoiceTitle}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{x:Static kit:KitIcons.Group}"
+										IsTile="True"
+										Size="Small"
+										Tint="Purple" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
+				</VerticalStackLayout>
+
+				<!-- Who the user asked, and how many confirmations the server counts -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding ShowAsked}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusAsked}">
+					<kit:SectionHeader Title="{l:Localize KycAskedTitle}" />
+					<Label Padding="4,0"
+						   IsVisible="{Binding HasAskedCount}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusAskedcount}"
+						   Text="{Binding AskedCountText}" />
+					<VerticalStackLayout controls:ListCard.IsEnabled="True"
+										 BindableLayout.ItemsSource="{Binding Asked}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:KycAskedItem">
+								<kit:ListRow AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemKycStatusAsked}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{Binding WhenText}"
+											 Title="{Binding Name}"
+											 TrailingDescription="{Binding ChipText}">
+									<kit:ListRow.Leading>
+										<kit:Avatar ColorKey="{Binding ColorKey}"
+													IsTile="{Binding IsService}"
+													Name="{Binding Name}"
+													Size="Small" />
+									</kit:ListRow.Leading>
+									<kit:ListRow.TrailingContent>
+										<kit:StatusChip HorizontalOptions="End"
+														AutomationProperties.IsInAccessibleTree="False"
+														Text="{Binding ChipText}"
+														Tint="{Binding ChipTint}" />
+									</kit:ListRow.TrailingContent>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+					<controls:TextButton HorizontalOptions="Start"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding ShowAskSomeoneElse}"
+										 Command="{Binding AskPeopleCommand}"
+										 Style="{DynamicResource SecondTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusAskelse}"
+										 LabelData="{l:Localize KycAskSomeoneElse}" />
+				</VerticalStackLayout>
+
+				<!-- Sent, checked, and ready -->
 				<Border IsVisible="{Binding ShowTimeline}"
 						Style="{StaticResource KitCard}"
 						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusTimeline}">
@@ -267,54 +528,6 @@
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- The people who confirm the user, when the provider has peer review on -->
-				<VerticalStackLayout Spacing="8"
-									 IsVisible="{Binding ShowPeers}"
-									 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusPeers}">
-					<Grid ColumnDefinitions="*,Auto"
-						  Padding="4,0"
-						  ColumnSpacing="8">
-						<Label Style="{StaticResource StatusSectionHeading}"
-							   Text="{l:Localize KycPeersTitle}" />
-						<Label Grid.Column="1"
-							   VerticalOptions="Center"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="{StaticResource FontSizeSm}"
-							   AutomationId="{x:Static automation:AutomationIds.LabelKycStatusPeers}"
-							   Text="{Binding PeersCountText}"
-							   TextColor="{DynamicResource ContentAccessWL}" />
-					</Grid>
-					<Label Padding="4,0"
-						   Style="{StaticResource KitQuietLabel}"
-						   Text="{Binding PeersDescription}" />
-					<Border Style="{StaticResource KitCard}">
-						<VerticalStackLayout Spacing="8">
-							<controls:TextButton HorizontalOptions="Start"
-												 MinimumHeightRequest="48"
-												 MinimumWidthRequest="48"
-												 Command="{Binding AskContactCommand}"
-												 Style="{DynamicResource SecondTextButton}"
-												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusAskcontact}"
-												 LabelData="{l:Localize KycAskContact}" />
-							<controls:TextButton HorizontalOptions="Start"
-												 MinimumHeightRequest="48"
-												 MinimumWidthRequest="48"
-												 Command="{Binding ScanPeerCommand}"
-												 Style="{DynamicResource OutlinedTextButton}"
-												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusScanpeer}"
-												 LabelData="{l:Localize KycScanPeerCode}" />
-						</VerticalStackLayout>
-					</Border>
-					<controls:TextButton HorizontalOptions="Start"
-										 MinimumHeightRequest="48"
-										 MinimumWidthRequest="48"
-										 IsVisible="{Binding HasSuggestedReviewers}"
-										 Command="{Binding SuggestedReviewersCommand}"
-										 Style="{DynamicResource TransparentTextButton}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusSuggested}"
-										 LabelData="{l:Localize KycSuggestedReviewers}" />
-				</VerticalStackLayout>
-
 				<!-- Turn on notifications, so the user hears when the application is decided, while notifications are off -->
 				<Border IsVisible="{Binding ShowNotifications}"
 						Style="{StaticResource KitCard}"
@@ -346,6 +559,26 @@
 											 LabelData="{l:Localize KycNotifyButton}" />
 					</Grid>
 				</Border>
+
+				<!-- See what was sent: a quiet link while the application is checked, waits for confirmation or the ID is made -->
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding ShowSentLink}"
+									 Command="{Binding PrimaryActionCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusSentdetails}"
+									 LabelData="{l:Localize KycSeeWhatYouSent}" />
+
+				<!-- Send the application again without the details still open; the form does it -->
+				<controls:TextButton HorizontalOptions="Center"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding CanSendAgainWithoutOpen}"
+									 Command="{Binding SendAgainWithoutOpenCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusSendagain}"
+									 LabelData="{l:Localize KycRemovePendingAndReapplyButton}" />
 
 				<!-- Withdraw the application while it waits for a decision -->
 				<controls:TemplatedButton HorizontalOptions="Center"

@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Vršnjačka recenzija je prihvaćena</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Odbijena je redigovanje ravnopravnog uređaja</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Peticija za potpis je odbijena.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>Vršnjačka recenzija koju ste tražili je odbijena zbog greške u potpisu.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>Vršnjak kojeg ste tražili da pregleda vašu aplikaciju, odbio je da je odobri.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Aplikacija nije mogla da dobije pristup privatnim ključevima identiteta. To obično znači da je identitet promenjen izvan opsega aplikacije. To takođe može biti rezultat oštećenja podataka. Možete da pokušate jednu od dve stvari: pritisnite dugme "Nastavi", da biste nastavili, bez privatnih tastera. Dobijate pristup aplikaciji, ali ne možete ništa da potpišete. Zatim možete odabrati da ponovo primenite novi identitet iz glavnog menija, sa novim privatnim ključevima. Bazu podataka takođe možete da pokušate da popravite tako što ćete pritisnuti dugme "Popravi". U ovom drugom slučaju, aplikacija je zatvorena, a sledeći put kada se aplikacija otvori, prvo se pokuša procedura popravke.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Aplikacije</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Aplikacije</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Želite li zaista da opozovete trenutnu ID aplikaciju?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>E-pošta</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Istaknuti redaktori</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Skeniranje za potvrdu identiteta</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Sledeće organizacione informacije su uključene u aplikaciju za organizacioni ID.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Vršnjačke recenzije su omogućene. Ovo vam omogućava da zatražite od vršnjaka (osoba sa već odobrenim digitalnim ID-ovima) da pregledaju vašu aplikaciju i odobre je.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Lična lična id</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Sada možete da skenirate QR-kodove drugih digitalnih identiteta da biste zatražili više informacija o njima.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Recenzija zahteva</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Zahtevajte od drugog korisnika da pregleda vašu aplikaciju.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Izaberite gde želite da pošaljete zahtev za redigovanje.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Broj vršnjačkih recenzija:</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>Čeka se pregled</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Trenutna primena</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Aplikacija za identitet</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Otpremanje</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>U pregledu</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>U toku</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>PIN ne sme da sadrži uzastopnu seriju {0} identičnih simbola.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Ovi detalji nisu mogli biti odobreni. Ažurirajte ih na obrascu pre ponovnog slanja.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Polja na čekanju</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Fotografije na čekanju</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Ponovo pošalji bez polja na čekanju</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Vaša aplikacija prolazi kroz ručni pregled. Možete sačekati rezultat ili podesiti stavke ispod da pokuša automatsku obradu.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Ove stavke čekaju ručni pregled. Možete ih zadržati kao što jesu ili ih prilagoditi da pokušate automatsku obradu.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Neki dostavljeni detalji nisu mogli biti potvrđeni. Dodirnite za pregled.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Dodaj u ravnotežu</value>

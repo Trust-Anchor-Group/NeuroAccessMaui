@@ -20,7 +20,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		Checking,
 
 		/// <summary>
-		/// The application waits for the people the user asked to confirm their details, and at least one has.
+		/// The application waits for confirmation: the automatic check left details open, or people have started to confirm
+		/// the user. The provider checks the rest, or the user may ask people or review services to speed it up. The key stays
+		/// <c>waitingforpeople</c>.
 		/// </summary>
 		WaitingForPeople,
 

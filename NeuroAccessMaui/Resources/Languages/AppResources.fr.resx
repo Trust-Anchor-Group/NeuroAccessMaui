@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Évaluation par les pairs acceptée</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Rejet de l’évaluation par les pairs</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>La pétition de signatures a été rejetée.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>Une évaluation par les pairs que vous avez demandée a été rejetée en raison d’une erreur de signature.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>Un pair à qui vous avez demandé d’examiner votre demande a refusé de l’approuver.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>L’application n’a pas pu accéder aux clés privées de l’identité. Cela signifie généralement que l’identité a été modifiée en dehors de la portée de l’application. Cela peut également être le résultat d’une corruption des données. Vous pouvez essayer l’une des deux choses suivantes : Appuyez sur le bouton Continuer, pour continuer, sans les clés privées. Vous avez accès à l’application, mais vous ne pouvez rien signer. Vous pouvez ensuite choisir de faire une nouvelle demande d’identité à partir du menu principal, avec de nouvelles clés privées. Vous pouvez également essayer de réparer la base de données en appuyant sur le bouton Réparer. Dans ce dernier cas, l’application est fermée et la prochaine fois que l’application est ouverte, une procédure de réparation est d’abord tentée.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Application</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Applications</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Voulez-vous vraiment révoquer la demande d’ID actuelle ?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>Courriel</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Critiques en vedette</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Numériser pour authentifier</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Les informations organisationnelles suivantes ont été incluses dans la demande d’ID d’organisation.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Les évaluations par les pairs sont activées. Cela vous permet de demander à des pairs (personnes ayant déjà des identifiants numériques approuvés) d’examiner votre demande et de l’approuver.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Identification personnelle</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Vous pouvez désormais scanner les codes QR d’autres identités numériques, pour demander plus d’informations à leur sujet.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Demander un examen</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Demandez à un autre utilisateur d’examiner votre demande.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Sélectionnez l’emplacement d’envoi de la demande d’examen.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Nombre d’évaluations par les pairs :</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>En attente d’examen</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Application actuelle</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Application d’identité</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Télécharger</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>En revue</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>En cours</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Un code PIN ne doit pas contenir une série consécutive de symboles identiques {0}.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Ces détails n’ont pas pu être approuvés. Mettez-les à jour sur le formulaire avant de le soumettre à nouveau.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Champs en attente</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Photos en attente</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Soumettre à nouveau sans champs en attente</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Votre demande fait l’objet d’un examen manuel. Vous pouvez attendre le résultat ou ajuster les éléments ci-dessous pour essayer le traitement automatique.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Ces articles sont en attente d’examen manuel. Vous pouvez les garder tels quels ou les ajuster pour essayer le traitement automatique.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Certains détails soumis n’ont pas pu être vérifiés. Appuyez pour vérifier.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Ajouter au solde</value>

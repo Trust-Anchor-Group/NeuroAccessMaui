@@ -376,20 +376,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A peer review you requested has been rejected, due to a signature error..
+        ///   Looks up a localized string similar to A confirmation you asked for couldn't be checked, so it wasn't added..
         /// </summary>
         public static string APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError {
             get {
                 return ResourceManager.GetString("APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A peer you requested to review your application, has rejected to approve it..
-        /// </summary>
-        public static string APeerYouRequestedToReviewHasRejected {
-            get {
-                return ResourceManager.GetString("APeerYouRequestedToReviewHasRejected", resourceCulture);
             }
         }
         
@@ -444,15 +435,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ApplicationInformation {
             get {
                 return ResourceManager.GetString("ApplicationInformation", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Applications.
-        /// </summary>
-        public static string Applications {
-            get {
-                return ResourceManager.GetString("Applications", resourceCulture);
             }
         }
         
@@ -4759,15 +4741,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Current application.
-        /// </summary>
-        public static string CurrentApplication {
-            get {
-                return ResourceManager.GetString("CurrentApplication", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Current State.
         /// </summary>
         public static string CurrentState {
@@ -5394,15 +5367,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string FailedToUnbindViewModelForPage {
             get {
                 return ResourceManager.GetString("FailedToUnbindViewModelForPage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Featured Reviewers.
-        /// </summary>
-        public static string FeaturedReviewers {
-            get {
-                return ResourceManager.GetString("FeaturedReviewers", resourceCulture);
             }
         }
         
@@ -6739,24 +6703,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to In Progress.
-        /// </summary>
-        public static string InProgress {
-            get {
-                return ResourceManager.GetString("InProgress", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to In review.
-        /// </summary>
-        public static string InReview {
-            get {
-                return ResourceManager.GetString("InReview", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Invalid eDaler URI: {0}.
         /// </summary>
         public static string InvalidEDalerUri {
@@ -7297,15 +7243,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your application is undergoing manual review. You can wait for the result or adjust the items below to try automatic processing..
-        /// </summary>
-        public static string KycManualReviewInfo {
-            get {
-                return ResourceManager.GetString("KycManualReviewInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Open my ID.
         /// </summary>
         public static string KycOpenIdButton {
@@ -7329,15 +7266,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycPeerReviewTitle {
             get {
                 return ResourceManager.GetString("KycPeerReviewTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to These items are awaiting manual review. You may keep them as is or adjust them to try automatic processing..
-        /// </summary>
-        public static string KycPendingManualReviewHint {
-            get {
-                return ResourceManager.GetString("KycPendingManualReviewHint", resourceCulture);
             }
         }
         
@@ -7387,20 +7315,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Remove pending details and reapply.
+        ///   Looks up a localized string similar to Send again without the open details.
         /// </summary>
         public static string KycRemovePendingAndReapplyButton {
             get {
                 return ResourceManager.GetString("KycRemovePendingAndReapplyButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Some submitted details could not be verified. Tap to review..
-        /// </summary>
-        public static string KycReviewAvailableMainPage {
-            get {
-                return ResourceManager.GetString("KycReviewAvailableMainPage", resourceCulture);
             }
         }
         
@@ -8265,15 +8184,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycUnvalidatedActionHint {
             get {
                 return ResourceManager.GetString("KycUnvalidatedActionHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Pending fields.
-        /// </summary>
-        public static string KycUnvalidatedClaimsHeader {
-            get {
-                return ResourceManager.GetString("KycUnvalidatedClaimsHeader", resourceCulture);
             }
         }
         
@@ -11158,7 +11068,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Peer review accepted.
+        ///   Looks up a localized string similar to Your details were confirmed.
         /// </summary>
         public static string PeerReviewAccepted {
             get {
@@ -11208,15 +11118,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PeerReviewConsentProcessingText {
             get {
                 return ResourceManager.GetString("PeerReviewConsentProcessingText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Peer reviews are enabled. This allows you to request peers (people with already approved digital IDs) to review your application and approve it..
-        /// </summary>
-        public static string PeerReviewDescription {
-            get {
-                return ResourceManager.GetString("PeerReviewDescription", resourceCulture);
             }
         }
         
@@ -11280,15 +11181,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PeerReviewPnrText {
             get {
                 return ResourceManager.GetString("PeerReviewPnrText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Peer review rejected.
-        /// </summary>
-        public static string PeerReviewRejected {
-            get {
-                return ResourceManager.GetString("PeerReviewRejected", resourceCulture);
             }
         }
         
@@ -12472,24 +12364,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Request review.
-        /// </summary>
-        public static string RequestReview {
-            get {
-                return ResourceManager.GetString("RequestReview", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Request another user to review your application..
-        /// </summary>
-        public static string RequestReviewFromAPeer {
-            get {
-                return ResourceManager.GetString("RequestReviewFromAPeer", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Request signature.
         /// </summary>
         public static string RequestSignature {
@@ -12981,15 +12855,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SelectServiceProviderBuyEDaler {
             get {
                 return ResourceManager.GetString("SelectServiceProviderBuyEDaler", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Select where to send the review request..
-        /// </summary>
-        public static string SelectServiceProviderPeerReview {
-            get {
-                return ResourceManager.GetString("SelectServiceProviderPeerReview", resourceCulture);
             }
         }
         
@@ -21979,7 +21844,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Waiting for the people you asked.
+        ///   Looks up a localized string similar to Your details are being confirmed.
         /// </summary>
         public static string IdCardWaitingTitle {
             get {
@@ -21988,7 +21853,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1 person has confirmed your details so far..
+        ///   Looks up a localized string similar to 1 confirmation so far..
         /// </summary>
         public static string IdCardWaitingBodyOne {
             get {
@@ -21997,7 +21862,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} people have confirmed your details so far..
+        ///   Looks up a localized string similar to {0} confirmations so far..
         /// </summary>
         public static string IdCardWaitingBodyMany {
             get {
@@ -22353,15 +22218,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContractRowSignedOn {
             get {
                 return ResourceManager.GetString("ContractRowSignedOn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} has reviewed your ID application. Do you want to add the review to it?.
-        /// </summary>
-        public static string PeerReviewAddPrompt {
-            get {
-                return ResourceManager.GetString("PeerReviewAddPrompt", resourceCulture);
             }
         }
         
@@ -23014,15 +22870,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Someone has reviewed your ID application. Do you want to add the review to it?.
-        /// </summary>
-        public static string PeerReviewAddPromptUnnamed {
-            get {
-                return ResourceManager.GetString("PeerReviewAddPromptUnnamed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The review is kept on this phone, so you can add it later from your ID application. The app also asks you again the next time it starts..
         /// </summary>
         public static string PeerReviewKept {
@@ -23518,7 +23365,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Peer review.
+        ///   Looks up a localized string similar to Confirming your details.
         /// </summary>
         public static string PeerReviewTitle {
             get {
@@ -23797,15 +23644,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You can use the rest of the app while you wait..
-        /// </summary>
-        public static string KycStatusCheckingBody {
-            get {
-                return ResourceManager.GetString("KycStatusCheckingBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Fix 1 thing and send it again.
         /// </summary>
         public static string KycFixOneThingTitle {
@@ -23905,15 +23743,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID is ready.
-        /// </summary>
-        public static string KycTimelineReady {
-            get {
-                return ResourceManager.GetString("KycTimelineReady", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to We'll tell you..
         /// </summary>
         public static string KycTimelineReadyBody {
@@ -23950,25 +23779,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to People who confirm you.
-        /// </summary>
-        public static string KycPeersTitle {
-            get {
-                return ResourceManager.GetString("KycPeersTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} of {1}.
-        /// </summary>
-        public static string KycPeersCount {
-            get {
-                return ResourceManager.GetString("KycPeersCount", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID provider asks for {0} people who know you and have a digital ID to confirm your details..
+        ///   Looks up a localized string similar to If you want, {0} people who know you and have a digital ID can confirm your details..
         /// </summary>
         public static string KycPeersDescription {
             get {
@@ -23977,7 +23788,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID provider asks for 1 person who knows you and has a digital ID to confirm your details..
+        ///   Looks up a localized string similar to If you want, 1 person who knows you and has a digital ID can confirm your details..
         /// </summary>
         public static string KycPeersDescriptionOne {
             get {
@@ -24000,24 +23811,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycScanPeerCode {
             get {
                 return ResourceManager.GetString("KycScanPeerCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Nobody to ask? See who your ID provider suggests.
-        /// </summary>
-        public static string KycSuggestedReviewers {
-            get {
-                return ResourceManager.GetString("KycSuggestedReviewers", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Who can confirm you.
-        /// </summary>
-        public static string KycSuggestedReviewersTitle {
-            get {
-                return ResourceManager.GetString("KycSuggestedReviewersTitle", resourceCulture);
             }
         }
         
@@ -27519,6 +27312,582 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContractBlankSpoken {
             get {
                 return ResourceManager.GetString("ContractBlankSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for confirmation.
+        /// </summary>
+        public static string IdCardChipWaitingConfirmation {
+            get {
+                return ResourceManager.GetString("IdCardChipWaitingConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some details still need confirming.
+        /// </summary>
+        public static string IdCardWaitingConfirmationTitle {
+            get {
+                return ResourceManager.GetString("IdCardWaitingConfirmationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See what's still open, and how to speed it up if you want..
+        /// </summary>
+        public static string IdCardWaitingConfirmationBody {
+            get {
+                return ResourceManager.GetString("IdCardWaitingConfirmationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking your details.
+        /// </summary>
+        public static string KycCheckingTitle {
+            get {
+                return ResourceManager.GetString("KycCheckingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider is checking your details automatically. You can use the rest of the app while you wait..
+        /// </summary>
+        public static string KycCheckingBody {
+            get {
+                return ResourceManager.GetString("KycCheckingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Most of your details are confirmed.
+        /// </summary>
+        public static string KycOpenTitleMost {
+            get {
+                return ResourceManager.GetString("KycOpenTitleMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some of your details are confirmed.
+        /// </summary>
+        public static string KycOpenTitleSome {
+            get {
+                return ResourceManager.GetString("KycOpenTitleSome", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details still need confirming.
+        /// </summary>
+        public static string KycOpenTitleNone {
+            get {
+                return ResourceManager.GetString("KycOpenTitleNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} details couldn't be confirmed automatically. Your ID provider will check them, or you can speed it up..
+        /// </summary>
+        public static string KycOpenBody {
+            get {
+                return ResourceManager.GetString("KycOpenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 detail couldn't be confirmed automatically. Your ID provider will check it, or you can speed it up..
+        /// </summary>
+        public static string KycOpenBodyOne {
+            get {
+                return ResourceManager.GetString("KycOpenBodyOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} details couldn't be confirmed automatically. Your ID provider will check them..
+        /// </summary>
+        public static string KycOpenBodyNoWays {
+            get {
+                return ResourceManager.GetString("KycOpenBodyNoWays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 detail couldn't be confirmed automatically. Your ID provider will check it..
+        /// </summary>
+        public static string KycOpenBodyNoWaysOne {
+            get {
+                return ResourceManager.GetString("KycOpenBodyNoWaysOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Still open.
+        /// </summary>
+        public static string KycStillOpen {
+            get {
+                return ResourceManager.GetString("KycStillOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} details confirmed.
+        /// </summary>
+        public static string KycDetailsConfirmed {
+            get {
+                return ResourceManager.GetString("KycDetailsConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 detail confirmed.
+        /// </summary>
+        public static string KycDetailsConfirmedOne {
+            get {
+                return ResourceManager.GetString("KycDetailsConfirmedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Want it to go faster?.
+        /// </summary>
+        public static string KycFasterTitle {
+            get {
+                return ResourceManager.GetString("KycFasterTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optional. Pick one of these, or just wait..
+        /// </summary>
+        public static string KycFasterBody {
+            get {
+                return ResourceManager.GetString("KycFasterBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens a web page or another app.
+        /// </summary>
+        public static string KycServiceOpensSubtitle {
+            get {
+                return ResourceManager.GetString("KycServiceOpensSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People who know you.
+        /// </summary>
+        public static string KycPeopleChoiceTitle {
+            get {
+                return ResourceManager.GetString("KycPeopleChoiceTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} people with a digital ID confirm your details.
+        /// </summary>
+        public static string KycPeopleChoiceBody {
+            get {
+                return ResourceManager.GetString("KycPeopleChoiceBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 person with a digital ID confirms your details.
+        /// </summary>
+        public static string KycPeopleChoiceBodyOne {
+            get {
+                return ResourceManager.GetString("KycPeopleChoiceBodyOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who you asked.
+        /// </summary>
+        public static string KycAskedTitle {
+            get {
+                return ResourceManager.GetString("KycAskedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} confirmations so far.
+        /// </summary>
+        public static string KycAskedCount {
+            get {
+                return ResourceManager.GetString("KycAskedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting.
+        /// </summary>
+        public static string KycAskedWaiting {
+            get {
+                return ResourceManager.GetString("KycAskedWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirmed.
+        /// </summary>
+        public static string KycAskedConfirmed {
+            get {
+                return ResourceManager.GetString("KycAskedConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Said no.
+        /// </summary>
+        public static string KycAskedDeclined {
+            get {
+                return ResourceManager.GetString("KycAskedDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't confirm.
+        /// </summary>
+        public static string KycAskedFailed {
+            get {
+                return ResourceManager.GetString("KycAskedFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked {0}.
+        /// </summary>
+        public static string KycAskedAt {
+            get {
+                return ResourceManager.GetString("KycAskedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirmed {0}.
+        /// </summary>
+        public static string KycAskedConfirmedAt {
+            get {
+                return ResourceManager.GetString("KycAskedConfirmedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Answered {0}.
+        /// </summary>
+        public static string KycAskedAnsweredAt {
+            get {
+                return ResourceManager.GetString("KycAskedAnsweredAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone you asked.
+        /// </summary>
+        public static string KycAskedUnnamed {
+            get {
+                return ResourceManager.GetString("KycAskedUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone else.
+        /// </summary>
+        public static string KycAskSomeoneElse {
+            get {
+                return ResourceManager.GetString("KycAskSomeoneElse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm with {0}.
+        /// </summary>
+        public static string KycServiceSheetTitle {
+            get {
+                return ResourceManager.GetString("KycServiceSheetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider offers {0} as a way to confirm your details. It may open a web page or another app; come back here when you're done..
+        /// </summary>
+        public static string KycServiceSheetBody {
+            get {
+                return ResourceManager.GetString("KycServiceSheetBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If it can't confirm you, nothing changes. Your application keeps waiting, and you can try another way..
+        /// </summary>
+        public static string KycServiceSheetNoRisk {
+            get {
+                return ResourceManager.GetString("KycServiceSheetNoRisk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue to {0}.
+        /// </summary>
+        public static string KycServiceSheetContinue {
+            get {
+                return ResourceManager.GetString("KycServiceSheetContinue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string KycServiceSheetNotNow {
+            get {
+                return ResourceManager.GetString("KycServiceSheetNotNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking with {0}.
+        /// </summary>
+        public static string KycServiceWaitingTitle {
+            get {
+                return ResourceManager.GetString("KycServiceWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish there, then come back here..
+        /// </summary>
+        public static string KycServiceWaitingBody {
+            get {
+                return ResourceManager.GetString("KycServiceWaitingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0}.
+        /// </summary>
+        public static string KycServiceWaitingFor {
+            get {
+                return ResourceManager.GetString("KycServiceWaitingFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open {0} again.
+        /// </summary>
+        public static string KycServiceOpenAgain {
+            get {
+                return ResourceManager.GetString("KycServiceOpenAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel and choose another way.
+        /// </summary>
+        public static string KycServiceCancel {
+            get {
+                return ResourceManager.GetString("KycServiceCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't confirm you.
+        /// </summary>
+        public static string KycServiceFailedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application is still waiting. Try another way, or wait for your ID provider..
+        /// </summary>
+        public static string KycServiceFailedBody {
+            get {
+                return ResourceManager.GetString("KycServiceFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another way.
+        /// </summary>
+        public static string KycServiceChooseAnother {
+            get {
+                return ResourceManager.GetString("KycServiceChooseAnother", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checked automatically.
+        /// </summary>
+        public static string KycTimelineAutomatic {
+            get {
+                return ResourceManager.GetString("KycTimelineAutomatic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In progress.
+        /// </summary>
+        public static string KycTimelineInProgress {
+            get {
+                return ResourceManager.GetString("KycTimelineInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} details confirmed.
+        /// </summary>
+        public static string KycTimelineDetailsConfirmed {
+            get {
+                return ResourceManager.GetString("KycTimelineDetailsConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for the last details.
+        /// </summary>
+        public static string KycTimelineLastDetails {
+            get {
+                return ResourceManager.GetString("KycTimelineLastDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider, or one of the ways above.
+        /// </summary>
+        public static string KycTimelineLastDetailsBody {
+            get {
+                return ResourceManager.GetString("KycTimelineLastDetailsBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checks them.
+        /// </summary>
+        public static string KycTimelineLastDetailsProvider {
+            get {
+                return ResourceManager.GetString("KycTimelineLastDetailsProvider", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not confirmed.
+        /// </summary>
+        public static string KycNotConfirmedTitle {
+            get {
+                return ResourceManager.GetString("KycNotConfirmedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't confirm your details. Your application is still waiting, and you can ask someone else..
+        /// </summary>
+        public static string KycPersonDeclined {
+            get {
+                return ResourceManager.GetString("KycPersonDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details weren't confirmed. Your application is still waiting, and you can ask someone else..
+        /// </summary>
+        public static string KycPersonDeclinedUnnamed {
+            get {
+                return ResourceManager.GetString("KycPersonDeclinedUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} confirmed your details.
+        /// </summary>
+        public static string KycReviewAddTitle {
+            get {
+                return ResourceManager.GetString("KycReviewAddTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add the confirmation to your application? You confirm with your PIN..
+        /// </summary>
+        public static string KycReviewAddBody {
+            get {
+                return ResourceManager.GetString("KycReviewAddBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your applications.
+        /// </summary>
+        public static string KycListTitle {
+            get {
+                return ResourceManager.GetString("KycListTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Earlier.
+        /// </summary>
+        public static string KycListEarlier {
+            get {
+                return ResourceManager.GetString("KycListEarlier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent {0}.
+        /// </summary>
+        public static string KycListSent {
+            get {
+                return ResourceManager.GetString("KycListSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Approved {0}.
+        /// </summary>
+        public static string KycListApproved {
+            get {
+                return ResourceManager.GetString("KycListApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Made at sign-up, {0}.
+        /// </summary>
+        public static string KycListMadeAtSignUp {
+            get {
+                return ResourceManager.GetString("KycListMadeAtSignUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Started {0}.
+        /// </summary>
+        public static string KycListStarted {
+            get {
+                return ResourceManager.GetString("KycListStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdrawn.
+        /// </summary>
+        public static string KycChipWithdrawn {
+            get {
+                return ResourceManager.GetString("KycChipWithdrawn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not added yet.
+        /// </summary>
+        public static string KycAskedAccepted {
+            get {
+                return ResourceManager.GetString("KycAskedAccepted", resourceCulture);
             }
         }
     }

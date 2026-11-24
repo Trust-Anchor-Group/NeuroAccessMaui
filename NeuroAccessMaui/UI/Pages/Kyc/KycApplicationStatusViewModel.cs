@@ -4,6 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.CustomPermissions;
+using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
@@ -23,12 +24,10 @@ using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
-using NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
 using Waher.Persistence;
 using Waher.Security;
-using IServiceProvider = Waher.Networking.XMPP.Contracts.IServiceProvider;
 
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
@@ -38,9 +37,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// <remarks>
 	/// <para>
 	/// The page says where the application is, in the same states as the ID card on Home (<see cref="KycStatusRules"/>).
-	/// While it is checked, it shows a timeline, the people who confirm the user when the provider has peer review on, and
-	/// lets the user withdraw it. When the reviewer asks for changes, it lists one item per detail or photo, or shows the
-	/// reviewer's message on its own (<see cref="KycNeedsChanges"/>), and counts what is left to change.
+	/// Right after sending, it only says the details are being checked, with a timeline. When the automatic check left
+	/// details open (<see cref="IdCardStateMapper.LeavesDetailsOpen"/>), it lists what is still open, with the confirmed
+	/// details folded, and offers, as an option only, the review services the provider lists and people who know the user.
+	/// While a service works, the page says so, with a way to open it again or to choose another way; a service that could
+	/// not confirm the user never shows the application as turned down. When the reviewer asks for changes, it lists one item
+	/// per detail or photo, or shows the reviewer's message on its own (<see cref="KycNeedsChanges"/>).
 	/// </para>
 	/// <para>
 	/// The latest load wins (<see cref="KycLoadSequence"/>): a load reads everything into locals, and only the latest one
@@ -48,12 +50,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// showed when it was drawn, never on what a later load may read.
 	/// </para>
 	/// <para>
-	/// The provider's peer review setting comes from the broker's application attributes: <c>peerReview</c> and
-	/// <c>nrReviewers</c>, which <see cref="IXmppService.GetIdApplicationAttributes"/> reads.
+	/// The provider's peer review setting comes from the broker's application attributes, <c>peerReview</c> and
+	/// <c>nrReviewers</c>; the review services from its list of review providers, which the server gives only for an
+	/// application it holds in its database. The confirmations the server counts are the reviews added to the application.
+	/// The people and services asked are kept on the phone (<see cref="KycReviewRequestStore"/>).
 	/// </para>
 	/// </remarks>
 	public partial class KycApplicationStatusViewModel : BaseViewModel
 	{
+		private static readonly TimeSpan waitingFactsTimeout = TimeSpan.FromSeconds(6);
+
 		private readonly KycProcessNavigationArgs? navigationArguments;
 		private readonly IAuthenticationService authenticationService;
 		private readonly KycLoadSequence loads = new KycLoadSequence();
@@ -63,7 +69,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private string? shownApplicationId;
 		private string? shownSentApplicationId;
 		private int? fixesLeft;
-		private ServiceProviderWithLegalId[]? suggestedReviewers;
+		private int reviewersNeeded;
+		private IdApplicationAttributesEventArgs? providerAttributes;
+		private ServiceProviderWithLegalId[]? reviewServices;
+		private string? reviewServicesApplicationId;
+		private string? activeServicePetitionId;
 		private bool hasAppeared;
 		private bool isSubscribed;
 
@@ -77,7 +87,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the steps of the timeline: sent, being checked, and the ID is ready.
+		/// Gets the steps of the timeline.
 		/// </summary>
 		public ObservableCollection<KycApplicationStatusRow> StatusRows { get; } = new ObservableCollection<KycApplicationStatusRow>();
 
@@ -87,11 +97,32 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public ObservableCollection<KycReviewIssueItem> Issues { get; } = new ObservableCollection<KycReviewIssueItem>();
 
 		/// <summary>
+		/// Gets the details and photos the automatic check could not confirm.
+		/// </summary>
+		public ObservableCollection<KycReviewDetailItem> OpenDetails { get; } = new ObservableCollection<KycReviewDetailItem>();
+
+		/// <summary>
+		/// Gets the details and photos the automatic check confirmed, shown when the user unfolds them.
+		/// </summary>
+		public ObservableCollection<KycReviewDetailItem> ConfirmedDetails { get; } = new ObservableCollection<KycReviewDetailItem>();
+
+		/// <summary>
+		/// Gets the review services the provider offers to confirm the user.
+		/// </summary>
+		public ObservableCollection<KycServiceItem> Services { get; } = new ObservableCollection<KycServiceItem>();
+
+		/// <summary>
+		/// Gets the people and services the user asked to confirm their details.
+		/// </summary>
+		public ObservableCollection<KycAskedItem> Asked { get; } = new ObservableCollection<KycAskedItem>();
+
+		/// <summary>
 		/// Gets or sets a value indicating whether the status is being read for the first time.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowContent))]
 		[NotifyPropertyChangedFor(nameof(ShowFooter))]
+		[NotifyPropertyChangedFor(nameof(ShowSentLink))]
 		private bool isLoading = true;
 
 		/// <summary>
@@ -105,6 +136,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowChip))]
 		[NotifyPropertyChangedFor(nameof(ShowFooter))]
+		[NotifyPropertyChangedFor(nameof(ShowSentLink))]
 		private bool isError;
 
 		/// <summary>
@@ -113,9 +145,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool ShowChip => !this.IsError;
 
 		/// <summary>
-		/// Gets a value indicating whether the footer with the main action is shown.
+		/// Gets a value indicating whether the footer with the main action is shown. Seeing what was sent is a quiet link in
+		/// the page instead (<see cref="ShowSentLink"/>).
 		/// </summary>
-		public bool ShowFooter => !this.IsLoading && !this.IsError;
+		public bool ShowFooter => !this.IsLoading && !this.IsError && !this.IsActionALink;
+
+		/// <summary>
+		/// Gets a value indicating whether the page shows the quiet link that opens what was sent.
+		/// </summary>
+		public bool ShowSentLink => !this.IsLoading && !this.IsError && this.IsActionALink;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the state's action is a quiet link rather than the main button.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowFooter))]
+		[NotifyPropertyChangedFor(nameof(ShowSentLink))]
+		private bool isActionALink;
 
 		/// <summary>
 		/// Gets or sets the stable key of the state, which tells the states apart for automation. It is empty until the
@@ -173,28 +219,154 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private bool showTimeline;
 
 		/// <summary>
-		/// Gets or sets a value indicating whether the people who confirm the user are shown.
+		/// Gets or sets a value indicating whether the details the automatic check could not confirm are listed.
 		/// </summary>
 		[ObservableProperty]
-		private bool showPeers;
+		private bool showOpenDetails;
 
 		/// <summary>
-		/// Gets or sets how many people have confirmed the user, of how many the provider asks for, such as "1 of 2".
+		/// Gets or sets how many details were confirmed, such as "7 details confirmed".
 		/// </summary>
 		[ObservableProperty]
-		private string peersCountText = string.Empty;
+		private string confirmedSummaryText = string.Empty;
 
 		/// <summary>
-		/// Gets or sets what the provider asks for, with the number of people.
+		/// Gets or sets a value indicating whether any detail was confirmed, so the folded list is offered.
 		/// </summary>
 		[ObservableProperty]
-		private string peersDescription = string.Empty;
+		private bool hasConfirmedDetails;
 
 		/// <summary>
-		/// Gets or sets a value indicating whether the provider suggests people or services that can confirm the user.
+		/// Gets or sets a value indicating whether the confirmed details are unfolded.
 		/// </summary>
 		[ObservableProperty]
-		private bool hasSuggestedReviewers;
+		[NotifyPropertyChangedFor(nameof(ConfirmedToggleText))]
+		[NotifyPropertyChangedFor(nameof(ConfirmedToggleDescription))]
+		private bool isConfirmedExpanded;
+
+		/// <summary>
+		/// Gets the text of the button that folds or unfolds the confirmed details.
+		/// </summary>
+		public string ConfirmedToggleText => this.IsConfirmedExpanded ? L(nameof(AppResources.ShowLess)) : L(nameof(AppResources.ShowMore));
+
+		/// <summary>
+		/// Gets what screen readers say for the button that folds or unfolds the confirmed details.
+		/// </summary>
+		public string ConfirmedToggleDescription => string.Join(", ", this.ConfirmedSummaryText, this.ConfirmedToggleText);
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the optional ways to confirm the user are offered.
+		/// </summary>
+		[ObservableProperty]
+		private bool showChoices;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether review services are offered.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasServices;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether people who know the user are offered.
+		/// </summary>
+		[ObservableProperty]
+		private bool showPeopleChoice;
+
+		/// <summary>
+		/// Gets or sets the line under "People who know you", with how many people the provider counts.
+		/// </summary>
+		[ObservableProperty]
+		private string peopleChoiceSubtitle = string.Empty;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the people and services the user asked are listed.
+		/// </summary>
+		[ObservableProperty]
+		private bool showAsked;
+
+		/// <summary>
+		/// Gets or sets how many confirmations the server counts, of how many the provider asks for.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasAskedCount))]
+		private string askedCountText = string.Empty;
+
+		/// <summary>
+		/// Gets a value indicating whether the count of confirmations is shown.
+		/// </summary>
+		public bool HasAskedCount => !string.IsNullOrEmpty(this.AskedCountText);
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the user can ask someone else to confirm them.
+		/// </summary>
+		[ObservableProperty]
+		private bool showAskSomeoneElse;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether a review service works on the application now.
+		/// </summary>
+		[ObservableProperty]
+		private bool showServiceWaiting;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the last review service could not confirm the user.
+		/// </summary>
+		[ObservableProperty]
+		private bool showServiceFailed;
+
+		/// <summary>
+		/// Gets or sets the name of the review service that works on the application, or that could not confirm the user.
+		/// </summary>
+		[ObservableProperty]
+		private string activeServiceName = string.Empty;
+
+		/// <summary>
+		/// Gets or sets the address of that service's logo, if it has one.
+		/// </summary>
+		[ObservableProperty]
+		private string? activeServiceLogoUrl;
+
+		/// <summary>
+		/// Gets or sets the width that service gives for its logo.
+		/// </summary>
+		[ObservableProperty]
+		private int activeServiceLogoWidth;
+
+		/// <summary>
+		/// Gets or sets the height that service gives for its logo.
+		/// </summary>
+		[ObservableProperty]
+		private int activeServiceLogoHeight;
+
+		/// <summary>
+		/// Gets or sets the line that says the page waits for the service.
+		/// </summary>
+		[ObservableProperty]
+		private string serviceWaitingText = string.Empty;
+
+		/// <summary>
+		/// Gets or sets the text of the button that opens the service again.
+		/// </summary>
+		[ObservableProperty]
+		private string openServiceAgainText = string.Empty;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the service pushed an address that can be opened again.
+		/// </summary>
+		[ObservableProperty]
+		private bool canOpenServiceAgain;
+
+		/// <summary>
+		/// Gets or sets the heading of the card that says the service could not confirm the user.
+		/// </summary>
+		[ObservableProperty]
+		private string serviceFailedTitle = string.Empty;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the page offers to send the application again without the open details.
+		/// </summary>
+		[ObservableProperty]
+		private bool canSendAgainWithoutOpen;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the page offers to turn on notifications, so the user hears when the
@@ -241,12 +413,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
 			ServiceRef.KycService.ApplicationReviewUpdated += this.KycService_ApplicationReviewUpdated;
+			ServiceRef.KycService.ReviewRequests.Changed += this.ReviewRequests_Changed;
 			ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
 			this.isSubscribed = true;
 
 			await this.LoadAsync(false);
 
-			// A peer review the user chose to add later is offered here too.
+			// A confirmation the user chose to add later is offered here too.
 			_ = ServiceRef.ContractOrchestratorService.OfferPendingPeerReviewsAsync();
 		}
 
@@ -255,8 +428,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			await base.OnAppearingAsync();
 
-			// Coming back from the form, the application may have been changed or sent again, and coming back from the
-			// phone's settings, notifications may have been turned on.
+			// A review service's first address only opens by itself while this page shows.
+			ServiceRef.KycService.ReviewRequests.SetPageShown(true);
+
+			// Coming back from the form, the application may have been changed or sent again; from the phone's settings,
+			// notifications may have been turned on; and from a review service, it may have answered.
 			if (this.hasAppeared)
 				await this.LoadAsync(true);
 
@@ -264,12 +440,22 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <inheritdoc/>
+		public override async Task OnDisappearingAsync()
+		{
+			ServiceRef.KycService.ReviewRequests.SetPageShown(false);
+			await base.OnDisappearingAsync();
+		}
+
+		/// <inheritdoc/>
 		public override async Task OnDisposeAsync()
 		{
+			ServiceRef.KycService.ReviewRequests.SetPageShown(false);
+
 			if (this.isSubscribed)
 			{
 				ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityApplicationChanged;
 				ServiceRef.KycService.ApplicationReviewUpdated -= this.KycService_ApplicationReviewUpdated;
+				ServiceRef.KycService.ReviewRequests.Changed -= this.ReviewRequests_Changed;
 				ServiceRef.TagProfile.Changed -= this.TagProfile_Changed;
 				this.isSubscribed = false;
 			}
@@ -346,6 +532,15 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
+		/// Folds or unfolds the details the automatic check confirmed.
+		/// </summary>
+		[RelayCommand]
+		private void ToggleConfirmed()
+		{
+			this.IsConfirmedExpanded = !this.IsConfirmedExpanded;
+		}
+
+		/// <summary>
 		/// Asks to turn on notifications. When the user has said no before, the phone's settings are offered.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
@@ -364,92 +559,132 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Asks someone in the user's contacts, who has a digital ID, to confirm the user's details.
+		/// Shows what confirming with a review service means, and when the user continues, selects the service and asks it to
+		/// confirm the user, after the PIN. Nothing opens before the user continues.
 		/// </summary>
+		/// <param name="Item">The review service.</param>
 		[RelayCommand(AllowConcurrentExecutions = false)]
-		private async Task AskContactAsync()
+		private async Task ChooseServiceAsync(KycServiceItem? Item)
 		{
+			if (Item is null || string.IsNullOrEmpty(Item.Provider.LegalId))
+				return;
+
 			try
 			{
-				IEnumerable<ContactInfo> All = await Database.Find<ContactInfo>();
-				List<ContactInfo> WithId = All.Where(Contact => !string.IsNullOrEmpty(Contact.LegalId?.Value)).ToList();
-
-				TaskCompletionSource<ContactInfoModel?> Selected = new();
-				ContactListNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.KycPickPeer)], Selected)
-				{
-					CanScanQrCode = true,
-					Contacts = WithId
-				};
-
-				await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage), Args, BackMethod.Pop);
-
-				ContactInfoModel? Contact = await Selected.Task;
-				string? LegalId = Contact?.LegalId?.Value;
-				if (string.IsNullOrEmpty(LegalId))
+				if (!await KycServiceSheet.AskAsync(Item))
 					return;
 
-				await this.SendPeerReviewRequestAsync(LegalId, Contact?.FriendlyName, null);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-			}
-		}
-
-		/// <summary>
-		/// Asks someone to confirm the user's details by scanning the code of their ID.
-		/// </summary>
-		[RelayCommand(AllowConcurrentExecutions = false)]
-		private async Task ScanPeerAsync()
-		{
-			try
-			{
-				IdentityReference? Scan = await QrCode.GetQrService().ScanIdentityAsync(nameof(AppResources.KycScanPeerCode));
-				if (Scan is null)
-					return;
-
-				await this.SendPeerReviewRequestAsync(Scan.Identifier, await NameOfAsync(Scan), null);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
-			}
-		}
-
-		/// <summary>
-		/// Shows the people and services the provider suggests to confirm the user, and asks the one the user picks.
-		/// </summary>
-		[RelayCommand(AllowConcurrentExecutions = false)]
-		private async Task SuggestedReviewersAsync()
-		{
-			try
-			{
-				if (this.suggestedReviewers is null)
-					await this.LoadSuggestedReviewersAsync();
-
-				ServiceProviderWithLegalId[] Suggested = this.suggestedReviewers ?? Array.Empty<ServiceProviderWithLegalId>();
-				if (Suggested.Length == 0)
-					return;
-
-				ServiceProvidersNavigationArgs NavigationArgs = new(Suggested,
-					ServiceRef.Localizer[nameof(AppResources.KycSuggestedReviewersTitle)],
-					ServiceRef.Localizer[nameof(AppResources.SelectServiceProviderPeerReview)]);
-				await ServiceRef.NavigationService.GoToAsync(nameof(ServiceProvidersPage), NavigationArgs, BackMethod.Pop);
-
-				if (NavigationArgs.ServiceProvider is null)
-					return;
-
-				IServiceProvider? Provider = await NavigationArgs.ServiceProvider.Task;
-				if (Provider is not ServiceProviderWithLegalId Reviewer || string.IsNullOrEmpty(Reviewer.LegalId))
-					return;
-
-				Func<Task<bool>>? SelectService = Reviewer.External
+				ServiceProviderWithLegalId Provider = Item.Provider;
+				Func<Task<bool>>? SelectService = Provider.External
 					? null
-					: () => ServiceRef.NetworkService.TryRequest(async () => await ServiceRef.XmppService.SelectPeerReviewService(Reviewer.Id, Reviewer.Type));
+					: () => ServiceRef.NetworkService.TryRequest(async () => await ServiceRef.XmppService.SelectPeerReviewService(Provider.Id, Provider.Type));
 
-				await this.SendPeerReviewRequestAsync(Reviewer.LegalId, Reviewer.Name, SelectService);
+				await this.SendReviewRequestAsync(Provider.LegalId, Provider.Name, SelectService, Item);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Offers the ways to ask someone who knows the user to confirm their details, and asks the one the user picks.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task AskPeopleAsync()
+		{
+			try
+			{
+				KycAskPeopleChoice Choice = await KycAskPeopleSheet.AskAsync(this.PeopleDescription());
+
+				switch (Choice)
+				{
+					case KycAskPeopleChoice.Contacts:
+						await this.AskContactAsync();
+						break;
+
+					case KycAskPeopleChoice.Scan:
+						await this.ScanPeerAsync();
+						break;
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens again the last address the review service that works on the application pushed.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task OpenServiceAgainAsync()
+		{
+			string? PetitionId = this.activeServicePetitionId;
+			if (string.IsNullOrEmpty(PetitionId))
+				return;
+
+			try
+			{
+				await ServiceRef.KycService.ReviewRequests.OpenAddressAsync(PetitionId);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Stops waiting for the review service on this phone, and shows the ways to choose from again.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task CancelServiceAsync()
+		{
+			string? PetitionId = this.activeServicePetitionId;
+			if (string.IsNullOrEmpty(PetitionId))
+				return;
+
+			try
+			{
+				await ServiceRef.KycService.ReviewRequests.CancelAsync(PetitionId);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Leaves the card that says the service could not confirm the user, and shows the ways to choose from again.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ChooseAnotherWayAsync()
+		{
+			string? PetitionId = this.activeServicePetitionId;
+			if (string.IsNullOrEmpty(PetitionId))
+				return;
+
+			try
+			{
+				await ServiceRef.KycService.ReviewRequests.SeeFailureAsync(PetitionId);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens what was sent, where the form sends the application again without the details still open.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task SendAgainWithoutOpenAsync()
+		{
+			try
+			{
+				await this.OpenFormAsync(null);
 			}
 			catch (Exception Ex)
 			{
@@ -476,53 +711,158 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Sends a request to confirm the user's details to someone with a digital ID, for the application the page shows.
-		/// The request is signed with the user's keys, so the user confirms it once with the PIN first.
+		/// Asks someone in the user's contacts, who has a digital ID, to confirm the user's details.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task AskContactAsync()
+		{
+			IEnumerable<ContactInfo> All = await Database.Find<ContactInfo>();
+			List<ContactInfo> WithId = All.Where(Contact => !string.IsNullOrEmpty(Contact.LegalId?.Value)).ToList();
+
+			TaskCompletionSource<ContactInfoModel?> Selected = new();
+			ContactListNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.KycPickPeer)], Selected)
+			{
+				CanScanQrCode = true,
+				Contacts = WithId
+			};
+
+			await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage), Args, BackMethod.Pop);
+
+			ContactInfoModel? Contact = await Selected.Task;
+			string? LegalId = Contact?.LegalId?.Value;
+			if (string.IsNullOrEmpty(LegalId))
+				return;
+
+			await this.SendReviewRequestAsync(LegalId, Contact?.FriendlyName, null, null);
+		}
+
+		/// <summary>
+		/// Asks someone to confirm the user's details by scanning the code of their ID.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ScanPeerAsync()
+		{
+			IdentityReference? Scan = await QrCode.GetQrService().ScanIdentityAsync(nameof(AppResources.KycScanPeerCode));
+			if (Scan is null)
+				return;
+
+			await this.SendReviewRequestAsync(Scan.Identifier, await NameOfAsync(Scan), null, null);
+		}
+
+		/// <summary>
+		/// Sends a request to confirm the user's details to a person or a review service, for the application the page shows.
+		/// The request is signed with the user's keys, so the user confirms it once with the PIN first. It is kept on the
+		/// phone before it is sent, since a service can push an address right away.
 		/// </summary>
 		/// <param name="ReviewerId">The legal ID of the person or service asked.</param>
-		/// <param name="ReviewerName">Their name, if known, for the PIN line and the confirmation.</param>
-		/// <param name="BeforeSending">Runs after the PIN and before the request is sent, such as choosing the reviewing
-		/// service. The request is not sent when it returns false.</param>
-		private async Task SendPeerReviewRequestAsync(string? ReviewerId, string? ReviewerName, Func<Task<bool>>? BeforeSending)
+		/// <param name="ReviewerName">Their name, if known, for the PIN line, the confirmation and the list of who was asked.</param>
+		/// <param name="BeforeSending">Runs after the PIN and before the request is sent, such as choosing the review service.
+		/// The request is not sent when it returns false.</param>
+		/// <param name="ReviewService">The review service asked, or null when a person is asked.</param>
+		/// <returns>If the request was sent.</returns>
+		private async Task<bool> SendReviewRequestAsync(string? ReviewerId, string? ReviewerName, Func<Task<bool>>? BeforeSending,
+			KycServiceItem? ReviewService)
 		{
 			string? ShownApplicationId = this.shownSentApplicationId;
 			LegalIdentity? ToReview = KycApplicationWithdrawal.SentApplicationOf(this.shownReference);
 			if (ToReview is null || string.IsNullOrEmpty(ReviewerId) || !KycWithdrawRules.SameApplication(ToReview.Id, ShownApplicationId))
-				return;
+				return false;
 
-			bool Named = !string.IsNullOrWhiteSpace(ReviewerName);
-			string Details = Named
-				? ServiceRef.Localizer[nameof(AppResources.KycAskPeerPinDetails), ReviewerName!]
-				: ServiceRef.Localizer[nameof(AppResources.KycAskPeerPinDetailsUnnamed)];
+			string? Name = string.IsNullOrWhiteSpace(ReviewerName) ? null : ReviewerName.Trim();
+			string Details = Name is null
+				? ServiceRef.Localizer[nameof(AppResources.KycAskPeerPinDetailsUnnamed)]
+				: ServiceRef.Localizer[nameof(AppResources.KycAskPeerPinDetails), Name];
 
 			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.RequestPeerReview, true, Details))
-				return;
+				return false;
 
 			// The application may have been decided, or replaced, while the user entered the PIN.
 			if (!KycWithdrawRules.SameApplication(ServiceRef.TagProfile.IdentityApplication?.Id, ToReview.Id))
 			{
 				await ServiceRef.ToastService.ShowTextAsync(L(nameof(AppResources.KycApplicationChangedWhileConfirming)));
 				await this.LoadAsync(true);
-				return;
+				return false;
 			}
+
+			string PetitionId = Guid.NewGuid().ToString();
+			string? ReviewerJid = null;
+
+			if (ReviewService is not null)
+			{
+				// A service answers, and pushes any address to open, from the address that holds its legal ID. Only messages
+				// from there are taken for the service's, so the request is not sent when that address can't be read.
+				try
+				{
+					LegalIdentity Reviewer = await ServiceRef.XmppService.GetLegalIdentity(ReviewerId);
+					ReviewerJid = Reviewer.GetJid();
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					await ServiceRef.UiService.DisplayException(Ex);
+					return false;
+				}
+
+				if (string.IsNullOrWhiteSpace(ReviewerJid))
+				{
+					ServiceRef.LogService.LogWarning("The address of a review service could not be read, so it is not asked.",
+						new KeyValuePair<string, object?>("ReviewerId", ReviewerId));
+					await ServiceRef.UiService.DisplayAlert(L(nameof(AppResources.ErrorTitle)), L(nameof(AppResources.SomethingWentWrong)),
+						L(nameof(AppResources.Ok)));
+					return false;
+				}
+			}
+
+			KycReviewRequest Request = new()
+			{
+				PetitionId = PetitionId,
+				ApplicationId = ToReview.Id,
+				Kind = ReviewService is null ? KycReviewRequestKind.Person : KycReviewRequestKind.Service,
+				Name = Name,
+				ReviewerId = ReviewerId,
+				ReviewerJid = ReviewerJid,
+				ServiceId = ReviewService?.Provider.Id,
+				IconUrl = ReviewService?.LogoUrl,
+				IconWidth = ReviewService?.LogoWidth ?? 0,
+				IconHeight = ReviewService?.LogoHeight ?? 0,
+				AskedUtc = DateTime.UtcNow,
+				State = KycReviewRequestState.Waiting
+			};
 
 			try
 			{
 				if (BeforeSending is not null && !await BeforeSending())
-					return;
+					return false;
 
-				await ServiceRef.XmppService.PetitionPeerReviewId(ReviewerId, ToReview, Guid.NewGuid().ToString(),
-					ServiceRef.Localizer[nameof(AppResources.CouldYouPleaseReviewMyIdentityInformation)]);
+				// The user just chose to continue to a service, so the first address it pushes opens at once.
+				await ServiceRef.KycService.ReviewRequests.AddAsync(Request, ReviewService is not null);
 
-				string Sent = Named
-					? ServiceRef.Localizer[nameof(AppResources.KycAskPeerSent), ReviewerName!]
-					: ServiceRef.Localizer[nameof(AppResources.KycAskPeerSentUnnamed)];
-				await ServiceRef.ToastService.ShowTextAsync(Sent);
+				try
+				{
+					await ServiceRef.XmppService.PetitionPeerReviewId(ReviewerId, ToReview, PetitionId,
+						ServiceRef.Localizer[nameof(AppResources.CouldYouPleaseReviewMyIdentityInformation)]);
+				}
+				catch
+				{
+					await ServiceRef.KycService.ReviewRequests.ForgetAsync(PetitionId);
+					throw;
+				}
+
+				if (ReviewService is null)
+				{
+					string Sent = Name is null
+						? ServiceRef.Localizer[nameof(AppResources.KycAskPeerSentUnnamed)]
+						: ServiceRef.Localizer[nameof(AppResources.KycAskPeerSent), Name];
+					await ServiceRef.ToastService.ShowTextAsync(Sent);
+				}
+
+				return true;
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
+				return false;
 			}
 		}
 
@@ -591,6 +931,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(Identity));
 		}
 
+		/// <summary>
+		/// Opens the approved Personal ID, or the user's applications when it can't be found.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task OpenApprovedIdentityAsync()
 		{
 			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
@@ -624,6 +968,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			await this.ReturnToApplicationsAsync();
 		}
 
+		/// <summary>
+		/// Returns to the list of the user's applications.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task ReturnToApplicationsAsync()
 		{
 			await ServiceRef.NavigationService.PopToRootAsync();
@@ -689,20 +1037,30 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (Args.PropertyName != nameof(ITagProfile.NrReviews))
 				return;
 
-			MainThread.BeginInvokeOnMainThread(async () =>
-			{
-				try
-				{
-					await this.LoadAsync(true);
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-				}
-			});
+			this.ReloadOnMainThread();
 		}
 
+		/// <summary>
+		/// Reads the status again when a review of the application was stored.
+		/// </summary>
 		private void KycService_ApplicationReviewUpdated(object? Sender, ApplicationReviewEventArgs E)
+		{
+			this.ReloadOnMainThread();
+		}
+
+		/// <summary>
+		/// Reads the status again when the people and services asked changed: a request was sent or answered, a service
+		/// pushed an address, failed or was cancelled.
+		/// </summary>
+		private void ReviewRequests_Changed(object? Sender, EventArgs E)
+		{
+			this.ReloadOnMainThread();
+		}
+
+		/// <summary>
+		/// Reads the status again, on the main thread.
+		/// </summary>
+		private void ReloadOnMainThread()
 		{
 			MainThread.BeginInvokeOnMainThread(async () =>
 			{
@@ -718,8 +1076,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Loads the application status from the KYC reference and the profile identities. Everything is read into locals
-		/// first, and only shown when no newer load has started meanwhile.
+		/// Loads the application status from the KYC reference and the profile identities, and while the application waits
+		/// for confirmation, the ways to confirm the user and who was asked. Everything is read into locals first, and only
+		/// shown when no newer load has started meanwhile, so the page draws at once with its ways and lists.
 		/// </summary>
 		/// <param name="ReloadReference">Whether to read the latest saved copy of the reference, so updates received while the
 		/// page was open are shown.</param>
@@ -748,9 +1107,15 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				bool IsDirect = KycApplicationWithdrawal.IsDirectApplication(Reference);
 				IdCardApplicationStatus ApplicationStatus = KycStatusRules.StatusOf(ResolvedStatus, IsDirect);
 				int Confirmed = KycStatusRules.ConfirmedCountFor(Status.ActiveIdentityId, ProfileApplication?.Id, ServiceRef.TagProfile.NrReviews);
+
+				// A review is read only against the application it is for.
+				ApplicationReview? Review = IdCardStateMapper.IsFor(Reference?.ApplicationReview, Status.ActiveIdentityId)
+					? Reference?.ApplicationReview
+					: null;
+
 				KycStatusState State = Decision?.Route == IdentityApplicationRoute.ShowApprovedIdentity
 					? KycStatusState.Approved
-					: KycStatusRules.StateOf(ApplicationStatus, Reference?.ApplicationReview, Confirmed);
+					: KycStatusRules.StateOf(ApplicationStatus, Review, Confirmed);
 
 				(KycNeedsChangesList NeedsChanges, int? Left) = State is KycStatusState.NeedsChanges or KycStatusState.NotApproved
 					? await BuildNeedsChangesAsync(Reference)
@@ -759,6 +1124,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				string? SentApplicationId = KycApplicationWithdrawal.SentApplicationOf(Reference)?.Id;
 				bool MayWithdraw = KycApplicationWithdrawal.MayWithdraw(Reference);
 				bool OffersNotifications = KycStatusRules.ShowsNotificationsOffer(State, await NotificationsAllowedAsync(), CanAskForNotifications);
+
+				KycReviewDetailList Details = State == KycStatusState.WaitingForPeople
+					? await BuildReviewDetailsAsync(Reference, Review)
+					: KycReviewDetailList.Empty;
+
+				WaitingFacts Waiting = State == KycStatusState.WaitingForPeople && SentApplicationId is not null
+					? await this.LoadWaitingFactsAsync(SentApplicationId)
+					: WaitingFacts.None;
 
 				if (!this.loads.IsLatest(Load))
 					return;
@@ -771,12 +1144,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.fixesLeft = State == KycStatusState.NeedsChanges ? Left : null;
 
 				this.IsError = false;
-				this.ApplyState(State, NeedsChanges, Confirmed, MayWithdraw, OffersNotifications);
-
-				if (KycStatusRules.ShowsPeerReview(State, true, 1) && SentApplicationId is not null)
-					_ = this.LoadPeerReviewAsync(State, Load);
-				else
-					this.ShowPeers = false;
+				this.ApplyState(State, NeedsChanges, Confirmed, MayWithdraw, OffersNotifications, Details, Waiting,
+					IdCardStateMapper.LeavesDetailsOpen(Review));
 			}
 			catch (Exception Ex)
 			{
@@ -819,6 +1188,216 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return Current;
 
 			return Latest;
+		}
+
+		/// <summary>
+		/// What the page shows while the application waits for confirmation, besides the review: the provider's setting for
+		/// people, the review services it lists, the confirmations the server counts, and who the user asked.
+		/// </summary>
+		/// <param name="PeerReview">If the provider has peer review on.</param>
+		/// <param name="ReviewersNeeded">How many reviewers the provider asks for.</param>
+		/// <param name="ReviewServices">The review services the provider lists for the application.</param>
+		/// <param name="Counted">The confirmations the server counts for the application.</param>
+		/// <param name="Requests">The people and services the user asked, newest first.</param>
+		private sealed record WaitingFacts(bool PeerReview, int ReviewersNeeded, ServiceProviderWithLegalId[] ReviewServices, int Counted,
+			IReadOnlyList<KycReviewRequest> Requests)
+		{
+			/// <summary>
+			/// Nothing to show.
+			/// </summary>
+			public static readonly WaitingFacts None = new WaitingFacts(false, 0, Array.Empty<ServiceProviderWithLegalId>(), 0,
+				Array.Empty<KycReviewRequest>());
+		}
+
+		/// <summary>
+		/// Reads what the page shows while the application waits for confirmation. Each read from the server has a time limit,
+		/// so a slow or missing connection shows the page without what didn't come.
+		/// </summary>
+		/// <param name="ApplicationId">The identifier of the application sent.</param>
+		/// <returns>What was read.</returns>
+		private async Task<WaitingFacts> LoadWaitingFactsAsync(string ApplicationId)
+		{
+			Task<IdApplicationAttributesEventArgs?> Attributes = this.ProviderAttributesAsync();
+			Task<ServiceProviderWithLegalId[]> ReviewServices = this.ReviewServicesAsync(ApplicationId);
+			Task<int> Counted = CountConfirmationsAsync(ApplicationId);
+			Task<IReadOnlyList<KycReviewRequest>> Requests = ServiceRef.KycService.ReviewRequests.ForApplicationAsync(ApplicationId);
+
+			IdApplicationAttributesEventArgs? ReadAttributes = await WithinTimeLimitAsync(Attributes, null);
+			ServiceProviderWithLegalId[] ReadServices = await WithinTimeLimitAsync(ReviewServices, Array.Empty<ServiceProviderWithLegalId>());
+			int ReadCount = await WithinTimeLimitAsync(Counted, CountConfirmationsOnPhone(ApplicationId));
+			IReadOnlyList<KycReviewRequest> ReadRequests = await Requests;
+
+			return new WaitingFacts(ReadAttributes?.PeerReview ?? false, ReadAttributes?.NrReviewers ?? 0, ReadServices, ReadCount, ReadRequests);
+		}
+
+		/// <summary>
+		/// Reads the provider's settings for applications once, and keeps them while the page is open.
+		/// </summary>
+		/// <returns>The settings, or null when they could not be read.</returns>
+		private async Task<IdApplicationAttributesEventArgs?> ProviderAttributesAsync()
+		{
+			if (this.providerAttributes is not null)
+				return this.providerAttributes;
+
+			try
+			{
+				IdApplicationAttributesEventArgs Attributes = await ServiceRef.XmppService.GetIdApplicationAttributes();
+				this.providerAttributes = Attributes;
+				return Attributes;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Reads the review services the provider lists, and keeps them for the application while the page is open. The server
+		/// lists none for an application it doesn't hold in its database, such as a preview, and then no services are shown.
+		/// </summary>
+		/// <param name="ApplicationId">The identifier of the application sent.</param>
+		/// <returns>The review services, or none.</returns>
+		private async Task<ServiceProviderWithLegalId[]> ReviewServicesAsync(string ApplicationId)
+		{
+			if (this.reviewServices is not null && KycWithdrawRules.SameApplication(this.reviewServicesApplicationId, ApplicationId))
+				return this.reviewServices;
+
+			ServiceProviderWithLegalId[] Listed = await ServiceRef.XmppService.GetServiceProvidersForPeerReviewAsync() ?? Array.Empty<ServiceProviderWithLegalId>();
+			ServiceProviderWithLegalId[] Usable = Listed
+				.Where(Provider => Provider is not null && !string.IsNullOrWhiteSpace(Provider.LegalId) && !string.IsNullOrWhiteSpace(Provider.Name))
+				.ToArray();
+
+			// An empty list may be a refusal or a lost connection, so it is asked again on the next load.
+			if (Usable.Length > 0)
+			{
+				this.reviewServices = Usable;
+				this.reviewServicesApplicationId = ApplicationId;
+			}
+
+			return Usable;
+		}
+
+		/// <summary>
+		/// Counts the confirmations the server counts for the application: the reviews added to it, read from the server.
+		/// </summary>
+		/// <param name="ApplicationId">The identifier of the application sent.</param>
+		/// <returns>The number of confirmations.</returns>
+		private static async Task<int> CountConfirmationsAsync(string ApplicationId)
+		{
+			try
+			{
+				LegalIdentity Application = await ServiceRef.XmppService.GetLegalIdentity(ApplicationId);
+				return KycConfirmations.Count(Application.Attachments?.Select(Attachment => Attachment.FileName));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return CountConfirmationsOnPhone(ApplicationId);
+			}
+		}
+
+		/// <summary>
+		/// Counts the reviews added to the application, as the profile's copy of it holds them, when the server can't be asked.
+		/// </summary>
+		/// <param name="ApplicationId">The identifier of the application sent.</param>
+		/// <returns>The number of confirmations.</returns>
+		private static int CountConfirmationsOnPhone(string ApplicationId)
+		{
+			LegalIdentity? Application = ServiceRef.TagProfile.IdentityApplication;
+			if (Application is null || !KycWithdrawRules.SameApplication(Application.Id, ApplicationId))
+				return 0;
+
+			return KycConfirmations.Count(Application.Attachments?.Select(Attachment => Attachment.FileName));
+		}
+
+		/// <summary>
+		/// Waits for a read, at most <see cref="waitingFactsTimeout"/>.
+		/// </summary>
+		/// <typeparam name="T">The type of what is read.</typeparam>
+		/// <param name="Work">The read.</param>
+		/// <param name="Fallback">What to use when the read fails or takes too long.</param>
+		/// <returns>What was read, or the fallback.</returns>
+		private static async Task<T> WithinTimeLimitAsync<T>(Task<T> Work, T Fallback)
+		{
+			Task Finished = await Task.WhenAny(Work, Task.Delay(waitingFactsTimeout));
+			if (Finished != Work)
+			{
+				// The read goes on; its failure, if any, is observed so it is not reported as unobserved.
+				_ = Work.ContinueWith(Failed => Failed.Exception, TaskContinuationOptions.OnlyOnFaulted);
+				return Fallback;
+			}
+
+			try
+			{
+				return await Work;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return Fallback;
+			}
+		}
+
+		/// <summary>
+		/// Lists what the automatic check confirmed and what it left open, with the names the form uses for the details.
+		/// </summary>
+		/// <param name="Reference">The application on the phone.</param>
+		/// <param name="Review">The review of the application shown, if any.</param>
+		/// <returns>The details.</returns>
+		private static async Task<KycReviewDetailList> BuildReviewDetailsAsync(KycReference? Reference, ApplicationReview? Review)
+		{
+			if (Review is null || Reference is null)
+				return KycReviewDetailList.Empty;
+
+			KycProcess? Process = null;
+			try
+			{
+				Process = await Reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			return KycReviewDetails.Build(Review, (Mapping, IsPhoto) =>
+				(Process is null ? null : FindFieldLabel(Process, Mapping)) ?? KnownNameOf(Mapping));
+		}
+
+		/// <summary>
+		/// Gets the app's own name for a detail or photo the form has no label for, such as one the app adds itself.
+		/// </summary>
+		/// <param name="Mapping">The mapping of the detail, or the file name of the photo without its extension.</param>
+		/// <returns>The name, or null when the app knows none.</returns>
+		private static string? KnownNameOf(string Mapping)
+		{
+			string? Key = Mapping.ToUpperInvariant() switch
+			{
+				"FIRST" => nameof(AppResources.FirstName),
+				"MIDDLE" => nameof(AppResources.MiddleNames),
+				"LAST" => nameof(AppResources.LastNames),
+				KycNeedsChanges.BirthDateMapping => nameof(AppResources.BirthDate),
+				"AGEABOVE" => nameof(AppResources.AgeAbove),
+				"PNR" => nameof(AppResources.PersonalNumber),
+				"NATIONALITY" => nameof(AppResources.Nationality),
+				"GENDER" => nameof(AppResources.Gender),
+				"PHONE" => nameof(AppResources.PhoneNr),
+				"EMAIL" => nameof(AppResources.EMail),
+				"ADDR" => nameof(AppResources.Address),
+				"ADDR2" => nameof(AppResources.Address2),
+				"ZIP" => nameof(AppResources.ZipCode),
+				"AREA" => nameof(AppResources.Area),
+				"CITY" => nameof(AppResources.City),
+				"REGION" => nameof(AppResources.Region),
+				"COUNTRY" => nameof(AppResources.Country),
+				"PROFILEPHOTO" => nameof(AppResources.Attachment_ProfilePhoto),
+				"PASSPORT" => nameof(AppResources.Attachment_Passport),
+				"IDCARDFRONT" => nameof(AppResources.Attachment_IdCardFront),
+				"IDCARDBACK" => nameof(AppResources.Attachment_IdCardBack),
+				_ => null
+			};
+
+			return Key is null ? null : L(Key);
 		}
 
 		/// <summary>
@@ -957,22 +1536,45 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Shows a state: the chip, the heading, the timeline, what to change, and the actions.
+		/// Shows a state: the chip, the heading, the timeline, what to change or what is still open, the ways to confirm the
+		/// user, who was asked, and the actions.
 		/// </summary>
 		/// <param name="State">The state.</param>
 		/// <param name="NeedsChanges">What the reviewer asked the user to change, if anything.</param>
-		/// <param name="Confirmed">How many people have confirmed the application shown.</param>
+		/// <param name="Confirmed">How many people the profile counts as having confirmed the application shown.</param>
 		/// <param name="MayWithdraw">If the application can be withdrawn now.</param>
 		/// <param name="OffersNotifications">If the page offers to turn on notifications.</param>
-		private void ApplyState(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed, bool MayWithdraw, bool OffersNotifications)
+		/// <param name="Details">What the automatic check confirmed and left open.</param>
+		/// <param name="Waiting">What the page shows while the application waits for confirmation.</param>
+		/// <param name="DetailsOpen">If the automatic check left details open, which alone lets the page offer ways to
+		/// confirm the user.</param>
+		private void ApplyState(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed, bool MayWithdraw, bool OffersNotifications,
+			KycReviewDetailList Details, WaitingFacts Waiting, bool DetailsOpen)
 		{
 			this.StateKey = KycStatusRules.KeyOf(State);
 			this.ChipTint = KycStatusRules.TintOf(State);
 			this.PrimaryAction = KycStatusRules.ActionOf(State);
+			this.IsActionALink = KycStatusRules.ShowsActionAsLink(State);
 			this.CanWithdraw = MayWithdraw;
 			this.ShowNotifications = OffersNotifications;
+			this.reviewersNeeded = Waiting.ReviewersNeeded;
 
-			(string Chip, string Title, string Description) = this.TextsOf(State, NeedsChanges, Confirmed);
+			bool OffersPeople = KycStatusRules.ShowsPeerReview(State, DetailsOpen, Waiting.PeerReview, Waiting.ReviewersNeeded);
+			bool OffersServices = KycStatusRules.ShowsServices(State, DetailsOpen, Waiting.ReviewServices.Length);
+			bool HasWays = OffersPeople || OffersServices;
+			KycReviewRequest? ActiveService = State == KycStatusState.WaitingForPeople
+				? KycReviewRequests.ActiveService(Waiting.Requests, this.shownSentApplicationId)
+				: null;
+			bool ServiceWorks = ActiveService?.State == KycReviewRequestState.Waiting;
+			bool ServiceFailed = ActiveService?.State == KycReviewRequestState.Failed;
+
+			(string Chip, string Title, string Description) = this.TextsOf(State, NeedsChanges, Confirmed, Details, HasWays);
+			if (ServiceWorks && ActiveService is not null)
+			{
+				Title = ServiceRef.Localizer[nameof(AppResources.KycServiceWaitingTitle), NameOfService(ActiveService)];
+				Description = L(nameof(AppResources.KycServiceWaitingBody));
+			}
+
 			this.ChipText = Chip;
 			this.TitleText = Title;
 			this.DescriptionText = Description;
@@ -984,8 +1586,199 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.HasIssues = this.Issues.Count > 0;
 			this.MessageText = NeedsChanges.ShowsMessageOnly && NeedsChanges.Message is not null ? Quote(NeedsChanges.Message) : null;
 
+			this.ApplyActiveService(ActiveService, ServiceWorks, ServiceFailed);
+			this.ApplyDetails(State, Details, ServiceWorks);
+			this.ApplyChoices(State, Waiting, OffersPeople, OffersServices, ActiveService is null);
+			this.ApplyAsked(State, Waiting, OffersPeople, ServiceWorks);
+
+			this.CanSendAgainWithoutOpen = State == KycStatusState.WaitingForPeople && Details.Open.Count > 0 && MayWithdraw && !ServiceWorks;
+
 			this.ApplyFixesLeft();
-			this.BuildTimeline(State);
+			this.BuildTimeline(State, Details, HasWays, ServiceWorks);
+		}
+
+		/// <summary>
+		/// Shows the review service that works on the application, or the one that could not confirm the user.
+		/// </summary>
+		/// <param name="Service">The request to the service, if any.</param>
+		/// <param name="Works">If the service works now.</param>
+		/// <param name="Failed">If the service could not confirm the user.</param>
+		private void ApplyActiveService(KycReviewRequest? Service, bool Works, bool Failed)
+		{
+			this.activeServicePetitionId = Service?.PetitionId;
+			this.ShowServiceWaiting = Works;
+			this.ShowServiceFailed = Failed;
+
+			if (Service is null)
+			{
+				this.ActiveServiceName = string.Empty;
+				this.ActiveServiceLogoUrl = null;
+				this.ActiveServiceLogoWidth = 0;
+				this.ActiveServiceLogoHeight = 0;
+				this.CanOpenServiceAgain = false;
+				return;
+			}
+
+			string Name = NameOfService(Service);
+			this.ActiveServiceName = Name;
+			this.ActiveServiceLogoUrl = Service.IconUrl;
+			this.ActiveServiceLogoWidth = Service.IconWidth;
+			this.ActiveServiceLogoHeight = Service.IconHeight;
+			this.ServiceWaitingText = ServiceRef.Localizer[nameof(AppResources.KycServiceWaitingFor), Name];
+			this.OpenServiceAgainText = ServiceRef.Localizer[nameof(AppResources.KycServiceOpenAgain), Name];
+			this.CanOpenServiceAgain = Works && !string.IsNullOrWhiteSpace(Service.LastUrl);
+			this.ServiceFailedTitle = ServiceRef.Localizer[nameof(AppResources.KycServiceFailedTitle), Name];
+		}
+
+		/// <summary>
+		/// Shows the details the automatic check could not confirm, with the confirmed ones folded.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <param name="Details">What the automatic check confirmed and left open.</param>
+		/// <param name="ServiceWorks">If a review service works on the application now, which the page shows on its own.</param>
+		private void ApplyDetails(KycStatusState State, KycReviewDetailList Details, bool ServiceWorks)
+		{
+			this.OpenDetails.Clear();
+			this.ConfirmedDetails.Clear();
+
+			this.ShowOpenDetails = State == KycStatusState.WaitingForPeople && Details.Open.Count > 0 && !ServiceWorks;
+			if (!this.ShowOpenDetails)
+			{
+				this.HasConfirmedDetails = false;
+				return;
+			}
+
+			foreach (KycReviewDetailItem Item in Details.Open)
+				this.OpenDetails.Add(Item);
+
+			foreach (KycReviewDetailItem Item in Details.Confirmed)
+				this.ConfirmedDetails.Add(Item);
+
+			this.HasConfirmedDetails = Details.Confirmed.Count > 0;
+			this.ConfirmedSummaryText = Details.Confirmed.Count == 1
+				? L(nameof(AppResources.KycDetailsConfirmedOne))
+				: ServiceRef.Localizer[nameof(AppResources.KycDetailsConfirmed), Details.Confirmed.Count];
+			this.OnPropertyChanged(nameof(this.ConfirmedToggleDescription));
+		}
+
+		/// <summary>
+		/// Shows the optional ways to confirm the user: the review services first, then people who know the user.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <param name="Waiting">What the page shows while the application waits for confirmation.</param>
+		/// <param name="OffersPeople">If people are offered.</param>
+		/// <param name="OffersServices">If review services are offered.</param>
+		/// <param name="NoActiveService">If no review service works on the application, or waits for the user to see that it
+		/// could not confirm them.</param>
+		private void ApplyChoices(KycStatusState State, WaitingFacts Waiting, bool OffersPeople, bool OffersServices, bool NoActiveService)
+		{
+			this.Services.Clear();
+
+			if (OffersServices)
+			{
+				string Subtitle = L(nameof(AppResources.KycServiceOpensSubtitle));
+				foreach (ServiceProviderWithLegalId Provider in Waiting.ReviewServices)
+					this.Services.Add(new KycServiceItem(Provider, Subtitle));
+			}
+
+			this.HasServices = this.Services.Count > 0;
+			this.ShowPeopleChoice = OffersPeople;
+			this.PeopleChoiceSubtitle = Waiting.ReviewersNeeded == 1
+				? L(nameof(AppResources.KycPeopleChoiceBodyOne))
+				: ServiceRef.Localizer[nameof(AppResources.KycPeopleChoiceBody), Waiting.ReviewersNeeded];
+			this.ShowChoices = State == KycStatusState.WaitingForPeople && (OffersPeople || this.HasServices) && NoActiveService;
+		}
+
+		/// <summary>
+		/// Shows who the user asked, with where each request is, and the confirmations the server counts.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <param name="Waiting">What the page shows while the application waits for confirmation.</param>
+		/// <param name="OffersPeople">If people are offered.</param>
+		/// <param name="ServiceWorks">If a review service works on the application now, which the page shows on its own.</param>
+		private void ApplyAsked(KycStatusState State, WaitingFacts Waiting, bool OffersPeople, bool ServiceWorks)
+		{
+			this.Asked.Clear();
+
+			if (State == KycStatusState.WaitingForPeople && !ServiceWorks)
+			{
+				foreach (KycReviewRequest Request in KycReviewRequests.Listed(Waiting.Requests, this.shownSentApplicationId))
+					this.Asked.Add(this.AskedItemOf(Request));
+			}
+
+			this.ShowAsked = this.Asked.Count > 0;
+			this.ShowAskSomeoneElse = this.ShowAsked && OffersPeople;
+			this.AskedCountText = this.ShowAsked && OffersPeople
+				? ServiceRef.Localizer[nameof(AppResources.KycAskedCount),
+					KycStatusRules.ConfirmationsShown(Waiting.Counted, Waiting.ReviewersNeeded), Waiting.ReviewersNeeded]
+				: string.Empty;
+		}
+
+		/// <summary>
+		/// Makes the row of a person or service the user asked.
+		/// </summary>
+		/// <param name="Request">The request.</param>
+		/// <returns>The row.</returns>
+		private KycAskedItem AskedItemOf(KycReviewRequest Request)
+		{
+			string Name = Request.Kind == KycReviewRequestKind.Service
+				? NameOfService(Request)
+				: string.IsNullOrWhiteSpace(Request.Name) ? L(nameof(AppResources.KycAskedUnnamed)) : Request.Name;
+
+			DateTime AnsweredUtc = Request.AnsweredUtc ?? Request.AskedUtc;
+
+			(string When, string Chip, Tint ChipTint) = Request.State switch
+			{
+				KycReviewRequestState.Confirmed => (ServiceRef.Localizer[nameof(AppResources.KycAskedConfirmedAt), WhenText(AnsweredUtc)].Value,
+					L(nameof(AppResources.KycAskedConfirmed)), Tint.Teal),
+				KycReviewRequestState.Accepted => (ServiceRef.Localizer[nameof(AppResources.KycAskedConfirmedAt), WhenText(AnsweredUtc)].Value,
+					L(nameof(AppResources.KycAskedAccepted)), Tint.Blue),
+				KycReviewRequestState.Declined => (ServiceRef.Localizer[nameof(AppResources.KycAskedAnsweredAt), WhenText(AnsweredUtc)].Value,
+					L(nameof(AppResources.KycAskedDeclined)), Tint.Grey),
+				KycReviewRequestState.Failed => (ServiceRef.Localizer[nameof(AppResources.KycAskedAnsweredAt), WhenText(AnsweredUtc)].Value,
+					L(nameof(AppResources.KycAskedFailed)), Tint.Orange),
+				_ => (ServiceRef.Localizer[nameof(AppResources.KycAskedAt), WhenText(Request.AskedUtc)].Value,
+					L(nameof(AppResources.KycAskedWaiting)), Tint.Grey)
+			};
+
+			return new KycAskedItem(Request, Name, When, Chip, ChipTint);
+		}
+
+		/// <summary>
+		/// Gets the name of a review service the user asked, as the provider listed it.
+		/// </summary>
+		/// <param name="Request">The request to the service.</param>
+		/// <returns>The name.</returns>
+		private static string NameOfService(KycReviewRequest Request)
+		{
+			return string.IsNullOrWhiteSpace(Request.Name) ? L(nameof(AppResources.KycAskedUnnamed)) : Request.Name;
+		}
+
+		/// <summary>
+		/// Writes a moment as the list of who was asked shows it: the time today, such as "today at 18:30", or else the date,
+		/// such as "12 Mar 2025".
+		/// </summary>
+		/// <param name="Utc">The moment, in UTC.</param>
+		/// <returns>The moment in words.</returns>
+		private static string WhenText(DateTime Utc)
+		{
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+			DateTime Local = IdCardStateMapper.ToUtc(Utc).ToLocalTime();
+
+			return Local.Date == DateTime.Today
+				? ServiceRef.Localizer[nameof(AppResources.ChatTimeToday), Local.ToString("t", Culture)]
+				: Local.ToString("d MMM yyyy", Culture);
+		}
+
+		/// <summary>
+		/// Gets what people who confirm the user do, as an option, with how many the provider counts.
+		/// </summary>
+		/// <returns>The text.</returns>
+		private string PeopleDescription()
+		{
+			return this.reviewersNeeded == 1
+				? L(nameof(AppResources.KycPeersDescriptionOne))
+				: ServiceRef.Localizer[nameof(AppResources.KycPeersDescription), Math.Max(this.reviewersNeeded, 1)];
 		}
 
 		/// <summary>
@@ -1012,20 +1805,37 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			this.IsError = true;
 			this.fixesLeft = null;
+			this.activeServicePetitionId = null;
 			this.StateKey = KycStatusRules.KeyOf(KycStatusState.LoadFailed);
 			this.ChipTint = KycStatusRules.TintOf(KycStatusState.LoadFailed);
 			this.PrimaryAction = KycStatusRules.ActionOf(KycStatusState.LoadFailed);
+			this.IsActionALink = false;
 			this.ChipText = string.Empty;
 			this.TitleText = L(nameof(AppResources.KycStatusErrorTitle));
 			this.DescriptionText = L(nameof(AppResources.KycStatusErrorBody));
 			this.PrimaryActionText = L(nameof(AppResources.TryAgain));
 			this.CanWithdraw = false;
-			this.ShowPeers = false;
 			this.ShowNotifications = false;
 			this.ShowTimeline = false;
 			this.HasIssues = false;
 			this.MessageText = null;
+			this.ShowOpenDetails = false;
+			this.HasConfirmedDetails = false;
+			this.ShowChoices = false;
+			this.HasServices = false;
+			this.ShowPeopleChoice = false;
+			this.ShowAsked = false;
+			this.ShowAskSomeoneElse = false;
+			this.AskedCountText = string.Empty;
+			this.ShowServiceWaiting = false;
+			this.ShowServiceFailed = false;
+			this.CanOpenServiceAgain = false;
+			this.CanSendAgainWithoutOpen = false;
 			this.Issues.Clear();
+			this.OpenDetails.Clear();
+			this.ConfirmedDetails.Clear();
+			this.Services.Clear();
+			this.Asked.Clear();
 			this.StatusRows.Clear();
 			this.ApplyFixesLeft();
 		}
@@ -1035,18 +1845,48 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		/// <param name="State">The state.</param>
 		/// <param name="NeedsChanges">What the reviewer asked the user to change, if anything.</param>
-		/// <param name="Confirmed">How many people have confirmed the application shown.</param>
+		/// <param name="Confirmed">How many people the profile counts as having confirmed the application shown.</param>
+		/// <param name="Details">What the automatic check confirmed and left open.</param>
+		/// <param name="HasWays">If the page offers ways to speed up the confirmation.</param>
 		/// <returns>The texts.</returns>
-		private (string Chip, string Title, string Description) TextsOf(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed)
+		private (string Chip, string Title, string Description) TextsOf(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed,
+			KycReviewDetailList Details, bool HasWays)
 		{
 			switch (State)
 			{
 				case KycStatusState.NotSent:
 					return (L(nameof(AppResources.IdCardChipNotSent)), L(nameof(AppResources.IdCardNotSentTitle)), L(nameof(AppResources.IdCardNotSentBody)));
 
+				case KycStatusState.Checking:
+					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.KycCheckingTitle)), L(nameof(AppResources.KycCheckingBody)));
+
 				case KycStatusState.WaitingForPeople:
-					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.IdCardWaitingTitle)),
-						Confirmed == 1 ? L(nameof(AppResources.IdCardWaitingBodyOne)) : ServiceRef.Localizer[nameof(AppResources.IdCardWaitingBodyMany), Confirmed]);
+					string Chip = L(nameof(AppResources.IdCardChipWaitingConfirmation));
+					if (Details.Open.Count == 0)
+					{
+						// As the ID card on Home says it: never that no one has confirmed the user.
+						return Confirmed switch
+						{
+							<= 0 => (Chip, L(nameof(AppResources.IdCardWaitingConfirmationTitle)), L(nameof(AppResources.IdCardWaitingConfirmationBody))),
+							1 => (Chip, L(nameof(AppResources.IdCardWaitingTitle)), L(nameof(AppResources.IdCardWaitingBodyOne))),
+							_ => (Chip, L(nameof(AppResources.IdCardWaitingTitle)), ServiceRef.Localizer[nameof(AppResources.IdCardWaitingBodyMany), Confirmed].Value)
+						};
+					}
+
+					string WaitingTitle = KycStatusRules.ShareOf(Details.Confirmed.Count, Details.Open.Count) switch
+					{
+						KycConfirmedShare.Most => L(nameof(AppResources.KycOpenTitleMost)),
+						KycConfirmedShare.Some => L(nameof(AppResources.KycOpenTitleSome)),
+						_ => L(nameof(AppResources.KycOpenTitleNone))
+					};
+					string WaitingBody = (HasWays, Details.Open.Count == 1) switch
+					{
+						(true, true) => L(nameof(AppResources.KycOpenBodyOne)),
+						(true, false) => ServiceRef.Localizer[nameof(AppResources.KycOpenBody), Details.Open.Count],
+						(false, true) => L(nameof(AppResources.KycOpenBodyNoWaysOne)),
+						_ => ServiceRef.Localizer[nameof(AppResources.KycOpenBodyNoWays), Details.Open.Count]
+					};
+					return (Chip, WaitingTitle, WaitingBody);
 
 				case KycStatusState.NeedsChanges:
 					string NeedsChangesTitle = NeedsChanges.Items.Count switch
@@ -1079,7 +1919,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return (L(nameof(AppResources.IdCardChipBlocked)), L(nameof(AppResources.IdCardBlockedTitle)), L(nameof(AppResources.IdCardBlockedBody)));
 
 				default:
-					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.IdCardCheckingTitle)), L(nameof(AppResources.KycStatusCheckingBody)));
+					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.KycCheckingTitle)), L(nameof(AppResources.KycCheckingBody)));
 			}
 		}
 
@@ -1116,33 +1956,84 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Builds the timeline of sent, being checked and ready, with the time the application was sent when it is known.
+		/// Builds the timeline, with the time the application was sent when it is known. While a review service works on the
+		/// application, the page shows the service on its own, without the timeline.
 		/// </summary>
 		/// <param name="State">The state.</param>
-		private void BuildTimeline(KycStatusState State)
+		/// <param name="Details">What the automatic check confirmed and left open.</param>
+		/// <param name="HasWays">If the page offers ways to speed up the confirmation.</param>
+		/// <param name="ServiceWorks">If a review service works on the application now.</param>
+		private void BuildTimeline(KycStatusState State, KycReviewDetailList Details, bool HasWays, bool ServiceWorks)
 		{
 			this.StatusRows.Clear();
 
-			IReadOnlyList<KycTimelineStepState> Steps = KycStatusRules.TimelineOf(State);
-			if (Steps.Count != KycStatusRules.TimelineSteps)
+			IReadOnlyList<KycTimelineStep> Steps = KycStatusRules.StepsOf(State);
+			IReadOnlyList<KycTimelineStepState> States = KycStatusRules.TimelineOf(State);
+			if (ServiceWorks || Steps.Count == 0 || Steps.Count != States.Count)
 			{
 				this.ShowTimeline = false;
 				return;
 			}
 
-			string ReadyDescription = Steps[2] switch
+			for (int i = 0; i < Steps.Count; i++)
 			{
-				KycTimelineStepState.Current => L(nameof(AppResources.KycTimelineFinishingBody)),
-				KycTimelineStepState.Upcoming => L(nameof(AppResources.KycTimelineReadyBody)),
-				_ => string.Empty
-			};
+				(string Title, string Description) = this.TimelineTextsOf(Steps[i], States[i], Details, HasWays);
+				this.AddTimelineRow(Title, Description, States[i], i == Steps.Count - 1);
+			}
 
-			this.AddTimelineRow(L(nameof(AppResources.KycTimelineSent)), this.SentText(), Steps[0], false);
-			this.AddTimelineRow(L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.KycApplicationStatusTimelineReviewDescription)), Steps[1], false);
-			this.AddTimelineRow(L(nameof(AppResources.KycTimelineReady)), ReadyDescription, Steps[2], true);
 			this.ShowTimeline = true;
 		}
 
+		/// <summary>
+		/// Gets the title and the line of a step on the timeline.
+		/// </summary>
+		/// <param name="Step">The step.</param>
+		/// <param name="StepState">Where the application is in relation to the step.</param>
+		/// <param name="Details">What the automatic check confirmed and left open.</param>
+		/// <param name="HasWays">If the page offers ways to speed up the confirmation.</param>
+		/// <returns>The texts.</returns>
+		private (string Title, string Description) TimelineTextsOf(KycTimelineStep Step, KycTimelineStepState StepState, KycReviewDetailList Details,
+			bool HasWays)
+		{
+			switch (Step)
+			{
+				case KycTimelineStep.Sent:
+					return (L(nameof(AppResources.KycTimelineSent)), this.SentText());
+
+				case KycTimelineStep.Checked:
+					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.KycApplicationStatusTimelineReviewDescription)));
+
+				case KycTimelineStep.CheckedAutomatically:
+					string Checked = StepState == KycTimelineStepState.Current
+						? L(nameof(AppResources.KycTimelineInProgress))
+						: Details.Total > 0
+							? ServiceRef.Localizer[nameof(AppResources.KycTimelineDetailsConfirmed), Details.Confirmed.Count, Details.Total]
+							: string.Empty;
+					return (L(nameof(AppResources.KycTimelineAutomatic)), Checked);
+
+				case KycTimelineStep.WaitingForLastDetails:
+					return (L(nameof(AppResources.KycTimelineLastDetails)), HasWays
+						? L(nameof(AppResources.KycTimelineLastDetailsBody))
+						: L(nameof(AppResources.KycTimelineLastDetailsProvider)));
+
+				default:
+					string Ready = StepState switch
+					{
+						KycTimelineStepState.Current => L(nameof(AppResources.KycTimelineFinishingBody)),
+						KycTimelineStepState.Upcoming => L(nameof(AppResources.KycTimelineReadyBody)),
+						_ => string.Empty
+					};
+					return (L(nameof(AppResources.KycStatusApprovedTitle)), Ready);
+			}
+		}
+
+		/// <summary>
+		/// Adds a step to the timeline, with what screen readers say for it, since its state is drawn only as a dot.
+		/// </summary>
+		/// <param name="Title">The step's title.</param>
+		/// <param name="Description">The step's line, or an empty string.</param>
+		/// <param name="State">Where the application is in relation to the step.</param>
+		/// <param name="IsLast">If the step is the last.</param>
 		private void AddTimelineRow(string Title, string Description, KycTimelineStepState State, bool IsLast)
 		{
 			string StateText = State switch
@@ -1180,58 +2071,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Reads whether the provider has peer review on and how many reviewers it asks for, and shows the people who confirm
-		/// the user when it does.
+		/// Gets a localized text.
 		/// </summary>
-		/// <param name="State">The state the page shows.</param>
-		/// <param name="Load">The load that asked, so an answer that comes after a newer load is dropped.</param>
-		private async Task LoadPeerReviewAsync(KycStatusState State, int Load)
-		{
-			try
-			{
-				IdApplicationAttributesEventArgs Attributes = await ServiceRef.XmppService.GetIdApplicationAttributes();
-				int Needed = Attributes.NrReviewers;
-				bool Show = KycStatusRules.ShowsPeerReview(State, Attributes.PeerReview, Needed);
-
-				await MainThread.InvokeOnMainThreadAsync(() =>
-				{
-					if (!this.loads.IsLatest(Load))
-						return;
-
-					// The profile counts confirmations for its own application only.
-					int Confirmed = KycStatusRules.ConfirmedCountFor(this.shownApplicationId, ServiceRef.TagProfile.IdentityApplication?.Id,
-						ServiceRef.TagProfile.NrReviews);
-
-					this.ShowPeers = Show && this.shownSentApplicationId is not null;
-					this.PeersCountText = ServiceRef.Localizer[nameof(AppResources.KycPeersCount), Math.Min(Confirmed, Needed), Needed];
-					this.PeersDescription = Needed == 1
-						? L(nameof(AppResources.KycPeersDescriptionOne))
-						: ServiceRef.Localizer[nameof(AppResources.KycPeersDescription), Needed];
-				});
-
-				if (Show && this.loads.IsLatest(Load))
-					await this.LoadSuggestedReviewersAsync();
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await MainThread.InvokeOnMainThreadAsync(() =>
-				{
-					if (this.loads.IsLatest(Load))
-						this.ShowPeers = false;
-				});
-			}
-		}
-
-		private async Task LoadSuggestedReviewersAsync()
-		{
-			await ServiceRef.NetworkService.TryRequest(async () =>
-			{
-				this.suggestedReviewers = await ServiceRef.XmppService.GetServiceProvidersForPeerReviewAsync();
-				MainThread.BeginInvokeOnMainThread(() => this.HasSuggestedReviewers = (this.suggestedReviewers?.Length ?? 0) > 0);
-			}, displayAlert: false);
-		}
-
+		/// <param name="Key">The text's key.</param>
+		/// <returns>The text.</returns>
 		private static string L(string Key)
 		{
 			return ServiceRef.Localizer[Key];

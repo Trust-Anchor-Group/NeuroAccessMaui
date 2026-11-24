@@ -674,7 +674,7 @@ Without `CameraOnly`, the field uses the system camera or the photo gallery, thr
    - In Direct mode, with `XmppService.AddLegalIdentity`.
    - In Preview mode without a reservation, with `XmppService.AddPreviewLegalIdentity`, which applies for a preview, uploads the attachments and marks it ready for approval.
    - In Preview mode with a reserved preview, with `XmppService.CompletePreviewLegalIdentity`, which uploads the attachments to the reserved identity and marks it ready for approval. The properties of the reserved identity are the ones sent when it was reserved.
-6. Records the submission in the draft, caches the attachments, and shows the summary in its pending state, with options to ask a peer or a service provider to review the application.
+6. Records the submission in the draft, applies an automatic result that came before it was recorded (see [Review and status](#review-and-status)), caches the attachments, and opens the status page, where the user follows the application.
 
 ### Building properties and attachments
 
@@ -701,7 +701,34 @@ The states are the values of `KycIdentityApplicationStage` in [`KycReference`](.
 
 ## Review and status
 
-The broker sends review feedback as an XMPP client message. `XmppService` turns it into an application review with a message, a code and the lists of invalid claims and photos, stores it in the draft with `ApplyApplicationReviewAsync`, and updates the open KYC page. A review with any code other than `ManualReview` counts as a rejection. A rejected application opens the summary with the issues listed, and the user can correct the fields and send again.
+### Review messages
+
+The broker sends the result of its automatic check as an XMPP client message from the legal component, `ContractsClient.ComponentAddress`. A review service the user asked answers from the address that holds the service's legal ID. `XmppService` drops a message that names no application, turns the rest into an application review, and passes it to `KycService.ReceiveApplicationReviewAsync` with the sender. [`KycReviewRouting`](../NeuroAccessMaui/Services/Kyc/KycReviewRouting.cs) decides what the message is taken for:
+
+| Message | Taken for |
+| --- | --- |
+| From the legal component, about a recorded application, with no review stored, no review service answered or cancelled, and a code other than `UnableReview` | The automatic result. It is stored in the draft with `ApplyApplicationReviewAsync`, and the open KYC page is updated when it shows that application. |
+| The same, about an application the app has not recorded as sent yet | Held, see below |
+| From the address recorded for the review service that works on the application, once an automatic result is stored | The service's answer. The request is marked failed, and the automatic result stays. A service never turns the application down. |
+| Anything else, including any later message and any message from another address | Ignored and logged |
+
+The automatic result can arrive before the app has recorded the application as sent. [`KycHeldReviews`](../NeuroAccessMaui/Services/Kyc/KycHeldReviews.cs) then holds it until the submission is recorded, and one lock covers both the check-and-hold and the record-then-take, so the result is applied whatever the order. At most 8 results are held, each for at most 10 minutes, and only in memory.
+
+The review decides what the user sees:
+
+- A review that lists details or photos as wrong asks for changes. The summary lists the issues, and the user can correct the fields and send again.
+- A review that leaves details or photos unconfirmed, and lists nothing as wrong, waits for confirmation. `JID` and `DEVICE_ID` (`IdCardStateMapper.TechnicalClaims`) are never counted as open. Only then does the status page offer optional ways to confirm the user: people who know the user, when the provider has peer review on and asks for reviewers, and the review services the provider lists.
+- A review that leaves nothing open keeps the application in checking.
+
+`IdCardStateMapper` applies the same rules to the ID card on Home, so the card and the status page agree.
+
+### Asking people and services
+
+[`KycReviewRequestStore`](../NeuroAccessMaui/Services/Kyc/KycReviewRequestStore.cs) keeps who was asked, for the application that waits for review only. It keeps the newest 20 requests and clears them, with any address a service sent, once the application is approved, withdrawn or turned down, or the profile holds no application. A request is waiting, then accepted when the person or service said yes, and confirmed only once the review was added to the application. A no from a person is declined, and from a service failed. The count of confirmations on the page is the count the server keeps.
+
+When the app asks a review service, it records the address that holds the service's legal ID with the request, and does not send the request when that address can't be read. A service may push an address for the user to open. The app takes it only from that address, only for a service that works on the current application, and only when [`KycServiceUrlRules`](../NeuroAccessMaui/Services/Kyc/KycServiceUrlRules.cs) allows it: `https` or `http` with a host, no user name or password, no spaces or control characters, and at most 4096 characters. The first address opens by itself only within 2 minutes after the user chose Continue, and only while the status page shows. Otherwise the user opens it with Open again.
+
+### The status page and the Applications page
 
 The Applications page opens an application by its state:
 
@@ -711,7 +738,9 @@ The Applications page opens an application by its state:
 | Created (pending), rejected, obsoleted or compromised | [`KycApplicationStatusPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs), a timeline of submitted, in review and approved, with a button that opens the identity or the form |
 | Anything else | The form, resumed |
 
-[`KycApplicationStatusResolver`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) works out the state from the draft, the profile's legal identity and its identity application.
+[`KycApplicationStatusResolver`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) works out the state from the draft, the profile's legal identity and its identity application, and [`KycStatusRules`](../NeuroAccessMaui/UI/Pages/Kyc/KycStatusRules.cs) turns it into what the page shows. While the application is checked, waits for confirmation or the ID is made, "See what you sent" is a quiet link in the page rather than the main button.
+
+The server turns an application the user withdraws into a rejected one. The app records the application as withdrawn only after the server ended it, keeps the last 50 such IDs, and [`ApplicationListRules`](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationListRules.cs) shows those as withdrawn rather than not approved.
 
 The service logs the telemetry events `IdApplicationSubmittedTelemetry`, `IdApprovedTelemetry` and `IdRejectedTelemetry` with the template ID and whether the chip or photos were used.
 
@@ -785,6 +814,7 @@ To look at what the scanner sees, build with the compile symbol `OCR_DEBUG_ARTIF
 - The chip is read after the last page of the form, not right after the scan. Reading it reserves the preview identity with the form's values at that moment, the readout is tied to that reservation through the key seed, and the final identity holds only details the preview holds. A chip read before the address is typed in would leave the address out, or force a second chip read. Moving the chip read to right after the scan needs the broker to accept details added to a reserved preview, or a readout bound to an identity after the read.
 - A document without a chip symbol, or without an MRZ, such as a driver's license, is not scanned: "No, fill in manually" goes straight to the form.
 - The app keeps a single draft.
+- An automatic result that arrives before the app records the application as sent is held in memory only. If the app closes in between, the result is lost, and the application shows as checked until the provider decides.
 
 ## Related docs
 

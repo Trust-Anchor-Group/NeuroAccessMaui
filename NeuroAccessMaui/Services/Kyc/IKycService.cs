@@ -209,6 +209,31 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task ApplyApplicationReviewAsync(KycReference Reference, ApplicationReview Review);
 
 		/// <summary>
+		/// Gets the requests the user sent to people and review services to confirm the details of the application, and the
+		/// address a review service pushed while it works.
+		/// </summary>
+		KycReviewRequestStore ReviewRequests { get; }
+
+		/// <summary>
+		/// Gets the applications the user withdrew on this phone, the latest ones, so the list of the user's applications can
+		/// say they were withdrawn rather than replaced.
+		/// </summary>
+		/// <returns>Their identifiers.</returns>
+		Task<IReadOnlyList<string>> GetWithdrawnApplicationIdsAsync();
+
+		/// <summary>
+		/// Receives a review message from the server, and decides what it is (<see cref="KycReviewRouting"/>): the automatic
+		/// result of an application, sent by the provider's legal component, stored with it or held until the app records the
+		/// application as sent; or the answer of the review service that works on the application, sent from the address that
+		/// holds the service's legal ID, which never replaces the automatic result. Anything else is only logged.
+		/// </summary>
+		/// <param name="Review">The review, naming the application it is for.</param>
+		/// <param name="SenderBareJid">The bare address the message came from.</param>
+		/// <param name="FromLegalComponent">If the message came from the provider's legal component.</param>
+		/// <returns>What the message was taken for.</returns>
+		Task<KycReviewRoute> ReceiveApplicationReviewAsync(ApplicationReview Review, string? SenderBareJid, bool FromLegalComponent);
+
+		/// <summary>
 		/// Resets reference state and seeds optional field values for a fresh application session.
 		/// </summary>
 		Task PrepareReferenceForNewApplicationAsync(KycReference Reference, string? Language, IReadOnlyList<KycFieldValue>? SeedFields);

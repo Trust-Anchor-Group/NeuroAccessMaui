@@ -21,7 +21,11 @@ Dynamic key sources:
 | ItemIdentityOlderids | The older ID's identity ID, on the sheet of older IDs |
 | ButtonIdentityCardPhoto | The photo attachment's ID |
 | ButtonIdentityCardCopy | Property schema key: IDENTITY_ID, JID, DEVICE_ID |
-| ItemApplicationsCatalogTemplate / LabelApplicationsCatalogTemplatename / Templatetype | Source.ItemId |
+| ItemApplicationsCatalogTemplate | Source.ItemId |
+| LabelApplicationsCatalogState | `ApplicationListRules.KeyOf`: notsent, checking, waitingforconfirmation, needschanges, finishing, notapproved, approved, expired, replaced, withdrawn, blocked |
+| ItemApplicationsCatalogEarlier | The earlier ID's identity ID |
+| ItemKycStatusService / ImageKycStatusServicelogo | The review service's type and identifier, as `Type.Id` (`Id` when it has no type) |
+| ItemKycStatusAsked | The petition ID of the request to the person or service |
 | ItemContactsListContact | Contact card UID, or the stored contact's object ID in a list a caller passes in |
 | ItemContactsListRequest | Requester's chat address |
 | ItemContactsExportContact | Contact card UID, or the stored contact's object ID |

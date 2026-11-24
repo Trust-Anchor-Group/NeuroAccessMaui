@@ -193,5 +193,25 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassage.cs" Link="Contracts/Sources/ContractPassage.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePiece.cs" Link="Contracts/Sources/ContractPassagePiece.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePieceKind.cs" Link="Contracts/Sources/ContractPassagePieceKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycTimelineStep.cs" Link="Kyc/Sources/KycTimelineStep.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycConfirmedShare.cs" Link="Kyc/Sources/KycConfirmedShare.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetailItem.cs" Link="Kyc/Sources/KycReviewDetailItem.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetailList.cs" Link="Kyc/Sources/KycReviewDetailList.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetails.cs" Link="Kyc/Sources/KycReviewDetails.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycConfirmations.cs" Link="Kyc/Sources/KycConfirmations.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewRequest.cs" Link="Kyc/Sources/KycReviewRequest.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewRequestKind.cs" Link="Kyc/Sources/KycReviewRequestKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewRequestState.cs" Link="Kyc/Sources/KycReviewRequestState.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewRequests.cs" Link="Kyc/Sources/KycReviewRequests.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycServiceUrlCheck.cs" Link="Kyc/Sources/KycServiceUrlCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycServiceUrlRules.cs" Link="Kyc/Sources/KycServiceUrlRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewRoute.cs" Link="Kyc/Sources/KycReviewRoute.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewRouting.cs" Link="Kyc/Sources/KycReviewRouting.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationListState.cs" Link="Kyc/Sources/ApplicationListState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationDateKind.cs" Link="Kyc/Sources/ApplicationDateKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationListRules.cs" Link="Kyc/Sources/ApplicationListRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ApplicationReviewError.cs" Link="Home/Sources/ApplicationReviewError.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycReviewFacts.cs" Link="Kyc/Sources/KycReviewFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycHeldReviews.cs" Link="Kyc/Sources/KycHeldReviews.cs" />
   </ItemGroup>
 </Project>

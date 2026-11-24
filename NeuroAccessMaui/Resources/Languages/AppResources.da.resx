@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Peer review accepteret</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Peer review afvist</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Andragendet om underskrift blev afvist.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>En peer review, du har anmodet om, er blevet afvist på grund af en signaturfejl.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>En peer, du anmodede om at gennemgå din ansøgning, har afvist at godkende den.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Applikationen kunne ikke få adgang til identitetens private nøgler. Dette betyder typisk, at identiteten er blevet ændret uden for appens omfang. Det kan også være et resultat af en korruption af data. Du kan prøve en af to ting: Tryk på knappen Fortsæt for at fortsætte uden de private nøgler. Du får adgang til appen, men kan ikke underskrive noget. Du kan derefter vælge at ansøge om en ny identitet igen fra hovedmenuen med nye private nøgler. Du kan også prøve at reparere databasen ved at trykke på knappen Reparer. I sidstnævnte tilfælde lukkes appen, og næste gang appen åbnes, forsøges først en reparationsprocedure.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Ansøgning</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Programmer</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Er du sikker på, at du vil tilbagekalde den aktuelle ID-applikation?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>E-mail</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Udvalgte anmeldere</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Scan for at godkende</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Følgende organisationsoplysninger er inkluderet i ansøgningen om et organisations-id.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Peer reviews er aktiveret. Dette giver dig mulighed for at anmode peers (personer med allerede godkendte digitale id'er) om at gennemgå din ansøgning og godkende den.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Personligt id</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Du kan nu scanne QR-koder for andre digitale identiteter for at anmode om flere oplysninger om dem.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Anmod om gennemgang</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Anmod en anden bruger om at gennemgå din ansøgning.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Vælg, hvor anmodningen om gennemgang skal sendes hen.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Antal peer reviews:</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>Afventer gennemgang</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Aktuel ansøgning</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Ansøgning om identitet</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Uploade</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>I gennemgang</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>I gang</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>En PIN-kode må ikke indeholde en sammenhængende kørsel med {0} identiske symboler.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Disse oplysninger kunne ikke godkendes. Opdater dem på formularen, før du sender dem igen.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Afventende felter</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Afventende billeder</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Send igen uden ventende felter</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Din ansøgning gennemgår manuel gennemgang. Du kan vente på resultatet eller justere punkterne nedenfor for at prøve automatisk behandling.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Disse elementer afventer manuel gennemgang. Du kan beholde dem, som de er, eller justere dem for at prøve automatisk behandling.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Nogle indsendte oplysninger kunne ikke verificeres. Tryk for at gennemgå.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Tilføj til balance</value>

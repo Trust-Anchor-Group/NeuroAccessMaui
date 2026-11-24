@@ -1451,10 +1451,7 @@ Only continue if you trust where it came from.</value>
     <value>No ID selected.</value>
   </data>
   <data name="PeerReviewAccepted" xml:space="preserve">
-    <value>Peer review accepted</value>
-  </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Peer review rejected</value>
+    <value>Your details were confirmed</value>
   </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>The signature petition was denied.</value>
@@ -1481,10 +1478,7 @@ Only continue if you trust where it came from.</value>
     <value>A peer review you requested has been accepted.</value>
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
-    <value>A peer review you requested has been rejected, due to a signature error.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>A peer you requested to review your application, has rejected to approve it.</value>
+    <value>A confirmation you asked for couldn't be checked, so it wasn't added.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>The application was unable to get access to the private keys of the identity. This typically means the identity has been changed outside of the scope of the app. It can also be a result of a corruption of data. You can try one of two things: Press the Continue button, to continue, without the private keys. You get access to the app, but cannot sign anything. You can then choose to reapply for a new identity from the main menu, with new private keys. You can also try to repair the database, by pressing the Repair button. In the latter case, the app is closed, and the next time the app is opened, a repair-procedure is first attempted.</value>
@@ -1897,9 +1891,6 @@ Only continue if you trust where it came from.</value>
   <data name="Application" xml:space="preserve">
     <value>Application</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Applications</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Are you sure you want to revoke the current ID application?</value>
   </data>
@@ -1926,9 +1917,6 @@ Only continue if you trust where it came from.</value>
   </data>
   <data name="EMail" xml:space="preserve">
     <value>E-Mail</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Featured Reviewers</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Scan to authenticate</value>
@@ -1959,9 +1947,6 @@ Only continue if you trust where it came from.</value>
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>The following organizational information has been included in the application for an Organizational ID.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Peer reviews are enabled. This allows you to request peers (people with already approved digital IDs) to review your application and approve it.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Personal ID</value>
@@ -2028,15 +2013,6 @@ Only continue if you trust where it came from.</value>
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>You can now scan the QR-codes of other digital identities, to request more information about them.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Request review</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Request another user to review your application.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Select where to send the review request.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Number of peer reviews:</value>
@@ -4075,9 +4051,6 @@ Only continue if you trust where it came from.</value>
   <data name="PendingReview" xml:space="preserve">
     <value>Pending review</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Current application</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Identity application</value>
   </data>
@@ -4102,12 +4075,6 @@ Only continue if you trust where it came from.</value>
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>In review</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>In Progress</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>A PIN must not contain a consecutive run of {0} identical symbols.</value>
   </data>
@@ -4126,9 +4093,6 @@ Only continue if you trust where it came from.</value>
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>These details could not be approved. Update them on the form before resubmitting.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Pending fields</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Pending photos</value>
   </data>
@@ -4137,15 +4101,6 @@ Only continue if you trust where it came from.</value>
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Resubmit without pending fields</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Your application is undergoing manual review. You can wait for the result or adjust the items below to try automatic processing.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>These items are awaiting manual review. You may keep them as is or adjust them to try automatic processing.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Some submitted details could not be verified. Tap to review.</value>
   </data>
   <data name="KycTravelDocumentTitle" xml:space="preserve">
     <value>Scan your ID</value>
@@ -4787,7 +4742,7 @@ Only continue if you trust where it came from.</value>
     <value>Remove pending details</value>
   </data>
   <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Remove pending details and reapply</value>
+    <value>Send again without the open details</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>This will revoke your current application, remove the pending details, and resubmit without them. Do you want to continue?</value>
@@ -7326,13 +7281,13 @@ Document read. You can move your iPhone.</value>
     <value>{0}% done. Continue where you left off.</value>
   </data>
   <data name="IdCardWaitingTitle" xml:space="preserve">
-    <value>Waiting for the people you asked</value>
+    <value>Your details are being confirmed</value>
   </data>
   <data name="IdCardWaitingBodyOne" xml:space="preserve">
-    <value>1 person has confirmed your details so far.</value>
+    <value>1 confirmation so far.</value>
   </data>
   <data name="IdCardWaitingBodyMany" xml:space="preserve">
-    <value>{0} people have confirmed your details so far.</value>
+    <value>{0} confirmations so far.</value>
   </data>
   <data name="IdCardChipFinishing" xml:space="preserve">
     <value>Finishing</value>
@@ -7450,9 +7405,6 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ContractRowSignedOn" xml:space="preserve">
     <value>Signed {0}</value>
-  </data>
-  <data name="PeerReviewAddPrompt" xml:space="preserve">
-    <value>{0} has reviewed your ID application. Do you want to add the review to it?</value>
   </data>
   <data name="PeerReviewAdded" xml:space="preserve">
     <value>The review was added to your ID application.</value>
@@ -7670,9 +7622,6 @@ Document read. You can move your iPhone.</value>
   <data name="ContractCountOne" xml:space="preserve">
     <value>1 contract</value>
   </data>
-  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
-    <value>Someone has reviewed your ID application. Do you want to add the review to it?</value>
-  </data>
   <data name="PeerReviewKept" xml:space="preserve">
     <value>The review is kept on this phone, so you can add it later from your ID application. The app also asks you again the next time it starts.</value>
   </data>
@@ -7839,7 +7788,7 @@ Document read. You can move your iPhone.</value>
     <value>Confirm their details for their ID application.</value>
   </data>
   <data name="PeerReviewTitle" xml:space="preserve">
-    <value>Peer review</value>
+    <value>Confirming your details</value>
   </data>
   <data name="NumberInvalid" xml:space="preserve">
     <value>Enter a number, such as {0}.</value>
@@ -7931,9 +7880,6 @@ Document read. You can move your iPhone.</value>
   <data name="KycYourApplication" xml:space="preserve">
     <value>Your application</value>
   </data>
-  <data name="KycStatusCheckingBody" xml:space="preserve">
-    <value>You can use the rest of the app while you wait.</value>
-  </data>
   <data name="KycFixOneThingTitle" xml:space="preserve">
     <value>Fix 1 thing and send it again</value>
   </data>
@@ -7970,9 +7916,6 @@ Document read. You can move your iPhone.</value>
   <data name="KycTimelineSent" xml:space="preserve">
     <value>Sent</value>
   </data>
-  <data name="KycTimelineReady" xml:space="preserve">
-    <value>Your ID is ready</value>
-  </data>
   <data name="KycTimelineReadyBody" xml:space="preserve">
     <value>We'll tell you.</value>
   </data>
@@ -7985,29 +7928,17 @@ Document read. You can move your iPhone.</value>
   <data name="KycTimelineLater" xml:space="preserve">
     <value>later</value>
   </data>
-  <data name="KycPeersTitle" xml:space="preserve">
-    <value>People who confirm you</value>
-  </data>
-  <data name="KycPeersCount" xml:space="preserve">
-    <value>{0} of {1}</value>
-  </data>
   <data name="KycPeersDescription" xml:space="preserve">
-    <value>Your ID provider asks for {0} people who know you and have a digital ID to confirm your details.</value>
+    <value>If you want, {0} people who know you and have a digital ID can confirm your details.</value>
   </data>
   <data name="KycPeersDescriptionOne" xml:space="preserve">
-    <value>Your ID provider asks for 1 person who knows you and has a digital ID to confirm your details.</value>
+    <value>If you want, 1 person who knows you and has a digital ID can confirm your details.</value>
   </data>
   <data name="KycAskContact" xml:space="preserve">
     <value>Ask someone in your contacts</value>
   </data>
   <data name="KycScanPeerCode" xml:space="preserve">
     <value>Scan their ID code</value>
-  </data>
-  <data name="KycSuggestedReviewers" xml:space="preserve">
-    <value>Nobody to ask? See who your ID provider suggests</value>
-  </data>
-  <data name="KycSuggestedReviewersTitle" xml:space="preserve">
-    <value>Who can confirm you</value>
   </data>
   <data name="KycPickPeer" xml:space="preserve">
     <value>Who should confirm your details? Only contacts with a digital ID are listed.</value>
@@ -9175,5 +9106,197 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ContractBlankSpoken" xml:space="preserve">
     <value>({0}, not filled in)</value>
+  </data>
+  <data name="IdCardChipWaitingConfirmation" xml:space="preserve">
+    <value>Waiting for confirmation</value>
+  </data>
+  <data name="IdCardWaitingConfirmationTitle" xml:space="preserve">
+    <value>Some details still need confirming</value>
+  </data>
+  <data name="IdCardWaitingConfirmationBody" xml:space="preserve">
+    <value>See what's still open, and how to speed it up if you want.</value>
+  </data>
+  <data name="KycCheckingTitle" xml:space="preserve">
+    <value>Checking your details</value>
+  </data>
+  <data name="KycCheckingBody" xml:space="preserve">
+    <value>Your ID provider is checking your details automatically. You can use the rest of the app while you wait.</value>
+  </data>
+  <data name="KycOpenTitleMost" xml:space="preserve">
+    <value>Most of your details are confirmed</value>
+  </data>
+  <data name="KycOpenTitleSome" xml:space="preserve">
+    <value>Some of your details are confirmed</value>
+  </data>
+  <data name="KycOpenTitleNone" xml:space="preserve">
+    <value>Your details still need confirming</value>
+  </data>
+  <data name="KycOpenBody" xml:space="preserve">
+    <value>{0} details couldn't be confirmed automatically. Your ID provider will check them, or you can speed it up.</value>
+  </data>
+  <data name="KycOpenBodyOne" xml:space="preserve">
+    <value>1 detail couldn't be confirmed automatically. Your ID provider will check it, or you can speed it up.</value>
+  </data>
+  <data name="KycOpenBodyNoWays" xml:space="preserve">
+    <value>{0} details couldn't be confirmed automatically. Your ID provider will check them.</value>
+  </data>
+  <data name="KycOpenBodyNoWaysOne" xml:space="preserve">
+    <value>1 detail couldn't be confirmed automatically. Your ID provider will check it.</value>
+  </data>
+  <data name="KycStillOpen" xml:space="preserve">
+    <value>Still open</value>
+  </data>
+  <data name="KycDetailsConfirmed" xml:space="preserve">
+    <value>{0} details confirmed</value>
+  </data>
+  <data name="KycDetailsConfirmedOne" xml:space="preserve">
+    <value>1 detail confirmed</value>
+  </data>
+  <data name="KycFasterTitle" xml:space="preserve">
+    <value>Want it to go faster?</value>
+  </data>
+  <data name="KycFasterBody" xml:space="preserve">
+    <value>Optional. Pick one of these, or just wait.</value>
+  </data>
+  <data name="KycServiceOpensSubtitle" xml:space="preserve">
+    <value>Opens a web page or another app</value>
+  </data>
+  <data name="KycPeopleChoiceTitle" xml:space="preserve">
+    <value>People who know you</value>
+  </data>
+  <data name="KycPeopleChoiceBody" xml:space="preserve">
+    <value>{0} people with a digital ID confirm your details</value>
+  </data>
+  <data name="KycPeopleChoiceBodyOne" xml:space="preserve">
+    <value>1 person with a digital ID confirms your details</value>
+  </data>
+  <data name="KycAskedTitle" xml:space="preserve">
+    <value>Who you asked</value>
+  </data>
+  <data name="KycAskedCount" xml:space="preserve">
+    <value>{0} of {1} confirmations so far</value>
+  </data>
+  <data name="KycAskedWaiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="KycAskedConfirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="KycAskedDeclined" xml:space="preserve">
+    <value>Said no</value>
+  </data>
+  <data name="KycAskedFailed" xml:space="preserve">
+    <value>Couldn't confirm</value>
+  </data>
+  <data name="KycAskedAt" xml:space="preserve">
+    <value>Asked {0}</value>
+  </data>
+  <data name="KycAskedConfirmedAt" xml:space="preserve">
+    <value>Confirmed {0}</value>
+  </data>
+  <data name="KycAskedAnsweredAt" xml:space="preserve">
+    <value>Answered {0}</value>
+  </data>
+  <data name="KycAskedUnnamed" xml:space="preserve">
+    <value>Someone you asked</value>
+  </data>
+  <data name="KycAskSomeoneElse" xml:space="preserve">
+    <value>Ask someone else</value>
+  </data>
+  <data name="KycServiceSheetTitle" xml:space="preserve">
+    <value>Confirm with {0}</value>
+  </data>
+  <data name="KycServiceSheetBody" xml:space="preserve">
+    <value>Your ID provider offers {0} as a way to confirm your details. It may open a web page or another app; come back here when you're done.</value>
+  </data>
+  <data name="KycServiceSheetNoRisk" xml:space="preserve">
+    <value>If it can't confirm you, nothing changes. Your application keeps waiting, and you can try another way.</value>
+  </data>
+  <data name="KycServiceSheetContinue" xml:space="preserve">
+    <value>Continue to {0}</value>
+  </data>
+  <data name="KycServiceSheetNotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="KycServiceWaitingTitle" xml:space="preserve">
+    <value>Checking with {0}</value>
+  </data>
+  <data name="KycServiceWaitingBody" xml:space="preserve">
+    <value>Finish there, then come back here.</value>
+  </data>
+  <data name="KycServiceWaitingFor" xml:space="preserve">
+    <value>Waiting for {0}</value>
+  </data>
+  <data name="KycServiceOpenAgain" xml:space="preserve">
+    <value>Open {0} again</value>
+  </data>
+  <data name="KycServiceCancel" xml:space="preserve">
+    <value>Cancel and choose another way</value>
+  </data>
+  <data name="KycServiceFailedTitle" xml:space="preserve">
+    <value>{0} couldn't confirm you</value>
+  </data>
+  <data name="KycServiceFailedBody" xml:space="preserve">
+    <value>Your application is still waiting. Try another way, or wait for your ID provider.</value>
+  </data>
+  <data name="KycServiceChooseAnother" xml:space="preserve">
+    <value>Choose another way</value>
+  </data>
+  <data name="KycTimelineAutomatic" xml:space="preserve">
+    <value>Checked automatically</value>
+  </data>
+  <data name="KycTimelineInProgress" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="KycTimelineDetailsConfirmed" xml:space="preserve">
+    <value>{0} of {1} details confirmed</value>
+  </data>
+  <data name="KycTimelineLastDetails" xml:space="preserve">
+    <value>Waiting for the last details</value>
+  </data>
+  <data name="KycTimelineLastDetailsBody" xml:space="preserve">
+    <value>Your ID provider, or one of the ways above</value>
+  </data>
+  <data name="KycTimelineLastDetailsProvider" xml:space="preserve">
+    <value>Your ID provider checks them</value>
+  </data>
+  <data name="KycNotConfirmedTitle" xml:space="preserve">
+    <value>Not confirmed</value>
+  </data>
+  <data name="KycPersonDeclined" xml:space="preserve">
+    <value>{0} didn't confirm your details. Your application is still waiting, and you can ask someone else.</value>
+  </data>
+  <data name="KycPersonDeclinedUnnamed" xml:space="preserve">
+    <value>Your details weren't confirmed. Your application is still waiting, and you can ask someone else.</value>
+  </data>
+  <data name="KycReviewAddTitle" xml:space="preserve">
+    <value>{0} confirmed your details</value>
+  </data>
+  <data name="KycReviewAddBody" xml:space="preserve">
+    <value>Add the confirmation to your application? You confirm with your PIN.</value>
+  </data>
+  <data name="KycListTitle" xml:space="preserve">
+    <value>Your applications</value>
+  </data>
+  <data name="KycListEarlier" xml:space="preserve">
+    <value>Earlier</value>
+  </data>
+  <data name="KycListSent" xml:space="preserve">
+    <value>Sent {0}</value>
+  </data>
+  <data name="KycListApproved" xml:space="preserve">
+    <value>Approved {0}</value>
+  </data>
+  <data name="KycListMadeAtSignUp" xml:space="preserve">
+    <value>Made at sign-up, {0}</value>
+  </data>
+  <data name="KycListStarted" xml:space="preserve">
+    <value>Started {0}</value>
+  </data>
+  <data name="KycChipWithdrawn" xml:space="preserve">
+    <value>Withdrawn</value>
+  </data>
+  <data name="KycAskedAccepted" xml:space="preserve">
+    <value>Not added yet</value>
   </data>
 </root>

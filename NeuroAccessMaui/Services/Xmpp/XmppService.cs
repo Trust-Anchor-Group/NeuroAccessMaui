@@ -2434,10 +2434,18 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 		}
 
+		/// <summary>
+		/// Receives a review message about one of the user's applications: the automatic result of an application, or the
+		/// answer of a review service the user chose. The KYC service decides which it is (<see cref="KycReviewRouting"/>), so
+		/// a service that could not confirm the user never replaces the automatic result or turns the application down. The
+		/// whole result is kept, also what was confirmed, and it names the application it is for.
+		/// </summary>
+		/// <param name="Sender">The contracts client.</param>
+		/// <param name="e">The message.</param>
+		/// <returns>A completed task; the message is handled on the main thread.</returns>
 		private Task ContractsClient_ClientMessage(object? Sender, ClientMessageEventArgs e)
 		{
-			string Message = e.Body ?? string.Empty;
-
+			string Message = (e.Body ?? string.Empty).Trim();
 
 			if (!string.IsNullOrEmpty(e.Code))
 			{
@@ -2447,9 +2455,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 					string LocalizedMessage = ServiceRef.Localizer[Key, false];
 
 					if (!string.IsNullOrEmpty(LocalizedMessage) && !LocalizedMessage.Equals(Key, StringComparison.Ordinal))
-					{
 						Message = LocalizedMessage;
-					}
 				}
 				catch (Exception)
 				{
@@ -2458,287 +2464,119 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 
 			ApplicationReview? Review = BuildApplicationReview(e, Message);
+			string SenderBareJid = e.FromBareJID;
+			bool FromLegalComponent = !string.IsNullOrEmpty(SenderBareJid) &&
+				string.Equals(SenderBareJid, this.ContractsClient?.ComponentAddress, StringComparison.OrdinalIgnoreCase);
 
-			// Persist rejection details on current KYC reference, and reflect in UI if open
-			MainThread.BeginInvokeOnMainThread(async () =>
-				{
-					try
-					{
-						KycReference? Ref = null;
-						LegalIdentity? AppId = ServiceRef.TagProfile.IdentityApplication;
-
-						if (AppId is not null)
-						{
-							try
-							{
-								Ref = await ServiceRef.KycService.FindReferenceByIdentityIdAsync(AppId.Id);
-							}
-							catch (Exception Ex2)
-							{
-								ServiceRef.LogService.LogException(Ex2);
-							}
-						}
-
-						if (Ref is null)
-						{
-							try
-							{
-								List<KycReference> All = [.. await Database.Find<KycReference>()];
-								Ref ??= All
-									.Where(r => r.GetEffectiveApplicationIdentityState() == IdentityState.Created && !string.IsNullOrEmpty(r.GetActiveApplicationIdentityId()))
-									.OrderByDescending(r => r.UpdatedUtc)
-									.FirstOrDefault();
-
-								Ref ??= All
-									.Where(r => !string.IsNullOrEmpty(r.GetActiveApplicationIdentityId()))
-									.OrderByDescending(r => r.UpdatedUtc)
-									.FirstOrDefault();
-							}
-							catch (Exception Ex3)
-							{
-								ServiceRef.LogService.LogException(Ex3);
-							}
-						}
-
-						if (Ref is not null && Review is not null)
-						{
-							await ServiceRef.KycService.ApplyApplicationReviewAsync(Ref, Review);
-
-							if (ServiceRef.NavigationService.CurrentPage is KycProcessPage Page && Page.BindingContext is KycProcessViewModel Vm)
-							{
-								await Vm.ApplyApplicationReviewAsync(Review);
-							}
-						}
-					}
-					catch (Exception Ex)
-					{
-						ServiceRef.LogService.LogException(Ex);
-					}
-				});
-
-			// TODO: Event arguments contain more detailed information about:
-			//
-			//	Properties & attachments that have been validated: e.ValidClaims, e.ValidPhotos
-			//	Properties & attachments that have been invalidated: e.InvalidClaims, e.InvalidPhotos
-			//	Properties & attachments that are still unvalidated: e.UnvalidatedClaims, e.UnvalidatedPhotos
-			//
-			// Body message only contains first message reported.
-			//
-			// Codes that need localized messages (defined in broker & services):
-			//
-			// ManualReview: Unable to validate application automatically. The application needs to be validated manually, or by peer review.
-			// UnableReview: Unable to validate the review.
-			// InvalidType: "Expected value of type " + typeof(T).FullName + "."
-			// IdMismatch: Identifier does not correspond to created identifier.
-			// JidMismatch: JID does not correspond to client JID.
-			// AccountMismatch: Account name does not match account.
-			// ProviderMismatch: Provider does not match legal component address.
-			// StateMismatch: State does not match identity state.
-			// CreatedMismatch: Created does not match identity creation timestamp.
-			// UpdatedMismatch: Updated does not match identity update timestamp.
-			// FromMismatch: From does not match identity creation timestamp.
-			// ToMismatch: To does not match identity creation timestamp.
-			// NoClientURL: No Client URL provided.
-			// ReviewerExternal: Peer reviewer is external. Peer-review request should be sent directly to reviewer.
-			// ServiceNotConfigured: Service not configured correctly. Please contact operator.
-			// MissingCountry: Application does not contain country information.
-			// CountryNotSupported: Service not available in your country.
-			// MissingPNr: Application does not contain a personal number.
-			// NoCompanyId: Service cannot be used to review company IDs.
-			// ServiceClientTimeout: Service timed out waiting for user to approve request.
-			// ServiceFailed: Service failed to process request.
-			// PNrMismatch: Personal number mismatch.
-			// FirstNameMismatch: First name mismatch.
-			// LastNameMismatch: Last name mismatch.
-			// NameMismatch: Name mismatch.
-			// InvalidJid: Invalid JID.
-			// NoLogin: No login registered on Neuron.
-			// UnexpectedOnboardingServer: Unexpected response received from onboarding server.
-			// PersonDead: Person is dead.
-			// BirthDateMismatch: Birth date mismatch.
-			// AddressMismatch: Address mismatch.
-			// ZipMismatch: Postal Code mismatch.
-			// AreaMismatch: Area mismatch.
-			// CityMismatch: City mismatch.
-			// RegionMismatch: Region mismatch.
-			// LivenessFailed: Liveness check failed.
-			// PhotoFake: Photo is fake.
-			// PhotoPoor: Photo has poor quality.
-			// BankIdRFA1: Start your BankID app.
-			// BankIdRFA2: The BankID app is not installed. Please contact your internet bank.
-			// BankIdRFA3: Action cancelled. Please try again.
-			// BankIdRFA4: An identification or signing for this personal number is already started. Please try again.
-			// BankIdRFA5: Internal error. Please try again.
-			// BankIdRFA6: Action cancelled.
-			// BankIdRFA8: The BankID app is not responding. Please check that the program is started and that you have internet access. If you don�t have a valid BankID you can get one from your bank. Try again.
-			// BankIdRFA9: Enter your security code in the BankID app and select Identify or Sign.
-			// BankIdRFA13: Trying to start your BankID app.
-			// BankIdRFA14A: Searching for BankID:s, it may take a little while... If a few seconds have passed and still no BankID has been found, you probably don�t have a BankID which can be used for this identification/signing on this computer. If you have a BankID card, please insert it into your card reader. If you don�t have a BankID you can order one from your internet bank. If you have a BankID on another device you can start the BankID app on that device.
-			// BankIdRFA14B: Searching for BankID:s, it may take a little while... If a few seconds have passed and still no BankID has been found, you probably don�t have a BankID which can be used for this identification/signing on this device. If you don�t have a BankID you can order one from your internet bank. If you have a BankID on another device you can start the BankID app on that device.
-			// BankIdRFA15A: Searching for BankID:s, it may take a little while... If a few seconds have passed and still no BankID has been found, you probably don�t have a BankID which can be used for this identification/signing on this computer. If you have a BankID card, please insert it into your card reader. If you don�t have a BankID you can order one from your internet bank.
-			// BankIdRFA15B: Searching for BankID:s, it may take a little while... If a few seconds have passed and still no BankID has been found, you probably don�t have a BankID which can be used for this identification/signing on this device. If you don�t have a BankID you can order one from your internet bank
-			// BankIdRFA16: The BankID you are trying to use is revoked or too old. Please use another BankID or order a new one from your internet bank.
-			// BankIdRFA17A: The BankID app couldn�t be found on your computer or mobile device. Please install it and order a BankID from your internet bank. Install the app from your app store or https://install.bankid.com.
-			// BankIdRFA17B: Failed to scan the QR code. Start the BankID app and scan the QR code. Check that the BankID app is up to date. If you don't have the BankID app, you need to install it and order a BankID from your internet bank. Install the app from your app store or https://install.bankid.com.
-			// BankIdRFA18: Start the BankID app
-			// BankIdRFA19: Would you like to identify yourself or sign with a BankID on this computer or with a Mobile BankID?
-			// BankIdRFA20: Would you like to identify yourself or sign with a BankID on this device or with a BankID on another device?
-			// BankIdRFA21: Identification or signing in progress.
-			// BankIdRFA22: Unknown error. Please try again.
-			Message = Message.Trim();
-
-			bool HasReviewFindings = Review is not null &&
-				(Review.InvalidClaims.Length > 0 ||
-				Review.InvalidPhotos.Length > 0 ||
-				Review.UnvalidatedClaims.Length > 0 ||
-				Review.UnvalidatedPhotos.Length > 0);
-			bool IsReviewOnlyDiagnostic = Review is not null &&
-				!HasReviewFindings &&
-				string.IsNullOrWhiteSpace(Review.Code);
-			bool ShouldShowAlert = Review is null || (!HasReviewFindings && !IsReviewOnlyDiagnostic);
-
-			if (ShouldShowAlert)
+			if (Review is null || string.IsNullOrWhiteSpace(Review.ApplicationId))
 			{
-				MainThread.BeginInvokeOnMainThread(async () =>
-				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], string.IsNullOrEmpty(Message) ? ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)] : Message,
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				});
+				// The server names the application in every review; one that names none, or holds nothing, is not kept.
+				ServiceRef.LogService.LogWarning("A review message that names no application is not kept.",
+					new KeyValuePair<string, object?>("Sender", SenderBareJid ?? string.Empty),
+					new KeyValuePair<string, object?>("Code", e.Code));
+				return Task.CompletedTask;
 			}
+
+			MainThread.BeginInvokeOnMainThread(async () =>
+			{
+				try
+				{
+					KycReviewRoute Route = await ServiceRef.KycService.ReceiveApplicationReviewAsync(Review, SenderBareJid, FromLegalComponent);
+
+					// The form shows what the automatic result names, only when it shows that very application.
+					if (Route == KycReviewRoute.AutomaticResult &&
+						ServiceRef.NavigationService.CurrentPage is KycProcessPage Page &&
+						Page.BindingContext is KycProcessViewModel Vm &&
+						Vm.ShowsApplication(Review.ApplicationId))
+					{
+						await Vm.ApplyApplicationReviewAsync(Review);
+					}
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
+			});
 
 			return Task.CompletedTask;
 		}
 
 		#endregion
 
-		private static ApplicationReview? BuildApplicationReview(ClientMessageEventArgs e, string message)
+		/// <summary>
+		/// Keeps the whole result of a review the server sends: what is wrong, what was confirmed and what is still open,
+		/// values a service found, errors, and the application it is for.
+		/// </summary>
+		/// <param name="e">The message.</param>
+		/// <param name="Message">The message's text, localized when the app knows its code.</param>
+		/// <returns>The review, or null when the message holds nothing.</returns>
+		private static ApplicationReview? BuildApplicationReview(ClientMessageEventArgs e, string Message)
 		{
 			try
 			{
 				ApplicationReview Candidate = new()
 				{
-					Message = message,
+					Message = Message,
 					Code = e.Code,
-					ReceivedUtc = DateTime.UtcNow
+					ReceivedUtc = DateTime.UtcNow,
+					ApplicationId = string.IsNullOrWhiteSpace(e.LegalId) ? null : e.LegalId.Trim()
 				};
 
-				try
+				List<string> InvalidClaimNames = [];
+				List<ApplicationReviewClaimDetail> InvalidClaimDetailList = [];
+
+				foreach (InvalidClaim InvalidClaim in e.InvalidClaims ?? Array.Empty<InvalidClaim>())
 				{
-					IEnumerable<InvalidClaim> InvalidClaimsEnumerable = e.InvalidClaims as IEnumerable<InvalidClaim> ?? Array.Empty<InvalidClaim>();
-					List<string> InvalidClaimNames = [];
-					List<ApplicationReviewClaimDetail> InvalidClaimDetailList = [];
+					if (InvalidClaim is null || string.IsNullOrWhiteSpace(InvalidClaim.Claim))
+						continue;
 
-					foreach (InvalidClaim InvalidClaim in InvalidClaimsEnumerable)
-					{
-						if (InvalidClaim is null || string.IsNullOrWhiteSpace(InvalidClaim.Claim))
-							continue;
-
-						string ClaimValue = InvalidClaim.Claim.Trim();
-						if (ClaimValue.Length == 0)
-							continue;
-
-						InvalidClaimNames.Add(ClaimValue);
-
-						ApplicationReviewClaimDetail Detail = new(
-							ClaimValue,
-							InvalidClaim.Reason ?? string.Empty,
-							InvalidClaim.ReasonLanguage,
-							InvalidClaim.ReasonCode,
-							InvalidClaim.Service ?? string.Empty);
-						InvalidClaimDetailList.Add(Detail);
-					}
-
-					Candidate.InvalidClaims = InvalidClaimNames.Count > 0 ? [.. InvalidClaimNames] : [];
-					Candidate.InvalidClaimDetails = InvalidClaimDetailList.Count > 0 ? [.. InvalidClaimDetailList] : [];
-				}
-				catch
-				{
-					// Ignore conversion issues.
+					string ClaimValue = InvalidClaim.Claim.Trim();
+					InvalidClaimNames.Add(ClaimValue);
+					InvalidClaimDetailList.Add(new ApplicationReviewClaimDetail(
+						ClaimValue,
+						InvalidClaim.Reason ?? string.Empty,
+						InvalidClaim.ReasonLanguage,
+						InvalidClaim.ReasonCode,
+						InvalidClaim.Service ?? string.Empty));
 				}
 
-				try
+				Candidate.InvalidClaims = [.. InvalidClaimNames];
+				Candidate.InvalidClaimDetails = [.. InvalidClaimDetailList];
+
+				List<string> InvalidPhotoNames = [];
+				List<ApplicationReviewPhotoDetail> InvalidPhotoDetailList = [];
+
+				foreach (InvalidPhoto InvalidPhoto in e.InvalidPhotos ?? Array.Empty<InvalidPhoto>())
 				{
-					IEnumerable<InvalidPhoto> InvalidPhotosEnumerable = e.InvalidPhotos as IEnumerable<InvalidPhoto> ?? Array.Empty<InvalidPhoto>();
-					List<string> InvalidPhotoNames = [];
-					List<ApplicationReviewPhotoDetail> InvalidPhotoDetailList = [];
+					if (InvalidPhoto is null || string.IsNullOrWhiteSpace(InvalidPhoto.FileName))
+						continue;
 
-					foreach (InvalidPhoto InvalidPhoto in InvalidPhotosEnumerable)
-					{
-						if (InvalidPhoto is null || string.IsNullOrWhiteSpace(InvalidPhoto.FileName))
-							continue;
+					string FileName = InvalidPhoto.FileName.Trim();
+					string FileNameWithoutExtension = (Path.GetFileNameWithoutExtension(FileName) ?? string.Empty).Trim();
+					string DisplayName = FileNameWithoutExtension.Length == 0 ? FileName : FileNameWithoutExtension;
 
-						string FileName = InvalidPhoto.FileName.Trim();
-						if (FileName.Length == 0)
-							continue;
-
-						string FileNameWithoutExtension = Path.GetFileNameWithoutExtension(FileName);
-						string DisplayName = string.IsNullOrEmpty(FileNameWithoutExtension) ? FileName : FileNameWithoutExtension;
-						DisplayName = DisplayName.Trim();
-						if (DisplayName.Length == 0)
-							DisplayName = FileName;
-
-						InvalidPhotoNames.Add(DisplayName);
-
-						ApplicationReviewPhotoDetail Detail = new(
-							FileName,
-							DisplayName,
-							InvalidPhoto.Reason ?? string.Empty,
-							InvalidPhoto.ReasonLanguage,
-							InvalidPhoto.ReasonCode,
-							InvalidPhoto.Service ?? string.Empty);
-						InvalidPhotoDetailList.Add(Detail);
-					}
-
-					Candidate.InvalidPhotos = InvalidPhotoNames.Count > 0 ? [.. InvalidPhotoNames] : [];
-					Candidate.InvalidPhotoDetails = InvalidPhotoDetailList.Count > 0 ? [.. InvalidPhotoDetailList] : [];
-				}
-				catch
-				{
-					// Ignore conversion issues.
+					InvalidPhotoNames.Add(DisplayName);
+					InvalidPhotoDetailList.Add(new ApplicationReviewPhotoDetail(
+						FileName,
+						DisplayName,
+						InvalidPhoto.Reason ?? string.Empty,
+						InvalidPhoto.ReasonLanguage,
+						InvalidPhoto.ReasonCode,
+						InvalidPhoto.Service ?? string.Empty));
 				}
 
-				try
-				{
-					IEnumerable<string> UnvalidatedClaimsEnumerable = e.UnvalidatedClaims as IEnumerable<string> ?? [];
-					List<string> UnvalidatedClaimList = [];
-					foreach (string Claim in UnvalidatedClaimsEnumerable)
-					{
-						if (string.IsNullOrWhiteSpace(Claim))
-							continue;
+				Candidate.InvalidPhotos = [.. InvalidPhotoNames];
+				Candidate.InvalidPhotoDetails = [.. InvalidPhotoDetailList];
 
-						string TrimmedClaim = Claim.Trim();
-						if (TrimmedClaim.Length > 0)
-							UnvalidatedClaimList.Add(TrimmedClaim);
-					}
+				Candidate.UnvalidatedClaims = Cleaned(e.UnvalidatedClaims);
+				Candidate.UnvalidatedPhotos = Cleaned(e.UnvalidatedPhotos);
+				Candidate.ValidatedClaims = Cleaned((e.ValidClaims ?? Array.Empty<ValidClaim>()).Select(Claim => Claim?.Claim));
+				Candidate.ValidatedPhotos = Cleaned((e.ValidPhotos ?? Array.Empty<ValidPhoto>()).Select(Photo => Photo?.FileName));
 
-					Candidate.UnvalidatedClaims = UnvalidatedClaimList.Count > 0 ? [.. UnvalidatedClaimList] : [];
-				}
-				catch
-				{
-					// Ignore conversion issues.
-				}
-
-				try
-				{
-					IEnumerable<string> UnvalidatedPhotosEnumerable = e.UnvalidatedPhotos as IEnumerable<string> ?? [];
-					List<string> UnvalidatedPhotoList = [];
-					foreach (string Photo in UnvalidatedPhotosEnumerable)
-					{
-						if (string.IsNullOrWhiteSpace(Photo))
-							continue;
-
-						string TrimmedPhoto = Photo.Trim();
-						if (TrimmedPhoto.Length > 0)
-							UnvalidatedPhotoList.Add(TrimmedPhoto);
-					}
-
-					Candidate.UnvalidatedPhotos = UnvalidatedPhotoList.Count > 0 ? [.. UnvalidatedPhotoList] : [];
-				}
-				catch
-				{
-					// Ignore conversion issues.
-				}
+				Candidate.Errors = [.. (e.ValidationErrors ?? Array.Empty<ValidationError>())
+					.Where(Error => Error is not null)
+					.Select(Error => new ApplicationReviewError(Error.ErrorType.ToString(), Error.ErrorMessage ?? string.Empty, Error.ErrorCode,
+						ServiceNameOf(Error.Service), Error.ErrorLanguage))];
 
 				bool HasMeaningfulData =
 					!string.IsNullOrEmpty(Candidate.Message) ||
@@ -2746,7 +2584,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 					Candidate.InvalidClaims.Length > 0 ||
 					Candidate.InvalidPhotos.Length > 0 ||
 					Candidate.UnvalidatedClaims.Length > 0 ||
-					Candidate.UnvalidatedPhotos.Length > 0;
+					Candidate.UnvalidatedPhotos.Length > 0 ||
+					Candidate.ValidatedClaims.Length > 0 ||
+					Candidate.ValidatedPhotos.Length > 0 ||
+					Candidate.Errors.Length > 0;
 
 				return HasMeaningfulData ? Candidate : null;
 			}
@@ -2755,6 +2596,33 @@ namespace NeuroAccessMaui.Services.Xmpp
 				ServiceRef.LogService.LogException(Ex);
 				return null;
 			}
+		}
+
+		/// <summary>
+		/// Trims names in a review, and drops empty and repeated ones.
+		/// </summary>
+		/// <param name="Values">The names, if any.</param>
+		/// <returns>The names kept.</returns>
+		private static string[] Cleaned(IEnumerable<string?>? Values)
+		{
+			if (Values is null)
+				return [];
+
+			return [.. Values
+				.Select(Value => Value?.Trim() ?? string.Empty)
+				.Where(Value => Value.Length > 0)
+				.Distinct(StringComparer.OrdinalIgnoreCase)];
+		}
+
+		/// <summary>
+		/// Gets the name a review gives for the service that reported something.
+		/// </summary>
+		/// <param name="Service">The service, as the review names it.</param>
+		/// <returns>The name, or null when the review names none.</returns>
+		private static string? ServiceNameOf(object? Service)
+		{
+			string? Name = Service?.ToString()?.Trim();
+			return string.IsNullOrEmpty(Name) ? null : Name;
 		}
 
 		#region Presence
@@ -4097,24 +3965,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			await this.ContractsClient.AuthorizeAccessToIdAsync(ServiceRef.TagProfile.LegalIdentity.Id, LegalId, true);
 
-			this.StartPetition(PetitionId);
 			await this.ContractsClient.PetitionIdentityAsync(LegalId, PetitionId, Purpose);
-		}
-
-		private void StartPetition(string PetitionId)
-		{
-			lock (this.currentPetitions)
-			{
-				this.currentPetitions[PetitionId] = true;
-			}
-		}
-
-		private bool EndPetition(string PetitionId)
-		{
-			lock (this.currentPetitions)
-			{
-				return this.currentPetitions.Remove(PetitionId);
-			}
 		}
 
 		/// <summary>
@@ -4369,7 +4220,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			try
 			{
-				this.EndPetition(e.PetitionId);
 				await this.PetitionedIdentityResponseReceived.Raise(this, e);
 			}
 			catch (Exception ex)
@@ -4755,7 +4605,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Purpose">The purpose.</param>
 		public Task PetitionContract(CaseInsensitiveString ContractId, string PetitionId, string Purpose)
 		{
-			this.StartPetition(PetitionId);
 			return this.ContractsClient.PetitionContractAsync(ContractId, PetitionId, Purpose);
 		}
 
@@ -4790,7 +4639,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			try
 			{
-				this.EndPetition(e.PetitionId);
 				await this.PetitionedContractResponseReceived.Raise(this, e);
 			}
 			catch (Exception ex)
@@ -4893,7 +4741,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			await this.ContractsClient.AuthorizeAccessToIdAsync(Identity.Id, LegalId, true);
 
-			this.StartPetition(PetitionId);
 			await this.ContractsClient.PetitionPeerReviewIDAsync(LegalId, Identity, PetitionId, Purpose);
 		}
 
@@ -4945,7 +4792,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			try
 			{
-				this.EndPetition(e.PetitionId);
 				await this.PetitionedPeerReviewIdResponseReceived.Raise(this, e);
 			}
 			catch (Exception ex)
@@ -4984,23 +4830,26 @@ namespace NeuroAccessMaui.Services.Xmpp
 			await this.ContractsClient.SelectPeerReviewServiceAsync(ServiceProvider, ServiceId);
 		}
 
-		private readonly Dictionary<string, bool> currentPetitions = [];
-
+		/// <summary>
+		/// Receives an address the server pushed for a petition. Only a review service pushes one, for a request the user sent
+		/// it, so it is kept only for a request to a review service that still waits, also after the app restarted, when it
+		/// comes from the address that holds the service's legal ID, and when it passes <see cref="KycServiceUrlRules"/>. The
+		/// first address shortly after the user chose the service opens by itself while the application's page shows; any
+		/// other opens when the user asks to open the service again.
+		/// </summary>
+		/// <param name="Sender">The contracts client.</param>
+		/// <param name="e">The address and the petition it is for.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task ContractsClient_PetitionClientUrlReceived(object? Sender, PetitionClientUrlEventArgs e)
 		{
-			lock (this.currentPetitions)
+			try
 			{
-				if (!this.currentPetitions.ContainsKey(e.PetitionId))
-				{
-					ServiceRef.LogService.LogWarning("Client URL message for a petition is ignored. Petition ID not recognized.",
-						new KeyValuePair<string, object?>("PetitionId", e.PetitionId),
-						new KeyValuePair<string, object?>("ClientUrl", e.ClientUrl));
-					return;
-				}
+				await ServiceRef.KycService.ReviewRequests.ReceiveAddressAsync(e.PetitionId, e.ClientUrl, e.FromBareJID);
 			}
-
-			// The URL belongs to a petition this client started, and arrives through the user's own server.
-			await App.OpenTrustedUrlAsync(e.ClientUrl);
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		#endregion
@@ -5101,7 +4950,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			try
 			{
-				this.EndPetition(e.PetitionId);
 				await this.SignaturePetitionResponseReceived.Raise(this, e);
 			}
 			catch (Exception ex)

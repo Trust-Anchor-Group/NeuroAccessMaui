@@ -1451,10 +1451,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>Inget ID valt.</value>
   </data>
   <data name="PeerReviewAccepted" xml:space="preserve">
-    <value>Attest accepterad</value>
-  </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Attest avvisad</value>
+    <value>Dina uppgifter har bekräftats</value>
   </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Underskriftsansökan avslogs.</value>
@@ -1481,10 +1478,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>En attest som du begärde har godkänts.</value>
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
-    <value>En attest som du begärde har avvisats på grund av ett signaturfel.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>En attestant som du bad att granska din ansökan har avslagit.</value>
+    <value>En bekräftelse du bad om kunde inte kontrolleras, så den lades inte till.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Programmet kunde inte få åtkomst till identitetens privata nycklar. Det innebär vanligtvis att identiteten har ändrats utanför appens omfång. Det kan också vara ett resultat av korrupt data. Du kan prova en av två saker: Tryck på Fortsätt-knappen för att fortsätta, utan de privata nycklarna. Du får tillgång till appen, men kan inte signera något. Du kan sedan välja att ansöka om en ny identitet från huvudmenyn, med nya privata nycklar. Du kan också försöka reparera databasen genom att trycka på knappen Reparera. I det senare fallet stängs appen, och nästa gång appen öppnas görs ett reparationsförsök.</value>
@@ -1897,9 +1891,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="Application" xml:space="preserve">
     <value>Ansökan</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Ansökningar</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Är du säker på att du vill återkalla den aktuella ID-ansökan?</value>
   </data>
@@ -1926,9 +1917,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="EMail" xml:space="preserve">
     <value>E-post</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Utvalda attestanter</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Skanna för att autentisera.</value>
@@ -1959,9 +1947,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Följande organisationsinformation har inkluderats i ansökan om organisations-ID.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Attestering är aktiverad. På så sätt kan du efterfråga personer med godkända digitala ID:n och tjänster att granska din ansökan och godkänna den.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Personligt ID</value>
@@ -2028,15 +2013,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Du kan nu skanna QR-koderna för andra digitala identiteter för att begära mer information om dem.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Begär attestering</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Be en annan användare att attestera din ansökan.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Välj vart du vill skicka en attestbegäran.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Antal attesteringar:</value>
@@ -4075,9 +4051,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="PendingReview" xml:space="preserve">
     <value>Väntar på granskning</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Aktuell ansökan</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Identitetsansökan</value>
   </data>
@@ -4102,12 +4075,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="Upload" xml:space="preserve">
     <value>Ladda upp</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>Under granskning</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>Pågår</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>Ett PINfår inte innehålla mer än {0} identiska symbåler på rad.</value>
   </data>
@@ -4126,9 +4093,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Dessa uppgifter kunde inte godkännas. Uppdatera dem i formuläret innan du skickar igen.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Fält som väntar</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Foton som väntar</value>
   </data>
@@ -4137,15 +4101,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Skicka igen utan väntande fält</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Din ansökan genomgår manuell granskning. Du kan invänta resultatet eller justera posterna nedan för att prova automatisk hantering.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Dessa poster väntar på manuell granskning. Du kan låta dem vara eller justera dem för att prova automatisk hantering.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Vissa uppgifter kunde inte verifieras. Tryck för att granska.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Lägg till saldo</value>
@@ -4433,7 +4388,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>Ta bort väntande detaljer</value>
   </data>
   <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Ta bort väntande detaljer och återansök</value>
+    <value>Skicka igen utan de öppna uppgifterna</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Detta kommer ta bort din nuvarande ansökan, ta bort väntande detaljer och återansöka utan dem. Vill du fortsätta?</value>
@@ -7422,13 +7377,13 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>{0} % klart. Fortsätt där du slutade.</value>
   </data>
   <data name="IdCardWaitingTitle" xml:space="preserve">
-    <value>Väntar på personerna du frågade</value>
+    <value>Dina uppgifter bekräftas</value>
   </data>
   <data name="IdCardWaitingBodyOne" xml:space="preserve">
-    <value>1 person har bekräftat dina uppgifter hittills.</value>
+    <value>1 bekräftelse hittills.</value>
   </data>
   <data name="IdCardWaitingBodyMany" xml:space="preserve">
-    <value>{0} personer har bekräftat dina uppgifter hittills.</value>
+    <value>{0} bekräftelser hittills.</value>
   </data>
   <data name="IdCardChipFinishing" xml:space="preserve">
     <value>Slutförs</value>
@@ -7546,9 +7501,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ContractRowSignedOn" xml:space="preserve">
     <value>Signerat {0}</value>
-  </data>
-  <data name="PeerReviewAddPrompt" xml:space="preserve">
-    <value>{0} har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
   </data>
   <data name="PeerReviewAdded" xml:space="preserve">
     <value>Attesten har lagts till i din ID-ansökan.</value>
@@ -7766,9 +7718,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractCountOne" xml:space="preserve">
     <value>1 kontrakt</value>
   </data>
-  <data name="PeerReviewAddPromptUnnamed" xml:space="preserve">
-    <value>Någon har granskat din ID-ansökan. Vill du lägga till attesten i den?</value>
-  </data>
   <data name="PeerReviewKept" xml:space="preserve">
     <value>Attesten sparas på telefonen, så att du kan lägga till den senare från din ID-ansökan. Appen frågar dig också igen nästa gång den startar.</value>
   </data>
@@ -7935,7 +7884,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Bekräfta uppgifterna i deras ID-ansökan.</value>
   </data>
   <data name="PeerReviewTitle" xml:space="preserve">
-    <value>Attest</value>
+    <value>Bekräftelse av dina uppgifter</value>
   </data>
   <data name="NumberInvalid" xml:space="preserve">
     <value>Ange ett tal, till exempel {0}.</value>
@@ -8027,9 +7976,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycYourApplication" xml:space="preserve">
     <value>Din ansökan</value>
   </data>
-  <data name="KycStatusCheckingBody" xml:space="preserve">
-    <value>Du kan använda resten av appen medan du väntar.</value>
-  </data>
   <data name="KycFixOneThingTitle" xml:space="preserve">
     <value>Rätta 1 sak och skicka igen</value>
   </data>
@@ -8066,9 +8012,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycTimelineSent" xml:space="preserve">
     <value>Skickad</value>
   </data>
-  <data name="KycTimelineReady" xml:space="preserve">
-    <value>Ditt ID är klart</value>
-  </data>
   <data name="KycTimelineReadyBody" xml:space="preserve">
     <value>Vi meddelar dig.</value>
   </data>
@@ -8081,29 +8024,17 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycTimelineLater" xml:space="preserve">
     <value>senare</value>
   </data>
-  <data name="KycPeersTitle" xml:space="preserve">
-    <value>Personer som bekräftar dig</value>
-  </data>
-  <data name="KycPeersCount" xml:space="preserve">
-    <value>{0} av {1}</value>
-  </data>
   <data name="KycPeersDescription" xml:space="preserve">
-    <value>ID-utfärdaren vill att {0} personer som känner dig och har ett digitalt ID bekräftar dina uppgifter.</value>
+    <value>Om du vill kan {0} personer som känner dig och har ett digitalt ID bekräfta dina uppgifter.</value>
   </data>
   <data name="KycPeersDescriptionOne" xml:space="preserve">
-    <value>ID-utfärdaren vill att 1 person som känner dig och har ett digitalt ID bekräftar dina uppgifter.</value>
+    <value>Om du vill kan 1 person som känner dig och har ett digitalt ID bekräfta dina uppgifter.</value>
   </data>
   <data name="KycAskContact" xml:space="preserve">
     <value>Fråga någon bland dina kontakter</value>
   </data>
   <data name="KycScanPeerCode" xml:space="preserve">
     <value>Skanna deras ID-kod</value>
-  </data>
-  <data name="KycSuggestedReviewers" xml:space="preserve">
-    <value>Ingen att fråga? Se vem ID-utfärdaren föreslår</value>
-  </data>
-  <data name="KycSuggestedReviewersTitle" xml:space="preserve">
-    <value>Vem som kan bekräfta dig</value>
   </data>
   <data name="KycPickPeer" xml:space="preserve">
     <value>Vem ska bekräfta dina uppgifter? Bara kontakter med digitalt ID visas.</value>
@@ -9271,5 +9202,197 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ContractBlankSpoken" xml:space="preserve">
     <value>({0}, inte ifyllt)</value>
+  </data>
+  <data name="IdCardChipWaitingConfirmation" xml:space="preserve">
+    <value>Väntar på bekräftelse</value>
+  </data>
+  <data name="IdCardWaitingConfirmationTitle" xml:space="preserve">
+    <value>Några uppgifter behöver fortfarande bekräftas</value>
+  </data>
+  <data name="IdCardWaitingConfirmationBody" xml:space="preserve">
+    <value>Se vad som är öppet, och hur du kan skynda på om du vill.</value>
+  </data>
+  <data name="KycCheckingTitle" xml:space="preserve">
+    <value>Dina uppgifter granskas</value>
+  </data>
+  <data name="KycCheckingBody" xml:space="preserve">
+    <value>ID-utfärdaren granskar dina uppgifter automatiskt. Du kan använda resten av appen medan du väntar.</value>
+  </data>
+  <data name="KycOpenTitleMost" xml:space="preserve">
+    <value>De flesta av dina uppgifter är bekräftade</value>
+  </data>
+  <data name="KycOpenTitleSome" xml:space="preserve">
+    <value>Några av dina uppgifter är bekräftade</value>
+  </data>
+  <data name="KycOpenTitleNone" xml:space="preserve">
+    <value>Dina uppgifter behöver fortfarande bekräftas</value>
+  </data>
+  <data name="KycOpenBody" xml:space="preserve">
+    <value>{0} uppgifter kunde inte bekräftas automatiskt. ID-utfärdaren granskar dem, eller så kan du skynda på.</value>
+  </data>
+  <data name="KycOpenBodyOne" xml:space="preserve">
+    <value>1 uppgift kunde inte bekräftas automatiskt. ID-utfärdaren granskar den, eller så kan du skynda på.</value>
+  </data>
+  <data name="KycOpenBodyNoWays" xml:space="preserve">
+    <value>{0} uppgifter kunde inte bekräftas automatiskt. ID-utfärdaren granskar dem.</value>
+  </data>
+  <data name="KycOpenBodyNoWaysOne" xml:space="preserve">
+    <value>1 uppgift kunde inte bekräftas automatiskt. ID-utfärdaren granskar den.</value>
+  </data>
+  <data name="KycStillOpen" xml:space="preserve">
+    <value>Fortfarande öppna</value>
+  </data>
+  <data name="KycDetailsConfirmed" xml:space="preserve">
+    <value>{0} uppgifter bekräftade</value>
+  </data>
+  <data name="KycDetailsConfirmedOne" xml:space="preserve">
+    <value>1 uppgift bekräftad</value>
+  </data>
+  <data name="KycFasterTitle" xml:space="preserve">
+    <value>Vill du att det ska gå fortare?</value>
+  </data>
+  <data name="KycFasterBody" xml:space="preserve">
+    <value>Valfritt. Välj ett av dessa, eller vänta bara.</value>
+  </data>
+  <data name="KycServiceOpensSubtitle" xml:space="preserve">
+    <value>Öppnar en webbsida eller en annan app</value>
+  </data>
+  <data name="KycPeopleChoiceTitle" xml:space="preserve">
+    <value>Personer som känner dig</value>
+  </data>
+  <data name="KycPeopleChoiceBody" xml:space="preserve">
+    <value>{0} personer med digitalt ID bekräftar dina uppgifter</value>
+  </data>
+  <data name="KycPeopleChoiceBodyOne" xml:space="preserve">
+    <value>1 person med digitalt ID bekräftar dina uppgifter</value>
+  </data>
+  <data name="KycAskedTitle" xml:space="preserve">
+    <value>Vilka du har frågat</value>
+  </data>
+  <data name="KycAskedCount" xml:space="preserve">
+    <value>{0} av {1} bekräftelser hittills</value>
+  </data>
+  <data name="KycAskedWaiting" xml:space="preserve">
+    <value>Väntar</value>
+  </data>
+  <data name="KycAskedConfirmed" xml:space="preserve">
+    <value>Bekräftad</value>
+  </data>
+  <data name="KycAskedDeclined" xml:space="preserve">
+    <value>Sa nej</value>
+  </data>
+  <data name="KycAskedFailed" xml:space="preserve">
+    <value>Kunde inte bekräfta</value>
+  </data>
+  <data name="KycAskedAt" xml:space="preserve">
+    <value>Tillfrågad {0}</value>
+  </data>
+  <data name="KycAskedConfirmedAt" xml:space="preserve">
+    <value>Bekräftade {0}</value>
+  </data>
+  <data name="KycAskedAnsweredAt" xml:space="preserve">
+    <value>Svarade {0}</value>
+  </data>
+  <data name="KycAskedUnnamed" xml:space="preserve">
+    <value>Någon du frågade</value>
+  </data>
+  <data name="KycAskSomeoneElse" xml:space="preserve">
+    <value>Fråga någon annan</value>
+  </data>
+  <data name="KycServiceSheetTitle" xml:space="preserve">
+    <value>Bekräfta med {0}</value>
+  </data>
+  <data name="KycServiceSheetBody" xml:space="preserve">
+    <value>ID-utfärdaren erbjuder {0} som ett sätt att bekräfta dina uppgifter. Det kan öppna en webbsida eller en annan app; kom tillbaka hit när du är klar.</value>
+  </data>
+  <data name="KycServiceSheetNoRisk" xml:space="preserve">
+    <value>Om det inte kan bekräfta dig ändras ingenting. Din ansökan väntar kvar, och du kan prova ett annat sätt.</value>
+  </data>
+  <data name="KycServiceSheetContinue" xml:space="preserve">
+    <value>Fortsätt till {0}</value>
+  </data>
+  <data name="KycServiceSheetNotNow" xml:space="preserve">
+    <value>Inte nu</value>
+  </data>
+  <data name="KycServiceWaitingTitle" xml:space="preserve">
+    <value>Kontrollerar med {0}</value>
+  </data>
+  <data name="KycServiceWaitingBody" xml:space="preserve">
+    <value>Gör klart där och kom sedan tillbaka hit.</value>
+  </data>
+  <data name="KycServiceWaitingFor" xml:space="preserve">
+    <value>Väntar på {0}</value>
+  </data>
+  <data name="KycServiceOpenAgain" xml:space="preserve">
+    <value>Öppna {0} igen</value>
+  </data>
+  <data name="KycServiceCancel" xml:space="preserve">
+    <value>Avbryt och välj ett annat sätt</value>
+  </data>
+  <data name="KycServiceFailedTitle" xml:space="preserve">
+    <value>{0} kunde inte bekräfta dig</value>
+  </data>
+  <data name="KycServiceFailedBody" xml:space="preserve">
+    <value>Din ansökan väntar fortfarande. Prova ett annat sätt, eller vänta på ID-utfärdaren.</value>
+  </data>
+  <data name="KycServiceChooseAnother" xml:space="preserve">
+    <value>Välj ett annat sätt</value>
+  </data>
+  <data name="KycTimelineAutomatic" xml:space="preserve">
+    <value>Automatisk granskning</value>
+  </data>
+  <data name="KycTimelineInProgress" xml:space="preserve">
+    <value>Pågår</value>
+  </data>
+  <data name="KycTimelineDetailsConfirmed" xml:space="preserve">
+    <value>{0} av {1} uppgifter bekräftade</value>
+  </data>
+  <data name="KycTimelineLastDetails" xml:space="preserve">
+    <value>Väntar på de sista uppgifterna</value>
+  </data>
+  <data name="KycTimelineLastDetailsBody" xml:space="preserve">
+    <value>ID-utfärdaren, eller något av sätten ovan</value>
+  </data>
+  <data name="KycTimelineLastDetailsProvider" xml:space="preserve">
+    <value>ID-utfärdaren granskar dem</value>
+  </data>
+  <data name="KycNotConfirmedTitle" xml:space="preserve">
+    <value>Inte bekräftad</value>
+  </data>
+  <data name="KycPersonDeclined" xml:space="preserve">
+    <value>{0} bekräftade inte dina uppgifter. Din ansökan väntar fortfarande, och du kan fråga någon annan.</value>
+  </data>
+  <data name="KycPersonDeclinedUnnamed" xml:space="preserve">
+    <value>Dina uppgifter bekräftades inte. Din ansökan väntar fortfarande, och du kan fråga någon annan.</value>
+  </data>
+  <data name="KycReviewAddTitle" xml:space="preserve">
+    <value>{0} har bekräftat dina uppgifter</value>
+  </data>
+  <data name="KycReviewAddBody" xml:space="preserve">
+    <value>Lägga till bekräftelsen i din ansökan? Du bekräftar med din PIN-kod.</value>
+  </data>
+  <data name="KycListTitle" xml:space="preserve">
+    <value>Dina ansökningar</value>
+  </data>
+  <data name="KycListEarlier" xml:space="preserve">
+    <value>Tidigare</value>
+  </data>
+  <data name="KycListSent" xml:space="preserve">
+    <value>Skickad {0}</value>
+  </data>
+  <data name="KycListApproved" xml:space="preserve">
+    <value>Godkänd {0}</value>
+  </data>
+  <data name="KycListMadeAtSignUp" xml:space="preserve">
+    <value>Skapad vid registreringen, {0}</value>
+  </data>
+  <data name="KycListStarted" xml:space="preserve">
+    <value>Påbörjad {0}</value>
+  </data>
+  <data name="KycChipWithdrawn" xml:space="preserve">
+    <value>Tillbakadragen</value>
+  </data>
+  <data name="KycAskedAccepted" xml:space="preserve">
+    <value>Inte tillagd än</value>
   </data>
 </root>

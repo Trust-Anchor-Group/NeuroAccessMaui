@@ -115,6 +115,83 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		}
 
 		/// <summary>
+		/// Checks if a review reports a mistake in what the user sent, an error of the type <c>Client</c>. The server turns
+		/// such an application down.
+		/// </summary>
+		/// <param name="Review">The review, if any.</param>
+		/// <returns>If the review reports such an error.</returns>
+		public static bool HasClientError(ApplicationReview? Review)
+		{
+			if (Review?.Errors is null)
+				return false;
+
+			foreach (ApplicationReviewError Error in Review.Errors)
+			{
+				if (Error is not null && string.Equals(Error.Type, ApplicationReviewError.ClientType, StringComparison.OrdinalIgnoreCase))
+					return true;
+			}
+
+			return false;
+		}
+
+		/// <summary>
+		/// Checks if a review turns the application down: it lists details or photos that must be changed, or reports a
+		/// mistake in what the user sent. A review that only leaves details open, or reports that a service or the server
+		/// failed, never does.
+		/// </summary>
+		/// <param name="Review">The review, if any.</param>
+		/// <returns>If the review turns the application down.</returns>
+		public static bool IsInvalid(ApplicationReview? Review)
+		{
+			return AsksForChanges(Review) || HasClientError(Review);
+		}
+
+		/// <summary>
+		/// Claims the app adds by itself that are not details the user gave: the chat address and the device. They are never
+		/// listed as open or confirmed, and never count as a detail left open.
+		/// </summary>
+		public static readonly IReadOnlySet<string> TechnicalClaims = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		{
+			"JID", "DEVICE_ID"
+		};
+
+		/// <summary>
+		/// Checks if the automatic check of an application left details open: nothing is wrong, and some details or photos
+		/// the user gave could not be confirmed, so a person or a service may confirm them.
+		/// </summary>
+		/// <param name="Review">The review, if any.</param>
+		/// <returns>If the review leaves details open.</returns>
+		public static bool LeavesDetailsOpen(ApplicationReview? Review)
+		{
+			if (Review is null || IsInvalid(Review))
+				return false;
+
+			if (Review.UnvalidatedPhotos?.Any(Photo => !string.IsNullOrWhiteSpace(Photo)) == true)
+				return true;
+
+			return Review.UnvalidatedClaims?.Any(Claim => !string.IsNullOrWhiteSpace(Claim) && !TechnicalClaims.Contains(Claim.Trim())) == true;
+		}
+
+		/// <summary>
+		/// Checks if a review is for an application. A review kept by an earlier version of the app names no application,
+		/// and is taken to be for the application it is stored with.
+		/// </summary>
+		/// <param name="Review">The review, if any.</param>
+		/// <param name="ApplicationId">The identifier of the application.</param>
+		/// <returns>If the review is for the application.</returns>
+		public static bool IsFor(ApplicationReview? Review, string? ApplicationId)
+		{
+			if (Review is null)
+				return false;
+
+			if (string.IsNullOrWhiteSpace(Review.ApplicationId))
+				return true;
+
+			return !string.IsNullOrWhiteSpace(ApplicationId) &&
+				string.Equals(Review.ApplicationId.Trim(), ApplicationId.Trim(), StringComparison.OrdinalIgnoreCase);
+		}
+
+		/// <summary>
 		/// Gets the reviewer's message.
 		/// </summary>
 		/// <param name="Review">The review, if any.</param>
@@ -231,7 +308,8 @@ namespace NeuroAccessMaui.Services.Identity.Card
 
 		/// <summary>
 		/// Gets the state an application gives, when it is in progress or was turned down. An application that the reviewer
-		/// sent back with things to change needs changes, whether it still waits or was turned down.
+		/// sent back with things to change needs changes, whether it still waits or was turned down. One whose automatic check
+		/// left details open, or that people have started to confirm, waits for confirmation.
 		/// </summary>
 		/// <param name="Facts">The facts about the user's identity and application.</param>
 		/// <returns>The state, or null when no application decides the card.</returns>
@@ -246,7 +324,7 @@ namespace NeuroAccessMaui.Services.Identity.Card
 					if (Facts.ReviewAsksForChanges)
 						return IdCardState.NeedsChanges;
 
-					return Facts.ConfirmedPeerReviews > 0 ? IdCardState.WaitingForPeople : IdCardState.Checking;
+					return Facts.ConfirmedPeerReviews > 0 || Facts.ReviewLeavesDetailsOpen ? IdCardState.WaitingForPeople : IdCardState.Checking;
 
 				case IdCardApplicationStage.NeedsChanges:
 					return IdCardState.NeedsChanges;

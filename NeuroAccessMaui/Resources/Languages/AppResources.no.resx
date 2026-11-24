@@ -453,9 +453,6 @@
   <data name="PeerReviewAccepted" xml:space="preserve">
     <value>Fagfellevurdering akseptert</value>
   </data>
-  <data name="PeerReviewRejected" xml:space="preserve">
-    <value>Fagfellevurdering avvist</value>
-  </data>
   <data name="SignaturePetitionDenied" xml:space="preserve">
     <value>Underskriftskampanjen ble avslått.</value>
   </data>
@@ -482,9 +479,6 @@
   </data>
   <data name="APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError" xml:space="preserve">
     <value>En fagfellevurdering du ba om, har blitt avvist på grunn av en signaturfeil.</value>
-  </data>
-  <data name="APeerYouRequestedToReviewHasRejected" xml:space="preserve">
-    <value>En kollega du har bedt om å få se søknaden din på, har avslått å godkjenne den.</value>
   </data>
   <data name="UnableToGetAccessToYourPrivateKeys" xml:space="preserve">
     <value>Applikasjonen fikk ikke tilgang til de private nøklene til identiteten. Dette betyr vanligvis at identiteten er endret utenfor appens omfang. Det kan også være et resultat av korrupsjon av data. Du kan prøve en av to ting: Trykk på Fortsett-knappen for å fortsette, uten de private nøklene. Du får tilgang til appen, men kan ikke signere noe. Du kan da velge å søke om ny identitet fra hovedmenyen, med nye private nøkler. Du kan også prøve å reparere databasen ved å trykke på Reparer-knappen. I sistnevnte tilfelle lukkes appen, og neste gang appen åpnes, blir det først forsøkt en reparasjonsprosedyre.</value>
@@ -897,9 +891,6 @@
   <data name="Application" xml:space="preserve">
     <value>Søknad</value>
   </data>
-  <data name="Applications" xml:space="preserve">
-    <value>Programmer</value>
-  </data>
   <data name="AreYouSureYouWantToRevokeTheCurrentIdApplication" xml:space="preserve">
     <value>Er du sikker på at du vil tilbakekalle gjeldende ID-søknad?</value>
   </data>
@@ -926,9 +917,6 @@
   </data>
   <data name="EMail" xml:space="preserve">
     <value>E-post</value>
-  </data>
-  <data name="FeaturedReviewers" xml:space="preserve">
-    <value>Utvalgte anmeldere</value>
   </data>
   <data name="FingerprintDescription" xml:space="preserve">
     <value>Skann for å godkjenne</value>
@@ -959,9 +947,6 @@
   </data>
   <data name="OrganizationalInformationSentDescription" xml:space="preserve">
     <value>Følgende organisasjonsinformasjon er inkludert i søknaden om en organisasjons-ID.</value>
-  </data>
-  <data name="PeerReviewDescription" xml:space="preserve">
-    <value>Fagfellevurderinger er aktivert. Dette gjør at du kan be noder (personer med allerede godkjente digitale IDer) om å gjennomgå søknaden din og godkjenne den.</value>
   </data>
   <data name="PersonalId" xml:space="preserve">
     <value>Personlig ID</value>
@@ -1025,15 +1010,6 @@
   </data>
   <data name="YouCanNowScanIdCodes" xml:space="preserve">
     <value>Du kan nå skanne QR-kodene til andre digitale identiteter for å be om mer informasjon om dem.</value>
-  </data>
-  <data name="RequestReview" xml:space="preserve">
-    <value>Be om gjennomgang</value>
-  </data>
-  <data name="RequestReviewFromAPeer" xml:space="preserve">
-    <value>Be en annen bruker om å gjennomgå søknaden din.</value>
-  </data>
-  <data name="SelectServiceProviderPeerReview" xml:space="preserve">
-    <value>Velg hvor forespørselen om gjennomgang skal sendes.</value>
   </data>
   <data name="NrPeerReviews" xml:space="preserve">
     <value>Antall fagfellevurderinger:</value>
@@ -3006,9 +2982,6 @@
   <data name="PendingReview" xml:space="preserve">
     <value>Venter på gjennomgang</value>
   </data>
-  <data name="CurrentApplication" xml:space="preserve">
-    <value>Gjeldende applikasjon</value>
-  </data>
   <data name="IdentityApplication" xml:space="preserve">
     <value>Søknad om identitet</value>
   </data>
@@ -3033,12 +3006,6 @@
   <data name="Upload" xml:space="preserve">
     <value>Opplasting</value>
   </data>
-  <data name="InReview" xml:space="preserve">
-    <value>I gjennomgang</value>
-  </data>
-  <data name="InProgress" xml:space="preserve">
-    <value>Pågår</value>
-  </data>
   <data name="PasswordWithTooManyRepeatingSymbols" xml:space="preserve">
     <value>En PIN-kode må ikke inneholde en påfølgende kjøring med {0} identiske symboler.</value>
   </data>
@@ -3057,9 +3024,6 @@
   <data name="KycInvalidGuidance" xml:space="preserve">
     <value>Disse detaljene kunne ikke godkjennes. Oppdater dem på skjemaet før du sender dem inn på nytt.</value>
   </data>
-  <data name="KycUnvalidatedClaimsHeader" xml:space="preserve">
-    <value>Ventende felt</value>
-  </data>
   <data name="KycUnvalidatedPhotosHeader" xml:space="preserve">
     <value>Ventende bilder</value>
   </data>
@@ -3068,15 +3032,6 @@
   </data>
   <data name="KycReapplyWithoutPendingButton" xml:space="preserve">
     <value>Send på nytt uten ventende felt</value>
-  </data>
-  <data name="KycManualReviewInfo" xml:space="preserve">
-    <value>Søknaden din gjennomgår manuell gjennomgang. Du kan vente på resultatet eller justere elementene nedenfor for å prøve automatisk behandling.</value>
-  </data>
-  <data name="KycPendingManualReviewHint" xml:space="preserve">
-    <value>Disse elementene venter på manuell gjennomgang. Du kan beholde dem som de er eller justere dem for å prøve automatisk behandling.</value>
-  </data>
-  <data name="KycReviewAvailableMainPage" xml:space="preserve">
-    <value>Noen innsendte detaljer kunne ikke verifiseres. Trykk for å se gjennom.</value>
   </data>
   <data name="AddToBalance" xml:space="preserve">
     <value>Legg til balanse</value>

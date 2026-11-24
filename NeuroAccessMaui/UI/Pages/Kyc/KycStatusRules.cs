@@ -8,13 +8,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
 	/// Decides what the application status page shows for an application: its state, the colour of its status chip, the
-	/// timeline, if the people who confirm the user are shown, if the application can be withdrawn, and the main action.
+	/// timeline, if the ways to confirm the user are offered, if the application can be withdrawn, and the main action.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// The state is read the same way as the ID card on Home (<see cref="IdCardStateMapper"/>), so the card and the page
-	/// always agree: a review that names details to change wins over checking, and an application that people have started
-	/// to confirm waits for the rest of them.
+	/// always agree: a review that names details to change wins over checking, and an application whose automatic check left
+	/// details open, or that people have started to confirm, waits for confirmation. Only then are people and review services
+	/// offered, and only as an option.
 	/// </para>
 	/// <para>
 	/// Plain .NET without MAUI, so unit tests can link it.
@@ -22,11 +23,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// </remarks>
 	public static class KycStatusRules
 	{
-		/// <summary>
-		/// The number of steps on the timeline: sent, being checked, and the ID is ready.
-		/// </summary>
-		public const int TimelineSteps = 3;
-
 		/// <summary>
 		/// Gets the status the Personal ID pages work with. An application sent directly, without a preview, is recorded by
 		/// the KYC service as a final application waiting for approval, but the provider is still checking it, so it counts
@@ -74,7 +70,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Gets the state of an application.
 		/// </summary>
 		/// <param name="Status">The application's status, as the KYC service resolves it.</param>
-		/// <param name="Review">The latest review of the application, if any.</param>
+		/// <param name="Review">The latest review of the application shown, if any. Pass a review only when it is for that
+		/// application (<see cref="IdCardStateMapper.IsFor"/>).</param>
 		/// <param name="ConfirmedPeerReviews">How many people have confirmed the user's details.</param>
 		/// <returns>The state.</returns>
 		public static KycStatusState StateOf(IdCardApplicationStatus Status, ApplicationReview? Review, int ConfirmedPeerReviews)
@@ -90,7 +87,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					if (AsksForChanges)
 						return KycStatusState.NeedsChanges;
 
-					return ConfirmedPeerReviews > 0 ? KycStatusState.WaitingForPeople : KycStatusState.Checking;
+					return ConfirmedPeerReviews > 0 || IdCardStateMapper.LeavesDetailsOpen(Review)
+						? KycStatusState.WaitingForPeople
+						: KycStatusState.Checking;
 
 				case IdCardApplicationStage.NeedsChanges:
 					return KycStatusState.NeedsChanges;
@@ -146,8 +145,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			return State switch
 			{
-				KycStatusState.Checking or KycStatusState.WaitingForPeople => Tint.Blue,
-				KycStatusState.NeedsChanges => Tint.Orange,
+				KycStatusState.Checking => Tint.Blue,
+				KycStatusState.WaitingForPeople or KycStatusState.NeedsChanges => Tint.Orange,
 				KycStatusState.Finishing or KycStatusState.Approved => Tint.Teal,
 				KycStatusState.NotApproved or KycStatusState.Expired or KycStatusState.Blocked => Tint.Red,
 				_ => Tint.Grey
@@ -155,17 +154,46 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the timeline of an application: sent, being checked, and the ID is ready. An application that is not sent,
-		/// needs changes or has ended has no timeline, since the page says what to do instead.
+		/// Gets the steps of the timeline of an application. Right after sending: sent, checked automatically, and the ID is
+		/// ready. When the automatic check left details open, a step waits for the last details before the ID is ready. While
+		/// the ID is made, and once it is ready: sent, checked, and the ID is ready. An application that is not sent, needs
+		/// changes or has ended has no timeline, since the page says what to do instead.
 		/// </summary>
 		/// <param name="State">The state.</param>
-		/// <returns>The three steps in order, or an empty list when the page shows no timeline.</returns>
+		/// <returns>The steps in order, or an empty list when the page shows no timeline.</returns>
+		public static IReadOnlyList<KycTimelineStep> StepsOf(KycStatusState State)
+		{
+			return State switch
+			{
+				KycStatusState.Checking =>
+					new KycTimelineStep[] { KycTimelineStep.Sent, KycTimelineStep.CheckedAutomatically, KycTimelineStep.Ready },
+				KycStatusState.WaitingForPeople =>
+					new KycTimelineStep[]
+					{
+						KycTimelineStep.Sent, KycTimelineStep.CheckedAutomatically, KycTimelineStep.WaitingForLastDetails, KycTimelineStep.Ready
+					},
+				KycStatusState.Finishing or KycStatusState.Approved =>
+					new KycTimelineStep[] { KycTimelineStep.Sent, KycTimelineStep.Checked, KycTimelineStep.Ready },
+				_ => Array.Empty<KycTimelineStep>()
+			};
+		}
+
+		/// <summary>
+		/// Gets where the application is on each step of its timeline, see <see cref="StepsOf"/>.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <returns>One state per step, in order, or an empty list when the page shows no timeline.</returns>
 		public static IReadOnlyList<KycTimelineStepState> TimelineOf(KycStatusState State)
 		{
 			return State switch
 			{
-				KycStatusState.Checking or KycStatusState.WaitingForPeople =>
+				KycStatusState.Checking =>
 					new KycTimelineStepState[] { KycTimelineStepState.Done, KycTimelineStepState.Current, KycTimelineStepState.Upcoming },
+				KycStatusState.WaitingForPeople =>
+					new KycTimelineStepState[]
+					{
+						KycTimelineStepState.Done, KycTimelineStepState.Done, KycTimelineStepState.Current, KycTimelineStepState.Upcoming
+					},
 				KycStatusState.Finishing =>
 					new KycTimelineStepState[] { KycTimelineStepState.Done, KycTimelineStepState.Done, KycTimelineStepState.Current },
 				KycStatusState.Approved =>
@@ -175,18 +203,61 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets if the page shows the people who confirm the user: only while the provider checks the application, and only
-		/// when the provider has peer review on and asks for at least one reviewer.
+		/// Gets if the page offers to ask people who know the user to confirm their details: only once the automatic check left
+		/// details open (<see cref="IdCardStateMapper.LeavesDetailsOpen"/>), never on the phone's own count of confirmations
+		/// alone, and only when the provider has peer review on and asks for at least one reviewer. It is always an option,
+		/// never a demand.
 		/// </summary>
 		/// <param name="State">The state.</param>
+		/// <param name="DetailsOpen">If the automatic check of the application left details open.</param>
 		/// <param name="ProviderAllowsPeerReview">If the provider has peer review on.</param>
 		/// <param name="ReviewersNeeded">How many reviewers the provider asks for.</param>
-		/// <returns>If the section is shown.</returns>
-		public static bool ShowsPeerReview(KycStatusState State, bool ProviderAllowsPeerReview, int ReviewersNeeded)
+		/// <returns>If people are offered.</returns>
+		public static bool ShowsPeerReview(KycStatusState State, bool DetailsOpen, bool ProviderAllowsPeerReview, int ReviewersNeeded)
 		{
-			return ProviderAllowsPeerReview &&
+			return DetailsOpen &&
+				ProviderAllowsPeerReview &&
 				ReviewersNeeded > 0 &&
-				State is KycStatusState.Checking or KycStatusState.WaitingForPeople;
+				State == KycStatusState.WaitingForPeople;
+		}
+
+		/// <summary>
+		/// Gets if the page offers review services: only once the automatic check left details open, and only when the
+		/// provider lists some.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <param name="DetailsOpen">If the automatic check of the application left details open.</param>
+		/// <param name="ServiceCount">How many review services the provider lists.</param>
+		/// <returns>If services are offered.</returns>
+		public static bool ShowsServices(KycStatusState State, bool DetailsOpen, int ServiceCount)
+		{
+			return DetailsOpen && ServiceCount > 0 && State == KycStatusState.WaitingForPeople;
+		}
+
+		/// <summary>
+		/// Gets how many confirmations the page says have come, of how many the provider asks for. The count is what the
+		/// server counts, and never goes past what is needed on the page.
+		/// </summary>
+		/// <param name="Counted">The confirmations the server counts for the application.</param>
+		/// <param name="Needed">How many the provider asks for.</param>
+		/// <returns>The confirmations to show.</returns>
+		public static int ConfirmationsShown(int Counted, int Needed)
+		{
+			return Math.Clamp(Counted, 0, Math.Max(Needed, 0));
+		}
+
+		/// <summary>
+		/// Gets how much of an application the automatic check confirmed, which picks the page's heading.
+		/// </summary>
+		/// <param name="Confirmed">How many details were confirmed.</param>
+		/// <param name="Open">How many details are still open.</param>
+		/// <returns>Most when more were confirmed than are open, some when at least one was, and none otherwise.</returns>
+		public static KycConfirmedShare ShareOf(int Confirmed, int Open)
+		{
+			if (Confirmed <= 0)
+				return KycConfirmedShare.None;
+
+			return Confirmed > Open ? KycConfirmedShare.Most : KycConfirmedShare.Some;
 		}
 
 		/// <summary>
@@ -200,6 +271,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			return HasPendingApplication &&
 				Status is IdCardApplicationStatus.PendingReview or IdCardApplicationStatus.PreviewPendingReview;
+		}
+
+		/// <summary>
+		/// Gets if the page's action is a quiet link in the page rather than the main button at the bottom: seeing what was
+		/// sent, while the application is checked, waits for confirmation or the ID is made, is never the main thing to do.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <returns>If the action is a quiet link.</returns>
+		public static bool ShowsActionAsLink(KycStatusState State)
+		{
+			return ActionOf(State) == KycStatusAction.SeeWhatYouSent;
 		}
 
 		/// <summary>

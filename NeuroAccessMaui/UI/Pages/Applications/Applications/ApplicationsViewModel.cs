@@ -5,34 +5,23 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EDaler;
 using Microsoft.Maui.ApplicationModel;
-using NeuroAccessMaui;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Models;
-using NeuroAccessMaui.Services.UI;
-using NeuroAccessMaui.Services.Wallet;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Telemetry;
-using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.MVVM; // ObservableTask
 using NeuroAccessMaui.UI.MVVM.Building;
 using NeuroAccessMaui.UI.MVVM.Policies;
-using NeuroAccessMaui.UI.Pages.Applications.ApplyId;
-using NeuroAccessMaui.UI.Pages.Contracts;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Kyc;
-using NeuroAccessMaui.UI.Pages.Main;
-using NeuroAccessMaui.UI.Pages.Wallet;
-using NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler;
-using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
-using NeuroAccessMaui.UI.Pages.Wallet.RequestPayment;
-using NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders;
-using NeuroFeatures;
-using NeuroFeatures.EventArguments;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
@@ -42,12 +31,14 @@ using Waher.Security;
 namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 {
 	/// <summary>
-	/// The view model to bind to for when displaying the applications page.
+	/// The view model of the list of the user's applications: the current one first, then the earlier IDs, each with its
+	/// kind, a dated line and a chip in the ID card's words, and the applications the provider offers to start.
 	/// </summary>
 	public partial class ApplicationsViewModel : XmppViewModel
 	{
 		private const int availableTemplatesPageSize = 10; // Unified page size for available applications pagination
 		private KycApplicationPage? availableApplicationsPage;
+		private int earlierVersion;
 
 		/// <summary>
 		/// Gets the locally persisted KYC application references displayed on the page.
@@ -60,30 +51,49 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		public ObservableCollection<KycApplicationTemplate> AvailableApplications { get; } = new ObservableCollection<KycApplicationTemplate>();
 
 		/// <summary>
-		/// Gets the light theme banner image URI.
+		/// Gets the rows of the applications the user can start, drawn as one card.
 		/// </summary>
-		public string BannerUriLight => ServiceRef.ThemeService.GetImageUri(Constants.Branding.BannerSmallLight);
+		public ObservableCollection<ApplicationTemplateItem> TemplateRows { get; } = new ObservableCollection<ApplicationTemplateItem>();
 
 		/// <summary>
-		/// Gets the dark theme banner image URI.
+		/// Gets the user's earlier IDs, newest first.
 		/// </summary>
-		public string BannerUriDark => ServiceRef.ThemeService.GetImageUri(Constants.Branding.BannerSmallDark);
+		public ObservableCollection<ApplicationRowItem> EarlierRows { get; } = new ObservableCollection<ApplicationRowItem>();
 
 		/// <summary>
-		/// Gets the banner image URI for the theme the app shows now, which is the phone's when the user follows it.
+		/// The current application on the phone, if any.
 		/// </summary>
-		public string BannerUri => Application.Current?.RequestedTheme == AppTheme.Dark ? this.BannerUriDark : this.BannerUriLight;
-		// Single current application (0 or 1)
 		[ObservableProperty]
 		private KycReference? currentApplication;
 
+		/// <summary>
+		/// The row of the current application, if any.
+		/// </summary>
+		[ObservableProperty]
+		private ApplicationRowItem? currentRow;
+
+		/// <summary>
+		/// If the user has earlier IDs to list.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasEarlier;
+
+		/// <summary>
+		/// If the earlier IDs are being read.
+		/// </summary>
+		[ObservableProperty]
+		private bool isLoadingEarlier;
+
+		/// <summary>
+		/// If the provider has more applications to start than are listed.
+		/// </summary>
 		[ObservableProperty]
 		private bool hasMoreAvailableTemplates;
 
 		/// <summary>
 		/// Gets a value indicating whether there is a current KYC application.
 		/// </summary>
-		public bool HasCurrentApplication => this.CurrentApplication is not null;
+		public bool HasCurrentApplication => this.CurrentApplication is not null && this.CurrentRow is not null;
 
 		/// <summary>
 		/// Gets a value indicating whether another page of application templates can be loaded.
@@ -113,19 +123,16 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		/// <summary>
 		/// Gets a value indicating whether locally persisted applications are available.
 		/// </summary>
-		public bool HasApplications => this.Applications.Count > 0; // legacy, not used by current UI
-
-		/// <summary>
-		/// Gets a value indicating whether current application progress should be shown.
-		/// </summary>
-		public bool ShowProgressBar => this.CurrentApplication is not null
-									&& (this.CurrentApplication.GetEffectiveApplicationIdentityState() is null
-									|| this.CurrentApplication.GetEffectiveApplicationIdentityState() == IdentityState.Created);
+		public bool HasApplications => this.Applications.Count > 0;
 
 		partial void OnCurrentApplicationChanged(KycReference? Value)
 		{
 			this.OnPropertyChanged(nameof(this.HasCurrentApplication));
-			this.OnPropertyChanged(nameof(this.ShowProgressBar));
+		}
+
+		partial void OnCurrentRowChanged(ApplicationRowItem? Value)
+		{
+			this.OnPropertyChanged(nameof(this.HasCurrentApplication));
 		}
 
 		partial void OnHasMoreAvailableTemplatesChanged(bool Value)
@@ -159,6 +166,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				.Build(this.CreateNewApplicationCommand, this.LoadMoreAvailableApplicationsCommand);
 		}
 
+		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
 		{
 			this.IdentityApplicationSent = ServiceRef.TagProfile.IdentityApplication is not null;
@@ -168,35 +176,24 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 
 			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
 			ServiceRef.XmppService.LegalIdentityChanged += this.XmppService_LegalIdentityChanged;
-			ServiceRef.TagProfile.OnPropertiesChanged += this.TagProfile_OnPropertiesChanged;
-			ServiceRef.ThemeService.ThemeApplied += this.ThemeService_ThemeApplied;
+			ServiceRef.KycService.ApplicationReviewUpdated += this.KycService_ApplicationReviewUpdated;
 
 			await base.OnInitializeAsync();
 
 			this.NotifyCommandsCanExecuteChanged();
 		}
 
+		/// <inheritdoc/>
 		public override Task OnDisposeAsync()
 		{
 			ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityApplicationChanged;
 			ServiceRef.XmppService.LegalIdentityChanged -= this.XmppService_LegalIdentityChanged;
-			ServiceRef.TagProfile.OnPropertiesChanged -= this.TagProfile_OnPropertiesChanged;
-			ServiceRef.ThemeService.ThemeApplied -= this.ThemeService_ThemeApplied;
+			ServiceRef.KycService.ApplicationReviewUpdated -= this.KycService_ApplicationReviewUpdated;
 
 			// If desired, cancel any in-flight load.
 			this.Loader.Cancel();
 
 			return base.OnDisposeAsync();
-		}
-
-		/// <summary>
-		/// Shows the banner for the theme that was applied, when the user or the phone switches, or branding arrives.
-		/// </summary>
-		/// <param name="Sender">The theme service.</param>
-		/// <param name="Args">Empty event arguments.</param>
-		private void ThemeService_ThemeApplied(object? Sender, EventArgs Args)
-		{
-			this.OnPropertyChanged(nameof(this.BannerUri));
 		}
 
 		private Task XmppService_IdentityApplicationChanged(object? Sender, LegalIdentityEventArgs e)
@@ -222,11 +219,17 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			return Task.CompletedTask;
 		}
 
-		private void TagProfile_OnPropertiesChanged(object? sender, EventArgs e)
+		/// <summary>
+		/// Reads the list again when a review of the current application was stored, so its chip follows.
+		/// </summary>
+		/// <param name="Sender">The KYC service.</param>
+		/// <param name="e">The review.</param>
+		private void KycService_ApplicationReviewUpdated(object? Sender, ApplicationReviewEventArgs e)
 		{
-			// no-op for now
+			MainThread.BeginInvokeOnMainThread(() => this.Loader.Reload());
 		}
 
+		/// <inheritdoc/>
 		public override async Task OnAppearingAsync()
 		{
 			await base.OnAppearingAsync();
@@ -404,7 +407,10 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 					{
 						bool Exists = this.AvailableApplications.Any(existing => TemplatesEqual(existing, Template));
 						if (!Exists)
+						{
 							this.AvailableApplications.Add(Template);
+							this.TemplateRows.Add(new ApplicationTemplateItem(Template));
+						}
 					}
 
 					this.availableApplicationsPage = Page;
@@ -488,6 +494,27 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 					string Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 					await this.OpenKycEntryAsync(Item, Language, false);
 				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens an earlier ID of the user's.
+		/// </summary>
+		/// <param name="Row">The row of the ID.</param>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task OpenEarlierAsync(ApplicationRowItem? Row)
+		{
+			if (Row?.Identity is null)
+				return;
+
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(Row.Identity));
 			}
 			catch (Exception Ex)
 			{
@@ -615,17 +642,20 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 
 				Ct.ThrowIfCancellationRequested();
 
+				IReadOnlyList<string> Withdrawn = await ServiceRef.KycService.GetWithdrawnApplicationIdsAsync();
+				ApplicationRowItem? Row = Latest is null ? null : CurrentRowOf(Latest, Withdrawn);
+
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					this.Applications.Clear();
+					this.CurrentRow = Row;
 					this.CurrentApplication = Latest;
 					// KycReference does not notify bindings when its identity state changes in place.
 					this.OnPropertyChanged(nameof(this.CurrentApplication));
-					this.OnPropertyChanged(nameof(this.ShowProgressBar));
+					this.OnPropertyChanged(nameof(this.HasCurrentApplication));
 					if (Latest is not null)
 						this.Applications.Add(Latest);
 				});
-
 
 				Progress.Report(100);
 
@@ -636,6 +666,9 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 					// If you want command states to react to loading completion:
 					this.NotifyCommandsCanExecuteChanged();
 				});
+
+				// The earlier IDs come from the server, after the current application shows.
+				_ = this.LoadEarlierAsync(Latest, Withdrawn);
 			}
 			catch (OperationCanceledException)
 			{
@@ -648,6 +681,274 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				ServiceRef.LogService.LogException(Ex);
 				throw;
 			}
+		}
+
+		/// <summary>
+		/// Makes the row of the current application, read as its status page reads it, so the chip says what the page and the
+		/// ID card on Home say.
+		/// </summary>
+		/// <param name="Reference">The current application on the phone.</param>
+		/// <param name="Withdrawn">The applications the user withdrew on this phone.</param>
+		/// <returns>The row.</returns>
+		private static ApplicationRowItem CurrentRowOf(KycReference Reference, IReadOnlyList<string> Withdrawn)
+		{
+			LegalIdentity? ProfileApplication = ServiceRef.TagProfile.IdentityApplication;
+			LegalIdentity? InUse = ServiceRef.TagProfile.LegalIdentity;
+			KycApplicationStatus Status = KycApplicationStatusResolver.Resolve(Reference, InUse, ProfileApplication);
+			IdCardApplicationStatus ApplicationStatus = KycStatusRules.StatusOf(IdCardStateMapper.StatusFromName(Status.Kind.ToString()),
+				KycApplicationWithdrawal.IsDirectApplication(Reference));
+			int Confirmed = KycStatusRules.ConfirmedCountFor(Status.ActiveIdentityId, ProfileApplication?.Id, ServiceRef.TagProfile.NrReviews);
+			ApplicationReview? Review = IdCardStateMapper.IsFor(Reference.ApplicationReview, Status.ActiveIdentityId) ? Reference.ApplicationReview : null;
+			KycStatusState StatusState = KycStatusRules.StateOf(ApplicationStatus, Review, Confirmed);
+
+			ApplicationListState State = ApplicationListRules.StateOf(StatusState, WasWithdrawn(Status.ActiveIdentityId, Withdrawn));
+			ApplicationDateKind DateKind = ApplicationListRules.DateKindOf(State, true);
+			DateTime When = DateKind switch
+			{
+				ApplicationDateKind.Started => Reference.CreatedUtc,
+				ApplicationDateKind.Approved when InUse is not null && KycWithdrawRulesSame(InUse.Id, Status.ActiveIdentityId) => InUse.Updated,
+				ApplicationDateKind.Approved => Reference.UpdatedUtc,
+				_ => ProfileApplication is not null && KycWithdrawRulesSame(ProfileApplication.Id, Status.ActiveIdentityId)
+					? ProfileApplication.Created
+					: Reference.UpdatedUtc
+			};
+
+			string Kind = string.IsNullOrWhiteSpace(Reference.FriendlyName) ? L(nameof(AppResources.PersonalId)) : Reference.FriendlyName.Trim();
+			string Key = Status.ActiveIdentityId ?? Reference.ObjectId ?? string.Empty;
+
+			return new ApplicationRowItem(Key, Kind, DateTextOf(DateKind, When), State, ChipTextOf(State), null);
+		}
+
+		/// <summary>
+		/// Reads the user's earlier IDs: those the server lists for the account that check out and hold the user's own chat
+		/// address, and the ID in use, but not the current application. Without a connection, only the ID in use is listed.
+		/// </summary>
+		/// <param name="Current">The current application on the phone, if any.</param>
+		/// <param name="Withdrawn">The applications the user withdrew on this phone.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task LoadEarlierAsync(KycReference? Current, IReadOnlyList<string> Withdrawn)
+		{
+			int Version = Interlocked.Increment(ref this.earlierVersion);
+			List<ApplicationRowItem> Rows = [];
+
+			try
+			{
+				await MainThread.InvokeOnMainThreadAsync(() => this.IsLoadingEarlier = true);
+
+				LegalIdentity? InUse = ServiceRef.TagProfile.LegalIdentity;
+				List<LegalIdentity> Identities = [];
+
+				if (ServiceRef.XmppService.IsOnline)
+				{
+					try
+					{
+						LegalIdentity[] All = await ServiceRef.XmppService.GetLegalIdentities();
+						string? Address = OwnAddress();
+
+						foreach (LegalIdentity Identity in All)
+						{
+							if (Identity is null || Current?.MatchesIdentityId(Identity.Id) == true)
+								continue;
+
+							// The list comes in an answer that Waher matches by its number alone, so an ID is listed only when it
+							// checks out now and holds the user's own address.
+							(IdCheck Check, DateTime _) = await ReceivedIdCheck.CheckAsync(Identity);
+							if (IdCheckRules.ListsAsOlderId(Check, Identity.GetJid(), Address))
+								Identities.Add(Identity);
+						}
+					}
+					catch (Exception Ex)
+					{
+						ServiceRef.LogService.LogException(Ex);
+					}
+				}
+
+				if (InUse is not null &&
+					Current?.MatchesIdentityId(InUse.Id) != true &&
+					!Identities.Any(Identity => KycWithdrawRulesSame(Identity.Id, InUse.Id)))
+				{
+					Identities.Add(InUse);
+				}
+
+				foreach (LegalIdentity Identity in Identities.OrderByDescending(Identity => Identity.Created))
+					Rows.Add(EarlierRowOf(Identity, InUse, Withdrawn));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			await MainThread.InvokeOnMainThreadAsync(() =>
+			{
+				if (Version != Volatile.Read(ref this.earlierVersion))
+					return;
+
+				this.EarlierRows.Clear();
+				foreach (ApplicationRowItem Row in Rows)
+					this.EarlierRows.Add(Row);
+
+				this.HasEarlier = this.EarlierRows.Count > 0;
+				this.IsLoadingEarlier = false;
+			});
+		}
+
+		/// <summary>
+		/// Makes the row of an earlier ID of the user's.
+		/// </summary>
+		/// <param name="Identity">The ID.</param>
+		/// <param name="InUse">The ID the app uses for the user, if any.</param>
+		/// <param name="Withdrawn">The applications the user withdrew on this phone.</param>
+		/// <returns>The row.</returns>
+		private static ApplicationRowItem EarlierRowOf(LegalIdentity Identity, LegalIdentity? InUse, IReadOnlyList<string> Withdrawn)
+		{
+			bool IsInUse = InUse is not null && KycWithdrawRulesSame(InUse.Id, Identity.Id);
+			bool IsPersonalId = HasName(Identity);
+			bool IsExpired = Identity.To != DateTime.MinValue && Identity.To != DateTime.MaxValue &&
+				IdCardStateMapper.ToUtc(Identity.To) < DateTime.UtcNow;
+
+			ApplicationListState State = ApplicationListRules.StateOfEarlier(StatusOf(Identity.State), IsInUse, IsExpired,
+				WasWithdrawn(Identity.Id, Withdrawn));
+			ApplicationDateKind DateKind = ApplicationListRules.DateKindOf(State, IsPersonalId);
+			DateTime When = DateKind == ApplicationDateKind.Approved ? Identity.Updated : Identity.Created;
+			string Kind = IsPersonalId ? L(nameof(AppResources.PersonalId)) : L(nameof(AppResources.IdCardChipBasic));
+
+			return new ApplicationRowItem(Identity.Id, Kind, DateTextOf(DateKind, When), State, ChipTextOf(State), Identity);
+		}
+
+		/// <summary>
+		/// Gets the ID card's view of an identity's state.
+		/// </summary>
+		/// <param name="State">The identity's state.</param>
+		/// <returns>The state.</returns>
+		private static IdCardIdentityStatus StatusOf(IdentityState State)
+		{
+			return State switch
+			{
+				IdentityState.Created => IdCardIdentityStatus.Created,
+				IdentityState.Approved => IdCardIdentityStatus.Approved,
+				IdentityState.Rejected => IdCardIdentityStatus.Rejected,
+				IdentityState.Obsoleted => IdCardIdentityStatus.Obsoleted,
+				IdentityState.Compromised => IdCardIdentityStatus.Compromised,
+				_ => IdCardIdentityStatus.None
+			};
+		}
+
+		/// <summary>
+		/// Gets if an ID holds the user's name, which makes it a Personal ID. The basic ID from sign-up holds none.
+		/// </summary>
+		/// <param name="Identity">The ID.</param>
+		/// <returns>If it holds a name.</returns>
+		private static bool HasName(LegalIdentity Identity)
+		{
+			if (!string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.FullName]))
+				return true;
+
+			return !string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.FirstName]) &&
+				!string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.LastNames]);
+		}
+
+		/// <summary>
+		/// Gets if the user withdrew an application on this phone.
+		/// </summary>
+		/// <param name="IdentityId">The application's identifier.</param>
+		/// <param name="Withdrawn">The applications the user withdrew on this phone.</param>
+		/// <returns>If it was withdrawn.</returns>
+		private static bool WasWithdrawn(string? IdentityId, IReadOnlyList<string> Withdrawn)
+		{
+			return !string.IsNullOrWhiteSpace(IdentityId) && Withdrawn.Any(Id => KycWithdrawRulesSame(Id, IdentityId));
+		}
+
+		/// <summary>
+		/// Compares two identity identifiers, as the withdrawal rules do.
+		/// </summary>
+		/// <param name="First">The first identifier.</param>
+		/// <param name="Second">The second identifier.</param>
+		/// <returns>If they name the same identity.</returns>
+		private static bool KycWithdrawRulesSame(string? First, string? Second)
+		{
+			return KycWithdrawRules.SameApplication(First, Second);
+		}
+
+		/// <summary>
+		/// Gets the words of a row's chip, the same as the ID card's.
+		/// </summary>
+		/// <param name="State">The state in the list.</param>
+		/// <returns>The words.</returns>
+		private static string ChipTextOf(ApplicationListState State)
+		{
+			return State switch
+			{
+				ApplicationListState.NotSent => L(nameof(AppResources.IdCardChipNotSent)),
+				ApplicationListState.WaitingForConfirmation => L(nameof(AppResources.IdCardChipWaitingConfirmation)),
+				ApplicationListState.NeedsChanges => L(nameof(AppResources.IdCardChipNeedsChanges)),
+				ApplicationListState.Finishing => L(nameof(AppResources.IdCardChipFinishing)),
+				ApplicationListState.NotApproved => L(nameof(AppResources.IdCardChipNotApproved)),
+				ApplicationListState.Approved => L(nameof(AppResources.Approved)),
+				ApplicationListState.Expired => L(nameof(AppResources.Expired)),
+				ApplicationListState.Replaced => L(nameof(AppResources.IdCardChipReplaced)),
+				ApplicationListState.Withdrawn => L(nameof(AppResources.KycChipWithdrawn)),
+				ApplicationListState.Blocked => L(nameof(AppResources.IdCardChipBlocked)),
+				_ => L(nameof(AppResources.IdCardChipChecking))
+			};
+		}
+
+		/// <summary>
+		/// Gets a row's dated line, such as "Sent today at 18:20", "Approved 12 Mar 2025" or "Made at sign-up, 1 Mar 2025".
+		/// </summary>
+		/// <param name="Kind">Which date the row shows.</param>
+		/// <param name="Utc">The date, in UTC.</param>
+		/// <returns>The line, or an empty string when the date is not known.</returns>
+		private static string DateTextOf(ApplicationDateKind Kind, DateTime Utc)
+		{
+			if (Utc == DateTime.MinValue || Utc == DateTime.MaxValue)
+				return string.Empty;
+
+			string When = WhenText(Utc);
+			return Kind switch
+			{
+				ApplicationDateKind.Started => ServiceRef.Localizer[nameof(AppResources.KycListStarted), When],
+				ApplicationDateKind.Approved => ServiceRef.Localizer[nameof(AppResources.KycListApproved), When],
+				ApplicationDateKind.MadeAtSignUp => ServiceRef.Localizer[nameof(AppResources.KycListMadeAtSignUp), When],
+				_ => ServiceRef.Localizer[nameof(AppResources.KycListSent), When]
+			};
+		}
+
+		/// <summary>
+		/// Writes a moment as the list shows it: the time today, such as "today at 18:20", or else the date, such as
+		/// "12 Mar 2025".
+		/// </summary>
+		/// <param name="Utc">The moment, in UTC.</param>
+		/// <returns>The moment in words.</returns>
+		private static string WhenText(DateTime Utc)
+		{
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+			DateTime Local = IdCardStateMapper.ToUtc(Utc).ToLocalTime();
+
+			return Local.Date == DateTime.Today
+				? ServiceRef.Localizer[nameof(AppResources.ChatTimeToday), Local.ToString("t", Culture)]
+				: Local.ToString("d MMM yyyy", Culture);
+		}
+
+		/// <summary>
+		/// Gets the user's own chat address.
+		/// </summary>
+		/// <returns>The address, or null when it is not known.</returns>
+		private static string? OwnAddress()
+		{
+			string? Account = ServiceRef.TagProfile.Account;
+			string? Domain = ServiceRef.TagProfile.Domain;
+
+			return string.IsNullOrEmpty(Account) || string.IsNullOrEmpty(Domain) ? null : Account + "@" + Domain;
+		}
+
+		/// <summary>
+		/// Gets a localized text.
+		/// </summary>
+		/// <param name="Key">The text's key.</param>
+		/// <returns>The text.</returns>
+		private static string L(string Key)
+		{
+			return ServiceRef.Localizer[Key];
 		}
 
 		private async Task LoadAvailableApplicationsAsync(TaskContext<int> ctx)
@@ -668,8 +969,12 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					this.AvailableApplications.Clear();
+					this.TemplateRows.Clear();
 					foreach (KycApplicationTemplate Template in Page.Templates)
+					{
 						this.AvailableApplications.Add(Template);
+						this.TemplateRows.Add(new ApplicationTemplateItem(Template));
+					}
 					this.availableApplicationsPage = Page;
 					// Only show Load More if full page, remote (not fallback), and server hints more.
 					this.HasMoreAvailableTemplates = !Page.UsedFallback && Page.Templates.Count == availableTemplatesPageSize && Page.HasMoreAfter;
@@ -686,18 +991,6 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				ServiceRef.LogService.LogException(Ex);
 				throw;
 			}
-		}
-
-		private static string GetTextOrFallback(string key, string fallback)
-		{
-			Microsoft.Extensions.Localization.LocalizedString L = ServiceRef.Localizer[key, false];
-			return L.ResourceNotFound ? fallback : L.Value;
-		}
-
-		private static string GetIdentityStateText(IdentityState state)
-		{
-			Microsoft.Extensions.Localization.LocalizedString L = ServiceRef.Localizer["IdentityState_" + state.ToString(), false];
-			return L.ResourceNotFound ? state.ToString() : L.Value;
 		}
 
 		#endregion

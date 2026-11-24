@@ -55,6 +55,15 @@ namespace NeuroAccessMaui.Services.Kyc
 		private const string photoVerificationMethod = "Photo";
 		private const char abandonedApplicationIdentityIdSeparator = '|';
 		private static readonly SemaphoreSlim abandonedApplicationIdentityIdsLock = new SemaphoreSlim(1, 1);
+		private const string withdrawnApplicationIdsKey = "Kyc.WithdrawnApplicationIds";
+		private const int maxWithdrawnApplicationIds = 50;
+		private static readonly SemaphoreSlim withdrawnApplicationIdsLock = new SemaphoreSlim(1, 1);
+
+		/// <summary>
+		/// Results of the automatic check of applications the app has not yet recorded as sent. The result can come before
+		/// the app records the sending, and is applied when it does.
+		/// </summary>
+		private readonly KycHeldReviews heldReviews = new KycHeldReviews();
 
 		private readonly System.Collections.Concurrent.ConcurrentDictionary<string, AsyncLock> referenceLocks = new();
 		private readonly Channel<string> autosaveChannel;
@@ -86,6 +95,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// </summary>
 		public KycService()
 		{
+			this.UserWithdrawals = new KycUserWithdrawals(IdentityId => _ = RememberWithdrawnApplicationAsync(IdentityId));
 			this.autosaveChannel = Channel.CreateUnbounded<string>(new UnboundedChannelOptions
 			{
 				SingleReader = true,
@@ -696,7 +706,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.AdoptedIdentityId = null;
 				if (SubmissionTransition)
 					KycService.SetSubmittedTelemetry(Reference, UsedNfc);
-				Reference.ApplicationReview = null;
+				Reference.ApplicationReview = await StoredReviewForAsync(Reference, Identity.Id).ConfigureAwait(false);
 				Reference.RejectionMessage = null;
 				Reference.RejectionCode = null;
 				Reference.InvalidClaims = null;
@@ -713,6 +723,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				KycService.TryLogIdentityTelemetry(Constants.LogEventIds.IdApplicationSubmittedTelemetry, Reference);
 				KycService.TryLogTerminalIdentityTelemetry(Reference, Identity.State, true);
 			}
+
+			await this.ApplyHeldReviewAsync(Reference, Identity.Id);
 		}
 
 		/// <summary>
@@ -743,7 +755,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.CreatedIdentityState = Identity.State;
 				if (SubmissionTransition)
 					KycService.SetSubmittedTelemetry(Reference, UsedNfc);
-				Reference.ApplicationReview = null;
+				Reference.ApplicationReview = await StoredReviewForAsync(Reference, Identity.Id).ConfigureAwait(false);
 				Reference.RejectionMessage = null;
 				Reference.RejectionCode = null;
 				Reference.InvalidClaims = null;
@@ -760,6 +772,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				KycService.TryLogIdentityTelemetry(Constants.LogEventIds.IdApplicationSubmittedTelemetry, Reference);
 				KycService.TryLogTerminalIdentityTelemetry(Reference, Identity.State, false);
 			}
+
+			await this.ApplyHeldReviewAsync(Reference, Identity.Id);
 		}
 
 		/// <summary>
@@ -904,7 +918,7 @@ namespace NeuroAccessMaui.Services.Kyc
 					: KycIdentityApplicationStage.FinalPendingApproval;
 				Reference.CreatedIdentityId = Identity.Id;
 				Reference.CreatedIdentityState = Identity.State;
-				Reference.ApplicationReview = null;
+				Reference.ApplicationReview = await StoredReviewForAsync(Reference, Identity.Id).ConfigureAwait(false);
 				Reference.RejectionMessage = null;
 				Reference.RejectionCode = null;
 				Reference.InvalidClaims = null;
@@ -919,6 +933,8 @@ namespace NeuroAccessMaui.Services.Kyc
 
 			if (StateTransition)
 				KycService.TryLogTerminalIdentityTelemetry(Reference, Identity.State, true);
+
+			await this.ApplyHeldReviewAsync(Reference, Identity.Id);
 		}
 
 		/// <summary>
@@ -1077,7 +1093,75 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <inheritdoc/>
-		public KycUserWithdrawals UserWithdrawals { get; } = new KycUserWithdrawals();
+		public KycUserWithdrawals UserWithdrawals { get; }
+
+		/// <inheritdoc/>
+		public KycReviewRequestStore ReviewRequests { get; } = new KycReviewRequestStore();
+
+		/// <inheritdoc/>
+		public async Task<IReadOnlyList<string>> GetWithdrawnApplicationIdsAsync()
+		{
+			await withdrawnApplicationIdsLock.WaitAsync().ConfigureAwait(false);
+			try
+			{
+				return await LoadWithdrawnApplicationIdsAsync().ConfigureAwait(false);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return Array.Empty<string>();
+			}
+			finally
+			{
+				withdrawnApplicationIdsLock.Release();
+			}
+		}
+
+		/// <summary>
+		/// Remembers an application the user withdrew on this phone, so the list of the user's applications can say so. The
+		/// latest ones are kept.
+		/// </summary>
+		/// <param name="IdentityId">The application's identifier.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private static async Task RememberWithdrawnApplicationAsync(string IdentityId)
+		{
+			if (string.IsNullOrWhiteSpace(IdentityId))
+				return;
+
+			await withdrawnApplicationIdsLock.WaitAsync().ConfigureAwait(false);
+			try
+			{
+				List<string> IdentityIds = await LoadWithdrawnApplicationIdsAsync().ConfigureAwait(false);
+				IdentityIds.RemoveAll(Id => string.Equals(Id, IdentityId.Trim(), StringComparison.OrdinalIgnoreCase));
+				IdentityIds.Add(IdentityId.Trim());
+
+				if (IdentityIds.Count > maxWithdrawnApplicationIds)
+					IdentityIds.RemoveRange(0, IdentityIds.Count - maxWithdrawnApplicationIds);
+
+				await RuntimeSettings.SetAsync(withdrawnApplicationIdsKey,
+					string.Join(abandonedApplicationIdentityIdSeparator, IdentityIds)).ConfigureAwait(false);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			finally
+			{
+				withdrawnApplicationIdsLock.Release();
+			}
+		}
+
+		/// <summary>
+		/// Reads the applications the user withdrew on this phone.
+		/// </summary>
+		/// <returns>Their identifiers, oldest first.</returns>
+		private static async Task<List<string>> LoadWithdrawnApplicationIdsAsync()
+		{
+			string Stored = await RuntimeSettings.GetAsync(withdrawnApplicationIdsKey, string.Empty).ConfigureAwait(false);
+			return Stored
+				.Split(abandonedApplicationIdentityIdSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+				.ToList();
+		}
 
 		/// <inheritdoc/>
 		public async Task ClearSubmissionAsync(KycReference Reference, bool KeepScannedDocument)
@@ -1260,6 +1344,15 @@ namespace NeuroAccessMaui.Services.Kyc
 					return;
 				Reference = PersistedReference;
 
+				// A review names the application it is for, so it is never stored with another one.
+				if (!string.IsNullOrWhiteSpace(Clone.ApplicationId) && !Reference.MatchesIdentityId(Clone.ApplicationId))
+				{
+					ServiceRef.LogService.LogWarning("A review for another application is not stored.",
+						new KeyValuePair<string, object?>("ReviewApplicationId", Clone.ApplicationId),
+						new KeyValuePair<string, object?>("ActiveApplicationId", Reference.GetActiveApplicationIdentityId()));
+					return;
+				}
+
 				Reference.ApplicationReview = Clone;
 				Reference.RejectionMessage = null;
 				Reference.RejectionCode = null;
@@ -1275,6 +1368,137 @@ namespace NeuroAccessMaui.Services.Kyc
 			}
 
 			this.RaiseApplicationReviewUpdated(Reference, Clone);
+		}
+
+		/// <inheritdoc/>
+		public async Task<KycReviewRoute> ReceiveApplicationReviewAsync(ApplicationReview Review, string? SenderBareJid, bool FromLegalComponent)
+		{
+			ArgumentNullException.ThrowIfNull(Review);
+
+			string? ApplicationId = string.IsNullOrWhiteSpace(Review.ApplicationId) ? null : Review.ApplicationId.Trim();
+			KycReviewRequest? Service = null;
+			KycReference? Reference = null;
+			bool ServiceWasUsed = false;
+
+			if (ApplicationId is not null)
+			{
+				Review.ApplicationId = ApplicationId;
+				Service = await this.ReviewRequests.PendingServiceAsync(ApplicationId).ConfigureAwait(false);
+				ServiceWasUsed = await this.ReviewRequests.ServiceWasUsedAsync(ApplicationId).ConfigureAwait(false);
+				Reference = await this.FindReferenceByIdentityIdAsync(ApplicationId).ConfigureAwait(false);
+			}
+
+			KycReviewRoute Route = KycReviewRouting.Route(new KycReviewFacts
+			{
+				ApplicationId = ApplicationId,
+				Code = Review.Code,
+				FromLegalComponent = FromLegalComponent,
+				FromWaitingService = Service is not null && KycReviewRequests.SameAddress(Service.ReviewerJid, SenderBareJid),
+				HasReference = Reference is not null,
+				HasStoredReview = Reference?.ApplicationReview is not null,
+				ServiceWasUsed = ServiceWasUsed
+			});
+
+			switch (Route)
+			{
+				case KycReviewRoute.ServiceResult:
+					// The service's own lists never replace the automatic result, and its failure never turns the application down.
+					await this.ReviewRequests.FailServiceAsync(ApplicationId).ConfigureAwait(false);
+					break;
+
+				case KycReviewRoute.Held when ApplicationId is not null:
+					// Held unless the application was recorded meanwhile, under the same lock the recording takes it with.
+					ApplicationReview Clone = CloneReview(Review) ?? Review;
+					if (!await this.heldReviews.HoldUnlessRecordedAsync(ApplicationId, Clone,
+						async () => await this.FindReferenceByIdentityIdAsync(ApplicationId).ConfigureAwait(false) is not null,
+						DateTime.UtcNow).ConfigureAwait(false))
+					{
+						KycReference? Recorded = await this.FindReferenceByIdentityIdAsync(ApplicationId).ConfigureAwait(false);
+						if (Recorded is not null && Recorded.ApplicationReview is null)
+						{
+							await this.ApplyApplicationReviewAsync(Recorded, Review).ConfigureAwait(false);
+							Route = KycReviewRoute.AutomaticResult;
+						}
+					}
+					break;
+
+				case KycReviewRoute.AutomaticResult when Reference is not null:
+					await this.ApplyApplicationReviewAsync(Reference, Review).ConfigureAwait(false);
+					break;
+
+				default:
+					ServiceRef.LogService.LogWarning("A review message is not stored.",
+						new KeyValuePair<string, object?>("ApplicationId", ApplicationId ?? string.Empty),
+						new KeyValuePair<string, object?>("Code", Review.Code),
+						new KeyValuePair<string, object?>("Sender", SenderBareJid ?? string.Empty),
+						new KeyValuePair<string, object?>("FromLegalComponent", FromLegalComponent));
+					break;
+			}
+
+			return Route;
+		}
+
+		/// <summary>
+		/// Applies the result of the automatic check that came before the app recorded the application as sent. Call it after
+		/// the application is saved as sent. It never throws, so whatever the caller does next always runs.
+		/// </summary>
+		/// <param name="Reference">The application on the phone, now recorded as sent.</param>
+		/// <param name="IdentityId">The identifier of the application sent.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ApplyHeldReviewAsync(KycReference Reference, string? IdentityId)
+		{
+			try
+			{
+				ApplicationReview? Review = await this.heldReviews.TakeAsync(IdentityId, DateTime.UtcNow).ConfigureAwait(false);
+				if (Review is not null)
+					await this.ApplyApplicationReviewAsync(Reference, Review).ConfigureAwait(false);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ApplyHeldReview"));
+			}
+		}
+
+		/// <summary>
+		/// Gets the review to keep when the app records an application as sent: the review for that very application, from the
+		/// caller's copy or else from the saved copy, where a fast automatic result may have been stored meanwhile.
+		/// </summary>
+		/// <param name="Reference">The caller's copy of the application on the phone.</param>
+		/// <param name="IdentityId">The identifier of the application sent.</param>
+		/// <returns>The review to keep, or null.</returns>
+		private static async Task<ApplicationReview?> StoredReviewForAsync(KycReference Reference, string? IdentityId)
+		{
+			ApplicationReview? Review = ReviewKeptFor(Reference.ApplicationReview, IdentityId);
+			if (Review is not null || string.IsNullOrEmpty(Reference.ObjectId))
+				return Review;
+
+			try
+			{
+				KycReference? Saved = await Database.TryLoadObject<KycReference>(Reference.ObjectId).ConfigureAwait(false);
+				return ReviewKeptFor(Saved?.ApplicationReview, IdentityId);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Gets the review to keep when the app records an application as sent: only a review for that very application,
+		/// since the automatic check can answer before the app has recorded the sending, and its result must not be lost.
+		/// </summary>
+		/// <param name="Review">The review stored, if any.</param>
+		/// <param name="IdentityId">The identifier of the application sent.</param>
+		/// <returns>The review to keep, or null.</returns>
+		private static ApplicationReview? ReviewKeptFor(ApplicationReview? Review, string? IdentityId)
+		{
+			return Review is not null &&
+				!string.IsNullOrWhiteSpace(Review.ApplicationId) &&
+				!string.IsNullOrWhiteSpace(IdentityId) &&
+				string.Equals(Review.ApplicationId.Trim(), IdentityId.Trim(), StringComparison.OrdinalIgnoreCase)
+				? Review
+				: null;
 		}
 
 		/// <summary>
@@ -1632,7 +1856,14 @@ namespace NeuroAccessMaui.Services.Kyc
 				InvalidClaims = Source.InvalidClaims?.ToArray() ?? Array.Empty<string>(),
 				InvalidPhotos = Source.InvalidPhotos?.ToArray() ?? Array.Empty<string>(),
 				UnvalidatedClaims = Source.UnvalidatedClaims?.ToArray() ?? Array.Empty<string>(),
-				UnvalidatedPhotos = Source.UnvalidatedPhotos?.ToArray() ?? Array.Empty<string>()
+				UnvalidatedPhotos = Source.UnvalidatedPhotos?.ToArray() ?? Array.Empty<string>(),
+				ApplicationId = Source.ApplicationId,
+				ValidatedClaims = Source.ValidatedClaims?.ToArray() ?? Array.Empty<string>(),
+				ValidatedPhotos = Source.ValidatedPhotos?.ToArray() ?? Array.Empty<string>(),
+				Errors = Source.Errors?
+					.Where(Error => Error is not null)
+					.Select(Error => new ApplicationReviewError(Error.Type, Error.Message, Error.Code, Error.Service, Error.Language))
+					.ToArray() ?? Array.Empty<ApplicationReviewError>()
 			};
 
 			Clone.InvalidClaimDetails = Source.InvalidClaimDetails?
@@ -1887,6 +2118,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				{
 					ServiceRef.LogService.LogException(Ex);
 				}
+
+				this.heldReviews.Dispose();
 			}
 			this.disposedValue = true;
 		}

@@ -16,7 +16,7 @@ public sealed class KycCameraFlowTests : BaseUiTest
 		UiSession Session = this.Open();
 		MobileUi Ui = Session.Ui;
 		new ApplicationsScreen(Session).OpenFromHome();
-		Ui.Label(AutomationIds.LabelApplicationsCatalogCurrentstate, Session.Text["InProgress"]);
+		Ui.Find(AutomationIds.ForKey(AutomationIds.LabelApplicationsCatalogState, "notsent"));
 		Ui.Click(AutomationIds.ButtonApplicationsCatalogCurrent);
 		Ui.Find(AutomationIds.ScreenKycProcess);
 		string Card = AutomationIds.ForKey(AutomationIds.ButtonKycImageCapture, FieldId);
