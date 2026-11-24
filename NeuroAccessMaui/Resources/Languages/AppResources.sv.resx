@@ -4679,7 +4679,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>Dokumentet har lästs in. Du kan flytta telefonen.</value>
   </data>
   <data name="KycTravelDocumentSaved" xml:space="preserve">
-    <value>Dokumentuppgifter sparade. Håll nu dokumentets chip mot telefonen.</value>
+    <value>Dokumentuppgifter sparade. Tryck på Läs chipet och håll sedan dokumentets chip mot telefonen.</value>
   </data>
   <data name="KycTravelDocumentInvalidMrz" xml:space="preserve">
     <value>Vi kunde inte använda de skannade dokumentuppgifterna. Skanna dokumentet igen.</value>

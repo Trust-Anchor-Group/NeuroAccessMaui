@@ -4679,7 +4679,7 @@ Continue apenas se você confia na origem.</value>
     <value>Iniciar leitura NFC</value>
   </data>
   <data name="KycTravelDocumentSaved" xml:space="preserve">
-    <value>Dados do documento salvos. Agora mantenha o chip do documento encostado no telefone.</value>
+    <value>Dados do documento salvos. Toque em Ler chip e depois mantenha o chip do documento encostado no telefone.</value>
   </data>
   <data name="KycTravelDocumentInvalidMrz" xml:space="preserve">
     <value>Não conseguimos usar os dados digitalizados do documento. Digitalize o documento novamente.</value>

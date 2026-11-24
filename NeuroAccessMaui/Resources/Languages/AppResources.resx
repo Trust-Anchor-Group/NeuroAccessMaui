@@ -4232,7 +4232,7 @@ Only continue if you trust where it came from.</value>
     <value>Start NFC readout</value>
   </data>
   <data name="KycTravelDocumentSaved" xml:space="preserve">
-    <value>Document details saved. Now hold the document chip against your phone.</value>
+    <value>Document details saved. Tap Read chip, then hold the document's chip against your phone.</value>
   </data>
   <data name="KycTravelDocumentInvalidMrz" xml:space="preserve">
     <value>We couldn't use the scanned document details. Scan your document again.</value>

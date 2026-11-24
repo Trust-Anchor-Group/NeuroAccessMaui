@@ -8062,7 +8062,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Document details saved. Now hold the document chip against your phone..
+        ///   Looks up a localized string similar to Document details saved. Tap Read chip, then hold the document's chip against your phone..
         /// </summary>
         public static string KycTravelDocumentSaved {
             get {
