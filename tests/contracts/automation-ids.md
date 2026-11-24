@@ -54,6 +54,7 @@ Dynamic key sources:
 | ItemWalletMainToken | Token ID |
 | ItemWalletMainPayment | "p" + payment ID for a payment waiting to be picked up, or "e" + transaction ID |
 | ItemWalletAddService | The payment service's type and ID, joined with \| |
+| ImageWalletAddLogo | The payment service's type and ID, joined with \| |
 | ItemThingsListRequest | The notification record's Id, or the old event's ObjectId |
 | ItemThingsListThing | The stored thing's ObjectId |
 | ItemThingsThingReading / ItemThingsReadingsValue | The field name as the thing names it |

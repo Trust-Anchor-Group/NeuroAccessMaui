@@ -1,22 +1,21 @@
-using CommunityToolkit.Mvvm.ComponentModel;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.UI.Controls;
 using IServiceProvider = Waher.Networking.XMPP.Contracts.IServiceProvider;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 {
 	/// <summary>
-	/// A payment service the user can add money with, as a row of a list drawn as one card.
+	/// A payment service the user can add or cash out money with, shown as a card of its own.
 	/// </summary>
 	/// <remarks>
-	/// The server tells the app a service's name and icon, and if it works through a purchase contract. It does not say
-	/// what kind of payment it takes, its fees or its limits, so the row shows none of those.
+	/// The server tells the app a service's name, the address of its logo with the logo's width and height, and if the
+	/// service works through a contract. It does not say what kind of payment it takes, its fees or its limits, so the card
+	/// shows none of those.
 	/// </remarks>
-	public partial class PaymentServiceItem : ObservableObject, IListCardItem
+	public class PaymentServiceItem
 	{
 		/// <summary>
-		/// Creates a row for a payment service.
+		/// Creates an item for a payment service.
 		/// </summary>
 		/// <param name="Provider">The payment service.</param>
 		/// <param name="TemplateContractId">The ID of the service's purchase contract template, or null or empty when the
@@ -25,14 +24,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 		{
 			this.Provider = Provider;
 			this.TemplateContractId = TemplateContractId;
-			this.IconSource = IconSourceOf(Provider.IconUrl);
 		}
-
-		/// <summary>
-		/// Where the row sits in the list's card.
-		/// </summary>
-		[ObservableProperty]
-		private ListCardPosition cardPosition;
 
 		/// <summary>
 		/// The payment service.
@@ -65,21 +57,18 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 		public string? Subtitle => this.UsesContract ? ServiceRef.Localizer[nameof(AppResources.WalletServiceUsesContract)].Value : null;
 
 		/// <summary>
-		/// The service's icon, loaded from its address, or null when it has none. The row then shows the wallet icon.
+		/// The web address of the service's logo, or null or empty when it has none.
 		/// </summary>
-		public ImageSource? IconSource { get; }
+		public string? LogoUrl => this.Provider.IconUrl;
 
 		/// <summary>
-		/// Makes an image source of a payment service's icon address.
+		/// The logo's width, in pixels, as the service declares it, or 0 when it doesn't.
 		/// </summary>
-		/// <param name="IconUrl">The address, or null or empty.</param>
-		/// <returns>The image source, or null when there is no valid address.</returns>
-		public static ImageSource? IconSourceOf(string? IconUrl)
-		{
-			if (string.IsNullOrEmpty(IconUrl) || !Uri.TryCreate(IconUrl, UriKind.Absolute, out Uri? Address))
-				return null;
+		public int LogoWidth => this.Provider.IconWidth;
 
-			return ImageSource.FromUri(Address);
-		}
+		/// <summary>
+		/// The logo's height, in pixels, as the service declares it, or 0 when it doesn't.
+		/// </summary>
+		public int LogoHeight => this.Provider.IconHeight;
 	}
 }

@@ -10,7 +10,6 @@ using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.Wallet;
 using NeuroAccessMaui.UI.Pages.Main.Calculator;
-using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
@@ -43,7 +42,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 			this.Currency = Balance?.Currency ?? string.Empty;
 			this.maxDecimals = Balance is null ? AmountEntry.DefaultMaxDecimals : AmountEntry.DecimalsFor(Balance.Amount, Balance.Reserved);
 			this.ServiceName = this.serviceProvider?.Name ?? string.Empty;
-			this.ServiceIcon = PaymentServiceItem.IconSourceOf(this.serviceProvider?.IconUrl);
+			this.ServiceLogoUrl = this.serviceProvider?.IconUrl;
+			this.ServiceLogoWidth = this.serviceProvider?.IconWidth ?? 0;
+			this.ServiceLogoHeight = this.serviceProvider?.IconHeight ?? 0;
 		}
 
 		#region Properties
@@ -113,9 +114,19 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 		public string ServiceName { get; }
 
 		/// <summary>
-		/// The payment service's icon, or null when it has none. The wallet icon is shown then.
+		/// The web address of the payment service's logo, or null or empty when it has none. The wallet icon is shown then.
 		/// </summary>
-		public ImageSource? ServiceIcon { get; }
+		public string? ServiceLogoUrl { get; }
+
+		/// <summary>
+		/// The width of the payment service's logo, in pixels, as the service declares it, or 0 when it doesn't.
+		/// </summary>
+		public int ServiceLogoWidth { get; }
+
+		/// <summary>
+		/// The height of the payment service's logo, in pixels, as the service declares it, or 0 when it doesn't.
+		/// </summary>
+		public int ServiceLogoHeight { get; }
 
 		/// <summary>
 		/// A zero amount, written as amounts are, shown in the empty amount field.

@@ -3922,6 +3922,18 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/RolesView.xaml.</remarks>
     public const string LabelContractsNewRoleincontract = "label_contracts_new_roleincontract";
 
+    /// <summary>Identifies a payment service's logo strip on Add money.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/AddMoney/AddMoneyPage.xaml.</remarks>
+    public const string ImageWalletAddLogo = "image_wallet_add_logo";
+
+    /// <summary>Identifies the payment service's logo strip on the amount page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/BuyEDaler/BuyEDalerPage.xaml.</remarks>
+    public const string ImageWalletAmountLogo = "image_wallet_amount_logo";
+
+    /// <summary>Identifies the picked payment service's logo strip on Cash out.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
+    public const string ImageWalletCashoutLogo = "image_wallet_cashout_logo";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4002,6 +4014,7 @@ public static class AutomationIds
         LabelIdentityShowidFieldvalue,
         LabelContractsNewIncontract,
         LabelContractsNewRoleincontract,
+        ImageWalletAddLogo,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

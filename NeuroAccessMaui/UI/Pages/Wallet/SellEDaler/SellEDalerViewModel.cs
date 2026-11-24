@@ -69,7 +69,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(SelectedServiceName))]
-		[NotifyPropertyChangedFor(nameof(SelectedServiceIcon))]
+		[NotifyPropertyChangedFor(nameof(SelectedServiceLogoUrl))]
+		[NotifyPropertyChangedFor(nameof(SelectedServiceLogoWidth))]
+		[NotifyPropertyChangedFor(nameof(SelectedServiceLogoHeight))]
 		[NotifyCanExecuteChangedFor(nameof(CashOutCommand))]
 		private PaymentServiceItem? selectedService;
 
@@ -198,9 +200,20 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 		public string SelectedServiceName => this.SelectedService?.Name ?? string.Empty;
 
 		/// <summary>
-		/// The picked payment service's icon, or null when it has none. The bank icon is shown then.
+		/// The web address of the picked payment service's logo, or null or empty when it has none. The bank icon is shown
+		/// then.
 		/// </summary>
-		public ImageSource? SelectedServiceIcon => this.SelectedService?.IconSource;
+		public string? SelectedServiceLogoUrl => this.SelectedService?.LogoUrl;
+
+		/// <summary>
+		/// The width of the picked payment service's logo, in pixels, as the service declares it, or 0 when it doesn't.
+		/// </summary>
+		public int SelectedServiceLogoWidth => this.SelectedService?.LogoWidth ?? 0;
+
+		/// <summary>
+		/// The height of the picked payment service's logo, in pixels, as the service declares it, or 0 when it doesn't.
+		/// </summary>
+		public int SelectedServiceLogoHeight => this.SelectedService?.LogoHeight ?? 0;
 
 		/// <summary>
 		/// If there are other payment services to pick.

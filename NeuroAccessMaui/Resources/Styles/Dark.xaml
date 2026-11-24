@@ -189,4 +189,7 @@
 	<Color x:Key="TintGreyContentWL">#d3d4d6</Color>
 	<Color x:Key="TintRedbgWL">#46222a</Color>
 	<Color x:Key="TintRedContentWL">#ffa3ad</Color>
+	<!-- Plates behind service logos: dark for a mostly light logo, light for a mostly dark one, in both themes -->
+	<Color x:Key="LogoPlateDarkWL">#0b0e10</Color>
+	<Color x:Key="LogoPlateLightWL">#e9ebed</Color>
 </ResourceDictionary>

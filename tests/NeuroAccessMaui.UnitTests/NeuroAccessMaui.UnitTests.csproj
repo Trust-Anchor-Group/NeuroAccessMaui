@@ -14,6 +14,12 @@
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/TintKeys.cs" Link="Kit/Sources/TintKeys.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/AvatarPalette.cs" Link="Kit/Sources/AvatarPalette.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/AvatarInitials.cs" Link="Kit/Sources/AvatarInitials.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoPlate.cs" Link="Kit/Sources/LogoPlate.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoFormat.cs" Link="Kit/Sources/LogoFormat.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoRules.cs" Link="Kit/Sources/LogoRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoLimits.cs" Link="Kit/Sources/LogoLimits.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/LogoImage.cs" Link="Kit/Sources/LogoImage.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/LogoMemory.cs" Link="Kit/Sources/LogoMemory.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/ConnectionBarState.cs" Link="Kit/Sources/ConnectionBarState.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabSpokenName.cs" Link="Navigation/Sources/TabSpokenName.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabTextScaleLimit.cs" Link="Navigation/Sources/TabTextScaleLimit.cs" />

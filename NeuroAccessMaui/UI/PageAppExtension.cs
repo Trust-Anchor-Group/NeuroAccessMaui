@@ -172,6 +172,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddSingleton<IPushNotificationService, PushNotificationService>();
 			Builder.Services.AddSingleton<IAttachmentCacheService, AttachmentCacheService>();
 			Builder.Services.AddSingleton<IInternetCacheService, InternetCacheService>();
+			Builder.Services.AddSingleton<ILogoImageService, LogoImageService>();
 			Builder.Services.AddSingleton<ICacheInvalidationService, CacheInvalidationService>();
 			Builder.Services.AddSingleton<IContractStore, ContractStore>();
 			Builder.Services.AddSingleton<IContractSyncService, ContractSyncService>();

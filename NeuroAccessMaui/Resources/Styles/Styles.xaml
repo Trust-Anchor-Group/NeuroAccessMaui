@@ -21,6 +21,8 @@
 	<s:Double x:Key="ThinStrokeThickness">1</s:Double>
 	<s:Double x:Key="MediumStrokeThickness">2</s:Double>
 	<s:Double x:Key="BoldStrokeThickness">4</s:Double>
+	<!-- The height of the logo strip at the top of a service card -->
+	<s:Double x:Key="LogoStripHeight">64</s:Double>
 
 	<!-- Type scale: use these keys for FontSize instead of literal values. -->
 	<s:Double x:Key="FontSize2xs">10</s:Double>

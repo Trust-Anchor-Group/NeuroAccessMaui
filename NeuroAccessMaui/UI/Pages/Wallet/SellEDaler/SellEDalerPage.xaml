@@ -149,40 +149,52 @@
 					<!-- The payment service that pays out, and picking another when there are more -->
 					<VerticalStackLayout Spacing="8">
 						<kit:SectionHeader Title="{l:Localize WalletPayOutTo}" />
-						<Border Padding="16,12"
+						<!-- The service's logo across the top, or the bank tile without one -->
+						<Border Padding="0"
 								BackgroundColor="{DynamicResource SurfaceElevation1WL}"
 								Stroke="{DynamicResource SurfaceDividerWL}"
 								StrokeThickness="{StaticResource ThinStrokeThickness}">
 							<Border.StrokeShape>
 								<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
 							</Border.StrokeShape>
-							<Grid ColumnDefinitions="Auto,*,Auto"
-								  ColumnSpacing="12">
-								<kit:Avatar Grid.Column="0"
-											VerticalOptions="Center"
-											Icon="{x:Static kit:KitIcons.Bank}"
-											IsTile="True"
-											Photo="{Binding SelectedServiceIcon}"
-											Size="Small"
-											Tint="Teal" />
-								<Label Grid.Column="1"
-									   VerticalOptions="Center"
-									   AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutService}"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="{StaticResource FontSizeLg}"
-									   LineBreakMode="WordWrap"
-									   Text="{Binding SelectedServiceName}"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<controls:TextButton Grid.Column="2"
-													 VerticalOptions="Center"
-													 MinimumHeightRequest="48"
-													 MinimumWidthRequest="48"
-													 IsVisible="{Binding CanChangeService}"
-													 Command="{Binding ChangeServiceCommand}"
-													 Style="{DynamicResource TransparentTextButton}"
-													 AutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutChange}"
-													 LabelData="{l:Localize Change}" />
-							</Grid>
+							<VerticalStackLayout>
+								<kit:LogoStrip x:Name="ServiceLogo"
+											   AutomationId="{x:Static automation:AutomationIds.ImageWalletCashoutLogo}"
+											   LogoHeight="{Binding SelectedServiceLogoHeight}"
+											   LogoUrl="{Binding SelectedServiceLogoUrl}"
+											   LogoWidth="{Binding SelectedServiceLogoWidth}"
+											   Name="{Binding SelectedServiceName}" />
+								<Grid ColumnDefinitions="Auto,*,Auto"
+									  Padding="16,12"
+									  ColumnSpacing="0">
+									<kit:Avatar Grid.Column="0"
+												VerticalOptions="Center"
+												Margin="0,0,12,0"
+												IsVisible="{Binding ShowsLogo, Source={x:Reference ServiceLogo}, Converter={StaticResource InvertedBoolConverter}, x:DataType=kit:LogoStrip}"
+												Icon="{x:Static kit:KitIcons.Bank}"
+												IsTile="True"
+												Size="Small"
+												Tint="Teal" />
+									<Label Grid.Column="1"
+										   VerticalOptions="Center"
+										   AutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutService}"
+										   FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeLg}"
+										   LineBreakMode="WordWrap"
+										   Text="{Binding SelectedServiceName}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+									<controls:TextButton Grid.Column="2"
+														 VerticalOptions="Center"
+														 Margin="12,0,0,0"
+														 MinimumHeightRequest="48"
+														 MinimumWidthRequest="48"
+														 IsVisible="{Binding CanChangeService}"
+														 Command="{Binding ChangeServiceCommand}"
+														 Style="{DynamicResource TransparentTextButton}"
+														 AutomationId="{x:Static automation:AutomationIds.ButtonWalletCashoutChange}"
+														 LabelData="{l:Localize Change}" />
+								</Grid>
+							</VerticalStackLayout>
 						</Border>
 					</VerticalStackLayout>
 				</VerticalStackLayout>

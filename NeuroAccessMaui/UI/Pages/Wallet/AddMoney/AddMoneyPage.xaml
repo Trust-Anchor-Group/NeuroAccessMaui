@@ -7,10 +7,50 @@
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.AddMoney"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletAdd}">
+
+	<base:BaseContentPage.Resources>
+		<!-- A service that takes the payment on its own page: a card with the service's logo, or the wallet tile without one -->
+		<DataTemplate x:Key="ServiceCardTemplate"
+					  x:DataType="viewmodel:PaymentServiceItem">
+			<kit:ServiceCard Command="{Binding SelectServiceCommand, Source={RelativeSource AncestorType={x:Type viewmodel:AddMoneyViewModel}}, x:DataType=viewmodel:AddMoneyViewModel}"
+							 CommandParameter="{Binding .}"
+							 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletAddService}}}"
+							 Icon="{x:Static kit:KitIcons.Wallet}"
+							 IconTint="Blue"
+							 LogoAutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ImageWalletAddLogo}}}"
+							 LogoHeight="{Binding LogoHeight}"
+							 LogoUrl="{Binding LogoUrl}"
+							 LogoWidth="{Binding LogoWidth}"
+							 Subtitle="{Binding Subtitle}"
+							 Title="{Binding Name}" />
+		</DataTemplate>
+
+		<!-- A service that works through a purchase contract: a row of its own with an icon tile -->
+		<DataTemplate x:Key="ContractRowTemplate"
+					  x:DataType="viewmodel:PaymentServiceItem">
+			<kit:ListRow Command="{Binding SelectServiceCommand, Source={RelativeSource AncestorType={x:Type viewmodel:AddMoneyViewModel}}, x:DataType=viewmodel:AddMoneyViewModel}"
+						 CommandParameter="{Binding .}"
+						 Accessory="Chevron"
+						 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletAddService}}}"
+						 CardPosition="Only"
+						 Subtitle="{Binding Subtitle}"
+						 Title="{Binding Name}">
+				<kit:ListRow.Leading>
+					<kit:Avatar Icon="{x:Static kit:KitIcons.Wallet}"
+								IsTile="True"
+								Size="Small"
+								Tint="Blue" />
+				</kit:ListRow.Leading>
+			</kit:ListRow>
+		</DataTemplate>
+
+		<viewmodel:PaymentServiceTemplateSelector x:Key="ServiceTemplates"
+												  ContractTemplate="{StaticResource ContractRowTemplate}"
+												  LogoTemplate="{StaticResource ServiceCardTemplate}" />
+	</base:BaseContentPage.Resources>
 
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
@@ -93,32 +133,11 @@
 									Icon="{x:Static kit:KitIcons.Info}"
 									Text="{l:Localize WalletAddMoneyNoServices}" />
 
-					<!-- The services, drawn as one card -->
-					<VerticalStackLayout Spacing="0"
+					<!-- The services, each a card of its own -->
+					<VerticalStackLayout Spacing="12"
 										 IsVisible="{Binding ShowsServices}"
-										 BindableLayout.ItemsSource="{Binding Services}"
-										 controls:ListCard.IsEnabled="True">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="viewmodel:PaymentServiceItem">
-								<kit:ListRow Command="{Binding SelectServiceCommand, Source={RelativeSource AncestorType={x:Type viewmodel:AddMoneyViewModel}}, x:DataType=viewmodel:AddMoneyViewModel}"
-											 CommandParameter="{Binding .}"
-											 Accessory="Chevron"
-											 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletAddService}}}"
-											 CardPosition="{Binding CardPosition}"
-											 DividerInset="68"
-											 Subtitle="{Binding Subtitle}"
-											 Title="{Binding Name}">
-									<kit:ListRow.Leading>
-										<kit:Avatar Icon="{x:Static kit:KitIcons.Wallet}"
-													IsTile="True"
-													Photo="{Binding IconSource}"
-													Size="Small"
-													Tint="Blue" />
-									</kit:ListRow.Leading>
-								</kit:ListRow>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
+										 BindableLayout.ItemTemplateSelector="{StaticResource ServiceTemplates}"
+										 BindableLayout.ItemsSource="{Binding Services}" />
 				</VerticalStackLayout>
 
 				<!-- Asking a person to pay works without a payment service, and offline -->
