@@ -9218,12 +9218,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="SignInNotArrived" xml:space="preserve">
     <value>{0} não enviou um pedido de entrada. Se você já escaneou este código, o pedido está em Precisam de você. Se não, recarregue o código no site e escaneie de novo.</value>
   </data>
-  <data name="PetitionWebsiteAsks" xml:space="preserve">
-    <value>Um site pede que você assine</value>
-  </data>
-  <data name="PetitionTheWebsite" xml:space="preserve">
-    <value>o site</value>
-  </data>
   <data name="PetitionSignTrustWarning" xml:space="preserve">
     <value>Assine apenas se confiar em quem está pedindo ou se foi você quem começou isso.</value>
   </data>
@@ -9238,8 +9232,5 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="PetitionServerGetsWholeId" xml:space="preserve">
     <value>O servidor de {0} recebe seu ID completo.</value>
-  </data>
-  <data name="PetitionWebsiteServerGetsWholeId" xml:space="preserve">
-    <value>O servidor do site recebe seu ID completo.</value>
   </data>
 </root>

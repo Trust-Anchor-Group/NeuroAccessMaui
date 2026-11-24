@@ -110,8 +110,9 @@ public sealed class SharedRowsTests
 		AssertKinds(Rows, SharedRowKind.PersonalNumber, SharedRowKind.WholeId);
 	}
 
-	/// <summary>The last line names the domain the page shows for a website's ID, never the name in it, and no one when the
-	/// domain can't be shown safely. A person's request has no such line: the list above is already the whole ID.</summary>
+	/// <summary>The last line names the domain the page shows for a website's ID, never the name in it. A person's request
+	/// has no such line, the list above being the whole ID; nor has the request of an ID whose DOMAIN is not a valid host name,
+	/// which is a person's.</summary>
 	[TestMethod]
 	public void Test_07_Of_WholeIdLine()
 	{
@@ -119,13 +120,13 @@ public sealed class SharedRowsTests
 		Assert.AreEqual(SharedRowKind.WholeId, Domain.Kind);
 		CollectionAssert.AreEqual(new[] { "lab.tagroot.io" }, Domain.Names.ToArray());
 
-		RequestorDomain Unsafe = RequestorDomain.Of([("FIRST", "Peter"), ("DOMAIN", "l\u0430b.tagroot.io")]);
-		SharedRow Unnamed = SharedRows.Of([], [], null, null, signInId, signInContent, Unsafe).Last();
-		Assert.AreEqual(SharedRowKind.WholeIdToWebsite, Unnamed.Kind);
-		Assert.AreEqual(0, Unnamed.Names.Count);
-
 		IReadOnlyList<SharedRow> Person = SharedRows.Of(idProperties, idFiles, null, null, plainId, plainContent, Someone());
-		Assert.IsFalse(Person.Any(Row => Row.Kind is SharedRowKind.WholeId or SharedRowKind.WholeIdToWebsite));
+		Assert.IsFalse(Person.Any(Row => Row.Kind == SharedRowKind.WholeId));
+
+		RequestorDomain Invalid = RequestorDomain.Of([("FIRST", "Peter"), ("DOMAIN", " lab.tagroot.io")]);
+		IReadOnlyList<SharedRow> InvalidRows = SharedRows.Of(idProperties, idFiles, ["FIRST"], null, signInId, signInContent, Invalid);
+		Assert.IsFalse(InvalidRows.Any(Row => Row.Kind == SharedRowKind.WholeId));
+		Assert.IsTrue(InvalidRows.Any(Row => Row.Kind == SharedRowKind.OtherDetails), "The names are not followed: the whole ID.");
 	}
 
 	/// <summary>A person who sends names with a request still gets the whole ID with the signature, so the list ignores the

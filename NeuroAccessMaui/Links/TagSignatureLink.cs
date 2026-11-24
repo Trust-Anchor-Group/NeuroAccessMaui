@@ -32,8 +32,9 @@ namespace NeuroAccessMaui.Links
 
 		/// <inheritdoc/>
 		/// <remarks>
-		/// Only the request syntax is checked. Whether the opaque request key exists can only be established by sending the
-		/// signature, which remains the user's explicit action.
+		/// Only the request syntax is checked here. Opening the link, from the scanner, a browser or another app, sends the
+		/// sign-in request to the website at once and shows the page that waits for its signature request. Signing stays the
+		/// user's explicit action, on the signature request page that then opens.
 		/// </remarks>
 		public Task<PreparedLink?> PrepareAsync(Uri Link, CancellationToken CancellationToken)
 		{

@@ -73,11 +73,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		/// <summary>
 		/// That the website's server gets the whole ID, named by the domain the page shows.
 		/// </summary>
-		WholeId,
-
-		/// <summary>
-		/// That the website's server gets the whole ID, when the page can show no domain for the website.
-		/// </summary>
-		WholeIdToWebsite
+		WholeId
 	}
 }

@@ -27361,24 +27361,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A website asks you to sign.
-        /// </summary>
-        public static string PetitionWebsiteAsks {
-            get {
-                return ResourceManager.GetString("PetitionWebsiteAsks", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to the website.
-        /// </summary>
-        public static string PetitionTheWebsite {
-            get {
-                return ResourceManager.GetString("PetitionTheWebsite", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Only sign if you trust who is asking, or started this yourself..
         /// </summary>
         public static string PetitionSignTrustWarning {
@@ -27420,15 +27402,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PetitionServerGetsWholeId {
             get {
                 return ResourceManager.GetString("PetitionServerGetsWholeId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The website's server receives your whole ID..
-        /// </summary>
-        public static string PetitionWebsiteServerGetsWholeId {
-            get {
-                return ResourceManager.GetString("PetitionWebsiteServerGetsWholeId", resourceCulture);
             }
         }
     }

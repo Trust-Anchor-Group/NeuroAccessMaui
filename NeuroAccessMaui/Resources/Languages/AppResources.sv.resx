@@ -9218,12 +9218,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SignInNotArrived" xml:space="preserve">
     <value>{0} har inte skickat någon begäran om inloggning. Om du har skannat koden förut finns begäran under Behöver dig. Annars laddar du om koden på webbplatsen och skannar den igen.</value>
   </data>
-  <data name="PetitionWebsiteAsks" xml:space="preserve">
-    <value>En webbplats ber dig signera</value>
-  </data>
-  <data name="PetitionTheWebsite" xml:space="preserve">
-    <value>webbplatsen</value>
-  </data>
   <data name="PetitionSignTrustWarning" xml:space="preserve">
     <value>Signera bara om du litar på den som frågar, eller själv har startat det här.</value>
   </data>
@@ -9238,8 +9232,5 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="PetitionServerGetsWholeId" xml:space="preserve">
     <value>Servern hos {0} får hela ditt ID.</value>
-  </data>
-  <data name="PetitionWebsiteServerGetsWholeId" xml:space="preserve">
-    <value>Webbplatsens server får hela ditt ID.</value>
   </data>
 </root>

@@ -80,13 +80,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 			AddFiles(Rows, IdAttachments, UsesNames ? RequestedAttachments : null);
 
 			// For anyone else, the list above is already the whole ID.
-			if (Requestor.IsDomainId)
-			{
-				if (Requestor.ShownDomain is not null)
-					Rows.Add(new SharedRow(SharedRowKind.WholeId, [Requestor.ShownDomain]));
-				else
-					Rows.Add(new SharedRow(SharedRowKind.WholeIdToWebsite, []));
-			}
+			if (Requestor.ShownDomain is not null)
+				Rows.Add(new SharedRow(SharedRowKind.WholeId, [Requestor.ShownDomain]));
 
 			return Rows;
 		}

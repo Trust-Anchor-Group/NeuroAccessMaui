@@ -9218,12 +9218,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="SignInNotArrived" xml:space="preserve">
     <value>{0} no ha enviado ninguna solicitud de inicio de sesión. Si ya escaneaste este código, la solicitud está en Te necesitan. Si no, vuelve a cargar el código en el sitio web y escanéalo de nuevo.</value>
   </data>
-  <data name="PetitionWebsiteAsks" xml:space="preserve">
-    <value>Un sitio web te pide que firmes</value>
-  </data>
-  <data name="PetitionTheWebsite" xml:space="preserve">
-    <value>el sitio web</value>
-  </data>
   <data name="PetitionSignTrustWarning" xml:space="preserve">
     <value>Firma solo si confías en quien te lo pide o si lo iniciaste tú.</value>
   </data>
@@ -9238,8 +9232,5 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="PetitionServerGetsWholeId" xml:space="preserve">
     <value>El servidor de {0} recibe tu ID completo.</value>
-  </data>
-  <data name="PetitionWebsiteServerGetsWholeId" xml:space="preserve">
-    <value>El servidor del sitio web recibe tu ID completo.</value>
   </data>
 </root>

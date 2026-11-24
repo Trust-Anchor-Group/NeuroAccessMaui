@@ -20,8 +20,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 	/// where a signature request is decided, a website's sign-in included, and signing asks for the PIN or a strong
 	/// fingerprint or face check once. One warning near the top says to sign only when the user trusts who asks or started
 	/// it. When the one who asks has a website's ID, the page names them by the ID's domain only, never by the name, photo or
-	/// other personal details that ID holds; see <see cref="RequestorDomain"/>. "They will get" lists what the request gets;
-	/// see <see cref="SharedRows"/>.
+	/// other personal details that ID holds; see <see cref="RequestorDomain"/>. Anyone else is named without any domain their
+	/// ID claims. "They will get" lists what the request gets; see <see cref="SharedRows"/>.
 	/// </summary>
 	public partial class PetitionSignatureViewModel : BaseViewModel
 	{
@@ -34,6 +34,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		private readonly string[]? requestedProperties;
 		private readonly string[]? requestedAttachments;
 		private readonly RequestorDomain requestorDomain;
+		private readonly LegalIdentity? nameSource;
+		private readonly bool hasDomainClaim;
 
 		/// <summary>
 		/// Creates the view model for a signature request.
@@ -57,21 +59,22 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 
 			LegalIdentity? Requestor = this.RequestorIdentity;
 
-			this.requestorDomain = RequestorDomain.Of(Requestor?.Properties?.Select(Item => ((string?)Item.Name, (string?)Item.Value)));
+			IEnumerable<(string? Name, string? Value)>? Properties = Requestor?.Properties?.Select(Item => ((string?)Item.Name, (string?)Item.Value));
+
+			this.requestorDomain = RequestorDomain.Of(Properties);
+			this.hasDomainClaim = RequestorDomain.HasDomainClaim(Properties);
 			this.State = Requestor?.State ?? IdentityState.Compromised;
 
-			// A website's ID is named by its domain, never by a name from the ID.
-			if (this.IsDomainId)
-			{
-				this.RequestorName = this.requestorDomain.ShownDomain ??
-					ServiceRef.Localizer[nameof(AppResources.PetitionTheWebsite)].Value;
-			}
+			// A website's ID is named by its domain, never by a name from the ID. Anyone else is named from their ID without
+			// any property that claims a domain, so the name never reads as a website's.
+			this.nameSource = Requestor is not null && !this.IsDomainId ? WithoutDomainClaims(Requestor) : null;
+
+			if (this.requestorDomain.ShownDomain is not null)
+				this.RequestorName = this.requestorDomain.ShownDomain;
+			else if (this.nameSource is not null)
+				this.RequestorName = ContactInfo.GetFriendlyName(this.nameSource);
 			else
-			{
-				this.RequestorName = Requestor is not null
-					? ContactInfo.GetFriendlyName(Requestor)
-					: ServiceRef.Localizer[nameof(AppResources.PetitionSomeone)].Value;
-			}
+				this.RequestorName = ServiceRef.Localizer[nameof(AppResources.PetitionSomeone)].Value;
 		}
 
 		/// <summary>
@@ -101,8 +104,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		public bool IsPersonView => !this.IsDomainId;
 
 		/// <summary>
-		/// The name of the one who asks: the domain for a website's ID, or "the website" when its domain can't be shown safely;
-		/// else the name the user knows them by.
+		/// The name of the one who asks: the domain for a website's ID, else the name the user knows them by, without any domain
+		/// their ID claims.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(Heading))]
@@ -159,12 +162,9 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		private bool isAnswering;
 
 		/// <summary>
-		/// The page's heading: "Alice asks you to sign", "example.com asks you to sign", or "A website asks you to sign" when the
-		/// website's domain can't be shown safely.
+		/// The page's heading: "Alice asks you to sign", or "example.com asks you to sign".
 		/// </summary>
-		public string Heading => this.IsDomainId && this.requestorDomain.ShownDomain is null
-			? ServiceRef.Localizer[nameof(AppResources.PetitionWebsiteAsks)]
-			: ServiceRef.Localizer[nameof(AppResources.PetitionSignatureAsks), this.RequestorName];
+		public string Heading => ServiceRef.Localizer[nameof(AppResources.PetitionSignatureAsks), this.RequestorName];
 
 		/// <summary>
 		/// The heading over why they ask.
@@ -217,13 +217,17 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 				LegalIdentity? Requestor = this.RequestorIdentity;
 
 				// A website's ID is never looked up among the contacts, whose name for it may hold personal details.
-				RequestorInfo? Info = this.IsPersonView ? await RequestorInfo.ResolveAsync(Requestor, this.requestorFullJid) : null;
+				RequestorInfo? Info = this.IsPersonView ? await RequestorInfo.ResolveAsync(this.nameSource, this.requestorFullJid) : null;
 
 				MainThread.BeginInvokeOnMainThread(() =>
 				{
 					if (Info is not null)
 					{
-						this.RequestorName = Info.Name;
+						// A contact's name may have been made from the whole ID, a claimed domain included, so an ID that claims
+						// one keeps the name made without it.
+						if (!this.hasDomainClaim)
+							this.RequestorName = Info.Name;
+
 						this.RequestorColorKey = Info.ColorKey;
 						this.ThirdPartyInContacts = Info.IsInContacts;
 					}
@@ -366,8 +370,24 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 					Text(nameof(AppResources.IdSharedFilesOnlyForAnHour))),
 				SharedRowKind.PhotoAndFiles => (Text(nameof(AppResources.PetitionSharedPhotoAndFiles)),
 					Text(nameof(AppResources.IdSharedFilesForAnHour))),
-				SharedRowKind.WholeId => (ServiceRef.Localizer[nameof(AppResources.PetitionServerGetsWholeId), FirstName].Value, null),
-				_ => (Text(nameof(AppResources.PetitionWebsiteServerGetsWholeId)), null)
+				_ => (ServiceRef.Localizer[nameof(AppResources.PetitionServerGetsWholeId), FirstName].Value, null)
+			};
+		}
+
+		/// <summary>
+		/// Gets a copy of an ID's identifier and properties without the ones whose names read as DOMAIN in any spelling, see
+		/// <see cref="RequestorDomain.ReadsAsDomain"/>, so its holder is named without a domain the ID claims.
+		/// </summary>
+		/// <param name="Identity">The ID.</param>
+		/// <returns>The copy, used only to name the holder and find them among the contacts.</returns>
+		private static LegalIdentity WithoutDomainClaims(LegalIdentity Identity)
+		{
+			Property[] Properties = Identity.Properties ?? [];
+
+			return new LegalIdentity()
+			{
+				Id = Identity.Id,
+				Properties = [.. RequestorDomain.WithoutDomainClaims(Properties, Item => Item.Name)]
 			};
 		}
 
