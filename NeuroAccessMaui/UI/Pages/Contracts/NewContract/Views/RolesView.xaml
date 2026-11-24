@@ -10,7 +10,8 @@
 						   xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract"
 						   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 						   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views"
-						   xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel">
+						   xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel"
+						   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation">
 
 	<ContentView.Resources>
 		<ResourceDictionary>
@@ -76,7 +77,7 @@
 						<Border Style="{DynamicResource ListCardBorder}">
 							<VerticalStackLayout Style="{StaticResource RowsLayout}">
 
-								<!-- The role, what it does, and what it still needs -->
+								<!-- The role, and what it still needs. What it does is under the people, in the template's words. -->
 								<Grid ColumnDefinitions="*, auto"
 									  Style="{StaticResource RowGrid}">
 									<VerticalStackLayout Grid.Column="0"
@@ -88,11 +89,6 @@
 											   SemanticProperties.HeadingLevel="Level2"
 											   Text="{Binding Name}"
 											   TextColor="{DynamicResource ContentPrimaryWL}" />
-										<Label IsVisible="{Binding Description, Converter={mct:IsStringNotNullOrEmptyConverter}}"
-											   LineBreakMode="TailTruncation"
-											   MaxLines="3"
-											   Style="{StaticResource PersonDetailLabel}"
-											   Text="{Binding Description}" />
 									</VerticalStackLayout>
 									<Border Grid.Column="1"
 											VerticalOptions="Start"
@@ -255,6 +251,12 @@
 											   TextColor="{DynamicResource ContentAccessWL}" />
 									</Grid>
 								</controls:TemplatedButton>
+
+								<!-- What the template says about the role, when it says anything. It hides itself otherwise. -->
+								<controls:ContractPassageView Padding="16,12"
+															  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewRoleincontract}}}"
+															  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+															  Passage="{Binding InContract}" />
 							</VerticalStackLayout>
 						</Border>
 					</DataTemplate>

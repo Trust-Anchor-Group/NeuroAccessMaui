@@ -5,29 +5,31 @@
 						   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 						   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 						   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-						   xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 						   xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-						   xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Registration.Views"
+						   xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract"
 						   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+						   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+						   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 						   xmlns:md="clr-namespace:NeuroAccessMaui.UI.Controls.Markdown"
-						   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views"
-						   xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract">
-	<Grid RowDefinitions="auto, *">
-		<!-- The step's title, with Contents when the text has headings to jump to -->
+						   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views">
+	<!-- The contract's text with the values filled in so far. It lies over the step it was opened from, and the page's top
+		 bar names the template and says whether everything is filled in. -->
+	<Grid RowDefinitions="auto, *, auto"
+		  AutomationId="{x:Static automation:AutomationIds.ControlContractsNewReading}"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+		<!-- How many blanks are left, and Contents when the text has headings to jump to -->
 		<Grid Grid.Row="0"
 			  ColumnDefinitions="*, auto"
-			  Padding="20,0,16,0"
+			  Padding="16,0,16,8"
 			  ColumnSpacing="12">
-			<Label Grid.Column="0"
-				   VerticalOptions="Center"
-				   FontFamily="SpaceGroteskSemiBold"
-				   FontSize="20"
-				   LineBreakMode="WordWrap"
-				   SemanticProperties.HeadingLevel="Level1"
-				   Text="{l:Localize ContractTextTitle}"
-				   TextColor="{DynamicResource ContentPrimaryWL}" />
+			<kit:InfoBanner Grid.Column="0"
+							IsVisible="{Binding HasBlanksLeft}"
+							AutomationId="{x:Static automation:AutomationIds.LabelContractsNewReadingblanks}"
+							Text="{Binding BlanksLeftText}" />
 			<controls:TemplatedButton Grid.Column="1"
 									  VerticalOptions="Center"
+									  MinimumHeightRequest="48"
+									  MinimumWidthRequest="48"
 									  IsVisible="{Binding HasContents, Source={x:Reference ContractText}, x:DataType=md:MarkdownView}"
 									  Command="{Binding ShowContentsCommand, Source={x:Reference ContractText}, x:DataType=md:MarkdownView}"
 									  SemanticProperties.Description="{l:Localize MarkdownContents}">
@@ -55,6 +57,25 @@
 						 Model="{Binding HumanReadableText}"
 						 ShowsContentsButton="False"
 						 TextPadding="20,12,20,24" />
+		<ActivityIndicator Grid.Row="1"
+						   VerticalOptions="Center"
+						   HorizontalOptions="Center"
+						   IsVisible="{Binding IsMakingReading}"
+						   Color="{DynamicResource ContentPrimaryWL}"
+						   IsRunning="{Binding IsMakingReading}" />
+
+		<!-- Back to the step the text was opened from, as the user left it -->
+		<Border Grid.Row="2"
+				Margin="0"
+				Padding="0"
+				Style="{DynamicResource BottomBarBorder2}">
+			<controls:TextButton Margin="16,8"
+								 MinimumHeightRequest="48"
+								 Command="{Binding CloseReadingCommand}"
+								 Style="{DynamicResource FilledTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewReadingback}"
+								 LabelData="{Binding ReadingBackText}" />
+		</Border>
 	</Grid>
 
 </views:BaseNewContractView>

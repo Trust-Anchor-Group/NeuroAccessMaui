@@ -3890,6 +3890,38 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
     public const string LabelPetitionsSignatureWarning = "label_petitions_signature_warning";
 
+    /// <summary>Identifies Read the contract under the title of each step of a new contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/NewContractPage.xaml.</remarks>
+    public const string ButtonContractsNewRead = "button_contracts_new_read";
+
+    /// <summary>Identifies the line under the title on a new contract's text that says whether everything is filled in.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/NewContractPage.xaml.</remarks>
+    public const string LabelContractsNewReadingsubtitle = "label_contracts_new_readingsubtitle";
+
+    /// <summary>Identifies a new contract's text with the values filled in so far, over the step it was opened from.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/PreviewView.xaml.</remarks>
+    public const string ControlContractsNewReading = "control_contracts_new_reading";
+
+    /// <summary>Identifies how many blanks a new contract's text has left; hidden when none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/PreviewView.xaml.</remarks>
+    public const string LabelContractsNewReadingblanks = "label_contracts_new_readingblanks";
+
+    /// <summary>Identifies closing a new contract's text, back to the step it was opened from.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/PreviewView.xaml.</remarks>
+    public const string ButtonContractsNewReadingback = "button_contracts_new_readingback";
+
+    /// <summary>Identifies In short on Check and create; hidden when there is no summary or key value.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/CheckView.xaml.</remarks>
+    public const string ControlContractsNewInshort = "control_contracts_new_inshort";
+
+    /// <summary>Namespaces the contract's sentences under a value on Fill in by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/Resources/Templates/ObservableParameter.xaml.</remarks>
+    public const string LabelContractsNewIncontract = "label_contracts_new_incontract";
+
+    /// <summary>Namespaces what the template says about a role on Who signs by the role's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/RolesView.xaml.</remarks>
+    public const string LabelContractsNewRoleincontract = "label_contracts_new_roleincontract";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -3968,6 +4000,8 @@ public static class AutomationIds
         ButtonMainNotificationsSwiperemove,
         LabelIdentityShowidFieldname,
         LabelIdentityShowidFieldvalue,
+        LabelContractsNewIncontract,
+        LabelContractsNewRoleincontract,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

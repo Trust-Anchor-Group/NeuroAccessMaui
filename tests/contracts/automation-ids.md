@@ -47,6 +47,8 @@ Dynamic key sources:
 | LabelContractsListGroup | The group key from `ContractListRules.GroupKey`: needsyou, waiting, active, ended |
 | LabelContractsListCount | The group key; only needsyou shows a count |
 | ButtonContractsListMore | The group key |
+| LabelContractsNewIncontract | The parameter's name in the template |
+| LabelContractsNewRoleincontract | The role's name in the template |
 | ControlMainHomeIdcard | ID card state key from `IdCardStateMapper.KeyOf`: basic, checking, needschanges, verified, expiressoon, notsent, waitingforpeople, finishing, notapproved, expired, blocked, replaced |
 | ItemMainHomeNeedsyou | The notification record's stable Id |
 | ItemWalletMainToken | Token ID |

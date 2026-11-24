@@ -13,7 +13,9 @@
 							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
 							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract"
 							 xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views"
-							 xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel">
+							 xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel"
+							 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 
 	<base:BaseContentPage.Resources>
 		<objectModel:ParameterTemplateSelector x:Key="ParameterTemplateSelector"
@@ -36,10 +38,12 @@
 
 		<controls:Background Grid.Row ="1"/>
 
-		<!-- Top bar: back, and the template's name with where the user is in the steps -->
+		<!-- Top bar: back, the template's name with where the user is in the steps, and the contract's text to read on
+			 every step -->
 		<Grid Grid.Row="0"
-			  Margin="16,0,16,12"
+			  RowDefinitions="auto,auto"
 			  ColumnDefinitions="auto,*"
+			  Margin="16,0,16,12"
 			  ColumnSpacing="12">
 			<controls:ImageButton Grid.Column="0"
 								  VerticalOptions="Center"
@@ -62,12 +66,62 @@
 					   FontSize="13"
 					   Text="{Binding ProgressText}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<!-- On the contract's text: whether it has everything filled in, or only what is filled in so far -->
+				<Label IsVisible="{Binding IsReading}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelContractsNewReadingsubtitle}"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding ReadingSubtitle}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
+
+			<!-- The contract's text with the values filled in so far, opened over the step. The same button on every step. -->
+			<controls:TemplatedButton Grid.Row="1"
+									  Grid.Column="1"
+									  HorizontalOptions="Start"
+									  Margin="0,12,0,0"
+									  MinimumHeightRequest="48"
+									  MinimumWidthRequest="48"
+									  IsVisible="{Binding CanReadContract}"
+									  Command="{Binding GoToPreviewCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewRead}"
+									  SemanticProperties.Description="{l:Localize ContractRead}">
+				<Border Padding="16,0"
+						MinimumHeightRequest="48"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						InputTransparent="True"
+						Stroke="{DynamicResource InputFieldsSurfaceStrokeInactive}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+					</Border.StrokeShape>
+					<!-- A grid that doesn't fill: the button stays as wide as its words, and the text wraps with large text -->
+					<Grid ColumnDefinitions="auto,*"
+						  HorizontalOptions="Start"
+						  ColumnSpacing="8">
+						<Path Grid.Column="0"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Contracts}"
+							  Stroke="{DynamicResource ContentAccessWL}"
+							  kit:LineIcon.Size="20" />
+						<Label Grid.Column="1"
+							   VerticalOptions="Center"
+							   FontFamily="HaasGroteskBold"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{l:Localize ContractRead}"
+							   TextColor="{DynamicResource ContentAccessWL}" />
+					</Grid>
+				</Border>
+			</controls:TemplatedButton>
 		</Grid>
-		<!-- Main Content -->
+		<!-- Main Content. It is hidden, not left, while the contract's text lies over it, so the step stays as the user left
+			 it and screen readers don't reach it. -->
 		<Grid x:Name="StateGrid"
 			Grid.Row="1"
-			mct:StateContainer.CurrentState="{Binding CurrentState, Mode=OneWayToSource}" 
+			IsVisible="{Binding IsReading, Converter={mct:InvertedBoolConverter}}"
+			mct:StateContainer.CurrentState="{Binding CurrentState, Mode=OneWayToSource}"
 			mct:StateContainer.CanStateChange="{Binding CanStateChange, Mode=OneWayToSource}" >
 
 			<mct:StateContainer.StateViews>
@@ -76,7 +130,6 @@
 				<views:SettingsView x:Name="SettingsView" mct:StateView.StateKey="Settings" />
 				<views:RolesView x:Name="RolesView" mct:StateView.StateKey="Roles" />
 				<views:CheckView x:Name="CheckView" mct:StateView.StateKey="Check" />
-				<views:PreviewView x:Name="PreviewView" mct:StateView.StateKey="Preview" />
 			</mct:StateContainer.StateViews>
 
 			<!-- default state, should not occur -->
@@ -85,6 +138,11 @@
 
 			</VerticalStackLayout>
 		</Grid>
+
+		<!-- The contract's text with the values filled in so far, over the step it was opened from -->
+		<views:PreviewView x:Name="PreviewView"
+						   Grid.Row="1"
+						   IsVisible="{Binding IsReading}" />
 
 		<!-- One main button: the next step, or create on the last one -->
 		<Border Grid.Row="2"

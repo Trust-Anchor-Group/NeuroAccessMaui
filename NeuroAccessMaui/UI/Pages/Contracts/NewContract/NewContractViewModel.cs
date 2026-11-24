@@ -6,7 +6,6 @@ using System.Text;
 using CommunityToolkit.Maui.Layouts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
@@ -57,7 +56,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		#endregion
 
 		#region Properties
+		/// <summary>
+		/// The contract being created, made from the template.
+		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(TemplateName))]
+		[NotifyPropertyChangedFor(nameof(HasContractText))]
+		[NotifyPropertyChangedFor(nameof(CanReadContract))]
 		private ObservableContract? contract;
 
 		[ObservableProperty]
@@ -75,6 +80,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			this.OnPropertyChanged(nameof(this.CanGoBack));
 			this.OnPropertyChanged(nameof(this.ShowsWizardBar));
 			this.OnPropertyChanged(nameof(this.IsOnCheckStep));
+			this.OnPropertyChanged(nameof(this.CanReadContract));
+			this.OnPropertyChanged(nameof(this.ReadingBackText));
 		}
 
 		// Wizard steps (Phase 1 skeleton)
@@ -690,6 +697,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					HasInitializedParameters.SetResult(true);
 				});
 				await HasInitializedParameters.Task;
+
+				// The sentences under the values are found once, before the first check fills them in.
+				this.BuildSentenceIndex();
+
 				// One-time validation after presets, no debounce
 				await this.ValidateParametersAsync();
 				this.InitializeSteps();
@@ -1227,6 +1238,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 				(ObservableParameter Param, bool IsValid, string ValidationText)[] Results = await Task.WhenAll(ValidationTasks);
 
+				// Contracts this one refers to are loaded by the check, so the labels of their values can be read now.
+				List<(string Name, string ContractId, string Label)> ReferenceLabels = await this.FindReferenceLabelsAsync();
+
 				// Update UI in a batch on the main thread:
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -1258,6 +1272,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					// Reflect aggregate state for step gating without triggering another validation run
 					this.IsParametersOk = this.EditableParameters.All(IsParameterComplete);
 					this.UpdateParameterFixes();
+
+					// The sentences under the values follow this check, not each key the user presses.
+					this.KeepReferenceLabels(ReferenceLabels);
+					this.RefillContractPassages();
 				});
 			}
 			catch (Exception Ex)
@@ -1492,15 +1510,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		{
 			try
 			{
+				// The contract's text lies over the step it was opened from, so closing it goes back there.
+				if (this.IsReading)
+				{
+					this.CloseReading();
+					return;
+				}
+
 				NewContractStep CurrentStep = (NewContractStep)Enum.Parse(typeof(NewContractStep), this.CurrentState);
 
 				switch (CurrentStep)
 				{
 					case NewContractStep.Loading:
 						await base.GoBack();
-						break;
-					case NewContractStep.Preview:
-						await this.GoToState(NewContractStep.Check);
 						break;
 					case NewContractStep.Settings:
 						await this.SaveOptionsAsync();
@@ -1602,55 +1624,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			await this.GoToState(NewContractStep.Roles);
 
-		}
-
-		/// <summary>
-		/// Loads the humand readable part of the contract and navigates to the Preview view
-		/// </summary>
-		/// <returns></returns>
-		[RelayCommand(CanExecute = nameof(CanStateChange))]
-		private async Task GoToPreview()
-		{
-			if (this.Contract is null)
-				return;
-
-			await this.GoToState(NewContractStep.Loading);
-
-			foreach (Parameter Param in this.Contract.Contract.Parameters)
-			{
-				try
-				{
-					if (string.IsNullOrEmpty(Param.StringValue))
-						Param.StringValue = null;
-				}
-				catch (Exception Ex)
-				{
-					// Ignore
-				}
-			}
-
-			await this.ValidateParametersAsync(); // Populate All Parameters
-
-			foreach (Parameter Param in this.Contract.Contract.Parameters)
-			{
-				try
-				{
-					if (string.IsNullOrEmpty(Param.StringValue))
-						Param.StringValue = null;
-				}
-				catch (Exception Ex)
-				{
-					// Ignore
-				}
-			}
-			MarkdownModel? HumanReadableText = await this.Contract.Contract.ToMarkdownModel(this.Contract.Contract.DeviceLanguage());
-
-			await MainThread.InvokeOnMainThreadAsync(() =>
-			{
-				this.HumanReadableText = HumanReadableText;
-			});
-
-			await this.GoToState(NewContractStep.Preview);
 		}
 
 		#endregion

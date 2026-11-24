@@ -9143,4 +9143,37 @@ Document read. You can move your iPhone.</value>
   <data name="ContractNeedsFile" xml:space="preserve">
     <value>This contract needs a file that the app can't add yet, so it can't be created in the app.</value>
   </data>
+  <data name="ContractRead" xml:space="preserve">
+    <value>Read the contract</value>
+  </data>
+  <data name="ContractReadSoFar" xml:space="preserve">
+    <value>With what you've filled in so far</value>
+  </data>
+  <data name="ContractReadAllFilled" xml:space="preserve">
+    <value>With what you've filled in</value>
+  </data>
+  <data name="ContractBlankLeft" xml:space="preserve">
+    <value>1 blank left</value>
+  </data>
+  <data name="ContractBlanksLeft" xml:space="preserve">
+    <value>{0} blanks left</value>
+  </data>
+  <data name="ContractBackToFill" xml:space="preserve">
+    <value>Back to fill in</value>
+  </data>
+  <data name="ContractBackToWhoSigns" xml:space="preserve">
+    <value>Back to who signs</value>
+  </data>
+  <data name="ContractBackToCheck" xml:space="preserve">
+    <value>Back to check and create</value>
+  </data>
+  <data name="ContractInTheContract" xml:space="preserve">
+    <value>In the contract</value>
+  </data>
+  <data name="ContractInTheContractPlaces" xml:space="preserve">
+    <value>In the contract, {0} places</value>
+  </data>
+  <data name="ContractBlankSpoken" xml:space="preserve">
+    <value>({0}, not filled in)</value>
+  </data>
 </root>

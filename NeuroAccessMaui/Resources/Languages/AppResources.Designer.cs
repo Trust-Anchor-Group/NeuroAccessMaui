@@ -27422,5 +27422,104 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ContractNeedsFile", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read the contract.
+        /// </summary>
+        public static string ContractRead {
+            get {
+                return ResourceManager.GetString("ContractRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With what you've filled in so far.
+        /// </summary>
+        public static string ContractReadSoFar {
+            get {
+                return ResourceManager.GetString("ContractReadSoFar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With what you've filled in.
+        /// </summary>
+        public static string ContractReadAllFilled {
+            get {
+                return ResourceManager.GetString("ContractReadAllFilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 blank left.
+        /// </summary>
+        public static string ContractBlankLeft {
+            get {
+                return ResourceManager.GetString("ContractBlankLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} blanks left.
+        /// </summary>
+        public static string ContractBlanksLeft {
+            get {
+                return ResourceManager.GetString("ContractBlanksLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to fill in.
+        /// </summary>
+        public static string ContractBackToFill {
+            get {
+                return ResourceManager.GetString("ContractBackToFill", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to who signs.
+        /// </summary>
+        public static string ContractBackToWhoSigns {
+            get {
+                return ResourceManager.GetString("ContractBackToWhoSigns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to check and create.
+        /// </summary>
+        public static string ContractBackToCheck {
+            get {
+                return ResourceManager.GetString("ContractBackToCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In the contract.
+        /// </summary>
+        public static string ContractInTheContract {
+            get {
+                return ResourceManager.GetString("ContractInTheContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In the contract, {0} places.
+        /// </summary>
+        public static string ContractInTheContractPlaces {
+            get {
+                return ResourceManager.GetString("ContractInTheContractPlaces", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ({0}, not filled in).
+        /// </summary>
+        public static string ContractBlankSpoken {
+            get {
+                return ResourceManager.GetString("ContractBlankSpoken", resourceCulture);
+            }
+        }
     }
 }

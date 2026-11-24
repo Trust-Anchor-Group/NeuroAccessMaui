@@ -173,21 +173,28 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		/// The text shown for the parameter: its description without the full stop, or its guide when the description is
 		/// long, or its name in words.
 		/// </summary>
-		public string Label
+		public string Label => LabelOf(this.Description, this.Parameter.Guide, this.Name);
+
+		/// <summary>
+		/// Gets the text shown for a parameter: its description without the full stop, or its guide when the description is
+		/// long, or its name in words. Also used for a parameter of another contract, which has no field here.
+		/// </summary>
+		/// <param name="Description">The parameter's description, in the user's language, or null.</param>
+		/// <param name="Guide">The parameter's guide, or null.</param>
+		/// <param name="Name">The parameter's name.</param>
+		/// <returns>The label.</returns>
+		public static string LabelOf(string? Description, string? Guide, string Name)
 		{
-			get
-			{
-				string Text = TrimSentence(this.Description);
-				string? ShortLabel = GetGuideLabel(this.Parameter.Guide);
+			string Text = TrimSentence(Description);
+			string? ShortLabel = GetGuideLabel(Guide);
 
-				if (Text.Length > maxLabelLength && ShortLabel is not null)
-					return ShortLabel;
+			if (Text.Length > maxLabelLength && ShortLabel is not null)
+				return ShortLabel;
 
-				if (Text.Length > 0)
-					return Text;
+			if (Text.Length > 0)
+				return Text;
 
-				return ShortLabel ?? Services.Wallet.Tokens.TokenText.ToWords(this.Name);
-			}
+			return ShortLabel ?? Services.Wallet.Tokens.TokenText.ToWords(Name);
 		}
 
 		/// <summary>
@@ -522,6 +529,28 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		}
 
 		/// <summary>
+		/// The value as the contract's sentences show it, or an empty string while there is none. A number has no unit or
+		/// currency here, since the contract's text writes that itself.
+		/// </summary>
+		public string SentenceValue => this.RowIsMuted ? string.Empty : this.FormatSentenceValue();
+
+		/// <summary>
+		/// Formats a value that is there, for a sentence of the contract.
+		/// </summary>
+		/// <returns>The value as short text.</returns>
+		protected virtual string FormatSentenceValue()
+		{
+			return this.FormatRowValue();
+		}
+
+		/// <summary>
+		/// The contract's own sentences that use the value, with the values filled in so far, shown under the field while
+		/// the contract is created. Null when the contract's text doesn't use the value.
+		/// </summary>
+		[ObservableProperty]
+		private ContractPassage? inContract;
+
+		/// <summary>
 		/// Tells the row that its value, or how it is shown, has changed.
 		/// </summary>
 		protected void NotifyRowChanged()
@@ -837,6 +866,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 
 		/// <inheritdoc/>
 		protected override string FormatRowValue() => this.DecimalTextWithUnit;
+
+		/// <inheritdoc/>
+		protected override string FormatSentenceValue() => this.DecimalText;
 
 		/// <inheritdoc/>
 		public override string UnitText => this.Unit;
@@ -1217,27 +1249,39 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			set => this.Value = value;
 		}
 
-		public string CalcString
-		{
-			get
-			{
-				object? Value = this.Value ?? this.Parameter.StringValue;
-				CultureInfo Culture = CultureInfo.CurrentCulture;
+		/// <summary>
+		/// The calculated value for the current culture, with its unit or currency after a number.
+		/// </summary>
+		public string CalcString => this.FormatCalcValue(true);
 
-				return Value switch
-				{
-					decimal DecimalValue => this.WithUnit(FormatNumber(DecimalValue)),
-					double DoubleValue => this.WithUnit(Math.Abs(DoubleValue) < 7.9e28
-						? FormatNumber((decimal)DoubleValue)
-						: DoubleValue.ToString("G17", Culture)),
-					DateTime DateTimeValue => (DateTimeValue.Kind == DateTimeKind.Utc ? DateTimeValue.ToLocalTime() : DateTimeValue).ToString("G", Culture),
-					TimeSpan TimeSpanValue => FormatTimeSpan(TimeSpanValue),
-					Duration DurationValue => DurationToString.ToString(DurationValue),
-					bool BooleanValue => ServiceRef.Localizer[BooleanValue ? nameof(AppResources.Yes) : nameof(AppResources.No)].Value,
-					string StringValue => string.IsNullOrEmpty(StringValue) ? "-" : StringValue,
-					_ => Value?.ToString() ?? string.Empty
-				};
-			}
+		/// <inheritdoc/>
+		protected override string FormatSentenceValue() => this.FormatCalcValue(false);
+
+		/// <summary>
+		/// Formats the calculated value for the current culture.
+		/// </summary>
+		/// <param name="AddUnit">If a number gets its unit or currency after it.</param>
+		/// <returns>The value as text.</returns>
+		private string FormatCalcValue(bool AddUnit)
+		{
+			object? Value = this.Value ?? this.Parameter.StringValue;
+			CultureInfo Culture = CultureInfo.CurrentCulture;
+
+			string Number(string Text) => AddUnit ? this.WithUnit(Text) : Text;
+
+			return Value switch
+			{
+				decimal DecimalValue => Number(FormatNumber(DecimalValue)),
+				double DoubleValue => Number(Math.Abs(DoubleValue) < 7.9e28
+					? FormatNumber((decimal)DoubleValue)
+					: DoubleValue.ToString("G17", Culture)),
+				DateTime DateTimeValue => (DateTimeValue.Kind == DateTimeKind.Utc ? DateTimeValue.ToLocalTime() : DateTimeValue).ToString("G", Culture),
+				TimeSpan TimeSpanValue => FormatTimeSpan(TimeSpanValue),
+				Duration DurationValue => DurationToString.ToString(DurationValue),
+				bool BooleanValue => ServiceRef.Localizer[BooleanValue ? nameof(AppResources.Yes) : nameof(AppResources.No)].Value,
+				string StringValue => string.IsNullOrEmpty(StringValue) ? "-" : StringValue,
+				_ => Value?.ToString() ?? string.Empty
+			};
 		}
 	}
 

@@ -24,10 +24,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// <summary>
 		/// Check what will be created, and create it.
 		/// </summary>
-		Check = 50,
-		/// <summary>
-		/// The whole text of the contract.
-		/// </summary>
-		Preview = 60
+		Check = 50
 	}
 }

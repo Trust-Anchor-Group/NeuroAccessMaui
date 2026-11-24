@@ -9239,4 +9239,37 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractNeedsFile" xml:space="preserve">
     <value>Det här avtalet behöver en fil som appen inte kan lägga till än, så det kan inte skapas i appen.</value>
   </data>
+  <data name="ContractRead" xml:space="preserve">
+    <value>Läs kontraktet</value>
+  </data>
+  <data name="ContractReadSoFar" xml:space="preserve">
+    <value>Med det du har fyllt i hittills</value>
+  </data>
+  <data name="ContractReadAllFilled" xml:space="preserve">
+    <value>Med det du har fyllt i</value>
+  </data>
+  <data name="ContractBlankLeft" xml:space="preserve">
+    <value>1 lucka kvar</value>
+  </data>
+  <data name="ContractBlanksLeft" xml:space="preserve">
+    <value>{0} luckor kvar</value>
+  </data>
+  <data name="ContractBackToFill" xml:space="preserve">
+    <value>Tillbaka till att fylla i</value>
+  </data>
+  <data name="ContractBackToWhoSigns" xml:space="preserve">
+    <value>Tillbaka till vem som signerar</value>
+  </data>
+  <data name="ContractBackToCheck" xml:space="preserve">
+    <value>Tillbaka till kontrollera och skapa</value>
+  </data>
+  <data name="ContractInTheContract" xml:space="preserve">
+    <value>I kontraktet</value>
+  </data>
+  <data name="ContractInTheContractPlaces" xml:space="preserve">
+    <value>I kontraktet, {0} ställen</value>
+  </data>
+  <data name="ContractBlankSpoken" xml:space="preserve">
+    <value>({0}, inte ifyllt)</value>
+  </data>
 </root>

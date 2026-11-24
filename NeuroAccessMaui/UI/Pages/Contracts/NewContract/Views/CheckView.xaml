@@ -9,7 +9,8 @@
 						   xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract"
 						   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 						   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views"
-						   xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel">
+						   xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel"
+						   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation">
 
 	<ContentView.Resources>
 		<ResourceDictionary>
@@ -105,46 +106,40 @@
 		<VerticalStackLayout Padding="16,0,16,24"
 							 Spacing="8">
 
-			<!-- In short: the summary and the key values, as filled in -->
-			<Grid ColumnDefinitions="*, auto"
-				  Style="{StaticResource SectionGrid}">
-				<Label Style="{StaticResource SectionLabel}"
-					   Text="{l:Localize ContractInShort}" />
-				<controls:TemplatedButton Grid.Column="1"
-										  IsVisible="{Binding HasFillStep}"
-										  Command="{Binding GoToStepCommand}"
-										  CommandParameter="Parameters">
-					<Label Margin="8,0"
-						   Style="{StaticResource LinkLabel}"
-						   Text="{l:Localize Change}" />
-				</controls:TemplatedButton>
-			</Grid>
-			<Border Style="{DynamicResource ListCardBorder}">
-				<VerticalStackLayout Style="{StaticResource RowsLayout}">
-					<Label Padding="16,14"
-						   IsVisible="{Binding HasCheckSummary}"
-						   BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-						   FontSize="{StaticResource FontSizeMd}"
-						   LineBreakMode="WordWrap"
-						   Text="{Binding CheckSummaryText}"
-						   TextColor="{DynamicResource ContentPrimaryWL}" />
-					<VerticalStackLayout IsVisible="{Binding HasCheckDetails}"
-										 BindableLayout.ItemTemplateSelector="{StaticResource ParameterRowSelector}"
-										 BindableLayout.ItemsSource="{Binding CheckDetails}"
-										 Style="{StaticResource RowsLayout}" />
-					<controls:TemplatedButton Command="{Binding GoToPreviewCommand}">
-						<Grid ColumnDefinitions="*, auto"
-							  Style="{StaticResource RowGrid}">
-							<Label Style="{StaticResource LinkLabel}"
-								   Text="{l:Localize ContractReadWhole}" />
-							<Label Grid.Column="1"
-								   Style="{StaticResource LinkLabel}"
-								   FontSize="{StaticResource FontSizeXl}"
-								   Text="›" />
-						</Grid>
+			<!-- In short: the summary and the key values, as filled in. The whole text is read from the button under the
+				 title, the same on every step. The section is hidden when it has nothing to show. -->
+			<VerticalStackLayout Spacing="8"
+								 IsVisible="{Binding HasInShort}"
+								 AutomationId="{x:Static automation:AutomationIds.ControlContractsNewInshort}">
+				<Grid ColumnDefinitions="*, auto"
+					  Style="{StaticResource SectionGrid}">
+					<Label Style="{StaticResource SectionLabel}"
+						   Text="{l:Localize ContractInShort}" />
+					<controls:TemplatedButton Grid.Column="1"
+											  IsVisible="{Binding HasFillStep}"
+											  Command="{Binding GoToStepCommand}"
+											  CommandParameter="Parameters">
+						<Label Margin="8,0"
+							   Style="{StaticResource LinkLabel}"
+							   Text="{l:Localize Change}" />
 					</controls:TemplatedButton>
-				</VerticalStackLayout>
-			</Border>
+				</Grid>
+				<Border Style="{DynamicResource ListCardBorder}">
+					<VerticalStackLayout Style="{StaticResource RowsLayout}">
+						<Label Padding="16,14"
+							   IsVisible="{Binding HasCheckSummary}"
+							   BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding CheckSummaryText}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<VerticalStackLayout IsVisible="{Binding HasCheckDetails}"
+											 BindableLayout.ItemTemplateSelector="{StaticResource ParameterRowSelector}"
+											 BindableLayout.ItemsSource="{Binding CheckDetails}"
+											 Style="{StaticResource RowsLayout}" />
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
 
 			<!-- People: who signs each role -->
 			<Grid ColumnDefinitions="*, auto"

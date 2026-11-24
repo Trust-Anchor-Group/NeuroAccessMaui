@@ -181,5 +181,11 @@
     <None Include="../../NeuroAccessMaui/Resources/Styles/Light.xaml" Link="Theme/Sources/Light.xaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../NeuroAccessMaui/Resources/Styles/Dark.xaml" Link="Theme/Sources/Dark.xaml" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardRules.cs" Link="Identity/Sources/IdentityCardRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractSentenceIndex.cs" Link="Contracts/Sources/ContractSentenceIndex.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractSentence.cs" Link="Contracts/Sources/ContractSentence.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractSentencePart.cs" Link="Contracts/Sources/ContractSentencePart.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassage.cs" Link="Contracts/Sources/ContractPassage.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePiece.cs" Link="Contracts/Sources/ContractPassagePiece.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePieceKind.cs" Link="Contracts/Sources/ContractPassagePieceKind.cs" />
   </ItemGroup>
 </Project>

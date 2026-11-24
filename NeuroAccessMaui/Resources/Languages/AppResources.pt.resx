@@ -9239,4 +9239,37 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContractNeedsFile" xml:space="preserve">
     <value>Este contrato precisa de um arquivo que o app ainda não pode adicionar, então não pode ser criado no app.</value>
   </data>
+  <data name="ContractRead" xml:space="preserve">
+    <value>Ler o contrato</value>
+  </data>
+  <data name="ContractReadSoFar" xml:space="preserve">
+    <value>Com o que você preencheu até agora</value>
+  </data>
+  <data name="ContractReadAllFilled" xml:space="preserve">
+    <value>Com o que você preencheu</value>
+  </data>
+  <data name="ContractBlankLeft" xml:space="preserve">
+    <value>Falta 1 espaço em branco</value>
+  </data>
+  <data name="ContractBlanksLeft" xml:space="preserve">
+    <value>Faltam {0} espaços em branco</value>
+  </data>
+  <data name="ContractBackToFill" xml:space="preserve">
+    <value>Voltar a preencher</value>
+  </data>
+  <data name="ContractBackToWhoSigns" xml:space="preserve">
+    <value>Voltar a quem assina</value>
+  </data>
+  <data name="ContractBackToCheck" xml:space="preserve">
+    <value>Voltar a revisar e criar</value>
+  </data>
+  <data name="ContractInTheContract" xml:space="preserve">
+    <value>No contrato</value>
+  </data>
+  <data name="ContractInTheContractPlaces" xml:space="preserve">
+    <value>No contrato, {0} lugares</value>
+  </data>
+  <data name="ContractBlankSpoken" xml:space="preserve">
+    <value>({0}, não preenchido)</value>
+  </data>
 </root>

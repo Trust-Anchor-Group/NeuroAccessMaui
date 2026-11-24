@@ -116,10 +116,17 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				if (this.SetProperty(ref this.description, value))
 				{
 					this.OnPropertyChanged(nameof(this.Label));
+					this.OnPropertyChanged(nameof(this.InContract));
 				}
 			}
 		}
 		private string description = string.Empty;
+
+		/// <summary>
+		/// The role's description from the template, as an "In the contract" block, or null when the template gives none.
+		/// </summary>
+		public ContractPassage? InContract => ContractPassage.FromText(
+			ServiceRef.Localizer[nameof(AppResources.ContractInTheContract)], this.Description);
 
 		/// <summary>
 		/// Label to display in the UI, defaults to Name if Description is not set.

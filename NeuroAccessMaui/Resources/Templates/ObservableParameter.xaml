@@ -8,7 +8,8 @@
 					xmlns:extended="clr-namespace:NeuroAccessMaui.UI.Controls.Extended"
 					xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 					xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-					xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
+					xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+					xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation">
 
 	<converters:HyphenIfEmpty x:Key="HyphenIfEmptyConverter" />
 
@@ -107,6 +108,9 @@
 				<Label Text="{Binding ValidationText}"
 					   IsVisible="{Binding CanShowError}"
 					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -131,6 +135,9 @@
 				<Label Text="{Binding Hint}"
 					   IsVisible="{Binding HasHint}"
 					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -172,6 +179,9 @@
 				<Label Text="{Binding Hint}"
 					   IsVisible="{Binding HasHint}"
 					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -207,6 +217,9 @@
 						   IsVisible="{Binding HasLengthCounter}"
 						   Style="{DynamicResource ParameterHintLabel}" />
 				</Grid>
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -240,6 +253,9 @@
 				<Label Text="{Binding Hint}"
 					   IsVisible="{Binding HasHint}"
 					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -264,6 +280,9 @@
 				<Label Text="{Binding Hint}"
 					   IsVisible="{Binding HasHint}"
 					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -304,6 +323,9 @@
 				<Label Text="{Binding ValidationText}"
 					   IsVisible="{Binding CanShowError}"
 					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -359,6 +381,9 @@
 				<Label Text="{Binding Hint}"
 					   IsVisible="{Binding HasHint}"
 					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -384,6 +409,9 @@
 				<Label Text="{Binding ValidationText}"
 					   IsVisible="{Binding CanShowError}"
 					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -508,6 +536,9 @@
 				<Label Text="{Binding ValidationText}"
 					   IsVisible="{Binding CanShowError}"
 					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -586,6 +617,9 @@
 				<Label Text="{Binding ValidationText}"
 					   IsVisible="{Binding CanShowError}"
 					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>

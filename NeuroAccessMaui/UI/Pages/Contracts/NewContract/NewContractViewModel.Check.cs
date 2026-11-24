@@ -26,6 +26,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasCheckSummary))]
+		[NotifyPropertyChangedFor(nameof(HasInShort))]
 		private string checkSummaryText = string.Empty;
 
 		/// <summary>
@@ -33,6 +34,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasCheckDetails))]
+		[NotifyPropertyChangedFor(nameof(HasInShort))]
 		private IReadOnlyList<ObservableParameter> checkDetails = [];
 
 		/// <summary>
@@ -46,9 +48,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		public bool HasCheckDetails => this.CheckDetails.Count > 0;
 
 		/// <summary>
-		/// If the bar with the main button is shown: on the steps, but not on the whole text or the options.
+		/// If the check step has anything to show under "In short". The section is hidden when it has nothing.
 		/// </summary>
-		public bool ShowsWizardBar => this.Steps.Any(Step => Step.Key == this.CurrentState);
+		public bool HasInShort => this.HasCheckSummary || this.HasCheckDetails;
+
+		/// <summary>
+		/// If the bar with the main button is shown: on the steps, but not on the options or over them on the contract's
+		/// text.
+		/// </summary>
+		public bool ShowsWizardBar => !this.IsReading && this.Steps.Any(Step => Step.Key == this.CurrentState);
 
 		/// <summary>
 		/// If the check step is shown, which explains what happens after creating.
