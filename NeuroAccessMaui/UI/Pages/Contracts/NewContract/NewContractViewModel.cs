@@ -116,6 +116,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		public string ParameterFixText => this.ParameterFixCount switch
 		{
 			0 => string.Empty,
+			_ when this.EditableParameters.Any(IsMissingRequiredFile) => ServiceRef.Localizer[nameof(AppResources.ContractNeedsFile)],
 			1 => ServiceRef.Localizer[nameof(AppResources.FieldNeedsFix)],
 			_ => ServiceRef.Localizer[nameof(AppResources.FieldsNeedFix), this.ParameterFixCount]
 		};
@@ -865,7 +866,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// <returns>If the parameter is complete.</returns>
 		private static bool IsParameterComplete(ObservableParameter Parameter)
 		{
-			// The user can't fill these in, so they never hold the step back.
+			// A file the contract requires can't be added in the app, so the contract can't be created here.
+			if (IsMissingRequiredFile(Parameter))
+				return false;
+
+			// The user can't fill these in otherwise, so they never hold the step back.
 			if (IsReadOnlyParameter(Parameter))
 				return true;
 
@@ -884,6 +889,17 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private static bool IsReadOnlyParameter(ObservableParameter Parameter)
 		{
 			return Parameter.Parameter is CalcParameter or RoleParameter or AttachmentParameter;
+		}
+
+		/// <summary>
+		/// Checks if a parameter is a file the template requires and that has none. The app can't add files yet, so such a
+		/// contract can't be created in the app.
+		/// </summary>
+		/// <param name="Parameter">The parameter.</param>
+		/// <returns>If a required file is missing.</returns>
+		private static bool IsMissingRequiredFile(ObservableParameter Parameter)
+		{
+			return Parameter.Parameter is AttachmentParameter File && File.Required && string.IsNullOrEmpty(File.Value);
 		}
 
 		/// <summary>
@@ -1219,8 +1235,17 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 						// Values the user can't change aren't shown as errors. A calculated value is shown as worked out now.
 						bool ReadOnly = IsReadOnlyParameter(Result.Param);
 
-						Result.Param.IsValid = Result.IsValid || ReadOnly;
-						Result.Param.ValidationText = ReadOnly ? string.Empty : Result.ValidationText;
+						if (IsMissingRequiredFile(Result.Param))
+						{
+							// Shown from the start, since nothing the user does here can add the file.
+							Result.Param.IsValid = false;
+							Result.Param.ValidationText = ServiceRef.Localizer[nameof(AppResources.ParameterFileRequired)];
+						}
+						else
+						{
+							Result.Param.IsValid = Result.IsValid || ReadOnly;
+							Result.Param.ValidationText = ReadOnly ? string.Empty : Result.ValidationText;
+						}
 
 						if (Result.Param is ObservableCalcParameter Calc)
 						{

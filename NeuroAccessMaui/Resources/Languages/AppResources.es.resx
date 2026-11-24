@@ -9233,4 +9233,10 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="PetitionServerGetsWholeId" xml:space="preserve">
     <value>El servidor de {0} recibe tu ID completo.</value>
   </data>
+  <data name="ParameterFileRequired" xml:space="preserve">
+    <value>Este contrato necesita un archivo aquí, y aún no puedes añadir archivos en la app.</value>
+  </data>
+  <data name="ContractNeedsFile" xml:space="preserve">
+    <value>Este contrato necesita un archivo que la app aún no puede añadir, así que no se puede crear en la app.</value>
+  </data>
 </root>

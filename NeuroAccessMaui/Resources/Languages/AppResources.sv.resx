@@ -9233,4 +9233,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="PetitionServerGetsWholeId" xml:space="preserve">
     <value>Servern hos {0} får hela ditt ID.</value>
   </data>
+  <data name="ParameterFileRequired" xml:space="preserve">
+    <value>Det här avtalet behöver en fil här, och appen kan inte lägga till filer än.</value>
+  </data>
+  <data name="ContractNeedsFile" xml:space="preserve">
+    <value>Det här avtalet behöver en fil som appen inte kan lägga till än, så det kan inte skapas i appen.</value>
+  </data>
 </root>

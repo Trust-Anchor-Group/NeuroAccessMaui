@@ -27404,5 +27404,23 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("PetitionServerGetsWholeId", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract needs a file here, and the app can't add files yet..
+        /// </summary>
+        public static string ParameterFileRequired {
+            get {
+                return ResourceManager.GetString("ParameterFileRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract needs a file that the app can't add yet, so it can't be created in the app..
+        /// </summary>
+        public static string ContractNeedsFile {
+            get {
+                return ResourceManager.GetString("ContractNeedsFile", resourceCulture);
+            }
+        }
     }
 }

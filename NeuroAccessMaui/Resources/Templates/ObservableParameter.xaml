@@ -363,7 +363,8 @@
 		</Border>
 	</DataTemplate>
 
-	<!-- AttachmentParameterTemplate: a file attached to the contract. The app can't attach files yet. -->
+	<!-- AttachmentParameterTemplate: a file attached to the contract. The app can't attach files yet, so a file the contract
+		 requires shows as an error instead of the hint. -->
 	<DataTemplate x:Key="AttachmentParameterTemplate"
 				  x:DataType="objectModel:ObservableParameter">
 		<Border Style="{DynamicResource BorderSet}"
@@ -378,7 +379,11 @@
 					   Style="{DynamicResource ParameterItemValueLabel}"
 					   LineBreakMode="MiddleTruncation" />
 				<Label Text="{l:Localize ParameterFilesNotSupported}"
+					   IsVisible="{Binding CanShowError, Converter={mct:InvertedBoolConverter}}"
 					   Style="{DynamicResource ParameterHintLabel}" />
+				<Label Text="{Binding ValidationText}"
+					   IsVisible="{Binding CanShowError}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
