@@ -14,7 +14,7 @@ namespace NeuroAccessMaui.Services.UI.Photos
 		/// </summary>
 		/// <param name="Source">Image source</param>
 		public Photo(byte[] Source)
-			: this(Source, PhotosLoader.GetImageRotation(Source), null)
+			: this(Source, PhotosLoader.ViewRotation, null)
 		{
 		}
 

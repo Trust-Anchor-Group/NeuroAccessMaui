@@ -6,7 +6,6 @@ using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using Waher.Content;
 using Waher.Content.Images;
-using Waher.Content.Images.Exif;
 using Waher.Events;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Runtime.Temporary;
@@ -284,7 +283,7 @@ namespace NeuroAccessMaui.Services.UI.Photos
 
 			// A kept file is keyed by its address alone, so it is used only when it carries this ID's signature.
 			if (Bin is not null && IsSignedBy(Identity, Attachment, Bin))
-				return (Bin, ContentType, GetImageRotation(Bin));
+				return (Bin, ContentType, ViewRotation);
 
 			if (!MayDownload || !ServiceRef.NetworkService.IsOnline || !ServiceRef.XmppService.IsOnline)
 				return (null, string.Empty, 0);
@@ -315,7 +314,7 @@ namespace NeuroAccessMaui.Services.UI.Photos
 
 			await ServiceRef.AttachmentCacheService.Add(Attachment.Url, Attachment.LegalId, IsContact, Bin, ContentType);
 
-			return (Bin, ContentType, GetImageRotation(Bin));
+			return (Bin, ContentType, ViewRotation);
 		}
 
 		/// <summary>
@@ -346,56 +345,14 @@ namespace NeuroAccessMaui.Services.UI.Photos
 		}
 
 		/// <summary>
-		/// Gets the rotation angle to use, to display the image correctly in Xamarin Forms.
+		/// The rotation, in degrees, a view adds to show a photo upright: none.
 		/// </summary>
-		/// <param name="JpegImage">Binary representation of JPEG image.</param>
-		/// <returns>Rotation angle (degrees).</returns>
-		public static int GetImageRotation(byte[] JpegImage)
-		{
-			//!!! This rotation in Xamarin is limited to Android
-			if (DeviceInfo.Platform == DevicePlatform.iOS)
-				return 0;
-
-			if (JpegImage is null)
-				return 0;
-
-			if (!EXIF.TryExtractFromJPeg(JpegImage, out ExifTag[] Tags))
-				return 0;
-
-			return GetImageRotation(Tags);
-		}
-
-		/// <summary>
-		/// Gets the rotation angle to use, to display the image correctly in Xamarin Forms.
-		/// </summary>
-		/// <param name="Tags">EXIF Tags encoded in image.</param>
-		/// <returns>Rotation angle (degrees).</returns>
-		public static int GetImageRotation(ExifTag[] Tags)
-		{
-			foreach (ExifTag Tag in Tags)
-			{
-				if (Tag.Name == ExifTagName.Orientation)
-				{
-					if (Tag.Value is ushort Orientation)
-					{
-						return Orientation switch
-						{
-							1 => 0,// Top left. Default orientation.
-							2 => 0,// Top right. Horizontally reversed.
-							3 => 180,// Bottom right. Rotated by 180 degrees.
-							4 => 180,// Bottom left. Rotated by 180 degrees and then horizontally reversed.
-							5 => -90,// Left top. Rotated by 90 degrees counterclockwise and then horizontally reversed.
-							6 => 90,// Right top. Rotated by 90 degrees clockwise.
-							7 => 90,// Right bottom. Rotated by 90 degrees clockwise and then horizontally reversed.
-							8 => -90,// Left bottom. Rotated by 90 degrees counterclockwise.
-							_ => 0,
-						};
-					}
-				}
-			}
-
-			return 0;
-		}
+		/// <remarks>
+		/// The image decoders behind <see cref="Microsoft.Maui.Controls.Image"/> already turn a JPEG upright by its EXIF
+		/// orientation, Glide on Android and UIImage on iOS, and the KYC screens show the same photos with no rotation of their
+		/// own. Turning a photo by its EXIF orientation as well would turn a phone photo a quarter turn too far.
+		/// </remarks>
+		public const int ViewRotation = 0;
 
 		/// <summary>
 		/// Loads a photo attachment of an ID.
