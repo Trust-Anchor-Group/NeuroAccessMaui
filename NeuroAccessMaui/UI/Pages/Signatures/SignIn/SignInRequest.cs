@@ -9,9 +9,9 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 	/// </summary>
 	/// <remarks>
 	/// Signing in has two steps on the wire. First the app tells the address which ID signs in, sending the key and the ID
-	/// number. Then the server behind that address sends a signature petition whose petition ID is the key, and whose content is
-	/// the key's bytes, which the app signs. The user confirms both at once, see <see cref="SignInSessions"/>. Plain .NET
-	/// without MAUI, so unit tests can link it.
+	/// number, as soon as the code is scanned. Then the server behind that address sends a signature petition whose petition ID
+	/// is the key, and whose content is the key's bytes. It opens as a signature request page, where the user decides; see
+	/// <see cref="SignInSessions"/>. Plain .NET without MAUI, so unit tests can link it.
 	/// </remarks>
 	public sealed class SignInRequest
 	{
@@ -25,7 +25,6 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 			this.Address = Address;
 			this.Key = Key;
 			this.Domain = DomainOf(Address);
-			this.ShownAddress = Address.Contains('@') ? BareOf(Address) : this.Domain;
 		}
 
 		/// <summary>
@@ -39,15 +38,9 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		public string Key { get; }
 
 		/// <summary>
-		/// The domain of the address.
+		/// The domain of the address, which the page that waits for the website's request names.
 		/// </summary>
 		public string Domain { get; }
-
-		/// <summary>
-		/// Who asks, as the page shows it: the account when the code names one, else the domain. Both come from the code, so
-		/// whoever asks cannot choose them.
-		/// </summary>
-		public string ShownAddress { get; }
 
 		/// <summary>
 		/// Reads a sign-in request: the part of a <c>tagsign:</c> code after the scheme, which is the URL-encoded address, a
@@ -87,8 +80,8 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 		/// is its content, encoded as Base64 for URLs.
 		/// </summary>
 		/// <remarks>
-		/// The form alone proves nothing, because anyone can choose a petition ID. See <see cref="SignInSessions"/> for when a
-		/// petition really completes a sign-in the user started.
+		/// The form alone proves nothing, because anyone can choose a petition ID. It only decides which page a request opens in
+		/// place of, see <see cref="SignInSessions"/>; the request page decides nothing by it.
 		/// </remarks>
 		/// <param name="PetitionId">The petition's ID.</param>
 		/// <param name="ContentToSign">What the petition asks to have signed.</param>
@@ -99,26 +92,6 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 				return false;
 
 			return string.Equals(PetitionId, Base64UrlEncode(ContentToSign), StringComparison.Ordinal);
-		}
-
-		/// <summary>
-		/// Gets if a petition's sender belongs to the address the app told which ID signs in: the same account when the code
-		/// names one, else an account on the same domain.
-		/// </summary>
-		/// <param name="RequestorFullJid">The sender's address, as the petition message names it. The trust provider that passed
-		/// the petition on writes it: the user's own, or the one that issued the requester's ID.</param>
-		/// <returns>If the sender belongs to the address.</returns>
-		public bool IsFrom(string? RequestorFullJid)
-		{
-			if (string.IsNullOrWhiteSpace(RequestorFullJid))
-				return false;
-
-			string Bare = BareOf(RequestorFullJid);
-
-			if (this.Address.Contains('@'))
-				return string.Equals(Bare, BareOf(this.Address), StringComparison.OrdinalIgnoreCase);
-
-			return string.Equals(DomainOf(Bare), this.Domain, StringComparison.OrdinalIgnoreCase);
 		}
 
 		/// <summary>

@@ -2650,15 +2650,11 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
     public const string LabelPetitionsSignatureState = "label_petitions_signature_state";
 
-    /// <summary>Identifies the warning that the one who asks for a signature is not a contact.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
-    public const string LabelPetitionsSignatureNotincontacts = "label_petitions_signature_notincontacts";
-
     /// <summary>Identifies the list of what signing gives.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
     public const string ControlPetitionsSignatureShared = "control_petitions_signature_shared";
 
-    /// <summary>Identifies opening the ID of the one who asks for a signature.</summary>
+    /// <summary>Identifies opening the ID of the one who asks: See their ID first, or See who is asking for a website's ID.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
     public const string ButtonPetitionsSignatureSeeid = "button_petitions_signature_seeid";
 
@@ -2670,7 +2666,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
     public const string ButtonPetitionsSignatureLater = "button_petitions_signature_later";
 
-    /// <summary>Identifies the page that asks before signing in to a website from a scanned code.</summary>
+    /// <summary>Identifies the page that waits for a website's sign-in request after its code is scanned.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string ScreenSignaturesSignin = "screen_signatures_signin";
 
@@ -2678,7 +2674,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string ButtonSignaturesSigninClose = "button_signatures_signin_close";
 
-    /// <summary>Identifies the heading that names the website to sign in to.</summary>
+    /// <summary>Identifies the heading that names the website the page waits for.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string LabelSignaturesSigninTitle = "label_signatures_signin_title";
 
@@ -2690,27 +2686,11 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string LabelSignaturesSigninNoid = "label_signatures_signin_noid";
 
-    /// <summary>Identifies the list of what the website gets.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
-    public const string ControlSignaturesSigninShared = "control_signatures_signin_shared";
-
-    /// <summary>Identifies the warning to sign in only on a site the user trusts.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
-    public const string LabelSignaturesSigninWarning = "label_signatures_signin_warning";
-
-    /// <summary>Identifies the notice shown while the app signs in to the website.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
-    public const string LabelSignaturesSigninSending = "label_signatures_signin_sending";
-
     /// <summary>Identifies the notice that the website could not be reached.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string LabelSignaturesSigninError = "label_signatures_signin_error";
 
-    /// <summary>Identifies signing in to the website with the PIN or a strong fingerprint or face check, the one confirmation of the sign-in.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
-    public const string ButtonSignaturesSigninContinue = "button_signatures_signin_continue";
-
-    /// <summary>Identifies cancelling a website sign-in before anything is sent.</summary>
+    /// <summary>Identifies cancelling the wait, or closing the page once it no longer waits.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string ButtonSignaturesSigninCancel = "button_signatures_signin_cancel";
 
@@ -2733,10 +2713,6 @@ public static class AutomationIds
     /// <summary>Identifies the text shown while the photo of the one who applies loads.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
     public const string LabelPetitionsPeerreviewPhotoloading = "label_petitions_peerreview_photoloading";
-
-    /// <summary>Identifies the full address that asks to sign in, when it says more than the heading.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
-    public const string LabelSignaturesSigninAddress = "label_signatures_signin_address";
 
     /// <summary>Identifies the application form while it loads.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
@@ -3778,15 +3754,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs.</remarks>
     public const string ButtonOnboardingStartoverCancel = "button_onboarding_startover_cancel";
 
-    /// <summary>Identifies the mark on a signature request that the website asking is confirmed by its ID and by where the request comes from.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
-    public const string LabelPetitionsSignatureDomainconfirmed = "label_petitions_signature_domainconfirmed";
-
-    /// <summary>Identifies the warning on a signature request from a website's ID whose domain could not be confirmed.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
-    public const string LabelPetitionsSignatureDomainunconfirmed = "label_petitions_signature_domainunconfirmed";
-
-    /// <summary>Identifies the notice that the website did not ask for the signature in time after the user confirmed the sign-in.</summary>
+    /// <summary>Identifies the notice that the website's sign-in request did not come in time.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
     public const string LabelSignaturesSigninNoanswer = "label_signatures_signin_noanswer";
 
@@ -3905,6 +3873,22 @@ public static class AutomationIds
     /// <summary>Identifies the ID card on Home as a button; a tap opens the ID page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeIdcard = "button_main_home_idcard";
+
+    /// <summary>Identifies the progress shown while the page waits for a website's sign-in request.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ControlSignaturesSigninWaiting = "control_signatures_signin_waiting";
+
+    /// <summary>Identifies telling the website's address again which ID signs in, after that failed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ButtonSignaturesSigninRetry = "button_signatures_signin_retry";
+
+    /// <summary>Identifies closing the waiting page and opening the scanner, after the website's sign-in request did not come.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
+    public const string ButtonSignaturesSigninScanagain = "button_signatures_signin_scanagain";
+
+    /// <summary>Identifies the one warning on a signature request: sign only if you trust who is asking or started it, and whether they are in your contacts.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
+    public const string LabelPetitionsSignatureWarning = "label_petitions_signature_warning";
 
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -4107,6 +4091,14 @@ public static class AutomationIds
         "label_identity_showid_state",
         "control_identity_showid_shared",
         "button_identity_showid_scan",
+        "button_signatures_signin_continue",
+        "label_signatures_signin_warning",
+        "control_signatures_signin_shared",
+        "label_signatures_signin_sending",
+        "label_signatures_signin_address",
+        "label_petitions_signature_domainconfirmed",
+        "label_petitions_signature_domainunconfirmed",
+        "label_petitions_signature_notincontacts",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

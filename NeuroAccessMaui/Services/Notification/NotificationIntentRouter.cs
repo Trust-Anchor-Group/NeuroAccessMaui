@@ -334,7 +334,11 @@ namespace NeuroAccessMaui.Services.Notification
 						: string.Empty;
 
 					PetitionSignatureNavigationArgs Args = new(RequestorIdentity, RequestorFullJid, SignatoryIdentityId,
-						ContentToSign, PetitionId ?? string.Empty, Purpose);
+						ContentToSign, PetitionId ?? string.Empty, Purpose)
+					{
+						RequestedProperties = PetitionHints.Decode(GetExtra(Extras, PetitionHints.PropertiesKey)),
+						RequestedAttachments = PetitionHints.Decode(GetExtra(Extras, PetitionHints.AttachmentsKey))
+					};
 					await ServiceRef.NavigationService.GoToAsync(nameof(PetitionSignaturePage), Args);
 					return NotificationRouteResult.Success;
 				}

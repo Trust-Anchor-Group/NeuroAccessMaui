@@ -3,8 +3,8 @@ using NeuroAccessMaui.Services;
 namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 {
 	/// <summary>
-	/// The page that signs in to a website from a scanned code, with one confirmation by PIN or a strong fingerprint or face
-	/// check.
+	/// The page that waits for a website's sign-in request after its code was scanned. The request opens as the signature
+	/// request page in this page's place.
 	/// </summary>
 	public partial class SignInPage
 	{

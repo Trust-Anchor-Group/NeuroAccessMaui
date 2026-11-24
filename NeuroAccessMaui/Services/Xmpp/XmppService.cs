@@ -42,6 +42,7 @@ using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Onboarding;
+using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
 using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using NeuroAccessMaui.UI.Popups.Xmpp.ReportOrBlock;
 using NeuroAccessMaui.UI.Popups.Xmpp.ReportType;
@@ -5077,6 +5078,15 @@ namespace NeuroAccessMaui.Services.Xmpp
 			Intent.Extras["requestorIdentityId"] = RequestorIdentityId;
 			Intent.Extras["purpose"] = Purpose;
 			Intent.Extras["contentToSign"] = ContentToSignBase64;
+
+			// What the request wants of the ID, so the request page lists the same when it is opened again from Needs you.
+			string? RequestedProperties = PetitionHints.Encode(e.Properties);
+			if (RequestedProperties is not null)
+				Intent.Extras[PetitionHints.PropertiesKey] = RequestedProperties;
+
+			string? RequestedAttachments = PetitionHints.Encode(e.Attachments);
+			if (RequestedAttachments is not null)
+				Intent.Extras[PetitionHints.AttachmentsKey] = RequestedAttachments;
 
 			await AddNotificationAsync(Intent, NotificationSource.Xmpp, null);
 			await this.PetitionForSignatureReceived.Raise(this, e);

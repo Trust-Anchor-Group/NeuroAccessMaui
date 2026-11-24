@@ -7841,9 +7841,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} ber dig signera</value>
   </data>
-  <data name="PetitionSignatureNotInContacts" xml:space="preserve">
-    <value>{0} finns inte bland dina kontakter. Signera bara om du vet varför de frågar.</value>
-  </data>
   <data name="PetitionSignDetails" xml:space="preserve">
     <value>Signera för {0}</value>
   </data>
@@ -7922,32 +7919,14 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SignInTitle" xml:space="preserve">
     <value>Logga in</value>
   </data>
-  <data name="SignInHeading" xml:space="preserve">
-    <value>Logga in på {0}?</value>
-  </data>
-  <data name="SignInDetails" xml:space="preserve">
-    <value>Logga in på {0}</value>
-  </data>
   <data name="SignInTheyWillGet" xml:space="preserve">
     <value>De får</value>
-  </data>
-  <data name="SignInProofOfId" xml:space="preserve">
-    <value>Bevis på att det är ditt ID</value>
-  </data>
-  <data name="SignInSignedByYou" xml:space="preserve">
-    <value>Signerat av dig</value>
-  </data>
-  <data name="SignInWarning" xml:space="preserve">
-    <value>Logga bara in om du själv har startat det här, på en webbplats du litar på. Om någon bad dig skanna koden, avbryt.</value>
   </data>
   <data name="SignInNeedsApprovedId" xml:space="preserve">
     <value>Du behöver ett godkänt ID för att logga in på webbplatser.</value>
   </data>
   <data name="SignInFailed" xml:space="preserve">
     <value>{0} gick inte att nå. Försök igen, eller starta inloggningen på webbplatsen igen.</value>
-  </data>
-  <data name="SignInWithPin" xml:space="preserve">
-    <value>Logga in med PIN-kod</value>
   </data>
   <data name="NotificationPeerReviewTitle" xml:space="preserve">
     <value>{0} ber dig bekräfta sina uppgifter</value>
@@ -9146,18 +9125,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>Det här ID:t gäller inte nu: det har gått ut, ersatts eller är inte godkänt. Ingen lades till och inget skickades. Be om koden till deras nuvarande ID.</value>
   </data>
-  <data name="SignInSigningIn" xml:space="preserve">
-    <value>Loggar in på {0}</value>
-  </data>
-  <data name="SignInNoAnswer" xml:space="preserve">
-    <value>{0} bad inte om din signatur i tid. Starta inloggningen på webbplatsen igen.</value>
-  </data>
-  <data name="PetitionDomainConfirmed" xml:space="preserve">
-    <value>Webbplatsen är bekräftad</value>
-  </data>
-  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
-    <value>{0} anger en webbplats som inte kunde bekräftas. Signera bara om du vet vem som frågar.</value>
-  </data>
   <data name="KycLockedFromScan" xml:space="preserve">
     <value>Lästa från dokumentet. Uppgifterna kan inte ändras här.</value>
   </data>
@@ -9244,5 +9211,35 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="IdOpensYourId" xml:space="preserve">
     <value>Öppnar Ditt ID</value>
+  </data>
+  <data name="SignInWaitingFor" xml:space="preserve">
+    <value>Väntar på {0}…</value>
+  </data>
+  <data name="SignInNotArrived" xml:space="preserve">
+    <value>{0} har inte skickat någon begäran om inloggning. Om du har skannat koden förut finns begäran under Behöver dig. Annars laddar du om koden på webbplatsen och skannar den igen.</value>
+  </data>
+  <data name="PetitionWebsiteAsks" xml:space="preserve">
+    <value>En webbplats ber dig signera</value>
+  </data>
+  <data name="PetitionTheWebsite" xml:space="preserve">
+    <value>webbplatsen</value>
+  </data>
+  <data name="PetitionSignTrustWarning" xml:space="preserve">
+    <value>Signera bara om du litar på den som frågar, eller själv har startat det här.</value>
+  </data>
+  <data name="PetitionSignNotInContacts" xml:space="preserve">
+    <value>{0} finns inte bland dina kontakter. Signera bara om du litar på dem eller själv har startat det här.</value>
+  </data>
+  <data name="PetitionSeeWhoIsAsking" xml:space="preserve">
+    <value>Se vem som frågar</value>
+  </data>
+  <data name="PetitionSharedPhotoAndFiles" xml:space="preserve">
+    <value>Foto och bifogade filer</value>
+  </data>
+  <data name="PetitionServerGetsWholeId" xml:space="preserve">
+    <value>Servern hos {0} får hela ditt ID.</value>
+  </data>
+  <data name="PetitionWebsiteServerGetsWholeId" xml:space="preserve">
+    <value>Webbplatsens server får hela ditt ID.</value>
   </data>
 </root>

@@ -7841,9 +7841,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} te pide que firmes</value>
   </data>
-  <data name="PetitionSignatureNotInContacts" xml:space="preserve">
-    <value>{0} no está en tus contactos. Firma solo si sabes por qué te lo pide.</value>
-  </data>
   <data name="PetitionSignDetails" xml:space="preserve">
     <value>Firmar para {0}</value>
   </data>
@@ -7922,32 +7919,14 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="SignInTitle" xml:space="preserve">
     <value>Iniciar sesión</value>
   </data>
-  <data name="SignInHeading" xml:space="preserve">
-    <value>¿Iniciar sesión en {0}?</value>
-  </data>
-  <data name="SignInDetails" xml:space="preserve">
-    <value>Iniciar sesión en {0}</value>
-  </data>
   <data name="SignInTheyWillGet" xml:space="preserve">
     <value>Recibirán</value>
-  </data>
-  <data name="SignInProofOfId" xml:space="preserve">
-    <value>Prueba de que es tu ID</value>
-  </data>
-  <data name="SignInSignedByYou" xml:space="preserve">
-    <value>Firmado por ti</value>
-  </data>
-  <data name="SignInWarning" xml:space="preserve">
-    <value>Inicia sesión solo si lo empezaste tú, en un sitio en el que confías. Si alguien te pidió que escanearas este código, cancela.</value>
   </data>
   <data name="SignInNeedsApprovedId" xml:space="preserve">
     <value>Necesitas un ID aprobado para iniciar sesión en sitios web.</value>
   </data>
   <data name="SignInFailed" xml:space="preserve">
     <value>No se pudo contactar con {0}. Inténtalo de nuevo o vuelve a iniciar sesión en el sitio web.</value>
-  </data>
-  <data name="SignInWithPin" xml:space="preserve">
-    <value>Iniciar sesión con PIN</value>
   </data>
   <data name="NotificationPeerReviewTitle" xml:space="preserve">
     <value>{0} te pide que confirmes sus datos</value>
@@ -9146,18 +9125,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>Este ID no es válido ahora: ha caducado, ha sido sustituido o no está aprobado. No se añadió a nadie ni se envió nada. Pídeles el código de su ID actual.</value>
   </data>
-  <data name="SignInSigningIn" xml:space="preserve">
-    <value>Iniciando sesión en {0}</value>
-  </data>
-  <data name="SignInNoAnswer" xml:space="preserve">
-    <value>{0} no pidió tu firma a tiempo. Vuelve a iniciar sesión en el sitio web.</value>
-  </data>
-  <data name="PetitionDomainConfirmed" xml:space="preserve">
-    <value>Sitio web confirmado</value>
-  </data>
-  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
-    <value>{0} indica un sitio web que no se pudo confirmar. Firma solo si sabes quién te lo pide.</value>
-  </data>
   <data name="KycLockedFromScan" xml:space="preserve">
     <value>Leídos de tu documento. Estos datos no se pueden cambiar aquí.</value>
   </data>
@@ -9244,5 +9211,35 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="IdOpensYourId" xml:space="preserve">
     <value>Abre Tu ID</value>
+  </data>
+  <data name="SignInWaitingFor" xml:space="preserve">
+    <value>Esperando a {0}…</value>
+  </data>
+  <data name="SignInNotArrived" xml:space="preserve">
+    <value>{0} no ha enviado ninguna solicitud de inicio de sesión. Si ya escaneaste este código, la solicitud está en Te necesitan. Si no, vuelve a cargar el código en el sitio web y escanéalo de nuevo.</value>
+  </data>
+  <data name="PetitionWebsiteAsks" xml:space="preserve">
+    <value>Un sitio web te pide que firmes</value>
+  </data>
+  <data name="PetitionTheWebsite" xml:space="preserve">
+    <value>el sitio web</value>
+  </data>
+  <data name="PetitionSignTrustWarning" xml:space="preserve">
+    <value>Firma solo si confías en quien te lo pide o si lo iniciaste tú.</value>
+  </data>
+  <data name="PetitionSignNotInContacts" xml:space="preserve">
+    <value>{0} no está en tus contactos. Firma solo si confías en esta persona o si lo iniciaste tú.</value>
+  </data>
+  <data name="PetitionSeeWhoIsAsking" xml:space="preserve">
+    <value>Ver quién lo pide</value>
+  </data>
+  <data name="PetitionSharedPhotoAndFiles" xml:space="preserve">
+    <value>Foto y archivos adjuntos</value>
+  </data>
+  <data name="PetitionServerGetsWholeId" xml:space="preserve">
+    <value>El servidor de {0} recibe tu ID completo.</value>
+  </data>
+  <data name="PetitionWebsiteServerGetsWholeId" xml:space="preserve">
+    <value>El servidor del sitio web recibe tu ID completo.</value>
   </data>
 </root>

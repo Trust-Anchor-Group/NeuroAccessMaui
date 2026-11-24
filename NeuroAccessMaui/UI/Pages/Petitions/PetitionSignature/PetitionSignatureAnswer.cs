@@ -6,7 +6,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 {
 	/// <summary>
 	/// Sends the answer to a signature request: signed with the user's ID when the user signs, and marks the request answered so
-	/// it leaves Needs you everywhere. The signature request page and a confirmed website sign-in both answer through it.
+	/// it leaves Needs you everywhere. The signature request page answers through it.
 	/// </summary>
 	public static class PetitionSignatureAnswer
 	{

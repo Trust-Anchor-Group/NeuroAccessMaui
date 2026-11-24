@@ -27,11 +27,11 @@
 			<VerticalStackLayout Padding="16,0,16,24"
 								 Spacing="16">
 
-				<!-- Who asks: a website with a confirmed domain by its domain only, else a person; the state of their ID in words -->
+				<!-- Who asks: a website by its domain only, else a person; the state of their ID in words, for a website only when not approved -->
 				<VerticalStackLayout HorizontalOptions="Center"
 									 Spacing="12">
 					<kit:Avatar HorizontalOptions="Center"
-								IsVisible="{Binding IsDomainConfirmed}"
+								IsVisible="{Binding IsDomainId}"
 								Icon="{x:Static kit:KitIcons.Language}"
 								IsTile="True"
 								Size="Hero"
@@ -51,30 +51,17 @@
 						   Text="{Binding Heading}"
 						   TextColor="{DynamicResource ContentPrimaryWL}" />
 					<kit:StatusChip HorizontalOptions="Center"
-									IsVisible="{Binding HasRequestorIdentity}"
+									IsVisible="{Binding ShowsState}"
 									AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureState}"
 									Icon="{x:Static kit:KitIcons.Verified}"
 									Text="{Binding State, Converter={converters:LocalizedState}}"
 									Tint="{Binding StateTint}" />
-					<kit:StatusChip HorizontalOptions="Center"
-									IsVisible="{Binding IsDomainConfirmed}"
-									AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureDomainconfirmed}"
-									Icon="{x:Static kit:KitIcons.Verified}"
-									Text="{l:Localize PetitionDomainConfirmed}"
-									Tint="Teal" />
 				</VerticalStackLayout>
 
-				<!-- A website that could not be confirmed is a warning sign; so is a stranger asking -->
-				<kit:InfoBanner IsVisible="{Binding IsDomainUnconfirmed}"
-								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureDomainunconfirmed}"
+				<!-- The one warning, before the details: sign only what you trust or started yourself -->
+				<kit:InfoBanner AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureWarning}"
 								Icon="{x:Static kit:KitIcons.Warning}"
-								Text="{Binding DomainUnconfirmedText}"
-								Tint="Orange" />
-
-				<kit:InfoBanner IsVisible="{Binding IsNotInContacts}"
-								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsSignatureNotincontacts}"
-								Icon="{x:Static kit:KitIcons.Warning}"
-								Text="{Binding NotInContactsText}"
+								Text="{Binding WarningText}"
 								Tint="Orange" />
 
 				<!-- Why they ask, as they wrote it -->
@@ -95,7 +82,7 @@
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- What signing gives them: the whole ID, with the signature -->
+				<!-- What signing gives them: what they asked for, the photo and files, and that their server gets the whole ID -->
 				<Border Padding="16,12,16,0"
 						IsVisible="{Binding HasSharedDetails}"
 						Style="{StaticResource KitCard}">
@@ -149,11 +136,11 @@
 				<controls:TextButton HorizontalOptions="Start"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
-									 IsVisible="{Binding CanSeeTheirId}"
+									 IsVisible="{Binding HasRequestorIdentity}"
 									 Command="{Binding SeeTheirIdCommand}"
 									 Style="{DynamicResource TransparentTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureSeeid}"
-									 LabelData="{l:Localize PetitionSeeTheirId}" />
+									 LabelData="{Binding SeeTheirIdText}" />
 			</VerticalStackLayout>
 		</ScrollView>
 

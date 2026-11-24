@@ -5,6 +5,8 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Data;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -14,12 +16,12 @@ using Waher.Security;
 namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 {
 	/// <summary>
-	/// View model for the page where someone, or a website, asks the user to sign something with their ID. Signing sends the
-	/// whole ID with the signature, and asks for the PIN or a strong fingerprint or face check once. When the one who asks has
-	/// a website's ID whose DOMAIN is confirmed, the page names them by the domain only. When an ID claims a website that could
-	/// not be confirmed, the page shows the one who asks as any other person, without the claimed website in their name, and
-	/// warns; see <see cref="RequestorDomain"/>. A website's request that completes a sign-in the user has just confirmed does
-	/// not show here: the sign-in page's confirmation signs it.
+	/// View model for the page where someone, or a website, asks the user to sign something with their ID. It is the one place
+	/// where a signature request is decided, a website's sign-in included, and signing asks for the PIN or a strong
+	/// fingerprint or face check once. One warning near the top says to sign only when the user trusts who asks or started
+	/// it. When the one who asks has a website's ID, the page names them by the ID's domain only, never by the name, photo or
+	/// other personal details that ID holds; see <see cref="RequestorDomain"/>. "They will get" lists what the request gets;
+	/// see <see cref="SharedRows"/>.
 	/// </summary>
 	public partial class PetitionSignatureViewModel : BaseViewModel
 	{
@@ -29,8 +31,9 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		private readonly string? signatoryIdentityId;
 		private readonly string? petitionId;
 		private readonly byte[]? contentToSign;
+		private readonly string[]? requestedProperties;
+		private readonly string[]? requestedAttachments;
 		private readonly RequestorDomain requestorDomain;
-		private readonly LegalIdentity? nameSource;
 
 		/// <summary>
 		/// Creates the view model for a signature request.
@@ -48,23 +51,31 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 				this.contentToSign = Args.ContentToSign;
 				this.petitionId = Args.PetitionId;
 				this.Purpose = Args.Purpose;
+				this.requestedProperties = Args.RequestedProperties;
+				this.requestedAttachments = Args.RequestedAttachments;
 			}
 
 			LegalIdentity? Requestor = this.RequestorIdentity;
 
-			this.requestorDomain = RequestorDomain.Of(Requestor?.Properties?.Select(Item => (Item.Name, Item.Value)),
-				Requestor?.Id, Requestor?.State == IdentityState.Approved, this.requestorFullJid);
+			this.requestorDomain = RequestorDomain.Of(Requestor?.Properties?.Select(Item => ((string?)Item.Name, (string?)Item.Value)));
 			this.State = Requestor?.State ?? IdentityState.Compromised;
 
-			// An unconfirmed website claim is left out of the name, so it never reads as who asks.
-			this.nameSource = Requestor is not null && this.IsDomainUnconfirmed ? WithoutDomain(Requestor) : Requestor;
-			this.RequestorName = this.IsDomainConfirmed || this.nameSource is null
-				? this.Domain
-				: ContactInfo.GetFriendlyName(this.nameSource);
+			// A website's ID is named by its domain, never by a name from the ID.
+			if (this.IsDomainId)
+			{
+				this.RequestorName = this.requestorDomain.ShownDomain ??
+					ServiceRef.Localizer[nameof(AppResources.PetitionTheWebsite)].Value;
+			}
+			else
+			{
+				this.RequestorName = Requestor is not null
+					? ContactInfo.GetFriendlyName(Requestor)
+					: ServiceRef.Localizer[nameof(AppResources.PetitionSomeone)].Value;
+			}
 		}
 
 		/// <summary>
-		/// The photos of the one who asks.
+		/// The photos of the one who asks. Never loaded for a website's ID.
 		/// </summary>
 		public ObservableCollection<Photo> Photos { get; } = [];
 
@@ -74,49 +85,29 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		public LegalIdentity? RequestorIdentity { get; }
 
 		/// <summary>
-		/// What signing gives the one who asks: the user's whole ID, and the signature.
+		/// What signing gives the one who asks, see <see cref="SharedRows"/>.
 		/// </summary>
 		public ObservableCollection<IdDetail> SharedDetails { get; } = [];
 
 		/// <summary>
-		/// The domain the request comes from, as the petition message names it, when it is a plain domain; else "Someone". The
-		/// trust provider that passed the request on writes that address: the user's own, or the one that issued the requester's
-		/// ID.
+		/// If the one who asks has a website's ID, so the page shows a domain only, see <see cref="RequestorDomain"/>.
 		/// </summary>
-		public string Domain => this.requestorDomain.IsDomainPlain
-			? this.requestorDomain.Domain
-			: ServiceRef.Localizer[nameof(AppResources.PetitionSomeone)].Value;
+		public bool IsDomainId => this.requestorDomain.IsDomainId;
 
 		/// <summary>
-		/// If the one who asks has a website's ID whose domain is confirmed, see <see cref="RequestorDomain"/>. The page then
-		/// names them by the domain only, and shows none of the personal details that ID holds.
+		/// If the one who asks is shown as a person or an organization, with their name and photo: unless their ID is a
+		/// website's.
 		/// </summary>
-		public bool IsDomainConfirmed => this.requestorDomain.IsDomainId && this.requestorDomain.IsConfirmed;
+		public bool IsPersonView => !this.IsDomainId;
 
 		/// <summary>
-		/// If the one who asks is shown as a person or an organization, with their name and photo: always, unless their ID is a
-		/// website's with a confirmed domain.
-		/// </summary>
-		public bool IsPersonView => !this.IsDomainConfirmed;
-
-		/// <summary>
-		/// If the ID of the one who asks claims a website that could not be confirmed, so the page warns.
-		/// </summary>
-		public bool IsDomainUnconfirmed => this.requestorDomain.IsDomainId && !this.requestorDomain.IsConfirmed;
-
-		/// <summary>
-		/// The warning shown when the website an ID claims could not be confirmed.
-		/// </summary>
-		public string DomainUnconfirmedText => ServiceRef.Localizer[nameof(AppResources.PetitionDomainNotConfirmed), this.RequestorName];
-
-		/// <summary>
-		/// The name of the one who asks: the domain for a website's ID with a confirmed domain.
+		/// The name of the one who asks: the domain for a website's ID, or "the website" when its domain can't be shown safely;
+		/// else the name the user knows them by.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(Heading))]
 		[NotifyPropertyChangedFor(nameof(WhyHeading))]
-		[NotifyPropertyChangedFor(nameof(NotInContactsText))]
-		[NotifyPropertyChangedFor(nameof(DomainUnconfirmedText))]
+		[NotifyPropertyChangedFor(nameof(WarningText))]
 		private string requestorName = string.Empty;
 
 		/// <summary>
@@ -126,7 +117,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		private string? requestorColorKey;
 
 		/// <summary>
-		/// Their photo, if their ID has one. Never loaded for a website's ID with a confirmed domain.
+		/// Their photo, if their ID has one. Never loaded for a website's ID.
 		/// </summary>
 		[ObservableProperty]
 		private ImageSource? requestorPhoto;
@@ -136,6 +127,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(StateTint))]
+		[NotifyPropertyChangedFor(nameof(ShowsState))]
 		private IdentityState state;
 
 		/// <summary>
@@ -146,10 +138,10 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		private string? purpose;
 
 		/// <summary>
-		/// If they are in the user's contacts.
+		/// If they are in the user's contacts. Only looked up for one who asks without a website's ID.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(IsNotInContacts))]
+		[NotifyPropertyChangedFor(nameof(WarningText))]
 		private bool thirdPartyInContacts = true;
 
 		/// <summary>
@@ -167,9 +159,12 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		private bool isAnswering;
 
 		/// <summary>
-		/// The page's heading: "Alice asks you to sign", or "example.com asks you to sign".
+		/// The page's heading: "Alice asks you to sign", "example.com asks you to sign", or "A website asks you to sign" when the
+		/// website's domain can't be shown safely.
 		/// </summary>
-		public string Heading => ServiceRef.Localizer[nameof(AppResources.PetitionSignatureAsks), this.RequestorName];
+		public string Heading => this.IsDomainId && this.requestorDomain.ShownDomain is null
+			? ServiceRef.Localizer[nameof(AppResources.PetitionWebsiteAsks)]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionSignatureAsks), this.RequestorName];
 
 		/// <summary>
 		/// The heading over why they ask.
@@ -177,9 +172,12 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		public string WhyHeading => ServiceRef.Localizer[nameof(AppResources.PetitionWhyAsks), this.RequestorName];
 
 		/// <summary>
-		/// The warning shown while the request comes from someone not in the user's contacts.
+		/// The one warning on the page: sign only when the user trusts who asks or started it, and, for someone without a
+		/// website's ID who is not in the user's contacts, that they are not.
 		/// </summary>
-		public string NotInContactsText => ServiceRef.Localizer[nameof(AppResources.PetitionSignatureNotInContacts), this.RequestorName];
+		public string WarningText => this.IsPersonView && !this.ThirdPartyInContacts
+			? ServiceRef.Localizer[nameof(AppResources.PetitionSignNotInContacts), this.RequestorName]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionSignTrustWarning)];
 
 		/// <summary>
 		/// If they gave a reason.
@@ -187,25 +185,27 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		public bool HasPurpose => !string.IsNullOrWhiteSpace(this.Purpose);
 
 		/// <summary>
-		/// If the request comes from someone not in the user's contacts, so the page warns.
-		/// </summary>
-		public bool IsNotInContacts => !this.ThirdPartyInContacts;
-
-		/// <summary>
 		/// The colour of the chip with the state of their ID: teal when approved, else orange.
 		/// </summary>
 		public Tint StateTint => this.State == IdentityState.Approved ? Tint.Teal : Tint.Orange;
 
 		/// <summary>
-		/// If the request carried their ID, so its state can be shown.
+		/// If the request carried their ID, so it can be opened.
 		/// </summary>
 		public bool HasRequestorIdentity => this.RequestorIdentity is not null;
 
 		/// <summary>
-		/// If their ID can be opened. A website's ID with a confirmed domain is not, since it would show the personal details it
-		/// holds.
+		/// If the state of their ID shows: always for one who asks without a website's ID, and for a website's ID when it is
+		/// not approved. Only when the request carried the ID.
 		/// </summary>
-		public bool CanSeeTheirId => this.HasRequestorIdentity && !this.IsDomainConfirmed;
+		public bool ShowsState => this.HasRequestorIdentity && (this.IsPersonView || this.State != IdentityState.Approved);
+
+		/// <summary>
+		/// The text of the link that opens their ID: "See who is asking" for a website's ID, else "See their ID first".
+		/// </summary>
+		public string SeeTheirIdText => this.IsDomainId
+			? ServiceRef.Localizer[nameof(AppResources.PetitionSeeWhoIsAsking)]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionSeeTheirId)];
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
@@ -214,37 +214,26 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 
 			try
 			{
-				RequestorInfo Requestor = await RequestorInfo.ResolveAsync(this.nameSource, this.requestorFullJid);
+				LegalIdentity? Requestor = this.RequestorIdentity;
+
+				// A website's ID is never looked up among the contacts, whose name for it may hold personal details.
+				RequestorInfo? Info = this.IsPersonView ? await RequestorInfo.ResolveAsync(Requestor, this.requestorFullJid) : null;
 
 				MainThread.BeginInvokeOnMainThread(() =>
 				{
-					// A website's ID with a confirmed domain keeps the domain as its name, never a name from the ID or the
-					// contact list. An ID whose claimed website could not be confirmed keeps the name made from the ID without
-					// that website, never a contact's name, which may have been made from the whole ID, website included.
-					if (!this.IsDomainConfirmed)
+					if (Info is not null)
 					{
-						if (!this.IsDomainUnconfirmed)
-							this.RequestorName = Requestor.Name;
-
-						this.RequestorColorKey = Requestor.ColorKey;
+						this.RequestorName = Info.Name;
+						this.RequestorColorKey = Info.ColorKey;
+						this.ThirdPartyInContacts = Info.IsInContacts;
 					}
 
-					this.ThirdPartyInContacts = Requestor.IsInContacts;
-
-					this.SharedDetails.Clear();
-					foreach (IdDetail Detail in IdDetail.SharedBy(ServiceRef.TagProfile.LegalIdentity))
-						this.SharedDetails.Add(Detail);
-
-					this.SharedDetails.Add(new IdDetail(ServiceRef.Localizer[nameof(AppResources.SignInProofOfId)],
-						ServiceRef.Localizer[nameof(AppResources.SignInSignedByYou)], this.SharedDetails.Count > 0));
-
-					this.HasSharedDetails = this.SharedDetails.Count > 0;
+					this.ShowSharedDetails();
 				});
 
-				LegalIdentity? RequestorId = this.RequestorIdentity;
-				if (!this.IsDomainConfirmed && RequestorId?.Attachments is not null)
+				if (this.IsPersonView && Requestor?.Attachments is not null)
 				{
-					Photo? First = await this.photosLoader.LoadPhotos(RequestorId, SignWith.LatestApprovedIdOrCurrentKeys);
+					Photo? First = await this.photosLoader.LoadPhotos(Requestor, SignWith.LatestApprovedIdOrCurrentKeys);
 					if (First?.Source is not null)
 						MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
 				}
@@ -305,24 +294,120 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		}
 
 		/// <summary>
-		/// Opens the ID of the one who asks, so the user can check who they are before answering. Not for a website's ID with a
-		/// confirmed domain.
+		/// Opens the ID of the one who asks, so the user can check who they are before answering. For a website's ID, this is
+		/// the one place its personal details show, and only when the user asks for them.
 		/// </summary>
 		[RelayCommand]
 		private async Task SeeTheirIdAsync()
 		{
-			if (this.RequestorIdentity is null || this.IsDomainConfirmed)
+			if (this.RequestorIdentity is null)
 				return;
 
 			try
 			{
-				await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(this.RequestorIdentity));
+				// Back from the ID returns to this page, also when this page took the place of the page that waited for it.
+				await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(this.RequestorIdentity),
+					BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Fills "They will get" from the user's ID and the names the request gives, see <see cref="SharedRows"/>.
+		/// </summary>
+		private void ShowSharedDetails()
+		{
+			LegalIdentity? Own = ServiceRef.TagProfile.LegalIdentity;
+
+			IReadOnlyList<SharedRow> Rows = SharedRows.Of(
+				(Own?.Properties ?? []).Select(Item => ((string?)Item.Name, (string?)Item.Value)),
+				(Own?.Attachments ?? []).Select(Item => ((string?)Item.FileName, (string?)Item.ContentType)),
+				this.requestedProperties, this.requestedAttachments, this.petitionId, this.contentToSign, this.requestorDomain);
+
+			this.SharedDetails.Clear();
+
+			for (int i = 0; i < Rows.Count; i++)
+			{
+				(string Title, string? Value) = Describe(Rows[i], Own);
+				this.SharedDetails.Add(new IdDetail(Title, Value, i > 0));
+			}
+
+			this.HasSharedDetails = this.SharedDetails.Count > 0;
+		}
+
+		/// <summary>
+		/// Puts a line of "They will get" in words, with the names the other request pages use.
+		/// </summary>
+		/// <param name="Row">The line.</param>
+		/// <param name="Own">The user's ID, for the values of the address and the organization.</param>
+		/// <returns>The line's title, and the value shown under it, or null.</returns>
+		private static (string Title, string? Value) Describe(SharedRow Row, LegalIdentity? Own)
+		{
+			string FirstName = Row.Names.Count > 0 ? Row.Names[0] : string.Empty;
+
+			return Row.Kind switch
+			{
+				SharedRowKind.Name => (Text(nameof(AppResources.Name)), null),
+				SharedRowKind.BirthDate => (Text(nameof(AppResources.PetitionSharedBirthDate)), null),
+				SharedRowKind.PersonalNumber => (Text(nameof(AppResources.PersonalNumber)), null),
+				SharedRowKind.Address => (Text(nameof(AppResources.Address)), JoinValues(Own, Row.Names)),
+				SharedRowKind.Nationality => (Text(nameof(AppResources.Nationality)), null),
+				SharedRowKind.Gender => (Text(nameof(AppResources.Gender)), null),
+				SharedRowKind.Organization => (Text(nameof(AppResources.PetitionSharedOrganization)), JoinValues(Own, Row.Names)),
+				SharedRowKind.PhoneAndEmail => (Text(nameof(AppResources.PetitionSharedPhoneAndEmail)), null),
+				SharedRowKind.OtherDetails => (Text(nameof(AppResources.IdSharedOtherDetails)), null),
+				SharedRowKind.AsRequested => (FirstName, null),
+				SharedRowKind.Photo => (Text(nameof(AppResources.Photo)), Text(nameof(AppResources.IdSharedPhotoForAnHour))),
+				SharedRowKind.AttachedFiles => (Text(nameof(AppResources.IdSharedAttachedFiles)),
+					Text(nameof(AppResources.IdSharedFilesOnlyForAnHour))),
+				SharedRowKind.PhotoAndFiles => (Text(nameof(AppResources.PetitionSharedPhotoAndFiles)),
+					Text(nameof(AppResources.IdSharedFilesForAnHour))),
+				SharedRowKind.WholeId => (ServiceRef.Localizer[nameof(AppResources.PetitionServerGetsWholeId), FirstName].Value, null),
+				_ => (Text(nameof(AppResources.PetitionWebsiteServerGetsWholeId)), null)
+			};
+		}
+
+		/// <summary>
+		/// Gets a text in the app's language.
+		/// </summary>
+		/// <param name="Key">The text's key.</param>
+		/// <returns>The text.</returns>
+		private static string Text(string Key)
+		{
+			return ServiceRef.Localizer[Key].Value;
+		}
+
+		/// <summary>
+		/// Joins the values of some properties of the user's ID with commas, leaving out those it does not hold. A country is
+		/// written by its name, not its code.
+		/// </summary>
+		/// <param name="Own">The user's ID.</param>
+		/// <param name="Names">The properties' names, in order.</param>
+		/// <returns>The joined values, or null when there are none.</returns>
+		private static string? JoinValues(LegalIdentity? Own, IReadOnlyList<string> Names)
+		{
+			if (Own is null)
+				return null;
+
+			List<string> Parts = [];
+
+			foreach (string Name in Names)
+			{
+				string Value = Own[Name]?.Trim() ?? string.Empty;
+				if (Value.Length == 0)
+					continue;
+
+				if (Name is Constants.XmppProperties.Country or Constants.XmppProperties.OrgCountry)
+					Value = ISO_3166_1.ToName(Value) ?? Value;
+
+				Parts.Add(Value);
+			}
+
+			return Parts.Count > 0 ? string.Join(", ", Parts) : null;
 		}
 
 		/// <summary>
@@ -349,21 +434,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 			{
 				this.IsAnswering = false;
 			}
-		}
-
-		/// <summary>
-		/// Gets a copy of an ID's identifier and properties without the ones that read as DOMAIN, so its holder is named without
-		/// a website the ID claims but that could not be confirmed.
-		/// </summary>
-		/// <param name="Identity">The ID.</param>
-		/// <returns>The copy, used only to name the holder and find them among the contacts.</returns>
-		private static LegalIdentity WithoutDomain(LegalIdentity Identity)
-		{
-			return new LegalIdentity()
-			{
-				Id = Identity.Id,
-				Properties = [.. (Identity.Properties ?? []).Where(Item => !RequestorDomain.IsDomainName(Item.Name))]
-			};
 		}
 	}
 }

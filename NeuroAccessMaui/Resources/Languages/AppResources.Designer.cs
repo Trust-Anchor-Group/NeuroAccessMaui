@@ -23239,15 +23239,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} isn't in your contacts. Only sign if you know why they are asking..
-        /// </summary>
-        public static string PetitionSignatureNotInContacts {
-            get {
-                return ResourceManager.GetString("PetitionSignatureNotInContacts", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Sign for {0}.
         /// </summary>
         public static string PetitionSignDetails {
@@ -23482,56 +23473,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sign in to {0}?.
-        /// </summary>
-        public static string SignInHeading {
-            get {
-                return ResourceManager.GetString("SignInHeading", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sign in to {0}.
-        /// </summary>
-        public static string SignInDetails {
-            get {
-                return ResourceManager.GetString("SignInDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to They will get.
         /// </summary>
         public static string SignInTheyWillGet {
             get {
                 return ResourceManager.GetString("SignInTheyWillGet", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Proof it's your ID.
-        /// </summary>
-        public static string SignInProofOfId {
-            get {
-                return ResourceManager.GetString("SignInProofOfId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Signed by you.
-        /// </summary>
-        public static string SignInSignedByYou {
-            get {
-                return ResourceManager.GetString("SignInSignedByYou", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Only sign in if you started this yourself, on a site you trust. If someone asked you to scan this code, cancel..
-        /// </summary>
-        public static string SignInWarning {
-            get {
-                return ResourceManager.GetString("SignInWarning", resourceCulture);
             }
         }
         
@@ -23550,15 +23496,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SignInFailed {
             get {
                 return ResourceManager.GetString("SignInFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sign in with PIN.
-        /// </summary>
-        public static string SignInWithPin {
-            get {
-                return ResourceManager.GetString("SignInWithPin", resourceCulture);
             }
         }
         
@@ -27145,42 +27082,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Signing in to {0}.
-        /// </summary>
-        public static string SignInSigningIn {
-            get {
-                return ResourceManager.GetString("SignInSigningIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} didn't ask for your signature in time. Start the sign-in on the website again..
-        /// </summary>
-        public static string SignInNoAnswer {
-            get {
-                return ResourceManager.GetString("SignInNoAnswer", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Website confirmed.
-        /// </summary>
-        public static string PetitionDomainConfirmed {
-            get {
-                return ResourceManager.GetString("PetitionDomainConfirmed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} claims a website that couldn't be confirmed. Only sign if you know who is asking..
-        /// </summary>
-        public static string PetitionDomainNotConfirmed {
-            get {
-                return ResourceManager.GetString("PetitionDomainNotConfirmed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Read from your document. These details can't be changed here..
         /// </summary>
         public static string KycLockedFromScan {
@@ -27438,6 +27339,96 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string IdOpensYourId {
             get {
                 return ResourceManager.GetString("IdOpensYourId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0}….
+        /// </summary>
+        public static string SignInWaitingFor {
+            get {
+                return ResourceManager.GetString("SignInWaitingFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hasn't sent a sign-in request. If you scanned this code before, the request is under Needs you. Otherwise reload the code on the website and scan it again..
+        /// </summary>
+        public static string SignInNotArrived {
+            get {
+                return ResourceManager.GetString("SignInNotArrived", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A website asks you to sign.
+        /// </summary>
+        public static string PetitionWebsiteAsks {
+            get {
+                return ResourceManager.GetString("PetitionWebsiteAsks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to the website.
+        /// </summary>
+        public static string PetitionTheWebsite {
+            get {
+                return ResourceManager.GetString("PetitionTheWebsite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only sign if you trust who is asking, or started this yourself..
+        /// </summary>
+        public static string PetitionSignTrustWarning {
+            get {
+                return ResourceManager.GetString("PetitionSignTrustWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} isn't in your contacts. Only sign if you trust them or started this yourself..
+        /// </summary>
+        public static string PetitionSignNotInContacts {
+            get {
+                return ResourceManager.GetString("PetitionSignNotInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See who is asking.
+        /// </summary>
+        public static string PetitionSeeWhoIsAsking {
+            get {
+                return ResourceManager.GetString("PetitionSeeWhoIsAsking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo and attached files.
+        /// </summary>
+        public static string PetitionSharedPhotoAndFiles {
+            get {
+                return ResourceManager.GetString("PetitionSharedPhotoAndFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s server receives your whole ID..
+        /// </summary>
+        public static string PetitionServerGetsWholeId {
+            get {
+                return ResourceManager.GetString("PetitionServerGetsWholeId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The website's server receives your whole ID..
+        /// </summary>
+        public static string PetitionWebsiteServerGetsWholeId {
+            get {
+                return ResourceManager.GetString("PetitionWebsiteServerGetsWholeId", resourceCulture);
             }
         }
     }

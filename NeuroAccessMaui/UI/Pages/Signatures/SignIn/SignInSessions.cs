@@ -1,141 +1,200 @@
 namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 {
 	/// <summary>
-	/// Remembers the website sign-ins the user has just confirmed, so that the signature request that completes one is signed
-	/// without a second screen, once.
+	/// Remembers the website sign-ins the user has started by scanning a code, so that the website's signature request opens in
+	/// place of the page that waits for it, and a request that comes after the user cancelled does not pop up.
 	/// </summary>
 	/// <remarks>
-	/// The user confirms a sign-in on the sign-in page with the PIN or a strong fingerprint or face check. Only then does the app
-	/// tell the website's address which ID signs in, and the website's server answers with a signature request. A request
-	/// takes a confirmed sign-in only when <see cref="SignInBinding"/> binds it to that sign-in. Taking it removes it, so a
-	/// confirmation signs at most one request. A request that does not bind leaves the sign-in waiting, so a forged request
-	/// cannot use it up before the website's own. Every other request, including one from the same website outside the
-	/// sign-in, is shown as an ordinary signature request. Plain .NET without MAUI, so unit tests can link it.
+	/// <para>
+	/// A signature request belongs to a started sign-in when its petition ID is the code's key and what it asks to sign is the
+	/// key's bytes, which is how the website's server makes its sign-in request; see <see cref="SignInRequest.IsSignInPetition"/>.
+	/// The sender is not compared with the address in the code: the server sends the request from its gateway account, which
+	/// can live on another domain than the one the code names. Matching decides only which page opens and what Back returns
+	/// to. Nothing is signed here: every request opens the signature request page, which names who asks from their own ID, and
+	/// signing there takes the user's tap and the PIN or a strong fingerprint or face check.
+	/// </para>
+	/// <para>
+	/// A sign-in is forgotten <see cref="Memory"/> after it last changed, so a request the phone gets late, for example after
+	/// being offline, still does not pop up after the user cancelled. At most <see cref="MaxKept"/> sign-ins are kept; those
+	/// that no longer wait are forgotten first, the ones that changed longest ago before the others. Plain .NET without MAUI,
+	/// so unit tests can link it.
+	/// </para>
 	/// </remarks>
 	public sealed class SignInSessions
 	{
-		private readonly Dictionary<string, ConfirmedSignIn> confirmed = new(StringComparer.Ordinal);
+		/// <summary>
+		/// How long a sign-in is remembered after it last changed. The server forgets a sign-in code five minutes after it
+		/// made it, but a phone that was offline can get its request much later.
+		/// </summary>
+		public static readonly TimeSpan Memory = TimeSpan.FromHours(1);
+
+		/// <summary>
+		/// The most sign-ins remembered at once.
+		/// </summary>
+		public const int MaxKept = 100;
+
+		private readonly Dictionary<string, StartedSignIn> started = new(StringComparer.Ordinal);
 		private readonly object synchObject = new();
 
 		/// <summary>
-		/// The sign-ins confirmed in this run of the app.
+		/// The sign-ins started in this run of the app.
 		/// </summary>
 		public static SignInSessions Shared { get; } = new();
 
 		/// <summary>
-		/// Remembers a sign-in the user has just confirmed, before the app tells the website which ID signs in. A sign-in of
-		/// the same code that still waits is replaced, and is not signed.
+		/// Remembers that the user started a sign-in, before the app tells the website which ID signs in, since the server
+		/// sends its signature request before it answers that message. A sign-in of the same code that still waits is used
+		/// again, and is remembered from now on.
 		/// </summary>
-		/// <param name="Request">The scanned sign-in code.</param>
-		/// <param name="LegalId">The ID the app tells the website signs in.</param>
+		/// <param name="Request">The scanned code.</param>
 		/// <param name="UtcNow">The time now, in UTC.</param>
-		/// <returns>The confirmed sign-in, which reports when it is answered.</returns>
-		public ConfirmedSignIn Confirm(SignInRequest Request, string LegalId, DateTime UtcNow)
+		/// <returns>The started sign-in, which waits for the website's signature request.</returns>
+		public StartedSignIn Start(SignInRequest Request, DateTime UtcNow)
 		{
-			ConfirmedSignIn SignIn = new(Request, LegalId, UtcNow);
-			List<ConfirmedSignIn> Dropped;
-
 			lock (this.synchObject)
 			{
-				Dropped = this.RemoveExpired(UtcNow);
+				this.Forget(UtcNow);
 
-				if (this.confirmed.TryGetValue(Request.Key, out ConfirmedSignIn? Replaced))
-					Dropped.Add(Replaced);
+				if (this.started.TryGetValue(Request.Key, out StartedSignIn? Found) && Found.State == StartedSignInState.Waiting)
+				{
+					Found.Changed = UtcNow;
+					return Found;
+				}
 
-				this.confirmed[Request.Key] = SignIn;
+				this.started.Remove(Request.Key);
+				this.MakeRoom();
+
+				StartedSignIn SignIn = new(Request, UtcNow);
+				this.started[Request.Key] = SignIn;
+
+				return SignIn;
 			}
-
-			foreach (ConfirmedSignIn Item in Dropped)
-				Item.ReportAnswered(false);
-
-			return SignIn;
 		}
 
 		/// <summary>
-		/// Takes the confirmed sign-in a signature request completes, if any. Once taken, no other request can complete it.
+		/// Decides what happens with a signature request that arrives: it opens in place of the waiting page of the sign-in it
+		/// belongs to, it opens as any other request, or no page opens because the user cancelled its sign-in or it has opened
+		/// already.
 		/// </summary>
 		/// <param name="PetitionId">The request's petition ID.</param>
 		/// <param name="ContentToSign">What the request asks to have signed.</param>
-		/// <param name="RequestorFullJid">The sender's address, as the petition message names it.</param>
-		/// <param name="SignatoryIdentityId">The ID the request asks to sign.</param>
-		/// <param name="RequestorApproved">If the requester's ID, as the request carries it, is approved.</param>
 		/// <param name="UtcNow">The time now, in UTC.</param>
-		/// <returns>The sign-in, which the caller signs and then reports with <see cref="ConfirmedSignIn.ReportAnswered"/>;
-		/// or null when the request is to be shown as an ordinary signature request.</returns>
-		public ConfirmedSignIn? Take(string? PetitionId, byte[]? ContentToSign, string? RequestorFullJid, string? SignatoryIdentityId,
-			bool RequestorApproved, DateTime UtcNow)
+		/// <param name="SignIn">The sign-in the request belongs to, for <see cref="SignInPetitionRoute.HandOver"/> and
+		/// <see cref="SignInPetitionRoute.Quiet"/>; else null.</param>
+		/// <returns>What happens with the request.</returns>
+		public SignInPetitionRoute Route(string? PetitionId, byte[]? ContentToSign, DateTime UtcNow, out StartedSignIn? SignIn)
 		{
-			if (string.IsNullOrEmpty(PetitionId))
-				return null;
+			SignIn = null;
 
-			ConfirmedSignIn? Result = null;
-			List<ConfirmedSignIn> Dropped;
+			if (string.IsNullOrEmpty(PetitionId) || !SignInRequest.IsSignInPetition(PetitionId, ContentToSign))
+				return SignInPetitionRoute.Ordinary;
 
 			lock (this.synchObject)
 			{
-				Dropped = this.RemoveExpired(UtcNow);
+				this.Forget(UtcNow);
 
-				if (this.confirmed.TryGetValue(PetitionId, out ConfirmedSignIn? SignIn))
+				if (!this.started.TryGetValue(PetitionId, out StartedSignIn? Found))
+					return SignInPetitionRoute.Ordinary;
+
+				switch (Found.State)
 				{
-					SignInBindingResult Binding = SignInBinding.Check(SignIn, PetitionId, ContentToSign, RequestorFullJid,
-						SignatoryIdentityId, RequestorApproved, UtcNow);
+					case StartedSignInState.Waiting:
+						Found.State = StartedSignInState.Opened;
+						Found.Changed = UtcNow;
+						SignIn = Found;
+						return SignInPetitionRoute.HandOver;
 
-					if (Binding == SignInBindingResult.Bound && SignIn.MarkTaken())
-					{
-						this.confirmed.Remove(PetitionId);
-						Result = SignIn;
-					}
+					case StartedSignInState.Released:
+						// The waiting page has gone, so the request opens as any other. A repeat of it does not.
+						Found.State = StartedSignInState.Opened;
+						Found.Changed = UtcNow;
+						return SignInPetitionRoute.Ordinary;
+
+					default:
+						SignIn = Found;
+						return SignInPetitionRoute.Quiet;
 				}
 			}
-
-			foreach (ConfirmedSignIn Item in Dropped)
-				Item.ReportAnswered(false);
-
-			return Result;
 		}
 
 		/// <summary>
-		/// Forgets a confirmed sign-in that no signature request has taken: the user cancelled, or the website did not ask in
-		/// time. It is then never signed.
+		/// Records that the user closed the waiting page before the website's signature request came. A request that comes
+		/// later then waits under Needs you, and no page pops up.
 		/// </summary>
 		/// <param name="SignIn">The sign-in.</param>
-		/// <returns>If it was still waiting. False when a request took it, or it was forgotten already.</returns>
-		public bool Forget(ConfirmedSignIn SignIn)
+		/// <param name="UtcNow">The time now, in UTC.</param>
+		/// <returns>If it was still waiting.</returns>
+		public bool Cancel(StartedSignIn SignIn, DateTime UtcNow)
 		{
-			bool Removed;
-
-			lock (this.synchObject)
-			{
-				Removed = this.confirmed.TryGetValue(SignIn.Request.Key, out ConfirmedSignIn? Current) &&
-					ReferenceEquals(Current, SignIn) &&
-					this.confirmed.Remove(SignIn.Request.Key);
-			}
-
-			if (Removed || !SignIn.IsTaken)
-				SignIn.ReportAnswered(false);
-
-			return Removed;
+			return this.Leave(SignIn, StartedSignInState.Cancelled, UtcNow);
 		}
 
 		/// <summary>
-		/// Removes the sign-ins whose time to be signed has run out. The caller reports them unsigned once outside the lock.
+		/// Records that another signature request took the waiting page's place. The website's request still opens when it
+		/// comes, as any other request does.
+		/// </summary>
+		/// <param name="SignIn">The sign-in.</param>
+		/// <param name="UtcNow">The time now, in UTC.</param>
+		/// <returns>If it was still waiting.</returns>
+		public bool Release(StartedSignIn SignIn, DateTime UtcNow)
+		{
+			return this.Leave(SignIn, StartedSignInState.Released, UtcNow);
+		}
+
+		/// <summary>
+		/// Moves a sign-in that still waits to another state.
+		/// </summary>
+		/// <param name="SignIn">The sign-in.</param>
+		/// <param name="State">The new state.</param>
+		/// <param name="UtcNow">The time now, in UTC.</param>
+		/// <returns>If it was still waiting.</returns>
+		private bool Leave(StartedSignIn SignIn, StartedSignInState State, DateTime UtcNow)
+		{
+			lock (this.synchObject)
+			{
+				if (SignIn.State != StartedSignInState.Waiting)
+					return false;
+
+				SignIn.State = State;
+				SignIn.Changed = UtcNow;
+
+				return true;
+			}
+		}
+
+		/// <summary>
+		/// Forgets sign-ins until there is room for one more under <see cref="MaxKept"/>: those that no longer wait first, and
+		/// among them the ones that changed longest ago. The caller holds the lock.
+		/// </summary>
+		private void MakeRoom()
+		{
+			while (this.started.Count >= MaxKept)
+			{
+				KeyValuePair<string, StartedSignIn> Oldest = this.started
+					.OrderBy(Pair => Pair.Value.State == StartedSignInState.Waiting)
+					.ThenBy(Pair => Pair.Value.Changed)
+					.First();
+
+				this.started.Remove(Oldest.Key);
+			}
+		}
+
+		/// <summary>
+		/// Forgets the sign-ins that last changed <see cref="Memory"/> ago or more. The caller holds the lock.
 		/// </summary>
 		/// <param name="UtcNow">The time now, in UTC.</param>
-		/// <returns>The removed sign-ins.</returns>
-		private List<ConfirmedSignIn> RemoveExpired(DateTime UtcNow)
+		private void Forget(DateTime UtcNow)
 		{
-			List<ConfirmedSignIn> Expired = [];
+			List<string> Old = [];
 
-			foreach (KeyValuePair<string, ConfirmedSignIn> Pair in this.confirmed)
+			foreach (KeyValuePair<string, StartedSignIn> Pair in this.started)
 			{
-				if (Pair.Value.Expires <= UtcNow)
-					Expired.Add(Pair.Value);
+				if (Pair.Value.Changed + Memory <= UtcNow)
+					Old.Add(Pair.Key);
 			}
 
-			foreach (ConfirmedSignIn SignIn in Expired)
-				this.confirmed.Remove(SignIn.Request.Key);
-
-			return Expired;
+			foreach (string Key in Old)
+				this.started.Remove(Key);
 		}
 	}
 }

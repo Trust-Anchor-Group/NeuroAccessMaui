@@ -25,9 +25,13 @@ public sealed class QuickLoginFlowTests : BaseUiTest
 		Scanner.OpenManual();
 		Browser.Open();
 		string Link = Browser.SignUrl();
+		string Purpose = Browser.Purpose();
 		Scanner.EnterLink(Link);
-		Session.Ui.Find(AutomationIds.ScreenSignaturesSignin);
-		Session.Ui.Click(AutomationIds.ButtonSignaturesSigninContinue, AutomationIds.ScreenSignaturesSignin);
+		string Petition = AutomationIds.ScreenPetitionsSignature;
+		Session.Ui.Find(Petition);
+		Session.Ui.Find(AutomationIds.LabelPetitionsSignatureTitle, Petition);
+		Session.Ui.Until(() => Session.Ui.Read(AutomationIds.LabelPetitionsSignaturePurpose, Petition) == Purpose, $"the petition purpose '{Purpose}'");
+		Session.Ui.Click(AutomationIds.ButtonPetitionsSignatureAccept, Petition);
 		Account.AssertPin();
 		Account.EnterPin(Pin, AutomationIds.ScreenMainHome);
 		Browser.AssertApprovedIdentity(Id);

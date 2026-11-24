@@ -25,7 +25,6 @@ using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Main;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
-using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
 using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
@@ -296,18 +295,9 @@ namespace NeuroAccessMaui.Services.Contracts
 				}
 				else
 				{
-					// A website's request that completes a sign-in the user has just confirmed with the PIN is signed here, once,
-					// without a second screen. Every other request opens the signature request page.
-					if (await SignInCompletion.TryAnswerAsync(e))
-						return;
-
-					Identity = e.RequestorIdentity;
-
-					if (Identity is not null)
-					{
-						await ServiceRef.NavigationService.GoToAsync(nameof(PetitionSignaturePage), new PetitionSignatureNavigationArgs(
-							Identity, e.RequestorFullJid, e.SignatoryIdentityId, e.ContentToSign, e.PetitionId, e.Purpose));
-					}
+					// Every request opens the signature request page, where the user decides. A website's request opens in place of
+					// the page that waits for it after its code was scanned, and one the user cancelled waits under Needs you.
+					await SignInHandOver.OpenRequestAsync(e);
 				}
 			}
 			catch (Exception ex)
@@ -2205,14 +2195,16 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
-		/// A code to sign in to a website was scanned. Opens the page that shows who asks and what they get; nothing is sent
-		/// until the user confirms there with the PIN or a strong fingerprint or face check.
+		/// A code to sign in to a website was scanned. Opens the page that starts the sign-in at once and waits for the
+		/// website's signature request, which then opens in its place. Nothing is signed until the user signs on that request
+		/// page, with the PIN or a strong fingerprint or face check.
 		/// </summary>
 		/// <param name="Request">The code's request, after the scheme.</param>
 		/// <returns>A task that completes when the page is open.</returns>
 		public Task TagSignature(string Request)
 		{
-			return ServiceRef.NavigationService.GoToAsync(nameof(SignInPage), new SignInNavigationArgs(Request));
+			// Back from the page closes only that page, whatever page it opened over.
+			return ServiceRef.NavigationService.GoToAsync(nameof(SignInPage), new SignInNavigationArgs(Request), BackMethod.Pop);
 		}
 
 		private async Task Contracts_SignaturePetitionResponseReceived(object? Sender, SignaturePetitionResponseEventArgs e)

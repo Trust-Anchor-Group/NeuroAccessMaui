@@ -7745,9 +7745,6 @@ Document read. You can move your iPhone.</value>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} asks you to sign</value>
   </data>
-  <data name="PetitionSignatureNotInContacts" xml:space="preserve">
-    <value>{0} isn't in your contacts. Only sign if you know why they are asking.</value>
-  </data>
   <data name="PetitionSignDetails" xml:space="preserve">
     <value>Sign for {0}</value>
   </data>
@@ -7826,32 +7823,14 @@ Document read. You can move your iPhone.</value>
   <data name="SignInTitle" xml:space="preserve">
     <value>Sign in</value>
   </data>
-  <data name="SignInHeading" xml:space="preserve">
-    <value>Sign in to {0}?</value>
-  </data>
-  <data name="SignInDetails" xml:space="preserve">
-    <value>Sign in to {0}</value>
-  </data>
   <data name="SignInTheyWillGet" xml:space="preserve">
     <value>They will get</value>
-  </data>
-  <data name="SignInProofOfId" xml:space="preserve">
-    <value>Proof it's your ID</value>
-  </data>
-  <data name="SignInSignedByYou" xml:space="preserve">
-    <value>Signed by you</value>
-  </data>
-  <data name="SignInWarning" xml:space="preserve">
-    <value>Only sign in if you started this yourself, on a site you trust. If someone asked you to scan this code, cancel.</value>
   </data>
   <data name="SignInNeedsApprovedId" xml:space="preserve">
     <value>You need an approved ID to sign in to websites.</value>
   </data>
   <data name="SignInFailed" xml:space="preserve">
     <value>{0} couldn't be reached. Try again, or start the sign-in on the website again.</value>
-  </data>
-  <data name="SignInWithPin" xml:space="preserve">
-    <value>Sign in with PIN</value>
   </data>
   <data name="NotificationPeerReviewTitle" xml:space="preserve">
     <value>{0} asks you to confirm their details</value>
@@ -9050,18 +9029,6 @@ Document read. You can move your iPhone.</value>
   <data name="ContactScanNotCurrent" xml:space="preserve">
     <value>This ID isn't valid now: it has expired, been replaced or isn't approved. Nobody was added and nothing was sent. Ask them for the code of their current ID.</value>
   </data>
-  <data name="SignInSigningIn" xml:space="preserve">
-    <value>Signing in to {0}</value>
-  </data>
-  <data name="SignInNoAnswer" xml:space="preserve">
-    <value>{0} didn't ask for your signature in time. Start the sign-in on the website again.</value>
-  </data>
-  <data name="PetitionDomainConfirmed" xml:space="preserve">
-    <value>Website confirmed</value>
-  </data>
-  <data name="PetitionDomainNotConfirmed" xml:space="preserve">
-    <value>{0} claims a website that couldn't be confirmed. Only sign if you know who is asking.</value>
-  </data>
   <data name="KycLockedFromScan" xml:space="preserve">
     <value>Read from your document. These details can't be changed here.</value>
   </data>
@@ -9148,5 +9115,35 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="IdOpensYourId" xml:space="preserve">
     <value>Opens Your ID</value>
+  </data>
+  <data name="SignInWaitingFor" xml:space="preserve">
+    <value>Waiting for {0}…</value>
+  </data>
+  <data name="SignInNotArrived" xml:space="preserve">
+    <value>{0} hasn't sent a sign-in request. If you scanned this code before, the request is under Needs you. Otherwise reload the code on the website and scan it again.</value>
+  </data>
+  <data name="PetitionWebsiteAsks" xml:space="preserve">
+    <value>A website asks you to sign</value>
+  </data>
+  <data name="PetitionTheWebsite" xml:space="preserve">
+    <value>the website</value>
+  </data>
+  <data name="PetitionSignTrustWarning" xml:space="preserve">
+    <value>Only sign if you trust who is asking, or started this yourself.</value>
+  </data>
+  <data name="PetitionSignNotInContacts" xml:space="preserve">
+    <value>{0} isn't in your contacts. Only sign if you trust them or started this yourself.</value>
+  </data>
+  <data name="PetitionSeeWhoIsAsking" xml:space="preserve">
+    <value>See who is asking</value>
+  </data>
+  <data name="PetitionSharedPhotoAndFiles" xml:space="preserve">
+    <value>Photo and attached files</value>
+  </data>
+  <data name="PetitionServerGetsWholeId" xml:space="preserve">
+    <value>{0}'s server receives your whole ID.</value>
+  </data>
+  <data name="PetitionWebsiteServerGetsWholeId" xml:space="preserve">
+    <value>The website's server receives your whole ID.</value>
   </data>
 </root>
