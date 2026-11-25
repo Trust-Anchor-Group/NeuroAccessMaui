@@ -25,10 +25,12 @@ namespace NeuroAccessMaui.UI.Popups.Password
 	public partial class CheckPasswordViewModel : ReturningPopupViewModel<string>
 	{
 		private static readonly PathGeometryConverter iconConverter = new();
-		private static readonly Geometry showPinIcon = ParseIcon("M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z");
-		private static readonly Geometry hidePinIcon = ParseIcon("M3 3l18 18 M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2 M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6 M9.9 9.9a3 3 0 0 0 4.2 4.2");
-		private static readonly Geometry unlockIcon = ParseIcon("M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z M8 11V7a4 4 0 0 1 8 0v4");
-		private static readonly Geometry signIcon = ParseIcon("M4 20h4L19 9l-4-4L4 16v4z");
+		// Each read gives a new geometry: a Path keeps a strong handler on the geometry it draws, so a shared one would keep
+		// every sheet that ever drew it alive.
+		private static Geometry ShowPinIcon => ParseIcon("M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z");
+		private static Geometry HidePinIcon => ParseIcon("M3 3l18 18 M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2 M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6 M9.9 9.9a3 3 0 0 0 4.2 4.2");
+		private static Geometry UnlockIcon => ParseIcon("M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z M8 11V7a4 4 0 0 1 8 0v4");
+		private static Geometry SignIcon => ParseIcon("M4 20h4L19 9l-4-4L4 16v4z");
 
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 		private readonly PromptWording.Kind wording;
@@ -86,7 +88,7 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		/// <summary>
 		/// The path data for the password visibility icon
 		/// </summary>
-		public Geometry PasswordVisibilityPathData => this.IsPasswordHidden ? showPinIcon : hidePinIcon;
+		public Geometry PasswordVisibilityPathData => this.IsPasswordHidden ? ShowPinIcon : HidePinIcon;
 
 		/// <summary>
 		/// The spoken name of the button that shows or hides the PIN.
@@ -158,9 +160,9 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		/// </summary>
 		public Geometry TitleIcon => this.wording switch
 		{
-			PromptWording.Kind.Signature => signIcon,
+			PromptWording.Kind.Signature => SignIcon,
 			PromptWording.Kind.Payment => KitIcons.Wallet,
-			_ => unlockIcon
+			_ => UnlockIcon
 		};
 
 		/// <summary>

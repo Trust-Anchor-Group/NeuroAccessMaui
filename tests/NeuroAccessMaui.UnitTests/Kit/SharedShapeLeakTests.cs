@@ -16,9 +16,6 @@ public sealed class SharedShapeLeakTests
 	private static readonly Regex geometryProperty = new(@"BindableProperty\.Create\((?<Args>[^;]*?typeof\(Geometry\)[^;]*?)\);", RegexOptions.Compiled | RegexOptions.Singleline);
 	private static readonly Regex dashArraySetter = new(@"<Setter\s+Property=""StrokeDashArray""", RegexOptions.Compiled);
 
-	// The PIN sheet belongs to the frozen sign-in code and keeps its four icons until that code is opened again.
-	private static readonly string[] knownSharedGeometries = [Path.Combine("UI", "Popups", "Password", "CheckPasswordViewModel.cs")];
-
 	/// <summary>No class keeps a geometry in a static field; icons are made new for every view that draws them.</summary>
 	[TestMethod]
 	public void Test_01_NoSharedGeometryFields()
@@ -28,7 +25,7 @@ public sealed class SharedShapeLeakTests
 		foreach (string File in AppFiles("*.cs"))
 		{
 			string Text = System.IO.File.ReadAllText(File);
-			if (sharedGeometryField.IsMatch(Text) && !knownSharedGeometries.Contains(Relative(File)))
+			if (sharedGeometryField.IsMatch(Text))
 				Found.Add(Relative(File));
 		}
 
