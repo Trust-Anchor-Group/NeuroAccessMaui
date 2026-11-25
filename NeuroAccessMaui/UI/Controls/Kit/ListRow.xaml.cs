@@ -13,19 +13,19 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	/// Set <see cref="CardPosition"/> when the row is part of a list drawn as one card. A switch row turns its switch when
 	/// tapped; react to <see cref="IsToggled"/> rather than to the command. Screen readers read the title, the verified
 	/// mark, and then the subtitle and trailing text as a hint. The title and subtitle wrap without a line limit, and a
-	/// trailing text wider than <see cref="maxTrailingShare"/> of the room for text moves under the subtitle, so large text
-	/// never squeezes the title.
+	/// trailing text or content, such as a status chip, wider than <see cref="maxTrailingShare"/> of the room for text moves
+	/// under the subtitle, so long words and large text never squeeze the title.
 	/// </remarks>
 	public partial class ListRow : TemplatedButton
 	{
 		/// <summary>
-		/// The largest part of the room beside the picture and the accessory that a trailing text may take at the end of the
-		/// row. A wider one moves under the subtitle.
+		/// The largest part of the room beside the picture and the accessory that a trailing text or content may take at the
+		/// end of the row. A wider one moves under the subtitle.
 		/// </summary>
 		private const double maxTrailingShare = 0.4;
 
 		/// <summary>
-		/// If the trailing text shows under the subtitle, because it is too wide for the end of the row.
+		/// If the trailing text and content show under the subtitle, because they are too wide for the end of the row.
 		/// </summary>
 		private bool trailingBelow;
 
@@ -338,6 +338,17 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public bool HasTrailingContent => this.TrailingContent is not null;
 
 		/// <summary>
+		/// If the trailing content shows at the end of the row.
+		/// </summary>
+		public bool ShowsTrailingContentBeside => this.HasTrailingContent && !this.trailingBelow;
+
+		/// <summary>
+		/// If the trailing content shows under the subtitle, because it, or the trailing text, is too wide for the end of the
+		/// row.
+		/// </summary>
+		public bool ShowsTrailingContentBelow => this.HasTrailingContent && this.trailingBelow;
+
+		/// <summary>
 		/// If the chevron is shown.
 		/// </summary>
 		public bool HasChevron => this.Accessory == ListRowAccessory.Chevron;
@@ -369,7 +380,9 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 		private static void OnTrailingContentChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
-			((ListRow)Bindable).OnPropertyChanged(nameof(HasTrailingContent));
+			ListRow Row = (ListRow)Bindable;
+			Row.OnPropertyChanged(nameof(HasTrailingContent));
+			Row.ResetTrailingPlacement();
 		}
 
 		private static void OnAccessoryChanged(BindableObject Bindable, object OldValue, object NewValue)
@@ -404,8 +417,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// Puts the trailing text back at the end of the row, after something that decides its place has changed. The next
-		/// layout moves it under the subtitle again if it is still too wide.
+		/// Puts the trailing text and content back at the end of the row, after something that decides their place has
+		/// changed. The next layout moves them under the subtitle again if they are still too wide.
 		/// </summary>
 		private void ResetTrailingPlacement()
 		{
@@ -414,17 +427,22 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// Moves the trailing text under the subtitle when, laid out at the end of the row, it takes more than
-		/// <see cref="maxTrailingShare"/> of the room for text. It reads the sizes from the layout that just ran, and moves the
-		/// text after it, so the layout is not changed while it runs.
+		/// Moves the trailing text and content under the subtitle when, laid out at the end of the row, either takes more than
+		/// <see cref="maxTrailingShare"/> of the room for text. It reads the sizes from the layout that just ran, and moves
+		/// them after it, so the layout is not changed while it runs.
 		/// </summary>
 		/// <param name="RowWidth">The row's width.</param>
 		private void PlaceTrailingText(double RowWidth)
 		{
-			if (this.trailingBelow || !this.HasTrailingText || RowWidth <= 0)
+			if (this.trailingBelow || (!this.HasTrailingText && !this.HasTrailingContent) || RowWidth <= 0)
 				return;
 
-			double TrailingWidth = this.TrailingBesideLabel.DesiredSize.Width;
+			double TrailingWidth = 0;
+			if (this.HasTrailingText)
+				TrailingWidth = this.TrailingBesideLabel.DesiredSize.Width;
+			if (this.HasTrailingContent)
+				TrailingWidth = Math.Max(TrailingWidth, this.TrailingContentBesideHost.DesiredSize.Width);
+
 			if (TrailingWidth <= this.RoomForText(RowWidth) * maxTrailingShare)
 				return;
 
@@ -433,12 +451,36 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// Tells the two trailing labels where the trailing text shows.
+		/// Shows the trailing text and content where they now belong, at the end of the row or under the subtitle.
 		/// </summary>
 		private void NotifyTrailingPlacement()
 		{
 			this.OnPropertyChanged(nameof(this.ShowsTrailingBeside));
 			this.OnPropertyChanged(nameof(this.ShowsTrailingBelow));
+			this.MoveTrailingContent();
+		}
+
+		/// <summary>
+		/// Puts the trailing content in the host at the end of the row or in the one under the subtitle. A view has one
+		/// parent, so it leaves the other host first.
+		/// </summary>
+		private void MoveTrailingContent()
+		{
+			View? Trailing = this.TrailingContent;
+
+			if (this.trailingBelow)
+			{
+				this.TrailingContentBesideHost.Content = null;
+				this.TrailingContentBelowHost.Content = Trailing;
+			}
+			else
+			{
+				this.TrailingContentBelowHost.Content = null;
+				this.TrailingContentBesideHost.Content = Trailing;
+			}
+
+			this.OnPropertyChanged(nameof(this.ShowsTrailingContentBeside));
+			this.OnPropertyChanged(nameof(this.ShowsTrailingContentBelow));
 		}
 
 		/// <summary>

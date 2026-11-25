@@ -94,7 +94,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			Icon.PropertyChanged -= OnIconPropertyChanged;
 			Icon.PropertyChanged += OnIconPropertyChanged;
 
-			UpdateTransform(Icon);
+			UpdateTransform(Icon, false);
 		}
 
 		private static void OnIconPropertyChanged(object? Sender, PropertyChangedEventArgs Args)
@@ -104,14 +104,21 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 			string? Name = Args.PropertyName;
 
-			if (Name == Microsoft.Maui.Controls.Shapes.Path.DataProperty.PropertyName ||
-				Name == Shape.StrokeProperty.PropertyName ||
+			if (Name == Microsoft.Maui.Controls.Shapes.Path.DataProperty.PropertyName)
+			{
+				// A new geometry gets a new platform drawing, made after this event and without the transform the old one had.
+				// The transform is set again once that drawing exists, even when it is the same, or an icon given a new
+				// geometry is drawn at the grid's size, moved and cut at the edges.
+				UpdateTransform(Icon, false);
+				Icon.Dispatcher?.Dispatch(() => UpdateTransform(Icon, true));
+			}
+			else if (Name == Shape.StrokeProperty.PropertyName ||
 				Name == Shape.StrokeThicknessProperty.PropertyName ||
 				Name == Shape.AspectProperty.PropertyName ||
 				Name == VisualElement.WidthProperty.PropertyName ||
 				Name == VisualElement.HeightProperty.PropertyName)
 			{
-				UpdateTransform(Icon);
+				UpdateTransform(Icon, false);
 			}
 		}
 
@@ -119,7 +126,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// Sets the transform that draws the icon at its size, at its place on the grid.
 		/// </summary>
 		/// <param name="Icon">The icon.</param>
-		private static void UpdateTransform(Microsoft.Maui.Controls.Shapes.Path Icon)
+		/// <param name="Always">If the transform is set even when the icon already has the same one.</param>
+		private static void UpdateTransform(Microsoft.Maui.Controls.Shapes.Path Icon, bool Always)
 		{
 			double Size = GetSize(Icon);
 			double Scale = Size / GridSize;
@@ -132,7 +140,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			if (Icon.RenderTransform is null && Wanted.IsIdentity)
 				return;
 
-			if (Icon.RenderTransform is MatrixTransform Current && Current.Matrix == Wanted)
+			if (!Always && Icon.RenderTransform is MatrixTransform Current && Current.Matrix == Wanted)
 				return;
 
 			// Once a transform is set, it is replaced rather than cleared, as the platform keeps the last transform it was given.

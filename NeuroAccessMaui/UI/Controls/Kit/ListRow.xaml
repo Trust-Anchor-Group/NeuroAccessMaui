@@ -17,8 +17,8 @@
 								  StrokeColor="{DynamicResource SurfaceDividerWL}" />
 
 		<!-- Leading picture, title and subtitle, trailing text or content, and the accessory. The row grows with the text: the
-			 title and subtitle wrap, and a trailing text that would take too much of the width moves under the subtitle, so it
-			 never squeezes the title. Everything but the switch lets taps through to the row. -->
+			 title and subtitle wrap, and a trailing text or content, such as a status chip, that would take too much of the width
+			 moves under the subtitle, so it never squeezes the title. Everything but the switch lets taps through to the row. -->
 		<Grid x:Name="RowGrid"
 			  ColumnDefinitions="Auto,*,Auto,Auto"
 			  Padding="16,12"
@@ -60,7 +60,7 @@
 					   MaxLines="{Binding SubtitleMaxLines, Source={x:Reference ThisRow}}"
 					   Text="{Binding Subtitle, Source={x:Reference ThisRow}}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
-				<!-- The trailing text, when it is too wide to sit at the end -->
+				<!-- The trailing text and content, when they are too wide to sit at the end -->
 				<Label x:Name="TrailingBelowLabel"
 					   IsVisible="{Binding ShowsTrailingBelow, Source={x:Reference ThisRow}}"
 					   FontFamily="HaasGroteskRegular"
@@ -68,6 +68,10 @@
 					   LineBreakMode="WordWrap"
 					   Text="{Binding TrailingText, Source={x:Reference ThisRow}}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<ContentView x:Name="TrailingContentBelowHost"
+							 Margin="0,4,0,0"
+							 HorizontalOptions="Start"
+							 IsVisible="{Binding ShowsTrailingContentBelow, Source={x:Reference ThisRow}}" />
 			</VerticalStackLayout>
 
 			<!-- The trailing text at the end, and trailing content such as a badge under it. Content that is not set takes no
@@ -85,9 +89,9 @@
 					   LineBreakMode="NoWrap"
 					   Text="{Binding TrailingText, Source={x:Reference ThisRow}}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
-				<ContentView HorizontalOptions="End"
-							 IsVisible="{Binding HasTrailingContent, Source={x:Reference ThisRow}}"
-							 Content="{Binding TrailingContent, Source={x:Reference ThisRow}}" />
+				<ContentView x:Name="TrailingContentBesideHost"
+							 HorizontalOptions="End"
+							 IsVisible="{Binding ShowsTrailingContentBeside, Source={x:Reference ThisRow}}" />
 			</VerticalStackLayout>
 
 			<Path x:Name="ChevronIcon"
