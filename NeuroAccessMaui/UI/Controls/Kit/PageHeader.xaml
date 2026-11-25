@@ -7,19 +7,21 @@
 			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 	<!-- Back or close, the steps of a flow, the title, a line under it, and the page's own actions. The title and the line
-		 wrap rather than being cut off with large text. -->
+		 wrap rather than being cut off with large text. The buttons keep their 48 by 48 size at the top, beside the title's
+		 first line, however many lines the title wraps over. -->
 	<Grid ColumnDefinitions="Auto,*,Auto"
 		  Padding="16,12,16,8"
 		  ColumnSpacing="8">
 		<kit:HeaderButton x:Name="BackButton"
 						  Grid.Column="0"
+						  VerticalOptions="Start"
 						  IsVisible="{Binding HasBack, Source={x:Reference ThisHeader}}"
 						  Command="{Binding BackCommand, Source={x:Reference ThisHeader}}"
 						  Icon="{Binding BackIcon, Source={x:Reference ThisHeader}}"
 						  SemanticProperties.Description="{Binding BackDescription, Source={x:Reference ThisHeader}}" />
 
 		<ContentView Grid.Column="0"
-					 VerticalOptions="Center"
+					 VerticalOptions="Start"
 					 IsVisible="{Binding HasLeading, Source={x:Reference ThisHeader}}"
 					 Content="{Binding LeadingContent, Source={x:Reference ThisHeader}}" />
 
@@ -54,7 +56,7 @@
 		</VerticalStackLayout>
 
 		<ContentView Grid.Column="2"
-					 VerticalOptions="Center"
+					 VerticalOptions="Start"
 					 HorizontalOptions="End"
 					 Content="{Binding TrailingContent, Source={x:Reference ThisHeader}}" />
 	</Grid>

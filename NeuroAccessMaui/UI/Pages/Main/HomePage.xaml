@@ -86,6 +86,14 @@
 				<Border IsVisible="{Binding HasCard}"
 						Style="{StaticResource KitCard}"
 						AutomationId="{Binding Card.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeIdcard}}}">
+					<Border.Triggers>
+						<!-- The renewal row at the bottom brings its own padding and reaches the card's bottom edge -->
+						<DataTrigger Binding="{Binding HasRenewal}"
+									 TargetType="Border"
+									 Value="True">
+							<Setter Property="Padding" Value="16,16,16,0" />
+						</DataTrigger>
+					</Border.Triggers>
 					<VerticalStackLayout Spacing="12">
 						<!-- Tapping the card opens Your ID, where the user looks after the ID. The buttons below it do what they say. -->
 						<controls:TemplatedButton Command="{Binding OpenIdCardCommand}"
@@ -202,9 +210,10 @@
 						</FlexLayout>
 
 						<!-- With a verified ID, a new application that is sent and not finished is one row at the bottom of the card,
-							 with its state in words under it. The row reaches the card's edges, under a line, and opens the
-							 application. -->
-						<VerticalStackLayout Margin="-16,0,-16,-16"
+							 with its state in words under it. The row reaches the card's sides, under a line, and opens the
+							 application. The card drops its bottom padding for it (see the card's trigger), as a negative bottom margin
+							 here would make the row's space shorter than its text and cut off the state. -->
+						<VerticalStackLayout Margin="-16,0,-16,0"
 											 IsVisible="{Binding HasRenewal}">
 							<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
 									 Color="{DynamicResource SurfaceDividerWL}" />

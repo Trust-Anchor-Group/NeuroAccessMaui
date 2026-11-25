@@ -657,8 +657,10 @@
 				Value="{DynamicResource FilledImageButtonPath}" />
 	</Style>
 
-	<!-- Icon Button -->
+	<!-- Icon Button: a header's back, close or action button. It keeps its own 48 by 48 size at the top of the header, so a
+		 title that wraps over several lines doesn't stretch it. -->
 	<Style x:Key="IconButton" TargetType="controls:SvgButton">
+		<Setter Property="VerticalOptions" Value="Start" />
 		<Setter Property="BorderStyle" Value="{DynamicResource IconButtonBorder}" />
 		<Setter Property="SvgTintColor" Value="{DynamicResource ButtonNeutralNavButtonsContentActiveWL}" />
 		<Setter Property="SvgAspect" Value="AspectFit"/>
