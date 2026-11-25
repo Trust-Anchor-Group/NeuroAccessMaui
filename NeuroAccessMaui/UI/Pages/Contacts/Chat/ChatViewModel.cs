@@ -1588,7 +1588,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		private async Task ShareContactAsync()
 		{
 			TaskCompletionSource<ContactInfoModel?> Selected = new();
-			ContactListNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.SelectContact)], Selected)
+			ContactListNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.ContactPickShareContactTitle)], Selected)
 			{
 				CanScanQrCode = true
 			};

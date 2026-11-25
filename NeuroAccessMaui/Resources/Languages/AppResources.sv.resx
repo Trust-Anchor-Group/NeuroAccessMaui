@@ -237,9 +237,6 @@
   <data name="ChatsNew" xml:space="preserve">
     <value>Ny</value>
   </data>
-  <data name="ChatsNewChatTitle" xml:space="preserve">
-    <value>Starta en chatt</value>
-  </data>
   <data name="ChatsNoMatches" xml:space="preserve">
     <value>Inga chattar matchar sökningen.</value>
   </data>
@@ -2110,9 +2107,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="DeviceID" xml:space="preserve">
     <value>Enhets-ID</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Lägg till kontakt i kontrakt</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Lägg till part</value>
   </data>
@@ -2569,9 +2563,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Kontaktens nätverksadress okänd.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>Inga kontakter hittades.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Ej tillgänglig</value>
   </data>
@@ -2644,9 +2635,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="SelectContactToPay" xml:space="preserve">
     <value>Nedan finns alla kontakter i din kontaktbok. Välj den kontakt som du vill göra betalningen till.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Välj vem du vill begära betalning ifrån.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>Det går inte att välja ett foto på den här enheten</value>
   </data>
@@ -2658,9 +2646,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Sälj eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>Skicka information till?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>Begäran har godkänts.</value>
@@ -6536,9 +6521,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContactHasNoLegalId" xml:space="preserve">
     <value>Den här kontakten har inte delat sin identitet med dig.</value>
   </data>
-  <data name="ChooseTokenRecipient" xml:space="preserve">
-    <value>Välj vem du vill ge token till</value>
-  </data>
   <data name="NoCreationTemplates" xml:space="preserve">
     <value>Skanna QR-koden för en tokenmall, eller be din leverantör om en.</value>
   </data>
@@ -9658,5 +9640,56 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycServiceFormMoreText" xml:space="preserve">
     <value>Fortsätt i webbläsaren för att svara på dem.</value>
+  </data>
+  <data name="ContactPickPeerTitle" xml:space="preserve">
+    <value>Be någon att bekräfta dig</value>
+  </data>
+  <data name="ContactPickPeerSubtitle" xml:space="preserve">
+    <value>Personen bekräftar de uppgifter som återstår.</value>
+  </data>
+  <data name="ContactPickOnlyDigitalIds" xml:space="preserve">
+    <value>Bara kontakter med digitalt ID visas.</value>
+  </data>
+  <data name="ContactPickSendCreditsTitle" xml:space="preserve">
+    <value>Skicka krediter till</value>
+  </data>
+  <data name="ContactPickSendCreditsSubtitle" xml:space="preserve">
+    <value>Välj vem som får krediterna.</value>
+  </data>
+  <data name="ContactPickRequestCreditsTitle" xml:space="preserve">
+    <value>Be om krediter från</value>
+  </data>
+  <data name="ContactPickRequestCreditsSubtitle" xml:space="preserve">
+    <value>Personen får begäran som ett chattmeddelande.</value>
+  </data>
+  <data name="ContactPickChatTitle" xml:space="preserve">
+    <value>Starta en chatt med</value>
+  </data>
+  <data name="ContactPickShareContactTitle" xml:space="preserve">
+    <value>Dela en kontakt</value>
+  </data>
+  <data name="ContactPickGiveTokenTitle" xml:space="preserve">
+    <value>Ge bort token till</value>
+  </data>
+  <data name="ContactPickShareTokenTitle" xml:space="preserve">
+    <value>Dela token med</value>
+  </data>
+  <data name="ContactPickShareTokenSubtitle" xml:space="preserve">
+    <value>Personen får en länk till token i en chatt.</value>
+  </data>
+  <data name="ContactPickScanSubtitle" xml:space="preserve">
+    <value>För någon som inte finns bland dina kontakter</value>
+  </data>
+  <data name="ContactPickNoDigitalIds" xml:space="preserve">
+    <value>Ingen av dina kontakter har digitalt ID än</value>
+  </data>
+  <data name="ContactPickScanInstead" xml:space="preserve">
+    <value>Skanna deras kod i stället.</value>
+  </data>
+  <data name="ContactsNoneYet" xml:space="preserve">
+    <value>Du har inga kontakter än</value>
+  </data>
+  <data name="ContactsNoMatch" xml:space="preserve">
+    <value>Inga kontakter matchar ”{0}”</value>
   </data>
 </root>

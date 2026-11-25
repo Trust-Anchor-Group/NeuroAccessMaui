@@ -1107,9 +1107,6 @@
   <data name="DeviceID" xml:space="preserve">
     <value>ID-ul dispozitivului</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Adăugați o persoană de contact la contract</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Adaugă parte</value>
   </data>
@@ -1566,9 +1563,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Adresa de rețea a contactului necunoscută.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>Nu s-au găsit contacte.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Nu este disponibil</value>
   </data>
@@ -1641,9 +1635,6 @@
   <data name="SelectContactToPay" xml:space="preserve">
     <value>Mai jos sunt toate contactele din agenda dvs. Selectați persoana de contact căreia doriți să efectuați plata.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Selectați de la cine să solicitați plata.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>Selectarea unei fotografii nu este acceptată pe acest dispozitiv</value>
   </data>
@@ -1655,9 +1646,6 @@
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Vindeți eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>Trimiteți informații către?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>Cererea a fost acceptată.</value>

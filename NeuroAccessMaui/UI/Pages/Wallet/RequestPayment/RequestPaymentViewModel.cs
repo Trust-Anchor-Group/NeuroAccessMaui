@@ -275,8 +275,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 			try
 			{
 				TaskCompletionSource<ContactInfoModel?> Selected = new();
-				ContactListNavigationArgs ContactListArgs = new(ServiceRef.Localizer[nameof(AppResources.SelectFromWhomToRequestPayment)], Selected)
+				ContactListNavigationArgs ContactListArgs = new(ServiceRef.Localizer[nameof(AppResources.ContactPickRequestCreditsTitle)], Selected)
 				{
+					Subtitle = ServiceRef.Localizer[nameof(AppResources.ContactPickRequestCreditsSubtitle)],
 					CanScanQrCode = true
 				};
 

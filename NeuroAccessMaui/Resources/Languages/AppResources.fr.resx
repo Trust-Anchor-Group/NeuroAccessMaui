@@ -1107,9 +1107,6 @@
   <data name="DeviceID" xml:space="preserve">
     <value>ID de l’appareil</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Ajouter un contact au contrat</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Ajouter une pièce</value>
   </data>
@@ -1566,9 +1563,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Adresse réseau du contact inconnue.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>Aucun contact trouvé.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Non disponible</value>
   </data>
@@ -1641,9 +1635,6 @@
   <data name="SelectContactToPay" xml:space="preserve">
     <value>Vous trouverez ci-dessous tous les contacts de votre carnet de contacts. Sélectionnez le contact auquel vous souhaitez effectuer le paiement.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Sélectionnez à qui demander le paiement.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>La sélection d’une photo n’est pas prise en charge sur cet appareil</value>
   </data>
@@ -1655,9 +1646,6 @@
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Vendre eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>Envoyer des informations à ?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>La demande a été acceptée.</value>

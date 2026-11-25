@@ -178,15 +178,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Add Contact to Contract.
-        /// </summary>
-        public static string AddContactToContract {
-            get {
-                return ResourceManager.GetString("AddContactToContract", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Add unit.
         /// </summary>
         public static string AddDuration {
@@ -1623,15 +1614,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ChatsNew {
             get {
                 return ResourceManager.GetString("ChatsNew", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Start a chat.
-        /// </summary>
-        public static string ChatsNewChatTitle {
-            get {
-                return ResourceManager.GetString("ChatsNewChatTitle", resourceCulture);
             }
         }
         
@@ -9394,15 +9376,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No Contacts Found..
-        /// </summary>
-        public static string NoContactsFound {
-            get {
-                return ResourceManager.GetString("NoContactsFound", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No contracts found..
         /// </summary>
         public static string NoContractsFound {
@@ -12787,15 +12760,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select from whom to request payment..
-        /// </summary>
-        public static string SelectFromWhomToRequestPayment {
-            get {
-                return ResourceManager.GetString("SelectFromWhomToRequestPayment", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Select Gender.
         /// </summary>
         public static string SelectGender {
@@ -12972,15 +12936,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Sender {
             get {
                 return ResourceManager.GetString("Sender", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send Information To?.
-        /// </summary>
-        public static string SendInformationTo {
-            get {
-                return ResourceManager.GetString("SendInformationTo", resourceCulture);
             }
         }
         
@@ -19401,15 +19356,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContactHasNoLegalId {
             get {
                 return ResourceManager.GetString("ContactHasNoLegalId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Choose who to give the token to.
-        /// </summary>
-        public static string ChooseTokenRecipient {
-            get {
-                return ResourceManager.GetString("ChooseTokenRecipient", resourceCulture);
             }
         }
         
@@ -28680,6 +28626,159 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycServiceFormMoreText {
             get {
                 return ResourceManager.GetString("KycServiceFormMoreText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone to confirm you.
+        /// </summary>
+        public static string ContactPickPeerTitle {
+            get {
+                return ResourceManager.GetString("ContactPickPeerTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They confirm the details that are still open..
+        /// </summary>
+        public static string ContactPickPeerSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickPeerSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only contacts with a digital ID are listed..
+        /// </summary>
+        public static string ContactPickOnlyDigitalIds {
+            get {
+                return ResourceManager.GetString("ContactPickOnlyDigitalIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send credits to.
+        /// </summary>
+        public static string ContactPickSendCreditsTitle {
+            get {
+                return ResourceManager.GetString("ContactPickSendCreditsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose who gets the credits..
+        /// </summary>
+        public static string ContactPickSendCreditsSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickSendCreditsSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request credits from.
+        /// </summary>
+        public static string ContactPickRequestCreditsTitle {
+            get {
+                return ResourceManager.GetString("ContactPickRequestCreditsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get the request as a chat message..
+        /// </summary>
+        public static string ContactPickRequestCreditsSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickRequestCreditsSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start a chat with.
+        /// </summary>
+        public static string ContactPickChatTitle {
+            get {
+                return ResourceManager.GetString("ContactPickChatTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share a contact.
+        /// </summary>
+        public static string ContactPickShareContactTitle {
+            get {
+                return ResourceManager.GetString("ContactPickShareContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Give the token to.
+        /// </summary>
+        public static string ContactPickGiveTokenTitle {
+            get {
+                return ResourceManager.GetString("ContactPickGiveTokenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the token with.
+        /// </summary>
+        public static string ContactPickShareTokenTitle {
+            get {
+                return ResourceManager.GetString("ContactPickShareTokenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get a link to the token in a chat..
+        /// </summary>
+        public static string ContactPickShareTokenSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickShareTokenSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For someone who isn't in your contacts.
+        /// </summary>
+        public static string ContactPickScanSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickScanSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None of your contacts has a digital ID yet.
+        /// </summary>
+        public static string ContactPickNoDigitalIds {
+            get {
+                return ResourceManager.GetString("ContactPickNoDigitalIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their code instead..
+        /// </summary>
+        public static string ContactPickScanInstead {
+            get {
+                return ResourceManager.GetString("ContactPickScanInstead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no contacts yet.
+        /// </summary>
+        public static string ContactsNoneYet {
+            get {
+                return ResourceManager.GetString("ContactsNoneYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No contacts match “{0}”.
+        /// </summary>
+        public static string ContactsNoMatch {
+            get {
+                return ResourceManager.GetString("ContactsNoMatch", resourceCulture);
             }
         }
     }

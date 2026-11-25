@@ -72,6 +72,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		private readonly TaskCompletionSource<ContactInfoModel?>? selection;
 		private readonly ContactListNavigationArgs? navigationArguments;
 		private readonly List<ContactInfoModel> all = [];
+		private readonly bool onlyDigitalIds;
 		private CancellationTokenSource? searchDelay;
 		private bool reloadPending;
 
@@ -86,6 +87,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			if (Args is not null && Args.Action.HasValue && Args.Action.Value != SelectContactAction.View)
 			{
 				this.Description = Args.Description;
+				this.onlyDigitalIds = Args.OnlyDigitalIds;
+				this.Subtitle = ContactPickerRules.SubtextOf(Args.Subtitle,
+					Args.OnlyDigitalIds ? ServiceRef.Localizer[nameof(AppResources.ContactPickOnlyDigitalIds)].Value : null);
 				this.Action = Args.Action;
 				this.selection = Args.Selection;
 				this.CanScanQrCode = Args.CanScanQrCode;
@@ -122,10 +126,15 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// If the list is shown as the user's contacts, rather than to pick a contact.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsPicking))]
 		[NotifyPropertyChangedFor(nameof(ShowsMe))]
 		[NotifyPropertyChangedFor(nameof(ShowsRequests))]
-		[NotifyPropertyChangedFor(nameof(EmptyActionText))]
 		private bool isViewMode;
+
+		/// <summary>
+		/// If a contact is picked, for example to pay or share with. The header then has a short, smaller title.
+		/// </summary>
+		public bool IsPicking => !this.IsViewMode;
 
 		/// <summary>
 		/// If the contacts are being loaded.
@@ -134,10 +143,23 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		private bool isLoading = true;
 
 		/// <summary>
-		/// The title: Contacts, or what the user picks a contact for.
+		/// The title: Contacts, or the short title of a pick, such as "Send credits to".
 		/// </summary>
 		[ObservableProperty]
 		private string? description;
+
+		/// <summary>
+		/// The line under the title when a contact is picked: what the pick is for, and which contacts are listed. Null when
+		/// there is nothing to say.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasSubtitle))]
+		private string? subtitle;
+
+		/// <summary>
+		/// If the line under the title shows.
+		/// </summary>
+		public bool HasSubtitle => !string.IsNullOrEmpty(this.Subtitle);
 
 		/// <summary>
 		/// If a contact can be picked by scanning their code.
@@ -170,10 +192,47 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		private ContactInfoModel? selectedContact;
 
 		/// <summary>
-		/// If the list has no contacts to show.
+		/// What the list says when it shows no one, if anything.
 		/// </summary>
 		[ObservableProperty]
-		private bool showContactsMissing;
+		[NotifyPropertyChangedFor(nameof(ShowsEmptyCard))]
+		[NotifyPropertyChangedFor(nameof(ShowsAddFirst))]
+		[NotifyPropertyChangedFor(nameof(EmptyKey))]
+		private ContactListEmptyKind emptyKind;
+
+		/// <summary>
+		/// The line in the card that says the list shows no one, such as "No contacts match "ann"".
+		/// </summary>
+		[ObservableProperty]
+		private string? emptyTitle;
+
+		/// <summary>
+		/// The quiet line under it, "Scan their code instead.", or null when there is none.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasEmptyBody))]
+		private string? emptyBody;
+
+		/// <summary>
+		/// If the card that says the list shows no one shows: for a search or filter that finds no one, and when there is no
+		/// one to pick.
+		/// </summary>
+		public bool ShowsEmptyCard => ContactPickerRules.ShowsCard(this.EmptyKind);
+
+		/// <summary>
+		/// If the user's own contacts are empty, so the page offers to add the first one.
+		/// </summary>
+		public bool ShowsAddFirst => this.EmptyKind == ContactListEmptyKind.AddFirst;
+
+		/// <summary>
+		/// If the card has a quiet line under its text.
+		/// </summary>
+		public bool HasEmptyBody => !string.IsNullOrEmpty(this.EmptyBody);
+
+		/// <summary>
+		/// The automation key that tells the card's states apart, or null while it doesn't show.
+		/// </summary>
+		public string? EmptyKey => ContactPickerRules.KeyOf(this.EmptyKind);
 
 		/// <summary>
 		/// The text searched for.
@@ -181,7 +240,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowsMe))]
 		[NotifyPropertyChangedFor(nameof(ShowsRequests))]
-		[NotifyPropertyChangedFor(nameof(EmptyActionText))]
 		private string? searchText;
 
 		/// <summary>
@@ -204,21 +262,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// </summary>
 		[ObservableProperty]
 		private ImageSource? myPhoto;
-
-		/// <summary>
-		/// The action offered when no contacts show: adding one, in the contacts and when not searching. When picking a
-		/// contact, or when a search finds no one, there is none.
-		/// </summary>
-		public string? EmptyActionText
-		{
-			get
-			{
-				if (!this.IsViewMode || !string.IsNullOrWhiteSpace(this.SearchText))
-					return null;
-
-				return ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)];
-			}
-		}
 
 		/// <summary>
 		/// If the requests show: in the contacts, when there are any, and the filter shows them.
@@ -316,20 +359,34 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			try
 			{
 				List<ContactInfoModel> Rows = [];
+				IReadOnlyList<Contact> Cards = await ContactStore.GetAllAsync();
 
 				if (this.navigationArguments?.Contacts is IEnumerable<ContactInfo> Given)
 				{
+					// The people a caller passes in are shown with their contact cards, when they have one, as in the contacts.
+					Dictionary<CaseInsensitiveString, Contact> ByAddress = [];
+					Dictionary<CaseInsensitiveString, Contact> ByLegalId = [];
+
+					foreach (Contact Card in Cards)
+					{
+						if (!string.IsNullOrEmpty(Card.ChatAddress?.Value))
+							ByAddress.TryAdd(Card.ChatAddress, Card);
+
+						if (!string.IsNullOrEmpty(Card.LegalId?.Value))
+							ByLegalId.TryAdd(Card.LegalId, Card);
+					}
+
 					foreach (ContactInfo Info in Given)
 					{
 						if (Info.IsThing.HasValue && Info.IsThing.Value)
 							continue;
 
-						Rows.Add(new ContactInfoModel(Info, EventsOf(Info.BareJid)));
+						Rows.Add(new ContactInfoModel(Info, CardOf(Info, ByAddress, ByLegalId), EventsOf(Info.BareJid)));
 					}
 				}
 				else
 				{
-					foreach (Contact Card in await ContactStore.GetAllAsync())
+					foreach (Contact Card in Cards)
 					{
 						if (Card.IsBlocked && !this.IsViewMode)
 							continue;
@@ -337,6 +394,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 						Rows.Add(new ContactInfoModel(Card, EventsOf(Card.ChatAddress)));
 					}
 				}
+
+				if (this.onlyDigitalIds)
+					Rows.RemoveAll(Row => string.IsNullOrEmpty(Row.LegalId?.Value));
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -392,6 +452,25 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 					Letter[j].ShowsDivider = j > 0;
 				}
 			}
+		}
+
+		/// <summary>
+		/// Finds the contact card of a person a caller passes in: by chat address, or else by legal ID.
+		/// </summary>
+		/// <param name="Info">The person.</param>
+		/// <param name="ByAddress">The contact cards by chat address.</param>
+		/// <param name="ByLegalId">The contact cards by legal ID.</param>
+		/// <returns>The card, or null if the person has none.</returns>
+		private static Contact? CardOf(ContactInfo Info, Dictionary<CaseInsensitiveString, Contact> ByAddress,
+			Dictionary<CaseInsensitiveString, Contact> ByLegalId)
+		{
+			if (!string.IsNullOrEmpty(Info.BareJid?.Value) && ByAddress.TryGetValue(Info.BareJid, out Contact? ByChat))
+				return ByChat;
+
+			if (!string.IsNullOrEmpty(Info.LegalId?.Value) && ByLegalId.TryGetValue(Info.LegalId, out Contact? ById))
+				return ById;
+
+			return null;
 		}
 
 		private static NotificationEvent[] EventsOf(CaseInsensitiveString? ChatAddress)
@@ -519,7 +598,34 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			foreach (GroupedContacts Letter in Letters)
 				this.FilteredContacts.Add(Letter);
 
-			this.ShowContactsMissing = this.FilteredContacts.Count == 0 && Key != ContactFilterChip.RequestsKey;
+			this.ShowEmpty(Search, Key);
+		}
+
+		/// <summary>
+		/// Says what the list says when it shows no one: that a search or filter finds no one, that no contact has a digital
+		/// ID, or that there are no contacts yet.
+		/// </summary>
+		/// <param name="Search">The text searched for, trimmed.</param>
+		/// <param name="Key">The filter's key.</param>
+		private void ShowEmpty(string Search, string Key)
+		{
+			bool IsFiltered = Key != ContactFilterChip.AllKey;
+			ContactListEmptyKind Kind = ContactPickerRules.EmptyKindOf(this.FilteredContacts.Count, Key == ContactFilterChip.RequestsKey,
+				Search.Length > 0, IsFiltered, this.IsPicking, this.onlyDigitalIds);
+
+			// A search names what was searched for, and a filter, such as a label, names itself.
+			string Term = Search.Length > 0 ? Search : this.Chips.FirstOrDefault(Chip => Chip.Key == Key)?.Text ?? string.Empty;
+
+			this.EmptyTitle = Kind switch
+			{
+				ContactListEmptyKind.NoMatch => ServiceRef.Localizer[nameof(AppResources.ContactsNoMatch), Term].Value,
+				ContactListEmptyKind.NoDigitalIds => ServiceRef.Localizer[nameof(AppResources.ContactPickNoDigitalIds)].Value,
+				ContactListEmptyKind.NoContacts => ServiceRef.Localizer[nameof(AppResources.ContactsNoneYet)].Value,
+				_ => null
+			};
+			this.EmptyBody = ContactPickerRules.ShowsScanInstead(Kind, this.CanScanQrCode) ?
+				ServiceRef.Localizer[nameof(AppResources.ContactPickScanInstead)].Value : null;
+			this.EmptyKind = Kind;
 		}
 
 		partial void OnSearchTextChanged(string? value)

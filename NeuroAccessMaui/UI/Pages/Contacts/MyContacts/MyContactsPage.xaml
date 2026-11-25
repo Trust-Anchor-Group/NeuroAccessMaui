@@ -15,11 +15,14 @@
 	<Grid RowDefinitions="Auto,*"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Back, except on the Contacts tab; the title; and in the contacts Add and the menu -->
+		<!-- Back, except on the Contacts tab; the title; and in the contacts Add and the menu. A pick has a short, smaller title,
+			 which wraps rather than being cut off with large text. -->
 		<kit:PageHeader Grid.Row="0"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsListBack}"
 						BackCommand="{Binding HeaderBackCommand}"
-						Title="{Binding Description}">
+						IsCompact="{Binding IsPicking}"
+						Title="{Binding Description}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelContactsListTitle}">
 			<kit:PageHeader.TrailingContent>
 				<HorizontalStackLayout Spacing="8"
 									   IsVisible="{Binding IsViewMode}">
@@ -45,23 +48,32 @@
 			<CollectionView.Header>
 				<VerticalStackLayout Padding="16,0,16,4"
 									 Spacing="12">
+					<!-- A pick: what it is for, and which contacts are listed -->
+					<Label Margin="4,0"
+						   IsVisible="{Binding HasSubtitle}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelContactsListSubtitle}"
+						   FontSize="{StaticResource FontSizeSm}"
+						   Text="{Binding Subtitle}" />
+
 					<!-- Search -->
-					<Border Padding="14,0"
+					<Border Padding="12,0"
 							MinimumHeightRequest="48"
 							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
 							Stroke="{DynamicResource SurfaceDividerWL}"
-							StrokeShape="RoundRectangle 14"
-							StrokeThickness="1">
+							StrokeThickness="{StaticResource ThinStrokeThickness}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+						</Border.StrokeShape>
 						<Grid ColumnDefinitions="Auto,*"
-							  ColumnSpacing="10">
+							  ColumnSpacing="12">
 							<Path Style="{StaticResource KitLineIcon}"
-								  Data="M11 4.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z M16 16l4 4"
+								  Data="{x:Static kit:KitIcons.Search}"
 								  Stroke="{DynamicResource ContentSecondaryWL}"
 								  kit:LineIcon.Size="20" />
 							<Entry Grid.Column="1"
 								   VerticalOptions="Center"
 								   AutomationId="{x:Static automation:AutomationIds.InputContactsListSearch}"
-								   BackgroundColor="Transparent"
 								   FontFamily="HaasGroteskRegular"
 								   FontSize="{StaticResource FontSizeMd}"
 								   Placeholder="{l:Localize ContactSearch}"
@@ -115,17 +127,35 @@
 						</HorizontalStackLayout>
 					</ScrollView>
 
-					<!-- Picking: scan a code, or no one in particular -->
-					<controls:TextButton IsVisible="{Binding CanScanQrCode}"
-										 Command="{Binding ScanQrCodeCommand}"
-										 Style="{DynamicResource FilledTextButton}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListScan}"
-										 LabelData="{l:Localize ScanQRCode}" />
-					<controls:TextButton IsVisible="{Binding AllowAnonymous}"
-										 Command="{Binding AnonymousCommand}"
-										 Style="{DynamicResource FilledTextButton}"
-										 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListAnonymous}"
-										 LabelData="{Binding AnonymousText}" />
+					<!-- A pick: someone who isn't in the contacts, by scanning their code -->
+					<kit:ListRow IsVisible="{Binding CanScanQrCode}"
+								 Command="{Binding ScanQrCodeCommand}"
+								 Accessory="Chevron"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListScan}"
+								 CardPosition="Only"
+								 Subtitle="{l:Localize ContactPickScanSubtitle}"
+								 Title="{l:Localize ContactAddScan}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{x:Static kit:KitIcons.QrCode}"
+										IsTile="True"
+										Size="Small"
+										Tint="Teal" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
+
+					<!-- A pick: no one in particular -->
+					<kit:ListRow IsVisible="{Binding AllowAnonymous}"
+								 Command="{Binding AnonymousCommand}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListAnonymous}"
+								 CardPosition="Only"
+								 Title="{Binding AnonymousText}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{x:Static kit:KitIcons.Person}"
+										IsTile="True"
+										Size="Small"
+										Tint="Grey" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
 
 					<!-- Me: your own card. The chat with yourself is in Chats, and your code is under Add. -->
 					<kit:ListRow IsVisible="{Binding ShowsMe}"
@@ -169,12 +199,31 @@
 						</VerticalStackLayout>
 					</VerticalStackLayout>
 
-					<kit:EmptyState IsVisible="{Binding ShowContactsMissing}"
+					<!-- The user's own contacts, with no one in them yet: adding the first one -->
+					<kit:EmptyState IsVisible="{Binding ShowsAddFirst}"
 									ActionAutomationId="{x:Static automation:AutomationIds.ButtonContactsListEmptyAdd}"
 									ActionCommand="{Binding AddContactCommand}"
-									ActionText="{Binding EmptyActionText}"
+									ActionText="{l:Localize ContactAddTitle}"
 									Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 9a2.5 2.5 0 1 1 0 5 M16 14.5a5 5 0 0 1 6 4.5"
-									Title="{l:Localize NoContactsFound}" />
+									Title="{l:Localize ContactsNoneYet}" />
+
+					<!-- No one to show: a search or filter that finds no one, or no one to pick, said once on one line -->
+					<Border Padding="16,20"
+							IsVisible="{Binding ShowsEmptyCard}"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout Spacing="4">
+							<Label AutomationId="{Binding EmptyKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContactsListEmpty}}}"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeLg}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding EmptyTitle}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Label IsVisible="{Binding HasEmptyBody}"
+								   Style="{StaticResource KitQuietLabel}"
+								   FontSize="{StaticResource FontSizeSm}"
+								   Text="{Binding EmptyBody}" />
+						</VerticalStackLayout>
+					</Border>
 
 					<ActivityIndicator HorizontalOptions="Center"
 									   IsVisible="{Binding IsLoading}"
@@ -229,8 +278,7 @@
 			</CollectionView.ItemTemplate>
 
 			<CollectionView.Footer>
-				<BoxView HeightRequest="24"
-						 Color="Transparent" />
+				<ContentView HeightRequest="24" />
 			</CollectionView.Footer>
 		</CollectionView>
 	</Grid>

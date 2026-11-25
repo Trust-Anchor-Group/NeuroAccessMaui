@@ -63,8 +63,24 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 				LegalIdentity = Card.LegalIdentity,
 				FriendlyName = Card.DisplayName,
 				IsThing = false
-			}, Events)
+			}, Card, Events)
 		{
+		}
+
+		/// <summary>
+		/// A person from a list a caller passes in, with their contact card when they have one, so the row shows what it shows
+		/// in the contacts: the verified mark and the line under the name. The row keeps the contact information it was given,
+		/// so the screen that asked gets it back when the person is picked.
+		/// </summary>
+		/// <param name="Info">The contact information.</param>
+		/// <param name="Card">The person's contact card, or null if they have none.</param>
+		/// <param name="Events">Notification events.</param>
+		public ContactInfoModel(ContactInfo Info, Contact? Card, params NotificationEvent[] Events)
+			: this(Info, Events)
+		{
+			if (Card is null)
+				return;
+
 			this.Card = Card;
 
 			VCard Parsed = Card.GetCard();
@@ -114,9 +130,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 		/// <summary>
 		/// The stable record key that names the row for automation: the contact card's unique ID, or the stored contact's
-		/// object ID for a list a caller passes in.
+		/// object ID for a list a caller passes in, also when the person there has a contact card.
 		/// </summary>
-		public string? RowKey => this.Card?.Uid ?? this.contact?.ObjectId;
+		public string? RowKey => this.contact?.ObjectId ?? this.Card?.Uid;
 
 		/// <summary>
 		/// The stable key the avatar's tint is picked from: the chat address, as in chats and requests, so a person keeps

@@ -1107,9 +1107,6 @@
   <data name="DeviceID" xml:space="preserve">
     <value>Laitteen tunnus</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Lisää yhteyshenkilö sopimukseen</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Lisää osa</value>
   </data>
@@ -1566,9 +1563,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Yhteyshenkilön verkko-osoite tuntematon.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>Yhteystietoja ei löytynyt.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Ei saatavilla</value>
   </data>
@@ -1641,9 +1635,6 @@
   <data name="SelectContactToPay" xml:space="preserve">
     <value>Alla on kaikki yhteystiedot yhteystietokirjassasi. Valitse yhteyshenkilö, jolle haluat suorittaa maksun.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Valitse, keneltä maksua pyydetään.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>Tämä laite ei tue valokuvan valitsemista</value>
   </data>
@@ -1655,9 +1646,6 @@
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Myy eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>Lähetä tietoja osoitteeseen?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>Pyyntö on hyväksytty.</value>

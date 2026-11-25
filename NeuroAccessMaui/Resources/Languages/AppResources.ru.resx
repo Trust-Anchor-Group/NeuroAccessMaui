@@ -1107,9 +1107,6 @@
   <data name="DeviceID" xml:space="preserve">
     <value>Идентификатор устройства</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Добавить контакт в контракт</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Добавить деталь</value>
   </data>
@@ -1566,9 +1563,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Сетевой адрес контакта неизвестен.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>Контакты не найдены.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Нет в наличии</value>
   </data>
@@ -1641,9 +1635,6 @@
   <data name="SelectContactToPay" xml:space="preserve">
     <value>Ниже приведены все контакты в вашей контактной книге. Выберите контактное лицо, которому вы хотите произвести оплату.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Выберите, у кого запрашивать оплату.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>Выбор фотографии не поддерживается на этом устройстве</value>
   </data>
@@ -1655,9 +1646,6 @@
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Продам eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>Отправить информацию?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>Заявка принята.</value>

@@ -4226,6 +4226,18 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string LabelKycStatusServicequestions = "label_kyc_status_servicequestions";
 
+    /// <summary>Identifies the contacts list's title: Contacts, or the short title of a pick, such as Send credits to.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string LabelContactsListTitle = "label_contacts_list_title";
+
+    /// <summary>Identifies the line under a contact pick's title, which says what the pick is for and which contacts are listed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string LabelContactsListSubtitle = "label_contacts_list_subtitle";
+
+    /// <summary>Namespaces the one-line card that says the contacts list shows no one, by what it says.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
+    public const string LabelContactsListEmpty = "label_contacts_list_empty";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4334,6 +4346,7 @@ public static class AutomationIds
         LabelFormsFieldFixed,
         ImageFormsFieldMedia,
         ItemFormsOptionsOption,
+        LabelContactsListEmpty,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

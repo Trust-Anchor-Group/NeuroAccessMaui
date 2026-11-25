@@ -28,6 +28,7 @@ Dynamic key sources:
 | ItemKycStatusAsked | The petition ID of the request to the person or service |
 | ItemContactsListContact | Contact card UID, or the stored contact's object ID in a list a caller passes in |
 | ItemContactsListRequest | Requester's chat address |
+| LabelContactsListEmpty | `ContactPickerRules.KeyOf`: nomatch (a search or filter finds no one), nodigitalids (a pick that needs a digital ID, where no contact has one), nocontacts (a pick with no contacts) |
 | ItemContactsExportContact | Contact card UID, or the stored contact's object ID |
 | ItemContactsImportCard | Card UID in the file, or the UID of the contact it updates |
 | ItemContactsCardDetail | Opaque key made for each detail row when the card is shown |

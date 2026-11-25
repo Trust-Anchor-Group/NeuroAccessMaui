@@ -237,9 +237,6 @@
   <data name="ChatsNew" xml:space="preserve">
     <value>Nuevo</value>
   </data>
-  <data name="ChatsNewChatTitle" xml:space="preserve">
-    <value>Iniciar un chat</value>
-  </data>
   <data name="ChatsNoMatches" xml:space="preserve">
     <value>Ningún chat coincide con tu búsqueda.</value>
   </data>
@@ -2110,9 +2107,6 @@ Continúa solo si confías en su origen.</value>
   <data name="DeviceID" xml:space="preserve">
     <value>ID de dispositivo</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Agregar contacto al contrato</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Añadir pieza</value>
   </data>
@@ -2569,9 +2563,6 @@ Continúa solo si confías en su origen.</value>
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Se desconoce la dirección de red del contacto.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>No se han encontrado contactos.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>No disponible</value>
   </data>
@@ -2644,9 +2635,6 @@ Continúa solo si confías en su origen.</value>
   <data name="SelectContactToPay" xml:space="preserve">
     <value>A continuación se muestran todos los contactos en su libreta de contactos. Seleccione el contacto al que desea realizar el pago.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Seleccione a quién solicitar el pago.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>La selección de una foto no es compatible con este dispositivo</value>
   </data>
@@ -2658,9 +2646,6 @@ Continúa solo si confías en su origen.</value>
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Vende eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>¿Enviar información a?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>La solicitud ha sido aceptada.</value>
@@ -6536,9 +6521,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContactHasNoLegalId" xml:space="preserve">
     <value>Este contacto no ha compartido su identidad contigo.</value>
   </data>
-  <data name="ChooseTokenRecipient" xml:space="preserve">
-    <value>Elige a quién regalar el token</value>
-  </data>
   <data name="NoCreationTemplates" xml:space="preserve">
     <value>Escanea el código QR de una plantilla de token o pídele una a tu proveedor.</value>
   </data>
@@ -9658,5 +9640,56 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycServiceFormMoreText" xml:space="preserve">
     <value>Continúa en el navegador para responderlas.</value>
+  </data>
+  <data name="ContactPickPeerTitle" xml:space="preserve">
+    <value>Pide a alguien que te confirme</value>
+  </data>
+  <data name="ContactPickPeerSubtitle" xml:space="preserve">
+    <value>Esa persona confirma los datos que aún faltan.</value>
+  </data>
+  <data name="ContactPickOnlyDigitalIds" xml:space="preserve">
+    <value>Solo se muestran los contactos con identificación digital.</value>
+  </data>
+  <data name="ContactPickSendCreditsTitle" xml:space="preserve">
+    <value>Enviar créditos a</value>
+  </data>
+  <data name="ContactPickSendCreditsSubtitle" xml:space="preserve">
+    <value>Elige quién recibe los créditos.</value>
+  </data>
+  <data name="ContactPickRequestCreditsTitle" xml:space="preserve">
+    <value>Pedir créditos a</value>
+  </data>
+  <data name="ContactPickRequestCreditsSubtitle" xml:space="preserve">
+    <value>Esa persona recibe la solicitud como un mensaje de chat.</value>
+  </data>
+  <data name="ContactPickChatTitle" xml:space="preserve">
+    <value>Iniciar un chat con</value>
+  </data>
+  <data name="ContactPickShareContactTitle" xml:space="preserve">
+    <value>Compartir un contacto</value>
+  </data>
+  <data name="ContactPickGiveTokenTitle" xml:space="preserve">
+    <value>Regalar el token a</value>
+  </data>
+  <data name="ContactPickShareTokenTitle" xml:space="preserve">
+    <value>Compartir el token con</value>
+  </data>
+  <data name="ContactPickShareTokenSubtitle" xml:space="preserve">
+    <value>Esa persona recibe un enlace al token en un chat.</value>
+  </data>
+  <data name="ContactPickScanSubtitle" xml:space="preserve">
+    <value>Para alguien que no está en tus contactos</value>
+  </data>
+  <data name="ContactPickNoDigitalIds" xml:space="preserve">
+    <value>Ninguno de tus contactos tiene identificación digital todavía</value>
+  </data>
+  <data name="ContactPickScanInstead" xml:space="preserve">
+    <value>Escanea su código en su lugar.</value>
+  </data>
+  <data name="ContactsNoneYet" xml:space="preserve">
+    <value>Aún no tienes contactos</value>
+  </data>
+  <data name="ContactsNoMatch" xml:space="preserve">
+    <value>Ningún contacto coincide con «{0}»</value>
   </data>
 </root>

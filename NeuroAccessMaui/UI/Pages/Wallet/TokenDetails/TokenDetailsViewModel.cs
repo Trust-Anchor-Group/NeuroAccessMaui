@@ -1899,8 +1899,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 				return;
 
 			TaskCompletionSource<ContactInfoModel?> Selected = new();
-			ContactListNavigationArgs ContactListArgs = new(ServiceRef.Localizer[nameof(AppResources.SendInformationTo)], Selected)
+			ContactListNavigationArgs ContactListArgs = new(ServiceRef.Localizer[nameof(AppResources.ContactPickShareTokenTitle)], Selected)
 			{
+				Subtitle = ServiceRef.Localizer[nameof(AppResources.ContactPickShareTokenSubtitle)],
 				CanScanQrCode = true,
 			};
 
@@ -1982,8 +1983,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			try
 			{
 				TaskCompletionSource<ContactInfoModel?> Selected = new();
-				ContactListNavigationArgs ContactListArgs = new(ServiceRef.Localizer[nameof(AppResources.ChooseTokenRecipient)], Selected)
+				ContactListNavigationArgs ContactListArgs = new(ServiceRef.Localizer[nameof(AppResources.ContactPickGiveTokenTitle)], Selected)
 				{
+					OnlyDigitalIds = true,
 					CanScanQrCode = true,
 				};
 

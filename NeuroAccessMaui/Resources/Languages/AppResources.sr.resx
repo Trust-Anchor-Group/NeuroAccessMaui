@@ -1107,9 +1107,6 @@
   <data name="DeviceID" xml:space="preserve">
     <value>ID uređaja</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Dodaj kontakt ugovoru</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Dodaj deo</value>
   </data>
@@ -1566,9 +1563,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Mrežna adresa kontakta nepoznata.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>Nisu pronađeni kontakti.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Nije dostupno</value>
   </data>
@@ -1641,9 +1635,6 @@
   <data name="SelectContactToPay" xml:space="preserve">
     <value>Ispod su svi kontakti u vašoj knjizi kontakata. Izaberite kontakt kome želite da izvršite uplatu.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Izaberite od koga želite da zatražite uplatu.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>Izbor fotografije nije podržan na ovom uređaju</value>
   </data>
@@ -1655,9 +1646,6 @@
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Prodaj eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>Želite li da pošaljete informacije?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>Zahtev je prihvaćen.</value>

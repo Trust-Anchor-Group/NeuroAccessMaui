@@ -231,5 +231,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormRules.cs" Link="Forms/Sources/ServiceFormRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormSubmitBody.cs" Link="Forms/Sources/ServiceFormSubmitBody.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormClient.cs" Link="Forms/Sources/ServiceFormClient.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactListEmptyKind.cs" Link="Contacts/Sources/ContactListEmptyKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactPickerRules.cs" Link="Contacts/Sources/ContactPickerRules.cs" />
   </ItemGroup>
 </Project>

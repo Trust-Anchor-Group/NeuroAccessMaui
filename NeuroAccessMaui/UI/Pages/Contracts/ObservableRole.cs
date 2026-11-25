@@ -410,8 +410,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		{
 			IEnumerable<ContactInfo> Contacts = await Database.Find<ContactInfo>();
 			TaskCompletionSource<ContactInfoModel?> Selected = new();
-			ContactListNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.AddContactToContract)], Selected)
+			ContactListNavigationArgs Args = new(this.ChooseText, Selected)
 			{
+				Subtitle = this.ContractName,
+				OnlyDigitalIds = true,
 				CanScanQrCode = true,
 				Contacts = Contacts
 			};

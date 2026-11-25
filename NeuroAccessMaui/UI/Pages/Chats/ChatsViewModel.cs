@@ -519,7 +519,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			try
 			{
 				TaskCompletionSource<ContactInfoModel?> Selection = new();
-				ContactListNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.ChatsNewChatTitle)], Selection);
+				ContactListNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.ContactPickChatTitle)], Selection);
 
 				await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage), Args, BackMethod.Pop);
 

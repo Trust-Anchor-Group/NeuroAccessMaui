@@ -1107,9 +1107,6 @@
   <data name="DeviceID" xml:space="preserve">
     <value>Enhets-ID</value>
   </data>
-  <data name="AddContactToContract" xml:space="preserve">
-    <value>Legg til kontakt i kontrakt</value>
-  </data>
   <data name="AddPart" xml:space="preserve">
     <value>Legg til del</value>
   </data>
@@ -1566,9 +1563,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Nettverksadressen til kontakten ukjent.</value>
   </data>
-  <data name="NoContactsFound" xml:space="preserve">
-    <value>Ingen kontakter funnet.</value>
-  </data>
   <data name="NotAvailable" xml:space="preserve">
     <value>Ikke tilgjengelig</value>
   </data>
@@ -1641,9 +1635,6 @@
   <data name="SelectContactToPay" xml:space="preserve">
     <value>Nedenfor er alle kontakter i kontaktboken din. Velg kontakten du vil betale til.</value>
   </data>
-  <data name="SelectFromWhomToRequestPayment" xml:space="preserve">
-    <value>Velg hvem du vil be om betaling fra.</value>
-  </data>
   <data name="SelectingAPhotoIsNotSupported" xml:space="preserve">
     <value>Valg av bilde støttes ikke på denne enheten</value>
   </data>
@@ -1655,9 +1646,6 @@
   </data>
   <data name="SellEDaler" xml:space="preserve">
     <value>Selg eDaler.</value>
-  </data>
-  <data name="SendInformationTo" xml:space="preserve">
-    <value>Sende informasjon til?</value>
   </data>
   <data name="SensorDataAccepted" xml:space="preserve">
     <value>Forespørselen er akseptert.</value>
