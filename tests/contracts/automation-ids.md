@@ -55,7 +55,8 @@ Dynamic key sources:
 | LabelContractsNewIncontract | The parameter's name in the template |
 | LabelContractsNewRoleincontract | The role's name in the template |
 | ControlMainHomeIdcard | ID card state key from `IdCardStateMapper.KeyOf`: basic, checking, needschanges, verified, expiressoon, notsent, waitingforpeople, finishing, notapproved, expired, blocked, replaced |
-| ItemMainHomeNeedsyou | The notification record's stable Id |
+| ItemMainHomeNeedsyou | The notification record's stable Id, or `idapplication` (`NeedsYouItem.ApplicationId`) for the row that says the Personal ID application needs changes |
+| ControlMainHomeApplication | Application phase key from `KycApplicationProgress.KeyOf`: checking, inreview, needschanges, finishing |
 | ItemWalletMainToken | Token ID |
 | ItemWalletMainPayment | "p" + payment ID for a payment waiting to be picked up, or "e" + transaction ID |
 | ItemWalletAddService | The payment service's type and ID, joined with \| |

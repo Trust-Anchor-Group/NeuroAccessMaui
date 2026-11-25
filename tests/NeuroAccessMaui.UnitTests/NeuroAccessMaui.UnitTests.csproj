@@ -233,5 +233,10 @@
     <Compile Include="../../NeuroAccessMaui/Services/Forms/ServiceFormClient.cs" Link="Forms/Sources/ServiceFormClient.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactListEmptyKind.cs" Link="Contacts/Sources/ContactListEmptyKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactPickerRules.cs" Link="Contacts/Sources/ContactPickerRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationPhase.cs" Link="Kyc/Sources/KycApplicationPhase.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs" Link="Kyc/Sources/KycApplicationProgress.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNewsFacts.cs" Link="Kyc/Sources/KycApplicationNewsFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNews.cs" Link="Kyc/Sources/KycApplicationNews.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycDetailNames.cs" Link="Kyc/Sources/KycDetailNames.cs" />
   </ItemGroup>
 </Project>

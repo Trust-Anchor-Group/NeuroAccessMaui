@@ -4238,6 +4238,34 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string LabelContactsListEmpty = "label_contacts_list_empty";
 
+    /// <summary>Identifies the application card on Home, which takes the ID card's place while an application for a Personal ID is sent and not finished, keyed by its phase.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeApplication = "control_main_home_application";
+
+    /// <summary>Identifies the chip on Home's application card that says the application's state in words.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeApplicationStatus = "label_main_home_applicationstatus";
+
+    /// <summary>Identifies the line on Home's application card that says what last happened to the application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeApplicationNews = "label_main_home_applicationnews";
+
+    /// <summary>Identifies the step bar on Home's application card, which shows how far the application has come.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ControlMainHomeApplicationSteps = "control_main_home_applicationsteps";
+
+    /// <summary>Identifies the button on Home's application card, See application or Fix it, which opens the application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeApplication = "button_main_home_application";
+
+    /// <summary>Identifies the row at the bottom of a verified ID card on Home for a new application that is sent and not finished; a tap opens the application.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeRenewal = "button_main_home_renewal";
+
+    /// <summary>Identifies the state of the new application, in words, on the row at the bottom of a verified ID card on Home.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string LabelMainHomeRenewalStatus = "label_main_home_renewalstatus";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4347,6 +4375,7 @@ public static class AutomationIds
         ImageFormsFieldMedia,
         ItemFormsOptionsOption,
         LabelContactsListEmpty,
+        ControlMainHomeApplication,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

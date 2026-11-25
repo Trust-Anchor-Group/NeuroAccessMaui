@@ -10,10 +10,17 @@ using NeuroAccessMaui.UI.Controls.Kit;
 namespace NeuroAccessMaui.UI.Pages.Main.Home
 {
 	/// <summary>
-	/// A row under Needs you on Home: a notification that asks the user to answer something.
+	/// A row under Needs you on Home: a notification that asks the user to answer something, or the user's application for a
+	/// Personal ID when it needs changes.
 	/// </summary>
 	public sealed partial class NeedsYouItem : ObservableObject, IListCardItem
 	{
+		/// <summary>
+		/// The identifier of the row for the application for a Personal ID, which keys its automation id. Notifications have
+		/// identifiers of their own, which never take this form.
+		/// </summary>
+		public const string ApplicationId = "idapplication";
+
 		/// <summary>
 		/// Creates a row.
 		/// </summary>
@@ -38,7 +45,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		private ListCardPosition cardPosition = ListCardPosition.Only;
 
 		/// <summary>
-		/// The notification's identifier, which also keys the row's automation id.
+		/// The notification's identifier, or <see cref="ApplicationId"/> for the application, which also keys the row's
+		/// automation id.
 		/// </summary>
 		public string Id { get; }
 
@@ -73,12 +81,13 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 			NeedsYouKind.IdRequest => KitIcons.IdCard,
 			NeedsYouKind.ContactRequest => KitIcons.AddContact,
 			NeedsYouKind.ThingAccess => KitIcons.Thing,
+			NeedsYouKind.IdApplication => KitIcons.IdCard,
 			_ => KitIcons.Notifications
 		};
 
 		/// <summary>
-		/// The colour of the row's tile: teal for contracts and signing, blue for the ID, purple for people and orange for
-		/// things.
+		/// The colour of the row's tile: teal for contracts and signing, blue for the ID, purple for people, orange for
+		/// things, and red for an application that needs changes, as its state chip.
 		/// </summary>
 		public Tint Tint => this.Kind switch
 		{
@@ -86,6 +95,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 			NeedsYouKind.IdRequest => Tint.Blue,
 			NeedsYouKind.ContactRequest => Tint.Purple,
 			NeedsYouKind.ThingAccess => Tint.Orange,
+			NeedsYouKind.IdApplication => Tint.Red,
 			_ => Tint.Grey
 		};
 
@@ -99,6 +109,22 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		{
 			string? Body = string.IsNullOrWhiteSpace(Record.Body) ? null : Record.Body.Trim();
 			return new NeedsYouItem(Record.Id, Kind, Record.Title, Body, TimeTextOf(Record.TimestampCreated));
+		}
+
+		/// <summary>
+		/// Creates the row that says the user's application for a Personal ID needs changes. It opens the application, not a
+		/// notification.
+		/// </summary>
+		/// <param name="Title">What the row says, such as "Your ID application needs changes".</param>
+		/// <param name="Subtitle">What the reviewer asked for, in the words of the application card, if anything.</param>
+		/// <param name="ReviewedUtc">When the review came, in UTC, if known.</param>
+		/// <returns>The row.</returns>
+		public static NeedsYouItem ForApplication(string Title, string? Subtitle, DateTime? ReviewedUtc)
+		{
+			string? Body = string.IsNullOrWhiteSpace(Subtitle) ? null : Subtitle.Trim();
+			string When = ReviewedUtc.HasValue ? TimeTextOf(ReviewedUtc.Value) : string.Empty;
+
+			return new NeedsYouItem(ApplicationId, NeedsYouKind.IdApplication, Title, Body, When);
 		}
 
 		/// <summary>

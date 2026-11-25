@@ -21628,7 +21628,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Being checked.
+        ///   Looks up a localized string similar to Checking.
         /// </summary>
         public static string IdCardChipChecking {
             get {
@@ -27262,7 +27262,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Waiting for confirmation.
+        ///   Looks up a localized string similar to In review.
         /// </summary>
         public static string IdCardChipWaitingConfirmation {
             get {
@@ -28779,6 +28779,168 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContactsNoMatch {
             get {
                 return ResourceManager.GetString("ContactsNoMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Personal ID application.
+        /// </summary>
+        public static string HomeApplicationTitle {
+            get {
+                return ResourceManager.GetString("HomeApplicationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See application.
+        /// </summary>
+        public static string HomeApplicationSee {
+            get {
+                return ResourceManager.GetString("HomeApplicationSee", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New Personal ID.
+        /// </summary>
+        public static string HomeApplicationRenewal {
+            get {
+                return ResourceManager.GetString("HomeApplicationRenewal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent {0}..
+        /// </summary>
+        public static string HomeApplicationSent {
+            get {
+                return ResourceManager.GetString("HomeApplicationSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is checking your details..
+        /// </summary>
+        public static string HomeApplicationCheckedBy {
+            get {
+                return ResourceManager.GetString("HomeApplicationCheckedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} confirmed your details..
+        /// </summary>
+        public static string HomeApplicationConfirmedOne {
+            get {
+                return ResourceManager.GetString("HomeApplicationConfirmedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} confirmed your details..
+        /// </summary>
+        public static string HomeApplicationConfirmedMany {
+            get {
+                return ResourceManager.GetString("HomeApplicationConfirmedMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0}..
+        /// </summary>
+        public static string HomeApplicationWaitingFor {
+            get {
+                return ResourceManager.GetString("HomeApplicationWaitingFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your {0} needs a final check by {1}..
+        /// </summary>
+        public static string HomeApplicationOpenOne {
+            get {
+                return ResourceManager.GetString("HomeApplicationOpenOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your {0} need a final check by {1}..
+        /// </summary>
+        public static string HomeApplicationOpenMany {
+            get {
+                return ResourceManager.GetString("HomeApplicationOpenMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your {0} needs a final check..
+        /// </summary>
+        public static string HomeApplicationOpenOneNoProvider {
+            get {
+                return ResourceManager.GetString("HomeApplicationOpenOneNoProvider", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your {0} need a final check..
+        /// </summary>
+        public static string HomeApplicationOpenManyNoProvider {
+            get {
+                return ResourceManager.GetString("HomeApplicationOpenManyNoProvider", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can also confirm it yourself to speed it up..
+        /// </summary>
+        public static string HomeApplicationSpeedUpOne {
+            get {
+                return ResourceManager.GetString("HomeApplicationSpeedUpOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can also confirm them yourself to speed it up..
+        /// </summary>
+        public static string HomeApplicationSpeedUpMany {
+            get {
+                return ResourceManager.GetString("HomeApplicationSpeedUpMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} more.
+        /// </summary>
+        public static string HomeApplicationMore {
+            get {
+                return ResourceManager.GetString("HomeApplicationMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} and {1}.
+        /// </summary>
+        public static string HomeApplicationAnd {
+            get {
+                return ResourceManager.GetString("HomeApplicationAnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic check.
+        /// </summary>
+        public static string KycProgressAutomaticCheck {
+            get {
+                return ResourceManager.GetString("KycProgressAutomaticCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ready.
+        /// </summary>
+        public static string KycProgressReady {
+            get {
+                return ResourceManager.GetString("KycProgressReady", resourceCulture);
             }
         }
     }

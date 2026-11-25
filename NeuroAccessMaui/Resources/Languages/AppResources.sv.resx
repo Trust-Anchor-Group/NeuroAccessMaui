@@ -7305,7 +7305,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Kom igång</value>
   </data>
   <data name="IdCardChipChecking" xml:space="preserve">
-    <value>Granskas</value>
+    <value>Kontrolleras</value>
   </data>
   <data name="IdCardCheckingTitle" xml:space="preserve">
     <value>Vi granskar ditt ID</value>
@@ -9186,7 +9186,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>({0}, inte ifyllt)</value>
   </data>
   <data name="IdCardChipWaitingConfirmation" xml:space="preserve">
-    <value>Väntar på bekräftelse</value>
+    <value>Granskas</value>
   </data>
   <data name="IdCardWaitingConfirmationTitle" xml:space="preserve">
     <value>Några uppgifter behöver fortfarande bekräftas</value>
@@ -9691,5 +9691,59 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Inga kontakter matchar ”{0}”</value>
+  </data>
+  <data name="HomeApplicationTitle" xml:space="preserve">
+    <value>Ansökan om personligt ID</value>
+  </data>
+  <data name="HomeApplicationSee" xml:space="preserve">
+    <value>Visa ansökan</value>
+  </data>
+  <data name="HomeApplicationRenewal" xml:space="preserve">
+    <value>Nytt personligt ID</value>
+  </data>
+  <data name="HomeApplicationSent" xml:space="preserve">
+    <value>Skickad {0}.</value>
+  </data>
+  <data name="HomeApplicationCheckedBy" xml:space="preserve">
+    <value>{0} granskar dina uppgifter.</value>
+  </data>
+  <data name="HomeApplicationConfirmedOne" xml:space="preserve">
+    <value>{0} har bekräftat dina uppgifter.</value>
+  </data>
+  <data name="HomeApplicationConfirmedMany" xml:space="preserve">
+    <value>{0} har bekräftat dina uppgifter.</value>
+  </data>
+  <data name="HomeApplicationWaitingFor" xml:space="preserve">
+    <value>Väntar på {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenOne" xml:space="preserve">
+    <value>{1} gör en sista kontroll av {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenMany" xml:space="preserve">
+    <value>{1} gör en sista kontroll av {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenOneNoProvider" xml:space="preserve">
+    <value>Det återstår en sista kontroll av {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenManyNoProvider" xml:space="preserve">
+    <value>Det återstår en sista kontroll av {0}.</value>
+  </data>
+  <data name="HomeApplicationSpeedUpOne" xml:space="preserve">
+    <value>Du kan också själv få uppgiften bekräftad så går det snabbare.</value>
+  </data>
+  <data name="HomeApplicationSpeedUpMany" xml:space="preserve">
+    <value>Du kan också själv få uppgifterna bekräftade så går det snabbare.</value>
+  </data>
+  <data name="HomeApplicationMore" xml:space="preserve">
+    <value>{0} till</value>
+  </data>
+  <data name="HomeApplicationAnd" xml:space="preserve">
+    <value>{0} och {1}</value>
+  </data>
+  <data name="KycProgressAutomaticCheck" xml:space="preserve">
+    <value>Automatisk granskning</value>
+  </data>
+  <data name="KycProgressReady" xml:space="preserve">
+    <value>Klart</value>
   </data>
 </root>

@@ -7305,7 +7305,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Empezar</value>
   </data>
   <data name="IdCardChipChecking" xml:space="preserve">
-    <value>En revisión</value>
+    <value>Comprobando</value>
   </data>
   <data name="IdCardCheckingTitle" xml:space="preserve">
     <value>Estamos revisando tu identificación</value>
@@ -9186,7 +9186,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>({0}, sin completar)</value>
   </data>
   <data name="IdCardChipWaitingConfirmation" xml:space="preserve">
-    <value>Esperando confirmación</value>
+    <value>En revisión</value>
   </data>
   <data name="IdCardWaitingConfirmationTitle" xml:space="preserve">
     <value>Algunos datos aún deben confirmarse</value>
@@ -9691,5 +9691,59 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Ningún contacto coincide con «{0}»</value>
+  </data>
+  <data name="HomeApplicationTitle" xml:space="preserve">
+    <value>Solicitud de identificación personal</value>
+  </data>
+  <data name="HomeApplicationSee" xml:space="preserve">
+    <value>Ver solicitud</value>
+  </data>
+  <data name="HomeApplicationRenewal" xml:space="preserve">
+    <value>Nueva identificación personal</value>
+  </data>
+  <data name="HomeApplicationSent" xml:space="preserve">
+    <value>Enviada {0}.</value>
+  </data>
+  <data name="HomeApplicationCheckedBy" xml:space="preserve">
+    <value>{0} está revisando tus datos.</value>
+  </data>
+  <data name="HomeApplicationConfirmedOne" xml:space="preserve">
+    <value>{0} confirmó tus datos.</value>
+  </data>
+  <data name="HomeApplicationConfirmedMany" xml:space="preserve">
+    <value>{0} confirmaron tus datos.</value>
+  </data>
+  <data name="HomeApplicationWaitingFor" xml:space="preserve">
+    <value>Esperando a {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenOne" xml:space="preserve">
+    <value>{1} hará una última comprobación de {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenMany" xml:space="preserve">
+    <value>{1} hará una última comprobación de {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenOneNoProvider" xml:space="preserve">
+    <value>Falta una última comprobación de {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenManyNoProvider" xml:space="preserve">
+    <value>Falta una última comprobación de {0}.</value>
+  </data>
+  <data name="HomeApplicationSpeedUpOne" xml:space="preserve">
+    <value>También puedes confirmarlo tú para que vaya más rápido.</value>
+  </data>
+  <data name="HomeApplicationSpeedUpMany" xml:space="preserve">
+    <value>También puedes confirmarlos tú para que vaya más rápido.</value>
+  </data>
+  <data name="HomeApplicationMore" xml:space="preserve">
+    <value>{0} más</value>
+  </data>
+  <data name="HomeApplicationAnd" xml:space="preserve">
+    <value>{0} y {1}</value>
+  </data>
+  <data name="KycProgressAutomaticCheck" xml:space="preserve">
+    <value>Revisión automática</value>
+  </data>
+  <data name="KycProgressReady" xml:space="preserve">
+    <value>Listo</value>
   </data>
 </root>

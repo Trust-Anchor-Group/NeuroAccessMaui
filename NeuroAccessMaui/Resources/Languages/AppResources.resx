@@ -7209,7 +7209,7 @@ Document read. You can move your iPhone.</value>
     <value>Get started</value>
   </data>
   <data name="IdCardChipChecking" xml:space="preserve">
-    <value>Being checked</value>
+    <value>Checking</value>
   </data>
   <data name="IdCardCheckingTitle" xml:space="preserve">
     <value>We're checking your ID</value>
@@ -9090,7 +9090,7 @@ Document read. You can move your iPhone.</value>
     <value>({0}, not filled in)</value>
   </data>
   <data name="IdCardChipWaitingConfirmation" xml:space="preserve">
-    <value>Waiting for confirmation</value>
+    <value>In review</value>
   </data>
   <data name="IdCardWaitingConfirmationTitle" xml:space="preserve">
     <value>Some details still need confirming</value>
@@ -9595,5 +9595,59 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>No contacts match “{0}”</value>
+  </data>
+  <data name="HomeApplicationTitle" xml:space="preserve">
+    <value>Personal ID application</value>
+  </data>
+  <data name="HomeApplicationSee" xml:space="preserve">
+    <value>See application</value>
+  </data>
+  <data name="HomeApplicationRenewal" xml:space="preserve">
+    <value>New Personal ID</value>
+  </data>
+  <data name="HomeApplicationSent" xml:space="preserve">
+    <value>Sent {0}.</value>
+  </data>
+  <data name="HomeApplicationCheckedBy" xml:space="preserve">
+    <value>{0} is checking your details.</value>
+  </data>
+  <data name="HomeApplicationConfirmedOne" xml:space="preserve">
+    <value>{0} confirmed your details.</value>
+  </data>
+  <data name="HomeApplicationConfirmedMany" xml:space="preserve">
+    <value>{0} confirmed your details.</value>
+  </data>
+  <data name="HomeApplicationWaitingFor" xml:space="preserve">
+    <value>Waiting for {0}.</value>
+  </data>
+  <data name="HomeApplicationOpenOne" xml:space="preserve">
+    <value>Your {0} needs a final check by {1}.</value>
+  </data>
+  <data name="HomeApplicationOpenMany" xml:space="preserve">
+    <value>Your {0} need a final check by {1}.</value>
+  </data>
+  <data name="HomeApplicationOpenOneNoProvider" xml:space="preserve">
+    <value>Your {0} needs a final check.</value>
+  </data>
+  <data name="HomeApplicationOpenManyNoProvider" xml:space="preserve">
+    <value>Your {0} need a final check.</value>
+  </data>
+  <data name="HomeApplicationSpeedUpOne" xml:space="preserve">
+    <value>You can also confirm it yourself to speed it up.</value>
+  </data>
+  <data name="HomeApplicationSpeedUpMany" xml:space="preserve">
+    <value>You can also confirm them yourself to speed it up.</value>
+  </data>
+  <data name="HomeApplicationMore" xml:space="preserve">
+    <value>{0} more</value>
+  </data>
+  <data name="HomeApplicationAnd" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="KycProgressAutomaticCheck" xml:space="preserve">
+    <value>Automatic check</value>
+  </data>
+  <data name="KycProgressReady" xml:space="preserve">
+    <value>Ready</value>
   </data>
 </root>

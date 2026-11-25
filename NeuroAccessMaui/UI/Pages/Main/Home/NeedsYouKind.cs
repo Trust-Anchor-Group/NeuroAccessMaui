@@ -1,7 +1,8 @@
 namespace NeuroAccessMaui.UI.Pages.Main.Home
 {
 	/// <summary>
-	/// What a notification asks the user to answer, for a row under Needs you on Home.
+	/// What a row under Needs you on Home asks the user to do: answer a notification, or fix the application for a Personal
+	/// ID.
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI, so unit tests can link it.
@@ -41,6 +42,11 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		/// <summary>
 		/// Someone asks for access to one of the user's things.
 		/// </summary>
-		ThingAccess
+		ThingAccess,
+
+		/// <summary>
+		/// The user's application for a Personal ID needs changes. It comes from the application, not from a notification.
+		/// </summary>
+		IdApplication
 	}
 }
