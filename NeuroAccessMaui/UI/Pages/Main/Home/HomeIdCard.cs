@@ -162,7 +162,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 					return Common with
 					{
 						ChipText = Text(nameof(AppResources.IdCardChipNeedsChanges)),
-						ChipTint = Tint.Orange,
+						ChipTint = Tint.Red,
 						Title = Text(nameof(AppResources.IdCardNeedsChangesTitle)),
 						Body = Card.ReviewMessage is null
 							? Text(nameof(AppResources.IdCardNeedsChangesBody))

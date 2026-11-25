@@ -19,14 +19,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		Checked,
 
 		/// <summary>
-		/// The provider checks the details automatically, or has done so.
+		/// The provider checks the details automatically.
 		/// </summary>
 		CheckedAutomatically,
-
-		/// <summary>
-		/// The details the automatic check could not confirm wait for the provider, or for a person or service the user asks.
-		/// </summary>
-		WaitingForLastDetails,
 
 		/// <summary>
 		/// The Personal ID is ready.

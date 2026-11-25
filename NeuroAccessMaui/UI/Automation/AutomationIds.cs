@@ -3902,7 +3902,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
     public const string ImageWalletCashoutLogo = "image_wallet_cashout_logo";
 
-    /// <summary>Identifies the card of the details the automatic check could not confirm, on the KYC status screen.</summary>
+    /// <summary>Identifies the Needs a final check section on the KYC status screen: the details the automatic check could not confirm, which the provider checks. Absent when no detail is open.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusOpen = "control_kyc_status_open";
 
@@ -4266,6 +4266,22 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string LabelMainHomeRenewalStatus = "label_main_home_renewalstatus";
 
+    /// <summary>Identifies the Already confirmed section on the KYC status screen, with the folded row that names the confirmed details. Absent when nothing was confirmed or no detail is open.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusConfirmed = "control_kyc_status_confirmed";
+
+    /// <summary>Namespaces a row under Needs a final check on the KYC status screen by the mapping of the detail or photo.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ItemKycStatusOpendetail = "item_kyc_status_opendetail";
+
+    /// <summary>Namespaces a row of the unfolded confirmed details on the KYC status screen by the mapping of the detail or photo.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ItemKycStatusConfirmeddetail = "item_kyc_status_confirmeddetail";
+
+    /// <summary>Identifies the step bar on the KYC status screen, which shows how far a sent application has come. Absent when no application runs.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusSteps = "control_kyc_status_steps";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4376,6 +4392,8 @@ public static class AutomationIds
         ItemFormsOptionsOption,
         LabelContactsListEmpty,
         ControlMainHomeApplication,
+        ItemKycStatusOpendetail,
+        ItemKycStatusConfirmeddetail,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

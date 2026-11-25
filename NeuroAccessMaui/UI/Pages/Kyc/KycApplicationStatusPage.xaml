@@ -10,6 +10,7 @@
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:kyc="clr-namespace:NeuroAccessMaui.Services.Kyc"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenKycStatus}"
 					  ui:SafeArea.Mode="TopAndBottom">
 
@@ -59,12 +60,14 @@
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Close -->
+		<!-- Close, and the name of the page beside it -->
 		<kit:PageHeader Grid.Row="0"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonKycStatusApplications}"
 						BackCommand="{Binding GoBackCommand}"
 						BackDescription="{l:Localize Close}"
-						BackIcon="{x:Static kit:KitIcons.Close}" />
+						BackIcon="{x:Static kit:KitIcons.Close}"
+						IsQuiet="True"
+						Title="{l:Localize KycYourApplication}" />
 
 		<!-- Reading the status -->
 		<ActivityIndicator Grid.Row="1"
@@ -80,14 +83,18 @@
 			<VerticalStackLayout Padding="16,8,16,24"
 								 Spacing="16">
 
-				<!-- Where the application is, in words and with a chip -->
+				<!-- Where the application is: on the step bar while it runs, in words and with a chip -->
 				<VerticalStackLayout Padding="4,0"
 									 Spacing="8"
 									 AutomationId="{Binding StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlKycStatusState}}}">
-					<Label FontFamily="HaasGroteskMedium"
-						   FontSize="{StaticResource FontSizeLg}"
-						   Text="{l:Localize KycYourApplication}"
-						   TextColor="{DynamicResource ContentPrimaryWL}" />
+					<!-- Sent, automatic check, in review and ready, as on Home. Screen readers hear the step in words. -->
+					<kit:StepBar Margin="0,0,0,4"
+								 IsVisible="{Binding ShowsSteps}"
+								 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusSteps}"
+								 Count="{x:Static kyc:KycApplicationProgress.StepCount}"
+								 Current="{Binding StepCurrent}"
+								 CurrentTint="{Binding StepTint}"
+								 SpokenText="{Binding StepSpokenText}" />
 					<kit:StatusChip HorizontalOptions="Start"
 									IsVisible="{Binding ShowChip}"
 									Text="{Binding ChipText}"
@@ -276,92 +283,134 @@
 					</Grid>
 				</Border>
 
-				<!-- The details the automatic check could not confirm, with the confirmed ones folded -->
-				<Border Padding="16,8"
-						IsVisible="{Binding ShowOpenDetails}"
-						Style="{StaticResource KitCard}"
-						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusOpen}">
-					<VerticalStackLayout>
-						<Label Padding="0,8,0,4"
-							   FontFamily="SpaceGroteskBold"
-							   FontSize="{StaticResource FontSizeCaption}"
-							   Text="{l:Localize KycStillOpen}"
-							   TextColor="{DynamicResource TintOrangeContentWL}"
-							   SemanticProperties.HeadingLevel="Level2" />
+				<!-- The details the automatic check could not confirm, which the provider checks: one row each, with who checks it -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding ShowOpenDetails}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusOpen}">
+					<kit:SectionHeader Title="{l:Localize KycNeedsFinalCheck}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
 						<VerticalStackLayout BindableLayout.ItemsSource="{Binding OpenDetails}">
 							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="viewmodel:KycReviewDetailItem">
-									<Grid ColumnDefinitions="Auto,*"
-										  MinimumHeightRequest="44"
-										  ColumnSpacing="12">
-										<Ellipse VerticalOptions="Center"
-												 HeightRequest="8"
-												 WidthRequest="8"
-												 Fill="{DynamicResource TintOrangeContentWL}" />
-										<Label Grid.Column="1"
-											   VerticalOptions="Center"
-											   Style="{StaticResource StatusDetailLabel}"
-											   Text="{Binding Title}" />
-									</Grid>
+								<DataTemplate x:DataType="viewmodel:KycStatusDetailRow">
+									<VerticalStackLayout AutomationId="{Binding Mapping, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemKycStatusOpendetail}}}">
+										<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+												 Margin="40,0,0,0"
+												 IsVisible="{Binding ShowsDivider}"
+												 Color="{DynamicResource SurfaceDividerWL}" />
+										<Grid ColumnDefinitions="Auto,*"
+											  Padding="0,8"
+											  ColumnSpacing="12"
+											  MinimumHeightRequest="56">
+											<!-- A clock on orange: the detail waits for its final check -->
+											<Border VerticalOptions="Center"
+													HeightRequest="28"
+													WidthRequest="28"
+													BackgroundColor="{DynamicResource TintOrangebgWL}"
+													StrokeThickness="0"
+													AutomationProperties.IsInAccessibleTree="False">
+												<Border.StrokeShape>
+													<Ellipse />
+												</Border.StrokeShape>
+												<Path Style="{StaticResource KitLineIcon}"
+													  Data="{x:Static kit:KitIcons.Clock}"
+													  Stroke="{DynamicResource TintOrangeContentWL}"
+													  kit:LineIcon.Size="16" />
+											</Border>
+											<VerticalStackLayout Grid.Column="1"
+																 VerticalOptions="Center"
+																 Spacing="4">
+												<Label Style="{StaticResource StatusRowTitle}"
+													   Text="{Binding Title}" />
+												<Label Style="{StaticResource StatusRowSubtitle}"
+													   Text="{Binding OpenDetailSubtitle, Source={RelativeSource AncestorType={x:Type viewmodel:KycApplicationStatusViewModel}}, x:DataType=viewmodel:KycApplicationStatusViewModel}" />
+											</VerticalStackLayout>
+										</Grid>
+									</VerticalStackLayout>
 								</DataTemplate>
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
-						<!-- How many details were confirmed; a tap shows or hides them -->
-						<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
-								 Margin="0,4,0,0"
-								 IsVisible="{Binding HasConfirmedDetails}"
-								 Color="{DynamicResource SurfaceDividerWL}" />
-						<controls:TemplatedButton MinimumHeightRequest="48"
-												  IsVisible="{Binding HasConfirmedDetails}"
-												  Command="{Binding ToggleConfirmedCommand}"
-												  AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusConfirmed}"
-												  SemanticProperties.Description="{Binding ConfirmedToggleDescription}">
-							<Grid ColumnDefinitions="Auto,*,Auto"
-								  ColumnSpacing="12"
-								  InputTransparent="True">
-								<Border VerticalOptions="Center"
-										HeightRequest="24"
-										WidthRequest="24"
-										BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
-										StrokeThickness="0">
-									<Border.StrokeShape>
-										<Ellipse />
-									</Border.StrokeShape>
-									<Path Style="{StaticResource KitLineIcon}"
-										  Data="{x:Static kit:KitIcons.Check}"
-										  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
-										  kit:LineIcon.Size="16" />
-								</Border>
-								<Label Grid.Column="1"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="{StaticResource FontSizeMd}"
-									   LineBreakMode="WordWrap"
-									   Text="{Binding ConfirmedSummaryText}"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<Label Grid.Column="2"
-									   VerticalOptions="Center"
-									   FontFamily="HaasGroteskMedium"
-									   FontSize="{StaticResource FontSizeSm}"
-									   Text="{Binding ConfirmedToggleText}"
-									   TextColor="{DynamicResource ContentAccessWL}" />
-							</Grid>
-						</controls:TemplatedButton>
-						<VerticalStackLayout Padding="36,0,0,8"
-											 IsVisible="{Binding IsConfirmedExpanded}"
-											 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusConfirmedlist}"
-											 BindableLayout.ItemsSource="{Binding ConfirmedDetails}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="viewmodel:KycReviewDetailItem">
-									<Label MinimumHeightRequest="40"
-										   VerticalTextAlignment="Center"
-										   Style="{StaticResource StatusDetailLabel}"
-										   Text="{Binding Title}" />
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- The details the automatic check confirmed, folded into one row that names them; a tap shows or hides them all -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasConfirmedDetails}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusConfirmed}">
+					<kit:SectionHeader Title="{l:Localize KycAlreadyConfirmed}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout>
+							<controls:TemplatedButton MinimumHeightRequest="56"
+													  Command="{Binding ToggleConfirmedCommand}"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusConfirmed}"
+													  SemanticProperties.Description="{Binding ConfirmedToggleDescription}">
+								<Grid ColumnDefinitions="Auto,*,Auto"
+									  Padding="0,8"
+									  ColumnSpacing="12"
+									  InputTransparent="True">
+									<!-- A check on teal: confirmed -->
+									<Border VerticalOptions="Center"
+											HeightRequest="28"
+											WidthRequest="28"
+											BackgroundColor="{DynamicResource ButtonAccessPrimarybgWL}"
+											StrokeThickness="0">
+										<Border.StrokeShape>
+											<Ellipse />
+										</Border.StrokeShape>
+										<Path Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.Check}"
+											  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+											  kit:LineIcon.Size="16" />
+									</Border>
+									<VerticalStackLayout Grid.Column="1"
+														 VerticalOptions="Center"
+														 Spacing="4">
+										<Label Style="{StaticResource StatusRowTitle}"
+											   Text="{Binding ConfirmedSummaryText}" />
+										<Label Style="{StaticResource StatusRowSubtitle}"
+											   Text="{l:Localize KycConfirmedByCheck}" />
+									</VerticalStackLayout>
+									<!-- Points to the side while folded, and down while unfolded -->
+									<Path Grid.Column="2"
+										  VerticalOptions="Center"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Chevron}"
+										  Stroke="{DynamicResource ContentSecondaryWL}"
+										  kit:LineIcon.Size="20">
+										<Path.Triggers>
+											<DataTrigger Binding="{Binding IsConfirmedExpanded}"
+														 TargetType="Path"
+														 Value="True">
+												<Setter Property="Rotation" Value="90" />
+											</DataTrigger>
+										</Path.Triggers>
+									</Path>
+								</Grid>
+							</controls:TemplatedButton>
+							<!-- Every confirmed detail, while unfolded -->
+							<VerticalStackLayout IsVisible="{Binding IsConfirmedExpanded}"
+												 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusConfirmedlist}"
+												 BindableLayout.ItemsSource="{Binding ConfirmedDetails}">
+								<BindableLayout.ItemTemplate>
+									<DataTemplate x:DataType="viewmodel:KycStatusDetailRow">
+										<VerticalStackLayout AutomationId="{Binding Mapping, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemKycStatusConfirmeddetail}}}">
+											<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+													 Margin="40,0,0,0"
+													 IsVisible="{Binding ShowsDivider}"
+													 Color="{DynamicResource SurfaceDividerWL}" />
+											<Label Padding="40,12,0,12"
+												   MinimumHeightRequest="48"
+												   VerticalTextAlignment="Center"
+												   Style="{StaticResource StatusDetailLabel}"
+												   Text="{Binding Title}" />
+										</VerticalStackLayout>
+									</DataTemplate>
+								</BindableLayout.ItemTemplate>
+							</VerticalStackLayout>
 						</VerticalStackLayout>
-					</VerticalStackLayout>
-				</Border>
+					</Border>
+				</VerticalStackLayout>
 
 				<!-- The optional ways to confirm the user: review services first, then people who know them -->
 				<VerticalStackLayout Spacing="8"

@@ -768,10 +768,21 @@ The Applications page opens an application by its state:
 | State | Opens |
 | --- | --- |
 | Approved | The identity page |
-| Created (pending), rejected, obsoleted or compromised | [`KycApplicationStatusPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs), a timeline of submitted, in review and approved, with a button that opens the identity or the form |
+| Created (pending), rejected, obsoleted or compromised | [`KycApplicationStatusPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs), which says where the application is, with a button that opens the identity or the form |
 | Anything else | The form, resumed |
 
 [`KycApplicationStatusResolver`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) works out the state from the draft, the profile's legal identity and its identity application, and [`KycStatusRules`](../NeuroAccessMaui/UI/Pages/Kyc/KycStatusRules.cs) turns it into what the page shows. While the application is checked, waits for confirmation or the ID is made, "See what you sent" is a quiet link in the page rather than the main button.
+
+While the application runs, the page shows the same step bar as the application card on Home ([`KycApplicationProgress`](../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs)): sent, automatic check, in review and ready, with the current step in the chip's tint. It is blue while the application is checked, orange in review, red when it needs changes, and teal while the ID is made. The ID card shows needs changes in red too. Screen readers hear the step in words, such as "Step 3 of 4: In review".
+
+| State | Below the step bar and the chip |
+| --- | --- |
+| Checked | A timeline of sent, checked automatically and ready |
+| Waiting for confirmation, with details still open | "A few details need a final check", and that nothing is wrong and the provider checks them. Under "Needs a final check", one row per detail or photo the automatic check couldn't confirm, in the order of the review, details before photos, each with "Checked by" and the provider's name from the application. Under "Already confirmed", one folded row that names at most three confirmed details and then "and more", without a count; a tap shows them all. Then the optional ways to confirm the user, who was asked, and Withdraw. No timeline. |
+| Needs changes | One item per detail or photo to change, or the reviewer's message |
+| ID being made or approved | A timeline of sent, checked and ready |
+
+A detail is named by the form's label, or else by the app's own name ([`KycDetailNames`](../NeuroAccessMaui/Services/Kyc/KycDetailNames.cs)), or else by its mapping. While a review service works on the application, the page shows the service on its own, without the details.
 
 The server turns an application the user withdraws into a rejected one. The app records the application as withdrawn only after the server ended it, keeps the last 50 such IDs, and [`ApplicationListRules`](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationListRules.cs) shows those as withdrawn rather than not approved.
 

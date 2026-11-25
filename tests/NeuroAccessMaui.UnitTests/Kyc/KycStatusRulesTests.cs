@@ -1,5 +1,8 @@
+using System.Globalization;
+using System.Xml.Linq;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Kyc;
 
@@ -9,6 +12,9 @@ namespace NeuroAccessMaui.UnitTests.Kyc;
 [TestClass, TestCategory("Unit")]
 public sealed class KycStatusRulesTests
 {
+	private static readonly CultureInfo english = CultureInfo.GetCultureInfo("en");
+	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
+
 	/// <summary>Says an application that is saved but not sent, or only reserved for the chip read, is not sent.</summary>
 	[TestMethod]
 	public void Test_01_NotSent_DraftOrReserved()
@@ -117,13 +123,13 @@ public sealed class KycStatusRulesTests
 		Assert.AreEqual(KycStatusState.Blocked, KycStatusRules.StateOf(IdCardApplicationStatus.Compromised, null, 0));
 	}
 
-	/// <summary>Gives every state a status chip tint, the same as the ID card's.</summary>
+	/// <summary>Gives every state a status chip tint, the same as Home's application card: needs changes in red, like the other states that stop the application.</summary>
 	[TestMethod]
-	public void Test_09_TintOf_FollowsIdCard()
+	public void Test_09_TintOf_FollowsApplicationCard()
 	{
 		Assert.AreEqual(Tint.Blue, KycStatusRules.TintOf(KycStatusState.Checking));
 		Assert.AreEqual(Tint.Orange, KycStatusRules.TintOf(KycStatusState.WaitingForPeople));
-		Assert.AreEqual(Tint.Orange, KycStatusRules.TintOf(KycStatusState.NeedsChanges));
+		Assert.AreEqual(Tint.Red, KycStatusRules.TintOf(KycStatusState.NeedsChanges));
 		Assert.AreEqual(Tint.Teal, KycStatusRules.TintOf(KycStatusState.Finishing));
 		Assert.AreEqual(Tint.Teal, KycStatusRules.TintOf(KycStatusState.Approved));
 		Assert.AreEqual(Tint.Red, KycStatusRules.TintOf(KycStatusState.NotApproved));
@@ -132,10 +138,18 @@ public sealed class KycStatusRulesTests
 		Assert.AreEqual(Tint.Grey, KycStatusRules.TintOf(KycStatusState.NotSent));
 		Assert.AreEqual(Tint.Grey, KycStatusRules.TintOf(KycStatusState.Replaced));
 		Assert.AreEqual(Tint.Grey, KycStatusRules.TintOf(KycStatusState.LoadFailed));
+
+		foreach (KycStatusState State in Enum.GetValues<KycStatusState>())
+		{
+			KycApplicationPhase Phase = KycStatusRules.PhaseOf(State);
+			if (Phase != KycApplicationPhase.None)
+				Assert.AreEqual(KycApplicationProgress.TintOf(Phase), KycStatusRules.TintOf(State), State.ToString());
+		}
 	}
 
-	/// <summary>Shows sent, checked automatically and ready on the timeline while the application is checked, a step for the
-	/// last details while it waits for confirmation, and no timeline when the page says what to do instead.</summary>
+	/// <summary>Shows sent, checked automatically and ready on the timeline while the application is checked, and no timeline
+	/// while it waits for confirmation, where the step bar and the details still open say where it is, or when the page says
+	/// what to do instead.</summary>
 	[TestMethod]
 	public void Test_10_TimelineOf_SentCheckedReady()
 	{
@@ -144,12 +158,11 @@ public sealed class KycStatusRulesTests
 		KycTimelineStepState Upcoming = KycTimelineStepState.Upcoming;
 
 		CollectionAssert.AreEqual(new[] { Done, Current, Upcoming }, KycStatusRules.TimelineOf(KycStatusState.Checking).ToArray());
-		CollectionAssert.AreEqual(new[] { Done, Done, Current, Upcoming }, KycStatusRules.TimelineOf(KycStatusState.WaitingForPeople).ToArray());
 		CollectionAssert.AreEqual(new[] { Done, Done, Current }, KycStatusRules.TimelineOf(KycStatusState.Finishing).ToArray());
 		CollectionAssert.AreEqual(new[] { Done, Done, Done }, KycStatusRules.TimelineOf(KycStatusState.Approved).ToArray());
 
-		foreach (KycStatusState State in new[] { KycStatusState.NotSent, KycStatusState.NeedsChanges, KycStatusState.NotApproved,
-			KycStatusState.Expired, KycStatusState.Replaced, KycStatusState.Blocked, KycStatusState.LoadFailed })
+		foreach (KycStatusState State in new[] { KycStatusState.NotSent, KycStatusState.WaitingForPeople, KycStatusState.NeedsChanges,
+			KycStatusState.NotApproved, KycStatusState.Expired, KycStatusState.Replaced, KycStatusState.Blocked, KycStatusState.LoadFailed })
 		{
 			Assert.AreEqual(0, KycStatusRules.TimelineOf(State).Count, State.ToString());
 			Assert.AreEqual(0, KycStatusRules.StepsOf(State).Count, State.ToString());
@@ -159,16 +172,12 @@ public sealed class KycStatusRulesTests
 			Assert.AreEqual(KycStatusRules.TimelineOf(State).Count, KycStatusRules.StepsOf(State).Count, State.ToString());
 	}
 
-	/// <summary>Names the steps: checked automatically right after sending, then the last details while details are open,
-	/// and checked while the ID is made.</summary>
+	/// <summary>Names the steps: checked automatically right after sending, and checked while the ID is made.</summary>
 	[TestMethod]
 	public void Test_10a_StepsOf_FollowState()
 	{
 		CollectionAssert.AreEqual(new[] { KycTimelineStep.Sent, KycTimelineStep.CheckedAutomatically, KycTimelineStep.Ready },
 			KycStatusRules.StepsOf(KycStatusState.Checking).ToArray());
-		CollectionAssert.AreEqual(
-			new[] { KycTimelineStep.Sent, KycTimelineStep.CheckedAutomatically, KycTimelineStep.WaitingForLastDetails, KycTimelineStep.Ready },
-			KycStatusRules.StepsOf(KycStatusState.WaitingForPeople).ToArray());
 		CollectionAssert.AreEqual(new[] { KycTimelineStep.Sent, KycTimelineStep.Checked, KycTimelineStep.Ready },
 			KycStatusRules.StepsOf(KycStatusState.Finishing).ToArray());
 	}
@@ -290,15 +299,36 @@ public sealed class KycStatusRulesTests
 		Assert.IsFalse(KycStatusRules.ShowsActionAsLink(KycStatusState.LoadFailed));
 	}
 
-	/// <summary>Says most details are confirmed when more were confirmed than are open, some when at least one was, and
-	/// none otherwise.</summary>
+	/// <summary>Names no confirmed detail when none was confirmed, and one detail by its name alone.</summary>
 	[TestMethod]
-	public void Test_17_ShareOf_MostSomeNone()
+	public void Test_17_ConfirmedSummary_NoneOrOne()
 	{
-		Assert.AreEqual(KycConfirmedShare.Most, KycStatusRules.ShareOf(7, 2));
-		Assert.AreEqual(KycConfirmedShare.Some, KycStatusRules.ShareOf(2, 2));
-		Assert.AreEqual(KycConfirmedShare.Some, KycStatusRules.ShareOf(1, 5));
-		Assert.AreEqual(KycConfirmedShare.None, KycStatusRules.ShareOf(0, 3));
+		Assert.AreEqual(string.Empty, KycStatusRules.ConfirmedSummary(Array.Empty<string>(), english, Localize));
+		Assert.AreEqual(string.Empty, KycStatusRules.ConfirmedSummary(new[] { " ", string.Empty }, english, Localize));
+		Assert.AreEqual("Name", KycStatusRules.ConfirmedSummary(new[] { "Name" }, english, Localize));
+	}
+
+	/// <summary>Names up to three confirmed details, joined with commas and "and", the first as it is and the others as part
+	/// of the sentence; an abbreviation keeps its capitals.</summary>
+	[TestMethod]
+	public void Test_17a_ConfirmedSummary_UpToThree()
+	{
+		Assert.AreEqual("Name and birth date", KycStatusRules.ConfirmedSummary(new[] { "Name", "Birth date" }, english, Localize));
+		Assert.AreEqual("Name, birth date and passport",
+			KycStatusRules.ConfirmedSummary(new[] { "Name", "Birth date", "Passport" }, english, Localize));
+		Assert.AreEqual("Name, ID card and passport",
+			KycStatusRules.ConfirmedSummary(new[] { "Name", "ID card", "Passport" }, english, Localize));
+	}
+
+	/// <summary>Names the first three of more confirmed details and ends in "and more", without a count.</summary>
+	[TestMethod]
+	public void Test_17b_ConfirmedSummary_MoreThanThree()
+	{
+		string Summary = KycStatusRules.ConfirmedSummary(new[] { "Name", "Birth date", "Passport", "Nationality", "Photo of you" }, english, Localize);
+
+		Assert.AreEqual("Name, birth date, passport and more", Summary);
+		Assert.IsFalse(Summary.Any(char.IsDigit), "The row gives no count.");
+		Assert.AreEqual(3, KycStatusRules.MaxConfirmedNames);
 	}
 
 	/// <summary>Counts the confirmations the server counts, never more than the provider asks for, and never below none.</summary>
@@ -309,5 +339,93 @@ public sealed class KycStatusRulesTests
 		Assert.AreEqual(2, KycStatusRules.ConfirmationsShown(3, 2));
 		Assert.AreEqual(0, KycStatusRules.ConfirmationsShown(-1, 2));
 		Assert.AreEqual(0, KycStatusRules.ConfirmationsShown(2, 0));
+	}
+
+	/// <summary>Puts a running application on the step bar as Home does: checking on the automatic check, waiting for
+	/// confirmation and needs changes on the third step, finishing on the last; the other states show no bar.</summary>
+	[TestMethod]
+	public void Test_19_PhaseOf_StepBarWhileRunning()
+	{
+		Assert.AreEqual(KycApplicationPhase.Checking, KycStatusRules.PhaseOf(KycStatusState.Checking));
+		Assert.AreEqual(KycApplicationPhase.InReview, KycStatusRules.PhaseOf(KycStatusState.WaitingForPeople));
+		Assert.AreEqual(KycApplicationPhase.NeedsChanges, KycStatusRules.PhaseOf(KycStatusState.NeedsChanges));
+		Assert.AreEqual(KycApplicationPhase.Finishing, KycStatusRules.PhaseOf(KycStatusState.Finishing));
+
+		Assert.AreEqual(KycApplicationProgress.InReviewStep, KycApplicationProgress.StepOf(KycStatusRules.PhaseOf(KycStatusState.WaitingForPeople)));
+		Assert.AreEqual(KycApplicationProgress.InReviewStep, KycApplicationProgress.StepOf(KycStatusRules.PhaseOf(KycStatusState.NeedsChanges)));
+
+		foreach (KycStatusState State in Enum.GetValues<KycStatusState>())
+		{
+			bool Running = State is KycStatusState.Checking or KycStatusState.WaitingForPeople or KycStatusState.NeedsChanges or KycStatusState.Finishing;
+			Assert.AreEqual(Running, KycStatusRules.ShowsStepBar(State), State.ToString());
+
+			if (!Running)
+				Assert.AreEqual(KycApplicationPhase.None, KycStatusRules.PhaseOf(State), State.ToString());
+		}
+	}
+
+	/// <summary>Lists the details that need a final check in the order of the review, details before photos and a birth date
+	/// once, with a line above each row but the first; the unfolded confirmed details sit under their row, so each has a line.</summary>
+	[TestMethod]
+	public void Test_20_RowsOf_OpenInReviewOrder()
+	{
+		ApplicationReview Review = new()
+		{
+			UnvalidatedPhotos = ["ProfilePhoto.jpg"],
+			UnvalidatedClaims = ["CITY", "ADDR", "BYEAR", "JID"],
+			ValidatedClaims = ["FIRST", "BDAY", "LAST"]
+		};
+
+		KycReviewDetailList Details = KycReviewDetails.Build(Review, (Mapping, IsPhoto) => null);
+		IReadOnlyList<KycStatusDetailRow> Open = KycStatusRules.RowsOf(Details.Open, false);
+		IReadOnlyList<KycStatusDetailRow> Confirmed = KycStatusRules.RowsOf(Details.Confirmed, true);
+
+		CollectionAssert.AreEqual(new[] { "CITY", "ADDR", KycNeedsChanges.BirthDateMapping, "ProfilePhoto" },
+			Open.Select(Row => Row.Mapping).ToArray());
+		CollectionAssert.AreEqual(new[] { false, true, true, true }, Open.Select(Row => Row.ShowsDivider).ToArray());
+		CollectionAssert.AreEqual(new[] { "FIRST", "LAST" }, Confirmed.Select(Row => Row.Mapping).ToArray());
+		Assert.IsTrue(Confirmed.All(Row => Row.ShowsDivider));
+		Assert.AreEqual(0, KycStatusRules.RowsOf(Array.Empty<KycReviewDetailItem>(), false).Count);
+	}
+
+	/// <summary>Finds the text that ends a list of confirmed details in each language kept by hand, with its value.</summary>
+	[TestMethod]
+	public void Test_21_ConfirmedSummaryText_ExistsInHandKeptLanguages()
+	{
+		foreach (string Code in handKeptLanguages)
+		{
+			Dictionary<string, string> Values = ReadResources(Code);
+
+			Assert.IsTrue(Values.TryGetValue("KycConfirmedAndMore", out string? Value), $"{Code}: missing KycConfirmedAndMore.");
+			Assert.IsTrue(Value.Contains("{0}", StringComparison.Ordinal), $"{Code}: KycConfirmedAndMore lacks {{0}}.");
+		}
+	}
+
+	private static string Localize(string Key, object[] Arguments)
+	{
+		return Key switch
+		{
+			"HomeApplicationAnd" => string.Format(CultureInfo.InvariantCulture, "{0} and {1}", Arguments),
+			"KycConfirmedAndMore" => string.Format(CultureInfo.InvariantCulture, "{0} and more", Arguments),
+			_ => Key
+		};
+	}
+
+	private static Dictionary<string, string> ReadResources(string Code)
+	{
+		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
+		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
+		Dictionary<string, string> Values = new(StringComparer.Ordinal);
+
+		foreach (XElement Entry in Document.Root!.Elements("data"))
+		{
+			string? Key = (string?)Entry.Attribute("name");
+			string? Value = Entry.Element("value")?.Value;
+
+			if (Key is not null && Value is not null)
+				Values[Key] = Value;
+		}
+
+		return Values;
 	}
 }

@@ -8018,9 +8018,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="KycScanPeerCode" xml:space="preserve">
     <value>Escanea su código de identificación</value>
   </data>
-  <data name="KycPickPeer" xml:space="preserve">
-    <value>¿Quién debe confirmar tus datos? Solo se muestran los contactos con identificación digital.</value>
-  </data>
   <data name="KycAskPeerPinDetails" xml:space="preserve">
     <value>Pide a {0} que confirme tus datos.</value>
   </data>
@@ -9200,41 +9197,11 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="KycCheckingBody" xml:space="preserve">
     <value>El proveedor del ID está revisando tus datos automáticamente. Puedes usar el resto de la app mientras esperas.</value>
   </data>
-  <data name="KycOpenTitleMost" xml:space="preserve">
-    <value>La mayoría de tus datos están confirmados</value>
-  </data>
-  <data name="KycOpenTitleSome" xml:space="preserve">
-    <value>Algunos de tus datos están confirmados</value>
-  </data>
-  <data name="KycOpenTitleNone" xml:space="preserve">
-    <value>Tus datos aún deben confirmarse</value>
-  </data>
-  <data name="KycOpenBody" xml:space="preserve">
-    <value>{0} datos no se pudieron confirmar automáticamente. El proveedor del ID los revisará, o puedes acelerarlo.</value>
-  </data>
-  <data name="KycOpenBodyOne" xml:space="preserve">
-    <value>1 dato no se pudo confirmar automáticamente. El proveedor del ID lo revisará, o puedes acelerarlo.</value>
-  </data>
-  <data name="KycOpenBodyNoWays" xml:space="preserve">
-    <value>{0} datos no se pudieron confirmar automáticamente. El proveedor del ID los revisará.</value>
-  </data>
-  <data name="KycOpenBodyNoWaysOne" xml:space="preserve">
-    <value>1 dato no se pudo confirmar automáticamente. El proveedor del ID lo revisará.</value>
-  </data>
-  <data name="KycStillOpen" xml:space="preserve">
-    <value>Aún pendientes</value>
-  </data>
-  <data name="KycDetailsConfirmed" xml:space="preserve">
-    <value>{0} datos confirmados</value>
-  </data>
-  <data name="KycDetailsConfirmedOne" xml:space="preserve">
-    <value>1 dato confirmado</value>
-  </data>
   <data name="KycFasterTitle" xml:space="preserve">
-    <value>¿Quieres que vaya más rápido?</value>
+    <value>Acelerarlo</value>
   </data>
   <data name="KycFasterBody" xml:space="preserve">
-    <value>Opcional. Elige una de estas opciones o simplemente espera.</value>
+    <value>Opcional. Confirma tú los datos pendientes en vez de esperar.</value>
   </data>
   <data name="KycServiceOpensSubtitle" xml:space="preserve">
     <value>Abre una página web u otra app</value>
@@ -9249,7 +9216,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>1 persona con una identificación digital confirma tus datos</value>
   </data>
   <data name="KycAskedTitle" xml:space="preserve">
-    <value>A quién preguntaste</value>
+    <value>Personas a las que preguntaste</value>
   </data>
   <data name="KycAskedCount" xml:space="preserve">
     <value>{0} de {1} confirmaciones hasta ahora</value>
@@ -9325,18 +9292,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycTimelineInProgress" xml:space="preserve">
     <value>En curso</value>
-  </data>
-  <data name="KycTimelineDetailsConfirmed" xml:space="preserve">
-    <value>{0} de {1} datos confirmados</value>
-  </data>
-  <data name="KycTimelineLastDetails" xml:space="preserve">
-    <value>Esperando los últimos datos</value>
-  </data>
-  <data name="KycTimelineLastDetailsBody" xml:space="preserve">
-    <value>El proveedor del ID, o una de las formas de arriba</value>
-  </data>
-  <data name="KycTimelineLastDetailsProvider" xml:space="preserve">
-    <value>El proveedor del ID los revisa</value>
   </data>
   <data name="KycNotConfirmedTitle" xml:space="preserve">
     <value>No confirmado</value>
@@ -9745,5 +9700,41 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycProgressReady" xml:space="preserve">
     <value>Listo</value>
+  </data>
+  <data name="KycInReviewTitle" xml:space="preserve">
+    <value>Algunos datos necesitan una última revisión</value>
+  </data>
+  <data name="KycInReviewTitleOne" xml:space="preserve">
+    <value>Un dato necesita una última revisión</value>
+  </data>
+  <data name="KycInReviewBody" xml:space="preserve">
+    <value>No hay ningún problema. La revisión automática no pudo confirmarlos, así que {0} los revisa. No tienes que hacer nada.</value>
+  </data>
+  <data name="KycInReviewBodyOne" xml:space="preserve">
+    <value>No hay ningún problema. La revisión automática no pudo confirmarlo, así que {0} lo revisa. No tienes que hacer nada.</value>
+  </data>
+  <data name="KycInReviewBodyNoProvider" xml:space="preserve">
+    <value>No hay ningún problema. La revisión automática no pudo confirmarlos, así que el proveedor del ID los revisa. No tienes que hacer nada.</value>
+  </data>
+  <data name="KycInReviewBodyOneNoProvider" xml:space="preserve">
+    <value>No hay ningún problema. La revisión automática no pudo confirmarlo, así que el proveedor del ID lo revisa. No tienes que hacer nada.</value>
+  </data>
+  <data name="KycNeedsFinalCheck" xml:space="preserve">
+    <value>Necesita una última revisión</value>
+  </data>
+  <data name="KycCheckedBy" xml:space="preserve">
+    <value>En revisión por {0}</value>
+  </data>
+  <data name="KycCheckedByProvider" xml:space="preserve">
+    <value>En revisión por el proveedor del ID</value>
+  </data>
+  <data name="KycAlreadyConfirmed" xml:space="preserve">
+    <value>Ya confirmados</value>
+  </data>
+  <data name="KycConfirmedByCheck" xml:space="preserve">
+    <value>Confirmados por la revisión automática</value>
+  </data>
+  <data name="KycConfirmedAndMore" xml:space="preserve">
+    <value>{0} y más</value>
   </data>
 </root>

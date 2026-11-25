@@ -1,21 +1,26 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
-	/// Decides what the application status page shows for an application: its state, the colour of its status chip, the
-	/// timeline, if the ways to confirm the user are offered, if the application can be withdrawn, and the main action.
+	/// Decides what the application status page shows for an application: its state, the step bar and the colour of its
+	/// status chip, the timeline, the rows of open and confirmed details, if the ways to confirm the user are offered, if the
+	/// application can be withdrawn, and the main action.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// The state is read the same way as the ID card on Home (<see cref="IdCardStateMapper"/>), so the card and the page
 	/// always agree: a review that names details to change wins over checking, and an application whose automatic check left
 	/// details open, or that people have started to confirm, waits for confirmation. Only then are people and review services
-	/// offered, and only as an option.
+	/// offered, and only as an option. The step bar and the chip's tint follow Home's application card
+	/// (<see cref="KycApplicationProgress"/>), so needs changes is red on both.
 	/// </para>
 	/// <para>
 	/// Plain .NET without MAUI, so unit tests can link it.
@@ -23,6 +28,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// </remarks>
 	public static class KycStatusRules
 	{
+		/// <summary>
+		/// The most confirmed details the folded row under Already confirmed names. When more were confirmed, the row ends in
+		/// "and more", without a count.
+		/// </summary>
+		public const int MaxConfirmedNames = 3;
+
+		/// <summary>
+		/// The name of the text that ends a list of confirmed details that goes on, with the names as {0}, such as "Name,
+		/// birth date, passport and more".
+		/// </summary>
+		private const string andMoreKey = "KycConfirmedAndMore";
+
 		/// <summary>
 		/// Gets the status the Personal ID pages work with. An application sent directly, without a preview, is recorded by
 		/// the KYC service as a final application waiting for approval, but the provider is still checking it, so it counts
@@ -136,18 +153,50 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the tint of the status chip, the same as on the ID card. The chip always has a text too, so the state never
-		/// rests on colour alone.
+		/// Gets the phase of a state, as Home's application card names it, for the step bar and the chip's tint
+		/// (<see cref="KycApplicationProgress"/>): checking, in review while the application waits for confirmation, needs
+		/// changes, and finishing while the ID is made.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <returns>The phase, or <see cref="KycApplicationPhase.None"/> for a state that is not a running application.</returns>
+		public static KycApplicationPhase PhaseOf(KycStatusState State)
+		{
+			return State switch
+			{
+				KycStatusState.Checking => KycApplicationPhase.Checking,
+				KycStatusState.WaitingForPeople => KycApplicationPhase.InReview,
+				KycStatusState.NeedsChanges => KycApplicationPhase.NeedsChanges,
+				KycStatusState.Finishing => KycApplicationPhase.Finishing,
+				_ => KycApplicationPhase.None
+			};
+		}
+
+		/// <summary>
+		/// Gets if the page shows the step bar: only for an application that is sent and not finished, as on Home.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <returns>If the step bar shows.</returns>
+		public static bool ShowsStepBar(KycStatusState State)
+		{
+			return KycApplicationProgress.IsRunning(PhaseOf(State));
+		}
+
+		/// <summary>
+		/// Gets the tint of the status chip, the same as on Home's application card and the ID card: blue while the
+		/// application is checked, orange in review, red when it needs changes or has ended badly, and teal while the ID is
+		/// made and once it is ready. The chip always has a text too, so the state never rests on colour alone.
 		/// </summary>
 		/// <param name="State">The state.</param>
 		/// <returns>The tint.</returns>
 		public static Tint TintOf(KycStatusState State)
 		{
+			KycApplicationPhase Phase = PhaseOf(State);
+			if (KycApplicationProgress.IsRunning(Phase))
+				return KycApplicationProgress.TintOf(Phase);
+
 			return State switch
 			{
-				KycStatusState.Checking => Tint.Blue,
-				KycStatusState.WaitingForPeople or KycStatusState.NeedsChanges => Tint.Orange,
-				KycStatusState.Finishing or KycStatusState.Approved => Tint.Teal,
+				KycStatusState.Approved => Tint.Teal,
 				KycStatusState.NotApproved or KycStatusState.Expired or KycStatusState.Blocked => Tint.Red,
 				_ => Tint.Grey
 			};
@@ -155,9 +204,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		/// <summary>
 		/// Gets the steps of the timeline of an application. Right after sending: sent, checked automatically, and the ID is
-		/// ready. When the automatic check left details open, a step waits for the last details before the ID is ready. While
-		/// the ID is made, and once it is ready: sent, checked, and the ID is ready. An application that is not sent, needs
-		/// changes or has ended has no timeline, since the page says what to do instead.
+		/// ready. While the ID is made, and once it is ready: sent, checked, and the ID is ready. An application that waits
+		/// for confirmation has no timeline, since the step bar and the details still open say where it is. An application
+		/// that is not sent, needs changes or has ended has none either, since the page says what to do instead.
 		/// </summary>
 		/// <param name="State">The state.</param>
 		/// <returns>The steps in order, or an empty list when the page shows no timeline.</returns>
@@ -167,11 +216,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				KycStatusState.Checking =>
 					new KycTimelineStep[] { KycTimelineStep.Sent, KycTimelineStep.CheckedAutomatically, KycTimelineStep.Ready },
-				KycStatusState.WaitingForPeople =>
-					new KycTimelineStep[]
-					{
-						KycTimelineStep.Sent, KycTimelineStep.CheckedAutomatically, KycTimelineStep.WaitingForLastDetails, KycTimelineStep.Ready
-					},
 				KycStatusState.Finishing or KycStatusState.Approved =>
 					new KycTimelineStep[] { KycTimelineStep.Sent, KycTimelineStep.Checked, KycTimelineStep.Ready },
 				_ => Array.Empty<KycTimelineStep>()
@@ -189,11 +233,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				KycStatusState.Checking =>
 					new KycTimelineStepState[] { KycTimelineStepState.Done, KycTimelineStepState.Current, KycTimelineStepState.Upcoming },
-				KycStatusState.WaitingForPeople =>
-					new KycTimelineStepState[]
-					{
-						KycTimelineStepState.Done, KycTimelineStepState.Done, KycTimelineStepState.Current, KycTimelineStepState.Upcoming
-					},
 				KycStatusState.Finishing =>
 					new KycTimelineStepState[] { KycTimelineStepState.Done, KycTimelineStepState.Done, KycTimelineStepState.Current },
 				KycStatusState.Approved =>
@@ -247,17 +286,52 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets how much of an application the automatic check confirmed, which picks the page's heading.
+		/// Names the details the automatic check confirmed, for the folded row under Already confirmed: at most
+		/// <see cref="MaxConfirmedNames"/> by name, joined with commas and a localized "and", and when there are more, the
+		/// first <see cref="MaxConfirmedNames"/> and then "and more", such as "Name, birth date, passport and more". The row
+		/// gives no count. The names after the first read as part of the sentence (<see cref="KycApplicationNews.InSentence"/>).
 		/// </summary>
-		/// <param name="Confirmed">How many details were confirmed.</param>
-		/// <param name="Open">How many details are still open.</param>
-		/// <returns>Most when more were confirmed than are open, some when at least one was, and none otherwise.</returns>
-		public static KycConfirmedShare ShareOf(int Confirmed, int Open)
+		/// <param name="Names">The names of the confirmed details, in the order the page lists them. Empty ones are left out.</param>
+		/// <param name="Culture">The culture of the app's texts.</param>
+		/// <param name="Localize">Gets a localized text by its name, with its values put in.</param>
+		/// <returns>The names, or an empty text when none was confirmed.</returns>
+		public static string ConfirmedSummary(IReadOnlyList<string> Names, CultureInfo Culture, Func<string, object[], string> Localize)
 		{
-			if (Confirmed <= 0)
-				return KycConfirmedShare.None;
+			ArgumentNullException.ThrowIfNull(Names);
+			ArgumentNullException.ThrowIfNull(Culture);
+			ArgumentNullException.ThrowIfNull(Localize);
 
-			return Confirmed > Open ? KycConfirmedShare.Most : KycConfirmedShare.Some;
+			List<string> Kept = new List<string>();
+			foreach (string Name in Names)
+			{
+				if (!string.IsNullOrWhiteSpace(Name))
+					Kept.Add(Kept.Count == 0 ? Name.Trim() : KycApplicationNews.InSentence(Name, Culture));
+			}
+
+			if (Kept.Count <= MaxConfirmedNames)
+				return KycApplicationNews.JoinAnd(Kept, Localize);
+
+			return Localize(andMoreKey, [string.Join(", ", Kept.Take(MaxConfirmedNames))]);
+		}
+
+		/// <summary>
+		/// Makes the rows of a card of details, in the order given, which for the details the automatic check left open is
+		/// the order of the review: details first, then photos (<see cref="KycReviewDetails.Build"/>). A line separates each
+		/// row from the one above it.
+		/// </summary>
+		/// <param name="Details">The details, in order.</param>
+		/// <param name="BelowAnotherRow">If the rows follow another row in the same card, so the first one has a line above it
+		/// too.</param>
+		/// <returns>The rows.</returns>
+		public static IReadOnlyList<KycStatusDetailRow> RowsOf(IReadOnlyList<KycReviewDetailItem> Details, bool BelowAnotherRow)
+		{
+			ArgumentNullException.ThrowIfNull(Details);
+
+			List<KycStatusDetailRow> Rows = new List<KycStatusDetailRow>(Details.Count);
+			foreach (KycReviewDetailItem Detail in Details)
+				Rows.Add(new KycStatusDetailRow(Detail, BelowAnotherRow || Rows.Count > 0));
+
+			return Rows;
 		}
 
 		/// <summary>

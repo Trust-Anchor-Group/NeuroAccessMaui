@@ -194,7 +194,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePiece.cs" Link="Contracts/Sources/ContractPassagePiece.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePieceKind.cs" Link="Contracts/Sources/ContractPassagePieceKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycTimelineStep.cs" Link="Kyc/Sources/KycTimelineStep.cs" />
-    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycConfirmedShare.cs" Link="Kyc/Sources/KycConfirmedShare.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusDetailRow.cs" Link="Kyc/Sources/KycStatusDetailRow.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetailItem.cs" Link="Kyc/Sources/KycReviewDetailItem.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetailList.cs" Link="Kyc/Sources/KycReviewDetailList.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetails.cs" Link="Kyc/Sources/KycReviewDetails.cs" />

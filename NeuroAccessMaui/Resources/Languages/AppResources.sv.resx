@@ -8018,9 +8018,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycScanPeerCode" xml:space="preserve">
     <value>Skanna deras ID-kod</value>
   </data>
-  <data name="KycPickPeer" xml:space="preserve">
-    <value>Vem ska bekräfta dina uppgifter? Bara kontakter med digitalt ID visas.</value>
-  </data>
   <data name="KycAskPeerPinDetails" xml:space="preserve">
     <value>Be {0} att bekräfta dina uppgifter.</value>
   </data>
@@ -9200,41 +9197,11 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycCheckingBody" xml:space="preserve">
     <value>ID-utfärdaren granskar dina uppgifter automatiskt. Du kan använda resten av appen medan du väntar.</value>
   </data>
-  <data name="KycOpenTitleMost" xml:space="preserve">
-    <value>De flesta av dina uppgifter är bekräftade</value>
-  </data>
-  <data name="KycOpenTitleSome" xml:space="preserve">
-    <value>Några av dina uppgifter är bekräftade</value>
-  </data>
-  <data name="KycOpenTitleNone" xml:space="preserve">
-    <value>Dina uppgifter behöver fortfarande bekräftas</value>
-  </data>
-  <data name="KycOpenBody" xml:space="preserve">
-    <value>{0} uppgifter kunde inte bekräftas automatiskt. ID-utfärdaren granskar dem, eller så kan du skynda på.</value>
-  </data>
-  <data name="KycOpenBodyOne" xml:space="preserve">
-    <value>1 uppgift kunde inte bekräftas automatiskt. ID-utfärdaren granskar den, eller så kan du skynda på.</value>
-  </data>
-  <data name="KycOpenBodyNoWays" xml:space="preserve">
-    <value>{0} uppgifter kunde inte bekräftas automatiskt. ID-utfärdaren granskar dem.</value>
-  </data>
-  <data name="KycOpenBodyNoWaysOne" xml:space="preserve">
-    <value>1 uppgift kunde inte bekräftas automatiskt. ID-utfärdaren granskar den.</value>
-  </data>
-  <data name="KycStillOpen" xml:space="preserve">
-    <value>Fortfarande öppna</value>
-  </data>
-  <data name="KycDetailsConfirmed" xml:space="preserve">
-    <value>{0} uppgifter bekräftade</value>
-  </data>
-  <data name="KycDetailsConfirmedOne" xml:space="preserve">
-    <value>1 uppgift bekräftad</value>
-  </data>
   <data name="KycFasterTitle" xml:space="preserve">
-    <value>Vill du att det ska gå fortare?</value>
+    <value>Gör det snabbare</value>
   </data>
   <data name="KycFasterBody" xml:space="preserve">
-    <value>Valfritt. Välj ett av dessa, eller vänta bara.</value>
+    <value>Valfritt. Få de återstående uppgifterna bekräftade själv i stället för att vänta.</value>
   </data>
   <data name="KycServiceOpensSubtitle" xml:space="preserve">
     <value>Öppnar en webbsida eller en annan app</value>
@@ -9249,7 +9216,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>1 person med digitalt ID bekräftar dina uppgifter</value>
   </data>
   <data name="KycAskedTitle" xml:space="preserve">
-    <value>Vilka du har frågat</value>
+    <value>Personer du har frågat</value>
   </data>
   <data name="KycAskedCount" xml:space="preserve">
     <value>{0} av {1} bekräftelser hittills</value>
@@ -9325,18 +9292,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycTimelineInProgress" xml:space="preserve">
     <value>Pågår</value>
-  </data>
-  <data name="KycTimelineDetailsConfirmed" xml:space="preserve">
-    <value>{0} av {1} uppgifter bekräftade</value>
-  </data>
-  <data name="KycTimelineLastDetails" xml:space="preserve">
-    <value>Väntar på de sista uppgifterna</value>
-  </data>
-  <data name="KycTimelineLastDetailsBody" xml:space="preserve">
-    <value>ID-utfärdaren, eller något av sätten ovan</value>
-  </data>
-  <data name="KycTimelineLastDetailsProvider" xml:space="preserve">
-    <value>ID-utfärdaren granskar dem</value>
   </data>
   <data name="KycNotConfirmedTitle" xml:space="preserve">
     <value>Inte bekräftad</value>
@@ -9745,5 +9700,41 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycProgressReady" xml:space="preserve">
     <value>Klart</value>
+  </data>
+  <data name="KycInReviewTitle" xml:space="preserve">
+    <value>Några uppgifter behöver en sista granskning</value>
+  </data>
+  <data name="KycInReviewTitleOne" xml:space="preserve">
+    <value>En uppgift behöver en sista granskning</value>
+  </data>
+  <data name="KycInReviewBody" xml:space="preserve">
+    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta dem, så {0} granskar dem. Du behöver inte göra något.</value>
+  </data>
+  <data name="KycInReviewBodyOne" xml:space="preserve">
+    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta den, så {0} granskar den. Du behöver inte göra något.</value>
+  </data>
+  <data name="KycInReviewBodyNoProvider" xml:space="preserve">
+    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta dem, så ID-utfärdaren granskar dem. Du behöver inte göra något.</value>
+  </data>
+  <data name="KycInReviewBodyOneNoProvider" xml:space="preserve">
+    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta den, så ID-utfärdaren granskar den. Du behöver inte göra något.</value>
+  </data>
+  <data name="KycNeedsFinalCheck" xml:space="preserve">
+    <value>Behöver en sista granskning</value>
+  </data>
+  <data name="KycCheckedBy" xml:space="preserve">
+    <value>Granskas av {0}</value>
+  </data>
+  <data name="KycCheckedByProvider" xml:space="preserve">
+    <value>Granskas av ID-utfärdaren</value>
+  </data>
+  <data name="KycAlreadyConfirmed" xml:space="preserve">
+    <value>Redan bekräftade</value>
+  </data>
+  <data name="KycConfirmedByCheck" xml:space="preserve">
+    <value>Bekräftade av den automatiska granskningen</value>
+  </data>
+  <data name="KycConfirmedAndMore" xml:space="preserve">
+    <value>{0} med mera</value>
   </data>
 </root>

@@ -83,6 +83,7 @@ public sealed class ApplicationListRulesTests
 		}
 
 		Assert.AreEqual(Tint.Orange, ApplicationListRules.TintOf(ApplicationListState.WaitingForConfirmation));
+		Assert.AreEqual(Tint.Red, ApplicationListRules.TintOf(ApplicationListState.NeedsChanges));
 		Assert.AreEqual(Tint.Blue, ApplicationListRules.TintOf(ApplicationListState.Checking));
 		Assert.AreEqual(Tint.Grey, ApplicationListRules.TintOf(ApplicationListState.Withdrawn));
 		Assert.AreEqual(Tint.Teal, ApplicationListRules.TintOf(ApplicationListState.Approved));

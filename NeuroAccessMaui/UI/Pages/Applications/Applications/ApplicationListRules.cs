@@ -99,9 +99,10 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			return State switch
 			{
 				ApplicationListState.Checking => Tint.Blue,
-				ApplicationListState.WaitingForConfirmation or ApplicationListState.NeedsChanges => Tint.Orange,
+				ApplicationListState.WaitingForConfirmation => Tint.Orange,
 				ApplicationListState.Finishing or ApplicationListState.Approved => Tint.Teal,
-				ApplicationListState.NotApproved or ApplicationListState.Expired or ApplicationListState.Blocked => Tint.Red,
+				ApplicationListState.NeedsChanges or ApplicationListState.NotApproved or ApplicationListState.Expired or
+					ApplicationListState.Blocked => Tint.Red,
 				_ => Tint.Grey
 			};
 		}
