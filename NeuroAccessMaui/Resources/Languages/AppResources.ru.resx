@@ -2781,12 +2781,6 @@
   <data name="CacheCleared" xml:space="preserve">
     <value>Кэш очищен</value>
   </data>
-  <data name="LanguageChangedTitle" xml:space="preserve">
-    <value>Язык изменен</value>
-  </data>
-  <data name="LanguageChangedMessage" xml:space="preserve">
-    <value>Пожалуйста, перезапустите приложение, чтобы убедиться, что весь текст правильно меняет язык</value>
-  </data>
   <data name="ContinueSecondsFormat" xml:space="preserve">
     <value>Продолжить ({0})</value>
   </data>

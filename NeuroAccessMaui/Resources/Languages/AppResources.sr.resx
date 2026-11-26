@@ -2781,12 +2781,6 @@
   <data name="CacheCleared" xml:space="preserve">
     <value>Keš obrisan</value>
   </data>
-  <data name="LanguageChangedTitle" xml:space="preserve">
-    <value>Jezik promenjen</value>
-  </data>
-  <data name="LanguageChangedMessage" xml:space="preserve">
-    <value>Ponovo pokrenite aplikaciju kako biste bili sigurni da sav tekst pravilno menja jezik</value>
-  </data>
   <data name="ContinueSecondsFormat" xml:space="preserve">
     <value>Nastaviti ({0})</value>
   </data>

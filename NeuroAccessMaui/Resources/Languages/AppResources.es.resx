@@ -3847,12 +3847,6 @@ Continúa solo si confías en su origen.</value>
   <data name="CacheCleared" xml:space="preserve">
     <value>Cache borrada</value>
   </data>
-  <data name="LanguageChangedTitle" xml:space="preserve">
-    <value>Idioma cambiado</value>
-  </data>
-  <data name="LanguageChangedMessage" xml:space="preserve">
-    <value>El idioma ha sido cambiado. Por favor, reinicie la aplicación para asegurarse de que se apliquen todos los cambios.</value>
-  </data>
   <data name="ContinueSecondsFormat" xml:space="preserve">
     <value>Continuar ({0})</value>
   </data>

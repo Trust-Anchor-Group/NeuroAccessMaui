@@ -98,6 +98,7 @@ All methods are on [`INavigationService`](../NeuroAccessMaui/Services/UI/INaviga
 | `GoToAsync<TArgs>(string Route, TArgs? Args, BackMethod BackMethod, string? UniqueId = null)` | The same, with a back method. |
 | `GoToAsync(BaseContentPage Page)` | Pushes a page instance you created yourself. No arguments are stored. |
 | `SetRootAsync(string Route)`, `SetRootAsync<TArgs>(string Route, TArgs? Args)`, `SetRootAsync(BaseContentPage Page)` | Replaces the whole stack with one page. Back cannot return to the removed pages. |
+| `ReplaceStackAsync(IReadOnlyList<BaseContentPage> Pages)` | Replaces the whole stack with new pages, the root first, and shows the last one at once without a transition. The pages under it are initialized but not shown. Removed pages are cleaned up as with `SetRootAsync`. |
 | `GoBackAsync()` | Goes back as far as the current page's back method says. Does nothing on the root page. |
 | `PopToRootAsync()` | Removes every page above the root. |
 | `CurrentPage` | The page on top of the stack, or `null` before the first `SetRootAsync`. |
@@ -222,7 +223,7 @@ sequenceDiagram
     Nav->>New: OnAppearingAsync(), dispatched
 ```
 
-When you go back, the target page gets `OnAppearingAsync` again (not `OnInitializeAsync`), the page you leave gets `OnDisappearingAsync`, and after the transition every removed page gets `OnDisposeAsync` and is disposed. `SetRootAsync` and `PopToRootAsync` clean up the removed pages the same way.
+When you go back, the target page gets `OnAppearingAsync` again (not `OnInitializeAsync`), the page you leave gets `OnDisappearingAsync`, and after the transition every removed page gets `OnDisposeAsync` and is disposed. `SetRootAsync`, `ReplaceStackAsync` and `PopToRootAsync` clean up the removed pages the same way.
 
 Pages are created again on every navigation (they are registered as transient), so do not keep state in a page instance between visits. Use the view model's `SaveState` and `RestoreState`, or a service.
 

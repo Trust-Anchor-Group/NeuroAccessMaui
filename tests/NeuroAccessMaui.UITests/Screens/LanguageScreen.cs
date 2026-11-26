@@ -14,7 +14,6 @@ internal sealed class LanguageScreen
 		string Option = AutomationIds.ForKey(AutomationIds.ItemSettingsLanguageOption, Language.Code);
 		this.Ui.Reveal(Option, AutomationIds.PopupSettingsLanguage);
 		this.Ui.Click(Option, AutomationIds.PopupSettingsLanguage);
-		this.Ui.DismissInformationDialog();
 		this.Ui.Hidden(AutomationIds.PopupSettingsLanguage);
 		this.session.Text = Language;
 	}

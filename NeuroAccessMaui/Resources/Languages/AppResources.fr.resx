@@ -2781,12 +2781,6 @@
   <data name="CacheCleared" xml:space="preserve">
     <value>Cache effacé</value>
   </data>
-  <data name="LanguageChangedTitle" xml:space="preserve">
-    <value>Langue modifiée</value>
-  </data>
-  <data name="LanguageChangedMessage" xml:space="preserve">
-    <value>Veuillez redémarrer l’application pour vous assurer que tout le texte change correctement de langue</value>
-  </data>
   <data name="ContinueSecondsFormat" xml:space="preserve">
     <value>Continuer ({0})</value>
   </data>

@@ -68,6 +68,55 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			}
 		}
 
+		/// <inheritdoc/>
+		/// <remarks>
+		/// <para>The switcher keeps the pages of the tabs for as long as the main page lives, and never disposes them, so they
+		/// are disposed with it. That ends the subscriptions of their view models when the main page is replaced, for example
+		/// after a change of language.</para>
+		/// <para>The switcher initializes both a tab's page and the page's view model, so both are disposed, as the switcher
+		/// itself does. A tab's native views are let go too, since a cached tab that is not shown may no longer be part of
+		/// the page.</para>
+		/// </remarks>
+		public override async Task OnDisposeAsync()
+		{
+			View[] TabViews = this.ContentSwitcher.Views.ToArray();
+
+			foreach (View TabView in TabViews)
+			{
+				object? TabViewModel = TabView.BindingContext;
+
+				if (TabView is ILifeCycleView TabPage)
+					await DisposeLoggedAsync(TabPage);
+
+				if (TabViewModel is ILifeCycleView TabLifeCycle && !ReferenceEquals(TabViewModel, TabView))
+					await DisposeLoggedAsync(TabLifeCycle);
+
+				try
+				{
+					TabView.DisconnectHandlers();
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+
+			await base.OnDisposeAsync();
+
+			// Disposes a tab's page or view model, and logs a failure, so the other tabs are still disposed.
+			static async Task DisposeLoggedAsync(ILifeCycleView Target)
+			{
+				try
+				{
+					await Target.OnDisposeAsync();
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+		}
+
 		/// <summary>
 		/// Rounds the tab bar's top corners, and pads it with the bottom safe area, since the page leaves that edge to the
 		/// tab bar.

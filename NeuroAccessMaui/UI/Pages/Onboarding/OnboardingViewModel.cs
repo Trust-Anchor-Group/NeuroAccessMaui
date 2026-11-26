@@ -376,11 +376,14 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 			await base.OnDisposeAsync();
 		}
 
+		/// <summary>
+		/// Lets the user pick the app's language. The page stays on the same step, and its texts change when the language
+		/// does, see <see cref="LocalizationManager_PropertyChanged"/>.
+		/// </summary>
 		[RelayCommand]
-		private async Task ChangeLanguage()
+		private async Task ChangeLanguageAsync()
 		{
 			await ServiceRef.PopupService.PushAsync<SelectLanguagePopup>();
-			this.RefreshLanguage();
 		}
 
 		/// <summary>

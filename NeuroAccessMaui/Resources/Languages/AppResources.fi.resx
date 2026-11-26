@@ -2781,12 +2781,6 @@
   <data name="CacheCleared" xml:space="preserve">
     <value>Välimuisti tyhjennetty</value>
   </data>
-  <data name="LanguageChangedTitle" xml:space="preserve">
-    <value>Kieli vaihtunut</value>
-  </data>
-  <data name="LanguageChangedMessage" xml:space="preserve">
-    <value>Käynnistä sovellus uudelleen varmistaaksesi, että kaikki teksti vaihtaa kieltä oikein</value>
-  </data>
   <data name="ContinueSecondsFormat" xml:space="preserve">
     <value>Jatka ({0})</value>
   </data>

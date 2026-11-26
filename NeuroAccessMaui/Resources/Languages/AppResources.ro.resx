@@ -2781,12 +2781,6 @@
   <data name="CacheCleared" xml:space="preserve">
     <value>Cache golit</value>
   </data>
-  <data name="LanguageChangedTitle" xml:space="preserve">
-    <value>Limba schimbată</value>
-  </data>
-  <data name="LanguageChangedMessage" xml:space="preserve">
-    <value>Vă rugăm să reporniți aplicația pentru a vă asigura că tot textul își schimbă limba corect</value>
-  </data>
   <data name="ContinueSecondsFormat" xml:space="preserve">
     <value>Continuă ({0})</value>
   </data>

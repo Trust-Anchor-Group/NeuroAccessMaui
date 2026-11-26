@@ -175,6 +175,15 @@ namespace NeuroAccessMaui.Services.UI
             });
         }
 
+		/// <inheritdoc/>
+		public Task ReplaceStackAsync(IReadOnlyList<BaseContentPage> Pages)
+		{
+			INavigationService.CheckNewStack(Pages, this.screenStack.ToArray());
+
+			BaseContentPage[] NewPages = Pages.ToArray();
+			return this.Enqueue(async () => await this.ReplaceStackInternalAsync(NewPages));
+		}
+
         /// <inheritdoc/>
         public Task GoBackAsync() => this.Enqueue(this.InternalGoBackAsync);
 
@@ -625,6 +634,136 @@ namespace NeuroAccessMaui.Services.UI
                 }
             }
         }
+
+		/// <summary>
+		/// Puts new pages in place of the whole stack, shows the top one at once, without a transition, and disposes the
+		/// pages that were replaced.
+		/// </summary>
+		/// <remarks>
+		/// The pages under the top one are not shown, but are initialized, as if the user had come through them, since going
+		/// back to a page only makes it appear.
+		/// </remarks>
+		/// <param name="Pages">The new pages: the root first, and the page to show last.</param>
+		private async Task ReplaceStackInternalAsync(BaseContentPage[] Pages)
+		{
+			const string ActionName = "ReplaceStack";
+			BaseContentPage TopPage = Pages[^1];
+			BaseContentPage? SourcePage = this.screenStack.Count > 0 ? this.screenStack.Peek() : null;
+			long StartTimestamp = UiTelemetry.LogNavigationStarted(ServiceRef.LogService, ActionName, SourcePage, TopPage);
+			List<BaseContentPage> RemovedPages = new();
+
+			while (this.screenStack.Count > 0)
+			{
+				BaseContentPage Existing = this.screenStack.Pop();
+				RemovedPages.Add(Existing);
+				this.RemoveArgsFor(Existing);
+			}
+
+			this.navigationArgsStack.Clear();
+			this.navigationArgsMap.Clear();
+			this.latestArguments = null;
+
+			foreach (BaseContentPage Page in Pages)
+			{
+				this.navigationArgsStack.Push(null);
+				this.screenStack.Push(Page);
+			}
+
+			bool TransitionCompleted = false;
+			try
+			{
+				this.isNavigating = true;
+				await this.Presenter.ShowScreen(TopPage, TransitionType.None);
+				TransitionCompleted = true;
+				this.Presenter.UpdateBars(TopPage);
+
+				// A page under the top one that fails to initialize is logged, and never keeps the top page from showing.
+				for (int i = 0; i < Pages.Length - 1; i++)
+				{
+					BaseContentPage LowerPage = Pages[i];
+					try
+					{
+						await EnsureInitializedAsync(LowerPage);
+					}
+					catch (Exception Ex) when (App.IsLifecycleException(Ex)) { }
+					catch (Exception Ex)
+					{
+						UiTelemetry.LogPageLifecycleFailed(ServiceRef.LogService, LowerPage, "Initializing", ActionName, Ex);
+						ServiceRef.LogService.LogException(Ex);
+					}
+				}
+
+				Task InitializationTask = EnsureInitializedAsync(TopPage);
+				_ = TopPage.Dispatcher.Dispatch(async () =>
+				{
+					try
+					{
+						await InitializationTask;
+						await Task.Yield();
+						await App.WaitForServicesAsync();
+						await TopPage.OnAppearingAsync();
+						UiTelemetry.LogPageAppeared(ServiceRef.LogService, TopPage, ActionName);
+						UiTelemetry.LogNavigationCompleted(ServiceRef.LogService, ActionName, SourcePage, TopPage, StartTimestamp);
+					}
+					catch (Exception Ex) when (App.IsLifecycleException(Ex)) { }
+					catch (Exception Ex)
+					{
+						UiTelemetry.LogPageLifecycleFailed(ServiceRef.LogService, TopPage, "Appearing", ActionName, Ex);
+						UiTelemetry.LogNavigationFailed(ServiceRef.LogService, ActionName, Ex, SourcePage, TopPage, StartTimestamp);
+						ServiceRef.LogService.LogException(Ex);
+					}
+				});
+			}
+			catch (Exception Ex) when (App.IsLifecycleException(Ex)) { }
+			catch (Exception Ex)
+			{
+				UiTelemetry.LogNavigationFailed(ServiceRef.LogService, ActionName, Ex, SourcePage, TopPage, StartTimestamp);
+				ServiceRef.LogService.LogException(Ex);
+			}
+			finally
+			{
+				this.isNavigating = false;
+			}
+
+			await Task.Yield();
+			await ReleaseRemovedPagesAsync(RemovedPages, TransitionCompleted, ActionName);
+		}
+
+		/// <summary>
+		/// Tells pages that have left the stack that they disappear, disposes them and lets go of their native views. The
+		/// page that was shown has already heard that it disappears when the transition away from it completed.
+		/// </summary>
+		/// <param name="RemovedPages">The pages that left the stack, the one that was shown first.</param>
+		/// <param name="TransitionCompleted">If the transition away from the page that was shown completed.</param>
+		/// <param name="ActionName">The navigation action, for the log.</param>
+		private static async Task ReleaseRemovedPagesAsync(List<BaseContentPage> RemovedPages, bool TransitionCompleted,
+			string ActionName)
+		{
+			for (int i = 0; i < RemovedPages.Count; i++)
+			{
+				BaseContentPage Removed = RemovedPages[i];
+				try
+				{
+					if (!TransitionCompleted || i > 0)
+						await Removed.OnDisappearingAsync();
+
+					await Removed.OnDisposeAsync();
+
+					if (Removed is IAsyncDisposable AsyncDisposable)
+						await AsyncDisposable.DisposeAsync();
+					else if (Removed is IDisposable Disposable)
+						Disposable.Dispose();
+
+					ReleaseNativeViews(Removed);
+				}
+				catch (Exception Ex) when (App.IsLifecycleException(Ex)) { }
+				catch (Exception Ex)
+				{
+					UiTelemetry.LogPageLifecycleFailed(ServiceRef.LogService, Removed, "Cleanup", ActionName, Ex);
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+		}
 
         #endregion
     }

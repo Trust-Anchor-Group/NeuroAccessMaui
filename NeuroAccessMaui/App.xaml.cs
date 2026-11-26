@@ -198,7 +198,7 @@ namespace NeuroAccessMaui
 				string? LanguageName = null;
 				try
 				{
-					LanguageName = Preferences.Get("user_selected_language", null);
+					LanguageName = Preferences.Get(LanguageSwitchRules.SelectedLanguagePreference, null);
 				}
 				catch (Exception ex)
 				{
@@ -223,7 +223,7 @@ namespace NeuroAccessMaui
                     }
 
                     // Save the selected language for next time
-                    Preferences.Set("user_selected_language", SelectedLanguage.TwoLetterISOLanguageName);
+                    Preferences.Set(LanguageSwitchRules.SelectedLanguagePreference, SelectedLanguage.TwoLetterISOLanguageName);
                 }
                 else
                 {
@@ -234,7 +234,7 @@ namespace NeuroAccessMaui
                     // Ensure stored value matches a real supported language
                     if (!string.Equals(SelectedLanguage.TwoLetterISOLanguageName, LanguageName, StringComparison.OrdinalIgnoreCase))
                     {
-                        Preferences.Set("user_selected_language", SelectedLanguage.TwoLetterISOLanguageName);
+                        Preferences.Set(LanguageSwitchRules.SelectedLanguagePreference, SelectedLanguage.TwoLetterISOLanguageName);
                     }
                 }
 

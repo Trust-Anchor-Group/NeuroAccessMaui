@@ -8215,24 +8215,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Please restart the app to ensure all text changes language properly.
-        /// </summary>
-        public static string LanguageChangedMessage {
-            get {
-                return ResourceManager.GetString("LanguageChangedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Language changed.
-        /// </summary>
-        public static string LanguageChangedTitle {
-            get {
-                return ResourceManager.GetString("LanguageChangedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Language options.
         /// </summary>
         public static string LanguageOptions {

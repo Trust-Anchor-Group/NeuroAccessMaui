@@ -2781,12 +2781,6 @@
   <data name="CacheCleared" xml:space="preserve">
     <value>Hurtigbuffer tømt</value>
   </data>
-  <data name="LanguageChangedTitle" xml:space="preserve">
-    <value>Språk endret</value>
-  </data>
-  <data name="LanguageChangedMessage" xml:space="preserve">
-    <value>Start appen på nytt for å sikre at all tekst endrer språk på riktig måte</value>
-  </data>
   <data name="ContinueSecondsFormat" xml:space="preserve">
     <value>Fortsett ({0})</value>
   </data>
