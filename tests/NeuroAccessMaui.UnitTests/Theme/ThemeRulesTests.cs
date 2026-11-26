@@ -105,6 +105,29 @@ public sealed class ThemeRulesTests
 		Assert.IsFalse(UsesDarkIcons(ReadColors("Dark.xaml")["SurfaceBackgroundWL"]));
 	}
 
+	/// <summary>Ignores a provider palette's values for the logo's colours, which are the brand mark's own.</summary>
+	[TestMethod]
+	public void Test_09_ComposePalette_LogoColoursNotOverridden()
+	{
+		Dictionary<string, object> Base = new() { ["ContentPrimaryWL"] = "light text" };
+		Dictionary<string, object> Overlay = new()
+		{
+			["ContentPrimaryWL"] = "brand text",
+			["LogoGreen"] = "#000000",
+			["LogoBlue"] = "#000000",
+			["LogoPurple"] = "#000000",
+			["LogoYellow"] = "#000000"
+		};
+
+		Dictionary<string, object> Palette = ThemeRules.ComposePalette(Base, Overlay);
+
+		Assert.AreEqual("brand text", Palette["ContentPrimaryWL"]);
+		Assert.IsFalse(Palette.ContainsKey("LogoGreen"));
+		Assert.IsFalse(Palette.ContainsKey("LogoBlue"));
+		Assert.IsFalse(Palette.ContainsKey("LogoPurple"));
+		Assert.IsFalse(Palette.ContainsKey("LogoYellow"));
+	}
+
 	private static bool UsesDarkIcons(string Hex)
 	{
 		(double Red, double Green, double Blue) = ParseHex(Hex);

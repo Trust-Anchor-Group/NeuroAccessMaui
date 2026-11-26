@@ -23,6 +23,14 @@
 	<s:Double x:Key="BoldStrokeThickness">4</s:Double>
 	<!-- The height of the logo strip at the top of a service card -->
 	<s:Double x:Key="LogoStripHeight">64</s:Double>
+	<!-- The brand mark's fixed green, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoGreen">#29BF86</Color>
+	<!-- The brand mark's fixed blue, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoBlue">#4995F2</Color>
+	<!-- The brand mark's fixed purple, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoPurple">#8F40D4</Color>
+	<!-- The brand mark's fixed yellow, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoYellow">#FFBB00</Color>
 
 	<!-- Type scale: use these keys for FontSize instead of literal values. -->
 	<s:Double x:Key="FontSize2xs">10</s:Double>

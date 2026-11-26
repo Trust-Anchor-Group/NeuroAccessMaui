@@ -132,7 +132,7 @@
 		<MauiIcon Include="Resources\AppIcon\appicon_ios.svg" Color="#F5F6F7" />
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#eeeeee" BaseSize="196,196" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F5F6F7" BaseSize="196,196" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
@@ -240,8 +240,6 @@
 		<None Remove="Resources\Images\microphone_light.svg" />
 		<None Remove="Resources\Images\money_dark.svg" />
 		<None Remove="Resources\Images\money_light.svg" />
-		<None Remove="Resources\Images\neuro_access_dark.svg" />
-		<None Remove="Resources\Images\neuro_access_light.svg" />
 		<None Remove="Resources\Images\neuro_assets_icon_dark.svg" />
 		<None Remove="Resources\Images\neuro_assets_icon_light.svg" />
 		<None Remove="Resources\Images\person_dark.svg" />
@@ -286,7 +284,6 @@
 		<PackageReference Include="Plugin.Fingerprint" Version="2.1.5" />
 		<PackageReference Include="SkiaSharp" Version="4.153.1" />
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.153.1" />
-		<PackageReference Include="SkiaSharp.Extended.UI.Maui" Version="3.0.0" />
 		<PackageReference Include="Plugin.Firebase.Core" Version="4.2.0" />
 		<PackageReference Include="Plugin.Firebase.CloudMessaging" Version="4.0.1" />
 		<PackageReference Include="Svg.Skia" Version="5.2.3" />

@@ -1137,7 +1137,7 @@ namespace NeuroAccessMaui.Services
 				Intent.PutExtra(Key, Data[Key]);
 			}
 			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 100, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("app_icon", "drawable", Context.PackageName) ?? 0;
+			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
 			if (ResIdentifier == 0)
 			{
 				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
@@ -1183,7 +1183,7 @@ namespace NeuroAccessMaui.Services
 
 			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 101, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
 
-			int ResIdentifier = Context.Resources?.GetIdentifier("app_icon", "drawable", Context.PackageName) ?? 0;
+			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
 			if (ResIdentifier == 0)
 			{
 				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
@@ -1218,7 +1218,7 @@ namespace NeuroAccessMaui.Services
 			string ContentText = $"{(string.IsNullOrEmpty(RosterName) ? FromJid : RosterName)}: {MessageBody}";
 
 			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 102, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("app_icon", "drawable", Context.PackageName) ?? 0;
+			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
 			if (ResIdentifier == 0)
 			{
 				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
@@ -1262,7 +1262,7 @@ namespace NeuroAccessMaui.Services
 			}
 
 			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 103, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("app_icon", "drawable", Context.PackageName) ?? 0;
+			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
 			if (ResIdentifier == 0)
 			{
 				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
@@ -1301,7 +1301,7 @@ namespace NeuroAccessMaui.Services
 			}
 
 			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 104, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("app_icon", "drawable", Context.PackageName) ?? 0;
+			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
 			if (ResIdentifier == 0)
 			{
 				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
@@ -1338,7 +1338,7 @@ namespace NeuroAccessMaui.Services
 			}
 
 			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 105, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("app_icon", "drawable", Context.PackageName) ?? 0;
+			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
 			if (ResIdentifier == 0)
 			{
 				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
@@ -1365,7 +1365,7 @@ namespace NeuroAccessMaui.Services
 				Intent.PutExtra(Key, Data[Key]);
 			}
 			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 106, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("app_icon", "drawable", Context.PackageName) ?? 0;
+			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
 			if (ResIdentifier == 0)
 			{
 				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");

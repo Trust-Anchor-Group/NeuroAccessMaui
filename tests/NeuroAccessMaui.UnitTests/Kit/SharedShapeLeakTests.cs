@@ -15,6 +15,8 @@ public sealed class SharedShapeLeakTests
 	private static readonly Regex sharedGeometryField = new(@"static\s+readonly\s+(Path)?Geometry\s+\w+\s*=", RegexOptions.Compiled);
 	private static readonly Regex geometryProperty = new(@"BindableProperty\.Create\((?<Args>[^;]*?typeof\(Geometry\)[^;]*?)\);", RegexOptions.Compiled | RegexOptions.Singleline);
 	private static readonly Regex dashArraySetter = new(@"<Setter\s+Property=""StrokeDashArray""", RegexOptions.Compiled);
+	private static readonly Regex staticGeometryMember = new(@"\bstatic\s+(readonly\s+)?[\w.<>\[\],?\s]*\bGeometry\b[\w<>\[\],?]*\s+\w+\s*(=|;|\{)", RegexOptions.Compiled);
+	private static readonly Regex pathDataAssignment = new(@"\.Data\s*=\s*(?<Value>[^;]+);", RegexOptions.Compiled);
 
 	/// <summary>No class keeps a geometry in a static field; icons are made new for every view that draws them.</summary>
 	[TestMethod]
@@ -82,6 +84,38 @@ public sealed class SharedShapeLeakTests
 		Assert.IsTrue(Disposed > 0, "No page cleanup found.");
 		Assert.AreEqual(Disposed, Released, "Every removed page must have its native views released.");
 		StringAssert.Contains(Text, "DisconnectHandlers()");
+	}
+
+	/// <summary>
+	/// The animated logo makes its own geometries, so two logos never share one: no static field or property holds a
+	/// geometry, or a collection of them, in the logo's files, and every path's data comes from the control itself. Its shape
+	/// table holds path data as text only.
+	/// </summary>
+	[TestMethod]
+	public void Test_05_LogoLoaderMakesItsOwnGeometries()
+	{
+		string Kit = Path.Combine(AppFolder(), "UI", "Controls", "Kit");
+		string Loader = System.IO.File.ReadAllText(Path.Combine(Kit, "LogoLoader.cs"));
+		List<string> Found = new();
+
+		foreach (string Name in new[] { "LogoLoader.cs", "LogoShapes.cs", "LogoWave.cs" })
+		{
+			if (staticGeometryMember.IsMatch(System.IO.File.ReadAllText(Path.Combine(Kit, Name))))
+				Found.Add(Name);
+		}
+
+		Assert.AreEqual(0, Found.Count, "Static geometries in: " + string.Join(", ", Found));
+
+		MatchCollection Assignments = pathDataAssignment.Matches(Loader);
+		Assert.IsTrue(Assignments.Count > 0, "The logo sets no path data.");
+
+		foreach (Match Assignment in Assignments)
+		{
+			string Value = Assignment.Groups["Value"].Value.Trim();
+			Assert.IsTrue(Value.StartsWith("this.", StringComparison.Ordinal), "The logo's path data must be made by the control: " + Value);
+		}
+
+		StringAssert.DoesNotMatch(System.IO.File.ReadAllText(Path.Combine(Kit, "LogoShapes.cs")), new Regex(@"\bGeometry\b"));
 	}
 
 	/// <summary>

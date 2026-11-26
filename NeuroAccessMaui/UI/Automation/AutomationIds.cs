@@ -1498,6 +1498,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.</remarks>
     public const string LabelStartupLoadingSlow = "label_startup_loading_slow";
 
+    /// <summary>Identifies the starting screen's animated logo.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.</remarks>
+    public const string ImageStartupLoadingLogo = "image_startup_loading_logo";
+
     /// <summary>Identifies the page shown when the app could not start.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/BootstrapErrorPage.xaml.</remarks>
     public const string ScreenStartupError = "screen_startup_error";

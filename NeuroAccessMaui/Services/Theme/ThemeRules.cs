@@ -16,6 +16,17 @@ namespace NeuroAccessMaui.Services.Theme
 		private const double whiteContrastTerm = 1.05;
 
 		/// <summary>
+		/// The colours of the app's logo. They are the brand mark's own, so a theme never replaces them.
+		/// </summary>
+		private static readonly HashSet<string> fixedColorKeys = new(StringComparer.Ordinal)
+		{
+			"LogoGreen",
+			"LogoBlue",
+			"LogoPurple",
+			"LogoYellow"
+		};
+
+		/// <summary>
 		/// The flare term of the contrast ratio, which is also the contrast term of black.
 		/// </summary>
 		private const double flareTerm = 0.05;
@@ -56,6 +67,7 @@ namespace NeuroAccessMaui.Services.Theme
 		/// Puts together the colours of a theme dictionary: every colour of the base, with the theme's own colours on top.
 		/// </summary>
 		/// <remarks>
+		/// The logo's colours are left out of the theme's own colours, so a provider palette can't recolour the brand mark.
 		/// A theme dictionary must hold every key. Adding a merged dictionary tells the views about each colour in it, but
 		/// removing one tells them nothing, so a key missing from the new theme would keep showing the old theme's colour
 		/// until the view is shown again.
@@ -74,7 +86,10 @@ namespace NeuroAccessMaui.Services.Theme
 			if (Overlay is not null)
 			{
 				foreach (KeyValuePair<string, object> Pair in Overlay)
-					Result[Pair.Key] = Pair.Value;
+				{
+					if (!fixedColorKeys.Contains(Pair.Key))
+						Result[Pair.Key] = Pair.Value;
+				}
 			}
 
 			return Result;

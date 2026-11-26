@@ -8,7 +8,7 @@
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Startup"
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
-					  xmlns:skiaLottie="clr-namespace:SkiaSharp.Extended.UI.Controls;assembly=SkiaSharp.Extended.UI"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenStartupLoading}">
 
 	<!-- The app's mark, which also shows that the app is working, and what it is doing. After a while it asks the user to
@@ -17,13 +17,9 @@
 						 HorizontalOptions="Center"
 						 Padding="32,0"
 						 Spacing="{DynamicResource LargeSpacing}">
-		<skiaLottie:SKLottieView x:Name="RainbowView"
-								 HorizontalOptions="Center"
-								 HeightRequest="120"
-								 WidthRequest="120"
-								 RepeatCount="-1"
-								 Source="access-loading.json"
-								 AutomationProperties.IsInAccessibleTree="False" />
+		<kit:LogoLoader HorizontalOptions="Center"
+						AutomationId="{x:Static automation:AutomationIds.ImageStartupLoadingLogo}"
+						Size="120" />
 
 		<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
 			<Label HorizontalTextAlignment="Center"

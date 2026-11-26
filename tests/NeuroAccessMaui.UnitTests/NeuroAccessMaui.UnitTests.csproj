@@ -21,6 +21,8 @@
     <Compile Include="../../NeuroAccessMaui/Services/UI/LogoImage.cs" Link="Kit/Sources/LogoImage.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/LogoMemory.cs" Link="Kit/Sources/LogoMemory.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/ConnectionBarState.cs" Link="Kit/Sources/ConnectionBarState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoShapes.cs" Link="Kit/Sources/LogoShapes.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoWave.cs" Link="Kit/Sources/LogoWave.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabSpokenName.cs" Link="Navigation/Sources/TabSpokenName.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabTextScaleLimit.cs" Link="Navigation/Sources/TabTextScaleLimit.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainTabKeys.cs" Link="Navigation/Sources/MainTabKeys.cs" />
