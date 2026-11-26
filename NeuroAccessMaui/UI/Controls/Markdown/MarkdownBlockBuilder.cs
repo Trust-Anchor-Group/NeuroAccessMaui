@@ -376,6 +376,15 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			if (string.IsNullOrEmpty(Text) || this.replacesDetail)
 				return;
 
+			// Markers without the render's token, which a template or a value can hold, are read as text. Their characters
+			// would show as boxes, so they are left out.
+			if (this.markerReader is not null)
+			{
+				Text = WithoutMarkerCharacters(Text);
+				if (Text.Length == 0)
+					return;
+			}
+
 			if (this.superscript)
 				Text = TextRenderer.ToSuperscript(Text);
 			else if (this.subscript)
@@ -399,6 +408,44 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			}
 
 			Runs.Add(new MdRun(Text, Style, RunLink) { Detail = this.detail });
+		}
+
+		/// <summary>
+		/// Takes the characters that markers of details are made of, <see cref="MdDetailMarkers.Start"/> to
+		/// <see cref="MdDetailMarkers.End"/>, out of a text.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		/// <returns>The text without them, or the text itself when it has none.</returns>
+		private static string WithoutMarkerCharacters(string Text)
+		{
+			int i = 0;
+
+			while (i < Text.Length && !IsMarkerCharacter(Text[i]))
+				i++;
+
+			if (i == Text.Length)
+				return Text;
+
+			StringBuilder Result = new(Text.Length);
+			Result.Append(Text, 0, i);
+
+			for (; i < Text.Length; i++)
+			{
+				if (!IsMarkerCharacter(Text[i]))
+					Result.Append(Text[i]);
+			}
+
+			return Result.ToString();
+		}
+
+		/// <summary>
+		/// Checks if a character is one that markers of details are made of.
+		/// </summary>
+		/// <param name="Character">The character.</param>
+		/// <returns>If it is.</returns>
+		private static bool IsMarkerCharacter(char Character)
+		{
+			return Character is >= MdDetailMarkers.Start and <= MdDetailMarkers.End;
 		}
 
 		/// <summary>

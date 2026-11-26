@@ -72,6 +72,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		public required string RoleSpoken { get; init; }
 
 		/// <summary>
+		/// What screen readers say for a place, from the detail's label and its coordinates, such as "{0}, {1}, open map".
+		/// </summary>
+		public required string GeoSpoken { get; init; }
+
+		/// <summary>
 		/// The sentence about an encrypted value, for the person creating the contract, who invites the others.
 		/// </summary>
 		public required string EncryptedNote { get; init; }

@@ -10,6 +10,7 @@ using Waher.Content.Markdown;
 using Waher.Content.Markdown.Functions;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.HumanReadable;
+using Waher.Runtime.Geo;
 
 namespace NeuroAccessMaui.Extensions
 {
@@ -40,7 +41,7 @@ namespace NeuroAccessMaui.Extensions
 		/// <summary>
 		/// Builds the contract's human-readable text, in the language closest to <paramref name="Language"/>, as a text
 		/// model for a <see cref="MarkdownView"/>. Parameters without a value show their guide text as missing values.
-		/// Encrypted values, values that aren't saved in the contract and values from signers' IDs are marked, as the
+		/// Encrypted values, values that aren't saved in the contract, values from signers' IDs and places are marked, as the
 		/// contract shows them once it exists.
 		/// </summary>
 		/// <param name="Contract">Contract reference.</param>
@@ -60,8 +61,8 @@ namespace NeuroAccessMaui.Extensions
 
 		/// <summary>
 		/// Marks the details of a contract's text that get a mark of their own where the text shows them: encrypted values,
-		/// values that aren't saved in the contract, and values from signers' IDs. Other values and blanks are left as they
-		/// are.
+		/// values that aren't saved in the contract, values from signers' IDs, and places, which open a map. Other values and
+		/// blanks are left as they are.
 		/// </summary>
 		/// <remarks>
 		/// The text itself is not changed. A copy of it gets <see cref="MdDetailMarkers"/> as text around each marked
@@ -78,6 +79,10 @@ namespace NeuroAccessMaui.Extensions
 		{
 			try
 			{
+				// A contract without a detail that can be marked keeps its text as it is, without a copy.
+				if (!(Contract.Parameters ?? []).Any(CanBeMarked))
+					return (Text, MarkdownBuildOptions.Contract);
+
 				string Language = string.IsNullOrEmpty(Text.Language) ? Contract.DeviceLanguage() : Text.Language;
 				ContractDetailWording Wording = DetailWording();
 				List<ContractDetailMark> Marks = [];
@@ -110,7 +115,8 @@ namespace NeuroAccessMaui.Extensions
 					{
 						Number = -1;
 
-						if (Contract.TryGetParameter(Name, out Parameter Parameter))
+						// A plain value is shown as it is, so its facts, which take a render of their own, aren't worked out.
+						if (Contract.TryGetParameter(Name, out Parameter Parameter) && CanBeMarked(Parameter))
 						{
 							ContractDetailFacts Facts = await GetDetailFactsAsync(Contract, Parameter, Language, IsCreating);
 							ContractDetailMark Mark = ContractDetailMarkRules.Choose(Facts with { HasKey = HasKey }, Wording);
@@ -166,6 +172,7 @@ namespace NeuroAccessMaui.Extensions
 				NotSavedSpoken = ServiceRef.Localizer[nameof(AppResources.ContractDetailNotSavedSpoken)],
 				EncryptedSpoken = ServiceRef.Localizer[nameof(AppResources.ContractDetailEncryptedSpoken)],
 				RoleSpoken = ServiceRef.Localizer[nameof(AppResources.ContractDetailRoleSpoken)],
+				GeoSpoken = ServiceRef.Localizer[nameof(AppResources.ContractDetailGeoSpoken)],
 				OnlyPeopleInContract = ServiceRef.Localizer[nameof(AppResources.ParameterOnlyPeopleInContract)],
 				WhenRoleSigns = ServiceRef.Localizer[nameof(AppResources.ParameterAddedOnSigning)],
 				FromRoleId = ServiceRef.Localizer[nameof(AppResources.ParameterFromId)],
@@ -243,6 +250,18 @@ namespace NeuroAccessMaui.Extensions
 		}
 
 		/// <summary>
+		/// Checks if a parameter can get a mark of its own where the contract's text shows it, as
+		/// <see cref="ContractDetailMarkRules.CanBeMarked"/> decides.
+		/// </summary>
+		/// <param name="Parameter">The parameter.</param>
+		/// <returns>If it can be marked.</returns>
+		private static bool CanBeMarked(Parameter Parameter)
+		{
+			return ContractDetailMarkRules.CanBeMarked(Parameter is RoleParameter, ProtectionOf(Parameter.Protection),
+				Parameter is GeoParameter);
+		}
+
+		/// <summary>
 		/// Checks if a parameter holds a value this phone can show.
 		/// </summary>
 		/// <param name="Parameter">The parameter.</param>
@@ -293,8 +312,22 @@ namespace NeuroAccessMaui.Extensions
 				Value = await GetShownValueAsync(Contract, Parameter, Language),
 				HasProtectedValue = Parameter.ProtectedValue is not null,
 				Role = Role,
-				IsCreating = IsCreating
+				IsCreating = IsCreating,
+				Place = PlaceOf(Parameter)
 			};
+		}
+
+		/// <summary>
+		/// Gets the place a parameter holds, in degrees.
+		/// </summary>
+		/// <param name="Parameter">The parameter.</param>
+		/// <returns>The place, or null when the parameter isn't a place or has none.</returns>
+		private static (double Latitude, double Longitude)? PlaceOf(Parameter Parameter)
+		{
+			if (Parameter is GeoParameter { Value: GeoPosition Position })
+				return (Position.Latitude, Position.Longitude);
+
+			return null;
 		}
 
 		/// <summary>

@@ -48,6 +48,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		/// <summary>
 		/// A value taken from a signer's ID, after that signer signed: the value, underlined in blue.
 		/// </summary>
-		RoleSigned
+		RoleSigned,
+
+		/// <summary>
+		/// A place anyone who can open the contract can read: its coordinates, as the text shows them, on a teal tint and
+		/// underlined in teal. A tap opens the place on a map. An encrypted place, or one that isn't saved, keeps the mark of
+		/// its protection instead.
+		/// </summary>
+		Geo
 	}
 }

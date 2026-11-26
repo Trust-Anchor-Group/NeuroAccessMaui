@@ -205,6 +205,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry Pin => Parse("M5 8h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z M8 12h.01 M12 12h.01 M16 12h.01");
 
 		/// <summary>
+		/// A map pin, for a place.
+		/// </summary>
+		public static Geometry Place => Parse("M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z M12 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z");
+
+		/// <summary>
 		/// A fingerprint: unlocking or confirming with the fingerprint, such as Touch ID.
 		/// </summary>
 		public static Geometry Fingerprint => Parse("M12 11v3a8 8 0 0 1-1.5 4.7 M8 12a4 4 0 0 1 8 0v1.5 M5 15.5c0.6-1.1 1-2.3 1-3.5a6 6 0 0 1 9-5.2 M18.5 9.5c0.3 0.8 0.5 1.6 0.5 2.5v1a12 12 0 0 1-0.6 3.8 M14.5 17.5c-0.3 1.1-0.8 2.1-1.4 3");

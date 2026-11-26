@@ -5972,9 +5972,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ParameterPickOnMap" xml:space="preserve">
     <value>Elegir en el mapa</value>
   </data>
-  <data name="ParameterOpenMap" xml:space="preserve">
-    <value>Abrir mapa</value>
-  </data>
   <data name="ParameterContractPlace" xml:space="preserve">
     <value>Lugar del contrato</value>
   </data>
@@ -9862,5 +9859,23 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ContractDetailEncryptedNoteReader" xml:space="preserve">
     <value>Se guarda cifrado. Solo quienes tienen la clave del contrato pueden verlo.</value>
+  </data>
+  <data name="ContractDetailGeoSpoken" xml:space="preserve">
+    <value>{0}, {1}, abrir mapa</value>
+  </data>
+  <data name="ContractGeoMapDescription" xml:space="preserve">
+    <value>Mapa que muestra {0}</value>
+  </data>
+  <data name="ContractCreateUsesFaceId" xml:space="preserve">
+    <value>Usa Face ID o tu PIN. Después puedes invitar a los demás a firmar.</value>
+  </data>
+  <data name="ContractCreateUsesFace" xml:space="preserve">
+    <value>Usa tu cara o tu PIN. Después puedes invitar a los demás a firmar.</value>
+  </data>
+  <data name="ContractCreateUsesFingerprint" xml:space="preserve">
+    <value>Usa tu huella o tu PIN. Después puedes invitar a los demás a firmar.</value>
+  </data>
+  <data name="ContractCreateUsesPin" xml:space="preserve">
+    <value>Usa tu PIN. Después puedes invitar a los demás a firmar.</value>
   </data>
 </root>

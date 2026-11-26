@@ -207,6 +207,10 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassage.cs" Link="Contracts/Sources/ContractPassage.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePiece.cs" Link="Contracts/Sources/ContractPassagePiece.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePieceKind.cs" Link="Contracts/Sources/ContractPassagePieceKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractGeoText.cs" Link="Contracts/Sources/ContractGeoText.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/UnlockCheck.cs" Link="Contracts/Sources/UnlockCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/UnlockCheckRules.cs" Link="Contracts/Sources/UnlockCheckRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/BiometricMethod.cs" Link="Authentication/Sources/BiometricMethod.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFillRules.cs" Link="Contracts/Sources/ContractFillRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFieldState.cs" Link="Contracts/Sources/ContractFieldState.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFixTitle.cs" Link="Contracts/Sources/ContractFixTitle.cs" />

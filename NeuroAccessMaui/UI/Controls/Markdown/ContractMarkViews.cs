@@ -8,8 +8,9 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 {
 	/// <summary>
 	/// Marks the details of a contract where its text shows them, as spans in the text's label: an encrypted value on
-	/// purple, a value that isn't saved on grey, a value from a signer's ID on blue, and the words shown in place of a value
-	/// nobody can see here. A tap on a mark opens <see cref="ContractDetailSheet"/>.
+	/// purple, a value that isn't saved on grey, a value from a signer's ID on blue, a place on teal and underlined, and the
+	/// words shown in place of a value nobody can see here. A tap on a place opens <see cref="ContractGeoSheet"/>, and a tap
+	/// on any other mark opens <see cref="ContractDetailSheet"/>.
 	/// </summary>
 	/// <remarks>
 	/// Screen readers can't reach a span on its own, so a text with marks gets a button for each mark after it, which
@@ -28,11 +29,17 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		private const double screenReaderButtonHeight = 1;
 
 		/// <summary>
-		/// Opens the sheet about a detail, with its mark as the parameter.
+		/// Opens the sheet about a detail, with its mark as the parameter: the map for a place, and the sheet about the
+		/// detail for any other mark.
 		/// </summary>
 		public static ICommand ShowCommand { get; } = new Command<ContractDetailMark>(Mark =>
 		{
-			if (Mark is not null)
+			if (Mark is null)
+				return;
+
+			if (Mark.Kind == ContractDetailMarkKind.Geo)
+				_ = ContractGeoSheet.ShowAsync(Mark);
+			else
 				_ = ContractDetailSheet.ShowAsync(Mark);
 		});
 
@@ -55,6 +62,10 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			{
 				Span.Text = pad + Span.Text + pad;
 				Span.SetDynamicResource(Span.BackgroundColorProperty, BackgroundKey(Kind));
+
+				// A place is underlined too, as a link to its map.
+				if (Kind == ContractDetailMarkKind.Geo)
+					Span.TextDecorations = TextDecorations.Underline;
 			}
 
 			Span.GestureRecognizers.Add(new TapGestureRecognizer
@@ -102,6 +113,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 				ContractDetailMarkKind.EncryptedValue or ContractDetailMarkKind.EncryptedHidden => KitIcons.Lock,
 				ContractDetailMarkKind.TransientValue or ContractDetailMarkKind.TransientNotSaved => KitIcons.EyeOff,
 				ContractDetailMarkKind.RoleUnsigned or ContractDetailMarkKind.RoleSigned => KitIcons.Person,
+				ContractDetailMarkKind.Geo => KitIcons.Place,
 				_ => null
 			};
 		}
@@ -117,6 +129,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			{
 				ContractDetailMarkKind.EncryptedValue or ContractDetailMarkKind.EncryptedHidden => Tint.Purple,
 				ContractDetailMarkKind.RoleUnsigned or ContractDetailMarkKind.RoleSigned => Tint.Blue,
+				ContractDetailMarkKind.Geo => Tint.Teal,
 				_ => Tint.Grey
 			};
 		}
@@ -144,7 +157,13 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			});
 
 			if (!string.IsNullOrEmpty(Mark.Name))
-				Button.AutomationId = AutomationIds.ForKey(AutomationIds.ButtonContractsTextDetail, Mark.Name);
+			{
+				string Prefix = Mark.Kind == ContractDetailMarkKind.Geo
+					? AutomationIds.ButtonContractsTextGeo
+					: AutomationIds.ButtonContractsTextDetail;
+
+				Button.AutomationId = AutomationIds.ForKey(Prefix, Mark.Name);
+			}
 
 			return Button;
 		}
@@ -161,6 +180,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 				ContractDetailMarkKind.EncryptedValue => TintKeys.Background(Tint.Purple),
 				ContractDetailMarkKind.EncryptedHidden => "ButtonNeutralPrimarybg",
 				ContractDetailMarkKind.TransientValue or ContractDetailMarkKind.TransientNotSaved => TintKeys.Background(Tint.Grey),
+				ContractDetailMarkKind.Geo => TintKeys.Background(Tint.Teal),
 				_ => TintKeys.Background(Tint.Blue)
 			};
 		}
@@ -178,6 +198,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 				ContractDetailMarkKind.EncryptedValue => TintKeys.Content(Tint.Purple),
 				ContractDetailMarkKind.EncryptedHidden => "ButtonNeutralPrimaryContent",
 				ContractDetailMarkKind.TransientValue or ContractDetailMarkKind.TransientNotSaved => TintKeys.Content(Tint.Grey),
+				ContractDetailMarkKind.Geo => TintKeys.Content(Tint.Teal),
 				_ => TintKeys.Content(Tint.Blue)
 			};
 		}
@@ -190,7 +211,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		private static string FontOf(ContractDetailMarkKind Kind)
 		{
 			return Kind is ContractDetailMarkKind.EncryptedValue or ContractDetailMarkKind.TransientValue or
-				ContractDetailMarkKind.RoleSigned
+				ContractDetailMarkKind.RoleSigned or ContractDetailMarkKind.Geo
 				? "HaasGroteskBold"
 				: "HaasGroteskMedium";
 		}

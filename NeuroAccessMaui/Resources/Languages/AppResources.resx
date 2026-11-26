@@ -5891,9 +5891,6 @@ Document read. You can move your iPhone.</value>
   <data name="ParameterPickOnMap" xml:space="preserve">
     <value>Pick on map</value>
   </data>
-  <data name="ParameterOpenMap" xml:space="preserve">
-    <value>Open map</value>
-  </data>
   <data name="ParameterContractPlace" xml:space="preserve">
     <value>Contract place</value>
   </data>
@@ -9766,5 +9763,23 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ContractDetailEncryptedNoteReader" xml:space="preserve">
     <value>It's stored encrypted. Only people with the contract's key can see it.</value>
+  </data>
+  <data name="ContractDetailGeoSpoken" xml:space="preserve">
+    <value>{0}, {1}, open map</value>
+  </data>
+  <data name="ContractGeoMapDescription" xml:space="preserve">
+    <value>Map showing {0}</value>
+  </data>
+  <data name="ContractCreateUsesFaceId" xml:space="preserve">
+    <value>Uses Face ID or your PIN. Then you can invite the others to sign.</value>
+  </data>
+  <data name="ContractCreateUsesFace" xml:space="preserve">
+    <value>Uses your face or PIN. Then you can invite the others to sign.</value>
+  </data>
+  <data name="ContractCreateUsesFingerprint" xml:space="preserve">
+    <value>Uses your fingerprint or PIN. Then you can invite the others to sign.</value>
+  </data>
+  <data name="ContractCreateUsesPin" xml:space="preserve">
+    <value>Uses your PIN. Then you can invite the others to sign.</value>
   </data>
 </root>

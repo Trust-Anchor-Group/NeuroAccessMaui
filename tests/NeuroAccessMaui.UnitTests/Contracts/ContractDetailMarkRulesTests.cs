@@ -23,6 +23,7 @@ public sealed class ContractDetailMarkRulesTests
 		NotSavedSpoken = "{0}, not saved in the contract",
 		EncryptedSpoken = "{0}, encrypted",
 		RoleSpoken = "{0}, from their ID when they sign",
+		GeoSpoken = "{0}, {1}, open map",
 		OnlyPeopleInContract = "Only people in the contract see this",
 		WhenRoleSigns = "When {0} signs",
 		FromRoleId = "From {0}'s ID",
@@ -379,6 +380,109 @@ public sealed class ContractDetailMarkRulesTests
 				}
 			}
 		}
+	}
+
+	/// <summary>Marks a normal place that has a value as a place, whatever the key and the step, and leaves one nobody filled
+	/// in as a blank.</summary>
+	[TestMethod]
+	public void Test_22_KindOf_NormalPlace_GeoOrBlank()
+	{
+		foreach (bool HasProtectedValue in both)
+		{
+			foreach (bool HasKey in both)
+			{
+				foreach (bool IsCreating in both)
+				{
+					Assert.AreEqual(ContractDetailMarkKind.Geo, ContractDetailMarkRules.KindOf(
+						Place(ContractDetailProtection.Normal, "59.3326, 18.0649", HasProtectedValue, IsCreating) with { HasKey = HasKey }));
+					Assert.AreEqual(ContractDetailMarkKind.Missing, ContractDetailMarkRules.KindOf(
+						Place(ContractDetailProtection.Normal, null, HasProtectedValue, IsCreating) with { HasKey = HasKey }));
+				}
+			}
+		}
+	}
+
+	/// <summary>Keeps the mark of its protection on an encrypted place and on a place that isn't saved, so it never opens a
+	/// map from the contract's text.</summary>
+	[TestMethod]
+	public void Test_23_KindOf_ProtectedPlace_KeepsProtectionMark()
+	{
+		foreach (bool IsCreating in both)
+		{
+			Assert.AreEqual(ContractDetailMarkKind.EncryptedValue, ContractDetailMarkRules.KindOf(
+				Place(ContractDetailProtection.Encrypted, "59.3326, 18.0649", true, IsCreating) with { HasKey = true }));
+		}
+
+		Assert.AreEqual(ContractDetailMarkKind.EncryptedHidden, ContractDetailMarkRules.KindOf(
+			Place(ContractDetailProtection.Encrypted, null, true, false)));
+		Assert.AreEqual(ContractDetailMarkKind.TransientValue, ContractDetailMarkRules.KindOf(
+			Place(ContractDetailProtection.Transient, "59.3326, 18.0649", false, true)));
+		Assert.AreEqual(ContractDetailMarkKind.TransientNotSaved, ContractDetailMarkRules.KindOf(
+			Place(ContractDetailProtection.Transient, "59.3326, 18.0649", true, false)));
+	}
+
+	/// <summary>Shows a place as the text writes it, says the label, the coordinates and that it opens a map, and titles its
+	/// map with the label and the coordinates the map reads back.</summary>
+	[TestMethod]
+	public void Test_24_Choose_Geo_Texts()
+	{
+		ContractDetailMark Mark = ContractDetailMarkRules.Choose(
+			Place(ContractDetailProtection.Normal, "59° 19' 57.36\" N 18° 3' 53.64\" E", false, false), wording);
+
+		Assert.AreEqual(ContractDetailMarkKind.Geo, Mark.Kind);
+		Assert.IsTrue(Mark.IsMarked);
+		Assert.AreEqual("Place", Mark.Name);
+		Assert.AreEqual("59° 19' 57.36\" N 18° 3' 53.64\" E", Mark.Text);
+		Assert.AreEqual("Pick-up place, 59.3326, 18.0649, open map", Mark.SpokenText);
+		Assert.AreEqual("Pick-up place", Mark.SheetTitle);
+		Assert.AreEqual("59.3326, 18.0649", Mark.SheetState);
+		Assert.AreEqual(string.Empty, Mark.SheetNote);
+
+		Assert.IsTrue(ContractGeoText.TryParseCoordinates(Mark.SheetState, out double Latitude, out double Longitude));
+		Assert.AreEqual(59.3326, Latitude, 1e-9);
+		Assert.AreEqual(18.0649, Longitude, 1e-9);
+	}
+
+	/// <summary>Gives a value that isn't a place no map, as before places were marked.</summary>
+	[TestMethod]
+	public void Test_25_KindOf_NotPlace_Plain()
+	{
+		Assert.AreEqual(ContractDetailMarkKind.Plain, ContractDetailMarkRules.KindOf(
+			Facts(ContractDetailProtection.Normal, "59.3326, 18.0649", false, null, false)));
+	}
+
+	/// <summary>Lets a detail be marked only when it comes from an ID, is protected or is a place, so other details skip the
+	/// work of finding out how they are shown.</summary>
+	[TestMethod]
+	public void Test_26_CanBeMarked_RoleProtectedOrPlace()
+	{
+		foreach (bool IsRoleReference in both)
+		{
+			foreach (ContractDetailProtection Protection in protections)
+			{
+				foreach (bool IsPlace in both)
+				{
+					bool Expected = IsRoleReference || Protection != ContractDetailProtection.Normal || IsPlace;
+					Assert.AreEqual(Expected, ContractDetailMarkRules.CanBeMarked(IsRoleReference, Protection, IsPlace),
+						$"Role: {IsRoleReference}, protection: {Protection}, place: {IsPlace}");
+				}
+			}
+		}
+	}
+
+	private static ContractDetailFacts Place(ContractDetailProtection Protection, string? Value, bool HasProtectedValue,
+		bool IsCreating)
+	{
+		return new ContractDetailFacts
+		{
+			Name = "Place",
+			Label = "Pick-up place",
+			Protection = Protection,
+			Value = Value,
+			HasProtectedValue = HasProtectedValue,
+			IsCreating = IsCreating,
+			Place = Value is null ? null : (59.3326, 18.0649)
+		};
 	}
 
 	private static ContractDetailFacts Facts(ContractDetailProtection Protection, string? Value, bool HasProtectedValue, string? Role,

@@ -6,8 +6,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 {
 	/// <summary>
 	/// Chooses how a detail of a contract is marked where the contract's text shows it: an encrypted value, a value that
-	/// isn't saved in the contract, and a value from a signer's ID each get a mark of their own. Also names the details that
-	/// are taken from IDs, such as "Seller's name".
+	/// isn't saved in the contract, a value from a signer's ID and a place each get a mark of their own. Also names the
+	/// details that are taken from IDs, such as "Seller's name".
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI or the contracts library, so unit tests can link it. Nothing here is tied to a template.
@@ -45,8 +45,24 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 					return Facts.HasValue ? ContractDetailMarkKind.TransientValue : ContractDetailMarkKind.Missing;
 
 				default:
-					return Facts.HasValue ? ContractDetailMarkKind.Plain : ContractDetailMarkKind.Missing;
+					if (!Facts.HasValue)
+						return ContractDetailMarkKind.Missing;
+
+					return Facts.IsPlace ? ContractDetailMarkKind.Geo : ContractDetailMarkKind.Plain;
 			}
+		}
+
+		/// <summary>
+		/// Checks if a detail can get a mark of its own at all, before what is known about it is worked out: a value from a
+		/// signer's ID, an encrypted value, a value that isn't saved, and a place can. Any other detail is shown as it is.
+		/// </summary>
+		/// <param name="IsRoleReference">If the value is taken from a signer's ID.</param>
+		/// <param name="Protection">How the value is kept in the contract.</param>
+		/// <param name="IsPlace">If the value is a place.</param>
+		/// <returns>If the detail can be marked.</returns>
+		public static bool CanBeMarked(bool IsRoleReference, ContractDetailProtection Protection, bool IsPlace)
+		{
+			return IsRoleReference || Protection != ContractDetailProtection.Normal || IsPlace;
 		}
 
 		/// <summary>
@@ -89,11 +105,35 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 					Format(Wording.RoleSpoken, Label), Format(Wording.TitleWithValue, Label, Value), Format(Wording.FromRoleId, Role),
 					Format(Wording.RoleNote, Role)),
 
+				ContractDetailMarkKind.Geo => ChoosePlace(Facts, Value, Wording),
+
 				ContractDetailMarkKind.Plain => new ContractDetailMark(Facts.Name, Kind, Value, Value, Label, string.Empty,
 					string.Empty),
 
 				_ => new ContractDetailMark(Facts.Name, Kind, Label, Label, Label, string.Empty, string.Empty)
 			};
+		}
+
+		/// <summary>
+		/// Makes the mark of a place: the coordinates as the text shows them, said with the label and the coordinates, and a
+		/// map sheet titled with the label.
+		/// </summary>
+		/// <remarks>
+		/// The line under the sheet's title is the coordinates as <see cref="ContractGeoText.FormatCoordinates"/> writes them,
+		/// which is also what the sheet copies and where it puts the map's pin.
+		/// <see cref="ContractGeoText.TryParseCoordinates"/> reads them back.
+		/// </remarks>
+		/// <param name="Facts">What is known about the place.</param>
+		/// <param name="Value">The place as the text shows it.</param>
+		/// <param name="Wording">The words, in the user's language.</param>
+		/// <returns>The mark.</returns>
+		private static ContractDetailMark ChoosePlace(ContractDetailFacts Facts, string Value, ContractDetailWording Wording)
+		{
+			(double Latitude, double Longitude) = Facts.Place ?? (0.0, 0.0);
+			string Coordinates = ContractGeoText.FormatCoordinates(Latitude, Longitude);
+
+			return new ContractDetailMark(Facts.Name, ContractDetailMarkKind.Geo, Value,
+				Format(Wording.GeoSpoken, Facts.Label, Coordinates), Facts.Label, Coordinates, string.Empty);
 		}
 
 		/// <summary>

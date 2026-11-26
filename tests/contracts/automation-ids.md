@@ -15,6 +15,8 @@ Dynamic key sources:
 | ItemSettingsLanguageOption | Language code |
 | ItemContractsNewRolereference | The parameter's name in the template |
 | ButtonContractsTextDetail | The parameter's name in the template; a detail the text uses twice gets the same ID twice |
+| ButtonContractsTextGeo | The parameter's name in the template; a place the text uses twice gets the same ID twice |
+| ItemContractsValuesGeo | The parameter's name in the template |
 | ItemSharedPhonecountryOption | Country Alpha2 |
 | DevItemPlatformCatalogScenario | Subject and scenario keys |
 | LabelIdentityCardFieldname / Fieldvalue | Property schema key, on the ID page and on its technical details sheet; ABOUT_ISSUED_BY and ABOUT_APPROVED for the rows under About this ID |

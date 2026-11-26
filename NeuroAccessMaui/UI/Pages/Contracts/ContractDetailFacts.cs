@@ -51,9 +51,20 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		public bool IsCreating { get; init; }
 
 		/// <summary>
+		/// The place the value is, in degrees, when the detail is a place that has one. Null for other details, and for a
+		/// place nobody has filled in.
+		/// </summary>
+		public (double Latitude, double Longitude)? Place { get; init; }
+
+		/// <summary>
 		/// If there is a value to show.
 		/// </summary>
 		public bool HasValue => !string.IsNullOrEmpty(this.Value);
+
+		/// <summary>
+		/// If the value is a place, which can be shown on a map.
+		/// </summary>
+		public bool IsPlace => this.Place.HasValue;
 
 		/// <summary>
 		/// If the value is taken from a signer's ID. Such a value is filled in when that signer signs, so it has a value once

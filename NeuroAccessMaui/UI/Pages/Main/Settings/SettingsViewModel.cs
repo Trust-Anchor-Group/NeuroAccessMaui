@@ -14,6 +14,7 @@ using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
+using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -683,11 +684,11 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		/// The name of the biometric switch, after the check the phone has: Face ID, the face, or the fingerprint, which
 		/// covers Touch ID. Where the phone does not tell which, as on Android, it names both the fingerprint and the face.
 		/// </summary>
-		public string BiometricsTitle => ServiceRef.PlatformSpecific.GetBiometricMethod() switch
+		public string BiometricsTitle => UnlockCheckRules.Of(ServiceRef.PlatformSpecific.GetBiometricMethod(), true) switch
 		{
-			BiometricMethod.FaceId => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFaceId)],
-			BiometricMethod.Face => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFace)],
-			BiometricMethod.Fingerprint or BiometricMethod.TouchId => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFingerprint)],
+			UnlockCheck.FaceId => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFaceId)],
+			UnlockCheck.Face => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFace)],
+			UnlockCheck.Fingerprint => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFingerprint)],
 			_ => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFingerprintOrFace)]
 		};
 
@@ -701,11 +702,11 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 				if (!this.UsesBiometrics)
 					return ServiceRef.Localizer[nameof(AppResources.SettingsUnlockOff)];
 
-				return ServiceRef.PlatformSpecific.GetBiometricMethod() switch
+				return UnlockCheckRules.Of(ServiceRef.PlatformSpecific.GetBiometricMethod(), true) switch
 				{
-					BiometricMethod.FaceId => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFaceIdOn)],
-					BiometricMethod.Face => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFaceOn)],
-					BiometricMethod.Fingerprint or BiometricMethod.TouchId => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFingerprintOn)],
+					UnlockCheck.FaceId => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFaceIdOn)],
+					UnlockCheck.Face => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFaceOn)],
+					UnlockCheck.Fingerprint => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFingerprintOn)],
 					_ => ServiceRef.Localizer[nameof(AppResources.SettingsUnlockFingerprintOrFaceOn)]
 				};
 			}

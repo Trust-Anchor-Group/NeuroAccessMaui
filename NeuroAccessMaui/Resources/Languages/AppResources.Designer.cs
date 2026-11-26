@@ -17758,15 +17758,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open map.
-        /// </summary>
-        public static string ParameterOpenMap {
-            get {
-                return ResourceManager.GetString("ParameterOpenMap", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Contract place.
         /// </summary>
         public static string ParameterContractPlace {
@@ -29292,6 +29283,60 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContractDetailEncryptedNoteReader {
             get {
                 return ResourceManager.GetString("ContractDetailEncryptedNoteReader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, open map.
+        /// </summary>
+        public static string ContractDetailGeoSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailGeoSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map showing {0}.
+        /// </summary>
+        public static string ContractGeoMapDescription {
+            get {
+                return ResourceManager.GetString("ContractGeoMapDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses Face ID or your PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesFaceId {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your face or PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesFace {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your fingerprint or PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesFingerprint {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesFingerprint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesPin {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesPin", resourceCulture);
             }
         }
     }

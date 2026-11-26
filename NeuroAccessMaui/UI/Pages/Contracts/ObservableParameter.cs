@@ -1719,6 +1719,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				this.OnPropertyChanged(nameof(this.HasMap));
 				this.OpenMapCommand.NotifyCanExecuteChanged();
 			}
+
+			if (Args.PropertyName is nameof(this.Value) or nameof(this.IsLoadingValue) or nameof(this.Description))
+				this.OnPropertyChanged(nameof(this.GeoRowSpokenText));
 		}
 
 		/// <summary>
@@ -1793,27 +1796,34 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		}
 
 		/// <summary>
-		/// Shows the place on OpenStreetMap.
+		/// What screen readers say for the place's row in a list of the contract's values: what it is and the place, and that
+		/// a tap opens the map, such as "Pick-up place, 59.3326° N, 18.0649° E, open map".
+		/// </summary>
+		public string GeoRowSpokenText => this.RowIsLink
+			? ServiceRef.Localizer[nameof(AppResources.ContractDetailGeoSpoken), this.Label, this.RowValue]
+			: this.Label + ", " + this.RowValue;
+
+		/// <summary>
+		/// Shows the place on the app's OpenStreetMap map, in a sheet that can copy and share it.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(HasGeoValue))]
-		private async Task OpenMapAsync()
+		private Task OpenMapAsync()
 		{
 			if (this.GeoValue is not GeoPosition Position)
-				return;
+				return Task.CompletedTask;
 
-			try
-			{
-				// Maps are OpenStreetMap throughout the app, so the place opens there rather than in the phone's map app.
-				string Latitude = Position.Latitude.ToString("0.######", CultureInfo.InvariantCulture);
-				string Longitude = Position.Longitude.ToString("0.######", CultureInfo.InvariantCulture);
-				Uri Url = new("https://www.openstreetmap.org/?mlat=" + Latitude + "&mlon=" + Longitude + "#map=16/" + Latitude + "/" + Longitude);
+			return ContractGeoSheet.ShowAsync(this.Label, Position, this.AreaMin, this.AreaMax);
+		}
 
-				await Browser.Default.OpenAsync(Url, BrowserLaunchMode.SystemPreferred);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
+		/// <inheritdoc/>
+		protected override ContractDetailFacts GetDetailFacts(bool IsCreating)
+		{
+			ContractDetailFacts Facts = base.GetDetailFacts(IsCreating);
+
+			if (this.GeoValue is GeoPosition Position)
+				Facts = Facts with { Place = (Position.Latitude, Position.Longitude) };
+
+			return Facts;
 		}
 
 		public ObservableGeoParameter(GeoParameter parameter) : base(parameter)

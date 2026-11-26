@@ -741,34 +741,59 @@
 		</Grid>
 	</DataTemplate>
 
-	<!-- A place: a small map, the coordinates, and a link that opens the map -->
+	<!-- A place: what it is on the left; a pin, the coordinates and a chevron on the right, as a link. A tap opens the
+		 place on a map. A place nobody has filled in shows a dimmed note, and a tap does nothing. -->
 	<DataTemplate x:Key="GeoParameterRowTemplate"
 				  x:DataType="objectModel:ObservableGeoParameter">
-		<Grid ColumnDefinitions="Auto,*"
+		<Grid ColumnDefinitions="4*,6*"
+			  Padding="16,12"
 			  ColumnSpacing="12"
-			  Padding="12"
-			  BackgroundColor="{DynamicResource SurfaceElevation1WL}">
-			<Border Grid.Column="0"
-					WidthRequest="72"
-					HeightRequest="72"
-					StrokeShape="RoundRectangle 10"
-					StrokeThickness="0"
-					VerticalOptions="Center"
-					IsVisible="{Binding HasGeoValue}">
-				<controls:GeoMapPreview Position="{Binding GeoValue}"
-										AreaMin="{Binding AreaMin}"
-										AreaMax="{Binding AreaMax}"
-										PinSize="22" />
-			</Border>
-			<VerticalStackLayout Grid.Column="1"
-								 Spacing="3"
-								 VerticalOptions="Center">
-				<Label Text="{Binding Label}"
-					   FontSize="13"
+			  MinimumHeightRequest="48"
+			  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsValuesGeo}}}"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+			  SemanticProperties.Description="{Binding GeoRowSpokenText}"
+			  controls:ButtonRole.IsButton="{Binding RowIsLink}">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding OpenMapCommand}" />
+			</Grid.GestureRecognizers>
+			<VerticalStackLayout Grid.Column="0"
+								 VerticalOptions="Center"
+								 Spacing="2">
+				<Label AutomationProperties.IsInAccessibleTree="False"
+					   FontSize="{StaticResource FontSizeSm}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding Label}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
-				<Label Text="{Binding RowValue}"
+				<!-- The place where the contract applies -->
+				<Label IsVisible="{Binding IsContractLocation}"
+					   AutomationProperties.IsInAccessibleTree="False"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize ParameterContractPlace}"
+					   TextColor="{DynamicResource ContentAccessWL}" />
+			</VerticalStackLayout>
+			<!-- The coordinates wrap when they are long. The pin and the chevron show while a tap opens the map. -->
+			<Grid Grid.Column="1"
+				  ColumnDefinitions="Auto,*,Auto"
+				  VerticalOptions="Center"
+				  HorizontalOptions="End"
+				  ColumnSpacing="4">
+				<Path Grid.Column="0"
+					  VerticalOptions="Center"
+					  IsVisible="{Binding RowIsLink}"
+					  Style="{StaticResource KitLineIcon}"
+					  Data="{x:Static kit:KitIcons.Place}"
+					  Stroke="{DynamicResource ContentAccessWL}"
+					  kit:LineIcon.Size="16" />
+				<Label Grid.Column="1"
+					   VerticalOptions="Center"
+					   HorizontalTextAlignment="End"
+					   AutomationProperties.IsInAccessibleTree="False"
 					   FontFamily="SpaceGroteskSemiBold"
 					   FontSize="{StaticResource FontSizeMd}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding RowValue}"
 					   TextColor="{DynamicResource ContentPrimaryWL}">
 					<Label.Triggers>
 						<DataTrigger TargetType="Label"
@@ -781,39 +806,26 @@
 							<Setter Property="TextColor"
 									Value="{DynamicResource ContentSecondaryWL}" />
 						</DataTrigger>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding RowIsLink}"
+									 Value="True">
+							<Setter Property="TextColor"
+									Value="{DynamicResource ContentAccessWL}" />
+						</DataTrigger>
 					</Label.Triggers>
 				</Label>
-				<HorizontalStackLayout Spacing="8">
-					<Border StrokeShape="RoundRectangle 6"
-							StrokeThickness="0"
-							Padding="6,2"
-							BackgroundColor="{DynamicResource SurfaceElevation2WL}"
-							VerticalOptions="Center"
-							IsVisible="{Binding IsContractLocation}">
-						<Label Text="{l:Localize ParameterContractPlace}"
-							   FontFamily="HaasGroteskMedium"
-							   FontSize="11"
-							   TextColor="{DynamicResource ContentAccessWL}" />
-					</Border>
-					<Label controls:ButtonRole.IsButton="True" Text="{l:Localize ParameterOpenMap}"
-						   FontFamily="HaasGroteskMedium"
-						   FontSize="13"
-						   TextColor="{DynamicResource ContentAccessWL}"
-						   MinimumHeightRequest="48"
-						   MinimumWidthRequest="48"
-						   VerticalTextAlignment="Center"
-						   VerticalOptions="Center"
-						   IsVisible="{Binding HasGeoValue}">
-						<Label.GestureRecognizers>
-							<TapGestureRecognizer Command="{Binding OpenMapCommand}" />
-						</Label.GestureRecognizers>
-					</Label>
-				</HorizontalStackLayout>
-			</VerticalStackLayout>
+				<Path Grid.Column="2"
+					  VerticalOptions="Center"
+					  IsVisible="{Binding RowIsLink}"
+					  Style="{StaticResource KitLineIcon}"
+					  Data="{x:Static kit:KitIcons.Chevron}"
+					  Stroke="{DynamicResource ContentAccessWL}"
+					  kit:LineIcon.Size="16" />
+			</Grid>
 		</Grid>
 	</DataTemplate>
 
-	<!-- Places get a map; everything else, and a place that is hidden, gets a plain row -->
+	<!-- Places get a row that opens a map; everything else, and a place that is hidden, gets a plain row -->
 	<objectModel:ParameterTemplateSelector x:Key="ParameterRowSelector"
 										   GeoTemplate="{StaticResource GeoParameterRowTemplate}"
 										   ProtectedTemplate="{StaticResource ParameterRowTemplate}"

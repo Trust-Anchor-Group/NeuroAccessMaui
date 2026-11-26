@@ -13,9 +13,10 @@ namespace NeuroAccessMaui.UI.Controls
 	/// readers read it as one block, with each blank said as such. It is hidden while there is nothing to show.
 	/// </summary>
 	/// <remarks>
-	/// An encrypted value, a value that isn't saved in the contract and a value from a signer's ID get the marks they have
-	/// on the contract's text when <see cref="MarkOf"/> tells them apart: spans with the tint of their kind. A tap on a mark
-	/// opens the sheet about its detail, and screen readers reach each mark through a button after the text.
+	/// An encrypted value, a value that isn't saved in the contract, a value from a signer's ID and a place get the marks
+	/// they have on the contract's text when <see cref="MarkOf"/> tells them apart: spans with the tint of their kind, and a
+	/// place underlined too. A tap on a mark opens the sheet about its detail, or the map for a place, and screen readers
+	/// reach each mark through a button after the text.
 	/// </remarks>
 	public class ContractPassageView : ContentView
 	{
@@ -106,7 +107,8 @@ namespace NeuroAccessMaui.UI.Controls
 		}
 
 		/// <summary>
-		/// Finds how a value in the block is marked, by its parameter's name, or null when values aren't marked.
+		/// Finds how a value in the block is marked, by its parameter's name, such as an encrypted value or a place, or null
+		/// when values aren't marked.
 		/// </summary>
 		public Func<string, ContractDetailMark?>? MarkOf
 		{
@@ -170,7 +172,8 @@ namespace NeuroAccessMaui.UI.Controls
 						continue;
 					}
 
-					string Shown = Mark.ShowsValue ? Piece.Text : Mark.Text;
+					// A place shows its coordinates as the sentence writes them, as other values do.
+					string Shown = Mark.ShowsValue || Mark.Kind == ContractDetailMarkKind.Geo ? Piece.Text : Mark.Text;
 					Span Marked = new() { Text = Shown };
 					ContractMarkViews.StyleSpan(Marked, Mark);
 					Formatted.Spans.Add(Marked);

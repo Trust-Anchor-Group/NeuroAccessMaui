@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.Pages.Contracts.ChooseSigner;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
@@ -70,6 +71,28 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// If the check step is shown, which explains what happens after creating.
 		/// </summary>
 		public bool IsOnCheckStep => this.CurrentState == nameof(NewContractStep.Check);
+
+		/// <summary>
+		/// The line under Create on the check step: how the user confirms creating the contract, naming the phone's own check
+		/// as <see cref="UnlockCheckRules"/> does, such as "Uses Face ID or your PIN.", and that the others are invited next.
+		/// </summary>
+		public string CreateAuthText
+		{
+			get
+			{
+				bool IsBiometricUnlockOn = ServiceRef.TagProfile.AuthenticationMethod == AuthenticationMethod.Fingerprint &&
+					ServiceRef.PlatformSpecific.SupportsFingerprintAuthentication;
+
+				return UnlockCheckRules.Of(ServiceRef.PlatformSpecific.GetBiometricMethod(), IsBiometricUnlockOn) switch
+				{
+					UnlockCheck.FaceId => ServiceRef.Localizer[nameof(AppResources.ContractCreateUsesFaceId)],
+					UnlockCheck.Face => ServiceRef.Localizer[nameof(AppResources.ContractCreateUsesFace)],
+					UnlockCheck.Fingerprint => ServiceRef.Localizer[nameof(AppResources.ContractCreateUsesFingerprint)],
+					UnlockCheck.Pin => ServiceRef.Localizer[nameof(AppResources.ContractCreateUsesPin)],
+					_ => ServiceRef.Localizer[nameof(AppResources.ContractCreateUsesAuth)]
+				};
+			}
+		}
 
 		/// <summary>
 		/// If the values are filled in on a step of their own, which the check step links back to.
@@ -174,6 +197,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				this.OnPropertyChanged(nameof(this.HasRolesStep));
 				this.OnPropertyChanged(nameof(this.TemplateName));
 				this.OnPropertyChanged(nameof(this.PrimaryActionText));
+				this.OnPropertyChanged(nameof(this.CreateAuthText));
 				this.OnOptionsChanged();
 			});
 

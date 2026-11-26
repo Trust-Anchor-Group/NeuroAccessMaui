@@ -4338,6 +4338,30 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/PreviewView.xaml.</remarks>
     public const string LabelContractsViewHidden = "label_contracts_view_hidden";
 
+    /// <summary>Namespaces the marks of places in a contract's text and in the sentences under values, which open the place on a map, by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Controls/Markdown/ContractMarkViews.cs.</remarks>
+    public const string ButtonContractsTextGeo = "button_contracts_text_geo";
+
+    /// <summary>Namespaces the rows of places in the lists of a contract's values (Check, overview, details, sign page), which open the place on a map, by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/Resources/Templates/ObservableParameter.xaml.</remarks>
+    public const string ItemContractsValuesGeo = "item_contracts_values_geo";
+
+    /// <summary>Identifies the sheet that shows a place of a contract on a map.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
+    public const string PopupContractsGeo = "popup_contracts_geo";
+
+    /// <summary>Identifies the map on the sheet that shows a place of a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
+    public const string ControlContractsGeoMap = "control_contracts_geo_map";
+
+    /// <summary>Identifies Copy on the sheet that shows a place of a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
+    public const string ButtonContractsGeoCopy = "button_contracts_geo_copy";
+
+    /// <summary>Identifies Share on the sheet that shows a place of a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
+    public const string ButtonContractsGeoShare = "button_contracts_geo_share";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4350,6 +4374,8 @@ public static class AutomationIds
         ItemSettingsLanguageOption,
         ItemContractsNewRolereference,
         ButtonContractsTextDetail,
+        ButtonContractsTextGeo,
+        ItemContractsValuesGeo,
         ItemSharedPhonecountryOption,
         DevItemPlatformCatalogScenario,
         LabelIdentityCardFieldname,

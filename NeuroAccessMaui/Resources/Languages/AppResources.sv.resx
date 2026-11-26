@@ -5972,9 +5972,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ParameterPickOnMap" xml:space="preserve">
     <value>Välj på kartan</value>
   </data>
-  <data name="ParameterOpenMap" xml:space="preserve">
-    <value>Öppna karta</value>
-  </data>
   <data name="ParameterContractPlace" xml:space="preserve">
     <value>Kontraktets plats</value>
   </data>
@@ -9862,5 +9859,23 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ContractDetailEncryptedNoteReader" xml:space="preserve">
     <value>Det sparas krypterat. Bara de som har kontraktets nyckel kan se det.</value>
+  </data>
+  <data name="ContractDetailGeoSpoken" xml:space="preserve">
+    <value>{0}, {1}, öppna karta</value>
+  </data>
+  <data name="ContractGeoMapDescription" xml:space="preserve">
+    <value>Karta som visar {0}</value>
+  </data>
+  <data name="ContractCreateUsesFaceId" xml:space="preserve">
+    <value>Använder Face ID eller din PIN-kod. Sedan kan du bjuda in de andra att skriva under.</value>
+  </data>
+  <data name="ContractCreateUsesFace" xml:space="preserve">
+    <value>Använder ditt ansikte eller din PIN-kod. Sedan kan du bjuda in de andra att skriva under.</value>
+  </data>
+  <data name="ContractCreateUsesFingerprint" xml:space="preserve">
+    <value>Använder ditt fingeravtryck eller din PIN-kod. Sedan kan du bjuda in de andra att skriva under.</value>
+  </data>
+  <data name="ContractCreateUsesPin" xml:space="preserve">
+    <value>Använder din PIN-kod. Sedan kan du bjuda in de andra att skriva under.</value>
   </data>
 </root>

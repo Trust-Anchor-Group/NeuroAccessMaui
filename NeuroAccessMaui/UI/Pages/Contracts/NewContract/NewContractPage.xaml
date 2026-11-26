@@ -195,7 +195,7 @@
 					   IsVisible="{Binding IsOnCheckStep}"
 					   FontSize="{StaticResource FontSizeCaption}"
 					   LineBreakMode="WordWrap"
-					   Text="{l:Localize ContractCreateUsesAuth}"
+					   Text="{Binding CreateAuthText}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
 		</Border>
