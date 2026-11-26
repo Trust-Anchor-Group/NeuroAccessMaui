@@ -206,15 +206,19 @@ Use these property keys so that the app, the summary and the reviewers recognize
 
 An `image` field becomes an attachment named after its first mapping key plus `.jpg`, so a field mapped to `ProfilePhoto` produces `ProfilePhoto.jpg`. Give every image field a mapping. The app compresses the photo to at most 1920 pixels on the longest side at JPEG quality 80, unless `PreserveOriginalCapture` is set.
 
+Photos are always taken with the app's own camera page, never the phone's camera app: on iOS the system camera returns a redrawn PNG without metadata that is several times larger. The camera page takes still photos of about 12 megapixels at JPEG quality 92, so a photo sent with `PreserveOriginalCapture` is the camera's own JPEG file, with its EXIF metadata, and stays well under the server's upload limit (20 MB per file on the Neuron). Identity photos (the `Selfie`, `Passport`, `IdCardFront` and `IdCardBack` profiles) never offer the gallery, since a saved photo may have been edited.
+
+Applications send only JPEG files. A stored photo in another format, such as one taken before this rule, is converted to a JPEG file at full size when the application is sent. A photo larger than the server's limit is refused when it is taken, and again before sending, with a message asking the user to take it again.
+
 `Metadata` tunes the field. Each child element is one setting, and its text is the value.
 
 | Setting | Value | Effect |
 | --- | --- | --- |
 | `CaptureProfile` | `Selfie`, `Passport`, `IdCardFront`, `IdCardBack` or `Generic` | The camera guide and preview shape. Without it, the app infers the profile from the mapping key: `ProfilePhoto` gives `Selfie`, `Passport` gives `Passport`, `IdCardFront` and `DriverLicenseFront` give `IdCardFront`, and the matching `Back` keys give `IdCardBack`. |
-| `CameraOnly` | `true` or `false` | Opens the app's own camera page and hides the gallery button |
-| `AllowUpload` | `true` or `false` | Whether the user can pick a photo from the gallery. `CameraOnly` overrides it. |
+| `CameraOnly` | `true` or `false` | Hides the gallery button. Photos always come from the app's own camera page. |
+| `AllowUpload` | `true` or `false` | Whether the user can pick a photo from the gallery. `CameraOnly` overrides it, and identity photos never offer the gallery. |
 | `ShouldCrop` | `true` or `false` | Set to `false` to skip the cropping page |
-| `PreserveOriginalCapture` | `true` or `false` | Sends the photo without cropping or compression |
+| `PreserveOriginalCapture` | `true` or `false` | Sends the camera's JPEG file without cropping or compression, with its metadata |
 | `AspectRatio` | A decimal number with a decimal point, such as `1.5` | The width divided by the height of the preview card. A whole number such as `1` is read as an integer and ignored, so write `1.0`. |
 | `TargetWidth`, `TargetHeight` | Whole numbers | Used only to work out a preview shape when there is no profile and no `AspectRatio` |
 

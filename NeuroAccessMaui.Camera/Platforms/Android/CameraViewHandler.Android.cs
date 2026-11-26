@@ -202,7 +202,7 @@ namespace NeuroAccessMaui.Camera
 			}
 
 			ImageCapture.Builder CaptureBuilder = new ImageCapture.Builder();
-			ApplyTargetResolution(CaptureBuilder, this.options);
+			ApplyPhotoResolution(CaptureBuilder, this.options);
 			CaptureBuilder.SetCaptureMode(ImageCapture.CaptureModeMaximizeQuality);
 			if (this.options.JpegQuality.HasValue)
 			{
@@ -556,6 +556,40 @@ namespace NeuroAccessMaui.Camera
 				new AndroidX.Camera.Core.ResolutionSelector.ResolutionStrategy(
 					PreferredResolution,
 					AndroidX.Camera.Core.ResolutionSelector.ResolutionStrategy.FallbackRuleClosestHigherThenLower);
+			AndroidX.Camera.Core.ResolutionSelector.ResolutionSelector Selector =
+				new AndroidX.Camera.Core.ResolutionSelector.ResolutionSelector.Builder()
+					.SetResolutionStrategy(Strategy)
+					.Build();
+
+			Builder.SetResolutionSelector(Selector);
+		}
+
+		/// <summary>
+		/// Sets the still photo resolution: the largest supported resolution within <see cref="CameraOptions.PhotoResolution"/>
+		/// when it is set, or else the preview target resolution.
+		/// </summary>
+		/// <param name="Builder">The still capture builder.</param>
+		/// <param name="Options">The camera options.</param>
+		private static void ApplyPhotoResolution(ImageCapture.Builder Builder, CameraOptions Options)
+		{
+			if (Options.PhotoResolution is null)
+			{
+				ApplyTargetResolution(Builder, Options);
+				return;
+			}
+
+			Microsoft.Maui.Graphics.Size Bound = Options.PhotoResolution.Value;
+			if (Bound.Width <= 0 || Bound.Height <= 0)
+			{
+				ApplyTargetResolution(Builder, Options);
+				return;
+			}
+
+			Android.Util.Size BoundSize = new Android.Util.Size((int)Bound.Width, (int)Bound.Height);
+			AndroidX.Camera.Core.ResolutionSelector.ResolutionStrategy Strategy =
+				new AndroidX.Camera.Core.ResolutionSelector.ResolutionStrategy(
+					BoundSize,
+					AndroidX.Camera.Core.ResolutionSelector.ResolutionStrategy.FallbackRuleClosestLowerThenHigher);
 			AndroidX.Camera.Core.ResolutionSelector.ResolutionSelector Selector =
 				new AndroidX.Camera.Core.ResolutionSelector.ResolutionSelector.Builder()
 					.SetResolutionStrategy(Strategy)

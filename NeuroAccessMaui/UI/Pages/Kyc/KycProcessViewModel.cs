@@ -19,6 +19,7 @@ using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Actions;
 using NeuroAccessMaui.Services.Kyc.Domain;
 using NeuroAccessMaui.Services.Kyc.Models;
+using NeuroAccessMaui.Services.Kyc.Photography;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
@@ -1996,6 +1997,30 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
+		/// Checks that every file the application sends fits the server's upload limit, and asks the user to take the photo
+		/// again when one does not, instead of failing during the upload.
+		/// </summary>
+		/// <returns>If sending must stop.</returns>
+		private async Task<bool> StopForOversizedFileAsync()
+		{
+			long MaxSize = ServiceRef.TagProfile.HttpFileUploadMaxSize;
+			LegalIdentityAttachment? TooLarge = this.attachments?.FirstOrDefault(Attachment =>
+				KycPhotoRules.IsOverUploadLimit(Attachment.Data?.LongLength ?? 0, MaxSize));
+			if (TooLarge is null)
+				return false;
+
+			ServiceRef.LogService.LogWarning("KycAttachmentOverUploadLimit",
+				new KeyValuePair<string, object?>("FileName", TooLarge.FileName),
+				new KeyValuePair<string, object?>("Bytes", TooLarge.Data?.LongLength ?? 0),
+				new KeyValuePair<string, object?>("MaxBytes", MaxSize));
+			await ServiceRef.UiService.DisplayAlert(
+				ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeTitle)],
+				ServiceRef.Localizer[nameof(AppResources.KycApplicationPhotoTooLargeMessage)],
+				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			return true;
+		}
+
+		/// <summary>
 		/// Gets what sending does with the chip readout (<see cref="KycChipReadoutRules.OnSend"/>): it is attached only when
 		/// the application completes the reservation the readout was read for, and never to an identity sending makes.
 		/// </summary>
@@ -2374,6 +2399,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.Ok)]);
 				return false;
 			}
+
+			// A file larger than the server accepts would fail only after the application is reserved, so the user takes the
+			// photo again before anything is sent.
+			if (await this.StopForOversizedFileAsync())
+				return false;
 
 			if (CheckServer && !await this.MaySendNewApplicationAsync(null))
 				return false;

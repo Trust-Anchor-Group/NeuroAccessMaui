@@ -14,6 +14,7 @@ using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc.Domain;
 using NeuroAccessMaui.Services.Kyc.Models;
+using NeuroAccessMaui.Services.Kyc.Photography;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
 using NeuroAccessMaui.Services.Resilience;
 using NeuroAccessMaui.Services.Resilience.Dispatch;
@@ -57,6 +58,8 @@ namespace NeuroAccessMaui.Services.Kyc
 		private static readonly SemaphoreSlim abandonedApplicationIdentityIdsLock = new SemaphoreSlim(1, 1);
 		private const string withdrawnApplicationIdsKey = "Kyc.WithdrawnApplicationIds";
 		private const int maxWithdrawnApplicationIds = 50;
+		private const int compressedMaxSide = 1920;
+		private const int compressedJpegQuality = 80;
 		private static readonly SemaphoreSlim withdrawnApplicationIdsLock = new SemaphoreSlim(1, 1);
 
 		/// <summary>
@@ -2044,7 +2047,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				byte[]? Data = ImageField.StringValue is null
 					? null
 					: ImageField.PreserveOriginalCapture
-						? Convert.FromBase64String(ImageField.StringValue)
+						? this.OriginalAsJpeg(Convert.FromBase64String(ImageField.StringValue), ImageField)
 						: this.CompressImage(this.Base64ToStream(ImageField.StringValue));
 				if (Data is not null)
 					List.Add(new LegalIdentityAttachment(ImageField.Mappings.First().Key + ".jpg", Constants.MimeTypes.Jpeg, Data));
@@ -2059,7 +2062,41 @@ namespace NeuroAccessMaui.Services.Kyc
 			return new MemoryStream(Bytes);
 		}
 
+		/// <summary>
+		/// Gets the photo of a field that sends the original capture. The app's camera writes JPEG files, which are sent
+		/// unchanged with their metadata. A photo in another format, such as one stored before the app took every identity
+		/// photo with its own camera, is converted to a JPEG file at full size, since applications send only JPEG files.
+		/// </summary>
+		/// <param name="Original">The photo as stored in the field.</param>
+		/// <param name="Field">The field, for the log.</param>
+		/// <returns>The JPEG file to send, or <c>null</c> when the photo could not be converted.</returns>
+		private byte[]? OriginalAsJpeg(byte[] Original, ObservableImageField Field)
+		{
+			if (KycPhotoRules.IsJpeg(Original))
+				return Original;
+
+			ServiceRef.LogService.LogWarning("KycPhotoConvertedToJpeg",
+				new KeyValuePair<string, object?>("Field", Field.Id),
+				new KeyValuePair<string, object?>("Bytes", Original.LongLength));
+
+			using MemoryStream Input = new MemoryStream(Original);
+			return this.CompressImage(Input, null, KycPhotoRules.ConversionJpegQuality);
+		}
+
 		private byte[]? CompressImage(Stream InputStream)
+		{
+			return this.CompressImage(InputStream, compressedMaxSide, compressedJpegQuality);
+		}
+
+		/// <summary>
+		/// Decodes a photo, turns it upright, scales it down when it is larger than <paramref name="MaxSide"/>, and encodes it
+		/// as a JPEG file.
+		/// </summary>
+		/// <param name="InputStream">The photo.</param>
+		/// <param name="MaxSide">The longest side in pixels, or <c>null</c> to keep the full size.</param>
+		/// <param name="Quality">The JPEG quality (0-100).</param>
+		/// <returns>The JPEG file, or <c>null</c> when the photo could not be decoded.</returns>
+		private byte[]? CompressImage(Stream InputStream, int? MaxSide, int Quality)
 		{
 			try
 			{
@@ -2070,8 +2107,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				Bmp = this.HandleOrientation(Bmp, Codec.EncodedOrigin);
 				bool Resize = false;
 				int H = Bmp.Height; int W = Bmp.Width;
-				if (W >= H && W > 1920) { H = (int)(H * (1920.0 / W) + 0.5); W = 1920; Resize = true; }
-				else if (H > W && H > 1920) { W = (int)(W * (1920.0 / H) + 0.5); H = 1920; Resize = true; }
+				if (MaxSide is int Max && W >= H && W > Max) { H = (int)(H * ((double)Max / W) + 0.5); W = Max; Resize = true; }
+				else if (MaxSide is int Max2 && H > W && H > Max2) { W = (int)(W * ((double)Max2 / H) + 0.5); H = Max2; Resize = true; }
 				if (Resize)
 				{
 					SKImageInfo Info = Bmp.Info;
@@ -2081,7 +2118,7 @@ namespace NeuroAccessMaui.Services.Kyc
 					if (Resized is not null) { Bmp.Dispose(); Bmp = Resized; }
 				}
 				byte[] Bytes2;
-				using (SKData Encoded = Bmp.Encode(SKEncodedImageFormat.Jpeg, 80)) Bytes2 = Encoded.ToArray();
+				using (SKData Encoded = Bmp.Encode(SKEncodedImageFormat.Jpeg, Quality)) Bytes2 = Encoded.ToArray();
 				Bmp.Dispose();
 				return Bytes2;
 			}

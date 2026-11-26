@@ -203,7 +203,7 @@ namespace NeuroAccessMaui.Camera
 			{
 				try
 				{
-					NSDictionary<NSString, NSObject> JpegFormat = new NSDictionary<NSString, NSObject>(AVVideo.CodecKey, new NSString("jpeg"));
+					NSDictionary<NSString, NSObject> JpegFormat = this.CreateJpegFormat();
 					Settings = AVCapturePhotoSettings.FromFormat(JpegFormat);
 					TrySetProcessedFileTypeJpeg(Settings);
 					LogDebug("Photo capture settings configured with JPEG-preferred codec format.");
@@ -222,8 +222,37 @@ namespace NeuroAccessMaui.Camera
 			if ((OperatingSystem.IsIOSVersionAtLeast(11) && !OperatingSystem.IsIOSVersionAtLeast(16)) ||
 				(OperatingSystem.IsMacCatalystVersionAtLeast(13) && !OperatingSystem.IsMacCatalystVersionAtLeast(16)))
 				Settings.IsHighResolutionPhotoEnabled = true;
+			else if ((OperatingSystem.IsIOSVersionAtLeast(16) || OperatingSystem.IsMacCatalystVersionAtLeast(16)) &&
+				this.photoOutput is not null && this.WantsPhotoResolution())
+			{
+				try
+				{
+					Settings.MaxPhotoDimensions = this.photoOutput.MaxPhotoDimensions;
+				}
+				catch (Exception Exception)
+				{
+					LogWarning($"Unable to set photo dimensions on the capture settings. Details={Exception.Message}");
+				}
+			}
 
 			return Settings;
+		}
+
+		/// <summary>
+		/// Creates the JPEG format of still photos, with the JPEG quality from <see cref="CameraOptions.JpegQuality"/> when it
+		/// is set.
+		/// </summary>
+		/// <returns>The format dictionary.</returns>
+		private NSDictionary<NSString, NSObject> CreateJpegFormat()
+		{
+			if (!this.options.JpegQuality.HasValue)
+				return new NSDictionary<NSString, NSObject>(AVVideo.CodecKey, new NSString("jpeg"));
+
+			float Quality = Math.Clamp(this.options.JpegQuality.Value, 0, 100) / 100f;
+			NSDictionary<NSString, NSObject> Compression = new NSDictionary<NSString, NSObject>(AVVideo.QualityKey, NSNumber.FromFloat(Quality));
+			return new NSDictionary<NSString, NSObject>(
+				new NSString[] { AVVideo.CodecKey, AVVideo.CompressionPropertiesKey },
+				new NSObject[] { new NSString("jpeg"), Compression });
 		}
 
 		private bool PhotoOutputSupportsJpegCodec()
@@ -443,6 +472,53 @@ namespace NeuroAccessMaui.Camera
 			finally
 			{
 				this.session.CommitConfiguration();
+			}
+		}
+
+		/// <summary>
+		/// Gets if still photos have their own size limit (<see cref="CameraOptions.PhotoResolution"/>).
+		/// </summary>
+		/// <returns>If a photo resolution is set.</returns>
+		private bool WantsPhotoResolution()
+		{
+			Size? Bound = this.options.PhotoResolution;
+			return Bound.HasValue && PhotoDimensionRules.PixelCount(Bound.Value.Width, Bound.Value.Height) > 0;
+		}
+
+		/// <summary>
+		/// On iOS 16 and later, limits still photos to the largest size the active format supports within
+		/// <see cref="CameraOptions.PhotoResolution"/>. Earlier versions use high-resolution capture instead.
+		/// </summary>
+		/// <param name="Device">The capture device whose active format is used.</param>
+		private void ApplyMaxPhotoDimensions(AVCaptureDevice Device)
+		{
+			if (this.photoOutput is null || !this.WantsPhotoResolution())
+				return;
+
+			if (!(OperatingSystem.IsIOSVersionAtLeast(16) || OperatingSystem.IsMacCatalystVersionAtLeast(16)))
+				return;
+
+			try
+			{
+				CMVideoDimensions[]? Supported = Device.ActiveFormat?.SupportedMaxPhotoDimensions;
+				if (Supported is null || Supported.Length == 0)
+					return;
+
+				List<(int Width, int Height)> Sizes = new List<(int Width, int Height)>(Supported.Length);
+				foreach (CMVideoDimensions Dimensions in Supported)
+					Sizes.Add((Dimensions.Width, Dimensions.Height));
+
+				Size Bound = this.options.PhotoResolution!.Value;
+				int Index = PhotoDimensionRules.ChooseIndex(Sizes, PhotoDimensionRules.PixelCount(Bound.Width, Bound.Height));
+				if (Index < 0)
+					return;
+
+				this.photoOutput.MaxPhotoDimensions = Supported[Index];
+				LogDebug($"Configured max photo dimensions: {Supported[Index].Width}x{Supported[Index].Height}");
+			}
+			catch (Exception Exception)
+			{
+				LogWarning($"Unable to set max photo dimensions. Details={Exception.Message}");
 			}
 		}
 
@@ -716,6 +792,10 @@ namespace NeuroAccessMaui.Camera
 
 		private IReadOnlyList<NSString> ResolvePreferredSessionPresets()
 		{
+			// Full-quality still photos need the photo preset; a video preset limits photos to its own size.
+			if (this.WantsPhotoResolution())
+				return new[] { AVCaptureSession.PresetPhoto, AVCaptureSession.Preset1920x1080, AVCaptureSession.Preset1280x720, AVCaptureSession.Preset640x480 };
+
 			if (this.options.TargetResolution is null)
 				return new[] { AVCaptureSession.Preset1280x720, AVCaptureSession.Preset640x480 };
 
@@ -1203,6 +1283,10 @@ namespace NeuroAccessMaui.Camera
 						this.UpdatePreviewRunningState(false);
 						return;
 					}
+
+					// The device's active format follows the session preset once the configuration is committed.
+					if (this.deviceInput?.Device is AVCaptureDevice ConfiguredDevice)
+						this.ApplyMaxPhotoDimensions(ConfiguredDevice);
 
 					AVCaptureSession? Session = this.session;
 					if (Session is null)

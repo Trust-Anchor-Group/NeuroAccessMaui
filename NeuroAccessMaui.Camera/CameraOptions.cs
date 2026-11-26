@@ -29,6 +29,14 @@ namespace NeuroAccessMaui.Camera
 		public Size? TargetResolution { get; set; }
 
 		/// <summary>
+		/// Gets or sets the largest resolution for still photos. When set, still capture uses the largest resolution the
+		/// camera supports within this size (or the closest larger one when none is smaller), independent of
+		/// <see cref="TargetResolution"/>, so a small preview can still give full-quality photos. When <c>null</c>, still
+		/// photos follow <see cref="TargetResolution"/>.
+		/// </summary>
+		public Size? PhotoResolution { get; set; }
+
+		/// <summary>
 		/// Gets or sets the preferred frames per second for frame delivery.
 		/// </summary>
 		public int? TargetFps { get; set; }

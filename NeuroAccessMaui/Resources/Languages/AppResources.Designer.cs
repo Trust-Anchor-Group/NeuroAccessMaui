@@ -28936,6 +28936,33 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Photo too large.
+        /// </summary>
+        public static string KycPhotoTooLargeTitle {
+            get {
+                return ResourceManager.GetString("KycPhotoTooLargeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This photo is too large to send. Take it again..
+        /// </summary>
+        public static string KycPhotoTooLargeMessage {
+            get {
+                return ResourceManager.GetString("KycPhotoTooLargeMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One of your photos is too large to send. Take it again, then send your application..
+        /// </summary>
+        public static string KycApplicationPhotoTooLargeMessage {
+            get {
+                return ResourceManager.GetString("KycApplicationPhotoTooLargeMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Your document's chip is read again before you send it..
         /// </summary>
         public static string KycNeedsChangesBodyDocumentChip {

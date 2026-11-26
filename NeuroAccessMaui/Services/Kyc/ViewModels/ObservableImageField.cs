@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Kyc.Models;
+using NeuroAccessMaui.Services.Kyc.Photography;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Utility.Images;
 
@@ -155,9 +156,10 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 		}
 
 		/// <summary>
-		/// Gets a value indicating whether gallery upload is offered. Fields that require the app camera never offer it.
+		/// Gets a value indicating whether gallery upload is offered. Identity photos and fields that require the app camera
+		/// never offer it (<see cref="KycPhotoRules.OffersGallery"/>).
 		/// </summary>
-		public bool AllowUploadEffective => this.AllowUpload && !this.CameraOnly;
+		public bool AllowUploadEffective => KycPhotoRules.OffersGallery(this.AllowUpload, this.CameraOnly, this.CaptureProfile);
 
 		/// <summary>
 		/// Gets the aspect ratio, as width divided by height, of the photo card in the form.
@@ -293,51 +295,33 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 
 			try
 			{
-				if (this.CameraOnly)
+				// Photos are always taken with the app's own camera, which returns the camera's JPEG file with its metadata.
+				// The system camera is not used: on iOS it hands back a redrawn PNG without metadata, many times larger.
+				TaskCompletionSource<byte[]?> Tcs = new();
+				await ServiceRef.NavigationService.GoToAsync(nameof(KycProfilePhotoCameraPage), new KycProfilePhotoCameraNavigationArgs
 				{
-					TaskCompletionSource<byte[]?> Tcs = new();
-					await ServiceRef.NavigationService.GoToAsync(nameof(KycProfilePhotoCameraPage), new KycProfilePhotoCameraNavigationArgs
-					{
-						CompletionSource = Tcs,
-						CaptureProfile = this.CaptureProfile,
-						Title = this.Label?.Text,
-						GuideHint = this.Hint?.Text
-					});
-
-					byte[]? CapturedBytes = await Tcs.Task;
-					if (CapturedBytes is null)
-						return;
-
-					await this.SetImageValueAsync(CapturedBytes);
-					return;
-				}
-
-				if (!await ServiceRef.PermissionService.CheckCameraPermissionAsync())
-					return;
-
-				FileResult? FileResult = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions()
-				{
-					Title = ServiceRef.Localizer[nameof(AppResources.TakePhotoOfYourself)]
+					CompletionSource = Tcs,
+					CaptureProfile = this.CaptureProfile,
+					Title = this.Label?.Text,
+					GuideHint = this.Hint?.Text
 				});
 
-				if (FileResult is null)
+				byte[]? CapturedBytes = await Tcs.Task;
+				if (CapturedBytes is null)
 					return;
-
-				byte[]? InputBin = await this.ReadFileAsync(FileResult);
-				if (InputBin is null)
-					throw new Exception("Failed to read photo stream");
 
 				if (this.ShouldUseCropper)
 				{
-					TaskCompletionSource<byte[]?> Tcs = new();
-					await ServiceRef.NavigationService.GoToAsync(nameof(ImageCroppingPage), new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(InputBin)), Tcs));
+					TaskCompletionSource<byte[]?> CropTcs = new();
+					await ServiceRef.NavigationService.GoToAsync(nameof(ImageCroppingPage),
+						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(CapturedBytes)), CropTcs));
 
-					byte[] OutputBin = await Tcs.Task ?? throw new Exception("Failed to crop photo");
+					byte[] OutputBin = await CropTcs.Task ?? throw new Exception("Failed to crop photo");
 					await this.SetImageValueAsync(OutputBin);
 				}
 				else
 				{
-					await this.SetImageValueAsync(InputBin);
+					await this.SetImageValueAsync(CapturedBytes);
 				}
 			}
 			catch (Exception Ex)
@@ -375,6 +359,20 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 		/// <returns>A task that completes when the value is stored.</returns>
 		private async Task SetImageValueAsync(byte[] ImageBytes)
 		{
+			// A photo the server would refuse is not stored, so the user takes it again now instead of failing when sending.
+			if (KycPhotoRules.IsOverUploadLimit(ImageBytes.LongLength, ServiceRef.TagProfile.HttpFileUploadMaxSize))
+			{
+				ServiceRef.LogService.LogWarning("KycPhotoOverUploadLimit",
+					new KeyValuePair<string, object?>("Bytes", ImageBytes.LongLength),
+					new KeyValuePair<string, object?>("MaxBytes", ServiceRef.TagProfile.HttpFileUploadMaxSize),
+					new KeyValuePair<string, object?>("Profile", this.CaptureProfile.ToString()));
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeMessage)],
+					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				return;
+			}
+
 			this.IsImageProcessing = true;
 			try
 			{

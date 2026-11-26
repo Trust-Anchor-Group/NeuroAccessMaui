@@ -3,8 +3,19 @@ using NeuroAccessMaui.Camera;
 namespace NeuroAccessMaui.Services.Kyc.Photography;
 
 /// <summary>Adapts the native camera view without changing its capture or permission behavior.</summary>
+/// <remarks>
+/// The preview stays small, while still photos are taken at about 12 megapixels at JPEG quality 92. The photo is the
+/// camera's own file, with its metadata, and is sent to the provider without any change, so its size is set here: a
+/// full-sensor photo at the highest quality could be larger than the server accepts.
+/// </remarks>
 internal sealed class NativeKycPhotoCamera : IKycPhotoCamera
 {
+	/// <summary>The JPEG quality of still photos.</summary>
+	private const int photoJpegQuality = 92;
+
+	/// <summary>The largest still photo size: about 12.6 megapixels, which fits the common 12 megapixel sensor modes.</summary>
+	private static readonly Size photoResolution = new Size(4096d, 3072d);
+
 	private readonly CameraView preview;
 
 	internal NativeKycPhotoCamera(CameraView Preview, bool IsSelfie)
@@ -17,7 +28,8 @@ internal sealed class NativeKycPhotoCamera : IKycPhotoCamera
 			PreviewScaling = CameraPreviewScaling.Fill,
 			TargetFps = 15,
 			TargetResolution = new Size(1280d, 720d),
-			JpegQuality = 96
+			PhotoResolution = photoResolution,
+			JpegQuality = photoJpegQuality
 		};
 	}
 

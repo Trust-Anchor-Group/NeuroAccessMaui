@@ -9647,6 +9647,15 @@ Document read. You can move your iPhone.</value>
   <data name="KycIdBeingApproved" xml:space="preserve">
     <value>Your ID is being approved. This takes a moment.</value>
   </data>
+  <data name="KycPhotoTooLargeTitle" xml:space="preserve">
+    <value>Photo too large</value>
+  </data>
+  <data name="KycPhotoTooLargeMessage" xml:space="preserve">
+    <value>This photo is too large to send. Take it again.</value>
+  </data>
+  <data name="KycApplicationPhotoTooLargeMessage" xml:space="preserve">
+    <value>One of your photos is too large to send. Take it again, then send your application.</value>
+  </data>
   <data name="KycNeedsChangesBodyDocumentChip" xml:space="preserve">
     <value>Your ID provider checked your application and needs a few changes. Your document's chip is read again before you send it.</value>
   </data>

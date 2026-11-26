@@ -169,6 +169,9 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/SharedDetailRules.cs" Link="Identity/Sources/SharedDetailRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingRowRules.cs" Link="Things/Sources/ThingRowRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycWithdrawOutcome.cs" Link="Kyc/Sources/KycWithdrawOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycCaptureProfile.cs" Link="Kyc/Sources/KycCaptureProfile.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Photography/KycPhotoRules.cs" Link="Kyc/Sources/KycPhotoRules.cs" />
+    <Compile Include="../../NeuroAccessMaui.Camera/PhotoDimensionRules.cs" Link="Kyc/Sources/PhotoDimensionRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycUserWithdrawals.cs" Link="Kyc/Sources/KycUserWithdrawals.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/ApplicationDetails.cs" Link="Onboarding/Sources/ApplicationDetails.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Onboarding/WaitingApplication.cs" Link="Onboarding/Sources/WaitingApplication.cs" />
