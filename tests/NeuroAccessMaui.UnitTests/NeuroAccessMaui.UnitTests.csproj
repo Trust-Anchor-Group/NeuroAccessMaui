@@ -55,6 +55,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Localization/AppCultureBuilder.cs" Link="Localization/Sources/AppCultureBuilder.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/RegionFormat.cs" Link="Localization/Sources/RegionFormat.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/FreeSpaceRules.cs" Link="Settings/Sources/FreeSpaceRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/LanguageSheetRules.cs" Link="Settings/Sources/LanguageSheetRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SavedDataKind.cs" Link="Settings/Sources/SavedDataKind.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/StrictNumber.cs" Link="Localization/Sources/StrictNumber.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberReading.cs" Link="Localization/Sources/NumberReading.cs" />

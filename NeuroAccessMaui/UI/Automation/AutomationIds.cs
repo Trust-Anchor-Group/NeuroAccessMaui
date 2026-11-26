@@ -81,8 +81,8 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/SelectPhoneCodePopup.xaml.</remarks>
     public const string InputSharedPhonecountrySearch = "input_shared_phonecountry_search";
 
-    /// <summary>Identifies popup settings language.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Settings/SelectLanguagePopup.xaml.</remarks>
+    /// <summary>Identifies the sheet where the user picks the app's language.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/LanguageSheet.cs.</remarks>
     public const string PopupSettingsLanguage = "popup_settings_language";
 
     /// <summary>Identifies button media imagecrop rotate.</summary>
@@ -289,8 +289,8 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/VerifyCode/VerifyCodePage.xaml.</remarks>
     public const string ButtonSecurityVerifycodeResend = "button_security_verifycode_resend";
 
-    /// <summary>Identifies item settings language option.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Settings/SelectLanguagePopup.xaml.</remarks>
+    /// <summary>Namespaces a language's row on the language sheet by the language's code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/LanguageSheet.cs.</remarks>
     public const string ItemSettingsLanguageOption = "item_settings_language_option";
 
     /// <summary>Identifies item shared phonecountry option.</summary>

@@ -21,7 +21,6 @@ using NeuroAccessMaui.UI.Pages.Main.Home;
 using NeuroAccessMaui.UI.Pages.Main.NfcTester;
 using NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace;
 using NeuroAccessMaui.UI.Pages.Onboarding;
-using NeuroAccessMaui.UI.Popups.Settings;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
@@ -569,14 +568,14 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		}
 
 		/// <summary>
-		/// Lets the user pick the app's language.
+		/// Lets the user pick the app's language, on the language sheet.
 		/// </summary>
 		[RelayCommand]
 		private static async Task ChangeLanguageAsync()
 		{
 			try
 			{
-				await ServiceRef.PopupService.PushAsync<SelectLanguagePopup>();
+				await LanguageSheet.ShowAsync();
 			}
 			catch (Exception Ex)
 			{

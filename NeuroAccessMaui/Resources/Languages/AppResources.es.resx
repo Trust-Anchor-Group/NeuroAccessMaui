@@ -1837,9 +1837,6 @@ Continúa solo si confías en su origen.</value>
   <data name="IdentitySettings" xml:space="preserve">
     <value>Configuración de identidad</value>
   </data>
-  <data name="LanguageOptions" xml:space="preserve">
-    <value>Opciones de idioma</value>
-  </data>
   <data name="LanguageOptionsDescription" xml:space="preserve">
     <value>Elige el idioma que prefieras.</value>
   </data>
@@ -9787,5 +9784,41 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycNeedsChangesFallbackDocumentChip" xml:space="preserve">
     <value>El revisor te pidió que cambies algo. Corrígelo, luego vuelve a leer el chip de tu documento y envía la solicitud.</value>
+  </data>
+  <data name="LanguageNameEnglish" xml:space="preserve">
+    <value>Inglés</value>
+  </data>
+  <data name="LanguageNameSwedish" xml:space="preserve">
+    <value>Sueco</value>
+  </data>
+  <data name="LanguageNameSpanish" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="LanguageNameFrench" xml:space="preserve">
+    <value>Francés</value>
+  </data>
+  <data name="LanguageNameGerman" xml:space="preserve">
+    <value>Alemán</value>
+  </data>
+  <data name="LanguageNameDanish" xml:space="preserve">
+    <value>Danés</value>
+  </data>
+  <data name="LanguageNameNorwegian" xml:space="preserve">
+    <value>Noruego</value>
+  </data>
+  <data name="LanguageNameFinnish" xml:space="preserve">
+    <value>Finlandés</value>
+  </data>
+  <data name="LanguageNameSerbian" xml:space="preserve">
+    <value>Serbio</value>
+  </data>
+  <data name="LanguageNamePortuguese" xml:space="preserve">
+    <value>Portugués</value>
+  </data>
+  <data name="LanguageNameRomanian" xml:space="preserve">
+    <value>Rumano</value>
+  </data>
+  <data name="LanguageNameRussian" xml:space="preserve">
+    <value>Ruso</value>
   </data>
 </root>

@@ -10,11 +10,11 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.UI.Pages.Main.Settings;
 using NeuroAccessMaui.UI.Pages.Onboarding.ViewModels;
 using NeuroAccessMaui.UI.Pages.Startup;
 using NeuroAccessMaui.UI.Popups.OnboardingHelp;
 using NeuroAccessMaui.UI.Popups.QR;
-using NeuroAccessMaui.UI.Popups.Settings;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
@@ -377,13 +377,20 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		}
 
 		/// <summary>
-		/// Lets the user pick the app's language. The page stays on the same step, and its texts change when the language
-		/// does, see <see cref="LocalizationManager_PropertyChanged"/>.
+		/// Lets the user pick the app's language, on the language sheet. The page stays on the same step, and its texts change
+		/// when the language does, see <see cref="LocalizationManager_PropertyChanged"/>.
 		/// </summary>
 		[RelayCommand]
 		private async Task ChangeLanguageAsync()
 		{
-			await ServiceRef.PopupService.PushAsync<SelectLanguagePopup>();
+			try
+			{
+				await LanguageSheet.ShowAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <summary>

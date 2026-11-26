@@ -8215,15 +8215,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Language options.
-        /// </summary>
-        public static string LanguageOptions {
-            get {
-                return ResourceManager.GetString("LanguageOptions", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Choose your preferred language..
         /// </summary>
         public static string LanguageOptionsDescription {
@@ -29067,6 +29058,114 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycNeedsChangesFallbackDocumentChip {
             get {
                 return ResourceManager.GetString("KycNeedsChangesFallbackDocumentChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to English.
+        /// </summary>
+        public static string LanguageNameEnglish {
+            get {
+                return ResourceManager.GetString("LanguageNameEnglish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Swedish.
+        /// </summary>
+        public static string LanguageNameSwedish {
+            get {
+                return ResourceManager.GetString("LanguageNameSwedish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spanish.
+        /// </summary>
+        public static string LanguageNameSpanish {
+            get {
+                return ResourceManager.GetString("LanguageNameSpanish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to French.
+        /// </summary>
+        public static string LanguageNameFrench {
+            get {
+                return ResourceManager.GetString("LanguageNameFrench", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to German.
+        /// </summary>
+        public static string LanguageNameGerman {
+            get {
+                return ResourceManager.GetString("LanguageNameGerman", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Danish.
+        /// </summary>
+        public static string LanguageNameDanish {
+            get {
+                return ResourceManager.GetString("LanguageNameDanish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Norwegian.
+        /// </summary>
+        public static string LanguageNameNorwegian {
+            get {
+                return ResourceManager.GetString("LanguageNameNorwegian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finnish.
+        /// </summary>
+        public static string LanguageNameFinnish {
+            get {
+                return ResourceManager.GetString("LanguageNameFinnish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Serbian.
+        /// </summary>
+        public static string LanguageNameSerbian {
+            get {
+                return ResourceManager.GetString("LanguageNameSerbian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Portuguese.
+        /// </summary>
+        public static string LanguageNamePortuguese {
+            get {
+                return ResourceManager.GetString("LanguageNamePortuguese", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Romanian.
+        /// </summary>
+        public static string LanguageNameRomanian {
+            get {
+                return ResourceManager.GetString("LanguageNameRomanian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Russian.
+        /// </summary>
+        public static string LanguageNameRussian {
+            get {
+                return ResourceManager.GetString("LanguageNameRussian", resourceCulture);
             }
         }
     }

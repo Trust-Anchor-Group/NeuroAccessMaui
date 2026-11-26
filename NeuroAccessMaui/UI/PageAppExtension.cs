@@ -117,7 +117,6 @@ using NeuroAccessMaui.UI.Pages.Wallet.XmlViewer;
 using NeuroAccessMaui.UI.Popups.OnboardingHelp;
 using NeuroAccessMaui.UI.Popups.Password;
 using NeuroAccessMaui.UI.Popups.Photos.Image;
-using NeuroAccessMaui.UI.Popups.Settings;
 using NeuroAccessMaui.UI.Popups.Xmpp.RemoveSubscription;
 using NeuroAccessMaui.UI.Popups.Xmpp.ReportOrBlock;
 using NeuroAccessMaui.UI.Popups.Xmpp.ReportType;
@@ -359,8 +358,6 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<CheckPasswordViewModel>();
 			Builder.Services.AddTransient<OnboardingHelpPopup>();
 			Builder.Services.AddTransient<OnboardingHelpViewModel>();
-			Builder.Services.AddTransient<SelectLanguagePopup>();
-			Builder.Services.AddTransient<SelectLanguagePopupViewModel>();
 			Builder.Services.AddTransient<InvitePartsPopup>();
 			Builder.Services.AddTransient<SigningBlockersPopup>();
 			Builder.Services.AddTransient<ChooseSignerPopup>();

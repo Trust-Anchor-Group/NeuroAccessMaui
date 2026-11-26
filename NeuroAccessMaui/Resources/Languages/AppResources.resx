@@ -1837,9 +1837,6 @@ Only continue if you trust where it came from.</value>
   <data name="IdentitySettings" xml:space="preserve">
     <value>Identity Settings</value>
   </data>
-  <data name="LanguageOptions" xml:space="preserve">
-    <value>Language options</value>
-  </data>
   <data name="LanguageOptionsDescription" xml:space="preserve">
     <value>Choose your preferred language.</value>
   </data>
@@ -9691,5 +9688,41 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="KycNeedsChangesFallbackDocumentChip" xml:space="preserve">
     <value>The reviewer asked you to change something. Fix it, then read your document's chip again and send.</value>
+  </data>
+  <data name="LanguageNameEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LanguageNameSwedish" xml:space="preserve">
+    <value>Swedish</value>
+  </data>
+  <data name="LanguageNameSpanish" xml:space="preserve">
+    <value>Spanish</value>
+  </data>
+  <data name="LanguageNameFrench" xml:space="preserve">
+    <value>French</value>
+  </data>
+  <data name="LanguageNameGerman" xml:space="preserve">
+    <value>German</value>
+  </data>
+  <data name="LanguageNameDanish" xml:space="preserve">
+    <value>Danish</value>
+  </data>
+  <data name="LanguageNameNorwegian" xml:space="preserve">
+    <value>Norwegian</value>
+  </data>
+  <data name="LanguageNameFinnish" xml:space="preserve">
+    <value>Finnish</value>
+  </data>
+  <data name="LanguageNameSerbian" xml:space="preserve">
+    <value>Serbian</value>
+  </data>
+  <data name="LanguageNamePortuguese" xml:space="preserve">
+    <value>Portuguese</value>
+  </data>
+  <data name="LanguageNameRomanian" xml:space="preserve">
+    <value>Romanian</value>
+  </data>
+  <data name="LanguageNameRussian" xml:space="preserve">
+    <value>Russian</value>
   </data>
 </root>

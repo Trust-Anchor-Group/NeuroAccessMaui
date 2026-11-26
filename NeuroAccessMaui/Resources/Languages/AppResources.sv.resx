@@ -1837,9 +1837,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="IdentitySettings" xml:space="preserve">
     <value>Identitetsinställningar</value>
   </data>
-  <data name="LanguageOptions" xml:space="preserve">
-    <value>Språkval</value>
-  </data>
   <data name="LanguageOptionsDescription" xml:space="preserve">
     <value>Välj språk.</value>
   </data>
@@ -9787,5 +9784,41 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycNeedsChangesFallbackDocumentChip" xml:space="preserve">
     <value>Granskaren bad dig ändra något. Rätta det, läs sedan chippet i din handling igen och skicka.</value>
+  </data>
+  <data name="LanguageNameEnglish" xml:space="preserve">
+    <value>Engelska</value>
+  </data>
+  <data name="LanguageNameSwedish" xml:space="preserve">
+    <value>Svenska</value>
+  </data>
+  <data name="LanguageNameSpanish" xml:space="preserve">
+    <value>Spanska</value>
+  </data>
+  <data name="LanguageNameFrench" xml:space="preserve">
+    <value>Franska</value>
+  </data>
+  <data name="LanguageNameGerman" xml:space="preserve">
+    <value>Tyska</value>
+  </data>
+  <data name="LanguageNameDanish" xml:space="preserve">
+    <value>Danska</value>
+  </data>
+  <data name="LanguageNameNorwegian" xml:space="preserve">
+    <value>Norska</value>
+  </data>
+  <data name="LanguageNameFinnish" xml:space="preserve">
+    <value>Finska</value>
+  </data>
+  <data name="LanguageNameSerbian" xml:space="preserve">
+    <value>Serbiska</value>
+  </data>
+  <data name="LanguageNamePortuguese" xml:space="preserve">
+    <value>Portugisiska</value>
+  </data>
+  <data name="LanguageNameRomanian" xml:space="preserve">
+    <value>Rumänska</value>
+  </data>
+  <data name="LanguageNameRussian" xml:space="preserve">
+    <value>Ryska</value>
   </data>
 </root>
