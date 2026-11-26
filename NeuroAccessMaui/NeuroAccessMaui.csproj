@@ -225,10 +225,6 @@
 		<None Remove="Resources\Images\dots_vertical_light.svg" />
 		<None Remove="Resources\Images\duration_dark.svg" />
 		<None Remove="Resources\Images\duration_light.svg" />
-		<None Remove="Resources\Images\face_id_dark.svg" />
-		<None Remove="Resources\Images\face_id_light.svg" />
-		<None Remove="Resources\Images\fingerprint_dark.svg" />
-		<None Remove="Resources\Images\fingerprint_light.svg" />
 		<None Remove="Resources\Images\flyout_header.svg" />
 		<None Remove="Resources\Images\folder_closed_dark.svg" />
 		<None Remove="Resources\Images\folder_closed_light.svg" />

@@ -6807,13 +6807,13 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Una firma no se puede deshacer.</value>
   </data>
   <data name="UnlockBiometricsTitle" xml:space="preserve">
-    <value>Desbloquea con tu huella</value>
+    <value>Desbloquea Neuro-Access</value>
   </data>
   <data name="UnlockBiometricsSignTitle" xml:space="preserve">
-    <value>Firma con tu huella</value>
+    <value>Firma con Neuro-Access</value>
   </data>
   <data name="UnlockBiometricsOrFace" xml:space="preserve">
-    <value>O tu cara, si es lo que usa este teléfono.</value>
+    <value>Usa tu huella o tu cara.</value>
   </data>
   <data name="UnlockUsePinInstead" xml:space="preserve">
     <value>Usar el PIN</value>
@@ -7896,7 +7896,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Introduce tu PIN para confirmar.</value>
   </data>
   <data name="UnlockBiometricsPayTitle" xml:space="preserve">
-    <value>Confirma con tu huella</value>
+    <value>Confirma con Neuro-Access</value>
   </data>
   <data name="PeerReviewAlsoHolds" xml:space="preserve">
     <value>La solicitud también incluye</value>
@@ -9730,5 +9730,20 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycConfirmedAndMore" xml:space="preserve">
     <value>{0} y más</value>
+  </data>
+  <data name="SignUpBioTitleFingerprint" xml:space="preserve">
+    <value>Desbloquea con tu huella</value>
+  </data>
+  <data name="SettingsUnlockFaceId" xml:space="preserve">
+    <value>Desbloquear con Face ID</value>
+  </data>
+  <data name="SettingsUnlockFaceIdOn" xml:space="preserve">
+    <value>Primero Face ID, con tu PIN como respaldo</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOrFace" xml:space="preserve">
+    <value>Desbloquear con huella o cara</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOrFaceOn" xml:space="preserve">
+    <value>Primero la huella o la cara, con tu PIN como respaldo</value>
   </data>
 </root>

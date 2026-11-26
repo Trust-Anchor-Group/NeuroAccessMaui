@@ -31,20 +31,6 @@
 	<false/>
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon_ios.appiconset</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Neuro-Access needs access to the camera to take photos for your digital ID, and when you want it to scan QR codes.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Neuro-Access needs access to the photo gallery for you to be able to select a profile photo for your ID, get QR codes from other apps, or share images with contacts in chats.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Neuro-Access needs to be able to add photos to your galleries, if you want to save photos you take for later use.</string>
-	<key>NFCReaderUsageDescription</key>
-	<string>Neuro-Access needs access the NFC reader, to be able to read NFC tags containing references to IDs, contracts, tokens, things, etc.</string>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Neuro-Access needs access to Bluetooth, allowing you to connect with other Neuro-Access apps, and exchange information with other users.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>Neuro-Access needs access to Face ID to authenticate you in order to protect your digital ID.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Neuro-Access needs access to your location while entering location coordinates and to provide location-based services.</string>
 	
 	<!-- Privacy Usage Descriptions for Neuro-Access -->
 
@@ -64,7 +50,7 @@
 	<string>Neuro-Access uses Bluetooth to connect securely with nearby devices and exchange digital credentials or tokens.</string>
 
 	<key>NSFaceIDUsageDescription</key>
-	<string>Neuro-Access uses Face ID to confirm your identity and keep your digital ID secure.</string>
+	<string>Face ID unlocks the app and confirms what you sign, instead of typing your PIN.</string>
 
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Neuro-Access uses your location to fill in coordinates for digital records and provide relevant location-based services.</string>

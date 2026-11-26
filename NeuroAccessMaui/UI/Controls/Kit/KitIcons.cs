@@ -205,6 +205,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry Pin => Parse("M5 8h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z M8 12h.01 M12 12h.01 M16 12h.01");
 
 		/// <summary>
+		/// A fingerprint: unlocking or confirming with the fingerprint, such as Touch ID.
+		/// </summary>
+		public static Geometry Fingerprint => Parse("M12 11v3a8 8 0 0 1-1.5 4.7 M8 12a4 4 0 0 1 8 0v1.5 M5 15.5c0.6-1.1 1-2.3 1-3.5a6 6 0 0 1 9-5.2 M18.5 9.5c0.3 0.8 0.5 1.6 0.5 2.5v1a12 12 0 0 1-0.6 3.8 M14.5 17.5c-0.3 1.1-0.8 2.1-1.4 3");
+
+		/// <summary>
+		/// A head and shoulders in a scan frame: unlocking or confirming with the face, such as Face ID.
+		/// </summary>
+		public static Geometry Face => Parse("M4 8V5a1 1 0 0 1 1-1h3 M16 4h3a1 1 0 0 1 1 1v3 M20 16v3a1 1 0 0 1-1 1h-3 M8 20H5a1 1 0 0 1-1-1v-3 M12 6.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z M7.5 17a4.5 4.5 0 0 1 9 0");
+
+		/// <summary>
 		/// A phone: the phone itself, such as its screen or its look.
 		/// </summary>
 		public static Geometry Phone => Parse("M9 2h6a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z M10 18h4");

@@ -6807,13 +6807,13 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Uma assinatura não pode ser desfeita.</value>
   </data>
   <data name="UnlockBiometricsTitle" xml:space="preserve">
-    <value>Desbloqueie com sua impressão digital</value>
+    <value>Desbloqueie o Neuro-Access</value>
   </data>
   <data name="UnlockBiometricsSignTitle" xml:space="preserve">
-    <value>Assine com sua impressão digital</value>
+    <value>Assine com o Neuro-Access</value>
   </data>
   <data name="UnlockBiometricsOrFace" xml:space="preserve">
-    <value>Ou seu rosto, se for o que este telefone usa.</value>
+    <value>Use sua impressão digital ou seu rosto.</value>
   </data>
   <data name="UnlockUsePinInstead" xml:space="preserve">
     <value>Usar o PIN</value>
@@ -7896,7 +7896,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Digite seu PIN para confirmar.</value>
   </data>
   <data name="UnlockBiometricsPayTitle" xml:space="preserve">
-    <value>Confirme com sua impressão digital</value>
+    <value>Confirme com o Neuro-Access</value>
   </data>
   <data name="PeerReviewAlsoHolds" xml:space="preserve">
     <value>A solicitação também inclui</value>
@@ -9730,5 +9730,20 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="KycConfirmedAndMore" xml:space="preserve">
     <value>{0} e mais</value>
+  </data>
+  <data name="SignUpBioTitleFingerprint" xml:space="preserve">
+    <value>Desbloqueie com sua impressão digital</value>
+  </data>
+  <data name="SettingsUnlockFaceId" xml:space="preserve">
+    <value>Desbloquear com o Face ID</value>
+  </data>
+  <data name="SettingsUnlockFaceIdOn" xml:space="preserve">
+    <value>Primeiro o Face ID, com seu PIN como reserva</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOrFace" xml:space="preserve">
+    <value>Desbloquear com impressão digital ou rosto</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOrFaceOn" xml:space="preserve">
+    <value>Primeiro a impressão digital ou o rosto, com seu PIN como reserva</value>
   </data>
 </root>

@@ -6,6 +6,7 @@
 							   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 							   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 							   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 							   xmlns:onboarding="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding"
 							   xmlns:viewmodels="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.ViewModels"
 							   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
@@ -28,13 +29,10 @@
 			<Border.StrokeShape>
 				<RoundRectangle CornerRadius="{DynamicResource SheetCornerRadius}" />
 			</Border.StrokeShape>
-			<Path HeightRequest="40"
-				  WidthRequest="40"
-				  Aspect="Uniform"
+			<Path Style="{StaticResource KitLineIcon}"
 				  Data="{Binding MethodIcon}"
-				  Fill="{DynamicResource TintTealContentWL}"
-				  InputTransparent="True"
-				  AutomationProperties.IsInAccessibleTree="False" />
+				  Stroke="{DynamicResource TintTealContentWL}"
+				  kit:LineIcon.Size="40" />
 		</Border>
 
 		<VerticalStackLayout Spacing="8">

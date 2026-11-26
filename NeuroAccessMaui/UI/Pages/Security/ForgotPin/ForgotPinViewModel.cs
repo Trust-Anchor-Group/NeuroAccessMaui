@@ -1,10 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Pages.Security.ForgotPin
 {
@@ -39,6 +41,7 @@ namespace NeuroAccessMaui.UI.Pages.Security.ForgotPin
 		[NotifyPropertyChangedFor(nameof(BiometricsTitle))]
 		[NotifyPropertyChangedFor(nameof(BiometricsBody))]
 		[NotifyPropertyChangedFor(nameof(BiometricsAction))]
+		[NotifyPropertyChangedFor(nameof(BiometricsIcon))]
 		private PinResetOffer? offer;
 
 		/// <summary>
@@ -89,6 +92,15 @@ namespace NeuroAccessMaui.UI.Pages.Security.ForgotPin
 					: ServiceRef.Localizer[nameof(AppResources.ForgotPinTurnOnTitle)];
 			}
 		}
+
+		/// <summary>
+		/// The picture on the card that sets a new PIN: a face on phones that unlock with the face, such as with Face ID, and a
+		/// fingerprint otherwise.
+		/// </summary>
+		/// <remarks>
+		/// Each read gives a new geometry, as <see cref="KitIcons"/> does, so no page keeps another alive through it.
+		/// </remarks>
+		public Geometry BiometricsIcon => this.authenticationService.UsesFaceBiometrics ? KitIcons.Face : KitIcons.Fingerprint;
 
 		/// <summary>
 		/// The text of the card that sets a new PIN with the fingerprint or face.

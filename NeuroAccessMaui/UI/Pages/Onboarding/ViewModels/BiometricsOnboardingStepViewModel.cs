@@ -7,6 +7,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Popups.Info;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
@@ -29,7 +30,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		{
 			BiometricMethod.FaceId => ServiceRef.Localizer[nameof(AppResources.SignUpBioTitleFaceId)],
 			BiometricMethod.Face => ServiceRef.Localizer[nameof(AppResources.SignUpBioTitleFace)],
-			BiometricMethod.Fingerprint or BiometricMethod.TouchId => ServiceRef.Localizer[nameof(AppResources.UnlockBiometricsTitle)],
+			BiometricMethod.Fingerprint or BiometricMethod.TouchId => ServiceRef.Localizer[nameof(AppResources.SignUpBioTitleFingerprint)],
 			_ => ServiceRef.Localizer[nameof(AppResources.SignUpBioTitleAny)]
 		};
 
@@ -50,11 +51,12 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		};
 
 		/// <summary>
-		/// The picture of how the phone unlocks: a face for Face ID and face unlock, otherwise a fingerprint.
+		/// The picture of how the phone unlocks: a face for Face ID and face unlock, otherwise a fingerprint. Each read gives a
+		/// new geometry, as <see cref="KitIcons"/> does.
 		/// </summary>
 		public Geometry MethodIcon => this.biometricMethod is BiometricMethod.Face or BiometricMethod.FaceId
-			? Geometries.FacePath
-			: Geometries.FingerprintPath;
+			? KitIcons.Face
+			: KitIcons.Fingerprint;
 
 		/// <summary>
 		/// The text of the link that explains the check, such as "What is Face ID?".

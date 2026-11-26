@@ -20134,7 +20134,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unlock with your fingerprint.
+        ///   Looks up a localized string similar to Unlock Neuro-Access.
         /// </summary>
         public static string UnlockBiometricsTitle {
             get {
@@ -20143,7 +20143,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sign with your fingerprint.
+        ///   Looks up a localized string similar to Sign with Neuro-Access.
         /// </summary>
         public static string UnlockBiometricsSignTitle {
             get {
@@ -20152,7 +20152,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Or your face, if that is what this phone uses..
+        ///   Looks up a localized string similar to Use your fingerprint or face..
         /// </summary>
         public static string UnlockBiometricsOrFace {
             get {
@@ -23401,7 +23401,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Confirm with your fingerprint.
+        ///   Looks up a localized string similar to Confirm with Neuro-Access.
         /// </summary>
         public static string UnlockBiometricsPayTitle {
             get {
@@ -28896,6 +28896,51 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycConfirmedAndMore {
             get {
                 return ResourceManager.GetString("KycConfirmedAndMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with your fingerprint.
+        /// </summary>
+        public static string SignUpBioTitleFingerprint {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleFingerprint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with Face ID.
+        /// </summary>
+        public static string SettingsUnlockFaceId {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Face ID first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFaceIdOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFaceIdOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with fingerprint or face.
+        /// </summary>
+        public static string SettingsUnlockFingerprintOrFace {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprintOrFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fingerprint or face first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFingerprintOrFaceOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprintOrFaceOn", resourceCulture);
             }
         }
     }

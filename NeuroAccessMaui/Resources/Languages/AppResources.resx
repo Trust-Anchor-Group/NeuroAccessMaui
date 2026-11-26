@@ -6711,13 +6711,13 @@ Document read. You can move your iPhone.</value>
     <value>A signature can't be taken back.</value>
   </data>
   <data name="UnlockBiometricsTitle" xml:space="preserve">
-    <value>Unlock with your fingerprint</value>
+    <value>Unlock Neuro-Access</value>
   </data>
   <data name="UnlockBiometricsSignTitle" xml:space="preserve">
-    <value>Sign with your fingerprint</value>
+    <value>Sign with Neuro-Access</value>
   </data>
   <data name="UnlockBiometricsOrFace" xml:space="preserve">
-    <value>Or your face, if that is what this phone uses.</value>
+    <value>Use your fingerprint or face.</value>
   </data>
   <data name="UnlockUsePinInstead" xml:space="preserve">
     <value>Use PIN instead</value>
@@ -7800,7 +7800,7 @@ Document read. You can move your iPhone.</value>
     <value>Enter your PIN to confirm.</value>
   </data>
   <data name="UnlockBiometricsPayTitle" xml:space="preserve">
-    <value>Confirm with your fingerprint</value>
+    <value>Confirm with Neuro-Access</value>
   </data>
   <data name="PeerReviewAlsoHolds" xml:space="preserve">
     <value>The application also holds</value>
@@ -9634,5 +9634,20 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="KycConfirmedAndMore" xml:space="preserve">
     <value>{0} and more</value>
+  </data>
+  <data name="SignUpBioTitleFingerprint" xml:space="preserve">
+    <value>Unlock with your fingerprint</value>
+  </data>
+  <data name="SettingsUnlockFaceId" xml:space="preserve">
+    <value>Unlock with Face ID</value>
+  </data>
+  <data name="SettingsUnlockFaceIdOn" xml:space="preserve">
+    <value>Face ID first, with your PIN as backup</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOrFace" xml:space="preserve">
+    <value>Unlock with fingerprint or face</value>
+  </data>
+  <data name="SettingsUnlockFingerprintOrFaceOn" xml:space="preserve">
+    <value>Fingerprint or face first, with your PIN as backup</value>
   </data>
 </root>
