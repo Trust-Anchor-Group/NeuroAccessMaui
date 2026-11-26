@@ -192,6 +192,19 @@ namespace NeuroAccessMaui.Services.Kyc
 		public DateTime? NfcReadoutUpdatedUtc { get; set; }
 
 		/// <summary>
+		/// Gets or sets the identifier of the reserved preview identity the chip readout was read for. The chip is read with
+		/// keys made from it, and the server replays the readout with the same keys, so the readout can only be sent with that
+		/// identity.
+		/// </summary>
+		/// <remarks>
+		/// Saved with <see cref="NfcReadoutXml"/>. Null when the chip has not been read, or was read before the app kept it. A
+		/// readout without it, or read for another identity than the reservation held, is outdated
+		/// (<see cref="KycChipReadoutRules.IsReadoutOutdated"/>).
+		/// </remarks>
+		[DefaultValueNull]
+		public string? NfcReadoutSeedId { get; set; }
+
+		/// <summary>
 		/// Gets or sets the field identifiers populated from a successfully verified NFC readout.
 		/// </summary>
 		/// <remarks>

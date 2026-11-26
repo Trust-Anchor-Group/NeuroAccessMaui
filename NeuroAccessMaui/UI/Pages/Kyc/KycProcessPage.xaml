@@ -770,6 +770,13 @@
 					</VerticalStackLayout>
 				</Border>
 
+				<!-- The provider approved the application and its final ID is not there yet, so Send waits for it -->
+				<kit:InfoBanner IsVisible="{Binding IsAwaitingFinalId}"
+								AutomationId="{x:Static automation:AutomationIds.LabelKycProcessFinishing}"
+								ShowsProgress="True"
+								Text="{l:Localize KycIdBeingApproved}"
+								Tint="Teal" />
+
 				<!-- What the reviewer asked the user to change: one item per detail, or their message -->
 				<VerticalStackLayout Spacing="12"
 									 IsVisible="{Binding ShowNeedsChanges}"
@@ -780,7 +787,7 @@
 					<Label Padding="4,0"
 						   IsVisible="{Binding HasReviewIssues}"
 						   Style="{StaticResource KitQuietLabel}"
-						   Text="{l:Localize KycNeedsChangesSummary}" />
+						   Text="{Binding NeedsChangesSummaryText}" />
 					<Border Padding="16,0"
 							IsVisible="{Binding HasReviewIssues}"
 							Style="{StaticResource KitCard}">
@@ -796,7 +803,7 @@
 					<Label Padding="4,0"
 						   IsVisible="{Binding ShowNeedsChangesFallback}"
 						   Style="{StaticResource KitQuietLabel}"
-						   Text="{l:Localize IdCardNeedsChangesBody}" />
+						   Text="{Binding NeedsChangesFallbackText}" />
 				</VerticalStackLayout>
 
 				<!-- Details that are still waiting for manual validation -->

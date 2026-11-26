@@ -51,7 +51,7 @@ namespace NeuroAccessMaui.Services.Nfc
 
 			if (Result.IsSuccess)
 			{
-				await this.travelDocumentEvidenceService.SaveReadoutXmlAsync(Result.Xml, CancellationToken.None);
+				await this.travelDocumentEvidenceService.SaveReadoutXmlAsync(Result.Xml, Evidence.ApplicationIdentityId, CancellationToken.None);
 				return;
 			}
 

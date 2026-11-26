@@ -1000,10 +1000,20 @@ namespace NeuroAccessMaui.Services.Kyc
 						? KycIdentityApplicationStage.Completed
 						: KycIdentityApplicationStage.FinalPendingApproval;
 				}
+
+				// The chip check was read for the application that ended, so it can never go with the next one, which reads the
+				// chip again. The scan is kept, as when the user withdraws. While the application waits or is approved, the
+				// chip check stays, since its final application takes it along.
+				bool EndsChipCheck = KycChipReadoutRules.DropsChipCheck(KycServerStates.Of(Identity.State));
+				if (EndsChipCheck)
+					ClearChipCheck(Reference);
+
 				Reference.Version++;
 				Reference.UpdatedUtc = DateTime.UtcNow;
 				await SaveReferenceAsync(Reference);
 				CopySubmissionState(Reference, CallerReference);
+				if (EndsChipCheck && !ReferenceEquals(Reference, CallerReference))
+					ClearChipCheck(CallerReference);
 			}
 
 			if (StateTransition)
@@ -1206,6 +1216,38 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <inheritdoc/>
+		public async Task ClearChipCheckAsync(KycReference Reference)
+		{
+			if (Reference is null)
+				return;
+
+			KycReference CallerReference = Reference;
+			AsyncLock Lock = this.GetLockFor(Reference);
+			await using (await Lock.LockAsync().ConfigureAwait(false))
+			{
+				KycReference? PersistedReference = await LoadSubmissionReferenceAsync(CallerReference).ConfigureAwait(false);
+				if (PersistedReference is null)
+					return;
+				Reference = PersistedReference;
+
+				if (HasChipCheck(Reference))
+				{
+					ClearChipCheck(Reference);
+					Reference.Version++;
+					Reference.UpdatedUtc = DateTime.UtcNow;
+					await SaveReferenceAsync(Reference);
+				}
+
+				if (!ReferenceEquals(Reference, CallerReference))
+				{
+					ClearChipCheck(CallerReference);
+					CallerReference.Version = Reference.Version;
+					CallerReference.UpdatedUtc = Reference.UpdatedUtc;
+				}
+			}
+		}
+
+		/// <inheritdoc/>
 		public async Task<KycReference?> FindReferenceForIdentityAsync(LegalIdentity Identity)
 		{
 			if (Identity is null || string.IsNullOrWhiteSpace(Identity.Id))
@@ -1299,9 +1341,25 @@ namespace NeuroAccessMaui.Services.Kyc
 		{
 			Reference.NfcReadoutXml = null;
 			Reference.NfcReadoutUpdatedUtc = null;
+			Reference.NfcReadoutSeedId = null;
 			Reference.NfcVerifiedFieldIds = null;
 			Reference.ReservedFieldIds = null;
 			Reference.ReservedFieldFingerprints = null;
+		}
+
+		/// <summary>
+		/// Gets if a reference holds a chip check, or anything kept with one.
+		/// </summary>
+		/// <param name="Reference">The reference.</param>
+		/// <returns>If there is something to clear.</returns>
+		private static bool HasChipCheck(KycReference Reference)
+		{
+			return !string.IsNullOrWhiteSpace(Reference.NfcReadoutXml) ||
+				Reference.NfcReadoutUpdatedUtc is not null ||
+				Reference.NfcReadoutSeedId is not null ||
+				Reference.NfcVerifiedFieldIds is not null ||
+				Reference.ReservedFieldIds is not null ||
+				Reference.ReservedFieldFingerprints is not null;
 		}
 
 		/// <summary>
@@ -1318,6 +1376,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			Target.TravelDocumentChipSkipped = Source.TravelDocumentChipSkipped;
 			Target.NfcReadoutXml = Source.NfcReadoutXml;
 			Target.NfcReadoutUpdatedUtc = Source.NfcReadoutUpdatedUtc;
+			Target.NfcReadoutSeedId = Source.NfcReadoutSeedId;
 			Target.NfcVerifiedFieldIds = Source.NfcVerifiedFieldIds;
 			Target.ReservedFieldFingerprints = Source.ReservedFieldFingerprints;
 			Target.SubmittedKycTemplateId = Source.SubmittedKycTemplateId;
@@ -1569,6 +1628,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.TravelDocumentChipSkipped = false;
 				Reference.NfcReadoutXml = null;
 				Reference.NfcReadoutUpdatedUtc = null;
+				Reference.NfcReadoutSeedId = null;
 				Reference.NfcVerifiedFieldIds = null;
 				Reference.ReservedFieldFingerprints = null;
 				Reference.SubmittedKycTemplateId = null;

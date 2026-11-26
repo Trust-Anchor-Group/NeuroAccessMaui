@@ -9746,4 +9746,46 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="SettingsUnlockFingerprintOrFaceOn" xml:space="preserve">
     <value>Primeiro a impressão digital ou o rosto, com seu PIN como reserva</value>
   </data>
+  <data name="KycNeedsChangesBodyPassportChip" xml:space="preserve">
+    <value>O emissor do ID analisou sua solicitação e precisa de algumas alterações. O chip do seu passaporte é lido novamente antes de você enviá-la.</value>
+  </data>
+  <data name="KycNeedsChangesBodyIdChip" xml:space="preserve">
+    <value>O emissor do ID analisou sua solicitação e precisa de algumas alterações. O chip do seu documento de identidade é lido novamente antes de você enviá-la.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryPassportChip" xml:space="preserve">
+    <value>Altere estes dados, depois leia o chip do seu passaporte novamente e envie a solicitação.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryIdChip" xml:space="preserve">
+    <value>Altere estes dados, depois leia o chip do seu documento de identidade novamente e envie a solicitação.</value>
+  </data>
+  <data name="KycSummaryPassportChipReadAgain" xml:space="preserve">
+    <value>Passaporte, chip lido novamente antes do envio</value>
+  </data>
+  <data name="KycSummaryIdCardChipReadAgain" xml:space="preserve">
+    <value>Carteira de identidade, chip lido novamente antes do envio</value>
+  </data>
+  <data name="KycSummaryChipReadAgain" xml:space="preserve">
+    <value>Chip do documento lido novamente antes do envio</value>
+  </data>
+  <data name="KycReadChipAndSend" xml:space="preserve">
+    <value>Ler o chip e enviar</value>
+  </data>
+  <data name="KycIdBeingApproved" xml:space="preserve">
+    <value>Seu ID está sendo aprovado. Isso leva um momento.</value>
+  </data>
+  <data name="KycNeedsChangesBodyDocumentChip" xml:space="preserve">
+    <value>O emissor do ID analisou sua solicitação e precisa de algumas alterações. O chip do seu documento é lido novamente antes de você enviá-la.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryDocumentChip" xml:space="preserve">
+    <value>Altere estes dados, depois leia o chip do seu documento novamente e envie a solicitação.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackPassportChip" xml:space="preserve">
+    <value>O revisor pediu que você altere algo. Corrija, depois leia o chip do seu passaporte novamente e envie a solicitação.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackIdChip" xml:space="preserve">
+    <value>O revisor pediu que você altere algo. Corrija, depois leia o chip do seu documento de identidade novamente e envie a solicitação.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackDocumentChip" xml:space="preserve">
+    <value>O revisor pediu que você altere algo. Corrija, depois leia o chip do seu documento novamente e envie a solicitação.</value>
+  </data>
 </root>

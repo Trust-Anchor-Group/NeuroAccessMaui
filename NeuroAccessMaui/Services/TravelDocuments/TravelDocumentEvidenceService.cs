@@ -69,9 +69,10 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 		/// Saves travel-document NFC readout XML for the active KYC application.
 		/// </summary>
 		/// <param name="Xml">The NFC readout XML.</param>
+		/// <param name="SeedId">The identifier of the identity whose keys the chip was read with, or null when none.</param>
 		/// <param name="CancellationToken">The cancellation token.</param>
 		/// <returns>True if the readout was stored on an active KYC reference; otherwise false.</returns>
-		Task<bool> SaveReadoutXmlAsync(string Xml, CancellationToken CancellationToken);
+		Task<bool> SaveReadoutXmlAsync(string Xml, string? SeedId, CancellationToken CancellationToken);
 	}
 
 	/// <summary>
@@ -136,7 +137,7 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 		}
 
 		/// <inheritdoc/>
-		public async Task<bool> SaveReadoutXmlAsync(string Xml, CancellationToken CancellationToken)
+		public async Task<bool> SaveReadoutXmlAsync(string Xml, string? SeedId, CancellationToken CancellationToken)
 		{
 			CancellationToken.ThrowIfCancellationRequested();
 			if (string.IsNullOrWhiteSpace(Xml))
@@ -149,6 +150,8 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 			Reference.NfcReadoutXml = Xml;
 			Reference.NfcReadoutUpdatedUtc = DateTime.UtcNow;
 			Reference.NfcVerifiedFieldIds = null;
+			// The readout is sent only with the identity whose keys it was read with, and only while that is the reservation held.
+			Reference.NfcReadoutSeedId = string.IsNullOrWhiteSpace(SeedId) ? null : SeedId.Trim();
 			await ServiceRef.KycService.SaveKycReferenceAsync(Reference).ConfigureAwait(false);
 			return true;
 		}

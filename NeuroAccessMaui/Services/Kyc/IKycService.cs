@@ -162,6 +162,14 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task ClearSubmissionAsync(KycReference Reference, bool KeepScannedDocument);
 
 		/// <summary>
+		/// Clears the chip check of an application and keeps the scanned document and everything else, so the chip is read
+		/// again before the next application is sent. A chip check is read with a key made from the application it was read
+		/// for, so it never goes with another one.
+		/// </summary>
+		/// <param name="Reference">Reference to update. Its copy follows the saved one.</param>
+		Task ClearChipCheckAsync(KycReference Reference);
+
+		/// <summary>
 		/// Gets the record of the applications the user withdrew on this phone, so the server's update that ends them is not
 		/// taken for news.
 		/// </summary>

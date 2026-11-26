@@ -62,6 +62,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	{
 		private static readonly TimeSpan waitingFactsTimeout = TimeSpan.FromSeconds(6);
 
+		/// <summary>
+		/// How long a withdrawn application's tidy-up waits before it tries clearing the chip check once more.
+		/// </summary>
+		private static readonly TimeSpan withdrawTidyUpRetryDelay = TimeSpan.FromMilliseconds(500);
+
 		private readonly KycProcessNavigationArgs? navigationArguments;
 		private readonly IAuthenticationService authenticationService;
 		private readonly KycLoadSequence loads = new KycLoadSequence();
@@ -71,6 +76,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private string? shownApplicationId;
 		private string? shownSentApplicationId;
 		private int? fixesLeft;
+
+		/// <summary>
+		/// If the document's chip is read again before the application that needs changes is sent, since the chip read that
+		/// was sent can't go with the next application.
+		/// </summary>
+		private bool readsChipAgain;
 		private int reviewersNeeded;
 		private IdApplicationAttributesEventArgs? providerAttributes;
 		private ServiceProviderWithLegalId[]? reviewServices;
@@ -762,8 +773,61 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 
 			KycWithdrawOutcome Outcome = await KycApplicationWithdrawal.WithdrawAsync(Reference, ApplicationId);
+			if (Outcome == KycWithdrawOutcome.Withdrawn)
+				await TidyUpWithdrawnAsync(Reference, ApplicationId);
+
 			if (Outcome is KycWithdrawOutcome.Withdrawn or KycWithdrawOutcome.Changed)
 				await this.LoadAsync(true);
+		}
+
+		/// <summary>
+		/// Makes sure a withdrawn application leaves no chip read behind. The withdrawal clears the application on the phone,
+		/// and only logs it when that fails, so the clearing is tried again here when the phone still tracks the withdrawn
+		/// application, and the chip check is cleared, keeping the scan, since it was read for the withdrawn application and
+		/// can never go with the next one. Neither is done when the profile now holds another application, as the withdrawal
+		/// decides (<see cref="KycWithdrawRules.ClearsSubmissionAfterWithdraw"/>). If clearing still fails, sending lets go of
+		/// the chip read anyway (<see cref="KycChipReadoutRules.IsReadoutOutdated"/>).
+		/// </summary>
+		/// <param name="Reference">The application on the phone, as the page showed it.</param>
+		/// <param name="WithdrawnId">The identifier of the application that was withdrawn.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private static async Task TidyUpWithdrawnAsync(KycReference Reference, string WithdrawnId)
+		{
+			string? ProfileApplicationIdNow = ServiceRef.TagProfile.IdentityApplication?.Id;
+			if (!KycWithdrawRules.ClearsSubmissionAfterWithdraw(WithdrawnId, ProfileApplicationIdNow))
+				return;
+
+			try
+			{
+				KycReference? Tracking = await ServiceRef.KycService.FindReferenceByIdentityIdAsync(WithdrawnId);
+				if (Tracking is not null && string.Equals(Tracking.ObjectId, Reference.ObjectId, StringComparison.Ordinal))
+				{
+					if (KycWithdrawRules.SameApplication(ProfileApplicationIdNow, WithdrawnId))
+						await ServiceRef.TagProfile.SetIdentityApplication(null, true);
+
+					await ServiceRef.KycService.ClearSubmissionAsync(Reference, true);
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.RetryClearWithdrawnApplication"));
+			}
+
+			for (int i = 0; i < 2; i++)
+			{
+				if (i > 0)
+					await Task.Delay(withdrawTidyUpRetryDelay);
+
+				try
+				{
+					await ServiceRef.KycService.ClearChipCheckAsync(Reference);
+					return;
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ClearWithdrawnChipCheck"));
+				}
+			}
 		}
 
 		/// <summary>
@@ -1186,6 +1250,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				(KycNeedsChangesList NeedsChanges, int? Left) = State is KycStatusState.NeedsChanges or KycStatusState.NotApproved
 					? await BuildNeedsChangesAsync(Reference)
 					: (KycNeedsChangesList.Empty, (int?)null);
+				bool ReadsChipAgain = State == KycStatusState.NeedsChanges && await ReadsChipBeforeSendingAsync(Reference);
 
 				LegalIdentity? SentApplication = KycApplicationWithdrawal.SentApplicationOf(Reference);
 				string? SentApplicationId = SentApplication?.Id;
@@ -1210,6 +1275,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.shownApplicationId = Status.ActiveIdentityId;
 				this.shownSentApplicationId = SentApplicationId;
 				this.fixesLeft = State == KycStatusState.NeedsChanges ? Left : null;
+				this.readsChipAgain = ReadsChipAgain;
 
 				this.IsError = false;
 				this.ApplyState(State, NeedsChanges, Confirmed, MayWithdraw, OffersNotifications, Details, Waiting,
@@ -1974,8 +2040,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						_ => ServiceRef.Localizer[nameof(AppResources.KycFixThingsTitle), NeedsChanges.Items.Count]
 					};
 					string NeedsChangesBody = NeedsChanges.HasItems
-						? L(nameof(AppResources.KycNeedsChangesBody))
-						: L(nameof(AppResources.IdCardNeedsChangesBody));
+						? this.NeedsChangesBodyText()
+						: this.NeedsChangesFallbackText();
 					return (L(nameof(AppResources.IdCardChipNeedsChanges)), NeedsChangesTitle, NeedsChangesBody);
 
 				case KycStatusState.Finishing:
@@ -1998,6 +2064,97 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 				default:
 					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.KycCheckingTitle)), L(nameof(AppResources.KycCheckingBody)));
+			}
+		}
+
+		/// <summary>
+		/// Gets the line under the heading of an application that needs changes: that everything else is kept, or, when the
+		/// document's chip is read again before sending, that the passport's, the ID's or the document's chip is read again.
+		/// </summary>
+		/// <returns>The text.</returns>
+		private string NeedsChangesBodyText()
+		{
+			if (!this.readsChipAgain)
+				return L(nameof(AppResources.KycNeedsChangesBody));
+
+			return this.DocumentChipText(
+				nameof(AppResources.KycNeedsChangesBodyPassportChip),
+				nameof(AppResources.KycNeedsChangesBodyIdChip),
+				nameof(AppResources.KycNeedsChangesBodyDocumentChip));
+		}
+
+		/// <summary>
+		/// Gets the line under the heading of an application that needs changes when the review names no detail: fix it and
+		/// send it again, and, when the document's chip is read again before sending, that the chip is read too.
+		/// </summary>
+		/// <returns>The text.</returns>
+		private string NeedsChangesFallbackText()
+		{
+			if (!this.readsChipAgain)
+				return L(nameof(AppResources.IdCardNeedsChangesBody));
+
+			return this.DocumentChipText(
+				nameof(AppResources.KycNeedsChangesFallbackPassportChip),
+				nameof(AppResources.KycNeedsChangesFallbackIdChip),
+				nameof(AppResources.KycNeedsChangesFallbackDocumentChip));
+		}
+
+		/// <summary>
+		/// Gets the text that names the scanned document's chip the way the document is called
+		/// (<see cref="KycChipReadoutRules.DocumentOf"/>): the passport's, the ID's, or the document's.
+		/// </summary>
+		/// <param name="PassportKey">The text for a passport.</param>
+		/// <param name="IdCardKey">The text for an ID card.</param>
+		/// <param name="DocumentKey">The text for any other document, or when the kind is not known.</param>
+		/// <returns>The localized text.</returns>
+		private string DocumentChipText(string PassportKey, string IdCardKey, string DocumentKey)
+		{
+			return KycChipReadoutRules.DocumentOf(this.shownReference?.TravelDocumentMrz) switch
+			{
+				KycChipDocument.Passport => L(PassportKey),
+				KycChipDocument.IdCard => L(IdCardKey),
+				_ => L(DocumentKey)
+			};
+		}
+
+		/// <summary>
+		/// Gets if the document's chip is read again before an application that needs changes is sent: the provider's form
+		/// reads the chip, the phone can, and the chip read that was sent can't go with the next application
+		/// (<see cref="KycDocumentRules.MustReadChipBeforeSending"/>, <see cref="KycChipReadoutRules.IsReadoutCurrent"/>).
+		/// </summary>
+		/// <param name="Reference">The application on the phone.</param>
+		/// <returns>If the chip is read again. When that can't be told, it is not said.</returns>
+		private static async Task<bool> ReadsChipBeforeSendingAsync(KycReference? Reference)
+		{
+			if (Reference is null)
+				return false;
+
+			try
+			{
+				KycProcess? Process = await Reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+				if (Process is null)
+					return false;
+
+				KycNfcEvidencePolicy Chip = Process.EvidencePolicy.TravelDocument.Nfc;
+				bool ChipOffered = Process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
+					Chip.Enabled &&
+					ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported;
+				bool HasCurrentReadout = KycChipReadoutRules.IsReadoutCurrent(
+					!string.IsNullOrWhiteSpace(Reference.NfcReadoutXml),
+					Reference.NfcReadoutSeedId,
+					Reference.ReservedPreviewIdentityId);
+
+				return KycDocumentRules.MustReadChipBeforeSending(
+					ChipOffered,
+					Chip.Enabled && Chip.Required,
+					Reference.HasFullTravelDocumentMrz,
+					HasCurrentReadout,
+					Reference.TravelDocumentChipSkipped);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return false;
 			}
 		}
 

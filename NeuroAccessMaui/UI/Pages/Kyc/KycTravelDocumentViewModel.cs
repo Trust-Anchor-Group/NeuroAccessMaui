@@ -1147,7 +1147,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					new KeyValuePair<string, object?>("IsSuccess", Result.IsSuccess),
 					new KeyValuePair<string, object?>("XmlLength", Result.Xml?.Length ?? 0));
 
-				if (Result.IsSuccess && await this.SaveReadoutAsync(Result, FlowCancellationToken))
+				if (Result.IsSuccess && await this.SaveReadoutAsync(Result, Evidence.ApplicationIdentityId, FlowCancellationToken))
 				{
 					this.TrackTerminalNfcSession(SessionId, "Succeeded", string.Empty);
 					if (await this.DiscardReadoutIfReservationIsStaleAsync(FlowCancellationToken))
@@ -1688,7 +1688,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
-		private async Task<bool> SaveReadoutAsync(TravelDocumentReadoutResult Result, CancellationToken CancellationToken)
+		/// <summary>
+		/// Saves a successful chip readout, with the identifier of the reserved preview it was read for.
+		/// </summary>
+		/// <param name="Result">The readout.</param>
+		/// <param name="SeedId">The identifier of the reserved preview whose keys the chip was read with, or null when none.</param>
+		/// <param name="CancellationToken">The token that cancels the chip read.</param>
+		/// <returns>If the readout was saved.</returns>
+		private async Task<bool> SaveReadoutAsync(TravelDocumentReadoutResult Result, string? SeedId, CancellationToken CancellationToken)
 		{
 			CancellationToken.ThrowIfCancellationRequested();
 			if (string.IsNullOrWhiteSpace(Result.Xml))
@@ -1696,11 +1703,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			if (this.reference is not null)
 			{
-				await this.SaveReferenceEvidenceAsync(null, Result.Xml, null, Result.DocumentData);
+				await this.SaveReferenceEvidenceAsync(null, Result.Xml, null, Result.DocumentData, SeedId);
 				return true;
 			}
 
-			return await this.evidenceService.SaveReadoutXmlAsync(Result.Xml, CancellationToken);
+			return await this.evidenceService.SaveReadoutXmlAsync(Result.Xml, SeedId, CancellationToken);
 		}
 
 		private async Task UploadFailedReservedPreviewReadoutAsync(TravelDocumentReadoutResult Result, string? ReservedPreviewIdentityId)
@@ -1790,7 +1797,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			string? MrzText,
 			string? ReadoutXml,
 			DocumentInformation? DocumentInformation = null,
-			TravelDocumentData? DocumentData = null)
+			TravelDocumentData? DocumentData = null,
+			string? ReadoutSeedId = null)
 		{
 			if (this.reference is null)
 				return;
@@ -1805,6 +1813,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				this.reference.NfcReadoutXml = ReadoutXml;
 				this.reference.NfcReadoutUpdatedUtc = DateTime.UtcNow;
+				// The readout can only be replayed with the keys of the preview it was read for, so it is sent only with it.
+				this.reference.NfcReadoutSeedId = string.IsNullOrWhiteSpace(ReadoutSeedId) ? null : ReadoutSeedId.Trim();
 				this.reference.NfcVerifiedFieldIds = null;
 				this.reference.TravelDocumentChipSkipped = false;
 			}

@@ -28943,5 +28943,131 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("SettingsUnlockFingerprintOrFaceOn", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Your passport's chip is read again before you send it..
+        /// </summary>
+        public static string KycNeedsChangesBodyPassportChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBodyPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Your ID's chip is read again before you send it..
+        /// </summary>
+        public static string KycNeedsChangesBodyIdChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBodyIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then read your passport's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesSummaryPassportChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummaryPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then read your ID's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesSummaryIdChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummaryIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Passport, chip read again before sending.
+        /// </summary>
+        public static string KycSummaryPassportChipReadAgain {
+            get {
+                return ResourceManager.GetString("KycSummaryPassportChipReadAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID card, chip read again before sending.
+        /// </summary>
+        public static string KycSummaryIdCardChipReadAgain {
+            get {
+                return ResourceManager.GetString("KycSummaryIdCardChipReadAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document chip read again before sending.
+        /// </summary>
+        public static string KycSummaryChipReadAgain {
+            get {
+                return ResourceManager.GetString("KycSummaryChipReadAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read the chip and send.
+        /// </summary>
+        public static string KycReadChipAndSend {
+            get {
+                return ResourceManager.GetString("KycReadChipAndSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is being approved. This takes a moment..
+        /// </summary>
+        public static string KycIdBeingApproved {
+            get {
+                return ResourceManager.GetString("KycIdBeingApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Your document's chip is read again before you send it..
+        /// </summary>
+        public static string KycNeedsChangesBodyDocumentChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBodyDocumentChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then read your document's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesSummaryDocumentChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummaryDocumentChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it, then read your passport's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesFallbackPassportChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesFallbackPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it, then read your ID's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesFallbackIdChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesFallbackIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it, then read your document's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesFallbackDocumentChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesFallbackDocumentChip", resourceCulture);
+            }
+        }
     }
 }

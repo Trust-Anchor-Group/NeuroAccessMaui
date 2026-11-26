@@ -9746,4 +9746,46 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SettingsUnlockFingerprintOrFaceOn" xml:space="preserve">
     <value>Fingeravtryck eller ansikte först, med din PIN som reserv</value>
   </data>
+  <data name="KycNeedsChangesBodyPassportChip" xml:space="preserve">
+    <value>ID-utfärdaren har granskat din ansökan och behöver några ändringar. Chippet i ditt pass läses igen innan du skickar den.</value>
+  </data>
+  <data name="KycNeedsChangesBodyIdChip" xml:space="preserve">
+    <value>ID-utfärdaren har granskat din ansökan och behöver några ändringar. Chippet i din ID-handling läses igen innan du skickar den.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryPassportChip" xml:space="preserve">
+    <value>Ändra de här uppgifterna, läs sedan chippet i ditt pass igen och skicka.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryIdChip" xml:space="preserve">
+    <value>Ändra de här uppgifterna, läs sedan chippet i din ID-handling igen och skicka.</value>
+  </data>
+  <data name="KycSummaryPassportChipReadAgain" xml:space="preserve">
+    <value>Pass, chippet läses igen innan du skickar</value>
+  </data>
+  <data name="KycSummaryIdCardChipReadAgain" xml:space="preserve">
+    <value>ID-kort, chippet läses igen innan du skickar</value>
+  </data>
+  <data name="KycSummaryChipReadAgain" xml:space="preserve">
+    <value>Handlingens chip läses igen innan du skickar</value>
+  </data>
+  <data name="KycReadChipAndSend" xml:space="preserve">
+    <value>Läs chippet och skicka</value>
+  </data>
+  <data name="KycIdBeingApproved" xml:space="preserve">
+    <value>Ditt ID godkänns. Det tar en liten stund.</value>
+  </data>
+  <data name="KycNeedsChangesBodyDocumentChip" xml:space="preserve">
+    <value>ID-utfärdaren har granskat din ansökan och behöver några ändringar. Chippet i din handling läses igen innan du skickar den.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryDocumentChip" xml:space="preserve">
+    <value>Ändra de här uppgifterna, läs sedan chippet i din handling igen och skicka.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackPassportChip" xml:space="preserve">
+    <value>Granskaren bad dig ändra något. Rätta det, läs sedan chippet i ditt pass igen och skicka.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackIdChip" xml:space="preserve">
+    <value>Granskaren bad dig ändra något. Rätta det, läs sedan chippet i din ID-handling igen och skicka.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackDocumentChip" xml:space="preserve">
+    <value>Granskaren bad dig ändra något. Rätta det, läs sedan chippet i din handling igen och skicka.</value>
+  </data>
 </root>

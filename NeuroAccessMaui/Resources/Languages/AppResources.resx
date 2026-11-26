@@ -9650,4 +9650,46 @@ Document read. You can move your iPhone.</value>
   <data name="SettingsUnlockFingerprintOrFaceOn" xml:space="preserve">
     <value>Fingerprint or face first, with your PIN as backup</value>
   </data>
+  <data name="KycNeedsChangesBodyPassportChip" xml:space="preserve">
+    <value>Your ID provider checked your application and needs a few changes. Your passport's chip is read again before you send it.</value>
+  </data>
+  <data name="KycNeedsChangesBodyIdChip" xml:space="preserve">
+    <value>Your ID provider checked your application and needs a few changes. Your ID's chip is read again before you send it.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryPassportChip" xml:space="preserve">
+    <value>Change these details, then read your passport's chip again and send.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryIdChip" xml:space="preserve">
+    <value>Change these details, then read your ID's chip again and send.</value>
+  </data>
+  <data name="KycSummaryPassportChipReadAgain" xml:space="preserve">
+    <value>Passport, chip read again before sending</value>
+  </data>
+  <data name="KycSummaryIdCardChipReadAgain" xml:space="preserve">
+    <value>ID card, chip read again before sending</value>
+  </data>
+  <data name="KycSummaryChipReadAgain" xml:space="preserve">
+    <value>Document chip read again before sending</value>
+  </data>
+  <data name="KycReadChipAndSend" xml:space="preserve">
+    <value>Read the chip and send</value>
+  </data>
+  <data name="KycIdBeingApproved" xml:space="preserve">
+    <value>Your ID is being approved. This takes a moment.</value>
+  </data>
+  <data name="KycNeedsChangesBodyDocumentChip" xml:space="preserve">
+    <value>Your ID provider checked your application and needs a few changes. Your document's chip is read again before you send it.</value>
+  </data>
+  <data name="KycNeedsChangesSummaryDocumentChip" xml:space="preserve">
+    <value>Change these details, then read your document's chip again and send.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackPassportChip" xml:space="preserve">
+    <value>The reviewer asked you to change something. Fix it, then read your passport's chip again and send.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackIdChip" xml:space="preserve">
+    <value>The reviewer asked you to change something. Fix it, then read your ID's chip again and send.</value>
+  </data>
+  <data name="KycNeedsChangesFallbackDocumentChip" xml:space="preserve">
+    <value>The reviewer asked you to change something. Fix it, then read your document's chip again and send.</value>
+  </data>
 </root>

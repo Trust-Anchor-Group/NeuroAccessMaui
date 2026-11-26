@@ -3738,6 +3738,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string LabelKycProcessLockedscan = "label_kyc_process_lockedscan";
 
+    /// <summary>Identifies the note on the form's summary that the approved application waits for its final ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessFinishing = "label_kyc_process_finishing";
+
     /// <summary>Identifies Edit at the top of Notifications, which shows a remove button on every row.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml.</remarks>
     public const string ButtonMainNotificationsEdit = "button_main_notifications_edit";

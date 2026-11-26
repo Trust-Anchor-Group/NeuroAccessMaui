@@ -62,6 +62,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private int currentPageIndex = 0;
 		private KycNavigationSnapshot navigation = new KycNavigationSnapshot(0, -1, KycFlowState.Form);
 		private bool applicationSent;
+
+		/// <summary>
+		/// The server's copy of the reservation whose sending had begun and is finished by this send, or null when the send
+		/// completes the reservation as usual (<see cref="KycReservationRecovery.FinishSending"/>).
+		/// </summary>
+		private LegalIdentity? reservationToFinish;
 		private string? applicationId;
 		private readonly ReentrancyGuard navigationGuard = new();
 		private readonly ReentrancyGuard applyGuard = new();
@@ -185,6 +191,68 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// the summary says so in general words.
 		/// </summary>
 		public bool ShowNeedsChangesFallback => this.ShowNeedsChanges && !this.HasReviewIssues && !this.HasNeedsChangesMessage;
+
+		/// <summary>
+		/// Gets a value indicating whether the provider has approved the application and its final ID is not there yet
+		/// (<see cref="KycChipReadoutRules.IsAwaitingFinalIdentity"/>). The summary says the ID is being approved, and Send waits
+		/// until the final ID arrives or the state changes.
+		/// </summary>
+		public bool IsAwaitingFinalId
+		{
+			get
+			{
+				KycReference? Reference = this.kycReference;
+				if (Reference is null || this.applicationSent)
+					return false;
+
+				return KycChipReadoutRules.IsAwaitingFinalIdentity(
+					KycServerStates.OfApplication(Reference.GetEffectiveApplicationIdentityState()),
+					!string.IsNullOrWhiteSpace(Reference.FinalIdentityId),
+					Reference.IdentityStage == KycIdentityApplicationStage.FinalizationInProgress);
+			}
+		}
+
+		/// <summary>
+		/// Gets the line above the details the reviewer asked the user to change: change them and send the application
+		/// again, and, when the chip is read again before sending, that the document's chip is read too.
+		/// </summary>
+		public string NeedsChangesSummaryText => this.IsChipReadDue()
+			? this.ChipText(
+				nameof(AppResources.KycNeedsChangesSummaryPassportChip),
+				nameof(AppResources.KycNeedsChangesSummaryIdChip),
+				nameof(AppResources.KycNeedsChangesSummaryDocumentChip))
+			: ServiceRef.Localizer[nameof(AppResources.KycNeedsChangesSummary)];
+
+		/// <summary>
+		/// Gets the line that says, in general words, that the reviewer asked for changes, when the review names no detail and
+		/// gives no message, and, when the chip is read again before sending, that the document's chip is read too.
+		/// </summary>
+		public string NeedsChangesFallbackText => this.IsChipReadDue()
+			? this.ChipText(
+				nameof(AppResources.KycNeedsChangesFallbackPassportChip),
+				nameof(AppResources.KycNeedsChangesFallbackIdChip),
+				nameof(AppResources.KycNeedsChangesFallbackDocumentChip))
+			: ServiceRef.Localizer[nameof(AppResources.IdCardNeedsChangesBody)];
+
+		/// <summary>
+		/// Gets the text that names the scanned document's chip the way the document is called
+		/// (<see cref="KycChipReadoutRules.DocumentOf"/>): the passport's, the ID's, or the document's.
+		/// </summary>
+		/// <param name="PassportKey">The text for a passport.</param>
+		/// <param name="IdCardKey">The text for an ID card.</param>
+		/// <param name="DocumentKey">The text for any other document, or when the kind is not known.</param>
+		/// <returns>The localized text.</returns>
+		private string ChipText(string PassportKey, string IdCardKey, string DocumentKey)
+		{
+			string Key = KycChipReadoutRules.DocumentOf(this.kycReference?.TravelDocumentMrz) switch
+			{
+				KycChipDocument.Passport => PassportKey,
+				KycChipDocument.IdCard => IdCardKey,
+				_ => DocumentKey
+			};
+
+			return ServiceRef.Localizer[Key];
+		}
 
 		/// <summary>
 		/// Gets or sets the details on the current form page that were read from the document, from its scanned
@@ -332,7 +400,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Gets a value indicating whether the footer says that sending is confirmed with the PIN. While details the reviewer
 		/// named are left to change, the footer says how many instead.
 		/// </summary>
-		public bool ShowPinNote => this.IsInSummary && !this.ApplicationSentPublic && !this.IsSubmitting && !this.HasFixesLeft;
+		public bool ShowPinNote => this.IsInSummary && !this.ApplicationSentPublic && !this.IsSubmitting && !this.HasFixesLeft &&
+			!this.IsAwaitingFinalId;
 
 		partial void OnIsSubmittingChanged(bool value)
 		{
@@ -357,8 +426,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the primary button text: send, or send again after changes, in the summary, return while editing from it,
-		/// and otherwise continue.
+		/// Gets the primary button text: send, or send again after changes, in the summary, or read the chip and send when the
+		/// chip is read again before sending; return while editing from it, and otherwise continue.
 		/// </summary>
 		public string NextButtonText
 		{
@@ -366,6 +435,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				if (this.IsInSummary)
 				{
+					if (this.IsChipReadDue())
+						return ServiceRef.Localizer[nameof(AppResources.KycReadChipAndSend)];
+
 					return this.ShowNeedsChanges
 						? ServiceRef.Localizer[nameof(AppResources.KycSendAgain)]
 						: ServiceRef.Localizer[nameof(AppResources.SendApplication)];
@@ -687,6 +759,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			bool Rejected = EffectiveApplicationState == IdentityState.Rejected && !string.IsNullOrEmpty(ActiveApplicationIdentityId);
 			this.applicationSent = Pending;
 			this.ApplicationSentPublic = Pending;
+			// A chip readout goes only with the reservation it was read for. One held without a reservation, such as one kept
+			// from an application that was sent and has ended, is let go, so the summary no longer says the chip was read. The
+			// scan stays, and the chip is read again before sending. A readout held with a reservation is checked when sending,
+			// after the server has said what it holds for the reservation, or before the summary.
+			if (!Pending && string.IsNullOrWhiteSpace(this.kycReference.ReservedPreviewIdentityId))
+				await this.DropOutdatedReadoutAsync();
 			// While a chip read's reservation is held, a field the user emptied stays empty instead of being filled from the
 			// current ID, which would outdate the reservation.
 			if (KycDocumentRules.MayPrefillFromProfile(
@@ -826,6 +904,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 
 			this.NotifyProgressUiChanged();
+			this.OnPropertyChanged(nameof(this.IsAwaitingFinalId));
 			MainThread.BeginInvokeOnMainThread(this.NextCommand.NotifyCanExecuteChanged);
 			if (Pending)
 			{
@@ -853,6 +932,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.kycReference.TravelDocumentMrzUpdatedUtc = null;
 			this.kycReference.NfcReadoutXml = null;
 			this.kycReference.NfcReadoutUpdatedUtc = null;
+			this.kycReference.NfcReadoutSeedId = null;
 			this.kycReference.NfcVerifiedFieldIds = null;
 			this.kycReference.ReservedFieldFingerprints = null;
 			this.kycReference.ScannedFieldIds = null;
@@ -926,12 +1006,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Decides what comes after the last page of the form (<see cref="KycDocumentRules.AfterLastPage"/>): the chip read,
 		/// which scans the document first when nothing is scanned, or the summary. Nothing comes before the summary once the
-		/// application is sent.
+		/// application is sent, nor while the provider's changes are made to a sent application: its summary says that the
+		/// chip is read again, and sending opens the chip read (<see cref="TryRedirectToChipReadAsync"/>).
 		/// </summary>
 		/// <returns>What comes after the last page.</returns>
 		private KycAfterLastPage WhatComesAfterLastPage()
 		{
-			if (this.process is null || this.kycReference is null || this.applicationSent)
+			if (this.process is null || this.kycReference is null || this.applicationSent || this.ShowNeedsChanges)
 				return KycAfterLastPage.Summary;
 
 			this.RefreshDerivedEvidenceState();
@@ -943,7 +1024,65 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.kycReference.HasFullTravelDocumentMrz,
 				HasReadout,
 				this.kycReference.TravelDocumentChipSkipped,
-				HasReadout && this.IsReservationOutdated());
+				HasReadout && (this.IsReservationOutdated() || this.IsReadoutForAnotherIdentity()));
+		}
+
+		/// <summary>
+		/// Gets if the chip readout belongs to what the application sent: it waits for review, or was approved and its final
+		/// ID is not made yet, which takes the readout along (<see cref="KycChipReadoutRules.BelongsToSentApplication"/>).
+		/// Such a readout is never let go here.
+		/// </summary>
+		/// <returns>If the readout belongs to the sent application.</returns>
+		private bool ReadoutBelongsToSentApplication()
+		{
+			KycReference? Reference = this.kycReference;
+			if (Reference is null)
+				return false;
+
+			return this.applicationSent || KycChipReadoutRules.BelongsToSentApplication(
+				KycServerStates.OfApplication(Reference.GetEffectiveApplicationIdentityState()),
+				!string.IsNullOrWhiteSpace(Reference.FinalIdentityId));
+		}
+
+		/// <summary>
+		/// Gets if the chip readout can't be sent with the reservation held, because it was read for another identity, before
+		/// the app kept which one, or while no reservation is held (<see cref="KycChipReadoutRules.IsReadoutOutdated"/>). A
+		/// readout that belongs to a sent application is never outdated.
+		/// </summary>
+		/// <returns>If the readout is outdated.</returns>
+		private bool IsReadoutForAnotherIdentity()
+		{
+			KycReference? Reference = this.kycReference;
+			if (Reference is null || this.ReadoutBelongsToSentApplication())
+				return false;
+
+			return KycChipReadoutRules.IsReadoutOutdated(
+				!string.IsNullOrWhiteSpace(Reference.NfcReadoutXml),
+				Reference.NfcReadoutSeedId,
+				Reference.ReservedPreviewIdentityId);
+		}
+
+		/// <summary>
+		/// Gets if the chip must be read before the application can be sent, such as after the provider asked for changes to
+		/// a sent application, whose chip read can't go with the next one (<see cref="KycDocumentRules.MustReadChipBeforeSending"/>).
+		/// It changes nothing, so the page's texts can ask it.
+		/// </summary>
+		/// <returns>If a chip read is due.</returns>
+		private bool IsChipReadDue()
+		{
+			KycReference? Reference = this.kycReference;
+			if (Reference is null || this.process is null || this.ApplicationSentPublic || this.ReadoutBelongsToSentApplication())
+				return false;
+
+			bool HasReadout = !string.IsNullOrWhiteSpace(Reference.NfcReadoutXml);
+			bool HasCurrentReadout = HasReadout && !this.IsReadoutForAnotherIdentity() && !this.IsReservationOutdated();
+
+			return KycDocumentRules.MustReadChipBeforeSending(
+				this.IsChipOffered,
+				this.IsChipRequired,
+				Reference.HasFullTravelDocumentMrz,
+				HasCurrentReadout,
+				Reference.TravelDocumentChipSkipped);
 		}
 
 		/// <summary>
@@ -965,8 +1104,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Opens the chip read when it comes after the last page of the form, on the travel document page, which then leads
 		/// to the summary. With nothing scanned, which happens only when the provider requires the chip, the page scans the
-		/// document first. An outdated chip read and its reservation are let go first, since the reservation no longer holds
-		/// what the form holds; the scan is kept.
+		/// document first. An outdated chip read is let go first, and the scan is kept. Its reservation goes with it when the
+		/// reservation no longer holds what the form holds; a chip read made for another identity goes alone, and the chip
+		/// read reuses the reservation when it still holds what the form holds.
 		/// </summary>
 		/// <returns><c>true</c> if the chip read was opened, so the summary is not shown; otherwise, <c>false</c>.</returns>
 		private async Task<bool> TryOpenChipReadAsync()
@@ -975,7 +1115,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return false;
 
 			if (!string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml))
-				await this.DiscardChipReadAsync();
+			{
+				if (this.IsReservationOutdated())
+					await this.DiscardChipReadAsync();
+				else
+					await this.DropChipReadoutAsync();
+			}
 
 			await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
 			// Back from the chip read returns to this form. Inherited, it would take the form's own Pop2 and land on the scan page
@@ -997,14 +1142,59 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 
 			await this.ForgetReservedPreviewIdentityAsync();
-			this.kycReference.NfcReadoutXml = null;
-			this.kycReference.NfcReadoutUpdatedUtc = null;
-			this.kycReference.NfcVerifiedFieldIds = null;
-			this.kycReference.ReservedFieldFingerprints = null;
-			this.kycReference.Version++;
-			this.kycReference.UpdatedUtc = DateTime.UtcNow;
-			await this.kycService.SaveKycReferenceAsync(this.kycReference);
+			await this.DropChipReadoutAsync();
+		}
+
+		/// <summary>
+		/// Lets go of a chip readout that can't be sent with the reservation held, and keeps the scan and the reservation.
+		/// The chip is read again before sending, and that read reuses the reservation when it still holds what the form
+		/// holds, or reserves a new preview. The saved copy is changed under the KYC service's lock, so a state the server
+		/// reported meanwhile is never overwritten, and the page's copy follows it.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task DropChipReadoutAsync()
+		{
+			if (this.kycReference is null)
+				return;
+
+			await this.kycService.ClearChipCheckAsync(this.kycReference);
 			this.RefreshDerivedEvidenceState();
+			this.NotifyChipStateChanged();
+		}
+
+		/// <summary>
+		/// Lets go of the chip readout when it is outdated (<see cref="IsReadoutForAnotherIdentity"/>), such as one kept from a
+		/// sent application that has ended. A readout that belongs to a sent application stays.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task DropOutdatedReadoutAsync()
+		{
+			if (this.IsReadoutForAnotherIdentity())
+				await this.DropChipReadoutAsync();
+		}
+
+		/// <summary>
+		/// Tells the view that whether the application waits for its final ID may have changed, so Send, the note under it and
+		/// the summary's note follow.
+		/// </summary>
+		private void NotifyAwaitingFinalIdChanged()
+		{
+			this.OnPropertyChanged(nameof(this.IsAwaitingFinalId));
+			this.OnPropertyChanged(nameof(this.ShowPinNote));
+			this.NextCommand.NotifyCanExecuteChanged();
+		}
+
+		/// <summary>
+		/// Tells the view that what the chip read allows has changed: if the summary says the chip was read, or that it is
+		/// read again before sending, and the texts that say so.
+		/// </summary>
+		private void NotifyChipStateChanged()
+		{
+			this.HasNfcReadout = !string.IsNullOrWhiteSpace(this.kycReference?.NfcReadoutXml);
+			this.SummaryDocumentText = this.SummaryDocumentLine();
+			this.OnPropertyChanged(nameof(this.NextButtonText));
+			this.OnPropertyChanged(nameof(this.NeedsChangesSummaryText));
+			this.OnPropertyChanged(nameof(this.NeedsChangesFallbackText));
 		}
 
 		/// <summary>
@@ -1433,9 +1623,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		private bool CanExecuteNext()
 		{
-			// An application that needs changes is sent again once every detail the reviewer named has been changed.
+			// An application that needs changes is sent again once every detail the reviewer named has been changed. An approved
+			// one waits for its final ID.
 			if (this.IsInSummary || this.IsInIdContents)
-				return !this.ApplicationSentPublic && !this.HasFixesLeft;
+				return !this.ApplicationSentPublic && !this.HasFixesLeft && !this.IsAwaitingFinalId;
 			if (this.CurrentPage is null) return false;
 			IEnumerable<ObservableKycField> Fields = this.CurrentPage.VisibleFields;
 			if (this.CurrentPageSections is not null)
@@ -1804,20 +1995,47 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			return await this.kycService.GetFirstInvalidVisiblePageIndexAsync(this.process);
 		}
 
-		private void AddNfcReadoutAttachment()
+		/// <summary>
+		/// Gets what sending does with the chip readout (<see cref="KycChipReadoutRules.OnSend"/>): it is attached only when
+		/// the application completes the reservation the readout was read for, and never to an identity sending makes.
+		/// </summary>
+		/// <param name="ReservedPreviewIdentityId">The reservation the application completes, as read once for this send, or an
+		/// empty string when none is held.</param>
+		/// <returns>What sending does with the readout.</returns>
+		private KycReadoutOnSend ReadoutOnSend(string ReservedPreviewIdentityId)
 		{
-			if (this.kycReference is null ||
+			KycReference? Reference = this.kycReference;
+			if (Reference is null || this.process is null)
+				return KycReadoutOnSend.SendWithout;
+
+			bool CompletesReservation = this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
+				!string.IsNullOrWhiteSpace(ReservedPreviewIdentityId);
+
+			return KycChipReadoutRules.OnSend(
+				!string.IsNullOrWhiteSpace(Reference.NfcReadoutXml),
+				Reference.NfcReadoutSeedId,
+				ReservedPreviewIdentityId,
+				CompletesReservation);
+		}
+
+		/// <summary>
+		/// Adds the chip readout to the attachments that are sent, when it may go with the application.
+		/// </summary>
+		/// <param name="MayAttach">If the readout may be sent with the application (<see cref="ReadoutOnSend"/>).</param>
+		/// <returns>If the readout was added.</returns>
+		private bool AddNfcReadoutAttachment(bool MayAttach)
+		{
+			if (!MayAttach ||
+				this.kycReference is null ||
 				this.process is null ||
 				this.attachments is null ||
 				string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml))
 			{
-				return;
+				return false;
 			}
 
 			KycNfcEvidencePolicy NfcPolicy = this.process.EvidencePolicy.TravelDocument.Nfc;
-			string AttachmentName = string.IsNullOrWhiteSpace(NfcPolicy.AttachmentName)
-				? KycNfcEvidencePolicy.DefaultAttachmentName
-				: NfcPolicy.AttachmentName;
+			string AttachmentName = this.NfcAttachmentName();
 			string ContentType = string.IsNullOrWhiteSpace(NfcPolicy.ContentType)
 				? KycNfcEvidencePolicy.DefaultContentType
 				: NfcPolicy.ContentType;
@@ -1829,10 +2047,33 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				Existing.ContentType = ContentType;
 				Existing.Data = Data;
 				Existing.ContentLength = Data.Length;
-				return;
+				return true;
 			}
 
 			this.attachments.Add(new LegalIdentityAttachment(AttachmentName, ContentType, Data));
+			return true;
+		}
+
+		/// <summary>
+		/// Gets the file name the chip readout is sent under, as the provider's form names it.
+		/// </summary>
+		/// <returns>The file name.</returns>
+		private string NfcAttachmentName()
+		{
+			string? Name = this.process?.EvidencePolicy.TravelDocument.Nfc.AttachmentName;
+			return string.IsNullOrWhiteSpace(Name) ? KycNfcEvidencePolicy.DefaultAttachmentName : Name;
+		}
+
+		/// <summary>
+		/// Gets if an identity on the server holds the chip readout's file.
+		/// </summary>
+		/// <param name="Identity">The identity, as the server holds it.</param>
+		/// <returns>If it holds the file.</returns>
+		private bool HoldsNfcReadout(LegalIdentity Identity)
+		{
+			string Name = this.NfcAttachmentName();
+			return Identity.Attachments?.Any(Held =>
+				string.Equals(Held.FileName, Name, StringComparison.OrdinalIgnoreCase)) == true;
 		}
 
 		/// <summary>
@@ -1880,50 +2121,85 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Checks, right before sending, that the chip read can be sent: the reserved preview identity can be fetched and still
-		/// holds what the form holds. When it can't, the chip read is let go and the user is sent to read the chip again.
+		/// Checks, right before sending, that the chip read can be sent: the server still holds the reserved preview identity
+		/// as one that waits, it still holds what the form holds, and the chip was read for it. When it can't, the chip read
+		/// is let go and the user is sent to read the chip again.
 		/// </summary>
 		/// <remarks>
+		/// <para>
 		/// The chip is read right after the last page of the form, before the summary (<see cref="TryOpenChipReadAsync"/>), so
 		/// in the normal flow this check passes. It guards against what only the server knows, such as a reservation it no
 		/// longer holds, and against a draft that reached the summary without the chip read
 		/// (<see cref="KycDocumentRules.MustReadChipBeforeSending"/>). A reservation fixes the claims of the preview, and the
 		/// final identity can only hold claims of the preview. The chip read is tied to the reservation, so a stale reservation
 		/// takes the chip read with it.
+		/// </para>
+		/// <para>
+		/// The chip is read with keys made from the reservation, so a chip read made for another identity, one made before the
+		/// app kept which one, and one kept from a sent application that has ended, never go with this application
+		/// (<see cref="KycChipReadoutRules.IsReadoutOutdated"/>). After the provider asked for changes, this is where the chip
+		/// is read again.
+		/// </para>
+		/// <para>
+		/// The app may have stopped between sending the reservation and recording it. The server only completes a preview that
+		/// waits, so a reservation the provider has acted on is recorded as sent and shown on the status page, and is never
+		/// sent again. One that waits and already holds files was being sent, so this send only uploads the files it lacks and
+		/// marks it ready for approval (<see cref="KycChipReadoutRules.Recover"/>, <see cref="reservationToFinish"/>).
+		/// </para>
 		/// </remarks>
 		/// <returns><c>true</c> if the application must not be sent now; otherwise, <c>false</c>.</returns>
 		private async Task<bool> TryRedirectToChipReadAsync()
 		{
-			if (this.kycReference is null ||
-				this.process is null ||
-				this.process.ApplicationPolicy.Mode != KycApplicationMode.Preview ||
+			this.reservationToFinish = null;
+			if (this.kycReference is null || this.process is null)
+				return false;
+
+			if (this.process.ApplicationPolicy.Mode != KycApplicationMode.Preview ||
 				!this.process.EvidencePolicy.TravelDocument.Nfc.Enabled)
 			{
+				// The form reads no chip now, so a chip read left from before can't go with this application.
+				await this.DropOutdatedReadoutAsync();
 				return false;
 			}
 
 			string ReservedPreviewIdentityId = this.kycReference.ReservedPreviewIdentityId?.Trim() ?? string.Empty;
 			if (!string.IsNullOrWhiteSpace(ReservedPreviewIdentityId))
 			{
-				(bool Succeeded, LegalIdentity? ReservedIdentity) = await ServiceRef.NetworkService.TryRequest(
-					() => ServiceRef.XmppService.GetLegalIdentity(ReservedPreviewIdentityId),
-					displayAlert: false);
+				(KycServerState ServerState, LegalIdentity? ReservedIdentity) = await ReadReservationAsync(ReservedPreviewIdentityId);
+				bool HasAttachments = ReservedIdentity?.Attachments?.Length > 0;
 
-				// Offline, the reservation may still be valid, so the chip read is kept for a later attempt. Online, a reservation
-				// that cannot be fetched can never be sent, so it is treated as stale like one that no longer matches the form.
-				if (!Succeeded && !ServiceRef.NetworkService.IsOnline)
+				switch (KycChipReadoutRules.Recover(ServerState, HasAttachments))
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.ThereIsNoNetwork)]);
-					return true;
-				}
+					case KycReservationRecovery.TryLater:
+						// The reservation may still be valid, so the chip read is kept for a later attempt.
+						await ServiceRef.UiService.DisplayAlert(
+							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+							ServiceRef.NetworkService.IsOnline
+								? ServiceRef.Localizer[nameof(AppResources.KycCantCheckApplications)]
+								: ServiceRef.Localizer[nameof(AppResources.ThereIsNoNetwork)]);
+						return true;
 
-				IReadOnlyList<Property> ReservationProperties = await this.kycService
-					.PreparePreviewReservationPropertiesAsync(this.kycReference, CancellationToken.None);
-				if (ReservedIdentity is null || !KycTravelDocumentViewModel.ReservedIdentityMatches(ReservedIdentity, ReservationProperties))
-					await this.DiscardChipReadAsync();
+					case KycReservationRecovery.RecordAsSent when ReservedIdentity is not null:
+						await this.RecordSentReservationAsync(ReservedIdentity);
+						return true;
+
+					case KycReservationRecovery.Send or KycReservationRecovery.FinishSending when ReservedIdentity is not null:
+						IReadOnlyList<Property> ReservationProperties = await this.kycService
+							.PreparePreviewReservationPropertiesAsync(this.kycReference, CancellationToken.None);
+						if (!KycTravelDocumentViewModel.ReservedIdentityMatches(ReservedIdentity, ReservationProperties))
+							await this.DiscardChipReadAsync();
+						else if (HasAttachments)
+							this.reservationToFinish = ReservedIdentity;
+						break;
+
+					default:
+						// The server no longer has the reservation, so it can never be sent.
+						await this.DiscardChipReadAsync();
+						break;
+				}
 			}
+
+			await this.DropOutdatedReadoutAsync();
 
 			// A user who chose to go on without the chip, which the provider allows, sends without it. When the provider requires
 			// the chip, the travel document page opens even with nothing scanned, and scans the document first.
@@ -1937,12 +2213,104 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return false;
 			}
 
-			// Back from the chip read returns to this form, not to the scan page under it (see TryOpenChipReadAsync).
+			await this.OpenChipReadBeforeSendingAsync();
+			return true;
+		}
+
+		/// <summary>
+		/// Opens the chip read before sending, on the travel document page. Back from the chip read returns to this form, not
+		/// to the scan page under it (see <see cref="TryOpenChipReadAsync"/>).
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task OpenChipReadBeforeSendingAsync()
+		{
+			if (this.kycReference is null)
+				return;
+
 			await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(this.kycReference)
 			{
 				ReadChip = true
 			}, BackMethod.Pop);
-			return true;
+		}
+
+		/// <summary>
+		/// Asks the server for a reserved preview identity and what it holds for it.
+		/// </summary>
+		/// <param name="IdentityId">The identifier of the reserved preview.</param>
+		/// <returns>What the server holds, and the identity when the server has it.</returns>
+		private static async Task<(KycServerState State, LegalIdentity? Identity)> ReadReservationAsync(string IdentityId)
+		{
+			if (!ServiceRef.NetworkService.IsOnline)
+				return (KycServerState.Unreachable, null);
+
+			try
+			{
+				LegalIdentity Identity = await ServiceRef.XmppService.GetLegalIdentity(IdentityId)
+					.WaitAsync(Constants.Timeouts.GenericRequest);
+				return (KycServerStates.Of(Identity.State), Identity);
+			}
+			catch (Waher.Networking.XMPP.StanzaErrors.StanzaExceptionException Ex)
+			{
+				// Only an answer that the reservation is gone, or not the user's, means it can never be sent.
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ReadReservation"));
+				return (KycChipReadoutRules.StateOfError(Ex.ErrorStanzaName), null);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ReadReservation"));
+				return (KycServerState.Unreachable, null);
+			}
+		}
+
+		/// <summary>
+		/// Records a reserved preview the server already holds as sent and acted on, such as when the app stopped between
+		/// sending it and recording it, and shows its status. It is never sent again. An approved preview is made into the
+		/// final ID as when the server tells the app, and an ended one lets its chip read go, keeping the scan. The chip read
+		/// stays with an approved preview only when the preview holds it, since its final ID takes it along.
+		/// </summary>
+		/// <param name="Sent">The reserved preview, as the server holds it.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task RecordSentReservationAsync(LegalIdentity Sent)
+		{
+			KycReference? Reference = this.kycReference;
+			if (Reference is null)
+				return;
+
+			KycServerState State = KycServerStates.Of(Sent.State);
+			bool SentWithReadout = this.HoldsNfcReadout(Sent);
+
+			ServiceRef.LogService.LogInformational("KycReservationAlreadySent",
+				new KeyValuePair<string, object?>("ApplicationId", Sent.Id),
+				new KeyValuePair<string, object?>("State", Sent.State.ToString()),
+				new KeyValuePair<string, object?>("SentWithReadout", SentWithReadout));
+
+			await this.kycService.ApplyPreviewSubmissionAsync(Reference, Sent, SentWithReadout);
+
+			if (State == KycServerState.Approved)
+			{
+				// A chip read the preview never got must not go with its final ID.
+				if (!SentWithReadout)
+					await this.kycService.ClearChipCheckAsync(Reference);
+
+				try
+				{
+					IKycPreviewPromotionService Promotion = ServiceRef.Provider.GetRequiredService<IKycPreviewPromotionService>();
+					await Promotion.HandleApprovedPreviewIdentityAsync(Reference, Sent);
+				}
+				catch (Exception Ex)
+				{
+					// The promotion is resumed when the app next reads the application's state.
+					ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.PreviewPromotion"));
+				}
+			}
+			else if (KycChipReadoutRules.DropsChipCheck(State))
+			{
+				await this.kycService.ClearChipCheckAsync(Reference);
+				if (string.Equals(ServiceRef.TagProfile.IdentityApplication?.Id, Sent.Id, StringComparison.OrdinalIgnoreCase))
+					await ServiceRef.TagProfile.SetIdentityApplication(null, true);
+			}
+
+			await this.OpenStatusAfterSendAsync();
 		}
 
 		[RelayCommand]
@@ -1981,6 +2349,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.applicationSent || this.process is null || this.kycReference is null)
 				return false;
 
+			// An approved application waits for its final ID, and is never sent again.
+			if (this.IsAwaitingFinalId)
+			{
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.KycIdBeingApproved)]);
+				this.NotifyAwaitingFinalIdChanged();
+				return false;
+			}
+
 			this.RefreshDerivedEvidenceState();
 			await this.BuildMappedValuesAsync();
 			if (await this.TryRedirectToChipReadAsync())
@@ -2013,12 +2389,39 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				}
 			}
 			if (this.attachments is null || this.mappedValues is null) return false;
-			this.AddNfcReadoutAttachment();
+
+			// The chip read goes only to the identity it was read for, which the server replays it with. When it would go to
+			// another one, such as a new identity sending makes, nothing is sent and the chip is read again. The reservation is
+			// read once here, so the attachment and the identity it goes to can't differ.
+			string ReservedPreviewIdentityId = this.kycReference.ReservedPreviewIdentityId?.Trim() ?? string.Empty;
+			KycReadoutOnSend Readout = this.ReadoutOnSend(ReservedPreviewIdentityId);
+			if (Readout == KycReadoutOnSend.ReadChipAgain)
+			{
+				if (this.ReadoutBelongsToSentApplication())
+				{
+					// The chip read still belongs to the application sent before, which the provider approved and whose ID is
+					// being made.
+					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.KycIdBeingApproved)]);
+					this.NotifyAwaitingFinalIdChanged();
+					return false;
+				}
+
+				await this.DropChipReadoutAsync();
+				if (this.IsChipOffered)
+				{
+					await this.OpenChipReadBeforeSendingAsync();
+					return false;
+				}
+
+				// The form reads no chip now, so the application is sent without the chip read.
+				Readout = KycReadoutOnSend.SendWithout;
+			}
+
+			bool UsedNfc = this.AddNfcReadoutAttachment(Readout == KycReadoutOnSend.Attach);
 			KycApplicationContentSet SubmissionContent = this.contentPolicyService.BuildFirstApplicationContent(
 				this.process.ApplicationPolicy,
 				this.mappedValues,
 				this.attachments);
-			bool UsedNfc = this.HasNfcReadout;
 			(bool CanSubmitWithKeys, bool GenerateNewKeys) = await this.ResolveSubmissionKeyGenerationAsync(this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview);
 			if (!CanSubmitWithKeys)
 			{
@@ -2029,10 +2432,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return false;
 			}
 
-			(bool Succeeded, LegalIdentity? Added) = await this.SendApplicationAsync(SubmissionContent, GenerateNewKeys);
+			(bool Succeeded, LegalIdentity? Added) = await this.SendApplicationAsync(SubmissionContent, GenerateNewKeys, ReservedPreviewIdentityId);
 			if (Succeeded && Added is not null)
 			{
-				if (!this.ValidateReservedPreviewSubmissionIdentity(Added))
+				if (!this.ValidateReservedPreviewSubmissionIdentity(Added, ReservedPreviewIdentityId))
 				{
 					await ServiceRef.UiService.DisplayAlert(
 						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
@@ -2355,15 +2758,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		/// <param name="SubmissionContent">The properties and attachments to submit.</param>
 		/// <param name="GenerateNewKeys">Whether new signing keys should be generated.</param>
+		/// <param name="ReservedPreviewIdentityId">The reservation the application completes, as read once for this send, or an
+		/// empty string when none is held.</param>
 		/// <returns>Whether the request succeeded, and the identity that was added.</returns>
 		private async Task<(bool Succeeded, LegalIdentity? Identity)> SendApplicationAsync(
 			KycApplicationContentSet SubmissionContent,
-			bool GenerateNewKeys)
+			bool GenerateNewKeys,
+			string ReservedPreviewIdentityId)
 		{
 			await MainThread.InvokeOnMainThreadAsync(() => this.IsSubmitting = true);
 			try
 			{
-				return await this.SubmitApplicationContentAsync(SubmissionContent, GenerateNewKeys);
+				return await this.SubmitApplicationContentAsync(SubmissionContent, GenerateNewKeys, ReservedPreviewIdentityId);
 			}
 			finally
 			{
@@ -2371,9 +2777,19 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
+		/// <summary>
+		/// Sends the application: a direct application, a preview that makes a new identity, or the reservation it completes.
+		/// A reservation whose sending had begun is finished instead (<see cref="FinishSendingReservationAsync"/>).
+		/// </summary>
+		/// <param name="SubmissionContent">The properties and attachments to submit.</param>
+		/// <param name="GenerateNewKeys">Whether new signing keys should be generated.</param>
+		/// <param name="ReservedPreviewIdentityId">The reservation the application completes, as read once for this send, or an
+		/// empty string when none is held.</param>
+		/// <returns>Whether the request succeeded, and the identity that was added.</returns>
 		private async Task<(bool Succeeded, LegalIdentity? Identity)> SubmitApplicationContentAsync(
 			KycApplicationContentSet SubmissionContent,
-			bool GenerateNewKeys)
+			bool GenerateNewKeys,
+			string ReservedPreviewIdentityId)
 		{
 			if (this.process is null)
 				return (false, null);
@@ -2387,14 +2803,27 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						SubmissionContent.Attachments.ToArray()));
 			}
 
-			string ReservedPreviewIdentityId = this.kycReference?.ReservedPreviewIdentityId?.Trim() ?? string.Empty;
 			if (string.IsNullOrWhiteSpace(ReservedPreviewIdentityId))
 			{
+				// A new identity was never read from a chip, so no chip read goes with it.
+				string NfcName = this.NfcAttachmentName();
+				LegalIdentityAttachment[] WithoutReadout = SubmissionContent.Attachments
+					.Where(Item => !string.Equals(Item.FileName, NfcName, StringComparison.OrdinalIgnoreCase))
+					.ToArray();
+
 				return await ServiceRef.NetworkService.TryRequest(() =>
 					ServiceRef.XmppService.AddPreviewLegalIdentity(
 						SubmissionContent.Properties.ToArray(),
 						GenerateNewKeys,
-						SubmissionContent.Attachments.ToArray()));
+						WithoutReadout));
+			}
+
+			LegalIdentity? ToFinish = this.reservationToFinish;
+			if (ToFinish is not null && KycWithdrawRules.SameApplication(ToFinish.Id, ReservedPreviewIdentityId))
+			{
+				IReadOnlyList<LegalIdentityAttachment> Attachments = SubmissionContent.Attachments.ToList();
+				return await ServiceRef.NetworkService.TryRequest(() =>
+					this.FinishSendingReservationAsync(ReservedPreviewIdentityId, ToFinish, Attachments));
 			}
 
 			return await ServiceRef.NetworkService.TryRequest(() =>
@@ -2403,12 +2832,66 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					SubmissionContent.Attachments.ToArray()));
 		}
 
-		private bool ValidateReservedPreviewSubmissionIdentity(LegalIdentity Identity)
+		/// <summary>
+		/// Finishes sending a reservation whose sending had begun, such as when the app stopped while the files were uploaded
+		/// or before the reservation was marked ready for approval. The server refuses a file it already holds, so only the
+		/// files it lacks are uploaded (<see cref="KycChipReadoutRules.FilesToUpload"/>), with the same upload sending uses, and
+		/// then the reservation is marked ready for approval.
+		/// </summary>
+		/// <param name="ReservedPreviewIdentityId">The reservation.</param>
+		/// <param name="OnServer">The reservation as the server held it before this send.</param>
+		/// <param name="Attachments">The files the application sends.</param>
+		/// <returns>The reservation after the files were uploaded.</returns>
+		private async Task<LegalIdentity> FinishSendingReservationAsync(string ReservedPreviewIdentityId, LegalIdentity OnServer,
+			IReadOnlyList<LegalIdentityAttachment> Attachments)
+		{
+			string NfcName = this.NfcAttachmentName();
+			bool SendsReadout = Attachments.Any(Item =>
+				string.Equals(Item.FileName, NfcName, StringComparison.OrdinalIgnoreCase));
+			bool ServerHoldsReadoutName = this.HoldsNfcReadout(OnServer);
+			IReadOnlyList<string> ToUpload = KycChipReadoutRules.FilesToUpload(
+				Attachments.Select(Item => Item.FileName ?? string.Empty),
+				(OnServer.Attachments ?? Array.Empty<Attachment>()).Select(Held => Held.FileName ?? string.Empty),
+				SendsReadout ? NfcName : null);
+
+			LegalIdentity Result = OnServer;
+			foreach (LegalIdentityAttachment ToSend in Attachments)
+			{
+				if (!ToUpload.Contains(ToSend.FileName ?? string.Empty, StringComparer.OrdinalIgnoreCase))
+					continue;
+
+				bool IsReadout = string.Equals(ToSend.FileName, NfcName, StringComparison.OrdinalIgnoreCase);
+				try
+				{
+					Result = await ServiceRef.XmppService.UploadLegalIdentityAttachments(ReservedPreviewIdentityId, ToSend);
+				}
+				catch (Waher.Networking.XMPP.StanzaErrors.ForbiddenException Ex) when (IsReadout && ServerHoldsReadoutName)
+				{
+					// The server refuses the very same chip read a second time, so it is already there.
+					ServiceRef.LogService.LogInformational("KycReservationReadoutAlreadyUploaded",
+						new KeyValuePair<string, object?>("Message", Ex.Message));
+				}
+			}
+
+			await ServiceRef.XmppService.ReadyLegalIdentityForApproval(ReservedPreviewIdentityId);
+			ServiceRef.LogService.LogInformational("KycReservationSendingFinished",
+				new KeyValuePair<string, object?>("ApplicationId", ReservedPreviewIdentityId),
+				new KeyValuePair<string, object?>("Uploaded", ToUpload.Count));
+			return Result;
+		}
+
+		/// <summary>
+		/// Gets if the identity that sending returned is the reservation the application completed, when it completed one.
+		/// </summary>
+		/// <param name="Identity">The identity sending returned.</param>
+		/// <param name="ReservedPreviewIdentityId">The reservation the application completed, as read once for this send, or
+		/// an empty string when none was held.</param>
+		/// <returns>If the identity is the one expected.</returns>
+		private bool ValidateReservedPreviewSubmissionIdentity(LegalIdentity Identity, string ReservedPreviewIdentityId)
 		{
 			if (this.process?.ApplicationPolicy.Mode != KycApplicationMode.Preview)
 				return true;
 
-			string ReservedPreviewIdentityId = this.kycReference?.ReservedPreviewIdentityId?.Trim() ?? string.Empty;
 			if (string.IsNullOrWhiteSpace(ReservedPreviewIdentityId))
 				return true;
 
@@ -2460,6 +2943,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			await MainThread.InvokeOnMainThreadAsync(async () =>
 			{
 				this.ApplicationSentPublic = ServiceRef.TagProfile.IdentityApplication is not null;
+
+				// While an approved application waits for its final ID, the saved copy follows the final ID the app makes, so it
+				// is read again: the form then moves on as below, or Send comes back when the state changed otherwise.
+				if (this.IsAwaitingFinalId)
+					await this.ReloadReferenceAsync();
+
 				if (this.kycReference is not null && this.kycReference.MatchesIdentityId(E.Identity.Id))
 				{
 					KycReference? UpdatedReference = await this.kycService.FindReferenceByIdentityIdAsync(E.Identity.Id);
@@ -2494,6 +2983,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						{
 							ServiceRef.LogService.LogException(Ex);
 						}
+						// The chip read went with the application that ended, so the chip is read again before sending.
+						await this.DropOutdatedReadoutAsync();
 						await this.BuildMappedValuesAsync();
 						int AnchorRejected = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
 						this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorRejected, CurrentPageIndex = AnchorRejected >= 0 ? AnchorRejected : this.navigation.CurrentPageIndex };
@@ -2598,17 +3089,31 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			string Born = string.IsNullOrWhiteSpace(BirthDate) ? string.Empty : ServiceRef.Localizer[nameof(AppResources.KycSummaryBorn), BirthDate];
 			this.SummaryBornText = KycSummaryHeader.LineOf(Born, Country);
 
-			string Mrz = this.kycReference?.TravelDocumentMrz ?? string.Empty;
-			if (string.IsNullOrWhiteSpace(this.kycReference?.NfcReadoutXml))
-				this.SummaryDocumentText = string.Empty;
-			else if (KycSummaryHeader.IsPassport(Mrz))
-				this.SummaryDocumentText = ServiceRef.Localizer[nameof(AppResources.KycSummaryPassportChipRead)];
-			else if (KycSummaryHeader.IsIdCard(Mrz))
-				this.SummaryDocumentText = ServiceRef.Localizer[nameof(AppResources.KycSummaryIdCardChipRead)];
-			else
-				this.SummaryDocumentText = ServiceRef.Localizer[nameof(AppResources.KycSummaryChipRead)];
-
+			this.SummaryDocumentText = this.SummaryDocumentLine();
 			this.SummaryPhoto = Photo;
+		}
+
+		/// <summary>
+		/// Gets the line of the summary's card that says which document's chip was read, such as "Passport, chip read", or,
+		/// once a chip read was let go, that the chip is read again before sending. Details are no longer said to be read from
+		/// the chip until it is read again.
+		/// </summary>
+		/// <returns>The line, or an empty string when no chip is read or due.</returns>
+		private string SummaryDocumentLine()
+		{
+			bool ReadAgain = this.IsChipReadDue();
+			if (!ReadAgain && string.IsNullOrWhiteSpace(this.kycReference?.NfcReadoutXml))
+				return string.Empty;
+
+			return ReadAgain
+				? this.ChipText(
+					nameof(AppResources.KycSummaryPassportChipReadAgain),
+					nameof(AppResources.KycSummaryIdCardChipReadAgain),
+					nameof(AppResources.KycSummaryChipReadAgain))
+				: this.ChipText(
+					nameof(AppResources.KycSummaryPassportChipRead),
+					nameof(AppResources.KycSummaryIdCardChipRead),
+					nameof(AppResources.KycSummaryChipRead));
 		}
 
 		/// <summary>
@@ -3216,6 +3721,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
 			this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
 			this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
+			this.OnPropertyChanged(nameof(this.IsAwaitingFinalId));
+			this.OnPropertyChanged(nameof(this.NeedsChangesSummaryText));
+			this.OnPropertyChanged(nameof(this.NeedsChangesFallbackText));
 			this.OnPropertyChanged(nameof(this.NextButtonText));
 			this.OnPropertyChanged(nameof(this.HasFixesLeft));
 			this.OnPropertyChanged(nameof(this.FixesLeftText));
