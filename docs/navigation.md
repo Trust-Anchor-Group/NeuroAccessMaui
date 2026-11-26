@@ -498,6 +498,8 @@ Set [`KeyboardInsets.Mode`](../NeuroAccessMaui/UI/KeyboardInsets.cs) on the page
 
 `Manual` and `Ignore` behave the same in the shell. Use `Manual` to say that the page reacts to the keyboard itself. To react, implement [`IKeyboardInsetAware`](../NeuroAccessMaui/UI/KeyboardInsets.cs) on the page or its view model. The shell calls `OnKeyboardInsetChanged` on the current page and its binding context, on each open popup and its binding context, and on the active toast, whatever the mode. [`KycProcessViewModel`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessViewModel.cs) uses it to hide its bottom bar while the keyboard is open:
 
+Popups and toasts sit in their own layers above the page. On Android the shell measures the keyboard for those layers from the bottom of the screen, system bar included, so a popup clears the keyboard also on pages without a bottom safe area, such as the main page and its tabs.
+
 ```csharp
 /// <inheritdoc/>
 public void OnKeyboardInsetChanged(KeyboardInsetChangedEventArgs Args)

@@ -30,6 +30,10 @@ namespace NeuroAccessMaui.UI.Pages.Forms.Fields
 			this.chosen = new HashSet<string>(Selected, StringComparer.Ordinal);
 			this.AutomationId = AutomationIds.PopupFormsOptions;
 
+			// The search narrows the list while the user types, so the sheet keeps the height it opened with, and its title
+			// and search field stay where they are.
+			this.KeepsOpeningHeight = true;
+
 			this.Add(this.CreateHeader(Title, null));
 
 			Entry Search = new()

@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Controls.Shapes;
@@ -15,6 +17,11 @@ namespace NeuroAccessMaui.UI.Popups
 	/// A sheet that rises from the bottom, such as for adding a contact, answering a request or a menu of actions. It has a
 	/// handle, an optional title with a close button, and content that scrolls. Every tappable row is at least 48 high.
 	/// </summary>
+	/// <remarks>
+	/// The sheet is as tall as its content, up to <see cref="BottomSheetSizing.MaxHeightFraction"/> of the popup layer, and
+	/// its content scrolls beyond that. It reaches down to the screen's edge and keeps its content clear of the bottom system
+	/// bar, on every page, as <see cref="BottomSheetSizing"/> works out.
+	/// </remarks>
 	public abstract class BottomSheetPopup : BasicPopup
 	{
 		private const string closeIcon = "M18 6L6 18M6 6l12 12";
@@ -22,6 +29,10 @@ namespace NeuroAccessMaui.UI.Popups
 		private static readonly PathGeometryConverter geometryConverter = new();
 
 		private readonly VerticalStackLayout content;
+		private readonly ScrollView scroller;
+		private readonly Border sheet;
+		private Layout? layer;
+		private double openedHeight;
 		private bool closing;
 
 		/// <summary>
@@ -32,7 +43,7 @@ namespace NeuroAccessMaui.UI.Popups
 			this.Placement = PopupPlacement.Bottom;
 			this.PopupMargin = new Thickness(0);
 			this.CardWidthFraction = 1;
-			this.CardMaxHeightFraction = 0.9;
+			this.CardMaxHeightFraction = BottomSheetSizing.MaxHeightFraction;
 			this.CardPadding = new Thickness(0);
 			this.CardStyle = new Style(typeof(Border))
 			{
@@ -61,16 +72,155 @@ namespace NeuroAccessMaui.UI.Popups
 
 			double SheetRadius = KitShapes.Radius("SheetCornerRadius");
 
-			Border Sheet = new()
+			// On Android a scroll view placed to fill measures as tall as the room it is offered, which made every sheet as
+			// tall as its height limit. Placed at the top, it is as tall as its content, and scrolls once that is taller than
+			// the limit. The popup layer already keeps the sheet clear of the system bars, and the sheet pads its own bottom
+			// edge, so the scroll view adds no room for them.
+			this.scroller = new ScrollView
 			{
+				VerticalOptions = LayoutOptions.Start,
+				SafeAreaEdges = SafeAreaEdges.None,
+				Content = this.content
+			};
+
+			// The sheet sits against the bottom edge of its card, even if the card is given more room than the sheet needs.
+			this.sheet = new Border
+			{
+				VerticalOptions = LayoutOptions.End,
 				StrokeThickness = 0,
 				StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(SheetRadius, SheetRadius, 0, 0) },
-				Padding = new Thickness(16, 12, 16, 28),
-				Content = new ScrollView { Content = this.content }
+				Padding = new Thickness(16, 12, 16, BottomSheetSizing.SpaceBelowContent),
+				Content = this.scroller
 			};
-			Sheet.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceElevation1WL");
+			this.sheet.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceElevation1WL");
 
-			this.CardContent = Sheet;
+			this.CardContent = this.sheet;
+			this.SizeChanged += this.OnPopupSizeChanged;
+		}
+
+		/// <summary>
+		/// If the sheet keeps the height it opened with when its content gets shorter, such as a list that a search narrows,
+		/// so its top edge, with the handle, the title and the search field, stays in place. It still never grows past its
+		/// height limit, which shrinks while the keyboard is open. Off by default, so a sheet follows its content.
+		/// </summary>
+		protected bool KeepsOpeningHeight { get; set; }
+
+		/// <inheritdoc/>
+		public override Task OnAppearingAsync()
+		{
+			// The sheet has been laid out and has slid in by now, so its height is the one it opened with.
+			if (this.KeepsOpeningHeight && this.openedHeight <= 0 && this.scroller.Height > 0)
+			{
+				this.openedHeight = this.scroller.Height;
+				this.UpdateKeptHeight();
+			}
+
+			return base.OnAppearingAsync();
+		}
+
+		/// <inheritdoc/>
+		protected override void OnParentChanged()
+		{
+			base.OnParentChanged();
+			this.WatchLayer(this.Parent as Layout);
+		}
+
+		/// <inheritdoc/>
+		protected override void OnPropertyChanged([CallerMemberName] string? PropertyName = null)
+		{
+			base.OnPropertyChanged(PropertyName);
+
+			// Only a shown sheet has an edge to place. The constructor sets the placement before the sheet's parts exist.
+			if (PropertyName == nameof(this.Placement) && this.layer is not null)
+				this.UpdateBottomEdge();
+		}
+
+		/// <summary>
+		/// Follows the padding of the popup layer the sheet is shown in, which changes with the page's safe area and the
+		/// keyboard.
+		/// </summary>
+		/// <param name="Layer">The popup layer, or null when the sheet is no longer shown.</param>
+		private void WatchLayer(Layout? Layer)
+		{
+			if (ReferenceEquals(this.layer, Layer))
+				return;
+
+			if (this.layer is not null)
+				this.layer.PropertyChanged -= this.OnLayerPropertyChanged;
+
+			this.layer = Layer;
+
+			if (this.layer is not null)
+				this.layer.PropertyChanged += this.OnLayerPropertyChanged;
+
+			this.UpdateBottomEdge();
+		}
+
+		/// <summary>
+		/// Places the sheet's bottom edge again when the popup layer's padding changes, such as while the keyboard opens.
+		/// </summary>
+		/// <param name="Sender">The popup layer.</param>
+		/// <param name="Args">Which property changed.</param>
+		private void OnLayerPropertyChanged(object? Sender, PropertyChangedEventArgs Args)
+		{
+			// Spelled out in full: inside a view, the bare name Layout is its Layout method.
+			if (Args.PropertyName == Microsoft.Maui.Controls.Layout.PaddingProperty.PropertyName)
+				this.UpdateBottomEdge();
+		}
+
+		/// <summary>
+		/// Places the sheet's bottom edge again when the popup changes size. The popup fills the popup layer, so its size
+		/// changes while the keyboard opens and closes, and when the phone is turned and the system bar moves.
+		/// </summary>
+		/// <param name="Sender">The popup.</param>
+		/// <param name="Args">Not used.</param>
+		private void OnPopupSizeChanged(object? Sender, EventArgs Args)
+		{
+			this.UpdateBottomEdge();
+		}
+
+		/// <summary>
+		/// Lets a sheet at the bottom reach down past the popup layer's bottom padding to the screen's edge, and pads its
+		/// content clear of the bottom system bar, as <see cref="BottomSheetSizing.BottomEdge"/> works out. Then keeps the
+		/// opening height within the height limit, for a sheet that keeps it.
+		/// </summary>
+		private void UpdateBottomEdge()
+		{
+			double LayerBottomPadding = this.layer?.Padding.Bottom ?? 0;
+			double BottomInset = SafeArea.ResolveInsetsForMode(SafeAreaMode.Bottom).Bottom;
+			(double BottomMargin, double BottomPadding) = BottomSheetSizing.BottomEdge(this.Placement, LayerBottomPadding,
+				BottomInset);
+
+			// A negative bottom margin lets the sheet extend over the layer's bottom padding, which lies inside the layer's
+			// bounds, so the sheet is neither clipped nor out of reach of taps there.
+			Thickness CurrentMargin = this.Margin;
+			if (Math.Abs(CurrentMargin.Bottom - BottomMargin) > 0.5)
+				this.Margin = new Thickness(CurrentMargin.Left, CurrentMargin.Top, CurrentMargin.Right, BottomMargin);
+
+			Thickness CurrentPadding = this.sheet.Padding;
+			if (Math.Abs(CurrentPadding.Bottom - BottomPadding) > 0.5)
+			{
+				this.sheet.Padding = new Thickness(CurrentPadding.Left, CurrentPadding.Top, CurrentPadding.Right,
+					BottomPadding);
+			}
+
+			this.UpdateKeptHeight();
+		}
+
+		/// <summary>
+		/// Gives the scroll view of a sheet that keeps its opening height that height as its least height, within the height
+		/// limit, as <see cref="BottomSheetSizing.KeptScrollHeight"/> works out.
+		/// </summary>
+		private void UpdateKeptHeight()
+		{
+			if (!this.KeepsOpeningHeight || this.openedHeight <= 0)
+				return;
+
+			double KeptHeight = BottomSheetSizing.KeptScrollHeight(this.openedHeight, this.Height, this.CardMaxHeightFraction,
+				this.sheet.Padding.VerticalThickness);
+
+			if (Math.Abs(this.scroller.MinimumHeightRequest - KeptHeight) > 0.5)
+				this.scroller.MinimumHeightRequest = KeptHeight;
 		}
 
 		/// <summary>

@@ -511,7 +511,7 @@ namespace NeuroAccessMaui.Services.UI
 
 	        private void UpdateOverlayInsets(Thickness safeArea, bool animate)
         {
-            double EffectiveKeyboardInset = this.ResolveEffectiveKeyboardInset(safeArea);
+			double EffectiveKeyboardInset = this.ResolveOverlayKeyboardInset(safeArea);
             Thickness OverlayPadding = new Thickness(safeArea.Left, safeArea.Top, safeArea.Right, safeArea.Bottom + EffectiveKeyboardInset);
 
 			// The popups keep clear of the system bars and the keyboard, while the dim behind them covers the whole window,
@@ -546,6 +546,30 @@ namespace NeuroAccessMaui.Services.UI
                 return 0;
             return EffectiveInset;
         }
+
+		/// <summary>
+		/// Gets the room to add below the popup layer and the toast layer while the keyboard is open: the whole distance from
+		/// the page's bottom safe area to the keyboard's top edge, as <see cref="KeyboardOverlap"/> works out.
+		/// </summary>
+		/// <remarks>
+		/// Pages keep <see cref="ResolveEffectiveKeyboardInset"/>. A page that leaves its bottom edge to itself pads that edge
+		/// for the system bar on its own, as the main page's tab bar does, and that padding lies behind the keyboard. Popups
+		/// and toasts have no such padding, so on Android, where the reported height leaves out the system bar, they would
+		/// otherwise end up partly behind the keyboard on such a page.
+		/// </remarks>
+		/// <param name="PageSafeArea">The page's safe area, as the shell applies it.</param>
+		/// <returns>The room, or 0 while the keyboard is closed.</returns>
+		private double ResolveOverlayKeyboardInset(Thickness PageSafeArea)
+		{
+			// iOS reports the keyboard's height from the bottom of the screen. Android leaves out the bottom system bar.
+			bool HeightIncludesBottomBar = DeviceInfo.Platform == DevicePlatform.iOS;
+			double BottomBarInset = HeightIncludesBottomBar || this.currentKeyboardInset <= 0
+				? 0
+				: SafeArea.ResolveInsetsForMode(SafeAreaMode.Bottom).Bottom;
+
+			return KeyboardOverlap.AboveSafeArea(this.currentKeyboardInset, HeightIncludesBottomBar, BottomBarInset,
+				PageSafeArea.Bottom);
+		}
 
         private void SetViewPadding(ControlsVisualElement view, Thickness targetPadding, bool animate)
         {
