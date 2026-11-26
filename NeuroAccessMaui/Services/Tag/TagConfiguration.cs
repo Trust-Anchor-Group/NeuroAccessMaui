@@ -128,6 +128,12 @@ namespace NeuroAccessMaui.Services
 		public bool? PasswordNeedsUpdate { get; set; }
 
 		/// <summary>
+		/// A new password that was sent, or was about to be sent, before the server's answer settled it.
+		/// </summary>
+		[DefaultValueNull]
+		public string? PasswordCandidate { get; set; }
+
+		/// <summary>
 		/// Is the password numeric?
 		/// </summary>
 		[DefaultValueNull]

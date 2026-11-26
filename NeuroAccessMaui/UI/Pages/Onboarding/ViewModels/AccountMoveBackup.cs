@@ -31,6 +31,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		private string? passwordHash;
 		private string? passwordHashMethod;
 		private bool passwordNeedsUpdate;
+		private string? passwordCandidate;
 		private string? domain;
 		private bool defaultConnectivity;
 		private string? apiKey;
@@ -62,6 +63,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				passwordHash = Profile.XmppPasswordHash,
 				passwordHashMethod = Profile.XmppPasswordHashMethod,
 				passwordNeedsUpdate = Profile.GetXmppPasswordNeedsUpdating(),
+				passwordCandidate = Profile.XmppPasswordCandidate,
 				domain = Profile.Domain,
 				defaultConnectivity = Profile.DefaultXmppConnectivity,
 				apiKey = Profile.ApiKey,
@@ -156,7 +158,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		}
 
 		/// <summary>
-		/// Puts the account, its password hash, the provider and its services back in the profile.
+		/// Puts the account, its password hash and an unconfirmed new password, the provider and its services back in the profile.
 		/// </summary>
 		private void RestoreAccountAndProvider()
 		{
@@ -172,6 +174,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 
 			Profile.SetXmppPasswordNeedsUpdating(this.passwordNeedsUpdate);
+
+			// After the account, since setting another account drops it. The server may already use it.
+			Profile.SetXmppPasswordCandidate(this.passwordCandidate);
 
 			// After the account, since setting an account clears the provider's key and secret.
 			if (string.IsNullOrEmpty(this.domain))

@@ -161,9 +161,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.ChangePassword
 				{
 					try
 					{
-						string NewPassword = ServiceRef.CryptoService.CreateRandomPassword();
-
-						if (!await ServiceRef.XmppService.ChangePassword(NewPassword))
+						// Also puts the new account password in the profile and saves it.
+						if (!await ServiceRef.XmppService.TryGenerateAndChangePassword())
 						{
 							await ServiceRef.UiService.DisplayAlert(
 								ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
@@ -172,7 +171,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.ChangePassword
 						}
 
 						ServiceRef.TagProfile.LocalPassword = this.NewPassword;
-						ServiceRef.TagProfile.SetAccount(ServiceRef.TagProfile.Account!, NewPassword, string.Empty);
 
 						await ServiceRef.UiService.DisplayAlert(
 							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],

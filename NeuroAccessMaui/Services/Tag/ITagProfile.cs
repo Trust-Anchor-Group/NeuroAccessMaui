@@ -340,6 +340,17 @@ namespace NeuroAccessMaui.Services.Tag
 		public void SetXmppPasswordNeedsUpdating(bool Value);
 
 		/// <summary>
+		/// A new XMPP password that was sent, or is about to be sent, before the server's answer settled it, or null.
+		/// </summary>
+		string? XmppPasswordCandidate { get; }
+
+		/// <summary>
+		/// Sets the new XMPP password whose change is unsettled.
+		/// </summary>
+		/// <param name="Candidate">The new password, or null.</param>
+		void SetXmppPasswordCandidate(string? Candidate);
+
+		/// <summary>
 		/// Returns <c>true</c> if the registration process for this <see cref="ITagProfile"/> has an account but not a legal id,
 		/// <c>false</c> otherwise.
 		/// </summary>

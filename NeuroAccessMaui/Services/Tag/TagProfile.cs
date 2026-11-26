@@ -66,6 +66,7 @@ namespace NeuroAccessMaui.Services.Tag
 		private string? xmppPasswordHash;
 		private string? xmppPasswordHashMethod;
 		private bool? xmppPasswordNeedsUpdate;
+		private string? xmppPasswordCandidate;
 		private string? legalJid;
 		private string? registryJid;
 		private string? provisioningJid;
@@ -157,6 +158,7 @@ namespace NeuroAccessMaui.Services.Tag
 				PasswordHash = this.XmppPasswordHash,
 				PasswordHashMethod = this.XmppPasswordHashMethod,
 				PasswordNeedsUpdate = this.xmppPasswordNeedsUpdate,
+				PasswordCandidate = this.xmppPasswordCandidate,
 				LegalJid = this.LegalJid,
 				RegistryJid = this.RegistryJid,
 				ProvisioningJid = this.ProvisioningJid,
@@ -223,6 +225,7 @@ namespace NeuroAccessMaui.Services.Tag
 				this.XmppPasswordHash = Configuration.PasswordHash;
 				this.XmppPasswordHashMethod = Configuration.PasswordHashMethod;
 				this.xmppPasswordNeedsUpdate = Configuration.PasswordNeedsUpdate;
+				this.xmppPasswordCandidate = Configuration.PasswordCandidate;
 				this.LegalJid = Configuration.LegalJid;
 				this.RegistryJid = Configuration.RegistryJid;
 				this.ProvisioningJid = Configuration.ProvisioningJid;
@@ -316,7 +319,29 @@ namespace NeuroAccessMaui.Services.Tag
 		/// </summary>
 		public void SetXmppPasswordNeedsUpdating(bool Value)
 		{
-			this.xmppPasswordNeedsUpdate = Value;
+			if (this.xmppPasswordNeedsUpdate != Value)
+			{
+				this.xmppPasswordNeedsUpdate = Value;
+				this.FlagAsDirty(nameof(this.GetXmppPasswordNeedsUpdating));
+			}
+		}
+
+		/// <summary>
+		/// A new XMPP password that was sent, or is about to be sent, before the server's answer settled it, or null.
+		/// </summary>
+		public string? XmppPasswordCandidate => this.xmppPasswordCandidate;
+
+		/// <summary>
+		/// Sets the new XMPP password whose change is unsettled.
+		/// </summary>
+		/// <param name="Candidate">The new password, or null.</param>
+		public void SetXmppPasswordCandidate(string? Candidate)
+		{
+			if (!string.Equals(this.xmppPasswordCandidate, Candidate, StringComparison.Ordinal))
+			{
+				this.xmppPasswordCandidate = Candidate;
+				this.FlagAsDirty(nameof(this.XmppPasswordCandidate));
+			}
 		}
 
 		/// <summary>
@@ -584,6 +609,9 @@ namespace NeuroAccessMaui.Services.Tag
 				if (!string.Equals(this.account, value, StringComparison.Ordinal))
 				{
 					this.account = value;
+
+					// An unsettled new password belongs to the earlier account.
+					this.xmppPasswordCandidate = null;
 					this.FlagAsDirty(nameof(this.Account));
 				}
 			}
@@ -1451,6 +1479,8 @@ namespace NeuroAccessMaui.Services.Tag
 			this.account = string.Empty;
 			this.xmppPasswordHash = string.Empty;
 			this.xmppPasswordHashMethod = string.Empty;
+			this.xmppPasswordNeedsUpdate = null;
+			this.xmppPasswordCandidate = null;
 			this.legalJid = string.Empty;
 			this.registryJid = string.Empty;
 			this.provisioningJid = string.Empty;

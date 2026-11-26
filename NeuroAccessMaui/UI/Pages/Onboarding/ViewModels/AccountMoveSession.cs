@@ -125,6 +125,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <inheritdoc/>
 		public async Task WriteAccountAsync()
 		{
+			// Before the account, so that the login the new account starts already finds it, and both are saved together.
+			ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
+
 			if (this.selected is not null)
 			{
 				await ServiceRef.TagProfile.SetAccountAndLegalIdentity(this.context.AccountName, this.client.PasswordHash,
@@ -132,8 +135,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 			else
 				ServiceRef.TagProfile.SetAccount(this.context.AccountName, this.client.PasswordHash, this.client.PasswordHashMethod);
-
-			ServiceRef.TagProfile.SetXmppPasswordNeedsUpdating(true);
 		}
 
 		/// <inheritdoc/>
