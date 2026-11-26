@@ -2560,9 +2560,6 @@ Continúa solo si confías en su origen.</value>
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Se desconoce la dirección de red del contacto.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>No disponible</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Nota copiada en el portapapeles.</value>
   </data>
@@ -3469,9 +3466,6 @@ Continúa solo si confías en su origen.</value>
   <data name="Status" xml:space="preserve">
     <value>Status</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Cifrado</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Datos</value>
   </data>
@@ -3507,9 +3501,6 @@ Continúa solo si confías en su origen.</value>
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Ver la firma del servidor, que protege la integridad del contrato</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Transitorio</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>Generar código QR</value>
@@ -5717,9 +5708,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractCreateAndSignAs" xml:space="preserve">
     <value>Crear y firmar como {0}</value>
   </data>
-  <data name="ContractCreateThenInvite" xml:space="preserve">
-    <value>Después puedes invitar a los demás a firmar.</value>
-  </data>
   <data name="ContractFillHint" xml:space="preserve">
     <value>Completa lo que acordéis. Los valores no se pueden cambiar una vez creado el contrato.</value>
   </data>
@@ -5974,12 +5962,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ParametersFromIds" xml:space="preserve">
     <value>De las identidades</value>
-  </data>
-  <data name="ParameterAddedOnSigningTag" xml:space="preserve">
-    <value>Se añade al firmar</value>
-  </data>
-  <data name="ParameterOnlyPartiesSee" xml:space="preserve">
-    <value>Solo las partes lo ven</value>
   </data>
   <data name="ParameterMoreAbout" xml:space="preserve">
     <value>Más sobre este valor</value>
@@ -9149,12 +9131,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractReadAllFilled" xml:space="preserve">
     <value>Con lo que has completado</value>
   </data>
-  <data name="ContractBlankLeft" xml:space="preserve">
-    <value>Queda 1 espacio en blanco</value>
-  </data>
-  <data name="ContractBlanksLeft" xml:space="preserve">
-    <value>Quedan {0} espacios en blanco</value>
-  </data>
   <data name="ContractBackToFill" xml:space="preserve">
     <value>Volver a completar</value>
   </data>
@@ -9820,5 +9796,71 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="LanguageNameRussian" xml:space="preserve">
     <value>Ruso</value>
+  </data>
+  <data name="ContractCreateUsesAuth" xml:space="preserve">
+    <value>Usa tu huella, tu cara o tu PIN. Después puedes invitar a los demás a firmar.</value>
+  </data>
+  <data name="ContractDetailNotFilled" xml:space="preserve">
+    <value>1 dato aún sin completar</value>
+  </data>
+  <data name="ContractDetailsNotFilled" xml:space="preserve">
+    <value>{0} datos aún sin completar</value>
+  </data>
+  <data name="ContractDetailHidden" xml:space="preserve">
+    <value>Oculto</value>
+  </data>
+  <data name="ContractDetailHiddenSpoken" xml:space="preserve">
+    <value>{0}, oculto para ti</value>
+  </data>
+  <data name="ContractDetailNotSavedSpoken" xml:space="preserve">
+    <value>{0}, no se guarda en el contrato</value>
+  </data>
+  <data name="ParameterOnlyPeopleInContract" xml:space="preserve">
+    <value>Solo las personas del contrato lo ven</value>
+  </data>
+  <data name="ParameterNotSavedInContract" xml:space="preserve">
+    <value>No se guarda en el contrato</value>
+  </data>
+  <data name="ContractDetailTitleValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ContractDetailEncryptedNote" xml:space="preserve">
+    <value>Se guarda cifrado. Las personas que invitas reciben la clave con la invitación. Cualquier otra persona que abra el contrato lo ve oculto.</value>
+  </data>
+  <data name="ContractDetailTransientNote" xml:space="preserve">
+    <value>Solo se usa cuando se crea el contrato y no se guarda en él.</value>
+  </data>
+  <data name="ContractDetailRoleNote" xml:space="preserve">
+    <value>Viene del ID de {0} cuando firma. Cualquiera que pueda abrir el contrato lo ve.</value>
+  </data>
+  <data name="ContractRoleDetail" xml:space="preserve">
+    <value>{1} de {0}</value>
+  </data>
+  <data name="ContractRoleReferencesTitle" xml:space="preserve">
+    <value>De sus ID, cuando firmen</value>
+  </data>
+  <data name="ContractRoleReferencesSubtitle" xml:space="preserve">
+    <value>Cualquiera que pueda abrir el contrato los ve.</value>
+  </data>
+  <data name="ContractRoleReferenceFromYou" xml:space="preserve">
+    <value>De tu ID, cuando firmes</value>
+  </data>
+  <data name="ContractRoleReferenceFromRole" xml:space="preserve">
+    <value>Del ID de {0}, cuando firme</value>
+  </data>
+  <data name="ContractHiddenDetail" xml:space="preserve">
+    <value>Un dato está oculto porque no tienes la clave de este contrato. No la necesitas para firmar.</value>
+  </data>
+  <data name="ContractHiddenDetails" xml:space="preserve">
+    <value>{0} datos están ocultos porque no tienes la clave de este contrato. No la necesitas para firmar.</value>
+  </data>
+  <data name="ContractDetailEncryptedSpoken" xml:space="preserve">
+    <value>{0}, cifrado</value>
+  </data>
+  <data name="ContractDetailRoleSpoken" xml:space="preserve">
+    <value>{0}, de su ID cuando firme</value>
+  </data>
+  <data name="ContractDetailEncryptedNoteReader" xml:space="preserve">
+    <value>Se guarda cifrado. Solo quienes tienen la clave del contrato pueden verlo.</value>
   </data>
 </root>

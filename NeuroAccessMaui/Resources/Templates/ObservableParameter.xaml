@@ -9,7 +9,8 @@
 					xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 					xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 					xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-					xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation">
+					xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 
 	<converters:HyphenIfEmpty x:Key="HyphenIfEmptyConverter" />
 
@@ -110,6 +111,7 @@
 					   Style="{DynamicResource ParameterErrorLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -137,6 +139,7 @@
 					   Style="{DynamicResource ParameterHintLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -181,6 +184,7 @@
 					   Style="{DynamicResource ParameterHintLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -219,6 +223,7 @@
 				</Grid>
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -255,6 +260,7 @@
 					   Style="{DynamicResource ParameterHintLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -282,28 +288,9 @@
 					   Style="{DynamicResource ParameterHintLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Unreadable Protected Template -->
-	<DataTemplate x:Key="ProtectedParameterTemplate"
-				  x:DataType="objectModel:ObservableParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<Grid RowDefinitions="Auto,Auto"
-				  ColumnSpacing="{DynamicResource SmallSpacing}">
-				<Label Grid.Row="0"
-					   Text="{Binding Label}"
-					   Style="{DynamicResource ParameterItemTitleLabel}"
-					   HorizontalTextAlignment="Start" />
-				<controls:ParameterProtectionIndicator Grid.Row="1"
-													   IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   TransientText="{l:Localize NotAvailable}"
-													   IsVisible="{Binding IsProtected}" />
-			</Grid>
 		</Border>
 	</DataTemplate>
 
@@ -325,6 +312,7 @@
 					   Style="{DynamicResource ParameterErrorLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -383,6 +371,7 @@
 					   Style="{DynamicResource ParameterHintLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -411,6 +400,7 @@
 					   Style="{DynamicResource ParameterErrorLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -538,6 +528,7 @@
 					   Style="{DynamicResource ParameterErrorLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
@@ -619,9 +610,56 @@
 					   Style="{DynamicResource ParameterErrorLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
 											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
+	</DataTemplate>
+
+	<!-- A value a contract takes from a signer's ID: what it is, whose ID it comes from, and a warning when the user's
+		 ID lacks it and the role requires it. Rows after the first have a line above them. Used on Fill in and on Check. -->
+	<DataTemplate x:Key="RoleReferenceRowTemplate"
+				  x:DataType="objectModel:ObservableRoleParameter">
+		<VerticalStackLayout>
+			<!-- A line above every row but the first -->
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 IsVisible="{Binding ShowsReferenceDivider}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<Grid ColumnDefinitions="Auto,*"
+				  Padding="0,8"
+				  ColumnSpacing="12"
+				  MinimumHeightRequest="56"
+				  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsNewRolereference}}}"
+				  SemanticProperties.Description="{Binding ReferenceSpokenText}">
+				<kit:Avatar Grid.Column="0"
+							VerticalOptions="Center"
+							Icon="{x:Static kit:KitIcons.Person}"
+							IsTile="True"
+							Size="Small"
+							Tint="Blue" />
+				<VerticalStackLayout Grid.Column="1"
+									 VerticalOptions="Center"
+									 Spacing="2">
+					<Label AutomationProperties.IsInAccessibleTree="False"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeMd}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding ReferenceTitle}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+					<Label Style="{DynamicResource KitQuietLabel}"
+						   AutomationProperties.IsInAccessibleTree="False"
+						   FontSize="{StaticResource FontSizeSm}"
+						   Text="{Binding ReferenceSourceText}" />
+					<!-- The user's ID lacks a value the role requires -->
+					<Label IsVisible="{Binding IsMissingFromMyId}"
+						   AutomationProperties.IsInAccessibleTree="False"
+						   FontSize="{StaticResource FontSizeSm}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding MissingFromMyIdText}"
+						   TextColor="{DynamicResource TnPDangerContentWL}" />
+				</VerticalStackLayout>
+			</Grid>
+		</VerticalStackLayout>
 	</DataTemplate>
 
 	<!-- One value: what it is on the left, the value on the right. Notes such as "Hidden from you" are dimmed, and a

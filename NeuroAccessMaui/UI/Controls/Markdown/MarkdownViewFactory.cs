@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Pages.Contracts;
 
 namespace NeuroAccessMaui.UI.Controls.Markdown
 {
@@ -117,8 +118,10 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		{
 			return Block switch
 			{
-				MdParagraph Paragraph => this.CreateLabel(Paragraph.Runs, Paragraph.Alignment, Context),
-				MdHeading Heading => this.CreateHeading(Heading),
+				MdParagraph Paragraph => ContractMarkViews.WithDetailButtons(
+					this.CreateLabel(Paragraph.Runs, Paragraph.Alignment, Context), DetailMarksOf(Paragraph.Runs)),
+				MdHeading Heading => ContractMarkViews.WithDetailButtons(
+					this.CreateHeading(Heading), DetailMarksOf(Heading.Runs)),
 				MdList List => this.CreateList(List, Context),
 				MdFrame Frame => this.CreateFrame(Frame, Context),
 				MdCode Code => this.CreateCode(Code),
@@ -161,7 +164,8 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		private double TextSize(Context Context) => Context.Small ? this.metrics.SmallSize + 1 : this.metrics.BodySize;
 
 		/// <summary>
-		/// Creates a label for runs of text. Formatting and links are spans in the one label.
+		/// Creates a label for runs of text. Formatting, links and the marks of a contract's details are spans in the one
+		/// label.
 		/// </summary>
 		private Label CreateLabel(IReadOnlyList<MdRun> Runs, MdAlignment Alignment, Context Context)
 		{
@@ -182,9 +186,31 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			return Label;
 		}
 
+		/// <summary>
+		/// Gets the contract details that runs of text mark, one for each place of a detail, in order.
+		/// </summary>
+		/// <param name="Runs">The runs.</param>
+		/// <returns>The marks.</returns>
+		private static List<ContractDetailMark> DetailMarksOf(IReadOnlyList<MdRun> Runs)
+		{
+			List<ContractDetailMark> Marks = [];
+			MdDetail? Last = null;
+
+			foreach (MdRun Run in Runs)
+			{
+				if (Run.Detail is MdDetail Detail && !ReferenceEquals(Detail, Last))
+					Marks.Add(Detail.Mark);
+
+				Last = Run.Detail;
+			}
+
+			return Marks;
+		}
+
 		private void SetText(Label Label, IReadOnlyList<MdRun> Runs, double Size, bool IsHeading)
 		{
-			if (Runs.Count == 1 && Runs[0].Link is null && (Runs[0].Style == MdTextStyle.None || (IsHeading && Runs[0].Style == MdTextStyle.Bold)))
+			if (Runs.Count == 1 && Runs[0].Link is null && Runs[0].Detail is null &&
+				(Runs[0].Style == MdTextStyle.None || (IsHeading && Runs[0].Style == MdTextStyle.Bold)))
 			{
 				Label.Text = Runs[0].Text;
 				return;
@@ -201,6 +227,14 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		private Span CreateSpan(MdRun Run, double Size, bool IsHeading)
 		{
 			Span Span = new() { Text = Run.Text };
+
+			// A contract's detail, such as an encrypted value, is marked with its tint. A tap on it opens the sheet about it.
+			if (Run.Detail is MdDetail Detail)
+			{
+				ContractMarkViews.StyleSpan(Span, Detail.Mark);
+				return Span;
+			}
+
 			MdTextStyle Style = Run.Style;
 			TextDecorations Decorations = TextDecorations.None;
 
@@ -662,7 +696,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 						};
 						this.SetColor(Label, Label.TextColorProperty, Context.Muted ? MarkdownColors.Muted : MarkdownColors.Text);
 						this.SetText(Label, Cell.Runs, Size, false);
-						Content = Label;
+						Content = ContractMarkViews.WithDetailButtons(Label, DetailMarksOf(Cell.Runs));
 					}
 					else
 					{

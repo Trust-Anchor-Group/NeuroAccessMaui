@@ -3878,7 +3878,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/PreviewView.xaml.</remarks>
     public const string ControlContractsNewReading = "control_contracts_new_reading";
 
-    /// <summary>Identifies how many blanks a new contract's text has left; hidden when none.</summary>
+    /// <summary>Identifies how many details a new contract's text still has to fill in; hidden when none.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/PreviewView.xaml.</remarks>
     public const string LabelContractsNewReadingblanks = "label_contracts_new_readingblanks";
 
@@ -4290,6 +4290,54 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusSteps = "control_kyc_status_steps";
 
+    /// <summary>Identifies the I have read the contract box on Check and create; Create waits until it is ticked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/NewContractPage.xaml.</remarks>
+    public const string InputContractsNewHaveread = "input_contracts_new_haveread";
+
+    /// <summary>Identifies the text next to the I have read the contract box on Check and create, which ticks or unticks it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/NewContractPage.xaml.</remarks>
+    public const string ButtonContractsNewHaveread = "button_contracts_new_haveread";
+
+    /// <summary>Identifies the banner on Fill in that says how many fields need a fix, or that a file is missing, and names the field; hidden when nothing needs a fix.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/ParametersView.xaml.</remarks>
+    public const string LabelContractsNewFixes = "label_contracts_new_fixes";
+
+    /// <summary>Identifies Show on the Fill in banner, which scrolls to the field it names.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/ParametersView.xaml.</remarks>
+    public const string ButtonContractsNewFixesShow = "button_contracts_new_fixes_show";
+
+    /// <summary>Identifies the row on a new contract's text that says how many details are not filled in yet and goes back to the first of them on Fill in; hidden when none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/PreviewView.xaml.</remarks>
+    public const string ButtonContractsNewReadingmissing = "button_contracts_new_readingmissing";
+
+    /// <summary>Identifies the card on Fill in that lists the values a new contract takes from signers' IDs; hidden when it takes none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/ParametersView.xaml.</remarks>
+    public const string ControlContractsNewRolereferences = "control_contracts_new_rolereferences";
+
+    /// <summary>Namespaces the rows of values from signers' IDs on Fill in by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/Resources/Templates/ObservableParameter.xaml.</remarks>
+    public const string ItemContractsNewRolereference = "item_contracts_new_rolereference";
+
+    /// <summary>Identifies the card on Check that lists the values a new contract takes from signers' IDs; hidden when it takes none.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/CheckView.xaml.</remarks>
+    public const string ControlContractsNewCheckrolereferences = "control_contracts_new_checkrolereferences";
+
+    /// <summary>Namespaces the marks of encrypted values, values that aren't saved and values from signers' IDs in a contract's text and in the sentences under values, by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Controls/Markdown/ContractMarkViews.cs.</remarks>
+    public const string ButtonContractsTextDetail = "button_contracts_text_detail";
+
+    /// <summary>Identifies the sheet about a marked detail of a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractDetailSheet.cs.</remarks>
+    public const string PopupContractsDetail = "popup_contracts_detail";
+
+    /// <summary>Identifies OK on the sheet about a marked detail.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractDetailSheet.cs.</remarks>
+    public const string ButtonContractsDetailOk = "button_contracts_detail_ok";
+
+    /// <summary>Identifies the line under a contract's text that says details are hidden because the phone has no key; hidden when none is.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/PreviewView.xaml.</remarks>
+    public const string LabelContractsViewHidden = "label_contracts_view_hidden";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4300,6 +4348,8 @@ public static class AutomationIds
         ButtonKycImageCapture,
         ImageKycFieldPreview,
         ItemSettingsLanguageOption,
+        ItemContractsNewRolereference,
+        ButtonContractsTextDetail,
         ItemSharedPhonecountryOption,
         DevItemPlatformCatalogScenario,
         LabelIdentityCardFieldname,

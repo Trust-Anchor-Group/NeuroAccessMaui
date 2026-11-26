@@ -207,6 +207,19 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassage.cs" Link="Contracts/Sources/ContractPassage.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePiece.cs" Link="Contracts/Sources/ContractPassagePiece.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPassagePieceKind.cs" Link="Contracts/Sources/ContractPassagePieceKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFillRules.cs" Link="Contracts/Sources/ContractFillRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFieldState.cs" Link="Contracts/Sources/ContractFieldState.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFixTitle.cs" Link="Contracts/Sources/ContractFixTitle.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailProtection.cs" Link="Contracts/Sources/ContractDetailProtection.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailMarkKind.cs" Link="Contracts/Sources/ContractDetailMarkKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailFacts.cs" Link="Contracts/Sources/ContractDetailFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailWording.cs" Link="Contracts/Sources/ContractDetailWording.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailMark.cs" Link="Contracts/Sources/ContractDetailMark.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailMarkRules.cs" Link="Contracts/Sources/ContractDetailMarkRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkers.cs" Link="Contracts/Sources/MdDetailMarkers.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerReader.cs" Link="Contracts/Sources/MdDetailMarkerReader.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerPiece.cs" Link="Contracts/Sources/MdDetailMarkerPiece.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerPieceKind.cs" Link="Contracts/Sources/MdDetailMarkerPieceKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycTimelineStep.cs" Link="Kyc/Sources/KycTimelineStep.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusDetailRow.cs" Link="Kyc/Sources/KycStatusDetailRow.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetailItem.cs" Link="Kyc/Sources/KycReviewDetailItem.cs" />

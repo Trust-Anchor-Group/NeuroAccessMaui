@@ -198,6 +198,21 @@
 				</VerticalStackLayout>
 			</Border>
 
+			<!-- Values from signers' IDs: what each one is and whose ID it comes from, with a warning when the user's ID lacks
+				 one the role requires -->
+			<Grid IsVisible="{Binding HasRoleReferences}"
+				  Style="{StaticResource SectionGrid}">
+				<Label Style="{StaticResource SectionLabel}"
+					   Text="{l:Localize ContractRoleReferencesTitle}" />
+			</Grid>
+			<Border Padding="16,0"
+					IsVisible="{Binding HasRoleReferences}"
+					Style="{DynamicResource ListCardBorder}"
+					AutomationId="{x:Static automation:AutomationIds.ControlContractsNewCheckrolereferences}">
+				<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource RoleReferenceRowTemplate}"
+									 BindableLayout.ItemsSource="{Binding RoleReferences}" />
+			</Border>
+
 			<!-- Options: what the template fills in -->
 			<Grid ColumnDefinitions="*, auto"
 				  Style="{StaticResource SectionGrid}">

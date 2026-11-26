@@ -147,14 +147,37 @@
 						   Grid.Row="1"
 						   IsVisible="{Binding IsReading}" />
 
-		<!-- One main button: the next step, or create on the last one -->
+		<!-- One main button: the next step, or create on the last one. Create waits until the user has ticked that they
+			 have read the contract, as Sign does. -->
 		<Border Grid.Row="2"
 				Margin="0"
 				Padding="0"
 				IsVisible="{Binding ShowsWizardBar}"
 				Style="{DynamicResource BottomBarBorder2}">
 			<VerticalStackLayout Padding="16,8"
-								 Spacing="6">
+								 Spacing="4">
+				<Grid ColumnDefinitions="auto, *"
+					  ColumnSpacing="4"
+					  IsVisible="{Binding IsOnCheckStep}">
+					<CheckBox Grid.Column="0"
+							  VerticalOptions="Center"
+							  AutomationId="{x:Static automation:AutomationIds.InputContractsNewHaveread}"
+							  Color="{DynamicResource ContentAccessWL}"
+							  IsChecked="{Binding IsContractRead}"
+							  SemanticProperties.Description="{l:Localize ContractIHaveRead}" />
+					<!-- Screen readers stop on the box, whose spoken name is this text -->
+					<controls:TemplatedButton Grid.Column="1"
+											  MinimumHeightRequest="48"
+											  Command="{Binding ToggleContractReadCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewHaveread}"
+											  AutomationProperties.IsInAccessibleTree="False">
+						<Label VerticalOptions="Center"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{l:Localize ContractIHaveRead}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+					</controls:TemplatedButton>
+				</Grid>
 				<Grid ColumnDefinitions="*, auto"
 					  ColumnSpacing="8">
 					<controls:TextButton Grid.Column="0"
@@ -170,8 +193,9 @@
 				</Grid>
 				<Label HorizontalTextAlignment="Center"
 					   IsVisible="{Binding IsOnCheckStep}"
-					   FontSize="13"
-					   Text="{l:Localize ContractCreateThenInvite}"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize ContractCreateUsesAuth}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</VerticalStackLayout>
 		</Border>

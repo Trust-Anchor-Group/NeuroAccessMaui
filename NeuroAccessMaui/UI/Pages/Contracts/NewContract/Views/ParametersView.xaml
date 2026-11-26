@@ -11,7 +11,9 @@
                            xmlns:contracts="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts"
 									xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 									xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                           xmlns:ui="clr-namespace:NeuroAccessMaui.UI" >
+                           xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
+									xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+									xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 	<ContentView.Resources>
 		<objectModel:ParameterTemplateSelector x:Key="ParameterTemplateSelector"
 			BooleanTemplate="{StaticResource BooleanParameterTemplate}"
@@ -29,34 +31,21 @@
 
 	<!-- Parameters -->
 	<Grid RowDefinitions="Auto,*">
-		<!-- How many values need a fix, after the user tapped Next -->
-		<Border Grid.Row="0"
-				Style="{DynamicResource RoundedBorder}"
-				BackgroundColor="{DynamicResource TnPDangerbgWL}"
-				Stroke="Transparent"
-				Padding="12,8"
-				Margin="16,0,16,8"
-				IsVisible="{Binding HasParameterFixes}">
-			<Grid ColumnDefinitions="*,Auto"
-				  ColumnSpacing="{DynamicResource SmallSpacing}">
-				<Label controls:ScreenReader.AnnouncesChanges="True" Grid.Column="0"
-					   Text="{Binding ParameterFixText}"
-					   TextColor="{DynamicResource TnPDangerContentWL}"
-					   FontSize="{StaticResource FontSizeMd}"
-					   VerticalOptions="Center" />
-				<Label controls:ButtonRole.IsButton="True" Grid.Column="1"
-					   Text="{l:Localize ParameterFixShow}"
-					   TextColor="{DynamicResource TnPDangerContentWL}"
-					   FontFamily="SpaceGroteskSemiBold"
-					   FontSize="{StaticResource FontSizeMd}"
-					   TextDecorations="Underline"
-					   VerticalOptions="Center">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Tapped="ShowFirstFix_Tapped" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
-		</Border>
+		<!-- What needs a fix after the user tapped Next: how many fields, or that a file the app can't add is missing, and
+			 under it the field it is about. Show scrolls to that field. -->
+		<kit:InfoBanner Grid.Row="0"
+						Margin="16,0,16,12"
+						Padding="16,12,8,12"
+						IsVisible="{Binding HasParameterFixes}"
+						ActionAutomationId="{x:Static automation:AutomationIds.ButtonContractsNewFixesShow}"
+						ActionCommand="{Binding ShowFirstFixCommand}"
+						ActionText="{l:Localize ParameterFixShow}"
+						AnnouncesChanges="True"
+						AutomationId="{x:Static automation:AutomationIds.LabelContractsNewFixes}"
+						Icon="{x:Static kit:KitIcons.Alert}"
+						Text="{Binding ParameterFixLabel}"
+						Tint="Red"
+						Title="{Binding ParameterFixText}" />
 
 		<CollectionView x:Name="ParametersList"
 						Grid.Row="1"
@@ -81,64 +70,26 @@
 			<CollectionView.Footer>
 				<VerticalStackLayout Spacing="16"
 									 Padding="0,16,0,16">
-					<!-- Values taken from people's IDs when they sign, one card for each role -->
-					<VerticalStackLayout Spacing="16"
-										 BindableLayout.ItemsSource="{Binding IdParameterGroups}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="contracts:ParameterGroup">
-								<Border Style="{DynamicResource BorderSet}"
-										Margin="{DynamicResource MediumLeftRightMargins}">
-									<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-										<Grid ColumnDefinitions="*,Auto"
-											  ColumnSpacing="8">
-											<Label Grid.Column="0"
-												   Text="{Binding Title}"
-												   Style="{DynamicResource ParameterItemTitleLabel}" />
-											<Border Grid.Column="1"
-													StrokeShape="RoundRectangle 6"
-													StrokeThickness="0"
-													Padding="7,2"
-													BackgroundColor="{DynamicResource TnPInfobgWL}"
-													VerticalOptions="Center">
-												<Label Text="{l:Localize ParameterAddedOnSigningTag}"
-													   FontFamily="HaasGroteskMedium"
-													   FontSize="11"
-													   TextColor="{DynamicResource TnPInfoContentWL}" />
-											</Border>
-										</Grid>
-										<VerticalStackLayout Spacing="6"
-															 BindableLayout.ItemsSource="{Binding Items}">
-											<BindableLayout.ItemTemplate>
-												<DataTemplate x:DataType="objectModel:ObservableParameter">
-													<Grid ColumnDefinitions="*,Auto"
-														  ColumnSpacing="12">
-														<Label Grid.Column="0"
-															   Text="{Binding Label}"
-															   FontSize="{StaticResource FontSizeMd}"
-															   TextColor="{DynamicResource ContentPrimaryWL}" />
-														<Label Grid.Column="1"
-															   Text="{Binding RowValue}"
-															   FontSize="{StaticResource FontSizeMd}"
-															   TextColor="{DynamicResource ContentPrimaryWL}"
-															   HorizontalTextAlignment="End">
-															<Label.Triggers>
-																<DataTrigger TargetType="Label"
-																			 Binding="{Binding RowIsMuted}"
-																			 Value="True">
-																	<Setter Property="TextColor"
-																			Value="{DynamicResource ContentSecondaryWL}" />
-																</DataTrigger>
-															</Label.Triggers>
-														</Label>
-													</Grid>
-												</DataTemplate>
-											</BindableLayout.ItemTemplate>
-										</VerticalStackLayout>
-									</VerticalStackLayout>
-								</Border>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
+					<!-- Values taken from people's IDs when they sign, in one card: a row for each, with whose ID it comes from -->
+					<Border Margin="{DynamicResource MediumLeftRightMargins}"
+							Padding="16,16,16,8"
+							IsVisible="{Binding HasRoleReferences}"
+							Style="{DynamicResource BorderSet}"
+							AutomationId="{x:Static automation:AutomationIds.ControlContractsNewRolereferences}">
+						<VerticalStackLayout Spacing="4">
+							<Label FontFamily="SpaceGroteskBold"
+								   FontSize="{StaticResource FontSizeLg}"
+								   LineBreakMode="WordWrap"
+								   SemanticProperties.HeadingLevel="Level2"
+								   Text="{l:Localize ContractRoleReferencesTitle}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Label Style="{DynamicResource KitQuietLabel}"
+								   FontSize="{StaticResource FontSizeSm}"
+								   Text="{l:Localize ContractRoleReferencesSubtitle}" />
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource RoleReferenceRowTemplate}"
+												 BindableLayout.ItemsSource="{Binding RoleReferences}" />
+						</VerticalStackLayout>
+					</Border>
 
 					<!-- The calculated values, worked out as the user fills in -->
 					<Border StrokeShape="RoundRectangle 16"

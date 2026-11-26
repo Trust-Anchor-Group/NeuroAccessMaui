@@ -95,9 +95,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private bool isCurrentStepValid;
 
 		/// <summary>
-		/// If Next can be tapped. On the parameters step it always can, so the user is shown what needs a fix.
+		/// If Next can be tapped. On the parameters step it always can, so the user is shown what needs a fix. On the check
+		/// step, Create waits until the user has ticked that they have read the contract, as Sign does.
 		/// </summary>
-		public bool CanGoNext => this.IsCurrentStepValid || this.CurrentStep?.Key == nameof(NewContractStep.Parameters);
+		public bool CanGoNext => this.CurrentStep?.Key == nameof(NewContractStep.Parameters)
+			|| (this.IsCurrentStepValid && (this.CurrentStep?.Key != nameof(NewContractStep.Check) || this.IsContractRead));
 
 		/// <summary>
 		/// If values nobody has filled in are shown as errors. This starts when the user taps Next with values missing.
@@ -118,20 +120,33 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		public bool HasParameterFixes => this.ParameterFixCount > 0;
 
 		/// <summary>
-		/// The banner text that counts the parameters needing a fix.
+		/// What the banner's title says, picked by <see cref="ContractFillRules.GetFixTitle"/> when the fixes are counted.
 		/// </summary>
-		public string ParameterFixText => this.ParameterFixCount switch
+		private ContractFixTitle parameterFixTitle = ContractFixTitle.None;
+
+		/// <summary>
+		/// The banner's title, such as "1 field needs a fix", or that the contract needs a file the app can't add.
+		/// </summary>
+		public string ParameterFixText => this.parameterFixTitle switch
 		{
-			0 => string.Empty,
-			_ when this.EditableParameters.Any(IsMissingRequiredFile) => ServiceRef.Localizer[nameof(AppResources.ContractNeedsFile)],
-			1 => ServiceRef.Localizer[nameof(AppResources.FieldNeedsFix)],
-			_ => ServiceRef.Localizer[nameof(AppResources.FieldsNeedFix), this.ParameterFixCount]
+			ContractFixTitle.NeedsFile => ServiceRef.Localizer[nameof(AppResources.ContractNeedsFile)],
+			ContractFixTitle.OneField => ServiceRef.Localizer[nameof(AppResources.FieldNeedsFix)],
+			ContractFixTitle.SeveralFields => ServiceRef.Localizer[nameof(AppResources.FieldsNeedFix), this.ParameterFixCount],
+			_ => string.Empty
 		};
 
 		/// <summary>
-		/// The first parameter that needs a fix, which the banner's Show link scrolls to.
+		/// The parameter the banner names under its title, which its Show button scrolls to. Picked by
+		/// <see cref="ContractFillRules.FindFixTarget"/> when the fixes are counted.
 		/// </summary>
-		public ObservableParameter? FirstParameterToFix => this.EditableParameters.FirstOrDefault(Parameter => !IsParameterComplete(Parameter));
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ParameterFixLabel))]
+		private ObservableParameter? firstParameterToFix;
+
+		/// <summary>
+		/// The label of the field the banner names, under its title, such as "Price".
+		/// </summary>
+		public string ParameterFixLabel => this.FirstParameterToFix?.Label ?? string.Empty;
 
 		[ObservableProperty]
 		private bool isValidatingParameters;
@@ -234,9 +249,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		public ObservableCollection<ObservableParameter> CalculatedParameters { get; } = [];
 
 		/// <summary>
-		/// The values taken from people's IDs when they sign, one card for each role.
+		/// The values taken from people's IDs when they sign, shown as rows in one card, the values of each role together.
 		/// </summary>
-		public ObservableCollection<ParameterGroup> IdParameterGroups { get; } = [];
+		public ObservableCollection<ObservableRoleParameter> RoleReferences { get; } = [];
+
+		/// <summary>
+		/// If the contract takes values from people's IDs.
+		/// </summary>
+		public bool HasRoleReferences => this.RoleReferences.Count > 0;
 
 		/// <summary>
 		/// If the contract has calculated values.
@@ -727,6 +747,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (this.Contract is not null)
 			{
 				this.Contract.ParameterChanged -= this.Parameter_PropertyChanged;
+				this.Contract.PartChanged -= this.Contract_RolePartsChanged;
 			}
 			ServiceRef.ContractOrchestratorService.IdentityPetitionAnswered -= this.OrchestratorService_IdentityPetitionAnswered;
 			await base.OnDisposeAsync();
@@ -914,32 +935,35 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		}
 
 		/// <summary>
-		/// Sorts the parameters into the values the user fills in, the calculated values, and the values from each role's
-		/// ID.
+		/// Sorts the parameters into the values the user fills in, the calculated values, and the values from people's IDs,
+		/// the values of each role together.
 		/// </summary>
 		private void SortParameters()
 		{
 			this.InputParameters.Clear();
 			this.CalculatedParameters.Clear();
-			this.IdParameterGroups.Clear();
+			this.RoleReferences.Clear();
 
-			Dictionary<string, List<ObservableParameter>> ByRole = new();
+			Dictionary<string, List<ObservableRoleParameter>> ByRole = new();
 			List<string> RoleOrder = new();
 
 			foreach (ObservableParameter Parameter in this.EditableParameters)
 			{
+				// The sentences under the values mark encrypted values, values that aren't saved and values from IDs.
+				Parameter.DetailMarkOf = this.FindDetailMark;
+
 				if (Parameter is ObservableCalcParameter)
 					this.CalculatedParameters.Add(Parameter);
 				else if (Parameter is ObservableRoleParameter RoleParameter)
 				{
-					if (!ByRole.TryGetValue(RoleParameter.RoleName, out List<ObservableParameter>? Items))
+					if (!ByRole.TryGetValue(RoleParameter.RoleName, out List<ObservableRoleParameter>? Items))
 					{
 						Items = new();
 						ByRole[RoleParameter.RoleName] = Items;
 						RoleOrder.Add(RoleParameter.RoleName);
 					}
 
-					Items.Add(Parameter);
+					Items.Add(RoleParameter);
 				}
 				else
 					this.InputParameters.Add(Parameter);
@@ -947,11 +971,98 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			foreach (string Role in RoleOrder)
 			{
-				string Title = ServiceRef.Localizer[nameof(AppResources.ParameterFromId), Role];
-				this.IdParameterGroups.Add(new ParameterGroup(Title, null, ByRole[Role]));
+				foreach (ObservableRoleParameter Reference in ByRole[Role])
+				{
+					Reference.ShowsReferenceDivider = this.RoleReferences.Count > 0;
+					this.RoleReferences.Add(Reference);
+				}
+			}
+
+			this.UpdateRoleReferenceSources();
+
+			if (this.Contract is not null)
+			{
+				this.Contract.PartChanged -= this.Contract_RolePartsChanged;
+				this.Contract.PartChanged += this.Contract_RolePartsChanged;
 			}
 
 			this.OnPropertyChanged(nameof(this.HasCalculatedParameters));
+			this.OnPropertyChanged(nameof(this.HasRoleReferences));
+		}
+
+		/// <summary>
+		/// The words of the marks in the contract's sentences under the values, made once for the language they are in.
+		/// </summary>
+		private ContractDetailWording? detailWording;
+
+		/// <summary>
+		/// The language <see cref="detailWording"/> is in.
+		/// </summary>
+		private CultureInfo? detailWordingCulture;
+
+		/// <summary>
+		/// Finds how a value is marked in the contract's sentences under the values, by its parameter's name, while the
+		/// contract is created.
+		/// </summary>
+		/// <param name="Name">The parameter's name.</param>
+		/// <returns>The mark, or null when the contract has no such parameter.</returns>
+		private ContractDetailMark? FindDetailMark(string Name)
+		{
+			if (this.Contract is null)
+				return null;
+
+			foreach (ObservableParameter Parameter in this.Contract.Parameters)
+			{
+				if (Parameter.Name == Name)
+					return Parameter.GetDetailMark(true, this.GetDetailWording());
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Gets the words of the marks in the contract's sentences, made again only when the app's language changed.
+		/// </summary>
+		/// <returns>The words.</returns>
+		private ContractDetailWording GetDetailWording()
+		{
+			CultureInfo Culture = NeuroAccessMaui.Services.Localization.LocalizationManager.Current.CurrentCulture;
+
+			if (this.detailWording is null || !Equals(this.detailWordingCulture, Culture))
+			{
+				this.detailWording = NeuroAccessMaui.Extensions.ContractExtensions.DetailWording();
+				this.detailWordingCulture = Culture;
+			}
+
+			return this.detailWording;
+		}
+
+		/// <summary>
+		/// Says, for each value from an ID, if it comes from the user's own ID: when the user signs in its role, as the role's
+		/// first signer.
+		/// </summary>
+		private void UpdateRoleReferenceSources()
+		{
+			if (this.Contract is null)
+				return;
+
+			foreach (ObservableRoleParameter Reference in this.RoleReferences)
+			{
+				ObservableRole? Role = this.Contract.Roles.FirstOrDefault(Item => Item.Name == Reference.RoleName);
+				int Index = ((RoleParameter)Reference.Parameter).Index;
+
+				Reference.IsFromMyId = ContractDetailMarkRules.IsFromOwnId(Role?.IsSelectedByMe ?? false, Index);
+			}
+		}
+
+		/// <summary>
+		/// Says again whose IDs the values from IDs come from, when someone is chosen to sign in a role or taken out.
+		/// </summary>
+		/// <param name="Sender">The parts of the role that changed.</param>
+		/// <param name="Args">What changed.</param>
+		private void Contract_RolePartsChanged(object? Sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs Args)
+		{
+			MainThread.BeginInvokeOnMainThread(this.UpdateRoleReferenceSources);
 		}
 
 		private async Task UpdateCurrentStepValidityAsync()
@@ -1064,6 +1175,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			}
 			else if (this.CurrentStep.Key == nameof(NewContractStep.Check))
 			{
+				// The user ticks that they have read the contract first, as when signing.
+				if (!this.IsContractRead)
+					return;
+
 				await this.CheckCanCreateAsync();
 
 				if (this.EditableParameters.All(IsParameterComplete) && this.AreRoleCountsMet() && this.CheckSettingsValid())
@@ -1099,11 +1214,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// </summary>
 		private void UpdateParameterFixes()
 		{
-			this.ParameterFixCount = this.showMissingValues
-				? this.EditableParameters.Count(Parameter => !IsParameterComplete(Parameter))
-				: 0;
+			ContractFieldState[] Fields = this.showMissingValues ? GetFieldStates(this.EditableParameters) : [];
+			int Target = ContractFillRules.FindFixTarget(Fields);
 
-			this.OnPropertyChanged(nameof(this.FirstParameterToFix));
+			// The title is picked first, so the count's change notification reads the new one.
+			this.parameterFixTitle = ContractFillRules.GetFixTitle(Fields);
+			this.FirstParameterToFix = Target >= 0 ? this.EditableParameters[Target] : null;
+			this.ParameterFixCount = ContractFillRules.CountFixes(Fields);
+			this.OnPropertyChanged(nameof(this.ParameterFixText));
 		}
 
 		[RelayCommand]

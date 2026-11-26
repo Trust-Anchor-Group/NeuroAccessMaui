@@ -22,6 +22,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			propertyChanged: OnTextChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="Title"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty TitleProperty = BindableProperty.Create(
+			nameof(Title),
+			typeof(string),
+			typeof(InfoBanner),
+			null,
+			propertyChanged: OnTitleChanged);
+
+		/// <summary>
 		/// Identifies the <see cref="Tint"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty TintProperty = BindableProperty.Create(
@@ -93,6 +103,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 		private readonly Microsoft.Maui.Controls.Shapes.Path iconPath;
 		private readonly ActivityIndicator progress;
+		private readonly Label titleLabel;
 		private readonly Label label;
 		private readonly Label actionLabel;
 		private readonly TemplatedButton actionButton;
@@ -123,6 +134,15 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				IsVisible = false
 			};
 			AutomationProperties.SetIsInAccessibleTree(this.progress, false);
+
+			this.titleLabel = new Label
+			{
+				FontFamily = "HaasGroteskBold",
+				VerticalOptions = LayoutOptions.Center,
+				LineBreakMode = LineBreakMode.WordWrap,
+				IsVisible = false
+			};
+			this.titleLabel.SetDynamicResource(Label.FontSizeProperty, "FontSizeMd");
 
 			this.label = new Label
 			{
@@ -160,14 +180,31 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				},
 				ColumnSpacing = 10
 			};
+			VerticalStackLayout Texts = new()
+			{
+				VerticalOptions = LayoutOptions.Center,
+				Spacing = 2
+			};
+			Texts.Add(this.titleLabel);
+			Texts.Add(this.label);
+
 			Layout.Add(this.iconPath, 0, 0);
 			Layout.Add(this.progress, 0, 0);
-			Layout.Add(this.label, 1, 0);
+			Layout.Add(Texts, 1, 0);
 			Layout.Add(this.actionButton, 2, 0);
 
 			this.Content = Layout;
 			this.ApplyTint();
 			this.UpdateActionMargin();
+		}
+
+		/// <summary>
+		/// A short first line in bold above <see cref="Text"/>, such as "1 field needs a fix". Hidden when empty.
+		/// </summary>
+		public string? Title
+		{
+			get => (string?)this.GetValue(TitleProperty);
+			set => this.SetValue(TitleProperty, value);
 		}
 
 		/// <summary>
@@ -273,6 +310,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			((InfoBanner)Bindable).label.Text = NewValue as string;
 		}
 
+		private static void OnTitleChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			InfoBanner Banner = (InfoBanner)Bindable;
+			string? Title = NewValue as string;
+
+			Banner.titleLabel.Text = Title;
+			Banner.titleLabel.IsVisible = !string.IsNullOrEmpty(Title);
+			Banner.ApplyAnnouncement();
+		}
+
 		private static void OnTintChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
 			((InfoBanner)Bindable).ApplyTint();
@@ -311,7 +358,18 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 		private static void OnAnnouncesChangesChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
-			ScreenReader.SetAnnouncesChanges(((InfoBanner)Bindable).label, (bool)NewValue);
+			((InfoBanner)Bindable).ApplyAnnouncement();
+		}
+
+		/// <summary>
+		/// Lets screen readers read out the title when there is one, and the text otherwise, when they change.
+		/// </summary>
+		private void ApplyAnnouncement()
+		{
+			bool HasTitle = !string.IsNullOrEmpty(this.Title);
+
+			ScreenReader.SetAnnouncesChanges(this.titleLabel, this.AnnouncesChanges && HasTitle);
+			ScreenReader.SetAnnouncesChanges(this.label, this.AnnouncesChanges && !HasTitle);
 		}
 
 		/// <summary>
@@ -322,6 +380,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			string ContentKey = TintKeys.Content(this.Tint);
 
 			this.SetDynamicResource(BackgroundColorProperty, TintKeys.Background(this.Tint));
+			this.titleLabel.SetDynamicResource(Label.TextColorProperty, ContentKey);
 			this.label.SetDynamicResource(Label.TextColorProperty, ContentKey);
 			this.actionLabel.SetDynamicResource(Label.TextColorProperty, ContentKey);
 			this.iconPath.SetDynamicResource(Shape.StrokeProperty, ContentKey);

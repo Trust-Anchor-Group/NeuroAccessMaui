@@ -1560,9 +1560,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Adresa de rețea a contactului necunoscută.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>Nu este disponibil</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Notă copiată în clipboard.</value>
   </data>
@@ -2403,9 +2400,6 @@
   <data name="Status" xml:space="preserve">
     <value>Stare</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Criptate</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Vizualizați parametrii</value>
   </data>
@@ -2441,9 +2435,6 @@
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Vizualizați semnătura serverului, care protejează integritatea contractului</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Trecător</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>Generați cod QR</value>

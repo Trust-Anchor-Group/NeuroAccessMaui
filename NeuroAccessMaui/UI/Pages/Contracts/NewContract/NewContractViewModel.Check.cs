@@ -38,6 +38,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private IReadOnlyList<ObservableParameter> checkDetails = [];
 
 		/// <summary>
+		/// If the user has ticked "I have read the contract" on the check step. Create waits for it, as Sign does, and it is
+		/// unticked each time the check step is shown.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(CanGoNext))]
+		private bool isContractRead;
+
+		/// <summary>
 		/// If the check step has a summary.
 		/// </summary>
 		public bool HasCheckSummary => this.CheckSummaryText.Length > 0;
@@ -161,6 +169,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				}
 
 				this.CheckDetails = ContractDigest.GetKeyDetails(this.Contract.Contract, [.. this.EditableParameters], checkDetailCount);
+				this.IsContractRead = false;
 				this.OnPropertyChanged(nameof(this.HasFillStep));
 				this.OnPropertyChanged(nameof(this.HasRolesStep));
 				this.OnPropertyChanged(nameof(this.TemplateName));
@@ -169,6 +178,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			});
 
 			await this.GoToState(NewContractStep.Check);
+		}
+
+		/// <summary>
+		/// Ticks or unticks "I have read the contract", for taps on the text next to the box.
+		/// </summary>
+		[RelayCommand]
+		private void ToggleContractRead()
+		{
+			this.IsContractRead = !this.IsContractRead;
 		}
 
 		/// <summary>

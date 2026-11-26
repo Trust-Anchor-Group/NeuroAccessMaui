@@ -1560,9 +1560,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Netværkets adresse på kontaktpersonen ukendt.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>Ikke tilgængelig</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Bemærk kopieret til udklipsholder.</value>
   </data>
@@ -2403,9 +2400,6 @@
   <data name="Status" xml:space="preserve">
     <value>Status</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Krypteret</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Se parametre</value>
   </data>
@@ -2441,9 +2435,6 @@
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Få vist serversignaturen, som beskytter kontraktens integritet</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Flygtig</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>Generer QR-kode</value>

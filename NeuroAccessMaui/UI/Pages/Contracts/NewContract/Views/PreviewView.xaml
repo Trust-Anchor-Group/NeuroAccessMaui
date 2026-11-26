@@ -17,24 +17,60 @@
 	<Grid RowDefinitions="auto, *, auto"
 		  AutomationId="{x:Static automation:AutomationIds.ControlContractsNewReading}"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
-		<!-- How many blanks are left, and Contents when the text has headings to jump to -->
+		<!-- How many details are not filled in yet, as a row that leads back to the first of them on Fill in, and Contents
+			 when the text has headings to jump to. Both are 48 high with the same corners. -->
 		<Grid Grid.Row="0"
 			  ColumnDefinitions="*, auto"
 			  Padding="16,0,16,8"
-			  ColumnSpacing="12">
-			<kit:InfoBanner Grid.Column="0"
-							IsVisible="{Binding HasBlanksLeft}"
-							AutomationId="{x:Static automation:AutomationIds.LabelContractsNewReadingblanks}"
-							Text="{Binding BlanksLeftText}" />
+			  ColumnSpacing="8">
+			<controls:TemplatedButton Grid.Column="0"
+									  IsVisible="{Binding HasBlanksLeft}"
+									  Command="{Binding FillInMissingCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewReadingmissing}"
+									  SemanticProperties.Description="{Binding BlanksLeftText}">
+				<Border Padding="12,8"
+						MinimumHeightRequest="48"
+						BackgroundColor="{DynamicResource TintOrangebgWL}"
+						InputTransparent="True"
+						StrokeThickness="0">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+					</Border.StrokeShape>
+					<Grid ColumnDefinitions="auto, *"
+						  ColumnSpacing="8">
+						<Path Grid.Column="0"
+							  VerticalOptions="Center"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Alert}"
+							  Stroke="{DynamicResource TintOrangeContentWL}"
+							  kit:LineIcon.Size="20" />
+						<Label Grid.Column="1"
+							   VerticalOptions="Center"
+							   AutomationId="{x:Static automation:AutomationIds.LabelContractsNewReadingblanks}"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeSm}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding BlanksLeftText}"
+							   TextColor="{DynamicResource TintOrangeContentWL}" />
+					</Grid>
+				</Border>
+			</controls:TemplatedButton>
 			<controls:TemplatedButton Grid.Column="1"
-									  VerticalOptions="Center"
+									  VerticalOptions="Fill"
 									  MinimumHeightRequest="48"
 									  MinimumWidthRequest="48"
 									  IsVisible="{Binding HasContents, Source={x:Reference ContractText}, x:DataType=md:MarkdownView}"
 									  Command="{Binding ShowContentsCommand, Source={x:Reference ContractText}, x:DataType=md:MarkdownView}"
 									  SemanticProperties.Description="{l:Localize MarkdownContents}">
-				<Border VerticalOptions="Center"
-						Style="{DynamicResource ListCardChipBorder}">
+				<Border Padding="16,0"
+						MinimumHeightRequest="48"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						InputTransparent="True"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+					</Border.StrokeShape>
 					<HorizontalStackLayout VerticalOptions="Center"
 										   Spacing="8">
 						<Path VerticalOptions="Center"

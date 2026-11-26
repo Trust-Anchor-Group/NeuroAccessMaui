@@ -1560,9 +1560,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Netzwerkadresse des Kontakts unbekannt.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>Nicht verfügbar</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Notiz in die Zwischenablage kopiert.</value>
   </data>
@@ -2403,9 +2400,6 @@
   <data name="Status" xml:space="preserve">
     <value>Status</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Verschlüsselt</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Parameter anzeigen</value>
   </data>
@@ -2441,9 +2435,6 @@
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Zeigen Sie die Serversignatur an, die die Integrität des Vertrags schützt</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Flüchtig</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>QR-Code generieren</value>

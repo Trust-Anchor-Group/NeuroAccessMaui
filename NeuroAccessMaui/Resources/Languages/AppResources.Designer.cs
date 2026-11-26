@@ -5092,15 +5092,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Encrypted.
-        /// </summary>
-        public static string Encrypted {
-            get {
-                return ResourceManager.GetString("Encrypted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Encrypted Payment.
         /// </summary>
         public static string EncryptedPayment {
@@ -9408,15 +9399,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string NotAuthorized {
             get {
                 return ResourceManager.GetString("NotAuthorized", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Not Available.
-        /// </summary>
-        public static string NotAvailable {
-            get {
-                return ResourceManager.GetString("NotAvailable", resourceCulture);
             }
         }
         
@@ -14272,15 +14254,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Transient.
-        /// </summary>
-        public static string Transient {
-            get {
-                return ResourceManager.GetString("Transient", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Trust Provider.
         /// </summary>
         public static string TrustProvider {
@@ -16993,15 +16966,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Then you can invite the others to sign.
-        /// </summary>
-        public static string ContractCreateThenInvite {
-            get {
-                return ResourceManager.GetString("ContractCreateThenInvite", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Fill in what you agree on. The values can't be changed once the contract is created.
         /// </summary>
         public static string ContractFillHint {
@@ -17763,24 +17727,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ParametersFromIds {
             get {
                 return ResourceManager.GetString("ParametersFromIds", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Added on signing.
-        /// </summary>
-        public static string ParameterAddedOnSigningTag {
-            get {
-                return ResourceManager.GetString("ParameterAddedOnSigningTag", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Only parties see this.
-        /// </summary>
-        public static string ParameterOnlyPartiesSee {
-            get {
-                return ResourceManager.GetString("ParameterOnlyPartiesSee", resourceCulture);
             }
         }
         
@@ -27154,24 +27100,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 1 blank left.
-        /// </summary>
-        public static string ContractBlankLeft {
-            get {
-                return ResourceManager.GetString("ContractBlankLeft", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} blanks left.
-        /// </summary>
-        public static string ContractBlanksLeft {
-            get {
-                return ResourceManager.GetString("ContractBlanksLeft", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Back to fill in.
         /// </summary>
         public static string ContractBackToFill {
@@ -29166,6 +29094,204 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string LanguageNameRussian {
             get {
                 return ResourceManager.GetString("LanguageNameRussian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your fingerprint, face or PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesAuth {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesAuth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 detail not filled in yet.
+        /// </summary>
+        public static string ContractDetailNotFilled {
+            get {
+                return ResourceManager.GetString("ContractDetailNotFilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} details not filled in yet.
+        /// </summary>
+        public static string ContractDetailsNotFilled {
+            get {
+                return ResourceManager.GetString("ContractDetailsNotFilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hidden.
+        /// </summary>
+        public static string ContractDetailHidden {
+            get {
+                return ResourceManager.GetString("ContractDetailHidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, hidden from you.
+        /// </summary>
+        public static string ContractDetailHiddenSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailHiddenSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, not saved in the contract.
+        /// </summary>
+        public static string ContractDetailNotSavedSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailNotSavedSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only people in the contract see this.
+        /// </summary>
+        public static string ParameterOnlyPeopleInContract {
+            get {
+                return ResourceManager.GetString("ParameterOnlyPeopleInContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not saved in the contract.
+        /// </summary>
+        public static string ParameterNotSavedInContract {
+            get {
+                return ResourceManager.GetString("ParameterNotSavedInContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string ContractDetailTitleValue {
+            get {
+                return ResourceManager.GetString("ContractDetailTitleValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's stored encrypted. The people you invite get the key with the invitation. Anyone else who opens the contract sees it hidden..
+        /// </summary>
+        public static string ContractDetailEncryptedNote {
+            get {
+                return ResourceManager.GetString("ContractDetailEncryptedNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's only used when the contract is created and isn't saved in it..
+        /// </summary>
+        public static string ContractDetailTransientNote {
+            get {
+                return ResourceManager.GetString("ContractDetailTransientNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It comes from {0}'s ID when they sign. Anyone who can open the contract sees it..
+        /// </summary>
+        public static string ContractDetailRoleNote {
+            get {
+                return ResourceManager.GetString("ContractDetailRoleNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s {1}.
+        /// </summary>
+        public static string ContractRoleDetail {
+            get {
+                return ResourceManager.GetString("ContractRoleDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From their IDs, when they sign.
+        /// </summary>
+        public static string ContractRoleReferencesTitle {
+            get {
+                return ResourceManager.GetString("ContractRoleReferencesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who can open the contract sees these..
+        /// </summary>
+        public static string ContractRoleReferencesSubtitle {
+            get {
+                return ResourceManager.GetString("ContractRoleReferencesSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From your ID, when you sign.
+        /// </summary>
+        public static string ContractRoleReferenceFromYou {
+            get {
+                return ResourceManager.GetString("ContractRoleReferenceFromYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}'s ID, when they sign.
+        /// </summary>
+        public static string ContractRoleReferenceFromRole {
+            get {
+                return ResourceManager.GetString("ContractRoleReferenceFromRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One detail is hidden because you don't have this contract's key. Signing doesn't need it..
+        /// </summary>
+        public static string ContractHiddenDetail {
+            get {
+                return ResourceManager.GetString("ContractHiddenDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} details are hidden because you don't have this contract's key. Signing doesn't need it..
+        /// </summary>
+        public static string ContractHiddenDetails {
+            get {
+                return ResourceManager.GetString("ContractHiddenDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, encrypted.
+        /// </summary>
+        public static string ContractDetailEncryptedSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailEncryptedSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, from their ID when they sign.
+        /// </summary>
+        public static string ContractDetailRoleSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailRoleSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's stored encrypted. Only people with the contract's key can see it..
+        /// </summary>
+        public static string ContractDetailEncryptedNoteReader {
+            get {
+                return ResourceManager.GetString("ContractDetailEncryptedNoteReader", resourceCulture);
             }
         }
     }

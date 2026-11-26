@@ -11,8 +11,10 @@
                            xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
                            xmlns:md="clr-namespace:NeuroAccessMaui.UI.Controls.Markdown"
                            xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ViewContract.Views"
-                           xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ViewContract">
-	<Grid RowDefinitions="auto, *, auto">
+                           xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ViewContract"
+						   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+						   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+	<Grid RowDefinitions="auto, *, auto, auto">
 		<!-- The step's title, with Contents when the text has headings to jump to -->
 		<Grid Grid.Row="0"
 			  ColumnDefinitions="*, auto"
@@ -48,7 +50,8 @@
 			</controls:TemplatedButton>
 		</Grid>
 
-		<!-- The text sits on the page and scrolls by itself. Missing values show on a warning tint. -->
+		<!-- The text sits on the page and scrolls by itself. Missing values show on a warning tint, and encrypted values,
+			 values that aren't saved and values from signers' IDs have marks of their own. -->
 		<md:MarkdownView x:Name="ContractText"
 						 Grid.Row="1"
 						 Mode="Document"
@@ -56,8 +59,17 @@
 						 ShowsContentsButton="False"
 						 TextPadding="20,12,20,24" />
 
+		<!-- Why details are hidden, when the phone has no key for the contract's encrypted values -->
+		<kit:InfoBanner Grid.Row="2"
+						Margin="16,0,16,12"
+						IsVisible="{Binding HasHiddenDetails}"
+						AutomationId="{x:Static automation:AutomationIds.LabelContractsViewHidden}"
+						Icon="{x:Static kit:KitIcons.Lock}"
+						Text="{Binding HiddenDetailsText}"
+						Tint="Grey" />
+
 		<!-- While signing, the full text is read from the sign sheet, and leads back to it -->
-		<Border Grid.Row="2"
+		<Border Grid.Row="3"
 				IsVisible="{Binding IsSigningFlow}"
 				Style="{DynamicResource BottomBarBorder}">
 			<controls:TextButton Margin="{DynamicResource SmallMargins}"

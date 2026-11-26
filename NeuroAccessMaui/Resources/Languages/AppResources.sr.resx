@@ -1560,9 +1560,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Mrežna adresa kontakta nepoznata.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>Nije dostupno</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Napomena kopirana u ostavu.</value>
   </data>
@@ -2403,9 +2400,6 @@
   <data name="Status" xml:space="preserve">
     <value>Status</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Šifrovane</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Pogledaj parametre</value>
   </data>
@@ -2441,9 +2435,6 @@
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Pogledaj potpis servera, koji štiti integritet ugovora</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Prolazne</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>Generišite KR kod</value>

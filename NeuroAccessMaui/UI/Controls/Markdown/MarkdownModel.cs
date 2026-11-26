@@ -1,3 +1,4 @@
+using NeuroAccessMaui.UI.Pages.Contracts;
 using Waher.Content.Markdown;
 
 namespace NeuroAccessMaui.UI.Controls.Markdown
@@ -131,7 +132,14 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 	/// <param name="Text">The text.</param>
 	/// <param name="Style">Its formatting.</param>
 	/// <param name="Link">Where it links to, if anywhere.</param>
-	public sealed record MdRun(string Text, MdTextStyle Style, string? Link);
+	public sealed record MdRun(string Text, MdTextStyle Style, string? Link)
+	{
+		/// <summary>
+		/// The place of a contract's detail the text belongs to, such as an encrypted value, which is shown as a mark of its
+		/// own. Null for other text.
+		/// </summary>
+		public MdDetail? Detail { get; init; }
+	}
 
 	/// <summary>
 	/// A block of the text model. The model holds no MAUI types, so it can be built off the UI thread.
@@ -458,6 +466,12 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		public IReadOnlyList<MdImage> Images { get; }
 
 		/// <summary>
+		/// The contract details the text marks, each once, such as encrypted values the phone has no key for. Empty for other
+		/// texts.
+		/// </summary>
+		public IReadOnlyList<ContractDetailMark> DetailMarks { get; init; } = [];
+
+		/// <summary>
 		/// If the text has no blocks.
 		/// </summary>
 		public bool IsEmpty => this.Blocks.Count == 0;
@@ -525,7 +539,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		{
 			using MarkdownBlockBuilder Builder = new(Document, Options ?? MarkdownBuildOptions.Default);
 			await Document.RenderDocument(Builder);
-			return new MarkdownModel(Builder.Blocks);
+			return new MarkdownModel(Builder.Blocks) { DetailMarks = Builder.DetailMarks };
 		}
 	}
 
@@ -553,5 +567,17 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		/// If a top-level paragraph that is nothing but a link becomes a card, at least 48 high.
 		/// </summary>
 		public bool LinkCards { get; init; } = true;
+
+		/// <summary>
+		/// The contract details the text marks, by the number the text's markers give them, or null when the text marks
+		/// none. See <see cref="MdDetailMarkers"/>.
+		/// </summary>
+		public IReadOnlyList<ContractDetailMark>? DetailMarks { get; init; }
+
+		/// <summary>
+		/// The token of the render that put the markers of <see cref="DetailMarks"/> in the text. Markers without it are text.
+		/// See <see cref="MdDetailMarkers"/>.
+		/// </summary>
+		public string? DetailToken { get; init; }
 	}
 }

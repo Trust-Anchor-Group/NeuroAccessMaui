@@ -4,6 +4,7 @@ using System.Xml;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Identity;
 using SkiaSharp;
@@ -45,6 +46,31 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		private int inlineOnly;
 
 		/// <summary>
+		/// The place of a contract's detail the text being read belongs to, or null.
+		/// </summary>
+		private MdDetail? detail;
+
+		/// <summary>
+		/// If the text of the detail being read is left out, as its mark shows a word or a label in its place.
+		/// </summary>
+		private bool replacesDetail;
+
+		/// <summary>
+		/// Reads the markers of the details out of the text, when the text marks any.
+		/// </summary>
+		private MdDetailMarkerReader? markerReader;
+
+		/// <summary>
+		/// The pieces the marker reader found in the text being added.
+		/// </summary>
+		private readonly List<MdDetailMarkerPiece> markerPieces = [];
+
+		/// <summary>
+		/// The contract details the text marks, each once, in the order they first appear.
+		/// </summary>
+		private readonly List<ContractDetailMark> detailMarks = [];
+
+		/// <summary>
 		/// Builds the block model of a markdown document.
 		/// </summary>
 		/// <param name="Document">Markdown document.</param>
@@ -54,12 +80,20 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			this.document = Document;
 			this.options = Options;
 			this.target = this.blocks;
+
+			if (Options.DetailMarks is not null && !string.IsNullOrEmpty(Options.DetailToken))
+				this.markerReader = new MdDetailMarkerReader(Options.DetailToken);
 		}
 
 		/// <summary>
 		/// The top-level blocks.
 		/// </summary>
 		public List<MdBlock> Blocks => this.blocks;
+
+		/// <summary>
+		/// The contract details the text marks, each once, in the order they first appear.
+		/// </summary>
+		public IReadOnlyList<ContractDetailMark> DetailMarks => this.detailMarks;
 
 		/// <inheritdoc/>
 		public void Dispose()
@@ -189,18 +223,32 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			MdAlignment AlignmentBak = this.runsAlignment;
 			List<MdRun> Result = [];
 
+			// Details read here, such as in a heading, a table cell or a link's text, start and end here. One that doesn't
+			// end here ends with the runs, and the details being read around them go on afterwards.
+			MdDetail? DetailBak = this.detail;
+			bool ReplacesDetailBak = this.replacesDetail;
+			MdDetailMarkerReader? ReaderBak = this.markerReader;
+
 			this.runs = Result;
 			this.inlineOnly++;
+			this.CloseDetail();
+
+			if (ReaderBak is not null)
+				this.markerReader = new MdDetailMarkerReader(ReaderBak.Token);
 
 			try
 			{
 				await this.RenderInline(Children);
+				this.EndDetails();
 			}
 			finally
 			{
 				this.runs = Bak;
 				this.runsAlignment = AlignmentBak;
 				this.inlineOnly--;
+				this.detail = DetailBak;
+				this.replacesDetail = ReplacesDetailBak;
+				this.markerReader = ReaderBak;
 			}
 
 			return Result;
@@ -230,6 +278,104 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			if (string.IsNullOrEmpty(Text))
 				return;
 
+			MdDetailMarkerReader? Reader = this.markerReader;
+			if (Reader is null)
+			{
+				this.AddTextRun(Text, Extra, Link);
+				return;
+			}
+
+			// Only markers with the render's token start and end details. Other text, including markers without the token,
+			// is added as it is.
+			List<MdDetailMarkerPiece> Pieces = this.markerPieces;
+			Pieces.Clear();
+			Reader.Read(Text, Pieces);
+
+			foreach (MdDetailMarkerPiece Piece in Pieces)
+			{
+				switch (Piece.Kind)
+				{
+					case MdDetailMarkerPieceKind.Start:
+						this.OpenDetail(Piece.Index);
+						break;
+
+					case MdDetailMarkerPieceKind.End:
+						this.CloseDetail();
+						break;
+
+					default:
+						this.AddTextRun(Piece.Text, Extra, Link);
+						break;
+				}
+			}
+
+			Pieces.Clear();
+		}
+
+		/// <summary>
+		/// Starts the place of a contract's detail, from the number its marker gives it. A detail with a mark of its own makes
+		/// the text that follows, up to its end, part of the mark. A mark that shows a word or a label in place of the value,
+		/// such as "Hidden", adds that word now, and leaves out the text up to the detail's end.
+		/// </summary>
+		/// <param name="Index">The detail's number in <see cref="MarkdownBuildOptions.DetailMarks"/>.</param>
+		private void OpenDetail(int Index)
+		{
+			this.CloseDetail();
+
+			IReadOnlyList<ContractDetailMark>? Marks = this.options.DetailMarks;
+			if (Marks is null || Index < 0 || Index >= Marks.Count)
+				return;
+
+			ContractDetailMark Mark = Marks[Index];
+
+			if (!this.detailMarks.Contains(Mark))
+				this.detailMarks.Add(Mark);
+
+			if (!Mark.IsMarked)
+				return;
+
+			this.detail = new MdDetail(Mark);
+
+			if (!Mark.ShowsValue)
+			{
+				this.AddTextRun(Mark.Text, MdTextStyle.None, null);
+				this.replacesDetail = true;
+			}
+		}
+
+		/// <summary>
+		/// Ends the place of a contract's detail, if one is being read.
+		/// </summary>
+		private void CloseDetail()
+		{
+			this.detail = null;
+			this.replacesDetail = false;
+		}
+
+		/// <summary>
+		/// Ends the details being read, where the text they are in ends, such as at the end of a paragraph. What was read of
+		/// a marker the text ended in is added as text.
+		/// </summary>
+		private void EndDetails()
+		{
+			this.CloseDetail();
+
+			string Pending = this.markerReader?.TakePending() ?? string.Empty;
+			if (Pending.Length > 0)
+				this.AddTextRun(Pending, MdTextStyle.None, null);
+		}
+
+		/// <summary>
+		/// Adds text without markers to the open paragraph, as part of the detail being read, if any.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		/// <param name="Extra">Formatting on top of the formatting the text is in.</param>
+		/// <param name="Link">Where the text links to, if anywhere.</param>
+		private void AddTextRun(string Text, MdTextStyle Extra, string? Link)
+		{
+			if (string.IsNullOrEmpty(Text) || this.replacesDetail)
+				return;
+
 			if (this.superscript)
 				Text = TextRenderer.ToSuperscript(Text);
 			else if (this.subscript)
@@ -241,18 +387,18 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			string? RunLink = Link ?? this.link;
 			List<MdRun> Runs = this.runs!;
 
-			// Neighbouring text with the same formatting becomes one span.
+			// Neighbouring text with the same formatting, in the same place of a detail or outside any, becomes one span.
 			if (Runs.Count > 0)
 			{
 				MdRun Last = Runs[^1];
-				if (Last.Style == Style && Last.Link == RunLink)
+				if (Last.Style == Style && Last.Link == RunLink && ReferenceEquals(Last.Detail, this.detail))
 				{
 					Runs[^1] = Last with { Text = Last.Text + Text };
 					return;
 				}
 			}
 
-			Runs.Add(new MdRun(Text, Style, RunLink));
+			Runs.Add(new MdRun(Text, Style, RunLink) { Detail = this.detail });
 		}
 
 		/// <summary>
@@ -260,6 +406,9 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		/// </summary>
 		private void FlushRuns()
 		{
+			// A detail ends with its paragraph at the latest, so a marker that went missing marks no more than that.
+			this.EndDetails();
+
 			List<MdRun>? Runs = this.runs;
 			this.runs = null;
 

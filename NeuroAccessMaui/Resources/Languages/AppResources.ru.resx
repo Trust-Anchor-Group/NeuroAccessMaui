@@ -1560,9 +1560,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Сетевой адрес контакта неизвестен.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>Нет в наличии</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Заметка скопирована в буфер обмена.</value>
   </data>
@@ -2403,9 +2400,6 @@
   <data name="Status" xml:space="preserve">
     <value>Статус</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Зашифрованные</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Параметры просмотра</value>
   </data>
@@ -2441,9 +2435,6 @@
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Просмотр подписи сервера, которая защищает целостность контракта</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Преходящий</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>Сгенерировать QR-код</value>

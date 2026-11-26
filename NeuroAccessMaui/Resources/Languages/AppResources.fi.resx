@@ -1560,9 +1560,6 @@
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Yhteyshenkilön verkko-osoite tuntematon.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>Ei saatavilla</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Huomautus kopioitu leikepöydälle.</value>
   </data>
@@ -2403,9 +2400,6 @@
   <data name="Status" xml:space="preserve">
     <value>Tila</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Salattu</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Näytä parametrit</value>
   </data>
@@ -2441,9 +2435,6 @@
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Tarkastele palvelimen allekirjoitusta, joka suojaa sopimuksen eheyttä</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Lyhytaikainen</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>Luo QR-koodi</value>

@@ -79,14 +79,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 					if (string.IsNullOrWhiteSpace(Value))
 					{
 						string Label = LabelOf(Name);
-						Pieces.Add(new ContractPassagePiece(Label, ContractPassagePieceKind.Blank));
+						Pieces.Add(new ContractPassagePiece(Label, ContractPassagePieceKind.Blank, Name));
 						Speech.Append(SpeakBlank(Label));
 					}
 					else
 					{
 						// A value on several lines is shown on one, as the contract's text runs it into the sentence.
 						string Shown = string.Join(' ', Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-						Pieces.Add(new ContractPassagePiece(Shown, ContractPassagePieceKind.Value));
+						Pieces.Add(new ContractPassagePiece(Shown, ContractPassagePieceKind.Value, Name));
 						Speech.Append(Shown);
 					}
 				}

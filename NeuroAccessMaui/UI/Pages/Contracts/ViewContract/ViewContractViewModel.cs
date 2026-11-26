@@ -170,9 +170,34 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasHumanReadableText))]
+		[NotifyPropertyChangedFor(nameof(HiddenDetailCount))]
+		[NotifyPropertyChangedFor(nameof(HasHiddenDetails))]
+		[NotifyPropertyChangedFor(nameof(HiddenDetailsText))]
 		private MarkdownModel? humanReadableText;
 
 		public bool HasHumanReadableText => this.HumanReadableText is not null && !this.HumanReadableText.IsEmpty;
+
+		/// <summary>
+		/// How many details the contract's text hides, because they are encrypted and the phone has no key for them.
+		/// </summary>
+		public int HiddenDetailCount =>
+			this.HumanReadableText?.DetailMarks.Count(Mark => Mark.Kind == ContractDetailMarkKind.EncryptedHidden) ?? 0;
+
+		/// <summary>
+		/// If the contract's text hides any detail.
+		/// </summary>
+		public bool HasHiddenDetails => this.HiddenDetailCount > 0;
+
+		/// <summary>
+		/// Says, under the contract's text, why details are hidden and that signing doesn't need them, or an empty string
+		/// when none is.
+		/// </summary>
+		public string HiddenDetailsText => this.HiddenDetailCount switch
+		{
+			0 => string.Empty,
+			1 => ServiceRef.Localizer[nameof(AppResources.ContractHiddenDetail)],
+			int Count => ServiceRef.Localizer[nameof(AppResources.ContractHiddenDetails), Count]
+		};
 
 		/// <summary>
 		/// The contract's values in the groups they are shown in: the values themselves, calculated values, values from

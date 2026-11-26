@@ -551,6 +551,45 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		private ContractPassage? inContract;
 
 		/// <summary>
+		/// Finds how a value is marked in the contract's sentences under the field, by its parameter's name, such as an
+		/// encrypted value or a value from a signer's ID. Null where values aren't marked. Set by the page that creates the
+		/// contract.
+		/// </summary>
+		[ObservableProperty]
+		private Func<string, ContractDetailMark?>? detailMarkOf;
+
+		/// <summary>
+		/// Chooses how the value is marked where the contract's text shows it.
+		/// </summary>
+		/// <param name="IsCreating">If the contract is being created.</param>
+		/// <param name="Wording">The words of the marks, made once for many values, or null to make them here.</param>
+		/// <returns>The mark, with its words.</returns>
+		public ContractDetailMark GetDetailMark(bool IsCreating, ContractDetailWording? Wording = null)
+		{
+			return ContractDetailMarkRules.Choose(this.GetDetailFacts(IsCreating), Wording ?? ContractExtensions.DetailWording());
+		}
+
+		/// <summary>
+		/// Gets what is known about the value where the contract's text shows it.
+		/// </summary>
+		/// <param name="IsCreating">If the contract is being created.</param>
+		/// <returns>The facts.</returns>
+		protected virtual ContractDetailFacts GetDetailFacts(bool IsCreating)
+		{
+			string Shown = this.SentenceValue;
+
+			return new ContractDetailFacts
+			{
+				Name = this.Name,
+				Label = this.Label,
+				Protection = ContractExtensions.ProtectionOf(this.Parameter.Protection),
+				Value = Shown.Length > 0 ? Shown : null,
+				HasProtectedValue = this.Parameter.ProtectedValue is not null,
+				IsCreating = IsCreating
+			};
+		}
+
+		/// <summary>
 		/// Tells the row that its value, or how it is shown, has changed.
 		/// </summary>
 		protected void NotifyRowChanged()
@@ -1161,6 +1200,108 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 
 		/// <inheritdoc/>
 		protected override string FormatRowValue() => this.RoleValue;
+
+		/// <inheritdoc/>
+		protected override ContractDetailFacts GetDetailFacts(bool IsCreating)
+		{
+			return base.GetDetailFacts(IsCreating) with
+			{
+				Label = this.ReferenceTitle,
+				Value = this.HasRoleValue ? this.RoleValue : null,
+				Role = this.RoleName
+			};
+		}
+
+		/// <summary>
+		/// What the value is, from the role and the property of the ID it is taken from, such as "Seller's name".
+		/// </summary>
+		public string ReferenceTitle => ContractExtensions.RoleDetailLabel(this.RoleName, ((RoleParameter)this.Parameter).Property,
+			this.Label);
+
+		/// <summary>
+		/// If the value is taken from the user's own ID, because the user signs in the role, as its first signer. Set by the
+		/// page that creates the contract.
+		/// </summary>
+		public bool IsFromMyId
+		{
+			get => this.isFromMyId;
+			set
+			{
+				if (this.SetProperty(ref this.isFromMyId, value))
+				{
+					this.OnPropertyChanged(nameof(this.ReferenceSourceText));
+					this.OnPropertyChanged(nameof(this.IsMissingFromMyId));
+					this.OnPropertyChanged(nameof(this.MissingFromMyIdText));
+					this.OnPropertyChanged(nameof(this.ReferenceSpokenText));
+				}
+			}
+		}
+		private bool isFromMyId;
+
+		/// <summary>
+		/// If a line is drawn above the value's row, as every row but the first in a card has. Set by the page that shows the
+		/// rows.
+		/// </summary>
+		public bool ShowsReferenceDivider
+		{
+			get => this.showsReferenceDivider;
+			set => this.SetProperty(ref this.showsReferenceDivider, value);
+		}
+		private bool showsReferenceDivider;
+
+		/// <summary>
+		/// Whose ID the value is taken from, and when, such as "From your ID, when you sign" or "From the Buyer's ID, when
+		/// they sign".
+		/// </summary>
+		public string ReferenceSourceText => this.IsFromMyId
+			? ServiceRef.Localizer[nameof(AppResources.ContractRoleReferenceFromYou)]
+			: ServiceRef.Localizer[nameof(AppResources.ContractRoleReferenceFromRole), this.RoleName];
+
+		/// <summary>
+		/// If the user's own ID lacks the value, and the role requires it, so the user can't sign in the role.
+		/// </summary>
+		public bool IsMissingFromMyId
+		{
+			get
+			{
+				RoleParameter Reference = (RoleParameter)this.Parameter;
+				LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+				bool IdHasDetail = Identity is null || ContractSigningGuard.GetShownValue(Identity, Reference) is not null;
+
+				return ContractDetailMarkRules.WarnsMissing(this.IsFromMyId, Reference.Required, IdHasDetail);
+			}
+		}
+
+		/// <summary>
+		/// Says that the user's ID lacks the value the role requires, or an empty string when it doesn't.
+		/// </summary>
+		public string MissingFromMyIdText
+		{
+			get
+			{
+				if (!this.IsMissingFromMyId)
+					return string.Empty;
+
+				string? Property = ((RoleParameter)this.Parameter).Property;
+				string Detail = ContractExtensions.FriendlyPropertyLabel(Property) ?? Property ?? this.Label;
+
+				return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), Detail];
+			}
+		}
+
+		/// <summary>
+		/// What screen readers read for the value's row: what it is, whose ID it comes from, and the warning, if any.
+		/// </summary>
+		public string ReferenceSpokenText
+		{
+			get
+			{
+				string Text = this.ReferenceTitle + ", " + this.ReferenceSourceText;
+				string Warning = this.MissingFromMyIdText;
+
+				return Warning.Length > 0 ? Text + ". " + Warning : Text;
+			}
+		}
 	}
 
 	public class ObservableCalcParameter : ObservableParameter

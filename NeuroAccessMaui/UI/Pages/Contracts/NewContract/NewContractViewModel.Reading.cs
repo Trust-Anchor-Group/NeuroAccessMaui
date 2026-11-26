@@ -20,6 +20,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 	public partial class NewContractViewModel
 	{
 		/// <summary>
+		/// How long <see cref="WaitForStepShownAsync"/> waits for the step at most.
+		/// </summary>
+		private static readonly TimeSpan stepShownTimeout = TimeSpan.FromSeconds(2);
+
+		/// <summary>
+		/// Completes when the step <see cref="WaitForStepShownAsync"/> waits for is shown and done moving in, or null when
+		/// nothing waits.
+		/// </summary>
+		private TaskCompletionSource<bool>? stepShown;
+
+		/// <summary>
+		/// The key of the step <see cref="stepShown"/> waits for.
+		/// </summary>
+		private string? stepShownKey;
+
+		/// <summary>
 		/// The sentences of the template's text that use parameters, found once when the page opens.
 		/// </summary>
 		private ContractSentenceIndex sentenceIndex = ContractSentenceIndex.Empty;
@@ -59,16 +75,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private int blanksLeft;
 
 		/// <summary>
-		/// If the contract's text still has blanks.
+		/// If the contract's text still has blanks, so the row that leads back to them on Fill in is shown.
 		/// </summary>
 		public bool HasBlanksLeft => this.BlanksLeft > 0;
 
 		/// <summary>
-		/// How many blanks the contract's text has, such as "2 blanks left".
+		/// How many details the contract's text still lacks, such as "2 details not filled in yet".
 		/// </summary>
 		public string BlanksLeftText => this.BlanksLeft == 1
-			? ServiceRef.Localizer[nameof(AppResources.ContractBlankLeft)]
-			: ServiceRef.Localizer[nameof(AppResources.ContractBlanksLeft), this.BlanksLeft];
+			? ServiceRef.Localizer[nameof(AppResources.ContractDetailNotFilled)]
+			: ServiceRef.Localizer[nameof(AppResources.ContractDetailsNotFilled), this.BlanksLeft];
 
 		/// <summary>
 		/// What the contract's text is shown with, under the template's name: what is filled in so far, or everything.
@@ -146,6 +162,95 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		}
 
 		/// <summary>
+		/// Closes the contract's text and goes back to the Fill in step, scrolled to the first field the text shows as not
+		/// filled in yet, picked by <see cref="ContractFillRules.FindFirstMissing"/>.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task FillInMissingAsync()
+		{
+			StepDescriptor? FillStep = this.Steps.FirstOrDefault(Step => Step.Key == nameof(NewContractStep.Parameters));
+
+			this.CloseReading();
+
+			if (FillStep is null)
+				return;
+
+			try
+			{
+				if (this.CurrentStep != FillStep)
+				{
+					this.CurrentStep = FillStep;
+					await this.WaitForStepShownAsync(NewContractStep.Parameters);
+				}
+
+				HashSet<string> TextNames = new(this.sentenceIndex.ReferencedNames, StringComparer.Ordinal);
+				int Target = ContractFillRules.FindFirstMissing(GetFieldStates(this.InputParameters), TextNames);
+
+				if (Target >= 0)
+					this.ShowParameter(this.InputParameters[Target]);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Waits until a step is shown and done moving in, for a couple of seconds at most. Called on the main thread, after
+		/// the step was chosen.
+		/// </summary>
+		/// <param name="Step">The step.</param>
+		private async Task WaitForStepShownAsync(NewContractStep Step)
+		{
+			string Key = Step.ToString();
+
+			if (this.CurrentState == Key && this.CanStateChange)
+				return;
+
+			TaskCompletionSource<bool> Shown = new(TaskCreationOptions.RunContinuationsAsynchronously);
+			this.stepShownKey = Key;
+			this.stepShown = Shown;
+
+			try
+			{
+				await Task.WhenAny(Shown.Task, Task.Delay(stepShownTimeout));
+			}
+			finally
+			{
+				if (this.stepShown == Shown)
+				{
+					this.stepShown = null;
+					this.stepShownKey = null;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Completes the wait for a step once the step container shows it and its animation is done.
+		/// </summary>
+		private void CompleteStepShown()
+		{
+			if (this.stepShown is not null && this.CurrentState == this.stepShownKey && this.CanStateChange)
+				this.stepShown.TrySetResult(true);
+		}
+
+		/// <summary>
+		/// Checks if the step a wait is for is shown now.
+		/// </summary>
+		partial void OnCurrentStateChanged(string? oldValue, string newValue)
+		{
+			this.CompleteStepShown();
+		}
+
+		/// <summary>
+		/// Checks if the step a wait is for is done moving in now.
+		/// </summary>
+		partial void OnCanStateChangeChanged(bool value)
+		{
+			this.CompleteStepShown();
+		}
+
+		/// <summary>
 		/// Makes the contract's text with the values filled in so far, in the phone's language. Called on the main thread.
 		/// </summary>
 		/// <returns>The text, or null when the contract has none.</returns>
@@ -159,11 +264,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (Text is null)
 				return null;
 
-			string Markdown = await WriteMarkdownAsync(Template, Text);
+			// Encrypted and transient values, and values from signers' IDs, get their own marks in the text.
+			(HumanReadableText Marked, MarkdownBuildOptions Options) = await Template.MarkDetailsAsync(Text, true);
+			string Markdown = await WriteMarkdownAsync(Template, Marked);
 
 			// The values are in the Markdown now, so the rest doesn't read the form.
 			Waher.Content.Markdown.MarkdownDocument Doc = await Waher.Content.Markdown.MarkdownDocument.CreateAsync(Markdown);
-			return await MarkdownModel.FromDocumentAsync(Doc, MarkdownBuildOptions.Contract);
+			return await MarkdownModel.FromDocumentAsync(Doc, Options);
 		}
 
 		/// <summary>
@@ -316,21 +423,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		}
 
 		/// <summary>
-		/// Checks if a value is a blank the user can still fill in on these steps, counted as the contract's text shows it.
+		/// Checks if a value is a blank the user can still fill in on these steps, counted as the contract's text shows it,
+		/// by <see cref="ContractFillRules.IsBlankToFill"/>.
 		/// </summary>
 		/// <param name="Parameter">The value.</param>
 		/// <returns>If it is a blank the user can fill in.</returns>
 		private static bool IsBlankToFill(ObservableParameter Parameter)
 		{
-			// Values from signers' IDs are added when they sign, and files can't be added in the app.
-			if (Parameter.Parameter is RoleParameter or AttachmentParameter)
-				return false;
-
-			// A reference with labels shows its labels in the text, whether a contract is chosen or not.
-			if (Parameter.Parameter is ContractReferenceParameter { Labels.Length: > 0 })
-				return false;
-
-			return string.IsNullOrWhiteSpace(Parameter.SentenceValue);
+			return ContractFillRules.IsBlankToFill(Parameter.Parameter is RoleParameter, Parameter.Parameter is AttachmentParameter,
+				Parameter.Parameter is ContractReferenceParameter { Labels.Length: > 0 }, Parameter.SentenceValue);
 		}
 
 		/// <summary>

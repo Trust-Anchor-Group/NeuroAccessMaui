@@ -2560,9 +2560,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="NetworkAddressOfContactUnknown" xml:space="preserve">
     <value>Kontaktens nätverksadress okänd.</value>
   </data>
-  <data name="NotAvailable" xml:space="preserve">
-    <value>Ej tillgänglig</value>
-  </data>
   <data name="NoteCopiedToClipboard" xml:space="preserve">
     <value>Anteckning kopierad till urklipp.</value>
   </data>
@@ -3469,9 +3466,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="Status" xml:space="preserve">
     <value>Status</value>
   </data>
-  <data name="Encrypted" xml:space="preserve">
-    <value>Krypterad</value>
-  </data>
   <data name="ViewParametersTitle" xml:space="preserve">
     <value>Uppgifter</value>
   </data>
@@ -3507,9 +3501,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   </data>
   <data name="ServerSignatureButtonDescription" xml:space="preserve">
     <value>Visa serversignaturen, som skyddar avtalets integritet</value>
-  </data>
-  <data name="Transient" xml:space="preserve">
-    <value>Transient</value>
   </data>
   <data name="GenerateQrCode" xml:space="preserve">
     <value>Generera QR-kod</value>
@@ -5717,9 +5708,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractCreateAndSignAs" xml:space="preserve">
     <value>Skapa och signera som {0}</value>
   </data>
-  <data name="ContractCreateThenInvite" xml:space="preserve">
-    <value>Sedan kan du bjuda in de andra att signera.</value>
-  </data>
   <data name="ContractFillHint" xml:space="preserve">
     <value>Fyll i det ni kommer överens om. Värdena kan inte ändras när kontraktet har skapats.</value>
   </data>
@@ -5974,12 +5962,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ParametersFromIds" xml:space="preserve">
     <value>Från ID-handlingar</value>
-  </data>
-  <data name="ParameterAddedOnSigningTag" xml:space="preserve">
-    <value>Läggs till vid signering</value>
-  </data>
-  <data name="ParameterOnlyPartiesSee" xml:space="preserve">
-    <value>Bara parterna ser detta</value>
   </data>
   <data name="ParameterMoreAbout" xml:space="preserve">
     <value>Mer om det här värdet</value>
@@ -9149,12 +9131,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractReadAllFilled" xml:space="preserve">
     <value>Med det du har fyllt i</value>
   </data>
-  <data name="ContractBlankLeft" xml:space="preserve">
-    <value>1 lucka kvar</value>
-  </data>
-  <data name="ContractBlanksLeft" xml:space="preserve">
-    <value>{0} luckor kvar</value>
-  </data>
   <data name="ContractBackToFill" xml:space="preserve">
     <value>Tillbaka till att fylla i</value>
   </data>
@@ -9820,5 +9796,71 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="LanguageNameRussian" xml:space="preserve">
     <value>Ryska</value>
+  </data>
+  <data name="ContractCreateUsesAuth" xml:space="preserve">
+    <value>Använder ditt fingeravtryck, ditt ansikte eller din PIN-kod. Sedan kan du bjuda in de andra att skriva under.</value>
+  </data>
+  <data name="ContractDetailNotFilled" xml:space="preserve">
+    <value>1 uppgift är inte ifylld än</value>
+  </data>
+  <data name="ContractDetailsNotFilled" xml:space="preserve">
+    <value>{0} uppgifter är inte ifyllda än</value>
+  </data>
+  <data name="ContractDetailHidden" xml:space="preserve">
+    <value>Dold</value>
+  </data>
+  <data name="ContractDetailHiddenSpoken" xml:space="preserve">
+    <value>{0}, dold för dig</value>
+  </data>
+  <data name="ContractDetailNotSavedSpoken" xml:space="preserve">
+    <value>{0}, sparas inte i kontraktet</value>
+  </data>
+  <data name="ParameterOnlyPeopleInContract" xml:space="preserve">
+    <value>Bara de som är med i kontraktet ser detta</value>
+  </data>
+  <data name="ParameterNotSavedInContract" xml:space="preserve">
+    <value>Sparas inte i kontraktet</value>
+  </data>
+  <data name="ContractDetailTitleValue" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ContractDetailEncryptedNote" xml:space="preserve">
+    <value>Det sparas krypterat. De du bjuder in får nyckeln med inbjudan. Alla andra som öppnar kontraktet ser det dolt.</value>
+  </data>
+  <data name="ContractDetailTransientNote" xml:space="preserve">
+    <value>Det används bara när kontraktet skapas och sparas inte i det.</value>
+  </data>
+  <data name="ContractDetailRoleNote" xml:space="preserve">
+    <value>Det hämtas från ID:t för {0} när hen skriver under. Alla som kan öppna kontraktet ser det.</value>
+  </data>
+  <data name="ContractRoleDetail" xml:space="preserve">
+    <value>{0}s {1}</value>
+  </data>
+  <data name="ContractRoleReferencesTitle" xml:space="preserve">
+    <value>Från deras ID:n, när de skriver under</value>
+  </data>
+  <data name="ContractRoleReferencesSubtitle" xml:space="preserve">
+    <value>Alla som kan öppna kontraktet ser dessa.</value>
+  </data>
+  <data name="ContractRoleReferenceFromYou" xml:space="preserve">
+    <value>Från ditt ID, när du skriver under</value>
+  </data>
+  <data name="ContractRoleReferenceFromRole" xml:space="preserve">
+    <value>Från ID:t för {0}, när hen skriver under</value>
+  </data>
+  <data name="ContractHiddenDetail" xml:space="preserve">
+    <value>En uppgift är dold eftersom du inte har kontraktets nyckel. Du behöver den inte för att skriva under.</value>
+  </data>
+  <data name="ContractHiddenDetails" xml:space="preserve">
+    <value>{0} uppgifter är dolda eftersom du inte har kontraktets nyckel. Du behöver den inte för att skriva under.</value>
+  </data>
+  <data name="ContractDetailEncryptedSpoken" xml:space="preserve">
+    <value>{0}, krypterad</value>
+  </data>
+  <data name="ContractDetailRoleSpoken" xml:space="preserve">
+    <value>{0}, från deras ID när de skriver under</value>
+  </data>
+  <data name="ContractDetailEncryptedNoteReader" xml:space="preserve">
+    <value>Det sparas krypterat. Bara de som har kontraktets nyckel kan se det.</value>
   </data>
 </root>
