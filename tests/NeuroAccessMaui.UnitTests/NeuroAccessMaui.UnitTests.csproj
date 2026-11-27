@@ -23,6 +23,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/ConnectionBarState.cs" Link="Kit/Sources/ConnectionBarState.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoShapes.cs" Link="Kit/Sources/LogoShapes.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoWave.cs" Link="Kit/Sources/LogoWave.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Geo/MapTileRules.cs" Link="Geo/Sources/MapTileRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabSpokenName.cs" Link="Navigation/Sources/TabSpokenName.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Tabs/TabTextScaleLimit.cs" Link="Navigation/Sources/TabTextScaleLimit.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainTabKeys.cs" Link="Navigation/Sources/MainTabKeys.cs" />

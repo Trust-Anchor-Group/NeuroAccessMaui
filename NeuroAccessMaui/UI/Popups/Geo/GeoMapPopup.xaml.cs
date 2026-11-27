@@ -2,8 +2,8 @@ using Mapsui;
 using Mapsui.Extensions;
 using Mapsui.Layers;
 using Mapsui.Projections;
-using Mapsui.Tiling;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Geo;
 
 namespace NeuroAccessMaui.UI.Popups.Geo
 {
@@ -25,7 +25,7 @@ namespace NeuroAccessMaui.UI.Popups.Geo
 		{
 			this.InitializeComponent();
 
-			this.GeoMapControl.Map.Layers.Add(OpenStreetMap.CreateTileLayer());
+			this.GeoMapControl.Map.Layers.Add(MapTiles.CreateLayer());
 			this.GeoMapControl.Map.Navigator.RotationLock = true;
 
 			MemoryLayer? AreaLayer = GeoMapPreview.CreateAreaLayer(ViewModel.AreaMin, ViewModel.AreaMax);

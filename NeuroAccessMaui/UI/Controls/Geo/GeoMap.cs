@@ -2,7 +2,6 @@
 using Mapsui.Extensions;
 using Mapsui.Layers;
 using Mapsui.Projections;
-using Mapsui.Tiling;
 using Mapsui.UI.Maui;
 using NeuroAccessMaui.UI.Controls.Geo;
 using Waher.Runtime.Geo;
@@ -23,7 +22,7 @@ namespace NeuroAccessMaui.UI.Controls
 
 			// 1) Create underlying Map and add OSM raster tile layer
 			Map map = new Map();
-			map.Layers.Add(OpenStreetMap.CreateTileLayer());
+			map.Layers.Add(MapTiles.CreateLayer());
 			/*
 			// 2) Register custom style renderer
 			this.mapControl.S

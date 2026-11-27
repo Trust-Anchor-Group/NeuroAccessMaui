@@ -4,9 +4,9 @@ using Mapsui.Layers;
 using Mapsui.Nts;
 using Mapsui.Projections;
 using Mapsui.Styles;
-using Mapsui.Tiling;
 using Mapsui.UI.Maui;
 using NetTopologySuite.Geometries;
+using NeuroAccessMaui.UI.Controls.Geo;
 using Waher.Runtime.Geo;
 using Map = Mapsui.Map;
 using MauiColor = Microsoft.Maui.Graphics.Color;
@@ -64,7 +64,7 @@ namespace NeuroAccessMaui.UI.Controls
 		public GeoMapPreview()
 		{
 			Map Map = new();
-			Map.Layers.Add(OpenStreetMap.CreateTileLayer());
+			Map.Layers.Add(MapTiles.CreateLayer());
 			Map.Navigator.RotationLock = true;
 			Map.Navigator.PanLock = true;
 			Map.Navigator.ZoomLock = true;
