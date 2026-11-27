@@ -29366,5 +29366,32 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ContractCreateUsesPin", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open in maps app.
+        /// </summary>
+        public static string ContractGeoOpenInMaps {
+            get {
+                return ResourceManager.GetString("ContractGeoOpenInMaps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No app on this phone can show the place..
+        /// </summary>
+        public static string ContractGeoNoMapsApp {
+            get {
+                return ResourceManager.GetString("ContractGeoNoMapsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to the place.
+        /// </summary>
+        public static string ContractGeoRecenter {
+            get {
+                return ResourceManager.GetString("ContractGeoRecenter", resourceCulture);
+            }
+        }
     }
 }

@@ -9887,4 +9887,13 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractCreateUsesPin" xml:space="preserve">
     <value>Använder din PIN-kod. Sedan kan du bjuda in de andra att skriva under.</value>
   </data>
+  <data name="ContractGeoOpenInMaps" xml:space="preserve">
+    <value>Öppna i kartappen</value>
+  </data>
+  <data name="ContractGeoNoMapsApp" xml:space="preserve">
+    <value>Ingen app på telefonen kan visa platsen.</value>
+  </data>
+  <data name="ContractGeoRecenter" xml:space="preserve">
+    <value>Tillbaka till platsen</value>
+  </data>
 </root>

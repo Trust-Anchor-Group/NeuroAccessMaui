@@ -1,6 +1,7 @@
 using Mapsui;
 using Mapsui.Extensions;
 using Mapsui.Layers;
+using Mapsui.Manipulations;
 using Mapsui.Nts;
 using Mapsui.Projections;
 using Mapsui.Styles;
@@ -15,8 +16,9 @@ using Polygon = NetTopologySuite.Geometries.Polygon;
 namespace NeuroAccessMaui.UI.Controls
 {
 	/// <summary>
-	/// A small OpenStreetMap that shows a place with a pin, and the area the contract allows as a dashed outline. It can't
-	/// be moved or zoomed; taps go to the view around it.
+	/// An OpenStreetMap that shows a place with a pin, and the area the contract allows as a dashed outline. By default it
+	/// can't be moved or zoomed, and taps go to the view around it. With <see cref="IsInteractive"/> on, it can be dragged,
+	/// pinched and double-tapped, and the pin stays on the place as the map moves.
 	/// </summary>
 	public class GeoMapPreview : ContentView, IDisposable
 	{
@@ -24,6 +26,18 @@ namespace NeuroAccessMaui.UI.Controls
 		/// How far in the map is zoomed on a place, in metres per pixel.
 		/// </summary>
 		private const double placeResolution = 10;
+
+		/// <summary>
+		/// How long <see cref="Recenter"/> takes to move the map back, in milliseconds.
+		/// </summary>
+		private const long recenterDuration = 300;
+
+		/// <summary>
+		/// If the map can be moved and zoomed. Off by default.
+		/// </summary>
+		public static readonly BindableProperty IsInteractiveProperty =
+			BindableProperty.Create(nameof(IsInteractive), typeof(bool), typeof(GeoMapPreview), false,
+				propertyChanged: (Bindable, OldValue, NewValue) => ((GeoMapPreview)Bindable).UpdateInteraction());
 
 		/// <summary>
 		/// The place to show, or null.
@@ -54,6 +68,7 @@ namespace NeuroAccessMaui.UI.Controls
 				propertyChanged: (Bindable, OldValue, NewValue) => ((GeoMapPreview)Bindable).UpdatePinSize());
 
 		private readonly MapControl mapControl;
+		private readonly Map map;
 		private readonly MemoryLayer areaLayer;
 		private readonly SvgView pin;
 		private bool isDisposed;
@@ -63,23 +78,28 @@ namespace NeuroAccessMaui.UI.Controls
 		/// </summary>
 		public GeoMapPreview()
 		{
-			Map Map = new();
-			Map.Layers.Add(MapTiles.CreateLayer());
-			Map.Navigator.RotationLock = true;
-			Map.Navigator.PanLock = true;
-			Map.Navigator.ZoomLock = true;
+			this.map = new Map();
+			this.map.Layers.Add(MapTiles.CreateLayer());
+			this.map.Navigator.RotationLock = true;
+			this.map.Navigator.PanLock = true;
+			this.map.Navigator.ZoomLock = true;
+			this.map.Navigator.ViewportChanged += this.OnViewportChanged;
+			this.map.Tapped += this.OnMapTapped;
 
 			this.areaLayer = new MemoryLayer { Name = "Area", Style = null };
-			Map.Layers.Add(this.areaLayer);
+			this.map.Layers.Add(this.areaLayer);
 
 			this.mapControl = new MapControl
 			{
-				Map = Map,
+				Map = this.map,
 				InputTransparent = true
 			};
 			this.mapControl.SizeChanged += (Sender, Args) => this.UpdateMap();
+#if ANDROID
+			this.mapControl.MapPointerPressed += this.OnMapPointerPressed;
+#endif
 
-			// The pin's tip is at the middle of the map.
+			// The pin's tip is on the place, which is at the middle of the map until the map is moved.
 			this.pin = new SvgView
 			{
 				Source = "kyc_location.svg",
@@ -114,12 +134,27 @@ namespace NeuroAccessMaui.UI.Controls
 
 			if (Disposing)
 			{
+				this.map.Navigator.ViewportChanged -= this.OnViewportChanged;
+				this.map.Tapped -= this.OnMapTapped;
+#if ANDROID
+				this.mapControl.MapPointerPressed -= this.OnMapPointerPressed;
+#endif
 				this.mapControl.Dispose();
 				this.areaLayer.Dispose();
 				this.pin.Dispose();
 			}
 
 			this.isDisposed = true;
+		}
+
+		/// <summary>
+		/// If the map can be moved with a finger, zoomed with two fingers and zoomed in with a double tap. Off by default, so a
+		/// small preview passes its taps to the view around it.
+		/// </summary>
+		public bool IsInteractive
+		{
+			get => (bool)this.GetValue(IsInteractiveProperty);
+			set => this.SetValue(IsInteractiveProperty, value);
 		}
 
 		/// <summary>
@@ -159,24 +194,111 @@ namespace NeuroAccessMaui.UI.Controls
 		}
 
 		/// <summary>
-		/// Sizes the pin so its tip stays at the middle of the map.
+		/// Moves the map back to the place, or to the area while there is no place, at the zoom it opened with.
+		/// </summary>
+		public void Recenter()
+		{
+			this.UpdateMap(recenterDuration);
+		}
+
+		/// <summary>
+		/// Lets the map be moved and zoomed, and take its own taps, only while it is interactive.
+		/// </summary>
+		private void UpdateInteraction()
+		{
+			bool Interactive = this.IsInteractive;
+
+			this.map.Navigator.PanLock = !Interactive;
+			this.map.Navigator.ZoomLock = !Interactive;
+			this.mapControl.InputTransparent = !Interactive;
+			this.InputTransparent = !Interactive;
+		}
+
+		/// <summary>
+		/// Zooms in on the spot a double tap lands on, while the map is interactive.
+		/// </summary>
+		/// <param name="Sender">The map.</param>
+		/// <param name="Args">Where the tap landed and what kind of tap it was.</param>
+		private void OnMapTapped(object? Sender, MapEventArgs Args)
+		{
+			if (!this.IsInteractive || Args.GestureType != GestureType.DoubleTap)
+				return;
+
+			this.map.Navigator.ZoomIn(Args.ScreenPosition, recenterDuration);
+			Args.Handled = true;
+		}
+
+#if ANDROID
+		/// <summary>
+		/// Keeps a scrolling view around an interactive map, such as a sheet's, from taking over a drag or a pinch that starts
+		/// on the map, until the fingers are lifted.
+		/// </summary>
+		/// <remarks>
+		/// On Android a scroll view takes over a drag that moves up or down from the views inside it, even when it has nothing
+		/// to scroll, so the map would only move sideways and a pinch would stop as soon as the fingers drift up or down.
+		/// </remarks>
+		/// <param name="Sender">The map control.</param>
+		/// <param name="Args">Not used.</param>
+		private void OnMapPointerPressed(object? Sender, MapEventArgs Args)
+		{
+			if (this.IsInteractive && this.mapControl.Handler?.PlatformView is Android.Views.View NativeView)
+				NativeView.Parent?.RequestDisallowInterceptTouchEvent(true);
+		}
+#endif
+
+		/// <summary>
+		/// Keeps the pin on the place as the map moves.
+		/// </summary>
+		/// <param name="Sender">The map's navigator.</param>
+		/// <param name="Args">Not used.</param>
+		private void OnViewportChanged(object? Sender, ViewportChangedEventArgs Args)
+		{
+			if (MainThread.IsMainThread)
+				this.PlacePin();
+			else
+				MainThread.BeginInvokeOnMainThread(this.PlacePin);
+		}
+
+		/// <summary>
+		/// Sizes the pin and puts its tip on the place.
 		/// </summary>
 		private void UpdatePinSize()
 		{
 			this.pin.WidthRequest = this.PinSize;
 			this.pin.HeightRequest = this.PinSize;
-			this.pin.TranslationY = -this.PinSize / 2;
+			this.PlacePin();
+		}
+
+		/// <summary>
+		/// Puts the pin's tip on the place, where the map shows it now, or at the middle of the map before the map has a
+		/// size. The pin is laid out centred, so it is moved by how far the place is from the middle.
+		/// </summary>
+		private void PlacePin()
+		{
+			if (this.isDisposed)
+				return;
+
+			double OffsetX = 0;
+			double OffsetY = 0;
+			Viewport Current = this.map.Navigator.Viewport;
+
+			if (this.Position is GeoPosition Place && Current.Width > 0 && Current.Height > 0)
+			{
+				ScreenPosition OnScreen = Current.WorldToScreen(ToMapPoint(Place));
+				OffsetX = OnScreen.X - Current.Width / 2;
+				OffsetY = OnScreen.Y - Current.Height / 2;
+			}
+
+			this.pin.TranslationX = OffsetX;
+			this.pin.TranslationY = OffsetY - this.PinSize / 2;
 		}
 
 		/// <summary>
 		/// Draws the allowed area and moves the map to the place, or to the area while there is no place.
 		/// </summary>
-		private void UpdateMap()
+		/// <param name="Duration">How long the move takes, in milliseconds, or 0 to jump there.</param>
+		private void UpdateMap(long Duration = 0)
 		{
-			Map? Map = this.mapControl.Map;
-			if (Map is null)
-				return;
-
 			MRect? Area = GetArea(this.AreaMin, this.AreaMax);
 			this.areaLayer.Features = Area is null ? [] : [CreateAreaFeature(Area)];
 			this.areaLayer.DataHasChanged();
@@ -187,9 +309,11 @@ namespace NeuroAccessMaui.UI.Controls
 				return;
 
 			if (this.Position is GeoPosition Place)
-				Map.Navigator.CenterOnAndZoomTo(ToMapPoint(Place), placeResolution);
+				this.map.Navigator.CenterOnAndZoomTo(ToMapPoint(Place), placeResolution, Duration);
 			else if (Area is not null)
-				Map.Navigator.ZoomToBox(Area.Grow(Area.Width * 0.1, Area.Height * 0.1));
+				this.map.Navigator.ZoomToBox(Area.Grow(Area.Width * 0.1, Area.Height * 0.1), MBoxFit.Fit, Duration);
+
+			this.PlacePin();
 		}
 
 		/// <summary>

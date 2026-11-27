@@ -12,12 +12,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 {
 	/// <summary>
 	/// A sheet that shows a place of a contract on a map: the detail's label as the title, the coordinates under it, an
-	/// OpenStreetMap map with a pin on the place, and buttons that copy and share the coordinates. A tap on a place in the
-	/// contract's text, in the sentences under a field, or in a list of the contract's values opens it.
+	/// OpenStreetMap map with a pin on the place, a button that opens the place in the phone's maps app, and buttons that
+	/// copy and share the coordinates. A tap on a place in the contract's text, in the sentences under a field, or in a list
+	/// of the contract's values opens it.
 	/// </summary>
 	/// <remarks>
-	/// The map is the app's <see cref="GeoMapPreview"/>, which can't be moved, zoomed or used to pick a place. It is released
-	/// as soon as the sheet has closed.
+	/// The map is the app's <see cref="GeoMapPreview"/>, made interactive: it can be dragged, pinched and double-tapped, and
+	/// a button on it moves it back to the place. It can't be used to pick a place. It is released as soon as the sheet has
+	/// closed.
 	/// </remarks>
 	public sealed class ContractGeoSheet : BottomSheetPopup, IDisposable
 	{
@@ -47,6 +49,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		private readonly string link;
 
 		/// <summary>
+		/// Degrees north, or south when negative.
+		/// </summary>
+		private readonly double latitude;
+
+		/// <summary>
+		/// Degrees east, or west when negative.
+		/// </summary>
+		private readonly double longitude;
+
+		/// <summary>
 		/// If the map has been released.
 		/// </summary>
 		private bool disposed;
@@ -64,13 +76,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 			this.label = Label;
 			this.coordinates = ContractGeoText.FormatCoordinates(Latitude, Longitude);
 			this.link = ContractGeoText.OpenStreetMapLink(Latitude, Longitude);
+			this.latitude = Latitude;
+			this.longitude = Longitude;
 			this.AutomationId = AutomationIds.PopupContractsGeo;
 
 			this.map = new GeoMapPreview
 			{
 				Position = new GeoPosition(Latitude, Longitude),
 				AreaMin = AreaMin,
-				AreaMax = AreaMax
+				AreaMax = AreaMax,
+				IsInteractive = true
 			};
 
 			this.Add(this.CreateHeader(Label, this.coordinates));
@@ -155,8 +170,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		}
 
 		/// <summary>
-		/// Makes the map, about 300 high with rounded corners, with OpenStreetMap's credit in its corner. Screen readers say
-		/// which place it shows.
+		/// Makes the map, about 300 high with rounded corners, with OpenStreetMap's credit in one corner and a button that
+		/// moves the map back to the place in another. Screen readers say which place it shows.
 		/// </summary>
 		/// <returns>The map.</returns>
 		private Border CreateMap()
@@ -174,6 +189,18 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 			Credit.SetDynamicResource(Label.TextColorProperty, "ContentSecondaryWL");
 			Credit.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceElevation1WL");
 
+			string RecenterText = ServiceRef.Localizer[nameof(AppResources.ContractGeoRecenter)];
+			HeaderButton RecenterButton = new()
+			{
+				Icon = KitIcons.Place,
+				Command = new RelayCommand(this.map.Recenter),
+				Margin = new Thickness(8),
+				HorizontalOptions = LayoutOptions.End,
+				VerticalOptions = LayoutOptions.Start,
+				AutomationId = AutomationIds.ButtonContractsGeoRecenter
+			};
+			SemanticProperties.SetDescription(RecenterButton, RecenterText);
+
 			Border MapFrame = new()
 			{
 				HeightRequest = mapHeight,
@@ -182,7 +209,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 				Padding = new Thickness(0),
 				Content = new Grid
 				{
-					Children = { this.map, Credit }
+					Children = { this.map, Credit, RecenterButton }
 				}
 			};
 			MapFrame.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceBackgroundWL");
@@ -194,11 +221,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		}
 
 		/// <summary>
-		/// Makes Copy and Share, side by side, each half the width.
+		/// Makes Open in maps app across the full width, and Copy and Share under it, side by side, each half the width.
 		/// </summary>
 		/// <returns>The buttons.</returns>
 		private Grid CreateButtons()
 		{
+			TextButton OpenButton = CreateButton(ServiceRef.Localizer[nameof(AppResources.ContractGeoOpenInMaps)],
+				"SecondTextButton", new AsyncRelayCommand(this.OpenInMapsAppAsync));
+			OpenButton.HorizontalOptions = LayoutOptions.Fill;
+			OpenButton.AutomationId = AutomationIds.ButtonContractsGeoOpenMaps;
+
 			TextButton CopyButton = CreateButton(ServiceRef.Localizer[nameof(AppResources.MarkdownCopy)], "SecondTextButton",
 				new AsyncRelayCommand(this.CopyAsync));
 			CopyButton.HorizontalOptions = LayoutOptions.Fill;
@@ -215,13 +247,41 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 				{
 					new ColumnDefinition(GridLength.Star),
 					new ColumnDefinition(GridLength.Star)
+				},
+				RowDefinitions =
+				{
+					new RowDefinition(GridLength.Auto),
+					new RowDefinition(GridLength.Auto)
 				}
 			};
 			Buttons.SetDynamicResource(Grid.ColumnSpacingProperty, "SmallSpacing");
-			Buttons.Add(CopyButton, 0, 0);
-			Buttons.Add(ShareButton, 1, 0);
+			Buttons.SetDynamicResource(Grid.RowSpacingProperty, "SmallSpacing");
+			Buttons.Add(OpenButton, 0, 0);
+			Grid.SetColumnSpan(OpenButton, 2);
+			Buttons.Add(CopyButton, 0, 1);
+			Buttons.Add(ShareButton, 1, 1);
 
 			return Buttons;
+		}
+
+		/// <summary>
+		/// Opens the place in the phone's maps app, with only its coordinates and what it is. On Android the phone lets the
+		/// user pick among the apps that show places, such as Google Maps, unless one is already set to open them; on iOS it
+		/// opens Apple Maps. Says so when no app can.
+		/// </summary>
+		/// <returns>A task that completes when the maps app has been asked to open.</returns>
+		private async Task OpenInMapsAppAsync()
+		{
+			try
+			{
+				MapLaunchOptions Options = new() { Name = this.label };
+				await Microsoft.Maui.ApplicationModel.Map.Default.OpenAsync(this.latitude, this.longitude, Options);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContractGeoNoMapsApp)]);
+			}
 		}
 
 		/// <summary>

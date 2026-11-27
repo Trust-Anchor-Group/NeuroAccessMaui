@@ -4362,6 +4362,14 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
     public const string ButtonContractsGeoShare = "button_contracts_geo_share";
 
+    /// <summary>Identifies Open in maps app on the sheet that shows a place of a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
+    public const string ButtonContractsGeoOpenMaps = "button_contracts_geo_open_maps";
+
+    /// <summary>Identifies the button on the map of the sheet that shows a place of a contract, which moves the map back to the place.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
+    public const string ButtonContractsGeoRecenter = "button_contracts_geo_recenter";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,

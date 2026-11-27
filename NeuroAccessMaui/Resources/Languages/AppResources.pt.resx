@@ -9887,4 +9887,13 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContractCreateUsesPin" xml:space="preserve">
     <value>Usa seu PIN. Depois você pode convidar os outros para assinar.</value>
   </data>
+  <data name="ContractGeoOpenInMaps" xml:space="preserve">
+    <value>Abrir no app de mapas</value>
+  </data>
+  <data name="ContractGeoNoMapsApp" xml:space="preserve">
+    <value>Nenhum app deste telefone consegue mostrar o local.</value>
+  </data>
+  <data name="ContractGeoRecenter" xml:space="preserve">
+    <value>Voltar ao local</value>
+  </data>
 </root>
