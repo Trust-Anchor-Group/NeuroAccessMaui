@@ -6,6 +6,7 @@
 				xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
 				xmlns:base="clr-namespace:NeuroAccessMaui.UI.Popups"
 				xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+				xmlns:geo="clr-namespace:NeuroAccessMaui.UI.Controls.Geo"
 				xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Popups.Geo"
 				xmlns:maps="clr-namespace:Mapsui.UI.Maui;assembly=Mapsui.UI.Maui">
 	<!-- The place is the point under the pin in the middle; the map moves under it. -->
@@ -30,6 +31,7 @@
 								  VerticalOptions="Center"
 								  InputTransparent="True"
 								  TintColor="{DynamicResource ButtonAccessPrimarybgWL}" />
+				<geo:MapCredit />
 			</Grid>
 		</Border>
 

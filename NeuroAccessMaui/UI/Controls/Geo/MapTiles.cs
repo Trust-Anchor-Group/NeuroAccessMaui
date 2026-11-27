@@ -9,7 +9,9 @@ namespace NeuroAccessMaui.UI.Controls.Geo
 	/// </summary>
 	/// <remarks>
 	/// Mapsui's default User-Agent doesn't reach the server on Android, where the phone's own default is sent instead and
-	/// OpenStreetMap answers with an "Access blocked" tile. A User-Agent passed in explicitly does reach it.
+	/// OpenStreetMap answers with an "Access blocked" tile. A User-Agent passed in explicitly does reach it. The layer's own
+	/// credit, which Mapsui would draw in the map's corner, is hidden: every map shows <see cref="MapCredit"/> instead, so
+	/// it has exactly one.
 	/// </remarks>
 	public static class MapTiles
 	{
@@ -21,12 +23,16 @@ namespace NeuroAccessMaui.UI.Controls.Geo
 		public static string UserAgent => userAgent ??= MapTileRules.UserAgentFor(AppInfo.VersionString);
 
 		/// <summary>
-		/// Makes a new OpenStreetMap tile layer for a map.
+		/// Makes a new OpenStreetMap tile layer for a map, without Mapsui's credit. The map must show a
+		/// <see cref="MapCredit"/>.
 		/// </summary>
 		/// <returns>The layer.</returns>
 		public static TileLayer CreateLayer()
 		{
-			return OpenStreetMap.CreateTileLayer(UserAgent);
+			TileLayer Layer = OpenStreetMap.CreateTileLayer(UserAgent);
+			Layer.Attribution.Enabled = false;
+
+			return Layer;
 		}
 	}
 }

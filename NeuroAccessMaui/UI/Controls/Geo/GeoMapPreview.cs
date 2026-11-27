@@ -16,9 +16,10 @@ using Polygon = NetTopologySuite.Geometries.Polygon;
 namespace NeuroAccessMaui.UI.Controls
 {
 	/// <summary>
-	/// An OpenStreetMap that shows a place with a pin, and the area the contract allows as a dashed outline. By default it
-	/// can't be moved or zoomed, and taps go to the view around it. With <see cref="IsInteractive"/> on, it can be dragged,
-	/// pinched and double-tapped, and the pin stays on the place as the map moves.
+	/// An OpenStreetMap that shows a place with a pin, and the area the contract allows as a dashed outline, with
+	/// OpenStreetMap's credit in its bottom right corner. By default it can't be moved or zoomed, and taps go to the view
+	/// around it. With <see cref="IsInteractive"/> on, it can be dragged, pinched and double-tapped, and the pin stays on
+	/// the place as the map moves.
 	/// </summary>
 	public class GeoMapPreview : ContentView, IDisposable
 	{
@@ -111,7 +112,7 @@ namespace NeuroAccessMaui.UI.Controls
 			this.UpdatePinSize();
 
 			this.InputTransparent = true;
-			this.Content = new Grid { Children = { this.mapControl, this.pin } };
+			this.Content = new Grid { Children = { this.mapControl, this.pin, new MapCredit() } };
 		}
 
 		/// <summary>

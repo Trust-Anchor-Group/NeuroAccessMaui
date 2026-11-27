@@ -12,8 +12,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 {
 	/// <summary>
 	/// A sheet that shows a place of a contract on a map: the detail's label as the title, the coordinates under it, an
-	/// OpenStreetMap map with a pin on the place, a button that opens the place in the phone's maps app, and buttons that
-	/// copy and share the coordinates. A tap on a place in the contract's text, in the sentences under a field, or in a list
+	/// OpenStreetMap map with a pin on the place, a button that opens the place in another app, such as the phone's maps
+	/// app, and buttons that copy and share the coordinates. A tap on a place in the contract's text, in the sentences under a field, or in a list
 	/// of the contract's values opens it.
 	/// </summary>
 	/// <remarks>
@@ -170,25 +170,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		}
 
 		/// <summary>
-		/// Makes the map, about 300 high with rounded corners, with OpenStreetMap's credit in one corner and a button that
-		/// moves the map back to the place in another. Screen readers say which place it shows.
+		/// Makes the map, about 300 high with rounded corners, with OpenStreetMap's credit in one corner, which the map
+		/// draws itself, and a button that moves the map back to the place in another. Screen readers say which place it
+		/// shows.
 		/// </summary>
 		/// <returns>The map.</returns>
 		private Border CreateMap()
 		{
-			Label Credit = new()
-			{
-				Text = ServiceRef.Localizer[nameof(AppResources.ThingMapAttribution)],
-				FontFamily = "HaasGroteskRegular",
-				Margin = new Thickness(8, 4),
-				Padding = new Thickness(4, 0),
-				HorizontalOptions = LayoutOptions.End,
-				VerticalOptions = LayoutOptions.End
-			};
-			Credit.SetDynamicResource(Label.FontSizeProperty, "FontSize2xs");
-			Credit.SetDynamicResource(Label.TextColorProperty, "ContentSecondaryWL");
-			Credit.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceElevation1WL");
-
 			string RecenterText = ServiceRef.Localizer[nameof(AppResources.ContractGeoRecenter)];
 			HeaderButton RecenterButton = new()
 			{
@@ -209,7 +197,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 				Padding = new Thickness(0),
 				Content = new Grid
 				{
-					Children = { this.map, Credit, RecenterButton }
+					Children = { this.map, RecenterButton }
 				}
 			};
 			MapFrame.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceBackgroundWL");
@@ -221,7 +209,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		}
 
 		/// <summary>
-		/// Makes Open in maps app across the full width, and Copy and Share under it, side by side, each half the width.
+		/// Makes Open in another app across the full width, and Copy and Share under it, side by side, each half the width.
 		/// </summary>
 		/// <returns>The buttons.</returns>
 		private Grid CreateButtons()

@@ -9792,7 +9792,7 @@ Document read. You can move your iPhone.</value>
     <value>Uses your PIN. Then you can invite the others to sign.</value>
   </data>
   <data name="ContractGeoOpenInMaps" xml:space="preserve">
-    <value>Open in maps app</value>
+    <value>Open in another app</value>
   </data>
   <data name="ContractGeoNoMapsApp" xml:space="preserve">
     <value>No app on this phone can show the place.</value>

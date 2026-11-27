@@ -4362,7 +4362,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
     public const string ButtonContractsGeoShare = "button_contracts_geo_share";
 
-    /// <summary>Identifies Open in maps app on the sheet that shows a place of a contract.</summary>
+    /// <summary>Identifies Open in another app on the sheet that shows a place of a contract.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
     public const string ButtonContractsGeoOpenMaps = "button_contracts_geo_open_maps";
 

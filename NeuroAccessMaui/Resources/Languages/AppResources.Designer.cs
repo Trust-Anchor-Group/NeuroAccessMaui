@@ -29368,7 +29368,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open in maps app.
+        ///   Looks up a localized string similar to Open in another app.
         /// </summary>
         public static string ContractGeoOpenInMaps {
             get {

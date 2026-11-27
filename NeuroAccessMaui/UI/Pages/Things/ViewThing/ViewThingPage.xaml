@@ -187,15 +187,6 @@
 							<Grid HeightRequest="120"
 								  IsVisible="{Binding HasMap}">
 								<controls:GeoMapPreview Position="{Binding MapPosition}" />
-								<Label VerticalOptions="End"
-									   HorizontalOptions="End"
-									   Margin="8,4"
-									   Padding="4,0"
-									   BackgroundColor="{DynamicResource SurfaceElevation1WL}"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="{StaticResource FontSize2xs}"
-									   Text="{l:Localize ThingMapAttribution}"
-									   TextColor="{DynamicResource ContentSecondaryWL}" />
 							</Grid>
 							<VerticalStackLayout Padding="16,12"
 												 Spacing="4"
