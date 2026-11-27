@@ -734,6 +734,11 @@ namespace NeuroAccessMaui
 			public static readonly TimeSpan Reconnect = TimeSpan.FromSeconds(10);
 
 			/// <summary>
+			/// Wait before the account's password change is tried again
+			/// </summary>
+			public static readonly TimeSpan PasswordRetry = TimeSpan.FromMinutes(1);
+
+			/// <summary>
 			/// Qr interval
 			/// </summary>
 			public static readonly TimeSpan Qr = TimeSpan.FromSeconds(5);

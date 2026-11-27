@@ -118,7 +118,7 @@ public sealed class PasswordRotationTests
 
 		Assert.AreEqual(PasswordRotationOutcome.Changed, Retried);
 		Assert.AreEqual(2, Host.Sent.Count);
-		CollectionAssert.AreEqual(new[] { retryDelay, retryDelay * 2 }, Host.Retries);
+		CollectionAssert.AreEqual(new[] { retryDelay, retryDelay }, Host.Retries);
 	}
 
 	/// <summary>Two changes asked for at once send one request: the second waits for the first and then finds nothing to do.</summary>
@@ -157,18 +157,16 @@ public sealed class PasswordRotationTests
 		Assert.AreEqual("x1", Host.CandidateValue);
 	}
 
-	/// <summary>After a lost answer the server never got, the login right after may still come before the change reached the
-	/// server, so it keeps the candidate. The one after drops it, and the change is tried again by the retry, not the login.</summary>
+	/// <summary>After a lost answer the server never got, the next login works with the stored password and drops the
+	/// candidate. The change is then tried again by the retry, not the login.</summary>
 	[TestMethod]
-	public async Task Test_08_LostAnswerNotTaken_DroppedAfterAnotherLogin()
+	public async Task Test_08_LostAnswerNotTaken_NextLoginDropsCandidate()
 	{
 		MockPasswordRotationHost Host = new() { Answer = MockPasswordRotationHost.NeverAnswer };
 		PasswordRotation Rotation = Create(Host, shortAnswerLimit);
 
 		Assert.AreEqual(PasswordRotationOutcome.NotNeeded, await Rotation.LoggedInAsync(CancellationToken.None));
 		Assert.AreEqual(PasswordRotationOutcome.AnswerLost, await Rotation.RotateIfNeededAsync(CancellationToken.None));
-
-		Assert.AreEqual(PasswordRotationOutcome.Unsettled, await Rotation.LoggedInAsync(CancellationToken.None));
 		Assert.AreEqual("p1", Host.CandidateValue);
 
 		Assert.AreEqual(PasswordRotationOutcome.CandidateDropped, await Rotation.LoggedInAsync(CancellationToken.None));
@@ -237,24 +235,25 @@ public sealed class PasswordRotationTests
 		Assert.AreEqual(0, Host.Reports.Count);
 	}
 
-	/// <summary>A refusal and a login that come while a change is waiting for its answer can't settle that change: the refusal
-	/// is outdated by the login that worked after it, and the login may have come before the change reached the server.</summary>
+	/// <summary>A login while a change waits for its answer settles nothing, since the change may reach the server after the
+	/// login. The lost answer then logs in anew, and that login settles it.</summary>
 	[TestMethod]
-	public async Task Test_12_LoginsDuringChange_DontSettleIt()
+	public async Task Test_12_LoginDuringChange_DoesntSettleIt()
 	{
 		TaskCompletionSource<PasswordChangeResult> Pending = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		MockPasswordRotationHost Host = new() { Answer = _ => Pending.Task };
 		PasswordRotation Rotation = Create(Host);
 
 		Task<PasswordRotationOutcome> Change = Rotation.RotateIfNeededAsync(CancellationToken.None);
-		Task<PasswordRotationOutcome> Refused = Rotation.LoginRefusedAsync(CancellationToken.None);
-		Task<PasswordRotationOutcome> LoggedIn = Rotation.LoggedInAsync(CancellationToken.None);
+
+		Assert.AreEqual(PasswordRotationOutcome.Unsettled, await Rotation.LoggedInAsync(CancellationToken.None));
+
 		Pending.SetResult(new PasswordChangeResult(PasswordChangeAnswer.Unknown, "RecipientUnavailableException: "));
 
 		Assert.AreEqual(PasswordRotationOutcome.AnswerLost, await Change);
-		Assert.AreEqual(PasswordRotationOutcome.Unsettled, await Refused);
-		Assert.AreEqual(PasswordRotationOutcome.Unsettled, await LoggedIn);
 		Assert.AreEqual("p1", Host.CandidateValue);
+		Assert.AreEqual(1, Host.Reconnects);
+		Assert.AreEqual(PasswordRotationOutcome.CandidateDropped, await Rotation.LoggedInAsync(CancellationToken.None));
 		Assert.AreEqual("p0", Host.Stored);
 	}
 
@@ -276,25 +275,21 @@ public sealed class PasswordRotationTests
 		StringAssert.Contains(Reason, "not sent");
 	}
 
-	/// <summary>Each failed attempt doubles the wait before the next one, up to 32 times the first.</summary>
+	/// <summary>Every retry waits the same time, and a success cancels the retry.</summary>
 	[TestMethod]
-	public async Task Test_14_RetryWaitDoublesUpToLimit()
+	public async Task Test_14_RetryWaitStaysTheSame()
 	{
 		MockPasswordRotationHost Host = new() { Connected = false };
 		PasswordRotation Rotation = Create(Host);
 
-		for (int i = 0; i < 7; i++)
+		for (int i = 0; i < 3; i++)
 			Assert.AreEqual(PasswordRotationOutcome.NotConnected, await Rotation.RetryAsync(CancellationToken.None));
 
-		CollectionAssert.AreEqual(new[] { 1, 2, 4, 8, 16, 32, 32 }.Select(Factor => retryDelay * Factor).ToArray(), Host.Retries);
+		CollectionAssert.AreEqual(new[] { retryDelay, retryDelay, retryDelay }, Host.Retries);
 
 		Host.Connected = true;
 		Assert.AreEqual(PasswordRotationOutcome.Changed, await Rotation.RetryAsync(CancellationToken.None));
-
-		Host.Needed = true;
-		Host.Connected = false;
-		await Rotation.RetryAsync(CancellationToken.None);
-		Assert.AreEqual(retryDelay, Host.Retries.Last());
+		Assert.AreEqual(1, Host.CancelledRetries);
 	}
 
 	/// <summary>A change the user asks for runs even when the profile doesn't ask for one.</summary>

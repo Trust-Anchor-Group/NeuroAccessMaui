@@ -13,23 +13,16 @@ namespace NeuroAccessMaui.Services.Xmpp
 	/// <para>Plain .NET without MAUI, so unit tests can run it with fakes.</para>
 	/// <para>A new password is saved in the profile as a candidate before it is sent. If the answer is lost, the server may use
 	/// either password, so no other change is sent until a login settles it: a login with the stored password shows that the
-	/// server never took the candidate, and a refused login shows that it did. A change sent just after a login can still reach
-	/// the server after that login, so a login settles only a candidate sent on an earlier connection. Logins are counted for
-	/// this: a change notes how many logins came before it, and a login settles it once another login lies between them.</para>
-	/// <para>A refused change makes the client reconnect, so after a refusal or a lost answer only the retry timer tries again.
-	/// Each failed attempt doubles the wait before the next one, up to 32 times the first.</para>
+	/// server never took the candidate, and a refused login shows that it did. A login while a change waits for its answer
+	/// settles nothing, since the change may reach the server after the login.</para>
+	/// <para>A refused change makes the client reconnect, so after a refusal or a lost answer only the retry timer tries again.</para>
 	/// </remarks>
 	public sealed class PasswordRotation : IDisposable
 	{
-		private const int maxRetryFactor = 32;
-
 		private readonly IPasswordRotationHost host;
 		private readonly TimeSpan answerLimit;
 		private readonly TimeSpan retryDelay;
 		private readonly SemaphoreSlim gate = new(1, 1);
-		private long logins;
-		private long candidateSentAfter = -1;
-		private int retryFactor = 1;
 		private bool retryOnly;
 
 		/// <summary>
@@ -37,7 +30,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		/// <param name="Host">The profile, the connection, the retry timer and the log.</param>
 		/// <param name="AnswerLimit">How long to wait for the server's answer before treating it as lost.</param>
-		/// <param name="RetryDelay">The wait before the first retry.</param>
+		/// <param name="RetryDelay">The wait before a retry.</param>
 		public PasswordRotation(IPasswordRotationHost Host, TimeSpan AnswerLimit, TimeSpan RetryDelay)
 		{
 			this.host = Host;
@@ -77,27 +70,19 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Settles a candidate after a login with the stored password worked: the server never took it, so it is dropped.
 		/// </summary>
-		/// <remarks>
-		/// Call it when a login completes, before anything else is awaited: the login is counted before the first await.
-		/// </remarks>
 		/// <param name="Cancel">Stops waiting when the app stops.</param>
-		/// <returns><see cref="PasswordRotationOutcome.CandidateDropped"/>; <see cref="PasswordRotationOutcome.Unsettled"/> if the
-		/// candidate is kept because it may have been sent after this login; or <see cref="PasswordRotationOutcome.NotNeeded"/> if
-		/// there is no candidate.</returns>
+		/// <returns><see cref="PasswordRotationOutcome.CandidateDropped"/>; <see cref="PasswordRotationOutcome.Unsettled"/> if a
+		/// change is waiting for its answer; or <see cref="PasswordRotationOutcome.NotNeeded"/> if there is no candidate.</returns>
 		public async Task<PasswordRotationOutcome> LoggedInAsync(CancellationToken Cancel)
 		{
-			long Login = Interlocked.Increment(ref this.logins);
+			// A change waiting for its answer may reach the server after this login. If its answer is lost, it logs in anew itself.
+			if (!await this.gate.WaitAsync(0, Cancel))
+				return PasswordRotationOutcome.Unsettled;
 
-			await this.gate.WaitAsync(Cancel);
 			try
 			{
 				if (this.host.Candidate is null)
 					return PasswordRotationOutcome.NotNeeded;
-
-				// The change went out on the connection of login number candidateSentAfter, or of the next one if that login was
-				// not counted yet. Only a change sent on an earlier connection than this login's is settled by it.
-				if (this.candidateSentAfter > Login - 2)
-					return PasswordRotationOutcome.Unsettled;
 
 				this.host.SetState(null, true);
 				string SaveError = await this.TrySaveAsync();
@@ -115,24 +100,16 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// adopts it and the client logs in with it.
 		/// </summary>
 		/// <param name="Cancel">Stops waiting when the app stops.</param>
-		/// <returns><see cref="PasswordRotationOutcome.CandidateTaken"/>; <see cref="PasswordRotationOutcome.Unsettled"/> if the
-		/// refusal can't be explained by the candidate; or <see cref="PasswordRotationOutcome.NotNeeded"/> if there is no
-		/// candidate.</returns>
+		/// <returns><see cref="PasswordRotationOutcome.CandidateTaken"/>, or <see cref="PasswordRotationOutcome.NotNeeded"/> if
+		/// there is no candidate.</returns>
 		public async Task<PasswordRotationOutcome> LoginRefusedAsync(CancellationToken Cancel)
 		{
-			long Logins = Interlocked.Read(ref this.logins);
-
 			await this.gate.WaitAsync(Cancel);
 			try
 			{
 				string? Candidate = this.host.Candidate;
 				if (Candidate is null)
 					return PasswordRotationOutcome.NotNeeded;
-
-				// A login that worked after the refusal shows that the stored password still works, and a change sent after the
-				// refusal can't be what made the server refuse it.
-				if (Interlocked.Read(ref this.logins) != Logins || this.candidateSentAfter > Logins)
-					return PasswordRotationOutcome.Unsettled;
 
 				this.host.Adopt(Candidate);
 				string SaveError = await this.TrySaveAsync();
@@ -157,7 +134,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			catch (Exception Ex) when (Ex is not OperationCanceledException)
 			{
 				this.ScheduleRetry();
-				this.NoteFailure();
 				this.host.Report(PasswordRotationOutcome.Failed, Describe(Ex));
 				return PasswordRotationOutcome.Failed;
 			}
@@ -197,7 +173,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				await this.MarkNeededAsync();
 				this.ScheduleRetry();
-				this.NoteFailure();
 				return PasswordRotationOutcome.NotConnected;
 			}
 
@@ -212,12 +187,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				this.host.SetState(null, true);
 				this.ScheduleRetry();
-				this.NoteFailure();
 				this.host.Report(PasswordRotationOutcome.Failed, "The new password could not be saved, so it was not sent. " + Describe(Ex));
 				return PasswordRotationOutcome.Failed;
 			}
-
-			this.candidateSentAfter = Interlocked.Read(ref this.logins);
 
 			PasswordChangeResult Result;
 			try
@@ -265,7 +237,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 					}
 
 					this.ScheduleRetry();
-					this.NoteFailure();
 
 					if (Result.Answer == PasswordChangeAnswer.NotSent)
 						return PasswordRotationOutcome.NotConnected;
@@ -280,7 +251,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 						this.host.Reconnect();
 
 					this.ScheduleRetry();
-					this.NoteFailure();
 					this.host.Report(PasswordRotationOutcome.AnswerLost, Result.Reason);
 					return PasswordRotationOutcome.AnswerLost;
 			}
@@ -311,17 +281,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private void ScheduleRetry()
 		{
-			this.host.ScheduleRetry(this.retryDelay * this.retryFactor);
-		}
-
-		private void NoteFailure()
-		{
-			this.retryFactor = Math.Min(this.retryFactor * 2, maxRetryFactor);
+			this.host.ScheduleRetry(this.retryDelay);
 		}
 
 		private void ResetRetry()
 		{
-			this.retryFactor = 1;
 			this.retryOnly = false;
 			this.host.CancelRetry();
 		}

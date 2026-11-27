@@ -172,7 +172,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public XmppService()
 		{
 			this.passwordRotation = new PasswordRotation(new XmppPasswordRotationHost(this), Constants.Timeouts.GenericRequest,
-				Constants.Intervals.Reconnect);
+				Constants.Intervals.PasswordRetry);
 		}
 
 		private async Task CreateXmppClient(bool WaitForConnection = true)
@@ -904,7 +904,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 							this.xmppClient?.PasswordHashMethod ?? string.Empty);
 					}
 
-					// Runs before the other steps, so that none of them can keep it from running. The login is counted at once.
+					// Runs before the other steps, so that none of them can keep it from running.
 					SafeFireAndForget(this.RotatePasswordAfterLoginAsync());
 
 					if (ServiceRef.TagProfile.NeedsUpdating())
