@@ -49,8 +49,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 			this.GlyphWidth = TokenGlyph.ListBoxSize;
 			this.GlyphHeight = TokenGlyph.ListBoxSize;
 			this.expiryStatus = TokenExpiry.GetStatus(Token.Expires, DateTime.UtcNow, out this.expiresInDays);
-
-			_ = this.LoadGlyphAsync();
 		}
 
 		/// <summary>
@@ -337,10 +335,25 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		public XmlElement EmbeddedLayoutDefinition => this.token.EmbeddedLayoutDefinition;
 
 		/// <summary>
-		/// Gets or sets the image representing the glyph.
+		/// The image of the token's glyph, or null until it has been drawn. Drawing starts the first time a row shows it, so
+		/// tokens that are never shown, such as those folded into a family's row, aren't drawn.
 		/// </summary>
-		[ObservableProperty]
+		public ImageSource? GlyphImage
+		{
+			get
+			{
+				this.StartLoadingGlyph();
+				return this.glyphImage;
+			}
+			set => this.SetProperty(ref this.glyphImage, value);
+		}
+
 		private ImageSource? glyphImage;
+
+		/// <summary>
+		/// 1 once the glyph has started loading, so it loads only once.
+		/// </summary>
+		private int glyphLoadStarted;
 
 		/// <summary>
 		/// Gets or sets the value representing of a glyph is available or not.
@@ -413,6 +426,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 
 				return string.Join(", ", Parts);
 			}
+		}
+
+		/// <summary>
+		/// Starts loading the glyph, unless it has already started.
+		/// </summary>
+		private void StartLoadingGlyph()
+		{
+			if (Interlocked.Exchange(ref this.glyphLoadStarted, 1) == 0)
+				_ = this.LoadGlyphAsync();
 		}
 
 		/// <summary>

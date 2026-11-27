@@ -13,6 +13,12 @@ namespace NeuroAccessMaui.Services.Localization
 		public static LocalizationManager Current => current ??= new();
 
 		/// <summary>
+		/// The texts shown with <see cref="LocalizeExtension"/>, which update when the language changes. They are held
+		/// weakly, so a screen's texts are released together with the screen.
+		/// </summary>
+		private static readonly WeakListeners<LocalizeExtension> localizedTexts = new();
+
+		/// <summary>
 		/// The culture of the app's language, as it was last set, or null before it is set.
 		/// </summary>
 		private CultureInfo? language;
@@ -127,7 +133,50 @@ namespace NeuroAccessMaui.Services.Localization
 			QueueMainThreadCulture(Culture);
 
 			CurrentCultureChanged.Raise(null, Culture);
+			UpdateLocalizedTexts();
 			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.CurrentCulture)));
+		}
+
+		/// <summary>
+		/// Updates a text shown with <see cref="LocalizeExtension"/> when the language changes, for as long as the text is
+		/// in use.
+		/// </summary>
+		/// <remarks>
+		/// A static event would keep every such text, and every binding listening to it, alive for as long as the app runs,
+		/// and adding to it copies all earlier handlers each time. Every screen has many texts, so memory and garbage
+		/// collection work grew with each screen opened.
+		/// </remarks>
+		/// <param name="Text">The text.</param>
+		public static void AddLocalizedText(LocalizeExtension Text)
+		{
+			localizedTexts.Add(Text);
+		}
+
+		/// <summary>
+		/// Stops updating a text shown with <see cref="LocalizeExtension"/>.
+		/// </summary>
+		/// <param name="Text">The text.</param>
+		public static void RemoveLocalizedText(LocalizeExtension Text)
+		{
+			localizedTexts.Remove(Text);
+		}
+
+		/// <summary>
+		/// Tells the texts shown with <see cref="LocalizeExtension"/> that are still in use that the language has changed.
+		/// </summary>
+		private static void UpdateLocalizedTexts()
+		{
+			foreach (LocalizeExtension Text in localizedTexts.Snapshot())
+			{
+				try
+				{
+					Text.OnLanguageChanged();
+				}
+				catch (Exception Ex)
+				{
+					Log.Exception(Ex);
+				}
+			}
 		}
 
 		/// <summary>

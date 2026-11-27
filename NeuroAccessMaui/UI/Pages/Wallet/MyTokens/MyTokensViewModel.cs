@@ -69,6 +69,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens
 		private CancellationTokenSource? searchDelayCancel;
 		private bool disposed;
 
+		/// <summary>
+		/// If the page has closed, so no more tokens load.
+		/// </summary>
+		private bool closed;
+
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
 		{
@@ -90,6 +95,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens
 			ServiceRef.XmppService.NeuroFeatureRemoved -= this.Wallet_TokenRemoved;
 			this.LoadTask.PropertyChanged -= this.LoadTask_PropertyChanged;
 
+			// Loading that is still going on stops at its next step, instead of loading and drawing tokens nobody sees.
+			this.closed = true;
+			this.listGeneration++;
 			this.LoadTask.Cancel();
 			this.searchDelayCancel?.Cancel();
 
@@ -157,11 +165,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens
 			await this.pageLock.WaitAsync();
 			try
 			{
+				if (this.closed)
+					return;
+
 				TokensEventArgs e = await ServiceRef.XmppService.GetNeuroFeatures(0, Constants.BatchSizes.TokenBatchSize);
 				Token[] Tokens = EnsureOk(e);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
+					if (this.closed)
+						return;
+
 					this.listGeneration++;
 					this.loadAllTask = null;
 					this.allTokens.Clear();
@@ -185,6 +199,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens
 
 			MainThread.BeginInvokeOnMainThread(() =>
 			{
+				if (this.closed)
+					return;
+
 				if (this.IsFiltering && !this.reachedEnd)
 					this.EnsureAllLoaded();
 				else
@@ -202,7 +219,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens
 			await this.pageLock.WaitAsync();
 			try
 			{
-				if (this.reachedEnd)
+				if (this.reachedEnd || this.closed)
 					return false;
 
 				int Generation = this.listGeneration;
@@ -298,6 +315,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens
 		/// </summary>
 		private void FillScreen()
 		{
+			if (this.closed)
+				return;
+
 			if (this.HasMoreTokens && !this.IsFiltering && this.Rows.Count < minFilledRows)
 				_ = this.LoadMoreRowsAsync(fillBatchSize);
 		}
@@ -307,6 +327,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens
 		/// </summary>
 		private void EnsureAllLoaded()
 		{
+			if (this.closed)
+				return;
+
 			this.loadAllTask ??= this.LoadAllAsync();
 		}
 

@@ -176,20 +176,21 @@ namespace NeuroAccessMaui.Services.Localization
 			ServiceRef.LogService.LogAlert(sb.ToString());
 		}
 
+		/// <summary>
+		/// Creates a localized text, which updates when the language changes for as long as it is in use.
+		/// </summary>
 		public LocalizeExtension()
 		{
 			if (!DesignMode.IsDesignModeEnabled)
-				LocalizationManager.CurrentCultureChanged += this.OnCurrentCultureChanged;
+				LocalizationManager.AddLocalizedText(this);
 		}
 
-		~LocalizeExtension()
+		/// <summary>
+		/// Shows the text in the new language.
+		/// </summary>
+		internal void OnLanguageChanged()
 		{
-			this.Dispose(false);
-		}
-
-		private void OnCurrentCultureChanged(object? sender, CultureInfo culture)
-		{
-			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Localizer)));
+			this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(this.Localizer)));
 		}
 
 		/// <summary>
@@ -209,7 +210,7 @@ namespace NeuroAccessMaui.Services.Localization
 			if (this.isDisposed)
 				return;
 
-			LocalizationManager.CurrentCultureChanged -= this.OnCurrentCultureChanged;
+			LocalizationManager.RemoveLocalizedText(this);
 
 			this.isDisposed = true;
 		}
