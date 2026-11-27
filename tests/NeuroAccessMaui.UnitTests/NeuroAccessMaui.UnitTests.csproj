@@ -272,10 +272,5 @@
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNewsFacts.cs" Link="Kyc/Sources/KycApplicationNewsFacts.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNews.cs" Link="Kyc/Sources/KycApplicationNews.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycDetailNames.cs" Link="Kyc/Sources/KycDetailNames.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/PasswordChangeAnswer.cs" Link="Xmpp/Sources/PasswordChangeAnswer.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/PasswordChangeResult.cs" Link="Xmpp/Sources/PasswordChangeResult.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/PasswordRotationOutcome.cs" Link="Xmpp/Sources/PasswordRotationOutcome.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/IPasswordRotationHost.cs" Link="Xmpp/Sources/IPasswordRotationHost.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/PasswordRotation.cs" Link="Xmpp/Sources/PasswordRotation.cs" />
   </ItemGroup>
 </Project>

@@ -127,8 +127,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		private AvatarClient? avatarClient;
 		private Timer? reconnectTimer;
 		private Timer? updatePasswordTimer;
-		private readonly object updatePasswordTimerLock = new();
-		private readonly PasswordRotation passwordRotation;
+		private readonly SemaphoreSlim passwordSemaphore = new(1, 1);
+		private DateTime lastPasswordChange = DateTime.MinValue;
 		private string? domainName;
 		private string? accountName;
 		private string? passwordHash;
@@ -171,8 +171,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		public XmppService()
 		{
-			this.passwordRotation = new PasswordRotation(new XmppPasswordRotationHost(this), Constants.Timeouts.GenericRequest,
-				Constants.Intervals.PasswordRetry);
 		}
 
 		private async Task CreateXmppClient(bool WaitForConnection = true)
@@ -540,7 +538,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		private async Task DestroyXmppClient()
 		{
 			List<Exception> Errors = new List<Exception>();
-			try { this.CancelPasswordRetry(); } catch (Exception Ex) { Errors.Add(Ex); }
 			try { this.reconnectTimer?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
 			this.reconnectTimer = null;
 
@@ -767,6 +764,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 				if (!this.BeginLoad(IsResuming, CancellationToken))
 					return;
 				this.activationCancellation = CancellationTokenSource.CreateLinkedTokenSource(CancellationToken);
+				this.updatePasswordTimer = new Timer(this.UpdatePasswordTimer_Tick, this.activationCancellation.Token,
+					Constants.Intervals.PasswordRetry, Constants.Intervals.PasswordRetry);
 				ServiceRef.TagProfile.StepChanged += this.TagProfile_StepChanged;
 				ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
 				ConversationStore.Start();
@@ -809,6 +808,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 					}
 				}
 				catch (Exception Ex) { Log.Exception(Ex); }
+
+				this.updatePasswordTimer?.Dispose();
+				this.updatePasswordTimer = null;
 
 				await this.DestroyXmppClient();
 			}
@@ -866,7 +868,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				// A refused login can mean that the server took a new password whose answer was lost. A stream error only means
 				// that another session of the account changed the password or was kicked, which says nothing about the stored one.
 				if (e is Waher.Networking.XMPP.AuthenticationErrors.NotAuthorizedException)
-					SafeFireAndForget(this.SettlePasswordAfterRefusedLoginAsync());
+					SafeFireAndForget(this.PasswordAfterRefusedLoginAsync());
 			}
 			else
 				this.LatestConnectionError = e.Message;
@@ -905,7 +907,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 					}
 
 					// Runs before the other steps, so that none of them can keep it from running.
-					SafeFireAndForget(this.RotatePasswordAfterLoginAsync());
+					SafeFireAndForget(this.PasswordAfterLoginAsync());
 
 					if (ServiceRef.TagProfile.NeedsUpdating())
 						await this.DiscoverServices();
@@ -1531,177 +1533,201 @@ namespace NeuroAccessMaui.Services.Xmpp
 		#region Password
 
 		/// <summary>
-		/// If the client is logged in.
-		/// </summary>
-		internal bool IsLoggedIn => this.xmppClient?.State == XmppState.Connected;
-
-		/// <summary>
-		/// Gives the account a new random password, unless an earlier change is still unsettled. If the change fails, the profile
-		/// asks for a new password, and the change is tried again later and after the next login.
+		/// Gives the account a new random password, unless another change is running or an earlier one is unsettled. If the
+		/// change doesn't happen, the profile asks for a new password, and the timer or the next login tries again.
 		/// </summary>
 		/// <returns>If the server took the new password, and the profile holds it.</returns>
 		public async Task<bool> TryGenerateAndChangePassword()
 		{
-			if (!this.TryGetActivationToken(out CancellationToken Token))
+			// One change at a time. A second caller doesn't wait, since the first one may wait a while for its answer.
+			if (!await this.passwordSemaphore.WaitAsync(0))
 				return false;
 
 			try
 			{
-				return await this.passwordRotation.RotateAsync(Token) == PasswordRotationOutcome.Changed;
+				return await this.ChangePasswordAsync();
 			}
-			catch (OperationCanceledException)
+			finally
 			{
+				this.passwordSemaphore.Release();
+			}
+		}
+
+		/// <summary>
+		/// Changes the password. The caller holds <see cref="passwordSemaphore"/>.
+		/// </summary>
+		/// <remarks>
+		/// The new password is saved as a candidate before it is sent. If no answer comes, the server may use either password,
+		/// so the client logs in anew: a login that works drops the candidate, and a refused login adopts it.
+		/// </remarks>
+		/// <returns>If the server took the new password, and the profile holds it.</returns>
+		private async Task<bool> ChangePasswordAsync()
+		{
+			ITagProfile Profile = ServiceRef.TagProfile;
+			XmppClient? Client = this.xmppClient;
+
+			Profile.SetXmppPasswordNeedsUpdating(true);
+
+			// With a candidate, the server may use either password, so a login must show which before anything else is sent.
+			if (Client is null || Client.State != XmppState.Connected || Profile.XmppPasswordCandidate is not null)
+				return false;
+
+			string NewPassword = ServiceRef.CryptoService.CreateRandomPassword();
+			this.lastPasswordChange = DateTime.UtcNow;
+
+			// Saved before it is sent, so that a lost answer can't lose a password the server took.
+			Profile.SetXmppPasswordCandidate(NewPassword);
+			if (!await TrySaveProfileAsync())
+			{
+				Profile.SetXmppPasswordCandidate(null);
 				return false;
 			}
-		}
 
-		/// <summary>
-		/// Asks the server to change the account's password.
-		/// </summary>
-		/// <param name="Password">The new password.</param>
-		/// <returns>The server's answer. The task never ends if the client drops the request without an answer, which it does
-		/// when it reconnects.</returns>
-		internal async Task<PasswordChangeResult> SendPasswordChangeAsync(string Password)
-		{
-			XmppClient? Client = this.xmppClient;
-			if (Client is null || Client.State != XmppState.Connected)
-				return new PasswordChangeResult(PasswordChangeAnswer.NotSent, string.Empty);
-
-			TaskCompletionSource<PasswordChangeResult> Answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-			await Client.ChangePassword(Password, (Sender, Response) =>
+			bool Changed;
+			try
 			{
-				Answer.TrySetResult(ClassifyPasswordChangeAnswer(Response));
-				return Task.CompletedTask;
-			}, null);
+				TaskCompletionSource<bool> Answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+				await Client.ChangePassword(NewPassword, (Sender, e) =>
+				{
+					Answer.TrySetResult(e.Ok);
+					return Task.CompletedTask;
+				}, null);
 
-			return await Answer.Task;
+				// The client drops a request without an answer when it reconnects, so the wait has a limit.
+				Changed = await Answer.Task.WaitAsync(Constants.Timeouts.GenericRequest);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				Changed = false;
+			}
+
+			// Changing the account drops the candidate, so this tells if the profile still holds the account the change was for.
+			if (!string.Equals(Profile.XmppPasswordCandidate, NewPassword, StringComparison.Ordinal))
+				return false;
+
+			if (Changed)
+			{
+				AdoptPassword(NewPassword);
+				await TrySaveProfileAsync();
+				ServiceRef.LogService.LogInformational("The account's password was changed.");
+			}
+			else
+				ServiceRef.LogService.LogWarning("The account's password could not be changed. The next login shows which password the server uses.");
+
+			// After a change, the client would log in again with the earlier password. After a failure, a new login settles the
+			// candidate.
+			this.RebuildClient();
+			return Changed;
 		}
 
 		/// <summary>
-		/// Tells from the server's answer if it changed the password, if it refused, or if the answer can't tell.
-		/// </summary>
-		/// <param name="Response">The answer.</param>
-		/// <returns>The answer and its error, without the password.</returns>
-		private static PasswordChangeResult ClassifyPasswordChangeAnswer(IqResultEventArgs Response)
-		{
-			if (Response.Ok)
-				return new PasswordChangeResult(PasswordChangeAnswer.Accepted, string.Empty);
-
-			XmppException? Error = Response.StanzaError;
-			string Reason = (Error?.GetType().Name ?? "No error") + ": " + (Response.ErrorText ?? string.Empty);
-
-			// Only errors that the server sends after handling the request mean that it still uses the earlier password. The
-			// client itself answers with other errors when a request times out or the client closes.
-			bool Refused = Error is Waher.Networking.XMPP.StanzaErrors.NotAllowedException
-				or Waher.Networking.XMPP.StanzaErrors.ForbiddenException
-				or Waher.Networking.XMPP.StanzaErrors.BadRequestException
-				or Waher.Networking.XMPP.StanzaErrors.NotAuthorizedException
-				or Waher.Networking.XMPP.StanzaErrors.FeatureNotImplementedException;
-
-			return new PasswordChangeResult(Refused ? PasswordChangeAnswer.Refused : PasswordChangeAnswer.Unknown, Reason);
-		}
-
-		/// <summary>
-		/// Settles an unconfirmed new password with the login that just completed, and then changes the password if the profile
-		/// asks for a new one.
+		/// Runs after each login: settles a candidate, then changes the password if the profile asks for a new one.
 		/// </summary>
 		/// <returns>Completes when both steps have ended.</returns>
-		private async Task RotatePasswordAfterLoginAsync()
+		private async Task PasswordAfterLoginAsync()
 		{
-			if (!this.TryGetActivationToken(out CancellationToken Token))
+			// A change waiting for its answer may reach the server after this login, so this login settles nothing. That change
+			// makes the client log in anew when it ends.
+			if (!await this.passwordSemaphore.WaitAsync(0))
 				return;
 
 			try
 			{
-				await this.passwordRotation.LoggedInAsync(Token);
-				await this.passwordRotation.RotateIfNeededAsync(Token);
+				ITagProfile Profile = ServiceRef.TagProfile;
+				if (Profile.XmppPasswordCandidate is not null)
+				{
+					// The stored password worked, so the server never took the candidate.
+					Profile.SetXmppPasswordCandidate(null);
+					await TrySaveProfileAsync();
+				}
+
+				// A refused change makes the client reconnect, so a change at every login could repeat without a pause. Within a
+				// minute of the last try, the timer tries again instead.
+				if (Profile.GetXmppPasswordNeedsUpdating() && DateTime.UtcNow - this.lastPasswordChange >= Constants.Intervals.PasswordRetry)
+					await this.ChangePasswordAsync();
 			}
-			catch (OperationCanceledException)
+			finally
 			{
-				// The app stopped.
+				this.passwordSemaphore.Release();
 			}
 		}
 
 		/// <summary>
-		/// Settles an unconfirmed new password after the server refused the stored one.
+		/// Runs after the server refused the stored password: if there is a candidate, the server took it, so the profile adopts
+		/// it and the client logs in with it.
 		/// </summary>
 		/// <returns>Completes when the step has ended.</returns>
-		private async Task SettlePasswordAfterRefusedLoginAsync()
+		private async Task PasswordAfterRefusedLoginAsync()
 		{
-			if (!this.TryGetActivationToken(out CancellationToken Token))
-				return;
-
+			await this.passwordSemaphore.WaitAsync();
 			try
 			{
-				await this.passwordRotation.LoginRefusedAsync(Token);
-			}
-			catch (OperationCanceledException)
-			{
-				// The app stopped.
-			}
-		}
+				string? Candidate = ServiceRef.TagProfile.XmppPasswordCandidate;
+				if (Candidate is null)
+					return;
 
-		/// <summary>
-		/// Runs <see cref="PasswordRotation.RetryAsync"/> once after a while, replacing a retry already scheduled.
-		/// </summary>
-		/// <param name="Delay">How long to wait.</param>
-		internal void SchedulePasswordRetry(TimeSpan Delay)
-		{
-			if (!this.TryGetActivationToken(out CancellationToken Token))
-				return;
-
-			lock (this.updatePasswordTimerLock)
-			{
-				this.updatePasswordTimer?.Dispose();
-				this.updatePasswordTimer = new Timer(this.UpdatePasswordTimer_Tick, Token, Delay, Timeout.InfiniteTimeSpan);
+				AdoptPassword(Candidate);
+				await TrySaveProfileAsync();
+				ServiceRef.LogService.LogInformational("The server refused the stored password, so the profile now holds the new one.");
 			}
-		}
-
-		/// <summary>
-		/// Cancels a scheduled retry of the password change.
-		/// </summary>
-		internal void CancelPasswordRetry()
-		{
-			lock (this.updatePasswordTimerLock)
+			finally
 			{
-				this.updatePasswordTimer?.Dispose();
-				this.updatePasswordTimer = null;
+				this.passwordSemaphore.Release();
 			}
+
+			this.RebuildClient();
 		}
 
 		private void UpdatePasswordTimer_Tick(object? State)
 		{
-			if (State is CancellationToken Token)
-				SafeFireAndForget(this.RetryPasswordChangeAsync(Token));
+			if (State is CancellationToken Token && !Token.IsCancellationRequested && ServiceRef.TagProfile.GetXmppPasswordNeedsUpdating())
+				SafeFireAndForget(this.TryGenerateAndChangePassword());
 		}
 
 		/// <summary>
-		/// Tries the password change again. It doesn't wait for other work on the client, so a lost answer can't hold it up.
+		/// Makes a password the server took the profile's stored password.
 		/// </summary>
-		/// <param name="Token">Stops waiting when the app stops.</param>
-		/// <returns>Completes when the step has ended.</returns>
-		private async Task RetryPasswordChangeAsync(CancellationToken Token)
+		/// <param name="Password">The new password.</param>
+		private static void AdoptPassword(string Password)
+		{
+			ITagProfile Profile = ServiceRef.TagProfile;
+			Profile.SetAccount(Profile.Account ?? string.Empty, Password, string.Empty);
+			Profile.SetXmppPasswordCandidate(null);
+			Profile.SetXmppPasswordNeedsUpdating(false);
+		}
+
+		/// <summary>
+		/// Saves the profile now.
+		/// </summary>
+		/// <returns>If it was saved. If not, it stays marked as changed, so a later save writes it.</returns>
+		private static async Task<bool> TrySaveProfileAsync()
 		{
 			try
 			{
-				await this.passwordRotation.RetryAsync(Token);
+				if (App.Current is null)
+					return false;
+
+				await App.Current.ForceSaveAsync();
+				return true;
 			}
-			catch (OperationCanceledException)
+			catch (Exception Ex)
 			{
-				// The app stopped.
+				ServiceRef.LogService.LogException(Ex);
+				return false;
 			}
 		}
 
 		/// <summary>
 		/// Builds the client again from the profile, without waiting, so that it logs in anew with the stored password.
 		/// </summary>
-		internal void RebuildClient()
+		private void RebuildClient()
 		{
-			if (!this.TryGetActivationToken(out CancellationToken Token))
+			CancellationTokenSource? Activation = this.activationCancellation;
+			if (Activation is null || Activation.IsCancellationRequested)
 				return;
 
-			SafeFireAndForget(this.RunClientCallbackAsync(Token, async () =>
+			SafeFireAndForget(this.RunClientCallbackAsync(Activation.Token, async () =>
 			{
 				if (!ServiceRef.TagProfile.ShouldCreateClient())
 					return;
@@ -1715,31 +1741,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 				await this.CreateXmppClient(false);
 			}));
-		}
-
-		/// <summary>
-		/// Gets the token of the current activation, if the service is active.
-		/// </summary>
-		/// <param name="Token">The token, or <see cref="CancellationToken.None"/>.</param>
-		/// <returns>If the service is active.</returns>
-		private bool TryGetActivationToken(out CancellationToken Token)
-		{
-			CancellationTokenSource? Activation = this.activationCancellation;
-			if (Activation is not null)
-			{
-				try
-				{
-					Token = Activation.Token;
-					return !Token.IsCancellationRequested;
-				}
-				catch (ObjectDisposedException)
-				{
-					// Unload has closed this activation.
-				}
-			}
-
-			Token = CancellationToken.None;
-			return false;
 		}
 
 		#endregion

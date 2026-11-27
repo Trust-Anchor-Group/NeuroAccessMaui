@@ -164,12 +164,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 		#region Password
 
 		/// <summary>
-		/// Gives the account a new random password, unless an earlier change is still unsettled. If the change fails, the profile
-		/// asks for a new password, and the change is tried again later and after the next login.
+		/// Gives the account a new random password, unless another change is running or an earlier one is unsettled. If the
+		/// change doesn't happen, the profile asks for a new password, and the change is tried again later and after the next login.
 		/// </summary>
 		/// <remarks>
-		/// Changes run one at a time. The new password is saved before it is sent, so a lost answer can't lose a password the
-		/// server took.
+		/// The new password is saved before it is sent, so a lost answer can't lose a password the server took.
 		/// </remarks>
 		/// <returns>If the server took the new password, and the profile holds it.</returns>
 		Task<bool> TryGenerateAndChangePassword();
