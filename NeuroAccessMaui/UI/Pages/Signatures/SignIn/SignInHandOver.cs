@@ -39,7 +39,7 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.SignIn
 				return;
 			}
 
-			PetitionSignatureNavigationArgs Args = new(Requestor, Petition.RequestorFullJid, Petition.SignatoryIdentityId,
+			PetitionSignatureNavigationArgs Args = new(Requestor, Petition.RequestorBareJid, Petition.SignatoryIdentityId,
 				Petition.ContentToSign, Petition.PetitionId, Petition.Purpose)
 			{
 				RequestedProperties = Petition.Properties,

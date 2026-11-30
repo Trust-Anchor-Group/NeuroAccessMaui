@@ -4326,7 +4326,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task ContractsClient_PetitionForIdentityReceived(object? Sender, LegalIdentityPetitionEventArgs e)
 		{
-			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionIdentityTitle), ToBareJid(e.RequestorFullJid)];
+			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionIdentityTitle), ToBareJid(e.RequestorBareJid)];
 			string Body = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionIdentityBody)];
 
 			NotificationIntent Intent = new()
@@ -4335,7 +4335,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				Title = Title,
 				Body = Body,
 				Action = NotificationAction.OpenPetition,
-				EntityId = e.RequestorFullJid,
+				EntityId = e.RequestorBareJid,
 				CorrelationId = e.PetitionId,
 				Presentation = NotificationPresentation.StoreOnly
 			};
@@ -4904,10 +4904,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 			NotificationIntent Intent = new()
 			{
 				Channel = Constants.PushChannels.Petitions,
-				Title = ServiceRef.Localizer[nameof(AppResources.NotificationPeerReviewTitle), ToBareJid(e.RequestorFullJid)],
+				Title = ServiceRef.Localizer[nameof(AppResources.NotificationPeerReviewTitle), ToBareJid(e.RequestorBareJid)],
 				Body = ServiceRef.Localizer[nameof(AppResources.NotificationPeerReviewBody)],
 				Action = NotificationAction.OpenPetition,
-				EntityId = e.RequestorFullJid,
+				EntityId = e.RequestorBareJid,
 				CorrelationId = e.PetitionId,
 				Presentation = NotificationPresentation.StoreOnly
 			};
@@ -5041,7 +5041,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task ContractsClient_PetitionForSignatureReceived(object? Sender, SignaturePetitionEventArgs e)
 		{
-			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionSignatureTitle), ToBareJid(e.RequestorFullJid)];
+			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionSignatureTitle), ToBareJid(e.RequestorBareJid)];
 			string Body = ServiceRef.Localizer[nameof(AppResources.NotificationPetitionSignatureBody)];
 
 			NotificationIntent Intent = new()
@@ -5050,7 +5050,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				Title = Title,
 				Body = Body,
 				Action = NotificationAction.OpenPetition,
-				EntityId = e.RequestorFullJid,
+				EntityId = e.RequestorBareJid,
 				CorrelationId = e.PetitionId,
 				Presentation = NotificationPresentation.StoreOnly
 			};

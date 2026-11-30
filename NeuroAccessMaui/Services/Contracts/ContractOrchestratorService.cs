@@ -191,7 +191,7 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				// The same entry as a request opened later from Needs you: the page shows what is signed, and an application it
 				// cannot show in full is declined without the user's key.
-				await PeerReviewRequests.OpenAsync(e.RequestorFullJid, e.SignatoryIdentityId, e.PetitionId, e.Purpose, e.ContentToSign);
+				await PeerReviewRequests.OpenAsync(e.RequestorBareJid, e.SignatoryIdentityId, e.PetitionId, e.Purpose, e.ContentToSign);
 			}
 			catch (Exception ex)
 			{
@@ -232,11 +232,11 @@ namespace NeuroAccessMaui.Services.Contracts
 					bool Declined = await ServiceRef.NetworkService.TryRequest(() =>
 					{
 						return ServiceRef.XmppService.SendPetitionIdentityResponse(
-							e.RequestedIdentityId, e.PetitionId, e.RequestorFullJid, false);
+							e.RequestedIdentityId, e.PetitionId, e.RequestorBareJid, false);
 					});
 
 					if (Declined)
-						await MarkPetitionAnsweredAsync(NotificationRequestKind.IdRequest, e.RequestorFullJid, e.PetitionId);
+						await MarkPetitionAnsweredAsync(NotificationRequestKind.IdRequest, e.RequestorBareJid, e.PetitionId);
 				}
 				else
 				{
@@ -246,7 +246,7 @@ namespace NeuroAccessMaui.Services.Contracts
 					{
 						await ServiceRef.Provider.GetRequiredService<IPopupService>().PopAsync();
 						await ServiceRef.NavigationService.GoToAsync(nameof(PetitionIdentityPage), new PetitionIdentityNavigationArgs(
-							Identity, e.RequestorFullJid, e.RequestedIdentityId, e.PetitionId, e.Purpose));
+							Identity, e.RequestorBareJid, e.RequestedIdentityId, e.PetitionId, e.Purpose));
 					}
 				}
 			}
@@ -287,11 +287,11 @@ namespace NeuroAccessMaui.Services.Contracts
 					bool Declined = await ServiceRef.NetworkService.TryRequest(() =>
 					{
 						return ServiceRef.XmppService.SendPetitionSignatureResponse(
-							e.SignatoryIdentityId, e.ContentToSign, [], e.PetitionId, e.RequestorFullJid, false);
+							e.SignatoryIdentityId, e.ContentToSign, [], e.PetitionId, e.RequestorBareJid, false);
 					});
 
 					if (Declined)
-						await MarkPetitionAnsweredAsync(NotificationRequestKind.Signature, e.RequestorFullJid, e.PetitionId);
+						await MarkPetitionAnsweredAsync(NotificationRequestKind.Signature, e.RequestorBareJid, e.PetitionId);
 				}
 				else
 				{
@@ -1130,7 +1130,7 @@ namespace NeuroAccessMaui.Services.Contracts
 		private async Task HandleContractPetitionAsync(ContractPetitionEventArgs e)
 		{
 			ContractReference? Ref = await ServiceRef.ContractStore.GetAsync(e.RequestedContractId);
-			string Requester = await GetPersonNameAsync(ToBareJid(e.RequestorFullJid), e.RequestorIdentity, null);
+			string Requester = await GetPersonNameAsync(ToBareJid(e.RequestorBareJid), e.RequestorIdentity, null);
 			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationContractPetitionTitle), Requester, GetContractName(Ref, e.RequestedContractId)];
 			string Body = string.IsNullOrWhiteSpace(e.Purpose)
 				? ServiceRef.Localizer[nameof(AppResources.NotificationPetitionContractBody)]
@@ -1142,7 +1142,7 @@ namespace NeuroAccessMaui.Services.Contracts
 				Title = Title,
 				Body = Body,
 				Action = NotificationAction.OpenPetition,
-				EntityId = e.RequestorFullJid,
+				EntityId = e.RequestorBareJid,
 				CorrelationId = e.PetitionId,
 				Presentation = NotificationPresentation.StoreOnly
 			};

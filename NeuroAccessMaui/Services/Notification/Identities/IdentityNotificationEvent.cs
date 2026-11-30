@@ -34,7 +34,7 @@ namespace NeuroAccessMaui.Services.Notification.Identities
 		{
 			this.Identity = e.RequestorIdentity;
 			this.Category = e.RequestorIdentity.Id;
-			this.RequestorFullJid = e.RequestorFullJid;
+			this.RequestorFullJid = e.RequestorBareJid;
 			this.SignatoryIdentityId = e.SignatoryIdentityId;
 			this.PetitionId = e.PetitionId;
 			this.Purpose = e.Purpose;
@@ -52,7 +52,7 @@ namespace NeuroAccessMaui.Services.Notification.Identities
 		{
 			this.Identity = e.RequestorIdentity;
 			this.Category = e.RequestorIdentity.Id;
-			this.RequestorFullJid = e.RequestorFullJid;
+			this.RequestorFullJid = e.RequestorBareJid;
 			this.SignatoryIdentityId = e.RequestedIdentityId;
 			this.PetitionId = e.PetitionId;
 			this.Purpose = e.Purpose;
