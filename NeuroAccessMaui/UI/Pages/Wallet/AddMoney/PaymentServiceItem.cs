@@ -52,7 +52,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 		public bool UsesContract => !string.IsNullOrEmpty(this.TemplateContractId);
 
 		/// <summary>
-		/// The line below the name: that a contract is signed, for services that use one.
+		/// The line below the name: that the service uses a purchase contract, for services that use one.
 		/// </summary>
 		public string? Subtitle => this.UsesContract ? ServiceRef.Localizer[nameof(AppResources.WalletServiceUsesContract)].Value : null;
 

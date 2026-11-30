@@ -6969,7 +6969,7 @@ Document read. You can move your iPhone.</value>
     <value>No payment service can add credits to your wallet yet. You can still ask someone to pay you.</value>
   </data>
   <data name="WalletServiceUsesContract" xml:space="preserve">
-    <value>You fill in and sign a purchase contract</value>
+    <value>Uses a purchase contract</value>
   </data>
   <data name="WalletAskSomeone" xml:space="preserve">
     <value>Ask someone to pay you</value>

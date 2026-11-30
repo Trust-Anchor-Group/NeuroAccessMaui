@@ -3354,4 +3354,7 @@
   <data name="XmlViewDefinition" xml:space="preserve">
     <value>Определение</value>
   </data>
+  <data name="WalletServiceUsesContract" xml:space="preserve">
+    <value>Использует договор купли-продажи</value>
+  </data>
 </root>

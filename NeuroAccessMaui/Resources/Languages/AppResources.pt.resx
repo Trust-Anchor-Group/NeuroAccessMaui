@@ -7065,7 +7065,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Nenhum serviço de pagamento pode adicionar créditos à sua carteira ainda. Você ainda pode pedir que alguém pague você.</value>
   </data>
   <data name="WalletServiceUsesContract" xml:space="preserve">
-    <value>Você preenche e assina um contrato de compra</value>
+    <value>Usa um contrato de compra</value>
   </data>
   <data name="WalletAskSomeone" xml:space="preserve">
     <value>Pedir que alguém pague você</value>

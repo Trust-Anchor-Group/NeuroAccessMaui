@@ -12,7 +12,8 @@
 					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletAdd}">
 
 	<base:BaseContentPage.Resources>
-		<!-- A service that takes the payment on its own page: a card with the service's logo, or the wallet tile without one -->
+		<!-- A payment service: a card with the service's logo, or the wallet tile without one. A service that works through a
+			 purchase contract says so under its name. -->
 		<DataTemplate x:Key="ServiceCardTemplate"
 					  x:DataType="viewmodel:PaymentServiceItem">
 			<kit:ServiceCard Command="{Binding SelectServiceCommand, Source={RelativeSource AncestorType={x:Type viewmodel:AddMoneyViewModel}}, x:DataType=viewmodel:AddMoneyViewModel}"
@@ -27,29 +28,6 @@
 							 Subtitle="{Binding Subtitle}"
 							 Title="{Binding Name}" />
 		</DataTemplate>
-
-		<!-- A service that works through a purchase contract: a row of its own with an icon tile -->
-		<DataTemplate x:Key="ContractRowTemplate"
-					  x:DataType="viewmodel:PaymentServiceItem">
-			<kit:ListRow Command="{Binding SelectServiceCommand, Source={RelativeSource AncestorType={x:Type viewmodel:AddMoneyViewModel}}, x:DataType=viewmodel:AddMoneyViewModel}"
-						 CommandParameter="{Binding .}"
-						 Accessory="Chevron"
-						 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletAddService}}}"
-						 CardPosition="Only"
-						 Subtitle="{Binding Subtitle}"
-						 Title="{Binding Name}">
-				<kit:ListRow.Leading>
-					<kit:Avatar Icon="{x:Static kit:KitIcons.Wallet}"
-								IsTile="True"
-								Size="Small"
-								Tint="Blue" />
-				</kit:ListRow.Leading>
-			</kit:ListRow>
-		</DataTemplate>
-
-		<viewmodel:PaymentServiceTemplateSelector x:Key="ServiceTemplates"
-												  ContractTemplate="{StaticResource ContractRowTemplate}"
-												  LogoTemplate="{StaticResource ServiceCardTemplate}" />
 	</base:BaseContentPage.Resources>
 
 	<Grid RowDefinitions="Auto,*"
@@ -136,7 +114,7 @@
 					<!-- The services, each a card of its own -->
 					<VerticalStackLayout Spacing="12"
 										 IsVisible="{Binding ShowsServices}"
-										 BindableLayout.ItemTemplateSelector="{StaticResource ServiceTemplates}"
+										 BindableLayout.ItemTemplate="{StaticResource ServiceCardTemplate}"
 										 BindableLayout.ItemsSource="{Binding Services}" />
 				</VerticalStackLayout>
 

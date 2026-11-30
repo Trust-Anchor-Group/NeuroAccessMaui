@@ -20908,7 +20908,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You fill in and sign a purchase contract.
+        ///   Looks up a localized string similar to Uses a purchase contract.
         /// </summary>
         public static string WalletServiceUsesContract {
             get {

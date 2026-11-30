@@ -7065,7 +7065,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Ingen betaltjänst kan sätta in krediter i din plånbok ännu. Du kan fortfarande be någon att betala dig.</value>
   </data>
   <data name="WalletServiceUsesContract" xml:space="preserve">
-    <value>Du fyller i och signerar ett köpavtal</value>
+    <value>Använder ett köpavtal</value>
   </data>
   <data name="WalletAskSomeone" xml:space="preserve">
     <value>Be någon att betala dig</value>
