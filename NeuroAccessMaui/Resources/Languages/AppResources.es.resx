@@ -10004,4 +10004,55 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} aún no se ha añadido al contrato. Solo quien lo creó puede añadirlo, antes de que nadie firme.</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Guardar o compartir</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Mostrar todo</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} coincidencias</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 coincidencia</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Sin coincidencias</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Coincidencia anterior</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Siguiente coincidencia</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Buscar en este archivo</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Borrar búsqueda</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} de {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Datos binarios, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Rol {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Este archivo no es XML válido, así que no se puede mostrar como detalles. Aquí está su texto.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, de {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definición</value>
+  </data>
 </root>

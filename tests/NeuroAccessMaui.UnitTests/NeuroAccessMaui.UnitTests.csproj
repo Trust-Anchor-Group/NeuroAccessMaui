@@ -229,6 +229,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractFileRules.cs" Link="Contracts/Sources/ContractFileRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractFileFit.cs" Link="Contracts/Sources/ContractFileFit.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractFileLimits.cs" Link="Contracts/Sources/ContractFileLimits.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Xml/Model/*.cs" Link="Xml/Sources/%(Filename)%(Extension)" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkers.cs" Link="Contracts/Sources/MdDetailMarkers.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerReader.cs" Link="Contracts/Sources/MdDetailMarkerReader.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerPiece.cs" Link="Contracts/Sources/MdDetailMarkerPiece.cs" />

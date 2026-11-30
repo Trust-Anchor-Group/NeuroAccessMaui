@@ -10004,4 +10004,55 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} har inte lagts till i kontraktet än. Bara den som skapade det kan lägga till filen, innan någon skriver under.</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Spara eller dela</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Visa allt</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} träffar</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 träff</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Inga träffar</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} av {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Föregående träff</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Nästa träff</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Sök i filen</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Rensa sökningen</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} av {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Binära data, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Rollen {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Filen är inte giltig XML, så den kan inte visas som detaljer. Här är dess text.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, från {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definition</value>
+  </data>
 </root>

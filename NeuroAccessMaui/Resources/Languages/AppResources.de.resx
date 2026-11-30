@@ -3294,4 +3294,55 @@
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Dadurch wird dein aktueller Antrag widerrufen, die ausstehenden Daten entfernt und du reichst sie ohne diese erneut ein. Willst du weitermachen?</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Speichern oder teilen</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Alles anzeigen</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} Treffer</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 Treffer</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Keine Treffer</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Vorheriger Treffer</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Nächster Treffer</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>In dieser Datei suchen</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Suche löschen</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} von {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Binärdaten, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Rolle {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Diese Datei ist kein gültiges XML und kann daher nicht als Details angezeigt werden. Hier ist ihr Text.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, von {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definition</value>
+  </data>
 </root>

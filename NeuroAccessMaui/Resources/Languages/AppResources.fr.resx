@@ -3294,4 +3294,55 @@
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Cela révoquera votre demande actuelle, supprimera les informations en attente et la soumettra sans elles. Tu veux continuer ?</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Enregistrer ou partager</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} résultats</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 résultat</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Aucun résultat</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Résultat précédent</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Résultat suivant</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Rechercher dans ce fichier</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Effacer la recherche</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} sur {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Données binaires, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Rôle {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Ce fichier n'est pas du XML valide, il ne peut donc pas être affiché sous forme de détails. Voici son texte.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, de {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Définition</value>
+  </data>
 </root>

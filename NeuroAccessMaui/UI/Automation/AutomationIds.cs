@@ -4422,6 +4422,78 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/OverviewView.xaml.</remarks>
     public const string ButtonContractsOverviewAddfile = "button_contracts_overview_addfile";
 
+    /// <summary>Identifies the row under a contract's technical details that opens its machine-readable information in the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/OverviewView.xaml.</remarks>
+    public const string ButtonContractsOverviewMachinereadable = "button_contracts_overview_machinereadable";
+
+    /// <summary>Identifies the page that shows XML, such as a contract's file or machine-readable information, a token's definition or an XML note.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ScreenWalletXmlviewer = "screen_wallet_xmlviewer";
+
+    /// <summary>Identifies Back on the XML page, which goes up one level of the details before it leaves the page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerBack = "button_wallet_xmlviewer_back";
+
+    /// <summary>Identifies the title of the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string LabelWalletXmlviewerTitle = "label_wallet_xmlviewer_title";
+
+    /// <summary>Identifies Search in the header of the XML page, which opens the search field.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerSearch = "button_wallet_xmlviewer_search";
+
+    /// <summary>Identifies the search field of the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string InputWalletXmlviewerSearch = "input_wallet_xmlviewer_search";
+
+    /// <summary>Identifies the button that clears the search field of the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerClearsearch = "button_wallet_xmlviewer_clearsearch";
+
+    /// <summary>Identifies Cancel beside the search field of the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerCancelsearch = "button_wallet_xmlviewer_cancelsearch";
+
+    /// <summary>Identifies the Details tab of the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerDetailstab = "button_wallet_xmlviewer_detailstab";
+
+    /// <summary>Identifies the XML tab of the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerXmltab = "button_wallet_xmlviewer_xmltab";
+
+    /// <summary>Identifies the list of details, or of search matches, on the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ControlWalletXmlviewerDetails = "control_wallet_xmlviewer_details";
+
+    /// <summary>Identifies the lines of the XML's text on the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ControlWalletXmlviewerText = "control_wallet_xmlviewer_text";
+
+    /// <summary>Identifies the note on the XML page that the file isn't valid XML.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string LabelWalletXmlviewerNotvalid = "label_wallet_xmlviewer_notvalid";
+
+    /// <summary>Identifies where a search is in the text on the XML page, such as 1 of 2.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string LabelWalletXmlviewerMatches = "label_wallet_xmlviewer_matches";
+
+    /// <summary>Identifies the button that goes to the search match before on the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerPreviousmatch = "button_wallet_xmlviewer_previousmatch";
+
+    /// <summary>Identifies the button that goes to the search match after on the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerNextmatch = "button_wallet_xmlviewer_nextmatch";
+
+    /// <summary>Identifies Copy on the XML page, which copies the whole XML.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerCopy = "button_wallet_xmlviewer_copy";
+
+    /// <summary>Identifies Save or share on the XML page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
+    public const string ButtonWalletXmlviewerShare = "button_wallet_xmlviewer_share";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ButtonContractsNewFile,

@@ -4655,7 +4655,7 @@ Only continue if you trust where it came from.</value>
     <value>Text Note</value>
   </data>
   <data name="XmlNote" xml:space="preserve">
-    <value>XML Note</value>
+    <value>XML note</value>
   </data>
   <data name="AddNote" xml:space="preserve">
     <value>Add Note</value>
@@ -9907,5 +9907,56 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} hasn't been added to the contract yet. Only its creator can add it, before anyone signs.</value>
+  </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Save or share</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} matches</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 match</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>No matches</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Previous match</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Next match</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Search in this file</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} of {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Binary data, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>The {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>This file isn't valid XML, so it can't be shown as details. Here is its text.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, from {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definition</value>
   </data>
 </root>

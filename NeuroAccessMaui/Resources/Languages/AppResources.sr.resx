@@ -3294,4 +3294,55 @@
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Ovo će opozvati vašu trenutnu prijavu, ukloniti detalje na čekanju i ponovo poslati bez njih. Da li želite da nastavite?</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Sačuvaj ili podeli</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Prikaži sve</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} pogodaka</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 pogodak</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Nema pogodaka</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} od {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Prethodni pogodak</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Sledeći pogodak</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Pretraži ovu datoteku</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Obriši pretragu</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} od {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Binarni podaci, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Uloga {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Ova datoteka nije ispravan XML, pa ne može da se prikaže kao detalji. Evo njenog teksta.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, sa {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definicija</value>
+  </data>
 </root>

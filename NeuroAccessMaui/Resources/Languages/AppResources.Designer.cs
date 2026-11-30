@@ -14866,7 +14866,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to XML Note.
+        ///   Looks up a localized string similar to XML note.
         /// </summary>
         public static string XmlNote {
             get {
@@ -29715,6 +29715,159 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContractGuardFileMissing {
             get {
                 return ResourceManager.GetString("ContractGuardFileMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to XML.
+        /// </summary>
+        public static string XmlViewXml {
+            get {
+                return ResourceManager.GetString("XmlViewXml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save or share.
+        /// </summary>
+        public static string XmlViewSaveOrShare {
+            get {
+                return ResourceManager.GetString("XmlViewSaveOrShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show all.
+        /// </summary>
+        public static string XmlViewShowAll {
+            get {
+                return ResourceManager.GetString("XmlViewShowAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} matches.
+        /// </summary>
+        public static string XmlViewMatches {
+            get {
+                return ResourceManager.GetString("XmlViewMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 match.
+        /// </summary>
+        public static string XmlViewOneMatch {
+            get {
+                return ResourceManager.GetString("XmlViewOneMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No matches.
+        /// </summary>
+        public static string XmlViewNoMatches {
+            get {
+                return ResourceManager.GetString("XmlViewNoMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string XmlViewMatchOf {
+            get {
+                return ResourceManager.GetString("XmlViewMatchOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Previous match.
+        /// </summary>
+        public static string XmlViewPreviousMatch {
+            get {
+                return ResourceManager.GetString("XmlViewPreviousMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next match.
+        /// </summary>
+        public static string XmlViewNextMatch {
+            get {
+                return ResourceManager.GetString("XmlViewNextMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search in this file.
+        /// </summary>
+        public static string XmlViewSearchPlaceholder {
+            get {
+                return ResourceManager.GetString("XmlViewSearchPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear search.
+        /// </summary>
+        public static string XmlViewClearSearch {
+            get {
+                return ResourceManager.GetString("XmlViewClearSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} {1} of {2}.
+        /// </summary>
+        public static string XmlViewItemOf {
+            get {
+                return ResourceManager.GetString("XmlViewItemOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Binary data, {0}.
+        /// </summary>
+        public static string XmlViewBinaryData {
+            get {
+                return ResourceManager.GetString("XmlViewBinaryData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The {0}.
+        /// </summary>
+        public static string XmlViewRoleCaption {
+            get {
+                return ResourceManager.GetString("XmlViewRoleCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file isn't valid XML, so it can't be shown as details. Here is its text..
+        /// </summary>
+        public static string XmlViewNotValid {
+            get {
+                return ResourceManager.GetString("XmlViewNotValid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, from {1}.
+        /// </summary>
+        public static string XmlViewFromHost {
+            get {
+                return ResourceManager.GetString("XmlViewFromHost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Definition.
+        /// </summary>
+        public static string XmlViewDefinition {
+            get {
+                return ResourceManager.GetString("XmlViewDefinition", resourceCulture);
             }
         }
     }

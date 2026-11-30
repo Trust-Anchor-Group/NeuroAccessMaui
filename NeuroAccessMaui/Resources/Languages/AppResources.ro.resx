@@ -3294,4 +3294,55 @@
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Acest lucru va revoca cererea ta actuală, va elimina detaliile în așteptare și va retrimite fără ele. Vrei să continui?</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Salvează sau partajează</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Arată tot</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} potriviri</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 potrivire</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Nicio potrivire</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} din {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Potrivirea anterioară</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Potrivirea următoare</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Caută în acest fișier</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Șterge căutarea</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} din {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Date binare, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Rolul {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Acest fișier nu este XML valid, deci nu poate fi afișat ca detalii. Iată textul său.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, de la {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definiție</value>
+  </data>
 </root>

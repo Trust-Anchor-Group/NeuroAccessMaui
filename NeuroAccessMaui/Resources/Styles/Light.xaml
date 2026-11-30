@@ -189,6 +189,18 @@
 	<Color x:Key="TintGreyContentWL">#444a4f</Color>
 	<Color x:Key="TintRedbgWL">#fbe3e6</Color>
 	<Color x:Key="TintRedContentWL">#a81123</Color>
+	<!-- The XML view: element names and brackets, attribute names, attribute values, text, comments and line numbers; the
+		 tint and bar of a marked line or row; and search matches, with the current one stronger -->
+	<Color x:Key="XmlElementWL">#1d4280</Color>
+	<Color x:Key="XmlAttributeNameWL">#a84700</Color>
+	<Color x:Key="XmlAttributeValueWL">#085e50</Color>
+	<Color x:Key="XmlTextWL">#181f25</Color>
+	<Color x:Key="XmlCommentWL">#5d6266</Color>
+	<Color x:Key="XmlLineNumberWL">#5d6266</Color>
+	<Color x:Key="XmlLineHighlightWL">#dcebe8</Color>
+	<Color x:Key="XmlLineMarkWL">#0a715f</Color>
+	<Color x:Key="XmlSearchMarkWL">#ffe17a</Color>
+	<Color x:Key="XmlSearchCurrentWL">#ffb938</Color>
 	<!-- Plates behind service logos: dark for a mostly light logo, light for a mostly dark one, in both themes -->
 	<Color x:Key="LogoPlateDarkWL">#181f25</Color>
 	<Color x:Key="LogoPlateLightWL">#eef0f1</Color>

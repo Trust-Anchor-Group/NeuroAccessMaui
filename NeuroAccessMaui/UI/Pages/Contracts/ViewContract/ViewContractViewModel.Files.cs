@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -114,8 +115,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				if (ContractFileRules.OpensAsXml(Type))
 				{
 					string Xml = new UTF8Encoding(false).GetString(Bytes).TrimStart('﻿');
-					await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage), new XmlViewerNavigationArgs(Item.Label, Xml),
-						BackMethod.Pop);
+					string Size = ContractFileRules.FormatSize(Bytes.LongLength, CultureInfo.CurrentCulture);
+					string Subtitle = Item.FileName.Length > 0 ? Item.FileName + ", " + Size : Size;
+
+					await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage),
+						new XmlViewerNavigationArgs(Item.Label, Subtitle, Xml), BackMethod.Pop);
 					return;
 				}
 

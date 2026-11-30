@@ -1,42 +1,139 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Wallet.XmlViewer.XmlViewerPage"
-							 x:DataType="viewmodel:XmlViewerViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.XmlViewer">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}" RowDefinitions="auto,*,auto">
-		<controls:Background Grid.RowSpan="3"/>
+					  x:Class="NeuroAccessMaui.UI.Pages.Wallet.XmlViewer.XmlViewerPage"
+					  x:DataType="viewmodel:XmlViewerViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.XmlViewer"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:xmlview="clr-namespace:NeuroAccessMaui.UI.Controls.Xml"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletXmlviewer}">
 
-		<Grid ColumnDefinitions="auto,*" Margin="16,8,16,8" ColumnSpacing="16">
-			<controls:SvgButton SemanticProperties.Description="{l:Localize Close}" HorizontalOptions="Start" VerticalOptions="Center" Command="{Binding GoBackCommand}"
-								Style="{DynamicResource IconButton}" SvgSource="close.svg" />
-			<Label Grid.Column="1" Text="{Binding Title}" Style="{DynamicResource PageTitleLabel}"
-				   HorizontalOptions="End" LineBreakMode="TailTruncation"/>
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Back, the title, the line under it, and Search, which turns the header into a search field -->
+		<kit:PageHeader Grid.Row="0"
+						IsVisible="{Binding Document.IsSearching, Converter={mct:InvertedBoolConverter}}"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Caption="{Binding Subtitle}"
+						IsCompact="True"
+						Title="{Binding Title}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelWalletXmlviewerTitle}">
+			<kit:PageHeader.TrailingContent>
+				<kit:HeaderButton Command="{Binding Document.StartSearchCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerSearch}"
+								  Icon="{x:Static kit:KitIcons.Search}"
+								  SemanticProperties.Description="{l:Localize Search}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
+
+		<!-- The search field, with a clear button, and Cancel -->
+		<Grid Grid.Row="0"
+			  Padding="16,12,8,8"
+			  ColumnDefinitions="*,Auto"
+			  ColumnSpacing="4"
+			  IsVisible="{Binding Document.IsSearching}">
+			<Border Grid.Column="0"
+					Padding="12,0,0,0"
+					MinimumHeightRequest="{x:Static controls:TemplatedButton.MinimumTouchSize}"
+					BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+					Stroke="{DynamicResource InputFieldsSurfaceStrokeInactive}"
+					StrokeThickness="{StaticResource ThinStrokeThickness}">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="{StaticResource ButtonCornerRadius}" />
+				</Border.StrokeShape>
+				<Grid ColumnDefinitions="Auto,*,Auto"
+					  ColumnSpacing="8">
+					<Path Grid.Column="0"
+						  Style="{StaticResource KitLineIcon}"
+						  Data="{x:Static kit:KitIcons.Search}"
+						  Stroke="{DynamicResource ContentSecondaryWL}"
+						  kit:LineIcon.Size="20" />
+					<Entry x:Name="SearchEntry"
+						   Grid.Column="1"
+						   VerticalOptions="Center"
+						   AutomationId="{x:Static automation:AutomationIds.InputWalletXmlviewerSearch}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeLg}"
+						   Placeholder="{l:Localize XmlViewSearchPlaceholder}"
+						   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
+						   ReturnType="Search"
+						   Text="{Binding Document.SearchText}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   SemanticProperties.Description="{l:Localize XmlViewSearchPlaceholder}" />
+					<controls:TemplatedButton Grid.Column="2"
+											  IsVisible="{Binding Document.HasSearchText}"
+											  Command="{Binding Document.ClearSearchCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerClearsearch}"
+											  SemanticProperties.Description="{l:Localize XmlViewClearSearch}">
+						<Path HorizontalOptions="Center"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Close}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="20" />
+					</controls:TemplatedButton>
+				</Grid>
+			</Border>
+			<controls:TextButton Grid.Column="1"
+								 VerticalOptions="Start"
+								 MinimumHeightRequest="{x:Static controls:TemplatedButton.MinimumTouchSize}"
+								 MinimumWidthRequest="{x:Static controls:TemplatedButton.MinimumTouchSize}"
+								 Command="{Binding Document.CancelSearchCommand}"
+								 Style="{DynamicResource TransparentTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerCancelsearch}"
+								 LabelData="{l:Localize Cancel}" />
 		</Grid>
 
-		<ScrollView Grid.Row="1" Margin="16,0,16,0">
-			<Border Style="{DynamicResource BorderSet}">
-				<Editor Text="{Binding Xml}" IsReadOnly="True" AutoSize="TextChanges" FontSize="12"
-						TextColor="{DynamicResource ContentPrimaryWL}" BackgroundColor="Transparent">
-					<Editor.FontFamily>
-						<OnPlatform x:TypeArguments="x:String">
-							<On Platform="Android" Value="monospace"/>
-							<On Platform="iOS, MacCatalyst" Value="Menlo"/>
-						</OnPlatform>
-					</Editor.FontFamily>
-				</Editor>
-			</Border>
-		</ScrollView>
+		<!-- The XML: its details or its text -->
+		<xmlview:XmlView Grid.Row="1"
+					 DetailsAutomationId="{x:Static automation:AutomationIds.ControlWalletXmlviewerDetails}"
+					 DetailsTabAutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerDetailstab}"
+					 MatchesAutomationId="{x:Static automation:AutomationIds.LabelWalletXmlviewerMatches}"
+					 NextMatchAutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerNextmatch}"
+					 NotValidAutomationId="{x:Static automation:AutomationIds.LabelWalletXmlviewerNotvalid}"
+					 PreviousMatchAutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerPreviousmatch}"
+					 State="{Binding Document}"
+					 TextAutomationId="{x:Static automation:AutomationIds.ControlWalletXmlviewerText}"
+					 XmlTabAutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerXmltab}" />
 
-		<Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="{DynamicResource SmallSpacing}" Margin="16">
-			<controls:TextButton Grid.Column="0" LabelData="{l:Localize CopyToClipboard}" Command="{Binding CopyXmlCommand}"
-								 Style="{DynamicResource OutlinedTextButton}"/>
-			<controls:TextButton Grid.Column="1" LabelData="{l:Localize Share}" Command="{Binding ShareXmlCommand}"
-								 Style="{DynamicResource FilledTextButton}"/>
+		<!-- Copy and Save or share, side by side, or one above the other when they don't fit -->
+		<Grid Grid.Row="2"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+			  RowDefinitions="Auto,Auto">
+			<BoxView Grid.Row="0"
+					 HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<Grid x:Name="Footer"
+				  Grid.Row="1"
+				  Padding="16,8,16,16"
+				  ColumnDefinitions="*,*"
+				  RowDefinitions="Auto,Auto"
+				  ColumnSpacing="8"
+				  RowSpacing="0">
+				<controls:TextButton x:Name="CopyButton"
+									 Grid.Row="0"
+									 Grid.Column="0"
+									 MinimumHeightRequest="{x:Static controls:TemplatedButton.MinimumTouchSize}"
+									 Command="{Binding CopyXmlCommand}"
+									 Style="{DynamicResource SecondTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerCopy}"
+									 LabelData="{l:Localize MarkdownCopy}" />
+				<controls:TextButton x:Name="ShareButton"
+									 Grid.Row="0"
+									 Grid.Column="1"
+									 MinimumHeightRequest="{x:Static controls:TemplatedButton.MinimumTouchSize}"
+									 Command="{Binding ShareXmlCommand}"
+									 Style="{DynamicResource SecondTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonWalletXmlviewerShare}"
+									 LabelData="{l:Localize XmlViewSaveOrShare}" />
+			</Grid>
 		</Grid>
 	</Grid>
 </base:BaseContentPage>

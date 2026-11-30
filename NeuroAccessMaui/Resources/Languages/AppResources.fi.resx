@@ -3294,4 +3294,55 @@
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Tämä peruuttaa nykyisen hakemuksesi, poistaa odottavat tiedot ja lähettää hakemuksesi uudelleen ilman niitä. Haluatko jatkaa?</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Tallenna tai jaa</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Näytä kaikki</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} osumaa</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 osuma</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Ei osumia</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Edellinen osuma</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Seuraava osuma</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Hae tästä tiedostosta</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Tyhjennä haku</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1}/{2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Binääridataa, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Rooli {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Tämä tiedosto ei ole kelvollista XML:ää, joten sitä ei voi näyttää tietoina. Tässä on sen teksti.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, lähde {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Määritelmä</value>
+  </data>
 </root>

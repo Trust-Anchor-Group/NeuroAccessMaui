@@ -66,6 +66,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		public string? MachineId { get; init; }
 
 		/// <summary>
+		/// The token's name, when the page that opens the events knows it, for the line under the title of an XML note.
+		/// </summary>
+		public string? TokenName { get; init; }
+
+		/// <summary>
 		/// If the token belongs to the user, who can then add notes.
 		/// </summary>
 		public bool IsMyToken { get; }

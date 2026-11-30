@@ -3294,4 +3294,55 @@
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Dette vil tilbagekalde din nuværende ansøgning, fjerne de verserende oplysninger og indsende den igen uden dem. Vil du fortsætte?</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Gem eller del</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Vis alt</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} resultater</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 resultat</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Ingen resultater</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} af {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Forrige resultat</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Næste resultat</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Søg i denne fil</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Ryd søgning</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} af {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Binære data, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Rollen {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Denne fil er ikke gyldig XML, så den kan ikke vises som detaljer. Her er dens tekst.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, fra {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definition</value>
+  </data>
 </root>

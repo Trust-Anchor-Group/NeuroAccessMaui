@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using System.Windows.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
@@ -89,7 +90,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 			this.ViewContractCommand = new Command(async P => await ViewContract((string)P));
 			this.ViewSourceCommand = new Command(async P => await this.ViewSource((string)P));
 			this.CopyToClipboardCommand = new Command(async P => await CopyToClipboard((string)P));
-			this.ViewXmlCommand = new Command(async P => await ViewXml((string)P));
+			this.ViewXmlCommand = new Command(async P => await this.ViewXml((string)P));
 		}
 
 		/// <summary>
@@ -106,6 +107,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		/// Timestamp
 		/// </summary>
 		public DateTime Timestamp => this.@event.Timestamp;
+
+		/// <summary>
+		/// The token's name, when the page knows it, for the line under the title of an XML note.
+		/// </summary>
+		public string? TokenName { get; set; }
 
 		/// <summary>
 		/// The time of day the event happened, such as "9:13 PM". The day is the heading above the first event of each day.
@@ -249,14 +255,18 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		}
 
 		/// <summary>
-		/// Shows the XML of a note in the app.
+		/// Shows the XML of a note in the app, with the token's name and the note's time under the title.
 		/// </summary>
 		/// <param name="Xml">XML to show.</param>
-		public static async Task ViewXml(string Xml)
+		public async Task ViewXml(string Xml)
 		{
 			try
 			{
-				XmlViewerNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.XmlNote)], Xml);
+				CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+				string When = this.Timestamp.ToString("d MMM yyyy", Culture) + ", " + this.Timestamp.ToString("t", Culture);
+				string Subtitle = string.IsNullOrEmpty(this.TokenName) ? When : this.TokenName + ", " + When;
+
+				XmlViewerNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.XmlNote)], Subtitle, Xml);
 				await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage), Args, BackMethod.Pop);
 			}
 			catch (Exception ex)

@@ -10004,4 +10004,55 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} ainda não foi adicionado ao contrato. Só quem o criou pode adicioná-lo, antes que alguém assine.</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Salvar ou compartilhar</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Mostrar tudo</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>{0} resultados</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 resultado</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Nenhum resultado</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Resultado anterior</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Próximo resultado</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Buscar neste arquivo</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Limpar busca</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} de {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Dados binários, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Papel {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Este arquivo não é um XML válido, então não pode ser mostrado como detalhes. Aqui está o texto dele.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, de {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Definição</value>
+  </data>
 </root>

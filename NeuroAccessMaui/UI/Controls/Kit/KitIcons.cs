@@ -325,6 +325,21 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry Minus => Parse("M5 12h14");
 
 		/// <summary>
+		/// A chevron pointing up, for folding a list away or going to the match before.
+		/// </summary>
+		public static Geometry ChevronUp => Parse("M6 15l6-6 6 6");
+
+		/// <summary>
+		/// A chevron pointing down, for showing a folded list or going to the match after.
+		/// </summary>
+		public static Geometry ChevronDown => Parse("M6 9l6 6 6-6");
+
+		/// <summary>
+		/// Angle brackets, for code and machine-readable information.
+		/// </summary>
+		public static Geometry Code => Parse("M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 5l-3 14");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

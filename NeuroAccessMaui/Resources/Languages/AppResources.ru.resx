@@ -3294,4 +3294,55 @@
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Это отзовёт вашу текущую заявку, удалит ожидающие данные и подаст её повторно без них. Хочешь продолжить?</value>
   </data>
+  <data name="XmlViewXml" xml:space="preserve">
+    <value>XML</value>
+  </data>
+  <data name="XmlViewSaveOrShare" xml:space="preserve">
+    <value>Сохранить или поделиться</value>
+  </data>
+  <data name="XmlViewShowAll" xml:space="preserve">
+    <value>Показать всё</value>
+  </data>
+  <data name="XmlViewMatches" xml:space="preserve">
+    <value>Совпадений: {0}</value>
+  </data>
+  <data name="XmlViewOneMatch" xml:space="preserve">
+    <value>1 совпадение</value>
+  </data>
+  <data name="XmlViewNoMatches" xml:space="preserve">
+    <value>Совпадений нет</value>
+  </data>
+  <data name="XmlViewMatchOf" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
+  <data name="XmlViewPreviousMatch" xml:space="preserve">
+    <value>Предыдущее совпадение</value>
+  </data>
+  <data name="XmlViewNextMatch" xml:space="preserve">
+    <value>Следующее совпадение</value>
+  </data>
+  <data name="XmlViewSearchPlaceholder" xml:space="preserve">
+    <value>Искать в этом файле</value>
+  </data>
+  <data name="XmlViewClearSearch" xml:space="preserve">
+    <value>Очистить поиск</value>
+  </data>
+  <data name="XmlViewItemOf" xml:space="preserve">
+    <value>{0} {1} из {2}</value>
+  </data>
+  <data name="XmlViewBinaryData" xml:space="preserve">
+    <value>Двоичные данные, {0}</value>
+  </data>
+  <data name="XmlViewRoleCaption" xml:space="preserve">
+    <value>Роль {0}</value>
+  </data>
+  <data name="XmlViewNotValid" xml:space="preserve">
+    <value>Этот файл не является корректным XML, поэтому его нельзя показать в виде сведений. Вот его текст.</value>
+  </data>
+  <data name="XmlViewFromHost" xml:space="preserve">
+    <value>{0}, с {1}</value>
+  </data>
+  <data name="XmlViewDefinition" xml:space="preserve">
+    <value>Определение</value>
+  </data>
 </root>

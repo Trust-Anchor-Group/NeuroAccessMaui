@@ -15,13 +15,14 @@ using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Markdown;
+using NeuroAccessMaui.UI.Controls.Xml.Model;
 using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.Pages.Contracts.InviteParts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
 using NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers;
 using NeuroAccessMaui.UI.Pages.Signatures.ServerSignature;
-using Waher.Content.Xml;
+using NeuroAccessMaui.UI.Pages.Wallet.XmlViewer;
 using Waher.Events;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
@@ -338,16 +339,27 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		private bool isTechnicalDetailsExpanded;
 
 		/// <summary>
-		/// The machine-readable part of the contract, as formatted XML. Set when the technical details are shown.
+		/// If the contract has a machine-readable part, which the technical details open in the XML page.
 		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasMachineReadableXml))]
-		private string? machineReadableXml;
+		public bool HasMachineReadable => this.Contract?.Contract.ForMachines is not null;
 
 		/// <summary>
-		/// If there is a machine-readable part to show.
+		/// The line under "Machine readable information": what the machine-readable part is and who defines it, such as
+		/// "Create, from paiwise.tagroot.io".
 		/// </summary>
-		public bool HasMachineReadableXml => !string.IsNullOrEmpty(this.MachineReadableXml);
+		public string MachineReadablePreview
+		{
+			get
+			{
+				if (this.Contract?.Contract.ForMachines is not System.Xml.XmlElement Machine)
+					return string.Empty;
+
+				string Label = XmlLabels.FromName(Machine.LocalName);
+				string Host = XmlLabels.NamespaceHost(Machine.NamespaceURI);
+
+				return Host.Length == 0 ? Label : ServiceRef.Localizer[nameof(AppResources.XmlViewFromHost), Label, Host];
+			}
+		}
 
 		/// <summary>
 		/// The contract's name, which is the page title: its title, else the page's own title.
@@ -558,35 +570,84 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		public bool HasTemplate => !string.IsNullOrEmpty(this.TemplateId);
 
 		/// <summary>
-		/// Shows or hides the technical details. The machine-readable part is formatted when first shown.
+		/// Shows or hides the technical details. The contract's QR code is made when they are shown, so it is there
+		/// without Share being tapped first.
 		/// </summary>
 		[RelayCommand]
 		private void ToggleTechnicalDetails()
 		{
 			this.IsTechnicalDetailsExpanded = !this.IsTechnicalDetailsExpanded;
 
-			if (this.IsTechnicalDetailsExpanded && this.MachineReadableXml is null)
-				this.MachineReadableXml = this.FormatMachineReadable();
+			if (this.IsTechnicalDetailsExpanded)
+				this.ShowContractQrCode();
 		}
 
 		/// <summary>
-		/// Formats the machine-readable part of the contract as indented XML.
+		/// Makes the QR code of the contract's link for the technical details. The same code is kept while the link stays
+		/// the same.
 		/// </summary>
-		/// <returns>The formatted XML, or an empty string if there is none.</returns>
-		private string FormatMachineReadable()
+		private void ShowContractQrCode()
 		{
 			try
 			{
-				if (this.Contract?.Contract.ForMachines is null)
-					return string.Empty;
-
-				return XML.PrettyXml(this.Contract.Contract.ForMachines);
+				if (this.Contract is not null)
+					this.GenerateQrCode(this.Contract.Contract.ContractIdUriString);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				return this.Contract?.Contract.ForMachines?.OuterXml ?? string.Empty;
 			}
+		}
+
+		/// <summary>
+		/// Opens the contract's machine-readable part in the XML page, where references to the contract's values and roles
+		/// show the values and the people who signed.
+		/// </summary>
+		/// <returns>A task that completes when the page is open.</returns>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task OpenMachineReadableAsync()
+		{
+			if (this.Contract?.Contract.ForMachines is not System.Xml.XmlElement Machine)
+				return;
+
+			try
+			{
+				XmlViewerNavigationArgs Args = new(this.ContractName, ServiceRef.Localizer[nameof(AppResources.MachineReadableText)],
+					Machine.OuterXml, this.MachineReadableContext());
+
+				await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage), Args, Services.UI.BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Gets what the machine-readable part refers to: each parameter's value as the contract shows it, and the people who
+		/// have signed in each role.
+		/// </summary>
+		/// <returns>The context.</returns>
+		private XmlViewContext MachineReadableContext()
+		{
+			Dictionary<string, string> Values = new(StringComparer.OrdinalIgnoreCase);
+			Dictionary<string, IReadOnlyList<XmlViewSigner>> Signers = new(StringComparer.Ordinal);
+
+			if (this.Contract is not null)
+			{
+				foreach (ObservableParameter Parameter in this.Contract.Parameters)
+					Values[Parameter.Name] = Parameter.RowValue;
+
+				foreach (ObservableRole Role in this.Contract.Roles)
+				{
+					Signers[Role.Name] = [.. Role.Parts
+						.Where(Part => Part.HasSigned)
+						.Select(Part => new XmlViewSigner(Part.DisplayName.Length > 0 ? Part.DisplayName : Part.LegalId, Part.LegalId))];
+				}
+			}
+
+			return new XmlViewContext(Values, Signers);
 		}
 
 		/// <summary>
@@ -623,7 +684,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				newValue.RoleChanged += this.Contract_RoleChanged;
 			}
 
-			this.MachineReadableXml = this.IsTechnicalDetailsExpanded ? this.FormatMachineReadable() : null;
+			if (this.IsTechnicalDetailsExpanded)
+				this.ShowContractQrCode();
+
+			this.OnPropertyChanged(nameof(this.HasMachineReadable));
+			this.OnPropertyChanged(nameof(this.MachineReadablePreview));
 			this.OnOverviewChanged();
 		}
 

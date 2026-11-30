@@ -97,7 +97,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 			{
 				TokenEvent[] Page = Interlocked.Exchange(ref this.preloadedEvents, null)
 					?? await ServiceRef.XmppService.GetNeuroFeatureEvents(TokenId, 0, PageSize);
-				List<EventItem> Items = await CreateItemsAsync(Page);
+				List<EventItem> Items = await this.CreateItemsAsync(Page);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -149,7 +149,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 			try
 			{
 				TokenEvent[] Page = await ServiceRef.XmppService.GetNeuroFeatureEvents(TokenId, 0, PageSize);
-				List<EventItem> Items = await CreateItemsAsync(Page);
+				List<EventItem> Items = await this.CreateItemsAsync(Page);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -223,13 +223,19 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 			}
 		}
 
-		private static async Task<List<EventItem>> CreateItemsAsync(TokenEvent[] Events)
+		/// <summary>
+		/// Creates the items of events, which know the token's name when the page was given it.
+		/// </summary>
+		/// <param name="Events">The events.</param>
+		/// <returns>The items, in the same order.</returns>
+		private async Task<List<EventItem>> CreateItemsAsync(TokenEvent[] Events)
 		{
 			List<EventItem> Items = new(Events.Length);
 
 			foreach (TokenEvent Event in Events)
 			{
 				EventItem Item = EventItem.Create(Event);
+				Item.TokenName = this.navigationArguments?.TokenName;
 				await Item.DoBind();
 				Items.Add(Item);
 			}
@@ -503,7 +509,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 				await MainThread.InvokeOnMainThreadAsync(() => this.IsLoadingMore = true);
 
 				TokenEvent[] Page = await ServiceRef.XmppService.GetNeuroFeatureEvents(TokenId, this.serverOffset, PageSize);
-				List<EventItem> Items = await CreateItemsAsync(Page);
+				List<EventItem> Items = await this.CreateItemsAsync(Page);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{

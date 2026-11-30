@@ -775,16 +775,43 @@
 														  IconData="{x:Static ui:Geometries.ContractIconPath}"
 														  TopLabelText="{l:Localize ServerSignatureButtonTitle}" />
 
-								<Label IsVisible="{Binding HasMachineReadableXml}"
-									   Style="{StaticResource RowKeyLabel}"
-									   Text="{l:Localize MachineReadableText}" />
-								<!-- Read-only, so the text can be selected and copied -->
-								<Editor AutoSize="TextChanges"
-										IsVisible="{Binding HasMachineReadableXml}"
-										FontSize="{StaticResource FontSizeSm}"
-										IsReadOnly="True"
-										Text="{Binding MachineReadableXml}"
-										TextColor="{DynamicResource ContentPrimaryWL}" />
+								<!-- The machine-readable part, which opens in the XML page -->
+								<controls:TemplatedButton IsVisible="{Binding HasMachineReadable}"
+														  Command="{Binding OpenMachineReadableCommand}"
+														  AutomationId="{x:Static automation:AutomationIds.ButtonContractsOverviewMachinereadable}"
+														  SemanticProperties.Description="{l:Localize MachineReadableText}"
+														  SemanticProperties.Hint="{Binding MachineReadablePreview}">
+									<Grid ColumnDefinitions="Auto,*,Auto"
+										  ColumnSpacing="12"
+										  MinimumHeightRequest="64"
+										  CascadeInputTransparent="True"
+										  InputTransparent="True">
+										<kit:Avatar Grid.Column="0"
+													VerticalOptions="Center"
+													Icon="{x:Static kit:KitIcons.Code}"
+													IsTile="True"
+													Size="Small"
+													Tint="Blue" />
+										<VerticalStackLayout Grid.Column="1"
+															 VerticalOptions="Center"
+															 Spacing="2">
+											<Label FontFamily="SpaceGroteskSemiBold"
+												   FontSize="{StaticResource FontSizeMd}"
+												   LineBreakMode="WordWrap"
+												   Text="{l:Localize MachineReadableText}"
+												   TextColor="{DynamicResource ContentPrimaryWL}" />
+											<Label FontSize="{StaticResource FontSizeSm}"
+												   LineBreakMode="WordWrap"
+												   Text="{Binding MachineReadablePreview}"
+												   TextColor="{DynamicResource ContentSecondaryWL}" />
+										</VerticalStackLayout>
+										<Path Grid.Column="2"
+											  Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.Chevron}"
+											  Stroke="{DynamicResource ContentSecondaryWL}"
+											  kit:LineIcon.Size="16" />
+									</Grid>
+								</controls:TemplatedButton>
 							</VerticalStackLayout>
 
 							<!-- What else can be done with the contract -->

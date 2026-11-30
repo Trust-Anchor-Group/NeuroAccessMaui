@@ -1894,7 +1894,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 			try
 			{
-				XmlViewerNavigationArgs Args = new(this.FriendlyName ?? ServiceRef.Localizer[nameof(AppResources.ViewDefinition)], this.Definition);
+				XmlViewerNavigationArgs Args = new(this.FriendlyName ?? ServiceRef.Localizer[nameof(AppResources.ViewDefinition)],
+					ServiceRef.Localizer[nameof(AppResources.XmlViewDefinition)], this.Definition);
 				await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage), Args, BackMethod.Pop);
 			}
 			catch (Exception ex)
@@ -2104,7 +2105,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			{
 				TokenEventsNavigationArgs Args = new(this.TokenId, this.IsMyToken)
 				{
-					MachineId = this.machineId
+					MachineId = this.machineId,
+					TokenName = this.FriendlyName
 				};
 
 				await ServiceRef.NavigationService.GoToAsync(nameof(TokenEventsPage), Args, BackMethod.Pop);

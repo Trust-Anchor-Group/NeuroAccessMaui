@@ -1,0 +1,559 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Name="ThisView"
+			 x:Class="NeuroAccessMaui.UI.Controls.Xml.XmlView"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+			 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+			 xmlns:xmlview="clr-namespace:NeuroAccessMaui.UI.Controls.Xml">
+	<ContentView.Resources>
+		<ResourceDictionary>
+			<!-- A number in a grey circle that grows with large text, for the items of a list and the count of a list -->
+			<Style x:Key="XmlBadgeBorder"
+				   TargetType="Border">
+				<Setter Property="VerticalOptions"
+						Value="Center" />
+				<Setter Property="HorizontalOptions"
+						Value="Start" />
+				<Setter Property="Padding"
+						Value="8,2" />
+				<Setter Property="MinimumHeightRequest"
+						Value="{StaticResource XmlBadgeSize}" />
+				<Setter Property="MinimumWidthRequest"
+						Value="{StaticResource XmlBadgeSize}" />
+				<Setter Property="BackgroundColor"
+						Value="{DynamicResource TintGreybgWL}" />
+				<Setter Property="StrokeThickness"
+						Value="0" />
+				<Setter Property="StrokeShape">
+					<RoundRectangle CornerRadius="{StaticResource PillCornerRadius}" />
+				</Setter>
+			</Style>
+
+			<Style x:Key="XmlBadgeLabel"
+				   TargetType="Label">
+				<Setter Property="VerticalOptions"
+						Value="Center" />
+				<Setter Property="HorizontalOptions"
+						Value="Center" />
+				<Setter Property="FontFamily"
+						Value="HaasGroteskMedium" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeCaption}" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource TintGreyContentWL}" />
+				<Setter Property="AutomationProperties.IsInAccessibleTree"
+						Value="False" />
+			</Style>
+
+			<!-- The path at the top of a deeper level: links to the levels above, and the level shown -->
+			<DataTemplate x:Key="CrumbsTemplate"
+						  x:DataType="xmlview:XmlCrumbsItem">
+				<FlexLayout Margin="12,0"
+							AlignItems="Center"
+							BindableLayout.ItemsSource="{Binding Crumbs}"
+							Direction="Row"
+							Wrap="Wrap">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="xmlview:XmlCrumb">
+							<HorizontalStackLayout>
+								<Label VerticalOptions="Center"
+									   Padding="2,0"
+									   IsVisible="{Binding HasSeparator}"
+									   AutomationProperties.IsInAccessibleTree="False"
+									   FontSize="{StaticResource FontSizeSm}"
+									   Text="{Binding Separator}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+								<controls:TemplatedButton IsVisible="{Binding IsLink}"
+														  Command="{Binding Owner.OpenCrumbCommand}"
+														  CommandParameter="{Binding .}"
+														  SemanticProperties.Description="{Binding Text}">
+									<Label VerticalOptions="Center"
+										   Padding="6,0"
+										   FontFamily="SpaceGroteskSemiBold"
+										   FontSize="{StaticResource FontSizeSm}"
+										   Text="{Binding Text}"
+										   TextColor="{DynamicResource ContentAccessWL}" />
+								</controls:TemplatedButton>
+								<Label Padding="6,0"
+									   MinimumHeightRequest="{x:Static controls:TemplatedButton.MinimumTouchSize}"
+									   VerticalTextAlignment="Center"
+									   IsVisible="{Binding IsCurrent}"
+									   FontFamily="SpaceGroteskSemiBold"
+									   FontSize="{StaticResource FontSizeSm}"
+									   Text="{Binding Text}"
+									   TextColor="{DynamicResource ContentPrimaryWL}" />
+							</HorizontalStackLayout>
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</FlexLayout>
+			</DataTemplate>
+
+			<!-- The heading of a level, with its namespace or its number in a list under it -->
+			<DataTemplate x:Key="HeadingTemplate"
+						  x:DataType="xmlview:XmlHeadingItem">
+				<VerticalStackLayout Margin="20,4,20,0"
+									 Spacing="2">
+					<Label FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize3xl}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding Heading}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   SemanticProperties.HeadingLevel="Level2" />
+					<Label IsVisible="{Binding HasCaption}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeCaption}"
+						   LineBreakMode="CharacterWrap"
+						   Text="{Binding Caption}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+				</VerticalStackLayout>
+			</DataTemplate>
+
+			<!-- A value as a row of the values card. A tap opens a link or a person's ID, or shows all of a long value; a long
+				 press copies the value. -->
+			<DataTemplate x:Key="ValueTemplate"
+						  x:DataType="xmlview:XmlValueItem">
+				<Grid Margin="16,0"
+					  SemanticProperties.Description="{Binding SpokenText}"
+					  SemanticProperties.Hint="{Binding Hint}">
+					<Grid.Triggers>
+						<DataTrigger Binding="{Binding IsCardStart}"
+									 TargetType="Grid"
+									 Value="True">
+							<Setter Property="Margin" Value="16,8,16,0" />
+						</DataTrigger>
+					</Grid.Triggers>
+					<Grid.Behaviors>
+						<mct:TouchBehavior Command="{Binding Owner.OpenValueCommand}"
+										   CommandParameter="{Binding .}"
+										   LongPressCommand="{Binding Owner.CopyValueCommand}"
+										   LongPressCommandParameter="{Binding .}"
+										   PressedOpacity="0.6" />
+					</Grid.Behaviors>
+					<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+											  DividerInset="16"
+											  FillColor="{DynamicResource SurfaceElevation1WL}"
+											  Position="{Binding CardPosition}"
+											  StrokeColor="{DynamicResource SurfaceDividerWL}">
+						<controls:ListCardSegment.Triggers>
+							<DataTrigger Binding="{Binding IsMarked}"
+										 TargetType="controls:ListCardSegment"
+										 Value="True">
+								<Setter Property="FillColor" Value="{DynamicResource XmlLineHighlightWL}" />
+							</DataTrigger>
+						</controls:ListCardSegment.Triggers>
+					</controls:ListCardSegment>
+					<BoxView HorizontalOptions="Start"
+							 Margin="1,12"
+							 WidthRequest="{StaticResource XmlLineMarkWidth}"
+							 IsVisible="{Binding IsMarked}"
+							 Color="{DynamicResource XmlLineMarkWL}" />
+					<xmlview:XmlValueRow />
+				</Grid>
+			</DataTemplate>
+
+			<!-- A part as a row of a card: the number of an item of a list, the name, a line about what is in it, and a chevron -->
+			<DataTemplate x:Key="PartTemplate"
+						  x:DataType="xmlview:XmlPartItem">
+				<controls:TemplatedButton Margin="16,0"
+										  Command="{Binding Owner.OpenPartCommand}"
+										  CommandParameter="{Binding .}"
+										  SemanticProperties.Description="{Binding SpokenText}">
+					<controls:TemplatedButton.Triggers>
+						<DataTrigger Binding="{Binding IsCardStart}"
+									 TargetType="controls:TemplatedButton"
+									 Value="True">
+							<Setter Property="Margin" Value="16,8,16,0" />
+						</DataTrigger>
+					</controls:TemplatedButton.Triggers>
+					<Grid>
+						<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+												  DividerInset="16"
+												  FillColor="{DynamicResource SurfaceElevation1WL}"
+												  Position="{Binding CardPosition}"
+												  StrokeColor="{DynamicResource SurfaceDividerWL}">
+							<controls:ListCardSegment.Triggers>
+								<DataTrigger Binding="{Binding IsMarked}"
+											 TargetType="controls:ListCardSegment"
+											 Value="True">
+									<Setter Property="FillColor" Value="{DynamicResource XmlLineHighlightWL}" />
+								</DataTrigger>
+							</controls:ListCardSegment.Triggers>
+						</controls:ListCardSegment>
+						<BoxView HorizontalOptions="Start"
+								 Margin="1,12"
+								 WidthRequest="{StaticResource XmlLineMarkWidth}"
+								 IsVisible="{Binding IsMarked}"
+								 Color="{DynamicResource XmlLineMarkWL}" />
+						<Grid Padding="16,8,8,8"
+							  ColumnDefinitions="Auto,*,Auto"
+							  ColumnSpacing="12"
+							  MinimumHeightRequest="64"
+							  CascadeInputTransparent="True"
+							  InputTransparent="True">
+							<Border Grid.Column="0"
+									IsVisible="{Binding HasNumber}"
+									Style="{StaticResource XmlBadgeBorder}">
+								<Label Style="{StaticResource XmlBadgeLabel}"
+									   Text="{Binding NumberText}" />
+							</Border>
+							<VerticalStackLayout Grid.Column="1"
+												 VerticalOptions="Center"
+												 Spacing="2">
+								<Label FontFamily="SpaceGroteskSemiBold"
+									   FontSize="{StaticResource FontSizeMd}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding Title}"
+									   TextColor="{DynamicResource ContentPrimaryWL}">
+									<Label.Triggers>
+										<DataTrigger Binding="{Binding ShowsPreviewAsName}"
+													 TargetType="Label"
+													 Value="True">
+											<Setter Property="FontFamily" Value="HaasGroteskMedium" />
+											<Setter Property="MaxLines" Value="1" />
+											<Setter Property="LineBreakMode" Value="TailTruncation" />
+										</DataTrigger>
+									</Label.Triggers>
+								</Label>
+								<Label IsVisible="{Binding HasPreview}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="TailTruncation"
+									   MaxLines="1"
+									   Text="{Binding Preview}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+							</VerticalStackLayout>
+							<Path Grid.Column="2"
+								  Margin="8,0"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Chevron}"
+								  Stroke="{DynamicResource ContentSecondaryWL}"
+								  kit:LineIcon.Size="16" />
+						</Grid>
+					</Grid>
+				</controls:TemplatedButton>
+			</DataTemplate>
+
+			<!-- The heading of a list of parts of the same name: the label, how many, and a chevron that folds the list -->
+			<DataTemplate x:Key="GroupTemplate"
+						  x:DataType="xmlview:XmlGroupItem">
+				<controls:TemplatedButton Margin="16,12,16,0"
+										  Command="{Binding Owner.ToggleGroupCommand}"
+										  CommandParameter="{Binding .}"
+										  SemanticProperties.Description="{Binding SpokenText}"
+										  SemanticProperties.Hint="{Binding StateText}">
+					<Grid Padding="4,0,0,0"
+						  ColumnDefinitions="Auto,Auto,*,Auto"
+						  ColumnSpacing="8"
+						  MinimumHeightRequest="{x:Static controls:TemplatedButton.MinimumTouchSize}"
+						  CascadeInputTransparent="True"
+						  InputTransparent="True">
+						<Label Grid.Column="0"
+							   VerticalOptions="Center"
+							   FontFamily="SpaceGroteskBold"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding Label}"
+							   TextColor="{DynamicResource ContentSecondaryWL}"
+							   SemanticProperties.HeadingLevel="Level3" />
+						<Border Grid.Column="1"
+								Style="{StaticResource XmlBadgeBorder}">
+							<Label Style="{StaticResource XmlBadgeLabel}"
+								   Text="{Binding CountText}" />
+						</Border>
+						<Path Grid.Column="3"
+							  Margin="12,0"
+							  IsVisible="{Binding IsFolded, Converter={mct:InvertedBoolConverter}}"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.ChevronUp}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="16" />
+						<Path Grid.Column="3"
+							  Margin="12,0"
+							  IsVisible="{Binding IsFolded}"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.ChevronDown}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="16" />
+					</Grid>
+				</controls:TemplatedButton>
+			</DataTemplate>
+
+			<!-- A short line, such as how many matches a search found -->
+			<DataTemplate x:Key="NoteTemplate"
+						  x:DataType="xmlview:XmlNoteItem">
+				<Label Margin="24,4,24,0"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeSm}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding Text}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</DataTemplate>
+
+			<!-- A search match: the path of its level, then its label and value with the term marked -->
+			<DataTemplate x:Key="MatchTemplate"
+						  x:DataType="xmlview:XmlMatchItem">
+				<controls:TemplatedButton Margin="16,0"
+										  Command="{Binding Owner.OpenMatchCommand}"
+										  CommandParameter="{Binding .}"
+										  SemanticProperties.Description="{Binding SpokenText}">
+					<controls:TemplatedButton.Triggers>
+						<DataTrigger Binding="{Binding IsCardStart}"
+									 TargetType="controls:TemplatedButton"
+									 Value="True">
+							<Setter Property="Margin" Value="16,8,16,0" />
+						</DataTrigger>
+					</controls:TemplatedButton.Triggers>
+					<Grid>
+						<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+												  DividerInset="16"
+												  FillColor="{DynamicResource SurfaceElevation1WL}"
+												  Position="{Binding CardPosition}"
+												  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+						<Grid Padding="16,8,8,8"
+							  ColumnDefinitions="*,Auto"
+							  ColumnSpacing="12"
+							  MinimumHeightRequest="64"
+							  CascadeInputTransparent="True"
+							  InputTransparent="True">
+							<VerticalStackLayout Grid.Column="0"
+												 VerticalOptions="Center"
+												 Spacing="2">
+								<Label FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="TailTruncation"
+									   MaxLines="1"
+									   Text="{Binding Path}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+								<Label FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeMd}"
+									   LineBreakMode="TailTruncation"
+									   MaxLines="3"
+									   TextColor="{DynamicResource ContentPrimaryWL}">
+									<Label.FormattedText>
+										<FormattedString>
+											<Span Text="{Binding LabelBefore}"
+												  TextColor="{DynamicResource ContentSecondaryWL}" />
+											<Span BackgroundColor="{DynamicResource XmlSearchMarkWL}"
+												  Text="{Binding LabelHit}"
+												  TextColor="{DynamicResource ContentPrimaryWL}" />
+											<Span Text="{Binding LabelAfter}"
+												  TextColor="{DynamicResource ContentSecondaryWL}" />
+											<Span Text="  " />
+											<Span Text="{Binding TextBefore}" />
+											<Span BackgroundColor="{DynamicResource XmlSearchMarkWL}"
+												  Text="{Binding TextHit}" />
+											<Span Text="{Binding TextAfter}" />
+										</FormattedString>
+									</Label.FormattedText>
+								</Label>
+							</VerticalStackLayout>
+							<Path Grid.Column="1"
+								  Margin="8,0"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Chevron}"
+								  Stroke="{DynamicResource ContentSecondaryWL}"
+								  kit:LineIcon.Size="16" />
+						</Grid>
+					</Grid>
+				</controls:TemplatedButton>
+			</DataTemplate>
+
+			<xmlview:XmlDetailTemplateSelector x:Key="DetailTemplates"
+										   Crumbs="{StaticResource CrumbsTemplate}"
+										   Group="{StaticResource GroupTemplate}"
+										   Heading="{StaticResource HeadingTemplate}"
+										   Match="{StaticResource MatchTemplate}"
+										   Note="{StaticResource NoteTemplate}"
+										   Part="{StaticResource PartTemplate}"
+										   Value="{StaticResource ValueTemplate}" />
+		</ResourceDictionary>
+	</ContentView.Resources>
+
+	<!-- The binding context is the view's state, set when the state is. -->
+	<Grid x:Name="Root"
+		  x:DataType="xmlview:XmlViewState"
+		  RowDefinitions="Auto,Auto,Auto,*">
+
+		<!-- Details or XML, as two tabs -->
+		<Border Grid.Row="0"
+				Margin="16,4,16,8"
+				Padding="4"
+				IsVisible="{Binding ShowsSwitch}"
+				BackgroundColor="{DynamicResource TintGreybgWL}"
+				StrokeThickness="0">
+			<Border.StrokeShape>
+				<RoundRectangle CornerRadius="{StaticResource ButtonCornerRadius}" />
+			</Border.StrokeShape>
+			<Grid ColumnDefinitions="*,*"
+				  ColumnSpacing="4">
+				<controls:TemplatedButton x:Name="DetailsTab"
+										  Grid.Column="0"
+										  Command="{Binding ShowDetailsCommand}"
+										  SemanticProperties.Description="{Binding DetailsTabSpoken}">
+					<Border Padding="12,8"
+							InputTransparent="True"
+							StrokeThickness="0">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{StaticResource TileCornerRadius}" />
+						</Border.StrokeShape>
+						<Border.Triggers>
+							<DataTrigger Binding="{Binding IsDetailsMode}"
+										 TargetType="Border"
+										 Value="True">
+								<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation1WL}" />
+							</DataTrigger>
+						</Border.Triggers>
+						<Label VerticalOptions="Center"
+							   HorizontalTextAlignment="Center"
+							   AutomationProperties.IsInAccessibleTree="False"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{l:Localize Details}"
+							   TextColor="{DynamicResource TintGreyContentWL}">
+							<Label.Triggers>
+								<DataTrigger Binding="{Binding IsDetailsMode}"
+											 TargetType="Label"
+											 Value="True">
+									<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+								</DataTrigger>
+							</Label.Triggers>
+						</Label>
+					</Border>
+				</controls:TemplatedButton>
+				<controls:TemplatedButton x:Name="XmlTab"
+										  Grid.Column="1"
+										  Command="{Binding ShowXmlCommand}"
+										  SemanticProperties.Description="{Binding XmlTabSpoken}">
+					<Border Padding="12,8"
+							InputTransparent="True"
+							StrokeThickness="0">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{StaticResource TileCornerRadius}" />
+						</Border.StrokeShape>
+						<Border.Triggers>
+							<DataTrigger Binding="{Binding IsXmlMode}"
+										 TargetType="Border"
+										 Value="True">
+								<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation1WL}" />
+							</DataTrigger>
+						</Border.Triggers>
+						<Label VerticalOptions="Center"
+							   HorizontalTextAlignment="Center"
+							   AutomationProperties.IsInAccessibleTree="False"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeMd}"
+							   LineBreakMode="WordWrap"
+							   Text="{l:Localize XmlViewXml}"
+							   TextColor="{DynamicResource TintGreyContentWL}">
+							<Label.Triggers>
+								<DataTrigger Binding="{Binding IsXmlMode}"
+											 TargetType="Label"
+											 Value="True">
+									<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+								</DataTrigger>
+							</Label.Triggers>
+						</Label>
+					</Border>
+				</controls:TemplatedButton>
+			</Grid>
+		</Border>
+
+		<!-- Text that isn't valid XML -->
+		<kit:InfoBanner x:Name="NotValidBanner"
+						Grid.Row="1"
+						Margin="16,4,16,8"
+						IsVisible="{Binding ShowsNotValid}"
+						Icon="{x:Static kit:KitIcons.Alert}"
+						Text="{l:Localize XmlViewNotValid}"
+						Tint="Orange" />
+
+		<!-- Where the search is in the text, with the match before and the match after -->
+		<Grid Grid.Row="2"
+			  Margin="20,0,12,4"
+			  ColumnDefinitions="*,Auto,Auto"
+			  ColumnSpacing="8"
+			  IsVisible="{Binding ShowsLineSearch}">
+			<Label x:Name="LineMatchLabel"
+				   Grid.Column="0"
+				   VerticalOptions="Center"
+				   FontFamily="HaasGroteskMedium"
+				   FontSize="{StaticResource FontSizeSm}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding LineMatchText}"
+				   TextColor="{DynamicResource ContentSecondaryWL}" />
+			<kit:HeaderButton x:Name="PreviousMatchButton"
+							  Grid.Column="1"
+							  IsEnabled="{Binding HasLineMatches}"
+							  Command="{Binding PreviousMatchCommand}"
+							  Icon="{x:Static kit:KitIcons.ChevronUp}"
+							  SemanticProperties.Description="{l:Localize XmlViewPreviousMatch}" />
+			<kit:HeaderButton x:Name="NextMatchButton"
+							  Grid.Column="2"
+							  IsEnabled="{Binding HasLineMatches}"
+							  Command="{Binding NextMatchCommand}"
+							  Icon="{x:Static kit:KitIcons.ChevronDown}"
+							  SemanticProperties.Description="{l:Localize XmlViewNextMatch}" />
+		</Grid>
+
+		<Grid Grid.Row="3">
+			<!-- The details of the level shown, or the matches of a search -->
+			<CollectionView x:Name="DetailsList"
+							IsVisible="{Binding IsDetailsMode}"
+							ItemSizingStrategy="MeasureAllItems"
+							ItemTemplate="{StaticResource DetailTemplates}"
+							ItemsSource="{Binding DetailItems}"
+							SelectionMode="None">
+				<CollectionView.Footer>
+					<ContentView Margin="0,0,0,24" />
+				</CollectionView.Footer>
+			</CollectionView>
+
+			<!-- The text, a line at a time, so large files stay smooth -->
+			<Border Margin="16,0,16,8"
+					Padding="0,8"
+					IsVisible="{Binding IsXmlMode}"
+					BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+					Stroke="{DynamicResource SurfaceDividerWL}"
+					StrokeThickness="{StaticResource ThinStrokeThickness}">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="{StaticResource CardCornerRadius}" />
+				</Border.StrokeShape>
+				<CollectionView x:Name="LinesList"
+								ItemSizingStrategy="MeasureAllItems"
+								ItemsSource="{Binding Lines}"
+								SelectionMode="None">
+					<CollectionView.ItemTemplate>
+						<DataTemplate x:DataType="xmlview:XmlLineItem">
+							<xmlview:XmlLineView>
+								<xmlview:XmlLineView.Behaviors>
+									<mct:TouchBehavior LongPressCommand="{Binding Owner.CopyLineCommand}"
+													   LongPressCommandParameter="{Binding .}" />
+								</xmlview:XmlLineView.Behaviors>
+							</xmlview:XmlLineView>
+						</DataTemplate>
+					</CollectionView.ItemTemplate>
+				</CollectionView>
+			</Border>
+
+			<ActivityIndicator VerticalOptions="Center"
+							   HorizontalOptions="Center"
+							   IsVisible="{Binding IsLoading}"
+							   IsRunning="{Binding IsLoading}"
+							   Color="{DynamicResource ContentAccessWL}" />
+
+			<!-- Ten characters of the code font, never seen, to know how many fit on a row of the text -->
+			<Label x:Name="MeasureLabel"
+				   VerticalOptions="Start"
+				   HorizontalOptions="Start"
+				   AutomationProperties.IsInAccessibleTree="False"
+				   InputTransparent="True"
+				   LineBreakMode="NoWrap"
+				   Opacity="0"
+				   Text="0000000000" />
+		</Grid>
+	</Grid>
+</ContentView>

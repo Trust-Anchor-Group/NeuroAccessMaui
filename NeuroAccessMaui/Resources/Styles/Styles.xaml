@@ -23,6 +23,9 @@
 	<s:Double x:Key="BoldStrokeThickness">4</s:Double>
 	<!-- The height of the logo strip at the top of a service card -->
 	<s:Double x:Key="LogoStripHeight">64</s:Double>
+	<!-- The XML view: the bar at the start of a marked line or row, and the least size of a number badge -->
+	<s:Double x:Key="XmlLineMarkWidth">3</s:Double>
+	<s:Double x:Key="XmlBadgeSize">28</s:Double>
 	<!-- The brand mark's fixed green, the same in every theme. Used only by LogoLoader and the logo assets. -->
 	<Color x:Key="LogoGreen">#29BF86</Color>
 	<!-- The brand mark's fixed blue, the same in every theme. Used only by LogoLoader and the logo assets. -->
