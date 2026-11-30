@@ -1282,7 +1282,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				if (!this.IsMissingFromMyId)
 					return string.Empty;
 
-				string? Property = ((RoleParameter)this.Parameter).Property;
+				RoleParameter Reference = (RoleParameter)this.Parameter;
+				if (Reference.RefersToAttachment)
+					return ContractSigningGuard.MissingFileText(Reference);
+
+				string? Property = Reference.Property;
 				string Detail = ContractExtensions.FriendlyPropertyLabel(Property) ?? Property ?? this.Label;
 
 				return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), Detail];

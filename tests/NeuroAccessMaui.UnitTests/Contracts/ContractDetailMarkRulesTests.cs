@@ -470,6 +470,17 @@ public sealed class ContractDetailMarkRulesTests
 		}
 	}
 
+	/// <summary>Names the files of an ID with the app's own texts, by the role parameter's property.</summary>
+	[TestMethod]
+	public void Test_30_PropertyLabelKey_IdFiles()
+	{
+		Assert.AreEqual("Attachment_ProfilePhoto", ContractDetailMarkRules.PropertyLabelKey("ProfilePhoto"));
+		Assert.AreEqual("Attachment_Passport", ContractDetailMarkRules.PropertyLabelKey("passport"));
+		Assert.AreEqual("Attachment_DriverLicenseFront", ContractDetailMarkRules.PropertyLabelKey("DriverLicenseFront"));
+		Assert.AreEqual("Attachment_DriverLicenseBack", ContractDetailMarkRules.PropertyLabelKey("DriverLicenseBack"));
+		Assert.AreEqual("Attachment_ArticleOfAssociation", ContractDetailMarkRules.PropertyLabelKey("ORGAOA"));
+	}
+
 	private static ContractDetailFacts Place(ContractDetailProtection Protection, string? Value, bool HasProtectedValue,
 		bool IsCreating)
 	{

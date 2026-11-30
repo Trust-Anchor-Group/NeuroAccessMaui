@@ -9896,4 +9896,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractGeoRecenter" xml:space="preserve">
     <value>Tillbaka till platsen</value>
   </data>
+  <data name="ContractErrorMissingFile" xml:space="preserve">
+    <value>Ditt ID saknar {0}, som det här kontraktet behöver. Du kan inte skriva under som {1} med det här ID:t.</value>
+  </data>
 </root>

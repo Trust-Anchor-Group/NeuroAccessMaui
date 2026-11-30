@@ -29393,5 +29393,14 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ContractGeoRecenter", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID has no {0}, and this contract needs one. You can't sign as {1} with this ID..
+        /// </summary>
+        public static string ContractErrorMissingFile {
+            get {
+                return ResourceManager.GetString("ContractErrorMissingFile", resourceCulture);
+            }
+        }
     }
 }

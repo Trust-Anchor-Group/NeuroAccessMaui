@@ -218,6 +218,25 @@ namespace NeuroAccessMaui.Extensions
 		}
 
 		/// <summary>
+		/// Names a file of an ID, such as "Photo of face" for <c>ProfilePhoto</c>, from the property of the role parameter that
+		/// refers to it or its file name.
+		/// </summary>
+		/// <param name="Property">The role parameter's property, such as <c>ProfilePhoto</c>.</param>
+		/// <param name="FileName">The file's name, such as <c>ProfilePhoto.jpg</c>.</param>
+		/// <returns>The app's name for the file, or else its file name or the property.</returns>
+		public static string FileLabel(string? Property, string? FileName)
+		{
+			string? Key = ContractIdFileRules.LabelKey(Property) ?? ContractIdFileRules.LabelKey(FileName);
+			if (Key is not null)
+				return ServiceRef.Localizer[Key];
+
+			if (!string.IsNullOrWhiteSpace(FileName))
+				return FileName.Trim();
+
+			return Property ?? string.Empty;
+		}
+
+		/// <summary>
 		/// Tells how a parameter's value is kept in the contract.
 		/// </summary>
 		/// <param name="Protection">The parameter's protection.</param>

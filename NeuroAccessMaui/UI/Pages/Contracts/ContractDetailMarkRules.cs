@@ -137,10 +137,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		}
 
 		/// <summary>
-		/// Gets the name of the app's text that names a property of an ID, such as "Name" for <c>FULLNAME</c>, for the
-		/// details a contract takes from its signers' IDs.
+		/// Gets the name of the app's text that names a property of an ID, such as "Name" for <c>FULLNAME</c>, or a file of an
+		/// ID, such as "Photo of face" for <c>ProfilePhoto</c>, for the details a contract takes from its signers' IDs.
 		/// </summary>
-		/// <param name="Property">The property, such as <c>FIRST</c>, <c>FULLADDR</c> or <c>ORGNAME</c>.</param>
+		/// <param name="Property">The property, such as <c>FIRST</c>, <c>FULLADDR</c>, <c>ORGNAME</c> or
+		/// <c>ProfilePhoto</c>.</param>
 		/// <returns>The name of the text, or null when the app has no name of its own for the property.</returns>
 		public static string? PropertyLabelKey(string? Property)
 		{
@@ -168,7 +169,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 				_ => null
 			};
 
-			return Key ?? KycDetailNames.KeyOf(Name);
+			return Key ?? KycDetailNames.KeyOf(Name) ?? ContractIdFileRules.LabelKey(Property);
 		}
 
 		/// <summary>

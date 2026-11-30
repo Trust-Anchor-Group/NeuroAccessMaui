@@ -1,6 +1,8 @@
 using System.Globalization;
+using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
@@ -137,8 +139,11 @@ namespace NeuroAccessMaui.Services.Contracts
 					RoleParameter.Index == NextIndex &&
 					!HasProperty(Identity, RoleParameter))
 				{
-					Blockers.Add(new ContractSigningBlocker(
-						ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), RoleParameter.Property]));
+					string Message = RoleParameter.RefersToAttachment
+						? MissingFileText(RoleParameter)
+						: ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), RoleParameter.Property];
+
+					Blockers.Add(new ContractSigningBlocker(Message));
 				}
 			}
 
@@ -226,16 +231,16 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// </summary>
 		/// <param name="Identity">The user's identity.</param>
 		/// <param name="Parameter">The role parameter.</param>
-		/// <returns>The value, an attachment's file name, an empty string for values that come from the signature itself,
-		/// or null when the ID has no such value.</returns>
+		/// <returns>The value, what a file is, such as "Photo of face", or its file name when the app has no name for it, an
+		/// empty string for values that come from the signature itself, or null when the ID has no such value.</returns>
 		public static string? GetShownValue(LegalIdentity Identity, RoleParameter Parameter)
 		{
 			string Name = Parameter.Property ?? string.Empty;
 
 			if (Parameter.RefersToAttachment)
 			{
-				return Identity.Attachments?.FirstOrDefault(Attachment =>
-					string.Equals(Attachment.FileName, Name, StringComparison.OrdinalIgnoreCase))?.FileName;
+				Attachment? File = FindAttachment(Identity, Parameter);
+				return File is null ? null : ContractExtensions.FileLabel(Name, File.FileName);
 			}
 
 			string Value = GetProperty(Identity, Name);
@@ -277,6 +282,36 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
+		/// Finds the file of an ID that a role parameter takes when the ID's owner signs, as the Neuron picks it: by its name,
+		/// with or without its extension, and its content type. See <see cref="ContractIdFileRules.Find"/>.
+		/// </summary>
+		/// <param name="Identity">The ID.</param>
+		/// <param name="Parameter">The role parameter, which refers to a file.</param>
+		/// <returns>The file, or null when the server would take none.</returns>
+		public static Attachment? FindAttachment(LegalIdentity Identity, RoleParameter Parameter)
+		{
+			Attachment[] Attachments = Identity.Attachments ?? [];
+			List<(string?, string?)> Files = [.. Attachments.Select(Attachment => ((string?)Attachment.FileName, (string?)Attachment.ContentType))];
+			int Index = ContractIdFileRules.Find(Files, Parameter.Property, Parameter.ContentType);
+
+			return Index >= 0 ? Attachments[Index] : null;
+		}
+
+		/// <summary>
+		/// Says that the user's ID lacks a file a role requires, such as "Your ID has no photo of face, and this contract needs
+		/// one. You can't sign as Member with this ID."
+		/// </summary>
+		/// <param name="Parameter">The role parameter, which refers to a file.</param>
+		/// <returns>The sentence.</returns>
+		public static string MissingFileText(RoleParameter Parameter)
+		{
+			string? Property = Parameter.Property;
+			string Detail = ContractExtensions.FriendlyPropertyLabel(Property) ?? Property ?? string.Empty;
+
+			return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingFile), Detail, Parameter.Role ?? string.Empty];
+		}
+
+		/// <summary>
 		/// Joins the values an identity has for some properties.
 		/// </summary>
 		/// <param name="Identity">The identity.</param>
@@ -300,10 +335,7 @@ namespace NeuroAccessMaui.Services.Contracts
 			string Name = Parameter.Property ?? string.Empty;
 
 			if (Parameter.RefersToAttachment)
-			{
-				return Identity.Attachments?.Any(Attachment =>
-					string.Equals(Attachment.FileName, Name, StringComparison.OrdinalIgnoreCase)) ?? false;
-			}
+				return FindAttachment(Identity, Parameter) is not null;
 
 			if (!string.IsNullOrEmpty(GetProperty(Identity, Name)))
 				return true;

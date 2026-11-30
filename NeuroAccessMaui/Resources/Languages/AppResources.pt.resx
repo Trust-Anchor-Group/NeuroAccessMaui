@@ -9896,4 +9896,7 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContractGeoRecenter" xml:space="preserve">
     <value>Voltar ao local</value>
   </data>
+  <data name="ContractErrorMissingFile" xml:space="preserve">
+    <value>Seu ID não tem {0}, que este contrato exige. Você não pode assinar como {1} com este ID.</value>
+  </data>
 </root>
