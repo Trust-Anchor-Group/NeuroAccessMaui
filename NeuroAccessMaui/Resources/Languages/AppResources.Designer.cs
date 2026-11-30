@@ -29647,15 +29647,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open the files before you sign. They are part of what you agree to..
-        /// </summary>
-        public static string ContractFilesHint {
-            get {
-                return ResourceManager.GetString("ContractFilesHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to File missing.
         /// </summary>
         public static string ContractFileMissing {

@@ -9980,9 +9980,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractFilesSection" xml:space="preserve">
     <value>Filer</value>
   </data>
-  <data name="ContractFilesHint" xml:space="preserve">
-    <value>Öppna filerna innan du skriver under. De är en del av det du går med på.</value>
-  </data>
   <data name="ContractFileMissing" xml:space="preserve">
     <value>Fil saknas</value>
   </data>

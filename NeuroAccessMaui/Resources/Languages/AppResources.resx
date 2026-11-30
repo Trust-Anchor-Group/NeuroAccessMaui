@@ -9884,9 +9884,6 @@ Document read. You can move your iPhone.</value>
   <data name="ContractFilesSection" xml:space="preserve">
     <value>Files</value>
   </data>
-  <data name="ContractFilesHint" xml:space="preserve">
-    <value>Open the files before you sign. They are part of what you agree to.</value>
-  </data>
   <data name="ContractFileMissing" xml:space="preserve">
     <value>File missing</value>
   </data>

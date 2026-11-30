@@ -493,12 +493,6 @@
 							</BindableLayout.ItemTemplate>
 						</VerticalStackLayout>
 					</Border>
-					<Label IsVisible="{Binding HasFiles}"
-						   Margin="8,0"
-						   FontSize="{StaticResource FontSizeSm}"
-						   LineBreakMode="WordWrap"
-						   Text="{l:Localize ContractFilesHint}"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
 
 					<!-- Everyone in the contract, role by role, and who has signed -->
 					<Label Style="{DynamicResource ListCardSectionLabel}"

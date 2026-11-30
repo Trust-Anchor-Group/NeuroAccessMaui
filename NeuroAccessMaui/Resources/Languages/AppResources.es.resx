@@ -9980,9 +9980,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractFilesSection" xml:space="preserve">
     <value>Archivos</value>
   </data>
-  <data name="ContractFilesHint" xml:space="preserve">
-    <value>Abre los archivos antes de firmar. Forman parte de lo que aceptas.</value>
-  </data>
   <data name="ContractFileMissing" xml:space="preserve">
     <value>Falta el archivo</value>
   </data>
