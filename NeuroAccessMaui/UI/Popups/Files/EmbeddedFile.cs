@@ -14,9 +14,10 @@ namespace NeuroAccessMaui.UI.Popups.Files
 	/// signed, or a file tag of a token. It is shown from those bytes only, and never fetched from where it came from.
 	/// </summary>
 	/// <remarks>
-	/// An image within the limits of <see cref="LogoLimits"/>, at most <see cref="LogoLimits.MaxDownloadBytes"/> bytes and
-	/// <see cref="LogoLimits.MaxSourcePixels"/> pixels, is shown in the app, in <see cref="EmbeddedFileSheet"/>. Any other
-	/// file, and an image that is larger or can't be read, opens in another app.
+	/// An image within the limits of <see cref="ImageLimits"/>, at most <see cref="ImageLimits.MaxFileBytes"/> bytes and
+	/// <see cref="ImageLimits.MaxReadPixels"/> pixels, is shown in the app, in <see cref="EmbeddedFileSheet"/>. The phone
+	/// reads it at a size the app doesn't choose, so a picture that could be read at a smaller scale gets no more pixels
+	/// here. Any other file, and an image that is larger or can't be read, opens in another app.
 	/// </remarks>
 	public sealed class EmbeddedFile
 	{
@@ -222,7 +223,7 @@ namespace NeuroAccessMaui.UI.Popups.Files
 		/// <returns>The width and height as shown, or (0, 0) when the file isn't an image the app shows.</returns>
 		private static (int Width, int Height) ReadImageSize(byte[] Bytes, string ContentType)
 		{
-			if (!ContractIdFileRules.IsImageType(ContentType) || Bytes.Length == 0 || Bytes.Length > LogoLimits.MaxDownloadBytes)
+			if (!ContractIdFileRules.IsImageType(ContentType) || Bytes.Length == 0 || !ImageLimits.IsAcceptableFileSize(Bytes.Length))
 				return (0, 0);
 
 			try
@@ -234,7 +235,7 @@ namespace NeuroAccessMaui.UI.Popups.Files
 					return (0, 0);
 
 				SKImageInfo Info = Codec.Info;
-				if (!LogoLimits.IsAcceptablePixelCount(Info.Width, Info.Height))
+				if (!ImageLimits.IsAcceptableSourcePixels(Info.Width, Info.Height, false))
 					return (0, 0);
 
 				// The platforms' decoders turn a photo upright by its EXIF orientation.

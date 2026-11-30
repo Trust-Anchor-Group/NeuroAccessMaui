@@ -15,13 +15,15 @@ namespace NeuroAccessMaui.Services.UI
 	/// <para>
 	/// A logo is downloaded with a limit on its bytes, recognised by its first bytes, and refused before it is read when it
 	/// has too many pixels or an odd shape, or, for an SVG document, nests too deep or has too many elements (see
-	/// <see cref="LogoLimits"/>). A PNG, JPEG, GIF or WebP image is read at the smallest size its format allows and drawn
-	/// down to the picture's size; an SVG document is drawn without loading anything it refers to. Only the small PNG
-	/// picture is kept and shown: the phone never reads the original image.
+	/// <see cref="ImageLimits"/> and <see cref="LogoLimits"/>). A PNG, JPEG, GIF or WebP image is read by
+	/// <see cref="ImageReader"/> at the smallest size its format allows and drawn down to the picture's size; an SVG document
+	/// is drawn without loading anything it refers to. Only the small PNG picture is kept and shown: the phone never reads
+	/// the original image.
 	/// </para>
 	/// <para>
-	/// Loads of the same address that overlap share one download, a few logos are downloaded and fewer read at a time, and
-	/// the pictures are kept while the app runs within a limit (see <see cref="LogoMemory"/>). An address whose logo
+	/// Loads of the same address that overlap share one download, and a few logos are downloaded at a time. One image is
+	/// read at a time across the app, and one SVG logo drawn at a time apart from the images, so a slow drawing doesn't hold
+	/// up other pictures. The pictures are kept while the app runs within a limit (see <see cref="LogoMemory"/>). An address whose logo
 	/// couldn't be loaded is not tried again for a while: long when the failure will last, such as a missing or broken
 	/// logo, and briefly when it may pass, such as a timeout or a network error. The plate is picked by
 	/// <see cref="LogoRules.PlateFor"/>.
@@ -30,34 +32,14 @@ namespace NeuroAccessMaui.Services.UI
 	public sealed class LogoImageService : ILogoImageService
 	{
 		/// <summary>
-		/// The most logos kept.
-		/// </summary>
-		private const int maxKeptLogos = 32;
-
-		/// <summary>
-		/// The most bytes of logos kept: 4 MiB.
-		/// </summary>
-		private const long maxKeptBytes = 4 * 1024 * 1024;
-
-		/// <summary>
 		/// The most logos downloaded at the same time.
 		/// </summary>
 		private const int maxParallelDownloads = 4;
 
 		/// <summary>
-		/// The most logos read at the same time.
-		/// </summary>
-		private const int maxParallelReads = 2;
-
-		/// <summary>
-		/// How long a logo may take to download.
-		/// </summary>
-		private static readonly TimeSpan fetchTimeout = TimeSpan.FromSeconds(30);
-
-		/// <summary>
 		/// The client logos are downloaded with. One is shared by the whole app, as HTTP clients are meant to be.
 		/// </summary>
-		private static readonly HttpClient httpClient = new() { Timeout = fetchTimeout };
+		private static readonly HttpClient httpClient = new() { Timeout = LogoLimits.FetchTimeout };
 
 		/// <summary>
 		/// Lets only a few logos be downloaded at the same time, so their buffers stay small. One is shared by the whole app.
@@ -65,12 +47,13 @@ namespace NeuroAccessMaui.Services.UI
 		private static readonly SemaphoreSlim downloadGate = new(maxParallelDownloads, maxParallelDownloads);
 
 		/// <summary>
-		/// Lets only a few logos be read at the same time, so their memory stays small. One is shared by the whole app.
+		/// Lets one SVG logo be drawn at a time, apart from the images <see cref="ImageReader"/> reads. One is shared by the
+		/// whole app.
 		/// </summary>
-		private static readonly SemaphoreSlim readGate = new(maxParallelReads, maxParallelReads);
+		private static readonly SemaphoreSlim svgGate = new(1, 1);
 
 		private readonly object synchObject = new();
-		private readonly LogoMemory memory = new(maxKeptLogos, maxKeptBytes);
+		private readonly LogoMemory memory = new(LogoLimits.MaxKeptLogos, LogoLimits.MaxKeptBytes);
 		private readonly Dictionary<string, Task<(LogoImage? Logo, bool IsLasting)>> loading = new(StringComparer.Ordinal);
 
 		/// <inheritdoc/>
@@ -157,15 +140,11 @@ namespace NeuroAccessMaui.Services.UI
 				if (Format == LogoFormat.Unknown)
 					return (null, true);
 
-				await readGate.WaitAsync();
-				try
-				{
-					return (Format == LogoFormat.Svg ? ReadSvg(Data) : ReadImage(Data), true);
-				}
-				finally
-				{
-					readGate.Release();
-				}
+				LogoImage? Logo = Format == LogoFormat.Svg
+					? await DrawSvgAsync(Data)
+					: await ImageReader.RunAsync(() => ReadImage(Data));
+
+				return (Logo, true);
 			}
 			catch (Exception Ex)
 			{
@@ -175,7 +154,7 @@ namespace NeuroAccessMaui.Services.UI
 		}
 
 		/// <summary>
-		/// Downloads a logo, refusing one whose length is past <see cref="LogoLimits.MaxDownloadBytes"/> and stopping one
+		/// Downloads a logo, refusing one whose length is past <see cref="ImageLimits.MaxFileBytes"/> and stopping one
 		/// that grows past it.
 		/// </summary>
 		/// <param name="Address">The logo's web address.</param>
@@ -183,7 +162,7 @@ namespace NeuroAccessMaui.Services.UI
 		/// failure will last: a server error may pass, the rest will last.</returns>
 		private static async Task<(byte[]? Data, bool IsLasting)> DownloadAsync(Uri Address)
 		{
-			using CancellationTokenSource Deadline = new(fetchTimeout);
+			using CancellationTokenSource Deadline = new(LogoLimits.FetchTimeout);
 			using HttpResponseMessage Response = await httpClient.GetAsync(Address, HttpCompletionOption.ResponseHeadersRead,
 				Deadline.Token);
 
@@ -194,7 +173,7 @@ namespace NeuroAccessMaui.Services.UI
 				return (null, true);
 
 			using Stream Body = await Response.Content.ReadAsStreamAsync(Deadline.Token);
-			byte[]? Data = await LogoLimits.ReadAtMostAsync(Body, LogoLimits.MaxDownloadBytes, Deadline.Token);
+			byte[]? Data = await LogoLimits.ReadAtMostAsync(Body, ImageLimits.MaxFileBytes, Deadline.Token);
 
 			if (Data is null || Data.Length == 0)
 				return (null, true);
@@ -203,53 +182,37 @@ namespace NeuroAccessMaui.Services.UI
 		}
 
 		/// <summary>
-		/// Reads a PNG, JPEG, GIF or WebP image into a small picture. Its size is read from its header first, and an image
-		/// with too many pixels or an odd shape is refused before its pixels are read. The image is read at the smallest
-		/// size its format allows that is still at least the picture's size.
+		/// Reads a PNG, JPEG, GIF or WebP image into a small picture, through <see cref="ImageReader"/>. An image with too
+		/// many pixels or an odd shape is refused before its pixels are read.
 		/// </summary>
 		/// <param name="Data">The encoded image.</param>
 		/// <returns>The logo, or null when the image is refused or can't be read.</returns>
 		private static LogoImage? ReadImage(byte[] Data)
 		{
-			using SKData Encoded = SKData.CreateCopy(Data);
-			using SKCodec? Codec = SKCodec.Create(Encoded);
-
-			if (Codec is null)
+			(SKBitmap? Read, _, _) = ImageReader.ReadFitted(Data, (Width, Height) => LogoLimits.OutputSize(Width, Height, false));
+			if (Read is null)
 				return null;
 
-			SKImageInfo Info = Codec.Info;
-			if (!LogoLimits.IsAcceptablePixelCount(Info.Width, Info.Height))
-				return null;
-
-			(int Width, int Height) = LogoLimits.OutputSize(Info.Width, Info.Height, false);
-			if (Width <= 0 || Height <= 0)
-				return null;
-
-			float Scale = Math.Min(1f, Math.Max((float)Width / Info.Width, (float)Height / Info.Height));
-			SKSizeI ReadSize = Codec.GetScaledDimensions(Scale);
-			SKImageInfo ReadInfo = Info.WithSize(ReadSize.Width, ReadSize.Height)
-				.WithColorType(SKColorType.Rgba8888)
-				.WithAlphaType(SKAlphaType.Premul);
-
-			// A format that can't be read at a smaller size is read at full size, which the pixel limit keeps small enough.
-			using SKBitmap? Decoded = SKBitmap.Decode(Codec, ReadInfo) ??
-				SKBitmap.Decode(Codec, Info.WithColorType(SKColorType.Rgba8888).WithAlphaType(SKAlphaType.Premul));
-
-			if (Decoded is null)
-				return null;
-
-			using SKImage Source = SKImage.FromBitmap(Decoded);
-			using SKBitmap Picture = NewPicture(Width, Height);
-
-			using (SKCanvas Canvas = new(Picture))
-			{
-				Canvas.Clear(SKColors.Transparent);
-				// Mipmaps keep a large reduction smooth.
-				Canvas.DrawImage(Source, SKRect.Create(0, 0, Decoded.Width, Decoded.Height), SKRect.Create(0, 0, Width, Height),
-					new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
-			}
-
+			using SKBitmap Picture = Read;
 			return ToLogo(Picture);
+		}
+
+		/// <summary>
+		/// Draws an SVG logo into a small picture off the main thread, once no other SVG logo is being drawn.
+		/// </summary>
+		/// <param name="Data">The SVG document.</param>
+		/// <returns>The logo, or null when the document is refused or can't be drawn.</returns>
+		private static async Task<LogoImage?> DrawSvgAsync(byte[] Data)
+		{
+			await svgGate.WaitAsync();
+			try
+			{
+				return await Task.Run(() => ReadSvg(Data));
+			}
+			finally
+			{
+				svgGate.Release();
+			}
 		}
 
 		/// <summary>
@@ -261,7 +224,7 @@ namespace NeuroAccessMaui.Services.UI
 		/// <returns>The logo, or null when the document is refused or can't be drawn.</returns>
 		private static LogoImage? ReadSvg(byte[] Data)
 		{
-			if (Data.Length > LogoLimits.MaxSvgBytes || !LogoLimits.IsAcceptableSvgStructure(Data))
+			if (Data.Length > ImageLimits.MaxSvgBytes || !ImageLimits.IsAcceptableSvgStructure(Data))
 				return null;
 
 			using SKSvg Document = new();
@@ -280,7 +243,7 @@ namespace NeuroAccessMaui.Services.UI
 			if (Width <= 0 || Height <= 0)
 				return null;
 
-			using SKBitmap Picture = NewPicture(Width, Height);
+			using SKBitmap Picture = ImageReader.NewPicture(Width, Height);
 
 			using (SKCanvas Canvas = new(Picture))
 			{
@@ -306,17 +269,6 @@ namespace NeuroAccessMaui.Services.UI
 			};
 
 			return new SvgParameters(null, null) { LoadOptions = Options };
-		}
-
-		/// <summary>
-		/// Makes an empty picture to draw a logo in.
-		/// </summary>
-		/// <param name="Width">The width, in pixels.</param>
-		/// <param name="Height">The height, in pixels.</param>
-		/// <returns>The picture.</returns>
-		private static SKBitmap NewPicture(int Width, int Height)
-		{
-			return new SKBitmap(new SKImageInfo(Width, Height, SKColorType.Rgba8888, SKAlphaType.Premul));
 		}
 
 		/// <summary>

@@ -5,8 +5,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	/// it has been sent, how big it draws the logo, and which plate the logo stands out best on.
 	/// </summary>
 	/// <remarks>
-	/// The rules have no MAUI dependencies, so they can be tested on their own. <see cref="LogoLimits"/> holds the limits
-	/// that keep a logo small.
+	/// The rules have no MAUI dependencies, so they can be tested on their own. <see cref="ImageLimits"/> and
+	/// <see cref="LogoLimits"/> hold the limits that keep a logo small.
 	/// </remarks>
 	public static class LogoRules
 	{

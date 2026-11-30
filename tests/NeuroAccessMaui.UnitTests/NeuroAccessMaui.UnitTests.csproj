@@ -18,6 +18,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoFormat.cs" Link="Kit/Sources/LogoFormat.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoRules.cs" Link="Kit/Sources/LogoRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/LogoLimits.cs" Link="Kit/Sources/LogoLimits.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/ImageLimits.cs" Link="Kit/Sources/ImageLimits.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/LogoImage.cs" Link="Kit/Sources/LogoImage.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/LogoMemory.cs" Link="Kit/Sources/LogoMemory.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/ConnectionBarState.cs" Link="Kit/Sources/ConnectionBarState.cs" />

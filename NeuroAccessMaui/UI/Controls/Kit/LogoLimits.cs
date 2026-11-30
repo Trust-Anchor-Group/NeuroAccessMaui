@@ -1,18 +1,15 @@
-using System.Xml;
-
 namespace NeuroAccessMaui.UI.Controls.Kit
 {
 	/// <summary>
-	/// The limits that keep a logo from the web small: how much is downloaded, which images are read, and how large the
-	/// picture is that a <see cref="LogoStrip"/> shows.
+	/// The limits that keep a logo from the web small: how long its download may take, which logos are shown, how large the
+	/// picture is that a <see cref="LogoStrip"/> shows, and how many pictures are kept.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// A logo is read into a small picture, at most <see cref="OutputMaxWidth"/> by <see cref="OutputMaxHeight"/> pixels,
-	/// about three times the size it is drawn at, and only that picture is kept and shown. An image is refused before it is
-	/// read when its download, its number of pixels or its shape is out of bounds, and an SVG document is refused when it
-	/// nests too deep or has too many elements or <c>use</c> elements, so a hostile or broken logo can't make the phone run
-	/// out of memory, overflow its stack or draw forever.
+	/// A logo is held to the limits every picture from outside is held to (see <see cref="ImageLimits"/>), and also to a
+	/// shape: one that is too wide or too tall can't be shown in the strip. It is read into a small picture, at most
+	/// <see cref="OutputMaxWidth"/> by <see cref="OutputMaxHeight"/> pixels, about three times the size it is drawn at, and
+	/// only that picture is kept and shown.
 	/// </para>
 	/// <para>
 	/// A logo that can't be loaded is not tried again for a while: <see cref="LastingFailureWait"/> when the server or the
@@ -25,29 +22,14 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	public static class LogoLimits
 	{
 		/// <summary>
-		/// The most bytes downloaded for a logo: 2 MiB.
-		/// </summary>
-		public const int MaxDownloadBytes = 2 * 1024 * 1024;
-
-		/// <summary>
-		/// The most bytes an SVG logo may have: 512 KiB.
-		/// </summary>
-		public const int MaxSvgBytes = 512 * 1024;
-
-		/// <summary>
-		/// The most pixels an image may have to be read: four million, such as 2000 by 2000.
-		/// </summary>
-		public const long MaxSourcePixels = 4_000_000;
-
-		/// <summary>
 		/// How many times wider than high a logo may be.
 		/// </summary>
-		public const double MaxWidthRatio = 16;
+		public const double MaxWidthRatio = 32;
 
 		/// <summary>
 		/// How many times higher than wide a logo may be.
 		/// </summary>
-		public const double MaxHeightRatio = 4;
+		public const double MaxHeightRatio = 8;
 
 		/// <summary>
 		/// The height of the tallest picture made of a logo, in pixels: about three times its height in the strip.
@@ -60,20 +42,14 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public const int OutputMaxWidth = 1536;
 
 		/// <summary>
-		/// The deepest an element of an SVG logo may be nested, counting the root element as 0.
+		/// The most logo pictures kept while the app runs.
 		/// </summary>
-		public const int MaxSvgDepth = 32;
+		public const int MaxKeptLogos = 64;
 
 		/// <summary>
-		/// The most elements an SVG logo may have.
+		/// The most bytes of logo pictures kept while the app runs: 16 MiB.
 		/// </summary>
-		public const int MaxSvgElements = 4000;
-
-		/// <summary>
-		/// The most <c>use</c> elements an SVG logo may have. Each draws other elements again, so many of them can make a
-		/// small document take forever to draw.
-		/// </summary>
-		public const int MaxSvgUses = 16;
+		public const long MaxKeptBytes = 16 * 1024 * 1024;
 
 		/// <summary>
 		/// The size of each piece a download is read in.
@@ -81,9 +57,9 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		private const int readChunkBytes = 16 * 1024;
 
 		/// <summary>
-		/// The most characters entities in an SVG logo may expand to while its structure is checked.
+		/// How long a logo may take to download.
 		/// </summary>
-		private const int maxSvgEntityCharacters = 1024;
+		public static readonly TimeSpan FetchTimeout = TimeSpan.FromSeconds(60);
 
 		/// <summary>
 		/// How long a logo is not tried again after a failure that will last: the server refused it, or the logo is not an
@@ -98,25 +74,14 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static readonly TimeSpan PassingFailureWait = TimeSpan.FromSeconds(30);
 
 		/// <summary>
-		/// Checks if the length a web server gives for a logo is within <see cref="MaxDownloadBytes"/>.
+		/// Checks if the length a web server gives for a logo is within <see cref="ImageLimits.MaxFileBytes"/>.
 		/// </summary>
 		/// <param name="ContentLength">The length, in bytes, or null when the server doesn't give one. The download is then
 		/// stopped if it grows past the limit.</param>
 		/// <returns>If the logo may be downloaded.</returns>
 		public static bool IsAcceptableLength(long? ContentLength)
 		{
-			return ContentLength is null || (ContentLength >= 0 && ContentLength <= MaxDownloadBytes);
-		}
-
-		/// <summary>
-		/// Checks if an image has few enough pixels to be read.
-		/// </summary>
-		/// <param name="Width">The width, in pixels, from the image's header.</param>
-		/// <param name="Height">The height, in pixels, from the image's header.</param>
-		/// <returns>If both are above zero and the image has at most <see cref="MaxSourcePixels"/> pixels.</returns>
-		public static bool IsAcceptablePixelCount(int Width, int Height)
-		{
-			return Width > 0 && Height > 0 && (long)Width * Height <= MaxSourcePixels;
+			return ContentLength is null || ImageLimits.IsAcceptableFileSize(ContentLength.Value);
 		}
 
 		/// <summary>
@@ -169,63 +134,6 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static bool IsLastingStatus(int StatusCode)
 		{
 			return StatusCode is >= 400 and < 500 and not 408 and not 429;
-		}
-
-		/// <summary>
-		/// Checks the structure of an SVG logo before it is drawn, as the SVG libraries have no limits of their own: it may
-		/// nest at most <see cref="MaxSvgDepth"/> deep and have at most <see cref="MaxSvgElements"/> elements, of which at
-		/// most <see cref="MaxSvgUses"/> are <c>use</c> elements.
-		/// </summary>
-		/// <remarks>
-		/// The document is read as a stream, so a deep or long one is refused as soon as it passes a limit. Its document type
-		/// is skipped and nothing outside the document is loaded, so a document that relies on entities it declares, or isn't
-		/// well-formed XML, is refused too.
-		/// </remarks>
-		/// <param name="Data">The SVG document.</param>
-		/// <returns>If the document is well-formed, has at least one element, and is within the limits.</returns>
-		public static bool IsAcceptableSvgStructure(byte[] Data)
-		{
-			XmlReaderSettings Settings = new()
-			{
-				DtdProcessing = DtdProcessing.Ignore,
-				XmlResolver = null,
-				MaxCharactersFromEntities = maxSvgEntityCharacters,
-				IgnoreComments = true,
-				IgnoreProcessingInstructions = true,
-				IgnoreWhitespace = true
-			};
-
-			int Elements = 0;
-			int Uses = 0;
-
-			try
-			{
-				using MemoryStream Input = new(Data, false);
-				using XmlReader Reader = XmlReader.Create(Input, Settings);
-
-				while (Reader.Read())
-				{
-					if (Reader.NodeType != XmlNodeType.Element)
-						continue;
-
-					Elements++;
-					if (Reader.Depth > MaxSvgDepth || Elements > MaxSvgElements)
-						return false;
-
-					if (string.Equals(Reader.LocalName, "use", StringComparison.OrdinalIgnoreCase))
-					{
-						Uses++;
-						if (Uses > MaxSvgUses)
-							return false;
-					}
-				}
-			}
-			catch (XmlException)
-			{
-				return false;
-			}
-
-			return Elements > 0;
 		}
 
 		/// <summary>

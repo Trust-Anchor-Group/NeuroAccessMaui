@@ -18,8 +18,9 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	/// Until the logo has loaded, the strip shows the initials of <see cref="Name"/> on a neutral plate. The logo is then
 	/// read into a small picture and its plate picked from its pixels by <see cref="ILogoImageService"/>, off the main
 	/// thread; only that small picture is shown. Without a web address, or when the logo can't be loaded, is refused by
-	/// <see cref="LogoLimits"/> or can't be read, the strip hides itself and <see cref="ShowsLogo"/> turns false, so the
-	/// parent can show something else instead. The strip shows and hides itself, so don't set its visibility.
+	/// <see cref="ImageLimits"/> or <see cref="LogoLimits"/> or can't be read, the strip hides itself and
+	/// <see cref="ShowsLogo"/> turns false, so the parent can show something else instead. The strip shows and hides
+	/// itself, so don't set its visibility.
 	/// </para>
 	/// <para>
 	/// The strip is decorative and hidden from screen readers, and lets taps through: the card or page it sits in says what
