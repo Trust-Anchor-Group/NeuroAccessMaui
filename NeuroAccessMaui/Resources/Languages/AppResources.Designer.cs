@@ -29395,6 +29395,60 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to File.
+        /// </summary>
+        public static string FileGeneric {
+            get {
+                return ResourceManager.GetString("FileGeneric", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, opens in another app.
+        /// </summary>
+        public static string FileOpensInAnotherApp {
+            get {
+                return ResourceManager.GetString("FileOpensInAnotherApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, opens the photo.
+        /// </summary>
+        public static string FileOpensPhotoSpoken {
+            get {
+                return ResourceManager.GetString("FileOpensPhotoSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, opens in another app.
+        /// </summary>
+        public static string FileOpensInAnotherAppSpoken {
+            get {
+                return ResourceManager.GetString("FileOpensInAnotherAppSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}'s ID, added when they signed on {1}.
+        /// </summary>
+        public static string ContractFileFromSigner {
+            get {
+                return ResourceManager.GetString("ContractFileFromSigner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From your ID, added when you signed on {0}.
+        /// </summary>
+        public static string ContractFileFromYou {
+            get {
+                return ResourceManager.GetString("ContractFileFromYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Your ID has no {0}, and this contract needs one. You can't sign as {1} with this ID..
         /// </summary>
         public static string ContractErrorMissingFile {

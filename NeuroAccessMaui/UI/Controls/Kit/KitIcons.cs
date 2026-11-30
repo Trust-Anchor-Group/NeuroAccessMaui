@@ -250,6 +250,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry Document => Parse("M7 3h7l5 5v13H7z M14 3v5h5");
 
 		/// <summary>
+		/// An arrow out of a box: opens in another app, such as a file the app can't show itself.
+		/// </summary>
+		public static Geometry OpenExternal => Parse("M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5");
+
+		/// <summary>
 		/// A picture with a sun and a hill: saved images and files.
 		/// </summary>
 		public static Geometry Image => Parse("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M9 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M21 16l-5-5-8 8");

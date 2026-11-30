@@ -77,6 +77,17 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		public required string GeoSpoken { get; init; }
 
 		/// <summary>
+		/// What screen readers say for a photo from a signer's ID, from what it is, such as "{0}, opens the photo".
+		/// </summary>
+		public required string ImageFileSpoken { get; init; }
+
+		/// <summary>
+		/// What screen readers say for another file from a signer's ID, from what it is and its type, such as
+		/// "{0}, {1}, opens in another app".
+		/// </summary>
+		public required string OtherFileSpoken { get; init; }
+
+		/// <summary>
 		/// The sentence about an encrypted value, for the person creating the contract, who invites the others.
 		/// </summary>
 		public required string EncryptedNote { get; init; }

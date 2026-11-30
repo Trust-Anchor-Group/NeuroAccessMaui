@@ -8,6 +8,8 @@
 							xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 							xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ViewContract"
 							xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+							xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
 							xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ViewContract.Views"
 							xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel">
 
@@ -162,7 +164,7 @@
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- What signing takes from the user's ID -->
+				<!-- What signing takes from the user's ID. A file, such as a photo, shows the user's own copy, and opens on a tap. -->
 				<Label IsVisible="{Binding HasFromIdValues}"
 					   Style="{DynamicResource ListCardSectionLabel}"
 					   Text="{l:Localize ContractFromYourId}" />
@@ -172,32 +174,85 @@
 										 Style="{StaticResource RowsLayout}">
 						<BindableLayout.ItemTemplate>
 							<DataTemplate x:DataType="base:ContractIdValue">
-								<Grid ColumnDefinitions="4*, 6*"
-									  Style="{StaticResource RowGrid}">
-									<Label Grid.Column="0"
-										   VerticalOptions="Center"
-										   FontSize="{StaticResource FontSizeSm}"
-										   LineBreakMode="WordWrap"
-										   Text="{Binding Label}"
-										   TextColor="{DynamicResource ContentSecondaryWL}" />
-									<Label Grid.Column="1"
-										   VerticalOptions="Center"
-										   HorizontalTextAlignment="End"
-										   FontFamily="SpaceGroteskSemiBold"
-										   FontSize="{StaticResource FontSizeMd}"
-										   LineBreakMode="WordWrap"
-										   Text="{Binding Value}"
-										   TextColor="{DynamicResource ContentPrimaryWL}">
-										<Label.Triggers>
-											<DataTrigger Binding="{Binding IsMissing}"
-														 TargetType="Label"
-														 Value="True">
-												<Setter Property="FontFamily" Value="HaasGroteskRegular" />
-												<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
-												<Setter Property="TextColor" Value="{DynamicResource TnPWarningContentWL}" />
-											</DataTrigger>
-										</Label.Triggers>
-									</Label>
+								<Grid>
+									<!-- A file: what it is, a line under it, the picture or the file's type on a tile, and a chevron, or an
+										 arrow out of a box for another app -->
+									<controls:TemplatedButton IsVisible="{Binding IsFile}"
+															  Command="{Binding OpenCommand}"
+															  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsSignFile}}}"
+															  SemanticProperties.Description="{Binding SpokenText}">
+										<Grid ColumnDefinitions="*, auto, auto"
+											  Padding="16,8,8,8"
+											  ColumnSpacing="12"
+											  MinimumHeightRequest="64"
+											  BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+											<VerticalStackLayout Grid.Column="0"
+																 VerticalOptions="Center"
+																 Spacing="2">
+												<Label AutomationProperties.IsInAccessibleTree="False"
+													   FontSize="{StaticResource FontSizeSm}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding Label}"
+													   TextColor="{DynamicResource ContentSecondaryWL}" />
+												<Label AutomationProperties.IsInAccessibleTree="False"
+													   FontSize="{StaticResource FontSizeCaption}"
+													   LineBreakMode="WordWrap"
+													   Text="{Binding SubText}"
+													   TextColor="{DynamicResource ContentSecondaryWL}" />
+											</VerticalStackLayout>
+											<kit:Avatar Grid.Column="1"
+														Initials="{Binding TileText}"
+														IsTile="True"
+														Photo="{Binding Thumbnail}"
+														Size="Large"
+														Tint="Blue" />
+											<Path Grid.Column="2"
+												  VerticalOptions="Center"
+												  Margin="8,0"
+												  IsVisible="{Binding IsImageFile}"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.Chevron}"
+												  Stroke="{DynamicResource ContentSecondaryWL}"
+												  kit:LineIcon.Size="16" />
+											<Path Grid.Column="2"
+												  VerticalOptions="Center"
+												  Margin="8,0"
+												  IsVisible="{Binding IsOtherFile}"
+												  Style="{StaticResource KitLineIcon}"
+												  Data="{x:Static kit:KitIcons.OpenExternal}"
+												  Stroke="{DynamicResource ContentSecondaryWL}"
+												  kit:LineIcon.Size="18" />
+										</Grid>
+									</controls:TemplatedButton>
+									<!-- A value, or a note that the ID doesn't have it -->
+									<Grid IsVisible="{Binding IsValueRow}"
+										  ColumnDefinitions="4*, 6*"
+										  Style="{StaticResource RowGrid}">
+										<Label Grid.Column="0"
+											   VerticalOptions="Center"
+											   FontSize="{StaticResource FontSizeSm}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding Label}"
+											   TextColor="{DynamicResource ContentSecondaryWL}" />
+										<Label Grid.Column="1"
+											   VerticalOptions="Center"
+											   HorizontalTextAlignment="End"
+											   FontFamily="SpaceGroteskSemiBold"
+											   FontSize="{StaticResource FontSizeMd}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding Value}"
+											   TextColor="{DynamicResource ContentPrimaryWL}">
+											<Label.Triggers>
+												<DataTrigger Binding="{Binding IsMissing}"
+															 TargetType="Label"
+															 Value="True">
+													<Setter Property="FontFamily" Value="HaasGroteskRegular" />
+													<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
+													<Setter Property="TextColor" Value="{DynamicResource TnPWarningContentWL}" />
+												</DataTrigger>
+											</Label.Triggers>
+										</Label>
+									</Grid>
 								</Grid>
 							</DataTemplate>
 						</BindableLayout.ItemTemplate>

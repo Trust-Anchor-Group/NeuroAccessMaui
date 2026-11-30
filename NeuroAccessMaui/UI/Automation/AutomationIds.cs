@@ -4370,6 +4370,26 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
     public const string ButtonContractsGeoRecenter = "button_contracts_geo_recenter";
 
+    /// <summary>Namespaces the chips under a contract's text that show a file from a signer's ID, such as a photo, and open it, by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Controls/Markdown/ContractMarkViews.cs.</remarks>
+    public const string ButtonContractsTextFile = "button_contracts_text_file";
+
+    /// <summary>Namespaces the rows of files from signers' IDs in the lists of a contract's values (details, overview, sign page), which open the file, by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/Resources/Templates/ObservableParameter.xaml.</remarks>
+    public const string ItemContractsValuesFile = "item_contracts_values_file";
+
+    /// <summary>Namespaces the rows of files of the user's own ID on the sign page, under From your ID, which open the file, by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/SignView.xaml.</remarks>
+    public const string ItemContractsSignFile = "item_contracts_sign_file";
+
+    /// <summary>Identifies the sheet that shows a picture a contract or a token holds, such as a photo from a signer's ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Files/EmbeddedFileSheet.cs.</remarks>
+    public const string PopupSharedFile = "popup_shared_file";
+
+    /// <summary>Identifies Close on the sheet that shows a picture a contract or a token holds.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Files/EmbeddedFileSheet.cs.</remarks>
+    public const string ButtonSharedFileClose = "button_shared_file_close";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ItemContactsCardDetail,
@@ -4384,6 +4404,9 @@ public static class AutomationIds
         ButtonContractsTextDetail,
         ButtonContractsTextGeo,
         ItemContractsValuesGeo,
+        ButtonContractsTextFile,
+        ItemContractsValuesFile,
+        ItemContractsSignFile,
         ItemSharedPhonecountryOption,
         DevItemPlatformCatalogScenario,
         LabelIdentityCardFieldname,

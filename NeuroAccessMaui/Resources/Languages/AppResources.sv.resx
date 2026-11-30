@@ -9896,6 +9896,24 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractGeoRecenter" xml:space="preserve">
     <value>Tillbaka till platsen</value>
   </data>
+  <data name="FileGeneric" xml:space="preserve">
+    <value>Fil</value>
+  </data>
+  <data name="FileOpensInAnotherApp" xml:space="preserve">
+    <value>{0}, öppnas i en annan app</value>
+  </data>
+  <data name="FileOpensPhotoSpoken" xml:space="preserve">
+    <value>{0}, öppnar fotot</value>
+  </data>
+  <data name="FileOpensInAnotherAppSpoken" xml:space="preserve">
+    <value>{0}, {1}, öppnas i en annan app</value>
+  </data>
+  <data name="ContractFileFromSigner" xml:space="preserve">
+    <value>Från ID:t för {0}, lades till när hen skrev under {1}</value>
+  </data>
+  <data name="ContractFileFromYou" xml:space="preserve">
+    <value>Från ditt ID, lades till när du skrev under {0}</value>
+  </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
     <value>Ditt ID saknar {0}, som det här kontraktet behöver. Du kan inte skriva under som {1} med det här ID:t.</value>
   </data>

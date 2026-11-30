@@ -9896,6 +9896,24 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractGeoRecenter" xml:space="preserve">
     <value>Volver al lugar</value>
   </data>
+  <data name="FileGeneric" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="FileOpensInAnotherApp" xml:space="preserve">
+    <value>{0}, se abre en otra app</value>
+  </data>
+  <data name="FileOpensPhotoSpoken" xml:space="preserve">
+    <value>{0}, abre la foto</value>
+  </data>
+  <data name="FileOpensInAnotherAppSpoken" xml:space="preserve">
+    <value>{0}, {1}, se abre en otra app</value>
+  </data>
+  <data name="ContractFileFromSigner" xml:space="preserve">
+    <value>Del ID de {0}, añadido cuando firmó el {1}</value>
+  </data>
+  <data name="ContractFileFromYou" xml:space="preserve">
+    <value>De tu ID, añadido cuando firmaste el {0}</value>
+  </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
     <value>Tu ID no tiene {0}, que este contrato necesita. No puedes firmar como {1} con este ID.</value>
   </data>

@@ -32,6 +32,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		/// </summary>
 		public DataTemplate? AttachmentTemplate { get; set; }
 
+		/// <summary>
+		/// The template for a file the ID of the person who signs in a role added when they signed, such as a photo.
+		/// </summary>
+		public DataTemplate? FileTemplate { get; set; }
+
 		public DataTemplate? DefaultTemplate { get; set; }
 
 		// Add other templates if needed
@@ -59,6 +64,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				ObservableCalcParameter => this.CalcTemplate ?? this.DefaultTemplate,
 				ObservableGeoParameter => this.GeoTemplate ?? this.DefaultTemplate,
 				ObservableContractReferenceParameter => this.ContractReferenceTemplate ?? this.DefaultTemplate,
+				ObservableRoleParameter { IsFileValue: true } => this.FileTemplate ?? this.RoleTemplate ?? this.DefaultTemplate,
 				ObservableRoleParameter => this.RoleTemplate ?? this.DefaultTemplate,
 				ObservableParameter { Parameter: AttachmentParameter } => this.AttachmentTemplate ?? this.DefaultTemplate,
 				_ => this.DefaultTemplate

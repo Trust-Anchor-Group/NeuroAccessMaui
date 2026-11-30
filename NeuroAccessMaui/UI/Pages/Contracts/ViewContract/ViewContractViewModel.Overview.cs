@@ -411,7 +411,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		}
 
 		/// <summary>
-		/// Lists what signing in the selected role takes from the user's ID: the values for the next signature of the role.
+		/// Lists what signing in the selected role takes from the user's ID: the values for the next signature of the role. A
+		/// file, such as the user's profile photo, shows the user's own copy, which is read in the background.
 		/// </summary>
 		private void UpdateFromIdValues()
 		{
@@ -439,10 +440,25 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 				string? Value = ContractSigningGuard.GetShownValue(Identity, RoleParameter);
 
+				// A file is named for what it is in the contract, such as "Member's photo of face".
+				string Label = RoleParameter.RefersToAttachment && Parameter is ObservableRoleParameter Reference
+					? Reference.ReferenceTitle
+					: Parameter.Label;
+
 				if (Value is null)
-					Values.Add(new ContractIdValue(Parameter.Label, ServiceRef.Localizer[nameof(AppResources.ContractNotInYourId)], true));
+					Values.Add(new ContractIdValue(Parameter.Name, Label, ServiceRef.Localizer[nameof(AppResources.ContractNotInYourId)], true));
+				else if (RoleParameter.RefersToAttachment && ContractSigningGuard.FindAttachment(Identity, RoleParameter) is Attachment File)
+				{
+					string Yours = ServiceRef.Localizer[nameof(AppResources.ContractRoleReferenceFromYou)];
+
+					ContractIdValue FileValue = new(Parameter.Name, Label, Value, Yours, Identity, File);
+					Values.Add(FileValue);
+
+					if (FileValue.IsImageFile)
+						_ = FileValue.LoadAsync();
+				}
 				else if (Value.Length > 0)
-					Values.Add(new ContractIdValue(Parameter.Label, Value, false));
+					Values.Add(new ContractIdValue(Parameter.Name, Label, Value, false));
 			}
 
 			this.FromIdValues = Values;

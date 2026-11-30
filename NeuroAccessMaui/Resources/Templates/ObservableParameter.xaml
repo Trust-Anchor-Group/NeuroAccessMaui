@@ -825,9 +825,69 @@
 		</Grid>
 	</DataTemplate>
 
-	<!-- Places get a row that opens a map; everything else, and a place that is hidden, gets a plain row -->
+	<!-- A file a signer's ID added when they signed, such as a photo: what it is, with a line for a file that opens in
+		 another app; the picture, or a tile with the file's type; and a chevron, or an arrow out of a box for another app.
+		 The whole row opens the file. -->
+	<DataTemplate x:Key="FileParameterRowTemplate"
+				  x:DataType="objectModel:ObservableRoleParameter">
+		<Grid ColumnDefinitions="*,Auto,Auto"
+			  Padding="16,8,8,8"
+			  ColumnSpacing="12"
+			  MinimumHeightRequest="64"
+			  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsValuesFile}}}"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+			  SemanticProperties.Description="{Binding FileSpokenText}"
+			  controls:ButtonRole.IsButton="True">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding OpenFileCommand}" />
+			</Grid.GestureRecognizers>
+			<VerticalStackLayout Grid.Column="0"
+								 VerticalOptions="Center"
+								 Spacing="2">
+				<Label AutomationProperties.IsInAccessibleTree="False"
+					   FontSize="{StaticResource FontSizeSm}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding ReferenceTitle}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<!-- A file the app doesn't show itself -->
+				<Label IsVisible="{Binding IsOtherFile}"
+					   AutomationProperties.IsInAccessibleTree="False"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding FileOpensText}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</VerticalStackLayout>
+			<!-- The picture, or the file's type on a tile -->
+			<kit:Avatar Grid.Column="1"
+						Initials="{Binding FileTypeText}"
+						IsTile="True"
+						Photo="{Binding FileThumbnail}"
+						Size="Large"
+						Tint="Blue" />
+			<Path Grid.Column="2"
+				  VerticalOptions="Center"
+				  Margin="8,0"
+				  IsVisible="{Binding IsImageFile}"
+				  Style="{StaticResource KitLineIcon}"
+				  Data="{x:Static kit:KitIcons.Chevron}"
+				  Stroke="{DynamicResource ContentSecondaryWL}"
+				  kit:LineIcon.Size="16" />
+			<Path Grid.Column="2"
+				  VerticalOptions="Center"
+				  Margin="8,0"
+				  IsVisible="{Binding IsOtherFile}"
+				  Style="{StaticResource KitLineIcon}"
+				  Data="{x:Static kit:KitIcons.OpenExternal}"
+				  Stroke="{DynamicResource ContentSecondaryWL}"
+				  kit:LineIcon.Size="18" />
+		</Grid>
+	</DataTemplate>
+
+	<!-- Places get a row that opens a map, and files from IDs a row that opens the file; everything else, and a place that
+		 is hidden, gets a plain row -->
 	<objectModel:ParameterTemplateSelector x:Key="ParameterRowSelector"
 										   GeoTemplate="{StaticResource GeoParameterRowTemplate}"
+										   FileTemplate="{StaticResource FileParameterRowTemplate}"
 										   ProtectedTemplate="{StaticResource ParameterRowTemplate}"
 										   DefaultTemplate="{StaticResource ParameterRowTemplate}" />
 

@@ -1,11 +1,14 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using System.Xml;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Controls.Markdown;
 using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
+using NeuroAccessMaui.UI.Popups.Files;
 using Waher.Content.Markdown;
 using Waher.Content.Markdown.Functions;
 using Waher.Networking.XMPP.Contracts;
@@ -61,13 +64,14 @@ namespace NeuroAccessMaui.Extensions
 
 		/// <summary>
 		/// Marks the details of a contract's text that get a mark of their own where the text shows them: encrypted values,
-		/// values that aren't saved in the contract, values from signers' IDs, and places, which open a map. Other values and
-		/// blanks are left as they are.
+		/// values that aren't saved in the contract, values from signers' IDs, files from signers' IDs, which open the file,
+		/// and places, which open a map. Other values and blanks are left as they are.
 		/// </summary>
 		/// <remarks>
 		/// The text itself is not changed. A copy of it gets <see cref="MdDetailMarkers"/> as text around each marked
 		/// parameter, so the text model knows which parameter a piece of the Markdown shows. Write the copy as Markdown, and
-		/// build the text model with the options returned.
+		/// build the text model with the options returned. A file is shown from the bytes the contract holds, under the name
+		/// of its mark in <see cref="MarkdownBuildOptions.DetailFiles"/>.
 		/// </remarks>
 		/// <param name="Contract">The contract the text belongs to.</param>
 		/// <param name="Text">The text, in the language it is read in.</param>
@@ -86,6 +90,7 @@ namespace NeuroAccessMaui.Extensions
 				string Language = string.IsNullOrEmpty(Text.Language) ? Contract.DeviceLanguage() : Text.Language;
 				ContractDetailWording Wording = DetailWording();
 				List<ContractDetailMark> Marks = [];
+				Dictionary<string, EmbeddedFile> Files = new(StringComparer.Ordinal);
 				Dictionary<string, int> Numbers = new(StringComparer.Ordinal);
 				bool HasKey = HasContractKey(Contract);
 
@@ -118,13 +123,20 @@ namespace NeuroAccessMaui.Extensions
 						// A plain value is shown as it is, so its facts, which take a render of their own, aren't worked out.
 						if (Contract.TryGetParameter(Name, out Parameter Parameter) && CanBeMarked(Parameter))
 						{
-							ContractDetailFacts Facts = await GetDetailFactsAsync(Contract, Parameter, Language, IsCreating);
+							EmbeddedFile? File = Parameter is RoleParameter { HasAttachmentValue: true } FileReference
+								? FileReference.GetFile(await Contract.FileSourceTextAsync(FileReference))
+								: null;
+
+							ContractDetailFacts Facts = await GetDetailFactsAsync(Contract, Parameter, Language, IsCreating, File);
 							ContractDetailMark Mark = ContractDetailMarkRules.Choose(Facts with { HasKey = HasKey }, Wording);
 
 							if (Mark.IsMarked)
 							{
 								Number = Marks.Count;
 								Marks.Add(Mark);
+
+								if (File is not null && Mark.Kind == ContractDetailMarkKind.RoleFile)
+									Files[Mark.Name] = File;
 							}
 						}
 
@@ -146,7 +158,12 @@ namespace NeuroAccessMaui.Extensions
 				if (Marks.Count == 0)
 					return (Text, MarkdownBuildOptions.Contract);
 
-				return (HumanReadableText.Parse(Root), MarkdownBuildOptions.Contract with { DetailMarks = Marks, DetailToken = Token });
+				return (HumanReadableText.Parse(Root), MarkdownBuildOptions.Contract with
+				{
+					DetailMarks = Marks,
+					DetailToken = Token,
+					DetailFiles = Files
+				});
 			}
 			catch (Exception Ex)
 			{
@@ -173,6 +190,8 @@ namespace NeuroAccessMaui.Extensions
 				EncryptedSpoken = ServiceRef.Localizer[nameof(AppResources.ContractDetailEncryptedSpoken)],
 				RoleSpoken = ServiceRef.Localizer[nameof(AppResources.ContractDetailRoleSpoken)],
 				GeoSpoken = ServiceRef.Localizer[nameof(AppResources.ContractDetailGeoSpoken)],
+				ImageFileSpoken = ServiceRef.Localizer[nameof(AppResources.FileOpensPhotoSpoken)],
+				OtherFileSpoken = ServiceRef.Localizer[nameof(AppResources.FileOpensInAnotherAppSpoken)],
 				OnlyPeopleInContract = ServiceRef.Localizer[nameof(AppResources.ParameterOnlyPeopleInContract)],
 				WhenRoleSigns = ServiceRef.Localizer[nameof(AppResources.ParameterAddedOnSigning)],
 				FromRoleId = ServiceRef.Localizer[nameof(AppResources.ParameterFromId)],
@@ -237,6 +256,59 @@ namespace NeuroAccessMaui.Extensions
 		}
 
 		/// <summary>
+		/// Gets the file a role parameter took from its signer's ID when they signed, from the bytes the contract holds.
+		/// </summary>
+		/// <param name="Parameter">The role parameter.</param>
+		/// <param name="Subtitle">Where the file comes from, for the line under its title when it is opened, or null.</param>
+		/// <returns>The file, or null when the parameter holds none.</returns>
+		public static EmbeddedFile? GetFile(this RoleParameter Parameter, string? Subtitle = null)
+		{
+			if (!Parameter.HasAttachmentValue || Parameter.EncodedAttachment is not byte[] Bytes)
+				return null;
+
+			return new EmbeddedFile(Bytes, Parameter.AttachmentContentType, Parameter.AttachmentFileName)
+			{
+				Subtitle = Subtitle
+			};
+		}
+
+		/// <summary>
+		/// Says where a file a role parameter took comes from, such as "From Elin Berg's ID, added when they signed on 30 Nov
+		/// 2026", or "From your ID, added when you signed on 30 Nov 2026". The signature is the role's signature by the ID the
+		/// file is from, or else the role's signature the parameter is for.
+		/// </summary>
+		/// <param name="Contract">The contract.</param>
+		/// <param name="Parameter">The role parameter, which holds a file.</param>
+		/// <returns>The line.</returns>
+		public static async Task<string> FileSourceTextAsync(this Contract Contract, RoleParameter Parameter)
+		{
+			string Role = Parameter.Role ?? string.Empty;
+			string? FileLegalId = Parameter.AttachmentLegalId?.Value;
+
+			ClientSignature[] RoleSignatures = [.. (Contract.ClientSignatures ?? [])
+				.Where(Signature => Signature.Role == Role)
+				.OrderBy(Signature => Signature.Timestamp)];
+
+			ClientSignature? Signer = RoleSignatures.FirstOrDefault(Signature =>
+				string.Equals(Signature.LegalId, FileLegalId, StringComparison.OrdinalIgnoreCase));
+
+			if (Signer is null && Parameter.Index >= 1 && Parameter.Index <= RoleSignatures.Length)
+				Signer = RoleSignatures[Parameter.Index - 1];
+
+			if (Signer is null)
+				return ServiceRef.Localizer[nameof(AppResources.ParameterFromId), Role];
+
+			string Date = Signer.Timestamp.ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture);
+			string? MyId = ServiceRef.TagProfile.LegalIdentity?.Id;
+
+			if (!string.IsNullOrEmpty(MyId) && string.Equals(Signer.LegalId, MyId, StringComparison.OrdinalIgnoreCase))
+				return ServiceRef.Localizer[nameof(AppResources.ContractFileFromYou), Date];
+
+			string Name = await ContactInfo.GetFriendlyName(Signer.LegalId);
+			return ServiceRef.Localizer[nameof(AppResources.ContractFileFromSigner), Name, Date];
+		}
+
+		/// <summary>
 		/// Tells how a parameter's value is kept in the contract.
 		/// </summary>
 		/// <param name="Protection">The parameter's protection.</param>
@@ -298,9 +370,10 @@ namespace NeuroAccessMaui.Extensions
 		/// <param name="Parameter">The parameter.</param>
 		/// <param name="Language">The language the text is read in.</param>
 		/// <param name="IsCreating">If the contract is being created.</param>
+		/// <param name="File">The file the parameter took from its signer's ID, or null when it holds none.</param>
 		/// <returns>The facts.</returns>
 		private static async Task<ContractDetailFacts> GetDetailFactsAsync(Contract Contract, Parameter Parameter, string Language,
-			bool IsCreating)
+			bool IsCreating, EmbeddedFile? File)
 		{
 			string? Description = null;
 
@@ -332,7 +405,10 @@ namespace NeuroAccessMaui.Extensions
 				HasProtectedValue = Parameter.ProtectedValue is not null,
 				Role = Role,
 				IsCreating = IsCreating,
-				Place = PlaceOf(Parameter)
+				Place = PlaceOf(Parameter),
+				IsFile = File is not null,
+				IsImageFile = File?.IsImage ?? false,
+				FileType = File?.TypeText
 			};
 		}
 
@@ -355,11 +431,16 @@ namespace NeuroAccessMaui.Extensions
 		/// <param name="Contract">The contract.</param>
 		/// <param name="Parameter">The parameter.</param>
 		/// <param name="Language">The language the text is read in.</param>
-		/// <returns>The value, or null when the parameter has none this phone can show.</returns>
+		/// <returns>The value, what a file from an ID is, such as "Photo of face", or null when the parameter has none this phone
+		/// can show.</returns>
 		private static async Task<string?> GetShownValueAsync(Contract Contract, Parameter Parameter, string Language)
 		{
 			if (!HasValue(Parameter))
 				return null;
+
+			// The renderer would write the name of the decoded file's type, so a file is named instead.
+			if (Parameter is RoleParameter { HasAttachmentValue: true } FileReference)
+				return FileLabel(FileReference.Property, FileReference.AttachmentFileName);
 
 			try
 			{

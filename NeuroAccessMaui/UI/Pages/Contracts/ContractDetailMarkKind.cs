@@ -51,6 +51,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		RoleSigned,
 
 		/// <summary>
+		/// A file taken from a signer's ID, after that signer signed, such as a photo: what it is, such as "Seller's photo of
+		/// face", underlined in blue, with a chip under the text that shows the file. A tap opens the file.
+		/// </summary>
+		RoleFile,
+
+		/// <summary>
 		/// A place anyone who can open the contract can read: its coordinates, as the text shows them, on a teal tint and
 		/// underlined in teal. A tap opens the place on a map. An encrypted place, or one that isn't saved, keeps the mark of
 		/// its protection instead.

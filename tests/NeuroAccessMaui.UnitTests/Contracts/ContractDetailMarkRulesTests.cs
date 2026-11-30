@@ -24,6 +24,8 @@ public sealed class ContractDetailMarkRulesTests
 		EncryptedSpoken = "{0}, encrypted",
 		RoleSpoken = "{0}, from their ID when they sign",
 		GeoSpoken = "{0}, {1}, open map",
+		ImageFileSpoken = "{0}, opens the photo",
+		OtherFileSpoken = "{0}, {1}, opens in another app",
 		OnlyPeopleInContract = "Only people in the contract see this",
 		WhenRoleSigns = "When {0} signs",
 		FromRoleId = "From {0}'s ID",
@@ -468,6 +470,60 @@ public sealed class ContractDetailMarkRulesTests
 				}
 			}
 		}
+	}
+
+	/// <summary>Marks a file from a signer's ID as a file once its signer signed, and as any value from an ID before.</summary>
+	[TestMethod]
+	public void Test_27_KindOf_RoleFile_SignedFile()
+	{
+		ContractDetailFacts Signed = Facts(ContractDetailProtection.Normal, "Seller's photo of face", false, "Seller", false) with
+		{
+			IsFile = true,
+			IsImageFile = true
+		};
+		ContractDetailFacts Unsigned = Signed with { Value = null };
+
+		Assert.AreEqual(ContractDetailMarkKind.RoleFile, ContractDetailMarkRules.KindOf(Signed));
+		Assert.AreEqual(ContractDetailMarkKind.RoleUnsigned, ContractDetailMarkRules.KindOf(Unsigned));
+	}
+
+	/// <summary>Shows what a photo from an ID is in place of the photo, and says that a tap opens it.</summary>
+	[TestMethod]
+	public void Test_28_Choose_RoleFile_ImageTexts()
+	{
+		ContractDetailMark Mark = ContractDetailMarkRules.Choose(
+			Facts(ContractDetailProtection.Normal, "Photo of face", false, "Seller", false) with
+			{
+				Label = "Seller's photo of face",
+				IsFile = true,
+				IsImageFile = true,
+				FileType = "JPG"
+			}, wording);
+
+		Assert.AreEqual(ContractDetailMarkKind.RoleFile, Mark.Kind);
+		Assert.IsTrue(Mark.IsMarked);
+		Assert.IsFalse(Mark.ShowsValue);
+		Assert.AreEqual("Seller's photo of face", Mark.Text);
+		Assert.AreEqual("Seller's photo of face, opens the photo", Mark.SpokenText);
+		Assert.AreEqual("Seller's photo of face", Mark.SheetTitle);
+		Assert.AreEqual("From Seller's ID", Mark.SheetState);
+	}
+
+	/// <summary>Says the type of a file from an ID that isn't a photo, and that it opens in another app.</summary>
+	[TestMethod]
+	public void Test_29_Choose_RoleFile_OtherFileTexts()
+	{
+		ContractDetailMark Mark = ContractDetailMarkRules.Choose(
+			Facts(ContractDetailProtection.Normal, "Article of association", false, "Club", false) with
+			{
+				Label = "Club's article of association",
+				IsFile = true,
+				FileType = "PDF"
+			}, wording);
+
+		Assert.AreEqual(ContractDetailMarkKind.RoleFile, Mark.Kind);
+		Assert.AreEqual("Club's article of association", Mark.Text);
+		Assert.AreEqual("Club's article of association, PDF, opens in another app", Mark.SpokenText);
 	}
 
 	/// <summary>Names the files of an ID with the app's own texts, by the role parameter's property.</summary>

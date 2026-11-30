@@ -3,7 +3,6 @@ using System.Windows.Input;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.UI.Pages.Contracts;
 
 namespace NeuroAccessMaui.UI.Controls.Markdown
 {
@@ -187,24 +186,24 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		}
 
 		/// <summary>
-		/// Gets the contract details that runs of text mark, one for each place of a detail, in order.
+		/// Gets the places of contract details that runs of text mark, one for each place of a detail, in order.
 		/// </summary>
 		/// <param name="Runs">The runs.</param>
-		/// <returns>The marks.</returns>
-		private static List<ContractDetailMark> DetailMarksOf(IReadOnlyList<MdRun> Runs)
+		/// <returns>The places, with their marks and files.</returns>
+		private static List<MdDetail> DetailMarksOf(IReadOnlyList<MdRun> Runs)
 		{
-			List<ContractDetailMark> Marks = [];
+			List<MdDetail> Details = [];
 			MdDetail? Last = null;
 
 			foreach (MdRun Run in Runs)
 			{
 				if (Run.Detail is MdDetail Detail && !ReferenceEquals(Detail, Last))
-					Marks.Add(Detail.Mark);
+					Details.Add(Detail);
 
 				Last = Run.Detail;
 			}
 
-			return Marks;
+			return Details;
 		}
 
 		private void SetText(Label Label, IReadOnlyList<MdRun> Runs, double Size, bool IsHeading)
@@ -228,10 +227,11 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		{
 			Span Span = new() { Text = Run.Text };
 
-			// A contract's detail, such as an encrypted value, is marked with its tint. A tap on it opens the sheet about it.
+			// A contract's detail, such as an encrypted value, is marked with its tint. A tap on it opens the sheet about it, or
+			// the file it shows.
 			if (Run.Detail is MdDetail Detail)
 			{
-				ContractMarkViews.StyleSpan(Span, Detail.Mark);
+				ContractMarkViews.StyleSpan(Span, Detail);
 				return Span;
 			}
 

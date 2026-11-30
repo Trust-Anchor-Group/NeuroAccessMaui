@@ -1,4 +1,5 @@
 using NeuroAccessMaui.UI.Pages.Contracts;
+using NeuroAccessMaui.UI.Popups.Files;
 
 namespace NeuroAccessMaui.UI.Controls.Markdown
 {
@@ -13,5 +14,10 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		/// How the detail is marked.
 		/// </summary>
 		public ContractDetailMark Mark { get; } = Mark;
+
+		/// <summary>
+		/// The file the detail shows, such as a photo from a signer's ID, or null. Its picture is made when it is shown.
+		/// </summary>
+		public EmbeddedFile? File { get; init; }
 	}
 }

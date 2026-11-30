@@ -57,6 +57,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		public (double Latitude, double Longitude)? Place { get; init; }
 
 		/// <summary>
+		/// If the value is a file from a signer's ID, such as a photo, rather than text. Its <see cref="Value"/> is then what
+		/// the file is, such as "Seller's photo of face".
+		/// </summary>
+		public bool IsFile { get; init; }
+
+		/// <summary>
+		/// If the file is an image the app can show itself. Any other file opens in another app.
+		/// </summary>
+		public bool IsImageFile { get; init; }
+
+		/// <summary>
+		/// The file's short type, such as "PDF", or null when the value isn't a file.
+		/// </summary>
+		public string? FileType { get; init; }
+
+		/// <summary>
 		/// If there is a value to show.
 		/// </summary>
 		public bool HasValue => !string.IsNullOrEmpty(this.Value);

@@ -7,6 +7,7 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Identity;
+using NeuroAccessMaui.UI.Popups.Files;
 using SkiaSharp;
 using Waher.Content.Markdown;
 using Waher.Content.Markdown.Model;
@@ -334,7 +335,10 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			if (!Mark.IsMarked)
 				return;
 
-			this.detail = new MdDetail(Mark);
+			EmbeddedFile? File = null;
+			this.options.DetailFiles?.TryGetValue(Mark.Name, out File);
+
+			this.detail = new MdDetail(Mark) { File = File };
 
 			if (!Mark.ShowsValue)
 			{

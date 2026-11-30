@@ -1,4 +1,5 @@
 using NeuroAccessMaui.UI.Pages.Contracts;
+using NeuroAccessMaui.UI.Popups.Files;
 using Waher.Content.Markdown;
 
 namespace NeuroAccessMaui.UI.Controls.Markdown
@@ -579,5 +580,11 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		/// See <see cref="MdDetailMarkers"/>.
 		/// </summary>
 		public string? DetailToken { get; init; }
+
+		/// <summary>
+		/// The files that marks of <see cref="DetailMarks"/> show, such as a photo from a signer's ID, by the name of their
+		/// mark, or null when the text shows none.
+		/// </summary>
+		public IReadOnlyDictionary<string, EmbeddedFile>? DetailFiles { get; init; }
 	}
 }

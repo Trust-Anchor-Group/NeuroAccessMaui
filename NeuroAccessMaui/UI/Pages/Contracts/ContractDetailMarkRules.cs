@@ -23,7 +23,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		{
 			// A value from an ID is in the clear for everyone once its signer has signed, whatever protects the parameter.
 			if (Facts.IsRoleReference)
-				return Facts.HasValue ? ContractDetailMarkKind.RoleSigned : ContractDetailMarkKind.RoleUnsigned;
+			{
+				if (!Facts.HasValue)
+					return ContractDetailMarkKind.RoleUnsigned;
+
+				return Facts.IsFile ? ContractDetailMarkKind.RoleFile : ContractDetailMarkKind.RoleSigned;
+			}
 
 			switch (Facts.Protection)
 			{
@@ -104,6 +109,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 				ContractDetailMarkKind.RoleSigned => new ContractDetailMark(Facts.Name, Kind, Value,
 					Format(Wording.RoleSpoken, Label), Format(Wording.TitleWithValue, Label, Value), Format(Wording.FromRoleId, Role),
 					Format(Wording.RoleNote, Role)),
+
+				// A file shows what it is in the text, and a tap opens the file itself.
+				ContractDetailMarkKind.RoleFile => new ContractDetailMark(Facts.Name, Kind, Label,
+					Facts.IsImageFile ? Format(Wording.ImageFileSpoken, Label) : Format(Wording.OtherFileSpoken, Label, Facts.FileType ?? string.Empty),
+					Label, Format(Wording.FromRoleId, Role), Format(Wording.RoleNote, Role)),
 
 				ContractDetailMarkKind.Geo => ChoosePlace(Facts, Value, Wording),
 

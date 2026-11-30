@@ -10,6 +10,7 @@ using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
+using NeuroAccessMaui.UI.Popups.Files;
 using NeuroAccessMaui.UI.Popups.Geo;
 using Waher.Content;
 using Waher.Networking.XMPP.Contracts;
@@ -77,6 +78,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				{
 					RP.SetValue(null);
 				}
+
+				// A file from a signer's ID names its signer and the day they signed when it is opened.
+				if (ParameterInfo is ObservableRoleParameter RoleInfo)
+					RoleInfo.SourceContract = contract;
 			}
 			else if (ParameterInfo.Parameter is CalcParameter CP)
 			{
@@ -1141,14 +1146,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		}
 	}
 
-	public class ObservableRoleParameter : ObservableParameter
+	public partial class ObservableRoleParameter : ObservableParameter
 	{
+		/// <summary>
+		/// The file the parameter took from its signer's ID, made from the contract's bytes the first time it is asked for.
+		/// </summary>
+		private EmbeddedFile? file;
+
 		/// <summary>
 		/// Notifies editor bindings when the underlying parameter value changes.
 		/// </summary>
 		/// <param name="Args">The property change notification.</param>
 		protected override void OnPropertyChanged(PropertyChangedEventArgs Args)
 		{
+			if (Args.PropertyName == nameof(this.Value))
+				this.file = null;
+
 			base.OnPropertyChanged(Args);
 
 			if (Args.PropertyName == nameof(this.Value))
@@ -1156,6 +1169,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				this.OnPropertyChanged(nameof(this.RoleValue));
 				this.OnPropertyChanged(nameof(this.HasRoleValue));
 				this.OnPropertyChanged(nameof(this.RoleDisplayText));
+				this.OnPropertyChanged(nameof(this.IsFileValue));
+				this.OnPropertyChanged(nameof(this.IsImageFile));
+				this.OnPropertyChanged(nameof(this.IsOtherFile));
+				this.OnPropertyChanged(nameof(this.FileThumbnail));
+				this.OnPropertyChanged(nameof(this.FileTypeText));
+				this.OnPropertyChanged(nameof(this.FileOpensText));
+				this.OnPropertyChanged(nameof(this.FileSpokenText));
 			}
 		}
 
@@ -1164,10 +1184,101 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			this.InitializeValue(parameter.ObjectValue as string);
 		}
 
+		/// <summary>
+		/// The value from the signer's ID, or what the file the parameter took is, such as "Photo of face", or an empty string
+		/// before the role has signed.
+		/// </summary>
 		public string RoleValue
 		{
-			get => this.Value as string ?? string.Empty;
+			get => this.IsFileValue ? this.FileLabel : this.Value as string ?? string.Empty;
 			set => this.Value = value;
+		}
+
+		/// <summary>
+		/// The contract the parameter is part of, which says who signed and when. Set when the parameter is wrapped.
+		/// </summary>
+		internal Contract? SourceContract { get; set; }
+
+		/// <summary>
+		/// If the value is a file the role's signer's ID added when they signed, such as a photo.
+		/// </summary>
+		public bool IsFileValue => ((RoleParameter)this.Parameter).HasAttachmentValue;
+
+		/// <summary>
+		/// The file the parameter took from its signer's ID, from the bytes the contract holds, or null when it holds none.
+		/// </summary>
+		public EmbeddedFile? File => this.file ??= ((RoleParameter)this.Parameter).GetFile();
+
+		/// <summary>
+		/// If the value is a picture the app shows itself.
+		/// </summary>
+		public bool IsImageFile => this.File?.IsImage ?? false;
+
+		/// <summary>
+		/// If the value is a file that opens in another app.
+		/// </summary>
+		public bool IsOtherFile => this.IsFileValue && !this.IsImageFile;
+
+		/// <summary>
+		/// The small picture on the value's row, or null when the value isn't a picture.
+		/// </summary>
+		public ImageSource? FileThumbnail => this.File?.Image;
+
+		/// <summary>
+		/// The file's short type, such as "PDF", for the file tile on the value's row.
+		/// </summary>
+		public string FileTypeText => this.File?.TypeText ?? string.Empty;
+
+		/// <summary>
+		/// The line under a file that opens in another app, such as "PDF, opens in another app".
+		/// </summary>
+		public string FileOpensText => this.File?.OpensText ?? string.Empty;
+
+		/// <summary>
+		/// What screen readers say for the file's row, such as "Seller's photo of face, opens the photo".
+		/// </summary>
+		public string FileSpokenText => this.File?.SpokenText(this.ReferenceTitle) ?? this.ReferenceTitle;
+
+		/// <summary>
+		/// What the file is, such as "Photo of face", or its file name when the app has no name for it.
+		/// </summary>
+		private string FileLabel
+		{
+			get
+			{
+				RoleParameter Reference = (RoleParameter)this.Parameter;
+				return ContractExtensions.FileLabel(Reference.Property, Reference.AttachmentFileName);
+			}
+		}
+
+		/// <inheritdoc/>
+		public override System.Windows.Input.ICommand? RowCommand => this.IsFileValue ? this.OpenFileCommand : null;
+
+		/// <summary>
+		/// Opens the file: a picture in a sheet that says whose ID it is from and when it was added, and any other file in
+		/// another app.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task OpenFileAsync()
+		{
+			if (this.File is not EmbeddedFile Current)
+				return;
+
+			string? Subtitle = null;
+
+			if (this.SourceContract is Contract Source)
+			{
+				try
+				{
+					Subtitle = await Source.FileSourceTextAsync((RoleParameter)this.Parameter);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+
+			await Current.OpenAsync(this.ReferenceTitle, Subtitle);
 		}
 
 		/// <summary>
@@ -1208,7 +1319,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			{
 				Label = this.ReferenceTitle,
 				Value = this.HasRoleValue ? this.RoleValue : null,
-				Role = this.RoleName
+				Role = this.RoleName,
+				IsFile = this.IsFileValue,
+				IsImageFile = this.IsImageFile,
+				FileType = this.IsFileValue ? this.FileTypeText : null
 			};
 		}
 
