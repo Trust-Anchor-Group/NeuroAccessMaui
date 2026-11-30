@@ -29,6 +29,7 @@ using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Wallet.TokenEvents;
 using NeuroAccessMaui.UI.Pages.Wallet.XmlViewer;
 using NeuroAccessMaui.UI.Popups;
+using NeuroAccessMaui.UI.Popups.Files;
 using NeuroAccessMaui.UI.Popups.Tokens.NoteCommand;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
@@ -354,7 +355,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		}
 
 		/// <summary>
-		/// Builds the tag rows: the creator's reference first, then the tags.
+		/// Builds the tag rows: the creator's reference first, then the tags. A file tag shows the file, from the bytes the
+		/// token holds.
 		/// </summary>
 		/// <param name="Item">The token.</param>
 		private void BuildTags(TokenItem Item)
@@ -367,7 +369,20 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (Item.Tags is not null)
 			{
 				foreach (TokenTag Tag in Item.Tags)
-					Rows.Add(new TokenTagItem(Tag.Name, Tag.Value?.ToString() ?? string.Empty));
+				{
+					// A file is shown from the bytes the token holds, under the token's name when it is opened.
+					if (Tag is AttachmentTokenTag FileTag && FileTag.Encoded is byte[] Bytes)
+					{
+						EmbeddedFile File = new(Bytes, FileTag.ContentType, FileTag.FileName)
+						{
+							Subtitle = this.FriendlyName
+						};
+
+						Rows.Add(new TokenTagItem(Tag.Name, File));
+					}
+					else
+						Rows.Add(new TokenTagItem(Tag.Name, Tag.Value?.ToString() ?? string.Empty));
+				}
 			}
 
 			SetItems(this.Tags, Rows);

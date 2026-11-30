@@ -37,7 +37,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		/// <summary>
 		/// A smart contract, opened in the contract view.
 		/// </summary>
-		Contract
+		Contract,
+
+		/// <summary>
+		/// A file the token holds, such as a photo: a picture opens in a sheet, and any other file in another app.
+		/// </summary>
+		File
 	}
 
 	/// <summary>
@@ -167,6 +172,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 						ChatNavigationArgs Args = new(this.LegalId, this.Target, this.FriendlyName);
 						await ServiceRef.NavigationService.GoToAsync(nameof(ChatPage), Args, BackMethod.Inherited, this.Target);
 						break;
+
+					case TokenPropertyKind.File:
+						await this.OpenFileAsync();
+						break;
 				}
 			}
 			catch (Exception Ex)
@@ -174,6 +183,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Opens the file the row holds, for a row of the kind <see cref="TokenPropertyKind.File"/>.
+		/// </summary>
+		/// <returns>A task that completes when the file has been opened.</returns>
+		protected virtual Task OpenFileAsync()
+		{
+			return Task.CompletedTask;
 		}
 
 		/// <summary>

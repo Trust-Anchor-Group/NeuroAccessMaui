@@ -20,6 +20,7 @@ Dynamic key sources:
 | ButtonContractsTextFile | The parameter's name in the template; a file the text uses twice gets the same ID twice |
 | ItemContractsValuesFile | The parameter's name in the template |
 | ItemContractsSignFile | The parameter's name in the template |
+| ItemWalletTokenFiletag | The tag's name in the token |
 | ItemSharedPhonecountryOption | Country Alpha2 |
 | DevItemPlatformCatalogScenario | Subject and scenario keys |
 | LabelIdentityCardFieldname / Fieldvalue | Property schema key, on the ID page and on its technical details sheet; ABOUT_ISSUED_BY and ABOUT_APPROVED for the rows under About this ID |

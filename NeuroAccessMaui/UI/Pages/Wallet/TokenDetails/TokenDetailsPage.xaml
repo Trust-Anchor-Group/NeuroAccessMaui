@@ -12,6 +12,8 @@
 							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
 							 xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.TokenDetails.Views"
 							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.TokenDetails"
+							 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+							 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
 	<base:BaseContentPage.Resources>
 		<!-- A labeled value as a row of a card. Values that open something are links. A tap opens, a long press copies. -->
@@ -52,6 +54,94 @@
 						</Label.Triggers>
 					</Label>
 				</VerticalStackLayout>
+			</Grid>
+		</DataTemplate>
+
+		<!-- A tag as a row of a card: a value as on the other rows, or a file: the tag's name, a line for a file that opens in
+			 another app, the picture or the file's type on a tile, and a chevron, or an arrow out of a box for another app. A
+			 tap opens, a long press copies the value, or the file's name. -->
+		<DataTemplate x:Key="TagRowTemplate"
+					  x:DataType="viewmodel:TokenTagItem">
+			<Grid SemanticProperties.Description="{Binding SpokenText}"
+				  SemanticProperties.Hint="{Binding AccessibleHint}">
+				<Grid.Behaviors>
+					<mct:TouchBehavior Command="{Binding OpenCommand}"
+									   LongPressCommand="{Binding CopyCommand}"
+									   PressedOpacity="0.6" />
+				</Grid.Behaviors>
+				<controls:ListCardSegment Position="{Binding CardPosition}"
+										  FillColor="{DynamicResource SurfaceElevation1WL}"
+										  StrokeColor="{DynamicResource SurfaceDividerWL}"
+										  DividerInset="16" />
+				<VerticalStackLayout Padding="16,10"
+									 Spacing="2"
+									 MinimumHeightRequest="60"
+									 IsVisible="{Binding IsTextTag}">
+					<Label Text="{Binding Label}"
+						   FontSize="{StaticResource FontSizeSm}"
+						   TextColor="{DynamicResource ContentSecondaryWL}"
+						   LineBreakMode="TailTruncation"
+						   MaxLines="1" />
+					<Label Text="{Binding Value}"
+						   FontSize="{StaticResource FontSizeMd}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   LineBreakMode="CharacterWrap">
+						<Label.Triggers>
+							<DataTrigger TargetType="Label"
+										 Binding="{Binding IsActionable}"
+										 Value="True">
+								<Setter Property="TextColor"
+										Value="{DynamicResource ContentAccessWL}" />
+								<Setter Property="FontFamily"
+										Value="SpaceGroteskSemiBold" />
+							</DataTrigger>
+						</Label.Triggers>
+					</Label>
+				</VerticalStackLayout>
+				<Grid ColumnDefinitions="*,Auto,Auto"
+					  Padding="16,8,8,8"
+					  ColumnSpacing="12"
+					  MinimumHeightRequest="64"
+					  IsVisible="{Binding IsFile}"
+					  AutomationId="{Binding Label, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemWalletTokenFiletag}}}">
+					<VerticalStackLayout Grid.Column="0"
+										 VerticalOptions="Center"
+										 Spacing="2">
+						<Label AutomationProperties.IsInAccessibleTree="False"
+							   FontSize="{StaticResource FontSizeSm}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding Label}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<Label IsVisible="{Binding IsOtherFile}"
+							   AutomationProperties.IsInAccessibleTree="False"
+							   FontSize="{StaticResource FontSizeCaption}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding OpensText}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+					</VerticalStackLayout>
+					<kit:Avatar Grid.Column="1"
+								Initials="{Binding TileText}"
+								IsTile="True"
+								Photo="{Binding Thumbnail}"
+								Size="Large"
+								Tint="Blue" />
+					<Path Grid.Column="2"
+						  VerticalOptions="Center"
+						  Margin="8,0"
+						  IsVisible="{Binding IsImageFile}"
+						  Style="{StaticResource KitLineIcon}"
+						  Data="{x:Static kit:KitIcons.Chevron}"
+						  Stroke="{DynamicResource ContentSecondaryWL}"
+						  kit:LineIcon.Size="16" />
+					<Path Grid.Column="2"
+						  VerticalOptions="Center"
+						  Margin="8,0"
+						  IsVisible="{Binding IsOtherFile}"
+						  Style="{StaticResource KitLineIcon}"
+						  Data="{x:Static kit:KitIcons.OpenExternal}"
+						  Stroke="{DynamicResource ContentSecondaryWL}"
+						  kit:LineIcon.Size="18" />
+				</Grid>
 			</Grid>
 		</DataTemplate>
 	</base:BaseContentPage.Resources>
@@ -559,7 +649,7 @@
 							   Style="{DynamicResource ListCardSectionLabel}" />
 						<VerticalStackLayout controls:ListCard.IsEnabled="True"
 											 BindableLayout.ItemsSource="{Binding Tags}"
-											 BindableLayout.ItemTemplate="{StaticResource PropertyRowTemplate}" />
+											 BindableLayout.ItemTemplate="{StaticResource TagRowTemplate}" />
 					</VerticalStackLayout>
 
 					<!-- Technical details, collapsed until asked for -->
