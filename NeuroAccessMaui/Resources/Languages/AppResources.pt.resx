@@ -10043,6 +10043,15 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="XmlViewBinaryData" xml:space="preserve">
     <value>Dados binários, {0}</value>
   </data>
+  <data name="XmlViewPicture" xml:space="preserve">
+    <value>Imagem, {0}</value>
+  </data>
+  <data name="XmlViewLongText" xml:space="preserve">
+    <value>Texto, {0} caracteres</value>
+  </data>
+  <data name="XmlViewPictureSpoken" xml:space="preserve">
+    <value>Imagem, {0}, {1} por {2}, {3}</value>
+  </data>
   <data name="XmlViewRoleCaption" xml:space="preserve">
     <value>Papel {0}</value>
   </data>

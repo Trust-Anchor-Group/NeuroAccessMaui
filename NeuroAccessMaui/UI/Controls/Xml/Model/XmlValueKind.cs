@@ -24,6 +24,12 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 		Binary,
 
 		/// <summary>
+		/// A long run of base64 that holds a PNG, JPEG, GIF or WebP picture, shown as a small picture that a tap opens, or as
+		/// binary data when it can't be read.
+		/// </summary>
+		Picture,
+
+		/// <summary>
 		/// The value of a contract's parameter that the XML refers to, marked as taken from the contract.
 		/// </summary>
 		Parameter,

@@ -7,8 +7,9 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 {
 	/// <summary>
 	/// A value as a row of the values card: its label, and its value beside it or under it, with lines under the value. A
-	/// long value shows two lines and "Show all". A tap opens a link or the ID of a person who signed, or shows all of a
-	/// long value, and a long press copies the value.
+	/// long value shows two lines and "Show all", and a value that holds a picture shows a small picture once it is read. A
+	/// tap opens a link, the ID of a person who signed or a picture, or shows all of a long value, and a long press copies
+	/// the value.
 	/// </summary>
 	/// <param name="Owner">The state of the XML view.</param>
 	/// <param name="Value">The value.</param>
@@ -45,6 +46,27 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		public bool HasCaptions => this.Value.Captions.Count > 0;
 
 		/// <summary>
+		/// Where a picture is in the XML, which identifies its row for tests, or null for other values.
+		/// </summary>
+		public string? PictureKey => this.Value.PictureKey;
+
+		/// <summary>
+		/// The small picture of a value that holds a picture, once it is read.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsTappable))]
+		[NotifyPropertyChangedFor(nameof(Hint))]
+		[NotifyPropertyChangedFor(nameof(SpokenText))]
+		private XmlPicture? picture;
+
+		/// <summary>
+		/// If the picture of a value that holds one can't be shown, as it is outside the limits or can't be read, so the
+		/// value shows as binary data.
+		/// </summary>
+		[ObservableProperty]
+		private bool pictureFailed;
+
+		/// <summary>
 		/// If the value is long text, which shows two lines and "Show all".
 		/// </summary>
 		public bool CanExpand => this.Value.IsLong && this.Kind is XmlValueKind.Text or XmlValueKind.Parameter;
@@ -65,21 +87,32 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			: ServiceRef.Localizer[nameof(AppResources.XmlViewShowAll)];
 
 		/// <summary>
-		/// If a tap does something: opens a link or a person's ID, or shows all of a long value.
+		/// If a tap does something: opens a link, a person's ID or a picture, or shows all of a long value.
 		/// </summary>
 		public bool IsTappable => this.Kind is XmlValueKind.Link || (this.Kind == XmlValueKind.Role && this.Value.LegalId is not null) ||
-			this.CanExpand;
+			this.Picture is not null || this.CanExpand;
 
 		/// <summary>
-		/// What screen readers say a tap does: "Show all" or "Show less" for a long value, else nothing.
+		/// What screen readers say a tap does: "Open" for a picture, "Show all" or "Show less" for a long value, else
+		/// nothing.
 		/// </summary>
-		public string Hint => this.CanExpand ? this.ShowAllText : string.Empty;
+		public string Hint => this.Picture is not null
+			? ServiceRef.Localizer[nameof(AppResources.Open)]
+			: this.CanExpand ? this.ShowAllText : string.Empty;
 
 		/// <summary>
-		/// What screen readers read for the row: the label, the value and the lines under it.
+		/// What screen readers read for the row: the label, the value, or what a picture is, and the lines under it.
 		/// </summary>
-		public string SpokenText => this.HasCaptions
-			? this.Label + ", " + this.Text + ", " + string.Join(", ", this.Value.Captions)
-			: this.Label + ", " + this.Text;
+		public string SpokenText
+		{
+			get
+			{
+				string Shown = this.Picture?.Spoken ?? this.Text;
+
+				return this.HasCaptions
+					? this.Label + ", " + Shown + ", " + string.Join(", ", this.Value.Captions)
+					: this.Label + ", " + Shown;
+			}
+		}
 	}
 }

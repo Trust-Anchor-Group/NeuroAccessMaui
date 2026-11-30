@@ -4494,6 +4494,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/XmlViewer/XmlViewerPage.xaml.</remarks>
     public const string ButtonWalletXmlviewerShare = "button_wallet_xmlviewer_share";
 
+    /// <summary>Identifies the row of a value that holds a picture in the details of the XML page, by where the picture is in the XML.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Controls/Xml/XmlView.xaml.</remarks>
+    public const string ButtonWalletXmlviewerPicture = "button_wallet_xmlviewer_picture";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ButtonContractsNewFile,
@@ -4515,6 +4519,7 @@ public static class AutomationIds
         ItemContractsValuesFile,
         ItemContractsSignFile,
         ItemWalletTokenFiletag,
+        ButtonWalletXmlviewerPicture,
         ItemSharedPhonecountryOption,
         DevItemPlatformCatalogScenario,
         LabelIdentityCardFieldname,

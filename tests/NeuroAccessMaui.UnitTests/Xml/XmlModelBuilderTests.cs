@@ -498,19 +498,23 @@ namespace NeuroAccessMaui.UnitTests.Xml
 			CollectionAssert.AreEqual(new[] { "<t>", "x", "</t>" }, Lines[3].Select(Token => Token.Text).ToArray());
 		}
 
-		/// <summary>Wraps a long line into rows with a hanging indent, and marks the parts a search finds.</summary>
+		/// <summary>Wraps a long line into rows with a hanging indent beside its number, and marks the parts a search finds.</summary>
 		[TestMethod]
 		public void Test_20_LineLayout_HangingIndentAndMarks()
 		{
-			IReadOnlyList<XmlTextToken> Tokens = [new XmlTextToken(XmlTokenKind.Text, "    alpha beta gamma delta epsilon zeta eta theta")];
-			IReadOnlyList<XmlTextToken> Laid = XmlLineLayout.Layout(Tokens, [new XmlTextRange(10, 4, XmlMarkKind.Current)], 7, 2, 40);
+			string Line = "    alpha beta gamma delta epsilon zeta eta theta";
+			List<XmlTextToken> Row = XmlLineLayout.RowTokens(Line, [new XmlTextToken(XmlTokenKind.Text, Line)],
+				[XmlLinePart.Text(0, Line.Length)], false, false, [new XmlTextRange(10, 4, XmlMarkKind.Current)], Fold => string.Empty);
+			IReadOnlyList<XmlTextToken> Laid = XmlLineLayout.Layout(Row, 36);
 
 			string Shown = string.Concat(Laid.Select(Token => Token.Text));
 			string[] Rows = Shown.Split('\n');
 
-			Assert.AreEqual(" 7      alpha beta gamma delta epsilon ", Rows[0]);
-			Assert.AreEqual(new string(' ', 2 + 2 + 4 + 4) + "zeta eta theta", Rows[1]);
-			Assert.IsTrue(Rows.All(Row => Row.Length <= 40));
+			Assert.AreEqual(" 7  ", XmlLineLayout.Gutter(7, 2, true));
+			Assert.AreEqual("    ", XmlLineLayout.Gutter(7, 2, false));
+			Assert.AreEqual("    alpha beta gamma delta epsilon ", Rows[0]);
+			Assert.AreEqual(new string(' ', 4 + 4) + "zeta eta theta", Rows[1]);
+			Assert.IsTrue(Rows.All(Text => Text.Length <= 36));
 			Assert.AreEqual("beta", Laid.Single(Token => Token.Mark == XmlMarkKind.Current).Text);
 		}
 
@@ -564,19 +568,20 @@ namespace NeuroAccessMaui.UnitTests.Xml
 			CollectionAssert.AreEqual(new[] { 1, 2 }, Entries.Parts.Select(Part => Part.Number).ToArray());
 		}
 
-		/// <summary>Keeps a line longer than the wrapping limit, such as base64 for an image, as one row of few pieces, with the
+		/// <summary>Keeps a row longer than the wrapping limit as one row of few pieces, without a hanging indent, with the
 		/// search marks still split out.</summary>
 		[TestMethod]
-		public void Test_24_LineLayout_HugeLineStaysOneRow()
+		public void Test_24_LineLayout_HugeRowNotWrapped()
 		{
-			string Long = "  " + new string('A', XmlLineLayout.MaxWrappedLength + 1);
-			IReadOnlyList<XmlTextToken> Laid = XmlLineLayout.Layout([new XmlTextToken(XmlTokenKind.Text, Long)],
-				[new XmlTextRange(10, 3, XmlMarkKind.Current)], 1, 1, 40);
+			string Long = "  " + new string('A', XmlLineRows.MaxRowLength + 1);
+			List<XmlTextToken> Row = XmlLineLayout.RowTokens(Long, [new XmlTextToken(XmlTokenKind.Text, Long)],
+				[XmlLinePart.Text(0, Long.Length)], true, false, [new XmlTextRange(10, 3, XmlMarkKind.Current)], Fold => string.Empty);
+			IReadOnlyList<XmlTextToken> Laid = XmlLineLayout.Layout(Row, 40);
 
 			Assert.IsFalse(Laid.Any(Token => Token.Text.Contains('\n')));
-			Assert.AreEqual(5, Laid.Count);
+			Assert.AreEqual(4, Laid.Count);
 			Assert.AreEqual("AAA", Laid.Single(Token => Token.Mark == XmlMarkKind.Current).Text);
-			Assert.AreEqual("1  " + Long, string.Concat(Laid.Select(Token => Token.Text)));
+			Assert.AreEqual(Long, string.Concat(Laid.Select(Token => Token.Text)));
 		}
 
 		/// <summary>Makes elements nested a number of levels deep, each with two attributes so none are merged.</summary>
@@ -605,6 +610,8 @@ namespace NeuroAccessMaui.UnitTests.Xml
 				Yes = "Yes",
 				No = "No",
 				BinaryData = "Binary data, {0}",
+				Picture = "Image, {0}",
+				LongText = "Text, {0} characters",
 				ItemOf = "{0} {1} of {2}",
 				RoleCaption = "The {0}",
 				WhenRoleSigns = "When {0} signs",

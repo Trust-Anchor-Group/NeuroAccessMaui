@@ -3333,6 +3333,15 @@
   <data name="XmlViewBinaryData" xml:space="preserve">
     <value>Двоичные данные, {0}</value>
   </data>
+  <data name="XmlViewPicture" xml:space="preserve">
+    <value>Изображение, {0}</value>
+  </data>
+  <data name="XmlViewLongText" xml:space="preserve">
+    <value>Текст, символов: {0}</value>
+  </data>
+  <data name="XmlViewPictureSpoken" xml:space="preserve">
+    <value>Изображение, {0}, {1} на {2}, {3}</value>
+  </data>
   <data name="XmlViewRoleCaption" xml:space="preserve">
     <value>Роль {0}</value>
   </data>

@@ -25,6 +25,16 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 		public required string BinaryData { get; init; }
 
 		/// <summary>
+		/// The chip of a long run of base64 that starts like a picture, from its decoded size, such as "Image, {0}".
+		/// </summary>
+		public required string Picture { get; init; }
+
+		/// <summary>
+		/// The chip of a long text, from its number of characters, such as "Text, {0} characters".
+		/// </summary>
+		public required string LongText { get; init; }
+
+		/// <summary>
 		/// The caption of an item of a list, from its label, its number and how many there are, such as "{0} {1} of {2}".
 		/// </summary>
 		public required string ItemOf { get; init; }

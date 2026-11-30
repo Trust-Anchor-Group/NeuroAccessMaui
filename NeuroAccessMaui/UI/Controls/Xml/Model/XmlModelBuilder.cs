@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Controls.Xml.Model
 {
@@ -554,10 +555,11 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 				string Text = OwnText(Element);
 
 				if (Text.Length > 0)
-					Values.Add(this.Value(XmlLabels.FromName(Element.LocalName), Text, [], Line));
+					Values.Add(this.Value(XmlLabels.FromName(Element.LocalName), Text, [], Line, Element, null));
 
 				foreach (XmlAttribute Attribute in VisibleAttributes(Element))
-					Values.Add(this.Value(XmlLabels.FromName(Attribute.LocalName), Collapse(Attribute.Value), [], Line));
+					Values.Add(this.Value(XmlLabels.FromName(Attribute.LocalName), Collapse(Attribute.Value), [], Line, Element,
+						Attribute.LocalName));
 
 				foreach (XmlElement Child in ChildElements(Element))
 				{
@@ -606,14 +608,15 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 					List<string> Captions = [.. Attributes.Select(Attribute =>
 						XmlLabels.FromName(Attribute.LocalName) + ": " + Collapse(Attribute.Value))];
 
-					return new Entry(Element, End, Path, this.Value(Label, Text, Captions, Line));
+					return new Entry(Element, End, Path, this.Value(Label, Text, Captions, Line, End, null));
 				}
 
 				return Attributes.Count switch
 				{
 					0 => new Entry(Element, End, Path, this.Value(Label,
-						Path.Count > 1 ? XmlLabels.FromName(End.LocalName) : string.Empty, [], Line)),
-					1 => new Entry(Element, End, Path, this.Value(Label, Collapse(Attributes[0].Value), [], Line)),
+						Path.Count > 1 ? XmlLabels.FromName(End.LocalName) : string.Empty, [], Line, End, null)),
+					1 => new Entry(Element, End, Path, this.Value(Label, Collapse(Attributes[0].Value), [], Line, End,
+						Attributes[0].LocalName)),
 					_ => new Entry(Element, End, Path, null)
 				};
 			}
@@ -659,7 +662,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 				{
 					string? Shown = Context.ParameterValue(Parameter);
 					if (Shown is null)
-						return this.Value(Label, Parameter, [], Line);
+						return this.Value(Label, Parameter, [], Line, Element, null);
 
 					return new XmlValue()
 					{
@@ -712,10 +715,14 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 			/// <param name="Raw">The value as the XML writes it, with its white space collapsed.</param>
 			/// <param name="Captions">The lines under the value.</param>
 			/// <param name="Line">The line the value is on.</param>
+			/// <param name="Element">The element the value is in.</param>
+			/// <param name="Attribute">The name of the attribute the value is, or null for the element's text.</param>
 			/// <returns>The value.</returns>
-			private XmlValue Value(string Label, string Raw, IReadOnlyList<string> Captions, int Line)
+			private XmlValue Value(string Label, string Raw, IReadOnlyList<string> Captions, int Line, XmlElement Element,
+				string? Attribute)
 			{
 				(string Text, XmlValueKind Kind, string? Url) = XmlValueFormat.Format(Raw, Wording, Culture, Zone);
+				bool IsPicture = Kind == XmlValueKind.Picture;
 
 				return new XmlValue()
 				{
@@ -725,8 +732,30 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 					Kind = Kind,
 					Captions = Captions,
 					Url = Url,
-					Line = Line
+					Line = Line,
+					PictureFormat = IsPicture ? XmlValueFormat.PictureFormat(Raw) : LogoFormat.Unknown,
+					PictureKey = IsPicture ? KeyOf(Element, Attribute) : null
 				};
+			}
+
+			/// <summary>
+			/// Gets where a value is in the XML: the names of the elements from the root to its element, joined with
+			/// <c>/</c>, and <c>@</c> and the attribute's name for an attribute.
+			/// </summary>
+			/// <param name="Element">The value's element.</param>
+			/// <param name="Attribute">The attribute's name, or null for the element's text.</param>
+			/// <returns>The path.</returns>
+			private static string KeyOf(XmlElement Element, string? Attribute)
+			{
+				List<string> Names = [];
+
+				for (XmlNode? Node = Element; Node is XmlElement Current; Node = Current.ParentNode)
+					Names.Add(Current.LocalName);
+
+				Names.Reverse();
+				string Path = string.Join("/", Names);
+
+				return Attribute is null ? Path : Path + "@" + Attribute;
 			}
 
 			/// <summary>
@@ -742,7 +771,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 
 				bool Add(string Raw)
 				{
-					if (Raw.Length == 0 || XmlValueFormat.IsUriLike(Raw) || XmlValueFormat.IsBase64(Raw, out _))
+					if (Raw.Length == 0 || XmlValueFormat.IsUriLike(Raw) || XmlValueFormat.IsBinary(Raw, out _, out _))
 						return true;
 
 					string Shown = XmlValueFormat.FormatText(Raw, Wording, Culture, Zone);

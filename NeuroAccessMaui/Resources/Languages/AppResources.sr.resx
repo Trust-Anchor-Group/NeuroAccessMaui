@@ -3333,6 +3333,15 @@
   <data name="XmlViewBinaryData" xml:space="preserve">
     <value>Binarni podaci, {0}</value>
   </data>
+  <data name="XmlViewPicture" xml:space="preserve">
+    <value>Slika, {0}</value>
+  </data>
+  <data name="XmlViewLongText" xml:space="preserve">
+    <value>Tekst, broj znakova: {0}</value>
+  </data>
+  <data name="XmlViewPictureSpoken" xml:space="preserve">
+    <value>Slika, {0}, {1} na {2}, {3}</value>
+  </data>
   <data name="XmlViewRoleCaption" xml:space="preserve">
     <value>Uloga {0}</value>
   </data>

@@ -7,6 +7,7 @@
 			 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 			 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+			 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 			 xmlns:xmlview="clr-namespace:NeuroAccessMaui.UI.Controls.Xml">
 	<ContentView.Resources>
 		<ResourceDictionary>
@@ -111,11 +112,12 @@
 				</VerticalStackLayout>
 			</DataTemplate>
 
-			<!-- A value as a row of the values card. A tap opens a link or a person's ID, or shows all of a long value; a long
-				 press copies the value. -->
+			<!-- A value as a row of the values card. A tap opens a link, a person's ID or a picture, or shows all of a long value;
+				 a long press copies the value. -->
 			<DataTemplate x:Key="ValueTemplate"
 						  x:DataType="xmlview:XmlValueItem">
 				<Grid Margin="16,0"
+					  AutomationId="{Binding PictureKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonWalletXmlviewerPicture}}}"
 					  SemanticProperties.Description="{Binding SpokenText}"
 					  SemanticProperties.Hint="{Binding Hint}">
 					<Grid.Triggers>
@@ -527,10 +529,14 @@
 								ItemsSource="{Binding Lines}"
 								SelectionMode="None">
 					<CollectionView.ItemTemplate>
+						<!-- A row of a line. A tap on a row with a chip opens the long value or folds it again; a long press copies
+							 the whole line. -->
 						<DataTemplate x:DataType="xmlview:XmlLineItem">
 							<xmlview:XmlLineView>
 								<xmlview:XmlLineView.Behaviors>
-									<mct:TouchBehavior LongPressCommand="{Binding Owner.CopyLineCommand}"
+									<mct:TouchBehavior Command="{Binding Owner.ToggleFoldCommand}"
+													   CommandParameter="{Binding .}"
+													   LongPressCommand="{Binding Owner.CopyLineCommand}"
 													   LongPressCommandParameter="{Binding .}" />
 								</xmlview:XmlLineView.Behaviors>
 							</xmlview:XmlLineView>

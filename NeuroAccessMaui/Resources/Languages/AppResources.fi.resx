@@ -3333,6 +3333,15 @@
   <data name="XmlViewBinaryData" xml:space="preserve">
     <value>Binääridataa, {0}</value>
   </data>
+  <data name="XmlViewPicture" xml:space="preserve">
+    <value>Kuva, {0}</value>
+  </data>
+  <data name="XmlViewLongText" xml:space="preserve">
+    <value>Tekstiä, {0} merkkiä</value>
+  </data>
+  <data name="XmlViewPictureSpoken" xml:space="preserve">
+    <value>Kuva, {0}, {1} kertaa {2}, {3}</value>
+  </data>
   <data name="XmlViewRoleCaption" xml:space="preserve">
     <value>Rooli {0}</value>
   </data>

@@ -3333,6 +3333,15 @@
   <data name="XmlViewBinaryData" xml:space="preserve">
     <value>Binärdaten, {0}</value>
   </data>
+  <data name="XmlViewPicture" xml:space="preserve">
+    <value>Bild, {0}</value>
+  </data>
+  <data name="XmlViewLongText" xml:space="preserve">
+    <value>Text, {0} Zeichen</value>
+  </data>
+  <data name="XmlViewPictureSpoken" xml:space="preserve">
+    <value>Bild, {0}, {1} mal {2}, {3}</value>
+  </data>
   <data name="XmlViewRoleCaption" xml:space="preserve">
     <value>Rolle {0}</value>
   </data>

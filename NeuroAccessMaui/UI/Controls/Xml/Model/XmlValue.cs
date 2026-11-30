@@ -1,3 +1,5 @@
+using NeuroAccessMaui.UI.Controls.Kit;
+
 namespace NeuroAccessMaui.UI.Controls.Xml.Model
 {
 	/// <summary>
@@ -25,7 +27,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 		public required string Text { get; init; }
 
 		/// <summary>
-		/// What a long press copies: the value as it is shown, or the base64 itself for binary data.
+		/// What a long press copies: the value as it is shown, or the base64 itself for binary data and pictures.
 		/// </summary>
 		public required string CopyText { get; init; }
 
@@ -54,6 +56,18 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 		/// The line of the XML the value is on, counted from 1.
 		/// </summary>
 		public int Line { get; init; }
+
+		/// <summary>
+		/// The kind of picture a value of the kind <see cref="XmlValueKind.Picture"/> holds.
+		/// </summary>
+		public LogoFormat PictureFormat { get; init; }
+
+		/// <summary>
+		/// Where a picture is in the XML, as the names of the elements from the root, joined with <c>/</c>, and
+		/// <c>@</c> and the attribute's name for an attribute, such as <c>Bundle/entry/resource/Binary/data@value</c>; or
+		/// null for other values. It identifies the picture's row for tests.
+		/// </summary>
+		public string? PictureKey { get; init; }
 
 		/// <summary>
 		/// If the value is long, and shows two lines and "Show all".

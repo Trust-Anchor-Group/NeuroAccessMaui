@@ -9,7 +9,9 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 	/// Draws an <see cref="XmlValueItem"/>, its binding context: the label on the left and the value on the right, or the
 	/// value under the label, aligned to the start, when it doesn't fit beside it, when it is long, or with large text. The
 	/// lines under the value follow it. A long value shows two lines and "Show all". Binary data is a chip with its size, a
-	/// value taken from the contract has a teal mark, and a person who signed is underlined in blue.
+	/// value taken from the contract has a teal mark, and a person who signed is underlined in blue. A value that holds a
+	/// picture shows a small picture under its label, on the plate it stands out best on, or binary data when the picture
+	/// can't be shown.
 	/// </summary>
 	public class XmlValueRow : ContentView
 	{
@@ -28,12 +30,24 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		/// </summary>
 		private const string pad = " ";
 
+		/// <summary>
+		/// The key of the width of the box a small picture is drawn in.
+		/// </summary>
+		private const string pictureWidthKey = "XmlPictureWidth";
+
+		/// <summary>
+		/// The key of the height of the box a small picture is drawn in.
+		/// </summary>
+		private const string pictureHeightKey = "XmlPictureHeight";
+
 		private readonly Label titleLabel;
 		private readonly Label valueLabel;
 		private readonly Border chip;
 		private readonly Label chipLabel;
 		private readonly Label captionsLabel;
 		private readonly Label showAllLabel;
+		private readonly Border pictureFrame;
+		private readonly Image pictureImage;
 		private readonly Grid line;
 		private XmlValueItem? item;
 		private bool stacked;
@@ -97,6 +111,19 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			};
 			this.showAllLabel.SetDynamicResource(Label.FontSizeProperty, "FontSizeSm");
 			this.showAllLabel.SetDynamicResource(Label.TextColorProperty, "ContentAccessWL");
+			this.pictureImage = new Image { Aspect = Aspect.AspectFit };
+
+			this.pictureFrame = new Border
+			{
+				Padding = 0,
+				StrokeThickness = 0,
+				HorizontalOptions = LayoutOptions.Start,
+				Content = this.pictureImage,
+				IsVisible = false
+			};
+			this.pictureFrame.StrokeShape = KitShapes.Rounded("MediumCornerRadius");
+			AutomationProperties.SetIsInAccessibleTree(this.pictureFrame, false);
+
 			AutomationProperties.SetIsInAccessibleTree(this.showAllLabel, false);
 			AutomationProperties.SetIsInAccessibleTree(this.titleLabel, false);
 			AutomationProperties.SetIsInAccessibleTree(this.valueLabel, false);
@@ -128,6 +155,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			this.line.Add(this.titleLabel, 0, 0);
 			this.line.Add(this.valueLabel, 1, 0);
 			this.line.Add(this.chip, 1, 0);
+			this.line.Add(this.pictureFrame, 1, 0);
 			this.line.Add(this.captionsLabel, 1, 1);
 			this.line.Add(this.showAllLabel, 0, 3);
 			Grid.SetColumnSpan(this.showAllLabel, 2);
@@ -170,6 +198,8 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 				this.ShowExpansion();
 				this.InvalidateMeasure();
 			}
+			else if (e.PropertyName is nameof(XmlValueItem.Picture) or nameof(XmlValueItem.PictureFailed))
+				this.ShowItem();
 		}
 
 		/// <summary>
@@ -186,6 +216,8 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			this.valueLabel.FontFamily = "SpaceGroteskSemiBold";
 			this.valueLabel.SetDynamicResource(Label.TextColorProperty, "ContentPrimaryWL");
 			this.chip.IsVisible = false;
+			this.pictureFrame.IsVisible = false;
+			this.pictureImage.Source = null;
 			this.valueLabel.IsVisible = true;
 
 			if (Item is not null)
@@ -196,6 +228,10 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 						this.chipLabel.Text = Item.Text;
 						this.chip.IsVisible = true;
 						this.valueLabel.IsVisible = false;
+						break;
+
+					case XmlValueKind.Picture:
+						this.ShowPicture(Item);
 						break;
 
 					case XmlValueKind.Parameter:
@@ -241,6 +277,70 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		}
 
 		/// <summary>
+		/// Shows the small picture of a value that holds a picture, fitted in its box on its plate; a grey box of the box's
+		/// height while the picture is read, which starts the reading; or binary data when the picture can't be shown.
+		/// </summary>
+		/// <param name="Item">The value's row.</param>
+		private void ShowPicture(XmlValueItem Item)
+		{
+			this.valueLabel.IsVisible = false;
+
+			if (Item.PictureFailed)
+			{
+				this.chipLabel.Text = Item.Text;
+				this.chip.IsVisible = true;
+				return;
+			}
+
+			int BoxWidth = (int)ResourceSize(pictureWidthKey);
+			int BoxHeight = (int)ResourceSize(pictureHeightKey);
+
+			if (Item.Picture is XmlPicture Picture)
+			{
+				(int Width, int Height) = XmlPictures.Fit(Picture.Width, Picture.Height, BoxWidth, BoxHeight);
+
+				this.pictureImage.Source = Picture.Source;
+				this.pictureFrame.WidthRequest = Width;
+				this.pictureFrame.HeightRequest = Height;
+				this.pictureFrame.SetDynamicResource(BackgroundColorProperty, PlateKey(Picture.Plate));
+			}
+			else
+			{
+				this.pictureFrame.WidthRequest = BoxHeight;
+				this.pictureFrame.HeightRequest = BoxHeight;
+				this.pictureFrame.SetDynamicResource(BackgroundColorProperty, TintKeys.Background(Tint.Grey));
+				_ = Item.Owner.LoadPictureAsync(Item, BoxWidth, BoxHeight);
+			}
+
+			this.pictureFrame.IsVisible = true;
+		}
+
+		/// <summary>
+		/// Gets the theme key of the colour of the plate a picture stands out best on.
+		/// </summary>
+		/// <param name="Plate">The plate.</param>
+		/// <returns>The key.</returns>
+		private static string PlateKey(LogoPlate Plate)
+		{
+			return Plate switch
+			{
+				LogoPlate.Dark => "LogoPlateDarkWL",
+				LogoPlate.Light => "LogoPlateLightWL",
+				_ => TintKeys.Background(Tint.Grey)
+			};
+		}
+
+		/// <summary>
+		/// Gets a size from the app's resources.
+		/// </summary>
+		/// <param name="Key">The size's key.</param>
+		/// <returns>The size, or 0 when the app has no such size.</returns>
+		private static double ResourceSize(string Key)
+		{
+			return Application.Current?.Resources.TryGetValue(Key, out object? Value) == true && Value is double Size ? Size : 0;
+		}
+
+		/// <summary>
 		/// Shows two lines of a long value and "Show all", or all of it and "Show less".
 		/// </summary>
 		private void ShowExpansion()
@@ -264,7 +364,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 
 			if (this.item is null)
 				Stacked = false;
-			else if (this.item.CanExpand || TabTextScale.SystemScale() >= stackFromScale)
+			else if (this.item.CanExpand || this.item.Kind == XmlValueKind.Picture || TabTextScale.SystemScale() >= stackFromScale)
 				Stacked = true;
 			else if (double.IsInfinity(RowWidth) || RowWidth <= 0 || this.valueLabel.Handler is null)
 				Stacked = !Always && this.stacked;
@@ -295,7 +395,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 
 			Grid.SetColumnSpan(this.titleLabel, Stacked ? 2 : 1);
 
-			foreach (View Value in new View[] { this.valueLabel, this.chip })
+			foreach (View Value in new View[] { this.valueLabel, this.chip, this.pictureFrame })
 			{
 				Grid.SetRow(Value, Stacked ? 1 : 0);
 				Grid.SetColumn(Value, Stacked ? 0 : 1);

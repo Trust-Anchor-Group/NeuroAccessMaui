@@ -9947,6 +9947,15 @@ Document read. You can move your iPhone.</value>
   <data name="XmlViewBinaryData" xml:space="preserve">
     <value>Binary data, {0}</value>
   </data>
+  <data name="XmlViewPicture" xml:space="preserve">
+    <value>Image, {0}</value>
+  </data>
+  <data name="XmlViewLongText" xml:space="preserve">
+    <value>Text, {0} characters</value>
+  </data>
+  <data name="XmlViewPictureSpoken" xml:space="preserve">
+    <value>Image, {0}, {1} by {2}, {3}</value>
+  </data>
   <data name="XmlViewRoleCaption" xml:space="preserve">
     <value>The {0}</value>
   </data>

@@ -34,8 +34,14 @@ namespace NeuroAccessMaui.UI.Controls.Xml.Model
 		Comment,
 
 		/// <summary>
-		/// The line's number in the gutter, and the spaces in front of a wrapped row.
+		/// The spaces in front of a wrapped row.
 		/// </summary>
-		LineNumber
+		LineNumber,
+
+		/// <summary>
+		/// The chip of a long value, such as "Image, 74 KB", which opens the value, or the chip in front of an open value,
+		/// which folds it again.
+		/// </summary>
+		Fold
 	}
 }

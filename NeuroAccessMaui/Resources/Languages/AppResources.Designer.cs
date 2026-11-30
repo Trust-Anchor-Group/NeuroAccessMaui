@@ -29836,6 +29836,33 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Image, {0}.
+        /// </summary>
+        public static string XmlViewPicture {
+            get {
+                return ResourceManager.GetString("XmlViewPicture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text, {0} characters.
+        /// </summary>
+        public static string XmlViewLongText {
+            get {
+                return ResourceManager.GetString("XmlViewLongText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image, {0}, {1} by {2}, {3}.
+        /// </summary>
+        public static string XmlViewPictureSpoken {
+            get {
+                return ResourceManager.GetString("XmlViewPictureSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The {0}.
         /// </summary>
         public static string XmlViewRoleCaption {

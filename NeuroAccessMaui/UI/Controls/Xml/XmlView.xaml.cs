@@ -272,7 +272,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			try
 			{
 				if (Target is XmlLineItem)
-					this.LinesList.ScrollTo(Target, position: ScrollToPosition.Start, animate: false);
+					this.LinesList.ScrollTo(Target, position: this.State?.RowScrollPosition ?? ScrollToPosition.Start, animate: false);
 				else if (this.State?.DetailItems.Contains(Target) ?? false)
 					this.DetailsList.ScrollTo(Target, position: ScrollToPosition.Center, animate: false);
 			}

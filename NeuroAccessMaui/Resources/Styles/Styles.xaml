@@ -26,6 +26,8 @@
 	<!-- The XML view: the bar at the start of a marked line or row, and the least size of a number badge -->
 	<s:Double x:Key="XmlLineMarkWidth">3</s:Double>
 	<s:Double x:Key="XmlBadgeSize">28</s:Double>
+	<s:Double x:Key="XmlPictureWidth">192</s:Double>
+	<s:Double x:Key="XmlPictureHeight">96</s:Double>
 	<!-- The brand mark's fixed green, the same in every theme. Used only by LogoLoader and the logo assets. -->
 	<Color x:Key="LogoGreen">#29BF86</Color>
 	<!-- The brand mark's fixed blue, the same in every theme. Used only by LogoLoader and the logo assets. -->

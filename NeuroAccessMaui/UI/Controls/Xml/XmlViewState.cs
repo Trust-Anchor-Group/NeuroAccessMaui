@@ -6,6 +6,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Xml.Model;
+using NeuroAccessMaui.UI.Popups.Files;
 
 namespace NeuroAccessMaui.UI.Controls.Xml
 {
@@ -16,6 +17,12 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 	public partial class XmlViewState : ObservableObject
 	{
 		/// <summary>
+		/// The length from which a row is tall enough that a match is scrolled to by where it is in the row, not by the
+		/// row's start.
+		/// </summary>
+		private const int tallRowLength = 500;
+
+		/// <summary>
 		/// How long typing must pause before the search runs.
 		/// </summary>
 		private static readonly TimeSpan searchDelay = TimeSpan.FromMilliseconds(250);
@@ -23,10 +30,16 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		private readonly string xml;
 		private readonly XmlViewContext? context;
 		private readonly HashSet<XmlGroup> foldedGroups = [];
-		private readonly List<XmlLineItem> markedLines = [];
+		private readonly List<XmlLineState> markedLines = [];
+		private readonly Dictionary<XmlValue, Task<XmlPicture?>> pictures = [];
+		private List<XmlLineState> lineStates = [];
 		private XmlDocumentModel? model;
 		private XmlLevel? level;
-		private XmlLineItem? highlightedLine;
+		private XmlLineState? highlightedLine;
+		private XmlViewWording? wording;
+		private CultureInfo culture = CultureInfo.CurrentCulture;
+		private int numberWidth = 1;
+		private int columns;
 		private IReadOnlyList<XmlLineMatch> lineMatches = [];
 		private int lineMatchIndex;
 		private bool showsMatches;
@@ -78,10 +91,10 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		private ObservableCollection<object> detailItems = [];
 
 		/// <summary>
-		/// The lines of the text of the XML.
+		/// The rows of the text of XML: a row for each short line, and several for a long one.
 		/// </summary>
 		[ObservableProperty]
-		private IReadOnlyList<XmlLineItem> lines = [];
+		private XmlRowCollection lines = new([]);
 
 		/// <summary>
 		/// If the header shows the search field.
@@ -115,6 +128,12 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		/// </summary>
 		[ObservableProperty]
 		private object? scrollTarget;
+
+		/// <summary>
+		/// Where in the list the row of the text the view scrolls to is placed: at the start, or, for a tall row, where the
+		/// match it scrolls to is in the row.
+		/// </summary>
+		public ScrollToPosition RowScrollPosition { get; private set; } = ScrollToPosition.Start;
 
 		/// <summary>
 		/// If the details are shown.
@@ -166,7 +185,10 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			CultureInfo Culture = CultureInfo.CurrentCulture;
 			TimeZoneInfo Zone = TimeZoneInfo.Local;
 
-			(XmlDocumentModel Model, List<XmlLineItem> LineItems) = await Task.Run(() =>
+			this.wording = Wording;
+			this.culture = Culture;
+
+			(XmlDocumentModel Model, List<XmlLineState> States, List<XmlLineItem> Rows) = await Task.Run(() =>
 			{
 				XmlDocumentModel Read;
 
@@ -180,11 +202,13 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 					Read = XmlModelBuilder.TextOnly(this.xml);
 				}
 
-				return (Read, this.MakeLines(Read));
+				(List<XmlLineState> ReadLines, List<XmlLineItem> ReadRows) = this.MakeLines(Read);
+				return (Read, ReadLines, ReadRows);
 			});
 
 			this.model = Model;
-			this.Lines = LineItems;
+			this.lineStates = States;
+			this.Lines = new XmlRowCollection(Rows);
 			this.IsWellFormed = Model.IsWellFormed;
 			this.IsXmlMode = !Model.IsWellFormed;
 
@@ -232,8 +256,48 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		/// <param name="Columns">How many characters fit, or 0 when it isn't known.</param>
 		public void SetColumns(int Columns)
 		{
-			foreach (XmlLineItem Line in this.Lines)
-				Line.Columns = Columns;
+			this.columns = Columns;
+
+			foreach (XmlLineItem Row in this.Lines)
+				Row.Columns = Columns;
+		}
+
+		/// <summary>
+		/// Writes the words on the chip of a folded long value, such as "Image, 74 KB".
+		/// </summary>
+		/// <param name="Fold">The value.</param>
+		/// <returns>The words.</returns>
+		public string FoldLabel(XmlFold Fold)
+		{
+			return this.wording is null ? string.Empty : XmlFolds.Label(Fold, this.wording, this.culture);
+		}
+
+		/// <summary>
+		/// Reads the small picture of a value that holds a picture, once for each value, and gives it to the value's row, or
+		/// marks that it can't be shown, so the row shows binary data.
+		/// </summary>
+		/// <param name="Item">The value's row.</param>
+		/// <param name="MaxWidth">The width of the box the picture is drawn in.</param>
+		/// <param name="MaxHeight">The height of the box the picture is drawn in.</param>
+		/// <returns>A task that completes when the picture is read.</returns>
+		public async Task LoadPictureAsync(XmlValueItem Item, int MaxWidth, int MaxHeight)
+		{
+			if (Item.Kind != XmlValueKind.Picture || Item.Picture is not null || Item.PictureFailed)
+				return;
+
+			if (!this.pictures.TryGetValue(Item.Value, out Task<XmlPicture?>? Reading))
+			{
+				Reading = XmlPicture.ReadAsync(Item.Value, MaxWidth, MaxHeight,
+					ServiceRef.Localizer[nameof(AppResources.XmlViewPictureSpoken)], this.culture);
+				this.pictures[Item.Value] = Reading;
+			}
+
+			XmlPicture? Picture = await Reading;
+
+			if (Picture is null)
+				Item.PictureFailed = true;
+			else
+				Item.Picture = Picture;
 		}
 
 		/// <summary>
@@ -257,7 +321,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 
 			if (this.lineMatches.Count > 0)
 			{
-				this.ScrollToLine(this.lineMatches[this.lineMatchIndex].Line);
+				this.RevealLineMatch(this.lineMatches[this.lineMatchIndex], true);
 				return;
 			}
 
@@ -327,8 +391,8 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		}
 
 		/// <summary>
-		/// Does what a tap on a value asks for: opens a link, opens the ID of the person who signed, or shows all of a long
-		/// value, or less of it again.
+		/// Does what a tap on a value asks for: opens a link, opens the ID of the person who signed, opens a picture, or
+		/// shows all of a long value, or less of it again.
 		/// </summary>
 		/// <param name="Item">The value's row.</param>
 		/// <returns>A task that completes when it is done.</returns>
@@ -347,6 +411,8 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 					await ServiceRef.ContractOrchestratorService.OpenLegalIdentity(LegalId,
 						ServiceRef.Localizer[nameof(AppResources.PurposeReviewContract)]);
 				}
+				else if (Item.Kind == XmlValueKind.Picture && Item.Picture is not null)
+					await OpenPictureAsync(Item);
 				else if (Item.CanExpand)
 					Item.IsExpanded = !Item.IsExpanded;
 			}
@@ -369,14 +435,51 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		}
 
 		/// <summary>
-		/// Copies a line of the text, as it is written.
+		/// Copies the whole line of a row of the text, as it is written.
 		/// </summary>
-		/// <param name="Item">The line.</param>
+		/// <param name="Item">The row.</param>
 		/// <returns>A task that completes when the line is copied.</returns>
 		[RelayCommand]
 		private Task CopyLineAsync(XmlLineItem? Item)
 		{
 			return Item is null ? Task.CompletedTask : CopyAsync(Item.Raw);
+		}
+
+		/// <summary>
+		/// Opens the long values of a row's line, or folds them again, when the row has a chip. Folding from a row further
+		/// down the line scrolls back to the line's first row.
+		/// </summary>
+		/// <param name="Item">The row.</param>
+		[RelayCommand(CanExecute = nameof(CanToggleFold))]
+		private void ToggleFold(XmlLineItem? Item)
+		{
+			if (!CanToggleFold(Item))
+				return;
+
+			try
+			{
+				XmlLineState Line = Item!.Line;
+				bool FromFirst = Line.Rows.Count > 0 && ReferenceEquals(Line.Rows[0], Item);
+
+				this.SetOpen(Line, !Line.IsOpen);
+
+				if (!Line.IsOpen && !FromFirst && Line.Rows.Count > 0)
+					this.RequestScroll(Line.Rows[0]);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Checks if a tap on a row of the text does something: the row has the chip of a long value.
+		/// </summary>
+		/// <param name="Item">The row.</param>
+		/// <returns>If the row opens or folds a long value.</returns>
+		private static bool CanToggleFold(XmlLineItem? Item)
+		{
+			return Item is not null && Item.HasChip && Item.Line.CanFold;
 		}
 
 		/// <summary>
@@ -400,7 +503,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		private void PreviousMatch()
 		{
 			if (this.lineMatches.Count > 0)
-				this.GoToLineMatch((this.lineMatchIndex + this.lineMatches.Count - 1) % this.lineMatches.Count);
+				this.GoToLineMatch((this.lineMatchIndex + this.lineMatches.Count - 1) % this.lineMatches.Count, true);
 		}
 
 		/// <summary>
@@ -410,7 +513,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		private void NextMatch()
 		{
 			if (this.lineMatches.Count > 0)
-				this.GoToLineMatch((this.lineMatchIndex + 1) % this.lineMatches.Count);
+				this.GoToLineMatch((this.lineMatchIndex + 1) % this.lineMatches.Count, true);
 		}
 
 		/// <summary>
@@ -628,8 +731,8 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		/// <param name="Matches">The matches, in the order of the text.</param>
 		private void ApplyLineMatches(IReadOnlyList<XmlLineMatch> Matches)
 		{
-			foreach (XmlLineItem Line in this.markedLines)
-				Line.Marks = [];
+			foreach (XmlLineState Line in this.markedLines)
+				SetMarks(Line, []);
 
 			this.markedLines.Clear();
 			this.lineMatches = Matches;
@@ -638,9 +741,9 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 
 			foreach (IGrouping<int, XmlLineMatch> OnLine in Matches.GroupBy(Match => Match.Line))
 			{
-				if (OnLine.Key >= 1 && OnLine.Key <= this.Lines.Count)
+				if (OnLine.Key >= 1 && OnLine.Key <= this.lineStates.Count)
 				{
-					this.markedLines.Add(this.Lines[OnLine.Key - 1]);
+					this.markedLines.Add(this.lineStates[OnLine.Key - 1]);
 					this.MarkLine(OnLine.Key);
 				}
 			}
@@ -651,14 +754,16 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 				return;
 			}
 
-			this.GoToLineMatch(0);
+			// Typing a term goes to its first match without opening a long value; stepping to a match opens it.
+			this.GoToLineMatch(0, false);
 		}
 
 		/// <summary>
 		/// Makes a match of the search in the text the current one: marks it as such, says where it is, and scrolls to it.
 		/// </summary>
 		/// <param name="Index">The match's position among the matches.</param>
-		private void GoToLineMatch(int Index)
+		/// <param name="Open">If a folded long value the match is in is opened, rather than its chip scrolled to.</param>
+		private void GoToLineMatch(int Index, bool Open)
 		{
 			int Before = this.lineMatches[this.lineMatchIndex].Line;
 			this.lineMatchIndex = Index;
@@ -670,7 +775,67 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			this.LineMatchText = ServiceRef.Localizer[nameof(AppResources.XmlViewMatchOf), Index + 1, this.lineMatches.Count];
 
 			if (this.IsXmlMode)
-				this.ScrollToLine(Now);
+				this.RevealLineMatch(this.lineMatches[Index], Open);
+		}
+
+		/// <summary>
+		/// Scrolls the text to the row of a match of the search: to the part of a tall row that holds it, and, when it is
+		/// inside a folded long value, to the value's chip, or into the value once it is opened.
+		/// </summary>
+		/// <param name="Match">The match.</param>
+		/// <param name="Open">If a folded long value the match is in is opened.</param>
+		private void RevealLineMatch(XmlLineMatch Match, bool Open)
+		{
+			if (Match.Line < 1 || Match.Line > this.lineStates.Count)
+				return;
+
+			try
+			{
+				XmlLineState Line = this.lineStates[Match.Line - 1];
+
+				if (Open && Line.HidesMatch(new XmlTextRange(Match.Start, Match.Length, XmlMarkKind.Current)))
+					this.SetOpen(Line, true);
+
+				if (Line.RowAt(Match.Start) is not XmlLineItem Row)
+					return;
+
+				double Place = XmlLineRows.ShownLength(Row.Parts) > tallRowLength ? XmlLineRows.PlaceInRow(Row.Parts, Match.Start) : 0;
+				ScrollToPosition Position = Place < 1.0 / 3 ? ScrollToPosition.Start
+					: Place > 2.0 / 3 ? ScrollToPosition.End
+					: ScrollToPosition.Center;
+
+				this.RequestScroll(Row, Position);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens or folds the long values of a line, and swaps its rows for the rows it is shown in now, keeping its marks,
+		/// its tint and the width of its rows.
+		/// </summary>
+		/// <param name="Line">The line.</param>
+		/// <param name="IsOpen">If the values are opened.</param>
+		private void SetOpen(XmlLineState Line, bool IsOpen)
+		{
+			if (Line.IsOpen == IsOpen || Line.Rows.Count == 0)
+				return;
+
+			int Index = this.Lines.IndexOf(Line.Rows[0]);
+			if (Index < 0)
+				return;
+
+			int Count = Line.Rows.Count;
+
+			Line.IsOpen = IsOpen;
+			Line.Rows = this.MakeRows(Line);
+
+			if (ReferenceEquals(this.highlightedLine, Line))
+				Line.Rows[0].IsHighlighted = true;
+
+			this.Lines.ReplaceRange(Index, Count, Line.Rows);
 		}
 
 		/// <summary>
@@ -679,7 +844,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		/// <param name="Number">The line's number.</param>
 		private void MarkLine(int Number)
 		{
-			if (Number < 1 || Number > this.Lines.Count)
+			if (Number < 1 || Number > this.lineStates.Count)
 				return;
 
 			List<XmlTextRange> Marks = [];
@@ -691,7 +856,20 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 					Marks.Add(new XmlTextRange(Match.Start, Match.Length, i == this.lineMatchIndex ? XmlMarkKind.Current : XmlMarkKind.Match));
 			}
 
-			this.Lines[Number - 1].Marks = Marks;
+			SetMarks(this.lineStates[Number - 1], Marks);
+		}
+
+		/// <summary>
+		/// Gives a line, and each of its rows, the parts a search marks.
+		/// </summary>
+		/// <param name="Line">The line.</param>
+		/// <param name="Marks">The marked parts, by position in the line, in order.</param>
+		private static void SetMarks(XmlLineState Line, IReadOnlyList<XmlTextRange> Marks)
+		{
+			Line.Marks = Marks;
+
+			foreach (XmlLineItem Row in Line.Rows)
+				Row.Marks = Marks;
 		}
 
 		/// <summary>
@@ -700,13 +878,13 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		/// <param name="Number">The line's number.</param>
 		private void HighlightLine(int Number)
 		{
-			if (this.highlightedLine is not null)
-				this.highlightedLine.IsHighlighted = false;
+			if (this.highlightedLine is not null && this.highlightedLine.Rows.Count > 0)
+				this.highlightedLine.Rows[0].IsHighlighted = false;
 
-			this.highlightedLine = Number >= 1 && Number <= this.Lines.Count ? this.Lines[Number - 1] : null;
+			this.highlightedLine = Number >= 1 && Number <= this.lineStates.Count ? this.lineStates[Number - 1] : null;
 
-			if (this.highlightedLine is not null)
-				this.highlightedLine.IsHighlighted = true;
+			if (this.highlightedLine is not null && this.highlightedLine.Rows.Count > 0)
+				this.highlightedLine.Rows[0].IsHighlighted = true;
 		}
 
 		/// <summary>
@@ -715,34 +893,88 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		/// <param name="Number">The line's number.</param>
 		private void ScrollToLine(int Number)
 		{
-			if (Number >= 1 && Number <= this.Lines.Count)
-				this.RequestScroll(this.Lines[Number - 1]);
+			if (Number >= 1 && Number <= this.lineStates.Count && this.lineStates[Number - 1].Rows.Count > 0)
+				this.RequestScroll(this.lineStates[Number - 1].Rows[0]);
 		}
 
 		/// <summary>
-		/// Asks the view to scroll to a row or a line, even when it was the last one asked for.
+		/// Asks the view to scroll to a row of the details or of the text, even when it was the last one asked for.
 		/// </summary>
-		/// <param name="Target">The row or line.</param>
-		private void RequestScroll(object Target)
+		/// <param name="Target">The row.</param>
+		/// <param name="RowPosition">Where a row of the text is placed in the list.</param>
+		private void RequestScroll(object Target, ScrollToPosition RowPosition = ScrollToPosition.Start)
 		{
+			this.RowScrollPosition = RowPosition;
 			this.ScrollTarget = null;
 			this.ScrollTarget = Target;
 		}
 
 		/// <summary>
-		/// Makes the lines of the text, each with its pieces in their colours.
+		/// Makes the lines of the text, each with its pieces in their colours and its long values folded, and the rows they
+		/// are shown in. Text that isn't well-formed XML has no long values to fold.
 		/// </summary>
 		/// <param name="Model">The XML read.</param>
-		/// <returns>The lines.</returns>
-		private List<XmlLineItem> MakeLines(XmlDocumentModel Model)
+		/// <returns>The lines, and all their rows in order.</returns>
+		private (List<XmlLineState> Lines, List<XmlLineItem> Rows) MakeLines(XmlDocumentModel Model)
 		{
-			int Width = XmlLineLayout.NumberWidth(Model.Lines.Count);
-			List<XmlLineItem> Result = new(Model.Lines.Count);
+			this.numberWidth = XmlLineLayout.NumberWidth(Model.Lines.Count);
+
+			List<XmlLineState> Lines = new(Model.Lines.Count);
+			List<XmlLineItem> Rows = new(Model.Lines.Count);
 
 			for (int i = 0; i < Model.Lines.Count; i++)
-				Result.Add(new XmlLineItem(this, i + 1, Width, Model.Tokens[i], Model.Lines[i]));
+			{
+				string Shown = Model.ShownLines[i];
+				IReadOnlyList<XmlFold> Folds = Model.IsWellFormed ? XmlFolds.Find(Shown, Model.Tokens[i]) : [];
+				XmlLineState Line = new(i + 1, Model.Lines[i], Shown, Model.Tokens[i], Folds);
 
-			return Result;
+				Line.Rows = this.MakeRows(Line);
+				Lines.Add(Line);
+				Rows.AddRange(Line.Rows);
+			}
+
+			return (Lines, Rows);
+		}
+
+		/// <summary>
+		/// Makes the rows a line is shown in now: its long values folded or open, and its text cut into rows of at most
+		/// <see cref="XmlLineRows.MaxRowLength"/> characters, plain when there is more than one row's worth.
+		/// </summary>
+		/// <param name="Line">The line.</param>
+		/// <returns>The rows, in order, with the line's marks and the width of a row.</returns>
+		private List<XmlLineItem> MakeRows(XmlLineState Line)
+		{
+			List<XmlLinePart> Parts = XmlLineRows.Parts(Line.Shown.Length, Line.Folds, Line.IsOpen);
+			List<List<XmlLinePart>> Split = XmlLineRows.Split(Line.Shown, Parts);
+			List<XmlLineItem> Rows = new(Split.Count);
+
+			Line.IsPlain = XmlLineRows.IsPlain(Parts);
+
+			for (int i = 0; i < Split.Count; i++)
+			{
+				Rows.Add(new XmlLineItem(this, Line, Split[i], i == 0, this.numberWidth)
+				{
+					Columns = this.columns,
+					Marks = Line.Marks
+				});
+			}
+
+			return Rows;
+		}
+
+		/// <summary>
+		/// Opens a picture in the sheet that shows pictures carried in contracts and tokens, or in another app when it is
+		/// too large to be shown in the app.
+		/// </summary>
+		/// <param name="Item">The picture's row.</param>
+		/// <returns>A task that completes when the picture has been opened.</returns>
+		private static async Task OpenPictureAsync(XmlValueItem Item)
+		{
+			XmlValue Value = Item.Value;
+			EmbeddedFile File = await Task.Run(() =>
+				new EmbeddedFile(Convert.FromBase64String(Value.CopyText), XmlPictures.ContentType(Value.PictureFormat), null));
+
+			await File.OpenAsync(Item.Label, null);
 		}
 
 		/// <summary>
@@ -810,6 +1042,8 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 				Yes = ServiceRef.Localizer[nameof(AppResources.Yes)],
 				No = ServiceRef.Localizer[nameof(AppResources.No)],
 				BinaryData = ServiceRef.Localizer[nameof(AppResources.XmlViewBinaryData)],
+				Picture = ServiceRef.Localizer[nameof(AppResources.XmlViewPicture)],
+				LongText = ServiceRef.Localizer[nameof(AppResources.XmlViewLongText)],
 				ItemOf = ServiceRef.Localizer[nameof(AppResources.XmlViewItemOf)],
 				RoleCaption = ServiceRef.Localizer[nameof(AppResources.XmlViewRoleCaption)],
 				WhenRoleSigns = ServiceRef.Localizer[nameof(AppResources.ParameterAddedOnSigning)],

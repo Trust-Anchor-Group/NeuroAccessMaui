@@ -10043,6 +10043,15 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="XmlViewBinaryData" xml:space="preserve">
     <value>Binära data, {0}</value>
   </data>
+  <data name="XmlViewPicture" xml:space="preserve">
+    <value>Bild, {0}</value>
+  </data>
+  <data name="XmlViewLongText" xml:space="preserve">
+    <value>Text, {0} tecken</value>
+  </data>
+  <data name="XmlViewPictureSpoken" xml:space="preserve">
+    <value>Bild, {0}, {1} gånger {2}, {3}</value>
+  </data>
   <data name="XmlViewRoleCaption" xml:space="preserve">
     <value>Rollen {0}</value>
   </data>

@@ -24,6 +24,7 @@ Dynamic key sources:
 | ItemContractsOverviewFile | The file parameter's name in the template, or the file's attachment ID when no parameter names it |
 | ButtonContractsOverviewAddfile | The file parameter's name in the template |
 | ItemWalletTokenFiletag | The tag's name in the token |
+| ButtonWalletXmlviewerPicture | Where the picture is in the XML: the element names from the root joined with /, and @ and the attribute's name for an attribute, such as `Bundle/entry/resource/Binary/data@value`; pictures at the same place in repeated parts get the same ID |
 | ItemSharedPhonecountryOption | Country Alpha2 |
 | DevItemPlatformCatalogScenario | Subject and scenario keys |
 | LabelIdentityCardFieldname / Fieldvalue | Property schema key, on the ID page and on its technical details sheet; ABOUT_ISSUED_BY and ABOUT_APPROVED for the rows under About this ID |

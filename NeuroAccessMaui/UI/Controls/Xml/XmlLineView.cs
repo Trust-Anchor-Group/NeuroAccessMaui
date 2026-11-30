@@ -1,33 +1,62 @@
 using System.ComponentModel;
+using System.Text;
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Controls.Markdown;
 using NeuroAccessMaui.UI.Controls.Xml.Model;
 
 namespace NeuroAccessMaui.UI.Controls.Xml
 {
 	/// <summary>
-	/// Draws an <see cref="XmlLineItem"/>, its binding context: the line's number in the gutter and its text in a monospace
-	/// font, in the colours of XML, with the matches of a search marked and long lines wrapped with a hanging indent. The
-	/// line of the part that was open in the details is tinted, with a teal bar at its start.
+	/// Draws an <see cref="XmlLineItem"/>, its binding context: a row of the text of XML in a monospace font, with the
+	/// line's number in a gutter on its first row and the text beside it, so the rows of a long line line up. The text is in
+	/// the colours of XML, or plain for a long line, with the matches of a search marked, long values as chips and short
+	/// lines wrapped with a hanging indent. A row with a chip is at least as tall as a tap target. The line of the part that
+	/// was open in the details is tinted, with a teal bar at its start.
 	/// </summary>
 	public class XmlLineView : ContentView
 	{
+		private readonly Label gutterLabel;
 		private readonly Label textLabel;
+		private readonly Grid line;
 		private readonly BoxView tint;
 		private readonly BoxView bar;
 		private XmlLineItem? item;
 
 		/// <summary>
-		/// Creates the view of a line.
+		/// Creates the view of a row.
 		/// </summary>
 		public XmlLineView()
 		{
+			this.gutterLabel = new Label
+			{
+				FontFamily = MarkdownFonts.Monospace,
+				LineBreakMode = LineBreakMode.NoWrap,
+				Padding = new Thickness(8, 0, 0, 0)
+			};
+			this.gutterLabel.SetDynamicResource(Label.FontSizeProperty, XmlView.CodeFontSizeKey);
+			this.gutterLabel.SetDynamicResource(Label.TextColorProperty, "XmlLineNumberWL");
+			AutomationProperties.SetIsInAccessibleTree(this.gutterLabel, false);
+
 			this.textLabel = new Label
 			{
 				FontFamily = MarkdownFonts.Monospace,
 				LineBreakMode = LineBreakMode.CharacterWrap,
-				Padding = new Thickness(8, 0)
+				Padding = new Thickness(0, 0, 8, 0)
 			};
 			this.textLabel.SetDynamicResource(Label.FontSizeProperty, XmlView.CodeFontSizeKey);
+			AutomationProperties.SetIsInAccessibleTree(this.textLabel, false);
+
+			this.line = new Grid
+			{
+				ColumnDefinitions =
+				{
+					new ColumnDefinition(GridLength.Auto),
+					new ColumnDefinition(GridLength.Star)
+				},
+				VerticalOptions = LayoutOptions.Center
+			};
+			this.line.Add(this.gutterLabel, 0, 0);
+			this.line.Add(this.textLabel, 1, 0);
 
 			this.tint = new BoxView { IsVisible = false };
 			this.tint.SetDynamicResource(BoxView.ColorProperty, "XmlLineHighlightWL");
@@ -44,7 +73,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 
 			this.Content = new Grid
 			{
-				Children = { this.tint, this.bar, this.textLabel }
+				Children = { this.tint, this.bar, this.line }
 			};
 		}
 
@@ -65,7 +94,7 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		}
 
 		/// <summary>
-		/// Draws the line again when its marks, its tint or the width of its rows change.
+		/// Draws the row again when its marks, its tint or the width of its rows change.
 		/// </summary>
 		private void Item_PropertyChanged(object? Sender, PropertyChangedEventArgs e)
 		{
@@ -73,30 +102,50 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 		}
 
 		/// <summary>
-		/// Draws the line: a span for each piece, in its colour, with its search mark.
+		/// Draws the row: the gutter, and a span for each piece, in its colour, with its search mark. A chip is tinted.
 		/// </summary>
 		private void Render()
 		{
-			XmlLineItem? Line = this.item;
+			XmlLineItem? Row = this.item;
 
-			this.tint.IsVisible = Line?.IsHighlighted ?? false;
+			this.tint.IsVisible = Row?.IsHighlighted ?? false;
 			this.bar.IsVisible = this.tint.IsVisible;
 
-			if (Line is null)
+			if (Row is null)
 			{
+				this.gutterLabel.Text = null;
 				this.textLabel.FormattedText = null;
+				SemanticProperties.SetDescription(this, null);
+				SemanticProperties.SetHint(this, null);
 				return;
 			}
 
-			FormattedString Text = new();
+			this.gutterLabel.Text = Row.Gutter;
+			this.MinimumHeightRequest = Row.HasChip ? TemplatedButton.MinimumTouchSize : -1;
 
-			foreach (XmlTextToken Token in Line.Layout())
+			FormattedString Text = new();
+			StringBuilder Spoken = new();
+
+			if (Row.IsFirst)
+				Spoken.Append(Row.Number).Append(' ');
+
+			foreach (XmlTextToken Token in Row.Layout())
 			{
 				Span Piece = new() { Text = Token.Text };
-				Piece.SetDynamicResource(Span.TextColorProperty, ColourKey(Token.Kind));
+				Spoken.Append(Token.Kind == XmlTokenKind.LineNumber ? " " : Token.Text);
 
-				if (Token.Kind == XmlTokenKind.Comment)
-					Piece.FontAttributes = FontAttributes.Italic;
+				if (Token.Kind == XmlTokenKind.Fold)
+				{
+					Piece.SetDynamicResource(Span.TextColorProperty, TintKeys.Content(Tint.Blue));
+					Piece.SetDynamicResource(Span.BackgroundColorProperty, TintKeys.Background(Tint.Blue));
+				}
+				else
+				{
+					Piece.SetDynamicResource(Span.TextColorProperty, ColourKey(Token.Kind));
+
+					if (Token.Kind == XmlTokenKind.Comment)
+						Piece.FontAttributes = FontAttributes.Italic;
+				}
 
 				if (Token.Mark != XmlMarkKind.None)
 				{
@@ -108,6 +157,9 @@ namespace NeuroAccessMaui.UI.Controls.Xml
 			}
 
 			this.textLabel.FormattedText = Text;
+			// The row is read as one, with its number, as the row is what a tap or a long press acts on.
+			SemanticProperties.SetDescription(this, Spoken.ToString());
+			SemanticProperties.SetHint(this, Row.Hint);
 		}
 
 		/// <summary>
