@@ -813,6 +813,17 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<Contract> SignContract(Contract Contract, string Role, bool Transferable);
 
 		/// <summary>
+		/// Uploads a file to a contract the user created, before anyone has signed it, and keeps the contract the Neuron
+		/// returns with the file.
+		/// </summary>
+		/// <param name="ContractId">The contract's ID.</param>
+		/// <param name="FileName">The name the file is kept under, which a file parameter's value names.</param>
+		/// <param name="Data">The file's content.</param>
+		/// <param name="ContentType">The file's content type, which must match the name's extension.</param>
+		/// <returns>The contract with the file.</returns>
+		Task<Contract> UploadContractAttachment(string ContractId, string FileName, byte[] Data, string ContentType);
+
+		/// <summary>
 		/// Obsoletes a contract.
 		/// </summary>
 		/// <param name="ContractId">The id of the contract to obsolete.</param>

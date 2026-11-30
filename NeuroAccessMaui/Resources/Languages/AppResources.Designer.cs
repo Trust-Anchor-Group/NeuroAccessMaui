@@ -16552,15 +16552,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Attachments.
-        /// </summary>
-        public static string ContractSectionAttachments {
-            get {
-                return ResourceManager.GetString("ContractSectionAttachments", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Technical details.
         /// </summary>
         public static string ContractSectionTechnicalDetails {
@@ -17772,15 +17763,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ParameterPasteId {
             get {
                 return ResourceManager.GetString("ParameterPasteId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You can't add files in the app yet.
-        /// </summary>
-        public static string ParameterFilesNotSupported {
-            get {
-                return ResourceManager.GetString("ParameterFilesNotSupported", resourceCulture);
             }
         }
         
@@ -27046,20 +27028,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This contract needs a file here, and the app can't add files yet..
+        ///   Looks up a localized string similar to Choose a file..
         /// </summary>
         public static string ParameterFileRequired {
             get {
                 return ResourceManager.GetString("ParameterFileRequired", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This contract needs a file that the app can't add yet, so it can't be created in the app..
-        /// </summary>
-        public static string ContractNeedsFile {
-            get {
-                return ResourceManager.GetString("ContractNeedsFile", resourceCulture);
             }
         }
         
@@ -29454,6 +29427,303 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContractErrorMissingFile {
             get {
                 return ResourceManager.GetString("ContractErrorMissingFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose file.
+        /// </summary>
+        public static string ContractFileChoose {
+            get {
+                return ResourceManager.GetString("ContractFileChoose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is empty..
+        /// </summary>
+        public static string ContractFileEmpty {
+            get {
+                return ResourceManager.GetString("ContractFileEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file's type isn't accepted here. It has to be {0}..
+        /// </summary>
+        public static string ContractFileWrongType {
+            get {
+                return ResourceManager.GetString("ContractFileWrongType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is too large to send. Your server takes at most {0}..
+        /// </summary>
+        public static string ContractFileTooLargeToSend {
+            get {
+                return ResourceManager.GetString("ContractFileTooLargeToSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is too large. It can be at most {0}..
+        /// </summary>
+        public static string ContractFileTooLarge {
+            get {
+                return ResourceManager.GetString("ContractFileTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is {0}. It has to be at least {1}..
+        /// </summary>
+        public static string ContractFileTooSmall {
+            get {
+                return ResourceManager.GetString("ContractFileTooSmall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't read this picture's size, which the contract limits..
+        /// </summary>
+        public static string ContractFilePictureUnreadable {
+            get {
+                return ResourceManager.GetString("ContractFilePictureUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels wide. It has to be at least {1}..
+        /// </summary>
+        public static string ContractFileTooNarrow {
+            get {
+                return ResourceManager.GetString("ContractFileTooNarrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels wide. It can be at most {1}..
+        /// </summary>
+        public static string ContractFileTooWide {
+            get {
+                return ResourceManager.GetString("ContractFileTooWide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels high. It has to be at least {1}..
+        /// </summary>
+        public static string ContractFileTooShort {
+            get {
+                return ResourceManager.GetString("ContractFileTooShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels high. It can be at most {1}..
+        /// </summary>
+        public static string ContractFileTooTall {
+            get {
+                return ResourceManager.GetString("ContractFileTooTall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to a picture.
+        /// </summary>
+        public static string ContractFileAnyPicture {
+            get {
+                return ResourceManager.GetString("ContractFileAnyPicture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to {1}.
+        /// </summary>
+        public static string ContractFileSizeRange {
+            get {
+                return ResourceManager.GetString("ContractFileSizeRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to at most {0}.
+        /// </summary>
+        public static string ContractFileSizeAtMost {
+            get {
+                return ResourceManager.GetString("ContractFileSizeAtMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to at least {0}.
+        /// </summary>
+        public static string ContractFileSizeAtLeast {
+            get {
+                return ResourceManager.GetString("ContractFileSizeAtLeast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adding {0} ({1} of {2}).
+        /// </summary>
+        public static string ContractFileAdding {
+            get {
+                return ResourceManager.GetString("ContractFileAdding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wasn't added.
+        /// </summary>
+        public static string ContractFileNotAdded {
+            get {
+                return ResourceManager.GetString("ContractFileNotAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract is created, but nobody has signed it, so the file can still be added..
+        /// </summary>
+        public static string ContractFileNotAddedText {
+            get {
+                return ResourceManager.GetString("ContractFileNotAddedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another file.
+        /// </summary>
+        public static string ContractFileChooseOther {
+            get {
+                return ResourceManager.GetString("ContractFileChooseOther", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish later.
+        /// </summary>
+        public static string ContractFileFinishLater {
+            get {
+                return ResourceManager.GetString("ContractFileFinishLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish later keeps the contract unsigned. Open it from Contracts to add the file, sign it and invite the others..
+        /// </summary>
+        public static string ContractFileFinishLaterHint {
+            get {
+                return ResourceManager.GetString("ContractFileFinishLaterHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create, add files and sign as {0}.
+        /// </summary>
+        public static string ContractCreateAddFilesAndSignAs {
+            get {
+                return ResourceManager.GetString("ContractCreateAddFilesAndSignAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create and add files.
+        /// </summary>
+        public static string ContractCreateAndAddFiles {
+            get {
+                return ResourceManager.GetString("ContractCreateAndAddFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Files.
+        /// </summary>
+        public static string ContractFilesSection {
+            get {
+                return ResourceManager.GetString("ContractFilesSection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open the files before you sign. They are part of what you agree to..
+        /// </summary>
+        public static string ContractFilesHint {
+            get {
+                return ResourceManager.GetString("ContractFilesHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File missing.
+        /// </summary>
+        public static string ContractFileMissing {
+            get {
+                return ResourceManager.GetString("ContractFileMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add file.
+        /// </summary>
+        public static string ContractFileAdd {
+            get {
+                return ResourceManager.GetString("ContractFileAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}. Opens the file.
+        /// </summary>
+        public static string ContractFileRowSpoken {
+            get {
+                return ResourceManager.GetString("ContractFileRowSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, file missing.
+        /// </summary>
+        public static string ContractFileMissingSpoken {
+            get {
+                return ResourceManager.GetString("ContractFileMissingSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file couldn't be opened. Check your connection and try again..
+        /// </summary>
+        public static string ContractFileCantOpen {
+            get {
+                return ResourceManager.GetString("ContractFileCantOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't confirm that this contract comes from its provider, so it doesn't open its files..
+        /// </summary>
+        public static string ContractFileNotChecked {
+            get {
+                return ResourceManager.GetString("ContractFileNotChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was added..
+        /// </summary>
+        public static string ContractFileAdded {
+            get {
+                return ResourceManager.GetString("ContractFileAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hasn't been added to the contract yet. Only its creator can add it, before anyone signs..
+        /// </summary>
+        public static string ContractGuardFileMissing {
+            get {
+                return ResourceManager.GetString("ContractGuardFileMissing", resourceCulture);
             }
         }
     }

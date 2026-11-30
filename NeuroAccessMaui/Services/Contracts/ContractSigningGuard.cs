@@ -3,6 +3,7 @@ using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.UI.Pages.Contracts;
+using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
@@ -59,6 +60,10 @@ namespace NeuroAccessMaui.Services.Contracts
 				Blockers.Add(new ContractSigningBlocker(
 					ServiceRef.Localizer[nameof(AppResources.ContractErrorSigningClosed), FormatTime(SignBefore)]));
 			}
+
+			// The files the contract requires. The Neuron doesn't check them, and none can be added once anyone has signed.
+			foreach (string MissingFile in GetMissingFiles(Contract))
+				Blockers.Add(new ContractSigningBlocker(ServiceRef.Localizer[nameof(AppResources.ContractGuardFileMissing), MissingFile]));
 
 			if (Identity is null)
 				return Blockers;
@@ -148,6 +153,26 @@ namespace NeuroAccessMaui.Services.Contracts
 			}
 
 			return Blockers;
+		}
+
+		/// <summary>
+		/// Gets the files a contract requires that haven't been uploaded to it: each required file parameter whose value no
+		/// file of the contract has, by <see cref="ContractFileRules.IsRequiredFileMissing"/>.
+		/// </summary>
+		/// <param name="Contract">The contract.</param>
+		/// <returns>What each missing file is, such as "Referral Note".</returns>
+		public static IReadOnlyList<string> GetMissingFiles(Contract Contract)
+		{
+			string?[] Names = [.. (Contract.Attachments ?? []).Select(Attachment => Attachment.FileName)];
+			List<string> Missing = [];
+
+			foreach (Parameter Parameter in Contract.Parameters ?? [])
+			{
+				if (Parameter is AttachmentParameter File && ContractFileRules.IsRequiredFileMissing(File.Required, File.Value, Names))
+					Missing.Add(ObservableParameter.LabelOf(null, File.Guide, File.Name));
+			}
+
+			return Missing;
 		}
 
 		/// <summary>

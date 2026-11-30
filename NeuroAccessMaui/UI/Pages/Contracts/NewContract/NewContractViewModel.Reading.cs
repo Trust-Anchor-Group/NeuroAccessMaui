@@ -430,7 +430,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// <returns>If it is a blank the user can fill in.</returns>
 		private static bool IsBlankToFill(ObservableParameter Parameter)
 		{
-			return ContractFillRules.IsBlankToFill(Parameter.Parameter is RoleParameter, Parameter.Parameter is AttachmentParameter,
+			return ContractFillRules.IsBlankToFill(Parameter.Parameter is RoleParameter,
 				Parameter.Parameter is ContractReferenceParameter { Labels.Length: > 0 }, Parameter.SentenceValue);
 		}
 

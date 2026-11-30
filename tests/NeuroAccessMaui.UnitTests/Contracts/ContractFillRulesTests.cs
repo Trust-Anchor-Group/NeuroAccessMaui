@@ -40,12 +40,12 @@ public sealed class ContractFillRulesTests
 			ContractFillRules.GetFixTitle([Field("Price", NeedsFix: true), Field("Quantity", NeedsFix: true)]));
 	}
 
-	/// <summary>Says that a file is missing, however many other fields need a fix, since the app can't add it.</summary>
+	/// <summary>Counts a file the user still has to choose like any other field that needs a fix.</summary>
 	[TestMethod]
-	public void Test_04_GetFixTitle_MissingFile_NeedsFile()
+	public void Test_04_GetFixTitle_MissingFile_CountsAsField()
 	{
-		Assert.AreEqual(ContractFixTitle.NeedsFile, ContractFillRules.GetFixTitle([MissingFile("Deed")]));
-		Assert.AreEqual(ContractFixTitle.NeedsFile,
+		Assert.AreEqual(ContractFixTitle.OneField, ContractFillRules.GetFixTitle([MissingFile("Deed")]));
+		Assert.AreEqual(ContractFixTitle.SeveralFields,
 			ContractFillRules.GetFixTitle([Field("Price", NeedsFix: true), MissingFile("Deed"), Field("Quantity", NeedsFix: true)]));
 	}
 
@@ -58,13 +58,12 @@ public sealed class ContractFillRulesTests
 		Assert.AreEqual(1, ContractFillRules.FindFixTarget(Fields));
 	}
 
-	/// <summary>Names the missing file, when the title says a file is missing, even when an earlier field needs a fix.</summary>
+	/// <summary>Names a missing file in the contract's order, after an earlier field that needs a fix.</summary>
 	[TestMethod]
-	public void Test_06_FindFixTarget_MissingFile_TheFile()
+	public void Test_06_FindFixTarget_MissingFile_InOrder()
 	{
-		ContractFieldState[] Fields = [Field("Price", NeedsFix: true), Field("What"), MissingFile("Deed"), MissingFile("Map")];
-
-		Assert.AreEqual(2, ContractFillRules.FindFixTarget(Fields));
+		Assert.AreEqual(0, ContractFillRules.FindFixTarget([Field("Price", NeedsFix: true), Field("What"), MissingFile("Deed")]));
+		Assert.AreEqual(1, ContractFillRules.FindFixTarget([Field("What"), MissingFile("Deed"), Field("Price", NeedsFix: true)]));
 	}
 
 	/// <summary>Names no field when nothing needs a fix.</summary>
@@ -138,33 +137,34 @@ public sealed class ContractFillRulesTests
 	}
 
 	/// <summary>Never counts a role reference as missing, empty or not, since it is taken from the signer's ID when they sign.
-	/// Files and references that show their labels aren't counted either.</summary>
+	/// References that show their labels aren't counted either.</summary>
 	[TestMethod]
-	public void Test_13_IsBlankToFill_RoleReferenceFileOrLabels_NotMissing()
+	public void Test_13_IsBlankToFill_RoleReferenceOrLabels_NotMissing()
 	{
-		Assert.IsFalse(ContractFillRules.IsBlankToFill(true, false, false, string.Empty));
-		Assert.IsFalse(ContractFillRules.IsBlankToFill(true, false, false, null));
-		Assert.IsFalse(ContractFillRules.IsBlankToFill(false, true, false, string.Empty));
-		Assert.IsFalse(ContractFillRules.IsBlankToFill(false, false, true, null));
+		Assert.IsFalse(ContractFillRules.IsBlankToFill(true, false, string.Empty));
+		Assert.IsFalse(ContractFillRules.IsBlankToFill(true, false, null));
+		Assert.IsFalse(ContractFillRules.IsBlankToFill(false, true, null));
 	}
 
-	/// <summary>Counts a value the user types in as missing while it is empty or only spaces.</summary>
+	/// <summary>Counts a value the user fills in, a file included, as missing while it is empty or only spaces.</summary>
 	[TestMethod]
 	public void Test_14_IsBlankToFill_EmptyValue_Missing()
 	{
-		Assert.IsTrue(ContractFillRules.IsBlankToFill(false, false, false, null));
-		Assert.IsTrue(ContractFillRules.IsBlankToFill(false, false, false, "  "));
-		Assert.IsFalse(ContractFillRules.IsBlankToFill(false, false, false, "1 500"));
+		Assert.IsTrue(ContractFillRules.IsBlankToFill(false, false, null));
+		Assert.IsTrue(ContractFillRules.IsBlankToFill(false, false, "  "));
+		Assert.IsTrue(ContractFillRules.IsBlankToFill(false, false, string.Empty));
+		Assert.IsFalse(ContractFillRules.IsBlankToFill(false, false, "1 500"));
+		Assert.IsFalse(ContractFillRules.IsBlankToFill(false, false, "ReferralNote.xml"));
 	}
 
 	private static ContractFieldState Field(string Name, bool NeedsFix = false, bool IsBlank = false)
 	{
-		return new ContractFieldState(Name, NeedsFix, false, IsBlank);
+		return new ContractFieldState(Name, NeedsFix, IsBlank);
 	}
 
 	private static ContractFieldState MissingFile(string Name)
 	{
-		return new ContractFieldState(Name, true, true, false);
+		return new ContractFieldState(Name, true, true);
 	}
 
 	private static HashSet<string> Names(params string[] Values)

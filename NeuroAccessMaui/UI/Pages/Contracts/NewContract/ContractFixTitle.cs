@@ -11,11 +11,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		None,
 
 		/// <summary>
-		/// A file the template requires is missing. The app can't add files, so the contract can't be created in the app.
-		/// </summary>
-		NeedsFile,
-
-		/// <summary>
 		/// One field needs a fix.
 		/// </summary>
 		OneField,

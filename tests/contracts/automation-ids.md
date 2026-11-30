@@ -20,6 +20,9 @@ Dynamic key sources:
 | ButtonContractsTextFile | The parameter's name in the template; a file the text uses twice gets the same ID twice |
 | ItemContractsValuesFile | The parameter's name in the template |
 | ItemContractsSignFile | The parameter's name in the template |
+| ButtonContractsNewFile | The file parameter's name in the template |
+| ItemContractsOverviewFile | The file parameter's name in the template, or the file's attachment ID when no parameter names it |
+| ButtonContractsOverviewAddfile | The file parameter's name in the template |
 | ItemWalletTokenFiletag | The tag's name in the token |
 | ItemSharedPhonecountryOption | Country Alpha2 |
 | DevItemPlatformCatalogScenario | Subject and scenario keys |

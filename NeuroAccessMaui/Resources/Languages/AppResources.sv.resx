@@ -5570,9 +5570,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractSectionTemplate" xml:space="preserve">
     <value>Skapat från mall</value>
   </data>
-  <data name="ContractSectionAttachments" xml:space="preserve">
-    <value>Bilagor</value>
-  </data>
   <data name="ContractSectionTechnicalDetails" xml:space="preserve">
     <value>Tekniska detaljer</value>
   </data>
@@ -5977,9 +5974,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ParameterPasteId" xml:space="preserve">
     <value>Klistra in ID</value>
-  </data>
-  <data name="ParameterFilesNotSupported" xml:space="preserve">
-    <value>Du kan inte lägga till filer i appen än</value>
   </data>
   <data name="ZoomFit" xml:space="preserve">
     <value>Anpassa</value>
@@ -9114,10 +9108,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Servern hos {0} får hela ditt ID.</value>
   </data>
   <data name="ParameterFileRequired" xml:space="preserve">
-    <value>Det här avtalet behöver en fil här, och appen kan inte lägga till filer än.</value>
-  </data>
-  <data name="ContractNeedsFile" xml:space="preserve">
-    <value>Det här avtalet behöver en fil som appen inte kan lägga till än, så det kan inte skapas i appen.</value>
+    <value>Välj en fil.</value>
   </data>
   <data name="ContractRead" xml:space="preserve">
     <value>Läs kontraktet</value>
@@ -9916,5 +9907,104 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
     <value>Ditt ID saknar {0}, som det här kontraktet behöver. Du kan inte skriva under som {1} med det här ID:t.</value>
+  </data>
+  <data name="ContractFileChoose" xml:space="preserve">
+    <value>Välj fil</value>
+  </data>
+  <data name="ContractFileEmpty" xml:space="preserve">
+    <value>Filen är tom.</value>
+  </data>
+  <data name="ContractFileWrongType" xml:space="preserve">
+    <value>Den här filtypen tas inte emot här. Det måste vara {0}.</value>
+  </data>
+  <data name="ContractFileTooLargeToSend" xml:space="preserve">
+    <value>Filen är för stor för att skickas. Din server tar emot högst {0}.</value>
+  </data>
+  <data name="ContractFileTooLarge" xml:space="preserve">
+    <value>Filen är för stor. Den får vara högst {0}.</value>
+  </data>
+  <data name="ContractFileTooSmall" xml:space="preserve">
+    <value>Filen är {0}. Den måste vara minst {1}.</value>
+  </data>
+  <data name="ContractFilePictureUnreadable" xml:space="preserve">
+    <value>Appen kan inte läsa bildens storlek, som kontraktet begränsar.</value>
+  </data>
+  <data name="ContractFileTooNarrow" xml:space="preserve">
+    <value>Bilden är {0} pixlar bred. Den måste vara minst {1}.</value>
+  </data>
+  <data name="ContractFileTooWide" xml:space="preserve">
+    <value>Bilden är {0} pixlar bred. Den får vara högst {1}.</value>
+  </data>
+  <data name="ContractFileTooShort" xml:space="preserve">
+    <value>Bilden är {0} pixlar hög. Den måste vara minst {1}.</value>
+  </data>
+  <data name="ContractFileTooTall" xml:space="preserve">
+    <value>Bilden är {0} pixlar hög. Den får vara högst {1}.</value>
+  </data>
+  <data name="ContractFileAnyPicture" xml:space="preserve">
+    <value>en bild</value>
+  </data>
+  <data name="ContractFileSizeRange" xml:space="preserve">
+    <value>{0} till {1}</value>
+  </data>
+  <data name="ContractFileSizeAtMost" xml:space="preserve">
+    <value>högst {0}</value>
+  </data>
+  <data name="ContractFileSizeAtLeast" xml:space="preserve">
+    <value>minst {0}</value>
+  </data>
+  <data name="ContractFileAdding" xml:space="preserve">
+    <value>Lägger till {0} ({1} av {2})</value>
+  </data>
+  <data name="ContractFileNotAdded" xml:space="preserve">
+    <value>{0} lades inte till</value>
+  </data>
+  <data name="ContractFileNotAddedText" xml:space="preserve">
+    <value>Kontraktet är skapat, men ingen har skrivit under det, så filen kan fortfarande läggas till.</value>
+  </data>
+  <data name="ContractFileChooseOther" xml:space="preserve">
+    <value>Välj en annan fil</value>
+  </data>
+  <data name="ContractFileFinishLater" xml:space="preserve">
+    <value>Gör klart senare</value>
+  </data>
+  <data name="ContractFileFinishLaterHint" xml:space="preserve">
+    <value>Gör klart senare låter kontraktet vara osignerat. Öppna det från Kontrakt för att lägga till filen, skriva under och bjuda in de andra.</value>
+  </data>
+  <data name="ContractCreateAddFilesAndSignAs" xml:space="preserve">
+    <value>Skapa, lägg till filer och skriv under som {0}</value>
+  </data>
+  <data name="ContractCreateAndAddFiles" xml:space="preserve">
+    <value>Skapa och lägg till filer</value>
+  </data>
+  <data name="ContractFilesSection" xml:space="preserve">
+    <value>Filer</value>
+  </data>
+  <data name="ContractFilesHint" xml:space="preserve">
+    <value>Öppna filerna innan du skriver under. De är en del av det du går med på.</value>
+  </data>
+  <data name="ContractFileMissing" xml:space="preserve">
+    <value>Fil saknas</value>
+  </data>
+  <data name="ContractFileAdd" xml:space="preserve">
+    <value>Lägg till fil</value>
+  </data>
+  <data name="ContractFileRowSpoken" xml:space="preserve">
+    <value>{0}, {1}. Öppnar filen</value>
+  </data>
+  <data name="ContractFileMissingSpoken" xml:space="preserve">
+    <value>{0}, fil saknas</value>
+  </data>
+  <data name="ContractFileCantOpen" xml:space="preserve">
+    <value>Filen kunde inte öppnas. Kontrollera anslutningen och försök igen.</value>
+  </data>
+  <data name="ContractFileNotChecked" xml:space="preserve">
+    <value>Appen kunde inte bekräfta att kontraktet kommer från dess leverantör, så den öppnar inte dess filer.</value>
+  </data>
+  <data name="ContractFileAdded" xml:space="preserve">
+    <value>{0} lades till.</value>
+  </data>
+  <data name="ContractGuardFileMissing" xml:space="preserve">
+    <value>{0} har inte lagts till i kontraktet än. Bara den som skapade det kan lägga till filen, innan någon skriver under.</value>
   </data>
 </root>

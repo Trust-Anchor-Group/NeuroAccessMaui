@@ -10,7 +10,9 @@
 							xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ViewContract"
 							xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 							xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ViewContract.Views"
-							xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel">
+							xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel"
+							xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+							xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 
 	<ContentView.Resources>
 		<ResourceDictionary>
@@ -409,6 +411,95 @@
 						</VerticalStackLayout>
 					</Border>
 
+					<!-- The contract's files: each file parameter's file, which opens, or that it is missing, which its creator
+						 can add before anyone signs -->
+					<Label IsVisible="{Binding HasFiles}"
+						   Style="{DynamicResource ListCardSectionLabel}"
+						   Text="{l:Localize ContractFilesSection}" />
+					<Border IsVisible="{Binding HasFiles}"
+							Style="{DynamicResource ListCardBorder}">
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Files}"
+											 Style="{StaticResource RowsLayout}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="base:ContractFileItem">
+									<Grid ColumnDefinitions="Auto, *, Auto"
+										  Padding="16,8,8,8"
+										  ColumnSpacing="12"
+										  MinimumHeightRequest="64"
+										  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsOverviewFile}}}"
+										  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+										  SemanticProperties.Description="{Binding SpokenText}"
+										  controls:ButtonRole.IsButton="{Binding IsPresent}">
+										<Grid.GestureRecognizers>
+											<TapGestureRecognizer Command="{Binding OpenContractFileCommand, Source={RelativeSource AncestorType={x:Type base:ViewContractViewModel}}, x:DataType=base:ViewContractViewModel}"
+																  CommandParameter="{Binding .}" />
+										</Grid.GestureRecognizers>
+										<!-- The file's type on a tile -->
+										<kit:Avatar Grid.Column="0"
+													AutomationProperties.IsInAccessibleTree="False"
+													Initials="{Binding TypeText}"
+													IsTile="True"
+													Size="Large"
+													Tint="Blue" />
+										<VerticalStackLayout Grid.Column="1"
+															 VerticalOptions="Center"
+															 Spacing="2">
+											<Label AutomationProperties.IsInAccessibleTree="False"
+												   FontSize="{StaticResource FontSizeSm}"
+												   LineBreakMode="WordWrap"
+												   Text="{Binding Label}"
+												   TextColor="{DynamicResource ContentSecondaryWL}" />
+											<Label AutomationProperties.IsInAccessibleTree="False"
+												   IsVisible="{Binding HasFileName}"
+												   FontFamily="SpaceGroteskSemiBold"
+												   FontSize="{StaticResource FontSizeMd}"
+												   LineBreakMode="MiddleTruncation"
+												   Text="{Binding FileName}"
+												   TextColor="{DynamicResource ContentPrimaryWL}" />
+											<Label AutomationProperties.IsInAccessibleTree="False"
+												   IsVisible="{Binding IsMissing}"
+												   FontSize="{StaticResource FontSizeSm}"
+												   LineBreakMode="WordWrap"
+												   Text="{l:Localize ContractFileMissing}"
+												   TextColor="{DynamicResource TnPWarningContentWL}" />
+										</VerticalStackLayout>
+										<!-- Opens in the app, in another app, or the creator adds the missing file -->
+										<Path Grid.Column="2"
+											  VerticalOptions="Center"
+											  Margin="8,0"
+											  IsVisible="{Binding OpensInApp}"
+											  Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.Chevron}"
+											  Stroke="{DynamicResource ContentSecondaryWL}"
+											  kit:LineIcon.Size="16" />
+										<Path Grid.Column="2"
+											  VerticalOptions="Center"
+											  Margin="8,0"
+											  IsVisible="{Binding OpensElsewhere}"
+											  Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.OpenExternal}"
+											  Stroke="{DynamicResource ContentSecondaryWL}"
+											  kit:LineIcon.Size="18" />
+										<controls:TextButton Grid.Column="2"
+															 IsVisible="{Binding CanAdd}"
+															 VerticalOptions="Center"
+															 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContractsOverviewAddfile}}}"
+															 LabelData="{l:Localize ContractFileAdd}"
+															 Style="{DynamicResource SecondaryButton}"
+															 Command="{Binding AddContractFileCommand, Source={RelativeSource AncestorType={x:Type base:ViewContractViewModel}}, x:DataType=base:ViewContractViewModel}"
+															 CommandParameter="{Binding .}" />
+									</Grid>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</Border>
+					<Label IsVisible="{Binding HasFiles}"
+						   Margin="8,0"
+						   FontSize="{StaticResource FontSizeSm}"
+						   LineBreakMode="WordWrap"
+						   Text="{l:Localize ContractFilesHint}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+
 					<!-- Everyone in the contract, role by role, and who has signed -->
 					<Label Style="{DynamicResource ListCardSectionLabel}"
 						   Text="{l:Localize ContractPeople}" />
@@ -624,26 +715,6 @@
 										   TextColor="{DynamicResource ContentAccessWL}" />
 								</Grid>
 							</controls:TemplatedButton>
-
-							<!-- Attachments, by file name -->
-							<Grid ColumnDefinitions="4*, 6*"
-								  IsVisible="{Binding HasAttachments}"
-								  Style="{StaticResource RowGrid}">
-								<Label VerticalOptions="Start"
-									   Style="{StaticResource RowKeyLabel}"
-									   Text="{l:Localize ContractSectionAttachments}" />
-								<VerticalStackLayout Grid.Column="1"
-													 BindableLayout.ItemsSource="{Binding AttachmentNames}"
-													 Spacing="2">
-									<BindableLayout.ItemTemplate>
-										<DataTemplate x:DataType="x:String">
-											<Label LineBreakMode="TailTruncation"
-												   Style="{StaticResource RowValueLabel}"
-												   Text="{Binding .}" />
-										</DataTemplate>
-									</BindableLayout.ItemTemplate>
-								</VerticalStackLayout>
-							</Grid>
 
 							<!-- Technical details, collapsed -->
 							<controls:TemplatedButton Command="{Binding ToggleTechnicalDetailsCommand}">

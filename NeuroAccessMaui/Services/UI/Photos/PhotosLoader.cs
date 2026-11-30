@@ -1,15 +1,16 @@
+using System.Collections.ObjectModel;
+using System.Security.Cryptography;
 using NeuroAccessMaui.Extensions;
+using NeuroAccessMaui.Services.Cache.AttachmentCache;
 using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Pages.Identity;
 using SkiaSharp;
-using System.Collections.ObjectModel;
-using System.Security.Cryptography;
 using Waher.Content;
 using Waher.Content.Images;
 using Waher.Events;
 using Waher.Networking.XMPP.Contracts;
+using Waher.Networking.XMPP.Contracts.EventArguments;
 using Waher.Runtime.Temporary;
-using NeuroAccessMaui.Services.Cache.AttachmentCache;
 
 namespace NeuroAccessMaui.Services.UI.Photos
 {
@@ -98,6 +99,55 @@ namespace NeuroAccessMaui.Services.UI.Photos
 		public Task<Photo?> LoadContractPhotos(Contract Contract, SignWith SignWith, Action? WhenDoneAction = null)
 		{
 			return this.LoadPhotos(Contract.Attachments ?? [], null, Contract.Provider, true, SignWith, DateTime.UtcNow, WhenDoneAction);
+		}
+
+		/// <summary>
+		/// Loads a file uploaded to a contract, of any type, by the rules in the class remarks: only a file the contract
+		/// itself lists, only once the contract's provider signature is found valid, so the file's address is the
+		/// provider's own, and only over https from that provider's server.
+		/// </summary>
+		/// <param name="Contract">The contract.</param>
+		/// <param name="Attachment">The file. Only one the contract itself lists is loaded.</param>
+		/// <returns>The file's bytes, or null when it couldn't be loaded, its content type, and if the contract's provider
+		/// signature was found valid.</returns>
+		public async Task<(byte[]? Bytes, string ContentType, bool ProviderChecked)> LoadContractFile(Contract Contract,
+			Attachment Attachment)
+		{
+			Attachment? Own = (Contract.Attachments ?? []).FirstOrDefault(Item =>
+				string.Equals(Item.Id, Attachment.Id, StringComparison.OrdinalIgnoreCase));
+
+			if (Own is null)
+				return (null, string.Empty, true);
+
+			if (!await IsSignedByProviderAsync(Contract))
+				return (null, string.Empty, false);
+
+			(byte[]? Bin, string ContentType, int _) = await this.GetPhoto(Own, null, Contract.Provider, true,
+				SignWith.LatestApprovedId, DateTime.UtcNow);
+
+			return (Bin, ContentType, true);
+		}
+
+		/// <summary>
+		/// Checks the contract's provider signature, which covers the addresses of its files, without downloading anything
+		/// from those addresses.
+		/// </summary>
+		/// <param name="Contract">The contract.</param>
+		/// <returns>If the signature is valid.</returns>
+		private static async Task<bool> IsSignedByProviderAsync(Contract Contract)
+		{
+			try
+			{
+				ContractValidationEventArgs Result = await ServiceRef.XmppService.ContractsClient.ValidateAsync(Contract, false, false,
+					false, false);
+
+				return Result.Status == ContractStatus.Valid;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return false;
+			}
 		}
 
 		/// <summary>

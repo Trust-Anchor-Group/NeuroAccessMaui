@@ -4609,6 +4609,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 			return Result;
 		}
 
+		/// <inheritdoc/>
+		public async Task<Contract> UploadContractAttachment(string ContractId, string FileName, byte[] Data, string ContentType)
+		{
+			Contract Result = await this.ContractsClient.UploadContractAttachmentAsync(ContractId, FileName, Data, ContentType);
+			await ServiceRef.ContractStore.UpsertAsync(Result, ContractOrigin.Created);
+			return Result;
+		}
+
 		/// <summary>
 		/// Marks the invitations to sign a contract answered once the user has signed it, so they leave Needs you.
 		/// </summary>

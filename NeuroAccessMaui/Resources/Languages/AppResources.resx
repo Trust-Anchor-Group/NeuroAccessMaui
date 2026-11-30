@@ -5489,9 +5489,6 @@ Document read. You can move your iPhone.</value>
   <data name="ContractSectionTemplate" xml:space="preserve">
     <value>Created from template</value>
   </data>
-  <data name="ContractSectionAttachments" xml:space="preserve">
-    <value>Attachments</value>
-  </data>
   <data name="ContractSectionTechnicalDetails" xml:space="preserve">
     <value>Technical details</value>
   </data>
@@ -5896,9 +5893,6 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ParameterPasteId" xml:space="preserve">
     <value>Paste ID</value>
-  </data>
-  <data name="ParameterFilesNotSupported" xml:space="preserve">
-    <value>You can't add files in the app yet</value>
   </data>
   <data name="ZoomFit" xml:space="preserve">
     <value>Fit</value>
@@ -9018,10 +9012,7 @@ Document read. You can move your iPhone.</value>
     <value>{0}'s server receives your whole ID.</value>
   </data>
   <data name="ParameterFileRequired" xml:space="preserve">
-    <value>This contract needs a file here, and the app can't add files yet.</value>
-  </data>
-  <data name="ContractNeedsFile" xml:space="preserve">
-    <value>This contract needs a file that the app can't add yet, so it can't be created in the app.</value>
+    <value>Choose a file.</value>
   </data>
   <data name="ContractRead" xml:space="preserve">
     <value>Read the contract</value>
@@ -9820,5 +9811,104 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
     <value>Your ID has no {0}, and this contract needs one. You can't sign as {1} with this ID.</value>
+  </data>
+  <data name="ContractFileChoose" xml:space="preserve">
+    <value>Choose file</value>
+  </data>
+  <data name="ContractFileEmpty" xml:space="preserve">
+    <value>This file is empty.</value>
+  </data>
+  <data name="ContractFileWrongType" xml:space="preserve">
+    <value>This file's type isn't accepted here. It has to be {0}.</value>
+  </data>
+  <data name="ContractFileTooLargeToSend" xml:space="preserve">
+    <value>This file is too large to send. Your server takes at most {0}.</value>
+  </data>
+  <data name="ContractFileTooLarge" xml:space="preserve">
+    <value>This file is too large. It can be at most {0}.</value>
+  </data>
+  <data name="ContractFileTooSmall" xml:space="preserve">
+    <value>This file is {0}. It has to be at least {1}.</value>
+  </data>
+  <data name="ContractFilePictureUnreadable" xml:space="preserve">
+    <value>The app can't read this picture's size, which the contract limits.</value>
+  </data>
+  <data name="ContractFileTooNarrow" xml:space="preserve">
+    <value>This picture is {0} pixels wide. It has to be at least {1}.</value>
+  </data>
+  <data name="ContractFileTooWide" xml:space="preserve">
+    <value>This picture is {0} pixels wide. It can be at most {1}.</value>
+  </data>
+  <data name="ContractFileTooShort" xml:space="preserve">
+    <value>This picture is {0} pixels high. It has to be at least {1}.</value>
+  </data>
+  <data name="ContractFileTooTall" xml:space="preserve">
+    <value>This picture is {0} pixels high. It can be at most {1}.</value>
+  </data>
+  <data name="ContractFileAnyPicture" xml:space="preserve">
+    <value>a picture</value>
+  </data>
+  <data name="ContractFileSizeRange" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="ContractFileSizeAtMost" xml:space="preserve">
+    <value>at most {0}</value>
+  </data>
+  <data name="ContractFileSizeAtLeast" xml:space="preserve">
+    <value>at least {0}</value>
+  </data>
+  <data name="ContractFileAdding" xml:space="preserve">
+    <value>Adding {0} ({1} of {2})</value>
+  </data>
+  <data name="ContractFileNotAdded" xml:space="preserve">
+    <value>{0} wasn't added</value>
+  </data>
+  <data name="ContractFileNotAddedText" xml:space="preserve">
+    <value>The contract is created, but nobody has signed it, so the file can still be added.</value>
+  </data>
+  <data name="ContractFileChooseOther" xml:space="preserve">
+    <value>Choose another file</value>
+  </data>
+  <data name="ContractFileFinishLater" xml:space="preserve">
+    <value>Finish later</value>
+  </data>
+  <data name="ContractFileFinishLaterHint" xml:space="preserve">
+    <value>Finish later keeps the contract unsigned. Open it from Contracts to add the file, sign it and invite the others.</value>
+  </data>
+  <data name="ContractCreateAddFilesAndSignAs" xml:space="preserve">
+    <value>Create, add files and sign as {0}</value>
+  </data>
+  <data name="ContractCreateAndAddFiles" xml:space="preserve">
+    <value>Create and add files</value>
+  </data>
+  <data name="ContractFilesSection" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="ContractFilesHint" xml:space="preserve">
+    <value>Open the files before you sign. They are part of what you agree to.</value>
+  </data>
+  <data name="ContractFileMissing" xml:space="preserve">
+    <value>File missing</value>
+  </data>
+  <data name="ContractFileAdd" xml:space="preserve">
+    <value>Add file</value>
+  </data>
+  <data name="ContractFileRowSpoken" xml:space="preserve">
+    <value>{0}, {1}. Opens the file</value>
+  </data>
+  <data name="ContractFileMissingSpoken" xml:space="preserve">
+    <value>{0}, file missing</value>
+  </data>
+  <data name="ContractFileCantOpen" xml:space="preserve">
+    <value>The file couldn't be opened. Check your connection and try again.</value>
+  </data>
+  <data name="ContractFileNotChecked" xml:space="preserve">
+    <value>The app couldn't confirm that this contract comes from its provider, so it doesn't open its files.</value>
+  </data>
+  <data name="ContractFileAdded" xml:space="preserve">
+    <value>{0} was added.</value>
+  </data>
+  <data name="ContractGuardFileMissing" xml:space="preserve">
+    <value>{0} hasn't been added to the contract yet. Only its creator can add it, before anyone signs.</value>
   </data>
 </root>

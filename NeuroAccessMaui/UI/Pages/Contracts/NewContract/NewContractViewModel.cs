@@ -125,11 +125,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private ContractFixTitle parameterFixTitle = ContractFixTitle.None;
 
 		/// <summary>
-		/// The banner's title, such as "1 field needs a fix", or that the contract needs a file the app can't add.
+		/// The banner's title, such as "1 field needs a fix".
 		/// </summary>
 		public string ParameterFixText => this.parameterFixTitle switch
 		{
-			ContractFixTitle.NeedsFile => ServiceRef.Localizer[nameof(AppResources.ContractNeedsFile)],
 			ContractFixTitle.OneField => ServiceRef.Localizer[nameof(AppResources.FieldNeedsFix)],
 			ContractFixTitle.SeveralFields => ServiceRef.Localizer[nameof(AppResources.FieldsNeedFix), this.ParameterFixCount],
 			_ => string.Empty
@@ -174,6 +173,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					return ServiceRef.Localizer[nameof(AppResources.ContractNextStep), this.Steps[this.CurrentStep.Index + 1].Title];
 
 				string MyRoles = this.MyRoleNames;
+
+				if (this.ChosenFiles.Count > 0)
+				{
+					return MyRoles.Length > 0
+						? ServiceRef.Localizer[nameof(AppResources.ContractCreateAddFilesAndSignAs), MyRoles]
+						: ServiceRef.Localizer[nameof(AppResources.ContractCreateAndAddFiles)];
+				}
+
 				return MyRoles.Length > 0
 					? ServiceRef.Localizer[nameof(AppResources.ContractCreateAndSignAs), MyRoles]
 					: ServiceRef.Localizer[nameof(AppResources.Create)];
@@ -705,8 +712,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 							|| Parameter.Parameter is RoleParameter
 							|| Parameter.Parameter is AttachmentParameter)
 						{
-							// Calculated values, values from signers' IDs and attached files can't be edited here. They
-							// are shown so the user sees what the contract will hold.
+							// Calculated values and values from signers' IDs can't be edited here. They are shown so the
+							// user sees what the contract will hold. A file starts empty, whatever name the template gives
+							// it, so the contract is only created with files the user chose.
+							if (Parameter is ObservableAttachmentParameter File)
+								File.ClearTemplateFile();
+
 							this.EditableParameters.Add(Parameter);
 						}
 					}
@@ -750,6 +761,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				this.Contract.PartChanged -= this.Contract_RolePartsChanged;
 			}
 			ServiceRef.ContractOrchestratorService.IdentityPetitionAnswered -= this.OrchestratorService_IdentityPetitionAnswered;
+
+			// A file that couldn't be added is left for later when the page closes.
+			this.uploadChoice?.TrySetResult(ContractFileUploadChoice.FinishLater);
+
 			await base.OnDisposeAsync();
 		}
 
@@ -898,9 +913,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// <returns>If the parameter is complete.</returns>
 		private static bool IsParameterComplete(ObservableParameter Parameter)
 		{
-			// A file the contract requires can't be added in the app, so the contract can't be created here.
-			if (IsMissingRequiredFile(Parameter))
-				return false;
+			// A file is complete when a chosen file fits, or when none is chosen and none is required.
+			if (Parameter is ObservableAttachmentParameter File)
+				return File.IsComplete;
 
 			// The user can't fill these in otherwise, so they never hold the step back.
 			if (IsReadOnlyParameter(Parameter))
@@ -913,26 +928,21 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		}
 
 		/// <summary>
-		/// Checks if a parameter is shown without an input: a calculated value, a value from a signer's ID, or an attached
-		/// file.
+		/// Checks if a parameter is shown without an input: a calculated value, or a value from a signer's ID.
 		/// </summary>
 		/// <param name="Parameter">The parameter.</param>
 		/// <returns>If the user can't fill in the parameter.</returns>
 		private static bool IsReadOnlyParameter(ObservableParameter Parameter)
 		{
-			return Parameter.Parameter is CalcParameter or RoleParameter or AttachmentParameter;
+			return Parameter.Parameter is CalcParameter or RoleParameter;
 		}
 
 		/// <summary>
-		/// Checks if a parameter is a file the template requires and that has none. The app can't add files yet, so such a
-		/// contract can't be created in the app.
+		/// The files the user chose for the contract that fit, to be added once it is created.
 		/// </summary>
-		/// <param name="Parameter">The parameter.</param>
-		/// <returns>If a required file is missing.</returns>
-		private static bool IsMissingRequiredFile(ObservableParameter Parameter)
-		{
-			return Parameter.Parameter is AttachmentParameter File && File.Required && string.IsNullOrEmpty(File.Value);
-		}
+		private IReadOnlyList<ObservableAttachmentParameter> ChosenFiles => [.. this.EditableParameters
+			.OfType<ObservableAttachmentParameter>()
+			.Where(File => File.IsChosenFileReady)];
 
 		/// <summary>
 		/// Sorts the parameters into the values the user fills in, the calculated values, and the values from people's IDs,
@@ -1367,11 +1377,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 						// Values the user can't change aren't shown as errors. A calculated value is shown as worked out now.
 						bool ReadOnly = IsReadOnlyParameter(Result.Param);
 
-						if (IsMissingRequiredFile(Result.Param))
+						if (Result.Param is ObservableAttachmentParameter File)
 						{
-							// Shown from the start, since nothing the user does here can add the file.
-							Result.Param.IsValid = false;
-							Result.Param.ValidationText = ServiceRef.Localizer[nameof(AppResources.ParameterFileRequired)];
+							// A file's own check says what doesn't fit; a missing one is shown once the user tries to go on.
+							bool ShowsMissing = File.IsMissingRequiredFile && this.showMissingValues;
+
+							File.IsValid = File.IsComplete || (File.IsMissingRequiredFile && !this.showMissingValues);
+							File.ValidationText = ShowsMissing ? ServiceRef.Localizer[nameof(AppResources.ParameterFileRequired)] : string.Empty;
 						}
 						else
 						{
@@ -1532,6 +1544,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			// Directly open created contract (no Final step)
 			this.lastCreatedContract = CreatedContract;
+
+			// The chosen files are added before anyone signs, since the Neuron takes files only until the first signature.
+			// When the user finishes later, the contract opens unsigned and nobody is invited yet.
+			(CreatedContract, bool FilesAdded) = await this.AddChosenFilesAsync(CreatedContract);
+			this.lastCreatedContract = CreatedContract;
+
+			if (!FilesAdded)
+			{
+				await this.OpenCreatedContract();
+				this.postCreateCompletion?.TrySetResult(CreatedContract);
+				this.postCreateCompletion = null;
+				return;
+			}
 
 			try
 			{

@@ -147,6 +147,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				CalcParameter CalcParameter => new ObservableCalcParameter(CalcParameter),
 				ContractReferenceParameter ContractReferenceParameter => new ObservableContractReferenceParameter(ContractReferenceParameter),
 				GeoParameter GeoParameter => new ObservableGeoParameter(GeoParameter),
+				AttachmentParameter AttachmentParameter => new ObservableAttachmentParameter(AttachmentParameter),
 				_ => new ObservableParameter(parameter)
 			};
 		}

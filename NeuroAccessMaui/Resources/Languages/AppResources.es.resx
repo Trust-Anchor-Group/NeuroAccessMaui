@@ -5570,9 +5570,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractSectionTemplate" xml:space="preserve">
     <value>Creado a partir de la plantilla</value>
   </data>
-  <data name="ContractSectionAttachments" xml:space="preserve">
-    <value>Adjuntos</value>
-  </data>
   <data name="ContractSectionTechnicalDetails" xml:space="preserve">
     <value>Detalles técnicos</value>
   </data>
@@ -5977,9 +5974,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ParameterPasteId" xml:space="preserve">
     <value>Pegar ID</value>
-  </data>
-  <data name="ParameterFilesNotSupported" xml:space="preserve">
-    <value>Aún no puedes añadir archivos en la app</value>
   </data>
   <data name="ZoomFit" xml:space="preserve">
     <value>Ajustar</value>
@@ -9114,10 +9108,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>El servidor de {0} recibe tu ID completo.</value>
   </data>
   <data name="ParameterFileRequired" xml:space="preserve">
-    <value>Este contrato necesita un archivo aquí, y aún no puedes añadir archivos en la app.</value>
-  </data>
-  <data name="ContractNeedsFile" xml:space="preserve">
-    <value>Este contrato necesita un archivo que la app aún no puede añadir, así que no se puede crear en la app.</value>
+    <value>Elige un archivo.</value>
   </data>
   <data name="ContractRead" xml:space="preserve">
     <value>Leer el contrato</value>
@@ -9916,5 +9907,104 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
     <value>Tu ID no tiene {0}, que este contrato necesita. No puedes firmar como {1} con este ID.</value>
+  </data>
+  <data name="ContractFileChoose" xml:space="preserve">
+    <value>Elegir archivo</value>
+  </data>
+  <data name="ContractFileEmpty" xml:space="preserve">
+    <value>Este archivo está vacío.</value>
+  </data>
+  <data name="ContractFileWrongType" xml:space="preserve">
+    <value>Este tipo de archivo no se acepta aquí. Tiene que ser {0}.</value>
+  </data>
+  <data name="ContractFileTooLargeToSend" xml:space="preserve">
+    <value>Este archivo es demasiado grande para enviarlo. Tu servidor acepta como máximo {0}.</value>
+  </data>
+  <data name="ContractFileTooLarge" xml:space="preserve">
+    <value>Este archivo es demasiado grande. Puede tener como máximo {0}.</value>
+  </data>
+  <data name="ContractFileTooSmall" xml:space="preserve">
+    <value>Este archivo tiene {0}. Tiene que tener al menos {1}.</value>
+  </data>
+  <data name="ContractFilePictureUnreadable" xml:space="preserve">
+    <value>La app no puede leer el tamaño de esta imagen, que el contrato limita.</value>
+  </data>
+  <data name="ContractFileTooNarrow" xml:space="preserve">
+    <value>Esta imagen tiene {0} píxeles de ancho. Tiene que tener al menos {1}.</value>
+  </data>
+  <data name="ContractFileTooWide" xml:space="preserve">
+    <value>Esta imagen tiene {0} píxeles de ancho. Puede tener como máximo {1}.</value>
+  </data>
+  <data name="ContractFileTooShort" xml:space="preserve">
+    <value>Esta imagen tiene {0} píxeles de alto. Tiene que tener al menos {1}.</value>
+  </data>
+  <data name="ContractFileTooTall" xml:space="preserve">
+    <value>Esta imagen tiene {0} píxeles de alto. Puede tener como máximo {1}.</value>
+  </data>
+  <data name="ContractFileAnyPicture" xml:space="preserve">
+    <value>una imagen</value>
+  </data>
+  <data name="ContractFileSizeRange" xml:space="preserve">
+    <value>de {0} a {1}</value>
+  </data>
+  <data name="ContractFileSizeAtMost" xml:space="preserve">
+    <value>como máximo {0}</value>
+  </data>
+  <data name="ContractFileSizeAtLeast" xml:space="preserve">
+    <value>al menos {0}</value>
+  </data>
+  <data name="ContractFileAdding" xml:space="preserve">
+    <value>Añadiendo {0} ({1} de {2})</value>
+  </data>
+  <data name="ContractFileNotAdded" xml:space="preserve">
+    <value>{0} no se añadió</value>
+  </data>
+  <data name="ContractFileNotAddedText" xml:space="preserve">
+    <value>El contrato está creado, pero nadie lo ha firmado, así que aún se puede añadir el archivo.</value>
+  </data>
+  <data name="ContractFileChooseOther" xml:space="preserve">
+    <value>Elegir otro archivo</value>
+  </data>
+  <data name="ContractFileFinishLater" xml:space="preserve">
+    <value>Terminar más tarde</value>
+  </data>
+  <data name="ContractFileFinishLaterHint" xml:space="preserve">
+    <value>Terminar más tarde deja el contrato sin firmar. Ábrelo desde Contratos para añadir el archivo, firmarlo e invitar a los demás.</value>
+  </data>
+  <data name="ContractCreateAddFilesAndSignAs" xml:space="preserve">
+    <value>Crear, añadir archivos y firmar como {0}</value>
+  </data>
+  <data name="ContractCreateAndAddFiles" xml:space="preserve">
+    <value>Crear y añadir archivos</value>
+  </data>
+  <data name="ContractFilesSection" xml:space="preserve">
+    <value>Archivos</value>
+  </data>
+  <data name="ContractFilesHint" xml:space="preserve">
+    <value>Abre los archivos antes de firmar. Forman parte de lo que aceptas.</value>
+  </data>
+  <data name="ContractFileMissing" xml:space="preserve">
+    <value>Falta el archivo</value>
+  </data>
+  <data name="ContractFileAdd" xml:space="preserve">
+    <value>Añadir archivo</value>
+  </data>
+  <data name="ContractFileRowSpoken" xml:space="preserve">
+    <value>{0}, {1}. Abre el archivo</value>
+  </data>
+  <data name="ContractFileMissingSpoken" xml:space="preserve">
+    <value>{0}, falta el archivo</value>
+  </data>
+  <data name="ContractFileCantOpen" xml:space="preserve">
+    <value>No se pudo abrir el archivo. Comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="ContractFileNotChecked" xml:space="preserve">
+    <value>La app no pudo confirmar que este contrato viene de su proveedor, así que no abre sus archivos.</value>
+  </data>
+  <data name="ContractFileAdded" xml:space="preserve">
+    <value>Se añadió {0}.</value>
+  </data>
+  <data name="ContractGuardFileMissing" xml:space="preserve">
+    <value>{0} aún no se ha añadido al contrato. Solo quien lo creó puede añadirlo, antes de que nadie firme.</value>
   </data>
 </root>

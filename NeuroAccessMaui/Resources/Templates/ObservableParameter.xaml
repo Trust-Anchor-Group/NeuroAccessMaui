@@ -377,10 +377,11 @@
 		</Border>
 	</DataTemplate>
 
-	<!-- AttachmentParameterTemplate: a file attached to the contract. The app can't attach files yet, so a file the contract
-		 requires shows as an error instead of the hint. -->
+	<!-- AttachmentParameterTemplate: a file the contract holds. The user chooses it on the phone; it is added to the contract
+		 once the contract is created, before anyone signs. A chosen file shows its type, name and size, and what doesn't fit,
+		 under it the type and sizes the contract takes. -->
 	<DataTemplate x:Key="AttachmentParameterTemplate"
-				  x:DataType="objectModel:ObservableParameter">
+				  x:DataType="objectModel:ObservableAttachmentParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
 			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
@@ -389,15 +390,49 @@
 										  InfoCommand="{Binding ShowDescriptionCommand}"
 										  IsEncrypted="{Binding IsEncrypted}"
 										  IsTransient="{Binding IsTransient}" />
-				<Label Text="{Binding Value, Converter={StaticResource HyphenIfEmptyConverter}}"
-					   Style="{DynamicResource ParameterItemValueLabel}"
-					   LineBreakMode="MiddleTruncation" />
-				<Label Text="{l:Localize ParameterFilesNotSupported}"
-					   IsVisible="{Binding CanShowError, Converter={mct:InvertedBoolConverter}}"
-					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The chosen file: its type on a tile, its name and size, and Change -->
+				<Grid ColumnDefinitions="Auto,*,Auto"
+					  ColumnSpacing="12"
+					  IsVisible="{Binding HasChosenFile}"
+					  SemanticProperties.Description="{Binding ChosenFileSpokenText}">
+					<kit:Avatar Grid.Column="0"
+								AutomationProperties.IsInAccessibleTree="False"
+								Initials="{Binding ChosenFileTypeText}"
+								IsTile="True"
+								Size="Large"
+								Tint="Blue" />
+					<VerticalStackLayout Grid.Column="1"
+										 VerticalOptions="Center"
+										 Spacing="2">
+						<Label Text="{Binding ChosenFileName}"
+							   Style="{DynamicResource ParameterItemValueLabel}"
+							   LineBreakMode="MiddleTruncation" />
+						<Label Text="{Binding ChosenFileSizeText}"
+							   FontSize="{StaticResource FontSizeSm}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+					</VerticalStackLayout>
+					<controls:TextButton Grid.Column="2"
+										 AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContractsNewFile}}}"
+										 LabelData="{l:Localize Change}"
+										 Style="{DynamicResource SecondaryButton}"
+										 VerticalOptions="Center"
+										 Command="{Binding ChooseFileCommand}" />
+				</Grid>
+				<!-- No file yet -->
+				<controls:TextButton IsVisible="{Binding HasChosenFile, Converter={mct:InvertedBoolConverter}}"
+									 AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContractsNewFile}}}"
+									 LabelData="{l:Localize ContractFileChoose}"
+									 Style="{DynamicResource SecondaryButton}"
+									 Command="{Binding ChooseFileCommand}" />
+				<Label Text="{Binding FitText}"
+					   IsVisible="{Binding HasFitProblem}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
 				<Label Text="{Binding ValidationText}"
 					   IsVisible="{Binding CanShowError}"
 					   Style="{DynamicResource ParameterErrorLabel}" />
+				<Label Text="{Binding LimitsText}"
+					   IsVisible="{Binding HasLimitsText}"
+					   Style="{DynamicResource ParameterHintLabel}" />
 				<!-- The contract's own sentences that use the value, as filled in so far -->
 				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
 											  MarkOf="{Binding DetailMarkOf}"

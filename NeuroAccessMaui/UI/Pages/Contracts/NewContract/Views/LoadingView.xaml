@@ -9,14 +9,67 @@
                            xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
                            xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Registration.Views"
                            xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+                           xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
                            xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views"
                            xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract">
 
 	<Grid RowDefinitions="*">
-		<ActivityIndicator VerticalOptions="Center"
-								 HorizontalOptions="Center"
-								 IsVisible="true"
-								 IsRunning="true" />
+		<!-- Working, and which file is being added to the contract just created -->
+		<VerticalStackLayout VerticalOptions="Center"
+							 HorizontalOptions="Center"
+							 Padding="{DynamicResource MediumLeftRightMargins}"
+							 Spacing="{DynamicResource MediumSpacing}"
+							 IsVisible="{Binding IsUploadFailed, Converter={mct:InvertedBoolConverter}}">
+			<ActivityIndicator HorizontalOptions="Center"
+							   IsRunning="True" />
+			<Label AutomationId="{x:Static automation:AutomationIds.LabelContractsNewUploading}"
+				   IsVisible="{Binding IsUploading}"
+				   HorizontalTextAlignment="Center"
+				   FontSize="{StaticResource FontSizeMd}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding UploadStatusText}"
+				   TextColor="{DynamicResource ContentSecondaryWL}" />
+		</VerticalStackLayout>
+
+		<!-- A file couldn't be added: what happened, and what the user can do. Nobody has signed, so files can still be
+			 added now or later from the contract's page. -->
+		<ScrollView IsVisible="{Binding IsUploadFailed}">
+			<VerticalStackLayout Padding="{DynamicResource MediumMargins}"
+								 Spacing="{DynamicResource MediumSpacing}"
+								 VerticalOptions="Center">
+				<Label Style="{DynamicResource SectionTitleLabel}"
+					   SemanticProperties.HeadingLevel="Level1"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding UploadFailedTitle}" />
+				<Label FontSize="{StaticResource FontSizeMd}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize ContractFileNotAddedText}"
+					   TextColor="{DynamicResource ContentPrimaryWL}" />
+				<Label FontSize="{StaticResource FontSizeSm}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding UploadFailedText}"
+					   TextColor="{DynamicResource InputFieldsContentDangerv500}" />
+				<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+					<controls:TextButton AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewUploadretry}"
+										 LabelData="{l:Localize TryAgain}"
+										 Style="{DynamicResource PrimaryButton}"
+										 Command="{Binding RetryUploadCommand}" />
+					<controls:TextButton AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewUploadother}"
+										 LabelData="{l:Localize ContractFileChooseOther}"
+										 Style="{DynamicResource SecondaryButton}"
+										 Command="{Binding ChooseOtherUploadCommand}" />
+					<controls:TextButton AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewUploadlater}"
+										 LabelData="{l:Localize ContractFileFinishLater}"
+										 Style="{DynamicResource TertiaryButton}"
+										 Command="{Binding FinishUploadLaterCommand}" />
+				</VerticalStackLayout>
+				<Label FontSize="{StaticResource FontSizeSm}"
+					   HorizontalTextAlignment="Center"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize ContractFileFinishLaterHint}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</VerticalStackLayout>
+		</ScrollView>
 	</Grid>
 
 

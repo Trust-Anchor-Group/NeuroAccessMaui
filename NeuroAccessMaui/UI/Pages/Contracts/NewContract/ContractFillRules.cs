@@ -26,8 +26,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		}
 
 		/// <summary>
-		/// Picks the title of the "needs a fix" banner. A missing file comes first, since nothing the user fixes here lets the
-		/// contract be created in the app.
+		/// Picks the title of the "needs a fix" banner. A file the user still has to choose counts like any other field.
 		/// </summary>
 		/// <param name="Fields">The values, in the order the contract lists them.</param>
 		/// <returns>The title, or <see cref="ContractFixTitle.None"/> when nothing needs a fix.</returns>
@@ -38,22 +37,18 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (Count == 0)
 				return ContractFixTitle.None;
 
-			if (FindFirst(Fields, Field => Field.IsMissingFile) >= 0)
-				return ContractFixTitle.NeedsFile;
-
 			return Count == 1 ? ContractFixTitle.OneField : ContractFixTitle.SeveralFields;
 		}
 
 		/// <summary>
 		/// Finds the value the "needs a fix" banner names under its title, and that its Show button scrolls to: the first
-		/// missing file when the title says a file is missing, and otherwise the first value that needs a fix.
+		/// value that needs a fix.
 		/// </summary>
 		/// <param name="Fields">The values, in the order the contract lists them.</param>
 		/// <returns>The value's position in <paramref name="Fields"/>, or -1 when nothing needs a fix.</returns>
 		public static int FindFixTarget(IReadOnlyList<ContractFieldState> Fields)
 		{
-			int MissingFile = FindFirst(Fields, Field => Field.IsMissingFile);
-			return MissingFile >= 0 ? MissingFile : FindFirst(Fields, Field => Field.NeedsFix);
+			return FindFirst(Fields, Field => Field.NeedsFix);
 		}
 
 		/// <summary>
@@ -77,17 +72,17 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 		/// <summary>
 		/// Checks if a value is a blank the user can still fill in on the steps of a new contract, counted as the contract's
-		/// text shows it. Values from signers' IDs are added when they sign, files can't be added in the app, and a reference
-		/// to another contract that has labels shows its labels whether a contract is chosen or not, so none of them counts.
+		/// text shows it. Values from signers' IDs are added when they sign, and a reference to another contract that has
+		/// labels shows its labels whether a contract is chosen or not, so neither counts. A file counts until the user has
+		/// chosen one.
 		/// </summary>
 		/// <param name="IsFromSignerId">If the value is taken from a signer's ID when they sign.</param>
-		/// <param name="IsFile">If the value is an attached file.</param>
 		/// <param name="ShowsLabels">If the value is a reference to another contract that shows its labels in the text.</param>
 		/// <param name="SentenceValue">The value as the contract's sentences show it, empty when nothing is filled in.</param>
 		/// <returns>If it is a blank the user can fill in.</returns>
-		public static bool IsBlankToFill(bool IsFromSignerId, bool IsFile, bool ShowsLabels, string? SentenceValue)
+		public static bool IsBlankToFill(bool IsFromSignerId, bool ShowsLabels, string? SentenceValue)
 		{
-			if (IsFromSignerId || IsFile || ShowsLabels)
+			if (IsFromSignerId || ShowsLabels)
 				return false;
 
 			return string.IsNullOrWhiteSpace(SentenceValue);

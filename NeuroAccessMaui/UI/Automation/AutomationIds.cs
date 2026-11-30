@@ -4394,8 +4394,39 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Files/EmbeddedFileSheet.cs.</remarks>
     public const string ButtonSharedFileClose = "button_shared_file_close";
 
+    /// <summary>Namespaces Choose file and Change on a file parameter on Fill in, by the parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/Resources/Templates/ObservableParameter.xaml.</remarks>
+    public const string ButtonContractsNewFile = "button_contracts_new_file";
+
+    /// <summary>Identifies the line that says which file is being added while a new contract is created.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/LoadingView.xaml.</remarks>
+    public const string LabelContractsNewUploading = "label_contracts_new_uploading";
+
+    /// <summary>Identifies Try again when a file couldn't be added to a new contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/LoadingView.xaml.</remarks>
+    public const string ButtonContractsNewUploadretry = "button_contracts_new_uploadretry";
+
+    /// <summary>Identifies Choose another file when a file couldn't be added to a new contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/LoadingView.xaml.</remarks>
+    public const string ButtonContractsNewUploadother = "button_contracts_new_uploadother";
+
+    /// <summary>Identifies Finish later when a file couldn't be added to a new contract, which opens it unsigned.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/LoadingView.xaml.</remarks>
+    public const string ButtonContractsNewUploadlater = "button_contracts_new_uploadlater";
+
+    /// <summary>Namespaces the rows of a contract's files on its overview, which open the file, by the file parameter's name, or the file's attachment ID when no parameter names it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/OverviewView.xaml.</remarks>
+    public const string ItemContractsOverviewFile = "item_contracts_overview_file";
+
+    /// <summary>Namespaces Add file on a missing file of a contract's overview, by the file parameter's name.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/OverviewView.xaml.</remarks>
+    public const string ButtonContractsOverviewAddfile = "button_contracts_overview_addfile";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
+        ButtonContractsNewFile,
+        ItemContractsOverviewFile,
+        ButtonContractsOverviewAddfile,
         ItemContactsCardDetail,
         InputContactsEditPhone,
         ButtonContactsEditRemovephone,

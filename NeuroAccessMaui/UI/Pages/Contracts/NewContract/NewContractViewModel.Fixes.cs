@@ -45,8 +45,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			for (int i = 0; i < Parameters.Count; i++)
 			{
 				ObservableParameter Parameter = Parameters[i];
-				States[i] = new ContractFieldState(Parameter.Name, !IsParameterComplete(Parameter), IsMissingRequiredFile(Parameter),
-					IsBlankToFill(Parameter));
+				States[i] = new ContractFieldState(Parameter.Name, !IsParameterComplete(Parameter), IsBlankToFill(Parameter));
 			}
 
 			return States;

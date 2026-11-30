@@ -558,18 +558,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		public bool HasTemplate => !string.IsNullOrEmpty(this.TemplateId);
 
 		/// <summary>
-		/// File names of the contract's attachments.
-		/// </summary>
-		public string[] AttachmentNames => this.Contract?.Contract.Attachments?
-			.Select(Attachment => string.IsNullOrEmpty(Attachment.FileName) ? Attachment.Id : Attachment.FileName)
-			.ToArray() ?? [];
-
-		/// <summary>
-		/// If the contract has attachments.
-		/// </summary>
-		public bool HasAttachments => (this.Contract?.Contract.Attachments?.Length ?? 0) > 0;
-
-		/// <summary>
 		/// Shows or hides the technical details. The machine-readable part is formatted when first shown.
 		/// </summary>
 		[RelayCommand]
@@ -682,8 +670,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 			this.OnPropertyChanged(nameof(this.HasUpdated));
 			this.OnPropertyChanged(nameof(this.TemplateId));
 			this.OnPropertyChanged(nameof(this.HasTemplate));
-			this.OnPropertyChanged(nameof(this.AttachmentNames));
-			this.OnPropertyChanged(nameof(this.HasAttachments));
+			this.UpdateFiles();
 			this.OnPropertyChanged(nameof(this.Visibility));
 		}
 
@@ -1963,6 +1950,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 					this.CanInviteParts = CanInvite;
 					this.CanManageParts = CanManageParts;
 					this.isCreator = IsCreator;
+					this.UpdateFiles();
 					this.OnPageStatusChanged();
 
 					if (RenewedRoles.Count > 0 || this.rolesSignableAsEarlierIdentity.Count > 0)
