@@ -1,26 +1,35 @@
 namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
-	/// The twelve states of the user's ID card, as Home, Profile and Your ID show it. Each state says what the user has and
-	/// what happens next. The order follows the numbers on the design's ID card boards.
+	/// The states of the user's ID card, as Home, Profile and Your ID show it. The card always shows the ID the user has
+	/// now: each state says which ID that is, if it can be used, and what the user does next.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// Plain .NET without MAUI, so unit tests can link it.
+	/// </para>
+	/// <para>
+	/// An application for a Personal ID never takes the card's place: it is one row under the card, with its own state
+	/// (<see cref="IdApplicationRowState"/>). <see cref="NotSent"/>, <see cref="NeedsChanges"/>,
+	/// <see cref="WaitingForPeople"/>, <see cref="Finishing"/> and <see cref="RanOutOfTime"/> describe an application, so
+	/// <see cref="IdCardStateMapper.Map"/> never gives them. They keep their stable keys.
+	/// </para>
 	/// </remarks>
 	public enum IdCardState
 	{
 		/// <summary>
-		/// The basic ID from sign up, with the confirmed phone number and email address, and no application for a Personal ID.
+		/// The basic ID from sign up, with the confirmed phone number and email address, valid for more than
+		/// <see cref="IdCardStateMapper.ExpiresSoonDays"/> days.
 		/// </summary>
 		BasicId,
 
 		/// <summary>
-		/// An application for a Personal ID waits for the provider's review.
+		/// The ID in use was sent and still waits for the provider's approval.
 		/// </summary>
 		Checking,
 
 		/// <summary>
-		/// The reviewer asked the user to change something in the application before it can be approved.
+		/// An application that the reviewer asked the user to change. The user's own card never shows it.
 		/// </summary>
 		NeedsChanges,
 
@@ -35,27 +44,27 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		ExpiresSoon,
 
 		/// <summary>
-		/// An application for a Personal ID that is saved on the phone but not sent yet.
+		/// An application that is saved on the phone but not sent. The user's own card never shows it.
 		/// </summary>
 		NotSent,
 
 		/// <summary>
-		/// An application waits for the people the user asked to confirm their details, and at least one has.
+		/// An application that waits for confirmation. The user's own card never shows it.
 		/// </summary>
 		WaitingForPeople,
 
 		/// <summary>
-		/// The application was approved and the Personal ID is being made.
+		/// An application that was approved while the Personal ID is made. The user's own card never shows it.
 		/// </summary>
 		Finishing,
 
 		/// <summary>
-		/// The application, or the ID in use, was not approved.
+		/// The ID in use was not approved.
 		/// </summary>
 		NotApproved,
 
 		/// <summary>
-		/// The ID in use has passed its last valid day.
+		/// The Personal ID in use has passed its last valid day.
 		/// </summary>
 		Expired,
 
@@ -70,8 +79,26 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		Replaced,
 
 		/// <summary>
-		/// The application for a Personal ID ran out of time before it was finished, and the user applies again.
+		/// An application that ran out of time before it was finished. The user's own card never shows it.
 		/// </summary>
-		RanOutOfTime
+		RanOutOfTime,
+
+		/// <summary>
+		/// The basic ID from sign up, which expires within <see cref="IdCardStateMapper.ExpiresSoonDays"/> days. The user
+		/// confirms the phone number and email address again to keep using an ID.
+		/// </summary>
+		BasicExpiresSoon,
+
+		/// <summary>
+		/// The basic ID from sign up has passed its last valid day. The user confirms the phone number and email address again
+		/// to get a new one.
+		/// </summary>
+		BasicExpired,
+
+		/// <summary>
+		/// The app has no ID for the user on this phone. The user confirms the phone number and email address to get a basic
+		/// ID.
+		/// </summary>
+		NoId
 	}
 }

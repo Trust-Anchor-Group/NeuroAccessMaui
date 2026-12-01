@@ -36,9 +36,8 @@ namespace NeuroAccessMaui.UI.Pages.Main
 {
 	/// <summary>
 	/// Home: the user's picture and greeting, the ID card, the requests that need the user, four shortcuts, the rest of the
-	/// app, and the banner of the provider of the user's ID. While an application for a Personal ID is sent and not
-	/// finished, an application card takes the ID card's place, or, with a verified ID, a row at the bottom of the ID card
-	/// shows it.
+	/// app, and the banner of the provider of the user's ID. The ID card always shows the ID the user has now. The latest
+	/// application for a Personal ID is one row at the bottom of the card.
 	/// </summary>
 	public partial class HomeViewModel : QrXmppViewModel
 	{
@@ -58,12 +57,12 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		private readonly IIdCardService idCardService;
 
 		/// <summary>
-		/// Reads what Home shows about a sent application for a Personal ID that is not finished.
+		/// Reads what Home shows about the latest application for a Personal ID.
 		/// </summary>
-		private readonly HomeApplicationReader applicationReader;
+		private readonly HomeApplicationReader applicationReader = new();
 
 		/// <summary>
-		/// The ID card last worked out, which decides where the card's buttons lead.
+		/// The ID card last worked out, which decides where the card's buttons and the row for the application lead.
 		/// </summary>
 		private IdCard? idCard;
 
@@ -123,7 +122,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		{
 			this.notificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 			this.idCardService = ServiceRef.Provider.GetRequiredService<IIdCardService>();
-			this.applicationReader = new HomeApplicationReader(this.OnApplicationWaysRead);
 
 			// Until the user's card is read, the greeting uses the first name in the user's ID.
 			string? LegalFirstName = ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName];
@@ -201,7 +199,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(IsLoaded))]
 		[NotifyPropertyChangedFor(nameof(HasCard))]
-		[NotifyPropertyChangedFor(nameof(HasApplicationCard))]
 		[NotifyPropertyChangedFor(nameof(ShowsNeedsYou))]
 		private bool isLoading = true;
 
@@ -213,22 +210,11 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		private HomeIdCard? card;
 
 		/// <summary>
-		/// What the application card shows, while an application for a Personal ID is sent and not finished and the user has
-		/// no verified Personal ID, or null. The card then takes the ID card's place.
+		/// The row at the bottom of the ID card for the latest application for a Personal ID, or null when no row shows.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasCard))]
-		[NotifyPropertyChangedFor(nameof(HasApplicationCard))]
-		private HomeApplicationCard? applicationCard;
-
-		/// <summary>
-		/// The new application of a user with a verified Personal ID, while it is sent and not finished, shown as a row at
-		/// the bottom of the ID card, or null.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasRenewal))]
-		[NotifyPropertyChangedFor(nameof(RenewalDescription))]
-		private HomeApplicationCard? renewal;
+		[NotifyPropertyChangedFor(nameof(HasApplicationRow))]
+		private HomeApplicationRow? applicationRow;
 
 		/// <summary>
 		/// The number of notifications that need the user, next to the Needs you heading, or null when there are none. It is
@@ -287,27 +273,14 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		public bool IsLoaded => !this.IsLoading;
 
 		/// <summary>
-		/// If the ID card shows. The application card takes its place while it shows.
+		/// If the ID card shows.
 		/// </summary>
-		public bool HasCard => !this.IsLoading && this.Card is not null && this.ApplicationCard is null;
+		public bool HasCard => !this.IsLoading && this.Card is not null;
 
 		/// <summary>
-		/// If the application card shows, in the ID card's place.
+		/// If the ID card has the row for the latest application at its bottom.
 		/// </summary>
-		public bool HasApplicationCard => !this.IsLoading && this.ApplicationCard is not null;
-
-		/// <summary>
-		/// If the ID card has the row for a new application at its bottom.
-		/// </summary>
-		public bool HasRenewal => this.Renewal is not null;
-
-		/// <summary>
-		/// What screen readers say for the row for a new application: what it is, and its state, such as "New Personal ID, In
-		/// review".
-		/// </summary>
-		public string? RenewalDescription => this.Renewal is null
-			? null
-			: string.Join(", ", ServiceRef.Localizer[nameof(AppResources.HomeApplicationRenewal)].Value, this.Renewal.ChipText);
+		public bool HasApplicationRow => this.ApplicationRow is not null;
 
 		/// <summary>
 		/// If the Needs you section shows. It is hidden while nothing needs the user, rather than saying so.
@@ -455,7 +428,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			ServiceRef.TagProfile.OnPropertiesChanged += this.TagProfile_OnPropertiesChanged;
 			ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
 			ServiceRef.KycService.ApplicationReviewUpdated += this.KycService_ApplicationReviewUpdated;
-			ServiceRef.KycService.ReviewRequests.Changed += this.ReviewRequests_Changed;
 			this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
 			ServiceRef.ContractStore.ContractChanged += this.ContractStore_ContractChanged;
 
@@ -476,7 +448,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			ServiceRef.TagProfile.OnPropertiesChanged -= this.TagProfile_OnPropertiesChanged;
 			ServiceRef.TagProfile.Changed -= this.TagProfile_Changed;
 			ServiceRef.KycService.ApplicationReviewUpdated -= this.KycService_ApplicationReviewUpdated;
-			ServiceRef.KycService.ReviewRequests.Changed -= this.ReviewRequests_Changed;
 			this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
 			ServiceRef.ContractStore.ContractChanged -= this.ContractStore_ContractChanged;
 
@@ -498,9 +469,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Works out the ID card, and the application that is sent and not finished, if any, and shows them, unless a later
-		/// one has been asked for meanwhile. When it fails, the card shown before stays, and the error notice says that
-		/// something could not be read.
+		/// Works out the ID card, and the row for the latest application, if any, and shows them, unless a later one has been
+		/// asked for meanwhile. When it fails, the card shown before stays, and the error notice says that something could
+		/// not be read.
 		/// </summary>
 		private async Task LoadIdCardAsync()
 		{
@@ -509,8 +480,8 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			try
 			{
 				IdCard Loaded = await this.idCardService.GetAsync();
-				HomeIdCard Shown = HomeIdCard.From(Loaded);
-				HomeApplicationView Running = await this.ReadApplicationAsync(Loaded);
+				HomeApplicationView ApplicationView = await this.ReadApplicationAsync(Loaded);
+				HomeIdCard Shown = HomeIdCard.From(Loaded, ApplicationView.Row is not null);
 
 				MainThread.BeginInvokeOnMainThread(() =>
 				{
@@ -519,15 +490,14 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 					this.idCard = Loaded;
 					this.Card = Shown;
-					this.ApplicationCard = Running.Card;
-					this.Renewal = Running.Renewal;
+					this.ApplicationRow = ApplicationView.Row;
 					this.IdCardFailed = false;
 
 					// The ID card is read again on many changes, so the rows are only built again when the application's row
 					// changed, to keep them from flickering.
-					if (!SameRow(this.applicationNeedingYou, Running.NeedsYou))
+					if (!SameRow(this.applicationNeedingYou, ApplicationView.NeedsYou))
 					{
-						this.applicationNeedingYou = Running.NeedsYou;
+						this.applicationNeedingYou = ApplicationView.NeedsYou;
 						this.ShowNeedsYou();
 					}
 				});
@@ -632,8 +602,8 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Reads what Home shows about an application that is sent and not finished. When that can't be read, Home shows the
-		/// ID card, as without an application.
+		/// Reads what Home shows about the latest application. When that can't be read, Home shows the ID card, as without an
+		/// application.
 		/// </summary>
 		/// <param name="Loaded">The ID card, as just worked out.</param>
 		/// <returns>What Home shows about the application.</returns>
@@ -641,21 +611,13 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		{
 			try
 			{
-				return await this.applicationReader.ReadAsync(Loaded, this.IsConnected);
+				return await this.applicationReader.ReadAsync(Loaded);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				return HomeApplicationView.None;
 			}
-		}
-
-		/// <summary>
-		/// Reads the application again once the provider's ways to have open details confirmed sooner are known.
-		/// </summary>
-		private void OnApplicationWaysRead()
-		{
-			_ = this.LoadIdCardAsync();
 		}
 
 		/// <summary>
@@ -872,12 +834,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			_ = this.LoadIdCardAsync();
 		}
 
-		private void ReviewRequests_Changed(object? Sender, EventArgs Args)
-		{
-			// Who the user asked to confirm the application, and what they answered, is on the application card.
-			_ = this.LoadIdCardAsync();
-		}
-
 		private Task NotificationService_OnNotificationAdded(object? Sender, NotificationRecordEventArgs Args)
 		{
 			// A request to see a contract counts on the Contracts row too.
@@ -898,8 +854,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		#region ID card
 
 		/// <summary>
-		/// Does what the ID card's application button says: starts, continues, fixes or renews an application, shows the
-		/// application's status, or starts over with a new ID.
+		/// Does what the ID card's action button says: gets a Personal ID or renews it, confirms the phone number and email
+		/// address again for a new basic ID, or opens the ID in use while it waits for approval or after it was not approved.
+		/// Before the user has finished signing up, every action leads there.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task IdCardActionAsync()
@@ -907,7 +864,8 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			try
 			{
 				IdCard? Current = this.idCard;
-				if (Current is null)
+				HomeIdCard? Shown = this.Card;
+				if (Current is null || Shown is null)
 					return;
 
 				if (Current.NeedsOnboarding)
@@ -916,30 +874,22 @@ namespace NeuroAccessMaui.UI.Pages.Main
 					return;
 				}
 
-				switch (Current.State)
+				switch (Shown.Action)
 				{
-					case IdCardState.Checking:
-					case IdCardState.WaitingForPeople:
-					case IdCardState.Finishing:
-					case IdCardState.NeedsChanges:
-					case IdCardState.NotApproved:
-					case IdCardState.RanOutOfTime:
-						// The status page lists the reviewer's reasons, and opens the form to fix them or the list to apply again.
-						// A state that comes from the ID itself, not from an application, opens the list, since the stored
-						// application can be an older one.
-						await OpenApplicationStatusAsync(Current.ApplicationStage == IdCardApplicationStage.None ? null : Current.Reference);
-						break;
-
-					case IdCardState.Expired when Current.FullName is null:
-					case IdCardState.Blocked:
-					case IdCardState.Replaced:
-						// The ID in use can't be used any more, so the user signs up again for a new one, as after reporting it.
-						// The basic ID from sign up is renewed the same way.
+					case IdCardAction.ConfirmPhoneAndEmail:
+						// The ID in use can't be used, or there is none, so the user confirms the phone number and email address again
+						// for a new basic ID, as after reporting it. A basic ID that expires soon is renewed the same way.
 						await ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage), new OnboardingNavigationArgs() { Scenario = OnboardingScenario.ReverifyIdentity });
 						break;
 
-					case IdCardState.ExpiresSoon:
-					case IdCardState.Expired:
+					case IdCardAction.SeeStatus:
+					case IdCardAction.ApplyAgain:
+						// The status page says where the ID in use is, or why it was not approved, and offers to apply again. A state
+						// whose application is not known opens the list of applications.
+						await OpenApplicationStatusAsync(Current.ApplicationStage == IdCardApplicationStage.None ? null : Current.Reference);
+						break;
+
+					case IdCardAction.Renew:
 						// A renewal that is already sent opens its status. Otherwise the user picks or resumes an application.
 						if (Current.ApplicationStage is IdCardApplicationStage.Checking or IdCardApplicationStage.Finishing or IdCardApplicationStage.NeedsChanges)
 							await OpenApplicationStatusAsync(Current.Reference);
@@ -960,9 +910,44 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Opens the application for a Personal ID that is sent and not finished, from the application card, the row at the
-		/// bottom of the ID card, or the row under Needs you, as the ID card's button opens it: its status, or the list of
-		/// applications when the state comes from the ID in use rather than from an application.
+		/// Opens the latest application from the row at the bottom of the ID card: an application that is not sent continues
+		/// in the list of applications, where its form opens, and any other opens its status. Opening one that was not
+		/// approved is remembered, so its row goes away.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task OpenApplicationRowAsync()
+		{
+			try
+			{
+				HomeApplicationRow? Row = this.ApplicationRow;
+				if (Row is null)
+					return;
+
+				if (Row.ContinuesForm)
+				{
+					// The form opens where the list of applications would open it, or the list opens when nothing is saved.
+					KycReference? Draft = this.idCard?.Reference;
+					if (Draft is not null)
+						await ApplicationsViewModel.ContinueAsync(Draft);
+					else
+						await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
+
+					return;
+				}
+
+				await this.applicationReader.MarkOpenedAsync(Row);
+				await this.OpenApplicationAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens the status of the latest application, from the row at the bottom of the ID card or the row under Needs you,
+		/// or the list of applications when its application is not known.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task OpenApplicationAsync()
@@ -984,15 +969,16 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 		/// <summary>
 		/// Opens Your ID, where the user looks after their ID, when the ID card is tapped, once the user has confirmed who they
-		/// are. Before the user has finished signing up there is no ID to look after, so the tap does what the card's button
-		/// does.
+		/// are. Before the user has finished signing up, or without an ID on this phone, there is no ID to look after, so the
+		/// tap does what the card's button does.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task OpenIdCardAsync()
 		{
 			try
 			{
-				if (this.idCard?.NeedsOnboarding ?? false)
+				IdCard? Current = this.idCard;
+				if (Current is not null && (Current.NeedsOnboarding || Current.State == IdCardState.NoId))
 				{
 					await this.IdCardActionAsync();
 					return;

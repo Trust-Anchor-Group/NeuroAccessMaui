@@ -82,7 +82,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			if (HasName)
 				return IdKind.PersonalId;
 
-			return State == IdCardState.BasicId ? IdKind.None : IdKind.BasicId;
+			// The basic ID's chip already says what it is, and without an ID there is nothing to name.
+			return State is IdCardState.BasicId or IdCardState.NoId ? IdKind.None : IdKind.BasicId;
 		}
 
 		/// <summary>
@@ -169,14 +170,14 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		}
 
 		/// <summary>
-		/// Gets if the state the card shows means the ID can be used now: verified, about to expire, or the basic ID. Other
-		/// states, such as expired, replaced, waiting for approval or turned down, can't.
+		/// Gets if the state the card shows means the ID can be used now: verified, about to expire, or the basic ID, also when
+		/// it is about to expire. Other states, such as expired, replaced, waiting for approval or turned down, can't.
 		/// </summary>
 		/// <param name="State">The state the card shows.</param>
 		/// <returns>If the ID is current.</returns>
 		public static bool IsCurrent(IdCardState State)
 		{
-			return State is IdCardState.Verified or IdCardState.ExpiresSoon or IdCardState.BasicId;
+			return State is IdCardState.Verified or IdCardState.ExpiresSoon or IdCardState.BasicId or IdCardState.BasicExpiresSoon;
 		}
 
 		/// <summary>

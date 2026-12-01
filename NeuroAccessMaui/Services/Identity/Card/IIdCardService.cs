@@ -1,8 +1,8 @@
 namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
-	/// Works out what the user's ID card shows, from the identity in use and the latest application for a Personal ID. Home
-	/// shows the card, and Profile and Your ID use the same service.
+	/// Works out what the user's ID card shows, from the identity in use, and the facts about the latest application for a
+	/// Personal ID, which Home shows as a row under the card. Profile and Your ID use the same service.
 	/// </summary>
 	/// <remarks>
 	/// The service keeps no state, so callers ask again when something changes: the profile's

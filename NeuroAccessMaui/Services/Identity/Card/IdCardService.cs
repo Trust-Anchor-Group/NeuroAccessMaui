@@ -5,8 +5,9 @@ using Waher.Security;
 namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
-	/// Works out the user's ID card from the profile's identity, its identity application and the latest stored application
-	/// for a Personal ID. The decisions are made by <see cref="IdCardStateMapper"/>; this service only reads the facts.
+	/// Works out the user's ID card from the profile's identity, and the row under it from the profile's identity
+	/// application and the latest stored application for a Personal ID. The decisions are made by
+	/// <see cref="IdCardStateMapper"/> and <see cref="IdApplicationRowMapper"/>; this service only reads the facts.
 	/// </summary>
 	public sealed class IdCardService : IIdCardService
 	{
@@ -31,19 +32,27 @@ namespace NeuroAccessMaui.Services.Identity.Card
 			IdCardApplicationStage Stage = IdCardStateMapper.StageOf(Status, NeverSent);
 			string? FullName = FullNameOf(Identity);
 			DateTime Now = DateTime.UtcNow;
+			ApplicationReview? Review = Reference?.ApplicationReview;
+			string? InUseId = Identity?.Id;
 
 			IdCardFacts Facts = new()
 			{
 				IdentityStatus = StatusOf(Identity),
 				IdentityHasName = FullName is not null,
 				IdentityValidTo = ValidToOf(Identity),
-				ApplicationStage = Stage,
-				ReviewAsksForChanges = IdCardStateMapper.AsksForChanges(Reference?.ApplicationReview),
-				ReviewLeavesDetailsOpen = IdCardStateMapper.LeavesDetailsOpen(Reference?.ApplicationReview) &&
-					IdCardStateMapper.IsFor(Reference?.ApplicationReview, Application.ActiveIdentityId),
-				ConfirmedPeerReviews = ServiceRef.TagProfile.NrReviews,
 				Now = Now,
 				LocalOffset = TimeZoneInfo.Local.GetUtcOffset(Now)
+			};
+
+			IdApplicationFacts ApplicationFacts = new()
+			{
+				Stage = Stage,
+				ReviewAsksForChanges = IdCardStateMapper.AsksForChanges(Review),
+				ReviewLeavesDetailsOpen = IdCardStateMapper.LeavesDetailsOpen(Review) &&
+					IdCardStateMapper.IsFor(Review, Application.ActiveIdentityId),
+				ConfirmedPeerReviews = ServiceRef.TagProfile.NrReviews,
+				IsIdentityInUse = IdApplicationRowMapper.IsIdentityInUse(InUseId, Reference?.MatchesIdentityId(InUseId) == true,
+					Application.ActiveIdentityId)
 			};
 
 			return new IdCard
@@ -52,15 +61,33 @@ namespace NeuroAccessMaui.Services.Identity.Card
 				Identity = Identity,
 				Reference = Reference,
 				ApplicationStage = Stage,
+				Application = ApplicationFacts,
+				ApplicationId = ApplicationIdOf(Application.ActiveIdentityId, Reference),
 				FullName = FullName,
 				ValidTo = Facts.IdentityValidTo,
 				DaysLeft = IdCardStateMapper.DaysLeft(Facts),
 				CanShowId = IdCardStateMapper.IsUsable(Facts),
-				ApplicationProgress = Math.Clamp(Reference?.Progress ?? 0, 0, 1),
-				ConfirmedPeerReviews = Facts.ConfirmedPeerReviews,
-				ReviewMessage = IdCardStateMapper.MessageOf(Reference?.ApplicationReview),
+				ConfirmedPeerReviews = ApplicationFacts.ConfirmedPeerReviews,
+				ReviewMessage = IdCardStateMapper.MessageOf(Review),
 				NeedsOnboarding = Decision.Route == IdentityApplicationRoute.NeedsOnboarding
 			};
+		}
+
+		/// <summary>
+		/// Gets the identifier of the latest application: the identity it was sent as, or else its identifier on the phone.
+		/// </summary>
+		/// <param name="ActiveIdentityId">The identity the application was sent as, if known.</param>
+		/// <param name="Reference">The application on the phone, if any.</param>
+		/// <returns>The identifier, or null when there is no application.</returns>
+		private static string? ApplicationIdOf(string? ActiveIdentityId, KycReference? Reference)
+		{
+			if (!string.IsNullOrWhiteSpace(ActiveIdentityId))
+				return ActiveIdentityId.Trim();
+
+			if (Reference is null || string.IsNullOrWhiteSpace(Reference.ObjectId))
+				return null;
+
+			return Reference.ObjectId;
 		}
 
 		/// <summary>

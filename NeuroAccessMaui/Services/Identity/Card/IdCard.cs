@@ -4,13 +4,13 @@ using Waher.Networking.XMPP.Contracts;
 namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
-	/// What the user's ID card shows at one moment: its state, and the facts the card puts in words. Made by
-	/// <see cref="IIdCardService"/>.
+	/// What the user's ID card shows at one moment: its state, the facts the card puts in words, and the facts about the
+	/// latest application for a Personal ID, which shows as a row under the card. Made by <see cref="IIdCardService"/>.
 	/// </summary>
 	public sealed class IdCard
 	{
 		/// <summary>
-		/// The card's state.
+		/// The card's state, from the identity in use.
 		/// </summary>
 		public IdCardState State { get; init; }
 
@@ -35,6 +35,18 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		public IdCardApplicationStage ApplicationStage { get; init; }
 
 		/// <summary>
+		/// The facts about the latest application that decide the row under the card (<see cref="IdApplicationRowMapper"/>).
+		/// Whether the user has opened an application that was not approved is not known here, and is left false.
+		/// </summary>
+		public IdApplicationFacts Application { get; init; } = IdApplicationFacts.None;
+
+		/// <summary>
+		/// The identifier of the latest application, the identity it was sent as, or else the application's identifier on the
+		/// phone. It keys what the phone remembers about the application. Null when there is no application.
+		/// </summary>
+		public string? ApplicationId { get; init; }
+
+		/// <summary>
 		/// The user's full name from the identity in use, or null for the basic ID, which has no name.
 		/// </summary>
 		public string? FullName { get; init; }
@@ -53,11 +65,6 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// If the identity in use can be shown: it is approved and has not expired.
 		/// </summary>
 		public bool CanShowId { get; init; }
-
-		/// <summary>
-		/// How far the user got in an application that is not sent yet, from 0 to 1.
-		/// </summary>
-		public double ApplicationProgress { get; init; }
 
 		/// <summary>
 		/// How many people have confirmed the details of the current application.

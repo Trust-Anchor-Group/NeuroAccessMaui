@@ -7262,9 +7262,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdCardBasicTitle" xml:space="preserve">
     <value>Skaffa ditt personliga ID</value>
   </data>
-  <data name="IdCardBasicBody" xml:space="preserve">
-    <value>Ditt grundläggande ID har ditt bekräftade telefonnummer och din e-postadress. Lägg till ditt pass för att få ett personligt ID med ditt namn och din bild.</value>
-  </data>
   <data name="IdCardGetStarted" xml:space="preserve">
     <value>Kom igång</value>
   </data>
@@ -7292,17 +7289,11 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdCardNeedsChangesReason" xml:space="preserve">
     <value>”{0}” Rätta det och skicka igen.</value>
   </data>
-  <data name="IdCardFixIt" xml:space="preserve">
-    <value>Rätta</value>
-  </data>
   <data name="IdCardChipVerified" xml:space="preserve">
     <value>Verifierat ID</value>
   </data>
   <data name="IdCardValidUntil" xml:space="preserve">
     <value>Giltigt till {0}</value>
-  </data>
-  <data name="IdCardExpiresSoonBody" xml:space="preserve">
-    <value>Förnya det före {0} för att fortsätta skriva under och betala.</value>
   </data>
   <data name="IdCardRenew" xml:space="preserve">
     <value>Förnya</value>
@@ -7318,9 +7309,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="IdCardNotSentBody" xml:space="preserve">
     <value>Fortsätt där du slutade.</value>
-  </data>
-  <data name="IdCardNotSentProgress" xml:space="preserve">
-    <value>{0} % klart. Fortsätt där du slutade.</value>
   </data>
   <data name="IdCardWaitingTitle" xml:space="preserve">
     <value>Dina uppgifter bekräftas</value>
@@ -9605,9 +9593,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeApplicationTitle" xml:space="preserve">
     <value>Ansökan om personligt ID</value>
   </data>
-  <data name="HomeApplicationSee" xml:space="preserve">
-    <value>Visa ansökan</value>
-  </data>
   <data name="HomeApplicationRenewal" xml:space="preserve">
     <value>Nytt personligt ID</value>
   </data>
@@ -10090,5 +10075,56 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="HomeApplicationOperatorMany" xml:space="preserve">
     <value>En handläggare granskar de här uppgifterna: {0}.</value>
+  </data>
+  <data name="IdCardBasicIdTitle" xml:space="preserve">
+    <value>Ditt grundläggande ID</value>
+  </data>
+  <data name="IdCardBasicIdBody" xml:space="preserve">
+    <value>Ditt bekräftade telefonnummer och din e-postadress.</value>
+  </data>
+  <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
+    <value>Bekräfta ditt telefonnummer och din e-postadress igen för att fortsätta använda det.</value>
+  </data>
+  <data name="IdCardBasicExpiredTitle" xml:space="preserve">
+    <value>Ditt grundläggande ID har gått ut</value>
+  </data>
+  <data name="IdCardBasicExpiredBody" xml:space="preserve">
+    <value>Bekräfta ditt telefonnummer och din e-postadress igen för att få ett nytt.</value>
+  </data>
+  <data name="IdCardBlockedNewIdBody" xml:space="preserve">
+    <value>Det har anmälts som missbrukat. Bekräfta ditt telefonnummer och din e-postadress för att få ett nytt ID.</value>
+  </data>
+  <data name="IdCardChipNoId" xml:space="preserve">
+    <value>Inget ID</value>
+  </data>
+  <data name="IdCardNoIdTitle" xml:space="preserve">
+    <value>Inget ID på den här telefonen</value>
+  </data>
+  <data name="IdCardNoIdBody" xml:space="preserve">
+    <value>Bekräfta ditt telefonnummer och din e-postadress för att få ett grundläggande ID.</value>
+  </data>
+  <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
+    <value>Bekräfta telefon och e-post</value>
+  </data>
+  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
+    <value>Inte skickad. Nästa steg: {0}</value>
+  </data>
+  <data name="HomeApplicationRowChecking" xml:space="preserve">
+    <value>Granskas automatiskt</value>
+  </data>
+  <data name="HomeApplicationRowInReview" xml:space="preserve">
+    <value>En handläggare granskar den</value>
+  </data>
+  <data name="HomeApplicationRowNotApproved" xml:space="preserve">
+    <value>Inte godkänd. Tryck för att se varför och ansöka igen</value>
+  </data>
+  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
+    <value>Inte godkänd. Ditt nuvarande ID fungerar fortfarande</value>
+  </data>
+  <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
+    <value>Tiden gick ut. Ansök igen med ditt pass</value>
+  </data>
+  <data name="HomeApplicationRowFinishing" xml:space="preserve">
+    <value>Snart klart</value>
   </data>
 </root>

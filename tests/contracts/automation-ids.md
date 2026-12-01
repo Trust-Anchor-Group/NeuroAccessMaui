@@ -30,7 +30,7 @@ Dynamic key sources:
 | ItemSharedPhonecountryOption | Country Alpha2 |
 | DevItemPlatformCatalogScenario | Subject and scenario keys |
 | LabelIdentityCardFieldname / Fieldvalue | Property schema key, on the ID page and on its technical details sheet; ABOUT_ISSUED_BY and ABOUT_APPROVED for the rows under About this ID |
-| ControlIdentityCardSummary | ID card state key, on the ID card that the ID page and Show my ID share, from `IdCardStateMapper.KeyOf`; for someone else's ID or an older one, the key of the state its identity gives: basic, verified, checking, notapproved, expired, blocked, replaced; unverified for an ID the app could not check |
+| ControlIdentityCardSummary | ID card state key, on the ID card that the ID page and Show my ID share, from `IdCardStateMapper.KeyOf`; for someone else's ID or an older one, the key of the state its identity gives: basic, basicexpiressoon, basicexpired, verified, expiressoon, checking, notapproved, expired, blocked, replaced; unverified for an ID the app could not check |
 | LabelIdentityShowidFieldname / Fieldvalue | Property schema key, as on the ID page, under Show more on Show my ID; ABOUT_ISSUED_BY and ABOUT_APPROVED for the rows under About this ID |
 | ItemIdentityOlderids | The older ID's identity ID, on the sheet of older IDs |
 | ButtonIdentityCardPhoto | The photo attachment's ID |
@@ -69,9 +69,9 @@ Dynamic key sources:
 | ButtonContractsListMore | The group key |
 | LabelContractsNewIncontract | The parameter's name in the template |
 | LabelContractsNewRoleincontract | The role's name in the template |
-| ControlMainHomeIdcard | ID card state key from `IdCardStateMapper.KeyOf`: basic, checking, needschanges, verified, expiressoon, notsent, waitingforpeople, finishing, notapproved, expired, blocked, replaced, ranoutoftime |
+| ControlMainHomeIdcard | ID card state key from `IdCardStateMapper.KeyOf`, from the ID in use: basic, basicexpiressoon, basicexpired, verified, expiressoon, expired, checking, notapproved, blocked, replaced, noid |
 | ItemMainHomeNeedsyou | The notification record's stable Id, or `idapplication` (`NeedsYouItem.ApplicationId`) for the row that says the Personal ID application needs changes |
-| ControlMainHomeApplication | Application phase key from `KycApplicationProgress.KeyOf`: checking, inreview, needschanges, finishing |
+| ControlMainHomeApplicationrow | Row state key from `IdApplicationRowMapper.KeyOf`: notsent, checking, inreview, needschanges, notapproved, ranoutoftime, finishing |
 | ItemWalletMainToken | Token ID |
 | ItemWalletMainPayment | "p" + payment ID for a payment waiting to be picked up, or "e" + transaction ID |
 | ItemWalletAddService | The payment service's type and ID, joined with \| |

@@ -149,7 +149,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ImageMainHomeBanner = "image_main_home_banner";
 
-    /// <summary>Identifies the ID card's button that starts, continues, fixes or renews the ID application.</summary>
+    /// <summary>Identifies the ID card's action button: Get your Personal ID, Renew, Confirm phone and email, See status or Apply again.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeApplyidentity = "button_main_home_applyidentity";
 
@@ -4258,33 +4258,17 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string LabelContactsListEmpty = "label_contacts_list_empty";
 
-    /// <summary>Identifies the application card on Home, which takes the ID card's place while an application for a Personal ID is sent and not finished, keyed by its phase.</summary>
+    /// <summary>Identifies the row at the bottom of Home's ID card for the latest application for a Personal ID, keyed by the row's state.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ControlMainHomeApplication = "control_main_home_application";
+    public const string ControlMainHomeApplicationrow = "control_main_home_applicationrow";
 
-    /// <summary>Identifies the chip on Home's application card that says the application's state in words.</summary>
+    /// <summary>Identifies the row at the bottom of Home's ID card for the latest application; a tap continues the form of an application that is not sent, or opens the application's status.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string LabelMainHomeApplicationStatus = "label_main_home_applicationstatus";
+    public const string ButtonMainHomeApplicationrow = "button_main_home_applicationrow";
 
-    /// <summary>Identifies the line on Home's application card that says what last happened to the application.</summary>
+    /// <summary>Identifies the state of the latest application, in words, on the row at the bottom of Home's ID card.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string LabelMainHomeApplicationNews = "label_main_home_applicationnews";
-
-    /// <summary>Identifies the step bar on Home's application card, which shows how far the application has come.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ControlMainHomeApplicationSteps = "control_main_home_applicationsteps";
-
-    /// <summary>Identifies the button on Home's application card, See application or Fix it, which opens the application.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ButtonMainHomeApplication = "button_main_home_application";
-
-    /// <summary>Identifies the row at the bottom of a verified ID card on Home for a new application that is sent and not finished; a tap opens the application.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ButtonMainHomeRenewal = "button_main_home_renewal";
-
-    /// <summary>Identifies the state of the new application, in words, on the row at the bottom of a verified ID card on Home.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string LabelMainHomeRenewalStatus = "label_main_home_renewalstatus";
+    public const string LabelMainHomeApplicationrowStatus = "label_main_home_applicationrowstatus";
 
     /// <summary>Identifies the Already confirmed part of the For the operator to check card on the KYC status screen: the folded row that names the confirmed details, and the details when unfolded. Absent when nothing the user gave was confirmed or no detail is open.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
@@ -4669,7 +4653,7 @@ public static class AutomationIds
         ImageFormsFieldMedia,
         ItemFormsOptionsOption,
         LabelContactsListEmpty,
-        ControlMainHomeApplication,
+        ControlMainHomeApplicationrow,
         ItemKycStatusOpendetail,
         ItemKycStatusConfirmeddetail,
     };
@@ -4811,6 +4795,13 @@ public static class AutomationIds
         "label_applications_catalog_currentstate",
         "label_applications_catalog_templatename",
         "label_applications_catalog_templatetype",
+        "control_main_home_application",
+        "label_main_home_applicationstatus",
+        "label_main_home_applicationnews",
+        "control_main_home_applicationsteps",
+        "button_main_home_application",
+        "button_main_home_renewal",
+        "label_main_home_renewalstatus",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

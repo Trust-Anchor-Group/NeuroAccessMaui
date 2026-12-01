@@ -3,64 +3,52 @@ using NeuroAccessMaui.Services.Identity.Card;
 
 namespace NeuroAccessMaui.UnitTests.Home;
 
-/// <summary>Checks which of the ID card states the identity in use and the latest ID application give.</summary>
+/// <summary>Checks which of the ID card states the identity in use gives, and which buttons the card has.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class IdCardStateMapperTests
 {
 	private static readonly DateTime now = new(2026, 11, 19, 12, 0, 0);
 
-	/// <summary>Shows the basic ID from sign up, with no name and no application, as a basic ID.</summary>
+	/// <summary>Shows the basic ID from sign up, with no name, as a basic ID while it is valid for more than 30 days, or has no known end.</summary>
 	[TestMethod]
 	public void Test_01_BasicId_ApprovedWithoutName()
 	{
 		Assert.AreEqual(IdCardState.BasicId, IdCardStateMapper.Map(Basic()));
+		Assert.AreEqual(IdCardState.BasicId, IdCardStateMapper.Map(Basic(now.AddDays(31))));
 	}
 
-	/// <summary>Never shows a card without an ID: a missing identity is shown as the basic ID from sign up.</summary>
+	/// <summary>Says there is no ID on this phone when the app has no identity, instead of showing a basic ID.</summary>
 	[TestMethod]
-	public void Test_01a_BasicId_NoIdentity()
+	public void Test_01a_NoId_NoIdentity()
 	{
-		Assert.AreEqual(IdCardState.BasicId, IdCardStateMapper.Map(new IdCardFacts { Now = now }));
+		Assert.AreEqual(IdCardState.NoId, IdCardStateMapper.Map(new IdCardFacts { Now = now }));
+		Assert.AreEqual(IdCardState.NoId, IdCardStateMapper.Map(new IdCardFacts { IdentityHasName = true, IdentityValidTo = now.AddYears(1), Now = now }));
 	}
 
-	/// <summary>Says the ID is being checked while a sent application waits for review.</summary>
+	/// <summary>Says a basic ID expires soon from 30 days before its last valid day, until that day.</summary>
 	[TestMethod]
-	public void Test_02_Checking_SentApplication()
+	public void Test_01b_BasicExpiresSoon_LastThirtyDays()
 	{
-		Assert.AreEqual(IdCardState.Checking, IdCardStateMapper.Map(Basic(IdCardApplicationStage.Checking)));
+		Assert.AreEqual(IdCardState.BasicExpiresSoon, IdCardStateMapper.Map(Basic(now.AddDays(30))));
+		Assert.AreEqual(IdCardState.BasicExpiresSoon, IdCardStateMapper.Map(Basic(now.AddDays(1))));
+		Assert.AreEqual(IdCardState.BasicExpiresSoon, IdCardStateMapper.Map(Basic(now.Date.AddHours(23))));
+	}
+
+	/// <summary>Says a basic ID has expired after its last valid moment, apart from a Personal ID that has.</summary>
+	[TestMethod]
+	public void Test_01c_BasicExpired_PastLastValidMoment()
+	{
+		Assert.AreEqual(IdCardState.BasicExpired, IdCardStateMapper.Map(Basic(now.AddDays(-1))));
+		Assert.AreEqual(IdCardState.BasicExpired, IdCardStateMapper.Map(Basic(now.AddMinutes(-1))));
 	}
 
 	/// <summary>Says the ID is being checked while the identity in use itself waits for approval.</summary>
 	[TestMethod]
-	public void Test_02a_Checking_IdentityWaitsForApproval()
+	public void Test_02_Checking_IdentityWaitsForApproval()
 	{
 		IdCardFacts Facts = new() { IdentityStatus = IdCardIdentityStatus.Created, Now = now };
 
 		Assert.AreEqual(IdCardState.Checking, IdCardStateMapper.Map(Facts));
-	}
-
-	/// <summary>Asks for changes when the reviewer sent the application back.</summary>
-	[TestMethod]
-	public void Test_03_NeedsChanges_SentBack()
-	{
-		Assert.AreEqual(IdCardState.NeedsChanges, IdCardStateMapper.Map(Basic(IdCardApplicationStage.NeedsChanges)));
-	}
-
-	/// <summary>Asks for changes when a review of an application that is still checked lists things to change, also when
-	/// people have confirmed it.</summary>
-	[TestMethod]
-	public void Test_03a_NeedsChanges_ReviewWhileChecking()
-	{
-		IdCardFacts Facts = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Approved,
-			ApplicationStage = IdCardApplicationStage.Checking,
-			ReviewAsksForChanges = true,
-			ConfirmedPeerReviews = 1,
-			Now = now
-		};
-
-		Assert.AreEqual(IdCardState.NeedsChanges, IdCardStateMapper.Map(Facts));
 	}
 
 	/// <summary>Shows a verified Personal ID that is valid for more than 30 days, or has no known end.</summary>
@@ -71,154 +59,47 @@ public sealed class IdCardStateMapperTests
 		Assert.AreEqual(IdCardState.Verified, IdCardStateMapper.Map(Personal(null)));
 	}
 
-	/// <summary>Keeps showing a Personal ID that can be used while a new application is drafted or checked.</summary>
-	[TestMethod]
-	public void Test_04a_Verified_WinsOverApplication()
-	{
-		Assert.AreEqual(IdCardState.Verified, IdCardStateMapper.Map(Personal(now.AddYears(1), IdCardApplicationStage.Checking)));
-		Assert.AreEqual(IdCardState.Verified, IdCardStateMapper.Map(Personal(now.AddYears(1), IdCardApplicationStage.Rejected)));
-	}
-
 	/// <summary>Says a Personal ID expires soon from 30 days before its last valid day, until that day.</summary>
 	[TestMethod]
 	public void Test_05_ExpiresSoon_LastThirtyDays()
 	{
 		Assert.AreEqual(IdCardState.ExpiresSoon, IdCardStateMapper.Map(Personal(now.AddDays(30))));
+		Assert.AreEqual(IdCardState.ExpiresSoon, IdCardStateMapper.Map(Personal(now.AddDays(12))));
 		Assert.AreEqual(IdCardState.ExpiresSoon, IdCardStateMapper.Map(Personal(now.Date.AddHours(23))));
-		Assert.AreEqual(IdCardState.ExpiresSoon, IdCardStateMapper.Map(Personal(now.AddDays(12), IdCardApplicationStage.Checking)));
-	}
-
-	/// <summary>Asks to finish an application that is saved but not sent.</summary>
-	[TestMethod]
-	public void Test_06_NotSent_Draft()
-	{
-		Assert.AreEqual(IdCardState.NotSent, IdCardStateMapper.Map(Basic(IdCardApplicationStage.Draft)));
-	}
-
-	/// <summary>Waits for the people the user asked once at least one has confirmed the details.</summary>
-	[TestMethod]
-	public void Test_07_WaitingForPeople_ConfirmedReviews()
-	{
-		IdCardFacts Facts = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Approved,
-			ApplicationStage = IdCardApplicationStage.Checking,
-			ConfirmedPeerReviews = 1,
-			Now = now
-		};
-
-		Assert.AreEqual(IdCardState.WaitingForPeople, IdCardStateMapper.Map(Facts));
-	}
-
-	/// <summary>Waits for confirmation, as the status page does, when the automatic check left details open and nobody has
-	/// confirmed them yet; asks for changes instead when the review also names details to fix.</summary>
-	[TestMethod]
-	public void Test_07a_WaitingForPeople_DetailsLeftOpen()
-	{
-		IdCardFacts Open = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Approved,
-			ApplicationStage = IdCardApplicationStage.Checking,
-			ReviewLeavesDetailsOpen = IdCardStateMapper.LeavesDetailsOpen(new ApplicationReview { UnvalidatedClaims = ["ADDR"] }),
-			Now = now
-		};
-		IdCardFacts OnlyTechnical = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Approved,
-			ApplicationStage = IdCardApplicationStage.Checking,
-			ReviewLeavesDetailsOpen = IdCardStateMapper.LeavesDetailsOpen(new ApplicationReview { UnvalidatedClaims = ["JID", "DEVICE_ID"] }),
-			Now = now
-		};
-		IdCardFacts OpenAndWrong = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Approved,
-			ApplicationStage = IdCardApplicationStage.Checking,
-			ReviewLeavesDetailsOpen = true,
-			ReviewAsksForChanges = true,
-			Now = now
-		};
-
-		Assert.AreEqual(IdCardState.WaitingForPeople, IdCardStateMapper.Map(Open));
-		Assert.AreEqual(IdCardState.Checking, IdCardStateMapper.Map(OnlyTechnical));
-		Assert.AreEqual(IdCardState.NeedsChanges, IdCardStateMapper.Map(OpenAndWrong));
-	}
-
-	/// <summary>Says the ID is almost ready while the final ID is made or approved.</summary>
-	[TestMethod]
-	public void Test_08_Finishing_FinalId()
-	{
-		Assert.AreEqual(IdCardState.Finishing, IdCardStateMapper.Map(Basic(IdCardApplicationStage.Finishing)));
-	}
-
-	/// <summary>Says the ID was not approved when the application was turned down.</summary>
-	[TestMethod]
-	public void Test_09_NotApproved_RejectedApplication()
-	{
-		Assert.AreEqual(IdCardState.NotApproved, IdCardStateMapper.Map(Basic(IdCardApplicationStage.Rejected)));
 	}
 
 	/// <summary>Says the ID was not approved when the identity in use was turned down.</summary>
 	[TestMethod]
-	public void Test_09a_NotApproved_RejectedIdentity()
+	public void Test_09_NotApproved_RejectedIdentity()
 	{
 		IdCardFacts Facts = new() { IdentityStatus = IdCardIdentityStatus.Rejected, Now = now };
 
 		Assert.AreEqual(IdCardState.NotApproved, IdCardStateMapper.Map(Facts));
 	}
 
-	/// <summary>Asks for changes, not a new application, when a turned down application lists things to fix.</summary>
-	[TestMethod]
-	public void Test_09b_NeedsChanges_RejectedWithFixes()
-	{
-		IdCardFacts Facts = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Approved,
-			ApplicationStage = IdCardApplicationStage.Rejected,
-			ReviewAsksForChanges = true,
-			Now = now
-		};
-
-		Assert.AreEqual(IdCardState.NeedsChanges, IdCardStateMapper.Map(Facts));
-	}
-
-	/// <summary>Says a Personal ID, or a basic ID, has expired after its last valid day.</summary>
+	/// <summary>Says a Personal ID has expired after its last valid day.</summary>
 	[TestMethod]
 	public void Test_10_Expired_PastLastValidDay()
 	{
 		Assert.AreEqual(IdCardState.Expired, IdCardStateMapper.Map(Personal(now.AddDays(-1))));
 		Assert.AreEqual(IdCardState.Expired, IdCardStateMapper.Map(Personal(now.AddMinutes(-1))));
-
-		IdCardFacts BasicExpired = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Approved,
-			IdentityValidTo = now.AddDays(-1),
-			Now = now
-		};
-
-		Assert.AreEqual(IdCardState.Expired, IdCardStateMapper.Map(BasicExpired));
 	}
 
-	/// <summary>Shows a renewal in progress rather than the expired ID, since it says what happens next.</summary>
-	[TestMethod]
-	public void Test_10a_Expired_RenewalInProgressWins()
-	{
-		Assert.AreEqual(IdCardState.Checking, IdCardStateMapper.Map(Personal(now.AddDays(-3), IdCardApplicationStage.Checking)));
-		Assert.AreEqual(IdCardState.NotSent, IdCardStateMapper.Map(Personal(now.AddDays(-3), IdCardApplicationStage.Draft)));
-	}
-
-	/// <summary>Says the ID is blocked when it was reported as misused.</summary>
+	/// <summary>Says the ID is blocked when it was reported as misused, also a basic ID.</summary>
 	[TestMethod]
 	public void Test_11_Blocked_Compromised()
 	{
-		IdCardFacts Facts = new()
+		IdCardFacts Named = new()
 		{
 			IdentityStatus = IdCardIdentityStatus.Compromised,
 			IdentityHasName = true,
 			IdentityValidTo = now.AddYears(1),
 			Now = now
 		};
+		IdCardFacts Unnamed = new() { IdentityStatus = IdCardIdentityStatus.Compromised, Now = now };
 
-		Assert.AreEqual(IdCardState.Blocked, IdCardStateMapper.Map(Facts));
+		Assert.AreEqual(IdCardState.Blocked, IdCardStateMapper.Map(Named));
+		Assert.AreEqual(IdCardState.Blocked, IdCardStateMapper.Map(Unnamed));
 	}
 
 	/// <summary>Says the ID was replaced when the identity in use was obsoleted and there is no newer one.</summary>
@@ -236,35 +117,27 @@ public sealed class IdCardStateMapperTests
 		Assert.AreEqual(IdCardState.Replaced, IdCardStateMapper.Map(Facts));
 	}
 
-	/// <summary>Shows a new application rather than a replaced or blocked ID.</summary>
+	/// <summary>Never gives the user's own card a state of an application, whatever the identity in use: an application is a row under the card.</summary>
 	[TestMethod]
-	public void Test_12a_Replaced_NewApplicationWins()
+	public void Test_12a_Map_NeverAnApplicationState()
 	{
-		IdCardFacts Replaced = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Obsoleted,
-			ApplicationStage = IdCardApplicationStage.Finishing,
-			Now = now
-		};
-		IdCardFacts Blocked = new()
-		{
-			IdentityStatus = IdCardIdentityStatus.Compromised,
-			ApplicationStage = IdCardApplicationStage.Draft,
-			Now = now
-		};
+		IdCardState[] ApplicationStates =
+		[
+			IdCardState.NotSent, IdCardState.NeedsChanges, IdCardState.WaitingForPeople, IdCardState.Finishing, IdCardState.RanOutOfTime
+		];
+		DateTime?[] Ends = [null, now.AddYears(1), now.AddDays(10), now.AddDays(-10)];
 
-		Assert.AreEqual(IdCardState.Finishing, IdCardStateMapper.Map(Replaced));
-		Assert.AreEqual(IdCardState.NotSent, IdCardStateMapper.Map(Blocked));
-	}
-
-	/// <summary>Says an application ran out of time on the card of a user with the basic ID, but a usable Personal ID still
-	/// shows, and the user applies again from there.</summary>
-	[TestMethod]
-	public void Test_12b_RanOutOfTime_ShownUnderBasicId()
-	{
-		Assert.AreEqual(IdCardState.RanOutOfTime, IdCardStateMapper.Map(Basic(IdCardApplicationStage.RanOutOfTime)));
-		Assert.AreEqual(IdCardState.RanOutOfTime, IdCardStateMapper.Map(new IdCardFacts { ApplicationStage = IdCardApplicationStage.RanOutOfTime, Now = now }));
-		Assert.AreEqual(IdCardState.Verified, IdCardStateMapper.Map(Personal(now.AddYears(1), IdCardApplicationStage.RanOutOfTime)));
+		foreach (IdCardIdentityStatus Status in Enum.GetValues<IdCardIdentityStatus>())
+		{
+			foreach (bool HasName in new[] { false, true })
+			{
+				foreach (DateTime? End in Ends)
+				{
+					IdCardFacts Facts = new() { IdentityStatus = Status, IdentityHasName = HasName, IdentityValidTo = End, Now = now };
+					CollectionAssert.DoesNotContain(ApplicationStates, IdCardStateMapper.Map(Facts), $"{Status}, name {HasName}, end {End}");
+				}
+			}
+		}
 	}
 
 	/// <summary>Says a final application made from an approved preview waits for review only when the review of that final
@@ -303,12 +176,17 @@ public sealed class IdCardStateMapperTests
 			[IdCardState.Expired] = "expired",
 			[IdCardState.Blocked] = "blocked",
 			[IdCardState.Replaced] = "replaced",
-			[IdCardState.RanOutOfTime] = "ranoutoftime"
+			[IdCardState.RanOutOfTime] = "ranoutoftime",
+			[IdCardState.BasicExpiresSoon] = "basicexpiressoon",
+			[IdCardState.BasicExpired] = "basicexpired",
+			[IdCardState.NoId] = "noid"
 		};
 
-		Assert.AreEqual(13, Enum.GetValues<IdCardState>().Length);
+		Assert.AreEqual(16, Enum.GetValues<IdCardState>().Length);
 		foreach (IdCardState State in Enum.GetValues<IdCardState>())
 			Assert.AreEqual(Expected[State], IdCardStateMapper.KeyOf(State));
+
+		Assert.AreEqual(Expected.Count, Expected.Values.Distinct(StringComparer.Ordinal).Count());
 	}
 
 	/// <summary>Counts days on the user's calendar to the last valid day, and knows no days without an end.</summary>
@@ -334,15 +212,18 @@ public sealed class IdCardStateMapperTests
 		Assert.AreEqual(2, IdCardStateMapper.DaysLeft(new IdCardFacts { IdentityValidTo = ValidTo, Now = Now, LocalOffset = TimeSpan.FromHours(2) }));
 	}
 
-	/// <summary>Lets only an approved ID that has not expired be shown.</summary>
+	/// <summary>Lets only an approved ID that has not expired be shown, also a basic ID that expires soon.</summary>
 	[TestMethod]
 	public void Test_15_IsUsable_ApprovedAndValid()
 	{
 		Assert.IsTrue(IdCardStateMapper.IsUsable(Basic()));
+		Assert.IsTrue(IdCardStateMapper.IsUsable(Basic(now.AddDays(10))));
+		Assert.IsFalse(IdCardStateMapper.IsUsable(Basic(now.AddDays(-1))));
 		Assert.IsTrue(IdCardStateMapper.IsUsable(Personal(now.AddDays(1))));
 		Assert.IsFalse(IdCardStateMapper.IsUsable(Personal(now.AddDays(-1))));
 		Assert.IsFalse(IdCardStateMapper.IsUsable(new IdCardFacts { IdentityStatus = IdCardIdentityStatus.Compromised, Now = now }));
 		Assert.IsFalse(IdCardStateMapper.IsUsable(new IdCardFacts { IdentityStatus = IdCardIdentityStatus.Created, Now = now }));
+		Assert.IsFalse(IdCardStateMapper.IsUsable(new IdCardFacts { Now = now }));
 	}
 
 	/// <summary>Reads every application status the KYC service names, and nothing else.</summary>
@@ -442,21 +323,121 @@ public sealed class IdCardStateMapperTests
 		Assert.AreEqual(Local.ToUniversalTime(), IdCardStateMapper.ToUtc(Local));
 	}
 
-	/// <summary>Makes the facts of a user with the approved basic ID from sign up.</summary>
-	private static IdCardFacts Basic(IdCardApplicationStage Stage = IdCardApplicationStage.None) => new()
+	/// <summary>Counts only verified, expiring and expired IDs with the user's name as a Personal ID.</summary>
+	[TestMethod]
+	public void Test_21_IsPersonalId_NamedStatesOnly()
+	{
+		foreach (IdCardState State in Enum.GetValues<IdCardState>())
+		{
+			bool Expected = State is IdCardState.Verified or IdCardState.ExpiresSoon or IdCardState.Expired;
+			Assert.AreEqual(Expected, IdCardStateMapper.IsPersonalId(State), State.ToString());
+		}
+	}
+
+	/// <summary>Gives the basic ID Get your Personal ID as the main button and Show my ID as the second, and only Show my ID, still second, with a row for an application.</summary>
+	[TestMethod]
+	public void Test_22_Buttons_BasicId()
+	{
+		Assert.AreEqual(new IdCardButtons(IdCardAction.GetPersonalId, true, true, false), IdCardStateMapper.ButtonsOf(IdCardState.BasicId, true, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, false), IdCardStateMapper.ButtonsOf(IdCardState.BasicId, true, true));
+	}
+
+	/// <summary>Gives a verified Personal ID only Show my ID, as the main button, with or without a row.</summary>
+	[TestMethod]
+	public void Test_23_Buttons_Verified()
+	{
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, true), IdCardStateMapper.ButtonsOf(IdCardState.Verified, true, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, true), IdCardStateMapper.ButtonsOf(IdCardState.Verified, true, true));
+	}
+
+	/// <summary>Gives a Personal ID that expires soon Renew as the main button and Show my ID as the second, and only Show my ID, as the main button, while a renewal shows as a row.</summary>
+	[TestMethod]
+	public void Test_24_Buttons_ExpiresSoon()
+	{
+		Assert.AreEqual(new IdCardButtons(IdCardAction.Renew, true, true, false), IdCardStateMapper.ButtonsOf(IdCardState.ExpiresSoon, true, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, true), IdCardStateMapper.ButtonsOf(IdCardState.ExpiresSoon, true, true));
+	}
+
+	/// <summary>Gives an expired Personal ID Renew as the main button, and no buttons at all while a renewal shows as a row.</summary>
+	[TestMethod]
+	public void Test_25_Buttons_Expired()
+	{
+		IdCardButtons Alone = IdCardStateMapper.ButtonsOf(IdCardState.Expired, false, false);
+		IdCardButtons WithRow = IdCardStateMapper.ButtonsOf(IdCardState.Expired, false, true);
+
+		Assert.AreEqual(new IdCardButtons(IdCardAction.Renew, true, false, false), Alone);
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, false, false), WithRow);
+	}
+
+	/// <summary>Gives a basic ID that expires soon Confirm phone and email as the main button and Show my ID as the second, also with a row.</summary>
+	[TestMethod]
+	public void Test_26_Buttons_BasicExpiresSoon()
+	{
+		IdCardButtons Expected = new(IdCardAction.ConfirmPhoneAndEmail, true, true, false);
+
+		Assert.AreEqual(Expected, IdCardStateMapper.ButtonsOf(IdCardState.BasicExpiresSoon, true, false));
+		Assert.AreEqual(Expected, IdCardStateMapper.ButtonsOf(IdCardState.BasicExpiresSoon, true, true));
+	}
+
+	/// <summary>Gives an expired basic ID, a blocked ID, a replaced ID and no ID only Confirm phone and email, as the main button, also with a row.</summary>
+	[TestMethod]
+	public void Test_27_Buttons_ConfirmPhoneAndEmail()
+	{
+		IdCardButtons Expected = new(IdCardAction.ConfirmPhoneAndEmail, true, false, false);
+
+		foreach (IdCardState State in new[] { IdCardState.BasicExpired, IdCardState.Blocked, IdCardState.Replaced, IdCardState.NoId })
+		{
+			Assert.AreEqual(Expected, IdCardStateMapper.ButtonsOf(State, false, false), State.ToString());
+			Assert.AreEqual(Expected, IdCardStateMapper.ButtonsOf(State, false, true), State.ToString());
+		}
+	}
+
+	/// <summary>Keeps See status, as a second button, while the ID in use waits for approval, and Apply again, as the main button, when it was not approved; a row for another application takes their place.</summary>
+	[TestMethod]
+	public void Test_28_Buttons_IdInUseNotApprovedYet()
+	{
+		Assert.AreEqual(new IdCardButtons(IdCardAction.SeeStatus, false, false, false), IdCardStateMapper.ButtonsOf(IdCardState.Checking, false, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.ApplyAgain, true, false, false), IdCardStateMapper.ButtonsOf(IdCardState.NotApproved, false, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, false, false), IdCardStateMapper.ButtonsOf(IdCardState.Checking, false, true));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, false, false), IdCardStateMapper.ButtonsOf(IdCardState.NotApproved, false, true));
+	}
+
+	/// <summary>Never gives the card more than one main button, and gives Show my ID only when the ID can be shown.</summary>
+	[TestMethod]
+	public void Test_29_Buttons_AtMostOneMain()
+	{
+		foreach (IdCardState State in Enum.GetValues<IdCardState>())
+		{
+			foreach (bool CanShowId in new[] { false, true })
+			{
+				foreach (bool HasRow in new[] { false, true })
+				{
+					IdCardButtons Buttons = IdCardStateMapper.ButtonsOf(State, CanShowId, HasRow);
+					string Case = $"{State}, show {CanShowId}, row {HasRow}";
+
+					Assert.IsFalse(Buttons.ActionIsMain && Buttons.ShowIdIsMain, Case);
+					Assert.AreEqual(CanShowId, Buttons.ShowsShowId, Case);
+					Assert.IsFalse(Buttons.ShowIdIsMain && !Buttons.ShowsShowId, Case);
+					Assert.IsFalse(Buttons.ActionIsMain && Buttons.Action == IdCardAction.None, Case);
+				}
+			}
+		}
+	}
+
+	/// <summary>Makes the facts of a user with the approved basic ID from sign up, valid until a moment.</summary>
+	private static IdCardFacts Basic(DateTime? ValidTo = null) => new()
 	{
 		IdentityStatus = IdCardIdentityStatus.Approved,
-		ApplicationStage = Stage,
+		IdentityValidTo = ValidTo,
 		Now = now
 	};
 
 	/// <summary>Makes the facts of a user with an approved Personal ID that is valid until a moment.</summary>
-	private static IdCardFacts Personal(DateTime? ValidTo, IdCardApplicationStage Stage = IdCardApplicationStage.None) => new()
+	private static IdCardFacts Personal(DateTime? ValidTo) => new()
 	{
 		IdentityStatus = IdCardIdentityStatus.Approved,
 		IdentityHasName = true,
 		IdentityValidTo = ValidTo,
-		ApplicationStage = Stage,
 		Now = now
 	};
 }

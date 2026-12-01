@@ -1,99 +1,22 @@
 using System.Globalization;
 using System.Xml.Linq;
-using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
 
-/// <summary>Checks the progress rule of a sent application for a Personal ID: its phase, its step on the step bar, its tint, and the words for each.</summary>
+/// <summary>Checks the progress rule of a sent application for a Personal ID: its step on the step bar, its tint, and the words for each phase.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class KycApplicationProgressTests
 {
 	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
 
-	/// <summary>Gives the ID card's states of a sent application that is not finished a phase, and every other state none, so Home shows no application card.</summary>
+	/// <summary>Counts only the phases of a sent application that is not finished as running, so the step bar shows only for them.</summary>
 	[TestMethod]
-	public void Test_01_PhaseOfCardState_OnlyRunningApplications()
+	public void Test_01_IsRunning_OnlyRunningPhases()
 	{
-		Assert.AreEqual(KycApplicationPhase.Checking, KycApplicationProgress.PhaseOf(IdCardState.Checking));
-		Assert.AreEqual(KycApplicationPhase.InReview, KycApplicationProgress.PhaseOf(IdCardState.WaitingForPeople));
-		Assert.AreEqual(KycApplicationPhase.NeedsChanges, KycApplicationProgress.PhaseOf(IdCardState.NeedsChanges));
-		Assert.AreEqual(KycApplicationPhase.Finishing, KycApplicationProgress.PhaseOf(IdCardState.Finishing));
-
-		IdCardState[] NotRunning =
-		[
-			IdCardState.BasicId, IdCardState.Verified, IdCardState.ExpiresSoon, IdCardState.NotSent, IdCardState.NotApproved,
-			IdCardState.Expired, IdCardState.Blocked, IdCardState.Replaced
-		];
-
-		foreach (IdCardState State in NotRunning)
-		{
-			KycApplicationPhase Phase = KycApplicationProgress.PhaseOf(State);
-			Assert.AreEqual(KycApplicationPhase.None, Phase, State.ToString());
-			Assert.IsFalse(KycApplicationProgress.IsRunning(Phase), State.ToString());
-		}
-
-		Assert.IsTrue(KycApplicationProgress.IsRunning(KycApplicationPhase.Checking));
-	}
-
-	/// <summary>Reads an application on its own, as for a user with a verified ID, with the ID card's rules: changes win, and open details or confirmations put it in review.</summary>
-	[TestMethod]
-	public void Test_02_PhaseOfApplication_IdCardRules()
-	{
-		Assert.AreEqual(KycApplicationPhase.Checking, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Checking, false, false, 0));
-		Assert.AreEqual(KycApplicationPhase.InReview, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Checking, false, true, 0));
-		Assert.AreEqual(KycApplicationPhase.InReview, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Checking, false, false, 1));
-		Assert.AreEqual(KycApplicationPhase.NeedsChanges, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Checking, true, true, 2));
-		Assert.AreEqual(KycApplicationPhase.NeedsChanges, KycApplicationProgress.PhaseOf(IdCardApplicationStage.NeedsChanges, false, false, 0));
-		Assert.AreEqual(KycApplicationPhase.Finishing, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Finishing, false, false, 0));
-		Assert.AreEqual(KycApplicationPhase.NeedsChanges, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Rejected, true, false, 0));
-		Assert.AreEqual(KycApplicationPhase.None, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Rejected, false, false, 0));
-		Assert.AreEqual(KycApplicationPhase.None, KycApplicationProgress.PhaseOf(IdCardApplicationStage.Draft, false, true, 1));
-		Assert.AreEqual(KycApplicationPhase.None, KycApplicationProgress.PhaseOf(IdCardApplicationStage.None, true, true, 1));
-	}
-
-	/// <summary>Shows no new application on a verified ID card when the application is the identity in use, as right after its approval while the app still keeps it as waiting for approval, and reads any other application with the ID card's rules.</summary>
-	[TestMethod]
-	public void Test_02a_RenewalPhase_IdentityInUse_None()
-	{
-		Assert.AreEqual(KycApplicationPhase.None, KycApplicationProgress.RenewalPhaseOf(IdCardApplicationStage.Finishing, false, false, 0, true));
-		Assert.AreEqual(KycApplicationPhase.None, KycApplicationProgress.RenewalPhaseOf(IdCardApplicationStage.Checking, false, true, 1, true));
-		Assert.AreEqual(KycApplicationPhase.None, KycApplicationProgress.RenewalPhaseOf(IdCardApplicationStage.Rejected, true, false, 0, true));
-
-		Assert.AreEqual(KycApplicationPhase.Finishing, KycApplicationProgress.RenewalPhaseOf(IdCardApplicationStage.Finishing, false, false, 0, false));
-		Assert.AreEqual(KycApplicationPhase.InReview, KycApplicationProgress.RenewalPhaseOf(IdCardApplicationStage.Checking, false, true, 0, false));
-		Assert.AreEqual(KycApplicationPhase.NeedsChanges, KycApplicationProgress.RenewalPhaseOf(IdCardApplicationStage.Rejected, true, false, 0, false));
-		Assert.AreEqual(KycApplicationPhase.None, KycApplicationProgress.RenewalPhaseOf(IdCardApplicationStage.None, false, false, 0, false));
-	}
-
-	/// <summary>Reads an application on its own exactly as the ID card reads it for a user without an identity, for every stage and every review flag.</summary>
-	[TestMethod]
-	public void Test_02b_PhaseOfApplication_SameAsIdCard()
-	{
-		foreach (IdCardApplicationStage Stage in Enum.GetValues<IdCardApplicationStage>())
-		{
-			foreach (bool AsksForChanges in new[] { false, true })
-			{
-				foreach (bool LeavesDetailsOpen in new[] { false, true })
-				{
-					foreach (int Confirmed in new[] { 0, 1, 3 })
-					{
-						IdCardFacts Facts = new()
-						{
-							ApplicationStage = Stage,
-							ReviewAsksForChanges = AsksForChanges,
-							ReviewLeavesDetailsOpen = LeavesDetailsOpen,
-							ConfirmedPeerReviews = Confirmed
-						};
-
-						KycApplicationPhase Expected = KycApplicationProgress.PhaseOf(IdCardStateMapper.Map(Facts));
-						KycApplicationPhase Actual = KycApplicationProgress.PhaseOf(Stage, AsksForChanges, LeavesDetailsOpen, Confirmed);
-						Assert.AreEqual(Expected, Actual, $"{Stage}, changes {AsksForChanges}, open {LeavesDetailsOpen}, confirmed {Confirmed}");
-					}
-				}
-			}
-		}
+		foreach (KycApplicationPhase Phase in Enum.GetValues<KycApplicationPhase>())
+			Assert.AreEqual(Phase != KycApplicationPhase.None, KycApplicationProgress.IsRunning(Phase), Phase.ToString());
 	}
 
 	/// <summary>Puts each phase on its step, in its tint: checking on the automatic check in blue, review and needs changes on the third step in orange and red, and finishing on the last step in teal.</summary>

@@ -194,7 +194,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 				ValidUntilText = null,
 				Title = null,
 				Body = null,
-				ShowsProgress = false,
+				Action = IdCardAction.None,
 				ApplicationActionText = null,
 				ShowsShowId = false
 			};

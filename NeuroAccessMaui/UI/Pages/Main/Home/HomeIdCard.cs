@@ -8,8 +8,9 @@ using NeuroAccessMaui.UI.Controls.Kit;
 namespace NeuroAccessMaui.UI.Pages.Main.Home
 {
 	/// <summary>
-	/// What the ID card on Home shows for an <see cref="IdCard"/>: its words, its chip, and which buttons it has. Each state
-	/// has a chip that says the state in words, and at most one main button.
+	/// What the ID card on Home shows for an <see cref="IdCard"/>: its words, its chip, and which buttons it has. The card
+	/// always shows the ID the user has now. Each state has a chip that says the state in words, and at most one main
+	/// button.
 	/// </summary>
 	public sealed record HomeIdCard
 	{
@@ -54,7 +55,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		public Geometry? ChipIcon { get; init; }
 
 		/// <summary>
-		/// When a verified ID is valid until, in words, or null.
+		/// When a Personal ID that can be used is valid until, in words, or null.
 		/// </summary>
 		public string? ValidUntilText { get; init; }
 
@@ -84,28 +85,23 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		public bool HasBody => !string.IsNullOrEmpty(this.Body);
 
 		/// <summary>
-		/// If a bar shows how far the user got in an application that is not sent.
+		/// What the card's action button does, or <see cref="IdCardAction.None"/> when the card has none.
 		/// </summary>
-		public bool ShowsProgress { get; init; }
+		public IdCardAction Action { get; init; }
 
 		/// <summary>
-		/// How far the user got in an application that is not sent, from 0 to 1.
-		/// </summary>
-		public double Progress { get; init; }
-
-		/// <summary>
-		/// The text of the button that applies for, continues, fixes or renews an ID, or shows the application, or null when
-		/// the card has none.
+		/// The text of the action button, which gets a Personal ID, renews it, confirms the phone number and email address,
+		/// or opens the ID in use, or null when the card has none.
 		/// </summary>
 		public string? ApplicationActionText { get; init; }
 
 		/// <summary>
-		/// If the card has the application button.
+		/// If the card has the action button.
 		/// </summary>
 		public bool HasApplicationAction => !string.IsNullOrEmpty(this.ApplicationActionText);
 
 		/// <summary>
-		/// If the application button is the card's main button, rather than a second button.
+		/// If the action button is the card's main button, rather than a second button.
 		/// </summary>
 		public bool ApplicationActionIsMain { get; init; }
 
@@ -115,25 +111,39 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		public bool ShowsShowId { get; init; }
 
 		/// <summary>
-		/// If Show my ID is the card's main button, as it is for a verified Personal ID.
+		/// If Show my ID is the card's main button, as it is for a Personal ID without another main button.
 		/// </summary>
 		public bool ShowIdIsMain { get; init; }
+
+		/// <summary>
+		/// If the card has any button, the action button or Show my ID. An expired Personal ID whose renewal is under way has
+		/// none.
+		/// </summary>
+		public bool HasButtons => this.HasApplicationAction || this.ShowsShowId;
 
 		/// <summary>
 		/// Creates what the card shows for an ID card.
 		/// </summary>
 		/// <param name="Card">The ID card.</param>
+		/// <param name="HasApplicationRow">If a row for an application shows under the card, which takes the place of the
+		/// buttons that lead to an application.</param>
 		/// <returns>What the card on Home shows.</returns>
-		public static HomeIdCard From(IdCard Card)
+		public static HomeIdCard From(IdCard Card, bool HasApplicationRow = false)
 		{
 			ArgumentNullException.ThrowIfNull(Card);
+
+			IdCardButtons Buttons = IdCardStateMapper.ButtonsOf(Card.State, Card.CanShowId, HasApplicationRow);
 
 			HomeIdCard Common = new()
 			{
 				State = Card.State,
 				StateKey = Card.StateKey,
 				Name = Card.FullName,
-				ShowsShowId = Card.CanShowId
+				Action = Buttons.Action,
+				ApplicationActionText = ActionText(Buttons.Action),
+				ApplicationActionIsMain = Buttons.ActionIsMain,
+				ShowsShowId = Buttons.ShowsShowId,
+				ShowIdIsMain = Buttons.ShowIdIsMain
 			};
 
 			switch (Card.State)
@@ -142,33 +152,26 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 					return Common with
 					{
 						ChipText = Text(nameof(AppResources.IdCardChipBasic)),
-						Title = Text(nameof(AppResources.IdCardBasicTitle)),
-						Body = Text(nameof(AppResources.IdCardBasicBody)),
-						ApplicationActionText = Text(nameof(AppResources.IdCardGetStarted)),
-						ApplicationActionIsMain = true
+						Title = Text(nameof(AppResources.IdCardBasicIdTitle)),
+						Body = Text(nameof(AppResources.IdCardBasicIdBody))
 					};
 
-				case IdCardState.Checking:
+				case IdCardState.BasicExpiresSoon:
 					return Common with
 					{
-						ChipText = Text(nameof(AppResources.IdCardChipChecking)),
-						ChipTint = Tint.Blue,
-						Title = Text(nameof(AppResources.IdCardCheckingTitle)),
-						Body = Text(nameof(AppResources.IdCardCheckingBody)),
-						ApplicationActionText = Text(nameof(AppResources.IdCardSeeStatus))
+						ChipText = ExpiresText(Card.DaysLeft ?? 0),
+						ChipTint = Tint.Orange,
+						Title = Text(nameof(AppResources.IdCardBasicIdTitle)),
+						Body = Text(nameof(AppResources.IdCardBasicExpiresSoonBody))
 					};
 
-				case IdCardState.NeedsChanges:
+				case IdCardState.BasicExpired:
 					return Common with
 					{
-						ChipText = Text(nameof(AppResources.IdCardChipNeedsChanges)),
+						ChipText = ExpiredText(Card),
 						ChipTint = Tint.Red,
-						Title = Text(nameof(AppResources.IdCardNeedsChangesTitle)),
-						Body = Card.ReviewMessage is null
-							? Text(nameof(AppResources.IdCardNeedsChangesBody))
-							: Text(nameof(AppResources.IdCardNeedsChangesReason), Card.ReviewMessage),
-						ApplicationActionText = Text(nameof(AppResources.IdCardFixIt)),
-						ApplicationActionIsMain = true
+						Title = Text(nameof(AppResources.IdCardBasicExpiredTitle)),
+						Body = Text(nameof(AppResources.IdCardBasicExpiredBody))
 					};
 
 				case IdCardState.Verified:
@@ -178,8 +181,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 						ChipText = Text(nameof(AppResources.IdCardChipVerified)),
 						ChipTint = Tint.Teal,
 						ChipIcon = KitIcons.Verified,
-						ValidUntilText = Card.ValidTo.HasValue ? Text(nameof(AppResources.IdCardValidUntil), DateText(Card.ValidTo.Value)) : null,
-						ShowIdIsMain = true
+						ValidUntilText = ValidUntilOf(Card)
 					};
 
 				case IdCardState.ExpiresSoon:
@@ -188,51 +190,25 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 						ShowsPerson = true,
 						ChipText = ExpiresText(Card.DaysLeft ?? 0),
 						ChipTint = Tint.Orange,
-						Body = Card.ValidTo.HasValue ? Text(nameof(AppResources.IdCardExpiresSoonBody), DateText(Card.ValidTo.Value)) : null,
-						ApplicationActionText = Text(nameof(AppResources.IdCardRenew)),
-						ApplicationActionIsMain = true
+						ValidUntilText = ValidUntilOf(Card)
 					};
 
-				case IdCardState.NotSent:
-					int Percent = (int)Math.Round(Card.ApplicationProgress * 100, MidpointRounding.AwayFromZero);
+				case IdCardState.Expired:
 					return Common with
 					{
-						ChipText = Text(nameof(AppResources.IdCardChipNotSent)),
-						Title = Text(nameof(AppResources.IdCardNotSentTitle)),
-						ShowsProgress = true,
-						Progress = Card.ApplicationProgress,
-						Body = Percent > 0
-							? Text(nameof(AppResources.IdCardNotSentProgress), Percent)
-							: Text(nameof(AppResources.IdCardNotSentBody)),
-						ApplicationActionText = Text(nameof(AppResources.Continue)),
-						ApplicationActionIsMain = true
+						ShowsPerson = true,
+						AvatarTint = Tint.Grey,
+						ChipText = ExpiredText(Card),
+						ChipTint = Tint.Red
 					};
 
-				case IdCardState.WaitingForPeople:
+				case IdCardState.Checking:
 					return Common with
 					{
-						ChipText = Text(nameof(AppResources.IdCardChipWaitingConfirmation)),
-						ChipTint = Tint.Orange,
-						Title = Card.ConfirmedPeerReviews > 0
-							? Text(nameof(AppResources.IdCardWaitingTitle))
-							: Text(nameof(AppResources.IdCardWaitingConfirmationTitle)),
-						Body = Card.ConfirmedPeerReviews switch
-						{
-							0 => Text(nameof(AppResources.IdCardWaitingConfirmationBody)),
-							1 => Text(nameof(AppResources.IdCardWaitingBodyOne)),
-							_ => Text(nameof(AppResources.IdCardWaitingBodyMany), Card.ConfirmedPeerReviews)
-						},
-						ApplicationActionText = Text(nameof(AppResources.IdCardSeeStatus))
-					};
-
-				case IdCardState.Finishing:
-					return Common with
-					{
-						ChipText = Text(nameof(AppResources.IdCardChipFinishing)),
-						ChipTint = Tint.Teal,
-						Title = Text(nameof(AppResources.IdCardFinishingTitle)),
-						Body = Text(nameof(AppResources.IdCardFinishingBody)),
-						ApplicationActionText = Text(nameof(AppResources.IdCardSeeStatus))
+						ChipText = Text(nameof(AppResources.IdCardChipChecking)),
+						ChipTint = Tint.Blue,
+						Title = Text(nameof(AppResources.IdCardCheckingTitle)),
+						Body = Text(nameof(AppResources.IdCardCheckingBody))
 					};
 
 				case IdCardState.NotApproved:
@@ -243,30 +219,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 						Title = Text(nameof(AppResources.IdCardNotApprovedTitle)),
 						Body = Card.ReviewMessage is null
 							? Text(nameof(AppResources.IdCardNotApprovedBody))
-							: Text(nameof(AppResources.IdCardNotApprovedReason), Card.ReviewMessage),
-						ApplicationActionText = Text(nameof(AppResources.IdCardApplyAgain)),
-						ApplicationActionIsMain = true
-					};
-
-				case IdCardState.Expired:
-					// A Personal ID is renewed with a new application. The basic ID from sign up is renewed by signing up again.
-					bool IsPersonalId = Card.FullName is not null;
-					return Common with
-					{
-						ShowsPerson = IsPersonalId,
-						AvatarTint = Tint.Grey,
-						ChipText = Card.ValidTo.HasValue
-							? Text(nameof(AppResources.IdCardChipExpiredOn), DateText(Card.ValidTo.Value))
-							: Text(nameof(AppResources.Expired)),
-						ChipTint = Tint.Red,
-						Title = Text(nameof(AppResources.IdCardExpiredTitle)),
-						Body = IsPersonalId
-							? Text(nameof(AppResources.IdCardExpiredBody))
-							: Text(nameof(AppResources.IdCardReplacedBody)),
-						ApplicationActionText = IsPersonalId
-							? Text(nameof(AppResources.IdCardRenew))
-							: Text(nameof(AppResources.IdCardGetNewId)),
-						ApplicationActionIsMain = true
+							: Text(nameof(AppResources.IdCardNotApprovedReason), Card.ReviewMessage)
 					};
 
 				case IdCardState.Blocked:
@@ -275,9 +228,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 						ChipText = Text(nameof(AppResources.IdCardChipBlocked)),
 						ChipTint = Tint.Red,
 						Title = Text(nameof(AppResources.IdCardBlockedTitle)),
-						Body = Text(nameof(AppResources.IdCardBlockedBody)),
-						ApplicationActionText = Text(nameof(AppResources.IdCardGetNewId)),
-						ApplicationActionIsMain = true
+						Body = Text(nameof(AppResources.IdCardBlockedNewIdBody))
 					};
 
 				case IdCardState.Replaced:
@@ -285,29 +236,65 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 					{
 						ChipText = Text(nameof(AppResources.IdCardChipReplaced)),
 						Title = Text(nameof(AppResources.IdCardReplacedTitle)),
-						Body = Text(nameof(AppResources.IdCardReplacedBody)),
-						ApplicationActionText = Text(nameof(AppResources.IdCardGetNewId)),
-						ApplicationActionIsMain = true
+						Body = Text(nameof(AppResources.IdCardReplacedBody))
 					};
 
-				case IdCardState.RanOutOfTime:
+				case IdCardState.NoId:
 					return Common with
 					{
-						ChipText = Text(nameof(AppResources.IdCardChipRanOutOfTime)),
-						ChipTint = Tint.Red,
-						Title = Text(nameof(AppResources.IdCardRanOutOfTimeTitle)),
-						Body = Text(nameof(AppResources.IdCardRanOutOfTimeBody)),
-						ApplicationActionText = Text(nameof(AppResources.IdCardApplyAgain)),
-						ApplicationActionIsMain = true
+						ChipText = Text(nameof(AppResources.IdCardChipNoId)),
+						Title = Text(nameof(AppResources.IdCardNoIdTitle)),
+						Body = Text(nameof(AppResources.IdCardNoIdBody))
 					};
 
 				default:
+					// The states of an application are never the card's, since an application is a row under the card.
 					return Common with
 					{
 						ChipText = Text(nameof(AppResources.IdCardChipBasic)),
-						Title = Text(nameof(AppResources.IdCardBasicTitle))
+						Title = Text(nameof(AppResources.IdCardBasicIdTitle))
 					};
 			}
+		}
+
+		/// <summary>
+		/// Gets the text of the card's action button.
+		/// </summary>
+		/// <param name="Action">What the button does.</param>
+		/// <returns>The text, or null when the card has no action button.</returns>
+		private static string? ActionText(IdCardAction Action)
+		{
+			return Action switch
+			{
+				IdCardAction.GetPersonalId => Text(nameof(AppResources.IdCardBasicTitle)),
+				IdCardAction.Renew => Text(nameof(AppResources.IdCardRenew)),
+				IdCardAction.ConfirmPhoneAndEmail => Text(nameof(AppResources.IdCardConfirmPhoneAndEmail)),
+				IdCardAction.SeeStatus => Text(nameof(AppResources.IdCardSeeStatus)),
+				IdCardAction.ApplyAgain => Text(nameof(AppResources.IdCardApplyAgain)),
+				_ => null
+			};
+		}
+
+		/// <summary>
+		/// Says when a Personal ID is valid until, such as "Valid until 14 Mar 2028".
+		/// </summary>
+		/// <param name="Card">The ID card.</param>
+		/// <returns>The text, or null when the end is not known.</returns>
+		private static string? ValidUntilOf(IdCard Card)
+		{
+			return Card.ValidTo.HasValue ? Text(nameof(AppResources.IdCardValidUntil), DateText(Card.ValidTo.Value)) : null;
+		}
+
+		/// <summary>
+		/// Says when an ID expired, such as "Expired 20 Nov 2026", or only that it expired when the day is not known.
+		/// </summary>
+		/// <param name="Card">The ID card.</param>
+		/// <returns>The text.</returns>
+		private static string ExpiredText(IdCard Card)
+		{
+			return Card.ValidTo.HasValue
+				? Text(nameof(AppResources.IdCardChipExpiredOn), DateText(Card.ValidTo.Value))
+				: Text(nameof(AppResources.Expired));
 		}
 
 		/// <summary>

@@ -7262,9 +7262,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="IdCardBasicTitle" xml:space="preserve">
     <value>Obtén tu identificación personal</value>
   </data>
-  <data name="IdCardBasicBody" xml:space="preserve">
-    <value>Tu identificación básica tiene tu teléfono y tu correo confirmados. Añade tu pasaporte para obtener una identificación personal con tu nombre y tu foto.</value>
-  </data>
   <data name="IdCardGetStarted" xml:space="preserve">
     <value>Empezar</value>
   </data>
@@ -7292,17 +7289,11 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="IdCardNeedsChangesReason" xml:space="preserve">
     <value>«{0}» Corrígelo y envíalo de nuevo.</value>
   </data>
-  <data name="IdCardFixIt" xml:space="preserve">
-    <value>Corregir</value>
-  </data>
   <data name="IdCardChipVerified" xml:space="preserve">
     <value>Identificación verificada</value>
   </data>
   <data name="IdCardValidUntil" xml:space="preserve">
     <value>Válida hasta el {0}</value>
-  </data>
-  <data name="IdCardExpiresSoonBody" xml:space="preserve">
-    <value>Renuévala antes del {0} para seguir firmando y pagando.</value>
   </data>
   <data name="IdCardRenew" xml:space="preserve">
     <value>Renovar</value>
@@ -7318,9 +7309,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="IdCardNotSentBody" xml:space="preserve">
     <value>Continúa donde lo dejaste.</value>
-  </data>
-  <data name="IdCardNotSentProgress" xml:space="preserve">
-    <value>{0} % hecho. Continúa donde lo dejaste.</value>
   </data>
   <data name="IdCardWaitingTitle" xml:space="preserve">
     <value>Tus datos se están confirmando</value>
@@ -9605,9 +9593,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="HomeApplicationTitle" xml:space="preserve">
     <value>Solicitud de identificación personal</value>
   </data>
-  <data name="HomeApplicationSee" xml:space="preserve">
-    <value>Ver solicitud</value>
-  </data>
   <data name="HomeApplicationRenewal" xml:space="preserve">
     <value>Nueva identificación personal</value>
   </data>
@@ -10090,5 +10075,56 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="HomeApplicationOperatorMany" xml:space="preserve">
     <value>Un operador está revisando estos datos: {0}.</value>
+  </data>
+  <data name="IdCardBasicIdTitle" xml:space="preserve">
+    <value>Tu identificación básica</value>
+  </data>
+  <data name="IdCardBasicIdBody" xml:space="preserve">
+    <value>Tu teléfono y tu correo confirmados.</value>
+  </data>
+  <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
+    <value>Vuelve a confirmar tu teléfono y tu correo para seguir usándola.</value>
+  </data>
+  <data name="IdCardBasicExpiredTitle" xml:space="preserve">
+    <value>Tu identificación básica ha caducado</value>
+  </data>
+  <data name="IdCardBasicExpiredBody" xml:space="preserve">
+    <value>Vuelve a confirmar tu teléfono y tu correo para obtener una nueva.</value>
+  </data>
+  <data name="IdCardBlockedNewIdBody" xml:space="preserve">
+    <value>Se denunció un uso indebido. Confirma tu teléfono y tu correo para obtener una nueva identificación.</value>
+  </data>
+  <data name="IdCardChipNoId" xml:space="preserve">
+    <value>Sin identificación</value>
+  </data>
+  <data name="IdCardNoIdTitle" xml:space="preserve">
+    <value>No hay ninguna identificación en este teléfono</value>
+  </data>
+  <data name="IdCardNoIdBody" xml:space="preserve">
+    <value>Confirma tu teléfono y tu correo para obtener una identificación básica.</value>
+  </data>
+  <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
+    <value>Confirmar teléfono y correo</value>
+  </data>
+  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
+    <value>Sin enviar. Siguiente paso: {0}</value>
+  </data>
+  <data name="HomeApplicationRowChecking" xml:space="preserve">
+    <value>Revisando automáticamente</value>
+  </data>
+  <data name="HomeApplicationRowInReview" xml:space="preserve">
+    <value>Un operador la está revisando</value>
+  </data>
+  <data name="HomeApplicationRowNotApproved" xml:space="preserve">
+    <value>No aprobada. Toca para ver por qué y solicitarla de nuevo</value>
+  </data>
+  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
+    <value>No aprobada. Tu identificación actual sigue funcionando</value>
+  </data>
+  <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
+    <value>Se acabó el tiempo. Solicítala de nuevo con tu pasaporte</value>
+  </data>
+  <data name="HomeApplicationRowFinishing" xml:space="preserve">
+    <value>Casi listo</value>
   </data>
 </root>

@@ -390,7 +390,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 
 				await ServiceRef.KycService.PrepareReferenceForNewApplicationAsync(Ref, Language, PreviousFields);
 
-				await this.OpenKycEntryAsync(Ref, Language, true);
+				await OpenKycEntryAsync(Ref, Language, true);
 			}
 			catch (Exception Ex)
 			{
@@ -505,7 +505,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				{
 					// Open KYC process to resume
 					string Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-					await this.OpenKycEntryAsync(Item, Language, false);
+					await OpenKycEntryAsync(Item, Language, false);
 				}
 			}
 			catch (Exception Ex)
@@ -546,9 +546,20 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		[RelayCommand]
 		private void CancelLoading() => this.Loader.Cancel();
 
-		private async Task OpenKycEntryAsync(KycReference Reference, string Language, bool PreferDocumentChip)
+		/// <summary>
+		/// Continues an application that is saved on the phone and not sent, where the list of applications continues it: the
+		/// form, or first the document's chip when the provider asks for it and nothing is filled in yet.
+		/// </summary>
+		/// <param name="Reference">The application.</param>
+		/// <returns>A task that completes when the page is open.</returns>
+		public static Task ContinueAsync(KycReference Reference)
 		{
-			if (await this.ShouldOpenDocumentChipFirstAsync(Reference, Language, PreferDocumentChip))
+			return OpenKycEntryAsync(Reference, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, false);
+		}
+
+		private static async Task OpenKycEntryAsync(KycReference Reference, string Language, bool PreferDocumentChip)
+		{
+			if (await ShouldOpenDocumentChipFirstAsync(Reference, Language, PreferDocumentChip))
 			{
 				await ServiceRef.NavigationService.GoToAsync(nameof(KycTravelDocumentPage), new KycProcessNavigationArgs(Reference));
 				return;
@@ -557,7 +568,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			await ServiceRef.NavigationService.GoToAsync(nameof(KycProcessPage), new KycProcessNavigationArgs(Reference));
 		}
 
-		private async Task<bool> ShouldOpenDocumentChipFirstAsync(KycReference Reference, string Language, bool PreferDocumentChip)
+		private static async Task<bool> ShouldOpenDocumentChipFirstAsync(KycReference Reference, string Language, bool PreferDocumentChip)
 		{
 			if (!ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported)
 			{

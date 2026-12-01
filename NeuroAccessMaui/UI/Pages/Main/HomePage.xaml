@@ -81,14 +81,15 @@
 								   IsRunning="{Binding IsLoading}"
 								   SemanticProperties.Description="{l:Localize HomeLoading}" />
 
-				<!-- The ID card: whose ID it is, or what the user can get; the state in words; and what to do next. Its automation
-					 id is keyed by the state. -->
+				<!-- The ID card: the ID the user has now, its state in words, and what to do next. An application for a Personal ID
+					 is never a card of its own: it is one row at the bottom of this card. The card's automation id is keyed by
+					 the state. -->
 				<Border IsVisible="{Binding HasCard}"
 						Style="{StaticResource KitCard}"
 						AutomationId="{Binding Card.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeIdcard}}}">
 					<Border.Triggers>
-						<!-- The renewal row at the bottom brings its own padding and reaches the card's bottom edge -->
-						<DataTrigger Binding="{Binding HasRenewal}"
+						<!-- The row for the application at the bottom brings its own padding and reaches the card's bottom edge -->
+						<DataTrigger Binding="{Binding HasApplicationRow}"
 									 TargetType="Border"
 									 Value="True">
 							<Setter Property="Padding" Value="16,16,16,0" />
@@ -141,7 +142,7 @@
 										   TextColor="{DynamicResource ContentSecondaryWL}" />
 								</Grid>
 
-								<!-- Otherwise a title that says what the user can do -->
+								<!-- Otherwise a title that says which ID the user has, or that there is none -->
 								<Label IsVisible="{Binding Card.ShowsTitle}"
 									   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardTitle}"
 									   FontFamily="SpaceGroteskSemiBold"
@@ -150,12 +151,6 @@
 									   SemanticProperties.HeadingLevel="Level2"
 									   Text="{Binding Card.Title}"
 									   TextColor="{DynamicResource ContentPrimaryWL}" />
-
-								<!-- How far an application that is not sent has come. The text below says it in words. -->
-								<ProgressBar IsVisible="{Binding Card.ShowsProgress}"
-											 AutomationProperties.IsInAccessibleTree="False"
-											 Progress="{Binding Card.Progress}"
-											 ProgressColor="{DynamicResource ButtonAccessPrimarybgWL}" />
 
 								<Label IsVisible="{Binding Card.HasBody}"
 									   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardBody}"
@@ -167,9 +162,10 @@
 							</VerticalStackLayout>
 						</controls:TemplatedButton>
 
-						<!-- The application button and Show my ID. Each is the main or the second button, as the state says. The
-							 negative margin takes back the space under the last line of buttons. -->
+						<!-- The action button and Show my ID. Each is the main or the second button, as the state says. The negative
+							 margin takes back the space under the last line of buttons. A card without buttons shows none of it. -->
 						<FlexLayout Margin="0,0,0,-8"
+									IsVisible="{Binding Card.HasButtons}"
 									AlignItems="Start"
 									Wrap="Wrap">
 							<controls:TextButton Margin="0,0,8,8"
@@ -209,19 +205,21 @@
 							</controls:TextButton>
 						</FlexLayout>
 
-						<!-- With a verified ID, a new application that is sent and not finished is one row at the bottom of the card,
-							 with its state in words under it. The row reaches the card's sides, under a line, and opens the
-							 application. The card drops its bottom padding for it (see the card's trigger), as a negative bottom margin
-							 here would make the row's space shorter than its text and cut off the state. -->
+						<!-- The latest application for a Personal ID, as one row at the bottom of the card: what it is, and its state in
+							 words, in the danger colour only when the words say something is wrong. The row reaches the card's sides,
+							 under a line, and is one button that continues the form or opens the application. The card drops its
+							 bottom padding for it (see the card's trigger), as a negative bottom margin here would make the row's
+							 space shorter than its text and cut off the state. Its automation id is keyed by the row's state. -->
 						<VerticalStackLayout Margin="-16,0,-16,0"
-											 IsVisible="{Binding HasRenewal}">
+											 IsVisible="{Binding HasApplicationRow}"
+											 AutomationId="{Binding ApplicationRow.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeApplicationrow}}}">
 							<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
 									 Color="{DynamicResource SurfaceDividerWL}" />
 							<controls:TemplatedButton Padding="16,8"
 													  MinimumHeightRequest="56"
-													  Command="{Binding OpenApplicationCommand}"
-													  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeRenewal}"
-													  SemanticProperties.Description="{Binding RenewalDescription}">
+													  Command="{Binding OpenApplicationRowCommand}"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeApplicationrow}"
+													  SemanticProperties.Description="{Binding ApplicationRow.Description}">
 								<Grid ColumnDefinitions="*,Auto"
 									  ColumnSpacing="12"
 									  InputTransparent="True">
@@ -229,14 +227,23 @@
 										<Label FontFamily="HaasGroteskMedium"
 											   FontSize="{StaticResource FontSizeMd}"
 											   LineBreakMode="WordWrap"
-											   Text="{l:Localize HomeApplicationRenewal}"
+											   Text="{Binding ApplicationRow.Title}"
 											   TextColor="{DynamicResource ContentPrimaryWL}" />
-										<Label AutomationId="{x:Static automation:AutomationIds.LabelMainHomeRenewalStatus}"
+										<Label AutomationId="{x:Static automation:AutomationIds.LabelMainHomeApplicationrowStatus}"
 											   FontFamily="HaasGroteskRegular"
 											   FontSize="{StaticResource FontSizeCaption}"
 											   LineBreakMode="WordWrap"
-											   Text="{Binding Renewal.ChipText}"
-											   TextColor="{DynamicResource ContentSecondaryWL}" />
+											   Text="{Binding ApplicationRow.StatusText}"
+											   TextColor="{DynamicResource ContentSecondaryWL}">
+											<Label.Triggers>
+												<DataTrigger Binding="{Binding ApplicationRow.IsWarning}"
+															 TargetType="Label"
+															 Value="True">
+													<Setter Property="FontFamily" Value="HaasGroteskMedium" />
+													<Setter Property="TextColor" Value="{DynamicResource TnPDangerContentWL}" />
+												</DataTrigger>
+											</Label.Triggers>
+										</Label>
 									</VerticalStackLayout>
 									<Path Grid.Column="1"
 										  VerticalOptions="Center"
@@ -247,71 +254,6 @@
 								</Grid>
 							</controls:TemplatedButton>
 						</VerticalStackLayout>
-					</VerticalStackLayout>
-				</Border>
-
-				<!-- While an application for a Personal ID is sent and not finished, and the user has no verified Personal ID, this
-					 card takes the ID card's place: the state on a chip, one line of news, how far the application has come, and
-					 the button that opens it. Its automation id is keyed by the state. -->
-				<Border IsVisible="{Binding HasApplicationCard}"
-						Style="{StaticResource KitCard}"
-						AutomationId="{Binding ApplicationCard.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeApplication}}}">
-					<VerticalStackLayout Spacing="12">
-						<Grid ColumnDefinitions="Auto,*"
-							  ColumnSpacing="12">
-							<kit:Avatar VerticalOptions="Center"
-										Icon="{x:Static kit:KitIcons.IdCard}"
-										IsTile="True"
-										Size="Small"
-										Tint="Teal" />
-							<VerticalStackLayout Grid.Column="1"
-												 VerticalOptions="Center"
-												 Spacing="4">
-								<Label FontFamily="SpaceGroteskSemiBold"
-									   FontSize="{StaticResource FontSizeXl}"
-									   LineBreakMode="WordWrap"
-									   SemanticProperties.HeadingLevel="Level2"
-									   Text="{l:Localize HomeApplicationTitle}"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-								<kit:StatusChip AutomationId="{x:Static automation:AutomationIds.LabelMainHomeApplicationStatus}"
-												Text="{Binding ApplicationCard.ChipText}"
-												Tint="{Binding ApplicationCard.ChipTint}" />
-							</VerticalStackLayout>
-						</Grid>
-
-						<!-- What last happened, from the app's own record of the application -->
-						<Label IsVisible="{Binding ApplicationCard.HasNews}"
-							   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeApplicationNews}"
-							   FontFamily="HaasGroteskRegular"
-							   FontSize="{StaticResource FontSizeSm}"
-							   LineBreakMode="WordWrap"
-							   Text="{Binding ApplicationCard.News}"
-							   TextColor="{DynamicResource ContentSecondaryWL}" />
-
-						<!-- Sent, automatic check, in review and ready. Screen readers hear the step in words. -->
-						<kit:StepBar AutomationId="{x:Static automation:AutomationIds.ControlMainHomeApplicationSteps}"
-									 Count="{Binding ApplicationCard.StepCount}"
-									 Current="{Binding ApplicationCard.Step}"
-									 CurrentTint="{Binding ApplicationCard.ChipTint}"
-									 SpokenText="{Binding ApplicationCard.StepText}" />
-
-						<!-- See application, or Fix it. It is the main button when the user has something to do. -->
-						<controls:TextButton HorizontalOptions="Start"
-											 MinimumHeightRequest="48"
-											 MinimumWidthRequest="48"
-											 Command="{Binding OpenApplicationCommand}"
-											 Style="{DynamicResource SecondTextButton}"
-											 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeApplication}"
-											 LabelData="{Binding ApplicationCard.ActionText}">
-							<controls:TextButton.Triggers>
-								<DataTrigger Binding="{Binding ApplicationCard.ActionIsMain}"
-											 TargetType="controls:TextButton"
-											 Value="True">
-									<Setter Property="BorderStyle" Value="{DynamicResource FilledTextButtonBorder}" />
-									<Setter Property="LabelStyle" Value="{DynamicResource FilledTextButtonLabel}" />
-								</DataTrigger>
-							</controls:TextButton.Triggers>
-						</controls:TextButton>
 					</VerticalStackLayout>
 				</Border>
 

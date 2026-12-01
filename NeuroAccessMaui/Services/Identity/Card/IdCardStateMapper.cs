@@ -1,23 +1,23 @@
 namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
-	/// Turns what the KYC service knows about the user's ID application into the ID card's facts, decides which of the
-	/// ID card states those facts give, and names each state with a stable key.
+	/// Turns what the KYC service knows about the user's ID application into facts, decides which of the ID card states the
+	/// identity in use gives, which buttons the card has, and names each state with a stable key.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// Plain .NET without MAUI, so unit tests can link it.
 	/// </para>
 	/// <para>
-	/// The rules, in order: a Personal ID that can be used always shows, so the user can show it. Otherwise an application
-	/// that is in progress, or was just turned down, says what happens next. Last, the identity in use decides. A user who
-	/// has only the basic ID from sign up gets <see cref="IdCardState.BasicId"/>, never a card without an ID.
+	/// The card always shows the ID the user has now: a Personal ID, the basic ID from sign up, one that expires soon or has
+	/// expired, one that is blocked or replaced, or no ID at all. An application for a Personal ID never decides the card.
+	/// It is a row under the card, decided by <see cref="IdApplicationRowMapper"/>.
 	/// </para>
 	/// </remarks>
 	public static class IdCardStateMapper
 	{
 		/// <summary>
-		/// How many days before its last valid day a Personal ID counts as expiring soon.
+		/// How many days before its last valid day an ID, a Personal ID or the basic ID, counts as expiring soon.
 		/// </summary>
 		public const int ExpiresSoonDays = 30;
 
@@ -238,27 +238,48 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		#region The card's state
 
 		/// <summary>
-		/// Decides the ID card's state.
+		/// Decides the ID card's state from the identity in use alone. An approved identity with the user's name is a Personal
+		/// ID, and one without is the basic ID from sign up; each is valid, expires soon or has expired. Without an identity,
+		/// the card says there is no ID on this phone.
 		/// </summary>
-		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <param name="Facts">The facts about the user's identity.</param>
 		/// <returns>The state.</returns>
 		public static IdCardState Map(IdCardFacts Facts)
 		{
 			ArgumentNullException.ThrowIfNull(Facts);
 
-			if (IsUsable(Facts) && Facts.IdentityHasName)
+			switch (Facts.IdentityStatus)
 			{
-				int? Days = DaysLeft(Facts);
-				return Days.HasValue && Days.Value <= ExpiresSoonDays ? IdCardState.ExpiresSoon : IdCardState.Verified;
-			}
+				case IdCardIdentityStatus.Approved:
+					if (IsExpired(Facts))
+						return Facts.IdentityHasName ? IdCardState.Expired : IdCardState.BasicExpired;
 
-			return FromApplication(Facts) ?? FromIdentity(Facts);
+					if (ExpiresSoon(Facts))
+						return Facts.IdentityHasName ? IdCardState.ExpiresSoon : IdCardState.BasicExpiresSoon;
+
+					return Facts.IdentityHasName ? IdCardState.Verified : IdCardState.BasicId;
+
+				case IdCardIdentityStatus.Compromised:
+					return IdCardState.Blocked;
+
+				case IdCardIdentityStatus.Obsoleted:
+					return IdCardState.Replaced;
+
+				case IdCardIdentityStatus.Rejected:
+					return IdCardState.NotApproved;
+
+				case IdCardIdentityStatus.Created:
+					return IdCardState.Checking;
+
+				default:
+					return IdCardState.NoId;
+			}
 		}
 
 		/// <summary>
 		/// Checks if the identity in use can be used: it is approved and has not passed its last valid moment.
 		/// </summary>
-		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <param name="Facts">The facts about the user's identity.</param>
 		/// <returns>If the identity can be used, for example to show it.</returns>
 		public static bool IsUsable(IdCardFacts Facts)
 		{
@@ -270,7 +291,7 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <summary>
 		/// Checks if the identity in use has passed its last valid moment.
 		/// </summary>
-		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <param name="Facts">The facts about the user's identity.</param>
 		/// <returns>If the identity has expired. An identity without a known end never does.</returns>
 		public static bool IsExpired(IdCardFacts Facts)
 		{
@@ -282,7 +303,7 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <summary>
 		/// Counts the days on the user's calendar from today to the identity's last valid day.
 		/// </summary>
-		/// <param name="Facts">The facts about the user's identity and application.</param>
+		/// <param name="Facts">The facts about the user's identity.</param>
 		/// <returns>The days left, 0 on the last valid day and below 0 after it, or null if the end is not known.</returns>
 		public static int? DaysLeft(IdCardFacts Facts)
 		{
@@ -319,75 +340,84 @@ namespace NeuroAccessMaui.Services.Identity.Card
 				IdCardState.Blocked => "blocked",
 				IdCardState.Replaced => "replaced",
 				IdCardState.RanOutOfTime => "ranoutoftime",
+				IdCardState.BasicExpiresSoon => "basicexpiressoon",
+				IdCardState.BasicExpired => "basicexpired",
+				IdCardState.NoId => "noid",
 				_ => throw new ArgumentOutOfRangeException(nameof(State), State, "No key is defined for the state.")
 			};
 		}
 
 		/// <summary>
-		/// Gets the state an application gives, when it is in progress or was turned down. An application that the reviewer
-		/// sent back with things to change needs changes, whether it still waits or was turned down. One whose automatic check
-		/// left details open, or that people have started to confirm, waits for confirmation.
+		/// Checks if a state is that of a Personal ID, with the user's name: verified, expiring soon or expired.
 		/// </summary>
-		/// <param name="Facts">The facts about the user's identity and application.</param>
-		/// <returns>The state, or null when no application decides the card.</returns>
-		private static IdCardState? FromApplication(IdCardFacts Facts)
+		/// <param name="State">The state.</param>
+		/// <returns>If the state is that of a Personal ID.</returns>
+		public static bool IsPersonalId(IdCardState State)
 		{
-			switch (Facts.ApplicationStage)
-			{
-				case IdCardApplicationStage.Draft:
-					return IdCardState.NotSent;
-
-				case IdCardApplicationStage.Checking:
-					if (Facts.ReviewAsksForChanges)
-						return IdCardState.NeedsChanges;
-
-					return Facts.ConfirmedPeerReviews > 0 || Facts.ReviewLeavesDetailsOpen ? IdCardState.WaitingForPeople : IdCardState.Checking;
-
-				case IdCardApplicationStage.NeedsChanges:
-					return IdCardState.NeedsChanges;
-
-				case IdCardApplicationStage.Finishing:
-					return IdCardState.Finishing;
-
-				case IdCardApplicationStage.Rejected:
-					return Facts.ReviewAsksForChanges ? IdCardState.NeedsChanges : IdCardState.NotApproved;
-
-				case IdCardApplicationStage.RanOutOfTime:
-					return IdCardState.RanOutOfTime;
-
-				default:
-					return null;
-			}
+			return State is IdCardState.Verified or IdCardState.ExpiresSoon or IdCardState.Expired;
 		}
 
 		/// <summary>
-		/// Gets the state the identity in use gives, when no usable Personal ID or application decides the card.
+		/// Gets what the card's action button does in a state, before a row for an application is taken into account.
 		/// </summary>
-		/// <param name="Facts">The facts about the user's identity and application.</param>
-		/// <returns>The state.</returns>
-		private static IdCardState FromIdentity(IdCardFacts Facts)
+		/// <param name="State">The card's state.</param>
+		/// <returns>The action, or <see cref="IdCardAction.None"/> when the state has none.</returns>
+		public static IdCardAction ActionOf(IdCardState State)
 		{
-			switch (Facts.IdentityStatus)
+			return State switch
 			{
-				case IdCardIdentityStatus.Compromised:
-					return IdCardState.Blocked;
+				IdCardState.BasicId => IdCardAction.GetPersonalId,
+				IdCardState.ExpiresSoon or IdCardState.Expired => IdCardAction.Renew,
+				IdCardState.BasicExpiresSoon or IdCardState.BasicExpired or IdCardState.Blocked or IdCardState.Replaced or
+					IdCardState.NoId => IdCardAction.ConfirmPhoneAndEmail,
+				IdCardState.Checking => IdCardAction.SeeStatus,
+				IdCardState.NotApproved => IdCardAction.ApplyAgain,
+				_ => IdCardAction.None
+			};
+		}
 
-				case IdCardIdentityStatus.Obsoleted:
-					return IdCardState.Replaced;
+		/// <summary>
+		/// Decides the buttons on the card. An action that leads to an application gives way to the row for an application
+		/// under the card, which opens it: Get your Personal ID, Renew, See status and Apply again only show without one.
+		/// Confirming the phone number and email address always shows. Show my ID shows whenever the ID can be shown; it is the
+		/// main button of a Personal ID when no other button is, and always a second button on the basic ID.
+		/// </summary>
+		/// <param name="State">The card's state.</param>
+		/// <param name="CanShowId">If the ID in use can be shown (<see cref="IsUsable"/>).</param>
+		/// <param name="HasApplicationRow">If a row for an application shows under the card.</param>
+		/// <returns>The buttons.</returns>
+		public static IdCardButtons ButtonsOf(IdCardState State, bool CanShowId, bool HasApplicationRow)
+		{
+			IdCardAction Action = ActionOf(State);
+			if (HasApplicationRow && LeadsToApplication(Action))
+				Action = IdCardAction.None;
 
-				case IdCardIdentityStatus.Rejected:
-					return IdCardState.NotApproved;
+			bool ActionIsMain = Action is not (IdCardAction.None or IdCardAction.SeeStatus);
+			bool ShowIdIsMain = CanShowId && !ActionIsMain && IsPersonalId(State);
 
-				case IdCardIdentityStatus.Created:
-					return IdCardState.Checking;
+			return new IdCardButtons(Action, ActionIsMain, CanShowId, ShowIdIsMain);
+		}
 
-				case IdCardIdentityStatus.Approved:
-					return IsExpired(Facts) ? IdCardState.Expired : IdCardState.BasicId;
+		/// <summary>
+		/// Checks if an action of the card leads to an application for a Personal ID, so the row for an application takes
+		/// its place.
+		/// </summary>
+		/// <param name="Action">The action.</param>
+		/// <returns>If the action leads to an application.</returns>
+		private static bool LeadsToApplication(IdCardAction Action)
+		{
+			return Action is IdCardAction.GetPersonalId or IdCardAction.Renew or IdCardAction.SeeStatus or IdCardAction.ApplyAgain;
+		}
 
-				default:
-					// The basic ID from sign up is always there, so a missing identity is shown as one.
-					return IdCardState.BasicId;
-			}
+		/// <summary>
+		/// Checks if the identity in use expires within <see cref="ExpiresSoonDays"/> days on the user's calendar.
+		/// </summary>
+		/// <param name="Facts">The facts about the user's identity.</param>
+		/// <returns>If the identity expires soon. An identity without a known end never does.</returns>
+		private static bool ExpiresSoon(IdCardFacts Facts)
+		{
+			int? Days = DaysLeft(Facts);
+			return Days.HasValue && Days.Value <= ExpiresSoonDays;
 		}
 
 		#endregion

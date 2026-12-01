@@ -21502,15 +21502,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your basic ID has your confirmed phone and email. Add your passport to get a Personal ID with your name and photo..
-        /// </summary>
-        public static string IdCardBasicBody {
-            get {
-                return ResourceManager.GetString("IdCardBasicBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Get started.
         /// </summary>
         public static string IdCardGetStarted {
@@ -21592,15 +21583,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fix it.
-        /// </summary>
-        public static string IdCardFixIt {
-            get {
-                return ResourceManager.GetString("IdCardFixIt", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Verified ID.
         /// </summary>
         public static string IdCardChipVerified {
@@ -21615,15 +21597,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string IdCardValidUntil {
             get {
                 return ResourceManager.GetString("IdCardValidUntil", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Renew it before {0} to keep signing and paying..
-        /// </summary>
-        public static string IdCardExpiresSoonBody {
-            get {
-                return ResourceManager.GetString("IdCardExpiresSoonBody", resourceCulture);
             }
         }
         
@@ -21669,15 +21642,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string IdCardNotSentBody {
             get {
                 return ResourceManager.GetString("IdCardNotSentBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0}% done. Continue where you left off..
-        /// </summary>
-        public static string IdCardNotSentProgress {
-            get {
-                return ResourceManager.GetString("IdCardNotSentProgress", resourceCulture);
             }
         }
         
@@ -28522,15 +28486,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to See application.
-        /// </summary>
-        public static string HomeApplicationSee {
-            get {
-                return ResourceManager.GetString("HomeApplicationSee", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to New Personal ID.
         /// </summary>
         public static string HomeApplicationRenewal {
@@ -29976,6 +29931,159 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string HomeApplicationOperatorMany {
             get {
                 return ResourceManager.GetString("HomeApplicationOperatorMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your basic ID.
+        /// </summary>
+        public static string IdCardBasicIdTitle {
+            get {
+                return ResourceManager.GetString("IdCardBasicIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your confirmed phone number and email..
+        /// </summary>
+        public static string IdCardBasicIdBody {
+            get {
+                return ResourceManager.GetString("IdCardBasicIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number and email again to keep using it..
+        /// </summary>
+        public static string IdCardBasicExpiresSoonBody {
+            get {
+                return ResourceManager.GetString("IdCardBasicExpiresSoonBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your basic ID has expired.
+        /// </summary>
+        public static string IdCardBasicExpiredTitle {
+            get {
+                return ResourceManager.GetString("IdCardBasicExpiredTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number and email again to get a new one..
+        /// </summary>
+        public static string IdCardBasicExpiredBody {
+            get {
+                return ResourceManager.GetString("IdCardBasicExpiredBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was reported as misused. Confirm your phone number and email to get a new ID..
+        /// </summary>
+        public static string IdCardBlockedNewIdBody {
+            get {
+                return ResourceManager.GetString("IdCardBlockedNewIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No ID.
+        /// </summary>
+        public static string IdCardChipNoId {
+            get {
+                return ResourceManager.GetString("IdCardChipNoId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No ID on this phone.
+        /// </summary>
+        public static string IdCardNoIdTitle {
+            get {
+                return ResourceManager.GetString("IdCardNoIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number and email to get a basic ID..
+        /// </summary>
+        public static string IdCardNoIdBody {
+            get {
+                return ResourceManager.GetString("IdCardNoIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm phone and email.
+        /// </summary>
+        public static string IdCardConfirmPhoneAndEmail {
+            get {
+                return ResourceManager.GetString("IdCardConfirmPhoneAndEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not sent. Next: {0}.
+        /// </summary>
+        public static string HomeApplicationRowNotSentNext {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowNotSentNext", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking automatically.
+        /// </summary>
+        public static string HomeApplicationRowChecking {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator is reviewing it.
+        /// </summary>
+        public static string HomeApplicationRowInReview {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowInReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not approved. Tap to see why and apply again.
+        /// </summary>
+        public static string HomeApplicationRowNotApproved {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not approved. Your current ID still works.
+        /// </summary>
+        public static string HomeApplicationRowNotApprovedKeepsId {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowNotApprovedKeepsId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ran out of time. Apply again with your passport.
+        /// </summary>
+        public static string HomeApplicationRowRanOutOfTime {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowRanOutOfTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Almost ready.
+        /// </summary>
+        public static string HomeApplicationRowFinishing {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowFinishing", resourceCulture);
             }
         }
     }

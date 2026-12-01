@@ -1,19 +1,16 @@
-using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.Services.Kyc
 {
 	/// <summary>
-	/// The progress rule of a sent application for a Personal ID: its phase, which of the four steps it has reached, the
-	/// tint of that step and of the state chip, and the words for each. The steps are sent, automatic check, in review and
-	/// ready. The application card on Home draws them with the kit's <c>StepBar</c>, and the application status page can do
-	/// the same.
+	/// The progress rule of a sent application for a Personal ID: which of the four steps its phase has reached, the tint
+	/// of that step and of the state chip, and the words for each. The steps are sent, automatic check, in review and ready.
+	/// The application status page draws them with the kit's <c>StepBar</c>.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// An application that needs changes stays on the in review step, drawn in red, since it goes back to review once it is
-	/// sent again. An application whose ID is being made is on the ready step. The phase is read the same way as the ID
-	/// card's state (<see cref="IdCardStateMapper"/>), so Home, Profile and the status page agree.
+	/// sent again. An application whose ID is being made is on the ready step.
 	/// </para>
 	/// <para>
 	/// Texts are given as the names of localized texts. Plain .NET without MAUI, so unit tests can link it.
@@ -53,77 +50,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		public const string SpokenStepKey = "ContractStepOf";
 
 		/// <summary>
-		/// Gets the phase of the application the ID card's state comes from, for a user without a usable Personal ID. Only
-		/// the states of a sent application that is not finished have one.
-		/// </summary>
-		/// <param name="State">The ID card's state.</param>
-		/// <returns>The phase, or <see cref="KycApplicationPhase.None"/> when no sent application decides the card.</returns>
-		public static KycApplicationPhase PhaseOf(IdCardState State)
-		{
-			return State switch
-			{
-				IdCardState.Checking => KycApplicationPhase.Checking,
-				IdCardState.WaitingForPeople => KycApplicationPhase.InReview,
-				IdCardState.NeedsChanges => KycApplicationPhase.NeedsChanges,
-				IdCardState.Finishing => KycApplicationPhase.Finishing,
-				_ => KycApplicationPhase.None
-			};
-		}
-
-		/// <summary>
-		/// Gets the phase of an application on its own, without the identity in use, such as a new application of a user who
-		/// has a verified Personal ID. The ID card decides it (<see cref="IdCardStateMapper.Map"/>), as for a user without an
-		/// identity: a review that names details to change wins, and an application whose automatic check left details open,
-		/// or that people have started to confirm, is in review.
-		/// </summary>
-		/// <param name="Stage">Where the application is.</param>
-		/// <param name="AsksForChanges">If the reviewer's latest answer lists details or photos to change
-		/// (<see cref="IdCardStateMapper.AsksForChanges"/>).</param>
-		/// <param name="LeavesDetailsOpen">If the automatic check of the application left details open
-		/// (<see cref="IdCardStateMapper.LeavesDetailsOpen"/>), for that application.</param>
-		/// <param name="ConfirmedPeerReviews">How many people have confirmed the application.</param>
-		/// <returns>The phase, or <see cref="KycApplicationPhase.None"/> when the application is not sent, was turned down
-		/// with nothing to change, or has ended.</returns>
-		public static KycApplicationPhase PhaseOf(IdCardApplicationStage Stage, bool AsksForChanges, bool LeavesDetailsOpen, int ConfirmedPeerReviews)
-		{
-			// Without an identity in use, only the application can decide the ID card, so its state is the application's.
-			IdCardFacts Facts = new()
-			{
-				IdentityStatus = IdCardIdentityStatus.None,
-				ApplicationStage = Stage,
-				ReviewAsksForChanges = AsksForChanges,
-				ReviewLeavesDetailsOpen = LeavesDetailsOpen,
-				ConfirmedPeerReviews = ConfirmedPeerReviews
-			};
-
-			return PhaseOf(IdCardStateMapper.Map(Facts));
-		}
-
-		/// <summary>
-		/// Gets the phase of the new application of a user who has a verified Personal ID, which a row at the bottom of the
-		/// ID card shows. An application that the identity in use was made from is not a new one: right after it is approved,
-		/// the app can still keep it as waiting for approval, while the ID card already shows the identity.
-		/// </summary>
-		/// <param name="Stage">Where the application is.</param>
-		/// <param name="AsksForChanges">If the reviewer's latest answer lists details or photos to change
-		/// (<see cref="IdCardStateMapper.AsksForChanges"/>).</param>
-		/// <param name="LeavesDetailsOpen">If the automatic check of the application left details open
-		/// (<see cref="IdCardStateMapper.LeavesDetailsOpen"/>), for that application.</param>
-		/// <param name="ConfirmedPeerReviews">How many people have confirmed the application.</param>
-		/// <param name="IsIdentityInUse">If the application is the identity in use, by one of the identities made from it.</param>
-		/// <returns>The phase, as <see cref="PhaseOf(IdCardApplicationStage, bool, bool, int)"/> gives it, or
-		/// <see cref="KycApplicationPhase.None"/> when the application is the identity in use.</returns>
-		public static KycApplicationPhase RenewalPhaseOf(IdCardApplicationStage Stage, bool AsksForChanges, bool LeavesDetailsOpen,
-			int ConfirmedPeerReviews, bool IsIdentityInUse)
-		{
-			if (IsIdentityInUse)
-				return KycApplicationPhase.None;
-
-			return PhaseOf(Stage, AsksForChanges, LeavesDetailsOpen, ConfirmedPeerReviews);
-		}
-
-		/// <summary>
-		/// Gets if an application in a phase is sent and not finished, so Home shows it.
+		/// Gets if an application in a phase is sent and not finished, so its step bar shows.
 		/// </summary>
 		/// <param name="Phase">The phase.</param>
 		/// <returns>If the application is running.</returns>
@@ -189,7 +116,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <summary>
-		/// Gets the text of the state chip, the same words as the ID card's chip.
+		/// Gets the text of the state chip.
 		/// </summary>
 		/// <param name="Phase">The phase.</param>
 		/// <returns>The name of the text, or null when no application is running.</returns>
