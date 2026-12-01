@@ -2,95 +2,121 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
+using System.Threading.Tasks;
 using Firebase.CloudMessaging;
 using Foundation;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Notification;
-using UIKit;
+using NeuroAccessMaui.Services.Push;
 using UserNotifications;
 
 namespace NeuroAccessMaui
 {
-    public class NotificationDelegate : UNUserNotificationCenterDelegate
-    {
-        // Called when a notification is delivered while the app is in the foreground.
-        [Export("userNotificationCenter:willPresentNotification:withCompletionHandler:")]
-        public override void WillPresentNotification(UNUserNotificationCenter center, UNNotification notification, Action<UNNotificationPresentationOptions> completionHandler)
-        {
-            var userInfo = notification.Request.Content.UserInfo;
-            
-			Messaging.SharedInstance.AppDidReceiveMessage(userInfo);
-
-            Console.WriteLine("Foreground notification received: " + userInfo);
+	/// <summary>
+	/// Handles the notifications iOS hands to the app: pushes and local notifications that come while the app is in the
+	/// foreground, and taps on notifications.
+	/// </summary>
+	public class NotificationDelegate : UNUserNotificationCenterDelegate
+	{
+		/// <summary>
+		/// Stores a notification that comes while the app is in the foreground, without showing a banner.
+		/// </summary>
+		/// <remarks>
+		/// The notification is only stored. Storing it with its own presentation would schedule a local notification, which
+		/// comes back here.
+		/// </remarks>
+		/// <param name="Center">The notification center.</param>
+		/// <param name="Notification">The notification.</param>
+		/// <param name="CompletionHandler">Tells iOS how to present the notification.</param>
+		[Export("userNotificationCenter:willPresentNotification:withCompletionHandler:")]
+		public override void WillPresentNotification(UNUserNotificationCenter Center, UNNotification Notification,
+			Action<UNNotificationPresentationOptions> CompletionHandler)
+		{
+			NSDictionary UserInfo = Notification.Request.Content.UserInfo;
 
 			try
 			{
-				NotificationIntent? intent = this.ParseIntent(userInfo);
-				if (intent is not null)
+				Messaging.SharedInstance.AppDidReceiveMessage(UserInfo);
+
+				NotificationIntent? Intent = ParseIntent(UserInfo, out string RawPayload);
+				if (Intent is not null)
 				{
-					string raw = JsonSerializer.Serialize(userInfo);
-					_ = AddAsync(intent, raw);
+					Intent.Presentation = NotificationPresentation.StoreOnly;
+					_ = AddAsync(Intent, RawPayload);
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
+				LogException(Ex);
 			}
 
-			// Suppress foreground banners; store silently.
-			completionHandler(UNNotificationPresentationOptions.None);
-        }
+			CompletionHandler(UNNotificationPresentationOptions.None);
+		}
 
-        // Called when the user interacts with a notification (e.g., taps it).
-        [Export("userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:")]
-        public override void DidReceiveNotificationResponse(UNUserNotificationCenter center, UNNotificationResponse response, Action completionHandler)
-        {
-            var userInfo = response.Notification.Request.Content.UserInfo;
-            Console.WriteLine("Notification tapped with data: " + userInfo);
-            
+		/// <summary>
+		/// Stores a tapped notification and opens it.
+		/// </summary>
+		/// <param name="Center">The notification center.</param>
+		/// <param name="Response">The user's response to the notification.</param>
+		/// <param name="CompletionHandler">Tells iOS the response is handled.</param>
+		[Export("userNotificationCenter:didReceiveNotificationResponse:withCompletionHandler:")]
+		public override void DidReceiveNotificationResponse(UNUserNotificationCenter Center, UNNotificationResponse Response,
+			Action CompletionHandler)
+		{
+			NSDictionary UserInfo = Response.Notification.Request.Content.UserInfo;
+
 			try
 			{
-				NotificationIntent? intent = this.ParseIntent(userInfo);
-				if (intent is not null)
+				NotificationIntent? Intent = ParseIntent(UserInfo, out string RawPayload);
+				if (Intent is not null)
 				{
-					string raw = JsonSerializer.Serialize(userInfo);
-					_ = AddAndConsumeAsync(intent, raw);
+					// The notification is shown already, so it is only stored.
+					Intent.Presentation = NotificationPresentation.StoreOnly;
+					_ = AddAndOpenAsync(Intent, RawPayload);
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
+				LogException(Ex);
 			}
 
 			// Completed right away: storing and routing the tap can wait for app startup and continues after this returns.
-            completionHandler();
-        }
+			CompletionHandler();
+		}
 
 		/// <summary>
-		/// Stores a silent data notification.
+		/// Stores a push that iOS hands to <c>application:didReceiveRemoteNotification:fetchCompletionHandler:</c>.
 		/// </summary>
-		/// <param name="userInfo">The push payload.</param>
-		/// <returns>A task that completes when the notification has been stored, or when storing it failed and was logged.</returns>
-        public static async Task ProcessSilentNotificationAsync(NSDictionary userInfo)
-        {
+		/// <remarks>
+		/// iOS hands every push there while the app is in the foreground, and a push without an alert also while the app is in
+		/// the background. A push with an alert is stored by <see cref="WillPresentNotification"/> in the foreground, and when
+		/// the user taps it otherwise, so it is left out here. A push without an alert is silent, and is only stored.
+		/// </remarks>
+		/// <param name="UserInfo">The push payload.</param>
+		/// <returns>A task that completes when the push has been stored, or left out, or when storing it failed and was logged.</returns>
+		public static async Task ProcessSilentNotificationAsync(NSDictionary UserInfo)
+		{
 			try
 			{
-				NotificationIntent? intent = ParseIntentStatic(userInfo);
-				if (intent is null)
+				(string? AlertTitle, string? AlertBody) = ReadAlert(UserInfo);
+				if (AlertTitle is not null || AlertBody is not null)
 					return;
 
-				string raw = JsonSerializer.Serialize(userInfo);
-				INotificationServiceV2 service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-				await service.AddAsync(intent, NotificationSource.Push, raw, CancellationToken.None);
+				NotificationIntent? Intent = ParseIntent(UserInfo, out string RawPayload);
+				if (Intent is null)
+					return;
+
+				Intent.Presentation = NotificationPresentation.StoreOnly;
+				await AddAsync(Intent, RawPayload);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				LogException(ex);
+				LogException(Ex);
 			}
-        }
+		}
 
 		/// <summary>
-		/// Stores a notification that arrived while the app is in the foreground.
+		/// Stores a notification.
 		/// </summary>
 		/// <param name="Intent">The parsed notification intent.</param>
 		/// <param name="RawPayload">The serialized notification payload.</param>
@@ -109,23 +135,29 @@ namespace NeuroAccessMaui
 		}
 
 		/// <summary>
-		/// Stores a tapped notification and then routes it.
+		/// Stores a tapped notification and then opens it.
 		/// </summary>
 		/// <remarks>
-		/// The record must be stored before it is consumed; starting both without waiting let the consume run first, find no
-		/// record and drop the tap.
+		/// The record must be stored before it is opened; starting both without waiting let the opening run first, find no
+		/// record and drop the tap. A notification merged into a stored one of the same event keeps the stored one's ID, so
+		/// the event is opened by its channel, action and correlation ID. A notification without a correlation ID is never
+		/// merged, and is opened by its own ID.
 		/// </remarks>
 		/// <param name="Intent">The parsed notification intent.</param>
 		/// <param name="RawPayload">The serialized notification payload.</param>
 		/// <returns>A task that completes when the tap has been routed, or when handling it failed and was logged.</returns>
-		private static async Task AddAndConsumeAsync(NotificationIntent Intent, string RawPayload)
+		private static async Task AddAndOpenAsync(NotificationIntent Intent, string RawPayload)
 		{
 			try
 			{
 				INotificationServiceV2 Service = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 				await Service.AddAsync(Intent, NotificationSource.Push, RawPayload, CancellationToken.None);
-				string Id = Service.ComputeId(Intent, NotificationSource.Push);
-				await Service.ConsumeAsync(Id, CancellationToken.None);
+
+				if (!await Service.OpenEventAsync(Intent.Channel, Intent.Action, Intent.CorrelationId, Intent.EntityId,
+					CancellationToken.None))
+				{
+					await Service.ConsumeAsync(Service.ComputeId(Intent, NotificationSource.Push), CancellationToken.None);
+				}
 			}
 			catch (Exception Ex)
 			{
@@ -149,79 +181,58 @@ namespace NeuroAccessMaui
 			}
 		}
 
-		private NotificationIntent? ParseIntent(NSDictionary userInfo) => ParseIntentStatic(userInfo);
-
-		private static NotificationIntent? ParseIntentStatic(NSDictionary userInfo)
+		/// <summary>
+		/// Builds the notification that a push, or a local notification the app scheduled, describes.
+		/// </summary>
+		/// <remarks>
+		/// A local notification carries the whole notification in <c>notificationIntent</c>. A push carries the broker's keys,
+		/// see <see cref="PushNotificationParser"/>, and its text in <c>aps.alert</c>. A push that names no channel is not
+		/// one of the app's.
+		/// </remarks>
+		/// <param name="UserInfo">The notification's user info.</param>
+		/// <param name="RawPayload">The payload to store with the notification.</param>
+		/// <returns>The notification, or null when it is not one of the app's.</returns>
+		private static NotificationIntent? ParseIntent(NSDictionary UserInfo, out string RawPayload)
 		{
-			try
+			if (UserInfo["notificationIntent"] is NSString Serialized)
 			{
-				if (userInfo["notificationIntent"] is NSString intentJson)
-				{
-					NotificationIntent? parsedNotification = JsonSerializer.Deserialize<NotificationIntent>(intentJson.ToString());
-					if (parsedNotification is not null)
-						return parsedNotification;
-				}
-
-				string? channelId = userInfo["channelId"]?.ToString();
-				string? title = userInfo["myTitle"]?.ToString();
-				string? body = userInfo["myBody"]?.ToString();
-
-				if (channelId is null)
-					return null;
-
-				NotificationIntent intent = new()
-				{
-					Channel = channelId,
-					Title = title ?? string.Empty,
-					Body = body
-				};
-
-				foreach (NSObject key in userInfo.Keys)
-				{
-					string k = key.ToString();
-					string v = userInfo[key]?.ToString() ?? string.Empty;
-					intent.Extras[k] = v;
-				}
-
-				// The broker names the action "actionType".
-				if ((intent.Extras.TryGetValue("action", out string? action) || intent.Extras.TryGetValue("actionType", out action)) &&
-					Enum.TryParse(action, out NotificationAction parsed))
-				{
-					intent.Action = parsed;
-				}
-
-				if (intent.Extras.TryGetValue("entityId", out string? entityId))
-					intent.EntityId = entityId;
-
-				if (intent.Extras.TryGetValue("correlationId", out string? correlationId))
-					intent.CorrelationId = correlationId;
-
-				intent.Presentation = ResolvePresentation(intent.Extras);
-
-				return intent;
+				RawPayload = Serialized.ToString();
+				return JsonSerializer.Deserialize<NotificationIntent>(RawPayload);
 			}
-			catch
+
+			Dictionary<string, string> Data = [];
+			foreach (NSObject Key in UserInfo.Keys)
 			{
-				return null;
+				string Name = Key.ToString();
+				if (!PushNotificationParser.IsPlatformKey(Name))
+					Data[Name] = UserInfo[Key]?.ToString() ?? string.Empty;
 			}
+
+			RawPayload = JsonSerializer.Serialize(Data);
+
+			(string? AlertTitle, string? AlertBody) = ReadAlert(UserInfo);
+			NotificationIntent Intent = PushNotificationParser.Parse(Data, AlertTitle, AlertBody, NotificationPresentation.RenderAndStore);
+			return Intent.Channel is null ? null : Intent;
 		}
 
-		private static NotificationPresentation ResolvePresentation(Dictionary<string, string> extras)
+		/// <summary>
+		/// Reads the text of a push's alert, from <c>aps.alert</c>.
+		/// </summary>
+		/// <param name="UserInfo">The push payload.</param>
+		/// <returns>The alert's title and body, each null when the push has none.</returns>
+		private static (string? Title, string? Body) ReadAlert(NSDictionary UserInfo)
 		{
-			if (extras.TryGetValue("silent", out string silent) && IsTrue(silent))
-				return NotificationPresentation.StoreOnly;
+			if (UserInfo["aps"] is not NSDictionary Aps)
+				return (null, null);
 
-			if (extras.TryGetValue("delivery.silent", out string deliverySilent) && IsTrue(deliverySilent))
-				return NotificationPresentation.StoreOnly;
+			NSObject? Alert = Aps["alert"];
+			if (Alert is NSDictionary Fields)
+				return (Fields["title"]?.ToString(), Fields["body"]?.ToString());
 
-			return NotificationPresentation.RenderAndStore;
+			if (Alert is NSString Text)
+				return (null, Text.ToString());
+
+			return (null, null);
 		}
-
-		private static bool IsTrue(string value)
-		{
-			return value.Equals("1", StringComparison.OrdinalIgnoreCase) ||
-				value.Equals("true", StringComparison.OrdinalIgnoreCase) ||
-				value.Equals("yes", StringComparison.OrdinalIgnoreCase);
-		}
-    }
+	}
 }

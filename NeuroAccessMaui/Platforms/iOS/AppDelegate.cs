@@ -27,12 +27,21 @@ namespace NeuroAccessMaui
 			return app;
 		}
 
+		/// <summary>
+		/// Stores a push that iOS hands to the app: any push while the app is in the foreground, and a push without an alert
+		/// also while it is in the background.
+		/// </summary>
+		/// <remarks>
+		/// An instance method, because iOS calls the application delegate object. <see cref="MauiUIApplicationDelegate"/>
+		/// does not declare this selector, so it is exported here.
+		/// </remarks>
+		/// <param name="Application">The application.</param>
+		/// <param name="UserInfo">The push payload.</param>
+		/// <param name="CompletionHandler">Tells iOS when the push has been handled.</param>
 		[Export("application:didReceiveRemoteNotification:fetchCompletionHandler:")]
-		public static void DidReceiveRemoteNotification(UIApplication application, NSDictionary userInfo, Action<UIBackgroundFetchResult> completionHandler)
+		public void DidReceiveRemoteNotification(UIApplication Application, NSDictionary UserInfo, Action<UIBackgroundFetchResult> CompletionHandler)
 		{
-			Console.WriteLine("Silent data notification received: " + userInfo);
-
-			_ = ProcessSilentNotificationAsync(userInfo, completionHandler);
+			_ = ProcessSilentNotificationAsync(UserInfo, CompletionHandler);
 		}
 
 		/// <summary>
@@ -70,10 +79,62 @@ namespace NeuroAccessMaui
 			}
 		}
 
+		/// <summary>
+		/// Passes the APNs device token on to Firebase, which needs it to give the app a push token.
+		/// </summary>
+		/// <remarks>
+		/// Info.plist turns off Firebase's own handling of this callback (FirebaseAppDelegateProxyEnabled), so this is the only
+		/// way Firebase gets the token. An instance method, because iOS calls the application delegate object.
+		/// <see cref="MauiUIApplicationDelegate"/> does not declare this selector, so it is exported here.
+		/// </remarks>
+		/// <param name="Application">The application.</param>
+		/// <param name="DeviceToken">The APNs device token.</param>
 		[Export("application:didRegisterForRemoteNotificationsWithDeviceToken:")]
-		public static void RegisteredForRemoteNotifications(UIApplication application, NSData deviceToken)
+		public void RegisteredForRemoteNotifications(UIApplication Application, NSData DeviceToken)
 		{
-			Messaging.SharedInstance.ApnsToken = deviceToken;
+			try
+			{
+				Messaging.SharedInstance.ApnsToken = DeviceToken;
+			}
+			catch (Exception Ex)
+			{
+				LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Logs why iOS could not register the app for remote notifications, for example a missing push entitlement.
+		/// </summary>
+		/// <param name="Application">The application.</param>
+		/// <param name="Error">The error.</param>
+		[Export("application:didFailToRegisterForRemoteNotificationsWithError:")]
+		public void FailedToRegisterForRemoteNotifications(UIApplication Application, NSError Error)
+		{
+			try
+			{
+				ServiceRef.LogService.LogWarning("Registration for remote notifications failed.",
+					new KeyValuePair<string, object?>("error", Error.LocalizedDescription));
+			}
+			catch (Exception LoggingError)
+			{
+				Console.WriteLine(LoggingError);
+			}
+		}
+
+		/// <summary>
+		/// Logs an exception, also when logging is not ready yet.
+		/// </summary>
+		/// <param name="Ex">The exception.</param>
+		private static void LogException(Exception Ex)
+		{
+			try
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			catch (Exception LoggingError)
+			{
+				Console.WriteLine(LoggingError);
+			}
 		}
 
 		/// <summary>

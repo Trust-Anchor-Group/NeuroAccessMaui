@@ -1,7 +1,7 @@
 ﻿
 
-using Microsoft.Maui.LifecycleEvents;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.LifecycleEvents;
 using Plugin.Firebase.CloudMessaging;
 #if IOS
 using Plugin.Firebase.Core.Platforms.iOS;
@@ -37,11 +37,18 @@ namespace NeuroAccessMaui.Services.Push
 					try
 					{
 						CrossFirebase.Initialize();
-						UNUserNotificationCenter.Current.Delegate = new NotificationDelegate();
+
+						// Makes Firebase tell the app about new tokens, and registers the app for remote notifications at every
+						// launch, as Apple asks. iOS then gives the app delegate the APNs token, which passes it on to Firebase.
+						FirebaseCloudMessagingImplementation.Initialize(false);
 					}
 					catch (Exception)
 					{ //ignore if firebasefile does not exist
 					}
+
+					// Set after Firebase, which makes itself the delegate, so the app handles the notifications. Taps on the
+					// app's own local notifications need it also when Firebase is not set up.
+					UNUserNotificationCenter.Current.Delegate = new NotificationDelegate();
 					return false;
 				}));
 #elif ANDROID
