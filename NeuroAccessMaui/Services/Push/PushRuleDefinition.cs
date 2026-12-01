@@ -2,13 +2,13 @@ using System.Security.Cryptography;
 using System.Text;
 using EDaler;
 using NeuroAccessMaui.Resources.Languages;
-using NeuroFeatures;
 using NeuroAccessMaui.Services.Notification;
+using NeuroFeatures;
+using Waher.Content;
 using Waher.Networking.XMPP;
-using Waher.Networking.XMPP.Push;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Provisioning;
-using Waher.Content;
+using Waher.Networking.XMPP.Push;
 
 namespace NeuroAccessMaui.Services.Push
 {
@@ -70,19 +70,21 @@ namespace NeuroAccessMaui.Services.Push
 	/// <summary>
 	/// Provides the set of push rules to provision.
 	/// </summary>
+	/// <remarks>
+	/// Every rule puts its title and body in the payload's <c>data</c> as <c>title</c> and <c>body</c>, besides <c>visual</c>.
+	/// The broker sends <c>visual</c> as the notification part of the push, which a tap on a notification the phone showed
+	/// does not carry, and which Android does not hand to the app while it runs in the background. Keys of <c>context</c>
+	/// and <c>data</c> become keys of the push's own data, so none of them may be a name Firebase reserves: <c>from</c>,
+	/// <c>notification</c>, <c>message_type</c>, or a name starting with <c>google</c> or <c>gcm</c>. Firebase rejects a
+	/// push that uses one.
+	/// </remarks>
 	public static class PushRuleDefinitions
 	{
 		/// <summary>
-		/// Gets all rule Definitions.
+		/// Builds the rules, with their texts in the app's current language.
 		/// </summary>
-		public static IReadOnlyList<PushRuleDefinition> All { get; } = Build();
-
-		/// <summary>
-		/// Gets a hash representing the current rule set.
-		/// </summary>
-		public static string RuleSetHash { get; } = ComputeHash(All);
-
-		private static IReadOnlyList<PushRuleDefinition> Build()
+		/// <returns>The rules.</returns>
+		public static IReadOnlyList<PushRuleDefinition> Build()
 		{
 			List<PushRuleDefinition> Definitions = new();
 
@@ -139,15 +141,16 @@ namespace NeuroAccessMaui.Services.Push
 					"Content:=GetElement(Stanza,'content');",
 					$"TitleText:='{NotificationChatTitle}';",
 					$"BodyText:='{NotificationChatBody}';",
+					"TitleText:=Replace(TitleText,'{0}',FriendlyName);",
 					"{",
 					"'payloadKind': 'PushNotificationPayload',",
 					"'payloadVersion': 1,",
-					"'visual': { 'title': Replace(TitleText,'{0}',FriendlyName), 'body': BodyText },",
+					"'visual': { 'title': TitleText, 'body': BodyText },",
 					$"'action': {{ 'type': '{NotificationAction.OpenChat}', 'entityId': FromJid, 'correlationId': FromJid }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Messages}' }},",
 					"'delivery': { 'priority': 'High', 'silent': false },",
 					"'context': { 'fromJid': FromJid, 'toJid': ToJid, 'rosterName': FriendlyName },",
-					"'data': { 'isObject': exists(Content) and !empty(Markdown:= InnerText(Content)) and (Left(Markdown,2)='![' or (Left(Markdown,3)='```' and Right(Markdown,3)='```')) }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'isObject': exists(Content) and !empty(Markdown:= InnerText(Content)) and (Left(Markdown,2)='![' or (Left(Markdown,3)='```' and Right(Markdown,3)='```')) }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -165,15 +168,16 @@ namespace NeuroAccessMaui.Services.Push
 					"FriendlyName:=RosterName(ToJid,FromJid);",
 					$"TitleText:='{NotificationPetitionIdentityTitle}';",
 					$"BodyText:='{NotificationPetitionIdentityBody}';",
+					"TitleText:=Replace(TitleText,'{0}',FriendlyName);",
 					"{",
 					"'payloadKind': 'PushNotificationPayload',",
 					"'payloadVersion': 1,",
-					"'visual': { 'title': Replace(TitleText,'{0}',FriendlyName), 'body': BodyText },",
+					"'visual': { 'title': TitleText, 'body': BodyText },",
 					$"'action': {{ 'type': '{NotificationAction.OpenPetition}', 'entityId': FromJid, 'correlationId': PetitionId }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Petitions}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'fromJid': FromJid, 'toJid': ToJid, 'rosterName': FriendlyName },",
-					"'data': { 'petitionId': PetitionId, 'requestedIdentityId': GetAttribute(E,'id'), 'purpose': GetAttribute(E,'purpose'), 'from': FromJid }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'petitionId': PetitionId, 'requestedIdentityId': GetAttribute(E,'id'), 'purpose': GetAttribute(E,'purpose') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -191,15 +195,16 @@ namespace NeuroAccessMaui.Services.Push
 					"FriendlyName:=RosterName(ToJid,FromJid);",
 					$"TitleText:='{NotificationPetitionContractTitle}';",
 					$"BodyText:='{NotificationPetitionContractBody}';",
+					"TitleText:=Replace(TitleText,'{0}',FriendlyName);",
 					"{",
 					"'payloadKind': 'PushNotificationPayload',",
 					"'payloadVersion': 1,",
-					"'visual': { 'title': Replace(TitleText,'{0}',FriendlyName), 'body': BodyText },",
+					"'visual': { 'title': TitleText, 'body': BodyText },",
 					$"'action': {{ 'type': '{NotificationAction.OpenPetition}', 'entityId': FromJid, 'correlationId': PetitionId }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Petitions}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'fromJid': FromJid, 'toJid': ToJid, 'rosterName': FriendlyName },",
-					"'data': { 'petitionId': PetitionId, 'contractId': GetAttribute(E,'id'), 'purpose': GetAttribute(E,'purpose'), 'from': FromJid }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'petitionId': PetitionId, 'contractId': GetAttribute(E,'id'), 'purpose': GetAttribute(E,'purpose') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -216,15 +221,16 @@ namespace NeuroAccessMaui.Services.Push
 					"FriendlyName:=RosterName(ToJid,FromJid);",
 					$"TitleText:='{NotificationPetitionSignatureTitle}';",
 					$"BodyText:='{NotificationPetitionSignatureBody}';",
+					"TitleText:=Replace(TitleText,'{0}',FriendlyName);",
 					"{",
 					"'payloadKind': 'PushNotificationPayload',",
 					"'payloadVersion': 1,",
-					"'visual': { 'title': Replace(TitleText,'{0}',FriendlyName), 'body': BodyText },",
+					"'visual': { 'title': TitleText, 'body': BodyText },",
 					$"'action': {{ 'type': '{NotificationAction.OpenProfile}', 'entityId': FromJid, 'correlationId': GetAttribute(E,'petitionId') }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Petitions}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'fromJid': FromJid, 'toJid': ToJid, 'rosterName': FriendlyName },",
-					"'data': { 'petitionId': GetAttribute(E,'petitionId') }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'petitionId': GetAttribute(E,'petitionId') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -247,7 +253,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Identities}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'provider': GetAttribute(Status,'provider') },",
-					"'data': { 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }",
+					$"'data': {{ 'title': '{NotificationIdentityApprovedTitle}', 'body': '{NotificationIdentityApprovedBody}', 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }}",
 					"}",
 					"else if (State='Obsoleted') then",
 					"{",
@@ -258,7 +264,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Identities}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'provider': GetAttribute(Status,'provider') },",
-					"'data': { 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }",
+					$"'data': {{ 'title': '{NotificationIdentityObsoletedTitle}', 'body': '{NotificationIdentityObsoletedBody}', 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }}",
 					"}",
 					"else if (State='Rejected') then",
 					"{",
@@ -269,7 +275,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Identities}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'provider': GetAttribute(Status,'provider') },",
-					"'data': { 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }",
+					$"'data': {{ 'title': '{NotificationIdentityRejectedTitle}', 'body': '{NotificationIdentityRejectedBody}', 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }}",
 					"}",
 					"else if (State='Compromised') then",
 					"{",
@@ -280,7 +286,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Identities}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'provider': GetAttribute(Status,'provider') },",
-					"'data': { 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }",
+					$"'data': {{ 'title': '{NotificationIdentityCompromisedTitle}', 'body': '{NotificationIdentityCompromisedBody}', 'legalId': GetAttribute(E,'id'), 'state': State, 'validFrom': GetAttribute(Status,'from'), 'validTo': GetAttribute(Status,'to') }}",
 					"}",
 					"else",
 					"null")));
@@ -301,7 +307,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenContract}', 'entityId': GetAttribute(E,'contractId'), 'correlationId': GetAttribute(E,'contractId') }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Contracts}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'contractId': GetAttribute(E,'contractId') }",
+					$"'data': {{ 'title': '{NotificationContractCreatedTitle}', 'body': '{NotificationContractCreatedBody}', 'contractId': GetAttribute(E,'contractId') }}",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -320,7 +326,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenContract}', 'entityId': GetAttribute(E,'contractId'), 'correlationId': GetAttribute(E,'contractId') }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Contracts}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'contractId': GetAttribute(E,'contractId'), 'legalId': GetAttribute(E,'legalId') }",
+					$"'data': {{ 'title': '{NotificationContractSignedTitle}', 'body': '{NotificationContractSignedBody}', 'contractId': GetAttribute(E,'contractId'), 'legalId': GetAttribute(E,'legalId') }}",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -339,7 +345,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenContract}', 'entityId': GetAttribute(E,'contractId'), 'correlationId': GetAttribute(E,'contractId') }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Contracts}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'contractId': GetAttribute(E,'contractId') }",
+					$"'data': {{ 'title': '{NotificationContractUpdatedTitle}', 'body': '{NotificationContractUpdatedBody}', 'contractId': GetAttribute(E,'contractId') }}",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -358,7 +364,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenContract}', 'entityId': GetAttribute(E,'contractId'), 'correlationId': GetAttribute(E,'contractId') }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Contracts}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'contractId': GetAttribute(E,'contractId') }",
+					$"'data': {{ 'title': '{NotificationContractDeletedTitle}', 'body': '{NotificationContractDeletedBody}', 'contractId': GetAttribute(E,'contractId') }}",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -379,7 +385,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenContract}', 'entityId': GetAttribute(E,'contractId'), 'correlationId': GetAttribute(E,'contractId') }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Contracts}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'contractId': GetAttribute(E,'contractId'), 'role': GetAttribute(E,'role'), 'message': GetAttribute(E,'message'), 'fromJid': GetAttribute(Stanza,'from'), 'kind': 'invitation' }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'contractId': GetAttribute(E,'contractId'), 'role': GetAttribute(E,'role'), 'message': GetAttribute(E,'message'), 'fromJid': GetAttribute(Stanza,'from'), 'kind': 'invitation' }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -400,7 +406,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenBalance}', 'entityId': GetAttribute(E,'currency'), 'correlationId': GetAttribute(E,'currency') }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.EDaler}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'amount': Num(GetAttribute(E,'amount')), 'currency': GetAttribute(E,'currency'), 'timestamp': DateTime(GetAttribute(E,'timestamp')) }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'amount': Num(GetAttribute(E,'amount')), 'currency': GetAttribute(E,'currency'), 'timestamp': DateTime(GetAttribute(E,'timestamp')) }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -424,7 +430,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenToken}', 'entityId': TokenId, 'correlationId': TokenId }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Tokens}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'tokenId': TokenId, 'value': Num(GetAttribute(E2,'value')), 'currency': GetAttribute(E2,'currency') }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'tokenId': TokenId, 'value': Num(GetAttribute(E2,'value')), 'currency': GetAttribute(E2,'currency') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -448,7 +454,7 @@ namespace NeuroAccessMaui.Services.Push
 					$"'action': {{ 'type': '{NotificationAction.OpenToken}', 'entityId': TokenId, 'correlationId': TokenId }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Tokens}' }},",
 					"'delivery': { 'priority': 'High' },",
-					"'data': { 'tokenId': TokenId, 'value': Num(GetAttribute(E2,'value')), 'currency': GetAttribute(E2,'currency') }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'tokenId': TokenId, 'value': Num(GetAttribute(E2,'value')), 'currency': GetAttribute(E2,'currency') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -465,15 +471,16 @@ namespace NeuroAccessMaui.Services.Push
 					"FriendlyName:=RosterName(ToJid,RemoteJid);",
 					$"TitleText:='{NotificationPresenceAccessTitle}';",
 					$"BodyText:='{NotificationPresenceAccessBody}';",
+					"TitleText:=Replace(TitleText,'{0}',FriendlyName);",
 					"{",
 					"'payloadKind': 'PushNotificationPayload',",
 					"'payloadVersion': 1,",
-					"'visual': { 'title': Replace(TitleText,'{0}',FriendlyName), 'body': BodyText },",
+					"'visual': { 'title': TitleText, 'body': BodyText },",
 					$"'action': {{ 'type': '{NotificationAction.OpenPresenceRequest}', 'entityId': RemoteJid }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Provisioning}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'toJid': ToJid, 'remoteJid': RemoteJid },",
-					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'isFriend', 'sender': GetAttribute(Stanza,'from') }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'isFriend', 'sender': GetAttribute(Stanza,'from') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -490,15 +497,16 @@ namespace NeuroAccessMaui.Services.Push
 					"FriendlyName:=RosterName(ToJid,RemoteJid);",
 					$"TitleText:='{NotificationReadAccessTitle}';",
 					$"BodyText:='{NotificationReadAccessBody}';",
+					"TitleText:=Replace(TitleText,'{0}',FriendlyName);",
 					"{",
 					"'payloadKind': 'PushNotificationPayload',",
 					"'payloadVersion': 1,",
-					"'visual': { 'title': Replace(TitleText,'{0}',FriendlyName), 'body': BodyText },",
+					"'visual': { 'title': TitleText, 'body': BodyText },",
 					$"'action': {{ 'type': '{NotificationAction.OpenPresenceRequest}', 'entityId': RemoteJid }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Provisioning}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'toJid': ToJid, 'remoteJid': RemoteJid },",
-					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canRead', 'sender': GetAttribute(Stanza,'from') }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canRead', 'sender': GetAttribute(Stanza,'from') }",
 					"}")));
 
 			Definitions.Add(new PushRuleDefinition(
@@ -515,45 +523,51 @@ namespace NeuroAccessMaui.Services.Push
 					"FriendlyName:=RosterName(ToJid,RemoteJid);",
 					$"TitleText:='{NotificationControlAccessTitle}';",
 					$"BodyText:='{NotificationControlAccessBody}';",
+					"TitleText:=Replace(TitleText,'{0}',FriendlyName);",
 					"{",
 					"'payloadKind': 'PushNotificationPayload',",
 					"'payloadVersion': 1,",
-					"'visual': { 'title': Replace(TitleText,'{0}',FriendlyName), 'body': BodyText },",
+					"'visual': { 'title': TitleText, 'body': BodyText },",
 					$"'action': {{ 'type': '{NotificationAction.OpenPresenceRequest}', 'entityId': RemoteJid }},",
 					$"'channel': {{ 'channelId': '{Constants.PushChannels.Provisioning}' }},",
 					"'delivery': { 'priority': 'High' },",
 					"'context': { 'toJid': ToJid, 'remoteJid': RemoteJid },",
-					"'data': { 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canControl', 'sender': GetAttribute(Stanza,'from') }",
+					"'data': { 'title': TitleText, 'body': BodyText, 'remoteJid': RemoteJid, 'jid': GetAttribute(E,'jid'), 'key': GetAttribute(E,'key'), 'q': 'canControl', 'sender': GetAttribute(Stanza,'from') }",
 					"}")));
 
 			return Definitions;
 		}
 
-		private static string ComputeHash(IEnumerable<PushRuleDefinition> rules)
+		/// <summary>
+		/// Computes a hash of a set of rules, which changes whenever a rule or one of its texts does.
+		/// </summary>
+		/// <param name="Rules">The rules.</param>
+		/// <returns>The hash, in hexadecimal.</returns>
+		public static string ComputeHash(IEnumerable<PushRuleDefinition> Rules)
 		{
-			StringBuilder builder = new();
+			StringBuilder Builder = new();
 
-			foreach (PushRuleDefinition rule in rules)
+			foreach (PushRuleDefinition Rule in Rules)
 			{
-				builder.Append(rule.MessageType.ToString());
-				builder.Append('|');
-				builder.Append(rule.LocalName);
-				builder.Append('|');
-				builder.Append(rule.Namespace);
-				builder.Append('|');
-				builder.Append(rule.Channel);
-				builder.Append('|');
-				builder.Append(rule.MessageVariable);
-				builder.Append('|');
-				builder.Append(rule.PatternScript);
-				builder.Append('|');
-				builder.Append(rule.ContentScript);
-				builder.AppendLine();
+				Builder.Append(Rule.MessageType.ToString());
+				Builder.Append('|');
+				Builder.Append(Rule.LocalName);
+				Builder.Append('|');
+				Builder.Append(Rule.Namespace);
+				Builder.Append('|');
+				Builder.Append(Rule.Channel);
+				Builder.Append('|');
+				Builder.Append(Rule.MessageVariable);
+				Builder.Append('|');
+				Builder.Append(Rule.PatternScript);
+				Builder.Append('|');
+				Builder.Append(Rule.ContentScript);
+				Builder.AppendLine();
 			}
 
-			byte[] bytes = Encoding.UTF8.GetBytes(builder.ToString());
-			byte[] hash = SHA256.HashData(bytes);
-			return Convert.ToHexString(hash);
+			byte[] Bytes = Encoding.UTF8.GetBytes(Builder.ToString());
+			byte[] Hash = SHA256.HashData(Bytes);
+			return Convert.ToHexString(Hash);
 		}
 
 		private static string Script(params string[] lines) => string.Join('\n', lines);

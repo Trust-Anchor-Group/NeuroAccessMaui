@@ -1,77 +1,103 @@
-﻿using Firebase.Messaging;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using AndroidX.Core.App;
+using Firebase.Messaging;
 using global::Android.App;
 using global::Android.Content;
 using global::Android.Gms.Extensions;
 using global::Android.Graphics;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using AndroidX.Core.App;
+using Microsoft.Extensions.DependencyInjection;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.Push;
 using NeuroAccessMaui.Services.Xmpp;
 using Waher.Events;
 using Waher.Networking.XMPP.Push;
 using Waher.Runtime.Inventory;
 using Waher.Security;
-using System.Text.Json;
-using System.Threading;
-using Microsoft.Extensions.DependencyInjection;
-
 using Application = Android.App.Application;
-using NeuroAccessMaui.Services.Push;
 
 namespace NeuroAccessMaui.Platforms.Android
 {
 
 
+	/// <summary>
+	/// Receives the pushes Firebase hands to the app, and new push tokens.
+	/// </summary>
+	/// <remarks>
+	/// Firebase hands a push to the app only while the app is in the foreground, or when the push has no notification part.
+	/// Otherwise Android shows the notification itself, and a tap on it opens <see cref="MainActivity"/> with the push's
+	/// data. This service is listed before the one of Plugin.Firebase, so that one gets neither pushes nor new tokens.
+	/// </remarks>
 	[Service(Exported = false)]
 	[IntentFilter(["com.google.firebase.MESSAGING_EVENT", "com.google.firebase.INSTANCE_ID_EVENT"])]
 	public class MessagingService : FirebaseMessagingService
 	{
+		/// <summary>
+		/// Stores a push, and shows it unless it is silent.
+		/// </summary>
+		/// <param name="Message">The push.</param>
 		public override void OnMessageReceived(RemoteMessage Message)
 		{
 			_ = this.HandleMessageAsync(Message);
+		}
+
+		/// <summary>
+		/// Passes a new push token on to the push service, which reports it to the broker.
+		/// </summary>
+		/// <param name="Token">The new token.</param>
+		public override void OnNewToken(string Token)
+		{
+			base.OnNewToken(Token);
+			_ = ReportNewTokenAsync(Token);
+		}
+
+		/// <summary>
+		/// Passes a new push token on to the push service, once local storage is ready.
+		/// </summary>
+		/// <param name="Token">The new token.</param>
+		private static async Task ReportNewTokenAsync(string Token)
+		{
+			try
+			{
+				// The push service is loaded with local storage, which may still be starting.
+				await App.WaitForCoreAsync(CancellationToken.None);
+
+				TokenInformation TokenInformation = new()
+				{
+					Token = Token,
+					Service = PushMessagingService.Firebase,
+					ClientType = ClientType.Android
+				};
+
+				await ServiceRef.PushNotificationService.CheckPushNotificationToken(TokenInformation, CancellationToken.None);
+			}
+			catch (Exception Ex)
+			{
+				if (!App.IsLifecycleException(Ex))
+					ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		private async Task HandleMessageAsync(RemoteMessage Message)
 		{
 			try
 			{
-				Dictionary<string, string> Data = new Dictionary<string, string>(Message.Data, StringComparer.OrdinalIgnoreCase);
-				string Title = Data.TryGetValue("myTitle", out string? T) ? T ?? string.Empty : string.Empty;
-				string? Body = Data.TryGetValue("myBody", out string? B) ? B : null;
-				string ChannelId = Data.TryGetValue("channelId", out string? C) ? C ?? Constants.PushChannels.Messages : Constants.PushChannels.Messages;
+				Dictionary<string, string> Data = new Dictionary<string, string>(Message.Data);
+				RemoteMessage.Notification? Notification = Message.GetNotification();
 
-				NotificationIntent Intent = new NotificationIntent
-				{
-					Title = Title,
-					Body = Body,
-					Channel = ChannelId,
-					Presentation = this.ResolvePresentation(Data, NotificationPresentation.RenderAndStore)
-				};
-
-				// The broker sends custom data and context as top-level keys, as on iOS.
-				foreach (KeyValuePair<string, string> Item in Data)
-					Intent.Extras[Item.Key] = Item.Value;
-
-				// The broker names the action "actionType".
-				if ((Data.TryGetValue("action", out string? ActionValue) || Data.TryGetValue("actionType", out ActionValue)) &&
-					Enum.TryParse(ActionValue, out NotificationAction ParsedAction))
-				{
-					Intent.Action = ParsedAction;
-				}
-
-				if (Data.TryGetValue("entityId", out string? EntityId))
-					Intent.EntityId = EntityId;
-
-				if (Data.TryGetValue("correlationId", out string? CorrelationId))
-					Intent.CorrelationId = CorrelationId;
+				// The text is in the notification part of the push, and in its data for a push without one.
+				NotificationIntent Intent = PushNotificationParser.Parse(Data, Notification?.Title, Notification?.Body,
+					NotificationPresentation.RenderAndStore);
+				Intent.Channel ??= Constants.PushChannels.Messages;
 
 				string Raw = JsonSerializer.Serialize(Data);
 
@@ -102,7 +128,7 @@ namespace NeuroAccessMaui.Platforms.Android
 		/// <param name="Intent">The notification. It is changed to say that the application ran out of time, when it did.</param>
 		/// <param name="Data">The push's data.</param>
 		/// <returns>If the push is shown.</returns>
-		private static async Task<bool> PrepareIdentityPushAsync(NotificationIntent Intent, Dictionary<string, string> Data)
+		internal static async Task<bool> PrepareIdentityPushAsync(NotificationIntent Intent, IReadOnlyDictionary<string, string> Data)
 		{
 			if (!string.Equals(Intent.Channel, Constants.PushChannels.Identities, StringComparison.OrdinalIgnoreCase) ||
 				!Data.TryGetValue("state", out string? State) ||
@@ -205,29 +231,5 @@ namespace NeuroAccessMaui.Platforms.Android
 			return !string.IsNullOrWhiteSpace(Left) && !string.IsNullOrWhiteSpace(Right) &&
 				string.Equals(Left.Trim(), Right.Trim(), StringComparison.OrdinalIgnoreCase);
 		}
-
-		private NotificationPresentation ResolvePresentation(Dictionary<string, string> Data, NotificationPresentation Current)
-		{
-			if (Data.TryGetValue("silent", out string? Silent) && this.IsTrue(Silent))
-				return NotificationPresentation.StoreOnly;
-
-			if (Data.TryGetValue("delivery.silent", out string? DeliverySilent) && this.IsTrue(DeliverySilent))
-				return NotificationPresentation.StoreOnly;
-
-			return Current;
-		}
-
-		private bool IsTrue(string? Value)
-		{
-			if (string.IsNullOrWhiteSpace(Value))
-				return false;
-
-			return Value.Equals("1", StringComparison.OrdinalIgnoreCase) ||
-				Value.Equals("true", StringComparison.OrdinalIgnoreCase) ||
-				Value.Equals("yes", StringComparison.OrdinalIgnoreCase);
-		}
-
-
-
 	}
 }

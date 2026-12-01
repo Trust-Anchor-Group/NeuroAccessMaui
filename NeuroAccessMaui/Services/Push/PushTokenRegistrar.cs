@@ -2,17 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using NeuroAccessMaui.Services.Resilience;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Resilience;
 using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.MVVM.Policies;
 using Waher.Networking.XMPP.Push;
-using Waher.Runtime.Settings;
 
 namespace NeuroAccessMaui.Services.Push
 {
 	/// <summary>
-	/// Handles deduplication and reporting of push notification tokens to the broker.
+	/// Reports push notification tokens to the broker. <see cref="PushNotificationService"/> decides when a token is reported.
 	/// </summary>
 	public sealed class PushTokenRegistrar : IPushTokenRegistrar
 	{
@@ -29,18 +28,14 @@ namespace NeuroAccessMaui.Services.Push
 		}
 
 		/// <summary>
-		/// Reports a push token to the broker if needed, applying deduplication and force rules.
+		/// Reports a push token to the broker, trying again a few times if it fails.
 		/// </summary>
 		/// <param name="TokenInformation">Token information.</param>
-		/// <param name="ForceReport">Set to <c>true</c> to always report, regardless of cached state.</param>
 		/// <param name="CancellationToken">Cancellation token.</param>
 		/// <returns>True if the token was reported.</returns>
-		public async Task<bool> ReportTokenAsync(TokenInformation TokenInformation, bool ForceReport, CancellationToken CancellationToken)
+		public async Task<bool> ReportTokenAsync(TokenInformation TokenInformation, CancellationToken CancellationToken)
 		{
 			CancellationToken.ThrowIfCancellationRequested();
-
-			if (!ForceReport && !await ForceTokenReportAsync(TokenInformation))
-				return false;
 
 			string? Token = TokenInformation.Token;
 			if (string.IsNullOrEmpty(Token))
@@ -58,12 +53,7 @@ namespace NeuroAccessMaui.Services.Push
 			try
 			{
 				await PolicyRunner.RunAsync(
-					async _ =>
-					{
-						await this.xmppService.ReportNewPushNotificationToken(Token, TokenInformation.Service, TokenInformation.ClientType);
-						await RuntimeSettings.SetAsync(Constants.Settings.PushNotificationToken, TokenInformation.Token);
-						await RuntimeSettings.SetAsync(Constants.Settings.PushNotificationReportDate, DateTime.UtcNow);
-					},
+					async _ => await this.xmppService.ReportNewPushNotificationToken(Token, TokenInformation.Service, TokenInformation.ClientType),
 					CancellationToken,
 					RetryPolicy);
 			}
@@ -83,14 +73,6 @@ namespace NeuroAccessMaui.Services.Push
 				new KeyValuePair<string, object?>("clientType", TokenInformation.ClientType.ToString()));
 
 			return true;
-		}
-
-		private static async Task<bool> ForceTokenReportAsync(TokenInformation TokenInformation)
-		{
-			string OldToken = await RuntimeSettings.GetAsync(Constants.Settings.PushNotificationToken, string.Empty);
-			DateTime ReportDate = await RuntimeSettings.GetAsync(Constants.Settings.PushNotificationReportDate, DateTime.MinValue);
-
-			return (DateTime.UtcNow.Subtract(ReportDate).TotalDays > 7) || (TokenInformation.Token != OldToken);
 		}
 	}
 }

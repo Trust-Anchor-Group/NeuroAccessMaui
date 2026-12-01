@@ -93,6 +93,9 @@
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationRequestPlace.cs" Link="Notifications/Sources/NotificationRequestPlace.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationSection.cs" Link="Notifications/Sources/NotificationSection.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationState.cs" Link="Notifications/Sources/NotificationState.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationIntent.cs" Link="Push/Sources/NotificationIntent.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationPresentation.cs" Link="Push/Sources/NotificationPresentation.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Push/PushNotificationParser.cs" Link="Push/Sources/PushNotificationParser.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/ReviewStep.cs" Link="Notifications/Sources/ReviewStep.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PeerReviewChecklist.cs" Link="Notifications/Sources/PeerReviewChecklist.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInRequest.cs" Link="Notifications/Sources/SignInRequest.cs" />

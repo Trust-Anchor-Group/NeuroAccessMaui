@@ -1,3 +1,6 @@
+using System.Runtime.Versioning;
+using System.Text;
+using System.Text.Json;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
@@ -8,6 +11,7 @@ using AndroidX.Core.View;
 using Microsoft.Maui.Controls.PlatformConfiguration.AndroidSpecific;
 using NeuroAccess.Nfc;
 using NeuroAccessMaui.AndroidPlatform.Nfc;
+using NeuroAccessMaui.Platforms.Android;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Intents;
 using NeuroAccessMaui.Services.Nfc;
@@ -15,9 +19,6 @@ using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Push;
 using NeuroAccessMaui.Services.Theme;
 using Plugin.Firebase.CloudMessaging;
-using System.Runtime.Versioning;
-using System.Text;
-using System.Text.Json;
 
 namespace NeuroAccessMaui
 {
@@ -208,35 +209,13 @@ namespace NeuroAccessMaui
 
 				// Retrieve the shared intent service.
 				IIntentService IntentService = ServiceRef.Provider.GetRequiredService<IIntentService>();
-				INotificationServiceV2 NotificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-				INotificationRenderer NotificationRenderer = ServiceRef.Provider.GetRequiredService<INotificationRenderer>();
 
-				// Handle push tap intent carrying NotificationIntent JSON.
-				if (intent.Extras is not null && intent.Extras.ContainsKey("notificationIntent"))
-				{
-					string? payload = intent.Extras.GetString("notificationIntent");
-					if (!string.IsNullOrEmpty(payload))
-					{
-						try
-						{
-							NotificationIntent? parsed = JsonSerializer.Deserialize<NotificationIntent>(payload);
-							if (parsed is not null)
-							{
-								parsed.Presentation = this.ResolvePresentation(intent.Extras, parsed.Presentation);
-								await NotificationService.AddAsync(parsed, NotificationSource.Push, payload, CancellationToken.None);
-								string id = NotificationService.ComputeId(parsed, NotificationSource.Push);
-								await NotificationService.ConsumeAsync(id, CancellationToken.None);
-								return;
-							}
-						}
-						catch (Exception ex)
-						{
-							ServiceRef.LogService.LogException(ex);
-						}
-					}
-				}
+				// A tap on a notification, one the app showed or one Android showed for a push.
+				if (await HandleNotificationTapAsync(intent))
+					return;
+
 				// Handle deep link URL intent.
-				else if (intent.Action == Intent.ActionView)
+				if (intent.Action == Intent.ActionView)
 				{
 					string? Url = intent.Data?.ToString();
 					if (!string.IsNullOrEmpty(Url))
@@ -247,25 +226,6 @@ namespace NeuroAccessMaui
 							Data = Url
 						};
 					}
-				}
-				// Handle data-only push when app is background/terminated: render notification.
-				else if (intent.Extras is not null && intent.Extras.ContainsKey("gcm.notification.body"))
-				{
-					string? Body = intent.Extras.GetString("gcm.notification.body");
-					string? Title = intent.Extras.GetString("gcm.notification.title");
-					string Channel = intent.Extras.GetString("channelId") ?? Constants.PushChannels.Messages;
-
-					NotificationIntent Fallback = new()
-					{
-						Title = Title ?? string.Empty,
-						Body = Body,
-						Channel = Channel,
-						Presentation = this.ResolvePresentation(intent.Extras, NotificationPresentation.RenderAndStore)
-					};
-
-					string Raw = intent.Extras.ToString() ?? string.Empty;
-					await NotificationService.AddAsync(Fallback, NotificationSource.Push, Raw, CancellationToken.None);
-					return;
 				}
 				// Handle NFC intents.
 				else if (intent.Action == NfcAdapter.ActionTagDiscovered ||
@@ -381,36 +341,112 @@ namespace NeuroAccessMaui
 			return;
 		}
 
-		private NotificationPresentation ResolvePresentation(Bundle extras, NotificationPresentation current)
+		/// <summary>
+		/// Stores and opens a tapped notification, if the intent is a tap on one.
+		/// </summary>
+		/// <remarks>
+		/// A notification the app showed carries itself, serialized, in the <c>notificationIntent</c> extra. A notification
+		/// Android showed for a push, while the app was closed or in the background, carries the push's data as extras, but not
+		/// its text, which the rules therefore also put in the data. Its action is the launcher's, or the rule's navigation
+		/// target, such as <see cref="NotificationAction.OpenIdentity"/>. Either is stored without being shown again. An intent
+		/// Android delivers again, because the app was opened from the recent apps, is not handled again.
+		/// </remarks>
+		/// <param name="Intent">The intent that opened the activity.</param>
+		/// <returns>If the intent was a tap on a notification.</returns>
+		private static async Task<bool> HandleNotificationTapAsync(Intent Intent)
 		{
-			if (extras is null)
-				return current;
-
-			if (extras.ContainsKey("silent"))
-			{
-				string? value = extras.GetString("silent");
-				if (this.IsTrue(value))
-					return NotificationPresentation.StoreOnly;
-			}
-
-			if (extras.ContainsKey("delivery.silent"))
-			{
-				string? value = extras.GetString("delivery.silent");
-				if (this.IsTrue(value))
-					return NotificationPresentation.StoreOnly;
-			}
-
-			return current;
-		}
-
-		private bool IsTrue(string? value)
-		{
-			if (string.IsNullOrWhiteSpace(value))
+			Bundle? Extras = Intent.Extras;
+			if (Extras is null)
 				return false;
 
-			return value.Equals("1", StringComparison.OrdinalIgnoreCase) ||
-				value.Equals("true", StringComparison.OrdinalIgnoreCase) ||
-				value.Equals("yes", StringComparison.OrdinalIgnoreCase);
+			string? Serialized = Extras.GetString("notificationIntent");
+			Dictionary<string, string> PushData = string.IsNullOrEmpty(Serialized) ? ReadPushData(Extras) : [];
+			if (string.IsNullOrEmpty(Serialized) && !PushNotificationParser.HasPushData(PushData))
+				return false;
+
+			if ((Intent.Flags & ActivityFlags.LaunchedFromHistory) != 0)
+				return true;
+
+			try
+			{
+				NotificationIntent? Tapped;
+				string Raw;
+
+				if (!string.IsNullOrEmpty(Serialized))
+				{
+					Tapped = JsonSerializer.Deserialize<NotificationIntent>(Serialized);
+					Raw = Serialized;
+				}
+				else
+				{
+					Tapped = PushNotificationParser.Parse(PushData, null, null, NotificationPresentation.StoreOnly);
+					Tapped.Channel ??= Constants.PushChannels.Messages;
+					Raw = JsonSerializer.Serialize(PushData);
+
+					// The same rules apply as to a push that comes while the app runs.
+					if (!await MessagingService.PrepareIdentityPushAsync(Tapped, PushData))
+						return true;
+				}
+
+				if (Tapped is null)
+					return true;
+
+				Tapped.Presentation = NotificationPresentation.StoreOnly;
+				await OpenTappedNotificationAsync(Tapped, Raw);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// Reads the text extras of an intent, leaving out those that Firebase and Android add.
+		/// </summary>
+		/// <param name="Extras">The intent's extras.</param>
+		/// <returns>The extras, by key.</returns>
+		private static Dictionary<string, string> ReadPushData(Bundle Extras)
+		{
+			Dictionary<string, string> Data = [];
+			ICollection<string>? Keys = Extras.KeySet();
+			if (Keys is null)
+				return Data;
+
+			foreach (string Key in Keys)
+			{
+				if (PushNotificationParser.IsPlatformKey(Key))
+					continue;
+
+				string? Value = Extras.GetString(Key);
+				if (Value is not null)
+					Data[Key] = Value;
+			}
+
+			return Data;
+		}
+
+		/// <summary>
+		/// Stores a tapped notification and opens it.
+		/// </summary>
+		/// <remarks>
+		/// A notification merged into a stored one of the same event keeps the stored one's ID, so the event is opened by its
+		/// channel, action and correlation ID. A notification without a correlation ID is never merged, and is opened by its
+		/// own ID.
+		/// </remarks>
+		/// <param name="Tapped">The tapped notification.</param>
+		/// <param name="Raw">The payload it came with.</param>
+		private static async Task OpenTappedNotificationAsync(NotificationIntent Tapped, string Raw)
+		{
+			INotificationServiceV2 NotificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+			await NotificationService.AddAsync(Tapped, NotificationSource.Push, Raw, CancellationToken.None);
+
+			if (!await NotificationService.OpenEventAsync(Tapped.Channel, Tapped.Action, Tapped.CorrelationId, Tapped.EntityId,
+				CancellationToken.None))
+			{
+				await NotificationService.ConsumeAsync(NotificationService.ComputeId(Tapped, NotificationSource.Push), CancellationToken.None);
+			}
 		}
 
 

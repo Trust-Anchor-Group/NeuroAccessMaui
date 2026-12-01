@@ -1107,24 +1107,10 @@ namespace NeuroAccessMaui
 			public const string AbandonedApplicationIdentityIds = "Identity.AbandonedApplicationIdentityIds";
 
 			/// <summary>
-			/// Push-notification configuration version.
+			/// What the push-notification rules were last registered for: the account, the app's version and build, the
+			/// install and the hash of the rules, separated by '|'. The rules are registered again when any of them changes.
 			/// </summary>
-			public const string PushNotificationConfigurationVersion = "PUSH.CONFIG_VERSION";
-
-			/// <summary>
-			/// Hash of the push-notification rules used when provisioning.
-			/// </summary>
-			public const string PushNotificationRulesHash = "PUSH.RULES_HASH";
-
-			/// <summary>
-			/// When push-notification token was reported.
-			/// </summary>
-			public const string PushNotificationReportDate = "PUSH.REPORT_DATE";
-
-			/// <summary>
-			/// Push-notification token.
-			/// </summary>
-			public const string PushNotificationToken = "PUSH.TOKEN";
+			public const string PushNotificationRegistration = "PUSH.REGISTRATION";
 
 			/// <summary>
 			/// Push-notification asked.
