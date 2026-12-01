@@ -28,6 +28,7 @@ This guide explains how Neuro-Access turns XMPP events and push messages into st
 | [`NotificationFilterRegistry`](../NeuroAccessMaui/Services/Notification/NotificationFilterRegistry.cs) | Runtime ignore rules that can skip storing, rendering or routing. |
 | [`PushNotificationService`](../NeuroAccessMaui/Services/Push/PushNotificationService.cs) | Gets the Firebase token, reports it to the broker and registers the push rules. |
 | [`PushRuleDefinitions`](../NeuroAccessMaui/Services/Push/PushRuleDefinition.cs) | The rules the broker uses to turn XMPP stanzas into push payloads. |
+| [`PushNotificationParser`](../NeuroAccessMaui/Services/Push/PushNotificationParser.cs) | Turns the key/value data of a push into an intent, the same way on Android and iOS. |
 
 All of these are singletons registered in `RegisterTypes` in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs). `INotificationServiceV2` has no `ServiceRef` property. Inject it in the constructor, as [`NotificationsViewModel`](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsViewModel.cs) does, or resolve it with `ServiceRef.Provider.GetRequiredService<INotificationServiceV2>()`.
 
@@ -131,13 +132,13 @@ Petition producers put the details the petition pages need into `Extras` (`petit
 
 ### Push messages
 
-A push arrives as an FCM data message. The Android and iOS handlers turn its key/value data into an intent and call `AddAsync` with `NotificationSource.Push`. See [Push notifications end to end](#push-notifications-end-to-end) for the keys they read.
+A push arrives as an FCM message with a notification part (the title and body) and data. When the app is not in the foreground, Android and iOS show the notification part themselves and the app only sees the push when the user taps it. Otherwise the Android and iOS handlers turn the push into an intent with [`PushNotificationParser`](../NeuroAccessMaui/Services/Push/PushNotificationParser.cs) and call `AddAsync` with `NotificationSource.Push`. See [Push notifications end to end](#push-notifications-end-to-end) for the keys they read.
 
-`AddAsync` waits for `App.WaitForCoreAsync` before it touches the database, and so does `ConsumeAsync`. A push or a tap that starts the process is therefore stored once local storage is ready instead of being lost.
+`AddAsync` waits for `App.WaitForCoreAsync` before it touches the database, and so does `ConsumeAsync`. A push or a tap that starts the process is therefore stored once local storage is ready instead of being lost. A process that Android or iOS start only to deliver a push runs core initialization and nothing more: the session (network, XMPP) starts only when a window is created or resumed, see the `App` constructor. The broker therefore still sees the user as offline and keeps sending pushes. The messages themselves wait on the broker and reach the app over XMPP when it next connects.
 
 ### Taps on OS notifications
 
-Both renderers attach the serialized intent to the OS notification. When the user taps a notification, the platform code rebuilds the intent (from that attachment, or on iOS from the push keys of a notification the system showed), calls `AddAsync` so a record exists, computes the record ID with `ComputeId(Intent, NotificationSource.Push)` and calls `ConsumeAsync` with it.
+Both renderers attach the serialized intent to the OS notification. A notification that Android or iOS showed for a push carries the push's data instead. When the user taps a notification, the platform code rebuilds the intent (from that attachment, or from the push's data with `PushNotificationParser`), sets its presentation to `StoreOnly` so it is not shown again, and calls `AddAsync` so a record exists. It then opens the event with `OpenEventAsync` (channel, action, correlation ID and entity), which also finds a record the tap was merged into, and falls back to `ConsumeAsync` with `ComputeId(Intent, NotificationSource.Push)` for an intent without a correlation ID.
 
 ## Storing, merging and pruning
 
@@ -195,9 +196,11 @@ The app registers two filters today, both for the life of the process. `XmppServ
 | Situation | OS notification | In the app |
 | --- | --- | --- |
 | XMPP event while the app runs | None, because producers use `StoreOnly`. | The record appears in the list and the Home badge. Contract invitations, requests to see a contract and granted access also show a [`NotificationToastView`](../NeuroAccessMaui/UI/Controls/Toasts/NotificationToastView.xaml.cs) toast for six seconds. Tapping the toast marks the matching records consumed and routes the intent. Requests to see an identity or sign data open their petition page directly when the requestor's identity is known. |
-| Data push on Android, any app state | Yes, from [`AndroidNotificationRenderer`](../NeuroAccessMaui/Platforms/Android/Services/Push/AndroidNotificationRenderer.cs), unless the push is silent. | The record is stored. |
-| Push on iOS, app in the foreground | No banner. `NotificationDelegate.WillPresentNotification` stores the push and answers with no presentation options, which also hides the local notification `AddAsync` schedules. | The record is stored. |
-| Data push on iOS delivered in the background to `DidReceiveRemoteNotification` | `AddAsync` schedules a local notification through [`IosNotificationRenderer`](../NeuroAccessMaui/Platforms/iOS/Services/Push/IosNotificationRenderer.cs), unless the push is silent. | The record is stored. |
+| Push on Android, app closed or in the background | Yes, shown by Android itself from the push's notification part, in the channel the rule names. | Nothing until the user taps it. The tap stores the record and opens it. |
+| Push on Android, app in the foreground, or a push without a notification part | Yes, from [`AndroidNotificationRenderer`](../NeuroAccessMaui/Platforms/Android/Services/Push/AndroidNotificationRenderer.cs), unless the push is silent. | The record is stored. |
+| Push on iOS, app closed or in the background | Yes, shown by iOS itself from `aps.alert`. | Nothing until the user taps it. The tap stores the record and opens it. |
+| Push on iOS, app in the foreground | No banner. `NotificationDelegate.WillPresentNotification` stores the push as `StoreOnly` and answers with no presentation options. | The record is stored. |
+| Push without an alert on iOS, delivered to `DidReceiveRemoteNotification` | None. Such a push is silent. | The record is stored. A push with an alert is left to `WillPresentNotification` and to the tap, which iOS also call. |
 | Windows | None. [`DefaultNotificationRenderer`](../NeuroAccessMaui/Services/Push/DefaultNotificationRenderer.cs) does nothing and there is no push. | XMPP records appear as on the other platforms. |
 
 On Android, `MainActivity.OnResume` cancels all of the app's OS notifications, so opening the app clears its entries in the notification shade.
@@ -307,11 +310,12 @@ sequenceDiagram
     participant Broker as XMPP broker
     participant Device as Platform handler
     App->>FCM: CheckIfValidAsync, GetTokenAsync
-    App->>Broker: Report token (changed, older than 7 days, or forced)
-    App->>Broker: Clear and add push rules (version or rules changed)
-    Broker->>FCM: Payload when a stanza matches a rule
-    FCM->>Device: Data message
-    Device->>Device: AddAsync, render OS notification
+    App->>Broker: Report token (first check in the process, or token or account changed)
+    App->>Broker: Clear and add push rules (account, version, install or rules changed)
+    Broker->>FCM: Payload when a stanza for an offline user matches a rule
+    FCM->>Device: Notification and data
+    Device->>Device: Shown by the phone, or AddAsync and render while the app is in the foreground
+    Device->>Device: Tap: AddAsync (StoreOnly), OpenEventAsync
 ```
 
 ### Firebase setup
@@ -325,7 +329,7 @@ Push uses Firebase Cloud Messaging through Plugin.Firebase. The config files are
 
 [`NeuroAccessMaui.csproj`](../NeuroAccessMaui/NeuroAccessMaui.csproj) includes each file only when it exists, as a `GoogleServicesJson` item for Android and a `BundleResource` for iOS. Both are git-ignored and must never be committed (see [AGENTS.md](../AGENTS.md)). Without them the app builds, but it gets no push token, so it receives no push.
 
-`MauiProgram` calls `Builder.RegisterFirebaseServices()` from [`FirebaseAppExtension`](../NeuroAccessMaui/Services/Push/FirebaseAppExtension.cs). On iOS it calls `CrossFirebase.Initialize()` in `WillFinishLaunching` and sets `NotificationDelegate` as the `UNUserNotificationCenter` delegate, ignoring the error when the plist is missing. On Android it calls `CrossFirebase.Initialize(activity)` when the activity is created.
+`MauiProgram` calls `Builder.RegisterFirebaseServices()` from [`FirebaseAppExtension`](../NeuroAccessMaui/Services/Push/FirebaseAppExtension.cs). On iOS it calls `CrossFirebase.Initialize()` and `FirebaseCloudMessagingImplementation.Initialize(false)` in `WillFinishLaunching`, ignoring the error when the plist is missing, and then sets `NotificationDelegate` as the `UNUserNotificationCenter` delegate. The second call makes Plugin.Firebase the Firebase messaging delegate, so it raises `TokenChanged` for new tokens, and registers the app for remote notifications at every launch. It also makes the plugin the notification center delegate, which is why `NotificationDelegate` is set after it. On Android it calls `CrossFirebase.Initialize(activity)` when the activity is created.
 
 The broker sends the pushes, so it needs server credentials for the same Firebase project. That is configured on the broker, not in this repository.
 
@@ -335,19 +339,18 @@ The broker sends the pushes, so it needs server credentials for the same Firebas
 
 ### Token acquisition and reporting
 
-`PushNotificationService` is loaded during process start. It subscribes to `App.AppActivated` (Android resume, iOS and Windows activation) and to the token-changed event of [`FirebasePushTransport`](../NeuroAccessMaui/Services/Push/FirebasePushTransport.cs), which wraps `CrossFirebaseCloudMessaging.Current.TokenChanged` on Android and iOS. Load, activation and token changes all call `CheckPushNotificationToken`, which:
+`PushNotificationService` is loaded during core initialization, so also in a process started only for a push. It starts a check, `CheckPushNotificationToken`, when it is loaded, on `App.AppActivated` (Android resume, iOS and Windows activation), each time `IXmppService.ConnectionStateChanged` reports `Connected`, when the app's culture changes (`LocalizationManager.CurrentCultureChanged`), and when a new token comes. New tokens come from the token-changed event of [`FirebasePushTransport`](../NeuroAccessMaui/Services/Push/FirebasePushTransport.cs), which wraps `CrossFirebaseCloudMessaging.Current.TokenChanged`, on iOS, and from `MessagingService.OnNewToken` on Android, because Plugin.Firebase's own messaging service never gets them there. Checks run one at a time, on the main thread when the service starts them, and each one:
 
-1. Waits up to 10 seconds for the XMPP connection.
-2. Continues only if the client is online, the broker supports push, and the last check in this process was at least an hour ago.
-3. Gets the token from `IPlatformSpecific.GetPushNotificationToken`, unless the token-changed event supplied it. On Android and iOS this calls `CheckIfValidAsync` and `GetTokenAsync` on `CrossFirebaseCloudMessaging.Current`, logs any error and returns an empty token on failure. An empty token ends the check.
-4. Hands the token to [`PushTokenRegistrar`](../NeuroAccessMaui/Services/Push/PushTokenRegistrar.cs). It reports the token when forced, when the token differs from the one stored in `RuntimeSettings`, or when the last report is more than 7 days old. It makes up to 3 attempts with exponential back-off, and stores the token and report date after a successful report.
-5. Re-registers the rules when the app version and build, or the rule-set hash, differ from what was stored after the last registration. The report in step 4 is forced in that case.
+1. Does nothing unless the client is online and the broker supports push. A check that comes before the connection is made does nothing; the check on `Connected` follows.
+2. Gets the token from `IPlatformSpecific.GetPushNotificationToken`, unless a new token was handed to it. On Android and iOS this calls `CheckIfValidAsync` and `GetTokenAsync` on `CrossFirebaseCloudMessaging.Current`, logs any error and returns an empty token on failure. An empty token ends the check.
+3. Reports the token with [`PushTokenRegistrar`](../NeuroAccessMaui/Services/Push/PushTokenRegistrar.cs), unless this process already reported the same token for the same account. So the token is reported once in each process (one request), and again when the token or the account changes. The registrar makes up to 3 attempts with exponential back-off.
+4. Registers the rules again (clears them on the broker and adds every rule) when any of these differs from what was stored after the last registration: the account's bare JID, the app version and build, the install stamp, or the hash of the rules. The install stamp is `PackageInfo.LastUpdateTime` on Android and the last write time of the app's executable on iOS, so every install, also of the same build, registers the rules. The rules are built on demand in the current language, so a change of language changes their hash.
 
-The settings involved are `PUSH.TOKEN`, `PUSH.REPORT_DATE`, `PUSH.CONFIG_VERSION` and `PUSH.RULES_HASH`, named in `Constants.Settings`. The client type reported is `ClientType.Android` or `ClientType.iOS`, with `PushMessagingService.Firebase`.
+What was registered is stored in `PUSH.REGISTRATION` (`Constants.Settings.PushNotificationRegistration`), and only after every rule was added, so a registration that stops half way is done again by the next check. The client type reported is `ClientType.Android` or `ClientType.iOS`, with `PushMessagingService.Firebase`.
 
 ### Push rules
 
-Each `PushRuleDefinition` names a message type, a stanza element and namespace, a channel and a content script. The broker runs the script on matching stanzas and sends the result as a push. Re-registration clears all rules on the broker and adds every rule in `PushRuleDefinitions.All`.
+Each `PushRuleDefinition` names a message type, a stanza element and namespace, a channel and a content script. The broker runs the script on matching stanzas and sends the result as a push. Re-registration clears all rules on the broker and adds every rule `PushRuleDefinitions.Build` returns.
 
 | Stanza element | Channel | Action | Correlation ID |
 | --- | --- | --- | --- |
@@ -361,7 +364,7 @@ Each `PushRuleDefinition` names a message type, a stanza element and namespace, 
 | `tokenAdded`, `tokenRemoved` | `Tokens` | `OpenToken` | Token ID |
 | `isFriend`, `canRead`, `canControl` | `Provisioning` | `OpenPresenceRequest` | None |
 
-A content script returns an object with `payloadKind` set to `PushNotificationPayload`, `payloadVersion`, `visual` (title and body), `action` (type, entity ID, correlation ID), `channel`, `delivery` (priority and an optional `silent` flag), `context` and `data`. A shortened rule looks like this:
+A content script returns an object with `payloadKind` set to `PushNotificationPayload`, `payloadVersion`, `visual` (title and body), `action` (type, entity ID, correlation ID, and an optional navigation target), `channel`, `delivery` (priority and an optional `silent` flag), `context` and `data`. Every rule also puts the title and body in `data` as `title` and `body`, because a tap on a notification the phone showed does not carry the notification part. A shortened rule looks like this:
 
 ```csharp
 Definitions.Add(new PushRuleDefinition(
@@ -382,42 +385,44 @@ Definitions.Add(new PushRuleDefinition(
 		$"'action': {{ 'type': '{NotificationAction.OpenBalance}', 'entityId': GetAttribute(E,'currency'), 'correlationId': GetAttribute(E,'currency') }},",
 		$"'channel': {{ 'channelId': '{Constants.PushChannels.EDaler}' }},",
 		"'delivery': { 'priority': 'High' },",
-		"'data': { 'currency': GetAttribute(E,'currency') }",
+		"'data': { 'title': TitleText, 'body': BodyText, 'currency': GetAttribute(E,'currency') }",
 		"}")));
 ```
 
-Titles and bodies are localized with `ServiceRef.Localizer` and baked into the scripts when `PushRuleDefinitions` is first used. The rule-set hash covers the scripts, so the rules are registered again in the new language the next time the process starts after a language change.
+Titles and bodies are localized with `ServiceRef.Localizer` and baked into the scripts each time the rules are built. The hash covers the scripts, so after a change of language the next check registers the rules in the new language.
+
+The keys of `context` and `data` become keys of the push's own data, so none of them may be a name Firebase reserves: `from`, `notification`, `message_type`, or a name starting with `google` or `gcm`. Firebase rejects a push that uses one, and the broker then sends nothing. Texts go into the scripts inside single quotes, encoded with `JSON.Encode`, which does not escape a single quote, so a translation with an apostrophe would break the rule it is in.
 
 ### Payload keys on the device
 
-The broker turns the rule's payload into FCM data. Comments in the handlers say it sends `data` and `context` entries as top-level keys and names the action `actionType`. That mapping happens on the broker. The handlers read these keys:
+The broker turns `visual` into the notification part of the FCM message (on Android with the rule's channel as `channel_id`, and the navigation target as `click_action`; on iOS as `aps.alert`), unless the delivery is silent. It sends the action as `actionType`, `entityId`, `correlationId` and `navigationTarget`, the channel as `channelId`, and every `context` and `data` entry as a key of its own. `PushNotificationParser` reads these keys:
 
 | Key | Becomes |
 | --- | --- |
-| `myTitle` | `Title` |
-| `myBody` | `Body` |
+| The notification part's title, then `title`, then `myTitle` | `Title`. Empty when there is none. |
+| The notification part's body, then `body`, then `myBody` | `Body` |
 | `channelId` | `Channel`. Android falls back to `Messages`; iOS ignores a push without it. |
-| `action` or `actionType` | `Action`, parsed by enum name |
+| `actionType` or `action` | `Action`, parsed by enum name without regard to case. An unknown name gives `Unknown`. |
 | `entityId` | `EntityId` |
 | `correlationId` | `CorrelationId` |
 | `silent` or `delivery.silent` | `StoreOnly` presentation when the value is `1`, `true` or `yes` |
-| `notificationIntent` | A serialized `NotificationIntent` that replaces all of the above. Set by the app's own renderers; read by the iOS parser and by `MainActivity`. |
+| `notificationIntent` | A serialized `NotificationIntent` that replaces all of the above. Set by the app's own renderers; read by `NotificationDelegate` and by `MainActivity`. |
 
-When there is no `notificationIntent`, every key is also copied into `Extras`. The whole data set is stored as the raw payload.
+Every other key is copied into `Extras`, except those Firebase, Android and iOS add: `from` (on a tap, the Firebase sender), `collapse_key`, `aps`, and keys starting with `google.` or `gcm.`. The data, without those keys, is stored as the raw payload.
 
 ### Android
 
-- `MessagingService` in [`Platforms/Android/PushNotificationService.cs`](../NeuroAccessMaui/Platforms/Android/PushNotificationService.cs) is a `FirebaseMessagingService`. `OnMessageReceived` builds the intent and calls `AddAsync`, which renders it.
+- `MessagingService` in [`Platforms/Android/PushNotificationService.cs`](../NeuroAccessMaui/Platforms/Android/PushNotificationService.cs) is a `FirebaseMessagingService`, listed before Plugin.Firebase's own, so it gets the pushes and the new tokens. Firebase calls `OnMessageReceived` only while the app is in the foreground, or for a push without a notification part; otherwise Android shows the notification itself. `OnMessageReceived` builds the intent, with the text from `RemoteMessage.GetNotification()` first, runs `PrepareIdentityPushAsync` for identity pushes and calls `AddAsync`, which renders it. `OnNewToken` hands a new token to `PushNotificationService.CheckPushNotificationToken`.
 - `AndroidNotificationRenderer` posts to the channel named by the intent (or `default`), with the `ic_stat_appiconfg` icon, high priority and a fresh notification ID each time. Its tap intent opens `MainActivity` with the serialized intent in the `notificationIntent` extra.
 - `MainActivity.CreateNotificationChannels` creates the `Messages`, `Petitions`, `Identities`, `Contracts`, `eDaler` and `Tokens` channels on Android 8 and later. The renderer creates any other channel, such as `Provisioning`, the first time it is used, with the channel ID as its name.
-- `MainActivity.HandleIntent`, called from `OnCreate` and `OnNewIntent`, handles a `notificationIntent` extra with `AddAsync` and `ConsumeAsync`. A launch intent with `gcm.notification.body` (a notification message the system displayed) is stored as a record with title, body and channel only, so it has no action and does not navigate.
+- `MainActivity.HandleIntent`, called from `OnCreate` and `OnNewIntent`, handles taps on notifications before deep links and NFC. A `notificationIntent` extra is a notification the app showed. Extras with push data (`actionType`, `action`, `channelId`, `entityId` or `correlationId`) are a notification Android showed for a push: Android strips the notification part, so the text comes from `title` and `body`. The intent's action is the launcher's, or the rule's navigation target, such as `OpenIdentity`, which `MainActivity` has an intent filter for. Either is stored as `StoreOnly`, identity pushes pass `MessagingService.PrepareIdentityPushAsync` first, and the event is opened as described in [Taps on OS notifications](#taps-on-os-notifications). An intent launched again from the recent apps is not handled again.
 
 ### iOS
 
 - `Info.plist` enables the `remote-notification` and `fetch` background modes and sets `FirebaseAppDelegateProxyEnabled` to false, and `Entitlements.plist` sets `aps-environment`.
-- Because the proxy is off, [`AppDelegate`](../NeuroAccessMaui/Platforms/iOS/AppDelegate.cs) passes the APNs device token to Firebase in `RegisteredForRemoteNotifications`.
-- `AppDelegate.DidReceiveRemoteNotification` passes data pushes to `NotificationDelegate.ProcessSilentNotificationAsync`, which stores them, and calls the completion handler once storing has finished or failed.
-- [`NotificationDelegate`](../NeuroAccessMaui/Platforms/iOS/NotificationDelegate.cs) stores foreground notifications in `WillPresentNotification` without showing a banner, and handles taps in `DidReceiveNotificationResponse` by storing and then consuming the notification.
+- Because the proxy is off, [`AppDelegate`](../NeuroAccessMaui/Platforms/iOS/AppDelegate.cs) passes the APNs device token to Firebase in `RegisteredForRemoteNotifications`, and logs a failed registration in `FailedToRegisterForRemoteNotifications`. These and `DidReceiveRemoteNotification` are instance methods with `[Export]`: iOS calls the delegate object, and `MauiUIApplicationDelegate` does not declare these selectors.
+- `AppDelegate.DidReceiveRemoteNotification` passes the push to `NotificationDelegate.ProcessSilentNotificationAsync` and calls the completion handler once that has finished or failed. iOS calls it for every push while the app is in the foreground, and for a push without an alert also in the background. Only a push without an alert is stored there, as `StoreOnly`; one with an alert is stored by `WillPresentNotification` or by the tap.
+- [`NotificationDelegate`](../NeuroAccessMaui/Platforms/iOS/NotificationDelegate.cs) stores foreground notifications in `WillPresentNotification` as `StoreOnly`, without showing a banner, and handles taps in `DidReceiveNotificationResponse` by storing (as `StoreOnly`) and then opening the notification. A push's text comes from `aps.alert`.
 - `IosNotificationRenderer` schedules an immediate local notification with the default sound. Its `UserInfo` holds the same flat keys as a push plus `notificationIntent`.
 
 ### Windows
@@ -498,9 +503,10 @@ The app's own `AndroidManifest.xml` does not list `POST_NOTIFICATIONS`. If the p
 ### No push arrives
 
 - Check that the Firebase config file for the platform is in `NeuroAccessMaui/` and that the build picked it up.
-- Look in the log for "Push token reported." or "Push token registration failed after retries.". Neither appears when no report was needed (the same token was reported in the last 7 days), or when the check stopped early: no XMPP connection within 10 seconds, no push support on the broker, an empty token, or a check less than an hour earlier in the same process. Token errors from Firebase are logged as exceptions.
+- Look in the log for "Push token reported.", "Push token registration failed after retries." and "Push rules registered.". The token is reported once in each process after the connection is made; nothing is logged when the check stopped early: no XMPP connection, no push support on the broker, or an empty token. Token errors from Firebase are logged as exceptions.
 - Check the notification permission in the system settings, and on Android that the channel is not turned off.
-- If the rules on the broker may be out of date, a new build number or any change to a rule re-registers them. `PUSH.CONFIG_VERSION` is cleared before registration and set after it, so an interrupted registration is retried on the next check.
+- If the rules on the broker may be out of date, installing the app again, a new build or any change to a rule registers them again. `PUSH.REGISTRATION` is stored only after the last rule is added, so an interrupted registration is done again on the next check.
+- If the app is connected when the message is sent, the broker delivers it over XMPP and sends no push. A session that stays connected in the background therefore gets no pushes.
 - On Windows, push is not supported.
 
 ### A notification is stored but no OS notification shows
@@ -520,11 +526,11 @@ Every record with the same correlation ID, action and entity ID is one logical e
 
 ### A tap does not navigate
 
-- The action is `Unknown`, for example on a push without an `action` key, or on the Android fallback for system-displayed notification messages.
+- The action is `Unknown`, for example on a push without an `actionType` key.
 - The router has no case for the action, or required data is missing (`NoHandler`).
 - A filter set `IgnoreRoute`.
 - The tap came during start-up and the user is not onboarded, so the deferred intent is never processed.
-- On a tap from an OS notification, `ComputeId` did not match the stored record because it was merged into a record created from a different source.
+- On a tap from an OS notification without a correlation ID, `ComputeId` did not match the stored record.
 
 The service logs every store, merge and ignore with the notification ID, channel, action, entity ID, correlation ID, presentation and source, which is usually enough to see which case applies.
 
@@ -535,9 +541,9 @@ The service logs every store, merge and ignore with the notification ID, channel
 - The service looks records up by correlation ID and by ID with `Database.FindFirstDeleteRest`, which keeps one match and deletes the others. A record stored with a salted ID can be deleted by the next lookup of its correlation ID. Identical intents without a correlation ID are inserted with the same ID, and are collapsed into one the next time that ID is looked up.
 - Some push rules do not match their XMPP producers: the provisioning rules set no correlation ID, and the signature petition rule uses `OpenProfile` instead of `OpenPetition`. Their push and XMPP records do not merge.
 - Two balance records are stored for each balance change: one by `XmppService` and one, without a correlation ID, by `NeuroWalletOrchestratorService`.
-- Tap handlers on both platforms pass the intent to `AddAsync` with its original presentation, so the renderer is called again for the tapped notification.
 - The `OpenPresenceRequest` and `OpenProfile` routes navigate and then return `Deferred`, so the intent is queued and `MyContactsPage` is opened a second time.
-- The token check runs at most once an hour per process, including when Firebase reports a new token.
+- A push shown by Android or iOS while the app was closed or in the background is stored only when the user taps it. One the user dismisses is not stored; the message itself still reaches the app over XMPP when it connects, and is stored then.
+- When the app is closed, Android shows an identity push itself, so `PrepareIdentityPushAsync` cannot hide one that is news of nothing. It only keeps the tap from storing it.
 - The Android channel names are not localized.
 - On iOS, delivered OS notifications stay in Notification Center after the request is answered; Android removes all of the app's OS notifications when the app is opened.
 - A contact request answered on another phone, or withdrawn, stays under Needs you until the user taps it while connected.
