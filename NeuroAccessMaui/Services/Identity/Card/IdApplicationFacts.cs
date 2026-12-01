@@ -43,8 +43,9 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		public bool IsIdentityInUse { get; init; }
 
 		/// <summary>
-		/// If the user has opened the application from its row since it was not approved. The row then goes away.
+		/// If the user has opened the application from its row since it ended without an ID: it was not approved, or it ran
+		/// out of time. The row then goes away.
 		/// </summary>
-		public bool RejectionOpened { get; init; }
+		public bool OpenedAfterEnd { get; init; }
 	}
 }

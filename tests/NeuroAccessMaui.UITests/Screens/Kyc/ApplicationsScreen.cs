@@ -16,8 +16,19 @@ internal sealed class ApplicationsScreen
 	internal void OpenFromHome()
 	{
 		this.Ui.Find(AutomationIds.ScreenMainHome);
-		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ControlMainHomeScroll, Down: false);
-		this.Ui.Click(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ScreenMainHome);
+		// The ID card's button opens the list while no application shows under the card. With an application, the row under
+		// the card opens that application, its form or its status, never the list, so the list opens from Profile instead.
+		string Entry = this.Ui.Any(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ButtonMainHomeApplicationrow);
+		if (Entry == AutomationIds.ButtonMainHomeApplyidentity)
+			this.Ui.Click(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ScreenMainHome);
+		else
+		{
+			this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeSettings, AutomationIds.ControlMainHomeScroll, Down: false);
+			this.Ui.Click(AutomationIds.ButtonMainHomeSettings, AutomationIds.ScreenMainHome);
+			this.Ui.Find(AutomationIds.ScreenMainSettings);
+			this.Ui.Reveal(AutomationIds.ButtonMainSettingsIdapplications, AutomationIds.ScreenMainSettings);
+			this.Ui.Click(AutomationIds.ButtonMainSettingsIdapplications, AutomationIds.ScreenMainSettings);
+		}
 		this.AssertDisplayed();
 	}
 

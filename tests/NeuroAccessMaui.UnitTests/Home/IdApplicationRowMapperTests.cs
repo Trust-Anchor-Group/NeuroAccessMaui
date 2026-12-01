@@ -66,10 +66,10 @@ public sealed class IdApplicationRowMapperTests
 
 	/// <summary>Says an application ran out of time, also after the user has opened it.</summary>
 	[TestMethod]
-	public void Test_08_Map_RanOutOfTime_Stays()
+	public void Test_08_Map_RanOutOfTime_StaysUntilOpened()
 	{
 		Assert.AreEqual(IdApplicationRowState.RanOutOfTime, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.RanOutOfTime)));
-		Assert.AreEqual(IdApplicationRowState.RanOutOfTime, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.RanOutOfTime, Opened: true)));
+		Assert.AreEqual(IdApplicationRowState.None, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.RanOutOfTime, Opened: true)));
 	}
 
 	/// <summary>Shows no row for an application that is the ID the card shows, whatever its stage.</summary>
@@ -83,12 +83,15 @@ public sealed class IdApplicationRowMapperTests
 		}
 	}
 
-	/// <summary>Lets only a turned down application with nothing to change, that is not the ID in use, go away once opened.</summary>
+	/// <summary>Lets only an application that ended without an ID, turned down with nothing to change or ran out of time, and that is not the ID in use, go away once opened.</summary>
 	[TestMethod]
-	public void Test_10_GoesAwayWhenOpened_OnlyNotApproved()
+	public void Test_10_GoesAwayWhenOpened_NotApprovedOrRanOutOfTime()
 	{
 		foreach (IdCardApplicationStage Stage in Enum.GetValues<IdCardApplicationStage>())
-			Assert.AreEqual(Stage == IdCardApplicationStage.Rejected, IdApplicationRowMapper.GoesAwayWhenOpened(Facts(Stage)), Stage.ToString());
+		{
+			bool Expected = Stage is IdCardApplicationStage.Rejected or IdCardApplicationStage.RanOutOfTime;
+			Assert.AreEqual(Expected, IdApplicationRowMapper.GoesAwayWhenOpened(Facts(Stage)), Stage.ToString());
+		}
 
 		Assert.IsFalse(IdApplicationRowMapper.GoesAwayWhenOpened(Facts(IdCardApplicationStage.Rejected, AsksForChanges: true)));
 		Assert.IsFalse(IdApplicationRowMapper.GoesAwayWhenOpened(Facts(IdCardApplicationStage.Rejected) with { IsIdentityInUse = true }));
@@ -262,7 +265,7 @@ public sealed class IdApplicationRowMapperTests
 		ReviewAsksForChanges = AsksForChanges,
 		ReviewLeavesDetailsOpen = LeavesOpen,
 		ConfirmedPeerReviews = Confirmed,
-		RejectionOpened = Opened
+		OpenedAfterEnd = Opened
 	};
 
 	/// <summary>Reads the texts of a language kept by hand, by name.</summary>

@@ -29,8 +29,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 	public sealed class HomeApplicationReader
 	{
 		/// <summary>
-		/// The start of the key under which the phone remembers that the user opened an application that was not approved.
-		/// The application's identifier follows.
+		/// The start of the key under which the phone remembers that the user opened an application that ended without an ID:
+		/// it was not approved, or it ran out of time. The application's identifier follows. The key keeps its first name, so
+		/// what the phone remembered stays valid.
 		/// </summary>
 		private const string openedKeyPrefix = "Home.NotApprovedApplicationOpened.";
 
@@ -54,7 +55,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 
 			IdApplicationFacts Facts = Card.Application;
 			if (IdApplicationRowMapper.GoesAwayWhenOpened(Facts))
-				Facts = Facts with { RejectionOpened = await IsOpenedAsync(Card.ApplicationId) };
+				Facts = Facts with { OpenedAfterEnd = await IsOpenedAsync(Card.ApplicationId) };
 
 			// Changes asked for go under Needs you, also when the application is the ID in use, which has no row.
 			NeedsYouItem? Item = IdApplicationRowMapper.NeedsChanges(Facts) ? NeedsYouItemOf(Card) : null;
@@ -78,7 +79,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		{
 			ArgumentNullException.ThrowIfNull(Row);
 
-			if (Row.State != IdApplicationRowState.NotApproved || string.IsNullOrWhiteSpace(Row.ApplicationId))
+			if (Row.State is not (IdApplicationRowState.NotApproved or IdApplicationRowState.RanOutOfTime) ||
+				string.IsNullOrWhiteSpace(Row.ApplicationId))
 				return;
 
 			try

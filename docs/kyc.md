@@ -725,7 +725,7 @@ The review decides what the user sees:
 - A review that leaves details or photos unconfirmed, and lists nothing as wrong, waits for confirmation. `JID` and `DEVICE_ID` (`IdCardStateMapper.TechnicalClaims`) are never counted as open. Only then does the status page offer optional ways to confirm the user: people who know the user, when the provider has peer review on and asks for reviewers, and the review services the provider lists.
 - A review that leaves nothing open keeps the application in checking.
 
-`IdCardStateMapper` applies the same rules to the ID card on Home, so the card and the status page agree.
+`IdApplicationRowMapper` applies the same rules to the application's row under the ID card on Home, so the row and the status page agree.
 
 ### Asking people and services
 
@@ -777,7 +777,7 @@ The Applications page opens an application by its state:
 
 [`KycApplicationStatusResolver`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) works out the state from the draft, the profile's legal identity and its identity application, and [`KycStatusRules`](../NeuroAccessMaui/UI/Pages/Kyc/KycStatusRules.cs) turns it into what the page shows. While the application is checked, waits for confirmation or the ID is made, "See what you sent" is a quiet link in the page rather than the main button.
 
-While the application runs, the page shows the same step bar as the application card on Home ([`KycApplicationProgress`](../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs)): sent, automatic check, in review and ready, with the current step in the chip's tint. It is blue while the application is checked, orange in review, red when it needs changes, and teal while the ID is made. The ID card shows needs changes in red too. Screen readers hear the step in words, such as "Step 3 of 4: In review".
+While the application runs, the page shows a step bar ([`KycApplicationProgress`](../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs)): sent, automatic check, in review and ready, with the current step in the chip's tint. It is blue while the application is checked, orange in review, red when it needs changes, and teal while the ID is made. The application's row on Home says needs changes in red too. Screen readers hear the step in words, such as "Step 3 of 4: In review".
 
 | State | Below the step bar and the chip |
 | --- | --- |

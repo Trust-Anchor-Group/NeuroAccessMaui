@@ -109,10 +109,10 @@ namespace NeuroAccessMaui.Services.Identity.Card
 					if (Facts.ReviewAsksForChanges)
 						return IdApplicationRowState.NeedsChanges;
 
-					return Facts.RejectionOpened ? IdApplicationRowState.None : IdApplicationRowState.NotApproved;
+					return Facts.OpenedAfterEnd ? IdApplicationRowState.None : IdApplicationRowState.NotApproved;
 
 				case IdCardApplicationStage.RanOutOfTime:
-					return IdApplicationRowState.RanOutOfTime;
+					return Facts.OpenedAfterEnd ? IdApplicationRowState.None : IdApplicationRowState.RanOutOfTime;
 
 				default:
 					return IdApplicationRowState.None;
@@ -133,8 +133,9 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		}
 
 		/// <summary>
-		/// Checks if the row for an application could say that it was not approved, until the user opens it: the application
-		/// was turned down with nothing to change. Only then does it matter if the user has opened it.
+		/// Checks if the row for an application could say that it ended without an ID, until the user opens it: the
+		/// application was turned down with nothing to change, or it ran out of time. Only then does it matter if the user has
+		/// opened it.
 		/// </summary>
 		/// <param name="Facts">The facts about the application.</param>
 		/// <returns>If the row goes away once the user has opened the application.</returns>
@@ -142,7 +143,11 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		{
 			ArgumentNullException.ThrowIfNull(Facts);
 
-			return !Facts.IsIdentityInUse && Facts.Stage == IdCardApplicationStage.Rejected && !Facts.ReviewAsksForChanges;
+			if (Facts.IsIdentityInUse)
+				return false;
+
+			return Facts.Stage == IdCardApplicationStage.RanOutOfTime ||
+				(Facts.Stage == IdCardApplicationStage.Rejected && !Facts.ReviewAsksForChanges);
 		}
 
 		/// <summary>
