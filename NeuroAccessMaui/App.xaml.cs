@@ -258,20 +258,21 @@ namespace NeuroAccessMaui
 
         #region Constructor
 
-        /// <summary>Creates the application UI and starts process startup.</summary>
-        /// <remarks>
-        /// MAUI creates the application on every process start, including starts for a push message or another background
-        /// component. Core initialization (local storage, profile and theme) and the session (network, XMPP, contracts) both
-        /// start here, so a process started in the background keeps its session. Foreground work starts when a window is
-        /// created or resumed, see <see cref="AppWindow"/>. The Waher type inventory is already being built in the background,
-        /// see <see cref="RuntimeTypeInventory"/>.
-        /// </remarks>
-        public App()
-        {
-            appInstance = this;
-            this.InitializeComponent();
-            _ = ObserveLifecycleAsync(() => this.ResumeAsync(isBackground: true));
-        }
+		/// <summary>Creates the application UI and starts process startup.</summary>
+		/// <remarks>
+		/// MAUI creates the application on every process start, including starts for a push message or another background
+		/// component. Only core initialization (local storage, profile and theme) starts here, which is all that storing a
+		/// push needs. The session (network, XMPP, contracts) starts when a window is created or resumed, see
+		/// <see cref="AppWindow"/>. A process that Android or iOS start only to deliver a push therefore stays offline, so the
+		/// broker keeps sending pushes instead of messages to a session nobody sees. The Waher type inventory is already being
+		/// built in the background, see <see cref="RuntimeTypeInventory"/>.
+		/// </remarks>
+		public App()
+		{
+			appInstance = this;
+			this.InitializeComponent();
+			_ = ObserveLifecycleAsync(() => WaitForCoreAsync());
+		}
 
         /// <summary>
         /// Override default window creation to use CustomShell as root page.
