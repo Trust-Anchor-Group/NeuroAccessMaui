@@ -19,6 +19,11 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <summary>
 		/// Removing the ID from the app and starting over with a new one.
 		/// </summary>
-		StartOver
+		StartOver,
+
+		/// <summary>
+		/// Stopping a Personal ID for good and going back to the basic ID.
+		/// </summary>
+		StopPersonal
 	}
 }

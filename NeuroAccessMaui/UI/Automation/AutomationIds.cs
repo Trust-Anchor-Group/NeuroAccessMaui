@@ -4134,6 +4134,26 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusWithdrawrow = "button_kyc_status_withdrawrow";
 
+    /// <summary>Identifies stopping the user's Personal ID and going back to the basic ID, on Your ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/ViewIdentityPage.xaml.</remarks>
+    public const string ButtonIdentityCardStoppersonal = "button_identity_card_stoppersonal";
+
+    /// <summary>Identifies the sheet that asks before the user stops using a Personal ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string PopupIdentityStoppersonal = "popup_identity_stoppersonal";
+
+    /// <summary>Identifies going ahead with stopping the Personal ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityStoppersonalConfirm = "button_identity_stoppersonal_confirm";
+
+    /// <summary>Identifies not stopping the Personal ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string ButtonIdentityStoppersonalCancel = "button_identity_stoppersonal_cancel";
+
+    /// <summary>Identifies the line on the stop sheet that says the new application is withdrawn too; absent when none waits.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdConfirmSheet.cs.</remarks>
+    public const string LabelIdentityStoppersonalApplication = "label_identity_stoppersonal_application";
+
     /// <summary>Identifies the name, status and spinner of the review service that works on the application, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusActiveservice = "control_kyc_status_activeservice";

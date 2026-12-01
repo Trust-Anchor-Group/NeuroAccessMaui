@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Localization;
@@ -418,14 +419,18 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		}
 
 		/// <summary>
-		/// Decides which actions on the user's ID Profile offers, as Your ID does.
+		/// Decides which actions on the user's ID Profile offers, as Your ID does. A Personal ID is stopped on Your ID, so
+		/// Profile offers starting over only for the basic ID.
 		/// </summary>
 		/// <param name="Identity">The user's ID, if any.</param>
 		/// <param name="CanShowId">If the ID can be shown, from the ID card.</param>
 		/// <returns>The actions.</returns>
 		private static IdentityPageActions ActionsOf(LegalIdentity? Identity, bool CanShowId)
 		{
-			return IdentityViewRules.ActionsFor(IdentityViewer.Own, OwnIdActions.StatusOf(Identity), CanShowId, false, false);
+			bool IsPersonalId = Identity is not null && OwnIdReading.HasPersonName(Identity);
+
+			return IdentityViewRules.ActionsFor(IdentityViewer.Own, OwnIdActions.StatusOf(Identity), CanShowId, false, false,
+				IsPersonalId: IsPersonalId);
 		}
 
 		/// <summary>
@@ -927,7 +932,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		[RelayCommand(CanExecute = nameof(CanExecuteCommands))]
 		private Task CompromiseAsync()
 		{
-			return this.ownIdActions.ReportMisusedAsync();
+			return this.ownIdActions.ReportMisusedAsync(this.SetIsBusy);
 		}
 
 		/// <summary>

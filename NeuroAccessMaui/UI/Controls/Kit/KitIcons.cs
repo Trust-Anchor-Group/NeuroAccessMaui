@@ -235,6 +235,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry StartOver => Parse("M4 12a8 8 0 1 0 3-6.2 M4 4v4h4");
 
 		/// <summary>
+		/// A circle with a line across: stopping the use of something, such as a Personal ID.
+		/// </summary>
+		public static Geometry StopUsing => Parse("M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M8 12h8");
+
+		/// <summary>
 		/// A flask: new features to try.
 		/// </summary>
 		public static Geometry Flask => Parse("M9 3h6 M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3");

@@ -165,13 +165,18 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				this.callbacksRegistered = true;
 			}
 
-			// The ID being confirmed again is set aside first. An identity this step has applied for or taken in is never removed.
+			// The ID being confirmed again is set aside first: an approved one, and one that has ended, such as one the user
+			// stopped, revoked or reported. An ended ID left in the profile would be taken for this step's own application being
+			// turned down, and send the user back to confirm the phone number and email address a second time. An identity this
+			// step has applied for or taken in is never removed.
 			if (this.CoordinatorViewModel?.Scenario == OnboardingScenario.ReverifyIdentity &&
 				!this.hasAppliedForIdentity &&
 				ServiceRef.TagProfile.LegalIdentity is LegalIdentity ExistingIdentity &&
-				ExistingIdentity.State == IdentityState.Approved)
+				ExistingIdentity.State is IdentityState.Approved or IdentityState.Obsoleted or IdentityState.Compromised or
+					IdentityState.Rejected)
 			{
-				ServiceRef.LogService.LogInformational("Clearing approved identity prior to reverify onboarding step.");
+				ServiceRef.LogService.LogInformational("Clearing identity prior to reverify onboarding step.",
+					new KeyValuePair<string, object?>("State", ExistingIdentity.State.ToString()));
 				await ServiceRef.TagProfile.ClearLegalIdentity();
 			}
 

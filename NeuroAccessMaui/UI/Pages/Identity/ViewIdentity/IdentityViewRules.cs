@@ -100,9 +100,11 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// nothing is sent to the address it holds.</param>
 		/// <param name="IsCurrent">If the ID is approved and valid now, from <see cref="IsCurrent"/>. Message and Add contact,
 		/// which send to the ID's address and treat it as current, need it.</param>
+		/// <param name="IsPersonalId">If the user's own ID is a Personal ID, with the user's name, rather than the basic ID. A
+		/// Personal ID offers "Stop using this Personal ID" in place of starting over.</param>
 		/// <returns>The actions.</returns>
 		public static IdentityPageActions ActionsFor(IdentityViewer Viewer, IdCardIdentityStatus Status, bool CanShowId,
-			bool HasChatAddress, bool IsContact, IdCheck Check = IdCheck.Checked, bool IsCurrent = true)
+			bool HasChatAddress, bool IsContact, IdCheck Check = IdCheck.Checked, bool IsCurrent = true, bool IsPersonalId = false)
 		{
 			if (Viewer != IdentityViewer.Own && Check != IdCheck.Checked)
 				return new IdentityPageActions();
@@ -111,13 +113,15 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			{
 				case IdentityViewer.Own:
 					bool HasId = Status != IdCardIdentityStatus.None;
+					bool ShowsStop = ShowsStopPersonalId(Status, IsPersonalId);
 					return new IdentityPageActions
 					{
 						ShowsShowId = CanShowId && Status == IdCardIdentityStatus.Approved,
 						ShowsRenew = true,
 						ShowsMove = HasId,
 						ShowsReportMisused = Status is IdCardIdentityStatus.Approved or IdCardIdentityStatus.Created,
-						ShowsStartOver = HasId
+						ShowsStopPersonalId = ShowsStop,
+						ShowsStartOver = HasId && !ShowsStop
 					};
 
 				case IdentityViewer.Other:
@@ -132,6 +136,19 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 				default:
 					return new IdentityPageActions();
 			}
+		}
+
+		/// <summary>
+		/// Gets if "Stop using this Personal ID" shows for the user's own ID: a Personal ID that is approved, also when it has
+		/// expired or expires soon. The basic ID, and an ID that waits for approval or has ended, keep "Start over with a new
+		/// ID" instead.
+		/// </summary>
+		/// <param name="Status">The state of the user's own ID.</param>
+		/// <param name="IsPersonalId">If the ID is a Personal ID, with the user's name.</param>
+		/// <returns>If the action shows.</returns>
+		public static bool ShowsStopPersonalId(IdCardIdentityStatus Status, bool IsPersonalId)
+		{
+			return Status == IdCardIdentityStatus.Approved && IsPersonalId;
 		}
 
 		/// <summary>

@@ -10127,6 +10127,39 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Casi listo</value>
   </data>
+  <data name="IdStopPersonal" xml:space="preserve">
+    <value>Dejar de usar esta identificación personal</value>
+  </data>
+  <data name="IdStopPersonalHint" xml:space="preserve">
+    <value>Volver a tu identificación básica</value>
+  </data>
+  <data name="IdStopPersonalTitle" xml:space="preserve">
+    <value>¿Dejar de usar tu identificación personal?</value>
+  </data>
+  <data name="IdStopPersonalBody" xml:space="preserve">
+    <value>Deja de funcionar para siempre y vuelves a tu identificación básica con tu teléfono y tu correo. Puedes solicitar una nueva identificación personal cuando quieras.</value>
+  </data>
+  <data name="IdStopPersonalInReview" xml:space="preserve">
+    <value>Tu nueva solicitud, que está en revisión, también se retira.</value>
+  </data>
+  <data name="IdStopPersonalChecking" xml:space="preserve">
+    <value>Tu nueva solicitud, que se está verificando, también se retira.</value>
+  </data>
+  <data name="IdStopPersonalApplication" xml:space="preserve">
+    <value>Tu nueva solicitud también se retira.</value>
+  </data>
+  <data name="IdStopPersonalConfirm" xml:space="preserve">
+    <value>Dejar de usarla</value>
+  </data>
+  <data name="IdStopPersonalDetails" xml:space="preserve">
+    <value>Dejar de usar tu identificación personal para siempre</value>
+  </data>
+  <data name="IdStopPersonalBackOnBasic" xml:space="preserve">
+    <value>Has vuelto a tu identificación básica</value>
+  </data>
+  <data name="IdStopPersonalBackOnEarlier" xml:space="preserve">
+    <value>Has vuelto a tu identificación anterior</value>
+  </data>
   <data name="KycConfirmAndSend" xml:space="preserve">
     <value>Confirmar y enviar</value>
   </data>

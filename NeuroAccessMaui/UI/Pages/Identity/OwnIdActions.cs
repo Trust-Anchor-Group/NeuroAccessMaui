@@ -6,11 +6,13 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
+using NeuroAccessMaui.UI.Pages.Main;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using Waher.Content.Xml;
 using Waher.Networking.XMPP.Contracts;
@@ -21,8 +23,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 {
 	/// <summary>
 	/// The actions on the user's own ID: showing it and sending it to someone, and the ones that move it or can't be undone,
-	/// moving it to a new phone, reporting it as misused, and starting over with a new ID. Each asks the user, once, to
-	/// confirm who they are, after the user has chosen and seen what happens.
+	/// moving it to a new phone, reporting it as misused, stopping a Personal ID to go back to the basic ID, and starting over
+	/// with a new ID. Each asks the user, once, to confirm who they are, after the user has chosen and seen what happens.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -31,11 +33,16 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 	/// <see cref="IdShareRules.CheckFor(OwnIdShareAct)"/>. The user's ID, as XML that can be sent, is only made here.
 	/// </para>
 	/// <para>
-	/// Reporting the ID and starting over are strong purposes (see
+	/// Reporting the ID, stopping a Personal ID and starting over are strong purposes (see
 	/// <see cref="NeuroAccessMaui.Services.Authentication.Policy.UnlockPolicy.RequiresStrongConfirmation"/>), so they always
 	/// need a fresh PIN or a strong fingerprint or face check, and the PIN sheet and the fingerprint prompt show a line that
 	/// says what the user confirms. Moving the ID needs the PIN itself, which goes into the transfer. Profile and Your ID both
 	/// use these actions, so they behave the same.
+	/// </para>
+	/// <para>
+	/// Reporting the ID and stopping a Personal ID also withdraw the user's running application, through
+	/// <see cref="RunningApplicationWithdrawal"/>. What happens to the user's other IDs is decided by
+	/// <see cref="OwnIdLifecycleRules"/>. An ID is never removed from the phone unless the server accepted the change.
 	/// </para>
 	/// </remarks>
 	/// <param name="AuthenticationService">Confirms who the user is.</param>
@@ -46,6 +53,33 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// is open. One instance for the whole app is right, since the user can answer only one prompt at a time.
 		/// </summary>
 		private static readonly SemaphoreSlim shareLock = new(1, 1);
+
+		/// <summary>
+		/// How many times the ID to go back to after a stop is read from its provider before the copy checked just before the
+		/// stop is used.
+		/// </summary>
+		private const int freshReadAttempts = 3;
+
+		/// <summary>
+		/// The pause between two reads of the ID to go back to.
+		/// </summary>
+		private static readonly TimeSpan freshReadPause = TimeSpan.FromSeconds(2);
+
+		/// <summary>
+		/// How long one read of the ID to go back to may take.
+		/// </summary>
+		private static readonly TimeSpan freshReadTimeout = TimeSpan.FromSeconds(10);
+
+		/// <summary>
+		/// How many times the signatures of the server's answer to a stop or a report are checked before they count as not
+		/// checked.
+		/// </summary>
+		private const int answerCheckAttempts = 3;
+
+		/// <summary>
+		/// The pause between two checks of the signatures of the server's answer.
+		/// </summary>
+		private static readonly TimeSpan answerCheckPause = TimeSpan.FromSeconds(2);
 
 		private readonly IAuthenticationService authenticationService = AuthenticationService;
 
@@ -101,8 +135,21 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// Reports the user's ID as misused, after the user has chosen to and confirmed who they are, so nobody can use it any
 		/// more, and lets the user get a new ID.
 		/// </summary>
+		/// <remarks>
+		/// <para>
+		/// The reported ID is blocked first; the server turns down an ID that still waits for approval instead. Offline, when
+		/// the server refuses, or when its answer is not that very ID, ended that way (<see cref="OwnIdRules.AcceptsReportAnswer"/>),
+		/// with signatures that check out, nothing changes and the user is told. Only once the answer is accepted, the key the ID
+		/// was signed with is kept as burned, the phone stores the blocked ID and makes new keys at once, so the burned keys
+		/// are never used again, and then a running application, which was signed with the same keys, is withdrawn, and every
+		/// other approved ID signed with that key, such as the basic ID under a Personal ID, is blocked too, by
+		/// <see cref="BurnedKeyBlocking"/>, which tries again each time the app connects until the server shows them all
+		/// blocked. Then the user gets a new ID.
+		/// </para>
+		/// </remarks>
+		/// <param name="SetBusy">Tells the page that the report is being finished, and when it is done.</param>
 		/// <returns>A task that completes when the ID is reported, or the user stopped.</returns>
-		public async Task ReportMisusedAsync()
+		public async Task ReportMisusedAsync(Action<bool> SetBusy)
 		{
 			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
 			if (Identity is null)
@@ -117,13 +164,15 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ReportAsCompromized, true, Details))
 					return;
 
-				(bool Succeeded, LegalIdentity? CompromisedIdentity) = await ServiceRef.NetworkService.TryRequest(
-					() => ServiceRef.XmppService.CompromiseLegalIdentity(Identity.Id));
+				SetBusy(true);
 
-				if (Succeeded && CompromisedIdentity is not null)
+				try
 				{
-					await ServiceRef.TagProfile.CompromiseLegalIdentity(CompromisedIdentity);
-					await GetNewIdAsync();
+					await ReportConfirmedAsync(Identity);
+				}
+				finally
+				{
+					SetBusy(false);
 				}
 			}
 			catch (Exception Ex)
@@ -134,14 +183,472 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
+		/// Reports an ID the user has confirmed reporting.
+		/// </summary>
+		/// <remarks>
+		/// As soon as the server's answer is the reported ID in a state a report leads to, the burned key is kept, before the
+		/// answer's signatures are checked, so the other IDs signed with it are blocked even if the app stops now. The report
+		/// goes on when the signatures check out, and also when they could not be checked after trying again
+		/// (<see cref="OwnIdRules.ReportProceeds"/>); then new keys are made, but the answer is not stored as the user's ID. A
+		/// forged answer lets the key go again. When the answer is lost altogether, the key is kept all the same, and so is it
+		/// when the server's own update says the ID is reported (<see cref="BurnedKeyBlocking.KeepForReportedAsync"/>); nothing
+		/// is acted on until a list shows the ID reported.
+		/// </remarks>
+		/// <param name="Identity">The ID the user confirmed reporting.</param>
+		/// <returns>A task that completes when the ID is reported, or nothing was changed.</returns>
+		private static async Task ReportConfirmedAsync(LegalIdentity Identity)
+		{
+			// What runs of a new application is read before anything changes.
+			IdCard? Card = await ReadCardAsync();
+			RunningApplication Running = RunningApplicationWithdrawal.Find(Card);
+			IdCardIdentityStatus ReportedStatus = StatusOf(Identity);
+
+			// Reporting is the user's own act, so the server's update of the reported ID is not stored as news. An ID that waits
+			// for approval is turned down rather than blocked.
+			IDisposable Quiet = OwnIdNotifications.IgnoreFor(Identity.Id,
+				ReportedStatus == IdCardIdentityStatus.Created ? IdentityState.Rejected : IdentityState.Compromised);
+
+			string? BurnedKey = OwnIdReading.KeyTextOf(Identity.ClientPubKey);
+			string? Account = OwnIdReading.OwnAddress();
+			BurnedKeyEntry? Entry = BurnedKey is null || Account is null
+				? null
+				: new BurnedKeyEntry(Account, Identity.Id, BurnedKey, DateTime.UtcNow,
+					[new SeenOwnId(Identity.Id, IdCardIdentityStatus.Compromised)]);
+
+			(bool Answered, LegalIdentity? Compromised) = await ServiceRef.NetworkService.TryRequest(
+				() => ServiceRef.XmppService.CompromiseLegalIdentity(Identity.Id));
+
+			if (!Answered)
+			{
+				// The server may have reported the ID before the answer was lost, and its update may be lost too. The key is
+				// kept, so a later list that shows the ID reported still blocks the other IDs and makes new keys; until one
+				// does, nothing is acted on, and a key whose report never happened is let go in time.
+				if (Entry is not null)
+					await BurnedKeyBlocking.RememberAsync(Entry);
+
+				Quiet.Dispose();
+				return;
+			}
+
+			bool ShapeMatches = Compromised is not null && OwnIdRules.AcceptsReportAnswer(ReportedStatus, Identity.Id,
+				Compromised.Id, StatusOf(Compromised), true);
+
+			if (!ShapeMatches || Compromised is null)
+			{
+				Quiet.Dispose();
+				await TellAnswerRefusedAsync(AnswerCheck.Refused);
+				return;
+			}
+
+			// The rest never stops the report: a part that fails is logged, or kept and tried again. The burned key is kept
+			// first, and the phone makes new keys before anything else is asked of the server.
+			if (Entry is not null)
+				await BurnedKeyBlocking.RememberAsync(Entry);
+			else
+				ServiceRef.LogService.LogWarning("IdBurnedKeyMissing", new KeyValuePair<string, object?>("IdentityId", Identity.Id));
+
+			AnswerCheck Check = await CheckAnswerAsync(Compromised);
+
+			if (!OwnIdRules.ReportProceeds(Check))
+			{
+				// The answer is forged, so the key is let go again and nothing changes, unless the server's own update has said
+				// meanwhile that the ID is reported. If the server did report the ID, its update keeps the key again.
+				if (Entry is not null && !PhoneHoldsReported(Identity.Id))
+					await BurnedKeyBlocking.ForgetAsync(Entry);
+
+				Quiet.Dispose();
+				await TellAnswerRefusedAsync(Check);
+				return;
+			}
+
+			try
+			{
+				if (Check == AnswerCheck.Accepted)
+					await ServiceRef.TagProfile.CompromiseLegalIdentity(Compromised);
+				else
+				{
+					// An answer that could not be checked is never stored as the user's ID; the server's own update stores it.
+					// The phone makes new keys all the same.
+					ServiceRef.LogService.LogWarning("IdReportAnswerUnverified", new KeyValuePair<string, object?>("IdentityId", Identity.Id));
+					await ServiceRef.XmppService.GenerateNewKeys();
+				}
+			}
+			catch (Exception Ex)
+			{
+				// The ID is reported on the server either way. The new ID the user gets next is applied for with new keys.
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "Identity.NewKeysAfterReport"));
+			}
+
+			await RunningApplicationWithdrawal.WithdrawAsync(Running, Card?.Reference);
+
+			// The pass may wait for one the server's update started, so the user is not kept waiting for it.
+			if (Entry is not null)
+				_ = BurnedKeyBlocking.BlockPendingAsync(Entry);
+
+			await GetNewIdAsync();
+		}
+
+		/// <summary>
+		/// Gets if the phone's own copy of an ID says it is reported, as after the server's update of it.
+		/// </summary>
+		/// <param name="IdentityId">The ID's number.</param>
+		/// <returns>If the phone's copy of the ID is blocked or turned down.</returns>
+		private static bool PhoneHoldsReported(string IdentityId)
+		{
+			LegalIdentity? PhoneCopy = ServiceRef.TagProfile.LegalIdentity;
+
+			return PhoneCopy is not null && OwnIdRules.SameId(PhoneCopy.Id, IdentityId) &&
+				OwnIdRules.IsReportedState(StatusOf(PhoneCopy));
+		}
+
+		/// <summary>
+		/// Stops the user's Personal ID for good and takes the user back to the basic ID, after the user has chosen to on a
+		/// sheet that says what happens, also to a running application, and confirmed who they are.
+		/// </summary>
+		/// <remarks>
+		/// <para>
+		/// The user's IDs are read from the server first, and the ID to go back to is chosen and checked, before anything
+		/// changes. Then the Personal ID is obsoleted on the server, and the answer is accepted only when it is that very ID,
+		/// obsoleted, with signatures that check out. Only then is anything on the phone changed: a running application is
+		/// withdrawn, and the ID to go back to, read again from its provider, becomes the user's ID. Without one, as when the
+		/// basic ID has expired, or when the copy read again can't be used, the user confirms the phone number and email address
+		/// to get a new basic ID.
+		/// </para>
+		/// <para>
+		/// Offline, when the server refuses, when its answer is not accepted, or when an ID to go back to could not be checked
+		/// now, the Personal ID stays on the phone as it was, and the user is told.
+		/// </para>
+		/// </remarks>
+		/// <param name="SetBusy">Tells the page that the Personal ID is being stopped, and when it is done.</param>
+		/// <returns>A task that completes when the user is back on the basic ID, or the user stopped.</returns>
+		public async Task StopPersonalIdAsync(Action<bool> SetBusy)
+		{
+			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+			if (Identity is null)
+				return;
+
+			try
+			{
+				IdCard? Card = await ReadCardAsync();
+				if (Card is null ||
+					!IdentityViewRules.ShowsStopPersonalId(StatusOf(Identity), IdCardStateMapper.IsPersonalId(Card.State)))
+				{
+					return;
+				}
+
+				RunningApplication Running = RunningApplicationWithdrawal.Find(Card);
+				StopApplicationNote Note = OwnIdLifecycleRules.NoteFor(Running, IdApplicationRowMapper.Map(Card.Application));
+
+				if (!await IdConfirmSheet.AskAsync(IdConfirmKind.StopPersonal, NoteTextOf(Note)))
+					return;
+
+				string Details = ServiceRef.Localizer[nameof(AppResources.IdStopPersonalDetails)];
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.RevokeIdentity, true, Details))
+					return;
+
+				SetBusy(true);
+
+				try
+				{
+					await StopConfirmedAsync(Identity);
+				}
+				finally
+				{
+					SetBusy(false);
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Stops a Personal ID the user has confirmed stopping, if it is still the user's ID and approved.
+		/// </summary>
+		/// <param name="Confirmed">The Personal ID the user confirmed stopping.</param>
+		/// <returns>A task that completes when the user is back on the basic ID, or nothing was changed.</returns>
+		private static async Task StopConfirmedAsync(LegalIdentity Confirmed)
+		{
+			// The ID may have changed while the user confirmed, for example when a new Personal ID was approved meanwhile.
+			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+			if (Identity is null || !OwnIdRules.SameId(Identity.Id, Confirmed.Id) || Identity.State != IdentityState.Approved)
+			{
+				ServiceRef.LogService.LogInformational("IdStopSkippedChanged",
+					new KeyValuePair<string, object?>("IdentityId", Confirmed.Id ?? string.Empty));
+				return;
+			}
+
+			// What runs of a new application is read again, since it may have changed while the user confirmed.
+			IdCard? Card = await ReadCardAsync();
+			RunningApplication Running = RunningApplicationWithdrawal.Find(Card);
+
+			(bool Listed, LegalIdentity[]? Identities) = await ServiceRef.NetworkService.TryRequest(
+				() => ServiceRef.XmppService.GetLegalIdentities());
+
+			if (!Listed || Identities is null)
+				return;
+
+			(FallbackOutcome Outcome, LegalIdentity? Fallback) = await FallbackOfAsync(Identities, Identity.Id);
+
+			// An ID that is not known to be usable may be the one to go back to, so nothing is changed, and the user tries again.
+			if (Outcome == FallbackOutcome.Unknown)
+			{
+				await ServiceRef.UiService.DisplayAlert(
+					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)]);
+				return;
+			}
+
+			// Stopping is the user's own act, so the server's update of the stopped ID is not stored as news.
+			IDisposable Quiet = OwnIdNotifications.IgnoreFor(Identity.Id, IdentityState.Obsoleted);
+
+			(bool Answered, LegalIdentity? Stopped) = await ServiceRef.NetworkService.TryRequest(
+				() => ServiceRef.XmppService.ObsoleteLegalIdentity(Identity.Id));
+
+			bool ShapeMatches = Answered && Stopped is not null &&
+				OwnIdRules.AcceptsAnswer(Identity.Id, Stopped.Id, StatusOf(Stopped), IdCardIdentityStatus.Obsoleted, true);
+			AnswerCheck Check = ShapeMatches && Stopped is not null ? await CheckAnswerAsync(Stopped) : AnswerCheck.Refused;
+
+			if (!OwnIdRules.StopProceeds(Check) || Stopped is null)
+			{
+				Quiet.Dispose();
+
+				if (Answered)
+					await TellAnswerRefusedAsync(Check);
+
+				return;
+			}
+
+			await RunningApplicationWithdrawal.WithdrawAsync(Running, Card?.Reference);
+
+			// The ID to go back to is read again from its provider right before it is taken into use, so an ID the server has
+			// ended meanwhile, or an old copy, is never used.
+			LegalIdentity? Fresh = Fallback is null ? null : await FreshFallbackAsync(Fallback);
+
+			if (Fresh is null)
+			{
+				await ServiceRef.TagProfile.RevokeLegalIdentity(Stopped);
+				await GetNewIdAsync();
+				return;
+			}
+
+			await ServiceRef.TagProfile.SetLegalIdentity(Fresh, true);
+			await ServiceRef.NavigationService.SetRootAsync(nameof(MainPage),
+				new MainNavigationArgs() { TargetTabKey = MainTabKeys.Home });
+
+			string Done = OwnIdReading.HasPersonName(Fresh)
+				? ServiceRef.Localizer[nameof(AppResources.IdStopPersonalBackOnEarlier)]
+				: ServiceRef.Localizer[nameof(AppResources.IdStopPersonalBackOnBasic)];
+
+			await ServiceRef.ToastService.ShowTextAsync(Done);
+		}
+
+		/// <summary>
+		/// Finds the ID the user goes back to after stopping a Personal ID. The user's IDs that are approved and valid now are
+		/// checked newest first, each as the very copy it was listed as, by
+		/// <see cref="OwnIdLifecycleRules.FallbackCandidates{T}"/>. The list comes in an answer that is matched by its number
+		/// alone, so an ID is used only when it holds the user's own address, its signatures check out now with its provider,
+		/// the copy is approved and valid now, and the phone can sign with it (<see cref="OwnIdLifecycleRules.CheckOf"/>). An ID
+		/// refused for a real reason gives way to the next older one, and one not known to be usable stops the search
+		/// (<see cref="OwnIdLifecycleRules.FallbackFrom"/>).
+		/// </summary>
+		/// <param name="Identities">The user's IDs, as the server listed them.</param>
+		/// <param name="StoppedId">The number of the Personal ID that is stopped.</param>
+		/// <returns>The outcome, and the ID to go back to when it is usable.</returns>
+		private static async Task<(FallbackOutcome Outcome, LegalIdentity? Fallback)> FallbackOfAsync(LegalIdentity[] Identities,
+			string StoppedId)
+		{
+			IReadOnlyList<LegalIdentity> Candidates = OwnIdLifecycleRules.FallbackCandidates(Identities, OwnIdReading.FactsOf,
+				StoppedId, DateTime.UtcNow);
+			List<FallbackCheck> Checks = [];
+			string? Address = OwnIdReading.OwnAddress();
+
+			foreach (LegalIdentity Candidate in Candidates)
+			{
+				bool IsOwnAddress = AttachedIdRules.IsOwnedBy(Candidate.GetJid(), Address);
+				(IdCheck Signatures, DateTime _) = await ReceivedIdCheck.CheckAsync(Candidate);
+				bool IsCurrent = ReceivedIdCheck.IsCurrent(Candidate);
+				bool HasUsableKey = Signatures == IdCheck.Checked && IsCurrent && await ServiceRef.XmppService.HasUsableKeyAsync(Candidate);
+				FallbackCheck Check = OwnIdLifecycleRules.CheckOf(IsOwnAddress, Signatures, IsCurrent, HasUsableKey);
+
+				ServiceRef.LogService.LogInformational("IdStopFallbackChecked",
+					new KeyValuePair<string, object?>("IdentityId", Candidate.Id),
+					new KeyValuePair<string, object?>("Check", Check.ToString()));
+
+				Checks.Add(Check);
+
+				if (OwnIdLifecycleRules.StopsAt(Check))
+					break;
+			}
+
+			(FallbackOutcome Outcome, int Index) = OwnIdLifecycleRules.FallbackFrom(Checks);
+
+			if (Outcome == FallbackOutcome.Usable)
+				return (Outcome, Candidates[Index]);
+
+			return (Outcome, null);
+		}
+
+		/// <summary>
+		/// Reads the ID to go back to again from its provider, right before it is taken into use, by
+		/// <see cref="OwnIdLifecycleRules.FreshReadOf"/>. A read that fails, as on a short loss of the connection, is tried
+		/// again a few times. When it still can't be read, the copy checked just before the stop is used, since the user should
+		/// not have to confirm the phone number and email address again for a network problem. Only a read the provider
+		/// answered, that the ID is gone or ended, sends the user to get a new basic ID.
+		/// </summary>
+		/// <param name="Checked">The copy that was checked before the stop, by <see cref="OwnIdLifecycleRules.CheckOf"/>.</param>
+		/// <returns>The copy to take into use, or null when the provider refused it.</returns>
+		private static async Task<LegalIdentity?> FreshFallbackAsync(LegalIdentity Checked)
+		{
+			for (int i = 0; i < freshReadAttempts; i++)
+			{
+				if (i > 0)
+					await Task.Delay(freshReadPause);
+
+				(FreshFallbackRead Read, LegalIdentity? Fresh) = await ReadFreshFallbackAsync(Checked.Id);
+
+				if (Read == FreshFallbackRead.Usable && Fresh is not null)
+					return Fresh;
+
+				if (Read == FreshFallbackRead.Refused)
+				{
+					ServiceRef.LogService.LogWarning("IdStopFallbackRefusedOnRead",
+						new KeyValuePair<string, object?>("IdentityId", Checked.Id));
+					return null;
+				}
+			}
+
+			// The copy checked before the stop is used only while it is still approved and valid now.
+			if (!ReceivedIdCheck.IsCurrent(Checked))
+			{
+				ServiceRef.LogService.LogWarning("IdStopFallbackNoLongerCurrent", new KeyValuePair<string, object?>("IdentityId", Checked.Id));
+				return null;
+			}
+
+			ServiceRef.LogService.LogWarning("IdStopFallbackNotRead", new KeyValuePair<string, object?>("IdentityId", Checked.Id));
+			return Checked;
+		}
+
+		/// <summary>
+		/// Reads the ID to go back to once from its provider, and decides what the read found.
+		/// </summary>
+		/// <param name="FallbackId">The number of the ID to go back to.</param>
+		/// <returns>What the read found, and the provider's copy when it is usable.</returns>
+		private static async Task<(FreshFallbackRead Read, LegalIdentity? Fresh)> ReadFreshFallbackAsync(string FallbackId)
+		{
+			bool Answered = false;
+			bool IsGone = false;
+			LegalIdentity? Copy = null;
+
+			if (ServiceRef.XmppService.IsOnline)
+			{
+				try
+				{
+					Copy = await ServiceRef.XmppService.GetLegalIdentityFromProvider(FallbackId).WaitAsync(freshReadTimeout);
+					Answered = true;
+				}
+				catch (Exception Ex) when (Ex is ItemNotFoundException or ForbiddenException)
+				{
+					Answered = true;
+					IsGone = true;
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "Identity.ReadFallback"));
+				}
+			}
+
+			bool IsProviderCopy = false;
+			IdCheck Signatures = IdCheck.CouldNotCheck;
+
+			if (ReceivedIdCheck.IsProviderCopy(FallbackId, Copy))
+			{
+				IsProviderCopy = true;
+				(Signatures, _) = await ReceivedIdCheck.CheckAsync(Copy);
+			}
+
+			FreshFallbackRead Read = OwnIdLifecycleRules.FreshReadOf(
+				Answered,
+				IsGone,
+				IsProviderCopy,
+				Signatures,
+				Copy is not null && AttachedIdRules.IsOwnedBy(Copy.GetJid(), OwnIdReading.OwnAddress()),
+				Copy?.State == IdentityState.Approved,
+				Copy is null ? DateTime.MaxValue : IdCardStateMapper.ToUtc(Copy.From),
+				Copy is null ? DateTime.MinValue : IdCardStateMapper.ToUtc(Copy.To),
+				DateTime.UtcNow);
+
+			return (Read, Read == FreshFallbackRead.Usable ? Copy : null);
+		}
+
+		/// <summary>
+		/// Checks the signatures of the server's answer to a change of one of the user's IDs, whose number and state are those
+		/// asked for. A check that can't run, as when the provider does not answer in time, is tried again a few times. What
+		/// the check found is decided by <see cref="OwnIdRules.AnswerCheckOf"/>.
+		/// </summary>
+		/// <param name="Answer">The server's answer, which is the ID asked about, in a state the change leads to.</param>
+		/// <returns>What the check found.</returns>
+		private static async Task<AnswerCheck> CheckAnswerAsync(LegalIdentity Answer)
+		{
+			IdCheck Signatures = IdCheck.CouldNotCheck;
+
+			for (int i = 0; i < answerCheckAttempts; i++)
+			{
+				if (i > 0)
+					await Task.Delay(answerCheckPause);
+
+				(Signatures, _) = await ReceivedIdCheck.CheckAsync(Answer);
+
+				if (Signatures is IdCheck.Checked or IdCheck.NotAuthentic)
+					break;
+			}
+
+			bool? SignaturesValid = Signatures switch
+			{
+				IdCheck.Checked => true,
+				IdCheck.NotAuthentic => false,
+				_ => null
+			};
+
+			AnswerCheck Check = OwnIdRules.AnswerCheckOf(true, SignaturesValid);
+
+			if (Check != AnswerCheck.Accepted)
+			{
+				ServiceRef.LogService.LogWarning("IdChangeAnswerNotAccepted",
+					new KeyValuePair<string, object?>("IdentityId", Answer.Id),
+					new KeyValuePair<string, object?>("Signatures", Signatures.ToString()));
+			}
+
+			return Check;
+		}
+
+		/// <summary>
+		/// Tells the user that the server's answer to a change of one of the user's IDs was not taken: to try again when its
+		/// signatures could not be checked, and that the answer was unexpected otherwise.
+		/// </summary>
+		/// <param name="Check">What the check of the answer found.</param>
+		/// <returns>A task that completes when the user has been told.</returns>
+		private static async Task TellAnswerRefusedAsync(AnswerCheck Check)
+		{
+			string Message = Check == AnswerCheck.Unverified
+				? ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)]
+				: ServiceRef.Localizer[nameof(AppResources.UnexpectedResponse)];
+
+			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Message);
+		}
+
+		/// <summary>
 		/// Starts over with a new ID, after the user has chosen to and confirmed who they are: the ID is removed from the app,
-		/// and the user applies again.
+		/// and the user applies again. An approved Personal ID is never started over: it is stopped instead, with
+		/// <see cref="StopPersonalIdAsync"/>, which takes the user back to the basic ID.
 		/// </summary>
 		/// <returns>A task that completes when the ID is removed, or the user stopped.</returns>
 		public async Task StartOverAsync()
 		{
 			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
-			if (Identity is null)
+			if (Identity is null || IsApprovedPersonalId(Identity))
 				return;
 
 			try
@@ -152,6 +659,15 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				string Details = ServiceRef.Localizer[nameof(AppResources.IdStartOverDetails)];
 				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.RevokeIdentity, true, Details))
 					return;
+
+				// The ID may have changed while the user confirmed, for example when a Personal ID was approved meanwhile.
+				LegalIdentity? Current = ServiceRef.TagProfile.LegalIdentity;
+				if (Current is null || !OwnIdRules.SameId(Current.Id, Identity.Id) || IsApprovedPersonalId(Current))
+				{
+					ServiceRef.LogService.LogInformational("IdStartOverSkippedChanged",
+						new KeyValuePair<string, object?>("IdentityId", Identity.Id ?? string.Empty));
+					return;
+				}
 
 				(bool Succeeded, LegalIdentity? RevokedIdentity) = await ServiceRef.NetworkService.TryRequest(async () =>
 				{
@@ -419,24 +935,13 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
-		/// Gets the ID card's view of an identity's state.
+		/// Gets the ID card's view of an identity's state, by <see cref="OwnIdReading.StatusOf"/>.
 		/// </summary>
 		/// <param name="Identity">The identity, if any.</param>
 		/// <returns>The state, or <see cref="IdCardIdentityStatus.None"/> without an identity.</returns>
 		public static IdCardIdentityStatus StatusOf(LegalIdentity? Identity)
 		{
-			if (Identity is null)
-				return IdCardIdentityStatus.None;
-
-			return Identity.State switch
-			{
-				IdentityState.Created => IdCardIdentityStatus.Created,
-				IdentityState.Approved => IdCardIdentityStatus.Approved,
-				IdentityState.Rejected => IdCardIdentityStatus.Rejected,
-				IdentityState.Obsoleted => IdCardIdentityStatus.Obsoleted,
-				IdentityState.Compromised => IdCardIdentityStatus.Compromised,
-				_ => IdCardIdentityStatus.None
-			};
+			return Identity is null ? IdCardIdentityStatus.None : OwnIdReading.StatusOf(Identity.State);
 		}
 
 		/// <summary>
@@ -481,6 +986,17 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		#endregion
 
 		/// <summary>
+		/// Gets if an ID is an approved Personal ID, which is stopped rather than started over, by the same rule as Your ID
+		/// (<see cref="IdentityViewRules.ShowsStopPersonalId"/>).
+		/// </summary>
+		/// <param name="Identity">The ID.</param>
+		/// <returns>If the ID is an approved Personal ID.</returns>
+		private static bool IsApprovedPersonalId(LegalIdentity Identity)
+		{
+			return IdentityViewRules.ShowsStopPersonalId(StatusOf(Identity), OwnIdReading.HasPersonName(Identity));
+		}
+
+		/// <summary>
 		/// Takes the user to get a new ID, after the old one was reported or removed.
 		/// </summary>
 		/// <returns>A task that completes when the user has been taken there.</returns>
@@ -488,6 +1004,40 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		{
 			return ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage),
 				new OnboardingNavigationArgs() { Scenario = OnboardingScenario.ReverifyIdentity });
+		}
+
+		/// <summary>
+		/// Reads the user's ID card, with the latest application on the phone.
+		/// </summary>
+		/// <returns>The card, or null if it could not be read.</returns>
+		private static async Task<IdCard?> ReadCardAsync()
+		{
+			try
+			{
+				return await ServiceRef.Provider.GetRequiredService<IIdCardService>().GetAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Gets the second paragraph of the sheet that asks before a Personal ID is stopped, about the new application that is
+		/// withdrawn too.
+		/// </summary>
+		/// <param name="Note">What the sheet says about the application.</param>
+		/// <returns>The paragraph, or null for none.</returns>
+		private static string? NoteTextOf(StopApplicationNote Note)
+		{
+			return Note switch
+			{
+				StopApplicationNote.InReview => ServiceRef.Localizer[nameof(AppResources.IdStopPersonalInReview)].Value,
+				StopApplicationNote.Checking => ServiceRef.Localizer[nameof(AppResources.IdStopPersonalChecking)].Value,
+				StopApplicationNote.Other => ServiceRef.Localizer[nameof(AppResources.IdStopPersonalApplication)].Value,
+				_ => null
+			};
 		}
 
 		/// <summary>

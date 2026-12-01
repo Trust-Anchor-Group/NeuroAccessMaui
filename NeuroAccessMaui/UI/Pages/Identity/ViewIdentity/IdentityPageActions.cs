@@ -1,8 +1,9 @@
 namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 {
 	/// <summary>
-	/// Which actions the ID page offers. The user's own ID can be shown, shared, renewed, moved, reported and started over;
-	/// someone else's ID can be messaged and added to or removed from the contacts. Another ID of the user's offers nothing.
+	/// Which actions the ID page offers. The user's own ID can be shown, shared, renewed, moved, reported and started over, and
+	/// a Personal ID can be stopped; someone else's ID can be messaged and added to or removed from the contacts. Another ID of
+	/// the user's offers nothing.
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI, so unit tests can link it. Made by <see cref="IdentityViewRules.ActionsFor"/>.
@@ -31,9 +32,16 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		public bool ShowsReportMisused { get; init; }
 
 		/// <summary>
-		/// If "Start over with a new ID" shows.
+		/// If "Start over with a new ID" shows. It does for any ID but a Personal ID that is approved, where "Stop using this
+		/// Personal ID" takes its place.
 		/// </summary>
 		public bool ShowsStartOver { get; init; }
+
+		/// <summary>
+		/// If "Stop using this Personal ID" shows, which takes the user back to the basic ID. It does for the user's own
+		/// Personal ID while it is approved, also when it has expired or expires soon.
+		/// </summary>
+		public bool ShowsStopPersonalId { get; init; }
 
 		/// <summary>
 		/// If Message shows, which opens a chat with the person whose ID it is.
@@ -62,9 +70,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		public bool ShowsChangeActions => this.ShowsRenew || this.ShowsMove;
 
 		/// <summary>
-		/// If the card with the actions that can't be undone shows: report as misused, and start over.
+		/// If any of the actions that can't be undone shows: stop using the Personal ID, report as misused, and start over.
 		/// </summary>
-		public bool ShowsEndActions => this.ShowsReportMisused || this.ShowsStartOver;
+		public bool ShowsEndActions => this.ShowsStopPersonalId || this.ShowsReportMisused || this.ShowsStartOver;
 
 		/// <summary>
 		/// If any action on the user's own ID shows, apart from Show my ID and Share.

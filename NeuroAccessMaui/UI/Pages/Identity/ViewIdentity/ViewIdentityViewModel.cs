@@ -210,6 +210,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		private void NotifyCommandsCanExecuteChanged()
 		{
 			this.MoveToNewPhoneCommand.NotifyCanExecuteChanged();
+			this.StopPersonalIdCommand.NotifyCanExecuteChanged();
 			this.ReportMisusedCommand.NotifyCanExecuteChanged();
 		}
 
@@ -342,6 +343,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		[NotifyPropertyChangedFor(nameof(MoveCardPosition))]
 		[NotifyPropertyChangedFor(nameof(OlderIdsCardPosition))]
 		[NotifyPropertyChangedFor(nameof(ShowsOlderIds))]
+		[NotifyPropertyChangedFor(nameof(ShowsEndCard))]
+		[NotifyPropertyChangedFor(nameof(StopCardPosition))]
+		[NotifyPropertyChangedFor(nameof(ReportCardPosition))]
 		private IdentityPageActions actions = new();
 
 		/// <summary>
@@ -464,6 +468,22 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// Where "Older IDs" sits in its card.
 		/// </summary>
 		public ListCardPosition OlderIdsCardPosition => PositionOf(this.Actions.ShowsRenew || this.Actions.ShowsMove, false);
+
+		/// <summary>
+		/// If the card with the actions that can't be undone shows: stopping a Personal ID, and reporting the ID as misused.
+		/// Starting over is on Profile.
+		/// </summary>
+		public bool ShowsEndCard => this.Actions.ShowsStopPersonalId || this.Actions.ShowsReportMisused;
+
+		/// <summary>
+		/// Where "Stop using this Personal ID" sits in its card.
+		/// </summary>
+		public ListCardPosition StopCardPosition => PositionOf(false, this.Actions.ShowsReportMisused);
+
+		/// <summary>
+		/// Where "Report it as misused" sits in its card.
+		/// </summary>
+		public ListCardPosition ReportCardPosition => PositionOf(this.Actions.ShowsStopPersonalId, false);
 
 		/// <summary>
 		/// Reads the ID to show, and for the user's own ID the ID card, and shows them.
@@ -654,7 +674,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			this.CardFace = Result.Face with { Photo = this.profilePhoto };
 			this.Heading = HeadingOf(Viewer, this.DisplayName ?? Identity.Id, this.shownCheck);
 			this.Actions = IdentityViewRules.ActionsFor(Viewer, Result.Status, Result.Card.CanShowId, !string.IsNullOrEmpty(Address),
-				IsContact, this.shownCheck, IdentityViewRules.IsCurrent(Result.Card.State));
+				IsContact, this.shownCheck, IdentityViewRules.IsCurrent(Result.Card.State),
+				IdCardStateMapper.IsPersonalId(Result.Card.State));
 
 			// The page links to the ID, for example when an NFC tag is programmed while it is open. An ID that isn't checked
 			// now is not passed on that way.
@@ -974,12 +995,24 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		}
 
 		/// <summary>
+		/// Stops the user's Personal ID for good and goes back to the basic ID, after asking.
+		/// </summary>
+		[RelayCommand(CanExecute = nameof(CanUseConnection))]
+		private Task StopPersonalIdAsync()
+		{
+			if (this.Viewer != IdentityViewer.Own || !this.Actions.ShowsStopPersonalId)
+				return Task.CompletedTask;
+
+			return this.ownIdActions.StopPersonalIdAsync(this.SetIsBusy);
+		}
+
+		/// <summary>
 		/// Reports the user's ID as misused, after asking.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanUseConnection))]
 		private Task ReportMisusedAsync()
 		{
-			return this.ownIdActions.ReportMisusedAsync();
+			return this.ownIdActions.ReportMisusedAsync(this.SetIsBusy);
 		}
 
 		/// <summary>

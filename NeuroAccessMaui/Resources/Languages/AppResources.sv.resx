@@ -10127,6 +10127,39 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Snart klart</value>
   </data>
+  <data name="IdStopPersonal" xml:space="preserve">
+    <value>Sluta använda det här personliga ID:t</value>
+  </data>
+  <data name="IdStopPersonalHint" xml:space="preserve">
+    <value>Gå tillbaka till ditt grundläggande ID</value>
+  </data>
+  <data name="IdStopPersonalTitle" xml:space="preserve">
+    <value>Sluta använda ditt personliga ID?</value>
+  </data>
+  <data name="IdStopPersonalBody" xml:space="preserve">
+    <value>Det slutar fungera för gott, och du går tillbaka till ditt grundläggande ID med din telefon och e-post. Du kan ansöka om ett nytt personligt ID när du vill.</value>
+  </data>
+  <data name="IdStopPersonalInReview" xml:space="preserve">
+    <value>Din nya ansökan som granskas dras också tillbaka.</value>
+  </data>
+  <data name="IdStopPersonalChecking" xml:space="preserve">
+    <value>Din nya ansökan som kontrolleras dras också tillbaka.</value>
+  </data>
+  <data name="IdStopPersonalApplication" xml:space="preserve">
+    <value>Din nya ansökan dras också tillbaka.</value>
+  </data>
+  <data name="IdStopPersonalConfirm" xml:space="preserve">
+    <value>Sluta använda det</value>
+  </data>
+  <data name="IdStopPersonalDetails" xml:space="preserve">
+    <value>Sluta använda ditt personliga ID för gott</value>
+  </data>
+  <data name="IdStopPersonalBackOnBasic" xml:space="preserve">
+    <value>Du använder ditt grundläggande ID igen</value>
+  </data>
+  <data name="IdStopPersonalBackOnEarlier" xml:space="preserve">
+    <value>Du använder ditt tidigare ID igen</value>
+  </data>
   <data name="KycConfirmAndSend" xml:space="preserve">
     <value>Bekräfta och skicka</value>
   </data>

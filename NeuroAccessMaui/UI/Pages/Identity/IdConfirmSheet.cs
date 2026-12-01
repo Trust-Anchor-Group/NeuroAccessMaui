@@ -8,9 +8,9 @@ using NeuroAccessMaui.UI.Popups;
 namespace NeuroAccessMaui.UI.Pages.Identity
 {
 	/// <summary>
-	/// A sheet that asks before an action on the user's ID, such as reporting it as misused: it says what happens, with the
-	/// action as its one main button and Cancel below it. An action that can't be undone has a button in the danger colour.
-	/// Nothing is done here; the caller acts on the answer.
+	/// A sheet that asks before an action on the user's ID, such as reporting it as misused: it says what happens, and what
+	/// else happens when the caller adds it, with the action as its one main button and Cancel below it. An action that can't
+	/// be undone has a button in the danger colour. Nothing is done here; the caller acts on the answer.
 	/// </summary>
 	public sealed class IdConfirmSheet : BottomSheetPopup
 	{
@@ -20,7 +20,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// Creates the sheet.
 		/// </summary>
 		/// <param name="Kind">The action the sheet asks about.</param>
-		private IdConfirmSheet(IdConfirmKind Kind)
+		/// <param name="Note">A second paragraph about what else happens, or null for none.</param>
+		private IdConfirmSheet(IdConfirmKind Kind, string? Note)
 		{
 			(string Title, string Body, string ActionText, bool IsDanger) = TextsOf(Kind);
 
@@ -29,6 +30,14 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			Label BodyLabel = CreateText(Body, "FontSizeMd", false);
 			BodyLabel.Padding = new Thickness(4, 0);
 			this.Add(BodyLabel);
+
+			Label? NoteLabel = null;
+			if (!string.IsNullOrWhiteSpace(Note))
+			{
+				NoteLabel = CreateText(Note, "FontSizeMd", false);
+				NoteLabel.Padding = new Thickness(4, 0);
+				this.Add(NoteLabel);
+			}
 
 			// Going ahead is the one main action, and fills the width.
 			TextButton Confirm = CreateButton(ActionText, IsDanger ? "FilledTextButtonDecline" : "FilledTextButton",
@@ -59,6 +68,14 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 					Confirm.AutomationId = AutomationIds.ButtonIdentityStartoverConfirm;
 					Cancel.AutomationId = AutomationIds.ButtonIdentityStartoverCancel;
 					break;
+
+				case IdConfirmKind.StopPersonal:
+					this.AutomationId = AutomationIds.PopupIdentityStoppersonal;
+					Confirm.AutomationId = AutomationIds.ButtonIdentityStoppersonalConfirm;
+					Cancel.AutomationId = AutomationIds.ButtonIdentityStoppersonalCancel;
+					if (NoteLabel is not null)
+						NoteLabel.AutomationId = AutomationIds.LabelIdentityStoppersonalApplication;
+					break;
 			}
 		}
 
@@ -66,10 +83,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// Shows the sheet, and waits until it has closed.
 		/// </summary>
 		/// <param name="Kind">The action the sheet asks about.</param>
+		/// <param name="Note">A second paragraph about what else happens, such as an application that is withdrawn too, or
+		/// null for none.</param>
 		/// <returns>If the user chose to go ahead. Cancel, and closing the sheet, give <c>false</c>.</returns>
-		public static async Task<bool> AskAsync(IdConfirmKind Kind)
+		public static async Task<bool> AskAsync(IdConfirmKind Kind, string? Note = null)
 		{
-			IdConfirmSheet Sheet = new(Kind);
+			IdConfirmSheet Sheet = new(Kind, Note);
 			await ShowSheetAsync(Sheet);
 			return Sheet.confirmed;
 		}
@@ -93,6 +112,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 					ServiceRef.Localizer[nameof(AppResources.SettingsStartOver)].Value,
 					ServiceRef.Localizer[nameof(AppResources.AreYouSureYouWantToRevokeYourLegalIdentity)].Value,
 					ServiceRef.Localizer[nameof(AppResources.IdStartOverConfirm)].Value,
+					true),
+
+				IdConfirmKind.StopPersonal => (
+					ServiceRef.Localizer[nameof(AppResources.IdStopPersonalTitle)].Value,
+					ServiceRef.Localizer[nameof(AppResources.IdStopPersonalBody)].Value,
+					ServiceRef.Localizer[nameof(AppResources.IdStopPersonalConfirm)].Value,
 					true),
 
 				_ => (

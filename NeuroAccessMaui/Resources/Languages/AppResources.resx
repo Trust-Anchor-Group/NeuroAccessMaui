@@ -10031,6 +10031,39 @@ Document read. You can move your iPhone.</value>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Almost ready</value>
   </data>
+  <data name="IdStopPersonal" xml:space="preserve">
+    <value>Stop using this Personal ID</value>
+  </data>
+  <data name="IdStopPersonalHint" xml:space="preserve">
+    <value>Go back to your basic ID</value>
+  </data>
+  <data name="IdStopPersonalTitle" xml:space="preserve">
+    <value>Stop using your Personal ID?</value>
+  </data>
+  <data name="IdStopPersonalBody" xml:space="preserve">
+    <value>It stops working for good, and you go back to your basic ID with your phone and email. You can apply for a new Personal ID at any time.</value>
+  </data>
+  <data name="IdStopPersonalInReview" xml:space="preserve">
+    <value>Your new application that is in review is withdrawn too.</value>
+  </data>
+  <data name="IdStopPersonalChecking" xml:space="preserve">
+    <value>Your new application that is being checked is withdrawn too.</value>
+  </data>
+  <data name="IdStopPersonalApplication" xml:space="preserve">
+    <value>Your new application is withdrawn too.</value>
+  </data>
+  <data name="IdStopPersonalConfirm" xml:space="preserve">
+    <value>Stop using it</value>
+  </data>
+  <data name="IdStopPersonalDetails" xml:space="preserve">
+    <value>Stop using your Personal ID for good</value>
+  </data>
+  <data name="IdStopPersonalBackOnBasic" xml:space="preserve">
+    <value>You're back on your basic ID</value>
+  </data>
+  <data name="IdStopPersonalBackOnEarlier" xml:space="preserve">
+    <value>You're back on your earlier ID</value>
+  </data>
   <data name="KycConfirmAndSend" xml:space="preserve">
     <value>Confirm and send</value>
   </data>

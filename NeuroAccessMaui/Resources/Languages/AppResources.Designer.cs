@@ -30088,6 +30088,105 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Stop using this Personal ID.
+        /// </summary>
+        public static string IdStopPersonal {
+            get {
+                return ResourceManager.GetString("IdStopPersonal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Go back to your basic ID.
+        /// </summary>
+        public static string IdStopPersonalHint {
+            get {
+                return ResourceManager.GetString("IdStopPersonalHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop using your Personal ID?.
+        /// </summary>
+        public static string IdStopPersonalTitle {
+            get {
+                return ResourceManager.GetString("IdStopPersonalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It stops working for good, and you go back to your basic ID with your phone and email. You can apply for a new Personal ID at any time..
+        /// </summary>
+        public static string IdStopPersonalBody {
+            get {
+                return ResourceManager.GetString("IdStopPersonalBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application that is in review is withdrawn too..
+        /// </summary>
+        public static string IdStopPersonalInReview {
+            get {
+                return ResourceManager.GetString("IdStopPersonalInReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application that is being checked is withdrawn too..
+        /// </summary>
+        public static string IdStopPersonalChecking {
+            get {
+                return ResourceManager.GetString("IdStopPersonalChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application is withdrawn too..
+        /// </summary>
+        public static string IdStopPersonalApplication {
+            get {
+                return ResourceManager.GetString("IdStopPersonalApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop using it.
+        /// </summary>
+        public static string IdStopPersonalConfirm {
+            get {
+                return ResourceManager.GetString("IdStopPersonalConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop using your Personal ID for good.
+        /// </summary>
+        public static string IdStopPersonalDetails {
+            get {
+                return ResourceManager.GetString("IdStopPersonalDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're back on your basic ID.
+        /// </summary>
+        public static string IdStopPersonalBackOnBasic {
+            get {
+                return ResourceManager.GetString("IdStopPersonalBackOnBasic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're back on your earlier ID.
+        /// </summary>
+        public static string IdStopPersonalBackOnEarlier {
+            get {
+                return ResourceManager.GetString("IdStopPersonalBackOnEarlier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Confirm and send.
         /// </summary>
         public static string KycConfirmAndSend {

@@ -10127,6 +10127,39 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Quase pronto</value>
   </data>
+  <data name="IdStopPersonal" xml:space="preserve">
+    <value>Deixar de usar este ID de pessoa física</value>
+  </data>
+  <data name="IdStopPersonalHint" xml:space="preserve">
+    <value>Voltar ao seu ID básico</value>
+  </data>
+  <data name="IdStopPersonalTitle" xml:space="preserve">
+    <value>Deixar de usar seu ID de pessoa física?</value>
+  </data>
+  <data name="IdStopPersonalBody" xml:space="preserve">
+    <value>Ele deixa de funcionar para sempre, e você volta ao seu ID básico com seu telefone e e-mail. Você pode solicitar um novo ID de pessoa física quando quiser.</value>
+  </data>
+  <data name="IdStopPersonalInReview" xml:space="preserve">
+    <value>Sua nova solicitação, que está em análise, também é retirada.</value>
+  </data>
+  <data name="IdStopPersonalChecking" xml:space="preserve">
+    <value>Sua nova solicitação, que está sendo verificada, também é retirada.</value>
+  </data>
+  <data name="IdStopPersonalApplication" xml:space="preserve">
+    <value>Sua nova solicitação também é retirada.</value>
+  </data>
+  <data name="IdStopPersonalConfirm" xml:space="preserve">
+    <value>Deixar de usar</value>
+  </data>
+  <data name="IdStopPersonalDetails" xml:space="preserve">
+    <value>Deixar de usar seu ID de pessoa física para sempre</value>
+  </data>
+  <data name="IdStopPersonalBackOnBasic" xml:space="preserve">
+    <value>Você voltou ao seu ID básico</value>
+  </data>
+  <data name="IdStopPersonalBackOnEarlier" xml:space="preserve">
+    <value>Você voltou ao seu ID anterior</value>
+  </data>
   <data name="KycConfirmAndSend" xml:space="preserve">
     <value>Confirmar e enviar</value>
   </data>

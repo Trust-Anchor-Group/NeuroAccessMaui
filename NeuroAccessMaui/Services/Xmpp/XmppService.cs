@@ -3690,6 +3690,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			await this.ObsoleteAbandonedApplicationIdentitiesAsync();
 
+			// IDs still signed with a key burned by a misuse report are blocked, each time the app connects, until all are. The
+			// pass runs on its own, so it never holds up the connection; it logs its own errors.
+			_ = BurnedKeyBlocking.BlockPendingAsync();
+
 			IEnumerable<KycReference> References;
 
 			try
@@ -4302,6 +4306,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 					if (ServiceRef.TagProfile.LegalIdentity.State == IdentityState.Approved && e.Identity.State == IdentityState.Created)
 						return;
 
+					// The ID in use was reported as misused, also when the answer to the report was lost: its key is kept as burned
+					// before the update is stored, from the phone's own copy, and the blocking pass runs.
+					if (e.Identity.State == IdentityState.Compromised)
+						await BurnedKeyBlocking.KeepForReportedAsync(ServiceRef.TagProfile.LegalIdentity);
+
 					await ServiceRef.TagProfile.SetLegalIdentity(e.Identity, true);
 					await this.LegalIdentityChanged.Raise(this, e);
 
@@ -4335,7 +4344,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 					}
 					else if (e.Identity.IsApproved())
 					{
-						LegalIdentity? ToObsolete = ServiceRef.TagProfile.LegalIdentity;
+						// Only a Personal ID, one with a person's name as the ID card has it, is replaced, so the user has one at a
+						// time. The basic ID from sign up stays approved on the server, so the user can go back to it after stopping
+						// the Personal ID.
+						LegalIdentity? Previous = ServiceRef.TagProfile.LegalIdentity;
+						LegalIdentity? ToObsolete = Previous is not null &&
+							OwnIdRules.ObsoletesOnApproval(Previous.IsDiscarded(), OwnIdReading.HasPersonName(Previous))
+							? Previous
+							: null;
 
 						if (ToObsolete is not null)
 						{
@@ -4358,7 +4374,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 						await this.LegalIdentityChanged.Raise(this, e);
 						await this.IdentityApplicationChanged.Raise(this, e);
 
-						if (ToObsolete is not null && !ToObsolete.IsDiscarded())
+						if (ToObsolete is not null)
 							await this.ObsoleteLegalIdentity(ToObsolete.Id);
 					}
 					else

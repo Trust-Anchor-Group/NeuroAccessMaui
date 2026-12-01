@@ -52,6 +52,20 @@
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdApplicationRowState.cs" Link="Home/Sources/IdApplicationRowState.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdApplicationRowMapper.cs" Link="Home/Sources/IdApplicationRowMapper.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdApplicationDraftPage.cs" Link="Home/Sources/IdApplicationDraftPage.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/OwnIdLifecycleRules.cs" Link="Identity/Sources/OwnIdLifecycleRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/RunningApplication.cs" Link="Identity/Sources/RunningApplication.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/StopApplicationNote.cs" Link="Identity/Sources/StopApplicationNote.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/FallbackCheck.cs" Link="Identity/Sources/FallbackCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/FallbackOutcome.cs" Link="Identity/Sources/FallbackOutcome.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/FreshFallbackRead.cs" Link="Identity/Sources/FreshFallbackRead.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/OwnIdFacts.cs" Link="Identity/Sources/OwnIdFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/OwnIdRules.cs" Link="Identity/Sources/OwnIdRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/CheckedOwnId.cs" Link="Identity/Sources/CheckedOwnId.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/BurnedKeyEntry.cs" Link="Identity/Sources/BurnedKeyEntry.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/BurnedKeyList.cs" Link="Identity/Sources/BurnedKeyList.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/BurnedKeyRules.cs" Link="Identity/Sources/BurnedKeyRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/AnswerCheck.cs" Link="Identity/Sources/AnswerCheck.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/SeenOwnId.cs" Link="Identity/Sources/SeenOwnId.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouKind.cs" Link="Home/Sources/NeedsYouKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouClassifier.cs" Link="Home/Sources/NeedsYouClassifier.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationAction.cs" Link="Home/Sources/NotificationAction.cs" />

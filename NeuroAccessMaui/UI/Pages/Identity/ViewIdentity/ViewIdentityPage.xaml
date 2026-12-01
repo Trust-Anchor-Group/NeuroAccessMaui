@@ -297,9 +297,9 @@
 					</Border>
 				</VerticalStackLayout>
 
-				<!-- The actions on the user's own ID: renew it, move it and see its older IDs, then reporting it, which can't be
-					 undone. Starting over is on Profile. Hidden for anyone else's ID; the automation id stays so a test can tell
-					 they are absent. -->
+				<!-- The actions on the user's own ID: renew it, move it and see its older IDs, then stopping a Personal ID and
+					 reporting it, which can't be undone. Starting over is on Profile. Hidden for anyone else's ID; the automation id
+					 stays so a test can tell they are absent. -->
 				<VerticalStackLayout Spacing="16"
 									 IsVisible="{Binding Actions.HasOwnActions}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardOwnactions}">
@@ -351,23 +351,42 @@
 						</kit:ListRow>
 					</VerticalStackLayout>
 
-					<!-- Reporting the ID as misused blocks it for good, so it is drawn as a danger action, and says so in words -->
-					<kit:ListRow IsVisible="{Binding Actions.ShowsReportMisused}"
-								 Command="{Binding ReportMisusedCommand}"
-								 Style="{StaticResource NeedsConnectionRow}"
-								 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardReportmisused}"
-								 CardPosition="Only"
-								 DividerInset="68"
-								 IsDanger="True"
-								 Subtitle="{l:Localize IdReportItAsMisusedHint}"
-								 Title="{l:Localize IdReportItAsMisused}">
-						<kit:ListRow.Leading>
-							<kit:Avatar Icon="{x:Static kit:KitIcons.Warning}"
-										IsTile="True"
-										Size="Small"
-										Tint="Red" />
-						</kit:ListRow.Leading>
-					</kit:ListRow>
+					<VerticalStackLayout IsVisible="{Binding ShowsEndCard}">
+						<!-- Stopping a Personal ID ends it for good and takes the user back to the basic ID -->
+						<kit:ListRow IsVisible="{Binding Actions.ShowsStopPersonalId}"
+									 Command="{Binding StopPersonalIdCommand}"
+									 Style="{StaticResource NeedsConnectionRow}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardStoppersonal}"
+									 CardPosition="{Binding StopCardPosition}"
+									 DividerInset="68"
+									 Subtitle="{l:Localize IdStopPersonalHint}"
+									 Title="{l:Localize IdStopPersonal}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.StopUsing}"
+											IsTile="True"
+											Size="Small"
+											Tint="Grey" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+
+						<!-- Reporting the ID as misused blocks it for good, so it is drawn as a danger action, and says so in words -->
+						<kit:ListRow IsVisible="{Binding Actions.ShowsReportMisused}"
+									 Command="{Binding ReportMisusedCommand}"
+									 Style="{StaticResource NeedsConnectionRow}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardReportmisused}"
+									 CardPosition="{Binding ReportCardPosition}"
+									 DividerInset="68"
+									 IsDanger="True"
+									 Subtitle="{l:Localize IdReportItAsMisusedHint}"
+									 Title="{l:Localize IdReportItAsMisused}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Warning}"
+											IsTile="True"
+											Size="Small"
+											Tint="Red" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+					</VerticalStackLayout>
 				</VerticalStackLayout>
 			</VerticalStackLayout>
 		</ScrollView>

@@ -167,7 +167,7 @@ public sealed class IdentityViewRulesTests
 		Assert.AreEqual(IdKind.None, IdentityViewRules.KindOf(IdentityViewer.OwnOther, IdCardState.Verified, true));
 	}
 
-	/// <summary>Offers every action on the user's own Personal ID while it can be shown.</summary>
+	/// <summary>Offers every action on the user's own basic ID while it can be shown, starting over included.</summary>
 	[TestMethod]
 	public void Test_13_ActionsFor_OwnShowable_All()
 	{
@@ -527,5 +527,86 @@ public sealed class IdentityViewRulesTests
 		Assert.AreEqual(IdHeading.Unverified, IdentityViewRules.HeadingOf(IdentityViewer.Other, Check));
 		Assert.IsFalse(IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Approved, false, true, true, Check)
 			.HasContactActions);
+	}
+
+	/// <summary>Offers stopping the user's own Personal ID while it is approved, in place of starting over.</summary>
+	[TestMethod]
+	public void Test_40_ActionsFor_OwnPersonalId_StopNotStartOver()
+	{
+		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, true, true, false,
+			IsPersonalId: true);
+
+		Assert.IsTrue(Actions.ShowsStopPersonalId);
+		Assert.IsFalse(Actions.ShowsStartOver);
+		Assert.IsTrue(Actions.ShowsReportMisused);
+		Assert.IsTrue(Actions.ShowsMove);
+		Assert.IsTrue(Actions.ShowsRenew);
+		Assert.IsTrue(Actions.ShowsEndActions);
+		Assert.IsTrue(Actions.HasPhoneActions);
+	}
+
+	/// <summary>Also offers stopping a Personal ID that has expired, which stays approved but can't be shown.</summary>
+	[TestMethod]
+	public void Test_41_ActionsFor_OwnExpiredPersonalId_Stop()
+	{
+		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, false, true, false,
+			IsPersonalId: true);
+
+		Assert.IsFalse(Actions.ShowsShowId);
+		Assert.IsTrue(Actions.ShowsStopPersonalId);
+		Assert.IsFalse(Actions.ShowsStartOver);
+	}
+
+	/// <summary>Keeps starting over, and offers no stopping, for the basic ID.</summary>
+	[TestMethod]
+	public void Test_42_ActionsFor_OwnBasicId_StartOverNotStop()
+	{
+		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, true, true, false,
+			IsPersonalId: false);
+
+		Assert.IsFalse(Actions.ShowsStopPersonalId);
+		Assert.IsTrue(Actions.ShowsStartOver);
+	}
+
+	/// <summary>Offers no stopping for a Personal ID that waits for approval or has ended, and keeps starting over, which is
+	/// the way to a new ID.</summary>
+	[TestMethod]
+	public void Test_43_ActionsFor_OwnPersonalIdNotApproved_StartOverNotStop()
+	{
+		foreach (IdCardIdentityStatus Status in new[] { IdCardIdentityStatus.Created, IdCardIdentityStatus.Obsoleted,
+			IdCardIdentityStatus.Compromised, IdCardIdentityStatus.Rejected })
+		{
+			IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, Status, false, true, false, IsPersonalId: true);
+
+			Assert.IsFalse(Actions.ShowsStopPersonalId, Status.ToString());
+			Assert.IsTrue(Actions.ShowsStartOver, Status.ToString());
+		}
+	}
+
+	/// <summary>Offers neither stopping nor starting over without an ID, or for anyone else's ID.</summary>
+	[TestMethod]
+	public void Test_44_ActionsFor_NoIdOrOther_NoStop()
+	{
+		IdentityPageActions NoId = IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.None, false, false, false,
+			IsPersonalId: true);
+		IdentityPageActions Other = IdentityViewRules.ActionsFor(IdentityViewer.Other, IdCardIdentityStatus.Approved, false, true, false,
+			IsPersonalId: true);
+		IdentityPageActions OwnOther = IdentityViewRules.ActionsFor(IdentityViewer.OwnOther, IdCardIdentityStatus.Approved, true, true,
+			false, IsPersonalId: true);
+
+		Assert.IsFalse(NoId.ShowsStopPersonalId);
+		Assert.IsFalse(NoId.ShowsStartOver);
+		Assert.IsFalse(Other.ShowsStopPersonalId);
+		Assert.IsFalse(OwnOther.ShowsStopPersonalId);
+	}
+
+	/// <summary>Shows the stop action only for an approved Personal ID.</summary>
+	[TestMethod]
+	public void Test_45_ShowsStopPersonalId()
+	{
+		Assert.IsTrue(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.Approved, true));
+		Assert.IsFalse(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.Approved, false));
+		Assert.IsFalse(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.Created, true));
+		Assert.IsFalse(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.None, true));
 	}
 }
