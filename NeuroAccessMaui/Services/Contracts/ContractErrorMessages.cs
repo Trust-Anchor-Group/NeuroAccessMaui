@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Reflection;
 using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services.Xmpp;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.StanzaErrors;
 
@@ -71,6 +72,13 @@ namespace NeuroAccessMaui.Services.Contracts
 				return ServiceRef.Localizer[nameof(AppResources.AppNotConnected)];
 
 			string Text = Inner.Message?.Trim() ?? string.Empty;
+
+			// The server turned the account off while the session stayed open. The app shows that everywhere.
+			if (ServerRefusalText.IsAccountDisabled(Text))
+			{
+				_ = ServiceRef.XmppService.NoteAccountTurnedOffAsync(Text);
+				return ServiceRef.Localizer[nameof(AppResources.ServerTurnedOffBar)];
+			}
 
 			if (Text.StartsWith(NotOpenYetPrefix, StringComparison.Ordinal))
 			{

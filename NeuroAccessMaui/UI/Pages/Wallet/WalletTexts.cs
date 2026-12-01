@@ -92,6 +92,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			while (Current is not null)
 			{
 				PaymentProblem Problem = PaymentProblems.Classify(Current.Message, Context);
+
+				// The server turned the account off while the session stayed open. The app shows that everywhere.
+				if (Problem == PaymentProblem.AccountDisabled)
+					_ = ServiceRef.XmppService.NoteAccountTurnedOffAsync(Current.Message);
+
 				if (Problem != PaymentProblem.Unknown)
 					return Problem;
 

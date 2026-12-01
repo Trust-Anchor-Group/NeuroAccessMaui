@@ -4,6 +4,7 @@ using System.Runtime.ExceptionServices;
 using NeuroAccessMaui.Exceptions;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services.Xmpp;
 using Waher.Content.Getters;
 using Waher.Events;
 using Waher.Networking;
@@ -196,7 +197,7 @@ namespace NeuroAccessMaui.Services.Network
 					{
 						await ServiceRef.UiService.DisplayAlert(
 							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ae.InnerException.Message);
+							MessageFor(ae.InnerException, ae.InnerException.Message));
 					}
 				}
 				else
@@ -246,6 +247,8 @@ namespace NeuroAccessMaui.Services.Network
 				else
 					message = ex.Message;
 
+				message = MessageFor(ex, message);
+
 				ServiceRef.LogService.LogException(ex, GetParameter(memberName));
 
 				if (displayAlert)
@@ -260,6 +263,22 @@ namespace NeuroAccessMaui.Services.Network
 				ExceptionDispatchInfo.Capture(ThrownException).Throw();
 
 			return (false, default);
+		}
+
+		/// <summary>
+		/// Gets what the user is told about a failed request. When the server turned the account off while the session
+		/// stayed open, the app says so in its own words, and shows the account as turned off everywhere.
+		/// </summary>
+		/// <param name="Error">The failure.</param>
+		/// <param name="Message">The message the failure carries.</param>
+		/// <returns>The message to show.</returns>
+		private static string MessageFor(Exception Error, string Message)
+		{
+			if (!ServerRefusalText.IsAccountDisabled(Message) && !ServerRefusalText.IsAccountDisabled(Error.Message))
+				return Message;
+
+			_ = ServiceRef.XmppService.NoteAccountTurnedOffAsync(Error.Message);
+			return ServiceRef.Localizer[nameof(AppResources.ServerTurnedOffBar)];
 		}
 
 		private static KeyValuePair<string, object?>[] GetParameter(string MemberName)

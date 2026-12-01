@@ -5,6 +5,7 @@ using IdApp.Cv.ColorModels;
 using NeuroAccessMaui.Exceptions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.UI.Tasks;
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Popups;
 using SkiaSharp;
@@ -105,6 +106,13 @@ namespace NeuroAccessMaui.Services.UI
 
 			while (Current is not null)
 			{
+				// The server turned the account off while the session stayed open. The app shows that everywhere.
+				if (ServerRefusalText.IsAccountDisabled(Current.Message))
+				{
+					_ = ServiceRef.XmppService.NoteAccountTurnedOffAsync(Current.Message);
+					return ServiceRef.Localizer[nameof(AppResources.ServerTurnedOffBar)];
+				}
+
 				if (Current is MissingNetworkException)
 					return ServiceRef.Localizer[nameof(AppResources.ThereIsNoNetwork)];
 
