@@ -20,6 +20,7 @@ using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
@@ -39,9 +40,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// The page says where the application is, in the same states as the ID card on Home (<see cref="KycStatusRules"/>),
 	/// and, while it runs, on the same step bar as Home's application card (<see cref="KycApplicationProgress"/>). Right
 	/// after sending, it only says the details are being checked, with a timeline. When the automatic check left details
-	/// open (<see cref="IdCardStateMapper.LeavesDetailsOpen"/>), it lists what still needs a final check and who checks it,
-	/// with the confirmed details folded into one row, and offers, as an option only, the review services the provider lists
-	/// and people who know the user.
+	/// open (<see cref="IdCardStateMapper.LeavesDetailsOpen"/>), the application is in review and the page is compact
+	/// (<see cref="KycStatusSections"/>): one card with the details an operator checks as chips and the confirmed details
+	/// folded into one row, then, as an option only, the review services the provider lists and people who know the user,
+	/// and last a card of the application with rows to see what was sent, send it again without the open details, and
+	/// withdraw it. No text names the provider.
 	/// While a service works, the page says so, with a way to open it again or to choose another way; a service that could
 	/// not confirm the user never shows the application as turned down. When the reviewer asks for changes, it lists one item
 	/// per detail or photo, or shows the reviewer's message on its own (<see cref="KycNeedsChanges"/>).
@@ -111,12 +114,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public ObservableCollection<KycReviewIssueItem> Issues { get; } = new ObservableCollection<KycReviewIssueItem>();
 
 		/// <summary>
-		/// Gets the rows of the details and photos the automatic check could not confirm, which need a final check.
+		/// Gets the details and photos the automatic check could not confirm, which an operator checks, shown as chips.
 		/// </summary>
 		public ObservableCollection<KycStatusDetailRow> OpenDetails { get; } = new ObservableCollection<KycStatusDetailRow>();
 
 		/// <summary>
-		/// Gets the rows of the details and photos the automatic check confirmed, shown when the user unfolds them.
+		/// Gets the rows of the details and photos the automatic check confirmed, shown when the user unfolds the Already
+		/// confirmed row. Only details the user gave are among them, never the chat address or the device.
 		/// </summary>
 		public ObservableCollection<KycStatusDetailRow> ConfirmedDetails { get; } = new ObservableCollection<KycStatusDetailRow>();
 
@@ -165,9 +169,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool ShowFooter => !this.IsLoading && !this.IsError && !this.IsActionALink;
 
 		/// <summary>
-		/// Gets a value indicating whether the page shows the quiet link that opens what was sent.
+		/// Gets a value indicating whether the page shows the quiet link that opens what was sent. In review, the card of the
+		/// application has a row for it instead.
 		/// </summary>
-		public bool ShowSentLink => !this.IsLoading && !this.IsError && this.IsActionALink;
+		public bool ShowSentLink => !this.IsLoading && !this.IsError && this.IsActionALink && !this.IsInReview;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the state's action is a quiet link rather than the main button.
@@ -176,6 +181,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		[NotifyPropertyChangedFor(nameof(ShowFooter))]
 		[NotifyPropertyChangedFor(nameof(ShowSentLink))]
 		private bool isActionALink;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the page shows the application in review, in its compact layout: the
+		/// details an operator checks as chips, and the actions as rows in a card of the application.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowSentLink))]
+		private bool isInReview;
 
 		/// <summary>
 		/// Gets or sets the stable key of the state, which tells the states apart for automation. It is empty until the
@@ -258,26 +271,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private bool showTimeline;
 
 		/// <summary>
-		/// Gets or sets a value indicating whether the details the automatic check could not confirm are listed.
+		/// Gets or sets a value indicating whether the card of the details an operator checks shows, with each detail the
+		/// automatic check could not confirm as a chip.
 		/// </summary>
 		[ObservableProperty]
 		private bool showOpenDetails;
 
 		/// <summary>
-		/// Gets or sets who checks the details still open, under each of them, such as "Checked by example.org".
-		/// </summary>
-		[ObservableProperty]
-		private string openDetailSubtitle = string.Empty;
-
-		/// <summary>
-		/// Gets or sets the names of the confirmed details on the folded row, such as "Name, birth date, passport and more".
+		/// Gets or sets the names of the confirmed details under the title of the folded Already confirmed row, such as
+		/// "Phone number, email and address".
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ConfirmedToggleDescription))]
 		private string confirmedSummaryText = string.Empty;
 
 		/// <summary>
-		/// Gets or sets a value indicating whether any detail was confirmed, so the section of confirmed details shows.
+		/// Gets or sets a value indicating whether any detail the user gave was confirmed, so the Already confirmed row shows
+		/// in the card of the open details.
 		/// </summary>
 		[ObservableProperty]
 		private bool hasConfirmedDetails;
@@ -290,10 +300,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private bool isConfirmedExpanded;
 
 		/// <summary>
-		/// Gets what screen readers say for the row that folds or unfolds the confirmed details: the names, who confirmed
-		/// them, and if the list is unfolded.
+		/// Gets what screen readers say for the row that folds or unfolds the confirmed details: its title, the names, and if
+		/// the list is unfolded.
 		/// </summary>
-		public string ConfirmedToggleDescription => string.Join(", ", this.ConfirmedSummaryText, L(nameof(AppResources.KycConfirmedByCheck)),
+		public string ConfirmedToggleDescription => string.Join(", ", L(nameof(AppResources.KycAlreadyConfirmed)), this.ConfirmedSummaryText,
 			this.IsConfirmedExpanded ? L(nameof(AppResources.Expanded)) : L(nameof(AppResources.Collapsed)));
 
 		/// <summary>
@@ -427,7 +437,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private string serviceFailedTitle = string.Empty;
 
 		/// <summary>
-		/// Gets or sets a value indicating whether the page offers to send the application again without the open details.
+		/// Gets or sets a value indicating whether the card of the application offers to send it again without the open
+		/// details.
 		/// </summary>
 		[ObservableProperty]
 		private bool canSendAgainWithoutOpen;
@@ -444,6 +455,38 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		[ObservableProperty]
 		private bool canWithdraw;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the quiet link that withdraws the application shows, as it does outside
+		/// review while the application can be withdrawn.
+		/// </summary>
+		[ObservableProperty]
+		private bool showWithdrawLink;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the card of the application has the row that withdraws it, in review.
+		/// </summary>
+		[ObservableProperty]
+		private bool showWithdrawRow;
+
+		/// <summary>
+		/// Gets or sets where the row that opens what was sent sits in the card of the application.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition sentRowPosition = ListCardPosition.Only;
+
+		/// <summary>
+		/// Gets or sets where the row that sends the application again without the open details sits in the card of the
+		/// application.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition sendAgainRowPosition = ListCardPosition.Last;
+
+		/// <summary>
+		/// Gets or sets where the row that withdraws the application sits in the card of the application.
+		/// </summary>
+		[ObservableProperty]
+		private ListCardPosition withdrawRowPosition = ListCardPosition.Last;
 
 		/// <summary>
 		/// Gets or sets the text of the main action.
@@ -1254,7 +1297,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 				LegalIdentity? SentApplication = KycApplicationWithdrawal.SentApplicationOf(Reference);
 				string? SentApplicationId = SentApplication?.Id;
-				string? ProviderName = IdentityViewRules.ProviderNameOf(SentApplication?.Provider);
 				bool MayWithdraw = KycApplicationWithdrawal.MayWithdraw(Reference);
 				bool OffersNotifications = KycStatusRules.ShowsNotificationsOffer(State, await NotificationsAllowedAsync(), CanAskForNotifications);
 
@@ -1279,7 +1321,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 				this.IsError = false;
 				this.ApplyState(State, NeedsChanges, Confirmed, MayWithdraw, OffersNotifications, Details, Waiting,
-					IdCardStateMapper.LeavesDetailsOpen(Review), ProviderName);
+					IdCardStateMapper.LeavesDetailsOpen(Review));
 			}
 			catch (Exception Ex)
 			{
@@ -1646,8 +1688,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Shows a state: the step bar, the chip, the heading, the timeline, what to change or what still needs a final
-		/// check, the ways to confirm the user, who was asked, and the actions.
+		/// Shows a state: the step bar, the chip, the heading, the timeline, what to change or what an operator checks, the
+		/// ways to confirm the user, who was asked, and the actions.
 		/// </summary>
 		/// <param name="State">The state.</param>
 		/// <param name="NeedsChanges">What the reviewer asked the user to change, if anything.</param>
@@ -1658,9 +1700,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <param name="Waiting">What the page shows while the application waits for confirmation.</param>
 		/// <param name="DetailsOpen">If the automatic check left details open, which alone lets the page offer ways to
 		/// confirm the user.</param>
-		/// <param name="ProviderName">The name of the provider the application was sent to, or null when it is not known.</param>
 		private void ApplyState(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed, bool MayWithdraw, bool OffersNotifications,
-			KycReviewDetailList Details, WaitingFacts Waiting, bool DetailsOpen, string? ProviderName)
+			KycReviewDetailList Details, WaitingFacts Waiting, bool DetailsOpen)
 		{
 			this.StateKey = KycStatusRules.KeyOf(State);
 			this.ChipTint = KycStatusRules.TintOf(State);
@@ -1679,7 +1720,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			bool ServiceWorks = ActiveService?.State == KycReviewRequestState.Waiting;
 			bool ServiceFailed = ActiveService?.State == KycReviewRequestState.Failed;
 
-			(string Chip, string Title, string Description) = this.TextsOf(State, NeedsChanges, Confirmed, Details, ProviderName);
+			IReadOnlyList<KycReviewDetailItem> AlreadyConfirmed = KycStatusRules.AlreadyConfirmedOf(Details.Confirmed);
+			KycStatusSections Sections = KycStatusRules.SectionsOf(State, Details.Open.Count, AlreadyConfirmed.Count, ServiceWorks, MayWithdraw);
+			this.ApplySections(Sections);
+
+			(string Chip, string Title, string Description) = this.TextsOf(State, NeedsChanges, Confirmed, Details);
 			if (ServiceWorks && ActiveService is not null)
 			{
 				Title = ServiceRef.Localizer[nameof(AppResources.KycServiceWaitingTitle), NameOfService(ActiveService)];
@@ -1698,11 +1743,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.MessageText = NeedsChanges.ShowsMessageOnly && NeedsChanges.Message is not null ? Quote(NeedsChanges.Message) : null;
 
 			this.ApplyActiveService(ActiveService, ServiceWorks, ServiceFailed);
-			this.ApplyDetails(State, Details, ServiceWorks, ProviderName);
+			this.ApplyDetails(Details.Open, AlreadyConfirmed, Sections);
 			this.ApplyChoices(State, Waiting, OffersPeople, OffersServices, ActiveService is null);
 			this.ApplyAsked(State, Waiting, OffersPeople, ServiceWorks);
-
-			this.CanSendAgainWithoutOpen = State == KycStatusState.WaitingForPeople && Details.Open.Count > 0 && MayWithdraw && !ServiceWorks;
 
 			this.ApplyFixesLeft();
 			this.BuildTimeline(State, ServiceWorks);
@@ -1772,38 +1815,71 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Shows the details the automatic check could not confirm, each with who checks it, and the confirmed ones folded
-		/// into one row that names them.
+		/// Shows the details an operator checks as chips, in one card, and under them the confirmed details the user gave,
+		/// folded into one row that names them.
 		/// </summary>
-		/// <param name="State">The state.</param>
-		/// <param name="Details">What the automatic check confirmed and left open.</param>
-		/// <param name="ServiceWorks">If a review service works on the application now, which the page shows on its own.</param>
-		/// <param name="ProviderName">The name of the provider the application was sent to, or null when it is not known.</param>
-		private void ApplyDetails(KycStatusState State, KycReviewDetailList Details, bool ServiceWorks, string? ProviderName)
+		/// <param name="Open">The details the automatic check left open, in the order of the review.</param>
+		/// <param name="AlreadyConfirmed">The confirmed details the Already confirmed row names
+		/// (<see cref="KycStatusRules.AlreadyConfirmedOf"/>).</param>
+		/// <param name="Sections">Which sections the page shows.</param>
+		private void ApplyDetails(IReadOnlyList<KycReviewDetailItem> Open, IReadOnlyList<KycReviewDetailItem> AlreadyConfirmed,
+			KycStatusSections Sections)
 		{
 			this.OpenDetails.Clear();
 			this.ConfirmedDetails.Clear();
 
-			this.ShowOpenDetails = State == KycStatusState.WaitingForPeople && Details.Open.Count > 0 && !ServiceWorks;
-			if (!this.ShowOpenDetails)
+			this.ShowOpenDetails = Sections.ShowsOpenDetails;
+			this.HasConfirmedDetails = Sections.ShowsAlreadyConfirmed;
+			if (!Sections.ShowsOpenDetails)
+				return;
+
+			foreach (KycStatusDetailRow Chip in KycStatusRules.RowsOf(Open, false))
+				this.OpenDetails.Add(Chip);
+
+			if (!Sections.ShowsAlreadyConfirmed)
 			{
-				this.HasConfirmedDetails = false;
+				this.ConfirmedSummaryText = string.Empty;
 				return;
 			}
 
-			foreach (KycStatusDetailRow Row in KycStatusRules.RowsOf(Details.Open, false))
-				this.OpenDetails.Add(Row);
-
 			// The unfolded list sits under the row that names the confirmed details, in the same card.
-			foreach (KycStatusDetailRow Row in KycStatusRules.RowsOf(Details.Confirmed, true))
+			foreach (KycStatusDetailRow Row in KycStatusRules.RowsOf(AlreadyConfirmed, true))
 				this.ConfirmedDetails.Add(Row);
 
-			this.OpenDetailSubtitle = ProviderName is null
-				? L(nameof(AppResources.KycCheckedByProvider))
-				: ServiceRef.Localizer[nameof(AppResources.KycCheckedBy), ProviderName];
-			this.HasConfirmedDetails = Details.Confirmed.Count > 0;
-			this.ConfirmedSummaryText = KycStatusRules.ConfirmedSummary(Details.Confirmed.Select(Item => Item.Title).ToList(),
+			this.ConfirmedSummaryText = KycStatusRules.ConfirmedSummary(AlreadyConfirmed.Select(Item => Item.Title).ToList(),
 				LocalizationManager.Current.CurrentCulture, Localize);
+		}
+
+		/// <summary>
+		/// Shows the actions where the state has them: in review, as rows in the card of the application, each where it sits
+		/// in the card; otherwise as the quiet links of the page.
+		/// </summary>
+		/// <param name="Sections">Which sections the page shows.</param>
+		private void ApplySections(KycStatusSections Sections)
+		{
+			this.IsInReview = Sections.IsInReview;
+			this.CanSendAgainWithoutOpen = Sections.ShowsSendAgainRow;
+			this.ShowWithdrawRow = Sections.ShowsWithdrawRow;
+			this.ShowWithdrawLink = Sections.ShowsWithdrawLink;
+
+			// The row that opens what was sent is always first; withdrawing is always last.
+			this.SentRowPosition = PositionOf(false, Sections.ShowsSendAgainRow || Sections.ShowsWithdrawRow);
+			this.SendAgainRowPosition = PositionOf(true, Sections.ShowsWithdrawRow);
+			this.WithdrawRowPosition = PositionOf(true, false);
+		}
+
+		/// <summary>
+		/// Gets where a row sits in its card, from the rows that show before and after it.
+		/// </summary>
+		/// <param name="HasBefore">If a row shows before it.</param>
+		/// <param name="HasAfter">If a row shows after it.</param>
+		/// <returns>The position.</returns>
+		private static ListCardPosition PositionOf(bool HasBefore, bool HasAfter)
+		{
+			if (HasBefore)
+				return HasAfter ? ListCardPosition.Middle : ListCardPosition.Last;
+
+			return HasAfter ? ListCardPosition.First : ListCardPosition.Only;
 		}
 
 		/// <summary>
@@ -1960,6 +2036,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.DescriptionText = L(nameof(AppResources.KycStatusErrorBody));
 			this.PrimaryActionText = L(nameof(AppResources.TryAgain));
 			this.CanWithdraw = false;
+			this.ApplySections(KycStatusSections.None);
 			this.ShowNotifications = false;
 			this.ShowsSteps = false;
 			this.StepSpokenText = string.Empty;
@@ -1977,7 +2054,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.ShowServiceWaiting = false;
 			this.ShowServiceFailed = false;
 			this.CanOpenServiceAgain = false;
-			this.CanSendAgainWithoutOpen = false;
 			this.Issues.Clear();
 			this.OpenDetails.Clear();
 			this.ConfirmedDetails.Clear();
@@ -1994,10 +2070,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <param name="NeedsChanges">What the reviewer asked the user to change, if anything.</param>
 		/// <param name="Confirmed">How many people the profile counts as having confirmed the application shown.</param>
 		/// <param name="Details">What the automatic check confirmed and left open.</param>
-		/// <param name="ProviderName">The name of the provider the application was sent to, or null when it is not known.</param>
 		/// <returns>The texts.</returns>
 		private (string Chip, string Title, string Description) TextsOf(KycStatusState State, KycNeedsChangesList NeedsChanges, int Confirmed,
-			KycReviewDetailList Details, string? ProviderName)
+			KycReviewDetailList Details)
 		{
 			switch (State)
 			{
@@ -2020,17 +2095,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						};
 					}
 
-					// Nothing is wrong: the provider checks what the automatic check couldn't confirm, and the user needn't act.
-					bool OneOpen = Details.Open.Count == 1;
-					string WaitingTitle = OneOpen ? L(nameof(AppResources.KycInReviewTitleOne)) : L(nameof(AppResources.KycInReviewTitle));
-					string WaitingBody = (ProviderName is null, OneOpen) switch
-					{
-						(true, true) => L(nameof(AppResources.KycInReviewBodyOneNoProvider)),
-						(true, false) => L(nameof(AppResources.KycInReviewBodyNoProvider)),
-						(false, true) => ServiceRef.Localizer[nameof(AppResources.KycInReviewBodyOne), ProviderName ?? string.Empty],
-						_ => ServiceRef.Localizer[nameof(AppResources.KycInReviewBody), ProviderName ?? string.Empty]
-					};
-					return (Chip, WaitingTitle, WaitingBody);
+					// An operator checks by hand what the automatic check couldn't confirm, and the user needn't act. Who checks is
+					// never named.
+					return (Chip, L(nameof(AppResources.KycOperatorReviewTitle)), L(nameof(AppResources.KycOperatorReviewBody)));
 
 				case KycStatusState.NeedsChanges:
 					string NeedsChangesTitle = NeedsChanges.Items.Count switch

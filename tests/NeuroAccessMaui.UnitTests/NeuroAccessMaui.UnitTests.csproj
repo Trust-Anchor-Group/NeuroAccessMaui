@@ -98,6 +98,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycTimelineStepState.cs" Link="Kyc/Sources/KycTimelineStepState.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusAction.cs" Link="Kyc/Sources/KycStatusAction.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusRules.cs" Link="Kyc/Sources/KycStatusRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusSections.cs" Link="Kyc/Sources/KycStatusSections.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewIssueItem.cs" Link="Kyc/Sources/KycReviewIssueItem.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycNeedsChanges.cs" Link="Kyc/Sources/KycNeedsChanges.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycNeedsChangesList.cs" Link="Kyc/Sources/KycNeedsChangesList.cs" />

@@ -9626,18 +9626,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeApplicationWaitingFor" xml:space="preserve">
     <value>Väntar på {0}.</value>
   </data>
-  <data name="HomeApplicationOpenOne" xml:space="preserve">
-    <value>{1} gör en sista kontroll av {0}.</value>
-  </data>
-  <data name="HomeApplicationOpenMany" xml:space="preserve">
-    <value>{1} gör en sista kontroll av {0}.</value>
-  </data>
-  <data name="HomeApplicationOpenOneNoProvider" xml:space="preserve">
-    <value>Det återstår en sista kontroll av {0}.</value>
-  </data>
-  <data name="HomeApplicationOpenManyNoProvider" xml:space="preserve">
-    <value>Det återstår en sista kontroll av {0}.</value>
-  </data>
   <data name="HomeApplicationSpeedUpOne" xml:space="preserve">
     <value>Du kan också själv få uppgiften bekräftad så går det snabbare.</value>
   </data>
@@ -9656,38 +9644,8 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycProgressReady" xml:space="preserve">
     <value>Klart</value>
   </data>
-  <data name="KycInReviewTitle" xml:space="preserve">
-    <value>Några uppgifter behöver en sista granskning</value>
-  </data>
-  <data name="KycInReviewTitleOne" xml:space="preserve">
-    <value>En uppgift behöver en sista granskning</value>
-  </data>
-  <data name="KycInReviewBody" xml:space="preserve">
-    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta dem, så {0} granskar dem. Du behöver inte göra något.</value>
-  </data>
-  <data name="KycInReviewBodyOne" xml:space="preserve">
-    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta den, så {0} granskar den. Du behöver inte göra något.</value>
-  </data>
-  <data name="KycInReviewBodyNoProvider" xml:space="preserve">
-    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta dem, så ID-utfärdaren granskar dem. Du behöver inte göra något.</value>
-  </data>
-  <data name="KycInReviewBodyOneNoProvider" xml:space="preserve">
-    <value>Inget är fel. Den automatiska granskningen kunde inte bekräfta den, så ID-utfärdaren granskar den. Du behöver inte göra något.</value>
-  </data>
-  <data name="KycNeedsFinalCheck" xml:space="preserve">
-    <value>Behöver en sista granskning</value>
-  </data>
-  <data name="KycCheckedBy" xml:space="preserve">
-    <value>Granskas av {0}</value>
-  </data>
-  <data name="KycCheckedByProvider" xml:space="preserve">
-    <value>Granskas av ID-utfärdaren</value>
-  </data>
   <data name="KycAlreadyConfirmed" xml:space="preserve">
     <value>Redan bekräftade</value>
-  </data>
-  <data name="KycConfirmedByCheck" xml:space="preserve">
-    <value>Bekräftade av den automatiska granskningen</value>
   </data>
   <data name="KycConfirmedAndMore" xml:space="preserve">
     <value>{0} med mera</value>
@@ -10114,5 +10072,23 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="NotificationApplicationRanOutOfTimeBody" xml:space="preserve">
     <value>Tiden för din ansökan om personligt ID gick ut. Ansök igen.</value>
+  </data>
+  <data name="KycOperatorReviewTitle" xml:space="preserve">
+    <value>En handläggare granskar din ansökan</value>
+  </data>
+  <data name="KycOperatorReviewBody" xml:space="preserve">
+    <value>En handläggare granskar uppgifterna nedan för hand. Du behöver inte göra något.</value>
+  </data>
+  <data name="KycForOperatorTitle" xml:space="preserve">
+    <value>Granskas av handläggaren</value>
+  </data>
+  <data name="HomeApplicationCheckingAutomatically" xml:space="preserve">
+    <value>Granskas automatiskt.</value>
+  </data>
+  <data name="HomeApplicationOperatorOne" xml:space="preserve">
+    <value>En handläggare granskar den här uppgiften: {0}.</value>
+  </data>
+  <data name="HomeApplicationOperatorMany" xml:space="preserve">
+    <value>En handläggare granskar de här uppgifterna: {0}.</value>
   </data>
 </root>

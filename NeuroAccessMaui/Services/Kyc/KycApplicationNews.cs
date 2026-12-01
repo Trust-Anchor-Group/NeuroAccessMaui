@@ -9,11 +9,15 @@ namespace NeuroAccessMaui.Services.Kyc
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// While the application is checked, the line says when it was sent and who checks it. In review, it names the review
-	/// service that works on it, or else who of the people the user asked confirmed and who is still waited for, or else
-	/// the details that are still open, at most <see cref="MaxNamedDetails"/> by name and the rest as a number. When it
-	/// needs changes, it gives the reviewer's reason as the status page shows it. Names are joined with commas and a
+	/// While the application is checked, the line says when it was sent and that it is checked automatically. In review, it
+	/// names the review service that works on it, or else who of the people the user asked confirmed and who is still waited
+	/// for, or else the details an operator reviews, at most <see cref="MaxNamedDetails"/> by name and the rest as a number.
+	/// When it needs changes, it gives the reviewer's reason as the status page shows it. Names are joined with commas and a
 	/// localized "and", never with a dot.
+	/// </para>
+	/// <para>
+	/// No line names the provider that checks the application: it is checked automatically, and then an operator reviews
+	/// what the automatic check left open.
 	/// </para>
 	/// <para>
 	/// Texts are put together through a localizer the caller passes, which gets a text by its name and puts the values in.
@@ -28,15 +32,13 @@ namespace NeuroAccessMaui.Services.Kyc
 		public const int MaxNamedDetails = 2;
 
 		private const string sentKey = "HomeApplicationSent";
+		private const string checkingKey = "HomeApplicationCheckingAutomatically";
 		private const string checkedByKey = "HomeApplicationCheckedBy";
-		private const string checkingFallbackKey = "KycCheckingBody";
 		private const string confirmedOneKey = "HomeApplicationConfirmedOne";
 		private const string confirmedManyKey = "HomeApplicationConfirmedMany";
 		private const string waitingForKey = "HomeApplicationWaitingFor";
-		private const string openOneKey = "HomeApplicationOpenOne";
-		private const string openManyKey = "HomeApplicationOpenMany";
-		private const string openOneNoProviderKey = "HomeApplicationOpenOneNoProvider";
-		private const string openManyNoProviderKey = "HomeApplicationOpenManyNoProvider";
+		private const string operatorOneKey = "HomeApplicationOperatorOne";
+		private const string operatorManyKey = "HomeApplicationOperatorMany";
 		private const string speedUpOneKey = "HomeApplicationSpeedUpOne";
 		private const string speedUpManyKey = "HomeApplicationSpeedUpMany";
 		private const string moreKey = "HomeApplicationMore";
@@ -207,29 +209,23 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <summary>
-		/// Writes the line while the application is checked: when it was sent, and who checks it.
+		/// Writes the line while the application is checked: when it was sent, when that is known, and that it is checked
+		/// automatically.
 		/// </summary>
 		/// <param name="Facts">What the app knows about the application.</param>
 		/// <param name="Localize">Gets a localized text by its name, with its values put in.</param>
 		/// <returns>The line.</returns>
 		private static string CheckingLine(KycApplicationNewsFacts Facts, Func<string, object[], string> Localize)
 		{
-			List<string> Sentences = [];
-
+			string Checking = Text(Localize, checkingKey);
 			string? Sent = Clean(Facts.SentText);
-			if (Sent is not null)
-				Sentences.Add(Text(Localize, sentKey, Sent));
 
-			string? Provider = Clean(Facts.ProviderName);
-			if (Provider is not null)
-				Sentences.Add(Text(Localize, checkedByKey, Provider));
-
-			return Sentences.Count == 0 ? Text(Localize, checkingFallbackKey) : string.Join(" ", Sentences);
+			return Sent is null ? Checking : Text(Localize, sentKey, Sent) + " " + Checking;
 		}
 
 		/// <summary>
 		/// Writes the line while the application is in review: the review service that works on it, or else the people the
-		/// user asked, or else the details that are still open, or else what the ID card says.
+		/// user asked, or else the details an operator reviews, or else what the ID card says.
 		/// </summary>
 		/// <param name="Facts">What the app knows about the application.</param>
 		/// <param name="Localize">Gets a localized text by its name, with its values put in.</param>
@@ -279,8 +275,8 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <summary>
-		/// Writes which details still need a final check, and by whom, and, when the provider offers ways, that the user can
-		/// have them confirmed sooner.
+		/// Writes which details an operator reviews, without naming who, and, when the provider offers ways, that the user
+		/// can have them confirmed sooner.
 		/// </summary>
 		/// <param name="Open">The names of the open details, none empty.</param>
 		/// <param name="Facts">What the app knows about the application.</param>
@@ -295,11 +291,8 @@ namespace NeuroAccessMaui.Services.Kyc
 
 			string Details = JoinAnd(Shown, Localize);
 			bool One = Open.Count == 1;
-			string? Provider = Clean(Facts.ProviderName);
 
-			string Line = Provider is null
-				? Text(Localize, One ? openOneNoProviderKey : openManyNoProviderKey, Details)
-				: Text(Localize, One ? openOneKey : openManyKey, Details, Provider);
+			string Line = Text(Localize, One ? operatorOneKey : operatorManyKey, Details);
 
 			return Facts.CanSpeedUp ? Line + " " + Text(Localize, One ? speedUpOneKey : speedUpManyKey) : Line;
 		}

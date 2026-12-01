@@ -11,8 +11,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
 	/// Decides what the application status page shows for an application: its state, the step bar and the colour of its
-	/// status chip, the timeline, the rows of open and confirmed details, if the ways to confirm the user are offered, if the
-	/// application can be withdrawn, and the main action.
+	/// status chip, the timeline, which sections show (<see cref="KycStatusSections"/>), the open and confirmed details, if
+	/// the ways to confirm the user are offered, if the application can be withdrawn, and the main action.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -23,14 +23,19 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// (<see cref="KycApplicationProgress"/>), so needs changes is red on both.
 	/// </para>
 	/// <para>
+	/// An application whose automatic check left details open is in review: an operator checks the open details by hand, and
+	/// the page shows them compactly, as chips in one card, with the actions as rows in a card of their own. No text names
+	/// the provider.
+	/// </para>
+	/// <para>
 	/// Plain .NET without MAUI, so unit tests can link it.
 	/// </para>
 	/// </remarks>
 	public static class KycStatusRules
 	{
 		/// <summary>
-		/// The most confirmed details the folded row under Already confirmed names. When more were confirmed, the row ends in
-		/// "and more", without a count.
+		/// The most confirmed details the folded Already confirmed row names under its title. When more were confirmed, the
+		/// row ends in "and more", without a count.
 		/// </summary>
 		public const int MaxConfirmedNames = 3;
 
@@ -290,7 +295,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Names the details the automatic check confirmed, for the folded row under Already confirmed: at most
+		/// Names the details the automatic check confirmed, for the folded Already confirmed row, under its title: at most
 		/// <see cref="MaxConfirmedNames"/> by name, joined with commas and a localized "and", and when there are more, the
 		/// first <see cref="MaxConfirmedNames"/> and then "and more", such as "Name, birth date, passport and more". The row
 		/// gives no count. The names after the first read as part of the sentence (<see cref="KycApplicationNews.InSentence"/>).
@@ -319,9 +324,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Makes the rows of a card of details, in the order given, which for the details the automatic check left open is
-		/// the order of the review: details first, then photos (<see cref="KycReviewDetails.Build"/>). A line separates each
-		/// row from the one above it.
+		/// Makes the items of a card of details, in the order given, which for the details the automatic check left open is
+		/// the order of the review: details first, then photos (<see cref="KycReviewDetails.Build"/>). The open details show as
+		/// chips; the confirmed ones as rows, where a line separates each row from the one above it.
 		/// </summary>
 		/// <param name="Details">The details, in order.</param>
 		/// <param name="BelowAnotherRow">If the rows follow another row in the same card, so the first one has a line above it
@@ -336,6 +341,52 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				Rows.Add(new KycStatusDetailRow(Detail, BelowAnotherRow || Rows.Count > 0));
 
 			return Rows;
+		}
+
+		/// <summary>
+		/// Gets the confirmed details the Already confirmed row names and unfolds to: only details and photos the user gave,
+		/// such as a phone number, an email address or an address, in the order given. The chat address and the device, which
+		/// the app adds itself, are never among them (<see cref="IdCardStateMapper.TechnicalClaims"/>).
+		/// </summary>
+		/// <param name="Confirmed">The details the automatic check confirmed, in order.</param>
+		/// <returns>The details to show.</returns>
+		public static IReadOnlyList<KycReviewDetailItem> AlreadyConfirmedOf(IReadOnlyList<KycReviewDetailItem> Confirmed)
+		{
+			ArgumentNullException.ThrowIfNull(Confirmed);
+
+			return Confirmed
+				.Where(Detail => Detail is not null && (Detail.IsPhoto || !IdCardStateMapper.TechnicalClaims.Contains(Detail.Mapping.Trim())))
+				.ToList();
+		}
+
+		/// <summary>
+		/// Gets which sections the page shows. An application that waits for confirmation with details open is in review: the
+		/// page shows the open details as chips in one card, with the Already confirmed row under them when anything was
+		/// confirmed, and a card of the application with rows to see what was sent, to send it again without the open details,
+		/// and to withdraw it. While a review service works on the application, the service shows instead of the open details,
+		/// and the application can't be sent again. Every other state keeps the quiet links to see what was sent and to
+		/// withdraw.
+		/// </summary>
+		/// <param name="State">The state.</param>
+		/// <param name="OpenDetails">How many details and photos the automatic check left open.</param>
+		/// <param name="ConfirmedDetails">How many details and photos the Already confirmed row would name
+		/// (<see cref="AlreadyConfirmedOf"/>).</param>
+		/// <param name="ServiceWorks">If a review service works on the application now.</param>
+		/// <param name="MayWithdraw">If the application can be withdrawn now.</param>
+		/// <returns>The sections.</returns>
+		public static KycStatusSections SectionsOf(KycStatusState State, int OpenDetails, int ConfirmedDetails, bool ServiceWorks, bool MayWithdraw)
+		{
+			bool InReview = State == KycStatusState.WaitingForPeople && OpenDetails > 0;
+			bool ShowsOpenDetails = InReview && !ServiceWorks;
+
+			return new KycStatusSections(
+				InReview,
+				ShowsOpenDetails,
+				ShowsOpenDetails && ConfirmedDetails > 0,
+				InReview && MayWithdraw && !ServiceWorks,
+				InReview && MayWithdraw,
+				!InReview && ShowsActionAsLink(State),
+				!InReview && MayWithdraw);
 		}
 
 		/// <summary>

@@ -782,7 +782,7 @@ While the application runs, the page shows the same step bar as the application 
 | State | Below the step bar and the chip |
 | --- | --- |
 | Checked | A timeline of sent, checked automatically and ready |
-| Waiting for confirmation, with details still open | "A few details need a final check", and that nothing is wrong and the provider checks them. Under "Needs a final check", one row per detail or photo the automatic check couldn't confirm, in the order of the review, details before photos, each with "Checked by" and the provider's name from the application. Under "Already confirmed", one folded row that names at most three confirmed details and then "and more", without a count; a tap shows them all. Then the optional ways to confirm the user, who was asked, and Withdraw. No timeline. |
+| Waiting for confirmation, with details still open | "An operator is reviewing your application", and that an operator reviews the details by hand and the user needn't do anything. One card, "For the operator to check", with one chip per detail or photo the automatic check couldn't confirm, in the order of the review, details before photos, and under them one folded row, "Already confirmed", that names at most three details the user gave and then "and more", without a count; a tap shows them all. Then the optional ways to confirm the user ("Speed it up") and who was asked, and a "Your application" card with rows to see what was sent, send it again without the open details, and withdraw it. No provider name and no timeline. |
 | Needs changes | One item per detail or photo to change, or the reviewer's message |
 | ID being made or approved | A timeline of sent, checked and ready |
 

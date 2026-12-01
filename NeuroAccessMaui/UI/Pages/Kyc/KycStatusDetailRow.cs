@@ -1,8 +1,9 @@
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
-	/// A row of a detail or photo in a card on the application status page, under Needs a final check or Already confirmed:
-	/// the detail's name, its mapping, which keys the row's automation id, and if a line separates it from the row above.
+	/// A detail or photo on the application status page: a chip in the card of the details an operator checks, or a row
+	/// under Already confirmed. It has the detail's name, its mapping, which keys its automation id, and, for a row, if a
+	/// line separates it from the row above.
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI, so unit tests can link it.

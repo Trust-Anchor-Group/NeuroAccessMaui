@@ -4,48 +4,52 @@ using NeuroAccessMaui.Services.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
 
-/// <summary>Checks the line of news on the application card on Home: that it says only what the app knows, by state, names at most two open details, says who confirmed and who is waited for, and when the user has something to do.</summary>
+/// <summary>Checks the line of news on the application card on Home: that it says only what the app knows, by state, names at most two open details, says who confirmed and who is waited for, never names the provider, and when the user has something to do.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class KycApplicationNewsTests
 {
 	private const string applicationId = "2f3a@legal.example.org";
+	private const string providerName = "TAG ID";
 	private const char middleDot = (char)0xB7;
+	private const char emDash = (char)0x2014;
 	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
 	private static readonly CultureInfo english = CultureInfo.GetCultureInfo("en");
 
-	/// <summary>Says when the application was sent and who checks it while it is checked.</summary>
+	/// <summary>Says when the application was sent and that it is checked automatically, without naming the provider.</summary>
 	[TestMethod]
-	public void Test_01_Checking_SentAndProvider()
+	public void Test_01_Checking_SentAndAutomatic()
 	{
 		KycApplicationNewsFacts Facts = new()
 		{
 			Phase = KycApplicationPhase.Checking,
 			SentText = "today at 18:20",
-			ProviderName = "TAG ID"
+			ProviderName = providerName
 		};
 
-		Assert.AreEqual("HomeApplicationSent(today at 18:20) HomeApplicationCheckedBy(TAG ID)", KycApplicationNews.Build(Facts, Localize));
+		Assert.AreEqual("HomeApplicationSent(today at 18:20) HomeApplicationCheckingAutomatically", KycApplicationNews.Build(Facts, Localize));
 		Assert.IsFalse(KycApplicationNews.AsksUser(Facts));
 	}
 
-	/// <summary>Leaves the provider's sentence out when the provider is not known, and says what the status page says when nothing is known.</summary>
+	/// <summary>Says only that the application is checked automatically when it is not known when it was sent, whether the provider is known or not.</summary>
 	[TestMethod]
-	public void Test_02_Checking_NoProvider()
+	public void Test_02_Checking_SentNotKnown()
 	{
 		KycApplicationNewsFacts SentOnly = new() { Phase = KycApplicationPhase.Checking, SentText = "12 Mar 2025", ProviderName = " " };
 		KycApplicationNewsFacts Nothing = new() { Phase = KycApplicationPhase.Checking };
+		KycApplicationNewsFacts ProviderOnly = new() { Phase = KycApplicationPhase.Checking, SentText = " ", ProviderName = providerName };
 
-		Assert.AreEqual("HomeApplicationSent(12 Mar 2025)", KycApplicationNews.Build(SentOnly, Localize));
-		Assert.AreEqual("KycCheckingBody", KycApplicationNews.Build(Nothing, Localize));
+		Assert.AreEqual("HomeApplicationSent(12 Mar 2025) HomeApplicationCheckingAutomatically", KycApplicationNews.Build(SentOnly, Localize));
+		Assert.AreEqual("HomeApplicationCheckingAutomatically", KycApplicationNews.Build(Nothing, Localize));
+		Assert.AreEqual("HomeApplicationCheckingAutomatically", KycApplicationNews.Build(ProviderOnly, Localize));
 	}
 
-	/// <summary>Names one open detail inside the sentence, with the provider, and the way to speed it up when the provider offers one.</summary>
+	/// <summary>Says an operator reviews the one open detail, named inside the sentence, and the way to speed it up when the provider offers one.</summary>
 	[TestMethod]
 	public void Test_03_InReview_OneOpenDetail()
 	{
-		KycApplicationNewsFacts Facts = InReview(["Address"], "TAG ID", true);
+		KycApplicationNewsFacts Facts = InReview(["Address"], providerName, true);
 
-		Assert.AreEqual("HomeApplicationOpenOne(address|TAG ID) HomeApplicationSpeedUpOne", KycApplicationNews.Build(Facts, Localize));
+		Assert.AreEqual("HomeApplicationOperatorOne(address) HomeApplicationSpeedUpOne", KycApplicationNews.Build(Facts, Localize));
 		Assert.IsTrue(KycApplicationNews.AsksUser(Facts));
 	}
 
@@ -53,9 +57,9 @@ public sealed class KycApplicationNewsTests
 	[TestMethod]
 	public void Test_04_InReview_TwoOpenDetails()
 	{
-		KycApplicationNewsFacts Facts = InReview(["Address", "Photo of face"], "TAG ID", true);
+		KycApplicationNewsFacts Facts = InReview(["Address", "Photo of face"], providerName, true);
 
-		Assert.AreEqual("HomeApplicationOpenMany(HomeApplicationAnd(address|photo of face)|TAG ID) HomeApplicationSpeedUpMany",
+		Assert.AreEqual("HomeApplicationOperatorMany(HomeApplicationAnd(address|photo of face)) HomeApplicationSpeedUpMany",
 			KycApplicationNews.Build(Facts, Localize));
 	}
 
@@ -63,10 +67,10 @@ public sealed class KycApplicationNewsTests
 	[TestMethod]
 	public void Test_05_InReview_ThreeOpenDetails()
 	{
-		KycApplicationNewsFacts Facts = InReview(["Address", "Photo of face", "City"], "TAG ID", true);
+		KycApplicationNewsFacts Facts = InReview(["Address", "Photo of face", "City"], providerName, true);
 		string? Line = KycApplicationNews.Build(Facts, Localize);
 
-		Assert.AreEqual("HomeApplicationOpenMany(HomeApplicationAnd(address, photo of face|HomeApplicationMore(1))|TAG ID) HomeApplicationSpeedUpMany", Line);
+		Assert.AreEqual("HomeApplicationOperatorMany(HomeApplicationAnd(address, photo of face|HomeApplicationMore(1))) HomeApplicationSpeedUpMany", Line);
 		Assert.IsFalse(Line!.Contains("city", StringComparison.OrdinalIgnoreCase));
 	}
 
@@ -74,19 +78,21 @@ public sealed class KycApplicationNewsTests
 	[TestMethod]
 	public void Test_06_InReview_FiveOpenDetails()
 	{
-		KycApplicationNewsFacts Facts = InReview(["Address", "Photo of face", "City", "Zip code", "Passport"], "TAG ID", false);
+		KycApplicationNewsFacts Facts = InReview(["Address", "Photo of face", "City", "Zip code", "Passport"], providerName, false);
 
-		Assert.AreEqual("HomeApplicationOpenMany(HomeApplicationAnd(address, photo of face|HomeApplicationMore(3))|TAG ID)",
+		Assert.AreEqual("HomeApplicationOperatorMany(HomeApplicationAnd(address, photo of face|HomeApplicationMore(3)))",
 			KycApplicationNews.Build(Facts, Localize));
 		Assert.IsFalse(KycApplicationNews.AsksUser(Facts));
 	}
 
-	/// <summary>Leaves the provider out of the open details when it is not known, and says nothing about speeding up when the provider offers no way.</summary>
+	/// <summary>Writes the same line for the open details whether the provider is known or not, and says nothing about speeding up when the provider offers no way.</summary>
 	[TestMethod]
-	public void Test_07_InReview_OpenDetailsWithoutProvider()
+	public void Test_07_InReview_OpenDetailsSameWithOrWithoutProvider()
 	{
-		Assert.AreEqual("HomeApplicationOpenOneNoProvider(address)", KycApplicationNews.Build(InReview(["Address"], null, false), Localize));
-		Assert.AreEqual("HomeApplicationOpenManyNoProvider(HomeApplicationAnd(address|city)) HomeApplicationSpeedUpMany",
+		Assert.AreEqual("HomeApplicationOperatorOne(address)", KycApplicationNews.Build(InReview(["Address"], null, false), Localize));
+		Assert.AreEqual(KycApplicationNews.Build(InReview(["Address"], null, false), Localize),
+			KycApplicationNews.Build(InReview(["Address"], providerName, false), Localize));
+		Assert.AreEqual("HomeApplicationOperatorMany(HomeApplicationAnd(address|city)) HomeApplicationSpeedUpMany",
 			KycApplicationNews.Build(InReview(["Address", "City"], null, true), Localize));
 	}
 
@@ -161,7 +167,7 @@ public sealed class KycApplicationNewsTests
 	[TestMethod]
 	public void Test_12_FinishingAndNone()
 	{
-		KycApplicationNewsFacts None = new() { Phase = KycApplicationPhase.None, SentText = "today at 18:20", ProviderName = "TAG ID" };
+		KycApplicationNewsFacts None = new() { Phase = KycApplicationPhase.None, SentText = "today at 18:20", ProviderName = providerName };
 
 		Assert.AreEqual("IdCardFinishingBody", KycApplicationNews.Build(new() { Phase = KycApplicationPhase.Finishing }, Localize));
 		Assert.IsNull(KycApplicationNews.Build(None, Localize));
@@ -241,15 +247,13 @@ public sealed class KycApplicationNewsTests
 		Dictionary<string, int> Keys = new(StringComparer.Ordinal)
 		{
 			["HomeApplicationSent"] = 1,
+			["HomeApplicationCheckingAutomatically"] = 0,
 			["HomeApplicationCheckedBy"] = 1,
-			["KycCheckingBody"] = 0,
 			["HomeApplicationConfirmedOne"] = 1,
 			["HomeApplicationConfirmedMany"] = 1,
 			["HomeApplicationWaitingFor"] = 1,
-			["HomeApplicationOpenOne"] = 2,
-			["HomeApplicationOpenMany"] = 2,
-			["HomeApplicationOpenOneNoProvider"] = 1,
-			["HomeApplicationOpenManyNoProvider"] = 1,
+			["HomeApplicationOperatorOne"] = 1,
+			["HomeApplicationOperatorMany"] = 1,
 			["HomeApplicationSpeedUpOne"] = 0,
 			["HomeApplicationSpeedUpMany"] = 0,
 			["HomeApplicationMore"] = 1,
@@ -276,6 +280,71 @@ public sealed class KycApplicationNewsTests
 				Assert.IsFalse(Value.Contains(middleDot), $"{Code}: {Entry.Key} uses a middle dot.");
 			}
 		}
+	}
+
+	/// <summary>Never names the provider in any line, in any phase, also when every fact is known; the review service that works on the application is still named.</summary>
+	[TestMethod]
+	public void Test_18_NoLine_NamesTheProvider()
+	{
+		foreach (KycApplicationNewsFacts Facts in EveryLine())
+		{
+			string? Line = KycApplicationNews.Build(Facts, Localize);
+
+			if (Facts.Phase == KycApplicationPhase.None)
+				Assert.IsNull(Line);
+			else
+				Assert.IsFalse(Line!.Contains(providerName, StringComparison.OrdinalIgnoreCase), $"{Facts.Phase}: {Line}");
+		}
+
+		Assert.AreEqual("HomeApplicationCheckedBy(ID Check)", KycApplicationNews.Build(new()
+		{
+			Phase = KycApplicationPhase.InReview,
+			ProviderName = providerName,
+			ServiceName = "ID Check"
+		}, Localize), "The review service that works on the application is still named.");
+	}
+
+	/// <summary>Writes every line with the texts kept by hand, without the provider's name, a final check, a middle dot or an em dash.</summary>
+	[TestMethod]
+	public void Test_19_NoLine_NamesTheProvider_InHandKeptLanguages()
+	{
+		foreach (string Code in handKeptLanguages)
+		{
+			Dictionary<string, string> Values = ReadResources(Code);
+			string LocalizeIn(string Key, object[] Arguments) => string.Format(CultureInfo.InvariantCulture, Values[Key], Arguments);
+
+			foreach (KycApplicationNewsFacts Facts in EveryLine())
+			{
+				string? Line = KycApplicationNews.Build(Facts, LocalizeIn);
+				if (Line is null)
+					continue;
+
+				Assert.IsFalse(Line.Contains(providerName, StringComparison.OrdinalIgnoreCase), $"{Code}, {Facts.Phase}: {Line}");
+				Assert.IsFalse(Line.Contains("final check", StringComparison.OrdinalIgnoreCase), $"{Code}, {Facts.Phase}: {Line}");
+				Assert.IsFalse(Line.Contains(middleDot), $"{Code}, {Facts.Phase}: {Line}");
+				Assert.IsFalse(Line.Contains(emDash), $"{Code}, {Facts.Phase}: {Line}");
+				Assert.IsFalse(Line.Contains('{'), $"{Code}, {Facts.Phase}: {Line}");
+			}
+		}
+	}
+
+	private static IEnumerable<KycApplicationNewsFacts> EveryLine()
+	{
+		CultureInfo Culture = english;
+
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.Checking, SentText = "today at 18:20", ProviderName = providerName, Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.Checking, ProviderName = providerName, Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.InReview, ProviderName = providerName, ConfirmedPeople = ["Johan Ek"], PendingPeople = ["Sara Lind"], Culture = Culture };
+		yield return InReview(["Address"], providerName, true);
+		yield return InReview(["Address"], providerName, false);
+		yield return InReview(["Address", "Photo of face", "City"], providerName, true);
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.InReview, ProviderName = providerName, Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.InReview, ProviderName = providerName, ConfirmedCount = 1, Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.InReview, ProviderName = providerName, ConfirmedCount = 3, Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.NeedsChanges, ProviderName = providerName, Reason = "The photo is blurry.", Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.NeedsChanges, ProviderName = providerName, Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.Finishing, SentText = "today at 18:20", ProviderName = providerName, Culture = Culture };
+		yield return new KycApplicationNewsFacts { Phase = KycApplicationPhase.None, SentText = "today at 18:20", ProviderName = providerName, Culture = Culture };
 	}
 
 	private static KycApplicationNewsFacts InReview(string[] OpenDetails, string? Provider, bool CanSpeedUp)

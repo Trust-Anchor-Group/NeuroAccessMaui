@@ -9530,18 +9530,6 @@ Document read. You can move your iPhone.</value>
   <data name="HomeApplicationWaitingFor" xml:space="preserve">
     <value>Waiting for {0}.</value>
   </data>
-  <data name="HomeApplicationOpenOne" xml:space="preserve">
-    <value>Your {0} needs a final check by {1}.</value>
-  </data>
-  <data name="HomeApplicationOpenMany" xml:space="preserve">
-    <value>Your {0} need a final check by {1}.</value>
-  </data>
-  <data name="HomeApplicationOpenOneNoProvider" xml:space="preserve">
-    <value>Your {0} needs a final check.</value>
-  </data>
-  <data name="HomeApplicationOpenManyNoProvider" xml:space="preserve">
-    <value>Your {0} need a final check.</value>
-  </data>
   <data name="HomeApplicationSpeedUpOne" xml:space="preserve">
     <value>You can also confirm it yourself to speed it up.</value>
   </data>
@@ -9560,38 +9548,8 @@ Document read. You can move your iPhone.</value>
   <data name="KycProgressReady" xml:space="preserve">
     <value>Ready</value>
   </data>
-  <data name="KycInReviewTitle" xml:space="preserve">
-    <value>A few details need a final check</value>
-  </data>
-  <data name="KycInReviewTitleOne" xml:space="preserve">
-    <value>One detail needs a final check</value>
-  </data>
-  <data name="KycInReviewBody" xml:space="preserve">
-    <value>Nothing is wrong. The automatic check couldn't confirm these, so {0} checks them. You don't have to do anything.</value>
-  </data>
-  <data name="KycInReviewBodyOne" xml:space="preserve">
-    <value>Nothing is wrong. The automatic check couldn't confirm it, so {0} checks it. You don't have to do anything.</value>
-  </data>
-  <data name="KycInReviewBodyNoProvider" xml:space="preserve">
-    <value>Nothing is wrong. The automatic check couldn't confirm these, so your ID provider checks them. You don't have to do anything.</value>
-  </data>
-  <data name="KycInReviewBodyOneNoProvider" xml:space="preserve">
-    <value>Nothing is wrong. The automatic check couldn't confirm it, so your ID provider checks it. You don't have to do anything.</value>
-  </data>
-  <data name="KycNeedsFinalCheck" xml:space="preserve">
-    <value>Needs a final check</value>
-  </data>
-  <data name="KycCheckedBy" xml:space="preserve">
-    <value>Checked by {0}</value>
-  </data>
-  <data name="KycCheckedByProvider" xml:space="preserve">
-    <value>Checked by your ID provider</value>
-  </data>
   <data name="KycAlreadyConfirmed" xml:space="preserve">
     <value>Already confirmed</value>
-  </data>
-  <data name="KycConfirmedByCheck" xml:space="preserve">
-    <value>Confirmed by the automatic check</value>
   </data>
   <data name="KycConfirmedAndMore" xml:space="preserve">
     <value>{0} and more</value>
@@ -10018,5 +9976,23 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="NotificationApplicationRanOutOfTimeBody" xml:space="preserve">
     <value>Your Personal ID application ran out of time. Apply again.</value>
+  </data>
+  <data name="KycOperatorReviewTitle" xml:space="preserve">
+    <value>An operator is reviewing your application</value>
+  </data>
+  <data name="KycOperatorReviewBody" xml:space="preserve">
+    <value>An operator reviews the details below by hand. You don't have to do anything.</value>
+  </data>
+  <data name="KycForOperatorTitle" xml:space="preserve">
+    <value>For the operator to check</value>
+  </data>
+  <data name="HomeApplicationCheckingAutomatically" xml:space="preserve">
+    <value>Checking automatically.</value>
+  </data>
+  <data name="HomeApplicationOperatorOne" xml:space="preserve">
+    <value>An operator is reviewing your {0}.</value>
+  </data>
+  <data name="HomeApplicationOperatorMany" xml:space="preserve">
+    <value>An operator is reviewing your {0}.</value>
   </data>
 </root>

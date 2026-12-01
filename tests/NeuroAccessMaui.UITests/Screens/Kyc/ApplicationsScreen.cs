@@ -55,9 +55,10 @@ internal sealed class ApplicationsScreen
 			this.Ui.Any(States);
 			// The status page closes with the Close button in its header, which has an icon and a spoken name only.
 			this.Ui.Find(AutomationIds.ButtonKycStatusApplications, AutomationIds.ScreenKycStatus);
-			// While the application waits, seeing what was sent is a quiet link in the page, not the footer button.
-			this.Ui.Action(AutomationIds.ButtonKycStatusSentdetails, this.session.Text["KycSeeWhatYouSent"], true, AutomationIds.ScreenKycStatus);
-			this.Ui.Click(AutomationIds.ButtonKycStatusSentdetails, AutomationIds.ScreenKycStatus);
+			// While the application waits, seeing what was sent is a quiet link; in review, a row in the Your application card.
+			string Sent = this.Ui.Any(AutomationIds.ButtonKycStatusSentdetails, AutomationIds.ButtonKycStatusSentrow);
+			this.Ui.Action(Sent, this.session.Text["KycSeeWhatYouSent"], true, AutomationIds.ScreenKycStatus);
+			this.Ui.Click(Sent, AutomationIds.ScreenKycStatus);
 		}
 		this.Ui.Find(AutomationIds.ScreenKycProcess);
 	}

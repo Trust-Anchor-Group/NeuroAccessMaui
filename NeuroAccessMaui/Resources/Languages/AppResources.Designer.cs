@@ -28585,42 +28585,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your {0} needs a final check by {1}..
-        /// </summary>
-        public static string HomeApplicationOpenOne {
-            get {
-                return ResourceManager.GetString("HomeApplicationOpenOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your {0} need a final check by {1}..
-        /// </summary>
-        public static string HomeApplicationOpenMany {
-            get {
-                return ResourceManager.GetString("HomeApplicationOpenMany", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your {0} needs a final check..
-        /// </summary>
-        public static string HomeApplicationOpenOneNoProvider {
-            get {
-                return ResourceManager.GetString("HomeApplicationOpenOneNoProvider", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your {0} need a final check..
-        /// </summary>
-        public static string HomeApplicationOpenManyNoProvider {
-            get {
-                return ResourceManager.GetString("HomeApplicationOpenManyNoProvider", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to You can also confirm it yourself to speed it up..
         /// </summary>
         public static string HomeApplicationSpeedUpOne {
@@ -28675,101 +28639,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A few details need a final check.
-        /// </summary>
-        public static string KycInReviewTitle {
-            get {
-                return ResourceManager.GetString("KycInReviewTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to One detail needs a final check.
-        /// </summary>
-        public static string KycInReviewTitleOne {
-            get {
-                return ResourceManager.GetString("KycInReviewTitleOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Nothing is wrong. The automatic check couldn't confirm these, so {0} checks them. You don't have to do anything..
-        /// </summary>
-        public static string KycInReviewBody {
-            get {
-                return ResourceManager.GetString("KycInReviewBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Nothing is wrong. The automatic check couldn't confirm it, so {0} checks it. You don't have to do anything..
-        /// </summary>
-        public static string KycInReviewBodyOne {
-            get {
-                return ResourceManager.GetString("KycInReviewBodyOne", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Nothing is wrong. The automatic check couldn't confirm these, so your ID provider checks them. You don't have to do anything..
-        /// </summary>
-        public static string KycInReviewBodyNoProvider {
-            get {
-                return ResourceManager.GetString("KycInReviewBodyNoProvider", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Nothing is wrong. The automatic check couldn't confirm it, so your ID provider checks it. You don't have to do anything..
-        /// </summary>
-        public static string KycInReviewBodyOneNoProvider {
-            get {
-                return ResourceManager.GetString("KycInReviewBodyOneNoProvider", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Needs a final check.
-        /// </summary>
-        public static string KycNeedsFinalCheck {
-            get {
-                return ResourceManager.GetString("KycNeedsFinalCheck", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Checked by {0}.
-        /// </summary>
-        public static string KycCheckedBy {
-            get {
-                return ResourceManager.GetString("KycCheckedBy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Checked by your ID provider.
-        /// </summary>
-        public static string KycCheckedByProvider {
-            get {
-                return ResourceManager.GetString("KycCheckedByProvider", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Already confirmed.
         /// </summary>
         public static string KycAlreadyConfirmed {
             get {
                 return ResourceManager.GetString("KycAlreadyConfirmed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Confirmed by the automatic check.
-        /// </summary>
-        public static string KycConfirmedByCheck {
-            get {
-                return ResourceManager.GetString("KycConfirmedByCheck", resourceCulture);
             }
         }
         
@@ -30048,6 +29922,60 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string NotificationApplicationRanOutOfTimeBody {
             get {
                 return ResourceManager.GetString("NotificationApplicationRanOutOfTimeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator is reviewing your application.
+        /// </summary>
+        public static string KycOperatorReviewTitle {
+            get {
+                return ResourceManager.GetString("KycOperatorReviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator reviews the details below by hand. You don't have to do anything..
+        /// </summary>
+        public static string KycOperatorReviewBody {
+            get {
+                return ResourceManager.GetString("KycOperatorReviewBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For the operator to check.
+        /// </summary>
+        public static string KycForOperatorTitle {
+            get {
+                return ResourceManager.GetString("KycForOperatorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking automatically..
+        /// </summary>
+        public static string HomeApplicationCheckingAutomatically {
+            get {
+                return ResourceManager.GetString("HomeApplicationCheckingAutomatically", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator is reviewing your {0}..
+        /// </summary>
+        public static string HomeApplicationOperatorOne {
+            get {
+                return ResourceManager.GetString("HomeApplicationOperatorOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator is reviewing your {0}..
+        /// </summary>
+        public static string HomeApplicationOperatorMany {
+            get {
+                return ResourceManager.GetString("HomeApplicationOperatorMany", resourceCulture);
             }
         }
     }

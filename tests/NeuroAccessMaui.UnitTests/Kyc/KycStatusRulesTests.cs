@@ -380,8 +380,8 @@ public sealed class KycStatusRulesTests
 		}
 	}
 
-	/// <summary>Lists the details that need a final check in the order of the review, details before photos and a birth date
-	/// once, with a line above each row but the first; the unfolded confirmed details sit under their row, so each has a line.</summary>
+	/// <summary>Lists the details an operator checks in the order of the review, details before photos and a birth date once;
+	/// the unfolded confirmed details sit under the Already confirmed row, so each has a line above it.</summary>
 	[TestMethod]
 	public void Test_20_RowsOf_OpenInReviewOrder()
 	{
@@ -415,6 +415,126 @@ public sealed class KycStatusRulesTests
 			Assert.IsTrue(Values.TryGetValue("KycConfirmedAndMore", out string? Value), $"{Code}: missing KycConfirmedAndMore.");
 			Assert.IsTrue(Value.Contains("{0}", StringComparison.Ordinal), $"{Code}: KycConfirmedAndMore lacks {{0}}.");
 		}
+	}
+
+	/// <summary>Shows an application whose automatic check left details open in review: the card of open details, the Already
+	/// confirmed row when anything the user gave was confirmed, and the card of the application with its rows instead of the
+	/// quiet links.</summary>
+	[TestMethod]
+	public void Test_22_SectionsOf_InReview()
+	{
+		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 3, 2, false, true);
+
+		Assert.IsTrue(Sections.IsInReview);
+		Assert.IsTrue(Sections.ShowsOpenDetails);
+		Assert.IsTrue(Sections.ShowsAlreadyConfirmed);
+		Assert.IsTrue(Sections.ShowsApplicationCard);
+		Assert.IsTrue(Sections.ShowsSendAgainRow);
+		Assert.IsTrue(Sections.ShowsWithdrawRow);
+		Assert.IsFalse(Sections.ShowsSentLink, "The card has a row for it instead.");
+		Assert.IsFalse(Sections.ShowsWithdrawLink, "The card has a row for it instead.");
+
+		KycStatusSections NothingConfirmed = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 1, 0, false, true);
+		Assert.IsTrue(NothingConfirmed.ShowsOpenDetails);
+		Assert.IsFalse(NothingConfirmed.ShowsAlreadyConfirmed, "No row only to say nothing was confirmed.");
+	}
+
+	/// <summary>Offers neither to send again nor to withdraw in review when the application can't be withdrawn, and still
+	/// shows what was sent.</summary>
+	[TestMethod]
+	public void Test_22a_SectionsOf_InReview_CannotWithdraw()
+	{
+		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 2, 1, false, false);
+
+		Assert.IsTrue(Sections.IsInReview);
+		Assert.IsTrue(Sections.ShowsApplicationCard);
+		Assert.IsFalse(Sections.ShowsSendAgainRow);
+		Assert.IsFalse(Sections.ShowsWithdrawRow);
+		Assert.IsFalse(Sections.ShowsWithdrawLink);
+		Assert.IsFalse(Sections.ShowsSentLink);
+	}
+
+	/// <summary>Shows the review service instead of the open details while it works on the application, and then can't send
+	/// the application again; it can still be withdrawn.</summary>
+	[TestMethod]
+	public void Test_22b_SectionsOf_InReview_ServiceWorks()
+	{
+		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 2, 1, true, true);
+
+		Assert.IsTrue(Sections.IsInReview);
+		Assert.IsFalse(Sections.ShowsOpenDetails);
+		Assert.IsFalse(Sections.ShowsAlreadyConfirmed);
+		Assert.IsFalse(Sections.ShowsSendAgainRow);
+		Assert.IsTrue(Sections.ShowsWithdrawRow);
+		Assert.IsTrue(Sections.ShowsApplicationCard);
+	}
+
+	/// <summary>Keeps every other state as it was: no card of open details or of the application, and the quiet links to see
+	/// what was sent while the application runs and to withdraw it while it can be.</summary>
+	[TestMethod]
+	public void Test_22c_SectionsOf_OtherStates_KeepTheLinks()
+	{
+		foreach (KycStatusState State in Enum.GetValues<KycStatusState>())
+		{
+			foreach (bool MayWithdraw in new[] { false, true })
+			{
+				int Open = State == KycStatusState.WaitingForPeople ? 0 : 2;
+				KycStatusSections Sections = KycStatusRules.SectionsOf(State, Open, 1, false, MayWithdraw);
+
+				Assert.IsFalse(Sections.IsInReview, State.ToString());
+				Assert.IsFalse(Sections.ShowsOpenDetails, State.ToString());
+				Assert.IsFalse(Sections.ShowsAlreadyConfirmed, State.ToString());
+				Assert.IsFalse(Sections.ShowsApplicationCard, State.ToString());
+				Assert.IsFalse(Sections.ShowsSendAgainRow, State.ToString());
+				Assert.IsFalse(Sections.ShowsWithdrawRow, State.ToString());
+				Assert.AreEqual(KycStatusRules.ShowsActionAsLink(State), Sections.ShowsSentLink, State.ToString());
+				Assert.AreEqual(MayWithdraw, Sections.ShowsWithdrawLink, State.ToString());
+			}
+		}
+
+		Assert.IsTrue(KycStatusRules.SectionsOf(KycStatusState.Checking, 0, 0, false, true).ShowsSentLink);
+		Assert.IsTrue(KycStatusRules.SectionsOf(KycStatusState.Finishing, 0, 0, false, false).ShowsSentLink);
+		Assert.IsFalse(KycStatusRules.SectionsOf(KycStatusState.NeedsChanges, 2, 0, false, false).ShowsSentLink);
+	}
+
+	/// <summary>Shows nothing that depends on the status when it could not be read.</summary>
+	[TestMethod]
+	public void Test_22d_SectionsOf_None()
+	{
+		KycStatusSections None = KycStatusSections.None;
+
+		Assert.IsFalse(None.IsInReview || None.ShowsOpenDetails || None.ShowsAlreadyConfirmed || None.ShowsApplicationCard ||
+			None.ShowsSendAgainRow || None.ShowsWithdrawRow || None.ShowsSentLink || None.ShowsWithdrawLink);
+	}
+
+	/// <summary>Lists under Already confirmed only details and photos the user gave, never the chat address or the device,
+	/// also when the list it is given has them; with nothing else confirmed, the row doesn't show.</summary>
+	[TestMethod]
+	public void Test_23_AlreadyConfirmedOf_LeavesOutTechnicalClaims()
+	{
+		ApplicationReview Review = new()
+		{
+			UnvalidatedClaims = ["ADDR"],
+			ValidatedClaims = ["JID", "PHONE", "DEVICE_ID", "EMAIL"],
+			ValidatedPhotos = ["ProfilePhoto.jpg"]
+		};
+
+		KycReviewDetailList Details = KycReviewDetails.Build(Review, (Mapping, IsPhoto) => null);
+		IReadOnlyList<KycReviewDetailItem> Confirmed = KycStatusRules.AlreadyConfirmedOf(Details.Confirmed);
+		CollectionAssert.AreEqual(new[] { "PHONE", "EMAIL", "ProfilePhoto" }, Confirmed.Select(Item => Item.Mapping).ToArray());
+
+		KycReviewDetailItem[] Given =
+		[
+			new KycReviewDetailItem("JID", "JID", false),
+			new KycReviewDetailItem("Phone number", "PHONE", false),
+			new KycReviewDetailItem("Device", " device_id ", false)
+		];
+		CollectionAssert.AreEqual(new[] { "PHONE" }, KycStatusRules.AlreadyConfirmedOf(Given).Select(Item => Item.Mapping).ToArray());
+
+		KycReviewDetailItem[] OnlyTechnical = [new KycReviewDetailItem("JID", "JID", false), new KycReviewDetailItem("DEVICE_ID", "DEVICE_ID", false)];
+		int Shown = KycStatusRules.AlreadyConfirmedOf(OnlyTechnical).Count;
+		Assert.AreEqual(0, Shown);
+		Assert.IsFalse(KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 1, Shown, false, true).ShowsAlreadyConfirmed);
 	}
 
 	private static string Localize(string Key, object[] Arguments)

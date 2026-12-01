@@ -1,8 +1,9 @@
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
-	/// Page that shows where an application for a Personal ID is: being checked, details still open with the optional ways
-	/// to confirm them and who was asked, what to change when the reviewer asks for changes, or how it ended.
+	/// Page that shows where an application for a Personal ID is: being checked; in review, with the details an operator
+	/// checks, the optional ways to confirm them, who was asked and what can be done with the application; what to change
+	/// when the reviewer asks for changes; or how it ended.
 	/// </summary>
 	public partial class KycApplicationStatusPage : BaseContentPage
 	{

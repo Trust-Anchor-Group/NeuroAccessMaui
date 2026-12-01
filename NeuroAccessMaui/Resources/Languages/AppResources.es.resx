@@ -9626,18 +9626,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="HomeApplicationWaitingFor" xml:space="preserve">
     <value>Esperando a {0}.</value>
   </data>
-  <data name="HomeApplicationOpenOne" xml:space="preserve">
-    <value>{1} hará una última comprobación de {0}.</value>
-  </data>
-  <data name="HomeApplicationOpenMany" xml:space="preserve">
-    <value>{1} hará una última comprobación de {0}.</value>
-  </data>
-  <data name="HomeApplicationOpenOneNoProvider" xml:space="preserve">
-    <value>Falta una última comprobación de {0}.</value>
-  </data>
-  <data name="HomeApplicationOpenManyNoProvider" xml:space="preserve">
-    <value>Falta una última comprobación de {0}.</value>
-  </data>
   <data name="HomeApplicationSpeedUpOne" xml:space="preserve">
     <value>También puedes confirmarlo tú para que vaya más rápido.</value>
   </data>
@@ -9656,38 +9644,8 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="KycProgressReady" xml:space="preserve">
     <value>Listo</value>
   </data>
-  <data name="KycInReviewTitle" xml:space="preserve">
-    <value>Algunos datos necesitan una última revisión</value>
-  </data>
-  <data name="KycInReviewTitleOne" xml:space="preserve">
-    <value>Un dato necesita una última revisión</value>
-  </data>
-  <data name="KycInReviewBody" xml:space="preserve">
-    <value>No hay ningún problema. La revisión automática no pudo confirmarlos, así que {0} los revisa. No tienes que hacer nada.</value>
-  </data>
-  <data name="KycInReviewBodyOne" xml:space="preserve">
-    <value>No hay ningún problema. La revisión automática no pudo confirmarlo, así que {0} lo revisa. No tienes que hacer nada.</value>
-  </data>
-  <data name="KycInReviewBodyNoProvider" xml:space="preserve">
-    <value>No hay ningún problema. La revisión automática no pudo confirmarlos, así que el proveedor del ID los revisa. No tienes que hacer nada.</value>
-  </data>
-  <data name="KycInReviewBodyOneNoProvider" xml:space="preserve">
-    <value>No hay ningún problema. La revisión automática no pudo confirmarlo, así que el proveedor del ID lo revisa. No tienes que hacer nada.</value>
-  </data>
-  <data name="KycNeedsFinalCheck" xml:space="preserve">
-    <value>Necesita una última revisión</value>
-  </data>
-  <data name="KycCheckedBy" xml:space="preserve">
-    <value>En revisión por {0}</value>
-  </data>
-  <data name="KycCheckedByProvider" xml:space="preserve">
-    <value>En revisión por el proveedor del ID</value>
-  </data>
   <data name="KycAlreadyConfirmed" xml:space="preserve">
     <value>Ya confirmados</value>
-  </data>
-  <data name="KycConfirmedByCheck" xml:space="preserve">
-    <value>Confirmados por la revisión automática</value>
   </data>
   <data name="KycConfirmedAndMore" xml:space="preserve">
     <value>{0} y más</value>
@@ -10114,5 +10072,23 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="NotificationApplicationRanOutOfTimeBody" xml:space="preserve">
     <value>Se acabó el tiempo de tu solicitud de identificación personal. Solicítala de nuevo.</value>
+  </data>
+  <data name="KycOperatorReviewTitle" xml:space="preserve">
+    <value>Un operador está revisando tu solicitud</value>
+  </data>
+  <data name="KycOperatorReviewBody" xml:space="preserve">
+    <value>Un operador revisa a mano los datos de abajo. No tienes que hacer nada.</value>
+  </data>
+  <data name="KycForOperatorTitle" xml:space="preserve">
+    <value>Pendiente de revisión del operador</value>
+  </data>
+  <data name="HomeApplicationCheckingAutomatically" xml:space="preserve">
+    <value>Revisando automáticamente.</value>
+  </data>
+  <data name="HomeApplicationOperatorOne" xml:space="preserve">
+    <value>Un operador está revisando este dato: {0}.</value>
+  </data>
+  <data name="HomeApplicationOperatorMany" xml:space="preserve">
+    <value>Un operador está revisando estos datos: {0}.</value>
   </data>
 </root>

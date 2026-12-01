@@ -26,6 +26,10 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// The name of the ID provider that checks the application, as the app shows it for the application, or null when it
 		/// is not known.
 		/// </summary>
+		/// <remarks>
+		/// No line names the provider: <see cref="KycApplicationNews"/> says the application is checked automatically, and
+		/// that an operator reviews what the automatic check left open, without naming who.
+		/// </remarks>
 		public string? ProviderName { get; init; }
 
 		/// <summary>

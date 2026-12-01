@@ -2774,7 +2774,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusTimeline = "control_kyc_status_timeline";
 
-    /// <summary>Identifies withdrawing an application that waits for a decision.</summary>
+    /// <summary>Identifies the quiet link that withdraws an application that waits for a decision, outside review, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusWithdraw = "button_kyc_status_withdraw";
 
@@ -3910,11 +3910,11 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
     public const string ImageWalletCashoutLogo = "image_wallet_cashout_logo";
 
-    /// <summary>Identifies the Needs a final check section on the KYC status screen: the details the automatic check could not confirm, which the provider checks. Absent when no detail is open.</summary>
+    /// <summary>Identifies the For the operator to check card on the KYC status screen: the details the automatic check could not confirm, each as a chip, with the Already confirmed row under them. Absent when no detail is open, or while a review service works on the application.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusOpen = "control_kyc_status_open";
 
-    /// <summary>Identifies the button that shows or hides the confirmed details, on the KYC status screen.</summary>
+    /// <summary>Identifies the Already confirmed row, which shows or hides the confirmed details, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusConfirmed = "button_kyc_status_confirmed";
 
@@ -3974,7 +3974,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusServicechoose = "button_kyc_status_servicechoose";
 
-    /// <summary>Identifies the link that opens the form to send the application again without the open details, on the KYC status screen.</summary>
+    /// <summary>Identifies the row in the Your application card that opens the form to send the application again without the open details, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusSendagain = "button_kyc_status_sendagain";
 
@@ -4042,9 +4042,21 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
     public const string ButtonApplicationsCatalogLoadmore = "button_applications_catalog_loadmore";
 
-    /// <summary>Identifies the quiet link that opens what the user sent, while the application waits, on the KYC status screen.</summary>
+    /// <summary>Identifies the quiet link that opens what the user sent while the application waits, outside review, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusSentdetails = "button_kyc_status_sentdetails";
+
+    /// <summary>Identifies the Your application card on the KYC status screen while the application is in review, with rows to see what was sent, send it again without the open details and withdraw it. Absent in other states.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusApplication = "control_kyc_status_application";
+
+    /// <summary>Identifies the See what you sent row in the Your application card on the KYC status screen, while the application is in review.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusSentrow = "button_kyc_status_sentrow";
+
+    /// <summary>Identifies the Withdraw the application row in the Your application card on the KYC status screen, while the application is in review and can be withdrawn.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusWithdrawrow = "button_kyc_status_withdrawrow";
 
     /// <summary>Identifies the name, status and spinner of the review service that works on the application, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
@@ -4274,11 +4286,11 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string LabelMainHomeRenewalStatus = "label_main_home_renewalstatus";
 
-    /// <summary>Identifies the Already confirmed section on the KYC status screen, with the folded row that names the confirmed details. Absent when nothing was confirmed or no detail is open.</summary>
+    /// <summary>Identifies the Already confirmed part of the For the operator to check card on the KYC status screen: the folded row that names the confirmed details, and the details when unfolded. Absent when nothing the user gave was confirmed or no detail is open.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusConfirmed = "control_kyc_status_confirmed";
 
-    /// <summary>Namespaces a row under Needs a final check on the KYC status screen by the mapping of the detail or photo.</summary>
+    /// <summary>Namespaces a chip of a detail an operator checks, in the For the operator to check card on the KYC status screen, by the mapping of the detail or photo.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ItemKycStatusOpendetail = "item_kyc_status_opendetail";
 
