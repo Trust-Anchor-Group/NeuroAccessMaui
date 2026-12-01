@@ -241,6 +241,19 @@ public sealed class BurnedKeyRulesTests
 		}, Recorded.SeenIds.ToArray());
 	}
 
+	/// <summary>Confirms a report whose answer was lost once a trusted list shows the reported ID reported, and only then.</summary>
+	[TestMethod]
+	public void Test_08ga_SeenIn_ConfirmsReport()
+	{
+		BurnedKeyEntry Lost = entry with { Confirmed = false };
+
+		Assert.IsTrue(BurnedKeyRules.SeenIn([reported], Lost).Confirmed);
+		Assert.IsFalse(BurnedKeyRules.SeenIn([Trusted(reportedId, IdCardIdentityStatus.Approved, burnedKey)], Lost).Confirmed,
+			"Still approved");
+		Assert.IsFalse(BurnedKeyRules.SeenIn([reported with { IsTrusted = false }], Lost).Confirmed, "Not trusted");
+		Assert.IsTrue(BurnedKeyRules.SeenIn([], entry).Confirmed, "A confirmed report stays confirmed");
+	}
+
 	/// <summary>Lets a key go when its report never reached the server: kept long enough, and a trusted list still shows the
 	/// reported ID not reported. Never sooner, never on an untrusted or missing copy, and never when it is shown reported.</summary>
 	[TestMethod]
@@ -317,6 +330,31 @@ public sealed class BurnedKeyRulesTests
 		Assert.IsFalse(BurnedKeyRules.HasUntrusted([Trusted(basicId, IdCardIdentityStatus.Approved, burnedKey)], entry), "Trusted");
 	}
 
+	/// <summary>Picks the copies the phone keeps that are signed with a burned key, so it tests its keys against them before
+	/// signing, and none when no key is burned.</summary>
+	[TestMethod]
+	public void Test_09e_WithBurnedKey()
+	{
+		(string Id, string? Key)[] Kept = [(reportedId, burnedKey), (newBasicId, newKey), ("nokey-5555@legal.example.org", null)];
+
+		CollectionAssert.AreEqual(new[] { reportedId },
+			BurnedKeyRules.WithBurnedKey(Kept, Copy => Copy.Key, [entry]).Select(Copy => Copy.Id).ToArray());
+		Assert.AreEqual(0, BurnedKeyRules.WithBurnedKey(Kept, Copy => Copy.Key, []).Count, "No burned key");
+		(string Id, string? Key)[] Renewed = [(newBasicId, newKey)];
+		Assert.AreEqual(0, BurnedKeyRules.WithBurnedKey(Renewed, Copy => Copy.Key, [entry]).Count, "New keys");
+	}
+
+	/// <summary>Refuses a signature on behalf of the user's ID while a confirmed burned key is kept and the ID in use is
+	/// signed with it, or there is no ID in use; allows it for an ID with new keys, or with no confirmed burned key.</summary>
+	[TestMethod]
+	public void Test_09f_RefusesIdSignature()
+	{
+		Assert.IsTrue(BurnedKeyRules.RefusesIdSignature(true, true, true), "ID in use signed with the burned key");
+		Assert.IsTrue(BurnedKeyRules.RefusesIdSignature(true, false, false), "No ID in use");
+		Assert.IsFalse(BurnedKeyRules.RefusesIdSignature(true, true, false), "New ID with new keys");
+		Assert.IsFalse(BurnedKeyRules.RefusesIdSignature(false, false, false), "No confirmed burned key");
+	}
+
 	/// <summary>Writes the kept keys so they read back the same, with parts that hold separators kept intact, and the state
 	/// each seen ID was last seen in.</summary>
 	[TestMethod]
@@ -324,7 +362,7 @@ public sealed class BurnedKeyRulesTests
 	{
 		BurnedKeyEntry Odd = new("a|b;c@example.org", "x;y|z@legal.example.org", "BQYHCA==", now.AddDays(-2),
 			[new SeenOwnId("x;y|z@legal.example.org", IdCardIdentityStatus.Rejected), new SeenOwnId("p,q=r@legal.example.org",
-				IdCardIdentityStatus.Created)]);
+				IdCardIdentityStatus.Created)], Confirmed: false);
 		IReadOnlyList<BurnedKeyEntry> Entries = BurnedKeyList.Add([entry], Odd);
 
 		string Text = BurnedKeyList.Format(Entries);
@@ -336,6 +374,8 @@ public sealed class BurnedKeyRulesTests
 		Assert.AreEqual(Odd.ReportedId, Read[1].ReportedId);
 		Assert.AreEqual(Odd.ReportedUtc, Read[1].ReportedUtc);
 		CollectionAssert.AreEqual(Odd.SeenIds.ToArray(), Read[1].SeenIds.ToArray());
+		Assert.IsFalse(Read[1].Confirmed);
+		Assert.IsTrue(Read[0].Confirmed);
 		Assert.AreEqual(string.Empty, BurnedKeyList.Format([]));
 		Assert.AreEqual(0, BurnedKeyList.Parse(null).Count);
 	}
@@ -366,6 +406,18 @@ public sealed class BurnedKeyRulesTests
 		Assert.IsFalse(BurnedKeyRules.ShownEnded([], Read[0].SeenIds), "Not shown ended when left out");
 	}
 
+	/// <summary>Reads an entry stored without the confirmed part as confirmed, and one marked 0 as not.</summary>
+	[TestMethod]
+	public void Test_11b_List_ConfirmedPart()
+	{
+		string Head = "a|b|c|" + Uri.EscapeDataString(now.ToString("o", System.Globalization.CultureInfo.InvariantCulture)) + "|b=Compromised";
+
+		Assert.IsTrue(BurnedKeyList.Parse(Head)[0].Confirmed, "Without the part");
+		Assert.IsTrue(BurnedKeyList.Parse(Head + "|1")[0].Confirmed);
+		Assert.IsFalse(BurnedKeyList.Parse(Head + "|0")[0].Confirmed);
+		Assert.AreEqual(0, BurnedKeyList.Parse(Head + "|1|extra").Count, "Too many parts");
+	}
+
 	/// <summary>Adds an entry once, last, and removes entries that are done.</summary>
 	[TestMethod]
 	public void Test_12_List_AddAndRemove()
@@ -378,6 +430,17 @@ public sealed class BurnedKeyRulesTests
 
 		Assert.AreEqual(2, Entries.Count);
 		CollectionAssert.AreEqual(new[] { Other }, BurnedKeyList.Remove(Entries, [entry]).ToArray());
+	}
+
+	/// <summary>Confirms a kept entry when the same entry is added confirmed, and never takes a confirmation back.</summary>
+	[TestMethod]
+	public void Test_12a_List_AddConfirms()
+	{
+		BurnedKeyEntry Lost = entry with { Confirmed = false };
+
+		Assert.IsTrue(BurnedKeyList.Add([Lost], entry).Single().Confirmed);
+		Assert.IsTrue(BurnedKeyList.Add([entry], Lost).Single().Confirmed);
+		Assert.IsFalse(BurnedKeyList.Add([], Lost).Single().Confirmed);
 	}
 
 	/// <summary>Acts only on the keys of the account in use.</summary>
@@ -408,6 +471,29 @@ public sealed class BurnedKeyRulesTests
 		CollectionAssert.AreEqual(new[] { Seen(reportedId), new SeenOwnId(basicId, IdCardIdentityStatus.Compromised) },
 			Applied[0].SeenIds.ToArray());
 		Assert.AreSame(KeptMeanwhile, Applied[1]);
+		Assert.IsTrue(BurnedKeyList.Apply([Stored with { Confirmed = false }], [FromPass], []).Single().Confirmed,
+			"A pass that confirmed the report");
+		Assert.IsFalse(BurnedKeyList.Apply([Stored with { Confirmed = false }], [FromPass with { Confirmed = false }], []).Single().Confirmed);
+	}
+
+	/// <summary>Leaves the keys of IDs signed with a burned key out of the keys moved to another phone, and keeps the rest of
+	/// the export as it is.</summary>
+	[TestMethod]
+	public void Test_15_Export_LeavesOutBurnedKeys()
+	{
+		string Exported = "<LegalId xmlns=\"urn:example:onboarding\"><S n=\"k\" v=\"v\"/>" +
+			"<State legalId=\"" + reportedId + "\" publicKey=\"" + burnedKey + "\" privateKey=\"cHJpdmF0ZQ==\"/>" +
+			"<State legalId=\"" + newBasicId + "\" publicKey=\"" + newKey + "\" privateKey=\"bmV3\"/>" +
+			"<C id=\"contract\"/></LegalId>";
+
+		string Filtered = BurnedKeyExport.WithoutBurnedKeys(Exported, [burnedKey]);
+
+		StringAssert.Contains(Filtered, newBasicId);
+		StringAssert.Contains(Filtered, "<C id=\"contract\"");
+		StringAssert.Contains(Filtered, "<S n=\"k\"");
+		Assert.IsFalse(Filtered.Contains(reportedId, StringComparison.Ordinal), "The burned key's ID is left out");
+		Assert.IsFalse(Filtered.Contains("cHJpdmF0ZQ==", StringComparison.Ordinal), "Its private key is left out");
+		Assert.AreEqual(Exported, BurnedKeyExport.WithoutBurnedKeys(Exported, []), "Nothing burned");
 	}
 
 	/// <summary>

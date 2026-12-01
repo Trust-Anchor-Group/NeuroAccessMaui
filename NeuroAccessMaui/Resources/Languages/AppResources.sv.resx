@@ -10208,4 +10208,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycContactRejectedBodyDocumentChip" xml:space="preserve">
     <value>Din telefon och e-post behöver nya koder. Bekräfta dem, läs chippet i din handling igen och skicka. Dina uppgifter och foton sparas.</value>
   </data>
+  <data name="IdBurnedKeyCantSign" xml:space="preserve">
+    <value>Ditt ID har anmälts som missbrukat, så det kan inte signera. Ansök om ett nytt ID först.</value>
+  </data>
 </root>

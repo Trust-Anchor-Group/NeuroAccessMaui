@@ -1000,10 +1000,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Signs binary data with the corresponding private key.
 		/// </summary>
-		/// <param name="data">The data to sign.</param>
-		/// <param name="signWith">What keys that can be used to sign the data.</param>
+		/// <param name="Data">The data to sign.</param>
+		/// <param name="SignWith">What keys that can be used to sign the data.</param>
 		/// <returns>Signature</returns>
-		Task<byte[]> Sign(byte[] data, SignWith signWith);
+		Task<byte[]> Sign(byte[] Data, SignWith SignWith);
 
 		/// <summary>Validates a signature of binary data.</summary>
 		/// <param name="legalIdentity">Legal identity used to create the signature.</param>

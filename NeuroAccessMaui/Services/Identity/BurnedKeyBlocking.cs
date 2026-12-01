@@ -1,4 +1,5 @@
 using NeuroAccessMaui.Extensions;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Pages.Identity;
@@ -37,6 +38,10 @@ namespace NeuroAccessMaui.Services.Identity
 	/// Every request goes through the network service, with its time limit, and never shows an alert: the report itself has
 	/// already succeeded. One pass runs at a time.
 	/// </para>
+	/// <para>
+	/// Before the phone starts or sends an application or signs anything, <see cref="EnsureKeysNotBurnedAsync"/> makes new
+	/// keys when its keys are still burned, without waiting for the next connect.
+	/// </para>
 	/// </remarks>
 	internal static class BurnedKeyBlocking
 	{
@@ -55,6 +60,98 @@ namespace NeuroAccessMaui.Services.Identity
 		/// new key is kept at once even while a pass runs. It is never disposed.
 		/// </summary>
 		private static readonly SemaphoreSlim listLock = new(1, 1);
+
+		/// <summary>
+		/// Lets one check of the phone's keys before signing run at a time, so two signings never both make new keys. It is
+		/// never disposed.
+		/// </summary>
+		private static readonly SemaphoreSlim signLock = new(1, 1);
+
+		/// <summary>
+		/// Makes sure the phone never signs with a burned key: before an application is started or sent, or anything is
+		/// signed, new keys are made when the phone's keys can still sign for a copy it keeps of one of its IDs that is signed
+		/// with a key kept as burned for the account in use, as when making new keys failed after a report, or the app stopped
+		/// before it. Only a confirmed report counts (<see cref="BurnedKeyEntry.Confirmed"/>), since a report whose answer was
+		/// lost may never have reached the server. Unlike a pass, it reads nothing from the server. When the kept list can't
+		/// be read, signing goes ahead, as it did before any report.
+		/// </summary>
+		/// <remarks>
+		/// Only the phone's own copies of its ID and its application can show which key the phone holds. A burned key that no
+		/// copy the phone keeps is signed with is left to the pass on connect. A signature on behalf of the user's ID, such as
+		/// on a contract or a petition, is made with the key of the latest approved ID, which new keys don't change, so it is
+		/// refused while the ID in use is signed with a burned key, and while there is no ID in use, since the latest approved
+		/// ID may then be one signed with it (<see cref="BurnedKeyRules.RefusesIdSignature"/>).
+		/// </remarks>
+		/// <param name="SignsForId">If the signature is made on behalf of the user's ID, with its key, rather than with the
+		/// phone's current keys alone.</param>
+		/// <returns>A task that completes when the phone's keys are not burned.</returns>
+		/// <exception cref="InvalidOperationException">When the signature is made on behalf of an ID signed with a burned
+		/// key.</exception>
+		/// <exception cref="Exception">When the keys are burned and new ones could not be made, or could not be checked, so the
+		/// caller signs nothing.</exception>
+		public static async Task EnsureKeysNotBurnedAsync(bool SignsForId = false)
+		{
+			(bool _, IReadOnlyList<BurnedKeyEntry> Stored) = await ReadAsync();
+			List<BurnedKeyEntry> Mine = BurnedKeyList.OfAccount(Stored, OwnIdReading.OwnAddress())
+				.Where(Entry => Entry.Confirmed)
+				.ToList();
+			if (Mine.Count == 0)
+				return;
+
+			LegalIdentity? InUse = ServiceRef.TagProfile.LegalIdentity;
+			LegalIdentity?[] Kept = [InUse, ServiceRef.TagProfile.IdentityApplication];
+			IReadOnlyList<LegalIdentity> ToProbe = BurnedKeyRules.WithBurnedKey(Kept.OfType<LegalIdentity>(),
+				Copy => OwnIdReading.KeyTextOf(Copy.ClientPubKey), Mine);
+
+			if (ToProbe.Count > 0)
+				await RenewBeforeSigningAsync(ToProbe);
+
+			if (SignsForId && BurnedKeyRules.RefusesIdSignature(true, InUse is not null, InUse is not null && ToProbe.Contains(InUse)))
+				throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.IdBurnedKeyCantSign)]);
+		}
+
+		/// <summary>
+		/// Makes new keys when the phone's keys can still sign for one of the copies, under the lock that keeps two from
+		/// making new keys at once.
+		/// </summary>
+		/// <param name="ToProbe">The phone's own copies of its IDs that are signed with a burned key.</param>
+		/// <returns>A task that completes when new keys are made, or none were needed.</returns>
+		private static async Task RenewBeforeSigningAsync(IReadOnlyList<LegalIdentity> ToProbe)
+		{
+			await signLock.WaitAsync();
+
+			try
+			{
+				foreach (LegalIdentity Copy in ToProbe)
+				{
+					if (!await ServiceRef.XmppService.CanSignWithCurrentKeysAsync(Copy))
+						continue;
+
+					ServiceRef.LogService.LogWarning("IdBurnedKeyRenewedBeforeSigning", new KeyValuePair<string, object?>("IdentityId", Copy.Id));
+					await ServiceRef.XmppService.GenerateNewKeys();
+					return;
+				}
+			}
+			finally
+			{
+				signLock.Release();
+			}
+		}
+
+		/// <summary>
+		/// Gets the burned keys of the account in use whose report is confirmed, as Base64 text, so they are left out when the
+		/// phone's keys are moved to another phone (<see cref="BurnedKeyExport"/>).
+		/// </summary>
+		/// <returns>The keys, none when the kept list can't be read.</returns>
+		public static async Task<IReadOnlyList<string>> ConfirmedKeysAsync()
+		{
+			(bool _, IReadOnlyList<BurnedKeyEntry> Stored) = await ReadAsync();
+
+			return BurnedKeyList.OfAccount(Stored, OwnIdReading.OwnAddress())
+				.Where(Entry => Entry.Confirmed)
+				.Select(Entry => Entry.Key)
+				.ToList();
+		}
 
 		/// <summary>
 		/// Keeps a key burned by a misuse report, at once, so its other IDs are blocked even if the app stops before the pass
@@ -86,9 +183,10 @@ namespace NeuroAccessMaui.Services.Identity
 		/// <summary>
 		/// Keeps the key of the ID in use as burned when the server's update says the ID is blocked, also when the answer to
 		/// the user's report was lost, and starts a pass on its own. The key is read from the phone's own copy of the ID, so
-		/// call this before the update is stored. Nothing is blocked, and no keys are made, until a list shows the ID
-		/// reported in a copy that can be trusted, so an update that is not true does no harm. A key kept already is not kept
-		/// twice.
+		/// call this before the update is stored. The update is signed and checked by the contracts client, so the report counts
+		/// as confirmed: the phone makes new keys before it signs anything (<see cref="EnsureKeysNotBurnedAsync"/>). The pass
+		/// still blocks nothing until a list shows the ID reported in a copy that can be trusted. A key kept already is not
+		/// kept twice.
 		/// </summary>
 		/// <param name="PhoneCopy">The phone's own copy of the ID in use.</param>
 		/// <returns>A task that completes when the key is kept, or could not be. It never fails.</returns>
@@ -276,14 +374,24 @@ namespace NeuroAccessMaui.Services.Identity
 						.Concat(Listed.Where(Copy => Copy.Checked.IsTrusted).Select(Copy => Copy.Identity))
 						.Where(Copy => string.Equals(OwnIdReading.KeyTextOf(Copy.ClientPubKey), Entry.Key, StringComparison.Ordinal));
 
-					foreach (LegalIdentity Candidate in Candidates)
-					{
-						if (!await ServiceRef.XmppService.CanSignWithCurrentKeysAsync(Candidate))
-							continue;
+					// The same lock as the check before signing, so the two never both make new keys.
+					await signLock.WaitAsync();
 
-						ServiceRef.LogService.LogWarning("IdBurnedKeyRenewed", new KeyValuePair<string, object?>("IdentityId", Candidate.Id));
-						await ServiceRef.XmppService.GenerateNewKeys();
-						return;
+					try
+					{
+						foreach (LegalIdentity Candidate in Candidates)
+						{
+							if (!await ServiceRef.XmppService.CanSignWithCurrentKeysAsync(Candidate))
+								continue;
+
+							ServiceRef.LogService.LogWarning("IdBurnedKeyRenewed", new KeyValuePair<string, object?>("IdentityId", Candidate.Id));
+							await ServiceRef.XmppService.GenerateNewKeys();
+							return;
+						}
+					}
+					finally
+					{
+						signLock.Release();
 					}
 				}
 			}

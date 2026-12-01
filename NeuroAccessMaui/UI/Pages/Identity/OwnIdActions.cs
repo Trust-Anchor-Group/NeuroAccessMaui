@@ -186,13 +186,13 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// Reports an ID the user has confirmed reporting.
 		/// </summary>
 		/// <remarks>
-		/// As soon as the server's answer is the reported ID in a state a report leads to, the burned key is kept, before the
-		/// answer's signatures are checked, so the other IDs signed with it are blocked even if the app stops now. The report
-		/// goes on when the signatures check out, and also when they could not be checked after trying again
-		/// (<see cref="OwnIdRules.ReportProceeds"/>); then new keys are made, but the answer is not stored as the user's ID. A
-		/// forged answer lets the key go again. When the answer is lost altogether, the key is kept all the same, and so is it
-		/// when the server's own update says the ID is reported (<see cref="BurnedKeyBlocking.KeepForReportedAsync"/>); nothing
-		/// is acted on until a list shows the ID reported.
+		/// As soon as the server's answer is the reported ID in a state a report leads to, the burned key is kept, not yet
+		/// confirmed, before the answer's signatures are checked, so the other IDs signed with it are blocked even if the app
+		/// stops now. The report goes on, and is confirmed, when the signatures check out, and also when they could not be
+		/// checked after trying again (<see cref="OwnIdRules.ReportProceeds"/>); then new keys are made, but the answer is not
+		/// stored as the user's ID. A forged answer lets the key go again. When the answer is lost altogether, the key is kept
+		/// all the same, not confirmed, until the server's own update (<see cref="BurnedKeyBlocking.KeepForReportedAsync"/>) or
+		/// a list shows the ID reported. Only a confirmed report stops the phone signing with the key.
 		/// </remarks>
 		/// <param name="Identity">The ID the user confirmed reporting.</param>
 		/// <returns>A task that completes when the ID is reported, or nothing was changed.</returns>
@@ -224,7 +224,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				// kept, so a later list that shows the ID reported still blocks the other IDs and makes new keys; until one
 				// does, nothing is acted on, and a key whose report never happened is let go in time.
 				if (Entry is not null)
-					await BurnedKeyBlocking.RememberAsync(Entry);
+					await BurnedKeyBlocking.RememberAsync(Entry with { Confirmed = false });
 
 				Quiet.Dispose();
 				return;
@@ -241,9 +241,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			}
 
 			// The rest never stops the report: a part that fails is logged, or kept and tried again. The burned key is kept
-			// first, and the phone makes new keys before anything else is asked of the server.
+			// first, confirmed once the answer is checked, and the phone makes new keys before anything else is asked of the
+			// server.
 			if (Entry is not null)
-				await BurnedKeyBlocking.RememberAsync(Entry);
+				await BurnedKeyBlocking.RememberAsync(Entry with { Confirmed = false });
 			else
 				ServiceRef.LogService.LogWarning("IdBurnedKeyMissing", new KeyValuePair<string, object?>("IdentityId", Identity.Id));
 
@@ -260,6 +261,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				await TellAnswerRefusedAsync(Check);
 				return;
 			}
+
+			// The report goes on, so it is confirmed: from now on the phone never signs with the burned key.
+			if (Entry is not null)
+				await BurnedKeyBlocking.RememberAsync(Entry);
 
 			try
 			{

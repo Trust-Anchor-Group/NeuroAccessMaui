@@ -15,6 +15,9 @@ namespace NeuroAccessMaui.Services.Identity
 	/// <see cref="BurnedKeyRules.MinimumKeep"/> after it.</param>
 	/// <param name="SeenIds">The user's IDs seen signed with the key, in a copy that could be trusted, the reported ID
 	/// included, each with the state it was last seen in. The key is kept until each of them is shown ended.</param>
+	/// <param name="Confirmed">If the report is known to have reached the server: its answer came back, the server's update
+	/// said so, or a list showed the ID reported. A key kept when the answer was lost is not, and the phone goes on signing
+	/// with it until it is, since the ID may still be the user's valid ID.</param>
 	public sealed record BurnedKeyEntry(string Account, string ReportedId, string Key, DateTime ReportedUtc,
-		IReadOnlyList<SeenOwnId> SeenIds);
+		IReadOnlyList<SeenOwnId> SeenIds, bool Confirmed = true);
 }

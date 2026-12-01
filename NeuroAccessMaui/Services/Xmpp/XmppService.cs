@@ -3523,6 +3523,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			if (GenerateNewKeys)
 				await this.GenerateNewKeys();
+			else
+				await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
 
 			return await this.ContractsClient.ApplyAsync(NormalizeCountryProperties(Props), true);
 		}
@@ -3536,6 +3538,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public async Task<LegalIdentity> UploadLegalIdentityAttachments(CaseInsensitiveString legalIdentityId,
 			params LegalIdentityAttachment[] Attachments)
 		{
+			// Each upload is signed with the phone's keys.
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
+
 			LegalIdentity Identity = await this.ContractsClient.GetLegalIdentityAsync(legalIdentityId);
 			foreach (LegalIdentityAttachment Attachment in Attachments)
 			{
@@ -3592,6 +3597,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			if (GenerateNewKeys)
 				await this.GenerateNewKeys();
+			else
+				await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
 
 			return await this.ContractsClient.ApplyAsync(NormalizeCountryProperties(Props), false);
 		}
@@ -3623,6 +3630,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			if (GenerateNewKeys)
 				await this.GenerateNewKeys();
+			else
+				await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
 
 			LegalIdentity Identity = await this.ContractsClient.ApplyAsync(NormalizeCountryProperties(Props), Preview);
 
@@ -4212,6 +4221,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 			if (ServiceRef.TagProfile.LegalIdentity is null)
 				throw new Exception("No Legal Identity registered.");
 
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
 			await this.ContractsClient.AuthorizeAccessToIdAsync(ServiceRef.TagProfile.LegalIdentity.Id, LegalId, true);
 
 			await this.ContractsClient.PetitionIdentityAsync(LegalId, PetitionId, Purpose);
@@ -4517,9 +4527,22 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Exports Keys to XML.
 		/// </summary>
 		/// <param name="Output">XML output.</param>
-		public Task ExportSigningKeys(XmlWriter Output)
+		public async Task ExportSigningKeys(XmlWriter Output)
 		{
-			return this.ContractsClient.ExportKeys(Output);
+			// Burned keys are never moved to another phone, which would not know they are burned: the phone's own keys are
+			// renewed first, and the keys of IDs signed with a burned key are left out.
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
+
+			StringBuilder Exported = new();
+			XmlWriterSettings Settings = new() { OmitXmlDeclaration = true, ConformanceLevel = ConformanceLevel.Fragment };
+
+			using (XmlWriter Buffer = XmlWriter.Create(Exported, Settings))
+				await this.ContractsClient.ExportKeys(Buffer);
+
+			IReadOnlyList<string> Burned = await BurnedKeyBlocking.ConfirmedKeysAsync();
+			XmlDocument Document = new() { XmlResolver = null };
+			Document.LoadXml(BurnedKeyExport.WithoutBurnedKeys(Exported.ToString(), Burned));
+			Document.DocumentElement?.WriteTo(Output);
 		}
 
 		/// <summary>
@@ -4749,6 +4772,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				}
 			}
 
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
 			Contract Result = await this.ContractsClient.SignContractAsync(Contract, Role, Transferable);
 			await ServiceRef.ContractStore.UpsertAsync(Result, ContractOrigin.Signed);
 			await MarkInvitationsAnsweredAsync(Result.ContractId);
@@ -4758,6 +4782,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <inheritdoc/>
 		public async Task<Contract> UploadContractAttachment(string ContractId, string FileName, byte[] Data, string ContentType)
 		{
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
 			Contract Result = await this.ContractsClient.UploadContractAttachmentAsync(ContractId, FileName, Data, ContentType);
 			await ServiceRef.ContractStore.UpsertAsync(Result, ContractOrigin.Created);
 			return Result;
@@ -4895,9 +4920,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="ContractId">The contract id.</param>
 		/// <param name="PetitionId">The petition id.</param>
 		/// <param name="Purpose">The purpose.</param>
-		public Task PetitionContract(CaseInsensitiveString ContractId, string PetitionId, string Purpose)
+		public async Task PetitionContract(CaseInsensitiveString ContractId, string PetitionId, string Purpose)
 		{
-			return this.ContractsClient.PetitionContractAsync(ContractId, PetitionId, Purpose);
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
+			await this.ContractsClient.PetitionContractAsync(ContractId, PetitionId, Purpose);
 		}
 
 		/// <summary>
@@ -5031,6 +5057,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Purpose">The purpose.</param>
 		public async Task PetitionPeerReviewId(CaseInsensitiveString LegalId, LegalIdentity Identity, string PetitionId, string Purpose)
 		{
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
 			await this.ContractsClient.AuthorizeAccessToIdAsync(Identity.Id, LegalId, true);
 
 			await this.ContractsClient.PetitionPeerReviewIDAsync(LegalId, Identity, PetitionId, Purpose);
@@ -5043,9 +5070,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="ReviewerLegalIdentity">The identity of the reviewer.</param>
 		/// <param name="PeerSignature">The raw signature data.</param>
 		/// <returns>Legal Identity</returns>
-		public Task<LegalIdentity> AddPeerReviewIdAttachment(LegalIdentity Identity, LegalIdentity ReviewerLegalIdentity, byte[] PeerSignature)
+		public async Task<LegalIdentity> AddPeerReviewIdAttachment(LegalIdentity Identity, LegalIdentity ReviewerLegalIdentity, byte[] PeerSignature)
 		{
-			return this.ContractsClient.AddPeerReviewIDAttachment(Identity, ReviewerLegalIdentity, PeerSignature);
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync();
+			return await this.ContractsClient.AddPeerReviewIDAttachment(Identity, ReviewerLegalIdentity, PeerSignature);
 		}
 
 		/// <summary>
@@ -5151,12 +5179,13 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Signs binary data with the corresponding private key.
 		/// </summary>
-		/// <param name="data">The data to sign.</param>
-		/// <param name="signWith">What keys that can be used to sign the data.</param>
+		/// <param name="Data">The data to sign.</param>
+		/// <param name="SignWith">What keys that can be used to sign the data.</param>
 		/// <returns>Signature</returns>
-		public Task<byte[]> Sign(byte[] data, SignWith signWith)
+		public async Task<byte[]> Sign(byte[] Data, SignWith SignWith)
 		{
-			return this.ContractsClient.SignAsync(data, signWith);
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(SignWith != SignWith.CurrentKeys);
+			return await this.ContractsClient.SignAsync(Data, SignWith);
 		}
 
 		/// <summary>Validates a signature of binary data.</summary>
@@ -6034,10 +6063,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Currency">Currency to pay.</param>
 		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
 		/// <returns>Signed payment URI.</returns>
-		public Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays)
+		public async Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays)
 		{
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
 			this.lastEDalerEvent = DateTime.Now;
-			return this.EDalerClient.CreateFullPaymentUri(ToBareJid, Amount, AmountExtra, Currency, ValidNrDays);
+			return await this.EDalerClient.CreateFullPaymentUri(ToBareJid, Amount, AmountExtra, Currency, ValidNrDays);
 		}
 
 		/// <summary>
@@ -6050,10 +6080,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
 		/// <param name="Message">Unencrypted message to send to recipient.</param>
 		/// <returns>Signed payment URI.</returns>
-		public Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays, string Message)
+		public async Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays, string Message)
 		{
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
 			this.lastEDalerEvent = DateTime.Now;
-			return this.EDalerClient.CreateFullPaymentUri(ToBareJid, Amount, AmountExtra, Currency, ValidNrDays, Message);
+			return await this.EDalerClient.CreateFullPaymentUri(ToBareJid, Amount, AmountExtra, Currency, ValidNrDays, Message);
 		}
 
 		/// <summary>
@@ -6065,10 +6096,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Currency">Currency to pay.</param>
 		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
 		/// <returns>Signed payment URI.</returns>
-		public Task<string> CreateFullEDalerPaymentUri(LegalIdentity To, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays)
+		public async Task<string> CreateFullEDalerPaymentUri(LegalIdentity To, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays)
 		{
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
 			this.lastEDalerEvent = DateTime.Now;
-			return this.EDalerClient.CreateFullPaymentUri(To, Amount, AmountExtra, Currency, ValidNrDays);
+			return await this.EDalerClient.CreateFullPaymentUri(To, Amount, AmountExtra, Currency, ValidNrDays);
 		}
 
 		/// <summary>
@@ -6081,10 +6113,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
 		/// <param name="PrivateMessage">Message to be sent to recipient. Message will be end-to-end encrypted.</param>
 		/// <returns>Signed payment URI.</returns>
-		public Task<string> CreateFullEDalerPaymentUri(LegalIdentity To, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays, string PrivateMessage)
+		public async Task<string> CreateFullEDalerPaymentUri(LegalIdentity To, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays, string PrivateMessage)
 		{
+			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
 			this.lastEDalerEvent = DateTime.Now;
-			return this.EDalerClient.CreateFullPaymentUri(To, Amount, AmountExtra, Currency, ValidNrDays, PrivateMessage);
+			return await this.EDalerClient.CreateFullPaymentUri(To, Amount, AmountExtra, Currency, ValidNrDays, PrivateMessage);
 		}
 
 		/// <summary>

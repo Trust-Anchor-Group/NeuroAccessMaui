@@ -10112,4 +10112,7 @@ Document read. You can move your iPhone.</value>
   <data name="KycContactRejectedBodyDocumentChip" xml:space="preserve">
     <value>Your phone and email need fresh codes. Confirm them, read your document's chip again, and send. Your details and photos are kept.</value>
   </data>
+  <data name="IdBurnedKeyCantSign" xml:space="preserve">
+    <value>Your ID was reported as misused, so it can't sign. Apply for a new ID first.</value>
+  </data>
 </root>

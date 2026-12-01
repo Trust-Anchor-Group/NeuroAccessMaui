@@ -184,7 +184,8 @@ namespace NeuroAccessMaui.Services.Identity
 		/// <summary>
 		/// Gets the entry with the IDs a list shows signed with its key, in a copy that can be trusted, added to the ones seen
 		/// before, each with the state it is shown in now. Each of them must be shown ended before the key is let go, so an ID
-		/// that a later list leaves out keeps the key, unless it was last seen waiting for approval.
+		/// that a later list leaves out keeps the key, unless it was last seen waiting for approval. A list that shows the
+		/// reported ID reported confirms the report.
 		/// </summary>
 		/// <param name="Listed">The user's IDs, as the server listed them, each with what its check found.</param>
 		/// <param name="Entry">The burned key.</param>
@@ -201,7 +202,11 @@ namespace NeuroAccessMaui.Services.Identity
 			IReadOnlyList<SeenOwnId> Known = BurnedKeyList.MergeSeen(
 				[new SeenOwnId(Entry.ReportedId, IdCardIdentityStatus.Compromised)], Entry.SeenIds);
 
-			return Entry with { SeenIds = BurnedKeyList.MergeSeen(Known, Seen) };
+			return Entry with
+			{
+				SeenIds = BurnedKeyList.MergeSeen(Known, Seen),
+				Confirmed = Entry.Confirmed || ReportedIsBlocked(Listed, Entry)
+			};
 		}
 
 		/// <summary>
@@ -269,6 +274,39 @@ namespace NeuroAccessMaui.Services.Identity
 			return KeptLongEnough && !ReportedIsBlocked(Copies, Entry) &&
 				Copies.Any(Item => Item is not null && Item.IsTrusted && !OwnIdRules.IsReportedState(Item.Facts.Status) &&
 					OwnIdRules.SameId(Item.Facts.Id, Entry.ReportedId));
+		}
+
+		/// <summary>
+		/// Gets the copies, among the ones the phone keeps of its IDs, that are signed with a burned key, so the phone tests
+		/// whether its keys can still sign for them before it signs anything.
+		/// </summary>
+		/// <typeparam name="T">The type of the copies.</typeparam>
+		/// <param name="Copies">The copies the phone keeps.</param>
+		/// <param name="KeyOf">Gets a copy's key as text, if any.</param>
+		/// <param name="Entries">The burned keys of the account in use.</param>
+		/// <returns>The copies signed with a burned key, in the order given.</returns>
+		public static IReadOnlyList<T> WithBurnedKey<T>(IEnumerable<T> Copies, Func<T, string?> KeyOf, IEnumerable<BurnedKeyEntry> Entries)
+		{
+			ArgumentNullException.ThrowIfNull(Copies);
+			ArgumentNullException.ThrowIfNull(KeyOf);
+			ArgumentNullException.ThrowIfNull(Entries);
+
+			List<BurnedKeyEntry> Burned = Entries.ToList();
+
+			return Copies.Where(Copy => IsBurned(KeyOf(Copy), Burned)).ToList();
+		}
+
+		/// <summary>
+		/// Gets if a signature on behalf of the user's ID is refused: there is a confirmed burned key, and the ID in use is
+		/// signed with it, or there is no ID in use, since the latest approved ID that would sign may then be one signed with it.
+		/// </summary>
+		/// <param name="HasConfirmedKeys">If the account has a burned key whose report is confirmed.</param>
+		/// <param name="HasIdInUse">If the phone holds an ID in use.</param>
+		/// <param name="IdInUseBurned">If the ID in use is signed with a burned key.</param>
+		/// <returns>If the signature is refused.</returns>
+		public static bool RefusesIdSignature(bool HasConfirmedKeys, bool HasIdInUse, bool IdInUseBurned)
+		{
+			return HasConfirmedKeys && (!HasIdInUse || IdInUseBurned);
 		}
 
 		/// <summary>

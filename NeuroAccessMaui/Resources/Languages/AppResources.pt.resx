@@ -10208,4 +10208,7 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="KycContactRejectedBodyDocumentChip" xml:space="preserve">
     <value>Seu telefone e e-mail precisam de códigos novos. Confirme-os, leia de novo o chip do seu documento e envie. Seus dados e fotos são mantidos.</value>
   </data>
+  <data name="IdBurnedKeyCantSign" xml:space="preserve">
+    <value>Seu ID foi denunciado como mal usado, então não pode assinar. Solicite um novo ID primeiro.</value>
+  </data>
 </root>

@@ -30329,5 +30329,14 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("KycContactRejectedBodyDocumentChip", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID was reported as misused, so it can't sign. Apply for a new ID first..
+        /// </summary>
+        public static string IdBurnedKeyCantSign {
+            get {
+                return ResourceManager.GetString("IdBurnedKeyCantSign", resourceCulture);
+            }
+        }
     }
 }

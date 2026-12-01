@@ -11,7 +11,8 @@ namespace NeuroAccessMaui.Services.Identity
 	/// Plain .NET without MAUI, so unit tests can link it. Entries are separated by <c>;</c> and their parts by <c>|</c>.
 	/// Each part is escaped as in a web address. The seen IDs are written each as its escaped number, <c>=</c> and the name of
 	/// the state it was last seen in, separated by <c>,</c>, so no part can hold a separator. The time is written in the
-	/// round-trip format. An entry that can't be read is left out.
+	/// round-trip format. The last part is <c>1</c> for a confirmed report and <c>0</c> for one whose answer was lost; an
+	/// entry without it is confirmed. An entry that can't be read is left out.
 	/// </remarks>
 	public static class BurnedKeyList
 	{
@@ -76,7 +77,8 @@ namespace NeuroAccessMaui.Services.Identity
 				Uri.EscapeDataString(Entry.Key) + partSeparator +
 				Uri.EscapeDataString(Entry.ReportedUtc.ToString("o", CultureInfo.InvariantCulture)) + partSeparator +
 				string.Join(idSeparator, Entry.SeenIds.Where(Seen => !string.IsNullOrWhiteSpace(Seen.Id))
-					.Select(Seen => Uri.EscapeDataString(Seen.Id.Trim()) + statusSeparator + Seen.LastStatus.ToString())));
+					.Select(Seen => Uri.EscapeDataString(Seen.Id.Trim()) + statusSeparator + Seen.LastStatus.ToString())) +
+				partSeparator + (Entry.Confirmed ? "1" : "0"));
 
 			return string.Join(entrySeparator, Texts);
 		}
@@ -127,7 +129,9 @@ namespace NeuroAccessMaui.Services.Identity
 					continue;
 
 				BurnedKeyEntry? Seen = Changed.FirstOrDefault(Item => Same(Item, Entry));
-				AddOnce(Result, Seen is null ? Entry : Entry with { SeenIds = MergeSeen(Entry.SeenIds, Seen.SeenIds) });
+				AddOnce(Result, Seen is null
+					? Entry
+					: Entry with { SeenIds = MergeSeen(Entry.SeenIds, Seen.SeenIds), Confirmed = Entry.Confirmed || Seen.Confirmed });
 			}
 
 			return Result;
@@ -221,7 +225,7 @@ namespace NeuroAccessMaui.Services.Identity
 		private static BurnedKeyEntry? ParseEntry(string Text)
 		{
 			string[] Parts = Text.Split(partSeparator);
-			if (Parts.Length != 5)
+			if (Parts.Length is not (5 or 6))
 				return null;
 
 			string Account = Uri.UnescapeDataString(Parts[0]).Trim();
@@ -254,18 +258,24 @@ namespace NeuroAccessMaui.Services.Identity
 			// The reported ID is always seen.
 			IReadOnlyList<SeenOwnId> Seen = MergeSeen([new SeenOwnId(ReportedId, IdCardIdentityStatus.Compromised)], SeenIds);
 
-			return new BurnedKeyEntry(Account, ReportedId, Key, ReportedUtc.ToUniversalTime(), Seen);
+			bool Confirmed = Parts.Length == 5 || !string.Equals(Parts[5].Trim(), "0", StringComparison.Ordinal);
+
+			return new BurnedKeyEntry(Account, ReportedId, Key, ReportedUtc.ToUniversalTime(), Seen, Confirmed);
 		}
 
 		/// <summary>
-		/// Adds an entry to a list, unless the same entry is in it already.
+		/// Adds an entry to a list, unless the same entry is in it already. Then a confirmed report confirms the entry kept.
 		/// </summary>
 		/// <param name="Entries">The list.</param>
 		/// <param name="Entry">The entry.</param>
 		private static void AddOnce(List<BurnedKeyEntry> Entries, BurnedKeyEntry Entry)
 		{
-			if (!Entries.Any(Kept => Same(Kept, Entry)))
+			int Index = Entries.FindIndex(Kept => Same(Kept, Entry));
+
+			if (Index < 0)
 				Entries.Add(Entry);
+			else if (Entry.Confirmed && !Entries[Index].Confirmed)
+				Entries[Index] = Entries[Index] with { Confirmed = true };
 		}
 	}
 }

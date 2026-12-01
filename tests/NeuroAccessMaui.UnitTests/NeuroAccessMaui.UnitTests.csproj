@@ -66,6 +66,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Identity/BurnedKeyRules.cs" Link="Identity/Sources/BurnedKeyRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/AnswerCheck.cs" Link="Identity/Sources/AnswerCheck.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/SeenOwnId.cs" Link="Identity/Sources/SeenOwnId.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/BurnedKeyExport.cs" Link="Identity/Sources/BurnedKeyExport.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouKind.cs" Link="Home/Sources/NeedsYouKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouClassifier.cs" Link="Home/Sources/NeedsYouClassifier.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationAction.cs" Link="Home/Sources/NotificationAction.cs" />
