@@ -23,6 +23,26 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// <summary>
 		/// The app can't reach the server and will try again.
 		/// </summary>
-		Unreachable
+		Unreachable,
+
+		/// <summary>
+		/// The server paused connections from this network for a while, after too many failed attempts.
+		/// </summary>
+		Paused,
+
+		/// <summary>
+		/// The server blocked connections from this network until support lifts the block.
+		/// </summary>
+		Blocked,
+
+		/// <summary>
+		/// The server turned the account off.
+		/// </summary>
+		TurnedOff,
+
+		/// <summary>
+		/// The server no longer takes this phone's password: the account was moved to another phone, or removed.
+		/// </summary>
+		LostAccess
 	}
 }

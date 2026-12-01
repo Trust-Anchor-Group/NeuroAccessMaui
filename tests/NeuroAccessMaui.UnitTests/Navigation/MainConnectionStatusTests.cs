@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Main;
 
@@ -130,6 +131,25 @@ public sealed class MainConnectionStatusTests
 		Assert.IsFalse(Status.Show(ConnectionBarState.Offline));
 		Assert.IsTrue(Status.Show(ConnectionBarState.Connected));
 		Assert.AreEqual(ConnectionBarState.Connected, Status.Shown);
+	}
+
+	/// <summary>Says what the server said no to instead of "can't reach": a paused or blocked network unless the phone is
+	/// offline or connected, and a turned-off account or a phone that lost access always, even in a session that stays open.</summary>
+	[TestMethod]
+	public void Test_11_Refusal_ShownInsteadOfUnreachable()
+	{
+		MainConnectionStatus Failed = WithStates(MainServerState.Connecting, MainServerState.Failed);
+		MainConnectionStatus Connected = WithStates(MainServerState.Connecting, MainServerState.Connected);
+
+		Assert.AreEqual(ConnectionBarState.Paused, Failed.Evaluate(true, ServerRefusalKind.Paused));
+		Assert.AreEqual(ConnectionBarState.Blocked, Failed.Evaluate(true, ServerRefusalKind.Blocked));
+		Assert.AreEqual(ConnectionBarState.Offline, Failed.Evaluate(false, ServerRefusalKind.Paused));
+		Assert.AreEqual(ConnectionBarState.Connected, Connected.Evaluate(true, ServerRefusalKind.Blocked));
+		Assert.AreEqual(ConnectionBarState.TurnedOff, Failed.Evaluate(false, ServerRefusalKind.TurnedOff));
+		Assert.AreEqual(ConnectionBarState.TurnedOff, Connected.Evaluate(true, ServerRefusalKind.TurnedOff));
+		Assert.AreEqual(ConnectionBarState.LostAccess, Failed.Evaluate(true, ServerRefusalKind.LostAccess));
+		Assert.AreEqual(ConnectionBarState.Unreachable,
+			WithStates(MainServerState.Connecting, MainServerState.Failed).Evaluate(true, ServerRefusalKind.None));
 	}
 
 	private static MainConnectionStatus WithStates(params MainServerState[] States)

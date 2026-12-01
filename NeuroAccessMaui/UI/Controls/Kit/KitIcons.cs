@@ -345,6 +345,26 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry Code => Parse("M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 5l-3 14");
 
 		/// <summary>
+		/// A circle struck through, for something blocked, such as a network the server turns away.
+		/// </summary>
+		public static Geometry Blocked => Parse("M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18z M5.6 5.6l12.8 12.8");
+
+		/// <summary>
+		/// A person with a cross, for an account that is turned off.
+		/// </summary>
+		public static Geometry PersonOff => Parse("M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 8l4 4 M21 8l-4 4");
+
+		/// <summary>
+		/// An arrow out of a door, for a phone that lost access to its account.
+		/// </summary>
+		public static Geometry LostAccess => Parse("M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4 M15 8l4 4-4 4 M19 12H9");
+
+		/// <summary>
+		/// An envelope, for sending an email.
+		/// </summary>
+		public static Geometry Mail => Parse("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M3 7l9 6 9-6");
+
+		/// <summary>
 		/// Parses icon path data.
 		/// </summary>
 		/// <param name="Data">The path data, in SVG path syntax.</param>

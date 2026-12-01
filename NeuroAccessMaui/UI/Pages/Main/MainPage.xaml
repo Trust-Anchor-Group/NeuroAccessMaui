@@ -94,6 +94,8 @@
 		<kit:ConnectionBar Grid.Row="0"
 						   Margin="16,8,16,0"
 						   AutomationId="{x:Static automation:AutomationIds.ControlMainTabsConnection}"
+						   DetailsAutomationId="{x:Static automation:AutomationIds.ButtonMainTabsDetails}"
+						   DetailsCommand="{Binding ShowConnectionDetailsCommand}"
 						   RetryAutomationId="{x:Static automation:AutomationIds.ButtonMainTabsRetry}"
 						   RetryCommand="{Binding RetryConnectionCommand}"
 						   RetryText="{l:Localize ConnectionBarTryNow}"

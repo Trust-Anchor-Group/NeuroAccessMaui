@@ -6,7 +6,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 {
 	/// <summary>
 	/// A slim bar at the top of a page that says when the app is offline, connecting, or can't reach the server, with a
-	/// way to try again. It is hidden while the app is connected, and screen readers read it out when it changes.
+	/// way to try again, and when the server said no, with a way to see the details. It is hidden while the app is
+	/// connected, and screen readers read it out when it changes.
 	/// </summary>
 	/// <remarks>
 	/// The bar only draws the state it is given. Whoever hosts it sets <see cref="State"/> and <see cref="Text"/>.
@@ -61,7 +62,27 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			typeof(string),
 			typeof(ConnectionBar),
 			null,
-			propertyChanged: OnRetryAutomationIdChanged);
+			propertyChanged: OnStateChanged);
+
+		/// <summary>
+		/// Identifies the <see cref="DetailsCommand"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty DetailsCommandProperty = BindableProperty.Create(
+			nameof(DetailsCommand),
+			typeof(ICommand),
+			typeof(ConnectionBar),
+			null,
+			propertyChanged: OnStateChanged);
+
+		/// <summary>
+		/// Identifies the <see cref="DetailsAutomationId"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty DetailsAutomationIdProperty = BindableProperty.Create(
+			nameof(DetailsAutomationId),
+			typeof(string),
+			typeof(ConnectionBar),
+			null,
+			propertyChanged: OnStateChanged);
 
 		private readonly InfoBanner banner;
 
@@ -127,6 +148,25 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			set => this.SetValue(RetryAutomationIdProperty, value);
 		}
 
+		/// <summary>
+		/// What the Details action does. The action shows when the server said no: a pause, a block, a turned-off account,
+		/// or a phone that lost access.
+		/// </summary>
+		public ICommand? DetailsCommand
+		{
+			get => (ICommand?)this.GetValue(DetailsCommandProperty);
+			set => this.SetValue(DetailsCommandProperty, value);
+		}
+
+		/// <summary>
+		/// The automation id of the Details action, from <c>AutomationIds</c>.
+		/// </summary>
+		public string? DetailsAutomationId
+		{
+			get => (string?)this.GetValue(DetailsAutomationIdProperty);
+			set => this.SetValue(DetailsAutomationIdProperty, value);
+		}
+
 		private static void OnStateValueChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
 			ConnectionBar Bar = (ConnectionBar)Bindable;
@@ -155,13 +195,9 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				ScreenReader.Announce(this.Text);
 		}
 
-		private static void OnRetryAutomationIdChanged(BindableObject Bindable, object OldValue, object NewValue)
-		{
-			((ConnectionBar)Bindable).banner.ActionAutomationId = NewValue as string;
-		}
-
 		/// <summary>
-		/// Picks the tint, the icon and the action for the state.
+		/// Picks the tint, the icon and the action for the state: Try again when the server can't be reached, and Details
+		/// when the server said no, which never offers to try again.
 		/// </summary>
 		private void ApplyState()
 		{
@@ -171,15 +207,39 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			this.banner.Tint = State switch
 			{
 				ConnectionBarState.Connecting => Tint.Blue,
-				ConnectionBarState.Unreachable => Tint.Orange,
+				ConnectionBarState.Unreachable or ConnectionBarState.Paused => Tint.Orange,
+				ConnectionBarState.Blocked or ConnectionBarState.TurnedOff or ConnectionBarState.LostAccess => Tint.Red,
 				_ => Tint.Grey
 			};
-			this.banner.Icon = State == ConnectionBarState.Unreachable ? KitIcons.Warning : KitIcons.Offline;
+			this.banner.Icon = State switch
+			{
+				ConnectionBarState.Unreachable => KitIcons.Warning,
+				ConnectionBarState.Paused => KitIcons.Clock,
+				ConnectionBarState.Blocked => KitIcons.Blocked,
+				ConnectionBarState.TurnedOff => KitIcons.PersonOff,
+				ConnectionBarState.LostAccess => KitIcons.LostAccess,
+				_ => KitIcons.Offline
+			};
 			this.banner.ShowsProgress = State == ConnectionBarState.Connecting;
 
-			bool CanRetry = State == ConnectionBarState.Unreachable;
-			this.banner.ActionText = CanRetry ? this.RetryText : null;
-			this.banner.ActionCommand = CanRetry ? this.RetryCommand : null;
+			if (State == ConnectionBarState.Unreachable)
+			{
+				this.banner.ActionText = this.RetryText;
+				this.banner.ActionCommand = this.RetryCommand;
+				this.banner.ActionAutomationId = this.RetryAutomationId;
+			}
+			else if (State is ConnectionBarState.Paused or ConnectionBarState.Blocked or ConnectionBarState.TurnedOff or
+				ConnectionBarState.LostAccess)
+			{
+				this.banner.ActionText = ServiceRef.Localizer[nameof(AppResources.Details)];
+				this.banner.ActionCommand = this.DetailsCommand;
+				this.banner.ActionAutomationId = this.DetailsAutomationId;
+			}
+			else
+			{
+				this.banner.ActionText = null;
+				this.banner.ActionCommand = null;
+			}
 		}
 	}
 }

@@ -4626,6 +4626,58 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Controls/Xml/XmlView.xaml.</remarks>
     public const string ButtonWalletXmlviewerPicture = "button_wallet_xmlviewer_picture";
 
+    /// <summary>Identifies the connection bar's action that shows why the server said no, and what to do.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/MainPage.xaml.</remarks>
+    public const string ButtonMainTabsDetails = "button_main_tabs_details";
+
+    /// <summary>Identifies the sheet that says the server paused connections from this network.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string PopupMainRefusalPaused = "popup_main_refusal_paused";
+
+    /// <summary>Identifies the sheet that says the server blocked connections from this network.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string PopupMainRefusalBlocked = "popup_main_refusal_blocked";
+
+    /// <summary>Identifies the sheet that says the account is turned off.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string PopupMainRefusalTurnedoff = "popup_main_refusal_turnedoff";
+
+    /// <summary>Identifies the sheet that says this phone lost access to the account.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string PopupMainRefusalLostaccess = "popup_main_refusal_lostaccess";
+
+    /// <summary>Identifies OK on the sheet about a paused connection.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string ButtonMainRefusalOk = "button_main_refusal_ok";
+
+    /// <summary>Identifies Email support on a sheet about why the server said no.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string ButtonMainRefusalEmail = "button_main_refusal_email";
+
+    /// <summary>Identifies Copy details on a sheet about why the server said no.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string ButtonMainRefusalCopy = "button_main_refusal_copy";
+
+    /// <summary>Identifies Check again on the sheets about a turned-off account and a phone that lost access.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string ButtonMainRefusalCheckagain = "button_main_refusal_checkagain";
+
+    /// <summary>Identifies Start over on this phone on the sheet about a phone that lost access.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string ButtonMainRefusalStartover = "button_main_refusal_startover";
+
+    /// <summary>Identifies the account on the sheet about a blocked network.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string LabelMainRefusalAccount = "label_main_refusal_account";
+
+    /// <summary>Identifies the network address on the sheet about a blocked network.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string LabelMainRefusalNetwork = "label_main_refusal_network";
+
+    /// <summary>Identifies when the block was first seen, on the sheet about a blocked network.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
+    public const string LabelMainRefusalSince = "label_main_refusal_since";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ButtonContractsNewFile,

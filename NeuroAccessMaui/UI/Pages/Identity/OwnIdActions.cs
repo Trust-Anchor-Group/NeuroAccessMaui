@@ -704,6 +704,33 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			}
 		}
 
+		/// <summary>
+		/// Starts over on this phone after it lost access to its account, the way Start over does: the user chooses to on a
+		/// sheet and confirms who they are. The server no longer takes this phone's password, so nothing can be changed on
+		/// the server; the account and its ID are removed from the app, and sign-up opens from the start.
+		/// </summary>
+		/// <returns>A task that completes when sign-up is shown, or the user stopped.</returns>
+		public static async Task StartOverWithoutAccessAsync()
+		{
+			try
+			{
+				if (!await IdConfirmSheet.AskAsync(IdConfirmKind.StartOver))
+					return;
+
+				string Details = ServiceRef.Localizer[nameof(AppResources.IdStartOverDetails)];
+				if (!await ServiceRef.AuthenticationService.AuthenticateUserAsync(AuthenticationPurpose.RevokeIdentity, true, Details))
+					return;
+
+				ServiceRef.LogService.LogInformational("Starting over on this phone, after it lost access to its account.");
+				await ServiceRef.XmppService.ForgetAccountAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
 		#region Showing and sending the ID
 
 		/// <summary>

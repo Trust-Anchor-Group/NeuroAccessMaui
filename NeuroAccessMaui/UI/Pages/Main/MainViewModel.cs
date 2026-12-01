@@ -7,10 +7,12 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Chat;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.UI.QR;
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Controls.Tabs;
+using NeuroAccessMaui.UI.Popups.Connection;
 using Waher.Networking.XMPP;
 
 namespace NeuroAccessMaui.UI.Pages.Main
@@ -106,6 +108,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			if (!this.isSubscribed)
 			{
 				ServiceRef.XmppService.ConnectionStateChanged += this.XmppService_ConnectionStateChanged;
+				ServiceRef.XmppService.RefusalChanged += this.XmppService_RefusalChanged;
 				ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
 				ContactRequests.Changed += this.ContactRequests_Changed;
 
@@ -132,6 +135,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			if (this.isSubscribed)
 			{
 				ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
+				ServiceRef.XmppService.RefusalChanged -= this.XmppService_RefusalChanged;
 				ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
 				ContactRequests.Changed -= this.ContactRequests_Changed;
 
@@ -309,6 +313,11 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			MainThread.BeginInvokeOnMainThread(this.RefreshConnectionState);
 		}
 
+		private void XmppService_RefusalChanged(object? Sender, EventArgs Args)
+		{
+			MainThread.BeginInvokeOnMainThread(this.RefreshConnectionState);
+		}
+
 		private void Window_Stopped(object? Sender, EventArgs Args)
 		{
 			this.isInBackground = true;
@@ -393,8 +402,10 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				_ => MainServerState.Connecting
 			};
 
+			ServerRefusalKind Refusal = ServiceRef.XmppService.Refusal?.Kind ?? ServerRefusalKind.None;
+
 			this.connection.OnServerState(Server);
-			return this.connection.Evaluate(ServiceRef.NetworkService.IsOnline);
+			return this.connection.Evaluate(ServiceRef.NetworkService.IsOnline, Refusal);
 		}
 
 		/// <summary>
@@ -456,8 +467,34 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 					return ServiceRef.Localizer[nameof(AppResources.ConnectionBarUnreachable), Domain];
 
+				case ConnectionBarState.Paused:
+				case ConnectionBarState.Blocked:
+				case ConnectionBarState.TurnedOff:
+				case ConnectionBarState.LostAccess:
+					// The server answered, so the bar says what it said, in the app's words, and offers the details.
+					ServerRefusal? Refusal = ServiceRef.XmppService.Refusal;
+					return Refusal is null ? string.Empty : ServerRefusalTexts.BarText(Refusal);
+
 				default:
 					return string.Empty;
+			}
+		}
+
+		/// <summary>
+		/// Shows why the server said no, and what the user can do, on a sheet.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ShowConnectionDetailsAsync()
+		{
+			try
+			{
+				ServerRefusal? Refusal = ServiceRef.XmppService.Refusal;
+				if (Refusal is not null)
+					await ServerRefusalSheet.ShowAsync(Refusal);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
