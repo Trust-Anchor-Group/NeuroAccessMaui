@@ -30,6 +30,10 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainTabKeys.cs" Link="Navigation/Sources/MainTabKeys.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainConnectionStatus.cs" Link="Navigation/Sources/MainConnectionStatus.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/MainServerState.cs" Link="Navigation/Sources/MainServerState.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/ServerRefusalKind.cs" Link="Connection/Sources/ServerRefusalKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/ServerPauseWhen.cs" Link="Connection/Sources/ServerPauseWhen.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/ServerRefusal.cs" Link="Connection/Sources/ServerRefusal.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Xmpp/ServerRefusalText.cs" Link="Connection/Sources/ServerRefusalText.cs" />
     <Compile Include="../../NeuroAccessMaui/AuthenticationPurpose.cs" Link="Authentication/Sources/AuthenticationPurpose.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Tag/AuthenticationMethod.cs" Link="Authentication/Sources/AuthenticationMethod.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Authentication/Policy/*.cs" Link="Authentication/Sources/%(Filename)%(Extension)" />

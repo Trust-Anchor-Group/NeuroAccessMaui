@@ -10115,4 +10115,139 @@ Document read. You can move your iPhone.</value>
   <data name="IdBurnedKeyCantSign" xml:space="preserve">
     <value>Your ID was reported as misused, so it can't sign. Apply for a new ID first.</value>
   </data>
+  <data name="ServerPausedBar" xml:space="preserve">
+    <value>Connection paused until {0}.</value>
+  </data>
+  <data name="ServerUntilTodayAt" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="ServerUntilTomorrowAt" xml:space="preserve">
+    <value>tomorrow at {0}</value>
+  </data>
+  <data name="ServerUntilDateAt" xml:space="preserve">
+    <value>{0} at {1}</value>
+  </data>
+  <data name="ServerUntilLaterToday" xml:space="preserve">
+    <value>later today</value>
+  </data>
+  <data name="ServerUntilTomorrow" xml:space="preserve">
+    <value>tomorrow</value>
+  </data>
+  <data name="ServerUntilDate" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="ServerAtTodayAt" xml:space="preserve">
+    <value>at {0}</value>
+  </data>
+  <data name="ServerAtTomorrowAt" xml:space="preserve">
+    <value>tomorrow at {0}</value>
+  </data>
+  <data name="ServerAtDateAt" xml:space="preserve">
+    <value>on {0} at {1}</value>
+  </data>
+  <data name="ServerAtLaterToday" xml:space="preserve">
+    <value>later today</value>
+  </data>
+  <data name="ServerAtTomorrow" xml:space="preserve">
+    <value>tomorrow</value>
+  </data>
+  <data name="ServerAtDate" xml:space="preserve">
+    <value>on {0}</value>
+  </data>
+  <data name="ServerBlockedBar" xml:space="preserve">
+    <value>Can't connect from this network.</value>
+  </data>
+  <data name="ServerTurnedOffBar" xml:space="preserve">
+    <value>Your account is turned off.</value>
+  </data>
+  <data name="ServerLostAccessBar" xml:space="preserve">
+    <value>This phone lost access.</value>
+  </data>
+  <data name="ServerPausedTitle" xml:space="preserve">
+    <value>Connection paused</value>
+  </data>
+  <data name="ServerPausedBody" xml:space="preserve">
+    <value>There were too many failed attempts to connect from this network, so it's paused for a while.</value>
+  </data>
+  <data name="ServerPausedAgain" xml:space="preserve">
+    <value>The app connects again by itself {0}. Everything saved on this phone stays readable.</value>
+  </data>
+  <data name="ServerBlockedTitle" xml:space="preserve">
+    <value>Can't connect from this network</value>
+  </data>
+  <data name="ServerBlockedBody" xml:space="preserve">
+    <value>There were too many failed attempts to connect from this network, so it's blocked. Support can lift the block.</value>
+  </data>
+  <data name="ServerDetailAccount" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="ServerDetailNetwork" xml:space="preserve">
+    <value>Network address</value>
+  </data>
+  <data name="ServerDetailBlockedSince" xml:space="preserve">
+    <value>Blocked since</value>
+  </data>
+  <data name="ServerSinceToday" xml:space="preserve">
+    <value>Today, {0}</value>
+  </data>
+  <data name="ServerSinceDate" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ServerEmailSupport" xml:space="preserve">
+    <value>Email support</value>
+  </data>
+  <data name="ServerCopyDetails" xml:space="preserve">
+    <value>Copy details</value>
+  </data>
+  <data name="ServerCopyDetailsForSupport" xml:space="preserve">
+    <value>Copy details for support</value>
+  </data>
+  <data name="ServerTurnedOffTitle" xml:space="preserve">
+    <value>Your account is turned off</value>
+  </data>
+  <data name="ServerTurnedOffBody" xml:space="preserve">
+    <value>You can't sign contracts, pay or chat until it's turned on again. Everything saved on this phone stays readable.</value>
+  </data>
+  <data name="ServerCheckAgain" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="ServerCheckAgainAt" xml:space="preserve">
+    <value>Check again at {0}</value>
+  </data>
+  <data name="ServerLostAccessTitle" xml:space="preserve">
+    <value>This phone lost access</value>
+  </data>
+  <data name="ServerLostAccessBody" xml:space="preserve">
+    <value>Your account was moved to another phone, or removed. If you didn't do this, contact support right away.</value>
+  </data>
+  <data name="ServerStartOverHere" xml:space="preserve">
+    <value>Start over on this phone</value>
+  </data>
+  <data name="ServerSupportSubject" xml:space="preserve">
+    <value>Connection problem</value>
+  </data>
+  <data name="ServerDetailsProvider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="ServerDetailsServerText" xml:space="preserve">
+    <value>The server's words</value>
+  </data>
+  <data name="ServerDetailsFirstSeen" xml:space="preserve">
+    <value>First seen</value>
+  </data>
+  <data name="ServerDetailsApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="SignUpCodesPaused" xml:space="preserve">
+    <value>Too many wrong codes from this network. You can ask for a new code {0}.</value>
+  </data>
+  <data name="SignUpCodesBlocked" xml:space="preserve">
+    <value>You can't get codes on this network. Support can lift the block.</value>
+  </data>
+  <data name="SignUpNetworkPaused" xml:space="preserve">
+    <value>Too many failed attempts from this network. You can sign up again {0}.</value>
+  </data>
+  <data name="SignUpNetworkBlocked" xml:space="preserve">
+    <value>You can't sign up on this network. Support can lift the block.</value>
+  </data>
 </root>

@@ -10211,4 +10211,139 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdBurnedKeyCantSign" xml:space="preserve">
     <value>Ditt ID har anmälts som missbrukat, så det kan inte signera. Ansök om ett nytt ID först.</value>
   </data>
+  <data name="ServerPausedBar" xml:space="preserve">
+    <value>Anslutningen är pausad till {0}.</value>
+  </data>
+  <data name="ServerUntilTodayAt" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="ServerUntilTomorrowAt" xml:space="preserve">
+    <value>i morgon kl. {0}</value>
+  </data>
+  <data name="ServerUntilDateAt" xml:space="preserve">
+    <value>{0} kl. {1}</value>
+  </data>
+  <data name="ServerUntilLaterToday" xml:space="preserve">
+    <value>senare i dag</value>
+  </data>
+  <data name="ServerUntilTomorrow" xml:space="preserve">
+    <value>i morgon</value>
+  </data>
+  <data name="ServerUntilDate" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="ServerAtTodayAt" xml:space="preserve">
+    <value>kl. {0}</value>
+  </data>
+  <data name="ServerAtTomorrowAt" xml:space="preserve">
+    <value>i morgon kl. {0}</value>
+  </data>
+  <data name="ServerAtDateAt" xml:space="preserve">
+    <value>den {0} kl. {1}</value>
+  </data>
+  <data name="ServerAtLaterToday" xml:space="preserve">
+    <value>senare i dag</value>
+  </data>
+  <data name="ServerAtTomorrow" xml:space="preserve">
+    <value>i morgon</value>
+  </data>
+  <data name="ServerAtDate" xml:space="preserve">
+    <value>den {0}</value>
+  </data>
+  <data name="ServerBlockedBar" xml:space="preserve">
+    <value>Det går inte att ansluta från det här nätverket.</value>
+  </data>
+  <data name="ServerTurnedOffBar" xml:space="preserve">
+    <value>Ditt konto är avstängt.</value>
+  </data>
+  <data name="ServerLostAccessBar" xml:space="preserve">
+    <value>Telefonen har förlorat åtkomsten.</value>
+  </data>
+  <data name="ServerPausedTitle" xml:space="preserve">
+    <value>Anslutningen är pausad</value>
+  </data>
+  <data name="ServerPausedBody" xml:space="preserve">
+    <value>Det var för många misslyckade försök att ansluta från det här nätverket, så det är pausat en stund.</value>
+  </data>
+  <data name="ServerPausedAgain" xml:space="preserve">
+    <value>Appen ansluter igen av sig själv {0}. Allt som är sparat på telefonen går fortfarande att läsa.</value>
+  </data>
+  <data name="ServerBlockedTitle" xml:space="preserve">
+    <value>Det går inte att ansluta från det här nätverket</value>
+  </data>
+  <data name="ServerBlockedBody" xml:space="preserve">
+    <value>Det var för många misslyckade försök att ansluta från det här nätverket, så det är blockerat. Supporten kan häva blockeringen.</value>
+  </data>
+  <data name="ServerDetailAccount" xml:space="preserve">
+    <value>Konto</value>
+  </data>
+  <data name="ServerDetailNetwork" xml:space="preserve">
+    <value>Nätverksadress</value>
+  </data>
+  <data name="ServerDetailBlockedSince" xml:space="preserve">
+    <value>Blockerat sedan</value>
+  </data>
+  <data name="ServerSinceToday" xml:space="preserve">
+    <value>I dag, {0}</value>
+  </data>
+  <data name="ServerSinceDate" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ServerEmailSupport" xml:space="preserve">
+    <value>Mejla supporten</value>
+  </data>
+  <data name="ServerCopyDetails" xml:space="preserve">
+    <value>Kopiera uppgifterna</value>
+  </data>
+  <data name="ServerCopyDetailsForSupport" xml:space="preserve">
+    <value>Kopiera uppgifter till supporten</value>
+  </data>
+  <data name="ServerTurnedOffTitle" xml:space="preserve">
+    <value>Ditt konto är avstängt</value>
+  </data>
+  <data name="ServerTurnedOffBody" xml:space="preserve">
+    <value>Du kan inte skriva under avtal, betala eller chatta förrän det slås på igen. Allt som är sparat på telefonen går fortfarande att läsa.</value>
+  </data>
+  <data name="ServerCheckAgain" xml:space="preserve">
+    <value>Kontrollera igen</value>
+  </data>
+  <data name="ServerCheckAgainAt" xml:space="preserve">
+    <value>Kontrollera igen kl. {0}</value>
+  </data>
+  <data name="ServerLostAccessTitle" xml:space="preserve">
+    <value>Telefonen har förlorat åtkomsten</value>
+  </data>
+  <data name="ServerLostAccessBody" xml:space="preserve">
+    <value>Ditt konto har flyttats till en annan telefon eller tagits bort. Om det inte var du, kontakta supporten direkt.</value>
+  </data>
+  <data name="ServerStartOverHere" xml:space="preserve">
+    <value>Börja om på den här telefonen</value>
+  </data>
+  <data name="ServerSupportSubject" xml:space="preserve">
+    <value>Problem med anslutningen</value>
+  </data>
+  <data name="ServerDetailsProvider" xml:space="preserve">
+    <value>Leverantör</value>
+  </data>
+  <data name="ServerDetailsServerText" xml:space="preserve">
+    <value>Serverns svar</value>
+  </data>
+  <data name="ServerDetailsFirstSeen" xml:space="preserve">
+    <value>Först sett</value>
+  </data>
+  <data name="ServerDetailsApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="SignUpCodesPaused" xml:space="preserve">
+    <value>För många fel koder från det här nätverket. Du kan be om en ny kod {0}.</value>
+  </data>
+  <data name="SignUpCodesBlocked" xml:space="preserve">
+    <value>Du kan inte få koder på det här nätverket. Supporten kan häva blockeringen.</value>
+  </data>
+  <data name="SignUpNetworkPaused" xml:space="preserve">
+    <value>För många misslyckade försök från det här nätverket. Du kan registrera dig igen {0}.</value>
+  </data>
+  <data name="SignUpNetworkBlocked" xml:space="preserve">
+    <value>Du kan inte registrera dig på det här nätverket. Supporten kan häva blockeringen.</value>
+  </data>
 </root>

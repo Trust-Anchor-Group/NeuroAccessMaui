@@ -7,9 +7,14 @@ namespace NeuroAccessMaui.UI.Popups.OnboardingHelp
 {
 	public partial class OnboardingHelpViewModel : BasePopupViewModel
 	{
+		/// <summary>
+		/// The app's support address.
+		/// </summary>
+		public const string SupportAddress = "neuro-access@trustanchorgroup.com";
+
 		public OnboardingHelpViewModel()
 		{
-			this.SupportEmail = "neuro-access@trustanchorgroup.com";
+			this.SupportEmail = SupportAddress;
 		}
 
 		[ObservableProperty]

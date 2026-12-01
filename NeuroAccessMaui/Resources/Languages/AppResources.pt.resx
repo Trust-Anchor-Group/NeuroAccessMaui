@@ -10211,4 +10211,139 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="IdBurnedKeyCantSign" xml:space="preserve">
     <value>Seu ID foi denunciado como mal usado, então não pode assinar. Solicite um novo ID primeiro.</value>
   </data>
+  <data name="ServerPausedBar" xml:space="preserve">
+    <value>Conexão pausada até {0}.</value>
+  </data>
+  <data name="ServerUntilTodayAt" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="ServerUntilTomorrowAt" xml:space="preserve">
+    <value>amanhã às {0}</value>
+  </data>
+  <data name="ServerUntilDateAt" xml:space="preserve">
+    <value>{0} às {1}</value>
+  </data>
+  <data name="ServerUntilLaterToday" xml:space="preserve">
+    <value>mais tarde hoje</value>
+  </data>
+  <data name="ServerUntilTomorrow" xml:space="preserve">
+    <value>amanhã</value>
+  </data>
+  <data name="ServerUntilDate" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="ServerAtTodayAt" xml:space="preserve">
+    <value>às {0}</value>
+  </data>
+  <data name="ServerAtTomorrowAt" xml:space="preserve">
+    <value>amanhã às {0}</value>
+  </data>
+  <data name="ServerAtDateAt" xml:space="preserve">
+    <value>em {0} às {1}</value>
+  </data>
+  <data name="ServerAtLaterToday" xml:space="preserve">
+    <value>mais tarde hoje</value>
+  </data>
+  <data name="ServerAtTomorrow" xml:space="preserve">
+    <value>amanhã</value>
+  </data>
+  <data name="ServerAtDate" xml:space="preserve">
+    <value>em {0}</value>
+  </data>
+  <data name="ServerBlockedBar" xml:space="preserve">
+    <value>Não é possível conectar a partir desta rede.</value>
+  </data>
+  <data name="ServerTurnedOffBar" xml:space="preserve">
+    <value>Sua conta está desativada.</value>
+  </data>
+  <data name="ServerLostAccessBar" xml:space="preserve">
+    <value>Este telefone perdeu o acesso.</value>
+  </data>
+  <data name="ServerPausedTitle" xml:space="preserve">
+    <value>Conexão pausada</value>
+  </data>
+  <data name="ServerPausedBody" xml:space="preserve">
+    <value>Houve muitas tentativas de conexão com falha a partir desta rede, então ela está pausada por um tempo.</value>
+  </data>
+  <data name="ServerPausedAgain" xml:space="preserve">
+    <value>O app se conecta de novo sozinho {0}. Tudo o que está salvo neste telefone continua legível.</value>
+  </data>
+  <data name="ServerBlockedTitle" xml:space="preserve">
+    <value>Não é possível conectar a partir desta rede</value>
+  </data>
+  <data name="ServerBlockedBody" xml:space="preserve">
+    <value>Houve muitas tentativas de conexão com falha a partir desta rede, então ela está bloqueada. O suporte pode remover o bloqueio.</value>
+  </data>
+  <data name="ServerDetailAccount" xml:space="preserve">
+    <value>Conta</value>
+  </data>
+  <data name="ServerDetailNetwork" xml:space="preserve">
+    <value>Endereço de rede</value>
+  </data>
+  <data name="ServerDetailBlockedSince" xml:space="preserve">
+    <value>Bloqueada desde</value>
+  </data>
+  <data name="ServerSinceToday" xml:space="preserve">
+    <value>Hoje, {0}</value>
+  </data>
+  <data name="ServerSinceDate" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ServerEmailSupport" xml:space="preserve">
+    <value>Enviar e-mail ao suporte</value>
+  </data>
+  <data name="ServerCopyDetails" xml:space="preserve">
+    <value>Copiar os detalhes</value>
+  </data>
+  <data name="ServerCopyDetailsForSupport" xml:space="preserve">
+    <value>Copiar detalhes para o suporte</value>
+  </data>
+  <data name="ServerTurnedOffTitle" xml:space="preserve">
+    <value>Sua conta está desativada</value>
+  </data>
+  <data name="ServerTurnedOffBody" xml:space="preserve">
+    <value>Você não pode assinar contratos, pagar nem conversar até que ela seja ativada de novo. Tudo o que está salvo neste telefone continua legível.</value>
+  </data>
+  <data name="ServerCheckAgain" xml:space="preserve">
+    <value>Verificar de novo</value>
+  </data>
+  <data name="ServerCheckAgainAt" xml:space="preserve">
+    <value>Verificar de novo às {0}</value>
+  </data>
+  <data name="ServerLostAccessTitle" xml:space="preserve">
+    <value>Este telefone perdeu o acesso</value>
+  </data>
+  <data name="ServerLostAccessBody" xml:space="preserve">
+    <value>Sua conta foi movida para outro telefone ou removida. Se não foi você, entre em contato com o suporte imediatamente.</value>
+  </data>
+  <data name="ServerStartOverHere" xml:space="preserve">
+    <value>Começar de novo neste telefone</value>
+  </data>
+  <data name="ServerSupportSubject" xml:space="preserve">
+    <value>Problema de conexão</value>
+  </data>
+  <data name="ServerDetailsProvider" xml:space="preserve">
+    <value>Provedor</value>
+  </data>
+  <data name="ServerDetailsServerText" xml:space="preserve">
+    <value>Resposta do servidor</value>
+  </data>
+  <data name="ServerDetailsFirstSeen" xml:space="preserve">
+    <value>Visto pela primeira vez</value>
+  </data>
+  <data name="ServerDetailsApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="SignUpCodesPaused" xml:space="preserve">
+    <value>Muitos códigos errados a partir desta rede. Você pode pedir um novo código {0}.</value>
+  </data>
+  <data name="SignUpCodesBlocked" xml:space="preserve">
+    <value>Você não pode receber códigos nesta rede. O suporte pode remover o bloqueio.</value>
+  </data>
+  <data name="SignUpNetworkPaused" xml:space="preserve">
+    <value>Muitas tentativas com falha a partir desta rede. Você pode se cadastrar de novo {0}.</value>
+  </data>
+  <data name="SignUpNetworkBlocked" xml:space="preserve">
+    <value>Você não pode se cadastrar nesta rede. O suporte pode remover o bloqueio.</value>
+  </data>
 </root>

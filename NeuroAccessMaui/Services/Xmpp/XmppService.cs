@@ -157,6 +157,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		private string? token = null;
 		private DateTime tokenCreated = DateTime.MinValue;
 		private int tokenValiditySeconds;
+		private readonly SemaphoreSlim refusalSemaphore = new(1, 1);
+		private ServerRefusal? refusal;
+		private bool networkChangedSinceRefusal;
+		private string connectDomain = string.Empty;
 #if DEBUG_XMPP_REMOTE || DEBUG_LOG_REMOTE || DEBUG_DB_REMOTE || DEBUG_NFC_REMOTE
 		private const string debugRecipient = "";     // TODO: Set JID of recipient of debug messages.
 #endif
@@ -399,6 +403,13 @@ namespace NeuroAccessMaui.Services.Xmpp
 				//	this.pubSubClient = new PubSubClient(this.xmppClient, ServiceRef.TagProfile.PubSubJid);
 
 				this.IsLoggedOut = false;
+				this.connectDomain = IsIpAddress ? string.Empty : this.domainName ?? string.Empty;
+
+				// After the server said no, the app decides when to try again, so the client doesn't retry on its own.
+				await this.ForgetRefusalOfOtherAccountAsync();
+				if (this.refusal is not null)
+					this.xmppClient.CheckConnection = false;
+
 				this.connectionTask = this.ConnectClientAsync(this.xmppClient, IsIpAddress, WaitForConnection);
 				SafeFireAndForget(this.connectionTask);
 				if (WaitForConnection)
@@ -408,6 +419,15 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task ConnectClientAsync(XmppClient Client, bool IsIpAddress, bool WaitForConnection)
 		{
+			// Each attempt with a turned-off account, or a password the server no longer takes, counts as a failed one, so
+			// within a while of the last attempt the client waits for the user to check again.
+			if (this.refusal?.CanCheckAgain(DateTime.UtcNow) == false)
+			{
+				ServiceRef.LogService.LogInformational("The connection waits, since the server refused the account a short while ago.");
+				this.RecreateReconnectTimer();
+				return;
+			}
+
 			await Client.Connect(IsIpAddress ? string.Empty : this.domainName);
 			if (this.activationCancellation?.IsCancellationRequested != false)
 				return;
@@ -768,8 +788,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 					Constants.Intervals.PasswordRetry, Constants.Intervals.PasswordRetry);
 				ServiceRef.TagProfile.StepChanged += this.TagProfile_StepChanged;
 				ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
+				ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
 				ConversationStore.Start();
 				ThingAccessNotifications.Start();
+				await this.LoadRefusalAsync();
 				if (ServiceRef.TagProfile.ShouldCreateClient())
 					await this.CreateXmppClient(false);
 				CancellationToken.ThrowIfCancellationRequested();
@@ -792,6 +814,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				ServiceRef.TagProfile.StepChanged -= this.TagProfile_StepChanged;
 				ServiceRef.TagProfile.Changed -= this.TagProfile_Changed;
+				ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
 				try { await this.connectionTask; }
 				catch (Exception) { } // Optional remote connection errors are observed at creation.
 				try
@@ -855,10 +878,26 @@ namespace NeuroAccessMaui.Services.Xmpp
 			return Task.CompletedTask;
 		}
 
-		private Task XmppClient_ConnectionError(object? _, Exception e)
+		private Task XmppClient_ConnectionError(object? Sender, Exception e)
 		{
 			if (e is ObjectDisposedException)
 				this.LatestConnectionError = ServiceRef.Localizer[nameof(AppResources.UnableToConnect)];
+			else if (e is Waher.Networking.XMPP.AuthenticationErrors.TemporaryAuthFailureException)
+			{
+				// A pause or a block of this network. Attempts during either are turned away unchecked, so they don't count.
+				this.LatestConnectionError = e.Message;
+				ServerRefusalKind Kind = ServerRefusalText.KindOf(e.Message) == ServerRefusalKind.Blocked
+					? ServerRefusalKind.Blocked
+					: ServerRefusalKind.Paused;
+				HoldBack(Sender);
+				SafeFireAndForget(this.RecordRefusalAsync(Kind, e.Message));
+			}
+			else if (e is Waher.Networking.XMPP.AuthenticationErrors.AccountDisabledException)
+			{
+				this.LatestConnectionError = e.Message;
+				HoldBack(Sender);
+				SafeFireAndForget(this.RecordRefusalAsync(ServerRefusalKind.TurnedOff, e.Message));
+			}
 			else if (e is Waher.Networking.XMPP.AuthenticationErrors.NotAuthorizedException || e is Waher.Networking.XMPP.StreamErrors.NotAuthorizedException)
 			{
 				this.reconnectTimer?.Dispose();
@@ -868,12 +907,38 @@ namespace NeuroAccessMaui.Services.Xmpp
 				// A refused login can mean that the server took a new password whose answer was lost. A stream error only means
 				// that another session of the account changed the password or was kicked, which says nothing about the stored one.
 				if (e is Waher.Networking.XMPP.AuthenticationErrors.NotAuthorizedException)
+				{
+					// With a new password waiting, the app tries it once before it says the phone lost access.
+					if (ServiceRef.TagProfile.XmppPasswordCandidate is null)
+					{
+						HoldBack(Sender);
+						SafeFireAndForget(this.RecordRefusalAsync(ServerRefusalKind.LostAccess, e.Message));
+					}
+
 					SafeFireAndForget(this.PasswordAfterRefusedLoginAsync());
+				}
 			}
 			else
 				this.LatestConnectionError = e.Message;
 
 			return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Stops a client from trying again on its own, after the server said no. The app decides when to try again.
+		/// </summary>
+		/// <param name="Sender">The client the answer came to.</param>
+		private static void HoldBack(object? Sender)
+		{
+			if (Sender is XmppClient Client)
+				Client.CheckConnection = false;
+		}
+
+		private void NetworkService_ConnectivityChanged(object? Sender, ConnectivityChangedEventArgs e)
+		{
+			// A new network may have a new address, which the server hasn't paused or blocked.
+			if (this.refusal?.RetriesAutomatically == true)
+				SafeFireAndForget(this.NoteNetworkChangeAsync());
 		}
 
 		private async Task XmppClient_StateChanged(object? Sender, XmppState NewState)
@@ -885,6 +950,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				case XmppState.Connecting:
 					this.LatestError = string.Empty;
 					this.LatestConnectionError = string.Empty;
+					SafeFireAndForget(this.NoteAttemptAsync());
 					break;
 
 				case XmppState.Connected:
@@ -898,6 +964,15 @@ namespace NeuroAccessMaui.Services.Xmpp
 #endif
 
 					this.RecreateReconnectTimer();
+
+					// A connection that works ends any refusal, and lets the client check its connection again.
+					if (Sender is XmppClient ConnectedClient)
+					{
+						ConnectedClient.CheckConnection = true;
+						SafeFireAndForget(SaveServerOffsetAsync(ConnectedClient, this.domainName ?? string.Empty));
+					}
+
+					SafeFireAndForget(this.ClearRefusalAsync());
 
 					if (string.IsNullOrEmpty(ServiceRef.TagProfile.XmppPasswordHashMethod))
 					{
@@ -986,7 +1061,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 						try
 						{
-							if (this.xmppClient is not null && !this.xmppClient.Disposed)
+							// A session the server turned off while it stayed open doesn't connect again by itself.
+							if (this.xmppClient is not null && !this.xmppClient.Disposed && this.refusal?.RetriesAutomatically != false)
 								await this.xmppClient.Reconnect();
 						}
 						catch (Exception)
@@ -1117,6 +1193,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 			string? ConnectionError = null;
 			string? ErrorMessage = null;
 			string[]? Alternatives = null;
+			ServerRefusalKind RefusalKind = ServerRefusalKind.None;
+			string? RefusalText = null;
+
+			this.LatestSignUpRefusal = null;
 
 			XmppClient? Client = null;
 			int Disposed = 0; // 0 = not disposed, 1 = disposing/disposing done
@@ -1131,6 +1211,15 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			void CaptureConnectionFailure(Exception Ex)
 			{
+				// A pause or a block of this network, when signing up or moving an account, is kept apart from other failures.
+				ServerRefusalKind Kind = ServerRefusalText.KindOf(Ex.Message);
+				if (Kind is ServerRefusalKind.Paused or ServerRefusalKind.Blocked ||
+					Ex is Waher.Networking.XMPP.AuthenticationErrors.TemporaryAuthFailureException)
+				{
+					RefusalKind = Kind == ServerRefusalKind.Blocked ? ServerRefusalKind.Blocked : ServerRefusalKind.Paused;
+					RefusalText = Ex.Message;
+				}
+
 				switch (Ex)
 				{
 					case ObjectDisposedException:
@@ -1324,6 +1413,16 @@ namespace NeuroAccessMaui.Services.Xmpp
 						ErrorMessage = ServiceRef.Localizer[nameof(AppResources.UnableToConnectTo), Domain];
 				}
 
+				if (!Succeeded && RefusalText is not null)
+				{
+					TimeSpan? Offset = await GetServerOffsetAsync(Domain);
+					ServerRefusal Refusal = ServerRefusalText.Interpret(RefusalKind, RefusalText, Domain, UserName, Offset, DateTime.UtcNow,
+						DateTime.Today);
+
+					this.LatestSignUpRefusal = Refusal;
+					ErrorMessage = ServerRefusalTexts.SignUpText(Refusal);
+				}
+
 				return (Succeeded, ErrorMessage, Alternatives);
 			}
 			catch (Exception ex)
@@ -1368,18 +1467,25 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <summary>
-		/// Turns a server failure message into one line for the user, without the remote endpoint, and rewrites rate limiting
-		/// messages so they say when the user can try again, in local time.
+		/// Turns a server failure message into one line for the user, without the remote endpoint. A pause or a block of this
+		/// network becomes the app's own words, which say when the user can try again as far as the app can tell.
 		/// </summary>
 		/// <param name="Message">The server message.</param>
 		/// <param name="IsTemporaryAuthFailure">If the server reported a temporary authentication failure.</param>
 		/// <returns>The message, or an empty string if there is nothing to show.</returns>
 		private static string NormalizeXmppFailureMessage(string? Message, bool IsTemporaryAuthFailure = false)
 		{
-			string NormalizedMessage = (Message ?? string.Empty)
-				.Replace('\r', ' ')
-				.Replace('\n', ' ')
-				.Trim();
+			string NormalizedMessage = ServerRefusalText.OneLine(Message);
+			ServerRefusalKind Kind = ServerRefusalText.KindOf(NormalizedMessage);
+
+			if (Kind is ServerRefusalKind.Paused or ServerRefusalKind.Blocked || IsTemporaryAuthFailure)
+			{
+				ServerRefusal Refusal = ServerRefusalText.Interpret(
+					Kind == ServerRefusalKind.Blocked ? ServerRefusalKind.Blocked : ServerRefusalKind.Paused,
+					NormalizedMessage, string.Empty, string.Empty, null, DateTime.UtcNow, DateTime.Today);
+
+				return ServerRefusalTexts.SignUpText(Refusal);
+			}
 
 			int RemoteEndpointIndex = NormalizedMessage.IndexOf("Remote Endpoint:", StringComparison.OrdinalIgnoreCase);
 			if (RemoteEndpointIndex >= 0)
@@ -1388,82 +1494,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 			NormalizedMessage = NormalizedMessage.Trim().TrimEnd('.', ',', ';', ':');
 
 			if (string.IsNullOrWhiteSpace(NormalizedMessage))
-			{
-				return IsTemporaryAuthFailure
-					? ServiceRef.Localizer[nameof(AppResources.TooManyAccountCreationAttempts)]
-					: string.Empty;
-			}
-
-			if (TryExtractRetryAfter(NormalizedMessage, out string RetryAfter))
-				return ServiceRef.Localizer[nameof(AppResources.TooManyAccountCreationAttemptsTryAfter), ConvertRetryAfterToLocalTime(RetryAfter)];
-
-			if (IsTemporaryAuthFailure &&
-				NormalizedMessage.IndexOf("too many failed login attempts", StringComparison.OrdinalIgnoreCase) < 0)
-			{
-				return ServiceRef.Localizer[nameof(AppResources.TooManyAccountCreationAttempts)];
-			}
+				return string.Empty;
 
 			return NormalizedMessage + ".";
-		}
-
-		/// <summary>
-		/// Finds the time in a rate limiting message such as "Try again after 14:05.".
-		/// </summary>
-		/// <param name="Message">The message.</param>
-		/// <param name="RetryAfter">The time text, if found.</param>
-		/// <returns>If a time was found.</returns>
-		private static bool TryExtractRetryAfter(string Message, out string RetryAfter)
-		{
-			const string Marker = "Try again after ";
-			int MarkerIndex = Message.IndexOf(Marker, StringComparison.OrdinalIgnoreCase);
-			if (MarkerIndex < 0)
-			{
-				RetryAfter = string.Empty;
-				return false;
-			}
-
-			string Remaining = Message[(MarkerIndex + Marker.Length)..].Trim();
-			int EndIndex = Remaining.IndexOf('.');
-			RetryAfter = (EndIndex >= 0 ? Remaining[..EndIndex] : Remaining).Trim().TrimEnd('.', ',', ';', ':');
-			return !string.IsNullOrWhiteSpace(RetryAfter);
-		}
-
-		/// <summary>
-		/// Converts a time of day given in UTC by the server to the user's local time. Anything else is returned unchanged.
-		/// </summary>
-		/// <param name="RetryAfter">The time text from the server.</param>
-		/// <returns>The local time, or <paramref name="RetryAfter"/> if it is not a time of day.</returns>
-		private static string ConvertRetryAfterToLocalTime(string RetryAfter)
-		{
-			string[] TimeOnlyFormats =
-			[
-				"h:mm:ss tt",
-				"hh:mm:ss tt",
-				"h:mm tt",
-				"hh:mm tt",
-				"H:mm:ss",
-				"HH:mm:ss",
-				"H:mm",
-				"HH:mm"
-			];
-
-			string Value = RetryAfter.Trim();
-			if (!DateTime.TryParseExact(Value, TimeOnlyFormats, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces,
-				out DateTime ParsedTime))
-			{
-				return Value;
-			}
-
-			DateTime UtcNow = DateTime.UtcNow;
-			DateTime UtcRetryTime = new(UtcNow.Year, UtcNow.Month, UtcNow.Day, ParsedTime.Hour, ParsedTime.Minute, ParsedTime.Second,
-				DateTimeKind.Utc);
-
-			// A time more than 12 hours ago refers to tomorrow.
-			if (UtcRetryTime < UtcNow.AddHours(-12))
-				UtcRetryTime = UtcRetryTime.AddDays(1);
-
-			bool IncludeSeconds = Value.Count(Character => Character == ':') >= 2;
-			return UtcRetryTime.ToLocalTime().ToString(IncludeSeconds ? "T" : "t", CultureInfo.CurrentCulture);
 		}
 
 		private void ReconnectTimer_Tick(object? State)
@@ -1472,10 +1505,22 @@ namespace NeuroAccessMaui.Services.Xmpp
 				SafeFireAndForget(this.RunClientCallbackAsync(Token, async () =>
 				{
 					XmppClient? Client = this.xmppClient;
-					if (Client is not null && ServiceRef.NetworkService.IsOnline && this.XmppStale() && !Client.Disposed)
+					if (Client is null || Client.Disposed || !ServiceRef.NetworkService.IsOnline)
+						return;
+
+					if (this.refusal is null)
 					{
+						if (this.XmppStale())
+						{
+							this.xmppLastStateChange = DateTime.Now;
+							await Client.Reconnect();
+						}
+					}
+					else if (Client.State is XmppState.Offline or XmppState.Error && await this.IsRefusalAttemptDueAsync())
+					{
+						// During a pause or a block, as the refusal's rules say. Never for an account the server refused.
 						this.xmppLastStateChange = DateTime.Now;
-						await Client.Reconnect();
+						await Client.Connect(this.connectDomain);
 					}
 				}));
 		}
@@ -1485,6 +1530,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			CancellationTokenSource? Activation = this.activationCancellation;
 			if (Activation is null || Activation.IsCancellationRequested)
+				return;
+
+			// Each attempt with an account the server refused counts as a failed one. Only Check again may try then.
+			if (this.refusal?.RetriesAutomatically == false)
 				return;
 
 			// Unlike the timer, a user asking to try again does not wait for the connection to have been down a while.
@@ -1500,7 +1549,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <inheritdoc/>
-		public bool RetriesAutomatically => this.reconnectTimer is not null;
+		public bool RetriesAutomatically => this.reconnectTimer is not null && this.refusal?.RetriesAutomatically != false;
 
 		private async Task RunClientCallbackAsync(CancellationToken Token, Func<Task> Callback)
 		{
@@ -1528,6 +1577,371 @@ namespace NeuroAccessMaui.Services.Xmpp
 					ServiceRef.LogService.LogException(t.Exception);
 			}, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.RunContinuationsAsynchronously);
 		}
+		#endregion
+
+		#region Server refusals
+
+		/// <summary>
+		/// The setting that keeps what the server last said no to, across restarts.
+		/// </summary>
+		private const string refusalSetting = "XmppService.ServerRefusal";
+
+		/// <summary>
+		/// The start of the settings that keep each provider's time zone, in minutes from UTC.
+		/// </summary>
+		private const string serverOffsetSettingPrefix = "XmppService.ServerOffset.";
+
+		/// <inheritdoc/>
+		public ServerRefusal? Refusal => this.refusal;
+
+		/// <inheritdoc/>
+		public ServerRefusal? LatestSignUpRefusal { get; private set; }
+
+		/// <inheritdoc/>
+		public event EventHandler? RefusalChanged;
+
+		/// <inheritdoc/>
+		public async Task<bool> CheckAgainAsync()
+		{
+			ServerRefusal? Current = this.refusal;
+			if (Current is null)
+			{
+				await this.ReconnectNowAsync();
+				return true;
+			}
+
+			// Without internet, the attempt wouldn't reach the server, but would still start the wait.
+			if (!Current.CanCheckAgain(DateTime.UtcNow) || !ServiceRef.NetworkService.IsOnline)
+				return false;
+
+			CancellationTokenSource? Activation = this.activationCancellation;
+			if (Activation is null || Activation.IsCancellationRequested)
+				return false;
+
+			await this.RunClientCallbackAsync(Activation.Token, async () =>
+			{
+				XmppClient? Client = this.xmppClient;
+				if (Client is null || Client.Disposed)
+				{
+					if (ServiceRef.TagProfile.ShouldCreateClient())
+						await this.CreateXmppClient(false);
+				}
+				else
+				{
+					// Also for a session that stays open after the server turned the account off: a new connection tells.
+					this.xmppLastStateChange = DateTime.Now;
+					await Client.Connect(this.connectDomain);
+				}
+			});
+
+			return true;
+		}
+
+		/// <inheritdoc/>
+		public async Task NoteAccountTurnedOffAsync(string? ServerText)
+		{
+			HoldBack(this.xmppClient);
+			await this.RecordRefusalAsync(ServerRefusalKind.TurnedOff, ServerText);
+		}
+
+		/// <inheritdoc/>
+		public async Task<ServerRefusal> InterpretRefusalAsync(string? ServerText, string Domain)
+		{
+			ServerRefusalKind Kind = ServerRefusalText.KindOf(ServerText) == ServerRefusalKind.Blocked
+				? ServerRefusalKind.Blocked
+				: ServerRefusalKind.Paused;
+			TimeSpan? Offset = await GetServerOffsetAsync(Domain);
+
+			return ServerRefusalText.Interpret(Kind, ServerText, Domain, ServiceRef.TagProfile.Account ?? string.Empty, Offset,
+				DateTime.UtcNow, DateTime.Today);
+		}
+
+		/// <inheritdoc/>
+		public async Task ForgetAccountAsync()
+		{
+			await this.clientSemaphore.WaitAsync();
+			try
+			{
+				await this.DestroyXmppClient();
+			}
+			finally
+			{
+				this.clientSemaphore.Release();
+			}
+
+			await this.ForgetAccountCoreAsync();
+		}
+
+		/// <summary>
+		/// Removes the account from this phone, once its client is gone, and opens sign-up from the start.
+		/// </summary>
+		/// <returns>A task that completes when sign-up is shown.</returns>
+		private async Task ForgetAccountCoreAsync()
+		{
+			this.domainName = string.Empty;
+			this.accountName = string.Empty;
+			this.passwordHash = string.Empty;
+			this.passwordHashMethod = string.Empty;
+			this.xmppConnected = false;
+
+			ServiceRef.TagProfile.ClearAll();
+			if (App.Current is not null)
+				await App.Current.ForceSaveAsync();
+			await RuntimeSettings.SetAsync(Constants.Settings.TransferIdCodeSent, string.Empty);
+			await this.ClearRefusalAsync();
+			await Database.Provider.Flush();
+			WeakReferenceMessenger.Default.Send(new RegistrationPageMessage(ServiceRef.TagProfile.Step));
+			await ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage), new OnboardingNavigationArgs() { Scenario = OnboardingScenario.FullSetup });
+		}
+
+		/// <summary>
+		/// Reads what the server last said no to, as kept across restarts.
+		/// </summary>
+		/// <returns>A task that completes when it is read.</returns>
+		private async Task LoadRefusalAsync()
+		{
+			try
+			{
+				string Stored = await RuntimeSettings.GetAsync(refusalSetting, string.Empty);
+				await this.refusalSemaphore.WaitAsync();
+				try
+				{
+					this.refusal = ServerRefusal.FromStorage(Stored);
+				}
+				finally
+				{
+					this.refusalSemaphore.Release();
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Notes what the server said no to, keeps it across restarts, and tells the app.
+		/// </summary>
+		/// <param name="Kind">Why the server said no.</param>
+		/// <param name="ServerText">The server's own words.</param>
+		/// <returns>A task that completes when it is noted.</returns>
+		private async Task RecordRefusalAsync(ServerRefusalKind Kind, string? ServerText)
+		{
+			string Domain = this.domainName ?? string.Empty;
+			string Account = this.accountName ?? string.Empty;
+			TimeSpan? Offset = await GetServerOffsetAsync(Domain);
+			ServerRefusal Found = ServerRefusalText.Interpret(Kind, ServerText, Domain, Account, Offset, DateTime.UtcNow, DateTime.Today);
+
+			await this.refusalSemaphore.WaitAsync();
+			try
+			{
+				// The same answer again keeps the time it was first seen.
+				ServerRefusal? Earlier = this.refusal;
+				if (Earlier is not null && Earlier.Kind == Kind && Earlier.IsFor(Domain, Account))
+					Found = Found with { FirstSeenUtc = Earlier.FirstSeenUtc };
+
+				this.refusal = Found;
+				this.networkChangedSinceRefusal = false;
+				await SaveRefusalAsync(Found);
+			}
+			finally
+			{
+				this.refusalSemaphore.Release();
+			}
+
+			ServiceRef.LogService.LogWarning("The server said no to the connection.",
+				new KeyValuePair<string, object?>("Kind", Kind.ToString()),
+				new KeyValuePair<string, object?>("ServerText", Found.ServerText));
+
+			this.OnRefusalChanged();
+		}
+
+		/// <summary>
+		/// Notes that the app tries to connect, while the server's refusal holds, so the waits count from now.
+		/// </summary>
+		/// <returns>A task that completes when it is noted.</returns>
+		private async Task NoteAttemptAsync()
+		{
+			if (this.refusal is null)
+				return;
+
+			await this.refusalSemaphore.WaitAsync();
+			try
+			{
+				ServerRefusal? Current = this.refusal;
+				if (Current is null)
+					return;
+
+				ServerRefusal Updated = Current with { LastAttemptUtc = DateTime.UtcNow };
+				this.refusal = Updated;
+				this.networkChangedSinceRefusal = false;
+				await SaveRefusalAsync(Updated);
+			}
+			finally
+			{
+				this.refusalSemaphore.Release();
+			}
+
+			this.OnRefusalChanged();
+		}
+
+		/// <summary>
+		/// Notes that the phone changed network while the server's refusal holds.
+		/// </summary>
+		/// <returns>A task that completes when it is noted.</returns>
+		private async Task NoteNetworkChangeAsync()
+		{
+			await this.refusalSemaphore.WaitAsync();
+			try
+			{
+				this.networkChangedSinceRefusal = true;
+			}
+			finally
+			{
+				this.refusalSemaphore.Release();
+			}
+		}
+
+		/// <summary>
+		/// Checks if the app should try again by itself now, as the server's refusal allows.
+		/// </summary>
+		/// <returns>If an attempt is due.</returns>
+		private async Task<bool> IsRefusalAttemptDueAsync()
+		{
+			await this.refusalSemaphore.WaitAsync();
+			try
+			{
+				return this.refusal?.IsAttemptDue(DateTime.UtcNow, this.networkChangedSinceRefusal) == true;
+			}
+			finally
+			{
+				this.refusalSemaphore.Release();
+			}
+		}
+
+		/// <summary>
+		/// Forgets the server's refusal, after a connection worked or the account was removed.
+		/// </summary>
+		/// <returns>A task that completes when it is forgotten.</returns>
+		private async Task ClearRefusalAsync()
+		{
+			if (this.refusal is null)
+				return;
+
+			await this.refusalSemaphore.WaitAsync();
+			try
+			{
+				if (this.refusal is null)
+					return;
+
+				this.refusal = null;
+				this.networkChangedSinceRefusal = false;
+				await RuntimeSettings.DeleteAsync(refusalSetting);
+			}
+			finally
+			{
+				this.refusalSemaphore.Release();
+			}
+
+			this.OnRefusalChanged();
+		}
+
+		/// <summary>
+		/// Forgets a refusal kept for another provider or account than the profile's, such as after the user started over.
+		/// </summary>
+		/// <returns>A task that completes when it is checked.</returns>
+		private async Task ForgetRefusalOfOtherAccountAsync()
+		{
+			ServerRefusal? Current = this.refusal;
+			if (Current is not null && !Current.IsFor(ServiceRef.TagProfile.Domain, ServiceRef.TagProfile.Account))
+				await this.ClearRefusalAsync();
+		}
+
+		/// <summary>
+		/// Tells the app that the server's refusal changed.
+		/// </summary>
+		private void OnRefusalChanged()
+		{
+			try
+			{
+				this.RefusalChanged?.Invoke(this, EventArgs.Empty);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Keeps a refusal across restarts.
+		/// </summary>
+		/// <param name="Refusal">The refusal.</param>
+		/// <returns>A task that completes when it is kept.</returns>
+		private static async Task SaveRefusalAsync(ServerRefusal Refusal)
+		{
+			try
+			{
+				await RuntimeSettings.SetAsync(refusalSetting, Refusal.ToStorage());
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Asks the server for its time (XEP-0202) and keeps its time zone, so the end of a later pause can be shown in the
+		/// phone's time. The server writes the end of a pause in its own local time, without a time zone.
+		/// </summary>
+		/// <param name="Client">The connected client.</param>
+		/// <param name="Domain">The provider's domain.</param>
+		/// <returns>A task that completes when the time zone is kept, or the server didn't tell it.</returns>
+		private static async Task SaveServerOffsetAsync(XmppClient Client, string Domain)
+		{
+			if (string.IsNullOrEmpty(Domain))
+				return;
+
+			try
+			{
+				TaskCompletionSource<string?> Answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+				await Client.SendIqGet(Domain, "<time xmlns='urn:xmpp:time'/>", (Sender, e) =>
+				{
+					Answer.TrySetResult(e.Ok ? e.FirstElement?["tzo"]?.InnerText : null);
+					return Task.CompletedTask;
+				}, null);
+
+				string? Tzo = await Answer.Task.WaitAsync(Constants.Timeouts.GenericRequest);
+				if (ServerRefusalText.TryParseOffset(Tzo, out TimeSpan Offset))
+					await RuntimeSettings.SetAsync(serverOffsetSettingPrefix + Domain.ToLowerInvariant(), (long)Offset.TotalMinutes);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogWarning("The server's time zone could not be read: " + Ex.Message);
+			}
+		}
+
+		/// <summary>
+		/// Gets a provider's time zone, as kept after the last connection to it.
+		/// </summary>
+		/// <param name="Domain">The provider's domain.</param>
+		/// <returns>The offset from UTC, or null when the app doesn't know it, such as on a new phone.</returns>
+		private static async Task<TimeSpan?> GetServerOffsetAsync(string Domain)
+		{
+			if (string.IsNullOrEmpty(Domain))
+				return null;
+
+			try
+			{
+				long Minutes = await RuntimeSettings.GetAsync(serverOffsetSettingPrefix + Domain.ToLowerInvariant(), long.MinValue);
+				return Minutes == long.MinValue ? null : TimeSpan.FromMinutes(Minutes);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
+		}
+
 		#endregion
 
 		#region Password
@@ -1910,19 +2324,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 			finally { this.clientSemaphore.Release(); }
 
-			this.domainName = string.Empty;
-			this.accountName = string.Empty;
-			this.passwordHash = string.Empty;
-			this.passwordHashMethod = string.Empty;
-			this.xmppConnected = false;
-
-			ServiceRef.TagProfile.ClearAll();
-			if (App.Current is not null)
-				await App.Current.ForceSaveAsync();
-			await RuntimeSettings.SetAsync(Constants.Settings.TransferIdCodeSent, string.Empty);
-			await Database.Provider.Flush();
-			WeakReferenceMessenger.Default.Send(new RegistrationPageMessage(ServiceRef.TagProfile.Step));
-			await ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage), new OnboardingNavigationArgs() { Scenario = OnboardingScenario.FullSetup });
+			await this.ForgetAccountCoreAsync();
 		}
 
 		/// <summary>

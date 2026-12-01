@@ -75,6 +75,54 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		event EventHandlerAsync<XmppState> ConnectionStateChanged;
 
+		/// <summary>
+		/// What the server last said no to, such as a pause of this network or a turned-off account, or null. It is kept
+		/// across restarts, and a connection that works clears it.
+		/// </summary>
+		ServerRefusal? Refusal { get; }
+
+		/// <summary>
+		/// An event that triggers when <see cref="Refusal"/> changes, also when only its last attempt does.
+		/// </summary>
+		event EventHandler? RefusalChanged;
+
+		/// <summary>
+		/// What the server said no to in the latest attempt to create an account or move one to this phone, when it paused or
+		/// blocked this network, or null.
+		/// </summary>
+		ServerRefusal? LatestSignUpRefusal { get; }
+
+		/// <summary>
+		/// Tries to connect now, when the user asks to check again. After the server refused the account, each attempt counts
+		/// as a failed one, so this tries at most once every <see cref="ServerRefusal.CheckAgainInterval"/>.
+		/// </summary>
+		/// <returns>If an attempt was started.</returns>
+		Task<bool> CheckAgainAsync();
+
+		/// <summary>
+		/// Notes that the server answered a request with "Account has been disabled.", while the session stays open. The app
+		/// then shows the account as turned off, and doesn't connect again by itself.
+		/// </summary>
+		/// <param name="ServerText">The server's own words.</param>
+		/// <returns>A task that completes when it is noted.</returns>
+		Task NoteAccountTurnedOffAsync(string? ServerText);
+
+		/// <summary>
+		/// Reads what a service of the provider said when it refused for now, such as the code service, as a pause or a
+		/// block of this network, with the end of a pause in the phone's time when the provider's time zone is known.
+		/// </summary>
+		/// <param name="ServerText">The service's own words.</param>
+		/// <param name="Domain">The domain of the service.</param>
+		/// <returns>The refusal: a block when the words say so, and a pause otherwise.</returns>
+		Task<ServerRefusal> InterpretRefusalAsync(string? ServerText, string Domain);
+
+		/// <summary>
+		/// Removes the account from this phone, after it was moved to another phone or removed, and opens sign-up from the
+		/// start.
+		/// </summary>
+		/// <returns>A task that completes when sign-up is shown.</returns>
+		Task ForgetAccountAsync();
+
 		#endregion
 
 		#region State

@@ -30338,5 +30338,410 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("IdBurnedKeyCantSign", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connection paused until {0}..
+        /// </summary>
+        public static string ServerPausedBar {
+            get {
+                return ResourceManager.GetString("ServerPausedBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}.
+        /// </summary>
+        public static string ServerUntilTodayAt {
+            get {
+                return ResourceManager.GetString("ServerUntilTodayAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow at {0}.
+        /// </summary>
+        public static string ServerUntilTomorrowAt {
+            get {
+                return ResourceManager.GetString("ServerUntilTomorrowAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} at {1}.
+        /// </summary>
+        public static string ServerUntilDateAt {
+            get {
+                return ResourceManager.GetString("ServerUntilDateAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to later today.
+        /// </summary>
+        public static string ServerUntilLaterToday {
+            get {
+                return ResourceManager.GetString("ServerUntilLaterToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow.
+        /// </summary>
+        public static string ServerUntilTomorrow {
+            get {
+                return ResourceManager.GetString("ServerUntilTomorrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}.
+        /// </summary>
+        public static string ServerUntilDate {
+            get {
+                return ResourceManager.GetString("ServerUntilDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to at {0}.
+        /// </summary>
+        public static string ServerAtTodayAt {
+            get {
+                return ResourceManager.GetString("ServerAtTodayAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow at {0}.
+        /// </summary>
+        public static string ServerAtTomorrowAt {
+            get {
+                return ResourceManager.GetString("ServerAtTomorrowAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to on {0} at {1}.
+        /// </summary>
+        public static string ServerAtDateAt {
+            get {
+                return ResourceManager.GetString("ServerAtDateAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to later today.
+        /// </summary>
+        public static string ServerAtLaterToday {
+            get {
+                return ResourceManager.GetString("ServerAtLaterToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow.
+        /// </summary>
+        public static string ServerAtTomorrow {
+            get {
+                return ResourceManager.GetString("ServerAtTomorrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to on {0}.
+        /// </summary>
+        public static string ServerAtDate {
+            get {
+                return ResourceManager.GetString("ServerAtDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't connect from this network..
+        /// </summary>
+        public static string ServerBlockedBar {
+            get {
+                return ResourceManager.GetString("ServerBlockedBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account is turned off..
+        /// </summary>
+        public static string ServerTurnedOffBar {
+            get {
+                return ResourceManager.GetString("ServerTurnedOffBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This phone lost access..
+        /// </summary>
+        public static string ServerLostAccessBar {
+            get {
+                return ResourceManager.GetString("ServerLostAccessBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connection paused.
+        /// </summary>
+        public static string ServerPausedTitle {
+            get {
+                return ResourceManager.GetString("ServerPausedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There were too many failed attempts to connect from this network, so it's paused for a while..
+        /// </summary>
+        public static string ServerPausedBody {
+            get {
+                return ResourceManager.GetString("ServerPausedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app connects again by itself {0}. Everything saved on this phone stays readable..
+        /// </summary>
+        public static string ServerPausedAgain {
+            get {
+                return ResourceManager.GetString("ServerPausedAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't connect from this network.
+        /// </summary>
+        public static string ServerBlockedTitle {
+            get {
+                return ResourceManager.GetString("ServerBlockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There were too many failed attempts to connect from this network, so it's blocked. Support can lift the block..
+        /// </summary>
+        public static string ServerBlockedBody {
+            get {
+                return ResourceManager.GetString("ServerBlockedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account.
+        /// </summary>
+        public static string ServerDetailAccount {
+            get {
+                return ResourceManager.GetString("ServerDetailAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Network address.
+        /// </summary>
+        public static string ServerDetailNetwork {
+            get {
+                return ResourceManager.GetString("ServerDetailNetwork", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked since.
+        /// </summary>
+        public static string ServerDetailBlockedSince {
+            get {
+                return ResourceManager.GetString("ServerDetailBlockedSince", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Today, {0}.
+        /// </summary>
+        public static string ServerSinceToday {
+            get {
+                return ResourceManager.GetString("ServerSinceToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        public static string ServerSinceDate {
+            get {
+                return ResourceManager.GetString("ServerSinceDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email support.
+        /// </summary>
+        public static string ServerEmailSupport {
+            get {
+                return ResourceManager.GetString("ServerEmailSupport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details.
+        /// </summary>
+        public static string ServerCopyDetails {
+            get {
+                return ResourceManager.GetString("ServerCopyDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for support.
+        /// </summary>
+        public static string ServerCopyDetailsForSupport {
+            get {
+                return ResourceManager.GetString("ServerCopyDetailsForSupport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account is turned off.
+        /// </summary>
+        public static string ServerTurnedOffTitle {
+            get {
+                return ResourceManager.GetString("ServerTurnedOffTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign contracts, pay or chat until it's turned on again. Everything saved on this phone stays readable..
+        /// </summary>
+        public static string ServerTurnedOffBody {
+            get {
+                return ResourceManager.GetString("ServerTurnedOffBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check again.
+        /// </summary>
+        public static string ServerCheckAgain {
+            get {
+                return ResourceManager.GetString("ServerCheckAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check again at {0}.
+        /// </summary>
+        public static string ServerCheckAgainAt {
+            get {
+                return ResourceManager.GetString("ServerCheckAgainAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This phone lost access.
+        /// </summary>
+        public static string ServerLostAccessTitle {
+            get {
+                return ResourceManager.GetString("ServerLostAccessTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account was moved to another phone, or removed. If you didn't do this, contact support right away..
+        /// </summary>
+        public static string ServerLostAccessBody {
+            get {
+                return ResourceManager.GetString("ServerLostAccessBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over on this phone.
+        /// </summary>
+        public static string ServerStartOverHere {
+            get {
+                return ResourceManager.GetString("ServerStartOverHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connection problem.
+        /// </summary>
+        public static string ServerSupportSubject {
+            get {
+                return ResourceManager.GetString("ServerSupportSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Provider.
+        /// </summary>
+        public static string ServerDetailsProvider {
+            get {
+                return ResourceManager.GetString("ServerDetailsProvider", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server's words.
+        /// </summary>
+        public static string ServerDetailsServerText {
+            get {
+                return ResourceManager.GetString("ServerDetailsServerText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First seen.
+        /// </summary>
+        public static string ServerDetailsFirstSeen {
+            get {
+                return ResourceManager.GetString("ServerDetailsFirstSeen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to App.
+        /// </summary>
+        public static string ServerDetailsApp {
+            get {
+                return ResourceManager.GetString("ServerDetailsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Too many wrong codes from this network. You can ask for a new code {0}..
+        /// </summary>
+        public static string SignUpCodesPaused {
+            get {
+                return ResourceManager.GetString("SignUpCodesPaused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't get codes on this network. Support can lift the block..
+        /// </summary>
+        public static string SignUpCodesBlocked {
+            get {
+                return ResourceManager.GetString("SignUpCodesBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Too many failed attempts from this network. You can sign up again {0}..
+        /// </summary>
+        public static string SignUpNetworkPaused {
+            get {
+                return ResourceManager.GetString("SignUpNetworkPaused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign up on this network. Support can lift the block..
+        /// </summary>
+        public static string SignUpNetworkBlocked {
+            get {
+                return ResourceManager.GetString("SignUpNetworkBlocked", resourceCulture);
+            }
+        }
     }
 }
