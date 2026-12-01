@@ -62,8 +62,6 @@
 										 mct:StateView.StateKey="Loading" />
 				<views:ParametersView x:Name="ParametersView"
 											 mct:StateView.StateKey="Parameters" />
-				<views:RolesView x:Name="RolesView"
-									  mct:StateView.StateKey="Roles" />
 				<views:PreviewView x:Name="PreviewView"
 										 mct:StateView.StateKey="Review" />
 				<views:SignView x:Name="SignView"

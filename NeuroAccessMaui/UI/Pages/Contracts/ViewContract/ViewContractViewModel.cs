@@ -959,8 +959,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		[RelayCommand(CanExecute = nameof(CanStateChange))]
 		private Task GoToParametersAsync() => this.RunContractActionAsync(() => this.GoToStepAsync(ViewContractStep.Parameters));
 
-		[RelayCommand(CanExecute = nameof(CanStateChange))]
-		private Task GoToRolesAsync() => this.RunContractActionAsync(() => this.GoToStepAsync(ViewContractStep.Roles));
 
 		/// <summary>
 		/// Opens the sign sheet. Checks first what the server would refuse, and lists it instead of opening.
@@ -1076,6 +1074,26 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				if (this.Contract?.Contract is { } ContractObj)
 					await ServiceRef.NavigationService.GoToAsync(nameof(ServerSignaturePage), new ServerSignatureNavigationArgs(ContractObj), Services.UI.BackMethod.Pop);
 			});
+		}
+
+		#endregion
+
+		#region People
+
+		/// <summary>
+		/// Opens what a tap on a person in the contract opens: Your ID for the user's own row, else a sheet about the person
+		/// with what can be done with them.
+		/// </summary>
+		/// <param name="Part">The person.</param>
+		/// <returns>A task that completes when the page or sheet has opened.</returns>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private Task OpenPersonAsync(ObservablePart? Part)
+		{
+			if (Part is null)
+				return Task.CompletedTask;
+
+			string? RoleDescription = this.Contract?.Roles.FirstOrDefault(Role => Role.Parts.Contains(Part))?.Description;
+			return ContractPersonSheet.OpenAsync(Part, RoleDescription, this.CanManageParts, this.SendProposalToPartCommand);
 		}
 
 		#endregion

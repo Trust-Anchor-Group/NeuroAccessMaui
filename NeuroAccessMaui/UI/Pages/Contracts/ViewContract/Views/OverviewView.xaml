@@ -507,69 +507,65 @@
 															 Style="{StaticResource RowsLayout}">
 											<BindableLayout.ItemTemplate>
 												<DataTemplate x:DataType="objectModel:ObservablePart">
-													<Grid ColumnDefinitions="auto, *, auto"
-														  MinimumHeightRequest="60"
-														  Style="{StaticResource RowGrid}">
-														<Border Grid.Column="0"
-																Style="{StaticResource AvatarBorder}">
-															<Border.Triggers>
-																<DataTrigger Binding="{Binding IsMe}"
-																			 TargetType="Border"
-																			 Value="True">
-																	<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation2WL}" />
-																</DataTrigger>
-															</Border.Triggers>
-															<Label Style="{StaticResource AvatarLabel}"
-																   Text="{Binding Initials}" />
-														</Border>
-														<VerticalStackLayout Grid.Column="1"
-																			 VerticalOptions="Center"
-																			 Spacing="2">
-															<Label Style="{StaticResource PersonNameLabel}"
-																   Text="{Binding DisplayName}" />
-															<Label Style="{StaticResource PersonDetailLabel}"
-																   Text="{Binding Role}" />
-															<Label IsVisible="{Binding Description, Source={RelativeSource AncestorType={x:Type objectModel:ObservableRole}}, x:DataType=objectModel:ObservableRole, Converter={mct:IsStringNotNullOrEmptyConverter}}"
-																   LineBreakMode="TailTruncation"
-																   MaxLines="2"
-																   Style="{StaticResource PersonDetailLabel}"
-																   Text="{Binding Description, Source={RelativeSource AncestorType={x:Type objectModel:ObservableRole}}, x:DataType=objectModel:ObservableRole}" />
-															<!-- Until a part shows their identity, the app has no address to send them the invitation -->
-															<VerticalStackLayout IsVisible="{Binding CanManageParts, Source={RelativeSource AncestorType={x:Type base:ViewContractViewModel}}, x:DataType=base:ViewContractViewModel}"
+													<controls:TemplatedButton AutomationId="{Binding LegalId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsPeople}}}"
+																			  SemanticProperties.Description="{Binding RowSpokenText}"
+																			  Command="{Binding OpenPersonCommand, Source={RelativeSource AncestorType={x:Type base:ViewContractViewModel}}, x:DataType=base:ViewContractViewModel}"
+																			  CommandParameter="{Binding .}">
+														<Grid ColumnDefinitions="auto, *, auto, auto"
+															  MinimumHeightRequest="60"
+															  Style="{StaticResource RowGrid}">
+															<Border Grid.Column="0"
+																	Style="{StaticResource AvatarBorder}">
+																<Border.Triggers>
+																	<DataTrigger Binding="{Binding IsMe}"
+																				 TargetType="Border"
+																				 Value="True">
+																		<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation2WL}" />
+																	</DataTrigger>
+																</Border.Triggers>
+																<Label Style="{StaticResource AvatarLabel}"
+																	   Text="{Binding Initials}" />
+															</Border>
+															<VerticalStackLayout Grid.Column="1"
+																				 VerticalOptions="Center"
 																				 Spacing="2">
-																<Label IsVisible="{Binding HasSentPetition}"
-																	   Style="{StaticResource PersonDetailLabel}"
-																	   Text="{l:Localize IDRequestSent}"
-																	   TextColor="{DynamicResource TnPWarningContentWL}" />
-																<Label IsVisible="{Binding IsIdentityDeclined}"
-																	   Style="{StaticResource PersonDetailLabel}"
-																	   Text="{l:Localize IdentityDeclined}"
-																	   TextColor="{DynamicResource TnPDangerContentWL}" />
-																<Label IsVisible="{Binding CanRequestIdentityToInvite}"
-																	   Style="{StaticResource PersonDetailLabel}"
-																	   Text="{l:Localize InviteRequestIdentityHint}" />
-																<controls:TextButton HorizontalOptions="Start"
-																					 IsVisible="{Binding CanRequestIdentityToInvite}"
-																					 Command="{Binding RequestIdentityCommand}"
-																					 Style="{DynamicResource TransparentTextButton}"
-																					 LabelData="{l:Localize RequestIdentity}" />
+																<Label Style="{StaticResource PersonNameLabel}"
+																	   Text="{Binding DisplayName}" />
+																<Label Style="{StaticResource PersonDetailLabel}"
+																	   Text="{Binding Role}" />
+																<!-- Until a part shows their identity, the app has no address to send them the invitation. Asking
+																	 for it is in the person's sheet. -->
+																<VerticalStackLayout IsVisible="{Binding CanManageParts, Source={RelativeSource AncestorType={x:Type base:ViewContractViewModel}}, x:DataType=base:ViewContractViewModel}"
+																					 Spacing="2">
+																	<Label IsVisible="{Binding HasSentPetition}"
+																		   Style="{StaticResource PersonDetailLabel}"
+																		   Text="{l:Localize IDRequestSent}"
+																		   TextColor="{DynamicResource TnPWarningContentWL}" />
+																	<Label IsVisible="{Binding IsIdentityDeclined}"
+																		   Style="{StaticResource PersonDetailLabel}"
+																		   Text="{l:Localize IdentityDeclined}"
+																		   TextColor="{DynamicResource TnPDangerContentWL}" />
+																	<Label IsVisible="{Binding CanRequestIdentityToInvite}"
+																		   Style="{StaticResource PersonDetailLabel}"
+																		   Text="{l:Localize InviteRequestIdentityHint}" />
+																</VerticalStackLayout>
 															</VerticalStackLayout>
-														</VerticalStackLayout>
-														<Label Grid.Column="2"
-															   VerticalOptions="Center"
-															   FontFamily="HaasGroteskMedium"
-															   FontSize="13"
-															   Text="{Binding SignedText}"
-															   TextColor="{DynamicResource TnPWarningContentWL}">
-															<Label.Triggers>
-																<DataTrigger Binding="{Binding HasSigned}"
-																			 TargetType="Label"
-																			 Value="True">
-																	<Setter Property="TextColor" Value="{DynamicResource TnPSuccessContentWL}" />
-																</DataTrigger>
-															</Label.Triggers>
-														</Label>
-													</Grid>
+															<kit:StatusChip Grid.Column="2"
+																			VerticalOptions="Center"
+																			Text="{Binding SignedText}"
+																			Tint="Orange">
+																<kit:StatusChip.Triggers>
+																	<DataTrigger Binding="{Binding HasSigned}"
+																				 TargetType="kit:StatusChip"
+																				 Value="True">
+																		<Setter Property="Tint" Value="Teal" />
+																	</DataTrigger>
+																</kit:StatusChip.Triggers>
+															</kit:StatusChip>
+															<Label Grid.Column="3"
+																   Style="{StaticResource RowChevronLabel}" />
+														</Grid>
+													</controls:TemplatedButton>
 												</DataTemplate>
 											</BindableLayout.ItemTemplate>
 										</VerticalStackLayout>

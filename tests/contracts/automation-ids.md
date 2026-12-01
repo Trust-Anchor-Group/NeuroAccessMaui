@@ -17,6 +17,8 @@ Dynamic key sources:
 | ButtonContractsTextDetail | The parameter's name in the template; a detail the text uses twice gets the same ID twice |
 | ButtonContractsTextGeo | The parameter's name in the template; a place the text uses twice gets the same ID twice |
 | ItemContractsValuesGeo | The parameter's name in the template |
+| ItemContractsPeople | The person's legal ID |
+| ItemContractsCheckPerson | The person's legal ID |
 | ButtonContractsTextFile | The parameter's name in the template; a file the text uses twice gets the same ID twice |
 | ItemContractsValuesFile | The parameter's name in the template |
 | ItemContractsSignFile | The parameter's name in the template |

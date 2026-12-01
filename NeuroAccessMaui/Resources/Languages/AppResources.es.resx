@@ -10064,4 +10064,40 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="XmlViewDefinition" xml:space="preserve">
     <value>Definición</value>
   </data>
+  <data name="ContractPersonViewId" xml:space="preserve">
+    <value>Ver su ID</value>
+  </data>
+  <data name="ContractPersonAskForId" xml:space="preserve">
+    <value>Pedir ver su ID</value>
+  </data>
+  <data name="ContractPersonAskForIdHint" xml:space="preserve">
+    <value>Deciden si lo comparten</value>
+  </data>
+  <data name="ContractPersonSignatureDetails" xml:space="preserve">
+    <value>Detalles de la firma</value>
+  </data>
+  <data name="ContractPersonSignatureDetailsHint" xml:space="preserve">
+    <value>Hora, ID usado y comprobación de la firma</value>
+  </data>
+  <data name="ContractPersonSendAgain" xml:space="preserve">
+    <value>Volver a enviarles el contrato</value>
+  </data>
+  <data name="ContractPersonMessage" xml:space="preserve">
+    <value>Enviar mensaje</value>
+  </data>
+  <data name="ContractPersonCopyLegalId" xml:space="preserve">
+    <value>Copiar ID legal</value>
+  </data>
+  <data name="ContractPersonSigned" xml:space="preserve">
+    <value>Firmado</value>
+  </data>
+  <data name="ContractPersonSignedTime" xml:space="preserve">
+    <value>{0} a las {1}</value>
+  </data>
+  <data name="ContractPersonRowSpoken" xml:space="preserve">
+    <value>{0}, {1}, {2}. Mostrar opciones</value>
+  </data>
+  <data name="ContractPersonRowSpokenYou" xml:space="preserve">
+    <value>{0}, {1}, {2}. Abrir tu ID</value>
+  </data>
 </root>

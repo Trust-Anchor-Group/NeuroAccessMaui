@@ -10064,4 +10064,40 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="XmlViewDefinition" xml:space="preserve">
     <value>Definition</value>
   </data>
+  <data name="ContractPersonViewId" xml:space="preserve">
+    <value>Visa deras ID</value>
+  </data>
+  <data name="ContractPersonAskForId" xml:space="preserve">
+    <value>Be att få se deras ID</value>
+  </data>
+  <data name="ContractPersonAskForIdHint" xml:space="preserve">
+    <value>De väljer själva om de delar det</value>
+  </data>
+  <data name="ContractPersonSignatureDetails" xml:space="preserve">
+    <value>Signaturdetaljer</value>
+  </data>
+  <data name="ContractPersonSignatureDetailsHint" xml:space="preserve">
+    <value>Tid, använt ID och kontroll av signaturen</value>
+  </data>
+  <data name="ContractPersonSendAgain" xml:space="preserve">
+    <value>Skicka kontraktet till dem igen</value>
+  </data>
+  <data name="ContractPersonMessage" xml:space="preserve">
+    <value>Skicka meddelande</value>
+  </data>
+  <data name="ContractPersonCopyLegalId" xml:space="preserve">
+    <value>Kopiera juridiskt ID</value>
+  </data>
+  <data name="ContractPersonSigned" xml:space="preserve">
+    <value>Signerat</value>
+  </data>
+  <data name="ContractPersonSignedTime" xml:space="preserve">
+    <value>{0} kl. {1}</value>
+  </data>
+  <data name="ContractPersonRowSpoken" xml:space="preserve">
+    <value>{0}, {1}, {2}. Visa val</value>
+  </data>
+  <data name="ContractPersonRowSpokenYou" xml:space="preserve">
+    <value>{0}, {1}, {2}. Öppna ditt ID</value>
+  </data>
 </root>

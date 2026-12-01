@@ -1769,6 +1769,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 		}
 
+		/// <summary>
+		/// Opens what a tap on a person in the contract opens: Your ID for the user's own row, else a sheet about the person
+		/// with what can be done with them. The contract isn't created yet, so it can't be sent to them from here.
+		/// </summary>
+		/// <param name="Part">The person.</param>
+		/// <returns>A task that completes when the page or sheet has opened.</returns>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private Task OpenPersonAsync(ObservablePart? Part)
+		{
+			if (Part is null)
+				return Task.CompletedTask;
+
+			string? RoleDescription = this.Contract?.Roles.FirstOrDefault(Role => Role.Parts.Contains(Part))?.Description;
+			return ContractPersonSheet.OpenAsync(Part, RoleDescription, false, null);
+		}
+
 		#endregion
 
 		#region Event Handlers

@@ -231,6 +231,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				this.OnPropertyChanged(nameof(this.CanSendProposal));
 				this.OnPropertyChanged(nameof(this.CanRequestIdentityToInvite));
 				this.OnPropertyChanged(nameof(this.SignedText));
+				this.OnPropertyChanged(nameof(this.RowSpokenText));
 				this.OpenSignatureCommand.NotifyCanExecuteChanged();
 			}
 		}
@@ -253,6 +254,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				{
 					this.OnPropertyChanged(nameof(this.DisplayName));
 					this.OnPropertyChanged(nameof(this.Initials));
+					this.OnPropertyChanged(nameof(this.RowSpokenText));
 				}
 			}
 		}
@@ -386,6 +388,44 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		public string GetJid()
 		{
 			return this.identity?.GetJid() ?? string.Empty;
+		}
+
+		/// <summary>
+		/// The part's ID, when the user can see it and it was found authentic, or null.
+		/// </summary>
+		public LegalIdentity? Identity => this.identity;
+
+		/// <summary>
+		/// What screen readers say for the part's row in a list of people: the name, the role, whether and when they signed,
+		/// and what a tap does, such as "Anna Berg, Guarantor, Not signed. Show options".
+		/// </summary>
+		public string RowSpokenText => ServiceRef.Localizer[this.IsMe
+			? nameof(AppResources.ContractPersonRowSpokenYou)
+			: nameof(AppResources.ContractPersonRowSpoken), this.DisplayName, this.Role, this.SignedText];
+
+		/// <summary>
+		/// Gets the address to chat with the part at: from their ID, else from the contact list, else from their signature.
+		/// </summary>
+		/// <returns>The bare chat address, or null when none is known.</returns>
+		public async Task<string?> GetChatAddressAsync()
+		{
+			string Jid = this.GetJid();
+			if (!string.IsNullOrWhiteSpace(Jid))
+				return Jid;
+
+			try
+			{
+				ContactInfo? Info = await ContactInfo.FindByLegalId(this.LegalId);
+				if (!string.IsNullOrWhiteSpace(Info?.BareJid))
+					return Info.BareJid;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+
+			string? Signed = this.Signature?.BareJid;
+			return string.IsNullOrWhiteSpace(Signed) ? null : Signed;
 		}
 
 

@@ -18,10 +18,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		/// </summary>
 		Parameters = 30,
 		/// <summary>
-		/// Show roles.
-		/// </summary>
-		Roles = 40,
-		/// <summary>
 		/// View attachments.
 		/// </summary>
 		Attachment = 50,

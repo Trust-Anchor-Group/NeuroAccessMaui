@@ -4362,6 +4362,42 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
     public const string ButtonContractsGeoShare = "button_contracts_geo_share";
 
+    /// <summary>Namespaces the rows of people on a contract's overview, which open the person's sheet or Your ID, by the person's legal ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/OverviewView.xaml.</remarks>
+    public const string ItemContractsPeople = "item_contracts_people";
+
+    /// <summary>Namespaces the rows of people on the Check step of a new contract, which open the person's sheet or Your ID, by the person's legal ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/NewContract/Views/CheckView.xaml.</remarks>
+    public const string ItemContractsCheckPerson = "item_contracts_check_person";
+
+    /// <summary>Identifies the sheet about a person in a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractPersonSheet.cs.</remarks>
+    public const string PopupContractsPerson = "popup_contracts_person";
+
+    /// <summary>Identifies View their ID on the sheet about a person in a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractPersonSheet.cs.</remarks>
+    public const string ButtonContractsPersonViewId = "button_contracts_person_view_id";
+
+    /// <summary>Identifies Ask to see their ID on the sheet about a person in a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractPersonSheet.cs.</remarks>
+    public const string ButtonContractsPersonAskId = "button_contracts_person_ask_id";
+
+    /// <summary>Identifies Signature details on the sheet about a person in a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractPersonSheet.cs.</remarks>
+    public const string ButtonContractsPersonSignature = "button_contracts_person_signature";
+
+    /// <summary>Identifies Send them the contract again on the sheet about a person in a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractPersonSheet.cs.</remarks>
+    public const string ButtonContractsPersonSendAgain = "button_contracts_person_send_again";
+
+    /// <summary>Identifies Message on the sheet about a person in a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractPersonSheet.cs.</remarks>
+    public const string ButtonContractsPersonMessage = "button_contracts_person_message";
+
+    /// <summary>Identifies Copy legal ID on the sheet about a person in a contract.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractPersonSheet.cs.</remarks>
+    public const string ButtonContractsPersonCopy = "button_contracts_person_copy";
+
     /// <summary>Identifies Open in another app on the sheet that shows a place of a contract.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ContractGeoSheet.cs.</remarks>
     public const string ButtonContractsGeoOpenMaps = "button_contracts_geo_open_maps";
@@ -4514,6 +4550,8 @@ public static class AutomationIds
         ItemContractsNewRolereference,
         ButtonContractsTextDetail,
         ButtonContractsTextGeo,
+        ItemContractsPeople,
+        ItemContractsCheckPerson,
         ItemContractsValuesGeo,
         ButtonContractsTextFile,
         ItemContractsValuesFile,

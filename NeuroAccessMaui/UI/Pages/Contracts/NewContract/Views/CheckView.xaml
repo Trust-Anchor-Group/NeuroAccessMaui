@@ -165,14 +165,26 @@
 													 Style="{StaticResource RowsLayout}">
 									<BindableLayout.ItemTemplate>
 										<DataTemplate x:DataType="objectModel:ObservablePart">
-											<Grid ColumnDefinitions="4*, 6*"
-												  Style="{StaticResource RowGrid}">
-												<Label Style="{StaticResource RowKeyLabel}"
-													   Text="{Binding Role}" />
-												<Label Grid.Column="1"
-													   Style="{StaticResource RowValueLabel}"
-													   Text="{Binding DisplayName}" />
-											</Grid>
+											<controls:TemplatedButton AutomationId="{Binding LegalId, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsCheckPerson}}}"
+																	  SemanticProperties.Description="{Binding RowSpokenText}"
+																	  Command="{Binding OpenPersonCommand, Source={RelativeSource AncestorType={x:Type base:NewContractViewModel}}, x:DataType=base:NewContractViewModel}"
+																	  CommandParameter="{Binding .}">
+												<Grid ColumnDefinitions="4*, 6*, auto"
+													  Style="{StaticResource RowGrid}">
+													<Label Style="{StaticResource RowKeyLabel}"
+														   Text="{Binding Role}" />
+													<Label Grid.Column="1"
+														   Style="{StaticResource RowValueLabel}"
+														   Text="{Binding DisplayName}" />
+													<Label Grid.Column="2"
+														   Margin="8,0,0,0"
+														   VerticalOptions="Center"
+														   FontFamily="SpaceGroteskSemiBold"
+														   FontSize="{StaticResource FontSizeXl}"
+														   Text="&#x203A;"
+														   TextColor="{DynamicResource ContentSecondaryWL}" />
+												</Grid>
+											</controls:TemplatedButton>
 										</DataTemplate>
 									</BindableLayout.ItemTemplate>
 								</VerticalStackLayout>

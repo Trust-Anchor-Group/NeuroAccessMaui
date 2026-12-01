@@ -235,6 +235,9 @@
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerReader.cs" Link="Contracts/Sources/MdDetailMarkerReader.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerPiece.cs" Link="Contracts/Sources/MdDetailMarkerPiece.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerPieceKind.cs" Link="Contracts/Sources/MdDetailMarkerPieceKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPersonAction.cs" Link="Contracts/Sources/ContractPersonAction.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPersonFacts.cs" Link="Contracts/Sources/ContractPersonFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPersonRules.cs" Link="Contracts/Sources/ContractPersonRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycTimelineStep.cs" Link="Kyc/Sources/KycTimelineStep.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycStatusDetailRow.cs" Link="Kyc/Sources/KycStatusDetailRow.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Kyc/KycReviewDetailItem.cs" Link="Kyc/Sources/KycReviewDetailItem.cs" />

@@ -29897,5 +29897,113 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("XmlViewDefinition", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View their ID.
+        /// </summary>
+        public static string ContractPersonViewId {
+            get {
+                return ResourceManager.GetString("ContractPersonViewId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see their ID.
+        /// </summary>
+        public static string ContractPersonAskForId {
+            get {
+                return ResourceManager.GetString("ContractPersonAskForId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They choose whether to share it.
+        /// </summary>
+        public static string ContractPersonAskForIdHint {
+            get {
+                return ResourceManager.GetString("ContractPersonAskForIdHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signature details.
+        /// </summary>
+        public static string ContractPersonSignatureDetails {
+            get {
+                return ResourceManager.GetString("ContractPersonSignatureDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time, ID used and signature check.
+        /// </summary>
+        public static string ContractPersonSignatureDetailsHint {
+            get {
+                return ResourceManager.GetString("ContractPersonSignatureDetailsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send them the contract again.
+        /// </summary>
+        public static string ContractPersonSendAgain {
+            get {
+                return ResourceManager.GetString("ContractPersonSendAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Message.
+        /// </summary>
+        public static string ContractPersonMessage {
+            get {
+                return ResourceManager.GetString("ContractPersonMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy legal ID.
+        /// </summary>
+        public static string ContractPersonCopyLegalId {
+            get {
+                return ResourceManager.GetString("ContractPersonCopyLegalId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed.
+        /// </summary>
+        public static string ContractPersonSigned {
+            get {
+                return ResourceManager.GetString("ContractPersonSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} at {1}.
+        /// </summary>
+        public static string ContractPersonSignedTime {
+            get {
+                return ResourceManager.GetString("ContractPersonSignedTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, {2}. Show options.
+        /// </summary>
+        public static string ContractPersonRowSpoken {
+            get {
+                return ResourceManager.GetString("ContractPersonRowSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, {2}. Open your ID.
+        /// </summary>
+        public static string ContractPersonRowSpokenYou {
+            get {
+                return ResourceManager.GetString("ContractPersonRowSpokenYou", resourceCulture);
+            }
+        }
     }
 }
