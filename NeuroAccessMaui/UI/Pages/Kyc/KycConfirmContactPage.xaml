@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Kyc.KycConfirmContactPage"
+					  x:DataType="viewmodel:KycConfirmContactViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Kyc"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenKycConfirmcontact}">
+
+	<base:BaseContentPage.Resources>
+		<ResourceDictionary>
+			<!-- One box of the code: the digit typed, or empty -->
+			<Style x:Key="ConfirmCodeCell"
+				   TargetType="Border">
+				<Setter Property="Padding"
+						Value="0,8" />
+				<Setter Property="MinimumHeightRequest"
+						Value="56" />
+				<Setter Property="BackgroundColor"
+						Value="{DynamicResource SurfaceElevation1WL}" />
+				<Setter Property="Stroke"
+						Value="{DynamicResource SurfaceDividerWL}" />
+				<Setter Property="StrokeThickness"
+						Value="{StaticResource ThinStrokeThickness}" />
+				<Setter Property="StrokeShape">
+					<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+				</Setter>
+			</Style>
+
+			<Style x:Key="ConfirmCodeDigit"
+				   TargetType="Label">
+				<Setter Property="VerticalOptions"
+						Value="Center" />
+				<Setter Property="HorizontalOptions"
+						Value="Fill" />
+				<Setter Property="MinimumHeightRequest"
+						Value="32" />
+				<Setter Property="VerticalTextAlignment"
+						Value="Center" />
+				<Setter Property="HorizontalTextAlignment"
+						Value="Center" />
+				<Setter Property="FontFamily"
+						Value="SpaceGroteskSemiBold" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSize3xl}" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
+
+			<!-- Body text of the page -->
+			<Style x:Key="ConfirmBody"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeMd}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
+		</ResourceDictionary>
+	</base:BaseContentPage.Resources>
+
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Back, which confirms nothing and sends nothing, and which of the two is confirmed -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonKycConfirmcontactBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{Binding TitleText}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelKycConfirmcontactTitle}" />
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16"
+								 AutomationId="{Binding StepKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlKycConfirmcontactStep}}}">
+
+				<!-- Where the code went, in bold. A phone number is written with its dialling code apart. -->
+				<Label Style="{StaticResource ConfirmBody}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelKycConfirmcontactSentto}">
+					<Label.FormattedText>
+						<FormattedString>
+							<Span Text="{Binding CodeSentBefore}" />
+							<Span FontFamily="HaasGroteskBold"
+								  Text="{Binding CodeSentDestination}" />
+							<Span Text="{Binding CodeSentAfter}" />
+						</FormattedString>
+					</Label.FormattedText>
+				</Label>
+
+				<!-- The boxes show the digits; the entry behind them takes what is typed or pasted. Screen readers get one stop, the
+					 boxes, which say what has been typed; a tap on them opens the keyboard. -->
+				<Grid>
+					<!-- Up to twelve characters, so a pasted code with spaces fits; only its six digits are kept -->
+					<Entry x:Name="CodeInput"
+						   VerticalOptions="End"
+						   HeightRequest="8"
+						   ClearButtonVisibility="Never"
+						   Focused="CodeInput_FocusChanged"
+						   IsSpellCheckEnabled="False"
+						   IsTextPredictionEnabled="False"
+						   Keyboard="Numeric"
+						   MaxLength="12"
+						   Opacity="0"
+						   AutomationId="{x:Static automation:AutomationIds.InputKycConfirmcontactCode}"
+						   Text="{Binding CodeText}"
+						   TextChanged="CodeInput_TextChanged"
+						   Unfocused="CodeInput_FocusChanged"
+						   AutomationProperties.IsInAccessibleTree="False" />
+
+					<Grid x:Name="DigitsGrid"
+						  ColumnDefinitions="*,*,*,*,*,*"
+						  ColumnSpacing="8"
+						  AutomationId="{x:Static automation:AutomationIds.ControlKycConfirmcontactDigits}"
+						  controls:ButtonRole.IsButton="True">
+						<Grid.GestureRecognizers>
+							<TapGestureRecognizer Tapped="DigitsGrid_Tapped" />
+						</Grid.GestureRecognizers>
+
+						<Border x:Name="Cell1"
+								Grid.Column="0"
+								Style="{StaticResource ConfirmCodeCell}">
+							<Label x:Name="Digit1"
+								   Style="{StaticResource ConfirmCodeDigit}" />
+						</Border>
+						<Border x:Name="Cell2"
+								Grid.Column="1"
+								Style="{StaticResource ConfirmCodeCell}">
+							<Label x:Name="Digit2"
+								   Style="{StaticResource ConfirmCodeDigit}" />
+						</Border>
+						<Border x:Name="Cell3"
+								Grid.Column="2"
+								Style="{StaticResource ConfirmCodeCell}">
+							<Label x:Name="Digit3"
+								   Style="{StaticResource ConfirmCodeDigit}" />
+						</Border>
+						<Border x:Name="Cell4"
+								Grid.Column="3"
+								Style="{StaticResource ConfirmCodeCell}">
+							<Label x:Name="Digit4"
+								   Style="{StaticResource ConfirmCodeDigit}" />
+						</Border>
+						<Border x:Name="Cell5"
+								Grid.Column="4"
+								Style="{StaticResource ConfirmCodeCell}">
+							<Label x:Name="Digit5"
+								   Style="{StaticResource ConfirmCodeDigit}" />
+						</Border>
+						<Border x:Name="Cell6"
+								Grid.Column="5"
+								Style="{StaticResource ConfirmCodeCell}">
+							<Label x:Name="Digit6"
+								   Style="{StaticResource ConfirmCodeDigit}" />
+						</Border>
+					</Grid>
+				</Grid>
+
+				<!-- The code is on its way -->
+				<Grid ColumnDefinitions="Auto,*"
+					  ColumnSpacing="8"
+					  IsVisible="{Binding IsSendingCode}"
+					  AutomationId="{x:Static automation:AutomationIds.ControlKycConfirmcontactSending}">
+					<ActivityIndicator Grid.Column="0"
+									   VerticalOptions="Center"
+									   HeightRequest="20"
+									   WidthRequest="20"
+									   Color="{DynamicResource ContentAccessWL}"
+									   IsRunning="{Binding IsSendingCode}"
+									   AutomationProperties.IsInAccessibleTree="False" />
+					<Label Grid.Column="1"
+						   VerticalOptions="Center"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize KycConfirmSendingCode}" />
+				</Grid>
+
+				<!-- What became of the check. Each says it in words, not only in colour. -->
+				<Grid ColumnDefinitions="Auto,*"
+					  ColumnSpacing="8"
+					  IsVisible="{Binding IsChecking}"
+					  AutomationId="{x:Static automation:AutomationIds.ControlKycConfirmcontactChecking}">
+					<ActivityIndicator Grid.Column="0"
+									   VerticalOptions="Center"
+									   HeightRequest="20"
+									   WidthRequest="20"
+									   Color="{DynamicResource ContentAccessWL}"
+									   IsRunning="{Binding IsChecking}"
+									   AutomationProperties.IsInAccessibleTree="False" />
+					<Label Grid.Column="1"
+						   VerticalOptions="Center"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize SignUpCodeChecking}" />
+				</Grid>
+
+				<kit:InfoBanner IsVisible="{Binding IsCodeWrong}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelKycConfirmcontactWrong}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize SignUpCodeWrong}"
+								Tint="Red" />
+
+				<kit:InfoBanner IsVisible="{Binding IsCodeExpired}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelKycConfirmcontactExpired}"
+								Icon="{x:Static kit:KitIcons.Clock}"
+								Text="{l:Localize SignUpCodeExpired}"
+								Tint="Orange" />
+
+				<!-- The code couldn't be checked, as without a connection, so it can be checked again -->
+				<kit:InfoBanner IsVisible="{Binding IsCheckFailed}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonKycConfirmcontactRetry}"
+								ActionCommand="{Binding VerifyCodeCommand}"
+								ActionText="{l:Localize TryAgain}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelKycConfirmcontactFailed}"
+								Icon="{x:Static kit:KitIcons.Offline}"
+								Text="{l:Localize SignUpCodeFailed}"
+								Tint="Grey" />
+
+				<!-- A new code: the time left while the user waits, and then the button -->
+				<Grid ColumnDefinitions="Auto,*"
+					  ColumnSpacing="8"
+					  IsVisible="{Binding IsWaitingForNewCode}"
+					  AutomationId="{x:Static automation:AutomationIds.LabelKycConfirmcontactWait}">
+					<Path Grid.Column="0"
+						  VerticalOptions="Center"
+						  Style="{StaticResource KitLineIcon}"
+						  Data="{x:Static kit:KitIcons.Clock}"
+						  Stroke="{DynamicResource ContentSecondaryWL}"
+						  kit:LineIcon.Size="20" />
+					<Label Grid.Column="1"
+						   VerticalOptions="Center"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{Binding CountDownText}" />
+				</Grid>
+
+				<controls:TextButton HorizontalOptions="Start"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding IsNewCodeOffered}"
+									 Command="{Binding SendCodeCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycConfirmcontactResend}"
+									 LabelData="{l:Localize SignUpSendNewCode}" />
+
+				<!-- The code could not be sent, so it can be sent again -->
+				<controls:TextButton HorizontalOptions="Start"
+									 MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 IsVisible="{Binding IsSendOffered}"
+									 Command="{Binding SendCodeCommand}"
+									 Style="{DynamicResource SecondTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycConfirmcontactSend}"
+									 LabelData="{l:Localize SignUpSendCode}" />
+
+				<!-- What comes after this code: the same for the email address, or that the application is sent -->
+				<Label Style="{StaticResource KitQuietLabel}"
+					   AutomationId="{x:Static automation:AutomationIds.LabelKycConfirmcontactNext}"
+					   Text="{Binding NextText}" />
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</base:BaseContentPage>

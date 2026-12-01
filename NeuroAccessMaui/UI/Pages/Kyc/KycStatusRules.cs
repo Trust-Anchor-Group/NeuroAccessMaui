@@ -137,6 +137,27 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
+		/// Gets the state the application status page shows. It is the state of the application (<see cref="StateOf"/>),
+		/// except that an application the server rejected only because its phone number and email address could not be
+		/// confirmed (<see cref="KycContactRules.IsOnlyContactRejection"/>) says so, rather than that it needs changes: the
+		/// form holds nothing to change, and the codes are asked for before the new application is sent. A review that also
+		/// names other details still needs changes.
+		/// </summary>
+		/// <param name="Status">The application's status, as the KYC service resolves it.</param>
+		/// <param name="Review">The latest review of the application shown, if any. Pass a review only when it is for that
+		/// application (<see cref="IdCardStateMapper.IsFor"/>).</param>
+		/// <param name="ConfirmedPeerReviews">How many people have confirmed the user's details.</param>
+		/// <returns>The state.</returns>
+		public static KycStatusState StatusPageStateOf(IdCardApplicationStatus Status, ApplicationReview? Review, int ConfirmedPeerReviews)
+		{
+			KycStatusState State = StateOf(Status, Review, ConfirmedPeerReviews);
+
+			return State == KycStatusState.NeedsChanges && KycContactRules.IsOnlyContactRejection(Review)
+				? KycStatusState.ContactNotConfirmed
+				: State;
+		}
+
+		/// <summary>
 		/// Gets the stable key of a state, for automation ids and logs. Keys never change, also if the states are renamed.
 		/// </summary>
 		/// <param name="State">The state.</param>
@@ -157,6 +178,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				KycStatusState.Blocked => "blocked",
 				KycStatusState.LoadFailed => "error",
 				KycStatusState.RanOutOfTime => "ranoutoftime",
+				KycStatusState.ContactNotConfirmed => "contactnotconfirmed",
 				_ => throw new ArgumentOutOfRangeException(nameof(State), State, "No key is defined for the state.")
 			};
 		}
@@ -206,7 +228,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			return State switch
 			{
 				KycStatusState.Approved => Tint.Teal,
-				KycStatusState.NotApproved or KycStatusState.Expired or KycStatusState.Blocked or KycStatusState.RanOutOfTime => Tint.Red,
+				KycStatusState.NotApproved or KycStatusState.Expired or KycStatusState.Blocked or KycStatusState.RanOutOfTime or
+					KycStatusState.ContactNotConfirmed => Tint.Red,
 				_ => Tint.Grey
 			};
 		}
@@ -425,6 +448,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				KycStatusState.NotSent => KycStatusAction.Continue,
 				KycStatusState.Checking or KycStatusState.WaitingForPeople or KycStatusState.Finishing => KycStatusAction.SeeWhatYouSent,
 				KycStatusState.NeedsChanges => KycStatusAction.FixAndSend,
+				KycStatusState.ContactNotConfirmed => KycStatusAction.ConfirmContact,
 				KycStatusState.Approved => KycStatusAction.ShowId,
 				KycStatusState.LoadFailed => KycStatusAction.TryAgain,
 				_ => KycStatusAction.ApplyAgain

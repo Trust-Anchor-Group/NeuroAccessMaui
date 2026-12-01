@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
-using Waher.Content;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
@@ -365,17 +363,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <param name="Request">The fields of the request.</param>
 		/// <returns>The answer.</returns>
 		/// <exception cref="Exception">If the service could not be reached or refused the request.</exception>
-		protected static async Task<Dictionary<string, object>?> PostToServiceAsync(string Resource, Dictionary<string, object> Request)
+		protected static Task<Dictionary<string, object>?> PostToServiceAsync(string Resource, Dictionary<string, object> Request)
 		{
-			ContentResponse Result = await InternetContent.PostAsync(
-				new Uri("https://" + Constants.Domains.IdDomain + "/ID/" + Resource),
-				Request,
-				null,
-				App.ValidateCertificateCallback,
-				new KeyValuePair<string, string>("Accept", "application/json"));
-			Result.AssertOk();
-
-			return Result.Decoded as Dictionary<string, object>;
+			return CodeRequests.PostAsync(Resource, Request);
 		}
 
 		/// <summary>
@@ -385,22 +375,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <param name="NeedsProvider">If an accepted answer must name a provider, as it does for a phone number.</param>
 		/// <returns>The result. A refusal because no code was waiting means the code expired; other problems mean the check
 		/// failed.</returns>
-		protected static async Task<CodeCheckResult> PostCheckAsync(Dictionary<string, object> Request, bool NeedsProvider)
+		protected static Task<CodeCheckResult> PostCheckAsync(Dictionary<string, object> Request, bool NeedsProvider)
 		{
-			ContentResponse Result = await InternetContent.PostAsync(
-				new Uri("https://" + Constants.Domains.IdDomain + "/ID/VerifyNumber.ws"),
-				Request,
-				null,
-				App.ValidateCertificateCallback,
-				new KeyValuePair<string, string>("Accept", "application/json"));
-
-			if (Result.HasError)
-			{
-				int? Status = Result.Error is Waher.Content.Getters.WebException WebError ? (int)WebError.StatusCode : null;
-				return CodeEntryRules.FromError(Status);
-			}
-
-			return CodeEntryRules.FromResponse(Result.Decoded as Dictionary<string, object>, NeedsProvider);
+			return CodeRequests.CheckAsync(Request, NeedsProvider);
 		}
 
 		/// <summary>
@@ -410,7 +387,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <returns>The number.</returns>
 		protected static int CodeToNumber(string Code)
 		{
-			return int.Parse(Code, NumberStyles.None, CultureInfo.InvariantCulture);
+			return CodeRequests.CodeToNumber(Code);
 		}
 
 		/// <summary>
@@ -420,16 +397,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <returns>The fields.</returns>
 		protected static Dictionary<string, object> CreateSendRequest(bool Resend)
 		{
-			Dictionary<string, object> Request = new()
-			{
-				{ "AppName", Constants.Application.Name },
-				{ "Language", CultureInfo.CurrentCulture.TwoLetterISOLanguageName }
-			};
-
-			if (Resend)
-				Request["Resend"] = true;
-
-			return Request;
+			return CodeRequests.CreateSendRequest(Resend);
 		}
 
 		/// <inheritdoc/>

@@ -546,6 +546,82 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ScreenKycStatus = "screen_kyc_status";
 
+    /// <summary>Identifies the summary's card that asks to confirm the phone number and email address before sending.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessContact = "control_kyc_process_contact";
+
+    /// <summary>Identifies the line on the summary's card that says when the phone number and email address were last confirmed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessContact = "label_kyc_process_contact";
+
+    /// <summary>Identifies the page that confirms the phone number and email address with codes before an application is sent.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ScreenKycConfirmcontact = "screen_kyc_confirmcontact";
+
+    /// <summary>Identifies leaving the confirm page without sending, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ButtonKycConfirmcontactBack = "button_kyc_confirmcontact_back";
+
+    /// <summary>Identifies the title of the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string LabelKycConfirmcontactTitle = "label_kyc_confirmcontact_title";
+
+    /// <summary>Namespaces the code step on the page that confirms the phone number and email address, keyed by phone or email.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ControlKycConfirmcontactStep = "control_kyc_confirmcontact_step";
+
+    /// <summary>Identifies the line that says where the code was sent, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string LabelKycConfirmcontactSentto = "label_kyc_confirmcontact_sentto";
+
+    /// <summary>Identifies the code input on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string InputKycConfirmcontactCode = "input_kyc_confirmcontact_code";
+
+    /// <summary>Identifies the boxes that show the digits typed, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ControlKycConfirmcontactDigits = "control_kyc_confirmcontact_digits";
+
+    /// <summary>Identifies the line shown while a code is sent, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ControlKycConfirmcontactSending = "control_kyc_confirmcontact_sending";
+
+    /// <summary>Identifies the line shown while a code is checked, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ControlKycConfirmcontactChecking = "control_kyc_confirmcontact_checking";
+
+    /// <summary>Identifies the message that the code is wrong, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string LabelKycConfirmcontactWrong = "label_kyc_confirmcontact_wrong";
+
+    /// <summary>Identifies the message that the code expired, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string LabelKycConfirmcontactExpired = "label_kyc_confirmcontact_expired";
+
+    /// <summary>Identifies the message that the code could not be checked, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string LabelKycConfirmcontactFailed = "label_kyc_confirmcontact_failed";
+
+    /// <summary>Identifies checking the code again after it could not be checked, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ButtonKycConfirmcontactRetry = "button_kyc_confirmcontact_retry";
+
+    /// <summary>Identifies the line that says how long until a new code can be sent, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string LabelKycConfirmcontactWait = "label_kyc_confirmcontact_wait";
+
+    /// <summary>Identifies sending a new code, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ButtonKycConfirmcontactResend = "button_kyc_confirmcontact_resend";
+
+    /// <summary>Identifies sending the code again after it could not be sent, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string ButtonKycConfirmcontactSend = "button_kyc_confirmcontact_send";
+
+    /// <summary>Identifies the line that says what comes after this code, on the page that confirms the phone number and email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycConfirmContactPage.xaml.</remarks>
+    public const string LabelKycConfirmcontactNext = "label_kyc_confirmcontact_next";
+
     /// <summary>Identifies the heading that says where the application is.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string LabelKycStatusTitle = "label_kyc_status_title";
@@ -4656,6 +4732,7 @@ public static class AutomationIds
         ControlMainHomeApplicationrow,
         ItemKycStatusOpendetail,
         ItemKycStatusConfirmeddetail,
+        ControlKycConfirmcontactStep,
     };
 
     /// <summary>Gets retired identifiers that must never be assigned to another logical control.</summary>

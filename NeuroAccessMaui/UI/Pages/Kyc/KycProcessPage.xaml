@@ -806,6 +806,31 @@
 						   Text="{Binding NeedsChangesFallbackText}" />
 				</VerticalStackLayout>
 
+				<!-- The phone number and email address were confirmed long ago, or differ from the ones confirmed, so each gets a
+					 code before the application is sent -->
+				<Border IsVisible="{Binding ShowContactCard}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycProcessContact}">
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="12">
+						<kit:Avatar VerticalOptions="Start"
+									Icon="{x:Static kit:KitIcons.Phone}"
+									IsTile="True"
+									Size="Small"
+									Tint="Orange" />
+						<VerticalStackLayout Grid.Column="1"
+											 VerticalOptions="Center"
+											 Spacing="4">
+							<Label Style="{StaticResource KycRowTitle}"
+								   Text="{l:Localize KycContactCardTitle}"
+								   SemanticProperties.HeadingLevel="Level2" />
+							<Label Style="{StaticResource KycRowSubtitle}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelKycProcessContact}"
+								   Text="{Binding ContactCheckText}" />
+						</VerticalStackLayout>
+					</Grid>
+				</Border>
+
 				<!-- Details that are still waiting for manual validation -->
 				<Border IsVisible="{Binding ShouldShowUnvalidatedBanner}"
 						Style="{StaticResource KitCard}"

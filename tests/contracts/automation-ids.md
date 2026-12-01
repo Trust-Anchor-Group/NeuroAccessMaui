@@ -92,7 +92,8 @@ Dynamic key sources:
 | LabelKycSummaryValue | Summary identity-property mapping |
 | ItemKycProcessIssue / ButtonKycStatusFix | Summary mapping of the detail or photo to change: `BDATE` for a birth date, a photo's tag |
 | InputKycProcessKeep | Keep group: `BDATE`, or the optional property key |
-| ControlKycStatusState | `KycStatusRules.KeyOf`: notsent, checking, waitingforpeople, needschanges, finishing, notapproved, approved, expired, replaced, blocked, error, ranoutoftime |
+| ControlKycStatusState | `KycStatusRules.KeyOf`: notsent, checking, waitingforpeople, needschanges, finishing, notapproved, approved, expired, replaced, blocked, error, ranoutoftime, contactnotconfirmed |
+| ControlKycConfirmcontactStep | The code step: phone or email |
 | ControlFormsFormResult | The banner's tone on the form page: info, warning, error or success |
 | ItemFormsFormTab | The page's position in the form's layout, from 1 (xdl pages have no ID of their own) |
 | LabelFormsFieldError, InputFormsFieldText, ButtonFormsFieldReveal, ButtonFormsFieldContact, InputFormsFieldNumber, ButtonFormsFieldDecrease, ButtonFormsFieldIncrease, InputFormsFieldSwitch, InputFormsFieldDate, InputFormsFieldTime, ButtonFormsFieldClear, InputFormsFieldHours, InputFormsFieldMinutes, InputFormsFieldSeconds, ButtonFormsFieldColor, InputFormsFieldMultiline, ButtonFormsFieldChoose, LabelFormsFieldReadonly, LabelFormsFieldFixed, ImageFormsFieldMedia | The field's variable name (var) in the form; a fixed field without one has no ID |

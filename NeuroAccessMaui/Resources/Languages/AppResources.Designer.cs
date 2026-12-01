@@ -30086,5 +30086,149 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("HomeApplicationRowFinishing", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm and send.
+        /// </summary>
+        public static string KycConfirmAndSend {
+            get {
+                return ResourceManager.GetString("KycConfirmAndSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm and read the chip.
+        /// </summary>
+        public static string KycConfirmAndReadChip {
+            get {
+                return ResourceManager.GetString("KycConfirmAndReadChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone and email.
+        /// </summary>
+        public static string KycContactCardTitle {
+            get {
+                return ResourceManager.GetString("KycContactCardTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last confirmed {0}. We send a code to each, then your application goes straight away..
+        /// </summary>
+        public static string KycContactCardBody {
+            get {
+                return ResourceManager.GetString("KycContactCardBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We send a code to each, then your application goes straight away..
+        /// </summary>
+        public static string KycContactCardBodyNoDate {
+            get {
+                return ResourceManager.GetString("KycContactCardBodyNoDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone.
+        /// </summary>
+        public static string KycConfirmPhoneTitle {
+            get {
+                return ResourceManager.GetString("KycConfirmPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your email.
+        /// </summary>
+        public static string KycConfirmEmailTitle {
+            get {
+                return ResourceManager.GetString("KycConfirmEmailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the code we sent to {0}..
+        /// </summary>
+        public static string KycConfirmCodeSent {
+            get {
+                return ResourceManager.GetString("KycConfirmCodeSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Then the same for {0}, and your application is sent..
+        /// </summary>
+        public static string KycConfirmThenEmail {
+            get {
+                return ResourceManager.GetString("KycConfirmThenEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Then your application is sent..
+        /// </summary>
+        public static string KycConfirmThenSend {
+            get {
+                return ResourceManager.GetString("KycConfirmThenSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending the code.
+        /// </summary>
+        public static string KycConfirmSendingCode {
+            get {
+                return ResourceManager.GetString("KycConfirmSendingCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone or email couldn't be confirmed.
+        /// </summary>
+        public static string KycContactRejectedTitle {
+            get {
+                return ResourceManager.GetString("KycContactRejectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them and send again. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBody {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them, read your passport chip again, and send. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBodyPassportChip {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBodyPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them, read your ID's chip again, and send. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBodyIdChip {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBodyIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them, read your document's chip again, and send. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBodyDocumentChip {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBodyDocumentChip", resourceCulture);
+            }
+        }
     }
 }

@@ -69,6 +69,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// The application ran out of time before it was finished, and the user applies again.
 		/// </summary>
-		RanOutOfTime
+		RanOutOfTime,
+
+		/// <summary>
+		/// The server rejected the application only because its phone number and email address could not be confirmed: they
+		/// need fresh codes. The user confirms them, reads the document's chip again when the form reads it, and sends a new
+		/// application that keeps the details and photos. Only the status page tells this state apart
+		/// (<see cref="KycStatusRules.StatusPageStateOf"/>); elsewhere the application needs changes.
+		/// </summary>
+		ContactNotConfirmed
 	}
 }

@@ -10127,4 +10127,52 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Snart klart</value>
   </data>
+  <data name="KycConfirmAndSend" xml:space="preserve">
+    <value>Bekräfta och skicka</value>
+  </data>
+  <data name="KycConfirmAndReadChip" xml:space="preserve">
+    <value>Bekräfta och läs chippet</value>
+  </data>
+  <data name="KycContactCardTitle" xml:space="preserve">
+    <value>Bekräfta din telefon och e-post</value>
+  </data>
+  <data name="KycContactCardBody" xml:space="preserve">
+    <value>Senast bekräftade {0}. Vi skickar en kod till båda, sedan skickas din ansökan direkt.</value>
+  </data>
+  <data name="KycContactCardBodyNoDate" xml:space="preserve">
+    <value>Vi skickar en kod till båda, sedan skickas din ansökan direkt.</value>
+  </data>
+  <data name="KycConfirmPhoneTitle" xml:space="preserve">
+    <value>Bekräfta din telefon</value>
+  </data>
+  <data name="KycConfirmEmailTitle" xml:space="preserve">
+    <value>Bekräfta din e-post</value>
+  </data>
+  <data name="KycConfirmCodeSent" xml:space="preserve">
+    <value>Skriv koden vi skickade till {0}.</value>
+  </data>
+  <data name="KycConfirmThenEmail" xml:space="preserve">
+    <value>Sedan samma sak för {0}, och din ansökan skickas.</value>
+  </data>
+  <data name="KycConfirmThenSend" xml:space="preserve">
+    <value>Sedan skickas din ansökan.</value>
+  </data>
+  <data name="KycConfirmSendingCode" xml:space="preserve">
+    <value>Skickar koden</value>
+  </data>
+  <data name="KycContactRejectedTitle" xml:space="preserve">
+    <value>Din telefon eller e-post kunde inte bekräftas</value>
+  </data>
+  <data name="KycContactRejectedBody" xml:space="preserve">
+    <value>Din telefon och e-post behöver nya koder. Bekräfta dem och skicka igen. Dina uppgifter och foton sparas.</value>
+  </data>
+  <data name="KycContactRejectedBodyPassportChip" xml:space="preserve">
+    <value>Din telefon och e-post behöver nya koder. Bekräfta dem, läs chippet i ditt pass igen och skicka. Dina uppgifter och foton sparas.</value>
+  </data>
+  <data name="KycContactRejectedBodyIdChip" xml:space="preserve">
+    <value>Din telefon och e-post behöver nya koder. Bekräfta dem, läs chippet i din ID-handling igen och skicka. Dina uppgifter och foton sparas.</value>
+  </data>
+  <data name="KycContactRejectedBodyDocumentChip" xml:space="preserve">
+    <value>Din telefon och e-post behöver nya koder. Bekräfta dem, läs chippet i din handling igen och skicka. Dina uppgifter och foton sparas.</value>
+  </data>
 </root>

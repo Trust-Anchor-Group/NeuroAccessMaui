@@ -36,6 +36,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Read the status again, after it could not be read.
 		/// </summary>
-		TryAgain
+		TryAgain,
+
+		/// <summary>
+		/// Start a new application from this one, keeping its details and photos, whose summary asks for fresh codes for the
+		/// phone number and email address before it is sent.
+		/// </summary>
+		ConfirmContact
 	}
 }

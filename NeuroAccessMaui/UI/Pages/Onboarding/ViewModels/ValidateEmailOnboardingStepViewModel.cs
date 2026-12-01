@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Kyc;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
@@ -149,6 +150,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		protected override async Task OnCodeAcceptedAsync(CodeCheckResult Result)
 		{
 			ServiceRef.TagProfile.EMail = this.SentTo;
+
+			// The code is kept as pending, so an application for an ID sent soon after needs no new one. It counts as a
+			// confirmation only once an application was sent with it.
+			await KycContactStore.SavePendingEMailAsync(this.SentTo, DateTime.UtcNow);
 
 			OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
 			if (Coordinator is null)

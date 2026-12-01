@@ -10127,4 +10127,52 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Casi listo</value>
   </data>
+  <data name="KycConfirmAndSend" xml:space="preserve">
+    <value>Confirmar y enviar</value>
+  </data>
+  <data name="KycConfirmAndReadChip" xml:space="preserve">
+    <value>Confirmar y leer el chip</value>
+  </data>
+  <data name="KycContactCardTitle" xml:space="preserve">
+    <value>Confirma tu teléfono y tu correo</value>
+  </data>
+  <data name="KycContactCardBody" xml:space="preserve">
+    <value>Confirmados por última vez el {0}. Enviamos un código a cada uno y luego tu solicitud se envía al momento.</value>
+  </data>
+  <data name="KycContactCardBodyNoDate" xml:space="preserve">
+    <value>Enviamos un código a cada uno y luego tu solicitud se envía al momento.</value>
+  </data>
+  <data name="KycConfirmPhoneTitle" xml:space="preserve">
+    <value>Confirma tu teléfono</value>
+  </data>
+  <data name="KycConfirmEmailTitle" xml:space="preserve">
+    <value>Confirma tu correo</value>
+  </data>
+  <data name="KycConfirmCodeSent" xml:space="preserve">
+    <value>Escribe el código que enviamos a {0}.</value>
+  </data>
+  <data name="KycConfirmThenEmail" xml:space="preserve">
+    <value>Después, lo mismo para {0}, y tu solicitud se envía.</value>
+  </data>
+  <data name="KycConfirmThenSend" xml:space="preserve">
+    <value>Después, tu solicitud se envía.</value>
+  </data>
+  <data name="KycConfirmSendingCode" xml:space="preserve">
+    <value>Enviando el código</value>
+  </data>
+  <data name="KycContactRejectedTitle" xml:space="preserve">
+    <value>No se pudo confirmar tu teléfono o tu correo</value>
+  </data>
+  <data name="KycContactRejectedBody" xml:space="preserve">
+    <value>Tu teléfono y tu correo necesitan códigos nuevos. Confírmalos y envía de nuevo. Tus datos y fotos se conservan.</value>
+  </data>
+  <data name="KycContactRejectedBodyPassportChip" xml:space="preserve">
+    <value>Tu teléfono y tu correo necesitan códigos nuevos. Confírmalos, vuelve a leer el chip de tu pasaporte y envía. Tus datos y fotos se conservan.</value>
+  </data>
+  <data name="KycContactRejectedBodyIdChip" xml:space="preserve">
+    <value>Tu teléfono y tu correo necesitan códigos nuevos. Confírmalos, vuelve a leer el chip de tu documento de identidad y envía. Tus datos y fotos se conservan.</value>
+  </data>
+  <data name="KycContactRejectedBodyDocumentChip" xml:space="preserve">
+    <value>Tu teléfono y tu correo necesitan códigos nuevos. Confírmalos, vuelve a leer el chip de tu documento y envía. Tus datos y fotos se conservan.</value>
+  </data>
 </root>

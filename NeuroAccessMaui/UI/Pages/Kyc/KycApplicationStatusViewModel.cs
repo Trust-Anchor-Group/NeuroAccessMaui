@@ -1288,12 +1288,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 				KycStatusState State = Decision?.Route == IdentityApplicationRoute.ShowApprovedIdentity
 					? KycStatusState.Approved
-					: KycStatusRules.StateOf(ApplicationStatus, Review, Confirmed);
+					: KycStatusRules.StatusPageStateOf(ApplicationStatus, Review, Confirmed);
+
+				// A rejection because the phone number or email address could not be confirmed is kept, so the next
+				// application asks for fresh codes before it is sent, whichever way it is started.
+				if (KycContactRules.IsContactRejection(Review))
+					await KycContactStore.RecordRejectionAsync(Review.ReceivedUtc);
 
 				(KycNeedsChangesList NeedsChanges, int? Left) = State is KycStatusState.NeedsChanges or KycStatusState.NotApproved
 					? await BuildNeedsChangesAsync(Reference)
 					: (KycNeedsChangesList.Empty, (int?)null);
-				bool ReadsChipAgain = State == KycStatusState.NeedsChanges && await ReadsChipBeforeSendingAsync(Reference);
+				bool ReadsChipAgain = State is KycStatusState.NeedsChanges or KycStatusState.ContactNotConfirmed &&
+					await ReadsChipBeforeSendingAsync(Reference);
 
 				LegalIdentity? SentApplication = KycApplicationWithdrawal.SentApplicationOf(Reference);
 				string? SentApplicationId = SentApplication?.Id;
@@ -1607,7 +1613,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				.Select(Field => new KeyValuePair<string, string?>(Field.FieldId, Field.Value));
 			HashSet<string> Changed = KycReviewFingerprints.ChangedFields(Reference.ReviewedFieldFingerprints, Values);
 
-			return KycFixProgress.Left(List.Items, FieldMappingsOf(Process), Changed);
+			// A phone number or email address the server could not confirm gets codes, not a change in the form, so it is never
+			// counted as left to fix.
+			ApplicationReview? Review = Reference.ApplicationReview;
+			IEnumerable<KycReviewIssueItem> ToFix = List.Items.Where(Item => !KycContactRules.IsContactRejectionOf(Review, Item.Mapping));
+
+			return KycFixProgress.Left(ToFix, FieldMappingsOf(Process), Changed);
 		}
 
 		/// <summary>
@@ -2133,6 +2144,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return (L(nameof(AppResources.IdCardChipRanOutOfTime)), L(nameof(AppResources.IdCardRanOutOfTimeTitle)),
 						L(nameof(AppResources.IdCardRanOutOfTimeBody)));
 
+				case KycStatusState.ContactNotConfirmed:
+					return (L(nameof(AppResources.IdCardChipNotApproved)), L(nameof(AppResources.KycContactRejectedTitle)),
+						this.ContactRejectedBodyText());
+
 				default:
 					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.KycCheckingTitle)), L(nameof(AppResources.KycCheckingBody)));
 			}
@@ -2168,6 +2183,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				nameof(AppResources.KycNeedsChangesFallbackPassportChip),
 				nameof(AppResources.KycNeedsChangesFallbackIdChip),
 				nameof(AppResources.KycNeedsChangesFallbackDocumentChip));
+		}
+
+		/// <summary>
+		/// Gets the line under the heading of an application the server rejected because its phone number and email address
+		/// could not be confirmed: they need fresh codes, and, when the document's chip is read again before sending, that the
+		/// passport's, the ID's or the document's chip is read too. The details and photos are kept.
+		/// </summary>
+		/// <returns>The text.</returns>
+		private string ContactRejectedBodyText()
+		{
+			if (!this.readsChipAgain)
+				return L(nameof(AppResources.KycContactRejectedBody));
+
+			return this.DocumentChipText(
+				nameof(AppResources.KycContactRejectedBodyPassportChip),
+				nameof(AppResources.KycContactRejectedBodyIdChip),
+				nameof(AppResources.KycContactRejectedBodyDocumentChip));
 		}
 
 		/// <summary>
@@ -2252,6 +2284,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				KycStatusState.NotSent => L(nameof(AppResources.Continue)),
 				KycStatusState.NeedsChanges => L(nameof(AppResources.KycFixAndSend)),
+				KycStatusState.ContactNotConfirmed => this.readsChipAgain
+					? L(nameof(AppResources.KycConfirmAndReadChip))
+					: L(nameof(AppResources.KycConfirmAndSend)),
 				KycStatusState.Approved => L(nameof(AppResources.IdCardShowMyId)),
 				KycStatusState.NotApproved or KycStatusState.Replaced or KycStatusState.RanOutOfTime => L(nameof(AppResources.IdCardApplyAgain)),
 				KycStatusState.Expired => L(nameof(AppResources.IdCardRenew)),

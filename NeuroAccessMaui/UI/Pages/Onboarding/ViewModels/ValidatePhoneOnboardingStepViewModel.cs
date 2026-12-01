@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Data;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.UI.Popups;
 using Waher.Content;
@@ -282,6 +283,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			ServiceRef.TagProfile.SetPurpose(IsTestPurpose(), Purpose);
 			ServiceRef.TagProfile.TestOtpTimestamp = Result.IsTemporary ? DateTime.Now : null;
 
+			// The code is kept as pending, so an application for an ID sent soon after needs no new one. It counts as a
+			// confirmation only once an application was sent with it.
+			await KycContactStore.SavePendingPhoneAsync(this.SentTo, DateTime.UtcNow);
+
 			// Without an invitation, the verification service chooses the provider from the number.
 			if (string.IsNullOrEmpty(ServiceRef.TagProfile.Domain))
 			{
@@ -418,8 +423,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <returns>If the purpose is a test.</returns>
 		private static bool IsTestPurpose()
 		{
-			PurposeUse Purpose = ServiceRef.TagProfile.Purpose;
-			return Purpose == PurposeUse.Educational || Purpose == PurposeUse.Experimental;
+			return CodeRequests.IsTestPurpose();
 		}
 
 		private void ApplyStoredPhoneNumber(string StoredNumber)

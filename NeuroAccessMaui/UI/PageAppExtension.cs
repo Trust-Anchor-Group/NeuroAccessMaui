@@ -239,6 +239,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<KycProcessPage, KycProcessViewModel>();
 			Builder.Services.AddTransient<KycDocumentMrzScannerPage>();
 			Builder.Services.AddTransient<KycProfilePhotoCameraPage>();
+			Builder.Services.AddTransient<KycConfirmContactPage>();
 			Builder.Services.AddTransient<KycTravelDocumentPage, KycTravelDocumentViewModel>();
 
 			// Contacts

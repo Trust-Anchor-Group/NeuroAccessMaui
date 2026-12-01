@@ -342,6 +342,29 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			int Left => ServiceRef.Localizer[nameof(AppResources.KycFixesLeft), Left]
 		};
 
+		/// <summary>
+		/// Gets or sets a value indicating whether the phone number and email address the application sends are confirmed
+		/// with fresh codes before it is sent (<see cref="KycContactRules.NeedsCodes"/>), as the summary last found. Send asks
+		/// again right before sending, which decides.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowContactCard))]
+		[NotifyPropertyChangedFor(nameof(NextButtonText))]
+		private bool needsContactCodes;
+
+		/// <summary>
+		/// Gets or sets the line of the summary's card that asks to confirm the phone number and email address: when they
+		/// were last confirmed, when that is known, and that a code goes to each and the application is sent straight after.
+		/// </summary>
+		[ObservableProperty]
+		private string contactCheckText = string.Empty;
+
+		/// <summary>
+		/// Gets a value indicating whether the summary shows the card that asks to confirm the phone number and email address,
+		/// which it does until the application is sent.
+		/// </summary>
+		public bool ShowContactCard => this.NeedsContactCodes && !this.ApplicationSentPublic;
+
 		[ObservableProperty] private string? errorDescription;
 		[ObservableProperty] private bool hasErrorDescription;
 		[ObservableProperty] private string unvalidatedSummaryText = string.Empty;
@@ -427,8 +450,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the primary button text: send, or send again after changes, in the summary, or read the chip and send when the
-		/// chip is read again before sending; return while editing from it, and otherwise continue.
+		/// Gets the primary button text: send, or send again after changes, in the summary, read the chip and send when the
+		/// chip is read again before sending, or confirm and send when the phone number and email address get fresh codes
+		/// first; return while editing from it, and otherwise continue.
 		/// </summary>
 		public string NextButtonText
 		{
@@ -438,6 +462,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					if (this.IsChipReadDue())
 						return ServiceRef.Localizer[nameof(AppResources.KycReadChipAndSend)];
+
+					if (this.NeedsContactCodes)
+						return ServiceRef.Localizer[nameof(AppResources.KycConfirmAndSend)];
 
 					return this.ShowNeedsChanges
 						? ServiceRef.Localizer[nameof(AppResources.KycSendAgain)]
@@ -1313,6 +1340,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.CanChangeKeepChoices));
 			this.OnPropertyChanged(nameof(this.CanReportChipDetails));
 			this.OnPropertyChanged(nameof(this.HasFixesLeft));
+			this.OnPropertyChanged(nameof(this.ShowContactCard));
 			this.OnPropertyChanged(nameof(this.SummaryTitle));
 			this.OnPropertyChanged(nameof(this.ShowSendNote));
 			this.OnPropertyChanged(nameof(this.ShowPinNote));
@@ -2368,8 +2396,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// application that waited for review, so the PIN is not asked for again.</param>
 		/// <param name="CheckServer">If the server is asked for the user's own applications first. Replacing an application
 		/// asks before the PIN instead.</param>
+		/// <param name="ContactDone">The phone number and email address whose codes were dealt with already, as part of
+		/// replacing the application that waited for review, so no code page opens and nothing is sent when they need codes
+		/// again; or null, when this send decides on the codes itself.</param>
 		/// <returns>If the application was sent.</returns>
-		private async Task<bool> SendCoreAsync(bool AlreadyConfirmed, bool CheckServer)
+		private async Task<bool> SendCoreAsync(bool AlreadyConfirmed, bool CheckServer, KycContactConfirmation? ContactDone = null)
 		{
 			if (this.applicationSent || this.process is null || this.kycReference is null)
 				return false;
@@ -2462,9 +2493,38 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return false;
 			}
 
+			// The phone number and email address the application sends get fresh codes when they were last confirmed long
+			// ago, or differ from the ones confirmed, so the server accepts them. The codes come last, after the chip read and
+			// the PIN, and change neither the reservation nor the chip read. They go to the values in the content that is sent,
+			// which nothing changes meanwhile. The application is sent right after them, from the same network, which the
+			// server checks them from. When the user goes back, nothing is sent.
+			(string ContactPhone, string ContactEMail) = ContactValuesOf(SubmissionContent.Properties);
+			if (ContactDone is not null)
+			{
+				// Replacing an application deals with the codes before it withdraws the one that waits, so no code page opens
+				// here. The codes accepted then are kept as pending, so the check passes unless the values changed or the codes
+				// grew old while the user waited. Then nothing is sent, and the form is left ready to send, which asks for the
+				// codes first.
+				KycContactCheck Contact = await KycContactStore.CheckAsync(ContactPhone, ContactEMail, this.kycReference?.ApplicationReview);
+				await MainThread.InvokeOnMainThreadAsync(() => this.NeedsContactCodes = Contact.NeedsCodes);
+				if (Contact.NeedsCodes)
+				{
+					ServiceRef.LogService.LogWarning("KYC replacement not sent: its phone number or email address needs codes again.");
+					return false;
+				}
+			}
+			else if (!await this.ConfirmContactIfNeededAsync(ContactPhone, ContactEMail))
+			{
+				return false;
+			}
+
 			(bool Succeeded, LegalIdentity? Added) = await this.SendApplicationAsync(SubmissionContent, GenerateNewKeys, ReservedPreviewIdentityId);
 			if (Succeeded && Added is not null)
 			{
+				// Only now can the server's date for the phone number and email address have moved, so fresh pending codes for
+				// them become the confirmation.
+				await KycContactStore.PromotePendingAsync(ContactPhone, ContactEMail);
+
 				if (!this.ValidateReservedPreviewSubmissionIdentity(Added, ReservedPreviewIdentityId))
 				{
 					await ServiceRef.UiService.DisplayAlert(
@@ -3081,7 +3141,227 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				// The photo is decoded here, off the main thread, and only when it changed.
 				ImageSource? Photo = this.PhotoOfUser();
 				await MainThread.InvokeOnMainThreadAsync(() => this.ApplySummaryModel(Model, Photo));
+				await this.RefreshContactCheckAsync();
 			});
+		}
+
+		/// <summary>
+		/// Works out if the phone number and email address the application sends get fresh codes before it is sent, so the
+		/// summary shows the card that says so and Send reads "Confirm and send". Send decides again right before sending.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task RefreshContactCheckAsync()
+		{
+			KycContactCheck Contact = KycContactCheck.None;
+			try
+			{
+				if (!this.applicationSent && this.mappedValues is not null)
+				{
+					Contact = await KycContactStore.CheckAsync(
+						this.MappedValueOf(Constants.XmppProperties.Phone),
+						this.MappedValueOf(Constants.XmppProperties.EMail),
+						this.kycReference?.ApplicationReview);
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ContactCheck"));
+			}
+
+			string Text = ContactCheckTextOf(Contact);
+			await MainThread.InvokeOnMainThreadAsync(() =>
+			{
+				this.NeedsContactCodes = Contact.NeedsCodes;
+				this.ContactCheckText = Text;
+			});
+		}
+
+		/// <summary>
+		/// Gets the line of the summary's card that asks to confirm the phone number and email address, such as "Last
+		/// confirmed 3 Mar 2024. We send a code to each, then your application goes straight away."
+		/// </summary>
+		/// <param name="Contact">What was decided about the phone number and email address.</param>
+		/// <returns>The line.</returns>
+		private static string ContactCheckTextOf(KycContactCheck Contact)
+		{
+			if (!Contact.LastConfirmedUtc.HasValue)
+				return ServiceRef.Localizer[nameof(AppResources.KycContactCardBodyNoDate)];
+
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+			string Date = KycContactRules.ToUtc(Contact.LastConfirmedUtc.Value).ToLocalTime().ToString("d MMM yyyy", Culture);
+			return ServiceRef.Localizer[nameof(AppResources.KycContactCardBody), Date];
+		}
+
+		/// <summary>
+		/// Gets the phone number and email address the application sends, from the values built for it.
+		/// </summary>
+		/// <returns>The two, or empty strings when the application sends none.</returns>
+		private (string Phone, string EMail) ContactValues()
+		{
+			if (this.mappedValues is null)
+				return (string.Empty, string.Empty);
+
+			return ContactValuesOf(this.mappedValues);
+		}
+
+		/// <summary>
+		/// Gets the phone number and email address among the details of an application.
+		/// </summary>
+		/// <param name="Properties">The details.</param>
+		/// <returns>The two, or empty strings when the details hold none.</returns>
+		private static (string Phone, string EMail) ContactValuesOf(IEnumerable<Property> Properties)
+		{
+			string Phone = string.Empty;
+			string EMail = string.Empty;
+
+			foreach (Property Item in Properties)
+			{
+				if (Item is null)
+					continue;
+
+				if (Phone.Length == 0 && string.Equals(Item.Name, Constants.XmppProperties.Phone, StringComparison.OrdinalIgnoreCase))
+					Phone = Item.Value?.Trim() ?? string.Empty;
+				else if (EMail.Length == 0 && string.Equals(Item.Name, Constants.XmppProperties.EMail, StringComparison.OrdinalIgnoreCase))
+					EMail = Item.Value?.Trim() ?? string.Empty;
+			}
+
+			return (Phone, EMail);
+		}
+
+		/// <summary>
+		/// Gets the phone number and email address the replacement of the application that waits for review will send: the
+		/// values sent now, except one whose form fields are emptied because they hold details left out
+		/// (<see cref="ClearUnvalidatedFieldsAsync"/>). A value the form does not hold comes from the ID in use, as now.
+		/// </summary>
+		/// <returns>The two, or empty strings for one the replacement will not send.</returns>
+		private (string Phone, string EMail) ReplacementContactValues()
+		{
+			(string Phone, string EMail) = this.ContactValues();
+			HashSet<string> LeftOut = this.UnvalidatedMappingKeys();
+
+			if (this.IsEmptiedOnReplace(Constants.XmppProperties.Phone, LeftOut))
+				Phone = string.Empty;
+
+			if (this.IsEmptiedOnReplace(Constants.XmppProperties.EMail, LeftOut))
+				EMail = string.Empty;
+
+			return (Phone, EMail);
+		}
+
+		/// <summary>
+		/// Gets if a detail the form holds is emptied when the application that waits for review is replaced: every field
+		/// the application takes it from also holds a detail left out, so it is cleared, as
+		/// <see cref="ClearUnvalidatedFieldsAsync"/> does.
+		/// </summary>
+		/// <param name="Mapping">The detail, such as <c>PHONE</c>.</param>
+		/// <param name="LeftOut">The details and photos left out.</param>
+		/// <returns>If the replacement sends no value for the detail.</returns>
+		private bool IsEmptiedOnReplace(string Mapping, HashSet<string> LeftOut)
+		{
+			if (this.process is null || LeftOut.Count == 0 || !this.process.HasMapping(Mapping))
+				return false;
+
+			bool Held = false;
+			foreach (ObservableKycField Field in this.SentFields())
+			{
+				if (string.IsNullOrWhiteSpace(Field.StringValue) ||
+					!Field.Mappings.Any(Map => string.Equals(Map.Key, Mapping, StringComparison.OrdinalIgnoreCase)))
+				{
+					continue;
+				}
+
+				Held = true;
+				if (!Field.Mappings.Any(Map => LeftOut.Contains(Map.Key)))
+					return false;
+			}
+
+			return Held;
+		}
+
+		/// <summary>
+		/// Gets the fields an application takes its details from: the visible fields on the visible pages, as the service
+		/// that prepares the details reads them.
+		/// </summary>
+		/// <returns>The fields, in page order.</returns>
+		private IEnumerable<ObservableKycField> SentFields()
+		{
+			if (this.process is null)
+				yield break;
+
+			foreach (KycPage Page in this.process.Pages)
+			{
+				if (!Page.IsVisible(this.process.Values))
+					continue;
+
+				foreach (ObservableKycField Field in Page.VisibleFields)
+					yield return Field;
+
+				foreach (KycSection Section in Page.AllSections)
+				{
+					foreach (ObservableKycField Field in Section.VisibleFields)
+						yield return Field;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Decides if the phone number and email address get fresh codes (<see cref="KycContactStore.CheckAsync"/>), and when
+		/// they do, asks for them on their own page.
+		/// </summary>
+		/// <param name="Phone">The phone number the application sends.</param>
+		/// <param name="EMail">The email address the application sends.</param>
+		/// <returns>If the application may be sent: no codes were needed, or every code was accepted. False when the user went
+		/// back, so nothing is sent.</returns>
+		private async Task<bool> ConfirmContactIfNeededAsync(string Phone, string EMail)
+		{
+			KycContactCheck Contact = await KycContactStore.CheckAsync(Phone, EMail, this.kycReference?.ApplicationReview);
+			await MainThread.InvokeOnMainThreadAsync(() => this.NeedsContactCodes = Contact.NeedsCodes);
+			if (!Contact.NeedsCodes)
+				return true;
+
+			if (!await ConfirmContactAsync(Phone, EMail))
+				return false;
+
+			// The codes were accepted and kept as pending, so a send that fails now is tried again without asking for them
+			// while they are fresh.
+			await MainThread.InvokeOnMainThreadAsync(() => this.NeedsContactCodes = false);
+			return true;
+		}
+
+		/// <summary>
+		/// Confirms the phone number and email address the application sends with a code each, on their own page, right
+		/// before the application is sent. The codes go to exactly the number and the address the application sends. Nothing
+		/// is sent from here, and the form, its chip read and its reservation stay as they are.
+		/// </summary>
+		/// <param name="Phone">The phone number the application sends.</param>
+		/// <param name="EMail">The email address the application sends.</param>
+		/// <returns>If every code was accepted. When the user went back, or the page could not open or show, nothing was
+		/// confirmed.</returns>
+		private static async Task<bool> ConfirmContactAsync(string Phone, string EMail)
+		{
+			KycConfirmContactNavigationArgs Args = new KycConfirmContactNavigationArgs(Phone, EMail);
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(KycConfirmContactPage), Args, BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ConfirmContact"));
+				await ServiceRef.UiService.DisplayException(Ex);
+				return false;
+			}
+
+			// The navigation says when the page has shown, or that it failed to. A page that never showed can never answer, so
+			// the send is let go instead of waiting for good.
+			Task<bool> Confirmed = Args.Confirmed;
+			Task<bool> Shown = Args.NavigationCompletionSource.Task;
+			if (await Task.WhenAny(Confirmed, Shown) == Shown && !await Shown && !Confirmed.IsCompleted)
+			{
+				ServiceRef.LogService.LogWarning("KYC phone and email confirmation page did not show.");
+				return false;
+			}
+
+			return await Confirmed;
 		}
 
 		private void ApplySummaryModel(KycSummaryModel model, ImageSource? Photo)
@@ -3388,8 +3668,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		/// <summary>
 		/// Replaces the application that waits for review. Everything is checked first: that the replacement can be sent with
-		/// what was sent, minus only the details left out (<see cref="KycReplaceRules"/>), and that the server holds no other
-		/// application waiting for review. Then the user answers one question and enters one PIN. After the PIN the
+		/// what was sent, minus only the details left out (<see cref="KycReplaceRules"/>), that the phone number and email
+		/// address have fresh codes when they need them, and that the server holds no other application waiting for review.
+		/// Then the user answers one question and enters one PIN. After the PIN the
 		/// application is read again, and nothing is withdrawn or sent when it changed meanwhile. The scanned document and its
 		/// chip check stay through the withdrawal, so the replacement carries what was sent. If the replacement can't be sent
 		/// after the withdrawal, the user is told so plainly, and the form is ready to send it with one PIN.
@@ -3416,6 +3697,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 				return;
 			}
+
+			// The codes come before anything else is asked or done, so a cancelled or missing code leaves the application that
+			// waits as it is. The replacement then sends without asking for them again. The values are built afresh, as the
+			// send builds them.
+			await this.BuildMappedValuesAsync();
+
+			(string ContactPhone, string ContactEMail) = this.ReplacementContactValues();
+			if (!await this.ConfirmContactIfNeededAsync(ContactPhone, ContactEMail))
+				return;
+
+			KycContactConfirmation ContactDone = new KycContactConfirmation(ContactPhone, ContactEMail, DateTime.UtcNow);
 
 			string PendingId = Pending.Id;
 			if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.KycReplaceConfirm)]))
@@ -3466,7 +3758,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					ServiceRef.LogService.LogException(Ex);
 				}
 
-				Sent = await this.SendCoreAsync(true, false);
+				Sent = await this.SendCoreAsync(true, false, ContactDone);
 			}
 			catch (Exception Ex)
 			{
@@ -3797,7 +4089,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				}
 			}
 
-			return KycFixProgress.Left(this.ReviewIssues, FieldMappings, Changed);
+			// A phone number or email address the server could not confirm gets codes, not a change in the form, so it never
+			// holds Send back.
+			ApplicationReview? Review = Reference.ApplicationReview;
+			IEnumerable<KycReviewIssueItem> ToFix = this.ReviewIssues.Where(Item => !KycContactRules.IsContactRejectionOf(Review, Item.Mapping));
+
+			return KycFixProgress.Left(ToFix, FieldMappings, Changed);
 		}
 
 		/// <summary>
