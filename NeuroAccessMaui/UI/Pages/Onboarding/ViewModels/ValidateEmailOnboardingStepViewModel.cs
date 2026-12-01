@@ -71,10 +71,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		public bool ShowValidationError => !this.EmailIsValid && this.EmailText.Length > 0;
 
 		/// <summary>
-		/// If the code can be sent: the address is valid, and the wait between codes is over or the address is not the one
-		/// the last code went to.
+		/// If the code can be sent: the address is valid, the wait between codes is over or the address is not the one the
+		/// last code went to, and the code service doesn't refuse codes for this network.
 		/// </summary>
-		public bool CanSendCode => this.EmailIsValid && !this.IsBusy && this.EmailText.Length > 0 && !this.IsSendHeldBack;
+		public bool CanSendCode => this.EmailIsValid && !this.IsBusy && this.EmailText.Length > 0 && !this.IsSendHeldBack &&
+			!this.IsCodesRefused;
 
 		/// <inheritdoc/>
 		public override string ChangeDestinationText => ServiceRef.Localizer[nameof(AppResources.SignUpChangeEmail)];

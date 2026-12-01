@@ -11,6 +11,7 @@ using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.UI.QR;
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Onboarding.Views;
 using Waher.Networking.XMPP;
@@ -693,6 +694,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <returns>A task that completes when the user has closed the message.</returns>
 		private static Task ShowMoveOutcomeAsync(AccountMoveOutcome Outcome)
 		{
+			// The provider paused or blocked this network: the app says so in its own words, and offers support for a block.
+			ServerRefusal? Refusal = ServiceRef.XmppService.LatestSignUpRefusal;
+			if (Outcome == AccountMoveOutcome.NotReached && Refusal is not null)
+				return ShowMoveRefusalAsync(Refusal);
+
 			string MessageKey = Outcome switch
 			{
 				AccountMoveOutcome.MovedCleanupFailed => nameof(AppResources.SignUpMoveCleanupFailed),
@@ -712,6 +718,33 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 					ServiceRef.Localizer[TitleKey],
 					ServiceRef.Localizer[MessageKey],
 					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			});
+		}
+
+		/// <summary>
+		/// Tells the user that the provider paused or blocked this network, so the account couldn't be moved. For a block,
+		/// the user can email support with the details.
+		/// </summary>
+		/// <param name="Refusal">What the provider said no to.</param>
+		/// <returns>A task that completes when the user has closed the message.</returns>
+		private static Task ShowMoveRefusalAsync(ServerRefusal Refusal)
+		{
+			return MainThread.InvokeOnMainThreadAsync(async () =>
+			{
+				string Title = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
+				string Message = ServerRefusalTexts.SignUpText(Refusal);
+
+				if (Refusal.Kind != ServerRefusalKind.Blocked)
+				{
+					await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					return;
+				}
+
+				if (await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.ServerEmailSupport)],
+					ServiceRef.Localizer[nameof(AppResources.Close)]))
+				{
+					await ServerRefusalTexts.EmailSupportAsync(Refusal);
+				}
 			});
 		}
 

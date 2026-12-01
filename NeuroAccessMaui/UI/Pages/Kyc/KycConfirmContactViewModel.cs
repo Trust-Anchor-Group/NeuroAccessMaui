@@ -9,6 +9,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 
 namespace NeuroAccessMaui.UI.Pages.Kyc
@@ -512,11 +513,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				? ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)]
 				: ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingEmailCode)];
 
-			if (Ex is Waher.Content.Getters.WebException WebError &&
-				CodeEntryRules.IsRefusedForNow((int)WebError.StatusCode) &&
-				!string.IsNullOrWhiteSpace(WebError.Message))
+			// The service's own words name this network's address, so the app says it in its own words.
+			if (Ex is Waher.Content.Getters.WebException WebError && CodeEntryRules.IsRefusedForNow((int)WebError.StatusCode))
 			{
-				Message = WebError.Message;
+				ServerRefusal Refusal = await ServiceRef.XmppService.InterpretRefusalAsync(WebError.Message, Constants.Domains.IdDomain);
+				Message = ServerRefusalTexts.CodesText(Refusal);
 			}
 
 			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Message);

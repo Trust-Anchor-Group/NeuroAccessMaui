@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.Xmpp;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
@@ -20,9 +22,16 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 	/// code can be checked once, so a wrong code is never sent again: the user waits a short while and gets a new one. The
 	/// code is checked as soon as all its digits are typed into the shown entry; setting the code while the entry is hidden
 	/// never starts a check.
+	/// <para>
+	/// After too many failed attempts from this network, the service refuses to send codes for a while, or until support
+	/// lifts a block. The step then says so in the app's own words, never the service's, and holds back Send code until the
+	/// pause is over or the phone changes network.
+	/// </para>
 	/// </remarks>
 	public abstract partial class CodeStepViewModel : BaseOnboardingStepViewModel
 	{
+		private CancellationTokenSource? refusalWait;
+
 		/// <summary>
 		/// Creates the view model of a step that confirms something with a code.
 		/// </summary>
@@ -69,6 +78,41 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// </summary>
 		[ObservableProperty]
 		private IDispatcherTimer? countDownTimer;
+
+		/// <summary>
+		/// What the code service said no to, when it paused or blocked codes for this network, or null.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsCodesPaused), nameof(IsCodesBlocked), nameof(IsCodesRefused), nameof(IsSendCodeShown))]
+		[NotifyPropertyChangedFor(nameof(CodesRefusalText))]
+		[NotifyCanExecuteChangedFor(nameof(ResendCodeCommand))]
+		private ServerRefusal? codesRefusal;
+
+		/// <summary>
+		/// If the code service paused codes for this network for a while.
+		/// </summary>
+		public bool IsCodesPaused => this.CodesRefusal?.Kind == ServerRefusalKind.Paused;
+
+		/// <summary>
+		/// If the code service blocked codes for this network until support lifts the block.
+		/// </summary>
+		public bool IsCodesBlocked => this.CodesRefusal?.Kind == ServerRefusalKind.Blocked;
+
+		/// <summary>
+		/// If the code service refuses to send codes to this network for now.
+		/// </summary>
+		public bool IsCodesRefused => this.CodesRefusal is not null;
+
+		/// <summary>
+		/// If Send code shows. It is gone while codes are blocked for this network.
+		/// </summary>
+		public bool IsSendCodeShown => !this.IsCodesBlocked;
+
+		/// <summary>
+		/// What the step says while the code service refuses codes, such as "Too many wrong codes from this network. You can
+		/// ask for a new code later today.", or an empty string.
+		/// </summary>
+		public string CodesRefusalText => this.CodesRefusal is null ? string.Empty : ServerRefusalTexts.CodesText(this.CodesRefusal);
 
 		/// <summary>
 		/// If the phone number or email address is asked for, rather than the code.
@@ -171,7 +215,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <summary>
 		/// If a new code can be asked for now.
 		/// </summary>
-		public bool CanResendCode => CodeEntryRules.CanAskForNewCode(this.CodeState, this.CountDownSeconds, this.IsBusy);
+		public bool CanResendCode => CodeEntryRules.CanAskForNewCode(this.CodeState, this.CountDownSeconds, this.IsBusy) &&
+			this.CodesRefusal is null;
 
 		/// <summary>
 		/// The phone number or email address the last code was sent to, or an empty string.
@@ -209,6 +254,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			await base.OnInitializeAsync();
 
 			LocalizationManager.Current.PropertyChanged += this.LocalizationManager_PropertyChanged;
+			ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
 
 			if (App.Current is not null)
 			{
@@ -222,6 +268,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		public override async Task OnDisposeAsync()
 		{
 			LocalizationManager.Current.PropertyChanged -= this.LocalizationManager_PropertyChanged;
+			ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
+			this.StopRefusalWait();
 
 			if (this.CountDownTimer is not null)
 			{
@@ -335,25 +383,123 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		}
 
 		/// <summary>
-		/// Tells the user that a code could not be sent. When the service refuses for now, after too many failed logins, its
-		/// own text says until when.
+		/// Tells the user that a code could not be sent. When the service refuses for now, after too many failed attempts from
+		/// this network, the step says so in its own words, with the number or address, instead of a message.
 		/// </summary>
 		/// <param name="Ex">What went wrong, or null when the service said no without an error.</param>
-		/// <returns>A task that completes when the user has closed the message.</returns>
+		/// <returns>A task that completes when the user has been told.</returns>
 		protected async Task ShowSendFailedAsync(Exception? Ex)
 		{
 			if (Ex is not null)
 				ServiceRef.LogService.LogException(Ex);
 
-			string Message = this.SendFailedText;
-			if (Ex is Waher.Content.Getters.WebException WebError &&
-				CodeEntryRules.IsRefusedForNow((int)WebError.StatusCode) &&
-				!string.IsNullOrWhiteSpace(WebError.Message))
+			if (Ex is Waher.Content.Getters.WebException WebError && CodeEntryRules.IsRefusedForNow((int)WebError.StatusCode))
 			{
-				Message = WebError.Message;
+				ServerRefusal Refusal = await ServiceRef.XmppService.InterpretRefusalAsync(WebError.Message, Constants.Domains.IdDomain);
+				this.ShowCodesRefusal(Refusal);
+				return;
 			}
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Message);
+			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], this.SendFailedText);
+		}
+
+		/// <summary>
+		/// Shows that the code service refuses codes for this network, with the number or address, where Send code is, until
+		/// the pause is over, a while has passed, or the phone changes network. Attempts during a pause or a block don't count
+		/// as failed, so trying again then is safe.
+		/// </summary>
+		/// <param name="Refusal">What the code service said no to.</param>
+		private void ShowCodesRefusal(ServerRefusal Refusal)
+		{
+			this.StopRefusalWait();
+
+			this.IsCodeSent = false;
+			this.SetCodesRefusal(Refusal);
+
+			DateTime Next = Refusal.NextAttemptUtc ?? DateTime.UtcNow + ServerRefusal.BlockedRetryInterval;
+			TimeSpan Wait = Next - DateTime.UtcNow;
+			if (Wait < TimeSpan.Zero)
+				Wait = TimeSpan.Zero;
+
+			CancellationTokenSource Cancel = new();
+			this.refusalWait = Cancel;
+			_ = this.EndRefusalAfterAsync(Wait, Cancel.Token);
+		}
+
+		/// <summary>
+		/// Lets the user ask for codes again after a wait, unless the wait is cut short.
+		/// </summary>
+		/// <param name="Wait">How long to wait.</param>
+		/// <param name="Cancel">Cuts the wait short.</param>
+		/// <returns>A task that completes when the wait is over.</returns>
+		private async Task EndRefusalAfterAsync(TimeSpan Wait, CancellationToken Cancel)
+		{
+			try
+			{
+				await Task.Delay(Wait, Cancel);
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					if (!Cancel.IsCancellationRequested)
+						this.SetCodesRefusal(null);
+				});
+			}
+			catch (TaskCanceledException)
+			{
+				// The step closed, the phone changed network, or a new refusal came.
+			}
+		}
+
+		/// <summary>
+		/// Stops waiting for the end of a refusal.
+		/// </summary>
+		private void StopRefusalWait()
+		{
+			this.refusalWait?.Cancel();
+			this.refusalWait?.Dispose();
+			this.refusalWait = null;
+		}
+
+		private void NetworkService_ConnectivityChanged(object? Sender, ConnectivityChangedEventArgs E)
+		{
+			// A new network may have a new address, which the code service hasn't paused or blocked.
+			MainThread.BeginInvokeOnMainThread(() =>
+			{
+				if (this.CodesRefusal is null)
+					return;
+
+				this.StopRefusalWait();
+				this.SetCodesRefusal(null);
+			});
+		}
+
+		/// <summary>
+		/// Notes what the code service said no to, or that it no longer does, and lets the step update Send code.
+		/// </summary>
+		/// <param name="Refusal">The refusal, or null.</param>
+		private void SetCodesRefusal(ServerRefusal? Refusal)
+		{
+			this.CodesRefusal = Refusal;
+			this.OnCountDownChanged();
+		}
+
+		/// <summary>
+		/// Opens a mail to support, with the details of the refusal.
+		/// </summary>
+		/// <returns>A task that completes when the mail app has opened.</returns>
+		[RelayCommand]
+		private Task EmailSupportAsync()
+		{
+			return this.CodesRefusal is null ? Task.CompletedTask : ServerRefusalTexts.EmailSupportAsync(this.CodesRefusal);
+		}
+
+		/// <summary>
+		/// Copies the details of the refusal for support.
+		/// </summary>
+		/// <returns>A task that completes when the details are copied.</returns>
+		[RelayCommand]
+		private Task CopyDetailsAsync()
+		{
+			return this.CodesRefusal is null ? Task.CompletedTask : ServerRefusalTexts.CopyDetailsAsync(this.CodesRefusal);
 		}
 
 		/// <summary>
@@ -594,6 +740,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			this.OnPropertyChanged(nameof(this.ChangeDestinationText));
 			this.OnPropertyChanged(nameof(this.CodeName));
 			this.OnPropertyChanged(nameof(this.CodeHint));
+			this.OnPropertyChanged(nameof(this.CodesRefusalText));
 			this.RaiseCodeSentText();
 			this.OnLanguageChanged();
 		}

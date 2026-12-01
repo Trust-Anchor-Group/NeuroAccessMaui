@@ -117,10 +117,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		public bool ShowValidationError => !this.NumberIsValid && this.PhoneNumber.Length > 0;
 
 		/// <summary>
-		/// If the code can be sent: the number is valid, and the wait between codes is over or the number is not the one the
-		/// last code went to.
+		/// If the code can be sent: the number is valid, the wait between codes is over or the number is not the one the last
+		/// code went to, and the code service doesn't refuse codes for this network.
 		/// </summary>
-		public bool CanSendCode => this.NumberIsValid && this.PhoneNumber.Length > 0 && !this.IsSendHeldBack && !this.IsBusy;
+		public bool CanSendCode => this.NumberIsValid && this.PhoneNumber.Length > 0 && !this.IsSendHeldBack && !this.IsBusy &&
+			!this.IsCodesRefused;
 
 		/// <summary>
 		/// The line that names the provider the user signs up with, when an invite code or a code from an old phone has

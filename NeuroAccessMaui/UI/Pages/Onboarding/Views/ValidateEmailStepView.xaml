@@ -79,7 +79,55 @@
 					</Grid>
 				</VerticalStackLayout>
 
+				<!-- When the code service paused or blocked codes for this network. Its own words never show here. -->
+				<kit:InfoBanner IsVisible="{Binding IsCodesPaused}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelOnboardingEmailPaused}"
+								Icon="{x:Static kit:KitIcons.Clock}"
+								Text="{Binding CodesRefusalText}"
+								Tint="Orange" />
+				<kit:InfoBanner IsVisible="{Binding IsCodesBlocked}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelOnboardingEmailBlocked}"
+								Icon="{x:Static kit:KitIcons.Blocked}"
+								Text="{Binding CodesRefusalText}"
+								Tint="Red" />
+
+				<!-- While codes are blocked, support can lift the block -->
+				<controls:TemplatedButton IsVisible="{Binding IsCodesBlocked}"
+										  Command="{Binding EmailSupportCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingEmailEmailsupport}"
+										  SemanticProperties.Description="{l:Localize ServerEmailSupport}">
+					<Border InputTransparent="True"
+							Style="{DynamicResource FilledTextButtonBorder}">
+						<Grid ColumnDefinitions="Auto,Auto"
+							  HorizontalOptions="Center"
+							  ColumnSpacing="8">
+							<Path Grid.Column="0"
+								  VerticalOptions="Center"
+								  Style="{StaticResource KitLineIcon}"
+								  AutomationProperties.IsInAccessibleTree="False"
+								  Data="{x:Static kit:KitIcons.Mail}"
+								  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+								  kit:LineIcon.Size="18" />
+							<Label Grid.Column="1"
+								   VerticalOptions="Center"
+								   HorizontalTextAlignment="Center"
+								   Style="{DynamicResource FilledTextButtonLabel}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize ServerEmailSupport}" />
+						</Grid>
+					</Border>
+				</controls:TemplatedButton>
+				<controls:TextButton HorizontalOptions="Center"
+									 IsVisible="{Binding IsCodesBlocked}"
+									 Command="{Binding CopyDetailsCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingEmailCopydetails}"
+									 LabelData="{l:Localize ServerCopyDetailsForSupport}" />
+
 				<controls:TextButton HorizontalOptions="Fill"
+									 IsVisible="{Binding IsSendCodeShown}"
 									 Command="{Binding SendCodeCommand}"
 									 Style="{DynamicResource FilledTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingEmailSendCode}"

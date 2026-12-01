@@ -103,6 +103,51 @@
 									 SemanticProperties.Description="{Binding AlternativeDescription}" />
 			</VerticalStackLayout>
 
+			<!-- When the provider paused or blocked signing up from this network. Its own words never show here. -->
+			<kit:InfoBanner IsVisible="{Binding IsSignUpPaused}"
+							AnnouncesChanges="True"
+							AutomationId="{x:Static automation:AutomationIds.LabelOnboardingUsernamePaused}"
+							Icon="{x:Static kit:KitIcons.Clock}"
+							Text="{Binding SignUpRefusalText}"
+							Tint="Orange" />
+			<VerticalStackLayout Spacing="8"
+								 IsVisible="{Binding IsSignUpBlocked}">
+				<kit:InfoBanner AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelOnboardingUsernameBlocked}"
+								Icon="{x:Static kit:KitIcons.Blocked}"
+								Text="{Binding SignUpRefusalText}"
+								Tint="Red" />
+				<controls:TemplatedButton Command="{Binding EmailSupportCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingUsernameEmailsupport}"
+										  SemanticProperties.Description="{l:Localize ServerEmailSupport}">
+					<Border InputTransparent="True"
+							Style="{DynamicResource FilledTextButtonBorder}">
+						<Grid ColumnDefinitions="Auto,Auto"
+							  HorizontalOptions="Center"
+							  ColumnSpacing="8">
+							<Path Grid.Column="0"
+								  VerticalOptions="Center"
+								  Style="{StaticResource KitLineIcon}"
+								  AutomationProperties.IsInAccessibleTree="False"
+								  Data="{x:Static kit:KitIcons.Mail}"
+								  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+								  kit:LineIcon.Size="18" />
+							<Label Grid.Column="1"
+								   VerticalOptions="Center"
+								   HorizontalTextAlignment="Center"
+								   Style="{DynamicResource FilledTextButtonLabel}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize ServerEmailSupport}" />
+						</Grid>
+					</Border>
+				</controls:TemplatedButton>
+				<controls:TextButton HorizontalOptions="Center"
+									 Command="{Binding CopyDetailsCommand}"
+									 Style="{DynamicResource TransparentTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingUsernameCopydetails}"
+									 LabelData="{l:Localize ServerCopyDetailsForSupport}" />
+			</VerticalStackLayout>
+
 			<Grid ColumnDefinitions="Auto,*"
 				  ColumnSpacing="8"
 				  IsVisible="{Binding IsBusy}"

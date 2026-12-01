@@ -4678,6 +4678,54 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Connection/ServerRefusalSheet.cs.</remarks>
     public const string LabelMainRefusalSince = "label_main_refusal_since";
 
+    /// <summary>Identifies the message that codes are paused for this network, on the phone number step.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhonePaused = "label_onboarding_phone_paused";
+
+    /// <summary>Identifies the message that codes are blocked for this network, on the phone number step.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string LabelOnboardingPhoneBlocked = "label_onboarding_phone_blocked";
+
+    /// <summary>Identifies Email support on the phone number step, while codes are blocked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ButtonOnboardingPhoneEmailsupport = "button_onboarding_phone_emailsupport";
+
+    /// <summary>Identifies Copy details for support on the phone number step, while codes are blocked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>
+    public const string ButtonOnboardingPhoneCopydetails = "button_onboarding_phone_copydetails";
+
+    /// <summary>Identifies the message that codes are paused for this network, on the email step.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailPaused = "label_onboarding_email_paused";
+
+    /// <summary>Identifies the message that codes are blocked for this network, on the email step.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string LabelOnboardingEmailBlocked = "label_onboarding_email_blocked";
+
+    /// <summary>Identifies Email support on the email step, while codes are blocked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ButtonOnboardingEmailEmailsupport = "button_onboarding_email_emailsupport";
+
+    /// <summary>Identifies Copy details for support on the email step, while codes are blocked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidateEmailStepView.xaml.</remarks>
+    public const string ButtonOnboardingEmailCopydetails = "button_onboarding_email_copydetails";
+
+    /// <summary>Identifies the message that signing up is paused for this network, on the username step.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string LabelOnboardingUsernamePaused = "label_onboarding_username_paused";
+
+    /// <summary>Identifies the message that signing up is blocked for this network, on the username step.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string LabelOnboardingUsernameBlocked = "label_onboarding_username_blocked";
+
+    /// <summary>Identifies Email support on the username step, while signing up is blocked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string ButtonOnboardingUsernameEmailsupport = "button_onboarding_username_emailsupport";
+
+    /// <summary>Identifies Copy details for support on the username step, while signing up is blocked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
+    public const string ButtonOnboardingUsernameCopydetails = "button_onboarding_username_copydetails";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ButtonContractsNewFile,

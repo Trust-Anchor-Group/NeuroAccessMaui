@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.Xmpp;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.StanzaErrors;
 
@@ -19,12 +20,15 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 	/// </summary>
 	/// <remarks>
 	/// <see cref="UsernameRules"/> decides what a username may contain. Only the provider can tell if a username is free,
-	/// when the account is created.
+	/// when the account is created. After too many failed attempts from this network, the provider refuses for a while, or
+	/// until support lifts a block; the step then says so in its own words, and holds back Continue until the pause is over
+	/// or the phone changes network.
 	/// </remarks>
 	public partial class NameEntryOnboardingStepViewModel : BaseOnboardingStepViewModel, IDisposable
 	{
 		private const int suggestionNumberLimit = 10000;
 		private CancellationTokenSource? cooldownCts;
+		private CancellationTokenSource? refusalWait;
 		private bool disposed;
 
 		/// <summary>
@@ -72,6 +76,14 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		private bool isUsernameNotAllowed;
 
 		/// <summary>
+		/// What the provider said no to, when it paused or blocked signing up from this network, or null.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsSignUpPaused), nameof(IsSignUpBlocked), nameof(SignUpRefusalText))]
+		[NotifyCanExecuteChangedFor(nameof(CreateAccountCommand))]
+		private ServerRefusal? signUpRefusal;
+
+		/// <summary>
 		/// Creates the view model of the username step.
 		/// </summary>
 		public NameEntryOnboardingStepViewModel()
@@ -96,6 +108,22 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// If something is wrong with the username, so the field is marked.
 		/// </summary>
 		public bool HasProblem => this.IsUsernameTaken || this.IsUsernameNotAllowed;
+
+		/// <summary>
+		/// If the provider paused signing up from this network for a while.
+		/// </summary>
+		public bool IsSignUpPaused => this.SignUpRefusal?.Kind == ServerRefusalKind.Paused;
+
+		/// <summary>
+		/// If the provider blocked signing up from this network until support lifts the block.
+		/// </summary>
+		public bool IsSignUpBlocked => this.SignUpRefusal?.Kind == ServerRefusalKind.Blocked;
+
+		/// <summary>
+		/// What the step says while the provider refuses, such as "Too many failed attempts from this network. You can sign up
+		/// again tomorrow.", or an empty string.
+		/// </summary>
+		public string SignUpRefusalText => this.SignUpRefusal is null ? string.Empty : ServerRefusalTexts.SignUpText(this.SignUpRefusal);
 
 		/// <summary>
 		/// If a username to pick instead is offered.
@@ -128,7 +156,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			!string.IsNullOrEmpty(this.Username) &&
 			string.IsNullOrEmpty(this.AlternativeName) &&
 			!this.IsBusy &&
-			!this.IsInCooldown;
+			!this.IsInCooldown &&
+			this.SignUpRefusal is null;
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
@@ -136,6 +165,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			await base.OnInitializeAsync();
 
 			ServiceRef.XmppService.ConnectionStateChanged += this.XmppService_ConnectionStateChanged;
+			ServiceRef.NetworkService.ConnectivityChanged += this.NetworkService_ConnectivityChanged;
 			LocalizationManager.Current.PropertyChanged += this.LocalizationManager_PropertyChanged;
 
 			if (!string.IsNullOrEmpty(ServiceRef.TagProfile.Account) && this.CoordinatorViewModel is not null)
@@ -148,6 +178,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		public override async Task OnDisposeAsync()
 		{
 			ServiceRef.XmppService.ConnectionStateChanged -= this.XmppService_ConnectionStateChanged;
+			ServiceRef.NetworkService.ConnectivityChanged -= this.NetworkService_ConnectivityChanged;
 			LocalizationManager.Current.PropertyChanged -= this.LocalizationManager_PropertyChanged;
 			this.Dispose();
 
@@ -187,6 +218,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				this.cooldownCts?.Cancel();
 				this.cooldownCts?.Dispose();
 				this.cooldownCts = null;
+				this.StopRefusalWait();
 			}
 		}
 
@@ -201,6 +233,20 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			this.OnPropertyChanged(nameof(this.Title));
 			this.OnPropertyChanged(nameof(this.LocalizedContinueText));
 			this.OnPropertyChanged(nameof(this.AlternativeDescription));
+			this.OnPropertyChanged(nameof(this.SignUpRefusalText));
+		}
+
+		private void NetworkService_ConnectivityChanged(object? Sender, ConnectivityChangedEventArgs E)
+		{
+			// A new network may have a new address, which the provider hasn't paused or blocked.
+			MainThread.BeginInvokeOnMainThread(() =>
+			{
+				if (this.SignUpRefusal is null)
+					return;
+
+				this.StopRefusalWait();
+				this.SignUpRefusal = null;
+			});
 		}
 
 		partial void OnUsernameChanged(string? value)
@@ -285,7 +331,14 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 							typeof(App).Assembly,
 							OnConnected);
 
-						if (Alternatives is not null && Alternatives.Length > 0)
+						ServerRefusal? Refusal = ServiceRef.XmppService.LatestSignUpRefusal;
+
+						if (!Succeeded && Refusal is not null)
+						{
+							// The provider paused or blocked this network. The step says so; no message pops up.
+							this.ShowSignUpRefusal(Refusal);
+						}
+						else if (Alternatives is not null && Alternatives.Length > 0)
 						{
 							// Someone has the username. The provider's own suggestions are free.
 							this.UsernameIsValid = false;
@@ -333,6 +386,80 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				await this.StartCooldownAsync();
 				this.SetIsBusy(false);
 			}
+		}
+
+		/// <summary>
+		/// Opens a mail to support, with the details of the refusal.
+		/// </summary>
+		/// <returns>A task that completes when the mail app has opened.</returns>
+		[RelayCommand]
+		private Task EmailSupportAsync()
+		{
+			return this.SignUpRefusal is null ? Task.CompletedTask : ServerRefusalTexts.EmailSupportAsync(this.SignUpRefusal);
+		}
+
+		/// <summary>
+		/// Copies the details of the refusal for support.
+		/// </summary>
+		/// <returns>A task that completes when the details are copied.</returns>
+		[RelayCommand]
+		private Task CopyDetailsAsync()
+		{
+			return this.SignUpRefusal is null ? Task.CompletedTask : ServerRefusalTexts.CopyDetailsAsync(this.SignUpRefusal);
+		}
+
+		/// <summary>
+		/// Shows that the provider refuses to create accounts from this network, until the pause is over, a while has passed,
+		/// or the phone changes network. Attempts during a pause or a block don't count as failed, so trying again then is
+		/// safe.
+		/// </summary>
+		/// <param name="Refusal">What the provider said no to.</param>
+		private void ShowSignUpRefusal(ServerRefusal Refusal)
+		{
+			this.StopRefusalWait();
+			this.SignUpRefusal = Refusal;
+
+			DateTime Next = Refusal.NextAttemptUtc ?? DateTime.UtcNow + ServerRefusal.BlockedRetryInterval;
+			TimeSpan Wait = Next - DateTime.UtcNow;
+			if (Wait < TimeSpan.Zero)
+				Wait = TimeSpan.Zero;
+
+			CancellationTokenSource Cancel = new();
+			this.refusalWait = Cancel;
+			_ = this.EndRefusalAfterAsync(Wait, Cancel.Token);
+		}
+
+		/// <summary>
+		/// Lets the user try again after a wait, unless the wait is cut short.
+		/// </summary>
+		/// <param name="Wait">How long to wait.</param>
+		/// <param name="Cancel">Cuts the wait short.</param>
+		/// <returns>A task that completes when the wait is over.</returns>
+		private async Task EndRefusalAfterAsync(TimeSpan Wait, CancellationToken Cancel)
+		{
+			try
+			{
+				await Task.Delay(Wait, Cancel);
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					if (!Cancel.IsCancellationRequested)
+						this.SignUpRefusal = null;
+				});
+			}
+			catch (TaskCanceledException)
+			{
+				// The step closed, the phone changed network, or a new refusal came.
+			}
+		}
+
+		/// <summary>
+		/// Stops waiting for the end of a refusal.
+		/// </summary>
+		private void StopRefusalWait()
+		{
+			this.refusalWait?.Cancel();
+			this.refusalWait?.Dispose();
+			this.refusalWait = null;
 		}
 
 		private async Task StartCooldownAsync(int Seconds = 3)
