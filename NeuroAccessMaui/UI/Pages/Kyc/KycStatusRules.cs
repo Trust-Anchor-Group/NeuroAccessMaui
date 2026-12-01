@@ -116,6 +116,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 				case IdCardApplicationStage.Rejected:
 					return AsksForChanges ? KycStatusState.NeedsChanges : KycStatusState.NotApproved;
+
+				case IdCardApplicationStage.RanOutOfTime:
+					return KycStatusState.RanOutOfTime;
 			}
 
 			return Status switch
@@ -148,6 +151,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				KycStatusState.Replaced => "replaced",
 				KycStatusState.Blocked => "blocked",
 				KycStatusState.LoadFailed => "error",
+				KycStatusState.RanOutOfTime => "ranoutoftime",
 				_ => throw new ArgumentOutOfRangeException(nameof(State), State, "No key is defined for the state.")
 			};
 		}
@@ -197,7 +201,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			return State switch
 			{
 				KycStatusState.Approved => Tint.Teal,
-				KycStatusState.NotApproved or KycStatusState.Expired or KycStatusState.Blocked => Tint.Red,
+				KycStatusState.NotApproved or KycStatusState.Expired or KycStatusState.Blocked or KycStatusState.RanOutOfTime => Tint.Red,
 				_ => Tint.Grey
 			};
 		}

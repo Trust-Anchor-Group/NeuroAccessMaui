@@ -290,6 +290,17 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 						ApplicationActionIsMain = true
 					};
 
+				case IdCardState.RanOutOfTime:
+					return Common with
+					{
+						ChipText = Text(nameof(AppResources.IdCardChipRanOutOfTime)),
+						ChipTint = Tint.Red,
+						Title = Text(nameof(AppResources.IdCardRanOutOfTimeTitle)),
+						Body = Text(nameof(AppResources.IdCardRanOutOfTimeBody)),
+						ApplicationActionText = Text(nameof(AppResources.IdCardApplyAgain)),
+						ApplicationActionIsMain = true
+					};
+
 				default:
 					return Common with
 					{

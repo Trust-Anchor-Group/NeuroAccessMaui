@@ -2062,6 +2062,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				case KycStatusState.Blocked:
 					return (L(nameof(AppResources.IdCardChipBlocked)), L(nameof(AppResources.IdCardBlockedTitle)), L(nameof(AppResources.IdCardBlockedBody)));
 
+				case KycStatusState.RanOutOfTime:
+					return (L(nameof(AppResources.IdCardChipRanOutOfTime)), L(nameof(AppResources.IdCardRanOutOfTimeTitle)),
+						L(nameof(AppResources.IdCardRanOutOfTimeBody)));
+
 				default:
 					return (L(nameof(AppResources.IdCardChipChecking)), L(nameof(AppResources.KycCheckingTitle)), L(nameof(AppResources.KycCheckingBody)));
 			}
@@ -2182,7 +2186,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				KycStatusState.NotSent => L(nameof(AppResources.Continue)),
 				KycStatusState.NeedsChanges => L(nameof(AppResources.KycFixAndSend)),
 				KycStatusState.Approved => L(nameof(AppResources.IdCardShowMyId)),
-				KycStatusState.NotApproved or KycStatusState.Replaced => L(nameof(AppResources.IdCardApplyAgain)),
+				KycStatusState.NotApproved or KycStatusState.Replaced or KycStatusState.RanOutOfTime => L(nameof(AppResources.IdCardApplyAgain)),
 				KycStatusState.Expired => L(nameof(AppResources.IdCardRenew)),
 				KycStatusState.Blocked => L(nameof(AppResources.IdCardGetNewId)),
 				KycStatusState.LoadFailed => L(nameof(AppResources.TryAgain)),

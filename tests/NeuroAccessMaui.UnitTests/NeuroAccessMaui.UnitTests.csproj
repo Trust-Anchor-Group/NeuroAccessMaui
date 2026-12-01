@@ -200,6 +200,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycAfterLastPage.cs" Link="Kyc/Sources/KycAfterLastPage.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycChipReadoutRules.cs" Link="Kyc/Sources/KycChipReadoutRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycServerState.cs" Link="Kyc/Sources/KycServerState.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycPreviewEndRules.cs" Link="Kyc/Sources/KycPreviewEndRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycReservationRecovery.cs" Link="Kyc/Sources/KycReservationRecovery.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycReadoutOnSend.cs" Link="Kyc/Sources/KycReadoutOnSend.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycChipDocument.cs" Link="Kyc/Sources/KycChipDocument.cs" />

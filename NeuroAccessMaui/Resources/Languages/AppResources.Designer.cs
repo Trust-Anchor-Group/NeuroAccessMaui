@@ -30005,5 +30005,50 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("ContractPersonRowSpokenYou", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ran out of time.
+        /// </summary>
+        public static string IdCardChipRanOutOfTime {
+            get {
+                return ResourceManager.GetString("IdCardChipRanOutOfTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application ran out of time.
+        /// </summary>
+        public static string IdCardRanOutOfTimeTitle {
+            get {
+                return ResourceManager.GetString("IdCardRanOutOfTimeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It wasn't finished in time. Apply again to get your Personal ID..
+        /// </summary>
+        public static string IdCardRanOutOfTimeBody {
+            get {
+                return ResourceManager.GetString("IdCardRanOutOfTimeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Application ran out of time.
+        /// </summary>
+        public static string NotificationApplicationRanOutOfTimeTitle {
+            get {
+                return ResourceManager.GetString("NotificationApplicationRanOutOfTimeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your Personal ID application ran out of time. Apply again..
+        /// </summary>
+        public static string NotificationApplicationRanOutOfTimeBody {
+            get {
+                return ResourceManager.GetString("NotificationApplicationRanOutOfTimeBody", resourceCulture);
+            }
+        }
     }
 }

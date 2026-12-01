@@ -37,6 +37,11 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <summary>
 		/// The application was not approved.
 		/// </summary>
-		Rejected
+		Rejected,
+
+		/// <summary>
+		/// The application ran out of time before it was finished, and the user applies again.
+		/// </summary>
+		RanOutOfTime
 	}
 }

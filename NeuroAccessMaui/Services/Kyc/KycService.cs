@@ -940,18 +940,15 @@ namespace NeuroAccessMaui.Services.Kyc
 			await this.ApplyHeldReviewAsync(Reference, Identity.Id);
 		}
 
-		/// <summary>
-		/// Updates stored submission state without clearing any existing application review.
-		/// </summary>
-		/// <param name="Reference">Reference to update.</param>
-		/// <param name="Identity">Latest identity state.</param>
-		public async Task UpdateSubmissionStateAsync(KycReference Reference, LegalIdentity Identity)
+		/// <inheritdoc/>
+		public async Task<bool> UpdateSubmissionStateAsync(KycReference Reference, LegalIdentity Identity)
 		{
 			if (Reference is null || Identity is null)
-				return;
+				return false;
 			KycReference CallerReference = Reference;
 			bool StateTransition;
 			bool AllowApproval;
+			bool RanOutOfTime;
 			AsyncLock Lock = this.GetLockFor(Reference);
 			await using (await Lock.LockAsync().ConfigureAwait(false))
 			{
@@ -959,7 +956,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (PersistedReference is null ||
 					(!PersistedReference.MatchesIdentityId(Identity.Id) && !PersistedReference.MatchesFinalIdentity(Identity)))
 				{
-					return;
+					return false;
 				}
 				Reference = PersistedReference;
 
@@ -971,7 +968,23 @@ namespace NeuroAccessMaui.Services.Kyc
 						? Reference.PreviewIdentityState
 						: Reference.FinalIdentityState ?? Reference.CreatedIdentityState;
 				if (Identity.State == IdentityState.Created && PreviousState is not (null or IdentityState.Created))
-					return;
+					return false;
+
+				bool HasFinalApplication = !string.IsNullOrWhiteSpace(Reference.FinalIdentityId);
+				bool PreviewEndedBefore = KycServerStates.OfApplication(PreviousState) == KycServerState.Ended;
+				bool PreviewObsoleted = WasPreview && Identity.State == IdentityState.Obsoleted;
+
+				// An earlier version of the app stored an obsoleted preview but left the application waiting for its final ID.
+				bool StuckFinishing = WasPreview && !HasFinalApplication &&
+					Reference.IdentityStage == KycIdentityApplicationStage.FinalizationInProgress;
+
+				// The server obsoletes a preview it removes, also one that was turned down. That tells nothing new, so the
+				// application keeps the end it had, such as a review that asks for changes.
+				if (WasPreview && !StuckFinishing && KycPreviewEndRules.KeepsEndedPreview(PreviewEndedBefore, PreviewObsoleted))
+					return false;
+
+				RanOutOfTime = PreviewObsoleted &&
+					(StuckFinishing || KycPreviewEndRules.RanOutOfTime(HasFinalApplication, KycServerStates.OfApplication(PreviousState)));
 
 				StateTransition = !WasReservedPreview && PreviousState != Identity.State;
 				AllowApproval = !WasPreview;
@@ -993,6 +1006,14 @@ namespace NeuroAccessMaui.Services.Kyc
 						string.IsNullOrWhiteSpace(Reference.FinalIdentityId))
 					{
 						Reference.IdentityStage = KycIdentityApplicationStage.FinalizationInProgress;
+					}
+					else if (Identity.IsDiscarded() &&
+						Reference.IdentityStage == KycIdentityApplicationStage.FinalizationInProgress &&
+						string.IsNullOrWhiteSpace(Reference.FinalIdentityId))
+					{
+						// The preview ended before its final application was sent, so the application no longer waits for its
+						// final ID: it shows how the preview ended.
+						Reference.IdentityStage = KycIdentityApplicationStage.PreviewPendingReview;
 					}
 				}
 				else
@@ -1021,6 +1042,24 @@ namespace NeuroAccessMaui.Services.Kyc
 
 			if (StateTransition)
 				KycService.TryLogTerminalIdentityTelemetry(Reference, Identity.State, AllowApproval);
+
+			return RanOutOfTime;
+		}
+
+		/// <inheritdoc/>
+		public Task<bool> EndRemovedPreviewAsync(KycReference Reference, string PreviewIdentityId)
+		{
+			if (Reference is null || string.IsNullOrWhiteSpace(PreviewIdentityId) || !Reference.IsPreviewIdentity(PreviewIdentityId))
+				return Task.FromResult(false);
+
+			// The same as the server's update that the preview is obsoleted, which comes just before it removes the preview.
+			LegalIdentity Removed = new()
+			{
+				Id = PreviewIdentityId.Trim(),
+				State = IdentityState.Obsoleted
+			};
+
+			return this.UpdateSubmissionStateAsync(Reference, Removed);
 		}
 
 		/// <inheritdoc/>

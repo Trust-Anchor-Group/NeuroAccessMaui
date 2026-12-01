@@ -123,6 +123,22 @@ public sealed class KycStatusRulesTests
 		Assert.AreEqual(KycStatusState.Blocked, KycStatusRules.StateOf(IdCardApplicationStatus.Compromised, null, 0));
 	}
 
+	/// <summary>Says an application whose preview the server removed ran out of time: red, no step bar or timeline, and the
+	/// user applies again.</summary>
+	[TestMethod]
+	public void Test_08a_RanOutOfTime_ApplyAgain()
+	{
+		KycStatusState State = KycStatusRules.StateOf(IdCardApplicationStatus.RanOutOfTime, null, 0);
+
+		Assert.AreEqual(KycStatusState.RanOutOfTime, State);
+		Assert.AreEqual(Tint.Red, KycStatusRules.TintOf(State));
+		Assert.AreEqual(KycStatusAction.ApplyAgain, KycStatusRules.ActionOf(State));
+		Assert.AreEqual("ranoutoftime", KycStatusRules.KeyOf(State));
+		Assert.IsFalse(KycStatusRules.ShowsStepBar(State));
+		Assert.AreEqual(0, KycStatusRules.TimelineOf(State).Count);
+		Assert.IsFalse(KycStatusRules.CanWithdraw(IdCardApplicationStatus.RanOutOfTime, true));
+	}
+
 	/// <summary>Gives every state a status chip tint, the same as Home's application card: needs changes in red, like the other states that stop the application.</summary>
 	[TestMethod]
 	public void Test_09_TintOf_FollowsApplicationCard()

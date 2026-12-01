@@ -3027,6 +3027,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						string AlertMessage;
 						switch (E.Identity.State)
 						{
+							case IdentityState.Obsoleted when this.kycReference?.IsPreviewIdentity(E.Identity.Id) == true:
+								// The server removed the preview before the application was finished.
+								AlertTitle = ServiceRef.Localizer[nameof(AppResources.IdCardRanOutOfTimeTitle)];
+								AlertMessage = ServiceRef.Localizer[nameof(AppResources.IdCardRanOutOfTimeBody)];
+								break;
 							case IdentityState.Obsoleted:
 								AlertTitle = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
 								AlertMessage = ServiceRef.Localizer[nameof(AppResources.YourLegalIdentityHasBeenObsoleted)];

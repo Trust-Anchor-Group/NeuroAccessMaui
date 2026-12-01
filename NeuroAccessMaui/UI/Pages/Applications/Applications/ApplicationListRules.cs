@@ -42,6 +42,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				KycStatusState.Expired => ApplicationListState.Expired,
 				KycStatusState.Replaced => WasWithdrawn ? ApplicationListState.Withdrawn : ApplicationListState.Replaced,
 				KycStatusState.Blocked => ApplicationListState.Blocked,
+				KycStatusState.RanOutOfTime => ApplicationListState.RanOutOfTime,
 				_ => ApplicationListState.Checking
 			};
 		}
@@ -102,7 +103,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				ApplicationListState.WaitingForConfirmation => Tint.Orange,
 				ApplicationListState.Finishing or ApplicationListState.Approved => Tint.Teal,
 				ApplicationListState.NeedsChanges or ApplicationListState.NotApproved or ApplicationListState.Expired or
-					ApplicationListState.Blocked => Tint.Red,
+					ApplicationListState.Blocked or ApplicationListState.RanOutOfTime => Tint.Red,
 				_ => Tint.Grey
 			};
 		}
@@ -127,6 +128,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				ApplicationListState.Replaced => "replaced",
 				ApplicationListState.Withdrawn => "withdrawn",
 				ApplicationListState.Blocked => "blocked",
+				ApplicationListState.RanOutOfTime => "ranoutoftime",
 				_ => throw new ArgumentOutOfRangeException(nameof(State), State, "No key is defined for the state.")
 			};
 		}

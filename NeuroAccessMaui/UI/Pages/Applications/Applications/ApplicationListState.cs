@@ -61,6 +61,11 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		/// <summary>
 		/// Reported as misused, so nobody can use it.
 		/// </summary>
-		Blocked
+		Blocked,
+
+		/// <summary>
+		/// Ran out of time before it was finished.
+		/// </summary>
+		RanOutOfTime
 	}
 }

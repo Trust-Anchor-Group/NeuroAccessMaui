@@ -56,6 +56,17 @@ public sealed class ApplicationListRulesTests
 			"An ID in use was never withdrawn.");
 	}
 
+	/// <summary>Says ran out of time for an application whose preview the server removed, never withdrawn, since the user
+	/// never ends an application that way.</summary>
+	[TestMethod]
+	public void Test_02b_StateOf_RanOutOfTime()
+	{
+		Assert.AreEqual(ApplicationListState.RanOutOfTime, ApplicationListRules.StateOf(KycStatusState.RanOutOfTime, false));
+		Assert.AreEqual(ApplicationListState.RanOutOfTime, ApplicationListRules.StateOf(KycStatusState.RanOutOfTime, true));
+		Assert.AreEqual(Tint.Red, ApplicationListRules.TintOf(ApplicationListState.RanOutOfTime));
+		Assert.AreEqual("ranoutoftime", ApplicationListRules.KeyOf(ApplicationListState.RanOutOfTime));
+	}
+
 	/// <summary>Dates a draft by when it was started, an approved Personal ID by its approval, the basic ID by sign-up, and
 	/// everything else by when it was sent.</summary>
 	[TestMethod]

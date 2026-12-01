@@ -10100,4 +10100,19 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ContractPersonRowSpokenYou" xml:space="preserve">
     <value>{0}, {1}, {2}. Abrir tu ID</value>
   </data>
+  <data name="IdCardChipRanOutOfTime" xml:space="preserve">
+    <value>Se acabó el tiempo</value>
+  </data>
+  <data name="IdCardRanOutOfTimeTitle" xml:space="preserve">
+    <value>Se acabó el tiempo de tu solicitud</value>
+  </data>
+  <data name="IdCardRanOutOfTimeBody" xml:space="preserve">
+    <value>No se terminó a tiempo. Solicítala de nuevo para obtener tu identificación personal.</value>
+  </data>
+  <data name="NotificationApplicationRanOutOfTimeTitle" xml:space="preserve">
+    <value>Se acabó el tiempo de la solicitud</value>
+  </data>
+  <data name="NotificationApplicationRanOutOfTimeBody" xml:space="preserve">
+    <value>Se acabó el tiempo de tu solicitud de identificación personal. Solicítala de nuevo.</value>
+  </data>
 </root>

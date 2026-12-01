@@ -64,6 +64,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// The status could not be read, for example without a connection.
 		/// </summary>
-		LoadFailed
+		LoadFailed,
+
+		/// <summary>
+		/// The application ran out of time before it was finished, and the user applies again.
+		/// </summary>
+		RanOutOfTime
 	}
 }

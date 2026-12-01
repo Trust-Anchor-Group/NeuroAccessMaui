@@ -72,6 +72,11 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <summary>
 		/// The approved identity has expired.
 		/// </summary>
-		Expired
+		Expired,
+
+		/// <summary>
+		/// The application ran out of time: the server removed its preview before it was finished.
+		/// </summary>
+		RanOutOfTime
 	}
 }

@@ -3,7 +3,7 @@ using NeuroAccessMaui.Services.Identity.Card;
 
 namespace NeuroAccessMaui.UnitTests.Home;
 
-/// <summary>Checks which of the twelve ID card states the identity in use and the latest ID application give.</summary>
+/// <summary>Checks which of the ID card states the identity in use and the latest ID application give.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class IdCardStateMapperTests
 {
@@ -257,6 +257,34 @@ public sealed class IdCardStateMapperTests
 		Assert.AreEqual(IdCardState.NotSent, IdCardStateMapper.Map(Blocked));
 	}
 
+	/// <summary>Says an application ran out of time on the card of a user with the basic ID, but a usable Personal ID still
+	/// shows, and the user applies again from there.</summary>
+	[TestMethod]
+	public void Test_12b_RanOutOfTime_ShownUnderBasicId()
+	{
+		Assert.AreEqual(IdCardState.RanOutOfTime, IdCardStateMapper.Map(Basic(IdCardApplicationStage.RanOutOfTime)));
+		Assert.AreEqual(IdCardState.RanOutOfTime, IdCardStateMapper.Map(new IdCardFacts { ApplicationStage = IdCardApplicationStage.RanOutOfTime, Now = now }));
+		Assert.AreEqual(IdCardState.Verified, IdCardStateMapper.Map(Personal(now.AddYears(1), IdCardApplicationStage.RanOutOfTime)));
+	}
+
+	/// <summary>Says a final application made from an approved preview waits for review only when the review of that final
+	/// application left details open; a review of the preview, or one that asks for changes, does not count.</summary>
+	[TestMethod]
+	public void Test_12c_FinalWaitsForReview_OnlyOpenDetailsOfTheFinal()
+	{
+		ApplicationReview Open = new() { ApplicationId = "final@legal.example", UnvalidatedClaims = ["FIRST", "PNR"] };
+		ApplicationReview OfPreview = new() { ApplicationId = "preview@legal.example", UnvalidatedClaims = ["FIRST"] };
+		ApplicationReview Changes = new() { ApplicationId = "final@legal.example", InvalidClaims = ["FIRST"] };
+		ApplicationReview OnlyTechnical = new() { ApplicationId = "final@legal.example", UnvalidatedClaims = ["JID", "DEVICE_ID"] };
+
+		Assert.IsTrue(IdCardStateMapper.FinalWaitsForReview(Open, "final@legal.example"));
+		Assert.IsFalse(IdCardStateMapper.FinalWaitsForReview(OfPreview, "final@legal.example"));
+		Assert.IsFalse(IdCardStateMapper.FinalWaitsForReview(Changes, "final@legal.example"));
+		Assert.IsFalse(IdCardStateMapper.FinalWaitsForReview(OnlyTechnical, "final@legal.example"));
+		Assert.IsFalse(IdCardStateMapper.FinalWaitsForReview(Open, null));
+		Assert.IsFalse(IdCardStateMapper.FinalWaitsForReview(null, "final@legal.example"));
+	}
+
 	/// <summary>Gives each state its own stable key, which automation ids use.</summary>
 	[TestMethod]
 	public void Test_13_KeyOf_StableAndUnique()
@@ -274,10 +302,11 @@ public sealed class IdCardStateMapperTests
 			[IdCardState.NotApproved] = "notapproved",
 			[IdCardState.Expired] = "expired",
 			[IdCardState.Blocked] = "blocked",
-			[IdCardState.Replaced] = "replaced"
+			[IdCardState.Replaced] = "replaced",
+			[IdCardState.RanOutOfTime] = "ranoutoftime"
 		};
 
-		Assert.AreEqual(12, Enum.GetValues<IdCardState>().Length);
+		Assert.AreEqual(13, Enum.GetValues<IdCardState>().Length);
 		foreach (IdCardState State in Enum.GetValues<IdCardState>())
 			Assert.AreEqual(Expected[State], IdCardStateMapper.KeyOf(State));
 	}
@@ -323,7 +352,8 @@ public sealed class IdCardStateMapperTests
 		string[] Names =
 		[
 			"None", "ReservedPreview", "PendingReview", "PreviewPendingReview", "PreviewRejected", "Finalizing",
-			"FinalizationInProgress", "FinalPendingApproval", "Approved", "Rejected", "Obsoleted", "Compromised", "Expired"
+			"FinalizationInProgress", "FinalPendingApproval", "Approved", "Rejected", "Obsoleted", "Compromised", "Expired",
+			"RanOutOfTime"
 		];
 
 		CollectionAssert.AreEqual(Names, Enum.GetNames<IdCardApplicationStatus>());
@@ -353,7 +383,8 @@ public sealed class IdCardStateMapperTests
 			[IdCardApplicationStatus.Rejected] = IdCardApplicationStage.Rejected,
 			[IdCardApplicationStatus.Obsoleted] = IdCardApplicationStage.None,
 			[IdCardApplicationStatus.Compromised] = IdCardApplicationStage.None,
-			[IdCardApplicationStatus.Expired] = IdCardApplicationStage.None
+			[IdCardApplicationStatus.Expired] = IdCardApplicationStage.None,
+			[IdCardApplicationStatus.RanOutOfTime] = IdCardApplicationStage.RanOutOfTime
 		};
 
 		foreach (IdCardApplicationStatus Status in Enum.GetValues<IdCardApplicationStatus>())

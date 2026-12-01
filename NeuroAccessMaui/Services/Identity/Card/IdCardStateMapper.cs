@@ -2,7 +2,7 @@ namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
 	/// Turns what the KYC service knows about the user's ID application into the ID card's facts, decides which of the
-	/// twelve ID card states those facts give, and names each state with a stable key.
+	/// ID card states those facts give, and names each state with a stable key.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -76,6 +76,9 @@ namespace NeuroAccessMaui.Services.Identity.Card
 
 				case IdCardApplicationStatus.Rejected:
 					return IdCardApplicationStage.Rejected;
+
+				case IdCardApplicationStatus.RanOutOfTime:
+					return IdCardApplicationStage.RanOutOfTime;
 
 				default:
 					return IdCardApplicationStage.None;
@@ -170,6 +173,19 @@ namespace NeuroAccessMaui.Services.Identity.Card
 				return true;
 
 			return Review.UnvalidatedClaims?.Any(Claim => !string.IsNullOrWhiteSpace(Claim) && !TechnicalClaims.Contains(Claim.Trim())) == true;
+		}
+
+		/// <summary>
+		/// Checks if a final application made from an approved preview waits for a person to review it: the automatic check of
+		/// that final application left details open, as when it could not be matched to its preview. It then waits for review,
+		/// as an application sent without a preview does, rather than being almost ready.
+		/// </summary>
+		/// <param name="Review">The review stored with the application, if any.</param>
+		/// <param name="FinalApplicationId">The identifier of the final application, if it was sent.</param>
+		/// <returns>If the final application waits for review.</returns>
+		public static bool FinalWaitsForReview(ApplicationReview? Review, string? FinalApplicationId)
+		{
+			return !string.IsNullOrWhiteSpace(FinalApplicationId) && LeavesDetailsOpen(Review) && IsFor(Review, FinalApplicationId);
 		}
 
 		/// <summary>
@@ -302,6 +318,7 @@ namespace NeuroAccessMaui.Services.Identity.Card
 				IdCardState.Expired => "expired",
 				IdCardState.Blocked => "blocked",
 				IdCardState.Replaced => "replaced",
+				IdCardState.RanOutOfTime => "ranoutoftime",
 				_ => throw new ArgumentOutOfRangeException(nameof(State), State, "No key is defined for the state.")
 			};
 		}
@@ -334,6 +351,9 @@ namespace NeuroAccessMaui.Services.Identity.Card
 
 				case IdCardApplicationStage.Rejected:
 					return Facts.ReviewAsksForChanges ? IdCardState.NeedsChanges : IdCardState.NotApproved;
+
+				case IdCardApplicationStage.RanOutOfTime:
+					return IdCardState.RanOutOfTime;
 
 				default:
 					return null;

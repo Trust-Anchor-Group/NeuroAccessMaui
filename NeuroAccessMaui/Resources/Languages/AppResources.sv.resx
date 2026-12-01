@@ -10100,4 +10100,19 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractPersonRowSpokenYou" xml:space="preserve">
     <value>{0}, {1}, {2}. Öppna ditt ID</value>
   </data>
+  <data name="IdCardChipRanOutOfTime" xml:space="preserve">
+    <value>Tiden gick ut</value>
+  </data>
+  <data name="IdCardRanOutOfTimeTitle" xml:space="preserve">
+    <value>Tiden för din ansökan gick ut</value>
+  </data>
+  <data name="IdCardRanOutOfTimeBody" xml:space="preserve">
+    <value>Den blev inte klar i tid. Ansök igen för att få ditt personliga ID.</value>
+  </data>
+  <data name="NotificationApplicationRanOutOfTimeTitle" xml:space="preserve">
+    <value>Tiden för ansökan gick ut</value>
+  </data>
+  <data name="NotificationApplicationRanOutOfTimeBody" xml:space="preserve">
+    <value>Tiden för din ansökan om personligt ID gick ut. Ansök igen.</value>
+  </data>
 </root>

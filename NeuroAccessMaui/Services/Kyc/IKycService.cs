@@ -141,11 +141,25 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task ApplyFinalSubmissionAsync(KycReference Reference, LegalIdentity Identity);
 
 		/// <summary>
-		/// Updates stored submission state without clearing any existing application review.
+		/// Updates stored submission state without clearing any existing application review. The server obsoletes a preview
+		/// just before it removes it, and that update ends the application only when the preview was not finished: its final
+		/// application was not sent, and it had not ended already.
 		/// </summary>
 		/// <param name="Reference">Reference to update.</param>
 		/// <param name="Identity">Latest identity state.</param>
-		Task UpdateSubmissionStateAsync(KycReference Reference, LegalIdentity Identity);
+		/// <returns>If the update ended the application because its preview ran out of time.</returns>
+		Task<bool> UpdateSubmissionStateAsync(KycReference Reference, LegalIdentity Identity);
+
+		/// <summary>
+		/// Ends an application whose preview the server no longer has. The server removes a preview some days after it was
+		/// made, and says first that it is obsoleted. When that update was missed, reading the preview finds nothing, and the
+		/// application is ended as if the update had come: it ran out of time. An application whose final application was
+		/// sent goes on without its preview, and one whose preview had already ended keeps that end.
+		/// </summary>
+		/// <param name="Reference">The application.</param>
+		/// <param name="PreviewIdentityId">The identifier of its preview, which the server no longer has.</param>
+		/// <returns>If the application ran out of time now, as <see cref="UpdateSubmissionStateAsync"/> says.</returns>
+		Task<bool> EndRemovedPreviewAsync(KycReference Reference, string PreviewIdentityId);
 
 		/// <summary>
 		/// Clears stored submission details for revoked or reset applications.

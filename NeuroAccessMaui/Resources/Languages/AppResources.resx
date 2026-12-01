@@ -10004,4 +10004,19 @@ Document read. You can move your iPhone.</value>
   <data name="ContractPersonRowSpokenYou" xml:space="preserve">
     <value>{0}, {1}, {2}. Open your ID</value>
   </data>
+  <data name="IdCardChipRanOutOfTime" xml:space="preserve">
+    <value>Ran out of time</value>
+  </data>
+  <data name="IdCardRanOutOfTimeTitle" xml:space="preserve">
+    <value>Your application ran out of time</value>
+  </data>
+  <data name="IdCardRanOutOfTimeBody" xml:space="preserve">
+    <value>It wasn't finished in time. Apply again to get your Personal ID.</value>
+  </data>
+  <data name="NotificationApplicationRanOutOfTimeTitle" xml:space="preserve">
+    <value>Application ran out of time</value>
+  </data>
+  <data name="NotificationApplicationRanOutOfTimeBody" xml:space="preserve">
+    <value>Your Personal ID application ran out of time. Apply again.</value>
+  </data>
 </root>

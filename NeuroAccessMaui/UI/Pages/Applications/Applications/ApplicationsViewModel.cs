@@ -313,9 +313,22 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 						}
 
 						string? ActiveApplicationIdentityId = this.CurrentApplication.GetActiveApplicationIdentityId();
+						LegalIdentity? Identity = null;
 						if (!string.IsNullOrEmpty(ActiveApplicationIdentityId))
 						{
-							LegalIdentity Identity = await ServiceRef.XmppService.GetLegalIdentity(ActiveApplicationIdentityId);
+							try
+							{
+								Identity = await ServiceRef.XmppService.GetLegalIdentity(ActiveApplicationIdentityId);
+							}
+							catch (Waher.Networking.XMPP.StanzaErrors.ItemNotFoundException)
+							{
+								// The server no longer has it, such as a preview that ran out of time, so nothing is withdrawn and
+								// the old application is let go.
+							}
+						}
+
+						if (Identity is not null)
+						{
 							if (Identity.State == IdentityState.Created)
 							{
 								IAuthenticationService Auth = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
@@ -888,6 +901,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				ApplicationListState.Replaced => L(nameof(AppResources.IdCardChipReplaced)),
 				ApplicationListState.Withdrawn => L(nameof(AppResources.KycChipWithdrawn)),
 				ApplicationListState.Blocked => L(nameof(AppResources.IdCardChipBlocked)),
+				ApplicationListState.RanOutOfTime => L(nameof(AppResources.IdCardChipRanOutOfTime)),
 				_ => L(nameof(AppResources.IdCardChipChecking))
 			};
 		}

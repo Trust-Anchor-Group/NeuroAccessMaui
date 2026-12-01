@@ -75,7 +75,12 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// <summary>
 		/// The approved identity has expired.
 		/// </summary>
-		Expired
+		Expired,
+
+		/// <summary>
+		/// The application ran out of time: the server removed its preview before it was finished.
+		/// </summary>
+		RanOutOfTime
 	}
 
 	/// <summary>
@@ -118,7 +123,8 @@ namespace NeuroAccessMaui.Services.Kyc
 		public bool IsRejectedOrInvalid => this.Kind is KycApplicationStatusKind.PreviewRejected or
 			KycApplicationStatusKind.Rejected or
 			KycApplicationStatusKind.Obsoleted or
-			KycApplicationStatusKind.Compromised;
+			KycApplicationStatusKind.Compromised or
+			KycApplicationStatusKind.RanOutOfTime;
 
 		/// <summary>
 		/// Gets a value indicating whether the application completed with an approved identity.
@@ -230,6 +236,10 @@ namespace NeuroAccessMaui.Services.Kyc
 							IdentityState.Rejected => KycApplicationStatusKind.Rejected,
 							IdentityState.Compromised => KycApplicationStatusKind.Compromised,
 							IdentityState.Obsoleted => KycApplicationStatusKind.Obsoleted,
+							// The automatic check of the final application left details open, so a person reviews it: it waits
+							// for review, as an application sent without a preview does, rather than being finished.
+							_ when IdCardStateMapper.FinalWaitsForReview(Reference.ApplicationReview, Reference.FinalIdentityId) =>
+								KycApplicationStatusKind.PendingReview,
 							_ => KycApplicationStatusKind.FinalPendingApproval
 						};
 
@@ -242,7 +252,8 @@ namespace NeuroAccessMaui.Services.Kyc
 							IdentityState.Approved => KycApplicationStatusKind.FinalizationInProgress,
 							IdentityState.Rejected => KycApplicationStatusKind.PreviewRejected,
 							IdentityState.Compromised => KycApplicationStatusKind.Compromised,
-							IdentityState.Obsoleted => KycApplicationStatusKind.Obsoleted,
+							// The user never obsoletes a waiting preview, so the server removed it before it was finished.
+							IdentityState.Obsoleted => KycApplicationStatusKind.RanOutOfTime,
 							_ => KycApplicationStatusKind.PreviewPendingReview
 						};
 				}

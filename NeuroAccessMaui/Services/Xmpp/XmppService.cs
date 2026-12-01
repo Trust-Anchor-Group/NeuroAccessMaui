@@ -3740,6 +3740,20 @@ namespace NeuroAccessMaui.Services.Xmpp
 				{
 					Identity = await this.contractsClient.GetLegalIdentityAsync(IdentityId);
 				}
+				catch (ItemNotFoundException) when (Reference.IdentityStage == KycIdentityApplicationStage.PreviewPendingReview &&
+					Reference.IsPreviewIdentity(IdentityId))
+				{
+					// The server removed the preview, and the update that said so was missed. An approved preview waits in
+					// another stage, where the promotion above first looks for its final identity.
+					if (await EndRemovedPreviewAsync(Reference, IdentityId) &&
+						ServiceRef.NavigationService.CurrentPage is ApplicationsPage EndedAppPage &&
+						EndedAppPage.BindingContext is ApplicationsViewModel EndedModel)
+					{
+						MainThread.BeginInvokeOnMainThread(EndedModel.Loader.Reload);
+					}
+
+					continue;
+				}
 				catch (Exception Ex)
 				{
 					ServiceRef.LogService.LogException(Ex);
@@ -3932,10 +3946,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <summary>
-		/// Resumes the promotion of an approved preview identity whose final identity was not recorded.
+		/// Resumes the promotion of an approved preview identity whose final identity was not recorded. When the server no
+		/// longer has the preview, the application ran out of time and is ended, so it is not tried again on every connection.
 		/// </summary>
 		/// <param name="Reference">The KYC reference.</param>
-		/// <returns>If the promotion completed now.</returns>
+		/// <returns>If the application changed now: the promotion completed, or the application ran out of time.</returns>
 		private static async Task<bool> TryResumePreviewPromotionAsync(KycReference Reference)
 		{
 			if (Reference.IdentityStage != KycIdentityApplicationStage.FinalizationInProgress ||
@@ -3958,11 +3973,103 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 				return Result.Succeeded;
 			}
+			catch (ItemNotFoundException)
+			{
+				// The promotion looks for a final identity made from the preview before it reads the preview, and found none.
+				// The answer can also come from a later step, so the preview is read once more: when the server removed it, the
+				// final identity can never be made.
+				string PreviewIdentityId = Reference.PreviewIdentityId ?? string.Empty;
+				if (!await IsRemovedAsync(PreviewIdentityId))
+					return false;
+
+				return await EndRemovedPreviewAsync(Reference, PreviewIdentityId);
+			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ResumePreviewPromotion"));
 				return false;
 			}
+		}
+
+		/// <summary>
+		/// Ends an application whose preview the server no longer has, when the server's update that the preview is obsoleted
+		/// was missed: the application ran out of time. The profile lets go of the preview, and the user gets the same
+		/// notification as when the update comes.
+		/// </summary>
+		/// <param name="Reference">The application.</param>
+		/// <param name="PreviewIdentityId">The identifier of its preview.</param>
+		/// <returns>If the application ran out of time now.</returns>
+		private static async Task<bool> EndRemovedPreviewAsync(KycReference Reference, string PreviewIdentityId)
+		{
+			try
+			{
+				if (!await ServiceRef.KycService.EndRemovedPreviewAsync(Reference, PreviewIdentityId))
+					return false;
+
+				if (IdentityIdsMatch(ServiceRef.TagProfile.IdentityApplication?.Id, PreviewIdentityId))
+					await ServiceRef.TagProfile.SetIdentityApplication(null, true);
+
+				ServiceRef.LogService.LogInformational("KycPreviewRemovedByServer",
+					new KeyValuePair<string, object?>("PreviewIdentityId", PreviewIdentityId));
+
+				await AddRanOutOfTimeNotificationAsync(PreviewIdentityId);
+				return true;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.EndRemovedPreview"));
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Checks if the server no longer has an identity: reading it answers that it is not found.
+		/// </summary>
+		/// <param name="IdentityId">The identity's identifier.</param>
+		/// <returns>If the identity is gone. Any other answer, or no answer, counts as not gone.</returns>
+		private static async Task<bool> IsRemovedAsync(string IdentityId)
+		{
+			if (string.IsNullOrWhiteSpace(IdentityId))
+				return false;
+
+			try
+			{
+				await ServiceRef.XmppService.GetLegalIdentity(IdentityId);
+				return false;
+			}
+			catch (ItemNotFoundException)
+			{
+				return true;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Stores the notification that an application ran out of time, since the server removed its preview before it was
+		/// finished. It opens the application, which offers to apply again.
+		/// </summary>
+		/// <param name="PreviewIdentityId">The identifier of the application's preview.</param>
+		/// <returns>A task that completes when the notification is stored.</returns>
+		private static Task AddRanOutOfTimeNotificationAsync(string PreviewIdentityId)
+		{
+			NotificationIntent Intent = new()
+			{
+				Channel = Constants.PushChannels.Identities,
+				Title = ServiceRef.Localizer[nameof(AppResources.NotificationApplicationRanOutOfTimeTitle)],
+				Body = ServiceRef.Localizer[nameof(AppResources.NotificationApplicationRanOutOfTimeBody)],
+				Action = NotificationAction.OpenIdentity,
+				EntityId = PreviewIdentityId,
+				CorrelationId = PreviewIdentityId,
+				Presentation = NotificationPresentation.StoreOnly
+			};
+
+			Intent.Extras["state"] = IdentityState.Obsoleted.ToString();
+
+			return AddNotificationAsync(Intent, NotificationSource.Xmpp, null);
 		}
 
 		private static async Task<KycPreviewPromotionResult?> TryPromoteApprovedPreviewAsync(KycReference? Reference, LegalIdentity Identity)
@@ -4141,12 +4248,19 @@ namespace NeuroAccessMaui.Services.Xmpp
 			bool WithdrawnByUser = ServiceRef.KycService.UserWithdrawals.IsUserWithdrawal(e.Identity.Id,
 				e.Identity.State is IdentityState.Rejected or IdentityState.Obsoleted, DateTime.UtcNow);
 
+			// The server obsoletes a preview just before it removes it, some days after it was made. That is never news about
+			// the user's identity: the application either ran out of time, or goes on or had ended already.
+			bool PreviewObsoleted = false;
+			bool RanOutOfTime = false;
+
 			try
 			{
 				Ref = await ServiceRef.KycService.FindReferenceByIdentityIdAsync(e.Identity.Id);
 
+				PreviewObsoleted = Ref is not null && e.Identity.State == IdentityState.Obsoleted && Ref.IsPreviewIdentity(e.Identity.Id);
+
 				if (Ref is not null)
-					await ServiceRef.KycService.UpdateSubmissionStateAsync(Ref, e.Identity);
+					RanOutOfTime = await ServiceRef.KycService.UpdateSubmissionStateAsync(Ref, e.Identity);
 
 				PreviewPromotionResult = await TryPromoteApprovedPreviewAsync(Ref, e.Identity);
 
@@ -4272,6 +4386,22 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				if (WithdrawnByUser)
 					return;
+
+				if (PreviewObsoleted)
+				{
+					if (RanOutOfTime)
+						await AddRanOutOfTimeNotificationAsync(e.Identity.Id);
+
+					return;
+				}
+
+				// An obsoleted identity the phone keeps no application for, such as an older preview the server removes after
+				// the user sent the application again, is news only when it is the ID the user has.
+				if (e.Identity.State == IdentityState.Obsoleted && Ref is null &&
+					!IdentityIdsMatch(ServiceRef.TagProfile.LegalIdentity?.Id, e.Identity.Id))
+				{
+					return;
+				}
 
 				string Title;
 				string Body;

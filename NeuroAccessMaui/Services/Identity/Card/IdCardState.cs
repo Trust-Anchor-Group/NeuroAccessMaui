@@ -67,6 +67,11 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <summary>
 		/// The ID in use was replaced, and the app has no newer one.
 		/// </summary>
-		Replaced
+		Replaced,
+
+		/// <summary>
+		/// The application for a Personal ID ran out of time before it was finished, and the user applies again.
+		/// </summary>
+		RanOutOfTime
 	}
 }

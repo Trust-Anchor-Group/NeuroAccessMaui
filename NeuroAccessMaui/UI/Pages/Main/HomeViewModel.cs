@@ -923,6 +923,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 					case IdCardState.Finishing:
 					case IdCardState.NeedsChanges:
 					case IdCardState.NotApproved:
+					case IdCardState.RanOutOfTime:
 						// The status page lists the reviewer's reasons, and opens the form to fix them or the list to apply again.
 						// A state that comes from the ID itself, not from an application, opens the list, since the stored
 						// application can be an older one.
