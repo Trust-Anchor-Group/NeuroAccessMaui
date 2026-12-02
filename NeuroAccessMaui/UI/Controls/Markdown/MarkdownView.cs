@@ -288,6 +288,13 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		private bool expanded;
 
 		/// <summary>
+		/// If a render waits: for the view to get its handler, or, after a change of how the text looks, for the next turn of
+		/// the UI thread. A row of a list that gets a new message sets its subtitle, tone and text one after the other, and
+		/// they then make one render, of the new text, instead of one for each.
+		/// </summary>
+		private bool renderWaits;
+
+		/// <summary>
 		/// Shows markdown text.
 		/// </summary>
 		public MarkdownView()
@@ -318,8 +325,38 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			if (Bindable is MarkdownView View)
 			{
 				View.factory = null;
-				View.Render(false);
+				View.RenderSoon();
 			}
+		}
+
+		/// <summary>
+		/// Renders once the view has its handler, or on the next turn of the UI thread, unless a render comes first.
+		/// </summary>
+		private void RenderSoon()
+		{
+			if (this.renderWaits)
+				return;
+
+			this.renderWaits = true;
+
+			if (this.Handler is not null)
+			{
+				this.Dispatcher.Dispatch(() =>
+				{
+					if (this.renderWaits)
+						this.Render(false);
+				});
+			}
+		}
+
+		/// <inheritdoc/>
+		protected override void OnHandlerChanged()
+		{
+			base.OnHandlerChanged();
+
+			// A view made with its text, before it is on screen, renders once, when it gets its handler.
+			if (this.Handler is not null && this.renderWaits)
+				this.Render(false);
 		}
 
 		private void StartBuild()
@@ -381,7 +418,11 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 			this.HasText = !Model.IsEmpty;
 			this.HasContents = Model.Headings.Count >= minHeadingsForContents;
 
-			this.Render(IsUpdate && this.KeepsPositionOnUpdate);
+			if (this.Handler is null)
+				this.RenderSoon();
+			else
+				this.Render(IsUpdate && this.KeepsPositionOnUpdate);
+
 			this.ModelShown?.Invoke(this, EventArgs.Empty);
 		}
 
@@ -400,6 +441,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 
 		private void Render(bool KeepPosition)
 		{
+			this.renderWaits = false;
 			int Version = ++this.renderVersion;
 
 			if (this.Mode == MarkdownMode.Document)

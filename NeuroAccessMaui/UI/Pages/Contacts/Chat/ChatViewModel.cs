@@ -51,7 +51,26 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 	/// </remarks>
 	public partial class ChatViewModel : XmppViewModel, ILinkableView
 	{
-		private const int batchSize = 30;
+		/// <summary>
+		/// How many messages a page holds, when the chat opens and each time older messages load.
+		/// </summary>
+		private const int pageSize = 50;
+
+		/// <summary>
+		/// How close to the oldest row on screen older messages start loading, in rows, so they are there before the top is
+		/// reached.
+		/// </summary>
+		private const int loadOlderThreshold = 10;
+
+		/// <summary>
+		/// How long a page of older messages loads before the note at the top says so, so a quick load shows no note.
+		/// </summary>
+		private static readonly TimeSpan loadingNoteDelay = TimeSpan.FromMilliseconds(300);
+
+		/// <summary>
+		/// How long the chat waits before it tries again to load older messages, after the database failed to give them.
+		/// </summary>
+		private static readonly TimeSpan olderRetryDelay = TimeSpan.FromSeconds(10);
 		private const int quoteMaxLength = 200;
 		private const int quoteMaxLines = 3;
 		private static readonly TimeSpan groupInterval = TimeSpan.FromMinutes(2);
@@ -64,8 +83,18 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		private readonly bool isGroup;
 		private string? groupSubtitle;
 		private bool groupLeft;
-		private DateTime oldestLoaded = DateTime.MaxValue;
-		private bool loadingOlder;
+		private readonly ChatPageCursor cursor = new();
+
+		/// <summary>
+		/// If the list has shown the newest message since the chat opened or jumped to it. Older messages load only after
+		/// that, so the list's first report from its top, before it jumps to the newest message, loads none.
+		/// </summary>
+		private bool reachedLatest;
+
+		/// <summary>
+		/// When older messages may be loaded again, after the database failed to give them.
+		/// </summary>
+		private DateTime olderRetryAfter = DateTime.MinValue;
 		private bool isComposing;
 		private bool isAtBottom = true;
 		private CancellationTokenSource? pausedTimer;
@@ -202,6 +231,19 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// </summary>
 		[ObservableProperty]
 		private bool existsMoreMessages;
+
+		/// <summary>
+		/// If older messages are loading. It is false when there is nothing older to load.
+		/// </summary>
+		[ObservableProperty]
+		private bool isLoadingOlder;
+
+		/// <summary>
+		/// If the small note at the top of the messages says older ones are loading, which it does once a load has taken a
+		/// moment.
+		/// </summary>
+		[ObservableProperty]
+		private bool showsLoadingOlder;
 
 		/// <summary>
 		/// If the other party is writing.
@@ -441,6 +483,12 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		public event EventHandler<int>? OlderRowsAdded;
 
 		/// <summary>
+		/// Tells the page that older rows are about to be added at the top, so it can note what is on screen first. It comes
+		/// before any row changes, also the day row that the older rows take over.
+		/// </summary>
+		public event EventHandler? OlderRowsInserting;
+
+		/// <summary>
 		/// Asks the page to focus the text field.
 		/// </summary>
 		public event EventHandler? FocusComposerRequested;
@@ -629,7 +677,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		{
 			try
 			{
-				IEnumerable<ChatMessage> Found = await Database.Find<ChatMessage>(0, batchSize,
+				IEnumerable<ChatMessage> Found = await Database.Find<ChatMessage>(0, pageSize,
 					new FilterFieldEqualTo("RemoteBareJid", this.BareJid), "-Created");
 
 				List<ChatMessage> Messages = [.. Found];
@@ -644,8 +692,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 					this.Items.Reset(Rows);
 					this.RefreshGroups();
 
-					this.oldestLoaded = Messages.Count > 0 ? Messages[0].Created : DateTime.MaxValue;
-					this.ExistsMoreMessages = Messages.Count >= batchSize;
+					this.cursor.Clear();
+					this.cursor.Advance(Messages, Message => Message.Created, Message => Message.ObjectId);
+					this.ExistsMoreMessages = Messages.Count >= pageSize;
 					this.IsLoading = false;
 					this.OnPropertyChanged(nameof(this.IsEmpty));
 
@@ -659,57 +708,114 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			}
 		}
 
+		/// <summary>
+		/// Loads the page of messages before the oldest one shown, and adds them above it. It starts on the UI thread, from the
+		/// list's scrolling, and <see cref="IsLoadingOlder"/> is only set and cleared there, so a load that starts while one
+		/// runs does nothing, as the one that runs loads the same page.
+		/// </summary>
 		private async Task LoadOlderAsync()
 		{
-			if (this.loadingOlder || !this.ExistsMoreMessages)
+			if (this.IsLoadingOlder || !this.ExistsMoreMessages)
 				return;
 
-			this.loadingOlder = true;
+			this.IsLoadingOlder = true;
+			_ = this.ShowLoadingNoteSoonAsync();
+			bool Failed = false;
 
 			try
 			{
-				IEnumerable<ChatMessage> Found = await Database.Find<ChatMessage>(0, batchSize, new FilterAnd(
+				// Messages at the oldest time loaded are asked for again, and the cursor leaves out those already shown, so a
+				// message that shares its time with the oldest one isn't lost at the edge of a page.
+				IEnumerable<ChatMessage> Found = await Database.Find<ChatMessage>(0, this.cursor.FetchLimit(pageSize), new FilterAnd(
 					new FilterFieldEqualTo("RemoteBareJid", this.BareJid),
-					new FilterFieldLesserThan("Created", this.oldestLoaded)), "-Created");
+					new FilterFieldLesserOrEqualTo("Created", this.cursor.Oldest)), "-Created");
 
-				List<ChatMessage> Messages = [.. Found];
+				IReadOnlyList<ChatMessage> Page = this.cursor.TakePage([.. Found], Message => Message.Created,
+					Message => Message.ObjectId, pageSize, out bool MayHaveMore);
+
+				List<ChatMessage> Messages = [.. Page];
 				Messages.Reverse();
 
 				List<ChatItem> Rows = await this.BuildRowsAsync(Messages);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
-					this.ExistsMoreMessages = Messages.Count >= batchSize;
+					this.ExistsMoreMessages = MayHaveMore;
 
 					if (Messages.Count == 0)
 						return;
 
-					this.oldestLoaded = Messages[0].Created;
+					// The page notes what is on screen before any row above it changes, so it can keep it there, and always hears
+					// back, also when adding the rows fails.
+					this.OlderRowsInserting?.Invoke(this, EventArgs.Empty);
+					int Added = 0;
 
-					// The day of the first loaded row is shown again at the top of the new rows.
-					ChatMessage Last = Messages[^1];
-					int Removed = 0;
-
-					if (this.Items.Count > 0 && this.Items[0] is ChatDayItem Day && Day.Timestamp == Last.Created.ToLocalTime().Date)
+					try
 					{
-						this.Items.RemoveAt(0);
-						Removed = 1;
+						// The day of the first loaded row is shown again at the top of the new rows.
+						ChatMessage Last = Messages[^1];
+						int Removed = 0;
+
+						if (this.Items.Count > 0 && this.Items[0] is ChatDayItem Day && Day.Timestamp == Last.Created.ToLocalTime().Date)
+						{
+							this.Items.RemoveAt(0);
+							Removed = 1;
+						}
+
+						this.Register(Rows);
+						this.Items.InsertRange(0, Rows);
+						this.RefreshGroups();
+
+						// The cursor moves past the page only once it is shown, so a page that fails to show loads again.
+						this.cursor.Advance(Messages, Message => Message.Created, Message => Message.ObjectId);
+						Added = Rows.Count - Removed;
 					}
-
-					this.Register(Rows);
-					this.Items.InsertRange(0, Rows);
-					this.RefreshGroups();
-
-					this.OlderRowsAdded?.Invoke(this, Rows.Count - Removed);
+					finally
+					{
+						this.OlderRowsAdded?.Invoke(this, Added);
+					}
 				});
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
+				Failed = true;
 			}
 			finally
 			{
-				this.loadingOlder = false;
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					this.IsLoadingOlder = false;
+					this.ShowsLoadingOlder = false;
+
+					// A failed load is not tried again at every move of the list.
+					if (Failed)
+						this.olderRetryAfter = DateTime.UtcNow + olderRetryDelay;
+				});
+			}
+		}
+
+		/// <summary>
+		/// Shows the note that older messages are loading, and tells screen readers, once a load has taken a moment.
+		/// </summary>
+		private async Task ShowLoadingNoteSoonAsync()
+		{
+			try
+			{
+				await Task.Delay(loadingNoteDelay);
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					if (!this.IsLoadingOlder || this.ShowsLoadingOlder)
+						return;
+
+					this.ShowsLoadingOlder = true;
+					SemanticScreenReader.Announce(ServiceRef.Localizer[nameof(AppResources.ChatLoadingOlder)]);
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -832,10 +938,16 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			this.ShowsScrollToLatest = !this.isAtBottom && this.Items.Count > 0;
 
 			if (this.isAtBottom)
+			{
 				this.HasUnseenMessages = false;
+				this.reachedLatest = !this.IsLoading;
+			}
 
-			if (FirstVisible <= 2 && this.ExistsMoreMessages && !this.IsLoading)
+			if (FirstVisible <= loadOlderThreshold && this.reachedLatest && this.ExistsMoreMessages && !this.IsLoading &&
+				DateTime.UtcNow >= this.olderRetryAfter)
+			{
 				_ = this.LoadOlderAsync();
+			}
 		}
 
 		#endregion
@@ -1139,13 +1251,16 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		}
 
 		/// <summary>
-		/// Scrolls to the latest message.
+		/// Jumps to the latest message, without animating through the rows in between, which could be many.
 		/// </summary>
 		[RelayCommand]
 		private void ScrollToLatest()
 		{
 			this.HasUnseenMessages = false;
-			this.ScrollToEndRequested?.Invoke(this, true);
+
+			// No older messages load while the list jumps, until it shows the newest one.
+			this.reachedLatest = false;
+			this.ScrollToEndRequested?.Invoke(this, false);
 		}
 
 		/// <summary>

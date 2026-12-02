@@ -1250,6 +1250,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string LabelContactsChatEmpty = "label_contacts_chat_empty";
 
+    /// <summary>Identifies the note at the top of a chat that says older messages are loading; absent while none load.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
+    public const string LabelContactsChatLoadingolder = "label_contacts_chat_loadingolder";
+
     /// <summary>Identifies going to the latest message.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPage.xaml.</remarks>
     public const string ButtonContactsChatLatest = "button_contacts_chat_latest";

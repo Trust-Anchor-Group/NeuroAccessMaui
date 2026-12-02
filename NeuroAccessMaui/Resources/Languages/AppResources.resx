@@ -10262,4 +10262,7 @@ Document read. You can move your iPhone.</value>
   <data name="KycShowsChangeDescription" xml:space="preserve">
     <value>Change what your ID shows</value>
   </data>
+  <data name="ChatLoadingOlder" xml:space="preserve">
+    <value>Loading earlier messages</value>
+  </data>
 </root>

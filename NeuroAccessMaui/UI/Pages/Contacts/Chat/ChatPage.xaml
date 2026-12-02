@@ -370,6 +370,37 @@
 				</CollectionView.Footer>
 			</CollectionView>
 
+			<!-- While older messages take a moment to load, a small note at the top says so, and screen readers hear it. It sits
+				 over the list, so the messages never move for it, and it takes no taps. There is none when there is nothing
+				 older. -->
+			<Border VerticalOptions="Start"
+					HorizontalOptions="Center"
+					Margin="16,8"
+					Padding="12,6"
+					IsVisible="{Binding ShowsLoadingOlder}"
+					InputTransparent="True"
+					StrokeThickness="1"
+					AutomationId="{x:Static automation:AutomationIds.LabelContactsChatLoadingolder}"
+					BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+					Stroke="{DynamicResource SurfaceDividerWL}">
+				<Border.StrokeShape>
+					<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+				</Border.StrokeShape>
+				<HorizontalStackLayout Spacing="8">
+					<ActivityIndicator VerticalOptions="Center"
+									   HeightRequest="16"
+									   WidthRequest="16"
+									   IsRunning="{Binding ShowsLoadingOlder}"
+									   AutomationProperties.IsInAccessibleTree="False"
+									   Color="{DynamicResource ButtonAccessPrimarybgWL}" />
+					<Label VerticalOptions="Center"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeCaption}"
+						   Text="{l:Localize ChatLoadingOlder}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+				</HorizontalStackLayout>
+			</Border>
+
 			<kit:EmptyState VerticalOptions="Center"
 							Margin="16"
 							IsVisible="{Binding IsEmpty}"

@@ -16,6 +16,17 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 
 		private readonly ChatViewModel viewModel;
 		private int firstVisible;
+
+		/// <summary>
+		/// If the platform kept the messages that were on screen where they were, to the pixel, after older ones were added
+		/// above them.
+		/// </summary>
+		private bool scrollAnchorKept;
+
+		/// <summary>
+		/// If a jump to the newest message waits. The jump wins over keeping the messages on screen in place.
+		/// </summary>
+		private bool jumpPending;
 		private bool? hideSoftInputOnTapped;
 		private int menuVersion;
 
@@ -38,6 +49,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		{
 			this.viewModel = new ChatViewModel(ServiceRef.NavigationService.PopLatestArgs<ChatNavigationArgs>());
 			this.viewModel.ScrollToEndRequested += this.ViewModel_ScrollToEndRequested;
+			this.viewModel.OlderRowsInserting += this.ViewModel_OlderRowsInserting;
 			this.viewModel.OlderRowsAdded += this.ViewModel_OlderRowsAdded;
 			this.viewModel.FocusComposerRequested += this.ViewModel_FocusComposerRequested;
 			this.viewModel.HideKeyboardRequested += this.ViewModel_HideKeyboardRequested;
@@ -77,6 +89,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		public override async Task OnDisposeAsync()
 		{
 			this.viewModel.ScrollToEndRequested -= this.ViewModel_ScrollToEndRequested;
+			this.viewModel.OlderRowsInserting -= this.ViewModel_OlderRowsInserting;
 			this.viewModel.OlderRowsAdded -= this.ViewModel_OlderRowsAdded;
 			this.viewModel.FocusComposerRequested -= this.ViewModel_FocusComposerRequested;
 			this.viewModel.HideKeyboardRequested -= this.ViewModel_HideKeyboardRequested;
@@ -108,20 +121,49 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// </summary>
 		partial void DetachLongPress();
 
+		/// <summary>
+		/// Notes where the messages on screen are, before older ones are added above them.
+		/// </summary>
+		partial void RememberScrollAnchor();
+
+		/// <summary>
+		/// Puts the messages that were on screen back where <see cref="RememberScrollAnchor"/> noted them, after older ones
+		/// were added above them, and sets <see cref="scrollAnchorKept"/> when it did.
+		/// </summary>
+		/// <param name="Added">How many rows were added above them, less any that were taken away.</param>
+		partial void KeepScrollAnchor(int Added);
+
 		private void ViewModel_ScrollToEndRequested(object? Sender, bool Animate)
 		{
+			this.jumpPending = true;
+
 			// The list lays out new rows first, so the scrolling waits a moment.
 			this.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(Animate ? 50 : 100), () =>
 			{
 				int Count = this.viewModel.Items.Count;
 				if (Count > 0)
 					this.MessageList.ScrollTo(Count - 1, -1, ScrollToPosition.End, Animate);
+
+				// The jump takes a layout of its own, so older rows are kept in place again after that.
+				this.Dispatcher.Dispatch(() => this.jumpPending = false);
 			});
+		}
+
+		private void ViewModel_OlderRowsInserting(object? Sender, EventArgs E)
+		{
+			this.RememberScrollAnchor();
 		}
 
 		private void ViewModel_OlderRowsAdded(object? Sender, int Count)
 		{
-			// Keeps the messages that were on screen in place, above the older ones that were added.
+			// The platform always hears back, so it can undo what it set up, but keeps nothing in place while a jump waits.
+			this.scrollAnchorKept = false;
+			this.KeepScrollAnchor(this.jumpPending ? 0 : Count);
+			if (this.scrollAnchorKept || this.jumpPending || Count <= 0)
+				return;
+
+			// Where the platform can't keep them to the pixel, the first message that was on screen goes to the top, below the
+			// older ones that were added.
 			int Index = this.firstVisible + Count;
 
 			this.Dispatcher.Dispatch(() =>

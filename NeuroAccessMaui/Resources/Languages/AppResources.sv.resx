@@ -10358,4 +10358,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycShowsChangeDescription" xml:space="preserve">
     <value>Ändra vad ditt ID visar</value>
   </data>
+  <data name="ChatLoadingOlder" xml:space="preserve">
+    <value>Hämtar tidigare meddelanden</value>
+  </data>
 </root>

@@ -30779,5 +30779,14 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("KycShowsChangeDescription", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading earlier messages.
+        /// </summary>
+        public static string ChatLoadingOlder {
+            get {
+                return ResourceManager.GetString("ChatLoadingOlder", resourceCulture);
+            }
+        }
     }
 }
