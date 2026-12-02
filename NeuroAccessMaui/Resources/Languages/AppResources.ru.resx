@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Следующие пункты требуют вашего внимания перед повторной отправкой:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Некоторые детали требуют ручного повторения</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} поля и {1} фотографии не могут быть автоматически проверены и должны проверяться оператором. Это может задержать одобрение.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Вы можете удалить эти ожидающие записи и подать заявку заново без них. Это не рекомендуется</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Удалить ожидающие детали</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Удалите ожидающие детали и подайте заявку снова</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Это отзовёт вашу текущую заявку, удалит ожидающие данные и подаст её повторно без них. Хочешь продолжить?</value>

@@ -1,4 +1,5 @@
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.UI.Pages.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
@@ -54,6 +55,26 @@ public sealed class KycReviewDetailsTests
 		KycReviewDetailList List = KycReviewDetails.Build(Review, NameOf);
 
 		CollectionAssert.AreEqual(new[] { "EMAIL" }, List.Confirmed.Select(Item => Item.Mapping).ToArray());
+	}
+
+	/// <summary>Leaves out the ID's own attributes the server adds to the claims it checks, in any case, open or confirmed,
+	/// and keeps the details the user gave, such as the region of an address.</summary>
+	[TestMethod]
+	public void Test_03a_Build_LeavesOutIdAttributes()
+	{
+		ApplicationReview Review = new()
+		{
+			UnvalidatedClaims = ["State", "ID", "ADDR"],
+			ValidatedClaims = ["Id", "ACCOUNT", "provider", "STATE", "Created", "Updated", "From", "To", " to ", "REGION", "PHONE"]
+		};
+
+		KycReviewDetailList List = KycReviewDetails.Build(Review, NameOf);
+
+		CollectionAssert.AreEqual(new[] { "ADDR" }, List.Open.Select(Item => Item.Mapping).ToArray());
+		CollectionAssert.AreEqual(new[] { "REGION", "PHONE" }, List.Confirmed.Select(Item => Item.Mapping).ToArray());
+		Assert.IsFalse(IdCardStateMapper.IsUserDetail("State"));
+		Assert.IsFalse(IdCardStateMapper.IsUserDetail(" "));
+		Assert.IsTrue(IdCardStateMapper.IsUserDetail("REGION"));
 	}
 
 	/// <summary>Shows the mapping when no name is known, and nothing without a review.</summary>

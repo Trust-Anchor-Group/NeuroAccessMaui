@@ -78,6 +78,20 @@ public sealed class KycReplaceRulesTests
 		Assert.IsFalse(KycReplaceRules.ReportsNotSent(KycWithdrawOutcome.Failed, false));
 	}
 
+	/// <summary>Takes an application as sent with the chip read on any one sign: the readout kept for it, how it was recorded
+	/// as sent, or the readout's file among the sent files, in any case; and only then.</summary>
+	[TestMethod]
+	public void Test_09_CarriesChipCheck_AnyOneSign()
+	{
+		Assert.IsTrue(KycReplaceRules.CarriesChipCheck("<Readout/>", false, null, "NFC.xml"));
+		Assert.IsTrue(KycReplaceRules.CarriesChipCheck(null, true, null, "NFC.xml"));
+		Assert.IsTrue(KycReplaceRules.CarriesChipCheck(null, false, ["ProfilePhoto.jpg", " nfc.XML "], "NFC.xml"));
+		Assert.IsTrue(KycReplaceRules.CarriesChipCheck(" ", false, ["Chip.xml"], "Chip.xml"));
+
+		Assert.IsFalse(KycReplaceRules.CarriesChipCheck(null, false, null, "NFC.xml"));
+		Assert.IsFalse(KycReplaceRules.CarriesChipCheck(" ", false, ["ProfilePhoto.jpg", null, "Passport.jpg"], "NFC.xml"));
+	}
+
 	private static KycReplaceFacts Facts(bool MayWithdraw = true, bool HasDetailsToLeaveOut = true, bool IsPreview = true,
 		bool ChipEnabled = true, bool ChipRequired = false, bool PhoneReadsChips = false, bool HasChipCheck = false,
 		bool HasScannedDocument = false)

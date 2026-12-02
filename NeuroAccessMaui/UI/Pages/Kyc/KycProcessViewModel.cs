@@ -162,8 +162,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.CanChangeKeepChoices));
 		}
 
-		[ObservableProperty] private ObservableCollection<string> unvalidatedItems = new ObservableCollection<string>();
-
 		/// <summary>
 		/// Gets or sets the details the reviewer asked the user to fix, shown in the rejection card of the summary.
 		/// </summary>
@@ -367,7 +365,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		[ObservableProperty] private string? errorDescription;
 		[ObservableProperty] private bool hasErrorDescription;
-		[ObservableProperty] private string unvalidatedSummaryText = string.Empty;
 
 		[ObservableProperty] private bool hasPersonalInformation;
 		[ObservableProperty] private bool hasAddressInformation;
@@ -573,8 +570,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		public bool IsEditingFromSummary => this.editingFromSummary;
-		public bool HasUnvalidatedItems => (this.kycReference?.ApplicationReview?.UnvalidatedClaims?.Length ?? 0) > 0 ||
-			(this.kycReference?.ApplicationReview?.UnvalidatedPhotos?.Length ?? 0) > 0;
+
+		/// <summary>
+		/// Gets a value indicating whether the review left details or photos for a person to check.
+		/// </summary>
+		private bool HasUnvalidatedItems => this.UnvalidatedMappingKeys().Count > 0;
 
 		public bool HasInvalidatedItems => this.InvalidatedItems.Count > 0;
 
@@ -583,14 +583,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		public bool HasReviewIssues => this.ReviewIssues.Count > 0;
 
-		/// <summary>
-		/// Gets a value indicating whether the summary offers to replace the application that waits for review with one
-		/// without the details that wait for a person to check them. It uses the one guard for withdrawing
-		/// (<see cref="KycApplicationWithdrawal.MayWithdraw"/>), so it is never offered while the ID is being made.
-		/// </summary>
-		public bool ShouldShowUnvalidatedBanner => this.HasUnvalidatedItems &&
-			this.InvalidatedItems.Count == 0 &&
-			KycApplicationWithdrawal.MayWithdraw(this.kycReference);
 		public bool ShouldShowRejectionBanner => IdCardStateMapper.IsInvalid(this.kycReference?.ApplicationReview) || this.kycReference?.GetEffectiveApplicationIdentityState() == IdentityState.Rejected;
 
 		private void SetEditingFromSummary(bool value)
@@ -947,6 +939,20 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			string? OpenMapping = this.navigationArguments?.OpenMapping;
 			if (!string.IsNullOrWhiteSpace(OpenMapping))
 				await this.GoToPageWithMapping(OpenMapping);
+
+			if (this.navigationArguments?.SendAgainWithoutOpen == true)
+				MainThread.BeginInvokeOnMainThread(this.StartSendAgainWithoutOpen);
+		}
+
+		/// <summary>
+		/// Starts replacing the application that waits for review with one without the details that wait for a person to
+		/// check them, for a page opened to do that. It runs once the summary shows what was sent, and asks the user as a tap
+		/// on the summary would.
+		/// </summary>
+		private void StartSendAgainWithoutOpen()
+		{
+			if (this.RemovePendingAndResubmitCommand.CanExecute(null))
+				this.RemovePendingAndResubmitCommand.Execute(null);
 		}
 
 		private async Task AbandonTravelDocumentAttemptAsync()
@@ -2555,13 +2561,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.ErrorDescription = null;
 					this.HasErrorDescription = false;
 					this.InvalidatedItems.Clear();
-					this.UnvalidatedItems.Clear();
 					this.ReviewIssues.Clear();
 					this.NeedsChangesMessage = null;
-					this.UnvalidatedSummaryText = string.Empty;
 					this.OnPropertyChanged(nameof(this.HasReviewIssues));
-					this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
-					this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
 					this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
 					this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
 					this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
@@ -3650,11 +3652,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets a value indicating whether the summary offers to replace the application that waits for review: it may be
-		/// withdrawn now, and it holds details that wait for a person to check them, which the new application leaves out.
-		/// Whether the replacement can be sent is checked when the user taps it, so the user is told why when it can't.
+		/// Gets a value indicating whether the application that waits for review can be replaced: it may be withdrawn now, it
+		/// holds details that wait for a person to check them, which the new application leaves out, and the review named no
+		/// detail to fix. It uses the one guard for withdrawing (<see cref="KycApplicationWithdrawal.MayWithdraw"/>), so it is
+		/// never offered while the ID is being made. Whether the replacement can be sent is checked when it starts, so the user
+		/// is told why when it can't.
 		/// </summary>
-		public bool CanReplaceWithoutUnvalidated => this.ShouldShowUnvalidatedBanner && this.HasUnvalidatedFieldsToClear();
+		public bool CanReplaceWithoutUnvalidated => this.HasUnvalidatedItems &&
+			this.InvalidatedItems.Count == 0 &&
+			KycApplicationWithdrawal.MayWithdraw(this.kycReference) &&
+			this.HasUnvalidatedFieldsToClear();
 
 		/// <summary>
 		/// Replaces the application that waits for review with one without the details that wait for a person to check them.
@@ -3670,7 +3677,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Replaces the application that waits for review. Everything is checked first: that the replacement can be sent with
 		/// what was sent, minus only the details left out (<see cref="KycReplaceRules"/>), that the phone number and email
 		/// address have fresh codes when they need them, and that the server holds no other application waiting for review.
-		/// Then the user answers one question and enters one PIN. After the PIN the
+		/// Then the user answers one question, on a sheet that warns the provider might not accept the application without
+		/// those details and lists them (<see cref="KycSendAgainSheet"/>), and enters one PIN. After the PIN the
 		/// application is read again, and nothing is withdrawn or sent when it changed meanwhile. The scanned document and its
 		/// chip check stay through the withdrawal, so the replacement carries what was sent. If the replacement can't be sent
 		/// after the withdrawal, the user is told so plainly, and the form is ready to send it with one PIN.
@@ -3710,7 +3718,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			KycContactConfirmation ContactDone = new KycContactConfirmation(ContactPhone, ContactEMail, DateTime.UtcNow);
 
 			string PendingId = Pending.Id;
-			if (!await AreYouSure(ServiceRef.Localizer[nameof(AppResources.KycReplaceConfirm)]))
+			List<string> LeftOut = this.DetailsLeftOutNames();
+			if (LeftOut.Count == 0)
+				return;
+
+			if (!await KycSendAgainSheet.AskAsync(LeftOut))
 				return;
 
 			// Nothing is withdrawn unless the server can be reached and holds no other application that waits for review.
@@ -3816,13 +3828,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ChipEnabled = Chip?.Enabled == true,
 				ChipRequired = Chip?.Required == true,
 				PhoneReadsChips = ServiceRef.Provider.GetRequiredService<NeuroAccessMaui.Services.Nfc.INfcIsoDepSessionService>().IsPlatformSupported,
-				HasChipCheck = !string.IsNullOrWhiteSpace(Reference.NfcReadoutXml),
+				HasChipCheck = KycReplaceRules.CarriesChipCheck(
+					Reference.NfcReadoutXml,
+					string.Equals(Reference.SubmittedVerificationMethod, KycService.NfcVerificationMethod, StringComparison.OrdinalIgnoreCase),
+					KycApplicationWithdrawal.SentApplicationOf(Reference)?.Attachments?.Select(Attachment => Attachment.FileName),
+					this.NfcAttachmentName()),
 				HasScannedDocument = Reference.HasFullTravelDocumentMrz
 			};
 		}
 
 		/// <summary>
-		/// Gets the mappings of the details and photos that wait for a person to check them.
+		/// Gets the mappings of the details and photos that wait for a person to check them. The ID's own attributes the server
+		/// adds are left out (<see cref="IdCardStateMapper.TechnicalClaims"/>).
 		/// </summary>
 		/// <returns>The mappings, and the file names and base names of the photos.</returns>
 		private HashSet<string> UnvalidatedMappingKeys()
@@ -3834,7 +3851,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			foreach (string Claim in Review.UnvalidatedClaims ?? Array.Empty<string>())
 			{
-				if (!string.IsNullOrWhiteSpace(Claim))
+				if (IdCardStateMapper.IsUserDetail(Claim))
 					MappingKeys.Add(Claim.Trim());
 			}
 			foreach (string Photo in Review.UnvalidatedPhotos ?? Array.Empty<string>())
@@ -3850,6 +3867,37 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 
 			return MappingKeys;
+		}
+
+		/// <summary>
+		/// Gets the names of the details a replacement leaves out: the fields that hold a value and wait for a person to check
+		/// them, by the labels the form uses, each once, in the order of the form.
+		/// </summary>
+		/// <returns>The names, or an empty list when nothing is left out.</returns>
+		private List<string> DetailsLeftOutNames()
+		{
+			List<string> Names = new();
+			if (this.process is null)
+				return Names;
+
+			HashSet<string> MappingKeys = this.UnvalidatedMappingKeys();
+			if (MappingKeys.Count == 0)
+				return Names;
+
+			IEnumerable<ObservableKycField> Fields = this.process.Pages
+				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)));
+
+			foreach (ObservableKycField Field in Fields)
+			{
+				if (string.IsNullOrWhiteSpace(Field.StringValue) || !Field.Mappings.Any(Map => MappingKeys.Contains(Map.Key)))
+					continue;
+
+				string Name = (Field.Label?.Text ?? Field.Id).Trim();
+				if (Name.Length > 0 && !Names.Contains(Name, StringComparer.OrdinalIgnoreCase))
+					Names.Add(Name);
+			}
+
+			return Names;
 		}
 
 		/// <summary>
@@ -4001,50 +4049,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			ApplicationReview? review = this.kycReference?.ApplicationReview;
 			if (review is null)
 			{
-				this.UnvalidatedSummaryText = string.Empty;
 				this.InvalidatedItems.Clear();
-				this.UnvalidatedItems.Clear();
 				this.ReviewIssues.Clear();
 				this.NeedsChangesMessage = null;
 			}
 			else
 			{
-				int claimCount = review.UnvalidatedClaims?.Length ?? 0;
-				int photoCount = review.UnvalidatedPhotos?.Length ?? 0;
-				if (claimCount == 0 && photoCount == 0)
-				{
-					this.UnvalidatedSummaryText = string.Empty;
-				}
-				else
-				{
-					this.UnvalidatedSummaryText = ServiceRef.Localizer["KycUnvalidatedWarningDescription", false, claimCount, photoCount];
-				}
-
 				this.ApplyNeedsChanges(review);
-
-				this.UnvalidatedItems.Clear();
-				foreach (string claim in review.UnvalidatedClaims ?? Array.Empty<string>())
-				{
-					if (string.IsNullOrWhiteSpace(claim))
-						continue;
-					string label = this.ResolveDisplayLabel(claim.Trim(), claim.Trim());
-					this.UnvalidatedItems.Add(label);
-				}
-				foreach (string photo in review.UnvalidatedPhotos ?? Array.Empty<string>())
-				{
-					if (string.IsNullOrWhiteSpace(photo))
-						continue;
-					string label = this.ResolveDisplayLabel(photo.Trim(), photo.Trim());
-					this.UnvalidatedItems.Add(label);
-				}
 			}
 
 			this.fixesLeft = this.CountFixesLeft();
 
 			this.OnPropertyChanged(nameof(this.HasReviewIssues));
-			this.OnPropertyChanged(nameof(this.HasUnvalidatedItems));
-			this.OnPropertyChanged(nameof(this.ShouldShowUnvalidatedBanner));
-			this.OnPropertyChanged(nameof(this.CanReplaceWithoutUnvalidated));
 			this.OnPropertyChanged(nameof(this.ShouldShowRejectionBanner));
 			this.OnPropertyChanged(nameof(this.ShowNeedsChanges));
 			this.OnPropertyChanged(nameof(this.ShowNeedsChangesFallback));
@@ -4146,40 +4162,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			return null;
 		}
 
-		private string ResolveDisplayLabel(string? MappingKey, string? Fallback)
-		{
-			string? FromMapping = string.IsNullOrWhiteSpace(MappingKey) ? null : this.FindLabelByMapping(MappingKey);
-			if (!string.IsNullOrWhiteSpace(FromMapping))
-				return FromMapping;
-
-			if (!string.IsNullOrWhiteSpace(Fallback))
-			{
-				string? FromLabel = this.FindLabelByDisplayName(Fallback);
-				if (!string.IsNullOrWhiteSpace(FromLabel))
-					return FromLabel;
-			}
-
-			return Fallback ?? string.Empty;
-		}
-
 		private string? FindLabelByMapping(string mappingKey)
 		{
 			foreach ((DisplayQuad Item, bool PreferValue) entry in this.IterateSummaryItems())
 			{
 				if (!string.IsNullOrWhiteSpace(entry.Item.Mapping) && entry.Item.Mapping.Equals(mappingKey, StringComparison.OrdinalIgnoreCase))
 					return this.GetDisplayLabel(entry.Item, entry.PreferValue);
-			}
-
-			return null;
-		}
-
-		private string? FindLabelByDisplayName(string label)
-		{
-			foreach ((DisplayQuad Item, bool PreferValue) entry in this.IterateSummaryItems())
-			{
-				string candidate = this.GetDisplayLabel(entry.Item, entry.PreferValue);
-				if (!string.IsNullOrWhiteSpace(candidate) && candidate.Equals(label, StringComparison.OrdinalIgnoreCase))
-					return candidate;
 			}
 
 			return null;

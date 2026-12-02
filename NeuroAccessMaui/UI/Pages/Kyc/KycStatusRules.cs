@@ -34,14 +34,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	public static class KycStatusRules
 	{
 		/// <summary>
-		/// The most confirmed details the folded Already confirmed row names under its title. When more were confirmed, the
-		/// row ends in "and more", without a count.
+		/// The most details a folded row, Not confirmed yet or Already confirmed, names under its title. When there are more,
+		/// the row ends in "and more", without a count.
 		/// </summary>
-		public const int MaxConfirmedNames = 3;
+		public const int MaxSummaryNames = 3;
 
 		/// <summary>
-		/// The name of the text that ends a list of confirmed details that goes on, with the names as {0}, such as "Name,
-		/// birth date, passport and more".
+		/// The name of the text that ends a list of details that goes on, with the names as {0}, such as "Name, birth date,
+		/// passport and more".
 		/// </summary>
 		private const string andMoreKey = "KycConfirmedAndMore";
 
@@ -318,16 +318,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Names the details the automatic check confirmed, for the folded Already confirmed row, under its title: at most
-		/// <see cref="MaxConfirmedNames"/> by name, joined with commas and a localized "and", and when there are more, the
-		/// first <see cref="MaxConfirmedNames"/> and then "and more", such as "Name, birth date, passport and more". The row
-		/// gives no count. The names after the first read as part of the sentence (<see cref="KycApplicationNews.InSentence"/>).
+		/// Names the details of a folded row, Not confirmed yet or Already confirmed, under its title: at most
+		/// <see cref="MaxSummaryNames"/> by name, joined with commas and a localized "and", and when there are more, the first
+		/// <see cref="MaxSummaryNames"/> and then "and more", such as "Name, birth date, passport and more". The row gives no
+		/// count. The names after the first read as part of the sentence (<see cref="KycApplicationNews.InSentence"/>).
 		/// </summary>
-		/// <param name="Names">The names of the confirmed details, in the order the page lists them. Empty ones are left out.</param>
+		/// <param name="Names">The names of the details, in the order the page lists them. Empty ones are left out.</param>
 		/// <param name="Culture">The culture of the app's texts.</param>
 		/// <param name="Localize">Gets a localized text by its name, with its values put in.</param>
-		/// <returns>The names, or an empty text when none was confirmed.</returns>
-		public static string ConfirmedSummary(IReadOnlyList<string> Names, CultureInfo Culture, Func<string, object[], string> Localize)
+		/// <returns>The names, or an empty text when there are none.</returns>
+		public static string DetailsSummary(IReadOnlyList<string> Names, CultureInfo Culture, Func<string, object[], string> Localize)
 		{
 			ArgumentNullException.ThrowIfNull(Names);
 			ArgumentNullException.ThrowIfNull(Culture);
@@ -340,10 +340,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					Kept.Add(Kept.Count == 0 ? Name.Trim() : KycApplicationNews.InSentence(Name, Culture));
 			}
 
-			if (Kept.Count <= MaxConfirmedNames)
+			if (Kept.Count <= MaxSummaryNames)
 				return KycApplicationNews.JoinAnd(Kept, Localize);
 
-			return Localize(andMoreKey, [string.Join(", ", Kept.Take(MaxConfirmedNames))]);
+			return Localize(andMoreKey, [string.Join(", ", Kept.Take(MaxSummaryNames))]);
 		}
 
 		/// <summary>
@@ -369,7 +369,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets the confirmed details the Already confirmed row names and unfolds to: only details and photos the user gave,
 		/// such as a phone number, an email address or an address, in the order given. The chat address and the device, which
-		/// the app adds itself, are never among them (<see cref="IdCardStateMapper.TechnicalClaims"/>).
+		/// the app adds itself, and the ID's own attributes, which the server adds, are never among them
+		/// (<see cref="IdCardStateMapper.TechnicalClaims"/>).
 		/// </summary>
 		/// <param name="Confirmed">The details the automatic check confirmed, in order.</param>
 		/// <returns>The details to show.</returns>
@@ -378,17 +379,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			ArgumentNullException.ThrowIfNull(Confirmed);
 
 			return Confirmed
-				.Where(Detail => Detail is not null && (Detail.IsPhoto || !IdCardStateMapper.TechnicalClaims.Contains(Detail.Mapping.Trim())))
+				.Where(Detail => Detail is not null && (Detail.IsPhoto || IdCardStateMapper.IsUserDetail(Detail.Mapping)))
 				.ToList();
 		}
 
 		/// <summary>
 		/// Gets which sections the page shows. An application that waits for confirmation with details open is in review: the
-		/// page shows the open details as chips in one card, with the Already confirmed row under them when anything was
-		/// confirmed, and a card of the application with rows to see what was sent, to send it again without the open details,
-		/// and to withdraw it. While a review service works on the application, the service shows instead of the open details,
-		/// and the application can't be sent again. Every other state keeps the quiet links to see what was sent and to
-		/// withdraw.
+		/// page shows one card of the details, with the Not confirmed yet row and, when anything was confirmed, the Already
+		/// confirmed row, each folded, and a card of the application with rows to see what was sent, to send it again without
+		/// the unconfirmed details, and to withdraw it. While a review service works on the application, the service shows
+		/// instead of the card of the details, and the application can't be sent again. An application sent with the
+		/// document's chip read is never sent again without details, as its chip check goes only with that application. Every
+		/// other state keeps the quiet links to see what was sent and to withdraw.
 		/// </summary>
 		/// <param name="State">The state.</param>
 		/// <param name="OpenDetails">How many details and photos the automatic check left open.</param>
@@ -396,8 +398,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// (<see cref="AlreadyConfirmedOf"/>).</param>
 		/// <param name="ServiceWorks">If a review service works on the application now.</param>
 		/// <param name="MayWithdraw">If the application can be withdrawn now.</param>
+		/// <param name="CarriesChipCheck">If the application was sent with the document's chip read.</param>
 		/// <returns>The sections.</returns>
-		public static KycStatusSections SectionsOf(KycStatusState State, int OpenDetails, int ConfirmedDetails, bool ServiceWorks, bool MayWithdraw)
+		public static KycStatusSections SectionsOf(KycStatusState State, int OpenDetails, int ConfirmedDetails, bool ServiceWorks, bool MayWithdraw,
+			bool CarriesChipCheck)
 		{
 			bool InReview = State == KycStatusState.WaitingForPeople && OpenDetails > 0;
 			bool ShowsOpenDetails = InReview && !ServiceWorks;
@@ -406,7 +410,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				InReview,
 				ShowsOpenDetails,
 				ShowsOpenDetails && ConfirmedDetails > 0,
-				InReview && MayWithdraw && !ServiceWorks,
+				InReview && MayWithdraw && !ServiceWorks && !CarriesChipCheck,
 				InReview && MayWithdraw,
 				!InReview && ShowsActionAsLink(State),
 				!InReview && MayWithdraw);

@@ -4342,12 +4342,6 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Följande fält behöver din uppmärksamhet innan återansökan:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Vissa detaljer kräver manuellt godkännande</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} detaljer och {1} foton kunde inte valideras automatiskt och måste godkännas av leverantören. Detta kan försena din ansökan.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Du kan återansöka utan följande detaljer. Detta är inte rekommenderat</value>
   </data>
@@ -4355,7 +4349,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>Ta bort väntande detaljer</value>
   </data>
   <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Skicka igen utan de öppna uppgifterna</value>
+    <value>Skicka igen utan de obekräftade uppgifterna</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Detta kommer ta bort din nuvarande ansökan, ta bort väntande detaljer och återansöka utan dem. Vill du fortsätta?</value>
@@ -7874,9 +7868,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycWhatYouSentTitle" xml:space="preserve">
     <value>Det här skickade du</value>
   </data>
-  <data name="KycSentReadOnly" xml:space="preserve">
-    <value>Din ansökan granskas, så den kan inte ändras nu.</value>
-  </data>
   <data name="KycSendAgain" xml:space="preserve">
     <value>Skicka igen</value>
   </data>
@@ -8618,9 +8609,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
     <value>Din ansökan ändrades medan du bekräftade, så inget gjordes.</value>
   </data>
-  <data name="KycReplaceConfirm" xml:space="preserve">
-    <value>Skicka en ny ansökan utan de uppgifter som väntar på att en person ska kontrollera dem? Ansökan som väntar på granskning dras tillbaka och ersätts.</value>
-  </data>
   <data name="KycReplacePinDetails" xml:space="preserve">
     <value>Ersätt din ansökan som väntar på granskning med en ny.</value>
   </data>
@@ -9132,7 +9120,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Några uppgifter behöver fortfarande bekräftas</value>
   </data>
   <data name="IdCardWaitingConfirmationBody" xml:space="preserve">
-    <value>Se vad som är öppet, och hur du kan skynda på om du vill.</value>
+    <value>Se vad som inte är bekräftat än, och hur du kan skynda på om du vill.</value>
   </data>
   <data name="KycCheckingTitle" xml:space="preserve">
     <value>Dina uppgifter granskas</value>
@@ -9144,7 +9132,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Gör det snabbare</value>
   </data>
   <data name="KycFasterBody" xml:space="preserve">
-    <value>Valfritt. Få de återstående uppgifterna bekräftade själv i stället för att vänta.</value>
+    <value>Valfritt. Få de obekräftade uppgifterna bekräftade i stället för att vänta.</value>
   </data>
   <data name="KycServiceOpensSubtitle" xml:space="preserve">
     <value>Öppnar en webbsida eller en annan app</value>
@@ -9543,7 +9531,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Be någon att bekräfta dig</value>
   </data>
   <data name="ContactPickPeerSubtitle" xml:space="preserve">
-    <value>Personen bekräftar de uppgifter som återstår.</value>
+    <value>Personen bekräftar de uppgifter som inte är bekräftade än.</value>
   </data>
   <data name="ContactPickOnlyDigitalIds" xml:space="preserve">
     <value>Bara kontakter med digitalt ID visas.</value>
@@ -10062,10 +10050,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>En handläggare granskar din ansökan</value>
   </data>
   <data name="KycOperatorReviewBody" xml:space="preserve">
-    <value>En handläggare granskar uppgifterna nedan för hand. Du behöver inte göra något.</value>
-  </data>
-  <data name="KycForOperatorTitle" xml:space="preserve">
-    <value>Granskas av handläggaren</value>
+    <value>En handläggare kontrollerar uppgifterna som inte är bekräftade än. Du behöver inte göra något.</value>
   </data>
   <data name="HomeApplicationCheckingAutomatically" xml:space="preserve">
     <value>Granskas automatiskt.</value>
@@ -10345,5 +10330,23 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="SignUpNetworkBlocked" xml:space="preserve">
     <value>Du kan inte registrera dig på det här nätverket. Supporten kan häva blockeringen.</value>
+  </data>
+  <data name="KycNotConfirmedYet" xml:space="preserve">
+    <value>Inte bekräftade än</value>
+  </data>
+  <data name="KycSendAgainWarning" xml:space="preserve">
+    <value>Din leverantör kanske inte godtar den</value>
+  </data>
+  <data name="KycSendAgainConfirmTitle" xml:space="preserve">
+    <value>Skicka igen utan de här uppgifterna?</value>
+  </data>
+  <data name="KycSendAgainConfirmBody" xml:space="preserve">
+    <value>Din leverantör kanske inte godtar ansökan utan de här uppgifterna, och kan avslå den.</value>
+  </data>
+  <data name="KycSendAgainConfirmNote" xml:space="preserve">
+    <value>Ansökan som väntar på granskning dras tillbaka, och en ny skickas i stället.</value>
+  </data>
+  <data name="KycSendAgainConfirmButton" xml:space="preserve">
+    <value>Skicka igen ändå</value>
   </data>
 </root>

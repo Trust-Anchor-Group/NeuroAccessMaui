@@ -51,5 +51,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// change. The form opens the page that holds the detail and brings it into view, when the detail can still be changed.
 		/// </summary>
 		public string? OpenMapping { get; init; }
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the form, once it shows what was sent, starts replacing the application
+		/// that waits for review with one without the details that wait for a person to check them. The user confirms it
+		/// there, as for any replacement.
+		/// </summary>
+		public bool SendAgainWithoutOpen { get; init; }
 	}
 }

@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Seuraavat asiat vaativat huomiotasi ennen kuin lähetät uudelleen:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Jotkin yksityiskohdat vaativat manuaalista tarkastelua</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} kenttiä ja {1}-kuvia ei voida validoida automaattisesti, vaan ne täytyy tarkistaa operaattorin toimesta. Tämä voi viivästyttää hyväksyntää.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Voit poistaa nämä odottavat merkinnät ja hakea uudelleen ilman niitä. Tätä ei suositella</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Poista odottavat tiedot</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Poista odottavat tiedot ja hae uudelleen</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Tämä peruuttaa nykyisen hakemuksesi, poistaa odottavat tiedot ja lähettää hakemuksesi uudelleen ilman niitä. Haluatko jatkaa?</value>

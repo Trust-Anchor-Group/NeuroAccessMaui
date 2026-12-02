@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Følgende punkter kræver din opmærksomhed, før du indsender igen:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Nogle detaljer kræver manuel gennemgang</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} felter og {1} fotos kan ikke valideres automatisk og skal kontrolleres af en operatør. Dette kan forsinke godkendelsen.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Du kan fjerne disse ventende poster og ansøge igen uden dem. Dette anbefales ikke</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Fjern afventende detaljer</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Fjern afventende oplysninger og ansøg igen</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Dette vil tilbagekalde din nuværende ansøgning, fjerne de verserende oplysninger og indsende den igen uden dem. Vil du fortsætte?</value>

@@ -4342,12 +4342,6 @@ Continúa solo si confías en su origen.</value>
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Los siguientes elementos requieren tu atención antes de reenviar:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Algunos datos requieren una revisión manual</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} campos y {1} fotos no pueden validarse automáticamente y deben ser revisados por un operador. Esto puede retrasar la aprobación.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Puedes eliminar estas entradas pendientes y volver a aplicar sin ellas. No se recomienda</value>
   </data>
@@ -4355,7 +4349,7 @@ Continúa solo si confías en su origen.</value>
     <value>Eliminar datos pendientes</value>
   </data>
   <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Enviar de nuevo sin los datos pendientes</value>
+    <value>Enviar de nuevo sin los datos no confirmados</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Esto revocará tu solicitud actual, eliminará los datos pendientes y la reenviará sin ellos. ¿Deseas continuar?</value>
@@ -7874,9 +7868,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="KycWhatYouSentTitle" xml:space="preserve">
     <value>Lo que enviaste</value>
   </data>
-  <data name="KycSentReadOnly" xml:space="preserve">
-    <value>Tu solicitud se está revisando, así que no se puede cambiar ahora.</value>
-  </data>
   <data name="KycSendAgain" xml:space="preserve">
     <value>Enviar de nuevo</value>
   </data>
@@ -8618,9 +8609,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
     <value>Tu solicitud cambió mientras confirmabas, así que no se hizo nada.</value>
   </data>
-  <data name="KycReplaceConfirm" xml:space="preserve">
-    <value>¿Enviar una nueva solicitud sin los datos que esperan que una persona los revise? La solicitud que espera revisión se retira y se reemplaza.</value>
-  </data>
   <data name="KycReplacePinDetails" xml:space="preserve">
     <value>Reemplaza tu solicitud que espera revisión por una nueva.</value>
   </data>
@@ -9132,7 +9120,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Algunos datos aún deben confirmarse</value>
   </data>
   <data name="IdCardWaitingConfirmationBody" xml:space="preserve">
-    <value>Mira qué sigue pendiente y cómo acelerarlo si quieres.</value>
+    <value>Mira qué aún no está confirmado y cómo acelerarlo si quieres.</value>
   </data>
   <data name="KycCheckingTitle" xml:space="preserve">
     <value>Revisando tus datos</value>
@@ -9144,7 +9132,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Acelerarlo</value>
   </data>
   <data name="KycFasterBody" xml:space="preserve">
-    <value>Opcional. Confirma tú los datos pendientes en vez de esperar.</value>
+    <value>Opcional. Haz que confirmen los datos no confirmados en vez de esperar.</value>
   </data>
   <data name="KycServiceOpensSubtitle" xml:space="preserve">
     <value>Abre una página web u otra app</value>
@@ -9543,7 +9531,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Pide a alguien que te confirme</value>
   </data>
   <data name="ContactPickPeerSubtitle" xml:space="preserve">
-    <value>Esa persona confirma los datos que aún faltan.</value>
+    <value>Esa persona confirma los datos que aún no están confirmados.</value>
   </data>
   <data name="ContactPickOnlyDigitalIds" xml:space="preserve">
     <value>Solo se muestran los contactos con identificación digital.</value>
@@ -10062,10 +10050,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Un operador está revisando tu solicitud</value>
   </data>
   <data name="KycOperatorReviewBody" xml:space="preserve">
-    <value>Un operador revisa a mano los datos de abajo. No tienes que hacer nada.</value>
-  </data>
-  <data name="KycForOperatorTitle" xml:space="preserve">
-    <value>Pendiente de revisión del operador</value>
+    <value>Un operador revisa los datos que aún no están confirmados. No tienes que hacer nada.</value>
   </data>
   <data name="HomeApplicationCheckingAutomatically" xml:space="preserve">
     <value>Revisando automáticamente.</value>
@@ -10345,5 +10330,23 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="SignUpNetworkBlocked" xml:space="preserve">
     <value>No puedes registrarte en esta red. El soporte puede quitar el bloqueo.</value>
+  </data>
+  <data name="KycNotConfirmedYet" xml:space="preserve">
+    <value>Aún sin confirmar</value>
+  </data>
+  <data name="KycSendAgainWarning" xml:space="preserve">
+    <value>Es posible que tu proveedor no la acepte</value>
+  </data>
+  <data name="KycSendAgainConfirmTitle" xml:space="preserve">
+    <value>¿Enviar de nuevo sin estos datos?</value>
+  </data>
+  <data name="KycSendAgainConfirmBody" xml:space="preserve">
+    <value>Es posible que tu proveedor no acepte la solicitud sin estos datos y que la rechace.</value>
+  </data>
+  <data name="KycSendAgainConfirmNote" xml:space="preserve">
+    <value>La solicitud que espera revisión se retira y se envía una nueva en su lugar.</value>
+  </data>
+  <data name="KycSendAgainConfirmButton" xml:space="preserve">
+    <value>Enviar de nuevo igualmente</value>
   </data>
 </root>

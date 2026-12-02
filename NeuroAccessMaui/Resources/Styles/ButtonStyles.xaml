@@ -1124,6 +1124,76 @@
 	</Style>
 	<!-- End -->
 
+	<!-- Filled Warning Button: an action the user should think about first, in the kit's orange, between an ordinary button
+		 and a declining one -->
+	<Style x:Key="FilledTextButtonWarningBorder"
+		   ApplyToDerivedTypes="False"
+		   TargetType="Border">
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource TintOrangebgWL}" />
+		<Setter Property="Stroke"
+				Value="Transparent" />
+		<Setter Property="Padding"
+				Value="{DynamicResource ButtonMediumMargins}" />
+		<Setter Property="StrokeShape">
+			<RoundRectangle CornerRadius="8" />
+		</Setter>
+		<Setter Property="VisualStateManager.VisualStateGroups">
+			<VisualStateGroupList>
+				<VisualStateGroup x:Name="CommonStates">
+					<VisualState x:Name="Normal">
+						<VisualState.Setters>
+							<Setter Property="BackgroundColor"
+									Value="{DynamicResource TintOrangebgWL}" />
+						</VisualState.Setters>
+					</VisualState>
+					<VisualState x:Name="Disabled">
+						<VisualState.Setters>
+							<Setter Property="BackgroundColor"
+									Value="{DynamicResource ButtonUniversalbgInactiveWL}" />
+						</VisualState.Setters>
+					</VisualState>
+				</VisualStateGroup>
+			</VisualStateGroupList>
+		</Setter>
+	</Style>
+
+	<Style x:Key="FilledTextButtonWarningLabel"
+		   ApplyToDerivedTypes="False"
+		   BaseResourceKey="BoldItemTitleLabel"
+		   TargetType="Label">
+		<Setter Property="TextColor"
+				Value="{DynamicResource TintOrangeContentWL}" />
+		<Setter Property="VisualStateManager.VisualStateGroups">
+			<VisualStateGroupList>
+				<VisualStateGroup x:Name="CommonStates">
+					<VisualState x:Name="Normal">
+						<VisualState.Setters>
+							<Setter Property="TextColor"
+									Value="{DynamicResource TintOrangeContentWL}" />
+						</VisualState.Setters>
+					</VisualState>
+					<VisualState x:Name="Disabled">
+						<VisualState.Setters>
+							<Setter Property="TextColor"
+									Value="{DynamicResource ButtonUniversalContentInactiveWL}" />
+						</VisualState.Setters>
+					</VisualState>
+				</VisualStateGroup>
+			</VisualStateGroupList>
+		</Setter>
+	</Style>
+
+	<Style x:Key="FilledTextButtonWarning"
+		   ApplyToDerivedTypes="False"
+		   TargetType="controls:TextButton">
+		<Setter Property="BorderStyle"
+				Value="{DynamicResource FilledTextButtonWarningBorder}" />
+		<Setter Property="LabelStyle"
+				Value="{DynamicResource FilledTextButtonWarningLabel}" />
+	</Style>
+	<!-- End -->
+
 	<Style x:Key="OutlinedTextButtonLabel"
 		   ApplyToDerivedTypes="False"
 		   BaseResourceKey="BoldItemTitleLabel"

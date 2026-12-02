@@ -494,10 +494,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string LabelKycSummaryValue = "label_kyc_summary_value";
 
-    /// <summary>Identifies the card on the summary of a sent application.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string ControlKycProcessSent = "control_kyc_process_sent";
-
     /// <summary>Identifies forward navigation and submission.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ButtonKycProcessNext = "button_kyc_process_next";
@@ -2806,14 +2802,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string LabelKycProcessMessage = "label_kyc_process_message";
 
-    /// <summary>Identifies the details still waiting for manual review, on the summary of a sent application.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string ControlKycProcessUnvalidated = "control_kyc_process_unvalidated";
-
-    /// <summary>Identifies removing the details waiting for manual review and sending the application again.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
-    public const string ButtonKycProcessReapply = "button_kyc_process_reapply";
-
     /// <summary>Identifies what the finished ID shows, on the summary; absent when the template has no optional details.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ControlKycProcessShows = "control_kyc_process_shows";
@@ -3986,7 +3974,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/SellEDaler/SellEDalerPage.xaml.</remarks>
     public const string ImageWalletCashoutLogo = "image_wallet_cashout_logo";
 
-    /// <summary>Identifies the For the operator to check card on the KYC status screen: the details the automatic check could not confirm, each as a chip, with the Already confirmed row under them. Absent when no detail is open, or while a review service works on the application.</summary>
+    /// <summary>Identifies the card of the details on the KYC status screen: the Not confirmed yet row, which unfolds the details the automatic check could not confirm as chips, and the Already confirmed row under it. Absent when no detail is open, or while a review service works on the application.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusOpen = "control_kyc_status_open";
 
@@ -3997,6 +3985,30 @@ public static class AutomationIds
     /// <summary>Identifies the list of confirmed details, shown when unfolded, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusConfirmedlist = "control_kyc_status_confirmedlist";
+
+    /// <summary>Identifies the Not confirmed yet row, which shows or hides the details that are not confirmed yet, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ButtonKycStatusUnconfirmed = "button_kyc_status_unconfirmed";
+
+    /// <summary>Identifies the chips of the details that are not confirmed yet, shown when unfolded, on the KYC status screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
+    public const string ControlKycStatusUnconfirmedlist = "control_kyc_status_unconfirmedlist";
+
+    /// <summary>Identifies the sheet that asks before the application is sent again without the details that are not confirmed yet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycSendAgainSheet.cs.</remarks>
+    public const string PopupKycSendagain = "popup_kyc_sendagain";
+
+    /// <summary>Identifies the list of the details left out, on the sheet that asks before the application is sent again.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycSendAgainSheet.cs.</remarks>
+    public const string LabelKycSendagainDetails = "label_kyc_sendagain_details";
+
+    /// <summary>Identifies sending the application again without the details that are not confirmed yet, on its sheet.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycSendAgainSheet.cs.</remarks>
+    public const string ButtonKycSendagainConfirm = "button_kyc_sendagain_confirm";
+
+    /// <summary>Identifies closing the sheet that asks before the application is sent again, without sending it.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycSendAgainSheet.cs.</remarks>
+    public const string ButtonKycSendagainCancel = "button_kyc_sendagain_cancel";
 
     /// <summary>Identifies the optional ways to confirm the user (review services and people), on the KYC status screen. Absent when none is offered.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
@@ -4366,11 +4378,11 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string LabelMainHomeApplicationrowStatus = "label_main_home_applicationrowstatus";
 
-    /// <summary>Identifies the Already confirmed part of the For the operator to check card on the KYC status screen: the folded row that names the confirmed details, and the details when unfolded. Absent when nothing the user gave was confirmed or no detail is open.</summary>
+    /// <summary>Identifies the Already confirmed part of the card of the details on the KYC status screen: the folded row that names the confirmed details, and the details when unfolded. Absent when nothing the user gave was confirmed or no detail is open.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ControlKycStatusConfirmed = "control_kyc_status_confirmed";
 
-    /// <summary>Namespaces a chip of a detail an operator checks, in the For the operator to check card on the KYC status screen, by the mapping of the detail or photo.</summary>
+    /// <summary>Namespaces a chip of a detail that is not confirmed yet, in the unfolded Not confirmed yet list on the KYC status screen, by the mapping of the detail or photo.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ItemKycStatusOpendetail = "item_kyc_status_opendetail";
 
@@ -4999,6 +5011,9 @@ public static class AutomationIds
         "button_main_home_application",
         "button_main_home_renewal",
         "label_main_home_renewalstatus",
+        "control_kyc_process_sent",
+        "control_kyc_process_unvalidated",
+        "button_kyc_process_reapply",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

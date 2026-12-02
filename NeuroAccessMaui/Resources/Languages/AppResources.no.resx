@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Følgende punkter trenger din oppmerksomhet før du sender inn på nytt:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Noen detaljer krever manuell gjennomgang</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} felt og {1} bilder kan ikke valideres automatisk og må sjekkes av en operatør. Dette kan forsinke godkjenningen.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Du kan fjerne disse ventende oppføringene og søke på nytt uten dem. Dette anbefales ikke</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Fjern ventende detaljer</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Fjern utestående detaljer og søk på nytt</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Dette vil trekke tilbake din nåværende søknad, fjerne de utestående detaljene, og sende inn på nytt uten dem. Vil du fortsette?</value>

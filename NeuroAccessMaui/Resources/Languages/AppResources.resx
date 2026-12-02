@@ -4696,12 +4696,6 @@ Only continue if you trust where it came from.</value>
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>The following items need your attention before you resubmit:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Some details require manual review</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} fields and {1} photos cannot be validated automatically and must be checked by an operator. This may delay approval.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>You can remove these pending entries and reapply without them. This is not recommended</value>
   </data>
@@ -4709,7 +4703,7 @@ Only continue if you trust where it came from.</value>
     <value>Remove pending details</value>
   </data>
   <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Send again without the open details</value>
+    <value>Send again without the unconfirmed details</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>This will revoke your current application, remove the pending details, and resubmit without them. Do you want to continue?</value>
@@ -7778,9 +7772,6 @@ Document read. You can move your iPhone.</value>
   <data name="KycWhatYouSentTitle" xml:space="preserve">
     <value>What you sent</value>
   </data>
-  <data name="KycSentReadOnly" xml:space="preserve">
-    <value>Your application is being checked, so it can't be changed now.</value>
-  </data>
   <data name="KycSendAgain" xml:space="preserve">
     <value>Send again</value>
   </data>
@@ -8522,9 +8513,6 @@ Document read. You can move your iPhone.</value>
   <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
     <value>Your application changed while you confirmed, so nothing was done.</value>
   </data>
-  <data name="KycReplaceConfirm" xml:space="preserve">
-    <value>Send a new application without the details that wait for a person to check them? The application waiting for review is withdrawn and replaced.</value>
-  </data>
   <data name="KycReplacePinDetails" xml:space="preserve">
     <value>Replace your application waiting for review with a new one.</value>
   </data>
@@ -9036,7 +9024,7 @@ Document read. You can move your iPhone.</value>
     <value>Some details still need confirming</value>
   </data>
   <data name="IdCardWaitingConfirmationBody" xml:space="preserve">
-    <value>See what's still open, and how to speed it up if you want.</value>
+    <value>See what's not confirmed yet, and how to speed it up if you want.</value>
   </data>
   <data name="KycCheckingTitle" xml:space="preserve">
     <value>Checking your details</value>
@@ -9048,7 +9036,7 @@ Document read. You can move your iPhone.</value>
     <value>Speed it up</value>
   </data>
   <data name="KycFasterBody" xml:space="preserve">
-    <value>Optional. Confirm the open details yourself instead of waiting.</value>
+    <value>Optional. Get the unconfirmed details confirmed instead of waiting.</value>
   </data>
   <data name="KycServiceOpensSubtitle" xml:space="preserve">
     <value>Opens a web page or another app</value>
@@ -9447,7 +9435,7 @@ Document read. You can move your iPhone.</value>
     <value>Ask someone to confirm you</value>
   </data>
   <data name="ContactPickPeerSubtitle" xml:space="preserve">
-    <value>They confirm the details that are still open.</value>
+    <value>They confirm the details that aren't confirmed yet.</value>
   </data>
   <data name="ContactPickOnlyDigitalIds" xml:space="preserve">
     <value>Only contacts with a digital ID are listed.</value>
@@ -9966,10 +9954,7 @@ Document read. You can move your iPhone.</value>
     <value>An operator is reviewing your application</value>
   </data>
   <data name="KycOperatorReviewBody" xml:space="preserve">
-    <value>An operator reviews the details below by hand. You don't have to do anything.</value>
-  </data>
-  <data name="KycForOperatorTitle" xml:space="preserve">
-    <value>For the operator to check</value>
+    <value>An operator checks the details that aren't confirmed yet. You don't have to do anything.</value>
   </data>
   <data name="HomeApplicationCheckingAutomatically" xml:space="preserve">
     <value>Checking automatically.</value>
@@ -10249,5 +10234,23 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="SignUpNetworkBlocked" xml:space="preserve">
     <value>You can't sign up on this network. Support can lift the block.</value>
+  </data>
+  <data name="KycNotConfirmedYet" xml:space="preserve">
+    <value>Not confirmed yet</value>
+  </data>
+  <data name="KycSendAgainWarning" xml:space="preserve">
+    <value>Your provider might not accept it</value>
+  </data>
+  <data name="KycSendAgainConfirmTitle" xml:space="preserve">
+    <value>Send again without these details?</value>
+  </data>
+  <data name="KycSendAgainConfirmBody" xml:space="preserve">
+    <value>Your provider might not accept your application without these details, and might reject it.</value>
+  </data>
+  <data name="KycSendAgainConfirmNote" xml:space="preserve">
+    <value>The application waiting for review is withdrawn, and a new one is sent in its place.</value>
+  </data>
+  <data name="KycSendAgainConfirmButton" xml:space="preserve">
+    <value>Send again anyway</value>
   </data>
 </root>

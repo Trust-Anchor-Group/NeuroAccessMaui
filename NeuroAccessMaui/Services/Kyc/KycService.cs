@@ -52,8 +52,13 @@ namespace NeuroAccessMaui.Services.Kyc
 		private const string kycTemplateNodeId = "NeuroAccessKyc";
 		private const int defaultTemplatePageSize = 20;
 		private const string unknownTelemetryValue = "Unknown";
-		private const string nfcVerificationMethod = "NFC";
 		private const string photoVerificationMethod = "Photo";
+
+		/// <summary>
+		/// How an application sent with the document's chip read is recorded in
+		/// <see cref="KycReference.SubmittedVerificationMethod"/>.
+		/// </summary>
+		public const string NfcVerificationMethod = "NFC";
 		private const char abandonedApplicationIdentityIdSeparator = '|';
 		private static readonly SemaphoreSlim abandonedApplicationIdentityIdsLock = new SemaphoreSlim(1, 1);
 		private const string withdrawnApplicationIdsKey = "Kyc.WithdrawnApplicationIds";
@@ -1814,7 +1819,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		private static void SetSubmittedTelemetry(KycReference Reference, bool UsedNfc)
 		{
 			Reference.SubmittedKycTemplateId = KycService.NormalizeTelemetryValue(Reference.KycTemplateId);
-			Reference.SubmittedVerificationMethod = UsedNfc ? nfcVerificationMethod : photoVerificationMethod;
+			Reference.SubmittedVerificationMethod = UsedNfc ? NfcVerificationMethod : photoVerificationMethod;
 		}
 
 		private static void TryLogTerminalIdentityTelemetry(

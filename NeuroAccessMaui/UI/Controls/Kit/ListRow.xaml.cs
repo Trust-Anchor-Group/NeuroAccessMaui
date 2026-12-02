@@ -109,6 +109,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			propertyChanged: OnIsDangerChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="IsWarning"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty IsWarningProperty = BindableProperty.Create(
+			nameof(IsWarning),
+			typeof(bool),
+			typeof(ListRow),
+			false,
+			propertyChanged: OnIsDangerChanged);
+
+		/// <summary>
 		/// Identifies the <see cref="IsVerified"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty IsVerifiedProperty = BindableProperty.Create(
@@ -251,6 +261,17 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
+		/// If the row does something the user should think about first, such as sending an application again without some of
+		/// its details. Its title is then in the warning colour, between an ordinary row and a dangerous one; the title, and
+		/// its subtitle when it has one, say why, so this is never told by colour alone. <see cref="IsDanger"/> wins over it.
+		/// </summary>
+		public bool IsWarning
+		{
+			get => (bool)this.GetValue(IsWarningProperty);
+			set => this.SetValue(IsWarningProperty, value);
+		}
+
+		/// <summary>
 		/// If the verified mark is shown after the title.
 		/// </summary>
 		public bool IsVerified
@@ -366,9 +387,18 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			return Arranged;
 		}
 
+		/// <summary>
+		/// Colours the title for <see cref="IsDanger"/> and <see cref="IsWarning"/>: danger first, then warning, else the
+		/// ordinary colour.
+		/// </summary>
+		/// <param name="Bindable">The row.</param>
+		/// <param name="OldValue">The value before.</param>
+		/// <param name="NewValue">The value now.</param>
 		private static void OnIsDangerChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
-			((ListRow)Bindable).TitleLabel.SetDynamicResource(Label.TextColorProperty, (bool)NewValue ? "TnPDangerContentWL" : "ContentPrimaryWL");
+			ListRow Row = (ListRow)Bindable;
+			string ColorKey = Row.IsDanger ? "TnPDangerContentWL" : Row.IsWarning ? "TintOrangeContentWL" : "ContentPrimaryWL";
+			Row.TitleLabel.SetDynamicResource(Label.TextColorProperty, ColorKey);
 		}
 
 		private static void OnLeadingChanged(BindableObject Bindable, object OldValue, object NewValue)

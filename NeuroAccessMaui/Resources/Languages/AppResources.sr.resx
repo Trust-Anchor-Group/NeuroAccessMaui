@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Sledeće stavke zahtevaju vašu pažnju pre nego što ponovo pošaljete:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Neki detalji zahtevaju ručni pregled</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} polja i {1} fotografije ne mogu se automatski potvrditi i moraju biti proverene od strane operatera. Ovo može odložiti odobrenje.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Možete ukloniti ove unose na čekanju i ponovo se prijaviti bez njih. Ovo se ne preporučuje</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Ukloni detalje na čekanju</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Uklonite detalje na čekanju i ponovo se prijavite</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Ovo će opozvati vašu trenutnu prijavu, ukloniti detalje na čekanju i ponovo poslati bez njih. Da li želite da nastavite?</value>

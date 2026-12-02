@@ -150,13 +150,27 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		}
 
 		/// <summary>
-		/// Claims the app adds by itself that are not details the user gave: the chat address and the device. They are never
-		/// listed as open or confirmed, and never count as a detail left open.
+		/// Claims that are not details the user gave: the chat address and the device, which the app adds, and the ID's own
+		/// attributes, which the server adds to the claims it checks: its ID, account, provider, state, when it was created
+		/// and updated, and when it is valid from and to. They are never listed as open or confirmed, and never count as a
+		/// detail left open. Matched without regard to case.
 		/// </summary>
 		public static readonly IReadOnlySet<string> TechnicalClaims = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
-			"JID", "DEVICE_ID"
+			"JID", "DEVICE_ID",
+			"ID", "Account", "Provider", "State", "Created", "Updated", "From", "To"
 		};
+
+		/// <summary>
+		/// Checks if a claim the review names is a detail the user gave, rather than empty or technical
+		/// (<see cref="TechnicalClaims"/>).
+		/// </summary>
+		/// <param name="Claim">The claim, as the review names it.</param>
+		/// <returns>If the claim is a detail the user gave.</returns>
+		public static bool IsUserDetail(string? Claim)
+		{
+			return !string.IsNullOrWhiteSpace(Claim) && !TechnicalClaims.Contains(Claim.Trim());
+		}
 
 		/// <summary>
 		/// Checks if the automatic check of an application left details open: nothing is wrong, and some details or photos
@@ -172,7 +186,7 @@ namespace NeuroAccessMaui.Services.Identity.Card
 			if (Review.UnvalidatedPhotos?.Any(Photo => !string.IsNullOrWhiteSpace(Photo)) == true)
 				return true;
 
-			return Review.UnvalidatedClaims?.Any(Claim => !string.IsNullOrWhiteSpace(Claim) && !TechnicalClaims.Contains(Claim.Trim())) == true;
+			return Review.UnvalidatedClaims?.Any(IsUserDetail) == true;
 		}
 
 		/// <summary>

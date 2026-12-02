@@ -319,9 +319,9 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_17_ConfirmedSummary_NoneOrOne()
 	{
-		Assert.AreEqual(string.Empty, KycStatusRules.ConfirmedSummary(Array.Empty<string>(), english, Localize));
-		Assert.AreEqual(string.Empty, KycStatusRules.ConfirmedSummary(new[] { " ", string.Empty }, english, Localize));
-		Assert.AreEqual("Name", KycStatusRules.ConfirmedSummary(new[] { "Name" }, english, Localize));
+		Assert.AreEqual(string.Empty, KycStatusRules.DetailsSummary(Array.Empty<string>(), english, Localize));
+		Assert.AreEqual(string.Empty, KycStatusRules.DetailsSummary(new[] { " ", string.Empty }, english, Localize));
+		Assert.AreEqual("Name", KycStatusRules.DetailsSummary(new[] { "Name" }, english, Localize));
 	}
 
 	/// <summary>Names up to three confirmed details, joined with commas and "and", the first as it is and the others as part
@@ -329,22 +329,22 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_17a_ConfirmedSummary_UpToThree()
 	{
-		Assert.AreEqual("Name and birth date", KycStatusRules.ConfirmedSummary(new[] { "Name", "Birth date" }, english, Localize));
+		Assert.AreEqual("Name and birth date", KycStatusRules.DetailsSummary(new[] { "Name", "Birth date" }, english, Localize));
 		Assert.AreEqual("Name, birth date and passport",
-			KycStatusRules.ConfirmedSummary(new[] { "Name", "Birth date", "Passport" }, english, Localize));
+			KycStatusRules.DetailsSummary(new[] { "Name", "Birth date", "Passport" }, english, Localize));
 		Assert.AreEqual("Name, ID card and passport",
-			KycStatusRules.ConfirmedSummary(new[] { "Name", "ID card", "Passport" }, english, Localize));
+			KycStatusRules.DetailsSummary(new[] { "Name", "ID card", "Passport" }, english, Localize));
 	}
 
 	/// <summary>Names the first three of more confirmed details and ends in "and more", without a count.</summary>
 	[TestMethod]
 	public void Test_17b_ConfirmedSummary_MoreThanThree()
 	{
-		string Summary = KycStatusRules.ConfirmedSummary(new[] { "Name", "Birth date", "Passport", "Nationality", "Photo of you" }, english, Localize);
+		string Summary = KycStatusRules.DetailsSummary(new[] { "Name", "Birth date", "Passport", "Nationality", "Photo of you" }, english, Localize);
 
 		Assert.AreEqual("Name, birth date, passport and more", Summary);
 		Assert.IsFalse(Summary.Any(char.IsDigit), "The row gives no count.");
-		Assert.AreEqual(3, KycStatusRules.MaxConfirmedNames);
+		Assert.AreEqual(3, KycStatusRules.MaxSummaryNames);
 	}
 
 	/// <summary>Counts the confirmations the server counts, never more than the provider asks for, and never below none.</summary>
@@ -423,7 +423,7 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_22_SectionsOf_InReview()
 	{
-		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 3, 2, false, true);
+		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 3, 2, false, true, false);
 
 		Assert.IsTrue(Sections.IsInReview);
 		Assert.IsTrue(Sections.ShowsOpenDetails);
@@ -434,7 +434,7 @@ public sealed class KycStatusRulesTests
 		Assert.IsFalse(Sections.ShowsSentLink, "The card has a row for it instead.");
 		Assert.IsFalse(Sections.ShowsWithdrawLink, "The card has a row for it instead.");
 
-		KycStatusSections NothingConfirmed = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 1, 0, false, true);
+		KycStatusSections NothingConfirmed = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 1, 0, false, true, false);
 		Assert.IsTrue(NothingConfirmed.ShowsOpenDetails);
 		Assert.IsFalse(NothingConfirmed.ShowsAlreadyConfirmed, "No row only to say nothing was confirmed.");
 	}
@@ -444,7 +444,7 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_22a_SectionsOf_InReview_CannotWithdraw()
 	{
-		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 2, 1, false, false);
+		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 2, 1, false, false, false);
 
 		Assert.IsTrue(Sections.IsInReview);
 		Assert.IsTrue(Sections.ShowsApplicationCard);
@@ -459,7 +459,7 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_22b_SectionsOf_InReview_ServiceWorks()
 	{
-		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 2, 1, true, true);
+		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 2, 1, true, true, false);
 
 		Assert.IsTrue(Sections.IsInReview);
 		Assert.IsFalse(Sections.ShowsOpenDetails);
@@ -479,7 +479,7 @@ public sealed class KycStatusRulesTests
 			foreach (bool MayWithdraw in new[] { false, true })
 			{
 				int Open = State == KycStatusState.WaitingForPeople ? 0 : 2;
-				KycStatusSections Sections = KycStatusRules.SectionsOf(State, Open, 1, false, MayWithdraw);
+				KycStatusSections Sections = KycStatusRules.SectionsOf(State, Open, 1, false, MayWithdraw, false);
 
 				Assert.IsFalse(Sections.IsInReview, State.ToString());
 				Assert.IsFalse(Sections.ShowsOpenDetails, State.ToString());
@@ -492,9 +492,9 @@ public sealed class KycStatusRulesTests
 			}
 		}
 
-		Assert.IsTrue(KycStatusRules.SectionsOf(KycStatusState.Checking, 0, 0, false, true).ShowsSentLink);
-		Assert.IsTrue(KycStatusRules.SectionsOf(KycStatusState.Finishing, 0, 0, false, false).ShowsSentLink);
-		Assert.IsFalse(KycStatusRules.SectionsOf(KycStatusState.NeedsChanges, 2, 0, false, false).ShowsSentLink);
+		Assert.IsTrue(KycStatusRules.SectionsOf(KycStatusState.Checking, 0, 0, false, true, false).ShowsSentLink);
+		Assert.IsTrue(KycStatusRules.SectionsOf(KycStatusState.Finishing, 0, 0, false, false, false).ShowsSentLink);
+		Assert.IsFalse(KycStatusRules.SectionsOf(KycStatusState.NeedsChanges, 2, 0, false, false, false).ShowsSentLink);
 	}
 
 	/// <summary>Shows nothing that depends on the status when it could not be read.</summary>
@@ -505,6 +505,20 @@ public sealed class KycStatusRulesTests
 
 		Assert.IsFalse(None.IsInReview || None.ShowsOpenDetails || None.ShowsAlreadyConfirmed || None.ShowsApplicationCard ||
 			None.ShowsSendAgainRow || None.ShowsWithdrawRow || None.ShowsSentLink || None.ShowsWithdrawLink);
+	}
+
+	/// <summary>Never offers to send an application sent with the document's chip read again without the unconfirmed
+	/// details, and keeps everything else in review as it is.</summary>
+	[TestMethod]
+	public void Test_22e_SectionsOf_InReview_ChipCheck_NoSendAgain()
+	{
+		KycStatusSections Sections = KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 2, 1, false, true, true);
+
+		Assert.IsTrue(Sections.IsInReview);
+		Assert.IsTrue(Sections.ShowsOpenDetails);
+		Assert.IsFalse(Sections.ShowsSendAgainRow);
+		Assert.IsTrue(Sections.ShowsWithdrawRow);
+		Assert.IsTrue(Sections.ShowsApplicationCard);
 	}
 
 	/// <summary>Lists under Already confirmed only details and photos the user gave, never the chat address or the device,
@@ -534,7 +548,7 @@ public sealed class KycStatusRulesTests
 		KycReviewDetailItem[] OnlyTechnical = [new KycReviewDetailItem("JID", "JID", false), new KycReviewDetailItem("DEVICE_ID", "DEVICE_ID", false)];
 		int Shown = KycStatusRules.AlreadyConfirmedOf(OnlyTechnical).Count;
 		Assert.AreEqual(0, Shown);
-		Assert.IsFalse(KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 1, Shown, false, true).ShowsAlreadyConfirmed);
+		Assert.IsFalse(KycStatusRules.SectionsOf(KycStatusState.WaitingForPeople, 1, Shown, false, true, false).ShowsAlreadyConfirmed);
 	}
 
 	private static string Localize(string Key, object[] Arguments)

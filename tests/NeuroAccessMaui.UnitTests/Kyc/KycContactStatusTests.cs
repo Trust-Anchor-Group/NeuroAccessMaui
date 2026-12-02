@@ -78,7 +78,7 @@ public sealed class KycContactStatusTests
 		Assert.AreEqual(0, KycStatusRules.TimelineOf(State).Count);
 		Assert.IsFalse(KycStatusRules.ShowsNotificationsOffer(State, false, true));
 
-		KycStatusSections Sections = KycStatusRules.SectionsOf(State, 0, 0, false, false);
+		KycStatusSections Sections = KycStatusRules.SectionsOf(State, 0, 0, false, false, false);
 		Assert.IsFalse(Sections.ShowsSentLink);
 		Assert.IsFalse(Sections.ShowsWithdrawLink);
 	}

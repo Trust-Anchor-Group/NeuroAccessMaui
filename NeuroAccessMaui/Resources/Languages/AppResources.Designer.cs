@@ -7288,7 +7288,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Send again without the open details.
+        ///   Looks up a localized string similar to Send again without the unconfirmed details.
         /// </summary>
         public static string KycRemovePendingAndReapplyButton {
             get {
@@ -8166,24 +8166,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycUnvalidatedPhotosHeader {
             get {
                 return ResourceManager.GetString("KycUnvalidatedPhotosHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} fields and {1} photos cannot be validated automatically and must be checked by an operator. This may delay approval..
-        /// </summary>
-        public static string KycUnvalidatedWarningDescription {
-            get {
-                return ResourceManager.GetString("KycUnvalidatedWarningDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Some details require manual review.
-        /// </summary>
-        public static string KycUnvalidatedWarningTitle {
-            get {
-                return ResourceManager.GetString("KycUnvalidatedWarningTitle", resourceCulture);
             }
         }
         
@@ -23338,15 +23320,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your application is being checked, so it can't be changed now..
-        /// </summary>
-        public static string KycSentReadOnly {
-            get {
-                return ResourceManager.GetString("KycSentReadOnly", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Send again.
         /// </summary>
         public static string KycSendAgain {
@@ -25561,15 +25534,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Send a new application without the details that wait for a person to check them? The application waiting for review is withdrawn and replaced..
-        /// </summary>
-        public static string KycReplaceConfirm {
-            get {
-                return ResourceManager.GetString("KycReplaceConfirm", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Replace your application waiting for review with a new one..
         /// </summary>
         public static string KycReplacePinDetails {
@@ -27100,7 +27064,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to See what's still open, and how to speed it up if you want..
+        ///   Looks up a localized string similar to See what's not confirmed yet, and how to speed it up if you want..
         /// </summary>
         public static string IdCardWaitingConfirmationBody {
             get {
@@ -27136,7 +27100,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Optional. Confirm the open details yourself instead of waiting..
+        ///   Looks up a localized string similar to Optional. Get the unconfirmed details confirmed instead of waiting..
         /// </summary>
         public static string KycFasterBody {
             get {
@@ -28333,7 +28297,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to They confirm the details that are still open..
+        ///   Looks up a localized string similar to They confirm the details that aren't confirmed yet..
         /// </summary>
         public static string ContactPickPeerSubtitle {
             get {
@@ -29890,20 +29854,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An operator reviews the details below by hand. You don't have to do anything..
+        ///   Looks up a localized string similar to An operator checks the details that aren't confirmed yet. You don't have to do anything..
         /// </summary>
         public static string KycOperatorReviewBody {
             get {
                 return ResourceManager.GetString("KycOperatorReviewBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to For the operator to check.
-        /// </summary>
-        public static string KycForOperatorTitle {
-            get {
-                return ResourceManager.GetString("KycForOperatorTitle", resourceCulture);
             }
         }
         
@@ -30741,6 +30696,60 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SignUpNetworkBlocked {
             get {
                 return ResourceManager.GetString("SignUpNetworkBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not confirmed yet.
+        /// </summary>
+        public static string KycNotConfirmedYet {
+            get {
+                return ResourceManager.GetString("KycNotConfirmedYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your provider might not accept it.
+        /// </summary>
+        public static string KycSendAgainWarning {
+            get {
+                return ResourceManager.GetString("KycSendAgainWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send again without these details?.
+        /// </summary>
+        public static string KycSendAgainConfirmTitle {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your provider might not accept your application without these details, and might reject it..
+        /// </summary>
+        public static string KycSendAgainConfirmBody {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application waiting for review is withdrawn, and a new one is sent in its place..
+        /// </summary>
+        public static string KycSendAgainConfirmNote {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send again anyway.
+        /// </summary>
+        public static string KycSendAgainConfirmButton {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmButton", resourceCulture);
             }
         }
     }

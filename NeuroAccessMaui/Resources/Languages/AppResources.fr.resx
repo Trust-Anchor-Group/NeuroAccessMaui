@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Les éléments suivants nécessitent votre attention avant de soumettre à nouveau :</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Certains détails nécessitent une revue manuelle</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} champs et {1} photos ne peuvent pas être validés automatiquement et doivent être vérifiés par un opérateur. Cela peut retarder l’approbation.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Vous pouvez supprimer ces entrées en attente et postuler à nouveau sans les utiliser. Ce n’est pas recommandé</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Supprimer les détails en attente</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Supprimez les informations en attente et postulez à nouveau</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Cela révoquera votre demande actuelle, supprimera les informations en attente et la soumettra sans elles. Tu veux continuer ?</value>

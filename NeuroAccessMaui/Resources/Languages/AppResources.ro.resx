@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Următoarele aspecte necesită atenția ta înainte de a retrimite:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Unele detalii necesită revizuire manuală</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>Câmpurile {0} și fotografiile {1} nu pot fi validate automat și trebuie verificate de un operator. Acest lucru poate întârzia aprobarea.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Poți elimina aceste înregistrări în așteptare și să aplici din nou fără ele. Acest lucru nu este recomandat</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Elimină detaliile în așteptare</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Elimină detaliile în așteptare și aplică din nou</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Acest lucru va revoca cererea ta actuală, va elimina detaliile în așteptare și va retrimite fără ele. Vrei să continui?</value>

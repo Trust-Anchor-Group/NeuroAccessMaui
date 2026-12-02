@@ -758,18 +758,6 @@
 					</Grid>
 				</Border>
 
-				<!-- The application was sent and is being checked, so nothing can be changed -->
-				<Border IsVisible="{Binding ApplicationSentPublic}"
-						Style="{StaticResource KitCard}"
-						AutomationId="{x:Static automation:AutomationIds.ControlKycProcessSent}">
-					<VerticalStackLayout Spacing="12">
-						<kit:StatusChip Text="{l:Localize IdCardChipChecking}"
-										Tint="Blue" />
-						<Label Style="{StaticResource KycBody}"
-							   Text="{l:Localize KycSentReadOnly}" />
-					</VerticalStackLayout>
-				</Border>
-
 				<!-- The provider approved the application and its final ID is not there yet, so Send waits for it -->
 				<kit:InfoBanner IsVisible="{Binding IsAwaitingFinalId}"
 								AutomationId="{x:Static automation:AutomationIds.LabelKycProcessFinishing}"
@@ -829,36 +817,6 @@
 								   Text="{Binding ContactCheckText}" />
 						</VerticalStackLayout>
 					</Grid>
-				</Border>
-
-				<!-- Details that are still waiting for manual validation -->
-				<Border IsVisible="{Binding ShouldShowUnvalidatedBanner}"
-						Style="{StaticResource KitCard}"
-						AutomationId="{x:Static automation:AutomationIds.ControlKycProcessUnvalidated}">
-					<VerticalStackLayout Spacing="12">
-						<Label Padding="0"
-							   Style="{StaticResource KycSectionHeading}"
-							   Text="{l:Localize KycUnvalidatedWarningTitle}" />
-						<Label Style="{StaticResource KycBody}"
-							   Text="{Binding UnvalidatedSummaryText}" />
-						<VerticalStackLayout Spacing="4"
-											 BindableLayout.ItemsSource="{Binding UnvalidatedItems}">
-							<BindableLayout.ItemTemplate>
-								<DataTemplate x:DataType="x:String">
-									<Label Style="{StaticResource KycRowSubtitle}"
-										   Text="{Binding}" />
-								</DataTemplate>
-							</BindableLayout.ItemTemplate>
-						</VerticalStackLayout>
-						<controls:TextButton HorizontalOptions="Start"
-											 MinimumHeightRequest="48"
-											 MinimumWidthRequest="48"
-											 IsVisible="{Binding CanReplaceWithoutUnvalidated}"
-											 Command="{Binding RemovePendingAndResubmitCommand}"
-											 Style="{DynamicResource SecondTextButton}"
-											 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessReapply}"
-											 LabelData="{l:Localize KycRemovePendingAndReapplyButton}" />
-					</VerticalStackLayout>
 				</Border>
 
 				<!-- Personal details -->

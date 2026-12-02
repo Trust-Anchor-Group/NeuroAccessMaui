@@ -3276,20 +3276,11 @@
   <data name="KycRejectedInvalidationHint" xml:space="preserve">
     <value>Die folgenden Punkte benötigen Ihre Aufmerksamkeit, bevor Sie erneut einreichen:</value>
   </data>
-  <data name="KycUnvalidatedWarningTitle" xml:space="preserve">
-    <value>Einige Details erfordern eine manuelle Überprüfung</value>
-  </data>
-  <data name="KycUnvalidatedWarningDescription" xml:space="preserve">
-    <value>{0} Felder und {1} Fotos können nicht automatisch validiert werden und müssen von einem Bediener überprüft werden. Das kann die Genehmigung verzögern.</value>
-  </data>
   <data name="KycUnvalidatedActionHint" xml:space="preserve">
     <value>Du kannst diese ausstehenden Einträge entfernen und ohne sie erneut beantragen. Das wird nicht empfohlen</value>
   </data>
   <data name="KycClearUnvalidatedButton" xml:space="preserve">
     <value>Entfernen von ausstehenden Details</value>
-  </data>
-  <data name="KycRemovePendingAndReapplyButton" xml:space="preserve">
-    <value>Entferne ausstehende Details und beantrage erneut</value>
   </data>
   <data name="KycConfirmRemovePending" xml:space="preserve">
     <value>Dadurch wird dein aktueller Antrag widerrufen, die ausstehenden Daten entfernt und du reichst sie ohne diese erneut ein. Willst du weitermachen?</value>

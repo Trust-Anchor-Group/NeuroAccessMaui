@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
@@ -69,6 +73,24 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public static bool ReportsNotSent(KycWithdrawOutcome Withdrawal, bool Sent)
 		{
 			return Withdrawal == KycWithdrawOutcome.Withdrawn && !Sent;
+		}
+
+		/// <summary>
+		/// Gets if an application was sent with the document's chip read, so its chip check goes only with it and it is never
+		/// sent again without details. Any one sign is enough: the chip readout the phone keeps for it, the way the app
+		/// recorded that it was sent, or the readout's file among the files the sent application holds.
+		/// </summary>
+		/// <param name="ChipReadout">The chip readout the phone keeps for the application, if any.</param>
+		/// <param name="SentWithChip">If the app recorded the application as sent with the chip read.</param>
+		/// <param name="SentFileNames">The names of the files the sent application holds, if known.</param>
+		/// <param name="ChipFileName">The file name the chip readout is sent under.</param>
+		/// <returns>If the application carries a chip check.</returns>
+		public static bool CarriesChipCheck(string? ChipReadout, bool SentWithChip, IEnumerable<string?>? SentFileNames, string ChipFileName)
+		{
+			if (!string.IsNullOrWhiteSpace(ChipReadout) || SentWithChip)
+				return true;
+
+			return SentFileNames?.Any(Name => string.Equals(Name?.Trim(), ChipFileName, StringComparison.OrdinalIgnoreCase)) == true;
 		}
 	}
 }

@@ -42,7 +42,7 @@
 						Value="{DynamicResource ContentSecondaryWL}" />
 			</Style>
 
-			<!-- The name of a detail on its chip, in the card of the details an operator checks -->
+			<!-- The name of a detail on its chip, in the unfolded Not confirmed yet list -->
 			<Style x:Key="StatusChipLabel"
 				   TargetType="Label">
 				<Setter Property="FontFamily"
@@ -296,25 +296,30 @@
 					</Grid>
 				</Border>
 
-				<!-- In review: the details an operator checks by hand, as chips that wrap onto more lines, and under them the
-					 details the user gave that are already confirmed, folded into one row that names them; a tap shows or hides
-					 them all -->
+				<!-- In review: one card of the details, folded at first. Not confirmed yet names the details an operator checks by
+					 hand and unfolds them as chips that wrap onto more lines; under it, Already confirmed names the details the
+					 user gave that are confirmed and unfolds them as rows. A tap on a row shows or hides its details. -->
 				<Border Padding="0"
 						IsVisible="{Binding ShowOpenDetails}"
 						Style="{StaticResource KitCard}"
 						AutomationId="{x:Static automation:AutomationIds.ControlKycStatusOpen}">
 					<VerticalStackLayout>
-						<VerticalStackLayout Padding="16,16,16,8"
-											 Spacing="12">
-							<Grid ColumnDefinitions="Auto,*"
-								  ColumnSpacing="12">
-								<!-- A clock on orange: the details wait for the operator -->
+						<!-- Not confirmed yet: a clock on orange, the names of the details, and an arrow that points to the side while
+							 folded and down while unfolded -->
+						<controls:TemplatedButton MinimumHeightRequest="56"
+												  Command="{Binding ToggleOpenCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusUnconfirmed}"
+												  SemanticProperties.Description="{Binding OpenToggleDescription}">
+							<Grid ColumnDefinitions="Auto,*,Auto"
+								  Padding="16,8"
+								  ColumnSpacing="12"
+								  MinimumHeightRequest="56"
+								  InputTransparent="True">
 								<Border VerticalOptions="Center"
 										HeightRequest="28"
 										WidthRequest="28"
 										BackgroundColor="{DynamicResource TintOrangebgWL}"
-										StrokeThickness="0"
-										AutomationProperties.IsInAccessibleTree="False">
+										StrokeThickness="0">
 									<Border.StrokeShape>
 										<Ellipse />
 									</Border.StrokeShape>
@@ -323,36 +328,57 @@
 										  Stroke="{DynamicResource TintOrangeContentWL}"
 										  kit:LineIcon.Size="16" />
 								</Border>
-								<Label Grid.Column="1"
-									   VerticalOptions="Center"
-									   Style="{StaticResource StatusRowTitle}"
-									   Text="{l:Localize KycForOperatorTitle}"
-									   SemanticProperties.HeadingLevel="Level2" />
+								<VerticalStackLayout Grid.Column="1"
+													 VerticalOptions="Center"
+													 Spacing="4">
+									<Label Style="{StaticResource StatusRowTitle}"
+										   Text="{l:Localize KycNotConfirmedYet}" />
+									<Label Style="{StaticResource StatusRowSubtitle}"
+										   Text="{Binding OpenSummaryText}" />
+								</VerticalStackLayout>
+								<Path Grid.Column="2"
+									  VerticalOptions="Center"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Chevron}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="20">
+									<Path.Triggers>
+										<DataTrigger Binding="{Binding IsOpenExpanded}"
+													 TargetType="Path"
+													 Value="True">
+											<Setter Property="Rotation" Value="90" />
+										</DataTrigger>
+									</Path.Triggers>
+								</Path>
 							</Grid>
-							<!-- One chip per detail or photo, in the order of the review. A long name wraps inside its chip. -->
-							<FlexLayout AlignItems="Start"
-										BindableLayout.ItemsSource="{Binding OpenDetails}"
-										Direction="Row"
-										Wrap="Wrap">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="viewmodel:KycStatusDetailRow">
-										<Border Margin="0,0,8,8"
-												Padding="12,4"
-												MinimumHeightRequest="32"
-												BackgroundColor="{DynamicResource TintOrangebgWL}"
-												StrokeThickness="0"
-												AutomationId="{Binding Mapping, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemKycStatusOpendetail}}}">
-											<Border.StrokeShape>
-												<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
-											</Border.StrokeShape>
-											<Label VerticalOptions="Center"
-												   Style="{StaticResource StatusChipLabel}"
-												   Text="{Binding Title}" />
-										</Border>
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</FlexLayout>
-						</VerticalStackLayout>
+						</controls:TemplatedButton>
+						<!-- One chip per detail or photo, in the order of the review, lined up with the row's title, while unfolded. A
+							 long name wraps inside its chip. -->
+						<FlexLayout Padding="56,0,16,8"
+									AlignItems="Start"
+									IsVisible="{Binding IsOpenExpanded}"
+									AutomationId="{x:Static automation:AutomationIds.ControlKycStatusUnconfirmedlist}"
+									BindableLayout.ItemsSource="{Binding OpenDetails}"
+									Direction="Row"
+									Wrap="Wrap">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:KycStatusDetailRow">
+									<Border Margin="0,0,8,8"
+											Padding="12,4"
+											MinimumHeightRequest="32"
+											BackgroundColor="{DynamicResource TintOrangebgWL}"
+											StrokeThickness="0"
+											AutomationId="{Binding Mapping, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemKycStatusOpendetail}}}">
+										<Border.StrokeShape>
+											<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+										</Border.StrokeShape>
+										<Label VerticalOptions="Center"
+											   Style="{StaticResource StatusChipLabel}"
+											   Text="{Binding Title}" />
+									</Border>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</FlexLayout>
 
 						<!-- Already confirmed: one row under a line, across the card, that names the confirmed details and points to
 							 the side while folded and down while unfolded -->
@@ -665,8 +691,9 @@
 				</controls:TemplatedButton>
 
 				<!-- In review: what the user can do with the application, as full-width rows in one card. Seeing what was sent is
-					 always there; sending again without the open details while no review service works on it; withdrawing, in the
-					 danger colour, while it can be withdrawn. -->
+					 always there; sending again without the unconfirmed details, in the warning colour, while no review service
+					 works on it and it was sent without the document's chip read; withdrawing, in the danger colour, while it can be
+					 withdrawn. -->
 				<VerticalStackLayout Spacing="8"
 									 IsVisible="{Binding IsInReview}"
 									 AutomationId="{x:Static automation:AutomationIds.ControlKycStatusApplication}">
@@ -691,12 +718,14 @@
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusSendagain}"
 									 CardPosition="{Binding SendAgainRowPosition}"
 									 DividerInset="68"
+									 IsWarning="True"
+									 Subtitle="{l:Localize KycSendAgainWarning}"
 									 Title="{l:Localize KycRemovePendingAndReapplyButton}">
 							<kit:ListRow.Leading>
 								<kit:Avatar Icon="{x:Static kit:KitIcons.StartOver}"
 											IsTile="True"
 											Size="Small"
-											Tint="Grey" />
+											Tint="Orange" />
 							</kit:ListRow.Leading>
 						</kit:ListRow>
 						<kit:ListRow IsVisible="{Binding ShowWithdrawRow}"

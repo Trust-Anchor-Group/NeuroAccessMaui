@@ -13,8 +13,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// <para>
 	/// Each detail is listed once: the three birth date parts are one date, and a photo is known by its file name without the
 	/// extension, which is the mapping of its field. A detail that is open is never also listed as confirmed. The chat address
-	/// and the device the app adds are technical, not details the user gave, so they are left out
-	/// (<see cref="IdCardStateMapper.TechnicalClaims"/>), as they are when deciding if details are open.
+	/// and the device the app adds, and the ID's own attributes the server adds, such as its state, are technical, not
+	/// details the user gave, so they are left out (<see cref="IdCardStateMapper.TechnicalClaims"/>), as they are when deciding
+	/// if details are open.
 	/// </para>
 	/// <para>
 	/// Plain .NET without MAUI, so unit tests can link it.
@@ -57,7 +58,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			foreach (string? Claim in Claims ?? Array.Empty<string>())
 			{
-				if (string.IsNullOrWhiteSpace(Claim) || IdCardStateMapper.TechnicalClaims.Contains(Claim.Trim()))
+				if (!IdCardStateMapper.IsUserDetail(Claim))
 					continue;
 
 				Add(Items, Seen, KycNeedsChanges.NormalizeClaim(Claim), false, NameOf);
