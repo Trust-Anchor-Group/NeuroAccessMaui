@@ -38,6 +38,20 @@ namespace NeuroAccessMaui.Services.Storage
 		/// </summary>
 		Task Shutdown();
 
+		/// <summary>
+		/// Notes that the app is using the database, so a start after a crash or a kill repairs it first. Called when the app
+		/// comes to the foreground.
+		/// </summary>
+		/// <returns>A task that completes when the note is written. A failure is logged, not thrown.</returns>
+		Task BeginUseAsync();
+
+		/// <summary>
+		/// Saves everything to the database and, unless a collection was found damaged, notes that it was left consistent, so the
+		/// next start need not repair it. Called when the app goes to the background.
+		/// </summary>
+		/// <returns>A task that completes when everything is saved and the note is written. A failure is logged, not thrown.</returns>
+		Task EndUseAsync();
+
 		#endregion
 
 		/// <summary>

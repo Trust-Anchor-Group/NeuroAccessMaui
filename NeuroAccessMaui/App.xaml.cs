@@ -511,6 +511,12 @@ namespace NeuroAccessMaui
         {
             // Does nothing unless the theme changed, for example when it follows the system theme.
             ServiceRef.ThemeService.SetTheme(ServiceRef.TagProfile.Theme);
+
+			// The user is in the app now, so a crash or a kill before it goes to the background repairs the database at the
+			// next start. A process started only for a push does not count, or every start after one would repair.
+			if (storage is not null)
+				_ = storage.BeginUseAsync();
+
             Window? Window = this.Windows.FirstOrDefault();
             if (Window?.Page is BootstrapErrorPage)
                 Window.Page = ServiceRef.Provider.GetRequiredService<CustomShell>();
@@ -901,7 +907,13 @@ namespace NeuroAccessMaui
                 if (Terminate)
                     await TryCleanupAsync(CleanupProcessAsync, Errors);
                 else
-                    await TryCleanupAsync(() => SaveConfigurationAsync(null, false), Errors);
+				{
+					await TryCleanupAsync(() => SaveConfigurationAsync(null, false), Errors);
+
+					// Everything is saved, so a kill in the background needs no repair at the next start.
+					if (storage is not null)
+						await TryCleanupAsync(storage.EndUseAsync, Errors);
+				}
                 await MainThread.InvokeOnMainThreadAsync(() =>
                 {
                     if (Errors.Count > 0)
