@@ -1,8 +1,6 @@
 using Firebase.CloudMessaging;
 using Foundation;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Intents;
-using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.UI;
 using Plugin.Firebase.Core.Platforms.iOS;
 using UIKit;
@@ -135,84 +133,6 @@ namespace NeuroAccessMaui
 			{
 				Console.WriteLine(LoggingError);
 			}
-		}
-
-		/// <summary>
-		/// Method is called when an URL with a registered schema is being opened.
-		/// </summary>
-		/// <param name="app">Application</param>
-		/// <param name="url">URL</param>
-		/// <param name="options">Options</param>
-		/// <returns>If URL is handled.</returns>
-		public override bool OpenUrl(UIApplication Application, NSUrl Url, NSDictionary Options)
-		{
-			if (string.IsNullOrEmpty(Url.AbsoluteString))
-				return false;
-
-			try
-			{
-				// Create a deep link intent.
-				AppIntent AppIntent = new()
-				{
-					Action = Constants.IntentActions.OpenUrl,
-					Data = Url.AbsoluteString
-				};
-
-				// Retrieve the shared intent service and queue the intent.
-				IIntentService IntentService = ServiceRef.IntentService;
-				if (ServiceRef.TagProfile.Step == RegistrationStep.GetStarted)
-					IntentService.ProcessIntentAsync(AppIntent).ConfigureAwait(false);
-				else
-					IntentService.QueueIntent(AppIntent);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				return false;
-			}
-			return true;
-		}
-
-
-		// At the time of writing 8/4/2024
-		// There is a bug with the MAUI/Mopups library that causes the app to crash because some of the apps lifecycle events are not forwarded properly
-		// https://github.com/LuckyDucko/Mopups/issues/95
-		// https://github.com/dotnet/maui/issues/20408
-		// Might not be needed in future versions of MAUI/Mopups
-		// By ensuring we have a KeyWindow when the app is activated or resigns solves this issue.
-		public override void OnActivated(UIApplication application)
-		{
-			EnsureKeyWindow();
-			base.OnActivated(application);
-		}
-
-		public override void OnResignActivation(UIApplication application)
-		{
-			EnsureKeyWindow();
-			base.OnResignActivation(application);
-		}
-
-		private static void EnsureKeyWindow()
-		{
-			if (GetKeyWindow() is null)
-				return;
-
-			UIWindow? Window = null;
-			if (UIDevice.CurrentDevice.CheckSystemVersion(13, 0))
-			{
-				Window = UIApplication.SharedApplication.ConnectedScenes
-					 .OfType<UIWindowScene>()
-					 .SelectMany(s => s.Windows)
-					 .FirstOrDefault();
-			}
-			else
-				Window = UIApplication.SharedApplication.Windows.FirstOrDefault();
-
-			if (Window is null)
-				return;
-			if (!Window!.IsKeyWindow)
-				Window!.MakeKeyWindow();
-
 		}
 
 		/// <summary>

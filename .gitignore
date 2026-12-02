@@ -35,7 +35,6 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-Build/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -409,8 +408,12 @@ FodyWeavers.xsd
 .meteor/
 
 # Build
-Build/
-build/
+!Build/
+!build/
+Build/*
+build/*
+!Build/Publish-MobileRelease-Mac.sh
+!build/Publish-MobileRelease-Mac.sh
 
 # vs code
 */.vscode/

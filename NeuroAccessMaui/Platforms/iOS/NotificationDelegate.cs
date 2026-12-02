@@ -18,6 +18,8 @@ namespace NeuroAccessMaui
 	/// </summary>
 	public class NotificationDelegate : UNUserNotificationCenterDelegate
 	{
+		private static (string RequestId, double DeliveredAt, string ActionId)? lastHandledResponse;
+
 		/// <summary>
 		/// Stores a notification that comes while the app is in the foreground, without showing a banner.
 		/// </summary>
@@ -63,25 +65,47 @@ namespace NeuroAccessMaui
 		public override void DidReceiveNotificationResponse(UNUserNotificationCenter Center, UNNotificationResponse Response,
 			Action CompletionHandler)
 		{
-			NSDictionary UserInfo = Response.Notification.Request.Content.UserInfo;
-
 			try
 			{
-				NotificationIntent? Intent = ParseIntent(UserInfo, out string RawPayload);
-				if (Intent is not null)
+				HandleNotificationResponse(Response);
+			}
+			finally
+			{
+				CompletionHandler();
+			}
+		}
+
+		/// <summary>
+		/// Stores and routes a tap from the notification center or a newly connected scene.
+		/// </summary>
+		/// <param name="Response">The user's response to the notification.</param>
+		internal static void HandleNotificationResponse(UNNotificationResponse Response)
+		{
+			MainThread.BeginInvokeOnMainThread(() =>
+			{
+				try
 				{
-					// The notification is shown already, so it is only stored.
+					UNNotification Notification = Response.Notification;
+					(string RequestId, double DeliveredAt, string ActionId) ResponseKey =
+						(Notification.Request.Identifier, Notification.Date.SecondsSinceReferenceDate, Response.ActionIdentifier);
+
+					// The scene and notification center can both deliver the response that opened the scene.
+					if (lastHandledResponse == ResponseKey)
+						return;
+
+					NotificationIntent? Intent = ParseIntent(Notification.Request.Content.UserInfo, out string RawPayload);
+					if (Intent is null)
+						return;
+
+					lastHandledResponse = ResponseKey;
 					Intent.Presentation = NotificationPresentation.StoreOnly;
 					_ = AddAndOpenAsync(Intent, RawPayload);
 				}
-			}
-			catch (Exception Ex)
-			{
-				LogException(Ex);
-			}
-
-			// Completed right away: storing and routing the tap can wait for app startup and continues after this returns.
-			CompletionHandler();
+				catch (Exception Ex)
+				{
+					LogException(Ex);
+				}
+			});
 		}
 
 		/// <summary>

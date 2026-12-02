@@ -81,7 +81,7 @@ namespace NeuroAccessMaui
 					}));
 #elif IOS
 				lifecycle.AddiOS(ios =>
-					ios.OnActivated(app =>
+					ios.SceneOnActivated(Scene =>
 					{
 						// App has resumed on iOS
 						App.RaiseAppActivated();
