@@ -30727,7 +30727,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Turn off anything you'd rather keep private. Some contracts and services need these details, and adding one later means applying again..
+        ///   Looks up a localized string similar to You can turn off any you don't want to share. Services that need them may not work for you..
         /// </summary>
         public static string KycShowsStepBody {
             get {

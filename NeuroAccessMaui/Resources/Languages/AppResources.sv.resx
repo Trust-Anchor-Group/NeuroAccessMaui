@@ -10341,7 +10341,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Valfria uppgifter</value>
   </data>
   <data name="KycShowsStepBody" xml:space="preserve">
-    <value>Stäng av det du hellre håller privat. Vissa avtal och tjänster behöver de här uppgifterna, och vill du lägga till en senare får du ansöka igen.</value>
+    <value>Du kan stänga av de du inte vill dela. Tjänster som behöver dem kanske inte fungerar för dig.</value>
   </data>
   <data name="KycShowsAlwaysOnId" xml:space="preserve">
     <value>Alltid på ditt ID</value>

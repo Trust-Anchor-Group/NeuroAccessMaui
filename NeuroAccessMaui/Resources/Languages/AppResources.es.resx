@@ -10341,7 +10341,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Datos opcionales</value>
   </data>
   <data name="KycShowsStepBody" xml:space="preserve">
-    <value>Desactiva lo que prefieras mantener en privado. Algunos contratos y servicios necesitan estos datos, y añadir uno más adelante significa volver a solicitarlo.</value>
+    <value>Puedes desactivar los que no quieras compartir. Los servicios que los necesiten quizá no funcionen para ti.</value>
   </data>
   <data name="KycShowsAlwaysOnId" xml:space="preserve">
     <value>Siempre en tu ID</value>

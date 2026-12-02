@@ -10245,7 +10245,7 @@ Document read. You can move your iPhone.</value>
     <value>Optional details</value>
   </data>
   <data name="KycShowsStepBody" xml:space="preserve">
-    <value>Turn off anything you'd rather keep private. Some contracts and services need these details, and adding one later means applying again.</value>
+    <value>You can turn off any you don't want to share. Services that need them may not work for you.</value>
   </data>
   <data name="KycShowsAlwaysOnId" xml:space="preserve">
     <value>Always on your ID</value>
