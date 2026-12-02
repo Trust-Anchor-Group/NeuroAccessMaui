@@ -329,7 +329,6 @@ namespace NeuroAccessMaui.UI.Popups.Password
 			this.NoticeText = Notice switch
 			{
 				BiometricNotice.EnrolmentChanged => ServiceRef.Localizer[nameof(AppResources.UnlockBiometricsChanged)].Value,
-				BiometricNotice.ConfirmPinOnce => ServiceRef.Localizer[nameof(AppResources.UnlockBiometricsPinOnce)].Value,
 				_ => null
 			};
 

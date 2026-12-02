@@ -18,8 +18,11 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 	/// the app think it was never bound. Nothing there means never bound: after a fresh install, or an update from a version
 	/// without binding.</item>
 	/// <item>With biometric unlock on and a stored PIN, the fingerprint or face only unlocks, and only resets a forgotten PIN,
-	/// through a strong check bound to that binding. When the fingerprints or faces have changed, or there is no binding yet,
-	/// the PIN is asked for instead, with a note that says why, and the correct PIN makes a new binding.</item>
+	/// through a strong check bound to that binding. When the fingerprints or faces have changed, the PIN is asked for instead,
+	/// with a note that says why, and the correct PIN makes a new binding.</item>
+	/// <item>With biometric unlock on and no binding yet, as right after an update from a version that did not bind, biometric
+	/// unlock stays on: the first strong check that succeeds binds the fingerprints and faces on the phone, which are the ones
+	/// the earlier version trusted. Until then, a forgotten PIN can be reset with a fresh strong check, which binds too.</item>
 	/// <item>With biometric unlock off, the owner's choice stands: a forgotten PIN can be reset by turning biometric unlock on
 	/// with a fresh strong check, whatever the binding says.</item>
 	/// <item>A phone without hardware for a strong check can never bind, so its weaker check keeps unlocking for ordinary
@@ -111,15 +114,23 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 				return new BiometricAccess(BiometricsAvailable, StrongBiometricsAvailable, false);
 			}
 
-			if (Binding == BiometricBindingState.Missing && !HasStrongBiometricHardware)
-				return new BiometricAccess(BiometricsAvailable, false, false);
+			if (Binding == BiometricBindingState.Missing)
+			{
+				// Never bound, as right after an update: biometric unlock stays on, and the first strong check binds.
+				if (StrongBiometricsAvailable)
+					return BiometricAccess.BindsOnFirstCheck;
+
+				if (!HasStrongBiometricHardware)
+					return new BiometricAccess(BiometricsAvailable, false, false);
+			}
 
 			return BiometricAccess.None;
 		}
 
 		/// <summary>
 		/// Gets the note the PIN sheet shows a user with biometric unlock on, when the fingerprint or face cannot be used because
-		/// of the binding. A binding the phone cannot check right now gets no note: nothing is known to have changed.
+		/// the fingerprints or faces on the phone have changed. A binding the phone cannot check right now gets no note: nothing
+		/// is known to have changed. No binding yet gets none either, since the fingerprint or face still works then.
 		/// </summary>
 		/// <param name="Method">How the user has chosen to unlock the app.</param>
 		/// <param name="Binding">The state of the binding.</param>
@@ -132,12 +143,7 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 			if (Method != AuthenticationMethod.Fingerprint || !HasPin || !CanBindNow)
 				return BiometricNotice.None;
 
-			return Binding switch
-			{
-				BiometricBindingState.Missing => BiometricNotice.ConfirmPinOnce,
-				BiometricBindingState.Changed => BiometricNotice.EnrolmentChanged,
-				_ => BiometricNotice.None
-			};
+			return Binding == BiometricBindingState.Changed ? BiometricNotice.EnrolmentChanged : BiometricNotice.None;
 		}
 
 		/// <summary>
@@ -164,8 +170,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 
 		/// <summary>
 		/// Gets if a forgotten PIN may be reset with the fingerprint or face. With biometric unlock on, only with a strong check
-		/// bound to fingerprints and faces that have not changed. With it off, the reset turns it on, and a fresh strong check
-		/// is enough, whatever the binding says: that is the owner's choice.
+		/// bound to fingerprints and faces that have not changed, or, while nothing was bound yet, with a fresh strong check.
+		/// With it off, the reset turns it on, and a fresh strong check is enough, whatever the binding says: that is the
+		/// owner's choice.
 		/// </summary>
 		/// <param name="Method">How the user has chosen to unlock the app.</param>
 		/// <param name="StrongBiometricsAvailable">If the phone can do a strong check now.</param>
@@ -176,17 +183,29 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 			if (!StrongBiometricsAvailable)
 				return false;
 
-			return !UsesBoundCheckForReset(Method) || Binding == BiometricBindingState.Valid;
+			return !UsesBoundCheckForReset(Method) || Binding is BiometricBindingState.Valid or BiometricBindingState.Missing;
 		}
 
 		/// <summary>
-		/// Gets if the strong check that resets a forgotten PIN must be bound to the binding: only while biometric unlock is on.
+		/// Gets if the binding decides whether a forgotten PIN may be reset: only while biometric unlock is on.
 		/// </summary>
 		/// <param name="Method">How the user has chosen to unlock the app.</param>
-		/// <returns>If the check is bound; otherwise it is a plain strong check.</returns>
+		/// <returns>If the binding is read before a reset; otherwise a plain strong check is used.</returns>
 		public static bool UsesBoundCheckForReset(AuthenticationMethod Method)
 		{
 			return Method == AuthenticationMethod.Fingerprint;
+		}
+
+		/// <summary>
+		/// Gets if the strong check that resets a forgotten PIN is bound to the binding: while biometric unlock is on and a
+		/// binding was made. Without one yet, as right after an update, it is a plain strong check, and the new PIN binds.
+		/// </summary>
+		/// <param name="Method">How the user has chosen to unlock the app.</param>
+		/// <param name="Binding">The state of the binding.</param>
+		/// <returns>If the check is bound; otherwise it is a plain strong check.</returns>
+		public static bool UsesBoundCheckForReset(AuthenticationMethod Method, BiometricBindingState Binding)
+		{
+			return UsesBoundCheckForReset(Method) && Binding != BiometricBindingState.Missing;
 		}
 	}
 }

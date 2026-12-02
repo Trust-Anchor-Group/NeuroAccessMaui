@@ -182,7 +182,7 @@ public sealed class UnlockPolicyTests
 	}
 
 	/// <summary>Turns biometric unlock on to reset the PIN when it is off, asks for a fingerprint first without one, and offers no
-	/// reset while the fingerprints or faces have changed or were never bound.</summary>
+	/// reset while the fingerprints or faces have changed.</summary>
 	[TestMethod]
 	public void Test_13_ChooseResetOffer()
 	{
@@ -195,7 +195,8 @@ public sealed class UnlockPolicyTests
 
 		Assert.AreEqual(PinResetOffer.BiometricsChanged, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Changed));
 		Assert.AreEqual(PinResetOffer.BiometricsChanged, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Unavailable));
-		Assert.AreEqual(PinResetOffer.UnlockWithPinFirst, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Missing));
+		Assert.AreEqual(PinResetOffer.ResetWithBiometrics, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Missing),
+			"Nothing bound yet, as right after an update: a fresh strong check resets, and the new PIN binds.");
 
 		// With biometric unlock off, turning it on to reset is always offered: the owner's choice.
 		Assert.AreEqual(PinResetOffer.TurnOnBiometricsAndReset, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Password, true, BiometricBindingState.Changed));

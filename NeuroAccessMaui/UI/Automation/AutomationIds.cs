@@ -2250,10 +2250,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
     public const string LabelSecurityForgotpinChanged = "label_security_forgotpin_changed";
 
-    /// <summary>Identifies the message that the PIN must unlock the app once before the fingerprint or face can set a new PIN.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Security/ForgotPin/ForgotPinPage.xaml.</remarks>
-    public const string LabelSecurityForgotpinPinfirst = "label_security_forgotpin_pinfirst";
-
     /// <summary>Identifies going back from the list of contracts opened as a page.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsPage.xaml.</remarks>
     public const string ButtonContractsListBack = "button_contracts_list_back";

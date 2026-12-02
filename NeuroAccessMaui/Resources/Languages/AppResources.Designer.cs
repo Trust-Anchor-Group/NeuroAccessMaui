@@ -21871,29 +21871,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enter your PIN once to keep using your fingerprint or face..
-        /// </summary>
-        public static string UnlockBiometricsPinOnce {
-            get {
-                return ResourceManager.GetString("UnlockBiometricsPinOnce", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The fingerprints or faces on this phone have changed, so to keep your ID safe they can't be used to set a new PIN..
         /// </summary>
         public static string ForgotPinBiometricsChanged {
             get {
                 return ResourceManager.GetString("ForgotPinBiometricsChanged", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your fingerprint or face can set a new PIN only after you have unlocked the app with your PIN once on this phone..
-        /// </summary>
-        public static string ForgotPinBiometricsPinFirst {
-            get {
-                return ResourceManager.GetString("ForgotPinBiometricsPinFirst", resourceCulture);
             }
         }
         

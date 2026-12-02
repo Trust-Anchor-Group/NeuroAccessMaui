@@ -78,18 +78,49 @@ public sealed class BiometricBindingPolicyTests
 		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, Access.Available, Access.StrongAvailable, true, false));
 	}
 
-	/// <summary>No binding yet with biometric unlock on, as right after the update: the PIN is asked for once, with a note, and a
-	/// reset with biometric unlock on waits for that PIN.</summary>
+	/// <summary>No binding yet with biometric unlock on, as right after the update: biometric unlock stays on, through a strong
+	/// check that binds when it succeeds, the PIN sheet shows no note, and a forgotten PIN can be reset with a plain strong
+	/// check.</summary>
 	[TestMethod]
-	public void Test_06_NoBindingYet_PinOnceWithNote()
+	public void Test_06_NoBindingYet_BiometricsStayOnAndBind()
 	{
 		BiometricAccess Access = BiometricBindingPolicy.GetAccess(BiometricBindingState.Missing, true, true, true, true);
 
+		Assert.AreEqual(BiometricAccess.BindsOnFirstCheck, Access);
+		Assert.IsTrue(Access.BindsWhenVerified);
+		Assert.IsFalse(Access.IsBound);
+		Assert.AreEqual(UnlockMethod.Biometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, Access.Available, Access.StrongAvailable, true, false));
+		Assert.AreEqual(UnlockMethod.StrongBiometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, Access.Available, Access.StrongAvailable, true, true));
+		Assert.IsTrue(UnlockPolicy.OffersBiometricsOnPinSheet(AuthenticationMethod.Fingerprint, Access.Available, Access.StrongAvailable, true));
+		Assert.AreEqual(BiometricNotice.None, BiometricBindingPolicy.GetNotice(AuthenticationMethod.Fingerprint, BiometricBindingState.Missing, true, true));
+		Assert.IsTrue(BiometricBindingPolicy.MayResetWithBiometrics(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Missing));
+		Assert.AreEqual(PinResetOffer.ResetWithBiometrics, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Missing));
+		Assert.IsFalse(BiometricBindingPolicy.UsesBoundCheckForReset(AuthenticationMethod.Fingerprint, BiometricBindingState.Missing),
+			"Nothing is bound yet, so the reset check is a plain strong one.");
+	}
+
+	/// <summary>No binding yet with biometric unlock off: the PIN is used, and nothing binds before the user turns biometric unlock
+	/// on.</summary>
+	[TestMethod]
+	public void Test_06a_NoBindingYet_BiometricsOff_PinAsBefore()
+	{
+		BiometricAccess Access = BiometricBindingPolicy.GetAccess(BiometricBindingState.Missing, true, true, true, true);
+
+		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Password, Access.Available, Access.StrongAvailable, true, false));
+		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Password, Access.Available, Access.StrongAvailable, true, true));
+		Assert.IsFalse(UnlockPolicy.OffersBiometricsOnPinSheet(AuthenticationMethod.Password, Access.Available, Access.StrongAvailable, false));
+		Assert.AreEqual(BiometricNotice.None, BiometricBindingPolicy.GetNotice(AuthenticationMethod.Password, BiometricBindingState.Missing, true, true));
+	}
+
+	/// <summary>No binding yet on a phone that has hardware for a strong check but cannot do one now: no check is used, so nothing
+	/// can bind through a weaker one.</summary>
+	[TestMethod]
+	public void Test_06b_NoBindingYet_StrongNotAvailableNow_Pin()
+	{
+		BiometricAccess Access = BiometricBindingPolicy.GetAccess(BiometricBindingState.Missing, true, true, false, true);
+
 		Assert.AreEqual(BiometricAccess.None, Access);
 		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, Access.Available, Access.StrongAvailable, true, false));
-		Assert.AreEqual(BiometricNotice.ConfirmPinOnce, BiometricBindingPolicy.GetNotice(AuthenticationMethod.Fingerprint, BiometricBindingState.Missing, true, true));
-		Assert.IsFalse(BiometricBindingPolicy.MayResetWithBiometrics(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Missing));
-		Assert.AreEqual(PinResetOffer.UnlockWithPinFirst, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, BiometricBindingState.Missing));
 	}
 
 	/// <summary>The correct PIN binds when there is no binding yet, when the user was told the fingerprints or faces changed, also
@@ -143,25 +174,30 @@ public sealed class BiometricBindingPolicyTests
 		Assert.AreEqual(BiometricAccess.Bound, BiometricBindingPolicy.GetAccess(BiometricBindingState.Valid, false, true, true, true));
 	}
 
-	/// <summary>The update path: a user with biometric unlock on and no binding enters the PIN once, which binds, and from then on
-	/// the fingerprint or face unlocks and can reset the PIN again. Nobody who knows the PIN is locked out.</summary>
+	/// <summary>The update path: a user with biometric unlock on and no binding keeps unlocking with the fingerprint or face, whose
+	/// first strong check binds, and from then on the check is bound and can reset the PIN. The PIN also still unlocks, and binds
+	/// when it is used first. Nobody is locked out, and nobody has to enter the PIN.</summary>
 	[TestMethod]
-	public void Test_11_UpdatePath_PinOnceThenBound()
+	public void Test_11_UpdatePath_BiometricsStayOnThenBound()
 	{
 		BiometricBindingState Binding = BiometricBindingPolicy.GetState(BiometricBindingCheck.NotBound, true);
 		BiometricAccess Before = BiometricBindingPolicy.GetAccess(Binding, true, true, true, true);
 
 		Assert.AreEqual(BiometricBindingState.Missing, Binding);
-		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, Before.Available, Before.StrongAvailable, true, false),
-			"The PIN still unlocks.");
-		Assert.IsTrue(BiometricBindingPolicy.ShouldBindAfterPin(Binding, false, false, true));
+		Assert.AreEqual(UnlockMethod.Biometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, Before.Available, Before.StrongAvailable, true, false),
+			"The fingerprint or face still unlocks.");
+		Assert.IsTrue(Before.BindsWhenVerified, "Its first strong check binds.");
+		Assert.AreEqual(UnlockOutcome.Granted, UnlockPolicy.AfterBiometrics(true, false, true));
+		Assert.IsTrue(BiometricBindingPolicy.ShouldBindAfterPin(Binding, false, false, true), "The PIN still unlocks, and binds.");
 
 		Binding = BiometricBindingPolicy.GetState(BiometricBindingCheck.Valid, true);
 		BiometricAccess After = BiometricBindingPolicy.GetAccess(Binding, true, true, true, true);
 
+		Assert.AreEqual(BiometricAccess.Bound, After);
 		Assert.AreEqual(UnlockMethod.Biometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, After.Available, After.StrongAvailable, true, false));
 		Assert.AreEqual(BiometricNotice.None, BiometricBindingPolicy.GetNotice(AuthenticationMethod.Fingerprint, Binding, true, true));
 		Assert.AreEqual(PinResetOffer.ResetWithBiometrics, UnlockPolicy.ChooseResetOffer(AuthenticationMethod.Fingerprint, true, Binding));
+		Assert.IsTrue(BiometricBindingPolicy.UsesBoundCheckForReset(AuthenticationMethod.Fingerprint, Binding));
 	}
 
 	/// <summary>A fingerprint added later with biometric unlock on: unlock and reset are off, the user is told and enters the PIN,

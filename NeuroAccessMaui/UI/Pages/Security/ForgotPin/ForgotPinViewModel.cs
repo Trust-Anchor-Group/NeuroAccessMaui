@@ -37,7 +37,6 @@ namespace NeuroAccessMaui.UI.Pages.Security.ForgotPin
 		[NotifyPropertyChangedFor(nameof(CanUseBiometrics))]
 		[NotifyPropertyChangedFor(nameof(NeedsBiometricsFirst))]
 		[NotifyPropertyChangedFor(nameof(HasBiometricsChanged))]
-		[NotifyPropertyChangedFor(nameof(NeedsPinFirst))]
 		[NotifyPropertyChangedFor(nameof(BiometricsTitle))]
 		[NotifyPropertyChangedFor(nameof(BiometricsBody))]
 		[NotifyPropertyChangedFor(nameof(BiometricsAction))]
@@ -64,11 +63,6 @@ namespace NeuroAccessMaui.UI.Pages.Security.ForgotPin
 		/// If the fingerprints or faces on the phone have changed since the PIN last bound them, so they cannot set a new PIN.
 		/// </summary>
 		public bool HasBiometricsChanged => this.Offer == PinResetOffer.BiometricsChanged;
-
-		/// <summary>
-		/// If the fingerprints and faces on the phone can set a new PIN only after the app has been unlocked with the PIN once.
-		/// </summary>
-		public bool NeedsPinFirst => this.Offer == PinResetOffer.UnlockWithPinFirst;
 
 		/// <summary>
 		/// The title of the card that sets a new PIN with the fingerprint or face. It names Face ID on phones that unlock with

@@ -7385,14 +7385,8 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="UnlockBiometricsChanged" xml:space="preserve">
     <value>As impressões digitais ou rostos deste telefone mudaram, então digite seu PIN desta vez. Depois você poderá usá-los novamente.</value>
   </data>
-  <data name="UnlockBiometricsPinOnce" xml:space="preserve">
-    <value>Digite seu PIN uma vez para continuar usando sua impressão digital ou rosto.</value>
-  </data>
   <data name="ForgotPinBiometricsChanged" xml:space="preserve">
     <value>As impressões digitais ou rostos deste telefone mudaram, então, para proteger seu ID, eles não podem ser usados para criar um novo PIN.</value>
-  </data>
-  <data name="ForgotPinBiometricsPinFirst" xml:space="preserve">
-    <value>Sua impressão digital ou rosto só pode criar um novo PIN depois que você desbloquear o app com seu PIN uma vez neste telefone.</value>
   </data>
   <data name="ContractsWhatAreThey" xml:space="preserve">
     <value>O que são contratos?</value>

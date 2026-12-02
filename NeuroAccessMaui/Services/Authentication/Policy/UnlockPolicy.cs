@@ -233,9 +233,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 
 		/// <summary>
 		/// Chooses what the page for a forgotten PIN offers. With biometric unlock off, turning it on with a fresh strong check
-		/// is always offered, whatever the binding says: that is the owner's choice. With it on, a reset is only offered while
-		/// the fingerprints and faces on the phone are the ones bound when the PIN last proved who the user is, see
-		/// <see cref="BiometricBindingPolicy"/>.
+		/// is always offered, whatever the binding says: that is the owner's choice. With it on, a reset is offered while the
+		/// fingerprints and faces on the phone are the ones bound when the PIN last proved who the user is, and while nothing
+		/// was bound yet, as right after an update, see <see cref="BiometricBindingPolicy"/>.
 		/// </summary>
 		/// <param name="Method">How the user has chosen to unlock the app.</param>
 		/// <param name="StrongBiometricsAvailable">If the phone can confirm a strong check now.</param>
@@ -249,12 +249,9 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 			if (!BiometricBindingPolicy.UsesBoundCheckForReset(Method))
 				return PinResetOffer.TurnOnBiometricsAndReset;
 
-			return Binding switch
-			{
-				BiometricBindingState.Valid => PinResetOffer.ResetWithBiometrics,
-				BiometricBindingState.Missing => PinResetOffer.UnlockWithPinFirst,
-				_ => PinResetOffer.BiometricsChanged
-			};
+			return Binding is BiometricBindingState.Valid or BiometricBindingState.Missing
+				? PinResetOffer.ResetWithBiometrics
+				: PinResetOffer.BiometricsChanged;
 		}
 
 		/// <summary>
