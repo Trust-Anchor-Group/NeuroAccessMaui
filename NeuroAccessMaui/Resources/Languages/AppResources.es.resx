@@ -7875,22 +7875,10 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Envía tu solicitud de identificación personal para que se revise.</value>
   </data>
   <data name="KycSendPrivacyNote" xml:space="preserve">
-    <value>Tus datos van al proveedor del ID para que los revise. Quien vea tu identificación más adelante verá todos los datos que contiene.</value>
+    <value>Tus datos van al proveedor del ID para que los revise.</value>
   </data>
   <data name="KycVerifiedFromChip" xml:space="preserve">
     <value>Leídos del chip de tu documento. Estos datos están verificados, así que no se pueden cambiar aquí.</value>
-  </data>
-  <data name="KycShowsTitle" xml:space="preserve">
-    <value>Lo que muestra tu identificación</value>
-  </data>
-  <data name="KycShowsDescription" xml:space="preserve">
-    <value>El proveedor del ID decide qué datos debe tener cada identificación y cuáles puedes omitir. Algunos servicios y contratos necesitan un dato que omitas, y añadirlo más tarde significa solicitar una nueva identificación.</value>
-  </data>
-  <data name="KycShowsAlwaysHint" xml:space="preserve">
-    <value>El proveedor del ID los necesita</value>
-  </data>
-  <data name="KycShowsAlways" xml:space="preserve">
-    <value>Siempre</value>
   </data>
   <data name="KycNeedsChangesSummary" xml:space="preserve">
     <value>Cambia estos datos y luego envía tu solicitud de nuevo. Todo lo demás se conserva.</value>
@@ -10348,5 +10336,26 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="KycSendAgainConfirmButton" xml:space="preserve">
     <value>Enviar de nuevo igualmente</value>
+  </data>
+  <data name="KycShowsStepTitle" xml:space="preserve">
+    <value>¿Qué debe mostrar tu ID?</value>
+  </data>
+  <data name="KycShowsStepBody" xml:space="preserve">
+    <value>Las personas a las que muestres tu ID los verán. Para añadir uno más adelante, tendrás que solicitarlo de nuevo.</value>
+  </data>
+  <data name="KycShowsAlwaysOnId" xml:space="preserve">
+    <value>Siempre en tu ID</value>
+  </data>
+  <data name="KycShowsCardTitle" xml:space="preserve">
+    <value>Tu ID muestra</value>
+  </data>
+  <data name="KycShowsLeftOff" xml:space="preserve">
+    <value>Sin incluir: {0}</value>
+  </data>
+  <data name="KycShowsChange" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="KycShowsChangeDescription" xml:space="preserve">
+    <value>Cambiar lo que muestra tu ID</value>
   </data>
 </root>

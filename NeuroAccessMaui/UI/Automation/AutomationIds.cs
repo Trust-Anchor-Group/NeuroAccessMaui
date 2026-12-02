@@ -2802,13 +2802,33 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string LabelKycProcessMessage = "label_kyc_process_message";
 
-    /// <summary>Identifies what the finished ID shows, on the summary; absent when the template has no optional details.</summary>
+    /// <summary>Identifies the Your ID shows card on the summary, which names what the finished ID shows and what is left off; absent when the template has no optional details.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ControlKycProcessShows = "control_kyc_process_shows";
 
     /// <summary>Namespaces the switch that keeps an optional detail on the finished ID by its keep group: BDATE or the property key.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string InputKycProcessKeep = "input_kyc_process_keep";
+
+    /// <summary>Identifies the step where the user chooses what the finished ID shows, before Check and send.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessIdcontents = "control_kyc_process_idcontents";
+
+    /// <summary>Identifies the Always on your ID row, which shows or hides the details every ID holds, in the step where the user chooses what the ID shows.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessAlways = "button_kyc_process_always";
+
+    /// <summary>Identifies the details every ID holds, shown when the Always on your ID row is unfolded.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessAlwayslist = "label_kyc_process_alwayslist";
+
+    /// <summary>Identifies the line of the Your ID shows card that names what the finished ID shows.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string LabelKycProcessShowssummary = "label_kyc_process_showssummary";
+
+    /// <summary>Identifies going back from the summary to the step where the user chooses what the ID shows.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessShowschange = "button_kyc_process_showschange";
 
     /// <summary>Identifies the footer while the application is being sent.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>

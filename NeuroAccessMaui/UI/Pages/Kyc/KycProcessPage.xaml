@@ -556,13 +556,14 @@
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Close on the first page and Back after it, and where the user is in the application -->
+		<!-- Close on the first page and Back after it, and where the user is in the application, as a step bar without text
+			 that screen readers read as "Step 2 of 5" -->
 		<kit:PageHeader Grid.Row="0"
 						BackAutomationId="{x:Static automation:AutomationIds.ButtonKycProcessBack}"
 						BackCommand="{Binding GoBackCommand}"
 						BackDescription="{Binding HeaderBackDescription}"
-						Caption="{Binding HeaderCaption}"
 						StepCount="{Binding HeaderStepCount}"
+						StepDescription="{Binding HeaderStepDescription}"
 						StepIndex="{Binding DisplayedStepIndex}">
 			<kit:PageHeader.Triggers>
 				<DataTrigger Binding="{Binding IsFirstStep}"
@@ -717,6 +718,90 @@
 			</VerticalStackLayout>
 		</ScrollView>
 
+		<!-- What the ID shows: a switch for each optional detail the user gave, and, folded, the details every ID holds -->
+		<ScrollView x:Name="IdContentsScroll"
+					Grid.Row="1"
+					IsVisible="{Binding ShowIdContents}"
+					AutomationId="{x:Static automation:AutomationIds.ControlKycProcessIdcontents}">
+			<VerticalStackLayout x:Name="IdContentsContent"
+								 Padding="16,8,16,24"
+								 Spacing="16">
+				<Label Style="{StaticResource KycPageHeading}"
+					   Text="{l:Localize KycShowsStepTitle}"
+					   SemanticProperties.HeadingLevel="Level1" />
+				<Label Padding="4,0"
+					   Style="{StaticResource KitQuietLabel}"
+					   Text="{l:Localize KycShowsStepBody}" />
+				<Border Padding="0"
+						Style="{StaticResource KitCard}">
+					<VerticalStackLayout>
+						<VerticalStackLayout Padding="16,4"
+											 BindableLayout.ItemTemplate="{StaticResource KeepChoiceTemplate}"
+											 BindableLayout.ItemsSource="{Binding KeepChoices}" />
+
+						<!-- Always on your ID: a lock, the first few details every ID holds, and an arrow that points to the side
+							 while folded and down while unfolded -->
+						<VerticalStackLayout IsVisible="{Binding HasAlwaysKept}">
+							<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+									 Color="{DynamicResource SurfaceDividerWL}" />
+							<controls:TemplatedButton MinimumHeightRequest="56"
+													  Command="{Binding ToggleAlwaysKeptCommand}"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessAlways}"
+													  SemanticProperties.Description="{Binding AlwaysKeptToggleDescription}">
+								<Grid ColumnDefinitions="Auto,*,Auto"
+									  Padding="16,8"
+									  ColumnSpacing="12"
+									  MinimumHeightRequest="56"
+									  InputTransparent="True">
+									<Border VerticalOptions="Center"
+											HeightRequest="28"
+											WidthRequest="28"
+											BackgroundColor="{DynamicResource SurfaceElevation2WL}"
+											StrokeThickness="0">
+										<Border.StrokeShape>
+											<Ellipse />
+										</Border.StrokeShape>
+										<Path Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.Lock}"
+											  Stroke="{DynamicResource ContentSecondaryWL}"
+											  kit:LineIcon.Size="16" />
+									</Border>
+									<VerticalStackLayout Grid.Column="1"
+														 VerticalOptions="Center"
+														 Spacing="4">
+										<Label Style="{StaticResource KycRowTitle}"
+											   Text="{l:Localize KycShowsAlwaysOnId}" />
+										<Label Style="{StaticResource KycRowSubtitle}"
+											   Text="{Binding AlwaysKeptSummaryText}" />
+									</VerticalStackLayout>
+									<Path Grid.Column="2"
+										  VerticalOptions="Center"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Chevron}"
+										  Stroke="{DynamicResource ContentSecondaryWL}"
+										  kit:LineIcon.Size="20">
+										<Path.Triggers>
+											<DataTrigger Binding="{Binding IsAlwaysKeptExpanded}"
+														 TargetType="Path"
+														 Value="True">
+												<Setter Property="Rotation" Value="90" />
+											</DataTrigger>
+										</Path.Triggers>
+									</Path>
+								</Grid>
+							</controls:TemplatedButton>
+							<!-- Every detail every ID holds, one on each line, lined up with the row's title, while unfolded -->
+							<Label Padding="56,0,16,16"
+								   IsVisible="{Binding IsAlwaysKeptExpanded}"
+								   Style="{StaticResource KycRowSubtitle}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelKycProcessAlwayslist}"
+								   Text="{Binding AlwaysKeptText}" />
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+			</VerticalStackLayout>
+		</ScrollView>
+
 		<!-- Check and send, or what was sent -->
 		<ScrollView x:Name="SummaryScroll"
 					Grid.Row="1"
@@ -755,6 +840,38 @@
 								   Style="{StaticResource KycRowSubtitle}"
 								   Text="{Binding SummaryDocumentText}" />
 						</VerticalStackLayout>
+					</Grid>
+				</Border>
+
+				<!-- What the finished ID shows, in one line, and what is left off, with a way back to the step that chooses it -->
+				<Border IsVisible="{Binding HasKeepChoices}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{x:Static automation:AutomationIds.ControlKycProcessShows}">
+					<Grid ColumnDefinitions="*,Auto"
+						  ColumnSpacing="12">
+						<VerticalStackLayout VerticalOptions="Center"
+											 Spacing="4">
+							<Label Style="{StaticResource KycRowTitle}"
+								   Text="{l:Localize KycShowsCardTitle}"
+								   SemanticProperties.HeadingLevel="Level2" />
+							<Label IsVisible="{Binding ShowsSummaryText, Converter={mct:IsStringNotNullOrEmptyConverter}}"
+								   Style="{StaticResource KycRowSubtitle}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelKycProcessShowssummary}"
+								   Text="{Binding ShowsSummaryText}" />
+							<Label IsVisible="{Binding HasLeftOff}"
+								   Style="{StaticResource KycRowSubtitle}"
+								   Text="{Binding LeftOffText}" />
+						</VerticalStackLayout>
+						<controls:TextButton Grid.Column="1"
+											 VerticalOptions="Center"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 IsVisible="{Binding CanChangeKeepChoices}"
+											 Command="{Binding ChangeKeepChoicesCommand}"
+											 Style="{DynamicResource SecondTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessShowschange}"
+											 LabelData="{l:Localize KycShowsChange}"
+											 SemanticProperties.Description="{l:Localize KycShowsChangeDescription}" />
 					</Grid>
 				</Border>
 
@@ -888,50 +1005,6 @@
 							Style="{StaticResource KitCard}">
 						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource SummaryDisplayTemplate}"
 											 BindableLayout.ItemsSource="{Binding AttachmentInformationSummary}" />
-					</Border>
-				</VerticalStackLayout>
-
-				<!-- What the finished ID shows: the details it always holds, and the optional ones the user chooses -->
-				<VerticalStackLayout Spacing="8"
-									 IsVisible="{Binding HasKeepChoices}"
-									 AutomationId="{x:Static automation:AutomationIds.ControlKycProcessShows}">
-					<Label Style="{StaticResource KycSectionHeading}"
-						   Text="{l:Localize KycShowsTitle}" />
-					<Label Padding="4,0"
-						   Style="{StaticResource KitQuietLabel}"
-						   Text="{l:Localize KycShowsDescription}" />
-					<Border Padding="16,4"
-							Style="{StaticResource KitCard}">
-						<VerticalStackLayout>
-							<Grid ColumnDefinitions="*,Auto"
-								  Padding="0,12"
-								  ColumnSpacing="12"
-								  MinimumHeightRequest="64"
-								  IsVisible="{Binding HasAlwaysKept}">
-								<VerticalStackLayout VerticalOptions="Center"
-													 Spacing="4">
-									<Label Style="{StaticResource KycRowTitle}"
-										   Text="{Binding AlwaysKeptText}" />
-									<Label Style="{StaticResource KycRowSubtitle}"
-										   Text="{l:Localize KycShowsAlwaysHint}" />
-								</VerticalStackLayout>
-								<HorizontalStackLayout Grid.Column="1"
-													   VerticalOptions="Center"
-													   Spacing="4">
-									<Path Style="{StaticResource KitLineIcon}"
-										  Data="{x:Static kit:KitIcons.Lock}"
-										  Stroke="{DynamicResource ContentSecondaryWL}"
-										  kit:LineIcon.Size="14" />
-									<Label VerticalOptions="Center"
-										   FontFamily="HaasGroteskMedium"
-										   FontSize="{StaticResource FontSizeCaption}"
-										   Text="{l:Localize KycShowsAlways}"
-										   TextColor="{DynamicResource ContentSecondaryWL}" />
-								</HorizontalStackLayout>
-							</Grid>
-							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource KeepChoiceTemplate}"
-												 BindableLayout.ItemsSource="{Binding KeepChoices}" />
-						</VerticalStackLayout>
 					</Border>
 				</VerticalStackLayout>
 

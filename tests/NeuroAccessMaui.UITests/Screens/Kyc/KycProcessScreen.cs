@@ -18,7 +18,7 @@ internal sealed class KycProcessScreen
 		this.Ui.Find(AutomationIds.ScreenKycProcess);
 		string[] Pages = [Page("prepareDocuments"), Page("personalInfo"), Page("identityDocuments"),
 			Page("addressInformation"), Page("selfiePage"), Page("isOrgPage"), Page("orgInfo"),
-			AutomationIds.ControlKycProcessSummary];
+			AutomationIds.ControlKycProcessIdcontents, AutomationIds.ControlKycProcessSummary];
 		for (int i = 0; i < Pages.Length; i++)
 		{
 			string Current = this.Ui.Any(Pages);
@@ -95,8 +95,11 @@ internal sealed class KycProcessScreen
 		this.Ui.Find(Page("isOrgPage"));
 		this.Ui.Click(AutomationIds.ButtonKycProcessNext);
 		this.Ui.Hidden(Page("isOrgPage"));
-		string Next = this.Ui.Any(AutomationIds.ControlKycProcessSummary, Page("orgInfo"));
+		string Next = this.Ui.Any(AutomationIds.ControlKycProcessSummary, AutomationIds.ControlKycProcessIdcontents, Page("orgInfo"));
 		Assert.AreNotEqual(Page("orgInfo"), Next, "The personal identity application must not include an organization.");
+		// When the form lets details be left off the ID, choosing what it shows comes before the summary; the defaults stay.
+		if (Next == AutomationIds.ControlKycProcessIdcontents)
+			this.Next(AutomationIds.ControlKycProcessIdcontents, AutomationIds.ControlKycProcessSummary);
 	}
 
 	/// <summary>Sends the application from the summary; the app then asks for the PIN, the only confirmation.</summary>

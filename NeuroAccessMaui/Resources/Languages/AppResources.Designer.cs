@@ -23338,7 +23338,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your details go to your ID provider to be checked. Anyone you later show your ID to sees all the details it holds..
+        ///   Looks up a localized string similar to Your details go to your ID provider to be checked..
         /// </summary>
         public static string KycSendPrivacyNote {
             get {
@@ -23352,42 +23352,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycVerifiedFromChip {
             get {
                 return ResourceManager.GetString("KycVerifiedFromChip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to What your ID shows.
-        /// </summary>
-        public static string KycShowsTitle {
-            get {
-                return ResourceManager.GetString("KycShowsTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID provider decides which details every ID must have, and which you can leave off. Some services and contracts need a detail you leave off, and adding it later means applying for a new ID..
-        /// </summary>
-        public static string KycShowsDescription {
-            get {
-                return ResourceManager.GetString("KycShowsDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID provider needs these.
-        /// </summary>
-        public static string KycShowsAlwaysHint {
-            get {
-                return ResourceManager.GetString("KycShowsAlwaysHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Always.
-        /// </summary>
-        public static string KycShowsAlways {
-            get {
-                return ResourceManager.GetString("KycShowsAlways", resourceCulture);
             }
         }
         
@@ -30750,6 +30714,69 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycSendAgainConfirmButton {
             get {
                 return ResourceManager.GetString("KycSendAgainConfirmButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What should your ID show?.
+        /// </summary>
+        public static string KycShowsStepTitle {
+            get {
+                return ResourceManager.GetString("KycShowsStepTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People you show your ID to see these. To add one later, you apply again..
+        /// </summary>
+        public static string KycShowsStepBody {
+            get {
+                return ResourceManager.GetString("KycShowsStepBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Always on your ID.
+        /// </summary>
+        public static string KycShowsAlwaysOnId {
+            get {
+                return ResourceManager.GetString("KycShowsAlwaysOnId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID shows.
+        /// </summary>
+        public static string KycShowsCardTitle {
+            get {
+                return ResourceManager.GetString("KycShowsCardTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left off: {0}.
+        /// </summary>
+        public static string KycShowsLeftOff {
+            get {
+                return ResourceManager.GetString("KycShowsLeftOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change.
+        /// </summary>
+        public static string KycShowsChange {
+            get {
+                return ResourceManager.GetString("KycShowsChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change what your ID shows.
+        /// </summary>
+        public static string KycShowsChangeDescription {
+            get {
+                return ResourceManager.GetString("KycShowsChangeDescription", resourceCulture);
             }
         }
     }

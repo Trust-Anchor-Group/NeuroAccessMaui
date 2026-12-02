@@ -101,6 +101,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			propertyChanged: OnStepCountChanged);
 
 		/// <summary>
+		/// Identifies the <see cref="StepDescription"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty StepDescriptionProperty = BindableProperty.Create(
+			nameof(StepDescription),
+			typeof(string),
+			typeof(PageHeader),
+			null,
+			propertyChanged: OnStepDescriptionChanged);
+
+		/// <summary>
 		/// Identifies the <see cref="StepIndex"/> bindable property.
 		/// </summary>
 		public static readonly BindableProperty StepIndexProperty = BindableProperty.Create(
@@ -292,6 +302,21 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// </summary>
 		public bool HasSteps => this.StepCount > 0;
 
+		/// <summary>
+		/// What screen readers say for the bar of steps, such as "Step 2 of 5", or null when they skip it. It is never shown as
+		/// text, so a flow can tell where the user is without a counting caption.
+		/// </summary>
+		public string? StepDescription
+		{
+			get => (string?)this.GetValue(StepDescriptionProperty);
+			set => this.SetValue(StepDescriptionProperty, value);
+		}
+
+		/// <summary>
+		/// If screen readers read the bar of steps, which they do when it shows and has a <see cref="StepDescription"/>.
+		/// </summary>
+		public bool HasStepDescription => this.HasSteps && !string.IsNullOrWhiteSpace(this.StepDescription);
+
 		private static void OnTitleChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
 			((PageHeader)Bindable).OnPropertyChanged(nameof(HasTitle));
@@ -322,6 +347,12 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		private static void OnStepCountChanged(BindableObject Bindable, object OldValue, object NewValue)
 		{
 			((PageHeader)Bindable).OnPropertyChanged(nameof(HasSteps));
+			((PageHeader)Bindable).OnPropertyChanged(nameof(HasStepDescription));
+		}
+
+		private static void OnStepDescriptionChanged(BindableObject Bindable, object OldValue, object NewValue)
+		{
+			((PageHeader)Bindable).OnPropertyChanged(nameof(HasStepDescription));
 		}
 
 		private static void OnIsCompactChanged(BindableObject Bindable, object OldValue, object NewValue)

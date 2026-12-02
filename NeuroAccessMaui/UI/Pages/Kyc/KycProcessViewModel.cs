@@ -141,16 +141,66 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool HasKeepChoices => this.KeepChoices.Count > 0;
 
 		/// <summary>
-		/// Gets or sets the details every finished identity holds, which the user can't leave out, as a comma-separated list.
+		/// Gets or sets the details every finished identity holds, which the user can't leave out, one on each line, as the
+		/// unfolded Always on your ID row lists them.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasAlwaysKept))]
 		private string alwaysKeptText = string.Empty;
 
 		/// <summary>
-		/// Gets a value indicating whether the summary lists details every finished identity holds.
+		/// Gets a value indicating whether the ID contents step lists details every finished identity holds.
 		/// </summary>
 		public bool HasAlwaysKept => !string.IsNullOrWhiteSpace(this.AlwaysKeptText);
+
+		/// <summary>
+		/// Gets or sets the first few details every finished identity holds, under the title of the folded Always on your ID
+		/// row, such as "Name, address, photo of you and more".
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(AlwaysKeptToggleDescription))]
+		private string alwaysKeptSummaryText = string.Empty;
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the details every finished identity holds are unfolded.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(AlwaysKeptToggleDescription))]
+		private bool isAlwaysKeptExpanded;
+
+		/// <summary>
+		/// Gets what screen readers say for the row that folds or unfolds the details every finished identity holds: its
+		/// title, the names, and if the list is unfolded.
+		/// </summary>
+		public string AlwaysKeptToggleDescription => string.Join(", ", ServiceRef.Localizer[nameof(AppResources.KycShowsAlwaysOnId)].Value,
+			this.AlwaysKeptSummaryText, this.IsAlwaysKeptExpanded
+				? ServiceRef.Localizer[nameof(AppResources.Expanded)].Value
+				: ServiceRef.Localizer[nameof(AppResources.Collapsed)].Value);
+
+		/// <summary>
+		/// Gets or sets the line of the summary's Your ID shows card that names what the finished ID shows, the first few
+		/// details and then "and more".
+		/// </summary>
+		[ObservableProperty]
+		private string showsSummaryText = string.Empty;
+
+		/// <summary>
+		/// Gets or sets the line of the summary's Your ID shows card that names the optional details left off, or an empty
+		/// text when none is.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasLeftOff))]
+		private string leftOffText = string.Empty;
+
+		/// <summary>
+		/// Gets a value indicating whether the user left any optional detail off the finished ID.
+		/// </summary>
+		public bool HasLeftOff => !string.IsNullOrEmpty(this.LeftOffText);
+
+		/// <summary>
+		/// The names of the details every finished identity holds, in policy order.
+		/// </summary>
+		private List<string> alwaysKeptNames = new();
 
 		/// <summary>
 		/// Gets a value indicating whether the user can still change which optional details the finished identity shows.
@@ -372,7 +422,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the document's chip has been read, so the application is sent with the chip
-		/// read. The summary offers no chip read: the chip is read right after the last page of the form.
+		/// read. The summary offers no chip read: the chip is read on the way to it, after the last page of the form and the step
+		/// that chooses what the ID shows.
 		/// </summary>
 		[ObservableProperty]
 		private bool hasNfcReadout;
@@ -402,6 +453,28 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public bool ShowForm => !this.IsLoading && !this.IsInSummary && !this.IsInIdContents;
 
 		/// <summary>
+		/// Gets a value indicating whether the step where the user chooses what the finished ID shows is on screen.
+		/// </summary>
+		public bool ShowIdContents => !this.IsLoading && this.IsInIdContents;
+
+		/// <summary>
+		/// Gets a value indicating whether the application has the step where the user chooses what the finished ID shows,
+		/// before Check and send: a preview application whose form lets the user leave optional details off. It is counted
+		/// from the form until the summary's details are built, and from the choices the step shows after that, so the bar
+		/// never counts a step the flow skips once it knows.
+		/// </summary>
+		private bool HasKeepStep =>
+			this.process is not null &&
+			this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
+			KycKeepChoices.GetChoiceGroups(this.process).Count > 0 &&
+			(!this.keepChoicesBuilt || this.HasKeepChoices);
+
+		/// <summary>
+		/// If the summary's details, and with them the choices of what the ID shows, have been built at least once.
+		/// </summary>
+		private bool keepChoicesBuilt;
+
+		/// <summary>
 		/// Gets a value indicating whether the header shows the steps and where the user is, which it does until the
 		/// application is sent.
 		/// </summary>
@@ -413,9 +486,20 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public int HeaderStepCount => this.ShowStepProgress ? this.DisplayedStepTotal : 0;
 
 		/// <summary>
-		/// Gets the line under the header's steps, such as "Step 2 of 4", or null when the header shows no steps.
+		/// Gets what screen readers say for the header's steps, such as "Step 2 of 5". It is never shown as text.
 		/// </summary>
-		public string? HeaderCaption => this.ShowStepProgress ? this.ProgressStepText : null;
+		public string? HeaderStepDescription
+		{
+			get
+			{
+				int StepIndex = this.DisplayedStepIndex;
+				int StepTotal = this.DisplayedStepTotal;
+				if (!this.ShowStepProgress || StepIndex <= 0 || StepTotal <= 0)
+					return null;
+
+				return ServiceRef.Localizer[nameof(AppResources.ContractWizardStepFormat), false, StepIndex, StepTotal];
+			}
+		}
 
 		/// <summary>
 		/// Gets a value indicating whether the footer says that sending is confirmed with the PIN. While details the reviewer
@@ -437,9 +521,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		partial void OnIsLoadingChanged(bool value)
 		{
 			this.OnPropertyChanged(nameof(this.ShowForm));
+			this.OnPropertyChanged(nameof(this.ShowIdContents));
 			this.OnPropertyChanged(nameof(this.ShowStepProgress));
 			this.OnPropertyChanged(nameof(this.HeaderStepCount));
-			this.OnPropertyChanged(nameof(this.HeaderCaption));
+			this.OnPropertyChanged(nameof(this.HeaderStepDescription));
 			this.OnPropertyChanged(nameof(this.ShowSummary));
 			this.OnPropertyChanged(nameof(this.ShowBottomBar));
 			this.OnPropertyChanged(nameof(this.IsFirstStep));
@@ -499,8 +584,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public event EventHandler<ObservableKycField>? FieldRevealRequested;
 
 		/// <summary>
-		/// Gets where the user is in the form: 1 for its first shown page, and one more than the number of shown pages for the
-		/// summary. 0 when it is not known.
+		/// Gets where the user is in the form: 1 for its first shown page, one more than the number of shown pages for the step
+		/// where the user chooses what the ID shows, when there is one, and one more again for the summary. 0 when it is not
+		/// known.
 		/// </summary>
 		private int FormPosition
 		{
@@ -513,8 +599,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (Visible.Count == 0)
 					return 0;
 
-				if (this.IsInSummary || this.IsInIdContents)
+				if (this.IsInIdContents)
 					return Visible.Count + 1;
+
+				if (this.IsInSummary)
+					return Visible.Count + (this.HasKeepStep ? 2 : 1);
 
 				int Index = Visible.IndexOf(this.CurrentPage);
 				return Index >= 0 ? Index + 1 : 0;
@@ -538,8 +627,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public int DisplayedStepIndex => KycSteps.Number(this.FormPosition, this.HasScanStep);
 
 		/// <summary>
-		/// Gets the number of steps shown to the user: the scan of the document when there is one, the visible pages, and the
-		/// summary, where the user also chooses which optional details the finished identity shows.
+		/// Gets the number of steps shown to the user: the scan of the document when there is one, the visible pages, the step
+		/// where the user chooses what the ID shows when there is one, and the summary.
 		/// </summary>
 		public int DisplayedStepTotal
 		{
@@ -549,23 +638,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return 0;
 
 				int VisibleCount = this.Pages.Count(Page => Page.IsVisible(this.process.Values));
-				return KycSteps.Total(VisibleCount, this.HasScanStep);
-			}
-		}
-
-		/// <summary>
-		/// Gets the localized "Step X of Y" text for the current position in the form.
-		/// </summary>
-		public string ProgressStepText
-		{
-			get
-			{
-				int StepIndex = this.DisplayedStepIndex;
-				int StepTotal = this.DisplayedStepTotal;
-				if (StepIndex <= 0 || StepTotal <= 0)
-					return string.Empty;
-
-				return ServiceRef.Localizer[nameof(AppResources.ContractWizardStepFormat), false, StepIndex, StepTotal];
+				return KycSteps.Total(VisibleCount, this.HasScanStep, this.HasKeepStep);
 			}
 		}
 
@@ -1136,8 +1209,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Opens the chip read when it comes after the last page of the form, on the travel document page, which then leads
-		/// to the summary. With nothing scanned, which happens only when the provider requires the chip, the page scans the
+		/// Opens the chip read when it comes after the last page of the form, and after the step that chooses what the ID shows
+		/// when there is one, on the travel document page, which then leads to the summary. With nothing scanned, which happens only when the provider requires the chip, the page scans the
 		/// document first. An outdated chip read is let go first, and the scan is kept. Its reservation goes with it when the
 		/// reservation no longer holds what the form holds; a chip read made for another identity goes alone, and the chip
 		/// read reuses the reservation when it still holds what the form holds.
@@ -1352,7 +1425,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.ShowPinNote));
 			this.OnPropertyChanged(nameof(this.ShowStepProgress));
 			this.OnPropertyChanged(nameof(this.HeaderStepCount));
-			this.OnPropertyChanged(nameof(this.HeaderCaption));
+			this.OnPropertyChanged(nameof(this.HeaderStepDescription));
 			this.NextCommand.NotifyCanExecuteChanged();
 		}
 
@@ -1660,7 +1733,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			// An application that needs changes is sent again once every detail the reviewer named has been changed. An approved
 			// one waits for its final ID.
-			if (this.IsInSummary || this.IsInIdContents)
+			if (this.IsInIdContents)
+				return !this.ApplicationSentPublic;
+			if (this.IsInSummary)
 				return !this.ApplicationSentPublic && !this.HasFixesLeft && !this.IsAwaitingFinalId;
 			if (this.CurrentPage is null) return false;
 			IEnumerable<ObservableKycField> Fields = this.CurrentPage.VisibleFields;
@@ -1678,6 +1753,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (this.IsInSummary)
 				{
 					await this.ExecuteApplyAsync();
+					return;
+				}
+				if (this.IsInIdContents)
+				{
+					await this.LeaveIdContentsAsync();
 					return;
 				}
 				if (this.editingFromSummary)
@@ -1720,7 +1800,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				KycNavigationSnapshot NextSnap = KycTransitions.Advance(ProcessState, VisibleIndices);
 				if (NextSnap.State == KycFlowState.Summary || NextSnap.State == KycFlowState.PendingSummary)
 				{
-					// The chip of a scanned document is read right after the last page, so the summary comes after it.
+					// After the last page the user chooses what the ID shows, when the form lets them leave details off. The chip
+					// of a scanned document is read on the way from there to the summary.
+					if (NextSnap.State == KycFlowState.Summary && await this.TryEnterIdContentsAsync(this.currentPageIndex))
+						return;
+
+					// Without that step, the chip of a scanned document is read right after the last page, so the summary comes
+					// after it.
 					if (NextSnap.State == KycFlowState.Summary && await this.TryOpenChipReadAsync())
 						return;
 
@@ -1812,6 +1898,32 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.kycReference is not null && this.process is not null)
 				await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
 
+			await this.ShowSummaryAsync();
+		}
+
+		/// <summary>
+		/// Goes on from the step where the user chooses what the ID shows to the summary, or to the chip read first when it is
+		/// due. The step shows no form page, so none is checked here; the summary lists what is still to change.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task LeaveIdContentsAsync()
+		{
+			if (this.process is null)
+				return;
+
+			this.RefreshDerivedEvidenceState();
+			if (this.kycReference is not null)
+				await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
+
+			await this.ShowSummaryAsync();
+		}
+
+		/// <summary>
+		/// Shows the summary, or opens the chip read first when it is due, after the form or the step that came before it.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ShowSummaryAsync()
+		{
 			// A detail typed in after the chip read, or a chip still to be read, sends the user to the chip read first.
 			if (await this.TryOpenChipReadAsync())
 				return;
@@ -1833,6 +1945,63 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.Progress));
 		}
 
+		/// <summary>
+		/// Opens the step where the user chooses what the finished ID shows, when the application has it and the form offers a
+		/// choice for a detail the user gave. Nothing changes otherwise, so the caller goes on as before.
+		/// </summary>
+		/// <param name="FromPageIndex">The form page the step comes after, which Back returns to, or -1 to keep the page the
+		/// summary returns to.</param>
+		/// <returns>If the step opened.</returns>
+		private async Task<bool> TryEnterIdContentsAsync(int FromPageIndex)
+		{
+			if (this.process is null || this.ApplicationSentPublic || !this.HasKeepStep)
+				return false;
+
+			// The summary's details are built already when the step opens from it.
+			if (!this.IsInSummary)
+				await this.BuildMappedValuesAsync();
+
+			if (!this.HasKeepChoices)
+				return false;
+
+			this.navigation = FromPageIndex >= 0
+				? this.navigation with { State = KycFlowState.IdContents, AnchorPageIndex = FromPageIndex, CurrentPageIndex = FromPageIndex }
+				: KycTransitions.EnterIdContents(this.navigation, this.currentPageIndex);
+			this.SetEditingFromSummary(false);
+			this.IsAlwaysKeptExpanded = false;
+			this.ScrollUp();
+			this.NotifyNavigationChanged();
+			this.NextCommand.NotifyCanExecuteChanged();
+			if (this.kycReference is not null)
+				await this.kycService.FlushSnapshotAsync(this.kycReference, this.process, this.navigation, this.Progress, this.CurrentPage?.Id);
+
+			return true;
+		}
+
+		/// <summary>
+		/// Goes back from the summary to the step where the user chooses what the finished ID shows, keeping the choices.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ChangeKeepChoicesAsync()
+		{
+			if (!this.CanChangeKeepChoices)
+				return;
+
+			await this.navigationGuard.RunIfNotBusy(async () =>
+			{
+				await this.TryEnterIdContentsAsync(-1);
+			});
+		}
+
+		/// <summary>
+		/// Folds or unfolds the details every finished identity holds.
+		/// </summary>
+		[RelayCommand]
+		private void ToggleAlwaysKept()
+		{
+			this.IsAlwaysKeptExpanded = !this.IsAlwaysKeptExpanded;
+		}
+
 		private async Task ExecutePrevious()
 		{
 			if (this.process is null)
@@ -1846,6 +2015,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				if (this.Pages[I].IsVisible(this.process.Values)) VisibleIndices.Add(I);
 			}
+			if (this.IsInSummary)
+			{
+				bool Entered = false;
+				if (!await this.navigationGuard.RunIfNotBusy(async () => Entered = await this.TryEnterIdContentsAsync(-1)) || Entered)
+					return;
+			}
+
 			KycProcessState ProcessState = this.BuildProcessState();
 			KycNavigationSnapshot PrevSnap = KycTransitions.Back(ProcessState, VisibleIndices);
 			if (this.IsInSummary || this.IsInIdContents)
@@ -1878,6 +2054,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			this.OnPropertyChanged(nameof(this.IsInSummary));
 			this.OnPropertyChanged(nameof(this.IsInIdContents));
+			this.OnPropertyChanged(nameof(this.ShowIdContents));
 			this.OnPropertyChanged(nameof(this.ShowForm));
 			this.OnPropertyChanged(nameof(this.ShowStepProgress));
 			this.OnPropertyChanged(nameof(this.ShowSummary));
@@ -1889,9 +2066,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.Progress));
 			this.OnPropertyChanged(nameof(this.DisplayedStepIndex));
 			this.OnPropertyChanged(nameof(this.DisplayedStepTotal));
-			this.OnPropertyChanged(nameof(this.ProgressStepText));
 			this.OnPropertyChanged(nameof(this.HeaderStepCount));
-			this.OnPropertyChanged(nameof(this.HeaderCaption));
+			this.OnPropertyChanged(nameof(this.HeaderStepDescription));
 			this.OnPropertyChanged(nameof(this.NextButtonText));
 			this.OnPropertyChanged(nameof(this.HasFixesLeft));
 			this.OnPropertyChanged(nameof(this.ShowPinNote));
@@ -2186,7 +2362,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		/// <remarks>
 		/// <para>
-		/// The chip is read right after the last page of the form, before the summary (<see cref="TryOpenChipReadAsync"/>), so
+		/// The chip is read after the last page of the form, before the summary (<see cref="TryOpenChipReadAsync"/>), so
 		/// in the normal flow this check passes. It guards against what only the server knows, such as a reservation it no
 		/// longer holds, and against a draft that reached the summary without the chip read
 		/// (<see cref="KycDocumentRules.MustReadChipBeforeSending"/>). A reservation fixes the claims of the preview, and the
@@ -3382,7 +3558,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.HasCompanyAddress = this.CompanyAddressSummary.Count > 0;
 			this.HasCompanyRepresentative = this.CompanyRepresentativeSummary.Count > 0;
 			this.KeepChoices = new ObservableCollection<KycKeepChoiceItem>(this.BuildKeepChoices(model));
-			this.AlwaysKeptText = this.BuildAlwaysKeptText(model);
+			this.keepChoicesBuilt = true;
+			this.alwaysKeptNames = this.BuildAlwaysKeptNames(model);
+			this.AlwaysKeptText = string.Join(Environment.NewLine, this.alwaysKeptNames);
+			this.UpdateShowsTexts();
 			this.ApplySummaryHeader(model, Photo);
 			this.UpdateReviewIndicators();
 		}
@@ -3507,11 +3686,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Only preview applications have a final identity built from retained details, so none are listed in direct mode.
 		/// </remarks>
 		/// <param name="Model">The summary model holding the displayed details.</param>
-		/// <returns>The names of the details, separated by commas, or an empty string.</returns>
-		private string BuildAlwaysKeptText(KycSummaryModel Model)
+		/// <returns>The names of the details, or an empty list.</returns>
+		private List<string> BuildAlwaysKeptNames(KycSummaryModel Model)
 		{
 			if (this.process is null || this.process.ApplicationPolicy.Mode != KycApplicationMode.Preview)
-				return string.Empty;
+				return new List<string>();
 
 			List<string> Names = new List<string>();
 			KycContentPolicy Policy = this.process.ApplicationPolicy.Content;
@@ -3534,7 +3713,43 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					Names.Add(Photo.Value);
 			}
 
-			return string.Join(", ", Names);
+			return Names;
+		}
+
+		/// <summary>
+		/// Puts what the finished ID shows in words: the first few details every ID holds under the folded Always on your ID
+		/// row, and on the summary's Your ID shows card, the first few details it shows and the optional ones left off
+		/// (<see cref="KycStatusRules.DetailsSummary"/>).
+		/// </summary>
+		private void UpdateShowsTexts()
+		{
+			CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+			List<string> Shown = this.alwaysKeptNames
+				.Concat(this.KeepChoices.Where(Choice => Choice.IsKept).Select(Choice => Choice.Label))
+				.ToList();
+			List<string> LeftOff = this.KeepChoices
+				.Where(Choice => !Choice.IsKept)
+				.Select(Choice => KycApplicationNews.InSentence(Choice.Label, Culture))
+				.ToList();
+
+			this.AlwaysKeptSummaryText = KycStatusRules.DetailsSummary(this.alwaysKeptNames, Culture, Localize);
+			this.ShowsSummaryText = KycStatusRules.DetailsSummary(Shown, Culture, Localize);
+			this.LeftOffText = LeftOff.Count == 0
+				? string.Empty
+				: ServiceRef.Localizer[nameof(AppResources.KycShowsLeftOff), KycApplicationNews.JoinAnd(LeftOff, Localize)].Value;
+		}
+
+		/// <summary>
+		/// Gets a localized text by its name, with its values put in, for the rules that write texts without MAUI.
+		/// </summary>
+		/// <param name="Key">The text's key.</param>
+		/// <param name="Arguments">The values, if any.</param>
+		/// <returns>The text.</returns>
+		private static string Localize(string Key, object[] Arguments)
+		{
+			return Arguments.Length == 0
+				? ServiceRef.Localizer[Key].Value
+				: ServiceRef.Localizer[Key, Arguments].Value;
 		}
 
 		/// <summary>
@@ -3573,6 +3788,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 
 			KycKeepChoices.SetKept(this.process, Item.PropertyKeys, Item.IsKept);
+			this.UpdateShowsTexts();
 			_ = this.PersistKeepChoicesAsync();
 		}
 

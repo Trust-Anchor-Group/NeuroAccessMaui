@@ -7875,22 +7875,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Skicka din ansökan om personligt ID för granskning.</value>
   </data>
   <data name="KycSendPrivacyNote" xml:space="preserve">
-    <value>Dina uppgifter skickas till ID-utfärdaren för granskning. Den du senare visar ditt ID för ser alla uppgifter det innehåller.</value>
+    <value>Dina uppgifter skickas till ID-utfärdaren för granskning.</value>
   </data>
   <data name="KycVerifiedFromChip" xml:space="preserve">
     <value>Lästa från dokumentets chip. Uppgifterna är verifierade, så de kan inte ändras här.</value>
-  </data>
-  <data name="KycShowsTitle" xml:space="preserve">
-    <value>Det här visar ditt ID</value>
-  </data>
-  <data name="KycShowsDescription" xml:space="preserve">
-    <value>ID-utfärdaren bestämmer vilka uppgifter varje ID måste ha och vilka du kan utelämna. Vissa tjänster och avtal behöver en uppgift du utelämnar, och att lägga till den senare innebär att ansöka om ett nytt ID.</value>
-  </data>
-  <data name="KycShowsAlwaysHint" xml:space="preserve">
-    <value>ID-utfärdaren kräver dessa</value>
-  </data>
-  <data name="KycShowsAlways" xml:space="preserve">
-    <value>Alltid</value>
   </data>
   <data name="KycNeedsChangesSummary" xml:space="preserve">
     <value>Ändra de här uppgifterna och skicka sedan din ansökan igen. Allt annat sparas.</value>
@@ -10348,5 +10336,26 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="KycSendAgainConfirmButton" xml:space="preserve">
     <value>Skicka igen ändå</value>
+  </data>
+  <data name="KycShowsStepTitle" xml:space="preserve">
+    <value>Vad ska ditt ID visa?</value>
+  </data>
+  <data name="KycShowsStepBody" xml:space="preserve">
+    <value>De du visar ditt ID för ser dessa. Vill du lägga till en senare ansöker du igen.</value>
+  </data>
+  <data name="KycShowsAlwaysOnId" xml:space="preserve">
+    <value>Alltid på ditt ID</value>
+  </data>
+  <data name="KycShowsCardTitle" xml:space="preserve">
+    <value>Ditt ID visar</value>
+  </data>
+  <data name="KycShowsLeftOff" xml:space="preserve">
+    <value>Utelämnat: {0}</value>
+  </data>
+  <data name="KycShowsChange" xml:space="preserve">
+    <value>Ändra</value>
+  </data>
+  <data name="KycShowsChangeDescription" xml:space="preserve">
+    <value>Ändra vad ditt ID visar</value>
   </data>
 </root>

@@ -36,7 +36,8 @@
 									  SegmentCount="{Binding StepCount, Source={x:Reference ThisHeader}}"
 									  TrackColor="{DynamicResource SurfaceDividerWL}"
 									  Value="{Binding StepIndex, Source={x:Reference ThisHeader}}"
-									  AutomationProperties.IsInAccessibleTree="False" />
+									  AutomationProperties.IsInAccessibleTree="{Binding HasStepDescription, Source={x:Reference ThisHeader}}"
+									  SemanticProperties.Description="{Binding StepDescription, Source={x:Reference ThisHeader}}" />
 
 			<Label x:Name="TitleLabel"
 				   IsVisible="{Binding HasTitle, Source={x:Reference ThisHeader}}"
