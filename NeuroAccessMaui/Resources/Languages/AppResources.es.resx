@@ -10338,10 +10338,10 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Enviar de nuevo igualmente</value>
   </data>
   <data name="KycShowsStepTitle" xml:space="preserve">
-    <value>¿Qué debe mostrar tu ID?</value>
+    <value>Datos opcionales</value>
   </data>
   <data name="KycShowsStepBody" xml:space="preserve">
-    <value>Las personas a las que muestres tu ID los verán. Para añadir uno más adelante, tendrás que solicitarlo de nuevo.</value>
+    <value>Desactiva lo que prefieras mantener en privado. Algunos contratos y servicios necesitan estos datos, y añadir uno más adelante significa volver a solicitarlo.</value>
   </data>
   <data name="KycShowsAlwaysOnId" xml:space="preserve">
     <value>Siempre en tu ID</value>

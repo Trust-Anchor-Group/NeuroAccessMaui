@@ -10338,10 +10338,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Skicka igen ändå</value>
   </data>
   <data name="KycShowsStepTitle" xml:space="preserve">
-    <value>Vad ska ditt ID visa?</value>
+    <value>Valfria uppgifter</value>
   </data>
   <data name="KycShowsStepBody" xml:space="preserve">
-    <value>De du visar ditt ID för ser dessa. Vill du lägga till en senare ansöker du igen.</value>
+    <value>Stäng av det du hellre håller privat. Vissa avtal och tjänster behöver de här uppgifterna, och vill du lägga till en senare får du ansöka igen.</value>
   </data>
   <data name="KycShowsAlwaysOnId" xml:space="preserve">
     <value>Alltid på ditt ID</value>

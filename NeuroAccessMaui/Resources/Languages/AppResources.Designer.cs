@@ -30718,7 +30718,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to What should your ID show?.
+        ///   Looks up a localized string similar to Optional details.
         /// </summary>
         public static string KycShowsStepTitle {
             get {
@@ -30727,7 +30727,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to People you show your ID to see these. To add one later, you apply again..
+        ///   Looks up a localized string similar to Turn off anything you'd rather keep private. Some contracts and services need these details, and adding one later means applying again..
         /// </summary>
         public static string KycShowsStepBody {
             get {

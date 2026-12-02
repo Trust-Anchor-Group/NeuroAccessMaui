@@ -10242,10 +10242,10 @@ Document read. You can move your iPhone.</value>
     <value>Send again anyway</value>
   </data>
   <data name="KycShowsStepTitle" xml:space="preserve">
-    <value>What should your ID show?</value>
+    <value>Optional details</value>
   </data>
   <data name="KycShowsStepBody" xml:space="preserve">
-    <value>People you show your ID to see these. To add one later, you apply again.</value>
+    <value>Turn off anything you'd rather keep private. Some contracts and services need these details, and adding one later means applying again.</value>
   </data>
   <data name="KycShowsAlwaysOnId" xml:space="preserve">
     <value>Always on your ID</value>
