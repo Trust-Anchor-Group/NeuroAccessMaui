@@ -266,8 +266,6 @@
 		<PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.12" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.12" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
-		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.71" />
-		<PackageReference Include="Plugin.Fingerprint" Version="2.1.5" />
 		<PackageReference Include="SkiaSharp" Version="4.153.1" />
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.153.1" />
 		<PackageReference Include="Plugin.Firebase.Core" Version="4.2.0" />
@@ -392,6 +390,8 @@
 			<IncludeAssets>none</IncludeAssets>
 		</PackageReference>
 		<AndroidLibrary Bind="false" Include="$(PkgMicrosoft_ML_OnnxRuntime)\runtimes\android\native\onnxruntime.aar" />
+		<!-- AndroidX biometrics, for unlocking with a fingerprint or face in PlatformSpecific -->
+		<PackageReference Include="Xamarin.AndroidX.Biometric" Version="1.1.0.33" />
 		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing" Version="1.3.0.4" />
 		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="1.3.0.4" />
 		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures" Version="1.3.0.4" />

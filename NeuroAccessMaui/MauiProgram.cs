@@ -27,9 +27,6 @@ using SkiaSharp.Views.Maui.Handlers;
 #if DEBUG
 using DotNet.Meteor.HotReload.Plugin;
 #endif
-#if ANDROID
-using Microsoft.Maui.Controls.Compatibility.Platform.Android;
-#endif
 #if IOS
 using UIKit;
 #endif
@@ -225,23 +222,23 @@ namespace NeuroAccessMaui
 
 			EntryHandler.Mapper.AppendToMapping("NoUnderlineEntryHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			EditorHandler.Mapper.AppendToMapping("NoUnderlineEditorHandler", (Handler, View) =>
 			{
-				Handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				Handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			PickerHandler.Mapper.AppendToMapping("NoUnderlinePickerHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			TimePickerHandler.Mapper.AppendToMapping("NoUnderlineTimePickerHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			DatePickerHandler.Mapper.AppendToMapping("NoUnderlineDatePickerHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			ImageHandler.Mapper.PrependToMapping(nameof(Microsoft.Maui.IImage.Source), (handler, view) =>
 			{
