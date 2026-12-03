@@ -50,7 +50,8 @@ namespace NeuroAccessMaui.Animations
 				Target.Scale = this.fromScale.Value;
 
 			uint DurationMs = this.ResolveDurationMilliseconds(Context, Options);
-			Func<CancellationToken, Task> Execute = _ => Target.ScaleToAsync(this.toScale, DurationMs, this.Easing);
+			// AnimationRunner cancels the animation itself, so it ends as before instead of throwing.
+			Func<CancellationToken, Task> Execute = _ => Target.ScaleToAsync(this.toScale, DurationMs, this.Easing, CancellationToken.None);
 			ExceptionDispatchInfo? DispatchInfo = null;
 			try
 			{

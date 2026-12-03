@@ -35,17 +35,18 @@ namespace NeuroAccessMaui.UI.Controls
 				return;
 			}
 
+			// Once started, the fades run to the end, as they always have; the token is only checked before.
 			Task? fadeOutTask = null;
 			if (oldElement is not null)
 			{
-				fadeOutTask = oldElement.FadeToAsync(0.0, request.Duration / 2, request.Easing);
+				fadeOutTask = oldElement.FadeToAsync(0.0, request.Duration / 2, request.Easing, CancellationToken.None);
 			}
 
 			Task? fadeInTask = null;
 			if (newElement is not null)
 			{
 				newElement.Opacity = 0.0;
-				fadeInTask = newElement.FadeToAsync(1.0, request.Duration / 2, request.Easing);
+				fadeInTask = newElement.FadeToAsync(1.0, request.Duration / 2, request.Easing, CancellationToken.None);
 			}
 
 			if (fadeOutTask is not null && fadeInTask is not null)

@@ -54,7 +54,8 @@ namespace NeuroAccessMaui.Animations
 				Target.TranslationY = this.fromY.Value;
 
 			uint DurationMs = this.ResolveDurationMilliseconds(Context, Options);
-			Func<CancellationToken, Task> Execute = _ => Target.TranslateToAsync(this.toX, this.toY, DurationMs, this.Easing);
+			// AnimationRunner cancels the animation itself, so it ends as before instead of throwing.
+			Func<CancellationToken, Task> Execute = _ => Target.TranslateToAsync(this.toX, this.toY, DurationMs, this.Easing, CancellationToken.None);
 			ExceptionDispatchInfo? DispatchInfo = null;
 			try
 			{

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-android</TargetFramework>
+    <TargetFramework>net11.0-android</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>DevTestPlatform</RootNamespace>
     <UseMaui>true</UseMaui>
@@ -24,7 +24,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.71" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
     <ProjectReference Include="..\NeuroAccessMaui\NeuroAccessMaui.csproj" AdditionalProperties="StorybookReferenceBuild=true;OutputType=Library;IntermediateOutputPath=obj\DevTestPlatformReference\;OutputPath=bin\DevTestPlatformReference\" />
   </ItemGroup>
   <Target Name="KeepDeveloperApplicationArtwork" AfterTargets="ResizetizeCollectItems" BeforeTargets="Resizetize">

@@ -71,7 +71,8 @@ namespace NeuroAccessMaui.Services.Network
 
 			try
 			{
-				SRV endpoint = await DnsResolver.LookupServiceEndpoint(DomainName, "xmpp-client", "tcp");
+				// .NET 11 has a DnsResolver of its own, so the name is qualified.
+				SRV endpoint = await Waher.Networking.DNS.DnsResolver.LookupServiceEndpoint(DomainName, "xmpp-client", "tcp");
 
 				if (endpoint is not null && !string.IsNullOrWhiteSpace(endpoint.TargetHost) && endpoint.Port > 0)
 					return (endpoint.TargetHost, endpoint.Port, false);

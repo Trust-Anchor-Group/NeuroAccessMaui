@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<!-- <TargetFrameworks>$(TargetFrameworks);net10.0-maccatalyst</TargetFrameworks> -->
-		<!-- <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks> -->
+		<!-- <TargetFrameworks>$(TargetFrameworks);net11.0-maccatalyst</TargetFrameworks> -->
+		<!-- <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks> -->
 		<!-- Uncomment to also build the tizen app. You will need to install tizen by following this: https://github.com/Samsung/Tizen.NET -->
-		<!-- <TargetFrameworks>$(TargetFrameworks);net10.0-tizen</TargetFrameworks> -->
+		<!-- <TargetFrameworks>$(TargetFrameworks);net11.0-tizen</TargetFrameworks> -->
 		<OutputType>Exe</OutputType>
 		<RootNamespace>NeuroAccessMaui</RootNamespace>
 		<UseMaui>true</UseMaui>
@@ -14,8 +14,8 @@
 		<ApplicationTitle>Neuro-Access</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId Condition="$(TargetFramework) == 'net10.0-android'">com.tag.NeuroAccess</ApplicationId>
-		<ApplicationId Condition="$(TargetFramework) != 'net10.0-android'">com.trustanchorgroup.NeuroAccess</ApplicationId>
+		<ApplicationId Condition="$(TargetFramework) == 'net11.0-android'">com.tag.NeuroAccess</ApplicationId>
+		<ApplicationId Condition="$(TargetFramework) != 'net11.0-android'">com.trustanchorgroup.NeuroAccess</ApplicationId>
 		<ApplicationIdGuid>2a4dd0f3-35d6-48a3-a76d-1fa94e567eee</ApplicationIdGuid>
 
 		<!-- Versions -->
@@ -49,7 +49,7 @@
 		<DebugSymbols>true</DebugSymbols>
 	</PropertyGroup>
 
-	<ItemGroup Condition="'$(StorybookReferenceBuild)' == 'true' and '$(TargetFramework)' == 'net10.0-android'">
+	<ItemGroup Condition="'$(StorybookReferenceBuild)' == 'true' and '$(TargetFramework)' == 'net11.0-android'">
 		<Compile Remove="Platforms\Android\MainApplication.cs" />
 	</ItemGroup>
 
@@ -59,53 +59,43 @@
 
 	<!-- If on Mac, add iOS as well -->
 	<PropertyGroup>
-		<TargetFrameworks>net10.0-ios;net10.0-android</TargetFrameworks>
+		<TargetFrameworks>net11.0-ios;net11.0-android</TargetFrameworks>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="$([MSBuild]::IsOSPlatform('windows'))">
 		<!-- On Windows build Android + Windows (WinUI) -->
-		<TargetFrameworks>net10.0-windows10.0.19041.0;net10.0-android;net10.0-ios</TargetFrameworks>
+		<TargetFrameworks>net11.0-windows10.0.19041.0;net11.0-android;net11.0-ios</TargetFrameworks>
 
 		<WindowsPackageType>None</WindowsPackageType>
 
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(TargetFramework)'=='net10.0-ios'">
-		<UseInterpreter>True</UseInterpreter>
+	<PropertyGroup Condition="'$(TargetFramework)'=='net11.0-ios'">
 		<MtouchLink>SdkOnly</MtouchLink>
 		<NoSymbolStrip>True</NoSymbolStrip>
-		<MtouchExtraArgs>--optimize:-static-block-to-delegate-lookup</MtouchExtraArgs>
 		<CodesignKey>Apple Development: Created via API (WWA749CLK2)</CodesignKey>
 		<CodesignProvision>VS: com.trustanchorgroup.NeuroAccess Development</CodesignProvision>
 	</PropertyGroup>
-	<ItemGroup Condition="'$(TargetFramework)'=='net10.0-ios'">
+	<ItemGroup Condition="'$(TargetFramework)'=='net11.0-ios'">
 		<TrimmerRootAssembly Include="CommunityToolkit.Maui" RootMode="All" />
 	</ItemGroup>
 
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-ios|AnyCPU'">
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-ios|AnyCPU'">
 		<DebugSymbols>False</DebugSymbols>
-		<RunAOTCompilation>True</RunAOTCompilation>
-		<UseInterpreter>False</UseInterpreter>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-ios|AnyCPU'">
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-ios|AnyCPU'">
 		<DebugSymbols>True</DebugSymbols>
-		<RunAOTCompilation>True</RunAOTCompilation>
-		<UseInterpreter>True</UseInterpreter>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-android|AnyCPU'">
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net11.0-android|AnyCPU'">
 		<DebugSymbols>False</DebugSymbols>
-		<RunAOTCompilation>True</RunAOTCompilation>
-		<UseInterpreter>False</UseInterpreter>
 	</PropertyGroup>
 
 
-	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|AnyCPU'">
-		<RunAOTCompilation>False</RunAOTCompilation>
+	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net11.0-android|AnyCPU'">
 		<DebugSymbols>True</DebugSymbols>
 		<AndroidDebugSymbols>true</AndroidDebugSymbols>
-		<UseInterpreter>False</UseInterpreter>
 	</PropertyGroup>
 
 	<PropertyGroup>
@@ -118,11 +108,11 @@
 	</PropertyGroup>
 
 	<!-- Firebase -->
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' and Exists('google-services.json')">
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android' and Exists('google-services.json')">
 		<GoogleServicesJson Include="google-services.json" />
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios' and Exists('GoogleService-Info.plist')">
+	<ItemGroup Condition="'$(TargetFramework)' == 'net11.0-ios' and Exists('GoogleService-Info.plist')">
 		<BundleResource Include="GoogleService-Info.plist" />
 	</ItemGroup>
 
@@ -275,7 +265,7 @@
 		<PackageReference Include="Mapsui.Maui" Version="5.0.0" />
 		<PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.12" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.12" />
-		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.71" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
 		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.71" />
 		<PackageReference Include="Plugin.Fingerprint" Version="2.1.5" />
 		<PackageReference Include="SkiaSharp" Version="4.153.1" />
@@ -402,10 +392,10 @@
 			<IncludeAssets>none</IncludeAssets>
 		</PackageReference>
 		<AndroidLibrary Bind="false" Include="$(PkgMicrosoft_ML_OnnxRuntime)\runtimes\android\native\onnxruntime.aar" />
-		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing" Version="1.3.0.3" />
-		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="1.3.0.3" />
-		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures" Version="1.3.0.3" />
-		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures.Ktx" Version="1.3.0.3" />
+		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing" Version="1.3.0.4" />
+		<PackageReference Include="Xamarin.AndroidX.Tracing.Tracing.Ktx" Version="1.3.0.4" />
+		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures" Version="1.3.0.4" />
+		<PackageReference Include="Xamarin.AndroidX.Concurrent.Futures.Ktx" Version="1.3.0.4" />
 	</ItemGroup>
 
 	<ItemGroup>
