@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +11,7 @@ using NeuroAccessMaui.Links;
 using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages.Onboarding;
@@ -142,6 +144,30 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// Gets a value indicating whether the welcome step is initializing or processing invite data.
 		/// </summary>
 		public new bool IsBusy => this.IsLoading || this.IsProcessingInvite;
+
+		/// <inheritdoc/>
+		public override async Task OnInitializeAsync()
+		{
+			await base.OnInitializeAsync();
+			LocalizationManager.Current.PropertyChanged += this.LocalizationManager_PropertyChanged;
+		}
+
+		/// <inheritdoc/>
+		public override async Task OnDisposeAsync()
+		{
+			LocalizationManager.Current.PropertyChanged -= this.LocalizationManager_PropertyChanged;
+			await base.OnDisposeAsync();
+		}
+
+		/// <summary>
+		/// Updates the spoken welcome, which is put together in code, when the app's language changes.
+		/// </summary>
+		/// <param name="Sender">The localization manager.</param>
+		/// <param name="E">Which property changed.</param>
+		private void LocalizationManager_PropertyChanged(object? Sender, PropertyChangedEventArgs E)
+		{
+			MainThread.BeginInvokeOnMainThread(() => this.OnPropertyChanged(nameof(this.WelcomeDescription)));
+		}
 
 		internal override async Task OnActivatedAsync()
 		{
