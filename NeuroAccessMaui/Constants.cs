@@ -132,14 +132,12 @@ namespace NeuroAccessMaui
 		public static class Schemes
 		{
 			// Namespace constants (as declared in XSD targetNamespace) - also used as schema registration keys.
-			public const string NeuroAccessBrandingV1 = "urn:neuroaccess:branding:1.0";
 			public const string NeuroAccessBrandingV2 = "urn:neuroaccess:branding:2.0";
 			public const string NeuroAccessBrandingV2Url = "https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd";
 			public const string KYCProcess = "urn:neuroaccess:kyc:1.0";
 			public const string NeuroAccessKycProcessUrl = "https://paiwise.tagroot.io/Schema/NeuroAccessKycProcess.xsd";
 
 			// Packaged schema file names (Resources/Raw flattened by MauiAsset)
-			public const string BrandingDescriptorV1File = "NeuroAccessBrandingV1.xsd";
 			public const string BrandingDescriptorV2File = "NeuroAccessBrandingV2.xsd";
 			public const string KycProcessFile = "KYCProcess.xsd"; // Legacy alias retained for compatibility.
 			public const string NeuroAccessKycProcessFile = "NeuroAccessKycProcess.xsd";

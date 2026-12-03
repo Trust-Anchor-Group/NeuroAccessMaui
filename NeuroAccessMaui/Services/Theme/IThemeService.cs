@@ -52,7 +52,7 @@ namespace NeuroAccessMaui.Services.Theme
 
 		/// <summary>
 		/// Raised on the main thread after the colours of another theme have been applied: when the user picks light or
-		/// dark, when the phone switches while the app follows it, and when the provider's branding arrives.
+		/// dark, and when the phone switches while the app follows it. A provider's branding never changes the colours.
 		/// </summary>
 		/// <remarks>
 		/// Views that use theme colours through dynamic resources update on their own. This event is for code that draws

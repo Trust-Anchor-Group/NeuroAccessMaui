@@ -47,42 +47,6 @@ public sealed class ThemeRulesTests
 		Assert.AreEqual(0d, ThemeRules.RelativeLuminance(-1, -1, -1), 1e-9);
 	}
 
-	/// <summary>Keeps the theme's own colours and fills in every key it leaves out from the base.</summary>
-	[TestMethod]
-	public void Test_05_ComposePalette_OverlayWins_BaseFillsMissing()
-	{
-		Dictionary<string, object> Base = new()
-		{
-			["SurfaceBackgroundWL"] = "light background",
-			["ContentPrimaryWL"] = "light text"
-		};
-		Dictionary<string, object> Overlay = new()
-		{
-			["SurfaceBackgroundWL"] = "brand background",
-			["BrandOnlyKey"] = "brand extra"
-		};
-
-		Dictionary<string, object> Palette = ThemeRules.ComposePalette(Base, Overlay);
-
-		Assert.AreEqual(3, Palette.Count);
-		Assert.AreEqual("brand background", Palette["SurfaceBackgroundWL"]);
-		Assert.AreEqual("light text", Palette["ContentPrimaryWL"]);
-		Assert.AreEqual("brand extra", Palette["BrandOnlyKey"]);
-	}
-
-	/// <summary>Copies the base into a new dictionary when the theme has no colours of its own, such as a palette that failed to load.</summary>
-	[TestMethod]
-	public void Test_06_ComposePalette_NoOverlay_CopiesBase()
-	{
-		Dictionary<string, object> Base = new() { ["ContentPrimaryWL"] = "light text" };
-
-		Dictionary<string, object> Palette = ThemeRules.ComposePalette(Base, null);
-
-		Assert.AreNotSame(Base, Palette);
-		Assert.AreEqual(1, Palette.Count);
-		Assert.AreEqual("light text", Palette["ContentPrimaryWL"]);
-	}
-
 	/// <summary>
 	/// The bundled light and dark themes define the same colour keys. The theme service relies on it: a key only in the
 	/// light theme would keep its dark colour on views after a switch from dark to light, until they are shown again.
@@ -103,29 +67,6 @@ public sealed class ThemeRulesTests
 	{
 		Assert.IsTrue(UsesDarkIcons(ReadColors("Light.xaml")["SurfaceBackgroundWL"]));
 		Assert.IsFalse(UsesDarkIcons(ReadColors("Dark.xaml")["SurfaceBackgroundWL"]));
-	}
-
-	/// <summary>Ignores a provider palette's values for the logo's colours, which are the brand mark's own.</summary>
-	[TestMethod]
-	public void Test_09_ComposePalette_LogoColoursNotOverridden()
-	{
-		Dictionary<string, object> Base = new() { ["ContentPrimaryWL"] = "light text" };
-		Dictionary<string, object> Overlay = new()
-		{
-			["ContentPrimaryWL"] = "brand text",
-			["LogoGreen"] = "#000000",
-			["LogoBlue"] = "#000000",
-			["LogoPurple"] = "#000000",
-			["LogoYellow"] = "#000000"
-		};
-
-		Dictionary<string, object> Palette = ThemeRules.ComposePalette(Base, Overlay);
-
-		Assert.AreEqual("brand text", Palette["ContentPrimaryWL"]);
-		Assert.IsFalse(Palette.ContainsKey("LogoGreen"));
-		Assert.IsFalse(Palette.ContainsKey("LogoBlue"));
-		Assert.IsFalse(Palette.ContainsKey("LogoPurple"));
-		Assert.IsFalse(Palette.ContainsKey("LogoYellow"));
 	}
 
 	private static bool UsesDarkIcons(string Hex)

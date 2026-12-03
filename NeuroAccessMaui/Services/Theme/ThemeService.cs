@@ -10,32 +10,42 @@ using Waher.Runtime.Inventory;
 namespace NeuroAccessMaui.Services.Theme
 {
 	/// <summary>
-	/// Manages application theming. Applies bundled (local) light/dark themes and, when a provider
-	/// domain is available, downloads &amp; applies remote branding descriptors (V2 preferred, V1 fallback).
-	/// Performs XML schema validation, merges resource dictionaries, extracts image references, and
-	/// supports background refresh with short timeouts. Idempotent per domain: once Applied /
-	/// NotSupported / FailedPermanent, subsequent calls are no-ops. Falls back to local theme on
-	/// unsupported or permanent failures.
+	/// Manages application theming. Applies the bundled light and dark themes and, when a provider domain is available,
+	/// reads the provider's branding descriptor (V2) for its images, such as the banner on Home. Performs XML schema
+	/// validation and supports background refresh with short timeouts. Idempotent per domain: once Applied / NotSupported /
+	/// FailedPermanent, subsequent calls are no-ops.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// The app always uses its own colours. The colour palettes a V2 descriptor names are not loaded, and the older V1
+	/// descriptor is not read at all, as their colour keys predate the app's current design and would only half apply.
+	/// Palettes and V1 descriptors cached by earlier versions are removed when branding is next applied.
+	/// </para>
+	/// <para>
 	/// The colours change at once on every view, open or not, whenever the theme changes: when the user picks light, dark
-	/// or the phone's theme, when the phone switches while the app follows it, and when branding arrives. The service also
-	/// sets the system bars to match, see <see cref="SystemBars"/>.
+	/// or the phone's theme, and when the phone switches while the app follows it. The service also sets the system bars to
+	/// match, see <see cref="SystemBars"/>.
+	/// </para>
 	/// </remarks>
 	[Singleton]
 	public sealed class ThemeService : IThemeService, IDisposable
 	{
-		private const string providerFlagKey = "IsServerThemeDictionary";
 		private const string localFlagKey = "IsLocalThemeDictionary";
-		private static readonly TimeSpan themeExpiry = Constants.Cache.DefaultImageCache;
+		private const string brandingItem = "BrandingV2";
 
-		// Keys used for validation (registered in MauiProgram) now use the namespace URNs directly.
-		private static readonly string brandingSchemaKeyV1 = Constants.Schemes.NeuroAccessBrandingV1;
+		/// <summary>
+		/// The PubSub item of the V1 descriptor, which earlier versions read and cached. It is no longer read, only removed
+		/// from the cache.
+		/// </summary>
+		private const string obsoleteBrandingItem = "Branding";
+		private const string colorsUriPath = "//*[local-name()='ColorsUri']";
+		private static readonly TimeSpan themeExpiry = Constants.Cache.DefaultImageCache;
 
 		// Provider theme application state & refresh
 		private enum ProviderThemeStatus { NotStarted, InProgress, Applied, NotSupported, FailedPermanent, FailedTransient }
 		private enum BrandingFetchClassification { Success, NotFound, TransientFailure, PermanentFailure }
 		private ProviderThemeStatus providerThemeState = ProviderThemeStatus.NotStarted;
+		private bool obsoleteCacheRemoved;
 		private string? lastDomainAttempted;
 		private Task? backgroundRefreshTask;
 		private const string unsupportedCachePrefix = "BrandingUnsupported:";
@@ -50,8 +60,6 @@ namespace NeuroAccessMaui.Services.Theme
 
 		// Colour dictionaries merged on top of the bundled Light dictionary that App.xaml merges as the base layer.
 		// lightDict stays null while the bundled light colours apply unchanged. darkDict is created on first use.
-		// Provider branding replaces both with dictionaries that hold the provider's colours.
-		// Every one of them holds every colour key, see ThemeRules.ComposePalette.
 		private readonly Lazy<ResourceDictionary> bundledLight = new(() => new Light());
 		private ResourceDictionary? lightDict;
 		private ResourceDictionary? darkDict;
@@ -63,7 +71,7 @@ namespace NeuroAccessMaui.Services.Theme
 		/// </summary>
 		/// <remarks>
 		/// Theme dictionaries are created on first use. The bundled light dictionary merged by App.xaml is adopted, and is only
-		/// inflated a second time when it must be merged again on top, or fill in colours a provider's branding leaves out.
+		/// inflated a second time when it must be merged again on top.
 		/// </remarks>
 		public ThemeService()
 		{
@@ -300,9 +308,8 @@ namespace NeuroAccessMaui.Services.Theme
 		/// Checks whether a merged dictionary is one that this service adds and removes.
 		/// </summary>
 		/// <param name="Dict">Merged dictionary.</param>
-		/// <returns><c>true</c> for local theme and provider branding dictionaries.</returns>
-		private static bool IsThemeDictionary(ResourceDictionary Dict) =>
-			Dict.ContainsKey(localFlagKey) || Dict.ContainsKey(providerFlagKey);
+		/// <returns><c>true</c> for the bundled light and dark theme dictionaries.</returns>
+		private static bool IsThemeDictionary(ResourceDictionary Dict) => Dict.ContainsKey(localFlagKey);
 
 		/// <summary>
 		/// Attempts to fetch and apply provider branding using the background refresh policy.
@@ -445,23 +452,11 @@ namespace NeuroAccessMaui.Services.Theme
 
 		private async Task<(bool Applied, bool CacheExpired)> TryApplyCachedProviderThemeAsync(string Domain, ThemeFetchPolicy Policy, CancellationToken CancellationToken)
 		{
-			(bool Applied, bool CacheExpired) = await this.TryApplyCachedBrandingAsync(Domain, true, Policy, CancellationToken);
-			if (Applied)
-				return (true, CacheExpired);
-			return await this.TryApplyCachedBrandingAsync(Domain, false, Policy, CancellationToken);
-		}
-
-		private async Task<(bool Applied, bool CacheExpired)> TryApplyCachedBrandingAsync(string Domain, bool IsV2, ThemeFetchPolicy Policy, CancellationToken CancellationToken)
-		{
-			(XmlDocument? Document, bool IsExpired) = await this.TryGetCachedBrandingXmlAsync(Domain, IsV2);
+			(XmlDocument? Document, bool IsExpired) = await this.TryGetCachedBrandingXmlAsync(Domain);
 			if (Document is null)
 				return (false, false);
 
-			if (IsV2)
-				await this.ApplyV2Async(Document, Policy, CancellationToken, false);
-			else
-				await this.ApplyV1Async(Document, Policy, CancellationToken, false);
-
+			await this.ApplyBrandingAsync(Document, Domain);
 			return (true, IsExpired);
 		}
 
@@ -470,27 +465,16 @@ namespace NeuroAccessMaui.Services.Theme
 			if (!ServiceRef.NetworkService.IsOnline)
 				return this.HandleFetchFailure(ThemeApplyOutcome.FailedTransient, ApplyFallbackOnFailure);
 
-			(bool Success, XmlDocument? Document, BrandingFetchClassification Classification) V2 = await this.TryGetBrandingXmlAsync(Domain, true, Policy, ForceNetwork, CancellationToken);
+			(bool Success, XmlDocument? Document, BrandingFetchClassification Classification) V2 = await this.TryGetBrandingXmlAsync(Domain, Policy, ForceNetwork, CancellationToken);
 			if (V2.Success && V2.Document is not null)
 			{
-				await this.ApplyV2Async(V2.Document, Policy, CancellationToken, ForceNetwork);
-				await this.ClearBrandingUnsupportedAsync(Domain);
-				return ThemeApplyOutcome.Applied;
-			}
-			if (V2.Classification == BrandingFetchClassification.TransientFailure)
-				return this.HandleFetchFailure(ThemeApplyOutcome.FailedTransient, ApplyFallbackOnFailure);
-			if (V2.Classification == BrandingFetchClassification.PermanentFailure)
-				return this.HandleFetchFailure(ThemeApplyOutcome.FailedPermanent, ApplyFallbackOnFailure);
-
-			(bool Success, XmlDocument? Document, BrandingFetchClassification Classification) V1 = await this.TryGetBrandingXmlAsync(Domain, false, Policy, ForceNetwork, CancellationToken);
-			if (V1.Success && V1.Document is not null)
-			{
-				await this.ApplyV1Async(V1.Document, Policy, CancellationToken, ForceNetwork);
+				await this.ApplyBrandingAsync(V2.Document, Domain);
 				await this.ClearBrandingUnsupportedAsync(Domain);
 				return ThemeApplyOutcome.Applied;
 			}
 
-			return V1.Classification switch
+			// The older V1 descriptor is not read, so a provider without a V2 descriptor has no branding.
+			return V2.Classification switch
 			{
 				BrandingFetchClassification.NotFound => await this.HandleNotSupportedAsync(Domain, ApplyFallbackOnFailure),
 				BrandingFetchClassification.TransientFailure => this.HandleFetchFailure(ThemeApplyOutcome.FailedTransient, ApplyFallbackOnFailure),
@@ -501,6 +485,7 @@ namespace NeuroAccessMaui.Services.Theme
 		private async Task<ThemeApplyOutcome> HandleNotSupportedAsync(string Domain, bool ApplyFallbackOnFailure)
 		{
 			await this.MarkBrandingUnsupportedAsync(Domain);
+			await this.RemoveObsoleteCacheAsync(Domain, null);
 			if (ApplyFallbackOnFailure)
 				await this.SetLocalThemeFromBackgroundThread();
 			return ThemeApplyOutcome.NotSupported;
@@ -551,16 +536,16 @@ namespace NeuroAccessMaui.Services.Theme
 			};
 		}
 
-		private async Task<(XmlDocument? Document, bool IsExpired)> TryGetCachedBrandingXmlAsync(string Domain, bool IsV2)
+		private async Task<(XmlDocument? Document, bool IsExpired)> TryGetCachedBrandingXmlAsync(string Domain)
 		{
-			Uri Uri = BuildBrandingItemUrl(Domain, IsV2 ? "BrandingV2" : "Branding");
+			Uri Uri = BuildBrandingItemUrl(Domain, brandingItem);
 			string Key = Uri.AbsoluteUri;
 			(byte[]? Cached, string _, bool IsExpired) = await this.cacheManager.TryGetWithExpiry(Key);
 			if (Cached is null)
 				return (null, false);
 
 			string XmlString = Encoding.UTF8.GetString(Cached);
-			bool Valid = await this.ValidateBrandingXmlAsync(XmlString, IsV2, Domain);
+			bool Valid = await ValidateBrandingXmlAsync(XmlString, Domain);
 			if (!Valid)
 			{
 				await this.cacheManager.Remove(Key);
@@ -574,21 +559,21 @@ namespace NeuroAccessMaui.Services.Theme
 			}
 			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(new Exception($"TryGetCachedBrandingXmlAsync parse {(IsV2 ? "V2" : "V1")} {Uri}", Ex));
+				ServiceRef.LogService.LogException(new Exception($"TryGetCachedBrandingXmlAsync parse {Uri}", Ex));
 				await this.cacheManager.Remove(Key);
 				return (null, false);
 			}
 		}
 
-		private async Task<(bool Success, XmlDocument? Document, BrandingFetchClassification Classification)> TryGetBrandingXmlAsync(string Domain, bool IsV2, ThemeFetchPolicy Policy, bool ForceNetwork, CancellationToken CancellationToken)
+		private async Task<(bool Success, XmlDocument? Document, BrandingFetchClassification Classification)> TryGetBrandingXmlAsync(string Domain, ThemeFetchPolicy Policy, bool ForceNetwork, CancellationToken CancellationToken)
 		{
-			Uri Uri = BuildBrandingItemUrl(Domain, IsV2 ? "BrandingV2" : "Branding");
+			Uri Uri = BuildBrandingItemUrl(Domain, brandingItem);
 			string Key = Uri.AbsoluteUri;
 			(byte[]? Bytes, bool _, bool AttemptedNetwork) = await this.FetchOrGetCachedAsync(Uri, Key, Policy, ForceNetwork, CancellationToken);
 			if (Bytes is not null)
 			{
 				string XmlString = Encoding.UTF8.GetString(Bytes);
-				bool Valid = await this.ValidateBrandingXmlAsync(XmlString, IsV2, Domain);
+				bool Valid = await ValidateBrandingXmlAsync(XmlString, Domain);
 				if (!Valid)
 				{
 					await this.cacheManager.Remove(Key);
@@ -602,7 +587,7 @@ namespace NeuroAccessMaui.Services.Theme
 				}
 				catch (Exception Ex)
 				{
-					ServiceRef.LogService.LogException(new Exception($"TryGetBrandingXmlAsync parse {(IsV2 ? "V2" : "V1")} {Uri}", Ex));
+					ServiceRef.LogService.LogException(new Exception($"TryGetBrandingXmlAsync parse {Uri}", Ex));
 					await this.cacheManager.Remove(Key);
 					return (false, null, BrandingFetchClassification.PermanentFailure);
 				}
@@ -660,59 +645,87 @@ namespace NeuroAccessMaui.Services.Theme
 		/// <param name="Id">Branding image identifier.</param>
 		public string GetImageUri(string Id) => this.imageUrisMap.TryGetValue(Id, out Uri? ImageUri) ? ImageUri.AbsoluteUri : string.Empty;
 
-		private async Task ApplyV2Async(XmlDocument Doc, ThemeFetchPolicy Policy, CancellationToken CancellationToken, bool ForceNetwork)
+		/// <summary>
+		/// Applies a V2 branding descriptor: its images, such as the banner on Home. The colour palettes it names are not
+		/// loaded, so the app keeps its own colours, and copies of them, or of a V1 descriptor, that earlier versions cached
+		/// are removed.
+		/// </summary>
+		/// <param name="Doc">The validated descriptor.</param>
+		/// <param name="Domain">Provider domain.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ApplyBrandingAsync(XmlDocument Doc, string Domain)
 		{
 			XmlElement? Root = Doc.DocumentElement;
 			if (Root is null)
 				return;
 			if (System.Array.IndexOf(Constants.Schemes.BrandingV2NamespaceKeys, Root.NamespaceURI) < 0)
 				return;
+
 			this.imageUrisMap = ReadImageReferences(Root);
-			Uri? LightUri = null;
-			Uri? DarkUri = null;
-			foreach (XmlElement Node in Root.SelectNodes("//*[local-name()='ColorsUri']")?.OfType<XmlElement>() ?? [])
-			{
-				string ThemeName = Node.GetAttribute("theme").ToLowerInvariant();
-				string UriText2 = Node.InnerText.Trim();
-				if (ThemeName == "light")
-					LightUri = new Uri(UriText2);
-				else if (ThemeName == "dark")
-					DarkUri = new Uri(UriText2);
-			}
-
-			// Fetch and build the new dictionaries first, so the current theme stays merged while the fetch is in flight.
-			ResourceDictionary? LightColors = LightUri is null ? null : await this.LoadProviderDictionaryAsync(LightUri, "Light", Policy, CancellationToken, ForceNetwork);
-			ResourceDictionary? DarkColors = DarkUri is null ? null : await this.LoadProviderDictionaryAsync(DarkUri, "Dark", Policy, CancellationToken, ForceNetwork);
-			ResourceDictionary LightDict = this.CreateBrandingDictionary(LightColors);
-			ResourceDictionary DarkDict = this.CreateBrandingDictionary(DarkColors);
-
-			await MainThread.InvokeOnMainThreadAsync(() => this.ApplyBrandingOnMainThread(LightDict, DarkDict));
+			await this.RemoveObsoleteCacheAsync(Domain, Root);
 		}
 
-		private async Task ApplyV1Async(XmlDocument Doc, ThemeFetchPolicy Policy, CancellationToken CancellationToken, bool ForceNetwork)
+		/// <summary>
+		/// Removes what earlier versions cached for provider colours: the colour palettes a descriptor names, and the V1
+		/// descriptor with its palette. Runs once per process.
+		/// </summary>
+		/// <param name="Domain">Provider domain.</param>
+		/// <param name="V2Root">Root of the V2 descriptor, or null if the provider has none.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task RemoveObsoleteCacheAsync(string Domain, XmlElement? V2Root)
 		{
-			XmlElement? Root = Doc.DocumentElement;
-			if (Root is null || Root.NamespaceURI != Constants.Schemes.NeuroAccessBrandingV1)
+			if (this.obsoleteCacheRemoved)
 				return;
-			this.imageUrisMap = ReadImageReferences(Root);
-			if (Root.SelectSingleNode("//*[local-name()='ColorsUri']") is not XmlElement ColorsNode) 
-				return;
-			Uri ColorsUri = new(ColorsNode.InnerText.Trim());
-			ResourceDictionary? Orig = await this.LoadProviderDictionaryAsync(ColorsUri, "V1", Policy, CancellationToken, ForceNetwork);
-			if (Orig is null)
-				return;
-			Dictionary<string, object> Light = [];
-			Dictionary<string, object> Dark = [];
-			foreach (string K in Orig.Keys.OfType<string>())
-			{
-				if (K.EndsWith("Light", StringComparison.OrdinalIgnoreCase)) Light[K[..^5]] = Orig[K];
-				else if (K.EndsWith("Dark", StringComparison.OrdinalIgnoreCase)) Dark[K[..^4]] = Orig[K];
-				else { Light[K] = Orig[K]; Dark[K] = Orig[K]; }
-			}
-			ResourceDictionary LightDict = this.CreateBrandingDictionary(Light);
-			ResourceDictionary DarkDict = this.CreateBrandingDictionary(Dark);
 
-			await MainThread.InvokeOnMainThreadAsync(() => this.ApplyBrandingOnMainThread(LightDict, DarkDict));
+			this.obsoleteCacheRemoved = true;
+
+			try
+			{
+				if (V2Root is not null)
+					await this.RemoveCachedPalettesAsync(V2Root);
+
+				Uri V1Uri = BuildBrandingItemUrl(Domain, obsoleteBrandingItem);
+				(byte[]? V1Cached, string _, bool _) = await this.cacheManager.TryGetWithExpiry(V1Uri.AbsoluteUri);
+				await this.RemoveCachedAsync(V1Uri);
+
+				if (V1Cached is not null)
+				{
+					XmlDocument V1Doc = new();
+					V1Doc.LoadXml(Encoding.UTF8.GetString(V1Cached));
+
+					if (V1Doc.DocumentElement is XmlElement V1Root)
+						await this.RemoveCachedPalettesAsync(V1Root);
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(new Exception("Removing cached provider colour palettes failed.", Ex));
+			}
+		}
+
+		/// <summary>
+		/// Removes the cached copies of the colour palettes a descriptor names.
+		/// </summary>
+		/// <param name="Root">Root element of the descriptor.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task RemoveCachedPalettesAsync(XmlElement Root)
+		{
+			foreach (XmlElement Node in Root.SelectNodes(colorsUriPath)?.OfType<XmlElement>() ?? [])
+			{
+				if (Uri.TryCreate(Node.InnerText.Trim(), UriKind.Absolute, out Uri? PaletteUri))
+					await this.RemoveCachedAsync(PaletteUri);
+			}
+		}
+
+		/// <summary>
+		/// Removes a downloaded file from the branding cache and from the internet cache, which both kept a copy.
+		/// </summary>
+		/// <param name="Uri">Where the file was downloaded from.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task RemoveCachedAsync(Uri Uri)
+		{
+			await this.cacheManager.Remove(Uri.AbsoluteUri);
+			await ServiceRef.InternetCacheService.Remove(Uri);
 		}
 
 		/// <summary>
@@ -731,60 +744,6 @@ namespace NeuroAccessMaui.Services.Theme
 					ImageUris[Id] = ImgUri;
 			}
 			return ImageUris;
-		}
-
-		/// <summary>
-		/// Creates a theme dictionary that holds provider colours.
-		/// </summary>
-		/// <remarks>
-		/// Colours the provider does not define are copied from the bundled light theme, which they would otherwise resolve
-		/// from anyway, so the dictionary holds every colour key and a theme change updates every view.
-		/// </remarks>
-		/// <param name="Colors">Provider colours by resource key, or <c>null</c> if none could be loaded.</param>
-		/// <returns>A new dictionary flagged as a theme dictionary.</returns>
-		private ResourceDictionary CreateBrandingDictionary(IEnumerable<KeyValuePair<string, object>>? Colors)
-		{
-			ResourceDictionary Dict = new ResourceDictionary();
-			foreach (KeyValuePair<string, object> Kv in ThemeRules.ComposePalette(this.bundledLight.Value, Colors))
-				Dict[Kv.Key] = Kv.Value;
-			Dict[localFlagKey] = true;
-			return Dict;
-		}
-
-		/// <summary>
-		/// Replaces the light and dark theme dictionaries with provider branding and merges the one for the current theme.
-		/// </summary>
-		/// <remarks>
-		/// Must run on the main thread. Goes through the same tracking as <see cref="SetTheme"/>, so the merged dictionaries
-		/// change exactly once.
-		/// </remarks>
-		/// <param name="LightDict">Branded light dictionary.</param>
-		/// <param name="DarkDict">Branded dark dictionary.</param>
-		private void ApplyBrandingOnMainThread(ResourceDictionary LightDict, ResourceDictionary DarkDict)
-		{
-			if (Application.Current is null)
-				return;
-			this.lightDict = LightDict;
-			this.darkDict = DarkDict;
-			this.ApplyLocalThemeOnMainThread(Application.Current.UserAppTheme);
-		}
-
-		private async Task<ResourceDictionary?> LoadProviderDictionaryAsync(Uri Uri, string Tag, ThemeFetchPolicy Policy, CancellationToken CancellationToken, bool ForceNetwork)
-		{
-			(byte[]? Bytes, bool _, bool _) = await this.FetchOrGetCachedAsync(Uri, Uri.AbsoluteUri, Policy, ForceNetwork, CancellationToken);
-			if (Bytes is null)
-				return null;
-			try
-			{
-				ResourceDictionary Dict = new ResourceDictionary().LoadFromXaml(Encoding.UTF8.GetString(Bytes));
-				Dict.TryAdd(providerFlagKey, true); Dict.TryAdd("Theme", Tag);
-				return Dict;
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(new Exception($"Failed to load provider ResourceDictionary from {Uri}", Ex));
-				return null;
-			}
 		}
 
 		private async Task<(byte[]? Data, bool CacheExpired, bool AttemptedNetwork)> FetchOrGetCachedAsync(Uri Uri, string Key, ThemeFetchPolicy Policy, bool ForceNetwork, CancellationToken CancellationToken)
@@ -816,52 +775,39 @@ namespace NeuroAccessMaui.Services.Theme
 			}
 		}
 
-		private async Task<bool> ValidateBrandingXmlAsync(string Xml, bool V2, string Domain)
+		private static async Task<bool> ValidateBrandingXmlAsync(string Xml, string Domain)
 		{
 			try
 			{
-				if (V2)
+				foreach (string SchemaKey in Constants.Schemes.BrandingV2NamespaceKeys)
 				{
-					foreach (string SchemaKey in Constants.Schemes.BrandingV2NamespaceKeys)
+					bool Valid = await ServiceRef.XmlSchemaValidationService.ValidateAsync(SchemaKey, Xml).ConfigureAwait(false);
+					if (!Valid)
+						continue;
+					if (string.Equals(SchemaKey, Constants.Schemes.NeuroAccessBrandingV2Url, StringComparison.Ordinal))
 					{
-						bool Valid = await ServiceRef.XmlSchemaValidationService.ValidateAsync(SchemaKey, Xml).ConfigureAwait(false);
-						if (!Valid)
-							continue;
-						if (string.Equals(SchemaKey, Constants.Schemes.NeuroAccessBrandingV2Url, StringComparison.Ordinal))
-						{
-							ServiceRef.LogService.LogDebug("BrandingXmlValidationPrimarySuccess", new KeyValuePair<string, object?>("Domain", Domain));
-						}
-						else
-						{
-							ServiceRef.LogService.LogInformational(
-								"BrandingXmlValidationFallbackSuccess",
-								new KeyValuePair<string, object?>("Domain", Domain),
-								new KeyValuePair<string, object?>("LegacyKey", SchemaKey));
-						}
-						return true;
+						ServiceRef.LogService.LogDebug("BrandingXmlValidationPrimarySuccess", new KeyValuePair<string, object?>("Domain", Domain));
 					}
-
-					ServiceRef.LogService.LogWarning(
-						"BrandingXmlValidationBothFailed",
-						new KeyValuePair<string, object?>("Domain", Domain),
-						new KeyValuePair<string, object?>("PrimaryKey", Constants.Schemes.NeuroAccessBrandingV2Url),
-						new KeyValuePair<string, object?>("LegacyKey", Constants.Schemes.NeuroAccessBrandingV2));
-					return false;
+					else
+					{
+						ServiceRef.LogService.LogInformational(
+							"BrandingXmlValidationFallbackSuccess",
+							new KeyValuePair<string, object?>("Domain", Domain),
+							new KeyValuePair<string, object?>("LegacyKey", SchemaKey));
+					}
+					return true;
 				}
 
-				bool ValidV1 = await ServiceRef.XmlSchemaValidationService.ValidateAsync(brandingSchemaKeyV1, Xml).ConfigureAwait(false);
-				if (!ValidV1)
-				{
-					ServiceRef.LogService.LogWarning(
-						"BrandingXmlValidationV1Failed",
-						new KeyValuePair<string, object?>("Domain", Domain),
-						new KeyValuePair<string, object?>("Key", brandingSchemaKeyV1));
-				}
-				return ValidV1;
+				ServiceRef.LogService.LogWarning(
+					"BrandingXmlValidationBothFailed",
+					new KeyValuePair<string, object?>("Domain", Domain),
+					new KeyValuePair<string, object?>("PrimaryKey", Constants.Schemes.NeuroAccessBrandingV2Url),
+					new KeyValuePair<string, object?>("LegacyKey", Constants.Schemes.NeuroAccessBrandingV2));
+				return false;
 			}
 			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(new Exception($"Branding XML validation failed for schema version {(V2 ? "V2" : "V1")}.", Ex), new KeyValuePair<string, object?>("Domain", Domain));
+				ServiceRef.LogService.LogException(new Exception("Branding XML validation failed.", Ex), new KeyValuePair<string, object?>("Domain", Domain));
 				return false;
 			}
 		}
