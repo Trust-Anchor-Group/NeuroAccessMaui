@@ -7154,9 +7154,6 @@ Document read. You can move your iPhone.</value>
   <data name="IdCardBasicTitle" xml:space="preserve">
     <value>Get your Personal ID</value>
   </data>
-  <data name="IdCardGetStarted" xml:space="preserve">
-    <value>Get started</value>
-  </data>
   <data name="IdCardChipChecking" xml:space="preserve">
     <value>Checking</value>
   </data>
@@ -8473,18 +8470,6 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="SignUpWaitingTitle" xml:space="preserve">
     <value>Your ID provider is checking your details</value>
-  </data>
-  <data name="SignUpWelcomePoint1" xml:space="preserve">
-    <value>Prove who you are, in person and online</value>
-  </data>
-  <data name="SignUpWelcomePoint2" xml:space="preserve">
-    <value>Sign agreements nobody can change afterwards</value>
-  </data>
-  <data name="SignUpWelcomePoint3" xml:space="preserve">
-    <value>Chat, pay and share with people you know</value>
-  </data>
-  <data name="SignUpWelcomeTitle" xml:space="preserve">
-    <value>Your digital ID, kept on your phone</value>
   </data>
   <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
     <value>Your application changed while you confirmed, so nothing was done.</value>
@@ -10264,5 +10249,14 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="TokenPictureUnnamed" xml:space="preserve">
     <value>Token picture</value>
+  </data>
+  <data name="SignUpWelcomeTo" xml:space="preserve">
+    <value>Welcome to</value>
+  </data>
+  <data name="SignUpWelcomeQuestion" xml:space="preserve">
+    <value>How do you want to start?</value>
+  </data>
+  <data name="SignUpImNew" xml:space="preserve">
+    <value>I'm new</value>
   </data>
 </root>

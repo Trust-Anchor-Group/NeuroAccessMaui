@@ -22,9 +22,9 @@ internal sealed class LanguageScreen
 	{
 		string Screen = AutomationIds.ScreenOnboardingProvider;
 		this.Ui.Find(Screen);
-		Assert.AreEqual(Language["SignUpWelcomeTitle"], this.Ui.Read(AutomationIds.LabelOnboardingProviderTitle, Screen),
+		Assert.AreEqual(Language["SignUpWelcomeQuestion"], this.Ui.Read(AutomationIds.LabelOnboardingProviderTitle, Screen),
 			$"{Language.Code}: welcome heading did not use the requested culture.");
-		Assert.AreEqual(Language["IdCardGetStarted"], this.Ui.Read(AutomationIds.ButtonOnboardingProviderSelect, Screen),
+		Assert.AreEqual(Language["SignUpImNew"], this.Ui.Read(AutomationIds.ButtonOnboardingProviderSelect, Screen),
 			$"{Language.Code}: welcome action did not use the requested culture.");
 		this.Ui.Find(AutomationIds.ButtonOnboardingProviderSelect, Screen, Ready: true);
 	}

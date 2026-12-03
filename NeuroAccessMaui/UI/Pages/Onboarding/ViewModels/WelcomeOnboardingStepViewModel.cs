@@ -76,17 +76,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		private bool inviteCodeIsValid = true;
 
 		/// <summary>
-		/// If the field for an invite code is shown, after the user said they have one.
+		/// If the field for an invite code is shown, after the user chose "I have an invite code".
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(IsScanShown), nameof(IsHeroShown))]
+		[NotifyPropertyChangedFor(nameof(IsScanShown), nameof(ShowsChoices))]
 		private bool isInviteShown;
 
 		/// <summary>
-		/// If how to move from an old phone is shown, after the user said they come from one.
+		/// If how to move from an old phone is shown, after the user chose "From my old phone".
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(IsScanShown), nameof(IsHeroShown))]
+		[NotifyPropertyChangedFor(nameof(IsScanShown), nameof(ShowsChoices))]
 		private bool isTransferShown;
 
 		/// <summary>
@@ -97,9 +97,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		private bool isProcessingInvite;
 
 		/// <summary>
-		/// Gets the localized title displayed on the welcome step.
+		/// Gets the localized title of the welcome step: the question the ways to start answer.
 		/// </summary>
-		public override string Title => ServiceRef.Localizer[nameof(AppResources.SignUpWelcomeTitle)];
+		public override string Title => ServiceRef.Localizer[nameof(AppResources.SignUpWelcomeQuestion)];
 
 		/// <summary>
 		/// If the button that scans a code is shown: with the invite code field, and with how to move from an old phone.
@@ -107,10 +107,20 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		public bool IsScanShown => this.IsInviteShown || this.IsTransferShown;
 
 		/// <summary>
-		/// If the picture at the top is shown. It gives way to the invite code field or the steps for an old phone, so they
-		/// show near the top.
+		/// If the ways to start are shown. They give way to the invite code field, or to how to move from an old phone, until
+		/// the user goes back to them.
 		/// </summary>
-		public bool IsHeroShown => !this.IsScanShown;
+		public bool ShowsChoices => !this.IsScanShown;
+
+		/// <summary>
+		/// What screen readers say for the welcome and the app's name, such as "Welcome to Neuro-Access".
+		/// </summary>
+		public string WelcomeDescription => ServiceRef.Localizer[nameof(AppResources.SignUpWelcomeTo)] + " " + Constants.Application.Name;
+
+		/// <summary>
+		/// The word of the app's name shown beside the logo. It is a name, so it isn't translated.
+		/// </summary>
+		public string BrandWord => Constants.Application.BrandWord;
 
 		/// <summary>
 		/// If the invite code in the field is shown as not valid. A problem with a scanned code or a link is told in a
@@ -135,9 +145,13 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		internal override async Task OnActivatedAsync()
 		{
-			// Returning to this step must accept a new invite, unless one is still being processed.
+			// Returning to this step must accept a new invite, unless one is still being processed. It then starts again from
+			// the ways to start, with an empty code field.
 			if (!this.IsProcessingInvite)
+			{
 				this.autoAdvanced = false;
+				this.BackToChoices();
+			}
 
 			ServiceRef.LogService.LogInformational("Welcome step activated.");
 			await base.OnActivatedAsync();
@@ -342,28 +356,39 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		}
 
 		/// <summary>
-		/// Shows or hides the field for an invite code.
+		/// Shows the field for an invite code, after the user chose "I have an invite code", in place of the ways to start.
 		/// </summary>
 		[RelayCommand]
-		private void ToggleInvite()
+		private void ShowInviteField()
 		{
-			this.IsInviteShown = !this.IsInviteShown;
-			if (this.IsInviteShown)
-				this.IsTransferShown = false;
-			else
-				this.InviteCodeIsValid = true;
+			this.IsTransferShown = false;
+			this.IsInviteShown = true;
 		}
 
 		/// <summary>
-		/// Shows or hides how to move from an old phone.
+		/// Goes back from the invite code field, or from how to move from an old phone, to the ways to start. A code being
+		/// read is let go, and the field is emptied, so a code typed or pasted next time is read again.
 		/// </summary>
 		[RelayCommand]
-		private void ToggleTransfer()
+		private void BackToChoices()
 		{
-			this.IsTransferShown = !this.IsTransferShown;
-			if (this.IsTransferShown)
-				this.IsInviteShown = false;
+			this.CancelPendingInviteProcessing();
+			this.IsInviteShown = false;
+			this.IsTransferShown = false;
+			this.InviteCode = null;
+			this.InviteCodeIsValid = true;
 		}
+
+		/// <summary>
+		/// Shows how to move from an old phone, after the user chose "From my old phone", in place of the ways to start.
+		/// </summary>
+		[RelayCommand]
+		private void ShowOldPhoneSteps()
+		{
+			this.IsInviteShown = false;
+			this.IsTransferShown = true;
+		}
+
 
 		/// <summary>
 		/// Starts sign-up without an invite code. No provider is chosen yet: the phone step lets the verification service
@@ -447,7 +472,13 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		internal override Task OnBackAsync()
 		{
 			ServiceRef.LogService.LogDebug("Back requested from Welcome step.");
-			this.CancelPendingInviteProcessing();
+
+			// Back from the invite code field, or from how to move from an old phone, returns to the ways to start.
+			if (this.IsScanShown)
+				this.BackToChoices();
+			else
+				this.CancelPendingInviteProcessing();
+
 			return Task.CompletedTask;
 		}
 

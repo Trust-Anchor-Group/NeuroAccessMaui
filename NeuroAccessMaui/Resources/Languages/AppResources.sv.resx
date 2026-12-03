@@ -7250,9 +7250,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdCardBasicTitle" xml:space="preserve">
     <value>Skaffa ditt personliga ID</value>
   </data>
-  <data name="IdCardGetStarted" xml:space="preserve">
-    <value>Kom igång</value>
-  </data>
   <data name="IdCardChipChecking" xml:space="preserve">
     <value>Kontrolleras</value>
   </data>
@@ -8569,18 +8566,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="SignUpWaitingTitle" xml:space="preserve">
     <value>Din ID-leverantör kontrollerar dina uppgifter</value>
-  </data>
-  <data name="SignUpWelcomePoint1" xml:space="preserve">
-    <value>Visa vem du är, på plats och på nätet</value>
-  </data>
-  <data name="SignUpWelcomePoint2" xml:space="preserve">
-    <value>Skriv under avtal som ingen kan ändra i efteråt</value>
-  </data>
-  <data name="SignUpWelcomePoint3" xml:space="preserve">
-    <value>Chatta, betala och dela med folk du känner</value>
-  </data>
-  <data name="SignUpWelcomeTitle" xml:space="preserve">
-    <value>Ditt digitala ID, i din telefon</value>
   </data>
   <data name="KycApplicationChangedWhileConfirming" xml:space="preserve">
     <value>Din ansökan ändrades medan du bekräftade, så inget gjordes.</value>
@@ -10360,5 +10345,14 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="TokenPictureUnnamed" xml:space="preserve">
     <value>Tokenbild</value>
+  </data>
+  <data name="SignUpWelcomeTo" xml:space="preserve">
+    <value>Välkommen till</value>
+  </data>
+  <data name="SignUpWelcomeQuestion" xml:space="preserve">
+    <value>Hur vill du börja?</value>
+  </data>
+  <data name="SignUpImNew" xml:space="preserve">
+    <value>Jag är ny</value>
   </data>
 </root>

@@ -21466,15 +21466,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Get started.
-        /// </summary>
-        public static string IdCardGetStarted {
-            get {
-                return ResourceManager.GetString("IdCardGetStarted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Checking.
         /// </summary>
         public static string IdCardChipChecking {
@@ -25413,42 +25404,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SignUpWaitingTitle {
             get {
                 return ResourceManager.GetString("SignUpWaitingTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Prove who you are, in person and online.
-        /// </summary>
-        public static string SignUpWelcomePoint1 {
-            get {
-                return ResourceManager.GetString("SignUpWelcomePoint1", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sign agreements nobody can change afterwards.
-        /// </summary>
-        public static string SignUpWelcomePoint2 {
-            get {
-                return ResourceManager.GetString("SignUpWelcomePoint2", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Chat, pay and share with people you know.
-        /// </summary>
-        public static string SignUpWelcomePoint3 {
-            get {
-                return ResourceManager.GetString("SignUpWelcomePoint3", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your digital ID, kept on your phone.
-        /// </summary>
-        public static string SignUpWelcomeTitle {
-            get {
-                return ResourceManager.GetString("SignUpWelcomeTitle", resourceCulture);
             }
         }
         
@@ -30786,6 +30741,33 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string TokenPictureUnnamed {
             get {
                 return ResourceManager.GetString("TokenPictureUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Welcome to.
+        /// </summary>
+        public static string SignUpWelcomeTo {
+            get {
+                return ResourceManager.GetString("SignUpWelcomeTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How do you want to start?.
+        /// </summary>
+        public static string SignUpWelcomeQuestion {
+            get {
+                return ResourceManager.GetString("SignUpWelcomeQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I'm new.
+        /// </summary>
+        public static string SignUpImNew {
+            get {
+                return ResourceManager.GetString("SignUpImNew", resourceCulture);
             }
         }
     }

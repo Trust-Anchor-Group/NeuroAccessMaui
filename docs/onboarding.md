@@ -60,17 +60,19 @@ The view models are in [`UI/Pages/Onboarding/ViewModels`](../NeuroAccessMaui/UI/
 
 ### Welcome
 
-[`WelcomeOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/WelcomeOnboardingStepViewModel.cs) says what the app is for and offers three ways forward. It names no provider: until an invite code, a scanned code or the phone step chooses one, nothing of any provider is shown.
+[`WelcomeOnboardingStepViewModel`](../NeuroAccessMaui/UI/Pages/Onboarding/ViewModels/WelcomeOnboardingStepViewModel.cs) shows "Welcome to" over the app's name, the logo with "Access" beside it, and asks "How do you want to start?" with three rows. It doesn't describe the app, and it names no provider: until an invite code, a scanned code or the phone step chooses one, nothing of any provider is shown. Help and the language stay in the header.
 
-- **Get started.** `SelectForMe` clears any provider domain, API key and secret, and goes to `ValidatePhone`. The phone verification service then assigns a provider.
-- **I have an invite code.** Shows a field where the user types or pastes an invitation code, and a button that scans one. A typed code is checked for the `obinfo:` format as the user types, and processed half a second after the last change.
-- **From my old phone.** Shows how to move the account from the old phone, and the button that scans the code the old phone shows.
+- **I'm new.** `SelectForMe` clears any provider domain, API key and secret, and goes to `ValidatePhone`. The phone verification service then assigns a provider.
+- **I have an invite code.** Shows, in place of the rows, a field where the user types or pastes an invitation code, and a button that scans one. A typed code is checked for the `obinfo:` format as the user types, and processed half a second after the last change.
+- **From my old phone.** Shows, in place of the rows, how to move the account from the old phone, and the button that scans the code the old phone shows.
+
+Back, the button under the field or the steps, or the system back key, returns to the rows and empties the field. Coming back to this step from a later one also starts from the rows.
 
 Whatever brings an invitation, it is read first, and a sheet names the provider, and for a move from an old phone the account, with Continue and Cancel. Nothing is applied before the user continues; Cancel forgets the invitation and shows the welcome page again. A link opened from another app shows the same sheet and never moves on by itself. See [Invitations and transfers](#invitations-and-transfers).
 
 When the user comes back to this step after an unfinished sign-up made an account, [`InvitationRules`](../NeuroAccessMaui/UI/Pages/Onboarding/InvitationRules.cs) decides what a code does, and decides again on the profile as it is once the user agrees on a sheet, so an ID approved while the sheet was open is never replaced or set aside.
 
-- Get started keeps the provider, since the account is there, and goes on to `ValidatePhone`.
+- I'm new keeps the provider, since the account is there, and goes on to `ValidatePhone`.
 - A code that only chooses a provider shows [`StartOverSheet`](../NeuroAccessMaui/UI/Pages/Onboarding/Views/StartOverSheet.cs), which says that the unfinished sign-up is discarded, with its account, and offers "Start over with this provider". On yes, a waiting application is removed from the profile, the account and the earlier provider's service addresses are cleared, the new provider is selected, and sign-up goes on to `ValidatePhone`.
 - A code from an old phone is still used: `ProviderConfirmSheet` says, with `SignUpTransferReplaceBody`, that its account replaces the account on this phone, and names that account. The move is described under [Moving an account](#moving-an-account). Once it is done, an application the unfinished sign-up sent is removed from the profile, if the profile's identity is still that application and not approved.
 - Once the profile holds an approved ID, no code is used here, and `SignUpInviteNotNow` says so.

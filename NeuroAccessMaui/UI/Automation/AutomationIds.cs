@@ -109,7 +109,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string ScreenOnboardingProvider = "screen_onboarding_provider";
 
-    /// <summary>Identifies label onboarding provider title.</summary>
+    /// <summary>Identifies the question over the ways to start on the welcome step, "How do you want to start?".</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string LabelOnboardingProviderTitle = "label_onboarding_provider_title";
 
@@ -121,7 +121,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string ButtonOnboardingProviderScanqr = "button_onboarding_provider_scanqr";
 
-    /// <summary>Identifies button onboarding provider select.</summary>
+    /// <summary>Identifies "I'm new" on the welcome step, which starts sign-up without an invite code.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string ButtonOnboardingProviderSelect = "button_onboarding_provider_select";
 
@@ -3386,11 +3386,11 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string ControlOnboardingProviderBusy = "control_onboarding_provider_busy";
 
-    /// <summary>Identifies the button that shows or hides the field for an invite code.</summary>
+    /// <summary>Identifies "I have an invite code" on the welcome step, which shows the field for an invite code.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string ButtonOnboardingProviderInvite = "button_onboarding_provider_invite";
 
-    /// <summary>Identifies the button that shows or hides how to move from an old phone.</summary>
+    /// <summary>Identifies "From my old phone" on the welcome step, which shows how to move from an old phone.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string ButtonOnboardingProviderTransfer = "button_onboarding_provider_transfer";
 
@@ -3409,6 +3409,18 @@ public static class AutomationIds
     /// <summary>Identifies the steps for moving from an old phone.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
     public const string LabelOnboardingProviderTransfer = "label_onboarding_provider_transfer";
+
+    /// <summary>Identifies "Welcome to" above the app's name on the welcome step.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string LabelOnboardingProviderWelcome = "label_onboarding_provider_welcome";
+
+    /// <summary>Identifies the app's name on the welcome step: the logo with "Access" beside it, read as "Welcome to Neuro-Access".</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string ControlOnboardingProviderBanner = "control_onboarding_provider_banner";
+
+    /// <summary>Identifies Back from the invite code field, or from how to move from an old phone, to the ways to start.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/WelcomeStepView.xaml.</remarks>
+    public const string ButtonOnboardingProviderBack = "button_onboarding_provider_back";
 
     /// <summary>Identifies what is wrong with the phone number.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/ValidatePhoneStepView.xaml.</remarks>

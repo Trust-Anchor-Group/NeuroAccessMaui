@@ -25,7 +25,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	/// when the control is unloaded, as it is when its page goes away. When unloaded it also lets go of the animation, the
 	/// motion settings and the window, so nothing outside the control keeps it alive. A page hides the control itself, with
 	/// <see cref="VisualElement.IsVisible"/>, to stop the wave. Whenever the wave is not running, the still logo is shown in
-	/// full colour.
+	/// full colour. Where nothing loads, such as on the welcome page, <see cref="IsStill"/> keeps the logo still.
 	/// </para>
 	/// </remarks>
 	public class LogoLoader : ContentView
@@ -58,6 +58,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			typeof(LogoLoader),
 			null,
 			propertyChanged: (Bindable, OldValue, NewValue) => ((LogoLoader)Bindable).ApplyDescription());
+
+		/// <summary>
+		/// Identifies the <see cref="IsStill"/> bindable property.
+		/// </summary>
+		public static readonly BindableProperty IsStillProperty = BindableProperty.Create(
+			nameof(IsStill),
+			typeof(bool),
+			typeof(LogoLoader),
+			false,
+			propertyChanged: (Bindable, OldValue, NewValue) => ((LogoLoader)Bindable).UpdateWave());
 
 		private readonly Microsoft.Maui.Controls.Shapes.Path[] shapes;
 		private readonly PathGeometryConverter converter = new();
@@ -128,9 +138,20 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// If the wave may run now: the control is loaded, shown and in the foreground, and motion is not reduced.
+		/// If the logo is shown still, in full colour, without the wave, such as on the welcome page where nothing loads.
+		/// </summary>
+		public bool IsStill
+		{
+			get => (bool)this.GetValue(IsStillProperty);
+			set => this.SetValue(IsStillProperty, value);
+		}
+
+		/// <summary>
+		/// If the wave may run now: the logo isn't still, the control is loaded, shown and in the foreground, and motion is
+		/// not reduced.
 		/// </summary>
 		private bool CanWave =>
+			!this.IsStill &&
 			this.isLoaded &&
 			this.IsVisible &&
 			!this.isInBackground &&

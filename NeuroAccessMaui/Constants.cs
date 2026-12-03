@@ -67,6 +67,11 @@ namespace NeuroAccessMaui
 			/// Name of application
 			/// </summary>
 			public const string Name = "Neuro-Access";
+
+			/// <summary>
+			/// The word of the app's name shown beside the logo, as on the welcome page. It is a name, so it is never translated.
+			/// </summary>
+			public const string BrandWord = "Access";
 		}
 
 		/// <summary>
