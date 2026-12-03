@@ -90,6 +90,9 @@
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
 		<DebugSymbols>False</DebugSymbols>
+		<!-- R8 removes the Java and Kotlin code nothing uses and renames the library classes nothing reaches by name.
+			 It works only on Java code: the C# assemblies are unchanged. -->
+		<AndroidLinkTool>r8</AndroidLinkTool>
 	</PropertyGroup>
 
 
