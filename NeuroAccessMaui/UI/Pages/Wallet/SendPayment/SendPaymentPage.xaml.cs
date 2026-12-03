@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SendPayment
 	/// <summary>
 	/// A page that allows the user to realize payments.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class SendPaymentPage
 	{
 		/// <summary>

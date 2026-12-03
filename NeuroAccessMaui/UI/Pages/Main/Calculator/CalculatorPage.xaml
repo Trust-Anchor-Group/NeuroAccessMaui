@@ -14,10 +14,10 @@
 	<Grid RowDefinitions="auto,*,*,*,*,*,*,*" ColumnDefinitions="*,*,*,*,*" RowSpacing="2" ColumnSpacing="2" Padding="2" Margin="0">
 		<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="5" Text="{Binding MemoryString}" Margin="{DynamicResource SmallMargins}"
 			   HorizontalOptions="Fill" VerticalOptions="Fill" HorizontalTextAlignment="Start" VerticalTextAlignment="Center"
-			   FontSize="Subtitle"/>
+			   FontSize="{StaticResource FontSizeLg}"/>
 		<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="5" Text="{Binding StackString}" Margin="{DynamicResource SmallMargins}"
 			   HorizontalOptions="Fill" VerticalOptions="Fill" HorizontalTextAlignment="End" VerticalTextAlignment="Center"
-			   FontSize="Subtitle"/>
+			   FontSize="{StaticResource FontSizeLg}"/>
 		<Border Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="5" HorizontalOptions="Fill" VerticalOptions="Fill"
 			   Stroke="Black" Margin="{DynamicResource SmallMargins}" StrokeShape="RoundRectangle 8" BackgroundColor="Transparent" Padding="20,5,20,5">
 			<Label FontSize="{StaticResource FontSize7xl}" HorizontalOptions="Fill" VerticalOptions="Fill"

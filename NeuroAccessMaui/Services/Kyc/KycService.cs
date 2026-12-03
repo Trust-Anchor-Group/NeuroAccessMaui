@@ -2176,15 +2176,15 @@ namespace NeuroAccessMaui.Services.Kyc
 			{
 				case SKEncodedOrigin.BottomRight:
 					Rotated = new SKBitmap(Bmp.Width, Bmp.Height);
-					using (SKCanvas Canvas = new(Rotated)) { Canvas.RotateDegrees(180, Bmp.Width / 2, Bmp.Height / 2); Canvas.DrawBitmap(Bmp, 0, 0); }
+					using (SKCanvas Canvas = new(Rotated)) { Canvas.RotateDegrees(180, Bmp.Width / 2, Bmp.Height / 2); Canvas.DrawBitmap(Bmp, 0, 0, SKSamplingOptions.Default); }
 					break;
 				case SKEncodedOrigin.RightTop:
 					Rotated = new SKBitmap(Bmp.Height, Bmp.Width);
-					using (SKCanvas Canvas = new(Rotated)) { Canvas.Translate(Rotated.Width, 0); Canvas.RotateDegrees(90); Canvas.DrawBitmap(Bmp, 0, 0); }
+					using (SKCanvas Canvas = new(Rotated)) { Canvas.Translate(Rotated.Width, 0); Canvas.RotateDegrees(90); Canvas.DrawBitmap(Bmp, 0, 0, SKSamplingOptions.Default); }
 					break;
 				case SKEncodedOrigin.LeftBottom:
 					Rotated = new SKBitmap(Bmp.Height, Bmp.Width);
-					using (SKCanvas Canvas = new(Rotated)) { Canvas.Translate(0, Rotated.Height); Canvas.RotateDegrees(270); Canvas.DrawBitmap(Bmp, 0, 0); }
+					using (SKCanvas Canvas = new(Rotated)) { Canvas.Translate(0, Rotated.Height); Canvas.RotateDegrees(270); Canvas.DrawBitmap(Bmp, 0, 0, SKSamplingOptions.Default); }
 					break;
 				default: return Bmp;
 			}

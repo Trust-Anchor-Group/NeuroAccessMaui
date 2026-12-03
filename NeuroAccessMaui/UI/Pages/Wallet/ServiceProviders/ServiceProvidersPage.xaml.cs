@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders
 	/// <summary>
 	/// A page that allows the user to view its tokens.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class ServiceProvidersPage
 	{
 		/// <summary>

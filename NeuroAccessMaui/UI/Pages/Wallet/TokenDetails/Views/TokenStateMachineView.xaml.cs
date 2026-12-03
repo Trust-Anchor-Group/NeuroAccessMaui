@@ -5,7 +5,6 @@
 	/// reports. The current state is a chip in the hero.
 	/// The binding context is the <see cref="TokenDetailsViewModel"/>.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class TokenStateMachineView : ContentView
 	{
 		/// <summary>

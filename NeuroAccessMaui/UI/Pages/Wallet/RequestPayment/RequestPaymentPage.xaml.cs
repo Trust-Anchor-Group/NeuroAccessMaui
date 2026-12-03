@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 	/// <summary>
 	/// A page that displays information about eDaler received.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class RequestPaymentPage
 	{
 		/// <summary>

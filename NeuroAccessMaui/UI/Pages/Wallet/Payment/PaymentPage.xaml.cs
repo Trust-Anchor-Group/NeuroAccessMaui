@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Payment
 	/// <summary>
 	/// A page that allows the user to realize payments.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class PaymentPage : IShareQrCode
 	{
 		/// <summary>

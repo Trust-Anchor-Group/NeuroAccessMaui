@@ -7,7 +7,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 	/// A page that displays a list of the current user's contracts, grouped by what they need, or a picker of templates. It
 	/// opens as a page of its own, with a Back button.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class MyContractsPage
 	{
 		/// <summary>

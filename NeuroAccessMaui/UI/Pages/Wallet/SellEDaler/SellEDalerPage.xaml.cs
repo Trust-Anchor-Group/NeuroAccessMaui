@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 	/// <summary>
 	/// Cash out: the user moves money out of the wallet through a payment service.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class SellEDalerPage
 	{
 		/// <summary>

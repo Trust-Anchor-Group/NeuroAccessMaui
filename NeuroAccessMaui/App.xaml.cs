@@ -1163,7 +1163,7 @@ namespace NeuroAccessMaui
                 {
                     Page? AlertPage = Current?.Windows.FirstOrDefault()?.Page;
                     if (AlertPage is not null)
-                        await AlertPage.DisplayAlert(title, ex?.ToString(), ServiceRef.Localizer[nameof(AppResources.Ok)]);
+                        await AlertPage.DisplayAlertAsync(title, ex?.ToString(), ServiceRef.Localizer[nameof(AppResources.Ok)]);
                 });
 #endif
         }

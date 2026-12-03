@@ -10,7 +10,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract.Views
 	/// Lists the tokens a contract created, under a heading. Tapping a token opens its details. The view is hidden until
 	/// it has tokens to show.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class ContractTokensView : BaseContentView
 	{
 		/// <summary>

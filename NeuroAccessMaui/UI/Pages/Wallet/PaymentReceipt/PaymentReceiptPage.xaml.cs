@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt
 	/// <summary>
 	/// The receipt shown after the user paid someone.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class PaymentReceiptPage
 	{
 		/// <summary>

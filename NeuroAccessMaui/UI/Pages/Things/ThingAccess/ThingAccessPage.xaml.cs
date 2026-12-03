@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 	/// <summary>
 	/// The page where the owner of a thing answers someone who asks to connect to it, read it or control it.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class ThingAccessPage
 	{
 		/// <summary>

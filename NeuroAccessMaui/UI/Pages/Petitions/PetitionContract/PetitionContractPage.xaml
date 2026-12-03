@@ -35,12 +35,12 @@
 						<Label HorizontalOptions="Center" Style="{DynamicResource BoldItemTitleLabel}" Text="{Binding RequestorName}"
 								 IsVisible="{Binding RequestorName, Converter={converters:OnlyShowNonEmpty}}" />
 
-						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="Large" Text="{l:Localize Purpose}"
+						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="{StaticResource FontSize3xl}" Text="{l:Localize Purpose}"
 								 Style="{DynamicResource SectionTitleLabel}" />
 
 						<Label Style="{DynamicResource InfoLabel}" Text="{Binding Path=Purpose}" TextType="Text" />
 
-						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="Large" Text="{l:Localize LegalId}"
+						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="{StaticResource FontSize3xl}" Text="{l:Localize LegalId}"
 								 Style="{DynamicResource SectionTitleLabel}" />
 
 						<VerticalStackLayout Margin="{DynamicResource LargeMargins}" Spacing="{DynamicResource SmallSpacing}"
@@ -266,7 +266,7 @@
 
 				<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource SmallSpacing}">
 					<Label HorizontalOptions="Center" VerticalOptions="Center" Text="{l:Localize Options}"
-							 FontSize="Large" Style="{DynamicResource SectionTitleLabel}"/>
+							 FontSize="{StaticResource FontSize3xl}" Style="{DynamicResource SectionTitleLabel}"/>
 
 					<controls:TextButton x:Name="AcceptButton" LabelData="{l:Localize Accept}" Command="{Binding AcceptCommand}"
 												Style="{DynamicResource FilledTextButton}" />

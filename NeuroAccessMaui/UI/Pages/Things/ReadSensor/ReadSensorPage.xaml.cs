@@ -6,7 +6,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.ReadSensor
 	/// <summary>
 	/// A page that displays sensor data from a sensor.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class ReadSensorPage
 	{
 		/// <summary>

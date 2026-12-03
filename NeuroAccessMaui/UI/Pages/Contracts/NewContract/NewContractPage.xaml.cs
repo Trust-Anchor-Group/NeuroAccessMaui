@@ -7,7 +7,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 	/// <summary>
 	/// A page that allows the user to create a new contract.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class NewContractPage : BaseContentPage, IContractOptionsPage
 	{
 

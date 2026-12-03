@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 	/// <summary>
 	/// The amount page of Add money: the user enters how much to add with the payment service picked on Add money.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class BuyEDalerPage
 	{
 		/// <summary>

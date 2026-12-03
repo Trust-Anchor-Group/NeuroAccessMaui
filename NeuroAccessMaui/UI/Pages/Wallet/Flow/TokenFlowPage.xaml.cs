@@ -7,7 +7,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Flow
 	/// <summary>
 	/// A page that shows a token's whole flow as a map, with what moves the token on from the tapped step.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class TokenFlowPage
 	{
 		/// <summary>

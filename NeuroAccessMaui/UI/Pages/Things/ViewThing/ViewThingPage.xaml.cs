@@ -8,7 +8,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 	/// <summary>
 	/// A thing's page: what it is and where, whether it is online, its latest readings, and what the user can do with it.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class ViewThingPage
 	{
 		/// <summary>

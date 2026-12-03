@@ -8,7 +8,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.XmlViewer
 	/// A page that shows XML, such as a contract's file or machine-readable part, a token's definition or an XML note, as
 	/// details or as text.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class XmlViewerPage
 	{
 		/// <summary>

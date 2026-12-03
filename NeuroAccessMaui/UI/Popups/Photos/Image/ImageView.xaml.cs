@@ -6,7 +6,6 @@ namespace NeuroAccessMaui.UI.Popups.Photos.Image
 	/// <summary>
 	/// A generic UI component to display an image.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class ImageView
 	{
 		private const uint durationInMs = 300;

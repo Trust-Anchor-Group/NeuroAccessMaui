@@ -6,7 +6,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 	/// A page that displays a list of the current user's contacts, or lets the user pick a contact. As the Contacts tab, it
 	/// shows the user's contacts without a Back button.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class MyContactsPage
 	{
 		/// <summary>

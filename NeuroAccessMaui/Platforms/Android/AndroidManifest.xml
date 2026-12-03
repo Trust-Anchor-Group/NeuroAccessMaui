@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<!-- Android 17. The minimum version comes from SupportedOSPlatformVersion in the project. -->
+	<uses-sdk android:targetSdkVersion="37" />
 	<application android:allowBackup="false" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:enableOnBackInvokedCallback="false">
 		<meta-data
 			android:name="com.google.firebase.messaging.default_notification_icon"

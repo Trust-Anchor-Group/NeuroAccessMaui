@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyTokens.Views
 	/// their name, how many there are, the first expiry and their category, and their value together. The binding context
 	/// is a <see cref="ObjectModels.TokenFamilyItem"/>, and a tap unfolds it.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class TokenFamilyRowView : ContentView
 	{
 		/// <summary>

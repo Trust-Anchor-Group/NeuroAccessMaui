@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 	/// <summary>
 	/// A page that allows the user to view information about a token.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class TokenEventsPage
 	{
 		/// <summary>

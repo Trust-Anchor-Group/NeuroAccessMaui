@@ -368,27 +368,12 @@ namespace NeuroAccessMaui.UI.Controls
 				tempCanvas.Translate(-centerX, -centerY);
 
 				SKRect destRect = new SKRect(0, 0, this.bitmap.Width, this.bitmap.Height);
-				tempCanvas.DrawBitmap(this.bitmap, destRect);
+				tempCanvas.DrawBitmap(this.bitmap, destRect, SKSamplingOptions.Default);
 				tempCanvas.Restore();
 
 				// Define the crop shape.
 				SKRect cropRect = this.ComputeCropShapeRect(viewWidth, viewHeight, this.CropShapeFillPortion);
-				SKPath cropPath = new SKPath();
-				switch (this.CropMode)
-				{
-					case CropMode.Circle:
-						{
-							float radius = cropRect.Width / 2f;
-							float cx = cropRect.MidX;
-							float cy = cropRect.MidY;
-							cropPath.AddCircle(cx, cy, radius);
-							break;
-						}
-					case CropMode.Square:
-					case CropMode.Aspect:
-						cropPath.AddRect(cropRect);
-						break;
-				}
+				SKPath cropPath = BuildCropPath(this.CropMode, cropRect);
 
 				// Apply the crop mask.
 				using SKBitmap maskedBitmap = new SKBitmap(viewWidth, viewHeight, isOpaque: false);
@@ -403,7 +388,7 @@ namespace NeuroAccessMaui.UI.Controls
 					maskedCanvas.Translate(centerX, centerY);
 					maskedCanvas.RotateDegrees((float)this.RotationAngle);
 					maskedCanvas.Translate(-centerX, -centerY);
-					maskedCanvas.DrawBitmap(this.bitmap, destRect);
+					maskedCanvas.DrawBitmap(this.bitmap, destRect, SKSamplingOptions.Default);
 					maskedCanvas.Restore();
 				}
 
@@ -418,7 +403,7 @@ namespace NeuroAccessMaui.UI.Controls
 				using (SKCanvas croppedCanvas = new SKCanvas(cropped))
 				{
 					SKRect dst = new SKRect(0, 0, BoundingBox.Width, BoundingBox.Height);
-					croppedCanvas.DrawBitmap(maskedBitmap, BoundingBox, dst);
+					croppedCanvas.DrawBitmap(maskedBitmap, BoundingBox, dst, SKSamplingOptions.Default);
 				}
 
 				// Resize the cropped bitmap if needed.
@@ -546,26 +531,11 @@ namespace NeuroAccessMaui.UI.Controls
 			canvas.RotateDegrees((float)this.RotationAngle);
 			canvas.Translate(-centerX, -centerY);
 			SKRect destRect = new SKRect(0, 0, this.bitmap.Width, this.bitmap.Height);
-			canvas.DrawBitmap(this.bitmap, destRect);
+			canvas.DrawBitmap(this.bitmap, destRect, SKSamplingOptions.Default);
 			canvas.Restore();
 
 			SKRect shapeRect = this.ComputeCropShapeRect(e.Info.Width, e.Info.Height, this.CropShapeFillPortion);
-			SKPath path = new SKPath();
-			switch (this.CropMode)
-			{
-				case CropMode.Circle:
-					{
-						float radius = shapeRect.Width / 2f;
-						float cx = shapeRect.MidX;
-						float cy = shapeRect.MidY;
-						path.AddCircle(cx, cy, radius);
-						break;
-					}
-				case CropMode.Square:
-				case CropMode.Aspect:
-					path.AddRect(shapeRect);
-					break;
-			}
+			SKPath path = BuildCropPath(this.CropMode, shapeRect);
 
 			using (SKPaint overlayPaint = new SKPaint
 			{
@@ -633,6 +603,31 @@ namespace NeuroAccessMaui.UI.Controls
 
 			this.offsetX = cropCenterX - (scaledWidth / 2f);
 			this.offsetY = cropCenterY - (scaledHeight / 2f);
+		}
+
+		/// <summary>
+		/// Builds the outline of the crop shape: a circle for circle cropping, otherwise the rectangle itself.
+		/// </summary>
+		/// <param name="Mode">How the picture is cropped.</param>
+		/// <param name="Rect">The rectangle the shape fills.</param>
+		/// <returns>The outline.</returns>
+		private static SKPath BuildCropPath(CropMode Mode, SKRect Rect)
+		{
+			using SKPathBuilder Builder = new();
+
+			switch (Mode)
+			{
+				case CropMode.Circle:
+					Builder.AddCircle(Rect.MidX, Rect.MidY, Rect.Width / 2f, SKPathDirection.Clockwise);
+					break;
+
+				case CropMode.Square:
+				case CropMode.Aspect:
+					Builder.AddRect(Rect, SKPathDirection.Clockwise);
+					break;
+			}
+
+			return Builder.Detach();
 		}
 
 		/// <summary>
