@@ -189,6 +189,7 @@
 									 Accessory="Chevron"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingProviderTransfer}"
 									 CardPosition="Last"
+									 DividerInset="16"
 									 Title="{l:Localize SignUpFromOldPhone}" />
 					</VerticalStackLayout>
 				</VerticalStackLayout>
