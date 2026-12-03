@@ -6,7 +6,7 @@ This guide takes you from a fresh machine to Neuro-Access running on an emulator
 
 ### Everyone
 
-- **.NET SDK 10.0.303.** [`global.json`](../global.json) pins this exact version and disables roll-forward, so a newer or older SDK will not build the repository. Check what you have with `dotnet --list-sdks`, and get the right one from the [.NET 10 download page](https://dotnet.microsoft.com/download/dotnet/10.0).
+- **.NET SDK 11.0.100.** [`global.json`](../global.json) pins this version and rolls forward only to a later patch of the same feature band (11.0.1xx), so an older SDK, or another feature band, will not build the repository. Check what you have with `dotnet --list-sdks`, and get the right one from the [.NET 11 download page](https://dotnet.microsoft.com/download/dotnet/11.0).
 - **Git**, to clone the repository.
 - **An editor.** Visual Studio 2026 with the .NET Multi-platform App UI workload is the smoothest option on Windows. VS Code also works, with either the [.NET MAUI extension](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.dotnet-maui) or DotNet Meteor. The repository ships launch configurations for both in [`.vscode/launch.json`](../.vscode/launch.json), and Debug builds turn on the DotNet Meteor XAML hot reload plugin.
 
@@ -45,13 +45,13 @@ Always pass a target framework with `-f`. Without it, the build covers every tar
 
 ```sh
 # Android emulator or device
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net10.0-android
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net11.0-android
 
 # iOS simulator (on a Mac)
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net10.0-ios
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net11.0-ios
 
 # Windows
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net10.0-windows10.0.19041.0
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net11.0-windows10.0.19041.0
 ```
 
 Leave out `-t:Run` to build without launching.
@@ -94,7 +94,7 @@ The project only includes each file when it exists, and both are git-ignored. Wi
 
 ## Run the tests
 
-The unit test projects use MSTest and target plain `net10.0`, so they run without the MAUI workloads:
+The unit test projects use MSTest and target plain `net11.0`, so they run without the MAUI workloads:
 
 ```sh
 dotnet test NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj
@@ -118,9 +118,9 @@ To run the onboarding again, remove the app's data. On Android and iOS, uninstal
 
 | Problem | What to do |
 |---|---|
-| `A compatible .NET SDK was not found` or a message about `global.json` | Install SDK 10.0.303 exactly. Roll-forward is disabled, so a newer SDK does not count. |
+| `A compatible .NET SDK was not found` or a message about `global.json` | Install SDK 11.0.100, or a later 11.0.1xx patch. Other feature bands, such as 11.0.2xx, do not count. |
 | Missing workload errors such as `NETSDK1147` | Run `dotnet workload restore` from the repository root. |
-| The iOS target fails to build on Windows | Pass `-f net10.0-android` or `-f net10.0-windows10.0.19041.0`, or pair Visual Studio with a Mac. |
+| The iOS target fails to build on Windows | Pass `-f net11.0-android` or `-f net11.0-windows10.0.19041.0`, or pair Visual Studio with a Mac. |
 | An iOS device build fails with a signing error | Pass your own `CodesignKey` and `CodesignProvision`, as described under iOS above. |
 | Push notifications never arrive | Check that the Firebase config file for the platform is in place, then see [Notifications](notifications.md). |
 

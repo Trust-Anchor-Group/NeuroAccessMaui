@@ -16,7 +16,7 @@ The .NET MAUI client for the Neuro network, by <a href="https://trustanchorgroup
 </p>
 
 <p align="center">
-<img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white">
+<img alt=".NET 11" src="https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white">
 <img alt=".NET MAUI" src="https://img.shields.io/badge/.NET_MAUI-10-512BD4?logo=dotnet&logoColor=white">
 <img alt="Platforms: Android, iOS and Windows" src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Windows-29BF86">
 <a href="LICENSE"><img alt="License: Neuro-Foundation" src="https://img.shields.io/badge/license-Neuro--Foundation-181F25"></a>
@@ -58,7 +58,7 @@ Neuro-Access runs on Android and iOS, and on Windows when built on a Windows mac
 
 | You need | Notes |
 |---|---|
-| [.NET SDK 10.0.303](https://dotnet.microsoft.com/download/dotnet/10.0) | Pinned in `global.json` with roll-forward disabled, so install this exact version. |
+| [.NET SDK 11.0.100](https://dotnet.microsoft.com/download/dotnet/11.0) | Pinned in `global.json`. A later patch of 11.0.1xx also works, since `global.json` rolls forward to the latest patch. |
 | .NET MAUI workloads | Installed by `dotnet workload restore` below. |
 | Android SDK, plus an emulator or device | For Android. Visual Studio sets these up with its .NET MAUI workload. |
 | A Mac with Xcode | For iOS, either directly or from Windows through a paired Mac. |
@@ -68,9 +68,9 @@ Neuro-Access runs on Android and iOS, and on Windows when built on a Windows mac
 
 | Platform | Target framework | Minimum OS |
 |---|---|---|
-| Android | `net10.0-android` | Android 7.0 (API 24) |
-| iOS | `net10.0-ios` | iOS 15 |
-| Windows | `net10.0-windows10.0.19041.0` | Windows 10 version 1809. Only targeted when building on Windows. |
+| Android | `net11.0-android` | Android 7.0 (API 24) |
+| iOS | `net11.0-ios` | iOS 15 |
+| Windows | `net11.0-windows10.0.19041.0` | Windows 10 version 1809. Only targeted when building on Windows. |
 
 ### Build and run
 
@@ -86,13 +86,13 @@ Then build and launch the app on the platform you want:
 
 ```sh
 # Android emulator or device
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net10.0-android
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net11.0-android
 
 # iOS simulator (on a Mac)
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net10.0-ios
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net11.0-ios
 
 # Windows
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net10.0-windows10.0.19041.0
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -t:Run -f net11.0-windows10.0.19041.0
 ```
 
 Always pass `-f`. Without it the build covers every target framework, including iOS, which needs a Mac.
@@ -102,7 +102,7 @@ In Visual Studio, open `NeuroAccessMaui.sln`, set `NeuroAccessMaui` as the start
 The repository also holds [DevTestPlatform](DevTestPlatform/README.md), a developer catalog that shows the app's current UI in controlled visual scenarios. It has its own package (`com.tag.neuroaccess.devtestplatform`), icon and splash screen, so it installs alongside the app. It targets Android only:
 
 ```sh
-dotnet build DevTestPlatform/DevTestPlatform.csproj -t:Run -f net10.0-android
+dotnet build DevTestPlatform/DevTestPlatform.csproj -t:Run -f net11.0-android
 ```
 
 > [!NOTE]

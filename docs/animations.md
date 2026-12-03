@@ -211,7 +211,7 @@ When the primitives are not enough, write an executor. Follow the built-in ones:
 
 1. Derive from `TimedViewAnimation`, so that `ResolveDurationMilliseconds` applies `DurationOverride` and the duration scale. Implement `IViewAnimation` or `ITransitionAnimation` directly only if you need no duration.
 2. When `Context.ReduceMotion` is `true` and `Options?.ForceMotion` is not `true`, set the end state and return.
-3. Run the MAUI animation through `AnimationRunner.RunAsync`, so the token can cancel it. Use the `*Async` animation methods, such as `FadeToAsync`. The older methods are obsolete in .NET 10.
+3. Run the MAUI animation through `AnimationRunner.RunAsync`, so the token can cancel it. Use the `*Async` animation methods, such as `FadeToAsync`. The older methods have been obsolete since .NET 10.
 4. Set the end state in a `finally` block on the main thread, so a cancelled animation does not leave the view halfway.
 5. Do not use `ConfigureAwait(false)` before you touch the view. The coordinator starts executors on the main thread, and property changes must stay there.
 
@@ -347,7 +347,7 @@ The built-in executors do not throw when their token is cancelled. They stop and
 
 ## Testing
 
-There are no automated tests for the animation code. The test projects target plain `net10.0` without MAUI (see [AGENTS.md](../AGENTS.md)), and the executors depend on MAUI types such as `VisualElement` and `Easing`.
+There are no automated tests for the animation code. The test projects target plain `net11.0` without MAUI (see [AGENTS.md](../AGENTS.md)), and the executors depend on MAUI types such as `VisualElement` and `Easing`.
 
 Check a new animation by hand on a device or emulator, with reduced motion off and then on. After you change the system setting, bring the app back to the foreground so that `App.SyncMotionSettings` picks it up. With reduced motion on, every view must still end in its final state.
 

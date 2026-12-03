@@ -1,6 +1,6 @@
 # Tests
 
-All mobile tests are plain `net10.0` MSTest projects. None references the MAUI app or needs a MAUI workload.
+All mobile tests are plain `net11.0` MSTest projects. None references the MAUI app or needs a MAUI workload.
 
 | Project | What it holds | Runs on |
 |---|---|---|
@@ -96,10 +96,10 @@ The template needs the personal and address mappings listed in the [coverage inv
 Normal builds use the device camera. The automation build returns a fixed JPEG from the KYC camera page instead, so KYC runs work on emulators and give the same photo every time:
 
 ```powershell
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net10.0-android -c Debug -p:EnableUiAutomation=true
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net11.0-android -c Debug -p:EnableUiAutomation=true
 ```
 
-The APK is under `NeuroAccessMaui/bin/UiAutomation/Debug/net10.0-android/`. The build also adds an onboarding marker that shows the profile's identity state, which the replacement scenario reads. Everything else, including QR scanning and the backend, is the real app. Release builds and publishing refuse `EnableUiAutomation=true`. On Android the automation build installs as its own app, `com.tag.NeuroAccess.automation` named "Neuro-Access Automation", next to the real app, and it has no push notifications because `google-services.json` is left out. The UI tests target that package by default; set `APP_ID` to `com.tag.NeuroAccess` to run them against a normal build.
+The APK is under `NeuroAccessMaui/bin/UiAutomation/Debug/net11.0-android/`. The build also adds an onboarding marker that shows the profile's identity state, which the replacement scenario reads. Everything else, including QR scanning and the backend, is the real app. Release builds and publishing refuse `EnableUiAutomation=true`. On Android the automation build installs as its own app, `com.tag.NeuroAccess.automation` named "Neuro-Access Automation", next to the real app, and it has no push notifications because `google-services.json` is left out. The UI tests target that package by default; set `APP_ID` to `com.tag.NeuroAccess` to run them against a normal build.
 
 `KycCamera` runs on either build: with the normal build, grant camera permission first.
 

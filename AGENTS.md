@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository. People should start wi
 
 Neuro-Access is a .NET MAUI app by Trust Anchor Group for Android and iOS, plus Windows when built on Windows. It gives users digital identities, KYC, smart contracts, tokens and eDaler wallets on top of XMPP.
 
-- C# `latest`. The app targets .NET 10. `NeuroAccess.Nfc` targets `net8.0` and `IdApp.Cv` targets `netstandard2.0`, so some newer APIs and language features are not available there.
+- C# `latest`. The app targets .NET 11. `NeuroAccess.Nfc` targets `net8.0` and `IdApp.Cv` targets `netstandard2.0`, so some newer APIs and language features are not available there.
 - `global.json` sets the SDK version and only allows newer patches of it (`rollForward: latestPatch`).
 - `Directory.Build.props` turns on nullable reference types for every project.
 - `.editorconfig` holds the formatting, naming and analyzer rules, and `XamlStyler.config` holds the XAML formatting rules. Both are part of the code style below.
@@ -25,7 +25,7 @@ dotnet format style NeuroAccessMaui.sln --verify-no-changes --include path/to/Fi
 dotnet format whitespace . --folder --verify-no-changes --include path/to/First.cs path/to/Second.cs
 
 # Build the app for Android, to check that a change compiles.
-dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net10.0-android
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net11.0-android
 
 # Unit tests.
 dotnet test NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj
@@ -197,7 +197,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc.References
 
 Add unit tests wherever they help verify a change. They do not need asking first. When you add them:
 
-- Use MSTest (the `MSTest` package) in `NeuroAccess.Nfc.Test` or `IdApp.Cv.Test` for the libraries, and in `tests/NeuroAccessMaui.UnitTests` for the app. They target `net10.0` without MAUI. A source file with no MAUI dependencies can be linked in with `<Compile Include="..." Link="..." />`.
+- Use MSTest (the `MSTest` package) in `NeuroAccess.Nfc.Test` or `IdApp.Cv.Test` for the libraries, and in `tests/NeuroAccessMaui.UnitTests` for the app. They target `net11.0` without MAUI. A source file with no MAUI dependencies can be linked in with `<Compile Include="..." Link="..." />`.
 - `tests/NeuroAccessMaui.UITests` holds the UI tests. `tests/NeuroAccessMaui.Testing` is shared test support, not a runnable suite or an app dependency. `tests/README.md` describes how the tests are organized and run.
 - Test classes have `[TestClass]`, end in `Tests`, and cover one logical area each.
 - Test methods have `[TestMethod]`, are `public void` or `public async Task`, and are named `Test_NN_Description`, with a two-digit number in the class. Insert between existing tests with a letter, as in `Test_03a_...`. Example: `Test_01_BuildStableKeyName_DatabaseKey_NormalizesPath`.

@@ -6,9 +6,9 @@ An independent Android developer application for inspecting **current production
 | --- | --- |
 | Title | NeuroAccess Dev Test Platform |
 | Android package | `com.tag.neuroaccess.devtestplatform` |
-| Target framework | `net10.0-android` |
+| Target framework | `net11.0-android` |
 | Minimum Android API | 24 |
-| SDK | [global.json](../global.json), currently 10.0.303 |
+| SDK | [global.json](../global.json), currently 11.0.100 |
 
 ## Build and launch
 
@@ -17,13 +17,13 @@ From the repository root, with the pinned SDK, MAUI Android workload and Android
 ```powershell
 dotnet workload restore .\DevTestPlatform\DevTestPlatform.csproj
 adb devices -l
-dotnet build .\DevTestPlatform\DevTestPlatform.csproj -t:Run -f net10.0-android -c Debug -p:AdbTarget="-s <DEVICE_SERIAL>"
+dotnet build .\DevTestPlatform\DevTestPlatform.csproj -t:Run -f net11.0-android -c Debug -p:AdbTarget="-s <DEVICE_SERIAL>"
 ```
 
 Build without launching:
 
 ```powershell
-dotnet build .\DevTestPlatform\DevTestPlatform.csproj -f net10.0-android -c Debug
+dotnet build .\DevTestPlatform\DevTestPlatform.csproj -f net11.0-android -c Debug
 ```
 
 Choose the device ABI when building an APK for direct installation. The developer package can coexist with `com.tag.NeuroAccess`.
