@@ -20,7 +20,6 @@ using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
-using NeuroAccessMaui.UI.Pages.Wallet.EmbeddedLayout;
 using NeuroAccessMaui.UI.Pages.Wallet.Flow;
 using NeuroAccessMaui.UI.Pages.Wallet.MachineReport;
 using NeuroAccessMaui.UI.Pages.Wallet.MachineReport.Reports;
@@ -30,6 +29,7 @@ using NeuroAccessMaui.UI.Pages.Wallet.TokenEvents;
 using NeuroAccessMaui.UI.Pages.Wallet.XmlViewer;
 using NeuroAccessMaui.UI.Popups;
 using NeuroAccessMaui.UI.Popups.Files;
+using NeuroAccessMaui.UI.Popups.Images;
 using NeuroAccessMaui.UI.Popups.Tokens.NoteCommand;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
@@ -58,6 +58,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		/// </summary>
 		private const int MaxInlineFlowSteps = 5;
 
+		/// <summary>
+		/// How long the live picture waits after a change before it is loaded again, so a burst of changes loads it once.
+		/// </summary>
+		private static readonly TimeSpan livePictureDelay = TimeSpan.FromMilliseconds(500);
+
 		private readonly TokenDetailsNavigationArgs? navigationArguments = Args;
 		private readonly Dictionary<string, object> machineVariables = [];
 		private string? machineId;
@@ -78,6 +83,28 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		private bool hasDonationTemplate;
 		private bool hasDestructionTemplate;
 		private NoteCommandItem[] noteCommands = [];
+
+		/// <summary>
+		/// Counts the requests to load the live picture: the first load, and one for each change of the token's state or
+		/// values. Changes that come close together load the picture once.
+		/// </summary>
+		private int livePictureRequest;
+
+		/// <summary>
+		/// The request whose load is shown. A load that finishes after a newer one is dropped, so an older picture never
+		/// replaces a newer one.
+		/// </summary>
+		private int livePictureShown = -1;
+
+		/// <summary>
+		/// If the "Values now" report was loaded and isn't one picture. The page then doesn't load it again on changes.
+		/// </summary>
+		private bool presentIsText;
+
+		/// <summary>
+		/// If the page has closed. Loads that finish after that are dropped.
+		/// </summary>
+		private bool isClosed;
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
@@ -112,6 +139,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 			this.DescriptionTask.Cancel();
 			this.MachineStateTask.Cancel();
+			this.isClosed = true;
 
 			await base.OnDisposeAsync();
 		}
@@ -195,7 +223,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			_ = this.LoadGlyphAsync(Item.Token);
 
 			if (this.HasEmbeddedLayout)
-				_ = this.LoadEmbeddedLayoutAsync(Item);
+			{
+				this.IsPictureLoading = true;
+				_ = this.LoadCertificatePictureAsync(Item);
+			}
 
 			if (this.TokenId is not null)
 				this.GenerateQrCode(Constants.UriSchemes.CreateTokenUri(this.TokenId));
@@ -216,6 +247,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			{
 				this.LoadFlow(Item.Definition);
 				this.MachineStateTask.Load(this.LoadMachineStateAsync);
+				_ = this.LoadLivePictureAsync(this.livePictureRequest);
 				_ = this.LoadNoteCommandsAsync(Item.Token);
 			}
 
@@ -278,27 +310,132 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		}
 
 		/// <summary>
-		/// Renders the embedded layout, which replaces the glyph at the top of the page. The glyph stays when rendering fails.
+		/// Draws the certificate of a token without a flow, from the layout in its definition, and shows it at the top of the
+		/// page. Nothing is shown there when drawing fails.
 		/// </summary>
 		/// <param name="Item">The token.</param>
-		private async Task LoadEmbeddedLayoutAsync(TokenItem Item)
+		private async Task LoadCertificatePictureAsync(TokenItem Item)
 		{
 			try
 			{
-				byte[]? Png = await Item.RenderEmbeddedLayoutPngAsync();
-				if (Png is null)
-					return;
-
-				MainThread.BeginInvokeOnMainThread(() =>
+				// Stored as a file, so the full-size view can share it. Decoding it to read its size runs off the UI thread.
+				MdImageData? Data = await Task.Run(async () =>
 				{
-					this.EmbeddedLayoutImage = ImageSource.FromStream(() => new MemoryStream(Png));
-					this.HasEmbeddedLayoutImage = true;
+					byte[]? Png = await Item.RenderEmbeddedLayoutPngAsync();
+					return Png is null ? null : await MdImageSource.FromBytesAsync(Png);
+				});
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					this.IsPictureLoading = false;
+
+					if (Data is not null && !this.isClosed)
+						this.ShowPicture(Data, false);
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await MainThread.InvokeOnMainThreadAsync(() => this.IsPictureLoading = false);
+			}
+		}
+
+		/// <summary>
+		/// Loads the live picture of a token with a flow: its "Values now" report, when the server draws it as one picture.
+		/// A report that isn't one picture stays under Reports. A load that fails keeps the picture already shown.
+		/// </summary>
+		/// <param name="Request">The request the load is for, from <see cref="livePictureRequest"/>.</param>
+		private async Task LoadLivePictureAsync(int Request)
+		{
+			string? TokenId = this.TokenId;
+			if (string.IsNullOrEmpty(TokenId))
+				return;
+
+			try
+			{
+				(MdImageData? Data, bool HasMore) = await Task.Run(async () =>
+				{
+					string Markdown = await ServiceRef.XmppService.GenerateNeuroFeaturePresentReportMarkdown(TokenId);
+					MarkdownModel Model = await MarkdownModel.FromMarkdownAsync(Markdown);
+					MdImage? Single = Model.SingleImage;
+					MdImageData? Loaded = Single is null ? null : await Single.Source.LoadAsync();
+
+					return (Loaded, Model.Blocks.Count > 1);
+				});
+
+				await MainThread.InvokeOnMainThreadAsync(() =>
+				{
+					if (this.isClosed || Request < this.livePictureShown)
+						return;
+
+					this.livePictureShown = Request;
+					this.presentIsText = Data is null;
+					this.PresentHasMore = HasMore;
+
+					if (Data is null)
+						this.HidePicture();
+					else
+						this.ShowPicture(Data, true);
 				});
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
+		}
+
+		/// <summary>
+		/// Loads the live picture again shortly after the token's state or values changed. Called when they change. A
+		/// "Values now" report that is text isn't loaded again.
+		/// </summary>
+		private void RefreshLivePictureSoon()
+		{
+			if (this.isClosed || this.presentIsText)
+				return;
+
+			int Request = Interlocked.Increment(ref this.livePictureRequest);
+			_ = this.RefreshLivePictureAsync(Request);
+		}
+
+		/// <summary>
+		/// Waits a moment, then loads the live picture, unless a newer change or the page closing came in between.
+		/// </summary>
+		/// <param name="Request">The request the load is for, from <see cref="livePictureRequest"/>.</param>
+		private async Task RefreshLivePictureAsync(int Request)
+		{
+			await Task.Delay(livePictureDelay);
+
+			if (!this.isClosed && Request == Volatile.Read(ref this.livePictureRequest))
+				await this.LoadLivePictureAsync(Request);
+		}
+
+		/// <summary>
+		/// Shows the token's picture at the top of the page. Called on the main thread.
+		/// </summary>
+		/// <param name="Data">The picture, stored as a file, with its size.</param>
+		/// <param name="IsLive">If it is the live picture of the token's flow, rather than its certificate.</param>
+		private void ShowPicture(MdImageData Data, bool IsLive)
+		{
+			string? Name = string.IsNullOrWhiteSpace(this.FriendlyName) ? null : this.FriendlyName;
+
+			this.PictureDescription = Name is null
+				? ServiceRef.Localizer[nameof(AppResources.TokenPictureUnnamed)]
+				: ServiceRef.Localizer[nameof(AppResources.TokenPictureDescription), Name];
+			this.PictureAspectRatio = Data.Width > 0 && Data.Height > 0 ? (double)Data.Height.Value / Data.Width.Value : 0;
+			this.Picture = Data.ToImageSource();
+			this.HasLivePicture = IsLive;
+			this.HasPicture = true;
+		}
+
+		/// <summary>
+		/// Removes the picture from the top of the page, such as when the live report stops being one picture. Called on the
+		/// main thread.
+		/// </summary>
+		private void HidePicture()
+		{
+			this.HasPicture = false;
+			this.HasLivePicture = false;
+			this.Picture = null;
 		}
 
 		/// <summary>
@@ -1076,6 +1213,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 				return Task.CompletedTask;
 
 			MainThread.BeginInvokeOnMainThread(() => this.SetMachineState(e.NewState, string.IsNullOrEmpty(e.NewState)));
+			this.RefreshLivePictureSoon();
 
 			return Task.CompletedTask;
 		}
@@ -1095,6 +1233,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 				// Dates and times in the flow can come from the values.
 				this.UpdateFlow();
 			});
+			this.RefreshLivePictureSoon();
 
 			return Task.CompletedTask;
 		}
@@ -1627,16 +1766,64 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		private double glyphHeight;
 
 		/// <summary>
-		/// The rendered embedded layout, shown instead of the glyph.
+		/// The token's picture, at the top of the page: the certificate drawn from its definition, or the live picture of
+		/// its flow.
 		/// </summary>
 		[ObservableProperty]
-		private ImageSource? embeddedLayoutImage;
+		private ImageSource? picture;
 
 		/// <summary>
-		/// If the embedded layout has been rendered.
+		/// If the token's picture is shown.
 		/// </summary>
 		[ObservableProperty]
-		private bool hasEmbeddedLayoutImage;
+		[NotifyPropertyChangedFor(nameof(ShowsPictureCard))]
+		private bool hasPicture;
+
+		/// <summary>
+		/// If the picture is the live picture of the token's flow, its "Values now" report. That report is then not listed
+		/// under Reports.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsPresentReport))]
+		private bool hasLivePicture;
+
+		/// <summary>
+		/// If the "Values now" report holds more than the picture, such as a table under it. It is then still listed under
+		/// Reports.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsPresentReport))]
+		private bool presentHasMore;
+
+		/// <summary>
+		/// If the certificate is being drawn. Its card holds its place meanwhile, so the page doesn't jump when it shows.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowsPictureCard))]
+		private bool isPictureLoading;
+
+		/// <summary>
+		/// The picture's height divided by its width, or 0 while it isn't known. The page sizes the picture from it.
+		/// </summary>
+		[ObservableProperty]
+		private double pictureAspectRatio;
+
+		/// <summary>
+		/// If the picture's card is shown: while the certificate is drawn, and once there is a picture.
+		/// </summary>
+		public bool ShowsPictureCard => this.HasPicture || this.IsPictureLoading;
+
+		/// <summary>
+		/// What screen readers say for the picture, such as "Club vote, picture".
+		/// </summary>
+		[ObservableProperty]
+		private string? pictureDescription;
+
+		/// <summary>
+		/// If "Values now" is listed under Reports. It isn't when it is the picture at the top of the page and holds nothing
+		/// else.
+		/// </summary>
+		public bool ShowsPresentReport => !this.HasLivePicture || this.PresentHasMore;
 
 		/// <summary>
 		/// If the token belongs to the user.
@@ -1682,16 +1869,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		private bool hasStateMachine;
 
 		/// <summary>
-		/// If the token have an embedded layout.
+		/// If the token has a certificate layout in its definition, drawn as its picture.
 		/// </summary>
 		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(HasTechnicalLinks))]
 		private bool hasEmbeddedLayout;
 
 		/// <summary>
-		/// If Technical details links to the profiling report or the embedded layout.
+		/// If Technical details links to the profiling report.
 		/// </summary>
-		public bool HasTechnicalLinks => this.HasStateMachine || this.HasEmbeddedLayout;
+		public bool HasTechnicalLinks => this.HasStateMachine;
 
 		/// <summary>
 		/// If the token comes from the wallet or was fetched from its Neuron, and can be trusted.
@@ -2118,17 +2304,33 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		}
 
 		/// <summary>
-		/// Command to show the token's embedded layout on its own page.
+		/// Opens the token's picture full size, where it can be zoomed, moved and shared, under the token's name. The live
+		/// picture of a flow opens as its report, so it keeps up with changes.
 		/// </summary>
 		[RelayCommand]
-		private async Task PresentEmbeddedLayout()
+		private async Task OpenPictureAsync()
 		{
-			if (this.TokenId is null || this.navigationArguments?.Token is null)
+			if (this.Picture is null)
 				return;
 
-			EmbeddedLayoutNavigationArgs Args = new(this.navigationArguments.Token);
+			// A token without a name shows its picture under the report's title, or a plain "Token picture".
+			string? Name = string.IsNullOrWhiteSpace(this.FriendlyName) ? null : this.FriendlyName;
 
-			await ServiceRef.NavigationService.GoToAsync(nameof(EmbeddedLayoutPage), Args, BackMethod.Pop);
+			try
+			{
+				if (this.HasLivePicture && this.TokenId is not null)
+					await this.ShowReportAsync(new TokenPresentReport(this.TokenId), Name, false);
+				else
+				{
+					await ImageViewerPopup.ShowAsync(this.Picture, Name ?? ServiceRef.Localizer[nameof(AppResources.TokenPictureUnnamed)],
+						string.Empty);
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
 		}
 
 		/// <summary>
@@ -2140,7 +2342,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (this.TokenId is null)
 				return;
 
-			await this.ShowReport(new TokenPresentReport(this.TokenId));
+			await this.ShowReportAsync(new TokenPresentReport(this.TokenId));
 		}
 
 		/// <summary>
@@ -2152,7 +2354,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (this.TokenId is null)
 				return;
 
-			await this.ShowReport(new TokenHistoryReport(this.TokenId));
+			await this.ShowReportAsync(new TokenHistoryReport(this.TokenId));
 		}
 
 		/// <summary>
@@ -2164,7 +2366,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (this.TokenId is null)
 				return;
 
-			await this.ShowReport(new TokenStateDiagramReport(this.TokenId));
+			await this.ShowReportAsync(new TokenStateDiagramReport(this.TokenId));
 		}
 
 		/// <summary>
@@ -2176,7 +2378,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (this.TokenId is null)
 				return;
 
-			await this.ShowReport(new TokenProfilingReport(this.TokenId));
+			await this.ShowReportAsync(new TokenProfilingReport(this.TokenId));
 		}
 
 		/// <summary>
@@ -2206,11 +2408,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			}
 		}
 
-		private async Task ShowReport(TokenReport Report)
+		/// <summary>
+		/// Opens a report of the token's state machine on its own page.
+		/// </summary>
+		/// <param name="Report">The report.</param>
+		/// <param name="Title">Title shown instead of the report's own, or null for the report's.</param>
+		/// <param name="ShowsSource">If a report that is one picture says under its title when it came from the server.</param>
+		private async Task ShowReportAsync(TokenReport Report, string? Title = null, bool ShowsSource = true)
 		{
 			try
 			{
-				MachineReportNavigationArgs Args = new(Report);
+				MachineReportNavigationArgs Args = new(Report, Title, ShowsSource);
 
 				await ServiceRef.NavigationService.GoToAsync(nameof(MachineReportPage), Args, BackMethod.Pop);
 			}

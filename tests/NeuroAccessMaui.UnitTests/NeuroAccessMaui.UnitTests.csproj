@@ -270,6 +270,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerReader.cs" Link="Contracts/Sources/MdDetailMarkerReader.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerPiece.cs" Link="Contracts/Sources/MdDetailMarkerPiece.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MdDetailMarkerPieceKind.cs" Link="Contracts/Sources/MdDetailMarkerPieceKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Markdown/MarkdownCodeLanguages.cs" Link="Contracts/Sources/MarkdownCodeLanguages.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPersonAction.cs" Link="Contracts/Sources/ContractPersonAction.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPersonFacts.cs" Link="Contracts/Sources/ContractPersonFacts.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractPersonRules.cs" Link="Contracts/Sources/ContractPersonRules.cs" />

@@ -5984,9 +5984,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ZoomOut" xml:space="preserve">
     <value>Zooma ut</value>
   </data>
-  <data name="ReportImageNotShown" xml:space="preserve">
-    <value>Kan inte visa bilden</value>
-  </data>
   <data name="FlowNow" xml:space="preserve">
     <value>Nu</value>
   </data>
@@ -6352,9 +6349,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="EmbeddedLayout" xml:space="preserve">
     <value>Inbäddad layout</value>
-  </data>
-  <data name="ViewEmbeddedLayout" xml:space="preserve">
-    <value>Visa inbäddad layout</value>
   </data>
   <data name="Killed" xml:space="preserve">
     <value>Avbruten</value>
@@ -10354,5 +10348,17 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ChatLoadingOlder" xml:space="preserve">
     <value>Hämtar tidigare meddelanden</value>
+  </data>
+  <data name="PictureCannotBeShown" xml:space="preserve">
+    <value>Den här bilden kan inte visas</value>
+  </data>
+  <data name="TokenPictureDescription" xml:space="preserve">
+    <value>{0}, bild</value>
+  </data>
+  <data name="TokenPictureOpensFullSize" xml:space="preserve">
+    <value>Öppnas i full storlek</value>
+  </data>
+  <data name="TokenPictureUnnamed" xml:space="preserve">
+    <value>Tokenbild</value>
   </data>
 </root>

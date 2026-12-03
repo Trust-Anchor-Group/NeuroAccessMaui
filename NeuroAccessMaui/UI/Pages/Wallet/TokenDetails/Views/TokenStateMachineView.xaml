@@ -414,12 +414,14 @@
 			</Border>
 		</VerticalStackLayout>
 
-		<!-- Reports. Profiling is under Technical details. -->
+		<!-- Reports. Profiling is under Technical details. "Values now" isn't listed when it is the picture at the top of
+			 the page. -->
 		<Label Text="{l:Localize Reports}"
 			   Style="{DynamicResource ListCardSectionLabel}" />
 		<Border Style="{DynamicResource ListCardBorder}">
 			<VerticalStackLayout>
-				<controls:TemplatedButton Command="{Binding PresentReportCommand}"
+				<controls:TemplatedButton IsVisible="{Binding ShowsPresentReport}"
+										  Command="{Binding PresentReportCommand}"
 										  SemanticProperties.Description="{l:Localize Present}"
 										  SemanticProperties.Hint="{l:Localize PresentReportDescription}">
 					<Grid ColumnDefinitions="*,Auto"
@@ -443,7 +445,8 @@
 										  AutomationProperties.IsInAccessibleTree="False" />
 					</Grid>
 				</controls:TemplatedButton>
-				<BoxView Style="{DynamicResource ListCardRowDivider}" />
+				<BoxView IsVisible="{Binding ShowsPresentReport}"
+						 Style="{DynamicResource ListCardRowDivider}" />
 				<controls:TemplatedButton Command="{Binding HistoryReportCommand}"
 										  SemanticProperties.Description="{l:Localize HistoryValueChart}"
 										  SemanticProperties.Hint="{l:Localize HistoryReportDescription}">

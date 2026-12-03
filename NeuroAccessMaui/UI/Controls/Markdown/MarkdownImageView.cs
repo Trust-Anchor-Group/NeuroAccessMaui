@@ -1,6 +1,7 @@
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Controls.Markdown
 {
@@ -19,6 +20,21 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 		/// Height of a chart's placeholder, before its size is known.
 		/// </summary>
 		private const double chartHeight = 196;
+
+		/// <summary>
+		/// The least height of the frame that stands in for an image that could not be loaded.
+		/// </summary>
+		private const double failedHeight = 96;
+
+		/// <summary>
+		/// Size of the crossed-out picture in the frame that stands in for a picture that can't be shown.
+		/// </summary>
+		private const double unavailableIconSize = 28;
+
+		/// <summary>
+		/// The least height of the frame that stands in for a picture the app can't draw, such as a layout.
+		/// </summary>
+		public const double UnavailableHeight = 150;
 
 		private readonly MdImage image;
 		private readonly MarkdownMetrics metrics;
@@ -137,22 +153,75 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 
 		private void ShowError()
 		{
+			View Frame = CreateUnavailable(this.metrics, failedHeight);
+
+			// The view already carries what the image shows, which screen readers may read instead of the frame, so it says
+			// both.
+			string? Description = this.image.Description ?? this.image.Caption;
+			if (!string.IsNullOrEmpty(Description))
+			{
+				SemanticProperties.SetDescription(this, Description + ", " + ServiceRef.Localizer[nameof(AppResources.PictureCannotBeShown)]);
+				AutomationProperties.SetIsInAccessibleTree(Frame, false);
+			}
+
+			this.Content = Frame;
+		}
+
+		/// <summary>
+		/// Creates the frame that stands in for a picture that can't be shown: a dashed outline with a crossed-out picture
+		/// and a line that says so. It grows with large text.
+		/// </summary>
+		/// <param name="Metrics">Sizes and gaps.</param>
+		/// <param name="MinimumHeight">The least height of the frame.</param>
+		/// <returns>The frame.</returns>
+		public static View CreateUnavailable(MarkdownMetrics Metrics, double MinimumHeight)
+		{
+			string Text = ServiceRef.Localizer[nameof(AppResources.PictureCannotBeShown)];
+
+			Microsoft.Maui.Controls.Shapes.Path Icon = new()
+			{
+				Data = KitIcons.ImageOff,
+				Aspect = Stretch.Uniform,
+				WidthRequest = unavailableIconSize,
+				HeightRequest = unavailableIconSize,
+				StrokeThickness = 1.8,
+				StrokeLineCap = PenLineCap.Round,
+				StrokeLineJoin = PenLineJoin.Round,
+				HorizontalOptions = LayoutOptions.Center
+			};
+			Icon.SetDynamicResource(Shape.StrokeProperty, MarkdownColors.Muted);
+			AutomationProperties.SetIsInAccessibleTree(Icon, false);
+
 			Label Message = new()
 			{
-				Text = ServiceRef.Localizer[nameof(AppResources.ReportImageNotShown)],
+				Text = Text,
 				FontFamily = MarkdownFonts.Body,
-				FontSize = this.metrics.SmallSize + 1,
+				FontSize = Metrics.SmallSize + 1,
 				LineBreakMode = LineBreakMode.WordWrap,
-				HorizontalTextAlignment = Microsoft.Maui.TextAlignment.Center,
-				VerticalTextAlignment = Microsoft.Maui.TextAlignment.Center,
-				Margin = new Thickness(12)
+				HorizontalTextAlignment = Microsoft.Maui.TextAlignment.Center
 			};
 			Message.SetDynamicResource(Label.TextColorProperty, MarkdownColors.Muted);
+			AutomationProperties.SetIsInAccessibleTree(Message, false);
 
-			this.placeholder.HeightRequest = -1;
-			this.placeholder.MinimumHeightRequest = 56;
-			this.placeholder.Content = Message;
-			this.Content = this.placeholder;
+			Border Frame = new()
+			{
+				StrokeThickness = 1.5,
+				StrokeDashArray = new DoubleCollection { 4, 3 },
+				StrokeShape = new RoundRectangle { CornerRadius = 12 },
+				MinimumHeightRequest = MinimumHeight,
+				Padding = new Thickness(16, 12),
+				Content = new VerticalStackLayout
+				{
+					Spacing = 8,
+					VerticalOptions = LayoutOptions.Center,
+					Children = { Icon, Message }
+				}
+			};
+			Frame.SetDynamicResource(VisualElement.BackgroundColorProperty, MarkdownColors.Surface);
+			Frame.SetDynamicResource(Border.StrokeProperty, MarkdownColors.Line);
+			SemanticProperties.SetDescription(Frame, Text);
+
+			return Frame;
 		}
 	}
 }

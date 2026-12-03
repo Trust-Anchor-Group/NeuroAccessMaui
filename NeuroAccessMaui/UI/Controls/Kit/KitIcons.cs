@@ -265,6 +265,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry Image => Parse("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M9 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M21 16l-5-5-8 8");
 
 		/// <summary>
+		/// A picture crossed out: a picture that can't be shown.
+		/// </summary>
+		public static Geometry ImageOff => Parse("M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5z M9 8.2a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6z M20.5 15.5l-5-5-9 9 M3 3l18 18");
+
+		/// <summary>
+		/// Two arrows pointing apart: opens something full size.
+		/// </summary>
+		public static Geometry Expand => Parse("M14 4h6v6 M10 20H4v-6 M20 4l-7 7 M4 20l7-7");
+
+		/// <summary>
 		/// Three waves: reading a chip without contact, such as the chip in a passport.
 		/// </summary>
 		public static Geometry Nfc => Parse("M6 9a4.5 4.5 0 0 1 0 6 M10 6.5a8 8 0 0 1 0 11 M14 4a11.5 11.5 0 0 1 0 16");

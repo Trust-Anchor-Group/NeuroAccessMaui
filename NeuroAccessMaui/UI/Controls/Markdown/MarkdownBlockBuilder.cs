@@ -924,6 +924,14 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 				return;
 			}
 
+			// A layout is a picture the server normally draws. One that arrives as code is shown as a picture that can't be
+			// shown, rather than as its XML.
+			if (MarkdownCodeLanguages.IsLayout(Language))
+			{
+				this.Add(new MdUnavailablePicture { Alignment = this.alignment });
+				return;
+			}
+
 			MdBlock? Card = await TryCreateObjectCard(Language, Text);
 			if (Card is not null)
 			{

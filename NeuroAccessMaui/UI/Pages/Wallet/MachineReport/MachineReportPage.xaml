@@ -73,7 +73,7 @@
 					<Label Text="{Binding SourceText}"
 						   FontSize="12"
 						   TextColor="{DynamicResource ContentSecondaryWL}"
-						   IsVisible="{Binding IsImageReport}" />
+						   IsVisible="{Binding ShowsSourceText}" />
 				</VerticalStackLayout>
 			</Border>
 

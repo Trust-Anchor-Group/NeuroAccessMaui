@@ -4546,6 +4546,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/TokenDetails/TokenDetailsPage.xaml.</remarks>
     public const string ItemWalletTokenFiletag = "item_wallet_token_filetag";
 
+    /// <summary>Identifies the token's picture at the top of its details, the certificate or the live picture of its flow, which opens it full size.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/TokenDetails/TokenDetailsPage.xaml.</remarks>
+    public const string ButtonWalletTokenPicture = "button_wallet_token_picture";
+
     /// <summary>Identifies the sheet that shows a picture a contract or a token holds, such as a photo from a signer's ID.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Files/EmbeddedFileSheet.cs.</remarks>
     public const string PopupSharedFile = "popup_shared_file";

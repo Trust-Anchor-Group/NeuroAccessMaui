@@ -17,6 +17,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport
 	/// </summary>
 	public partial class MachineReportViewModel : BaseViewModel, IDisposable
 	{
+		private readonly string? titleOverride;
+		private readonly bool showsSource;
 		private bool isDisposed;
 
 		/// <summary>
@@ -27,6 +29,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport
 			: base()
 		{
 			this.TokenReport = Args?.Report;
+			this.titleOverride = Args?.Title;
+			this.showsSource = Args?.ShowsSource ?? true;
 		}
 
 		/// <inheritdoc/>
@@ -38,7 +42,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport
 				this.Title = string.Empty;
 			else
 			{
-				this.Title = await this.TokenReport.GetTitle();
+				this.Title = this.titleOverride ?? await this.TokenReport.GetTitle();
 				this.ReportTask.Load(this.LoadReportAsync);
 			}
 
@@ -113,6 +117,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport
 		[NotifyPropertyChangedFor(nameof(IsImageReport))]
 		[NotifyPropertyChangedFor(nameof(IsTextReport))]
 		[NotifyPropertyChangedFor(nameof(CanShare))]
+		[NotifyPropertyChangedFor(nameof(ShowsSourceText))]
 		private ImageSource? reportImage;
 
 		/// <summary>
@@ -124,6 +129,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport
 		/// If the report is shown as text, with any images in it.
 		/// </summary>
 		public bool IsTextReport => !this.IsImageReport;
+
+		/// <summary>
+		/// If the line under the title says when the report's image came from the server. It doesn't when the report is
+		/// shown as a token's picture.
+		/// </summary>
+		public bool ShowsSourceText => this.IsImageReport && this.showsSource;
 
 		/// <summary>
 		/// If the report's image can be shared.

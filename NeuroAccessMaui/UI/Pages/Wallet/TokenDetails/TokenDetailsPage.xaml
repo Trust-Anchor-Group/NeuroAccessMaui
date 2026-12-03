@@ -176,21 +176,57 @@
 							   TextColor="{DynamicResource TnPInfoContentWL}" />
 					</Border>
 
+					<!-- The token's picture comes first: the certificate drawn from its definition, or the live picture of its
+						 flow. A tap on it, or on the round button on its corner, opens it full size. The code-behind sizes the
+						 picture to the card's width, and holds its place while the certificate is drawn. -->
+					<controls:TemplatedButton x:Name="PictureCard"
+											  Margin="0,0,0,12"
+											  IsEnabled="{Binding HasPicture}"
+											  IsVisible="{Binding ShowsPictureCard}"
+											  Command="{Binding OpenPictureCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonWalletTokenPicture}"
+											  SemanticProperties.Description="{Binding PictureDescription}"
+											  SemanticProperties.Hint="{l:Localize TokenPictureOpensFullSize}">
+						<Border Padding="12"
+								Style="{DynamicResource IdentityFlowCard}">
+							<Grid x:Name="PictureFrame"
+								  HorizontalOptions="Center">
+								<Image Aspect="AspectFit"
+									   AutomationProperties.IsInAccessibleTree="False"
+									   Source="{Binding Picture}" />
+								<ActivityIndicator VerticalOptions="Center"
+												   HorizontalOptions="Center"
+												   IsVisible="{Binding IsPictureLoading}"
+												   AutomationProperties.IsInAccessibleTree="False"
+												   Color="{DynamicResource ContentSecondaryWL}"
+												   IsRunning="{Binding IsPictureLoading}" />
+								<Border VerticalOptions="Start"
+										HorizontalOptions="End"
+										Margin="8"
+										HeightRequest="48"
+										WidthRequest="48"
+										IsVisible="{Binding HasPicture}"
+										AutomationProperties.IsInAccessibleTree="False"
+										BackgroundColor="{DynamicResource SurfaceElevation2WL}"
+										InputTransparent="True"
+										Stroke="{DynamicResource SurfaceDividerWL}"
+										StrokeShape="RoundRectangle 24"
+										StrokeThickness="1">
+									<Path VerticalOptions="Center"
+										  HorizontalOptions="Center"
+										  Style="{StaticResource KitLineIcon}"
+										  kit:LineIcon.Size="20"
+										  Data="{x:Static kit:KitIcons.Expand}"
+										  Stroke="{DynamicResource ContentAccessWL}" />
+								</Border>
+							</Grid>
+						</Border>
+					</controls:TemplatedButton>
+
 					<!-- Hero: the glyph on a tile, the name and category, the value, and chips for who owns it, its state and
-						 its expiry. An embedded layout is shown above them. -->
+						 its expiry. -->
 					<Border Style="{DynamicResource IdentityFlowCard}">
 						<VerticalStackLayout Spacing="14">
-							<controls:TemplatedButton IsVisible="{Binding HasEmbeddedLayoutImage}"
-													  Command="{Binding PresentEmbeddedLayoutCommand}"
-													  HorizontalOptions="Center"
-													  SemanticProperties.Description="{l:Localize ViewEmbeddedLayout}">
-								<Image Source="{Binding EmbeddedLayoutImage}"
-									   Aspect="AspectFit"
-									   MaximumHeightRequest="240"
-									   HorizontalOptions="Center"
-									   AutomationProperties.IsInAccessibleTree="False" />
-							</controls:TemplatedButton>
-
 							<Grid ColumnDefinitions="64,*,Auto"
 								  ColumnSpacing="14">
 								<Border Grid.Column="0"
@@ -690,7 +726,7 @@
 											 BindableLayout.ItemsSource="{Binding TechnicalProperties}"
 											 BindableLayout.ItemTemplate="{StaticResource PropertyRowTemplate}" />
 
-						<!-- Profiling and the embedded layout, for those who build tokens -->
+						<!-- Profiling, for those who build tokens -->
 						<Border IsVisible="{Binding HasTechnicalLinks}"
 								Style="{DynamicResource ListCardBorder}"
 								Margin="0,8,0,0">
@@ -713,27 +749,6 @@
 														  AutomationProperties.IsInAccessibleTree="False" />
 									</Grid>
 								</controls:TemplatedButton>
-								<VerticalStackLayout IsVisible="{Binding HasEmbeddedLayout}">
-									<BoxView Style="{DynamicResource ListCardRowDivider}"
-											 IsVisible="{Binding HasStateMachine}" />
-									<controls:TemplatedButton Command="{Binding PresentEmbeddedLayoutCommand}"
-															  SemanticProperties.Description="{l:Localize ViewEmbeddedLayout}">
-										<Grid ColumnDefinitions="*,Auto"
-											  ColumnSpacing="12"
-											  Padding="16,0"
-											  MinimumHeightRequest="52">
-											<Label Text="{l:Localize ViewEmbeddedLayout}"
-												   Style="{DynamicResource ListCardRowTitleLabel}" />
-											<controls:SvgView Grid.Column="1"
-															  Source="arrow_forward_ios.svg"
-															  WidthRequest="14"
-															  HeightRequest="14"
-															  VerticalOptions="Center"
-															  TintColor="{DynamicResource ContentSecondaryWL}"
-															  AutomationProperties.IsInAccessibleTree="False" />
-										</Grid>
-									</controls:TemplatedButton>
-								</VerticalStackLayout>
 							</VerticalStackLayout>
 						</Border>
 					</VerticalStackLayout>

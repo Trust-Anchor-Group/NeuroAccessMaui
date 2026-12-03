@@ -4867,9 +4867,6 @@ Only continue if you trust where it came from.</value>
   <data name="EmbeddedLayout">
     <value>Embedded layout</value>
   </data>
-  <data name="ViewEmbeddedLayout">
-    <value>View embedded layout</value>
-  </data>
   <data name="Killed">
     <value>Killed</value>
   </data>
@@ -5902,9 +5899,6 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ZoomOut" xml:space="preserve">
     <value>Zoom out</value>
-  </data>
-  <data name="ReportImageNotShown" xml:space="preserve">
-    <value>Can't show this image</value>
   </data>
   <data name="FlowNow" xml:space="preserve">
     <value>Now</value>
@@ -10258,5 +10252,17 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ChatLoadingOlder" xml:space="preserve">
     <value>Loading earlier messages</value>
+  </data>
+  <data name="PictureCannotBeShown" xml:space="preserve">
+    <value>This picture can't be shown</value>
+  </data>
+  <data name="TokenPictureDescription" xml:space="preserve">
+    <value>{0}, picture</value>
+  </data>
+  <data name="TokenPictureOpensFullSize" xml:space="preserve">
+    <value>Opens full size</value>
+  </data>
+  <data name="TokenPictureUnnamed" xml:space="preserve">
+    <value>Token picture</value>
   </data>
 </root>

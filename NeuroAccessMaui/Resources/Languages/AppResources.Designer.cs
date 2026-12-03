@@ -14686,15 +14686,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to View embedded layout.
-        /// </summary>
-        public static string ViewEmbeddedLayout {
-            get {
-                return ResourceManager.GetString("ViewEmbeddedLayout", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to View Events.
         /// </summary>
         public static string ViewEvents {
@@ -17790,15 +17781,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ZoomOut {
             get {
                 return ResourceManager.GetString("ZoomOut", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Can't show this image.
-        /// </summary>
-        public static string ReportImageNotShown {
-            get {
-                return ResourceManager.GetString("ReportImageNotShown", resourceCulture);
             }
         }
         
@@ -30768,6 +30750,42 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ChatLoadingOlder {
             get {
                 return ResourceManager.GetString("ChatLoadingOlder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture can't be shown.
+        /// </summary>
+        public static string PictureCannotBeShown {
+            get {
+                return ResourceManager.GetString("PictureCannotBeShown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, picture.
+        /// </summary>
+        public static string TokenPictureDescription {
+            get {
+                return ResourceManager.GetString("TokenPictureDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens full size.
+        /// </summary>
+        public static string TokenPictureOpensFullSize {
+            get {
+                return ResourceManager.GetString("TokenPictureOpensFullSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Token picture.
+        /// </summary>
+        public static string TokenPictureUnnamed {
+            get {
+                return ResourceManager.GetString("TokenPictureUnnamed", resourceCulture);
             }
         }
     }

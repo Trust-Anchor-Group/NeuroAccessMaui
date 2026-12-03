@@ -5984,9 +5984,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="ZoomOut" xml:space="preserve">
     <value>Alejar</value>
   </data>
-  <data name="ReportImageNotShown" xml:space="preserve">
-    <value>No se puede mostrar esta imagen</value>
-  </data>
   <data name="FlowNow" xml:space="preserve">
     <value>Ahora</value>
   </data>
@@ -6352,9 +6349,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="EmbeddedLayout" xml:space="preserve">
     <value>Diseño incrustado</value>
-  </data>
-  <data name="ViewEmbeddedLayout" xml:space="preserve">
-    <value>Ver diseño incrustado</value>
   </data>
   <data name="Killed" xml:space="preserve">
     <value>Terminada</value>
@@ -10354,5 +10348,17 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ChatLoadingOlder" xml:space="preserve">
     <value>Cargando mensajes anteriores</value>
+  </data>
+  <data name="PictureCannotBeShown" xml:space="preserve">
+    <value>No se puede mostrar esta imagen</value>
+  </data>
+  <data name="TokenPictureDescription" xml:space="preserve">
+    <value>{0}, imagen</value>
+  </data>
+  <data name="TokenPictureOpensFullSize" xml:space="preserve">
+    <value>Se abre a tamaño completo</value>
+  </data>
+  <data name="TokenPictureUnnamed" xml:space="preserve">
+    <value>Imagen del token</value>
   </data>
 </root>

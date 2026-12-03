@@ -127,6 +127,7 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 				MdTable Table => this.CreateTable(Table, Context),
 				MdRule => this.CreateRule(),
 				MdImage Image => new MarkdownImageView(Image, this.metrics, this.imageSubtitle),
+				MdUnavailablePicture => MarkdownImageView.CreateUnavailable(this.metrics, MarkdownImageView.UnavailableHeight),
 				MdEmbed Embed => this.CreateEmbed(Embed),
 				MdHtml Html => this.CreateHtml(Html, Context),
 				MdNotice Notice => this.CreateNotice(Notice.Text, Context),

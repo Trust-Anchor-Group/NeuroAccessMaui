@@ -10,12 +10,31 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 	public partial class TokenDetailsPage
 	{
 		/// <summary>
+		/// The tallest the token's picture is shown on the page. A taller picture is narrowed to keep its shape.
+		/// </summary>
+		private const double maxPictureHeight = 480;
+
+		/// <summary>
+		/// The height the picture's card holds while the certificate is drawn.
+		/// </summary>
+		private const double loadingPictureHeight = 200;
+
+		/// <summary>
+		/// The card's padding on each side of the picture.
+		/// </summary>
+		private const double pictureCardPadding = 12;
+
+		/// <summary>
 		/// Creates a new instance of the <see cref="TokenDetailsPage"/> class.
 		/// </summary>
 		public TokenDetailsPage()
 		{
-			this.ContentPageModel = new TokenDetailsViewModel(ServiceRef.NavigationService.PopLatestArgs<TokenDetailsNavigationArgs>());
+			TokenDetailsViewModel ViewModel = new(ServiceRef.NavigationService.PopLatestArgs<TokenDetailsNavigationArgs>());
+			this.ContentPageModel = ViewModel;
 			this.InitializeComponent();
+
+			ViewModel.PropertyChanged += this.ViewModel_PropertyChanged;
+			this.PictureCard.SizeChanged += (Sender, Args) => this.SizePicture();
 
 			foreach (IView Child in this.QuickActions.Children)
 			{
@@ -24,6 +43,41 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			}
 
 			this.PlaceActions();
+		}
+
+		/// <summary>
+		/// Sizes the picture again when it, or its shape, changes.
+		/// </summary>
+		private void ViewModel_PropertyChanged(object? Sender, PropertyChangedEventArgs Args)
+		{
+			if (Args.PropertyName is nameof(TokenDetailsViewModel.PictureAspectRatio) or nameof(TokenDetailsViewModel.ShowsPictureCard))
+				this.SizePicture();
+		}
+
+		/// <summary>
+		/// Sizes the token's picture to the card's width, keeping its shape, up to <see cref="maxPictureHeight"/>, so the
+		/// round button sits on the picture's corner. Until the picture's shape is known, the card holds a place of
+		/// <see cref="loadingPictureHeight"/>.
+		/// </summary>
+		private void SizePicture()
+		{
+			if (this.BindingContext is not TokenDetailsViewModel ViewModel)
+				return;
+
+			double Available = this.PictureCard.Width - (2 * pictureCardPadding);
+			double Ratio = ViewModel.PictureAspectRatio;
+
+			if (Available <= 0 || Ratio <= 0)
+			{
+				this.PictureFrame.WidthRequest = -1;
+				this.PictureFrame.HeightRequest = loadingPictureHeight;
+				return;
+			}
+
+			double Height = Math.Min(Available * Ratio, maxPictureHeight);
+
+			this.PictureFrame.WidthRequest = Height / Ratio;
+			this.PictureFrame.HeightRequest = Height;
 		}
 
 		/// <summary>

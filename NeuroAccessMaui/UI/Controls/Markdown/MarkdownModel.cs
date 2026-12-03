@@ -352,6 +352,14 @@ namespace NeuroAccessMaui.UI.Controls.Markdown
 	}
 
 	/// <summary>
+	/// A picture the app can't draw, such as a layout a server sent as code instead of as a picture. It is shown as a
+	/// frame that says so, instead of the code.
+	/// </summary>
+	public sealed class MdUnavailablePicture : MdBlock
+	{
+	}
+
+	/// <summary>
 	/// A card for something the app can open, such as a token, an identity, a contract or a web page.
 	/// </summary>
 	public sealed class MdEmbed : MdBlock
