@@ -20,10 +20,10 @@
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\devstorybook.svg" ForegroundFile="Resources\AppIcon\devstorybookfg.svg" BaseSize="512,512" ForegroundScale="0.60" Color="#181F25" />
     <MauiSplashScreen Include="Resources\Splash\devstorybook_splash.svg" Color="#181F25" BaseSize="160,160" />
-    <PackageReference Include="CommunityToolkit.Maui" Version="14.2.0" />
+    <PackageReference Include="CommunityToolkit.Maui" Version="17.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Localization" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
     <ProjectReference Include="..\NeuroAccessMaui\NeuroAccessMaui.csproj" AdditionalProperties="StorybookReferenceBuild=true;OutputType=Library;IntermediateOutputPath=obj\DevTestPlatformReference\;OutputPath=bin\DevTestPlatformReference\" />
   </ItemGroup>
