@@ -161,10 +161,10 @@
 									 Subtitle="{l:Localize SettingsPersonalDetailsHint}"
 									 Title="{l:Localize SettingsPersonalDetails}">
 							<kit:ListRow.Leading>
-								<kit:Avatar Icon="{x:Static kit:KitIcons.IdCard}"
+								<kit:Avatar Icon="{x:Static kit:KitIcons.IdSymbol}"
 											IsTile="True"
 											Size="Small"
-											Tint="Blue" />
+											Tint="Identity" />
 							</kit:ListRow.Leading>
 						</kit:ListRow>
 						<kit:ListRow Command="{Binding ShowIdApplicationsCommand}"

@@ -97,7 +97,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 			WalletEntryState.Waiting or WalletEntryState.Expired => KitIcons.Clock,
 			WalletEntryState.Received => KitIcons.RequestMoney,
 			WalletEntryState.Sent => KitIcons.SendMoney,
-			_ => KitIcons.Wallet
+			_ => KitIcons.CreditsSymbol
 		};
 
 		/// <summary>

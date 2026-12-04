@@ -189,6 +189,12 @@
 	<Color x:Key="TintGreyContentWL">#d3d4d6</Color>
 	<Color x:Key="TintRedbgWL">#46222a</Color>
 	<Color x:Key="TintRedContentWL">#ffa3ad</Color>
+	<!-- IDs, as the symbol of ID codes: the same colours as red for now, kept apart from the colour of errors -->
+	<Color x:Key="TintIdentitybgWL">#46222a</Color>
+	<Color x:Key="TintIdentityContentWL">#ffa3ad</Color>
+	<!-- Credits, as the symbol of payment codes -->
+	<Color x:Key="TintGoldbgWL">#3a3014</Color>
+	<Color x:Key="TintGoldContentWL">#f0c94c</Color>
 	<!-- The XML view: element names and brackets, attribute names, attribute values, text, comments and line numbers; the
 		 tint and bar of a marked line or row; and search matches, with the current one stronger -->
 	<Color x:Key="XmlElementWL">#9cc3f7</Color>

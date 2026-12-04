@@ -4,8 +4,9 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 {
 	/// <summary>
 	/// The line icons the shared controls draw themselves. Each is drawn on a 24 by 24 grid with a 2 unit stroke and round
-	/// ends, as in the app's design. <see cref="Token"/> and <see cref="Thing"/> are the symbols of the app's QR codes for
-	/// tokens and things instead, filled shapes on the same grid, which <see cref="IsFilled"/> tells apart.
+	/// ends, as in the app's design. <see cref="Token"/>, <see cref="Thing"/>, <see cref="ContractSymbol"/>,
+	/// <see cref="IdSymbol"/> and <see cref="CreditsSymbol"/> are the symbols of the app's QR codes instead, filled shapes
+	/// on the same grid, which <see cref="IsFilled"/> tells apart.
 	/// </summary>
 	/// <remarks>
 	/// Each read gives a new geometry. A <see cref="Path"/> keeps a strong handler on the geometry it draws, so one shared
@@ -174,6 +175,24 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// around it, on the 24 grid.
 		/// </summary>
 		public static Geometry Token => ParseFilled("M14.02 12.24C14.02 13.81 12.33 14.79 10.97 14.01C10.34 13.64 9.95 12.97 9.95 12.24C9.95 10.67 11.65 9.69 13.01 10.48C13.64 10.84 14.02 11.51 14.02 12.24ZM8.98 9.37L3.78 6.5C5.74 5.4 9.9 3.07 10.89 2.54C11.87 2 12.71 2.35 13.09 2.54L20.22 6.5L14.99 9.37C12.5 7.08 9.95 8.42 8.98 9.37ZM21.29 16.42C21.28 16.74 21.11 17.45 20.49 17.82C19.86 18.18 15.28 20.76 13.06 22V16.24C14.29 15.94 16.61 14.53 16.01 11.22L21.29 8.27V16.42ZM2.71 8.27L7.99 11.22C7.39 14.53 9.71 15.94 10.94 16.24V22C8.73 20.76 4.14 18.18 3.52 17.82C2.89 17.45 2.72 16.74 2.71 16.42V8.27Z");
+
+		/// <summary>
+		/// The document on the app's contract codes, for contracts where they are listed, as on Home and in the contract list.
+		/// It is a filled shape: the symbol of the QR codes without the disc around it, on the 24 grid.
+		/// </summary>
+		public static Geometry ContractSymbol => ParseFilled("M8.99 2.71H16.42L22 8.28V19.43C22 20.46 21.16 21.29 20.14 21.29H8.98C7.96 21.29 7.13 20.46 7.13 19.43L7.13 13.04H6.32V17.93C6.32 18.39 6.05 18.8 5.63 18.97L5.07 19.2C5.07 19.22 5.07 19.23 5.07 19.24C5.07 19.25 5.08 19.26 5.08 19.28C5.08 20.01 4.47 20.61 3.73 20.61C2.99 20.61 2.39 20.01 2.39 19.28C2.39 18.54 2.99 17.94 3.73 17.94C4.13 17.94 4.48 18.11 4.72 18.38L5.28 18.15C5.37 18.11 5.43 18.03 5.43 17.93L5.43 13.04H4.6C4.42 13.55 3.93 13.93 3.34 13.93C2.6 13.93 2 13.33 2 12.59C2 11.85 2.6 11.25 3.34 11.25C3.93 11.25 4.42 11.63 4.6 12.14H5.43L5.43 7.25C5.43 7.15 5.37 7.07 5.28 7.03L4.72 6.8C4.48 7.07 4.13 7.24 3.73 7.24C2.99 7.24 2.39 6.64 2.39 5.9C2.39 5.16 2.99 4.57 3.73 4.57C4.47 4.57 5.08 5.16 5.08 5.9C5.08 5.92 5.07 5.93 5.07 5.94L5.07 5.94C5.07 5.95 5.07 5.96 5.07 5.98L5.63 6.21C6.05 6.38 6.32 6.79 6.32 7.25L6.32 12.14H7.14L7.14 4.57C7.14 3.54 7.97 2.71 8.99 2.71ZM10.85 17.58H18.28V15.72H10.85V17.58ZM10.85 13.86H18.28V12H10.85V13.86ZM15.49 4.1V9.21H20.61L15.49 4.1Z");
+
+		/// <summary>
+		/// The person on the app's ID codes, for IDs where they are listed, as in Needs you and notifications. It is a filled
+		/// shape: the symbol of the QR codes without the circle around it, on the 24 grid.
+		/// </summary>
+		public static Geometry IdSymbol => ParseFilled("M12 2C14.34 2 16.23 3.89 16.23 6.23C16.23 8.56 14.34 10.45 12 10.45C9.66 10.45 7.77 8.56 7.77 6.23C7.77 3.89 9.66 2 12 2ZM12 22C8.48 22 5.37 20.2 3.55 17.46C3.59 14.66 9.18 13.13 12 13.13C14.8 13.13 20.41 14.66 20.45 17.46C18.63 20.2 15.52 22 12 22Z");
+
+		/// <summary>
+		/// The coin's letter on the app's payment codes, for credits where they are listed, as in notifications and the
+		/// wallet's history. It is a filled shape, on the 24 grid.
+		/// </summary>
+		public static Geometry CreditsSymbol => ParseFilled("M5.9 3C5.25 3 4.61 3 3.96 3C3.89 3 3.83 3 3.75 3V21H4C6.01 21 8.03 21 10.05 21C10.48 21 10.9 20.98 11.33 20.96C12.5 20.91 13.63 20.66 14.72 20.21C16.46 19.49 17.85 18.34 18.77 16.68C20.05 14.38 20.25 11.92 19.61 9.4C18.97 6.86 17.42 5.03 15.04 3.93C13.58 3.25 12.03 3 10.44 3C9.29 3 8.15 3 7 3C6.63 3 6.27 3 5.9 3ZM8.15 6.76C8.2 6.76 8.23 6.75 8.27 6.75C8.54 6.76 8.82 6.76 9.09 6.76C9.7 6.75 10.3 6.75 10.9 6.8C13.14 6.96 14.93 8.23 15.36 10.73C15.58 11.95 15.53 13.15 15.08 14.3C14.47 15.86 13.28 16.72 11.68 17.05C10.97 17.2 10.26 17.2 9.54 17.2C9.08 17.2 8.62 17.2 8.14 17.2V13.63H14.06V10.23H8.15V6.76V6.76Z");
 
 		/// <summary>
 		/// The device on the app's QR codes for things, for smart things. It is a filled shape: the symbol of the QR codes

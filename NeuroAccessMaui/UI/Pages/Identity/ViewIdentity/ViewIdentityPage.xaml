@@ -97,7 +97,7 @@
 								ActionText="{l:Localize IdApplications}"
 								AutomationId="{x:Static automation:AutomationIds.ControlIdentityCardEmpty}"
 								Body="{l:Localize IdNoIdBody}"
-								Icon="{x:Static kit:KitIcons.IdCard}"
+								Icon="{x:Static kit:KitIcons.IdSymbol}"
 								Title="{l:Localize IdNoIdTitle}" />
 
 				<!-- The ID's card, the same one Show my ID shows: what the ID is called and its state, the picture, the name, and when

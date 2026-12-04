@@ -34,6 +34,17 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// <summary>
 		/// Red, for danger and errors.
 		/// </summary>
-		Red
+		Red,
+
+		/// <summary>
+		/// Red, for IDs, as the symbol of ID codes on the app's QR codes. It has keys of its own, with the same colours as
+		/// <see cref="Red"/> for now, so it can change apart from the colour of errors.
+		/// </summary>
+		Identity,
+
+		/// <summary>
+		/// Gold, for credits, as the symbol of payment codes on the app's QR codes.
+		/// </summary>
+		Gold
 	}
 }

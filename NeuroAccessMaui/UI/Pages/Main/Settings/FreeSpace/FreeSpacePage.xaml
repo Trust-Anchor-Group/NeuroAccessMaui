@@ -118,10 +118,10 @@
 						<Grid ColumnDefinitions="Auto,*"
 							  ColumnSpacing="12">
 							<kit:Avatar VerticalOptions="Start"
-										Icon="{x:Static kit:KitIcons.IdCard}"
+										Icon="{x:Static kit:KitIcons.IdSymbol}"
 										IsTile="True"
 										Size="Small"
-										Tint="Teal" />
+										Tint="Identity" />
 							<VerticalStackLayout Grid.Column="1"
 												 Spacing="4">
 								<Label FontFamily="HaasGroteskMedium"

@@ -76,26 +76,28 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		public Geometry Icon => this.Kind switch
 		{
 			NeedsYouKind.Contract => KitIcons.Sign,
-			NeedsYouKind.ContractAccess => KitIcons.Contracts,
+			NeedsYouKind.ContractAccess => KitIcons.ContractSymbol,
 			NeedsYouKind.Signature => KitIcons.Sign,
-			NeedsYouKind.IdRequest => KitIcons.IdCard,
+			NeedsYouKind.IdRequest => KitIcons.IdSymbol,
 			NeedsYouKind.ContactRequest => KitIcons.AddContact,
 			NeedsYouKind.ThingAccess => KitIcons.Thing,
-			NeedsYouKind.IdApplication => KitIcons.IdCard,
+			NeedsYouKind.IdApplication => KitIcons.IdSymbol,
 			_ => KitIcons.Notifications
 		};
 
 		/// <summary>
-		/// The colour of the row's tile: teal for contracts and signing, blue for the ID, purple for people and for things, as
-		/// the symbol of the app's QR codes for things, and red for an application that needs changes, as its state chip.
+		/// The colour of the row's tile: teal for signing, blue for contracts, the ID's colour for IDs and ID applications,
+		/// and purple for people and things. Contracts, IDs and things take the colours of their symbols on the app's QR
+		/// codes.
 		/// </summary>
 		public Tint Tint => this.Kind switch
 		{
-			NeedsYouKind.Contract or NeedsYouKind.ContractAccess or NeedsYouKind.Signature => Tint.Teal,
-			NeedsYouKind.IdRequest => Tint.Blue,
+			NeedsYouKind.Contract or NeedsYouKind.Signature => Tint.Teal,
+			NeedsYouKind.ContractAccess => Tint.Blue,
+			NeedsYouKind.IdRequest => Tint.Identity,
 			NeedsYouKind.ContactRequest => Tint.Purple,
 			NeedsYouKind.ThingAccess => Tint.Purple,
-			NeedsYouKind.IdApplication => Tint.Red,
+			NeedsYouKind.IdApplication => Tint.Identity,
 			_ => Tint.Grey
 		};
 

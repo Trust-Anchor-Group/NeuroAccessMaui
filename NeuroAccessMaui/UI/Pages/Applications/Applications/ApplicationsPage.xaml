@@ -38,10 +38,10 @@
 							 Title="{Binding CurrentRow.Kind}"
 							 TrailingDescription="{Binding CurrentRow.ChipText}">
 					<kit:ListRow.Leading>
-						<kit:Avatar Icon="{x:Static kit:KitIcons.IdCard}"
+						<kit:Avatar Icon="{x:Static kit:KitIcons.IdSymbol}"
 									IsTile="True"
 									Size="Small"
-									Tint="Teal" />
+									Tint="Identity" />
 					</kit:ListRow.Leading>
 					<kit:ListRow.TrailingContent>
 						<kit:StatusChip HorizontalOptions="End"
@@ -78,10 +78,10 @@
 											 Title="{Binding Kind}"
 											 TrailingDescription="{Binding ChipText}">
 									<kit:ListRow.Leading>
-										<kit:Avatar Icon="{x:Static kit:KitIcons.IdCard}"
+										<kit:Avatar Icon="{x:Static kit:KitIcons.IdSymbol}"
 													IsTile="True"
 													Size="Small"
-													Tint="Teal" />
+													Tint="Identity" />
 									</kit:ListRow.Leading>
 									<kit:ListRow.TrailingContent>
 										<kit:StatusChip HorizontalOptions="End"

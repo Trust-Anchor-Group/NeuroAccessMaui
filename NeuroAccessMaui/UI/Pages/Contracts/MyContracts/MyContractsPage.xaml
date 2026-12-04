@@ -85,7 +85,7 @@
 						  InputTransparent="True">
 						<Grid VerticalOptions="Center">
 							<kit:Avatar ColorKey="{Binding ColorKey}"
-										Icon="{x:Static kit:KitIcons.Contracts}"
+										Icon="{x:Static kit:KitIcons.ContractSymbol}"
 										IsTile="True"
 										Size="Small" />
 							<Ellipse IsVisible="{Binding IsUnread}"
@@ -147,7 +147,7 @@
 						  MinimumHeightRequest="76"
 						  InputTransparent="True">
 						<kit:Avatar VerticalOptions="Center"
-									Icon="{x:Static kit:KitIcons.Contracts}"
+									Icon="{x:Static kit:KitIcons.ContractSymbol}"
 									IsTile="True"
 									Size="Small"
 									Tint="Blue" />
@@ -189,7 +189,7 @@
 							  InputTransparent="True">
 							<Grid VerticalOptions="Center">
 								<kit:Avatar ColorKey="{Binding ColorKey}"
-											Icon="{x:Static kit:KitIcons.Contracts}"
+											Icon="{x:Static kit:KitIcons.ContractSymbol}"
 											IsTile="True"
 											Size="Small" />
 								<Ellipse IsVisible="{Binding IsUnread}"
@@ -439,7 +439,7 @@
 										ActionText="{Binding EmptyActionText}"
 										AutomationId="{x:Static automation:AutomationIds.LabelContractsListEmpty}"
 										Body="{Binding EmptyBody}"
-										Icon="{x:Static kit:KitIcons.Contracts}"
+										Icon="{x:Static kit:KitIcons.ContractSymbol}"
 										Title="{Binding EmptyText}" />
 
 						<Label Padding="4,8"

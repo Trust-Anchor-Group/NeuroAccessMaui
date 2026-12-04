@@ -346,10 +346,10 @@
 									 Title="{l:Localize Contracts}"
 									 TrailingDescription="{Binding ContractsNeedYouDescription}">
 							<kit:ListRow.Leading>
-								<kit:Avatar Icon="{x:Static kit:KitIcons.Contracts}"
+								<kit:Avatar Icon="{x:Static kit:KitIcons.ContractSymbol}"
 											IsTile="True"
 											Size="Small"
-											Tint="Teal" />
+											Tint="Blue" />
 							</kit:ListRow.Leading>
 							<kit:ListRow.TrailingContent>
 								<controls:Badge IsVisible="{Binding HasContractsNeedYou}"

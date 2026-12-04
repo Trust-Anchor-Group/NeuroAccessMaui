@@ -706,7 +706,7 @@
 									 DividerInset="68"
 									 Title="{l:Localize KycSeeWhatYouSent}">
 							<kit:ListRow.Leading>
-								<kit:Avatar Icon="{x:Static kit:KitIcons.Contracts}"
+								<kit:Avatar Icon="{x:Static kit:KitIcons.ContractSymbol}"
 											IsTile="True"
 											Size="Small"
 											Tint="Grey" />

@@ -111,18 +111,18 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 		public Geometry Icon => this.Kind switch
 		{
 			NotificationRequestKind.ContractInvitation => KitIcons.Sign,
-			NotificationRequestKind.ContractAccess => KitIcons.Contracts,
+			NotificationRequestKind.ContractAccess => KitIcons.ContractSymbol,
 			NotificationRequestKind.Signature => KitIcons.Sign,
-			NotificationRequestKind.IdRequest => KitIcons.IdCard,
+			NotificationRequestKind.IdRequest => KitIcons.IdSymbol,
 			NotificationRequestKind.PeerReview => KitIcons.Verified,
 			NotificationRequestKind.ContactRequest => KitIcons.AddContact,
 			NotificationRequestKind.ThingAccess => KitIcons.Thing,
 			_ => this.Channel switch
 			{
 				Constants.PushChannels.Messages => KitIcons.Chats,
-				Constants.PushChannels.Identities => KitIcons.IdCard,
-				Constants.PushChannels.Contracts => KitIcons.Contracts,
-				Constants.PushChannels.EDaler => KitIcons.Wallet,
+				Constants.PushChannels.Identities => KitIcons.IdSymbol,
+				Constants.PushChannels.Contracts => KitIcons.ContractSymbol,
+				Constants.PushChannels.EDaler => KitIcons.CreditsSymbol,
 				Constants.PushChannels.Tokens => KitIcons.Token,
 				Constants.PushChannels.Provisioning => KitIcons.Thing,
 				_ => KitIcons.Notifications
@@ -130,23 +130,26 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 		};
 
 		/// <summary>
-		/// The colour of the row's tile: teal for contracts, signing, money and tokens, blue for the ID, purple for people and
-		/// things, and grey for the rest. Tokens and things take the colours of their symbols on the app's QR codes. It always
-		/// goes with the icon, so it never carries meaning alone.
+		/// The colour of the row's tile: teal for signing and tokens, blue for contracts and peer reviews, the ID's colour for
+		/// IDs, gold for credits, purple for people and things, and grey for the rest. Contracts, IDs, credits, tokens and
+		/// things take the colours of their symbols on the app's QR codes. It always goes with the icon, so it never carries
+		/// meaning alone.
 		/// </summary>
 		public Tint Tint => this.Kind switch
 		{
 			NotificationRequestKind.ContractInvitation or
-			NotificationRequestKind.ContractAccess or
 			NotificationRequestKind.Signature => Tint.Teal,
-			NotificationRequestKind.IdRequest or
+			NotificationRequestKind.ContractAccess or
 			NotificationRequestKind.PeerReview => Tint.Blue,
+			NotificationRequestKind.IdRequest => Tint.Identity,
 			NotificationRequestKind.ContactRequest => Tint.Purple,
 			NotificationRequestKind.ThingAccess => Tint.Purple,
 			_ => this.Channel switch
 			{
-				Constants.PushChannels.Contracts or Constants.PushChannels.EDaler or Constants.PushChannels.Tokens => Tint.Teal,
-				Constants.PushChannels.Identities => Tint.Blue,
+				Constants.PushChannels.Tokens => Tint.Teal,
+				Constants.PushChannels.Contracts => Tint.Blue,
+				Constants.PushChannels.EDaler => Tint.Gold,
+				Constants.PushChannels.Identities => Tint.Identity,
 				Constants.PushChannels.Messages or Constants.PushChannels.Provisioning => Tint.Purple,
 				_ => Tint.Grey
 			}
