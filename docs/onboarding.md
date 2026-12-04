@@ -97,7 +97,7 @@ What the service does, and what the app does about it (`CodeEntryRules`):
 - After too many failed logins from a network the service refuses to send (429) with a text that says until when, in the server's local time, or that the network is blocked. The app never shows that text: the step says the codes are paused, with "later today", "tomorrow" or the date (the exact time when the app knows the server's time zone), and holds back Send code until the pause is over or the phone changes network; for a block it hides Send code and offers Email support and Copy details for support. Attempts during a pause or a block are not counted. See `ServerRefusalText` and `ServerRefusal`.
 - A new code to the same number or address waits 300 seconds (10 in debug builds) for a phone and 30 for an email. "Change it" goes back to the number or address: a different one can have a code at once, and while the wait runs for the old one, a button goes back to its code entry.
 
-The number is read-only in `ReverifyIdentity`, and in `FullSetup` when the profile already has an account, so that the user verifies the number already on file.
+The number is read-only in `ReverifyIdentity`, and in `FullSetup` when the profile already has an account, so that the user verifies the number already on file. With no number on file, as after an account was moved from an old phone, the user types one (`OnboardingRules.KeepsStoredPhoneNumber`).
 
 ### NameEntry
 

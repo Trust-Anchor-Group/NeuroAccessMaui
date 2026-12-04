@@ -213,6 +213,32 @@ public sealed class OnboardingRulesTests
 		Assert.IsFalse(OnboardingRules.HasTitleInHeader(OnboardingStep.Welcome));
 	}
 
+	/// <summary>Keeps the number on file when a sign-up resumes with an account, or the identity is confirmed again.</summary>
+	[TestMethod]
+	public void Test_23_KeepsStoredPhoneNumber_ResumeOrReverify()
+	{
+		Assert.IsTrue(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, true, "+46701234567"));
+		Assert.IsTrue(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.ReverifyIdentity, false, "+46701234567"));
+	}
+
+	/// <summary>Lets a new sign-up type the number, also when an earlier attempt left a number on file.</summary>
+	[TestMethod]
+	public void Test_24_KeepsStoredPhoneNumber_NewSignUp_Editable()
+	{
+		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, false, null));
+		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, false, "+46701234567"));
+	}
+
+	/// <summary>Lets the number be typed when there is none on file, as after an account was moved from an old phone, so the
+	/// field is never locked and empty.</summary>
+	[TestMethod]
+	public void Test_25_KeepsStoredPhoneNumber_NoNumber_Editable()
+	{
+		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, true, null));
+		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, true, string.Empty));
+		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.ReverifyIdentity, false, " "));
+	}
+
 	private static OnboardingStep InitialStep(OnboardingFacts Facts)
 	{
 		return OnboardingRules.InitialStep(Facts, OnboardingRules.BaseSequence(Facts.Scenario));

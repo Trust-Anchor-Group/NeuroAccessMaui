@@ -72,7 +72,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		/// <summary>
 		/// If the number can't be changed: when the identity is confirmed again, and when a sign-up resumes with an account, the
-		/// number already on file is confirmed.
+		/// number already on file is confirmed. With no number on file the user types one.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyCanExecuteChangedFor(nameof(SelectPhoneCodeCommand))]
@@ -211,13 +211,13 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		internal override Task OnActivatedAsync()
 		{
 			// The number on file is confirmed, not changed, when the identity is confirmed again or a sign-up resumes with an
-			// account.
+			// account. With no number on file, as after an account was moved from an old phone, the user types one.
 			OnboardingViewModel? Coordinator = this.CoordinatorViewModel;
 			if (Coordinator is not null)
 			{
 				bool HasAccount = !string.IsNullOrEmpty(ServiceRef.TagProfile.Account);
-				this.IsPhoneReadOnly = Coordinator.Scenario == OnboardingScenario.ReverifyIdentity ||
-					(Coordinator.Scenario == OnboardingScenario.FullSetup && HasAccount);
+				this.IsPhoneReadOnly = OnboardingRules.KeepsStoredPhoneNumber(Coordinator.Scenario, HasAccount,
+					ServiceRef.TagProfile.PhoneNumber);
 			}
 
 			if (string.IsNullOrEmpty(this.PhoneNumber) && !string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber))

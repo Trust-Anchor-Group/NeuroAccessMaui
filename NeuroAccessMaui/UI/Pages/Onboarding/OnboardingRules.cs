@@ -210,6 +210,23 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		}
 
 		/// <summary>
+		/// Gets if the phone step keeps the number on file, so the user confirms it rather than types one: when the identity
+		/// is confirmed again, and when a sign-up resumes with an account. Without a number on file, as after an account was
+		/// moved from an old phone, there is nothing to keep, and the user types one.
+		/// </summary>
+		/// <param name="Scenario">The scenario.</param>
+		/// <param name="HasAccount">If the profile has an account.</param>
+		/// <param name="StoredNumber">The number on file, if any.</param>
+		/// <returns>If the number can't be changed.</returns>
+		public static bool KeepsStoredPhoneNumber(OnboardingScenario Scenario, bool HasAccount, string? StoredNumber)
+		{
+			if (string.IsNullOrWhiteSpace(StoredNumber))
+				return false;
+
+			return Scenario == OnboardingScenario.ReverifyIdentity || (Scenario == OnboardingScenario.FullSetup && HasAccount);
+		}
+
+		/// <summary>
 		/// Gets if a step shows its title in the page header, in the compact style, rather than in the page. The PIN step
 		/// does, as the design of choosing a PIN has it.
 		/// </summary>
