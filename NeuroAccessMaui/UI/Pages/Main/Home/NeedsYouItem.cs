@@ -86,15 +86,15 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		};
 
 		/// <summary>
-		/// The colour of the row's tile: teal for contracts and signing, blue for the ID, purple for people, orange for
-		/// things, and red for an application that needs changes, as its state chip.
+		/// The colour of the row's tile: teal for contracts and signing, blue for the ID, purple for people and for things, as
+		/// the symbol of the app's QR codes for things, and red for an application that needs changes, as its state chip.
 		/// </summary>
 		public Tint Tint => this.Kind switch
 		{
 			NeedsYouKind.Contract or NeedsYouKind.ContractAccess or NeedsYouKind.Signature => Tint.Teal,
 			NeedsYouKind.IdRequest => Tint.Blue,
 			NeedsYouKind.ContactRequest => Tint.Purple,
-			NeedsYouKind.ThingAccess => Tint.Orange,
+			NeedsYouKind.ThingAccess => Tint.Purple,
 			NeedsYouKind.IdApplication => Tint.Red,
 			_ => Tint.Grey
 		};

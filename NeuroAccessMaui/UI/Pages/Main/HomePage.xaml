@@ -369,7 +369,7 @@
 								<kit:Avatar Icon="{x:Static kit:KitIcons.Token}"
 											IsTile="True"
 											Size="Small"
-											Tint="Purple" />
+											Tint="Teal" />
 							</kit:ListRow.Leading>
 						</kit:ListRow>
 
@@ -385,7 +385,7 @@
 								<kit:Avatar Icon="{x:Static kit:KitIcons.Thing}"
 											IsTile="True"
 											Size="Small"
-											Tint="Orange" />
+											Tint="Purple" />
 							</kit:ListRow.Leading>
 							<kit:ListRow.TrailingContent>
 								<kit:StatusChip AutomationProperties.IsInAccessibleTree="False"

@@ -4,7 +4,8 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 {
 	/// <summary>
 	/// The line icons the shared controls draw themselves. Each is drawn on a 24 by 24 grid with a 2 unit stroke and round
-	/// ends, as in the app's design.
+	/// ends, as in the app's design. <see cref="Token"/> and <see cref="Thing"/> are the symbols of the app's QR codes for
+	/// tokens and things instead, filled shapes on the same grid, which <see cref="IsFilled"/> tells apart.
 	/// </summary>
 	/// <remarks>
 	/// Each read gives a new geometry. A <see cref="Path"/> keeps a strong handler on the geometry it draws, so one shared
@@ -13,6 +14,15 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	public static class KitIcons
 	{
 		private static readonly PathGeometryConverter converter = new();
+
+		/// <summary>
+		/// Marks an icon that is a filled shape, drawn with a fill instead of a stroke.
+		/// </summary>
+		private static readonly BindableProperty isFilledProperty = BindableProperty.CreateAttached(
+			"IsFilled",
+			typeof(bool),
+			typeof(KitIcons),
+			false);
 
 		/// <summary>
 		/// An arrow pointing back.
@@ -160,14 +170,16 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry AddContact => Parse("M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M19 8v6 M16 11h6");
 
 		/// <summary>
-		/// A coin with a diamond, for tokens.
+		/// The cube on the app's token QR codes, for tokens. It is a filled shape: the symbol of the QR codes without the disc
+		/// around it, on the 24 grid.
 		/// </summary>
-		public static Geometry Token => Parse("M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17z M12 7l4 5-4 5-4-5z");
+		public static Geometry Token => ParseFilled("M14.02 12.24C14.02 13.81 12.33 14.79 10.97 14.01C10.34 13.64 9.95 12.97 9.95 12.24C9.95 10.67 11.65 9.69 13.01 10.48C13.64 10.84 14.02 11.51 14.02 12.24ZM8.98 9.37L3.78 6.5C5.74 5.4 9.9 3.07 10.89 2.54C11.87 2 12.71 2.35 13.09 2.54L20.22 6.5L14.99 9.37C12.5 7.08 9.95 8.42 8.98 9.37ZM21.29 16.42C21.28 16.74 21.11 17.45 20.49 17.82C19.86 18.18 15.28 20.76 13.06 22V16.24C14.29 15.94 16.61 14.53 16.01 11.22L21.29 8.27V16.42ZM2.71 8.27L7.99 11.22C7.39 14.53 9.71 15.94 10.94 16.24V22C8.73 20.76 4.14 18.18 3.52 17.82C2.89 17.45 2.72 16.74 2.71 16.42V8.27Z");
 
 		/// <summary>
-		/// A chip with pins, for smart things.
+		/// The device on the app's QR codes for things, for smart things. It is a filled shape: the symbol of the QR codes
+		/// without the disc around it, on the 24 grid.
 		/// </summary>
-		public static Geometry Thing => Parse("M9 7h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4");
+		public static Geometry Thing => ParseFilled("M13.09 5.09V6.82C13.09 7.29 12.7 7.68 12.23 7.68H5.32C4.84 7.68 4.45 7.29 4.45 6.82V5.09H2.73V18.91H6.21C5.15 18.12 4.45 16.87 4.45 15.45V11.14H13.09V15.45C13.09 16.87 12.4 18.12 11.34 18.91H14.82V20.64H2.73C2.27 20.64 1.83 20.45 1.51 20.13C1.18 19.81 1 19.37 1 18.91V5.09C1 4.63 1.18 4.19 1.51 3.87C1.83 3.55 2.27 3.36 2.73 3.36H14.82V5.09H13.09ZM9.38 10.02C9.22 10.18 9 10.27 8.77 10.27C8.54 10.27 8.32 10.18 8.16 10.02C8 9.86 7.91 9.64 7.91 9.41C7.91 9.18 8 8.96 8.16 8.8C8.32 8.64 8.54 8.55 8.77 8.55C9 8.55 9.22 8.64 9.38 8.8C9.55 8.96 9.64 9.18 9.64 9.41C9.64 9.64 9.55 9.86 9.38 10.02ZM16.18 9.51C15.84 9.48 15.58 9.19 15.58 8.85C15.58 8.75 15.6 8.66 15.64 8.57C15.67 8.49 15.73 8.41 15.8 8.35C15.87 8.28 15.95 8.23 16.04 8.2C16.13 8.18 16.23 8.16 16.32 8.17C19.82 8.53 22.61 11.31 22.96 14.81C23 15.21 22.68 15.55 22.29 15.55C21.94 15.55 21.65 15.29 21.62 14.95C21.33 12.08 19.05 9.79 16.18 9.51ZM15.58 15.07V14.08V14.08C15.58 13.76 15.89 13.53 16.19 13.62C16.5 13.72 16.78 13.89 17.01 14.12C17.23 14.35 17.41 14.63 17.5 14.93C17.6 15.24 17.36 15.55 17.05 15.55H16.06C15.79 15.55 15.58 15.34 15.58 15.07ZM16.15 12.23C15.82 12.17 15.58 11.9 15.58 11.57C15.58 11.15 15.93 10.83 16.34 10.89C17.31 11.05 18.22 11.51 18.92 12.21C19.62 12.91 20.08 13.82 20.24 14.8C20.31 15.19 19.98 15.55 19.57 15.55H19.56C19.23 15.55 18.96 15.3 18.9 14.98C18.79 14.29 18.46 13.66 17.97 13.16C17.47 12.67 16.84 12.34 16.15 12.23Z");
 
 		/// <summary>
 		/// A document with a pen, for signing.
@@ -382,6 +394,30 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		private static Geometry Parse(string Data)
 		{
 			return (Geometry)converter.ConvertFromInvariantString(Data)!;
+		}
+
+		/// <summary>
+		/// Parses the path data of a filled icon, and marks it as one.
+		/// </summary>
+		/// <param name="Data">The path data, in SVG path syntax.</param>
+		/// <returns>The geometry.</returns>
+		private static Geometry ParseFilled(string Data)
+		{
+			Geometry Icon = Parse(Data);
+			Icon.SetValue(isFilledProperty, true);
+			return Icon;
+		}
+
+		/// <summary>
+		/// Tells if an icon is a filled shape, such as <see cref="Token"/> and <see cref="Thing"/>, which is drawn with a fill
+		/// instead of a stroke.
+		/// </summary>
+		/// <param name="Icon">The icon.</param>
+		/// <returns>If the icon is filled.</returns>
+		public static bool IsFilled(Geometry Icon)
+		{
+			ArgumentNullException.ThrowIfNull(Icon);
+			return (bool)Icon.GetValue(isFilledProperty);
 		}
 	}
 }

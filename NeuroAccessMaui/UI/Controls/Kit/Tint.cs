@@ -7,7 +7,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 	public enum Tint
 	{
 		/// <summary>
-		/// The app's own teal, for verified and positive things.
+		/// The app's own teal, for verified and positive things, and for tokens, as their symbol on the app's QR codes.
 		/// </summary>
 		Teal,
 
@@ -22,7 +22,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		Orange,
 
 		/// <summary>
-		/// Purple, for tokens and groups.
+		/// Purple, for people, groups and things, as the symbol of things on the app's QR codes.
 		/// </summary>
 		Purple,
 

@@ -385,6 +385,18 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			this.photo.IsVisible = HasPhoto;
 			this.iconPath.Data = this.Icon ?? KitIcons.Person;
 			this.iconPath.IsVisible = ShowsIcon;
+
+			// A filled icon, such as the symbol of a kind of QR code, is painted in the tint's colour instead of drawn in lines.
+			if (this.Icon is Geometry Shown && KitIcons.IsFilled(Shown))
+			{
+				this.iconPath.SetDynamicResource(Shape.FillProperty, TintKeys.Content(Tint));
+				this.iconPath.StrokeThickness = 0;
+			}
+			else
+			{
+				this.iconPath.Fill = null;
+				this.iconPath.ClearValue(Shape.StrokeThicknessProperty);
+			}
 			this.initialsLabel.Text = Text;
 			this.initialsLabel.IsVisible = !HasPhoto && !ShowsIcon;
 		}

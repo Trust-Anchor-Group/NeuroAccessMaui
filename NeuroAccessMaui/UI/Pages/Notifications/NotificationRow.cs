@@ -130,8 +130,9 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 		};
 
 		/// <summary>
-		/// The colour of the row's tile: teal for contracts, signing and money, blue for the ID, purple for people and tokens,
-		/// orange for things, and grey for the rest. It always goes with the icon, so it never carries meaning alone.
+		/// The colour of the row's tile: teal for contracts, signing, money and tokens, blue for the ID, purple for people and
+		/// things, and grey for the rest. Tokens and things take the colours of their symbols on the app's QR codes. It always
+		/// goes with the icon, so it never carries meaning alone.
 		/// </summary>
 		public Tint Tint => this.Kind switch
 		{
@@ -141,13 +142,12 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 			NotificationRequestKind.IdRequest or
 			NotificationRequestKind.PeerReview => Tint.Blue,
 			NotificationRequestKind.ContactRequest => Tint.Purple,
-			NotificationRequestKind.ThingAccess => Tint.Orange,
+			NotificationRequestKind.ThingAccess => Tint.Purple,
 			_ => this.Channel switch
 			{
-				Constants.PushChannels.Contracts or Constants.PushChannels.EDaler => Tint.Teal,
+				Constants.PushChannels.Contracts or Constants.PushChannels.EDaler or Constants.PushChannels.Tokens => Tint.Teal,
 				Constants.PushChannels.Identities => Tint.Blue,
-				Constants.PushChannels.Tokens or Constants.PushChannels.Messages => Tint.Purple,
-				Constants.PushChannels.Provisioning => Tint.Orange,
+				Constants.PushChannels.Messages or Constants.PushChannels.Provisioning => Tint.Purple,
 				_ => Tint.Grey
 			}
 		};
