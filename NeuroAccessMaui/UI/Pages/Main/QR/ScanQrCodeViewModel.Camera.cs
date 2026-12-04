@@ -35,6 +35,44 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		private bool cameraPermissionMissing;
 		private bool explaining;
 
+		/// <summary>
+		/// Where the scan frame is on the preview, as shares of the preview's size, and how big the preview is. Set by the
+		/// page, and read on the main thread.
+		/// </summary>
+		private double scanAreaX;
+		private double scanAreaY;
+		private double scanAreaWidth;
+		private double scanAreaHeight;
+		private double previewWidth;
+		private double previewHeight;
+
+		/// <summary>
+		/// How many frames in a row had no code in the scan frame, so the whole frame is read now and then. Main thread only.
+		/// </summary>
+		private int framesWithoutCode;
+
+		/// <summary>
+		/// How many steps of exposure darker the camera is set, for glare on a bright screen, and how many frames have been
+		/// read since glare was last looked at. Main thread only.
+		/// </summary>
+		private int exposureStep;
+		private int framesSinceGlareCheck;
+
+		/// <summary>
+		/// Lets one change of the camera's exposure or metering run at a time.
+		/// </summary>
+		private readonly SemaphoreSlim exposureGate = new SemaphoreSlim(1, 1);
+
+		/// <summary>
+		/// How many frames apart glare is looked at.
+		/// </summary>
+		private const int glareCheckEvery = 3;
+
+		/// <summary>
+		/// How many pixels apart the pixels looked at for glare are.
+		/// </summary>
+		private const int glareSampleStep = 4;
+
 		/// <summary>Gets or sets the current camera, preparation, and feedback state.</summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(FeedbackColor), nameof(FeedbackDescription), nameof(ShowSuccess),
@@ -172,6 +210,79 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 
 		/// <summary>Connects frame delivery to the scanner without transferring camera ownership.</summary>
 		/// <param name="CameraView">The camera view, or null during disposal.</param>
+		/// <summary>
+		/// Notes where the scan frame is on the preview, so frames are read there first and the camera meters its exposure
+		/// there. Called by the page on the main thread whenever the layout changes.
+		/// </summary>
+		/// <param name="X">The frame's left edge, as a share of the preview's width.</param>
+		/// <param name="Y">The frame's top edge, as a share of the preview's height.</param>
+		/// <param name="Width">The frame's width, as a share of the preview's width.</param>
+		/// <param name="Height">The frame's height, as a share of the preview's height.</param>
+		/// <param name="PreviewWidth">The preview's width.</param>
+		/// <param name="PreviewHeight">The preview's height.</param>
+		internal void SetScanArea(double X, double Y, double Width, double Height, double PreviewWidth, double PreviewHeight)
+		{
+			this.scanAreaX = X;
+			this.scanAreaY = Y;
+			this.scanAreaWidth = Width;
+			this.scanAreaHeight = Height;
+			this.previewWidth = PreviewWidth;
+			this.previewHeight = PreviewHeight;
+		}
+
+		/// <summary>
+		/// Sets the camera to normal exposure, metered on the scan frame, as a camera session starts. Focus stays the camera's
+		/// own, so codes at any distance stay sharp.
+		/// </summary>
+		/// <returns>A task that completes when the camera has been told.</returns>
+		private async Task MeterOnScanAreaAsync()
+		{
+			if (this.cameraView?.Controller is not ICameraController Controller || this.scanAreaWidth <= 0 || this.scanAreaHeight <= 0)
+				return;
+
+			Rect Area = new Rect(this.scanAreaX, this.scanAreaY, this.scanAreaWidth, this.scanAreaHeight);
+
+			await this.exposureGate.WaitAsync();
+			try
+			{
+				await Controller.SetExposureCompensationAsync(0, CancellationToken.None);
+				await Controller.SetMeteringAreaAsync(Area, CancellationToken.None);
+			}
+			catch (Exception)
+			{
+				// A camera that can't meter on an area or change its exposure still scans as before.
+			}
+			finally
+			{
+				this.exposureGate.Release();
+			}
+		}
+
+		/// <summary>
+		/// Sets the camera's exposure a number of steps darker than normal, for glare, or back to normal at 0.
+		/// </summary>
+		/// <param name="Step">The step, 0 or below.</param>
+		/// <returns>A task that completes when the camera has been told.</returns>
+		private async Task SetExposureAsync(int Step)
+		{
+			if (this.cameraView?.Controller is not ICameraController Controller)
+				return;
+
+			await this.exposureGate.WaitAsync();
+			try
+			{
+				await Controller.SetExposureCompensationAsync(Step, CancellationToken.None);
+			}
+			catch (Exception)
+			{
+				// A camera that can't change its exposure still scans as before.
+			}
+			finally
+			{
+				this.exposureGate.Release();
+			}
+		}
+
 		internal void AttachCamera(CameraView? CameraView)
 		{
 			if (this.disposed && CameraView is not null)
@@ -328,6 +439,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			try
 			{
 				CancellationToken Token = new CancellationToken(true);
+				ScanCrop? Crop = null;
+				bool ChecksGlare = false;
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					if (Generation != this.scannerGeneration || this.firstFrame is null ||
@@ -341,13 +454,35 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 							this.State = QrScannerState.Scanning;
 						if (this.IsAwaitingCandidate)
 							this.IsDetecting = true;
+
+						// A new camera session starts at normal exposure, metered on the scan frame.
+						this.framesWithoutCode = 0;
+						this.exposureStep = 0;
+						this.framesSinceGlareCheck = 0;
+						_ = this.MeterOnScanAreaAsync();
 					}
 					if (this.IsDetecting)
+					{
 						Token = this.scannerCancellation.Token;
+
+						// The scan frame is read first, and the whole frame now and then, so a code outside the frame is found too.
+						ScanCrop? Area = ScanFrameRegion.CropOf(Frame.Width, Frame.Height, Frame.RotationDegrees,
+							this.previewWidth, this.previewHeight, this.scanAreaX, this.scanAreaY, this.scanAreaWidth, this.scanAreaHeight);
+						Crop = Area is not null && !ScanFrameRegion.ReadsWholeFrame(this.framesWithoutCode) ? Area : null;
+						ChecksGlare = Area is not null && ++this.framesSinceGlareCheck >= glareCheckEvery;
+						if (ChecksGlare)
+						{
+							this.framesSinceGlareCheck = 0;
+							Crop ??= Area;
+						}
+					}
 				});
 				if (Token.IsCancellationRequested)
 					return;
-				string? Text = await this.frameDecoder.DecodeAsync(Frame, Token);
+				string? Text = await this.frameDecoder.DecodeAsync(Frame, Crop, Token);
+				double BlownOut = ChecksGlare && Crop is ScanCrop Checked && string.IsNullOrWhiteSpace(Text)
+					? ScanFrameRegion.BlownOutShare(Frame.Buffer.Span, Frame.Width, Checked, glareSampleStep)
+					: -1;
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					// Processing runs on its own: a sheet about the code can stay open for long, and the frame callback must not
@@ -356,6 +491,23 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 					if (!Token.IsCancellationRequested && this.IsDetecting && !string.IsNullOrWhiteSpace(Text) &&
 						(Text != this.rejectedText || DateTime.UtcNow >= this.rejectedUntil))
 						_ = this.SetScannedText(Text);
+
+					if (Token.IsCancellationRequested)
+						return;
+
+					this.framesWithoutCode = string.IsNullOrWhiteSpace(Text) ? this.framesWithoutCode + 1 : 0;
+
+					// A screen at full brightness can blow the code out to white. The camera is then set darker, a step at a
+					// time, and back to normal once the glare is gone.
+					if (BlownOut >= 0)
+					{
+						int Step = ScanFrameRegion.ExposureStepFor(BlownOut, this.exposureStep);
+						if (Step != this.exposureStep)
+						{
+							this.exposureStep = Step;
+							_ = this.SetExposureAsync(Step);
+						}
+					}
 				});
 			}
 			catch (OperationCanceledException) { }

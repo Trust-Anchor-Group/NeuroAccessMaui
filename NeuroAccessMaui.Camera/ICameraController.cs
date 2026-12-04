@@ -53,6 +53,24 @@ namespace NeuroAccessMaui.Camera
 		Task SetFocusPointAsync(Point? FocusPoint, CancellationToken CancellationToken);
 
 		/// <summary>
+		/// Makes the camera expose brighter or darker than it would on its own, in steps of exposure (EV), as far as the camera
+		/// allows. Zero is the camera's own exposure.
+		/// </summary>
+		/// <param name="Ev">How many steps brighter, or darker if below zero.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		Task SetExposureCompensationAsync(double Ev, CancellationToken CancellationToken);
+
+		/// <summary>
+		/// Makes the camera set its exposure by an area of the preview, and keep doing so until another area or a focus point
+		/// is set. Focus is left as it is. <c>null</c> goes back to the camera's own metering.
+		/// </summary>
+		/// <param name="Area">The area, where (0,0) is top-left and (1,1) is bottom-right.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		Task SetMeteringAreaAsync(Rect? Area, CancellationToken CancellationToken);
+
+		/// <summary>
 		/// Captures a still image from the active camera preview.
 		/// </summary>
 		/// <param name="CancellationToken">Cancellation token.</param>

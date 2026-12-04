@@ -345,6 +345,44 @@ namespace NeuroAccessMaui.Camera
 			return Task.CompletedTask;
 		}
 
+		private partial Task SetExposureCompensationInternalAsync(double Ev, CancellationToken CancellationToken)
+		{
+			if (this.deviceInput?.Device is not AVCaptureDevice Device)
+				return Task.CompletedTask;
+
+			float Bias = System.Math.Clamp((float)Ev, Device.MinExposureTargetBias, Device.MaxExposureTargetBias);
+
+			NSError? Error;
+			if (Device.LockForConfiguration(out Error))
+			{
+				Device.SetExposureTargetBias(Bias, null);
+				Device.UnlockForConfiguration();
+			}
+
+			return Task.CompletedTask;
+		}
+
+		private partial Task SetMeteringAreaInternalAsync(Rect? Area, CancellationToken CancellationToken)
+		{
+			if (this.deviceInput?.Device is not AVCaptureDevice Device)
+				return Task.CompletedTask;
+			if (!Device.ExposurePointOfInterestSupported || !Device.IsExposureModeSupported(AVCaptureExposureMode.ContinuousAutoExposure))
+				return Task.CompletedTask;
+
+			// The camera meters around one point, so the area's centre is used. Focus is left as it is.
+			Point Center = Area?.Center ?? new Point(0.5, 0.5);
+
+			NSError? Error;
+			if (Device.LockForConfiguration(out Error))
+			{
+				Device.ExposurePointOfInterest = new CoreGraphics.CGPoint(Center.X, Center.Y);
+				Device.ExposureMode = AVCaptureExposureMode.ContinuousAutoExposure;
+				Device.UnlockForConfiguration();
+			}
+
+			return Task.CompletedTask;
+		}
+
 		private partial void OnSelectedCameraChanged(CameraDescriptor? SelectedCamera)
 		{
 			this.selectedCamera = SelectedCamera;

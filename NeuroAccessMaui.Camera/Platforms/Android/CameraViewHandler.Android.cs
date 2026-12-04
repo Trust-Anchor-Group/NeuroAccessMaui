@@ -387,6 +387,64 @@ namespace NeuroAccessMaui.Camera
 			return AwaitFutureAsync(Future, CancellationToken);
 		}
 
+		private partial Task SetExposureCompensationInternalAsync(double Ev, CancellationToken CancellationToken)
+		{
+			IExposureState? State = this.camera?.CameraInfo?.ExposureState;
+			ICameraControl? Control = this.camera?.CameraControl;
+			if (State is null || Control is null || !State.IsExposureCompensationSupported)
+				return Task.CompletedTask;
+
+			double StepEv = State.ExposureCompensationStep?.DoubleValue() ?? 0;
+			if (StepEv <= 0 || State.ExposureCompensationRange is not Android.Util.Range Range ||
+				Range.Lower is not Java.Lang.Integer Lowest || Range.Upper is not Java.Lang.Integer Highest)
+			{
+				return Task.CompletedTask;
+			}
+
+			// The camera takes whole steps of its own size, within its own range.
+			int Index = System.Math.Clamp((int)System.Math.Round(Ev / StepEv), Lowest.IntValue(), Highest.IntValue());
+			if (Index == State.ExposureCompensationIndex)
+				return Task.CompletedTask;
+
+			IListenableFuture? Future = Control.SetExposureCompensationIndex(Index);
+			return Future is null ? Task.CompletedTask : AwaitFutureAsync(Future, CancellationToken);
+		}
+
+		private partial Task SetMeteringAreaInternalAsync(Microsoft.Maui.Graphics.Rect? Area, CancellationToken CancellationToken)
+		{
+			ICameraControl? Control = this.camera?.CameraControl;
+			if (Control is null || this.PlatformView is null)
+				return Task.CompletedTask;
+
+			if (Area is null)
+			{
+				IListenableFuture? Cancelled = Control.CancelFocusAndMetering();
+				return Cancelled is null ? Task.CompletedTask : AwaitFutureAsync(Cancelled, CancellationToken);
+			}
+
+			double Width = this.PlatformView.Width;
+			double Height = this.PlatformView.Height;
+			if (Width <= 0 || Height <= 0)
+				return Task.CompletedTask;
+
+			// Exposure only, and kept: focus stays continuous, so codes at other distances stay sharp.
+			float X = (float)(Area.Value.Center.X * Width);
+			float Y = (float)(Area.Value.Center.Y * Height);
+			float Size = (float)System.Math.Clamp(System.Math.Max(Area.Value.Width, Area.Value.Height), 0.05, 1.0);
+			MeteringPoint? Point = this.PlatformView.MeteringPointFactory?.CreatePoint(X, Y, Size);
+			if (Point is null)
+				return Task.CompletedTask;
+
+			FocusMeteringAction? Action = new FocusMeteringAction.Builder(Point, FocusMeteringAction.FlagAe)
+				.DisableAutoCancel()?
+				.Build();
+			if (Action is null)
+				return Task.CompletedTask;
+
+			IListenableFuture? Future = Control.StartFocusAndMetering(Action);
+			return Future is null ? Task.CompletedTask : AwaitFutureAsync(Future, CancellationToken);
+		}
+
 		private partial void OnSelectedCameraChanged(CameraDescriptor? SelectedCamera)
 		{
 			_ = this.RestartPreviewAsync();

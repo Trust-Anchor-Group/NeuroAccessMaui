@@ -34,6 +34,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			this.ScanFrameHost.SizeChanged += this.ScanFrameHostSizeChanged;
 			this.SizeChanged += this.PageSizeChanged;
 			this.ScanArea.SizeChanged += this.ScanAreaSizeChanged;
+			this.ScanFeedback.SizeChanged += this.ScanFrameMoved;
+			this.CameraHost.SizeChanged += this.ScanFrameMoved;
 
 			// The panel below the camera is a sheet that sits on the bottom edge, so only its top corners are rounded.
 			double SheetRadius = KitShapes.Radius("SheetCornerRadius");
@@ -93,6 +95,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			this.ScanFrameHost.SizeChanged -= this.ScanFrameHostSizeChanged;
 			this.SizeChanged -= this.PageSizeChanged;
 			this.ScanArea.SizeChanged -= this.ScanAreaSizeChanged;
+			this.ScanFeedback.SizeChanged -= this.ScanFrameMoved;
+			this.CameraHost.SizeChanged -= this.ScanFrameMoved;
 			this.HideScanner();
 			await this.EnterCameraGateAsync(AllowDisposing: true);
 			try
@@ -135,6 +139,23 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			double Size = Math.Max(0, Math.Min(240, Math.Min(this.ScanFrameHost.Width, this.ScanFrameHost.Height)));
 			this.ScanFeedback.WidthRequest = Size;
 			this.ScanFeedback.HeightRequest = Size;
+		}
+
+		/// <summary>Tells the view model where the scan frame is on the preview, so frames are read there first and the camera meters
+		/// its exposure there. The preview fills the camera host, which covers the whole scanner.</summary>
+		private void ScanFrameMoved(object? Sender, EventArgs Args)
+		{
+			double Width = this.CameraHost.Width;
+			double Height = this.CameraHost.Height;
+			if (Width <= 0 || Height <= 0 || this.ScanFeedback.Width <= 0 || this.ScanFeedback.Height <= 0)
+				return;
+
+			// The frame sits in its host, which sits in the scan area, which sits in the same grid as the camera host.
+			double X = this.ScanArea.X + this.ScanFrameHost.X + this.ScanFeedback.X;
+			double Y = this.ScanArea.Y + this.ScanFrameHost.Y + this.ScanFeedback.Y;
+
+			this.ViewModel<ScanQrCodeViewModel>().SetScanArea(X / Width, Y / Height, this.ScanFeedback.Width / Width,
+				this.ScanFeedback.Height / Height, Width, Height);
 		}
 
 		/// <summary>Lets the panel below the camera take at most half the page, so the frame keeps its room with large text.</summary>

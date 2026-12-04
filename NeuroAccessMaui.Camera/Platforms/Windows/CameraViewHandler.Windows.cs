@@ -71,6 +71,18 @@ namespace NeuroAccessMaui.Camera
 		}
 
 		/// <inheritdoc/>
+		public Task SetExposureCompensationAsync(double Ev, CancellationToken CancellationToken)
+		{
+			return Task.CompletedTask;
+		}
+
+		/// <inheritdoc/>
+		public Task SetMeteringAreaAsync(Microsoft.Maui.Graphics.Rect? Area, CancellationToken CancellationToken)
+		{
+			return Task.CompletedTask;
+		}
+
+		/// <inheritdoc/>
 		public Task<byte[]?> CapturePhotoAsync(CancellationToken CancellationToken)
 		{
 			return Task.FromResult<byte[]?>(null);
