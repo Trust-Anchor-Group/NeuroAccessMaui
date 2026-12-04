@@ -52,6 +52,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		private const string profilePhotoMapping = "ProfilePhoto";
 
+		/// <summary>
+		/// How long a step of opening the application may take before the page stops waiting for it, says the application
+		/// could not be opened and offers to try again.
+		/// </summary>
+		private static readonly TimeSpan openStepTimeout = TimeSpan.FromSeconds(30);
+
+		/// <summary>
+		/// The steps of opening the application, each with a time limit, and the step that runs, which is logged when opening
+		/// fails.
+		/// </summary>
+		private readonly KycOpenSteps openSteps = new(openStepTimeout);
+
 		private readonly IKycService kycService = ServiceRef.KycService;
 		private readonly KycActionRegistry actionRegistry = ServiceRef.Provider.GetRequiredService<KycActionRegistry>();
 		private readonly KycEvidenceValidationService evidenceValidationService = ServiceRef.Provider.GetRequiredService<KycEvidenceValidationService>();
@@ -83,6 +95,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		private bool editingFromSummary;
 		[ObservableProperty] private bool isLoading;
+
+		/// <summary>
+		/// If the application could not be opened, because a step of opening it failed or took too long. The page then says
+		/// so and offers to try again, instead of loading for ever. The form stays hidden, as while loading.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasOpenFailed;
+
+		/// <summary>
+		/// Gets a value indicating whether the page shows that it is opening the application.
+		/// </summary>
+		public bool ShowOpening => this.IsLoading && !this.HasOpenFailed;
+
+		partial void OnHasOpenFailedChanged(bool value)
+		{
+			this.OnPropertyChanged(nameof(this.ShowOpening));
+		}
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the application has been sent and waits for a decision, so the summary
@@ -520,6 +549,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		partial void OnIsLoadingChanged(bool value)
 		{
+			this.OnPropertyChanged(nameof(this.ShowOpening));
 			this.OnPropertyChanged(nameof(this.ShowForm));
 			this.OnPropertyChanged(nameof(this.ShowIdContents));
 			this.OnPropertyChanged(nameof(this.ShowStepProgress));
@@ -821,6 +851,72 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			this.IsLoading = true;
 			await base.OnInitializeAsync();
+			await this.OpenAsync();
+		}
+
+		/// <summary>
+		/// Opens the application, and then the page or action the navigation asked for, if any.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task OpenAsync()
+		{
+			if (!await this.TryOpenApplicationAsync())
+				return;
+
+			string? OpenMapping = this.navigationArguments?.OpenMapping;
+			if (!string.IsNullOrWhiteSpace(OpenMapping))
+				await this.GoToPageWithMapping(OpenMapping);
+
+			if (this.navigationArguments?.SendAgainWithoutOpen == true)
+				MainThread.BeginInvokeOnMainThread(this.StartSendAgainWithoutOpen);
+		}
+
+		/// <summary>
+		/// Tries to open the application again, after opening it failed.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		[RelayCommand]
+		private Task RetryOpenAsync()
+		{
+			return this.OpenAsync();
+		}
+
+		/// <summary>
+		/// Opens the application. When a step of opening it fails, or takes longer than <see cref="openStepTimeout"/>, the
+		/// failure is logged with the step it stopped at, and the page says the application could not be opened and offers
+		/// to try again, instead of loading for ever.
+		/// </summary>
+		/// <returns>If the application was opened.</returns>
+		private async Task<bool> TryOpenApplicationAsync()
+		{
+			this.HasOpenFailed = false;
+			this.IsLoading = true;
+
+			try
+			{
+				return await this.OpenApplicationAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex,
+					new KeyValuePair<string, object?>("Operation", "KYC.OpenApplication"),
+					new KeyValuePair<string, object?>("Step", this.openSteps.Current));
+				this.HasOpenFailed = true;
+				return false;
+			}
+		}
+
+		/// <summary>
+		/// Loads the application's form, sets it up, and shows where the user goes on: a page of the form or the summary.
+		/// </summary>
+		/// <remarks>
+		/// It can run again, when the user tries again after opening failed, so it subscribes to changes only once.
+		/// </remarks>
+		/// <returns>If the application was opened. When it can't be, the user is told and the page closes.</returns>
+		private async Task<bool> OpenApplicationAsync()
+		{
+			// A failed attempt may have subscribed to the form already. It stops listening before this attempt fills it in.
+			this.UnsubscribeProcessHandlers();
 
 			string Lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 			this.kycReference = this.navigationArguments?.Reference;
@@ -828,22 +924,24 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], "Missing KYC reference.", ServiceRef.Localizer[nameof(AppResources.Ok)]);
 				await this.GoBack();
-				return;
+				return false;
 			}
 
-			this.process = await this.kycReference.ToProcess(Lang);
+			KycReference Reference = this.kycReference;
+			this.process = await this.openSteps.RunAsync("LoadForm", () => Reference.ToProcess(Lang));
 			this.OnPropertyChanged(nameof(this.Pages));
 			if (this.process is null)
 			{
 				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], "Unable to load KYC process.", ServiceRef.Localizer[nameof(AppResources.Ok)]);
 				await this.GoBack();
-				return;
+				return false;
 			}
+			this.openSteps.Begin("SetUpForm");
 			this.process.Initialize();
 			this.RefreshDerivedEvidenceState();
 			bool ForceFormResume = this.navigationArguments?.ForceFormResume == true;
 			if (this.navigationArguments?.AbandonTravelDocumentAttempt == true)
-				await this.AbandonTravelDocumentAttemptAsync();
+				await this.openSteps.RunAsync("ForgetScan", this.AbandonTravelDocumentAttemptAsync);
 			this.applicationId = this.kycReference.GetActiveApplicationIdentityId();
 
 			string? ActiveApplicationIdentityId = this.kycReference.GetActiveApplicationIdentityId();
@@ -857,9 +955,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			// scan stays, and the chip is read again before sending. A readout held with a reservation is checked when sending,
 			// after the server has said what it holds for the reservation, or before the summary.
 			if (!Pending && string.IsNullOrWhiteSpace(this.kycReference.ReservedPreviewIdentityId))
-				await this.DropOutdatedReadoutAsync();
+				await this.openSteps.RunAsync("DropOutdatedReadout", this.DropOutdatedReadoutAsync);
 			// While a chip read's reservation is held, a field the user emptied stays empty instead of being filled from the
 			// current ID, which would outdate the reservation.
+			this.openSteps.Begin("FillFromId");
 			if (KycDocumentRules.MayPrefillFromProfile(
 				Pending || Rejected,
 				!string.IsNullOrWhiteSpace(this.kycReference.ReservedPreviewIdentityId)))
@@ -867,6 +966,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.PrefillFieldsFromProfile();
 			}
 
+			this.openSteps.Begin("WatchChanges");
+			ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityApplicationChanged;
 			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
 
 			ApplicationReview? ExistingReview = this.kycReference.ApplicationReview;
@@ -894,6 +995,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			foreach (KycPage Page in this.process.Pages)
 				Page.UpdateVisibilities(this.process.Values);
 
+			this.openSteps.Begin("ShowPage");
 			int ResumeIndex = -1;
 			if (!string.IsNullOrEmpty(this.kycReference.LastVisitedPageId))
 			{
@@ -914,7 +1016,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			if (LastWasSummary)
 			{
-				int FirstInvalid = await this.GetFirstInvalidVisiblePageIndexAsync();
+				int FirstInvalid = await this.openSteps.RunAsync("FindPageToShow", this.GetFirstInvalidVisiblePageIndexAsync);
 				if (FirstInvalid >= 0)
 				{
 					// There are invalid fields -> go to first invalid page but mark editing from summary
@@ -927,7 +1029,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.ShowLastPageBeforeChipRead();
 				else
 				{
-					await this.BuildMappedValuesAsync();
+					await this.openSteps.RunAsync("BuildSummary", this.BuildMappedValuesAsync);
 					// Keep a valid page index for navigation (use last visited if available else first visible)
 					this.currentPageIndex = ResumeIndex >= 0 ? ResumeIndex : this.GetFirstVisibleIndex();
 					if (this.currentPageIndex >= 0)
@@ -943,9 +1045,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 			else if (Rejected)
 			{
-				await this.BuildMappedValuesAsync();
+				await this.openSteps.RunAsync("BuildSummary", this.BuildMappedValuesAsync);
 				// For rejected applications, allow re-application: show summary but keep a valid page index
-				int FirstInvalid = await this.GetFirstInvalidVisiblePageIndexAsync();
+				int FirstInvalid = await this.openSteps.RunAsync("FindPageToShow", this.GetFirstInvalidVisiblePageIndexAsync);
 				this.currentPageIndex = FirstInvalid >= 0 ? FirstInvalid : this.GetFirstVisibleIndex();
 				if (this.currentPageIndex >= 0)
 				{
@@ -965,7 +1067,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					!string.IsNullOrWhiteSpace(this.kycReference.NfcReadoutXml),
 					this.kycReference.TravelDocumentChipSkipped))
 				{
-					int FirstInvalid = await this.GetFirstInvalidVisiblePageIndexAsync();
+					int FirstInvalid = await this.openSteps.RunAsync("FindPageToShow", this.GetFirstInvalidVisiblePageIndexAsync);
 					this.currentPageIndex = FirstInvalid >= 0 ? FirstInvalid : this.GetFirstVisibleIndex();
 					if (this.currentPageIndex >= 0)
 					{
@@ -978,7 +1080,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						this.ShowLastPageBeforeChipRead();
 					else if (FirstInvalid < 0)
 					{
-						await this.BuildMappedValuesAsync();
+						await this.openSteps.RunAsync("BuildSummary", this.BuildMappedValuesAsync);
 						int AnchorIndex = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
 						this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorIndex, CurrentPageIndex = AnchorIndex >= 0 ? AnchorIndex : this.navigation.CurrentPageIndex };
 						this.SetEditingFromSummary(false);
@@ -1001,20 +1103,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			MainThread.BeginInvokeOnMainThread(this.NextCommand.NotifyCanExecuteChanged);
 			if (Pending)
 			{
-				await this.BuildMappedValuesAsync();
+				await this.openSteps.RunAsync("BuildSummary", this.BuildMappedValuesAsync);
 				int AnchorIndexPending = this.currentPageIndex >= 0 ? this.currentPageIndex : this.navigation.AnchorPageIndex;
 				this.navigation = this.navigation with { State = KycFlowState.Summary, AnchorPageIndex = AnchorIndexPending, CurrentPageIndex = AnchorIndexPending >= 0 ? AnchorIndexPending : this.navigation.CurrentPageIndex };
 				this.SetEditingFromSummary(false);
 				this.NotifyNavigationChanged();
 			}
 			this.IsLoading = false;
-
-			string? OpenMapping = this.navigationArguments?.OpenMapping;
-			if (!string.IsNullOrWhiteSpace(OpenMapping))
-				await this.GoToPageWithMapping(OpenMapping);
-
-			if (this.navigationArguments?.SendAgainWithoutOpen == true)
-				MainThread.BeginInvokeOnMainThread(this.StartSendAgainWithoutOpen);
+			return true;
 		}
 
 		/// <summary>
@@ -2131,7 +2227,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <returns>A task representing the asynchronous operation.</returns>
 		public override async Task GoBack()
 		{
-			if (this.applicationSent)
+			// While opening, or after opening failed, the page holds no form to step back through or to save, so it just closes.
+			if (this.applicationSent || this.IsLoading || this.HasOpenFailed)
 			{
 				await base.GoBack();
 				return;

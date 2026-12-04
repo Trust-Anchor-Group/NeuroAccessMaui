@@ -2782,6 +2782,14 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ControlKycProcessLoading = "control_kyc_process_loading";
 
+    /// <summary>Identifies saying that the application could not be opened; absent while it opens and once it has.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ControlKycProcessOpenfailed = "control_kyc_process_openfailed";
+
+    /// <summary>Identifies trying again to open the application, after opening it failed.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
+    public const string ButtonKycProcessRetryopen = "button_kyc_process_retryopen";
+
     /// <summary>Identifies the card of details read from the document chip on a form page; absent when the page has none.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml.</remarks>
     public const string ControlKycProcessVerified = "control_kyc_process_verified";

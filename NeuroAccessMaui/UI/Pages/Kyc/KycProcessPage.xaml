@@ -579,14 +579,40 @@
 							 VerticalOptions="Center"
 							 HorizontalOptions="Center"
 							 Spacing="12"
-							 IsVisible="{Binding IsLoading}"
+							 IsVisible="{Binding ShowOpening}"
 							 AutomationId="{x:Static automation:AutomationIds.ControlKycProcessLoading}">
-			<ActivityIndicator IsRunning="{Binding IsLoading}"
+			<ActivityIndicator IsRunning="{Binding ShowOpening}"
 							   Color="{DynamicResource ButtonAccessPrimarybgWL}" />
 			<Label HorizontalTextAlignment="Center"
 				   Style="{StaticResource KitQuietLabel}"
 				   Text="{l:Localize KycLoadingApplication}" />
 		</VerticalStackLayout>
+
+		<!-- The application could not be opened. Back in the header closes the page. -->
+		<ScrollView Grid.Row="1"
+					IsVisible="{Binding HasOpenFailed}"
+					AutomationId="{x:Static automation:AutomationIds.ControlKycProcessOpenfailed}">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16">
+				<kit:Avatar Icon="{x:Static kit:KitIcons.Warning}"
+							IsTile="True"
+							Size="ExtraLarge"
+							Tint="Orange" />
+				<!-- Shown with the panel, so screen readers read it out when opening fails -->
+				<Label IsVisible="{Binding HasOpenFailed}"
+					   Style="{StaticResource KycPageHeading}"
+					   controls:ScreenReader.AnnouncesChanges="True"
+					   Text="{l:Localize KycOpenFailedTitle}" />
+				<Label Style="{StaticResource KycBody}"
+					   Text="{l:Localize KycOpenFailedText}" />
+				<controls:TextButton MinimumHeightRequest="48"
+									 MinimumWidthRequest="48"
+									 Command="{Binding RetryOpenCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonKycProcessRetryopen}"
+									 LabelData="{l:Localize TryAgain}" />
+			</VerticalStackLayout>
+		</ScrollView>
 
 		<!-- A page of the form -->
 		<ScrollView x:Name="FormScroll"

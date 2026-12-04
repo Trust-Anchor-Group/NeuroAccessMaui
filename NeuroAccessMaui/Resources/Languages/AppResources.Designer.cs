@@ -7216,6 +7216,24 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your application.
+        /// </summary>
+        public static string KycOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("KycOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again. If it still doesn't open, go back and open it later..
+        /// </summary>
+        public static string KycOpenFailedText {
+            get {
+                return ResourceManager.GetString("KycOpenFailedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open my ID.
         /// </summary>
         public static string KycOpenIdButton {

@@ -5156,6 +5156,12 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycLoadingApplication" xml:space="preserve">
     <value>Läser in din ansökan…</value>
   </data>
+  <data name="KycOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna din ansökan</value>
+  </data>
+  <data name="KycOpenFailedText" xml:space="preserve">
+    <value>Försök igen. Om den fortfarande inte öppnas, gå tillbaka och öppna den senare.</value>
+  </data>
   <data name="KycReviewButton" xml:space="preserve">
     <value>Granska</value>
   </data>

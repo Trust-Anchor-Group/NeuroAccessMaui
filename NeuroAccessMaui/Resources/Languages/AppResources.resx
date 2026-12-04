@@ -5072,6 +5072,12 @@ Document read. You can move your iPhone.</value>
   <data name="KycLoadingApplication" xml:space="preserve">
     <value>Loading your application…</value>
   </data>
+  <data name="KycOpenFailedTitle" xml:space="preserve">
+    <value>Couldn't open your application</value>
+  </data>
+  <data name="KycOpenFailedText" xml:space="preserve">
+    <value>Try again. If it still doesn't open, go back and open it later.</value>
+  </data>
   <data name="KycReviewButton" xml:space="preserve">
     <value>Review</value>
   </data>
