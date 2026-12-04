@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Kyc.Photography;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Utility.Images;
 
@@ -269,7 +270,8 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 					TaskCompletionSource<byte[]?> Tcs = new();
 					await ServiceRef.NavigationService.GoToAsync(
 						nameof(ImageCroppingPage),
-						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(InputBin)), Tcs)
+						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(InputBin)), Tcs),
+						BackMethod.Pop
 					);
 
 					byte[] OutputBin = await Tcs.Task ?? throw new Exception("Failed to crop photo");
@@ -297,6 +299,8 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 			{
 				// Photos are always taken with the app's own camera, which returns the camera's JPEG file with its metadata.
 				// The system camera is not used: on iOS it hands back a redrawn PNG without metadata, many times larger.
+				// The camera goes back one page, to the form. Inherited, it would go back as far as the form does, which is two
+				// pages when the form was opened from a scanned document, so it would close the form too and show the scan page.
 				TaskCompletionSource<byte[]?> Tcs = new();
 				await ServiceRef.NavigationService.GoToAsync(nameof(KycProfilePhotoCameraPage), new KycProfilePhotoCameraNavigationArgs
 				{
@@ -304,7 +308,7 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 					CaptureProfile = this.CaptureProfile,
 					Title = this.Label?.Text,
 					GuideHint = this.Hint?.Text
-				});
+				}, BackMethod.Pop);
 
 				byte[]? CapturedBytes = await Tcs.Task;
 				if (CapturedBytes is null)
@@ -314,7 +318,7 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 				{
 					TaskCompletionSource<byte[]?> CropTcs = new();
 					await ServiceRef.NavigationService.GoToAsync(nameof(ImageCroppingPage),
-						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(CapturedBytes)), CropTcs));
+						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(CapturedBytes)), CropTcs), BackMethod.Pop);
 
 					byte[] OutputBin = await CropTcs.Task ?? throw new Exception("Failed to crop photo");
 					await this.SetImageValueAsync(OutputBin);

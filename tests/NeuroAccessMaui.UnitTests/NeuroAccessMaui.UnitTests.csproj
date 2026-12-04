@@ -323,5 +323,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNewsFacts.cs" Link="Kyc/Sources/KycApplicationNewsFacts.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNews.cs" Link="Kyc/Sources/KycApplicationNews.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycDetailNames.cs" Link="Kyc/Sources/KycDetailNames.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/BackMethod.cs" Link="Navigation/Sources/BackMethod.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/NavigationArgs.cs" Link="Navigation/Sources/NavigationArgs.cs" />
   </ItemGroup>
 </Project>
