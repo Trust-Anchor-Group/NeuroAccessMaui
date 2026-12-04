@@ -572,6 +572,28 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 		}
 
 		/// <summary>
+		/// Shares the user's ID with the same sheet as Profile: it lists what the other person gets, with the phone's share menu
+		/// and a link to copy, each of which asks the user to confirm who they are. The page stays open while the sheet does.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task ShareIdAsync()
+		{
+			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+			if (Identity is null || !this.CanShowId)
+				return;
+
+			try
+			{
+				await ShareIdSheet.ShowAsync(Identity);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
 		/// Opens or closes Show more, and tells screen reader users which it did.
 		/// </summary>
 		[RelayCommand]

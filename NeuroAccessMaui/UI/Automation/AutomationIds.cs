@@ -3926,6 +3926,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
     public const string ButtonIdentityShowidLargecodeclose = "button_identity_showid_largecodeclose";
 
+    /// <summary>Identifies sharing the user's ID from Show my ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShowIdPage.xaml.</remarks>
+    public const string ButtonIdentityShowidShare = "button_identity_showid_share";
+
     /// <summary>Identifies when the person was born, on the ID card.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
     public const string LabelIdentityCardBorn = "label_identity_card_born";

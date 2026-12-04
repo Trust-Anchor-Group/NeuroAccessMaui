@@ -39,7 +39,16 @@
 						BackDescription="{l:Localize Close}"
 						BackIcon="{x:Static kit:KitIcons.Close}"
 						IsQuiet="True"
-						Title="{l:Localize IdCardShowMyId}" />
+						Title="{l:Localize IdCardShowMyId}">
+			<!-- Share, as on Profile: the sheet says what the other person gets, and asks the user who they are first -->
+			<kit:PageHeader.TrailingContent>
+				<kit:HeaderButton IsVisible="{Binding CanShowId}"
+								  Command="{Binding ShareIdCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityShowidShare}"
+								  Icon="{x:Static kit:KitIcons.Share}"
+								  SemanticProperties.Description="{l:Localize IdShareTitle}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
 
 		<!-- The page is for a person in front of the user, who checks the ID by looking. Nothing on it sends, signs or changes
 			 anything. -->
