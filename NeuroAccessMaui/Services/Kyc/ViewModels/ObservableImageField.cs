@@ -274,8 +274,10 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 						BackMethod.Pop
 					);
 
-					byte[] OutputBin = await Tcs.Task ?? throw new Exception("Failed to crop photo");
-					await this.SetImageValueAsync(OutputBin);
+					// No photo means the user cancelled the cropper, so the field stays as it was.
+					byte[]? OutputBin = await Tcs.Task;
+					if (OutputBin is not null)
+						await this.SetImageValueAsync(OutputBin);
 				}
 				else
 				{
@@ -301,7 +303,9 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 				// The system camera is not used: on iOS it hands back a redrawn PNG without metadata, many times larger.
 				// The camera goes back one page, to the form. Inherited, it would go back as far as the form does, which is two
 				// pages when the form was opened from a scanned document, so it would close the form too and show the scan page.
-				TaskCompletionSource<byte[]?> Tcs = new();
+				// The photo comes back only after the camera has asked to go back: run at once, the cropper would be opened
+				// first, and the camera's going back would close the cropper instead of the camera, and the photo would be lost.
+				TaskCompletionSource<byte[]?> Tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
 				await ServiceRef.NavigationService.GoToAsync(nameof(KycProfilePhotoCameraPage), new KycProfilePhotoCameraNavigationArgs
 				{
 					CompletionSource = Tcs,
@@ -320,8 +324,10 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 					await ServiceRef.NavigationService.GoToAsync(nameof(ImageCroppingPage),
 						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(CapturedBytes)), CropTcs), BackMethod.Pop);
 
-					byte[] OutputBin = await CropTcs.Task ?? throw new Exception("Failed to crop photo");
-					await this.SetImageValueAsync(OutputBin);
+					// No photo means the user cancelled the cropper, so the field stays as it was.
+					byte[]? OutputBin = await CropTcs.Task;
+					if (OutputBin is not null)
+						await this.SetImageValueAsync(OutputBin);
 				}
 				else
 				{
