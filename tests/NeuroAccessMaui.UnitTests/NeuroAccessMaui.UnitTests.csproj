@@ -315,6 +315,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactListEmptyKind.cs" Link="Contacts/Sources/ContactListEmptyKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactPickerRules.cs" Link="Contacts/Sources/ContactPickerRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPageCursor.cs" Link="Contacts/Sources/ChatPageCursor.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Contacts/PersonName.cs" Link="Contacts/Sources/PersonName.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationPhase.cs" Link="Kyc/Sources/KycApplicationPhase.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs" Link="Kyc/Sources/KycApplicationProgress.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNewsFacts.cs" Link="Kyc/Sources/KycApplicationNewsFacts.cs" />

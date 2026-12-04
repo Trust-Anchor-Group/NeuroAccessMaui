@@ -1134,6 +1134,11 @@ namespace NeuroAccessMaui
 			/// If the people in the old contact list have been moved to contact cards.
 			/// </summary>
 			public const string ContactsMovedToCards = "CONTACTS.MOVED_TO_CARDS";
+
+			/// <summary>
+			/// If the contacts saved before names from IDs were shortened have been given the names their cards show now.
+			/// </summary>
+			public const string ContactNamesShortened = "CONTACTS.NAMES_SHORTENED";
 		}
 
 		/// <summary>

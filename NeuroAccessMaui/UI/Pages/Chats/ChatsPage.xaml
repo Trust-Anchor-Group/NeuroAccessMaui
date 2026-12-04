@@ -297,27 +297,34 @@
 								  VerticalOptions="Center"
 								  RowSpacing="2"
 								  ColumnSpacing="8">
-								<HorizontalStackLayout Spacing="6">
+								<!-- The name takes what room is left and ends with "..." when it is too long, so it never runs into the time. The
+									 marks follow right after it. -->
+								<Grid HorizontalOptions="Start"
+									  ColumnDefinitions="*,Auto"
+									  ColumnSpacing="6">
 									<Label FontFamily="HaasGroteskMedium"
 										   FontSize="{StaticResource FontSizeLg}"
 										   LineBreakMode="TailTruncation"
 										   MaxLines="1"
 										   Text="{Binding Title}"
 										   TextColor="{DynamicResource ContentPrimaryWL}" />
-									<Path IsVisible="{Binding IsVerified}"
-										  Style="{StaticResource NameIcon}"
-										  Data="{x:Static kit:KitIcons.Verified}"
-										  Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
-										  kit:LineIcon.Size="16" />
-									<Path IsVisible="{Binding IsPinned}"
-										  Style="{StaticResource NameIcon}"
-										  Data="M9 4h6l-1 6 3 3H7l3-3-1-6z M12 16v5"
-										  kit:LineIcon.Size="16" />
-									<Path IsVisible="{Binding IsMuted}"
-										  Style="{StaticResource NameIcon}"
-										  Data="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8 M3 3l18 18"
-										  kit:LineIcon.Size="16" />
-								</HorizontalStackLayout>
+									<HorizontalStackLayout Grid.Column="1"
+														   Spacing="6">
+										<Path IsVisible="{Binding IsVerified}"
+											  Style="{StaticResource NameIcon}"
+											  Data="{x:Static kit:KitIcons.Verified}"
+											  Stroke="{DynamicResource ButtonAccessPrimarybgWL}"
+											  kit:LineIcon.Size="16" />
+										<Path IsVisible="{Binding IsPinned}"
+											  Style="{StaticResource NameIcon}"
+											  Data="M9 4h6l-1 6 3 3H7l3-3-1-6z M12 16v5"
+											  kit:LineIcon.Size="16" />
+										<Path IsVisible="{Binding IsMuted}"
+											  Style="{StaticResource NameIcon}"
+											  Data="M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8 M3 3l18 18"
+											  kit:LineIcon.Size="16" />
+									</HorizontalStackLayout>
+								</Grid>
 								<Label Grid.Column="1"
 									   VerticalOptions="Center"
 									   FontFamily="HaasGroteskRegular"

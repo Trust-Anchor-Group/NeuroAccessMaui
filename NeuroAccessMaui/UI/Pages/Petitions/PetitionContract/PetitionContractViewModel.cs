@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
@@ -8,7 +9,6 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
-using System.Collections.ObjectModel;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
@@ -494,9 +494,10 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 				this.State = this.RequestorIdentity.State;
 				this.From = this.RequestorIdentity.From.GetDateOrNullIfMinValue();
 				this.To = this.RequestorIdentity.To.GetDateOrNullIfMinValue();
-				this.FirstName = this.RequestorIdentity[Constants.XmppProperties.FirstName];
-				this.MiddleNames = this.RequestorIdentity[Constants.XmppProperties.MiddleNames];
-				this.LastNames = this.RequestorIdentity[Constants.XmppProperties.LastNames];
+				// Shown with capitals where names have them; the ID keeps them as they are.
+				this.FirstName = PersonName.Capitalize(this.RequestorIdentity[Constants.XmppProperties.FirstName]);
+				this.MiddleNames = PersonName.Capitalize(this.RequestorIdentity[Constants.XmppProperties.MiddleNames], false);
+				this.LastNames = PersonName.Capitalize(this.RequestorIdentity[Constants.XmppProperties.LastNames]);
 				this.PersonalNumber = this.RequestorIdentity[Constants.XmppProperties.PersonalNumber];
 				this.Address = this.RequestorIdentity[Constants.XmppProperties.Address];
 				this.Address2 = this.RequestorIdentity[Constants.XmppProperties.Address2];

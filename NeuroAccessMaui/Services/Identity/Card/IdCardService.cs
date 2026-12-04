@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Kyc;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
@@ -122,19 +123,17 @@ namespace NeuroAccessMaui.Services.Identity.Card
 			if (Identity?.Properties is null)
 				return null;
 
+			// Names are shown with capitals where names have them, also when the ID holds them in capitals, as a passport does.
 			string? FullName = Identity[Constants.XmppProperties.FullName];
 			if (!string.IsNullOrWhiteSpace(FullName))
-				return FullName.Trim();
+				return PersonName.Capitalize(FullName);
 
 			string? FirstName = Identity[Constants.XmppProperties.FirstName];
 			string? LastNames = Identity[Constants.XmppProperties.LastNames];
 			if (string.IsNullOrWhiteSpace(FirstName) || string.IsNullOrWhiteSpace(LastNames))
 				return null;
 
-			string? MiddleNames = Identity[Constants.XmppProperties.MiddleNames];
-			string[] Parts = [FirstName, MiddleNames ?? string.Empty, LastNames];
-
-			return string.Join(' ', Parts.Where(Part => !string.IsNullOrWhiteSpace(Part)).Select(Part => Part.Trim()));
+			return PersonName.Full(FirstName, Identity[Constants.XmppProperties.MiddleNames], LastNames);
 		}
 
 		/// <summary>

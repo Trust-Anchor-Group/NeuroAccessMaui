@@ -398,9 +398,9 @@ namespace NeuroAccessMaui.Services.Groups
 		/// </summary>
 		private static Task<string> MyDefaultNameAsync()
 		{
-			string? FirstName = ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName];
-			if (!string.IsNullOrWhiteSpace(FirstName))
-				return Task.FromResult(FirstName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]);
+			string FirstName = PersonName.FirstGiven(ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName]);
+			if (FirstName.Length > 0)
+				return Task.FromResult(FirstName);
 
 			string Own = ServiceRef.XmppService.BareJid ?? string.Empty;
 			int i = Own.IndexOf('@');

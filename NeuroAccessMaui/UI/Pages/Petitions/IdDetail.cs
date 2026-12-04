@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.UI.Pages.Identity;
 using Waher.Networking.XMPP.Contracts;
@@ -147,8 +148,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 		}
 
 		/// <summary>
-		/// Gets a property's value as the list shows it: a country by its name, as the ID page shows it, and anything else as
-		/// it is.
+		/// Gets a property's value as the list shows it: a country by its name and a name with capitals where names have them,
+		/// as the ID page shows them, and anything else as it is.
 		/// </summary>
 		/// <param name="Name">The property's name.</param>
 		/// <param name="Value">The property's value, trimmed.</param>
@@ -158,9 +159,14 @@ namespace NeuroAccessMaui.UI.Pages.Petitions
 			if (Value.Length == 0)
 				return Value;
 
-			return Name is Constants.XmppProperties.Country or Constants.XmppProperties.OrgCountry
-				? ISO_3166_1.ToName(Value) ?? Value
-				: Value;
+			return Name switch
+			{
+				Constants.XmppProperties.Country or Constants.XmppProperties.OrgCountry => ISO_3166_1.ToName(Value) ?? Value,
+				Constants.XmppProperties.FirstName or Constants.XmppProperties.LastNames or
+					Constants.XmppProperties.FullName => PersonName.Capitalize(Value),
+				Constants.XmppProperties.MiddleNames => PersonName.Capitalize(Value, false),
+				_ => Value
+			};
 		}
 	}
 }

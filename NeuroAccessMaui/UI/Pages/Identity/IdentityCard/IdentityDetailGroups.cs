@@ -2,6 +2,7 @@ using System.Globalization;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -167,7 +168,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 				if (string.IsNullOrWhiteSpace(Field.Value))
 					continue;
 
-				Items.Add(new IdentityFieldItem(Field.Key, LabelOf(Field), ValueOf(Field), Items.Count > 0));
+				// A name is shown with capitals where names have them, and copied as the ID writes it.
+				string? Copied = IsName(Field.Key) ? Field.Value : null;
+				Items.Add(new IdentityFieldItem(Field.Key, LabelOf(Field), ValueOf(Field), Items.Count > 0, Copied));
 			}
 
 			return Items;
@@ -205,9 +208,30 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 				case Constants.XmppProperties.Gender:
 					return GenderOf(Field.Value);
 
+				case Constants.XmppProperties.FirstName:
+				case Constants.XmppProperties.LastNames:
+					return PersonName.Capitalize(Field.Value);
+
+				case Constants.XmppProperties.MiddleNames:
+					return PersonName.Capitalize(Field.Value, false);
+
+				case Constants.XmppProperties.FullName:
+					return PersonName.Capitalize(Field.Value);
+
 				default:
 					return Field.Value;
 			}
+		}
+
+		/// <summary>
+		/// Tells if a detail is one of the person's names, which is shown with capitals where names have them.
+		/// </summary>
+		/// <param name="Key">The detail's schema key.</param>
+		/// <returns>If the detail is a name.</returns>
+		private static bool IsName(string Key)
+		{
+			return Key is Constants.XmppProperties.FirstName or Constants.XmppProperties.MiddleNames or
+				Constants.XmppProperties.LastNames or Constants.XmppProperties.FullName;
 		}
 
 		/// <summary>

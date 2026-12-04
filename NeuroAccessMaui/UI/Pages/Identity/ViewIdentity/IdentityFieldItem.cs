@@ -8,7 +8,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 	/// <param name="Label">What the detail is, in words.</param>
 	/// <param name="Value">The detail's value, as shown.</param>
 	/// <param name="ShowsDivider">If a line is drawn above it. Off for the first detail of a card.</param>
-	public sealed class IdentityFieldItem(string Key, string Label, string Value, bool ShowsDivider)
+	/// <param name="CopyValue">What copying the detail copies, when it differs from what is shown, such as a name as the ID
+	/// writes it. The shown value is copied if <c>null</c>.</param>
+	public sealed class IdentityFieldItem(string Key, string Label, string Value, bool ShowsDivider, string? CopyValue = null)
 	{
 		/// <summary>
 		/// The detail's schema key, such as <c>PNR</c>.
@@ -29,5 +31,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		/// If a line is drawn above it. Off for the first detail of a card.
 		/// </summary>
 		public bool ShowsDivider { get; } = ShowsDivider;
+
+		/// <summary>
+		/// What copying the detail copies: the value as the ID holds it where it is shown otherwise, such as a name.
+		/// </summary>
+		public string CopyValue { get; } = CopyValue ?? Value;
 	}
 }

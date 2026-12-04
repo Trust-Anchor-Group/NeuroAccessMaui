@@ -1,7 +1,7 @@
-﻿using NeuroAccessMaui.Extensions;
-using NeuroAccessMaui.Resources.Languages;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
+using NeuroAccessMaui.Extensions;
+using NeuroAccessMaui.Resources.Languages;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
@@ -486,7 +486,8 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
-		/// Gets the friendly name of a legal identity.
+		/// Gets the friendly name of a legal identity: for a person, the name they go by, their first given name and their
+		/// last names, written with capitals where names have them.
 		/// </summary>
 		/// <param name="Identity">Legal Identity</param>
 		/// <returns>Friendly name</returns>
@@ -556,9 +557,9 @@ namespace NeuroAccessMaui.Services.Contacts
 
 			if (HasName)
 			{
-				AppendName(ref sb, FirstName);
-				AppendName(ref sb, MiddleName);
-				AppendName(ref sb, LastName);
+				// The name a person goes by: the first given name and the last names, without middle names.
+				string Name = PersonName.Short(FirstName, LastName);
+				AppendName(ref sb, Name.Length > 0 ? Name : PersonName.Capitalize(MiddleName));
 			}
 
 			if (HasOrg)
@@ -607,20 +608,15 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
-		/// Gets the full name of a person.
+		/// Gets the full name of a person, with every name, written with capitals where names have them, for showing.
 		/// </summary>
 		/// <param name="FirstName">First name</param>
 		/// <param name="MiddleNames">Middle name(s)</param>
 		/// <param name="LastNames">Last name(s)</param>
+		/// <returns>The name.</returns>
 		public static string GetFullName(string? FirstName, string? MiddleNames, string? LastNames)
 		{
-			StringBuilder? sb = null;
-
-			AppendName(ref sb, FirstName);
-			AppendName(ref sb, MiddleNames);
-			AppendName(ref sb, LastNames);
-
-			return sb?.ToString() ?? string.Empty;
+			return PersonName.Full(FirstName, MiddleNames, LastNames);
 		}
 
 		/// <summary>

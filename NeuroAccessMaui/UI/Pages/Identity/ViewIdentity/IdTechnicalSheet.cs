@@ -95,7 +95,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			LineIcon.Apply(Icon, 20);
 			AutomationProperties.SetIsInAccessibleTree(Icon, false);
 
-			string Value = Field.Value;
+			string Value = Field.CopyValue;
 
 			// The tap goes through a command, which the button keeps. The button's Clicked event only keeps weak references to
 			// its handlers, so a handler that captures the value could be collected before the tap.

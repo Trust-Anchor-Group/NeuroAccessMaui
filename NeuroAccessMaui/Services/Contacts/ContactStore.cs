@@ -276,6 +276,16 @@ namespace NeuroAccessMaui.Services.Contacts
 		public static string NameOf(VCard.VCard Card)
 		{
 			string? Name = Card.DisplayName;
+
+			// A card made from someone's ID shows the name they go by, unless the user gave them a name of their own.
+			if (Card.Name is VCardName Parts && !string.IsNullOrWhiteSpace(Card.GetValue(LegalIdProperty)) &&
+				PersonName.IsWholeName(Name, Parts.Given, Parts.Additional, Parts.Family))
+			{
+				string Short = PersonName.Short(Parts.Given, Parts.Family);
+				if (Short.Length > 0)
+					return Short;
+			}
+
 			if (!string.IsNullOrWhiteSpace(Name))
 				return Name.Trim();
 
@@ -427,6 +437,12 @@ namespace NeuroAccessMaui.Services.Contacts
 					await RuntimeSettings.SetAsync(Constants.Settings.ContactsMovedToCards, true);
 				}
 
+				if (!await RuntimeSettings.GetAsync(Constants.Settings.ContactNamesShortened, false))
+				{
+					await RenameFromCardsAsync();
+					await RuntimeSettings.SetAsync(Constants.Settings.ContactNamesShortened, true);
+				}
+
 				await AddServerListCardsAsync();
 			}
 			catch (Exception Ex)
@@ -437,6 +453,30 @@ namespace NeuroAccessMaui.Services.Contacts
 			{
 				syncLock.Release();
 			}
+		}
+
+		/// <summary>
+		/// Gives each contact the name its card shows now, for contacts saved before names from IDs were shortened to the name
+		/// a person goes by. The cards themselves are not changed.
+		/// </summary>
+		private static async Task RenameFromCardsAsync()
+		{
+			bool Changed = false;
+
+			foreach (Contact Contact in await Database.Find<Contact>())
+			{
+				string Name = NameOf(Contact.GetCard());
+				if (string.Equals(Name, Contact.DisplayName, StringComparison.Ordinal))
+					continue;
+
+				Contact.DisplayName = Name;
+				Contact.SortKey = SortKeyOf(Name);
+				await Database.Update(Contact);
+				Changed = true;
+			}
+
+			if (Changed)
+				RaiseChanged();
 		}
 
 		/// <summary>

@@ -1041,12 +1041,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private static async Task CopyFieldAsync(IdentityFieldItem? Field)
 		{
-			if (Field is null || string.IsNullOrEmpty(Field.Value))
+			if (Field is null || string.IsNullOrEmpty(Field.CopyValue))
 				return;
 
 			try
 			{
-				await Clipboard.Default.SetTextAsync(Field.Value);
+				await Clipboard.Default.SetTextAsync(Field.CopyValue);
 				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactCopied)]);
 			}
 			catch (Exception Ex)

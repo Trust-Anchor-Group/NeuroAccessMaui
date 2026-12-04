@@ -152,7 +152,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 		{
 			string? FullName = Identity[Constants.XmppProperties.FullName];
 			if (!string.IsNullOrWhiteSpace(FullName))
-				return FullName.Trim();
+				return PersonName.Capitalize(FullName);
 
 			if (string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.FirstName]) ||
 				string.IsNullOrWhiteSpace(Identity[Constants.XmppProperties.LastNames]))

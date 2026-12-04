@@ -123,10 +123,10 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			this.notificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 			this.idCardService = ServiceRef.Provider.GetRequiredService<IIdCardService>();
 
-			// Until the user's card is read, the greeting uses the first name in the user's ID.
-			string? LegalFirstName = ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName];
-			this.ProfileName = LegalFirstName;
-			this.Greeting = GreetingFor(FirstWord(LegalFirstName));
+			// Until the user's card is read, the greeting uses the first given name in the user's ID.
+			string LegalFirstName = PersonName.FirstGiven(ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName]);
+			this.ProfileName = LegalFirstName.Length > 0 ? LegalFirstName : null;
+			this.Greeting = GreetingFor(this.ProfileName);
 
 			if (Application.Current is not null)
 				Application.Current.RequestedThemeChanged += this.Application_RequestedThemeChanged;
@@ -656,8 +656,16 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			try
 			{
 				MyProfile Profile = await ProfileService.GetAsync();
-				string? LegalFirstName = ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName];
-				string? CardName = string.IsNullOrWhiteSpace(Profile.Name) ? null : Profile.Name;
+				LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+				string? LegalFirstName = PersonName.FirstGiven(Identity?[Constants.XmppProperties.FirstName]);
+				if (LegalFirstName.Length == 0)
+					LegalFirstName = null;
+
+				// A name on the card that is the whole name in the ID is greeted as the ID's first given name, with capitals
+				// where names have them. A name the user wrote themselves is used as they wrote it.
+				string? CardName = string.IsNullOrWhiteSpace(Profile.Name) || (LegalFirstName is not null &&
+					PersonName.IsWholeName(Profile.Name, Identity?[Constants.XmppProperties.FirstName],
+					Identity?[Constants.XmppProperties.MiddleNames], Identity?[Constants.XmppProperties.LastNames])) ? null : Profile.Name;
 				string? PhotoPath = Profile.Photo is null ? null : await PhotoCache.StoreAsync(Profile.Photo);
 
 				MainThread.BeginInvokeOnMainThread(() =>
