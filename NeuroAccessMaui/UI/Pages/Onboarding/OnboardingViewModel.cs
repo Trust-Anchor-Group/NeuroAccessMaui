@@ -304,6 +304,30 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		}
 
 		/// <summary>
+		/// Goes on from the welcome step once an invitation has been used, whatever step is on screen. The step shown is
+		/// activated again even if it is already on screen, so it follows the profile as the invitation left it.
+		/// </summary>
+		/// <remarks>
+		/// A link opened from another app is read while sign-up shows the step it resumes at, such as the phone step when the
+		/// phone has an account. The invitation may set that sign-up aside or move another account here, so going on from the
+		/// step on screen would pass over the phone step.
+		/// </remarks>
+		/// <returns>A task that completes once the step is shown.</returns>
+		[RelayCommand]
+		private async Task GoToStepAfterInvitationAsync()
+		{
+			this.BuildActiveSequence();
+			OnboardingStep? NextStep = OnboardingRules.StepAfterInvitation(this.activeSequence, this.IsStepSkipped);
+			if (NextStep is null)
+			{
+				await this.GoToNext();
+				return;
+			}
+
+			await this.MoveToStepAsync(NextStep.Value, NavigationDirection.Forward);
+		}
+
+		/// <summary>
 		/// Navigates to the previous onboarding step if backward navigation is permitted from the current step.
 		/// </summary>
 		/// <remarks>If the current step restricts backward navigation, this method does not perform any navigation.

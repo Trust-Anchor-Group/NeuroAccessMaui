@@ -259,6 +259,19 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 		}
 
 		/// <summary>
+		/// Gets the step shown once an invitation has been used. Sign-up goes on from the welcome step, where invitations are
+		/// read, whatever step is on screen: a link opened from another app is read while sign-up shows the step it resumes at,
+		/// such as the phone step when the phone has an account, and the invitation may have set that sign-up aside.
+		/// </summary>
+		/// <param name="Sequence">The steps of the scenario, in order.</param>
+		/// <param name="IsSkipped">Tells if a step is passed over.</param>
+		/// <returns>The step, or null if the scenario has no welcome step.</returns>
+		public static OnboardingStep? StepAfterInvitation(IReadOnlyList<OnboardingStep> Sequence, Func<OnboardingStep, bool> IsSkipped)
+		{
+			return NextShownStep(Sequence, OnboardingStep.Welcome, IsSkipped);
+		}
+
+		/// <summary>
 		/// Gets the step shown after another one: the next step in the sequence that is not passed over.
 		/// <see cref="OnboardingStep.Finalize"/> is never passed over.
 		/// </summary>

@@ -186,7 +186,7 @@ The Welcome step then reads the elements of the invitation with `InvitationReade
 
 A sheet, `ProviderConfirmSheet`, then names the provider, and for an `Account` the username, with Continue and Cancel. Only when the user continues does the step select the provider. An invitation with an `Account` then creates an [`OnboardingTransferContext`](../NeuroAccessMaui/UI/Pages/Onboarding/OnboardingTransferContext.cs), with the account, its password, its provider and its keys, and moves the account as described next.
 
-If the move is done and the invitation contained an identity, onboarding goes to `DefinePassword`. Otherwise it moves to the next step, and an invitation with only an `ApiKey` moves to `ValidatePhone`. An invitation with neither is rejected as invalid.
+If the move is done and the invitation contained an identity, onboarding goes to `DefinePassword`. Otherwise it goes on from the `Welcome` step (`OnboardingRules.StepAfterInvitation`), whatever step is on screen, and an invitation with only an `ApiKey` moves to `ValidatePhone`. A link that opens the app on a phone with an account is read while the step it resumes at shows, so going on from that step would pass over `ValidatePhone`. An invitation with neither is rejected as invalid.
 
 ### Moving an account
 

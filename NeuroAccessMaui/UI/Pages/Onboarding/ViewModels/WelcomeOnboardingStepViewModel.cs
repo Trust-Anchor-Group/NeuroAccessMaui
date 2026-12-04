@@ -330,8 +330,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 			this.autoAdvanced = true;
 			ServiceRef.LogService.LogInformational("Advancing to next onboarding step after invitation processing.");
+
+			// Sign-up goes on from this step, also when a link opened from another app was read on a later step.
 			if (this.CoordinatorViewModel is not null)
-				this.CoordinatorViewModel.GoToNextCommand.Execute(null);
+				this.CoordinatorViewModel.GoToStepAfterInvitationCommand.Execute(null);
 		}
 
 		[RelayCommand]

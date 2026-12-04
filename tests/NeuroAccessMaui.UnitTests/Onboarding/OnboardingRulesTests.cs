@@ -239,6 +239,43 @@ public sealed class OnboardingRulesTests
 		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.ReverifyIdentity, false, " "));
 	}
 
+	/// <summary>Goes on to the phone step after an invitation, since sign-up goes on from the welcome step and not from the
+	/// step a link was read on.</summary>
+	[TestMethod]
+	public void Test_26_StepAfterInvitation_PhoneStep()
+	{
+		Assert.AreEqual(OnboardingStep.ValidatePhone,
+			OnboardingRules.StepAfterInvitation(OnboardingRules.BaseSequence(OnboardingScenario.FullSetup), Step => false));
+	}
+
+	/// <summary>Goes on to the phone step after an invitation when the phone has an account but no ID, where a link opened
+	/// from another app is read with the phone step on screen.</summary>
+	[TestMethod]
+	public void Test_26a_StepAfterInvitation_AccountWithoutId_PhoneStep()
+	{
+		OnboardingFacts Facts = new() { HasAccount = true };
+
+		Assert.AreEqual(OnboardingStep.ValidatePhone, InitialStep(Facts));
+		Assert.AreEqual(OnboardingStep.ValidatePhone,
+			OnboardingRules.StepAfterInvitation(OnboardingRules.BaseSequence(Facts.Scenario), Step => OnboardingRules.TryGetSkipReason(Step, Facts, out _)));
+	}
+
+	/// <summary>Passes over the steps the profile doesn't need after an invitation, as after any step.</summary>
+	[TestMethod]
+	public void Test_27_StepAfterInvitation_PassesOverSkipped()
+	{
+		Assert.AreEqual(OnboardingStep.NameEntry,
+			OnboardingRules.StepAfterInvitation(OnboardingRules.BaseSequence(OnboardingScenario.FullSetup),
+				Step => Step is OnboardingStep.Welcome or OnboardingStep.ValidatePhone or OnboardingStep.ValidateEmail));
+	}
+
+	/// <summary>Has no step after an invitation in a scenario without the welcome step.</summary>
+	[TestMethod]
+	public void Test_28_StepAfterInvitation_NoWelcome_Null()
+	{
+		Assert.IsNull(OnboardingRules.StepAfterInvitation(OnboardingRules.BaseSequence(OnboardingScenario.ReverifyIdentity), Step => false));
+	}
+
 	private static OnboardingStep InitialStep(OnboardingFacts Facts)
 	{
 		return OnboardingRules.InitialStep(Facts, OnboardingRules.BaseSequence(Facts.Scenario));
