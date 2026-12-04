@@ -77,6 +77,18 @@ Debug builds use the JIT and include debug symbols, while Release builds are com
 
 The iOS application ID is `com.trustanchorgroup.NeuroAccess`. The project's signing settings (`CodesignKey` and `CodesignProvision` in [`NeuroAccessMaui.csproj`](../NeuroAccessMaui/NeuroAccessMaui.csproj)) point at Trust Anchor Group's development certificate and provisioning profile. To deploy to a device with your own Apple account, pass your own values on the command line, for example `-p:CodesignKey="Apple Development: ..." -p:CodesignProvision="..."`, instead of committing a change to the project file.
 
+#### Still to check on a Mac
+
+These iOS changes were made without a Mac, so they have been neither built nor run on iOS. Check them on the next Mac build, and remove each line once it is checked.
+
+- The app builds with .NET 11 and Xcode 27.2, and starts on a simulator and on an iPhone.
+- Push notifications arrive on an iPhone. Firebase has had problems on CoreCLR there.
+- The status bar text keeps the right colour in light and dark mode, now that `UIViewControllerBasedStatusBarAppearance` is gone from `Info.plist`.
+- Links that open the app, such as `iotid:` and invitation links, still arrive through the scene delegate.
+- Reading a passport or ID card with NFC works.
+- The app still runs without the `TrimmerRootAssembly` entry for CommunityToolkit.Maui, if it is removed.
+- In a chat, focusing the message field keeps it just above the keyboard. The chat page turns off MAUI's own keyboard scrolling while it shows (`Platforms/iOS/ChatPage.iOS.cs`), because the shell already pads the page by the keyboard's height and the two together moved the field to the top of the screen. Check also that other pages with a field near the bottom don't move twice.
+
 ### Windows
 
 The Windows build is unpackaged, so it runs straight from the build output without an MSIX install. Push notifications are not available on Windows.

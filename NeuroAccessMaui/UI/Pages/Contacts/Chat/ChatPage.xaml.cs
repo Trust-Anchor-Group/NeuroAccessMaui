@@ -72,6 +72,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 				this.hideSoftInputOnTapped = Host.HideSoftInputOnTapped;
 				Host.HideSoftInputOnTapped = false;
 			}
+
+			this.StartOwnKeyboardHandling();
 		}
 
 		/// <inheritdoc/>
@@ -81,6 +83,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 				Host.HideSoftInputOnTapped = Hide;
 
 			this.hideSoftInputOnTapped = null;
+			this.StopOwnKeyboardHandling();
 
 			await base.OnDisappearingAsync();
 		}
@@ -120,6 +123,17 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// Stops what <see cref="AttachLongPress"/> started.
 		/// </summary>
 		partial void DetachLongPress();
+
+		/// <summary>
+		/// Leaves the keyboard to the app's own handling while the chat shows, where the platform would also move the page
+		/// for the keyboard.
+		/// </summary>
+		partial void StartOwnKeyboardHandling();
+
+		/// <summary>
+		/// Gives the keyboard back to the platform's handling, as <see cref="StartOwnKeyboardHandling"/> found it.
+		/// </summary>
+		partial void StopOwnKeyboardHandling();
 
 		/// <summary>
 		/// Notes where the messages on screen are, before older ones are added above them.

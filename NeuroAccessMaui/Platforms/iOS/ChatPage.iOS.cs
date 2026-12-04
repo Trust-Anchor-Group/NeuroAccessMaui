@@ -28,6 +28,33 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		/// </summary>
 		private bool animationsPaused;
 
+		/// <summary>
+		/// If the chat turned off MAUI's own keyboard scrolling, and turns it on again when it is left.
+		/// </summary>
+		private bool keyboardScrollingOff;
+
+		partial void StartOwnKeyboardHandling()
+		{
+			// The app's shell already lifts every page above the keyboard, by padding it with the keyboard's height. MAUI's own
+			// keyboard scrolling on iOS moved the page up as well when the message field got focus, so the field rose by the
+			// keyboard's height twice: to the top of the screen, with empty space down to the keyboard. It is off while the
+			// chat shows, as the field at the bottom needs only the shell's padding.
+			if (this.keyboardScrollingOff)
+				return;
+
+			Microsoft.Maui.Platform.KeyboardAutoManagerScroll.Disconnect();
+			this.keyboardScrollingOff = true;
+		}
+
+		partial void StopOwnKeyboardHandling()
+		{
+			if (!this.keyboardScrollingOff)
+				return;
+
+			Microsoft.Maui.Platform.KeyboardAutoManagerScroll.Connect();
+			this.keyboardScrollingOff = false;
+		}
+
 		partial void RememberScrollAnchor()
 		{
 			UICollectionView? List = FindCollectionView(this.MessageList.Handler?.PlatformView as UIView);
