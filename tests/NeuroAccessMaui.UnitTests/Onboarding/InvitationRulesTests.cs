@@ -75,6 +75,26 @@ public sealed class InvitationRulesTests
 		Assert.AreEqual(InvitationUse.Refuse, AfterStartOver);
 	}
 
+	/// <summary>Forgets the number once an account was moved here, since a number on file was confirmed for the sign-up the
+	/// move set aside, also when the old account could not be cleaned up.</summary>
+	[TestMethod]
+	public void Test_08_MoveDone_ForgetsPhone()
+	{
+		Assert.IsTrue(InvitationRules.ForgetsPhoneAfterMove(AccountMoveOutcome.Moved));
+		Assert.IsTrue(InvitationRules.ForgetsPhoneAfterMove(AccountMoveOutcome.MovedCleanupFailed));
+	}
+
+	/// <summary>Keeps the number when no account was moved, since then everything on this phone stays as it was.</summary>
+	[TestMethod]
+	public void Test_09_MoveNotDone_KeepsPhone()
+	{
+		Assert.IsFalse(InvitationRules.ForgetsPhoneAfterMove(AccountMoveOutcome.ApprovedIdKept));
+		Assert.IsFalse(InvitationRules.ForgetsPhoneAfterMove(AccountMoveOutcome.NotReached));
+		Assert.IsFalse(InvitationRules.ForgetsPhoneAfterMove(AccountMoveOutcome.Refused));
+		Assert.IsFalse(InvitationRules.ForgetsPhoneAfterMove(AccountMoveOutcome.TimedOut));
+		Assert.IsFalse(InvitationRules.ForgetsPhoneAfterMove(AccountMoveOutcome.Failed));
+	}
+
 	private static XmlElement Root(string Xml)
 	{
 		XmlDocument Doc = new();

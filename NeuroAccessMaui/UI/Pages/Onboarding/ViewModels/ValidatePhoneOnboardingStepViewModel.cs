@@ -25,6 +25,12 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		private string sentDialCode = string.Empty;
 
 		/// <summary>
+		/// The number as the field last showed it from the profile, or null. It tells a number from the profile apart from one
+		/// the user typed.
+		/// </summary>
+		private string? numberFromProfile;
+
+		/// <summary>
 		/// Creates the view model of the phone number step.
 		/// </summary>
 		public ValidatePhoneOnboardingStepViewModel()
@@ -218,6 +224,15 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				bool HasAccount = !string.IsNullOrEmpty(ServiceRef.TagProfile.Account);
 				this.IsPhoneReadOnly = OnboardingRules.KeepsStoredPhoneNumber(Coordinator.Scenario, HasAccount,
 					ServiceRef.TagProfile.PhoneNumber);
+			}
+
+			// A number shown from the profile that the profile has since forgotten, as when a moved account replaced the sign-up
+			// that confirmed it, is not offered again. A number the user typed stays.
+			if (string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber) && this.numberFromProfile is not null &&
+				string.Equals(this.PhoneNumber, this.numberFromProfile, StringComparison.Ordinal))
+			{
+				this.numberFromProfile = null;
+				this.PhoneNumber = string.Empty;
 			}
 
 			if (string.IsNullOrEmpty(this.PhoneNumber) && !string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber))
@@ -440,6 +455,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			if (ResolvedCountry is null)
 			{
 				this.PhoneNumber = Trimmed.TrimStart('+');
+				this.numberFromProfile = this.PhoneNumber;
 				return;
 			}
 
@@ -452,6 +468,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				Digits = Digits[ResolvedCountry.DialCode.Length..];
 
 			this.PhoneNumber = Digits;
+			this.numberFromProfile = this.PhoneNumber;
 		}
 	}
 }

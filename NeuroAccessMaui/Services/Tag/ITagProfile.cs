@@ -446,6 +446,12 @@ namespace NeuroAccessMaui.Services.Tag
 		void ClearAccount();
 
 		/// <summary>
+		/// Forgets the phone number, and whether a temporary code confirmed it, as when the sign-up it was confirmed for is set
+		/// aside. The country stays.
+		/// </summary>
+		void ClearPhoneNumber();
+
+		/// <summary>
 		/// Revert the Set LegalIdentity
 		/// </summary>
 		Task ClearLegalIdentity();

@@ -714,6 +714,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				case AccountMoveOutcome.MovedCleanupFailed:
 					await ForgetReplacedApplicationAsync(IdentityBefore);
 
+					// A number on file was confirmed for the sign-up the move set aside, so the phone step starts empty.
+					if (InvitationRules.ForgetsPhoneAfterMove(Outcome))
+						ServiceRef.TagProfile.ClearPhoneNumber();
+
 					if (Outcome == AccountMoveOutcome.MovedCleanupFailed)
 						await ShowMoveOutcomeAsync(Outcome);
 

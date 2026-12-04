@@ -30,5 +30,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 
 			return IsTransfer ? InvitationUse.ReplaceAccount : InvitationUse.StartOver;
 		}
+
+		/// <summary>
+		/// Gets if the phone number on file is forgotten after an account was moved here from an old phone. It is once the move
+		/// is done: a number on file was confirmed for the sign-up the move set aside, whether or not that sign-up had made an
+		/// account yet, so the phone step starts empty rather than locking that number for the moved account.
+		/// </summary>
+		/// <param name="Outcome">How the move ended.</param>
+		/// <returns>If the number is forgotten.</returns>
+		public static bool ForgetsPhoneAfterMove(AccountMoveOutcome Outcome)
+		{
+			return Outcome is AccountMoveOutcome.Moved or AccountMoveOutcome.MovedCleanupFailed;
+		}
 	}
 }

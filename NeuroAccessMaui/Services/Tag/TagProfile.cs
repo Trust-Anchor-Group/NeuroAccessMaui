@@ -1,14 +1,14 @@
-﻿using EDaler;
+﻿using System.ComponentModel;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using EDaler;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Storage;
 using NeuroAccessMaui.UI;
-using System.ComponentModel;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.RegularExpressions;
 using Waher.Events;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Runtime.Inventory;
@@ -1385,6 +1385,16 @@ namespace NeuroAccessMaui.Services.Tag
 
 			// It's important for this to be the last, since it will fire the account change notification.
 			this.Account = string.Empty;
+		}
+
+		/// <summary>
+		/// Forgets the phone number, and whether a temporary code confirmed it, as when the sign-up it was confirmed for is set
+		/// aside. The country stays.
+		/// </summary>
+		public void ClearPhoneNumber()
+		{
+			this.PhoneNumber = null;
+			this.TestOtpTimestamp = null;
 		}
 
 		/// <summary>
