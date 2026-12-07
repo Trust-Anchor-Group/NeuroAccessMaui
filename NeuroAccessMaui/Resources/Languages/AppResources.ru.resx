@@ -162,15 +162,6 @@
   <data name="PasswordsDoNotMatch" xml:space="preserve">
     <value>PIN-коды не совпадают</value>
   </data>
-  <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Вы превысили количество попыток предоставления PIN-кода. Ваша заявка заблокирована навсегда</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Вы превысили количество попыток предоставления PIN-кода. Ваша заявка заблокирована до {0}.</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Вы превысили количество попыток предоставления PIN-кода. Ваша заявка заблокирована до завтрашнего {0}.</value>
-  </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Вы превысили количество попыток предоставления PIN-кода. Ваша заявка заблокирована на одну неделю</value>
   </data>

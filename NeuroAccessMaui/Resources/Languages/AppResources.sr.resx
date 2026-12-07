@@ -162,15 +162,6 @@
   <data name="PasswordsDoNotMatch" xml:space="preserve">
     <value>PIN-ovi se ne podudaraju</value>
   </data>
-  <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Premašili ste broj pokušaja da obezbedite PIN. Vaša prijava je zauvek blokirana</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Premašili ste broj pokušaja da obezbedite PIN. Vaša prijava je blokirana do {0}.</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Premašili ste broj pokušaja da obezbedite PIN. Vaša prijava je blokirana do sutra u {0}.</value>
-  </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Premašili ste broj pokušaja da obezbedite PIN. Vaša prijava je blokirana već nedelju dana</value>
   </data>

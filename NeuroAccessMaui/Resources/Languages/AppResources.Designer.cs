@@ -10735,7 +10735,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have exceeded the number of attempts to provide your PIN. Your application has been blocked till {0}..
+        ///   Looks up a localized string similar to Too many wrong PINs were entered. You can try again at {0}..
         /// </summary>
         public static string PasswordIsInvalidAplicationBlocked {
             get {
@@ -10744,7 +10744,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have exceeded the number of attempts to provide your PIN. Your application has been blocked forever.
+        ///   Looks up a localized string similar to Too many wrong PINs were entered, so the app is locked for good..
         /// </summary>
         public static string PasswordIsInvalidAplicationBlockedForever {
             get {
@@ -10762,7 +10762,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have exceeded the number of attempts to provide your PIN. Your application has been blocked till tomorrow at {0}..
+        ///   Looks up a localized string similar to Too many wrong PINs were entered. You can try again tomorrow at {0}..
         /// </summary>
         public static string PasswordIsInvalidAplicationBlockedTillTomorrow {
             get {
@@ -31182,6 +31182,96 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string AlertDetailsCopied {
             get {
                 return ResourceManager.GetString("AlertDetailsCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't confirm it's you.
+        /// </summary>
+        public static string AlertNoPinTitle {
+            get {
+                return ResourceManager.GetString("AlertNoPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PIN reset couldn't start.
+        /// </summary>
+        public static string AlertPinResetFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinResetFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't save the first step, so nothing was changed..
+        /// </summary>
+        public static string AlertPinResetFailedBody {
+            get {
+                return ResourceManager.GetString("AlertPinResetFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app is locked.
+        /// </summary>
+        public static string AlertAppLockedTitle {
+            get {
+                return ResourceManager.GetString("AlertAppLockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset your PIN?.
+        /// </summary>
+        public static string AlertResetPinTitle {
+            get {
+                return ResourceManager.GetString("AlertResetPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First confirm it's you with your fingerprint or face. Then you choose a new PIN..
+        /// </summary>
+        public static string AlertResetPinBody {
+            get {
+                return ResourceManager.GetString("AlertResetPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset PIN.
+        /// </summary>
+        public static string AlertResetPinAction {
+            get {
+                return ResourceManager.GetString("AlertResetPinAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check the PIN.
+        /// </summary>
+        public static string AlertPinCheckFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinCheckFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check your fingerprint or face.
+        /// </summary>
+        public static string AlertBiometricCheckFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertBiometricCheckFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the PIN reset.
+        /// </summary>
+        public static string AlertPinHelpFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinHelpFailedTitle", resourceCulture);
             }
         }
     }

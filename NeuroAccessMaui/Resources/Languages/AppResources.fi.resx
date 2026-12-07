@@ -162,15 +162,6 @@
   <data name="PasswordsDoNotMatch" xml:space="preserve">
     <value>PIN-koodit eivät täsmää</value>
   </data>
-  <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>PIN-koodin antamisyritysten määrä on ylittynyt. Hakemuksesi on estetty ikuisesti</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>PIN-koodin antamisyritysten määrä on ylittynyt. Hakemuksesi on estetty {0} asti.</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>PIN-koodin antamisyritysten määrä on ylittynyt. Hakemuksesi on estetty huomiseen klo {0} asti.</value>
-  </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>PIN-koodin antamisyritysten määrä on ylittynyt. Hakemuksesi on estetty viikon ajan</value>
   </data>

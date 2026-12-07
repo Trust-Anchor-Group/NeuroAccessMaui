@@ -1141,13 +1141,13 @@
     <value>Los PIN no coinciden</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Ha superado el número de intentos de proporcionar su PIN. Su aplicación ha sido bloqueada para siempre</value>
+    <value>Se introdujeron demasiados PIN incorrectos, así que la app queda bloqueada para siempre.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Ha superado el número de intentos de proporcionar su PIN. Su solicitud ha sido bloqueada hasta {0}.</value>
+    <value>Se introdujeron demasiados PIN incorrectos. Puedes volver a intentarlo a partir de {0}.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Ha superado el número de intentos de proporcionar su PIN. Su solicitud ha sido bloqueada hasta mañana a las {0}.</value>
+    <value>Se introdujeron demasiados PIN incorrectos. Puedes volver a intentarlo mañana a las {0}.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Ha superado el número de intentos de proporcionar su PIN. Su solicitud ha sido bloqueada durante una semana</value>
@@ -10492,5 +10492,35 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="AlertDetailsCopied" xml:space="preserve">
     <value>Detalles copiados</value>
+  </data>
+  <data name="AlertNoPinTitle" xml:space="preserve">
+    <value>No se puede confirmar que eres tú</value>
+  </data>
+  <data name="AlertPinResetFailedTitle" xml:space="preserve">
+    <value>No se pudo iniciar el restablecimiento del PIN</value>
+  </data>
+  <data name="AlertPinResetFailedBody" xml:space="preserve">
+    <value>La app no pudo guardar el primer paso, así que no se ha cambiado nada.</value>
+  </data>
+  <data name="AlertAppLockedTitle" xml:space="preserve">
+    <value>La app está bloqueada</value>
+  </data>
+  <data name="AlertResetPinTitle" xml:space="preserve">
+    <value>¿Restablecer tu PIN?</value>
+  </data>
+  <data name="AlertResetPinBody" xml:space="preserve">
+    <value>Primero confirma que eres tú con tu huella o tu cara. Después eliges un PIN nuevo.</value>
+  </data>
+  <data name="AlertResetPinAction" xml:space="preserve">
+    <value>Restablecer PIN</value>
+  </data>
+  <data name="AlertPinCheckFailedTitle" xml:space="preserve">
+    <value>No se pudo comprobar el PIN</value>
+  </data>
+  <data name="AlertBiometricCheckFailedTitle" xml:space="preserve">
+    <value>No se pudo comprobar tu huella o tu cara</value>
+  </data>
+  <data name="AlertPinHelpFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el restablecimiento del PIN</value>
   </data>
 </root>

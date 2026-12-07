@@ -1141,13 +1141,13 @@
     <value>PIN koderna stämmer inte överens</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Pinförsök överskridna. Ansökan har blockerats permanent.</value>
+    <value>För många fel PIN-koder har angetts, så appen är låst för gott.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Pinförsök överskridna. Ansökan har blockerats till och med {0}.</value>
+    <value>För många fel PIN-koder har angetts. Du kan försöka igen från {0}.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Pinförsök överskridna. Ansökan har blockerats till imorgon kl. {0}.</value>
+    <value>För många fel PIN-koder har angetts. Du kan försöka igen i morgon kl. {0}.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Pinförsök överskridna. Ansökan har blockerats i en vecka.</value>
@@ -10492,5 +10492,35 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="AlertDetailsCopied" xml:space="preserve">
     <value>Detaljerna har kopierats</value>
+  </data>
+  <data name="AlertNoPinTitle" xml:space="preserve">
+    <value>Det går inte att bekräfta att det är du</value>
+  </data>
+  <data name="AlertPinResetFailedTitle" xml:space="preserve">
+    <value>Det gick inte att börja återställa PIN-koden</value>
+  </data>
+  <data name="AlertPinResetFailedBody" xml:space="preserve">
+    <value>Appen kunde inte spara det första steget, så inget har ändrats.</value>
+  </data>
+  <data name="AlertAppLockedTitle" xml:space="preserve">
+    <value>Appen är låst</value>
+  </data>
+  <data name="AlertResetPinTitle" xml:space="preserve">
+    <value>Återställa din PIN-kod?</value>
+  </data>
+  <data name="AlertResetPinBody" xml:space="preserve">
+    <value>Bekräfta först att det är du med fingeravtryck eller ansikte. Sedan väljer du en ny PIN-kod.</value>
+  </data>
+  <data name="AlertResetPinAction" xml:space="preserve">
+    <value>Återställ PIN-kod</value>
+  </data>
+  <data name="AlertPinCheckFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kontrollera PIN-koden</value>
+  </data>
+  <data name="AlertBiometricCheckFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kontrollera fingeravtryck eller ansikte</value>
+  </data>
+  <data name="AlertPinHelpFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna återställningen av PIN-koden</value>
   </data>
 </root>

@@ -242,7 +242,7 @@ namespace NeuroAccessMaui.UI.Popups.Password
 			{
 				this.PasswordText = string.Empty;
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertPinCheckFailedTitle)]);
 			}
 		}
 
@@ -316,7 +316,8 @@ namespace NeuroAccessMaui.UI.Popups.Password
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertBiometricCheckFailedTitle)]);
 			}
 		}
 
@@ -349,7 +350,7 @@ namespace NeuroAccessMaui.UI.Popups.Password
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertPinHelpFailedTitle)]);
 			}
 		}
 

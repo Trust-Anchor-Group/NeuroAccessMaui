@@ -1141,13 +1141,13 @@
     <value>PINs do not match</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>You have exceeded the number of attempts to provide your PIN. Your application has been blocked forever</value>
+    <value>Too many wrong PINs were entered, so the app is locked for good.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>You have exceeded the number of attempts to provide your PIN. Your application has been blocked till {0}.</value>
+    <value>Too many wrong PINs were entered. You can try again at {0}.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>You have exceeded the number of attempts to provide your PIN. Your application has been blocked till tomorrow at {0}.</value>
+    <value>Too many wrong PINs were entered. You can try again tomorrow at {0}.</value>
   </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>You have exceeded the number of attempts to provide your PIN. Your application has been blocked for one week</value>
@@ -10396,5 +10396,35 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="AlertDetailsCopied" xml:space="preserve">
     <value>Details copied</value>
+  </data>
+  <data name="AlertNoPinTitle" xml:space="preserve">
+    <value>Can't confirm it's you</value>
+  </data>
+  <data name="AlertPinResetFailedTitle" xml:space="preserve">
+    <value>The PIN reset couldn't start</value>
+  </data>
+  <data name="AlertPinResetFailedBody" xml:space="preserve">
+    <value>The app couldn't save the first step, so nothing was changed.</value>
+  </data>
+  <data name="AlertAppLockedTitle" xml:space="preserve">
+    <value>The app is locked</value>
+  </data>
+  <data name="AlertResetPinTitle" xml:space="preserve">
+    <value>Reset your PIN?</value>
+  </data>
+  <data name="AlertResetPinBody" xml:space="preserve">
+    <value>First confirm it's you with your fingerprint or face. Then you choose a new PIN.</value>
+  </data>
+  <data name="AlertResetPinAction" xml:space="preserve">
+    <value>Reset PIN</value>
+  </data>
+  <data name="AlertPinCheckFailedTitle" xml:space="preserve">
+    <value>Couldn't check the PIN</value>
+  </data>
+  <data name="AlertBiometricCheckFailedTitle" xml:space="preserve">
+    <value>Couldn't check your fingerprint or face</value>
+  </data>
+  <data name="AlertPinHelpFailedTitle" xml:space="preserve">
+    <value>Couldn't open the PIN reset</value>
   </data>
 </root>

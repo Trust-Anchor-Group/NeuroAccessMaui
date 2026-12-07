@@ -11,6 +11,7 @@ using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.Services.Settings;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Popups;
@@ -50,7 +51,7 @@ namespace NeuroAccessMaui.Services.Authentication
 		private static readonly TimeSpan biometricPromptLimit = TimeSpan.FromMinutes(2);
 
 		private readonly ITagProfile tagProfile;
-		private readonly IUiService uiService;
+		private readonly IAlertService alertService;
 		private readonly IPopupService popupService;
 		private readonly IPlatformSpecific platformSpecific;
 		private readonly ISettingsService settingsService;
@@ -98,7 +99,7 @@ namespace NeuroAccessMaui.Services.Authentication
 		{
 			this.tagProfile = ServiceRef.Provider.GetRequiredService<ITagProfile>();
 
-			this.uiService = ServiceRef.Provider.GetRequiredService<IUiService>();
+			this.alertService = ServiceRef.Provider.GetRequiredService<IAlertService>();
 			this.popupService = ServiceRef.Provider.GetRequiredService<IPopupService>();
 			this.platformSpecific = ServiceRef.Provider.GetRequiredService<IPlatformSpecific>();
 			this.loginAuditor = new LoginAuditor(Constants.Password.LogAuditorObjectID, loginIntervals);
@@ -546,9 +547,26 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// </summary>
 		private async Task ShowNoPinMessageAsync()
 		{
-			await this.uiService.DisplayAlert(
-				this.localizer[nameof(AppResources.ErrorTitle)],
-				this.localizer[nameof(AppResources.UnlockNoPinNoStrongBiometrics)]);
+			AlertRequest Request = new(AlertKind.Error, this.localizer[nameof(AppResources.AlertNoPinTitle)],
+				this.localizer[nameof(AppResources.UnlockNoPinNoStrongBiometrics)])
+			{
+				Mark = AlertMark.Lock
+			};
+
+			await this.alertService.ShowAsync(Request);
+		}
+
+		/// <summary>
+		/// Tells the user that a PIN reset could not start because its mark could not be stored, so nothing was changed.
+		/// </summary>
+		/// <param name="Exception">Why the mark could not be stored, for the details the user can copy for support.</param>
+		/// <returns>A task that completes when the user has closed the message.</returns>
+		private Task ShowResetNotStartedAsync(Exception Exception)
+		{
+			return this.alertService.ShowErrorAsync(
+				this.localizer[nameof(AppResources.AlertPinResetFailedTitle)],
+				this.localizer[nameof(AppResources.AlertPinResetFailedBody)],
+				SupportDetails: AlertRules.SupportText(Exception));
 		}
 
 		/// <summary>
@@ -567,7 +585,7 @@ namespace NeuroAccessMaui.Services.Authentication
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await this.uiService.DisplayException(Ex);
+				await this.ShowResetNotStartedAsync(Ex);
 				return;
 			}
 
@@ -835,7 +853,7 @@ namespace NeuroAccessMaui.Services.Authentication
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await this.uiService.DisplayException(Ex);
+				await this.ShowResetNotStartedAsync(Ex);
 				return false;
 			}
 
@@ -1149,18 +1167,24 @@ namespace NeuroAccessMaui.Services.Authentication
 
 			if (await this.MayResetWithBiometricsAsync())
 			{
-				bool ResetPin = await this.uiService.DisplayAlert(
-					this.localizer[nameof(AppResources.ErrorTitle)],
+				bool ResetPin = await this.alertService.AskAsync(
+					this.localizer[nameof(AppResources.AlertAppLockedTitle)],
 					MessageAlert,
-					this.localizer[nameof(AppResources.ResetPinWithBiometrics)],
-					this.localizer[nameof(AppResources.Close)]);
+					this.localizer[nameof(AppResources.AlertResetPinAction)],
+					this.localizer[nameof(AppResources.Close)],
+					AlertMark.Lock);
 
 				if (ResetPin && await this.ConfirmPinResetAsync() && await this.ResetForgottenPinCoreAsync(Token))
 					return true;
 			}
 			else
 			{
-				await this.uiService.DisplayAlert(this.localizer[nameof(AppResources.ErrorTitle)], MessageAlert);
+				AlertRequest Request = new(AlertKind.Notice, this.localizer[nameof(AppResources.AlertAppLockedTitle)], MessageAlert)
+				{
+					Mark = AlertMark.Lock
+				};
+
+				await this.alertService.ShowAsync(Request);
 			}
 
 			await this.CloseApplicationAsync();
@@ -1173,11 +1197,11 @@ namespace NeuroAccessMaui.Services.Authentication
 		/// <returns>If the user wants to continue.</returns>
 		private Task<bool> ConfirmPinResetAsync()
 		{
-			return this.uiService.DisplayAlert(
-				this.localizer[nameof(AppResources.ForgotPin)],
-				this.localizer[nameof(AppResources.ForgotPinWarning)],
-				this.localizer[nameof(AppResources.Continue)],
-				this.localizer[nameof(AppResources.Cancel)]);
+			return this.alertService.AskAsync(
+				this.localizer[nameof(AppResources.AlertResetPinTitle)],
+				this.localizer[nameof(AppResources.AlertResetPinBody)],
+				this.localizer[nameof(AppResources.AlertResetPinAction)],
+				Mark: AlertMark.Lock);
 		}
 
 		/// <summary>

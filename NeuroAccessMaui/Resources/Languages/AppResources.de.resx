@@ -162,15 +162,6 @@
   <data name="PasswordsDoNotMatch" xml:space="preserve">
     <value>PINs stimmen nicht überein</value>
   </data>
-  <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Sie haben die Anzahl der Versuche, Ihre PIN anzugeben, überschritten. Ihre Anwendung wurde für immer blockiert</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Sie haben die Anzahl der Versuche, Ihre PIN anzugeben, überschritten. Ihre Bewerbung wurde bis {0} gesperrt.</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Sie haben die Anzahl der Versuche, Ihre PIN anzugeben, überschritten. Ihre Bewerbung ist bis morgen um {0} gesperrt.</value>
-  </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Sie haben die Anzahl der Versuche, Ihre PIN anzugeben, überschritten. Ihre Bewerbung wurde für eine Woche gesperrt</value>
   </data>

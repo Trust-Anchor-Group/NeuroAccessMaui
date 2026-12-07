@@ -162,15 +162,6 @@
   <data name="PasswordsDoNotMatch" xml:space="preserve">
     <value>PIN-urile nu se potrivesc</value>
   </data>
-  <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Ați depășit numărul de încercări de a furniza codul PIN. Aplicația dvs. a fost blocată pentru totdeauna</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Ați depășit numărul de încercări de a furniza codul PIN. Aplicația dvs. a fost blocată până la {0}.</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Ați depășit numărul de încercări de a furniza codul PIN. Cererea dumneavoastră a fost blocată până mâine la ora {0}.</value>
-  </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Ați depășit numărul de încercări de a furniza codul PIN. Aplicația dvs. a fost blocată timp de o săptămână</value>
   </data>

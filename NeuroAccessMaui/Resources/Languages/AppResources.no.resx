@@ -162,15 +162,6 @@
   <data name="PasswordsDoNotMatch" xml:space="preserve">
     <value>PIN-koder samsvarer ikke</value>
   </data>
-  <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Du har overskredet antall forsøk på å oppgi PIN-koden din. Søknaden din har blitt blokkert for alltid</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Du har overskredet antall forsøk på å oppgi PIN-koden din. Søknaden din er blokkert til {0}.</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Du har overskredet antall forsøk på å oppgi PIN-koden din. Søknaden din er blokkert til i morgen klokken {0}.</value>
-  </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Du har overskredet antall forsøk på å oppgi PIN-koden din. Søknaden din har vært sperret i én uke</value>
   </data>

@@ -162,15 +162,6 @@
   <data name="PasswordsDoNotMatch" xml:space="preserve">
     <value>Pinkoder stemmer ikke overens</value>
   </data>
-  <data name="PasswordIsInvalidAplicationBlockedForever" xml:space="preserve">
-    <value>Du har overskredet antallet af forsøg på at angive din pinkode. Din ansøgning er blevet blokeret for evigt</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlocked" xml:space="preserve">
-    <value>Du har overskredet antallet af forsøg på at angive din pinkode. Din ansøgning er blevet blokeret indtil {0}.</value>
-  </data>
-  <data name="PasswordIsInvalidAplicationBlockedTillTomorrow" xml:space="preserve">
-    <value>Du har overskredet antallet af forsøg på at angive din pinkode. Din ansøgning er blevet blokeret indtil i morgen kl. {0}.</value>
-  </data>
   <data name="PasswordIsInvalidAplicationBlockedForOneWeek" xml:space="preserve">
     <value>Du har overskredet antallet af forsøg på at angive din pinkode. Din ansøgning har været blokeret i en uge</value>
   </data>
