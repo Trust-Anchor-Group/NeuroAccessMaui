@@ -111,7 +111,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await MainThread.InvokeOnMainThreadAsync(() => this.IsLoading = false);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactLoadFailedTitle)]);
 			}
 		}
 
@@ -180,7 +180,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactExportFailedTitle)]);
 			}
 			finally
 			{

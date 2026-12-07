@@ -378,10 +378,9 @@ namespace NeuroAccessMaui.Services.Kyc
 				ServiceRef.LogService.LogInformational("A review service's address was not opened in the browser, as the request ended or the service pushed another address.",
 					new KeyValuePair<string, object?>("PetitionId", this.petitionId));
 
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.KycServiceFormEndedTitle)],
-					ServiceRef.Localizer[nameof(AppResources.KycServiceFormEndedText), this.serviceName],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowNoticeAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertKycServicePageNotOpenedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycServiceFormEndedText), this.serviceName]);
 			}
 			catch (Exception Ex)
 			{

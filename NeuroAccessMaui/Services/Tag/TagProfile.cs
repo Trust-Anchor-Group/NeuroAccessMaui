@@ -1130,9 +1130,9 @@ namespace NeuroAccessMaui.Services.Tag
 			{
 				MainThread.BeginInvokeOnMainThread(() =>
 				{
-					ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.Unlocked)],
-						ServiceRef.Localizer[nameof(AppResources.YouCanNowScanIdCodes)]);
+					_ = ServiceRef.AlertService.ShowNoticeAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertAppIdScanUnlockedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertAppIdScanUnlockedBody)]);
 				});
 			}
 		}

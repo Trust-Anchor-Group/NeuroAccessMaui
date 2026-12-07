@@ -4817,10 +4817,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 					await this.LegalIdentityChanged.Raise(this, e);
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertServerIdUpdateFailedTitle)]);
 			}
 
 			try
@@ -4931,10 +4931,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				await this.PetitionedIdentityResponseReceived.Raise(this, e);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertServerAnswerFailedTitle)]);
 			}
 		}
 
@@ -5529,10 +5529,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				await this.PetitionedPeerReviewIdResponseReceived.Raise(this, e);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertServerAnswerFailedTitle)]);
 			}
 		}
 
@@ -5688,10 +5688,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				await this.SignaturePetitionResponseReceived.Raise(this, e);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertServerAnswerFailedTitle)]);
 			}
 		}
 

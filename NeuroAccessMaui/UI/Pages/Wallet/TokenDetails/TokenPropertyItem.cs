@@ -181,8 +181,24 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[this.OpenFailedTitleKey()]);
 			}
+		}
+
+		/// <summary>
+		/// Gets the key of the title that says what couldn't be opened, from what the row holds.
+		/// </summary>
+		/// <returns>The key of the title.</returns>
+		private string OpenFailedTitleKey()
+		{
+			return this.Kind switch
+			{
+				TokenPropertyKind.Link => nameof(AppResources.AlertTokenLinkNotOpenedTitle),
+				TokenPropertyKind.LegalId => nameof(AppResources.AlertTokenIdNotOpenedTitle),
+				TokenPropertyKind.Contract => nameof(AppResources.AlertTokenContractNotOpenedTitle),
+				TokenPropertyKind.Jid => nameof(AppResources.AlertWalletChatNotOpenedTitle),
+				_ => nameof(AppResources.AlertTokenFileNotOpenedTitle)
+			};
 		}
 
 		/// <summary>
@@ -218,7 +234,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenValueNotCopiedTitle)]);
 			}
 		}
 	}

@@ -599,10 +599,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 					this.ScheduleRefresh();
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNoteNotAddedTitle)]);
 			}
 		}
 

@@ -5,6 +5,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.TravelDocuments;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages;
 using Waher.Events;
 using Waher.Runtime.Inventory;
@@ -179,9 +180,9 @@ namespace NeuroAccessMaui.Services.Nfc
 					}
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertNfcTagNotReadTitle)]);
 			}
 		}
 
@@ -245,17 +246,15 @@ namespace NeuroAccessMaui.Services.Nfc
 
 				if (Ok)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-						ServiceRef.Localizer[nameof(AppResources.TagEngraved), Title]);
+					await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertNfcTagWrittenDone)]);
 
 					return true;
 				}
 				else
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.TagNotEngraved), Title]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertNfcTagNotWrittenTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertNfcTagNotWrittenBody)]);
 
 					return false;
 				}

@@ -12,6 +12,7 @@ using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages.Onboarding;
@@ -296,10 +297,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				ServiceRef.LogService.LogWarning("Invite code failed basic validation.");
 				await MainThread.InvokeOnMainThreadAsync(async () =>
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.InvalidInvitationCode)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertOnboardingInviteFailedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertOnboardingInviteInvalidBody)]);
 				});
 				return;
 			}
@@ -487,10 +487,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				ServiceRef.LogService.LogException(Ex);
 				await MainThread.InvokeOnMainThreadAsync(async () =>
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+						ServiceRef.Localizer[nameof(AppResources.AlertOnboardingStartFailedTitle)]);
 				});
 
 				return false;
@@ -540,16 +538,35 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			}
 		}
 
-		private void MarkInviteAsInvalid(string messageResourceKey)
+		/// <summary>
+		/// Marks the invite code as not usable after it was accepted but couldn't be applied, and shows the error. That is
+		/// usually the connection or the server, not the code.
+		/// </summary>
+		/// <param name="Ex">The error.</param>
+		private void MarkInviteAsFailed(Exception Ex)
 		{
 			MainThread.BeginInvokeOnMainThread(async () =>
 			{
 				this.autoAdvanced = false;
 				this.InviteCodeIsValid = false;
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[messageResourceKey],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingInviteFailedTitle)]);
+			});
+		}
+
+		/// <summary>
+		/// Marks the invite code as not valid, and tells the user why it couldn't be used.
+		/// </summary>
+		/// <param name="MessageKey">The resource key of the message that says why.</param>
+		private void MarkInviteAsInvalid(string MessageKey)
+		{
+			MainThread.BeginInvokeOnMainThread(async () =>
+			{
+				this.autoAdvanced = false;
+				this.InviteCodeIsValid = false;
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingInviteFailedTitle)],
+					ServiceRef.Localizer[MessageKey]);
 			});
 		}
 
@@ -595,8 +612,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			if (Result.Value is not Invitation Invitation)
 			{
 				this.MarkInviteAsInvalid(Result.Status == PreparationStatus.Unavailable
-					? nameof(AppResources.UnableToAccessInvitation)
-					: nameof(AppResources.InvalidInvitationCode));
+					? nameof(AppResources.AlertOnboardingInviteUnreachableBody)
+					: nameof(AppResources.AlertOnboardingInviteInvalidBody));
 				return false;
 			}
 
@@ -628,7 +645,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 			if (Contents is null)
 			{
-				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
+				this.MarkInviteAsInvalid(nameof(AppResources.AlertOnboardingInviteInvalidBody));
 				return false;
 			}
 
@@ -674,7 +691,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
+				this.MarkInviteAsFailed(Ex);
 				return false;
 			}
 		}
@@ -771,16 +788,28 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				AccountMoveOutcome.TimedOut => nameof(AppResources.SignUpMoveTimedOut),
 				_ => nameof(AppResources.SignUpMoveFailed)
 			};
-			string TitleKey = Outcome is AccountMoveOutcome.MovedCleanupFailed or AccountMoveOutcome.ApprovedIdKept
-				? nameof(AppResources.Information)
-				: nameof(AppResources.ErrorTitle);
 
 			return MainThread.InvokeOnMainThreadAsync(async () =>
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[TitleKey],
-					ServiceRef.Localizer[MessageKey],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				string Message = ServiceRef.Localizer[MessageKey];
+
+				switch (Outcome)
+				{
+					case AccountMoveOutcome.MovedCleanupFailed:
+						await ServiceRef.AlertService.ShowNoticeAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertOnboardingOldIdsOpenTitle)], Message);
+						break;
+
+					case AccountMoveOutcome.ApprovedIdKept:
+						await ServiceRef.AlertService.ShowNoticeAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertOnboardingAccountNotMovedTitle)], Message);
+						break;
+
+					default:
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertOnboardingMoveFailedTitle)], Message);
+						break;
+				}
 			});
 		}
 
@@ -794,17 +823,23 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		{
 			return MainThread.InvokeOnMainThreadAsync(async () =>
 			{
-				string Title = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
+				string Title = ServiceRef.Localizer[nameof(AppResources.AlertOnboardingMoveFailedTitle)];
 				string Message = ServerRefusalTexts.SignUpText(Refusal);
 
 				if (Refusal.Kind != ServerRefusalKind.Blocked)
 				{
-					await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(Title, Message);
 					return;
 				}
 
-				if (await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.ServerEmailSupport)],
-					ServiceRef.Localizer[nameof(AppResources.Close)]))
+				AlertRequest Request = new(AlertKind.Error, Title, Message)
+				{
+					AcceptText = ServiceRef.Localizer[nameof(AppResources.ServerEmailSupport)],
+					CancelText = ServiceRef.Localizer[nameof(AppResources.Close)]
+				};
+
+				AlertAnswer Answer = await ServiceRef.AlertService.ShowAsync(Request);
+				if (Answer.Accepted)
 				{
 					await ServerRefusalTexts.EmailSupportAsync(Refusal);
 				}
@@ -852,7 +887,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				this.MarkInviteAsInvalid(nameof(AppResources.InvalidInvitationCode));
+				this.MarkInviteAsFailed(Ex);
 				return false;
 			}
 		}
@@ -867,10 +902,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			await MainThread.InvokeOnMainThreadAsync(async () =>
 			{
 				this.autoAdvanced = false;
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.SignUpInviteNotNow)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowNoticeAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingInviteNotUsedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.SignUpInviteNotNow)]);
 			});
 			return false;
 		}

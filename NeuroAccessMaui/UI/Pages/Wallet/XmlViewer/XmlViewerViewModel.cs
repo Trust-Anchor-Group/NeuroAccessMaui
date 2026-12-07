@@ -78,7 +78,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.XmlViewer
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletXmlNotShownTitle)]);
 			}
 		}
 
@@ -97,7 +97,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.XmlViewer
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletXmlNotCopiedTitle)]);
 			}
 		}
 
@@ -119,7 +119,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.XmlViewer
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletXmlNotSharedTitle)]);
 			}
 		}
 	}

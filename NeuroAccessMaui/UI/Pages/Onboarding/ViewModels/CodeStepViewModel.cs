@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.Xmpp;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
@@ -400,7 +401,10 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 				return;
 			}
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], this.SendFailedText);
+			await ServiceRef.AlertService.ShowErrorAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertOnboardingCodeNotSentTitle)],
+				this.SendFailedText,
+				SupportDetails: Ex is null ? null : AlertRules.SupportText(Ex));
 		}
 
 		/// <summary>
@@ -631,7 +635,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			{
 				ServiceRef.LogService.LogException(Ex);
 				this.CodeState = CodeEntryState.Failed;
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingCodeStepFailedTitle)]);
 			}
 		}
 
@@ -643,9 +648,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		{
 			if (!ServiceRef.NetworkService.IsOnline)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingNoCodeOfflineBody)]);
 				return;
 			}
 

@@ -196,10 +196,9 @@ namespace NeuroAccessMaui.UI.Pages
 		/// <returns>If the user confirms the action.</returns>
 		public static async Task<bool> AreYouSure(string Message)
 		{
-			return await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.Confirm)], Message,
-				ServiceRef.Localizer[nameof(AppResources.Yes)],
-				ServiceRef.Localizer[nameof(AppResources.No)]);
+			return await ServiceRef.AlertService.ConfirmAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertAppAreYouSureTitle)], Message,
+				ServiceRef.Localizer[nameof(AppResources.Continue)]);
 		}
 
 		public async Task<bool> OnBackButtonPressedAsync()

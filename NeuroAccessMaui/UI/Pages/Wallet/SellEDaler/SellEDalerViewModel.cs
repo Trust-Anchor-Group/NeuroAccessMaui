@@ -398,7 +398,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCalculatorNotOpenedTitle)]);
 			}
 		}
 
@@ -428,7 +428,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletServiceNotChangedTitle)]);
 			}
 		}
 
@@ -454,7 +454,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletIdNotOpenedTitle)]);
 			}
 		}
 
@@ -543,7 +543,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 			await this.ShowFailedAsync(Reason);
 
 			if (Reason is null)
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCashOutFailedTitle)]);
 		}
 
 		/// <summary>
@@ -685,7 +685,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 				});
 
 				if (!AccessProblem && Ex is not TimeoutException)
-					await ServiceRef.UiService.DisplayException(Ex);
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletServicesNotLoadedTitle)]);
 			}
 		}
 

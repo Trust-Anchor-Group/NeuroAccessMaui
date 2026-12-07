@@ -112,9 +112,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 
 					if (Url is null)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.UnexpectedResponse)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertIdMoveFailedTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertIdMoveNoCodeBody)]);
 						return;
 					}
 
@@ -128,7 +128,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdMoveFailedTitle)]);
 			}
 		}
 
@@ -179,7 +179,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdReportFailedTitle)]);
 			}
 		}
 
@@ -237,7 +237,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			if (!ShapeMatches || Compromised is null)
 			{
 				Quiet.Dispose();
-				await TellAnswerRefusedAsync(AnswerCheck.Refused);
+				await TellAnswerRefusedAsync(ServiceRef.Localizer[nameof(AppResources.AlertIdReportFailedTitle)], AnswerCheck.Refused);
 				return;
 			}
 
@@ -259,7 +259,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 					await BurnedKeyBlocking.ForgetAsync(Entry);
 
 				Quiet.Dispose();
-				await TellAnswerRefusedAsync(Check);
+				await TellAnswerRefusedAsync(ServiceRef.Localizer[nameof(AppResources.AlertIdReportFailedTitle)], Check);
 				return;
 			}
 
@@ -366,7 +366,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdStopFailedTitle)]);
 			}
 		}
 
@@ -401,9 +401,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			// An ID that is not known to be usable may be the one to go back to, so nothing is changed, and the user tries again.
 			if (Outcome == FallbackOutcome.Unknown)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertIdStopFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertIdStopEarlierIdUncheckedBody)]);
 				return;
 			}
 
@@ -422,7 +422,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				Quiet.Dispose();
 
 				if (Answered)
-					await TellAnswerRefusedAsync(Check);
+					await TellAnswerRefusedAsync(ServiceRef.Localizer[nameof(AppResources.AlertIdStopFailedTitle)], Check);
 
 				return;
 			}
@@ -634,15 +634,16 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// Tells the user that the server's answer to a change of one of the user's IDs was not taken: to try again when its
 		/// signatures could not be checked, and that the answer was unexpected otherwise.
 		/// </summary>
+		/// <param name="Title">What failed, such as reporting the ID.</param>
 		/// <param name="Check">What the check of the answer found.</param>
 		/// <returns>A task that completes when the user has been told.</returns>
-		private static async Task TellAnswerRefusedAsync(AnswerCheck Check)
+		private static async Task TellAnswerRefusedAsync(string Title, AnswerCheck Check)
 		{
 			string Message = Check == AnswerCheck.Unverified
-				? ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)]
-				: ServiceRef.Localizer[nameof(AppResources.UnexpectedResponse)];
+				? ServiceRef.Localizer[nameof(AppResources.AlertIdAnswerUncheckedBody)]
+				: ServiceRef.Localizer[nameof(AppResources.AlertIdAnswerUnexpectedBody)];
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Message);
+			await ServiceRef.AlertService.ShowErrorAsync(Title, Message);
 		}
 
 		/// <summary>
@@ -705,7 +706,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdStartOverFailedTitle)]);
 			}
 		}
 
@@ -732,7 +733,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdStartOverFailedTitle)]);
 			}
 		}
 
@@ -838,9 +839,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 
 			if (!ServiceRef.XmppService.IsOnline)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.AppNotConnected)],
-					ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertIdContactRequestNotSentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertIdContactRequestOfflineBody)]);
 				return false;
 			}
 
@@ -881,16 +882,17 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertIdContactRequestNotSentTitle)]);
 				return false;
 			}
 
 			if (ServiceRef.XmppService.IsOnline)
 				return true;
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.AppNotConnected)],
-				ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)]);
+			await ServiceRef.AlertService.ShowErrorAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertIdContactRequestNotSentTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertIdContactRequestConnectionLostBody)]);
 			return false;
 		}
 

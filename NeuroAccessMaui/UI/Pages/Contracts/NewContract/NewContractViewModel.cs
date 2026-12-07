@@ -11,6 +11,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Markdown;
 using NeuroAccessMaui.UI.Pages.Contracts.InviteParts;
@@ -629,10 +630,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			if (this.args is null || this.args?.Template is null)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Error)],
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContractTemplateNotOpenedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContractTemplateMissingBody)]);
 				await this.GoBack();
 				return;
 			}
@@ -743,10 +743,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			catch (Exception Ex4)
 			{
 				ServiceRef.LogService.LogException(Ex4);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Error)],
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex4,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractTemplateNotOpenedTitle)]);
 				await this.GoBack();
 				// TODO: Handle error, perhaps change to an error state
 			}
@@ -1534,10 +1532,23 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ContractErrorMessages.GetMessage(Ex),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+
+				// Without an answer in time, the server may still have created the contract.
+				if (ExceptionMessages.MayHaveGoneThrough(Ex))
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertContractMaybeCreatedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertContractMaybeCreatedBody)],
+						SupportDetails: AlertRules.SupportText(Ex));
+				}
+				else
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertContractNotCreatedTitle)],
+						ContractErrorMessages.GetMessage(Ex),
+						SupportDetails: AlertRules.SupportText(Ex));
+				}
+
 				await this.GoToState(NewContractStep.Check);
 				return;
 			}
@@ -1588,10 +1599,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContractNotFinishedTitle)],
 					ContractErrorMessages.GetMessage(Ex, CreatedContract),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					SupportDetails: AlertRules.SupportText(Ex));
 			}
 			finally
 			{
@@ -1622,10 +1633,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			if (Requestable.Length == 0)
 			{
-				await ServiceRef.UiService.DisplayAlert(
+				await ServiceRef.AlertService.ShowNoticeAsync(
 					ServiceRef.Localizer[nameof(AppResources.InviteNotSentTitle)],
-					ServiceRef.Localizer[nameof(AppResources.InviteWaitingForIdentity), Names],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					ServiceRef.Localizer[nameof(AppResources.InviteWaitingForIdentity), Names]);
 				return;
 			}
 

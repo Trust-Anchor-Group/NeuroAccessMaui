@@ -6,6 +6,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
@@ -106,7 +107,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 						? ServiceRef.Localizer[nameof(AppResources.ContractFileCantOpen)]
 						: ServiceRef.Localizer[nameof(AppResources.ContractFileNotChecked)];
 
-					await ServiceRef.UiService.DisplayAlert(Item.Label, Problem, ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertContractFileNotOpenedTitle)], Problem);
 					return;
 				}
 
@@ -128,7 +130,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractFileNotOpenedTitle)]);
 			}
 		}
 
@@ -157,8 +160,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 				if (!Picked.CanUpload || Picked.Bytes is null)
 				{
-					await ServiceRef.UiService.DisplayAlert(Item.Label, ContractFilePicker.FitText(Picked, Limits),
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertContractFileNotUsableTitle)],
+						ContractFilePicker.FitText(Picked, Limits));
 					return;
 				}
 
@@ -171,10 +175,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContractFileNotAddedTitle)],
 					ContractErrorMessages.GetMessage(Ex, Current),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					SupportDetails: AlertRules.SupportText(Ex));
 			}
 		}
 	}

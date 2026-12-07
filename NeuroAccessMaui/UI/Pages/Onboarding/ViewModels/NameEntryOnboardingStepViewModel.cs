@@ -294,7 +294,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 				if (string.IsNullOrWhiteSpace(ServiceRef.TagProfile.Domain))
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], ServiceRef.Localizer[nameof(AppResources.UnableToConnect)], ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertOnboardingAccountFailedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertOnboardingNoProviderBody)]);
 					return;
 				}
 
@@ -348,9 +350,8 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 						}
 						else if (!Succeeded && !string.IsNullOrEmpty(ErrorMessage))
 						{
-							await ServiceRef.UiService.DisplayAlert(
-								ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], ErrorMessage,
-								ServiceRef.Localizer[nameof(AppResources.Ok)]);
+							await ServiceRef.AlertService.ShowErrorAsync(
+								ServiceRef.Localizer[nameof(AppResources.AlertOnboardingAccountFailedTitle)], ErrorMessage);
 						}
 
 						// Stop after an attempt that succeeded or a failure that has been handled.
@@ -366,17 +367,15 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 						}
 
 						ServiceRef.LogService.LogException(Ex);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Ex.Message,
-							ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+							ServiceRef.Localizer[nameof(AppResources.AlertOnboardingAccountFailedTitle)]);
 						break;
 					}
 					catch (Exception Ex)
 					{
 						ServiceRef.LogService.LogException(Ex);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Ex.Message,
-							ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+							ServiceRef.Localizer[nameof(AppResources.AlertOnboardingAccountFailedTitle)]);
 						break;
 					}
 				}

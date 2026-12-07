@@ -48,9 +48,9 @@ namespace NeuroAccessMaui.Links
 			if (!CanClaimInvitation())
 			{
 				// The invitation is not read when it cannot be claimed; opening the link explains why instead.
-				return new PreparedLink(Link, () => ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.ThisCodeCannotBeClaimedAtThisTime)]));
+				return new PreparedLink(Link, () => ServiceRef.AlertService.ShowNoticeAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingInviteNotUsedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingInviteTooLateBody)]));
 			}
 
 			Invitation? Invitation = await this.ReadAsync(Link, CancellationToken);

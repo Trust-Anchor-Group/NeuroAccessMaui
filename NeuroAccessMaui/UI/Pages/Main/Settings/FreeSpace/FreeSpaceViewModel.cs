@@ -6,6 +6,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Cache;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using Waher.Networking.XMPP.StanzaErrors;
@@ -161,11 +162,11 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace
 			try
 			{
 				string Size = this.SizeText;
-				bool Confirmed = await ServiceRef.UiService.DisplayAlert(
+				bool Confirmed = await ServiceRef.AlertService.ConfirmAsync(
 					ServiceRef.Localizer[nameof(AppResources.FreeSpaceConfirmTitle)],
 					ServiceRef.Localizer[nameof(AppResources.FreeSpaceConfirmBody), Size],
 					ServiceRef.Localizer[nameof(AppResources.SettingsFreeUpSpace)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+					Mark: AlertMark.Delete);
 
 				if (!Confirmed)
 					return;
@@ -187,7 +188,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertStorageFreeUpFailedTitle)]);
 			}
 
 			await this.LoadAsync(true);
@@ -222,11 +224,11 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace
 
 			try
 			{
-				bool Confirmed = await ServiceRef.UiService.DisplayAlert(
+				bool Confirmed = await ServiceRef.AlertService.ConfirmAsync(
 					ServiceRef.Localizer[nameof(AppResources.FreeSpaceDeleteApplicationTitle)],
 					ServiceRef.Localizer[nameof(AppResources.FreeSpaceDeleteApplicationBody)],
-					ServiceRef.Localizer[nameof(AppResources.FreeSpaceDeleteApplication)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+					ServiceRef.Localizer[nameof(AppResources.AlertStorageDeleteApplicationAction)],
+					Mark: AlertMark.Delete);
 
 				if (!Confirmed)
 					return;
@@ -248,7 +250,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertStorageDeleteApplicationFailedTitle)]);
 			}
 
 			await this.LoadAsync(false);

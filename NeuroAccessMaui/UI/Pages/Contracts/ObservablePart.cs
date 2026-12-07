@@ -12,6 +12,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
@@ -455,10 +456,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			if (!await this.SendIdentityRequestAsync())
 				return;
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.Petition)],
-				ServiceRef.Localizer[nameof(AppResources.PetitionIdentitySent)],
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.IDRequestSent)]);
 		}
 
 		/// <summary>

@@ -589,11 +589,14 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		/// <returns>A task that completes when the phone number shows.</returns>
 		private async Task HandleIdentityFailureAsync(IdentityState State)
 		{
+			string AlertTitle = State is IdentityState.Compromised or IdentityState.Obsoleted
+				? ServiceRef.Localizer[nameof(AppResources.AlertOnboardingIdUnusableTitle)]
+				: ServiceRef.Localizer[nameof(AppResources.AlertOnboardingApplicationRejectedTitle)];
 			string Message = State switch
 			{
-				IdentityState.Compromised => ServiceRef.Localizer[nameof(AppResources.YourLegalIdentityHasBeenCompromised)],
-				IdentityState.Obsoleted => ServiceRef.Localizer[nameof(AppResources.YourLegalIdentityHasBeenObsoleted)],
-				_ => ServiceRef.Localizer[nameof(AppResources.YourApplicationWasRejected)]
+				IdentityState.Compromised => ServiceRef.Localizer[nameof(AppResources.AlertOnboardingIdMisusedBody)],
+				IdentityState.Obsoleted => ServiceRef.Localizer[nameof(AppResources.AlertOnboardingIdClosedBody)],
+				_ => ServiceRef.Localizer[nameof(AppResources.AlertOnboardingApplicationRejectedBody)]
 			};
 
 			if (ServiceRef.TagProfile.LegalIdentity is LegalIdentity InProfile && InProfile.State != IdentityState.Approved)
@@ -603,10 +606,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			this.setup.Forget();
 			this.IsRestarted = false;
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-				Message,
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			await ServiceRef.AlertService.ShowErrorAsync(AlertTitle, Message);
 
 			if (this.CoordinatorViewModel is not null)
 				await this.CoordinatorViewModel.GoToStepCommand.ExecuteAsync(OnboardingStep.ValidatePhone);

@@ -11,6 +11,7 @@ using NeuroAccessMaui.Services.Chat;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Controls;
@@ -841,10 +842,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 				Contract? Template = await ServiceRef.TokenTemplateService.GetTemplateAsync(Action);
 				if (Template is null)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertTokenContractNotOpenedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertTokenContractMissingBody)]);
 					return;
 				}
 
@@ -865,7 +865,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await TokenErrors.ShowAsync(Ex);
+				await TokenErrors.ShowAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenContractNotOpenedTitle)]);
 			}
 		}
 
@@ -2084,9 +2084,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 					ServiceRef.Localizer[nameof(AppResources.XmlViewDefinition)], this.Definition);
 				await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage), Args, BackMethod.Pop);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenDefinitionNotOpenedTitle)]);
 			}
 		}
 
@@ -2141,10 +2141,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 				await this.OpenQrPopup(this.FriendlyName);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNotSharedTitle)]);
 			}
 		}
 
@@ -2200,10 +2200,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 				string? LegalId = Contact.LegalId?.Value;
 				if (string.IsNullOrEmpty(LegalId))
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.Give)],
-						ServiceRef.Localizer[nameof(AppResources.ContactHasNoLegalId)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertTokenCantGiveTitle)],
+						ServiceRef.Localizer[nameof(AppResources.ContactHasNoLegalId)]);
 					return;
 				}
 
@@ -2212,7 +2211,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenGiveFailedTitle)]);
 			}
 		}
 
@@ -2224,11 +2223,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		{
 			string Name = string.IsNullOrWhiteSpace(this.FriendlyName) ? this.ShortTokenId ?? this.TokenId ?? string.Empty : this.FriendlyName;
 
-			bool Confirmed = await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.Destroy)],
-				ServiceRef.Localizer[nameof(AppResources.DestroyTokenConfirm), Name],
-				ServiceRef.Localizer[nameof(AppResources.Destroy)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+			bool Confirmed = await ServiceRef.AlertService.ConfirmAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertTokenDestroyTitle), Name],
+				ServiceRef.Localizer[nameof(AppResources.AlertTokenDestroyBody)],
+				ServiceRef.Localizer[nameof(AppResources.AlertTokenDestroyAction)],
+				Mark: AlertMark.Delete);
 
 			if (Confirmed)
 				await this.PrepareContractAsync(TokenAction.Destroy, null);
@@ -2250,7 +2249,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenWebPageNotOpenedTitle)]);
 			}
 		}
 
@@ -2274,7 +2273,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenLinkNotSharedTitle)]);
 			}
 		}
 
@@ -2297,9 +2296,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 				await ServiceRef.NavigationService.GoToAsync(nameof(TokenEventsPage), Args, BackMethod.Pop);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenEventsNotOpenedTitle)]);
 			}
 		}
 
@@ -2329,7 +2328,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenPictureNotOpenedTitle)]);
 			}
 		}
 
@@ -2400,11 +2399,14 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 					await ServiceRef.NavigationService.GoToAsync(nameof(MachineVariablesPage), Args, BackMethod.Pop);
 				}
 				else
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], e.ErrorText);
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertTokenVariablesNotLoadedTitle)],
+						e.ErrorText);
+				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenVariablesNotLoadedTitle)]);
 			}
 		}
 
@@ -2422,9 +2424,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 				await ServiceRef.NavigationService.GoToAsync(nameof(MachineReportPage), Args, BackMethod.Pop);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], ex.Message);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenReportNotOpenedTitle)]);
 			}
 		}
 

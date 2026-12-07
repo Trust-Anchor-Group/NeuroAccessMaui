@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Profiles;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 
@@ -203,7 +204,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 				if (Enabled && !AccountConnection.IsConnected)
 					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactBackupLater)]);
 				else
-					await ServiceRef.UiService.DisplayException(Ex);
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[Enabled ?
+						nameof(AppResources.AlertContactBackupOnFailedTitle) : nameof(AppResources.AlertContactBackupOffFailedTitle)]);
 			}
 			finally
 			{
@@ -237,7 +239,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactBackupFailedTitle)]);
 			}
 			finally
 			{
@@ -256,10 +258,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 		[RelayCommand(CanExecute = nameof(CanUseBackup))]
 		private async Task RestoreAsync()
 		{
-			if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactBackupRestoreTitle)],
-				ServiceRef.Localizer[nameof(AppResources.ContactBackupRestoreQuestion)],
-				ServiceRef.Localizer[nameof(AppResources.ContactBackupRestore)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+			if (!await ServiceRef.AlertService.AskAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreBody)],
+				ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreAction)]))
 			{
 				return;
 			}
@@ -282,7 +283,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreFailedTitle)]);
 			}
 			finally
 			{
@@ -296,10 +297,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 		[RelayCommand(CanExecute = nameof(CanUseBackup))]
 		private async Task DeleteAsync()
 		{
-			if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactBackupDelete)],
-				ServiceRef.Localizer[nameof(AppResources.ContactBackupDeleteQuestion)],
-				ServiceRef.Localizer[nameof(AppResources.ChatsDeleteConfirm)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+			if (!await ServiceRef.AlertService.ConfirmAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactBackupDeleteTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertContactBackupDeleteBody)],
+				ServiceRef.Localizer[nameof(AppResources.AlertContactBackupDeleteAction)],
+				Mark: AlertMark.Delete))
 			{
 				return;
 			}
@@ -314,7 +315,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactBackupDeleteFailedTitle)]);
 			}
 			finally
 			{

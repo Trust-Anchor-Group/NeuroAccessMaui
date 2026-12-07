@@ -9,6 +9,7 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
@@ -434,7 +435,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatOpenFailedTitle)]);
 			}
 		}
 
@@ -462,7 +463,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatNewFailedTitle)]);
 			}
 		}
 
@@ -486,7 +487,8 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertGroupJoinFailedTitle), Item.Group.Name]);
 			}
 		}
 
@@ -507,7 +509,8 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertGroupDeclineFailedTitle), Item.Group.Name]);
 			}
 		}
 
@@ -534,7 +537,7 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatNewFailedTitle)]);
 			}
 		}
 
@@ -558,9 +561,11 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		/// <param name="Item">The chat.</param>
 		private async Task ShowActionsAsync(ConversationItem Item)
 		{
+			ChatAction? Action = null;
+
 			try
 			{
-				ChatAction? Action = await ChatActionsPopup.ShowAsync(Item.Title, Item.IsPinned, Item.IsMuted, Item.HasUnread);
+				Action = await ChatActionsPopup.ShowAsync(Item.Title, Item.IsPinned, Item.IsMuted, Item.HasUnread);
 
 				switch (Action)
 				{
@@ -586,7 +591,9 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, Action == ChatAction.Delete ?
+					ServiceRef.Localizer[nameof(AppResources.AlertChatDeleteFailedTitle)] :
+					ServiceRef.Localizer[nameof(AppResources.AlertChatChangeFailedTitle)]);
 			}
 		}
 
@@ -595,11 +602,14 @@ namespace NeuroAccessMaui.UI.Pages.Chats
 		/// </summary>
 		private async Task DeleteChatAsync(ConversationItem Item)
 		{
-			bool Delete = await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.ChatsDeleteQuestion), Item.Title],
+			string Title = Item.IsNotes ?
+				ServiceRef.Localizer[nameof(AppResources.AlertChatDeleteNotesTitle)] :
+				ServiceRef.Localizer[nameof(AppResources.ChatsDeleteQuestion), Item.Title];
+			string DeleteText = ServiceRef.Localizer[Item.IsNotes ? nameof(AppResources.AlertChatDeleteNotesAction) : nameof(AppResources.AlertChatDeleteAction)];
+
+			bool Delete = await ServiceRef.AlertService.ConfirmAsync(Title,
 				ServiceRef.Localizer[Item.IsNotes ? nameof(AppResources.ChatsDeleteNotesMessage) : nameof(AppResources.ChatsDeleteMessage), Item.Title],
-				ServiceRef.Localizer[nameof(AppResources.ChatsDeleteConfirm)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+				DeleteText, Mark: AlertMark.Delete);
 
 			if (!Delete)
 				return;

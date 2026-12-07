@@ -474,7 +474,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingReadingsFailedTitle)]);
 			}
 		}
 
@@ -493,7 +493,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			string? FullJid = this.GetFullJid();
 			if (string.IsNullOrEmpty(FullJid))
 			{
-				await ServiceRef.UiService.DisplayAlert(this.FriendlyName, ServiceRef.Localizer[nameof(AppResources.ThingIsOffline), this.FriendlyName]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertThingControlsFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.ThingIsOffline), this.FriendlyName]);
 				return;
 			}
 
@@ -508,19 +509,24 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				DataFormEventArgs? Response = await ThingControls.FetchAsync();
 				if (Response is null)
 				{
-					await ServiceRef.UiService.DisplayException(new TimeoutException());
+					await ServiceRef.AlertService.ShowExceptionAsync(new TimeoutException(),
+						ServiceRef.Localizer[nameof(AppResources.AlertThingControlsFailedTitle)]);
 					return;
 				}
 
 				if (Response.Ok && Response.Form is not null)
 					await ThingControls.ShowAsync(Response.Form);
 				else
-					await ServiceRef.UiService.DisplayException(Response.StanzaError ?? new Exception(ServiceRef.Localizer[nameof(AppResources.UnableToRespond)]));
+				{
+					await ServiceRef.AlertService.ShowExceptionAsync(
+						Response.StanzaError ?? new Exception(ServiceRef.Localizer[nameof(AppResources.UnableToRespond)]),
+						ServiceRef.Localizer[nameof(AppResources.AlertThingControlsFailedTitle)]);
+				}
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingControlsFailedTitle)]);
 			}
 			finally
 			{
@@ -547,7 +553,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingChatFailedTitle)]);
 			}
 		}
 
@@ -569,7 +575,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingShareFailedTitle)]);
 			}
 		}
 
@@ -648,7 +654,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingFollowFailedTitle)]);
 			}
 		}
 
@@ -674,7 +680,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingUnfollowFailedTitle)]);
 			}
 		}
 
@@ -701,15 +707,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			if (this.thing is null)
 				return;
 
-			if (!await this.CheckConnectedAsync(nameof(AppResources.ThingAccessReset)))
+			if (!await this.CheckConnectedAsync())
 				return;
 
 			try
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ThingAccessReset)],
-					ServiceRef.Localizer[nameof(AppResources.ThingAccessResetQuestion), this.FriendlyName],
-					ServiceRef.Localizer[nameof(AppResources.ThingAccessReset)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertThingResetTitle), this.FriendlyName],
+					ServiceRef.Localizer[nameof(AppResources.AlertThingResetBody)],
+					ServiceRef.Localizer[nameof(AppResources.ThingAccessReset)]))
 				{
 					return;
 				}
@@ -732,14 +738,17 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				Task Finished = await Task.WhenAny(Done.Task, Task.Delay(responseTimeout));
 				if (Finished != Done.Task)
 				{
-					await ServiceRef.UiService.DisplayException(new TimeoutException());
+					await ServiceRef.AlertService.ShowExceptionAsync(new TimeoutException(),
+						ServiceRef.Localizer[nameof(AppResources.AlertThingResetFailedTitle)]);
 					return;
 				}
 
 				IqResultEventArgs Response = await Done.Task;
 				if (!Response.Ok)
 				{
-					await ServiceRef.UiService.DisplayException(Response.StanzaError ?? new Exception(ServiceRef.Localizer[nameof(AppResources.UnableToRespond)]));
+					await ServiceRef.AlertService.ShowExceptionAsync(
+						Response.StanzaError ?? new Exception(ServiceRef.Localizer[nameof(AppResources.UnableToRespond)]),
+						ServiceRef.Localizer[nameof(AppResources.AlertThingResetFailedTitle)]);
 					return;
 				}
 
@@ -752,7 +761,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingResetFailedTitle)]);
 			}
 		}
 
@@ -765,15 +774,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			if (this.thing is null)
 				return;
 
-			if (!await this.CheckConnectedAsync(nameof(AppResources.ThingMenuRelease)))
+			if (!await this.CheckConnectedAsync())
 				return;
 
 			try
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ThingMenuRelease)],
-					ServiceRef.Localizer[nameof(AppResources.ThingReleaseQuestion), this.FriendlyName],
-					ServiceRef.Localizer[nameof(AppResources.ThingMenuRelease)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertThingReleaseTitle), this.FriendlyName],
+					ServiceRef.Localizer[nameof(AppResources.AlertThingReleaseBody)],
+					ServiceRef.Localizer[nameof(AppResources.AlertThingReleaseAction)]))
 				{
 					return;
 				}
@@ -786,7 +795,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 				string? FailureKey = await DisownAsync(this.thing);
 				if (FailureKey is not null)
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ThingMenuRelease)],
+					string TitleKey = FailureKey == nameof(AppResources.ThingReleaseNotConfirmed)
+						? nameof(AppResources.AlertThingReleaseUnconfirmedTitle)
+						: nameof(AppResources.AlertThingReleaseFailedTitle);
+
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[TitleKey, this.FriendlyName],
 						ServiceRef.Localizer[FailureKey, this.FriendlyName]);
 					return;
 				}
@@ -811,7 +824,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertThingReleaseFailedTitle), this.FriendlyName]);
 			}
 		}
 
@@ -916,7 +930,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingRequestFailedTitle)]);
 			}
 		}
 
@@ -961,14 +975,14 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		/// <summary>
 		/// Tells the user that an action needs the app to be connected, when it is not.
 		/// </summary>
-		/// <param name="TitleKey">The name of the localized title: the action.</param>
 		/// <returns>If the app is connected.</returns>
-		private async Task<bool> CheckConnectedAsync(string TitleKey)
+		private async Task<bool> CheckConnectedAsync()
 		{
 			if (this.IsConnected)
 				return true;
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[TitleKey], ServiceRef.Localizer[nameof(AppResources.ThingNeedsConnection)]);
+			await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertThingNotConnectedTitle)],
+				ServiceRef.Localizer[nameof(AppResources.ThingNeedsConnection)]);
 			return false;
 		}
 
@@ -1022,7 +1036,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingAddFailedTitle)]);
 			}
 		}
 
@@ -1058,7 +1072,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingRemoveFailedTitle)]);
 			}
 		}
 
@@ -1075,7 +1089,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingCopyLinkFailedTitle)]);
 			}
 		}
 

@@ -115,7 +115,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactPhotoFailedTitle)]);
 			}
 		}
 
@@ -137,7 +137,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactPhotoFailedTitle)]);
 			}
 		}
 
@@ -162,7 +162,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactPhotoFailedTitle)]);
 			}
 		}
 
@@ -194,8 +194,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 			byte[]? Made = await Task.Run(() => ProfilePhotos.Make(Data));
 			if (Made is null)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ProfilePhoto)],
-					ServiceRef.Localizer[nameof(AppResources.ProfilePhotoUnreadable)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactPhotoUnreadableTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactPhotoUnreadableBody)]);
 				return;
 			}
 
@@ -234,7 +234,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactCardSaveFailedTitle)]);
 			}
 			finally
 			{

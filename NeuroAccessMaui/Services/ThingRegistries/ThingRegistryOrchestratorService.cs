@@ -62,8 +62,8 @@ namespace NeuroAccessMaui.Services.ThingRegistries
 				switch (Things.Length)
 				{
 					case 0:
-						await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.NoThingsFound)]);
+						await ServiceRef.AlertService.ShowNoticeAsync(ServiceRef.Localizer[nameof(AppResources.AlertThingNoneFoundTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertThingNoneFoundBody)]);
 						break;
 
 					case 1:
@@ -103,7 +103,7 @@ namespace NeuroAccessMaui.Services.ThingRegistries
 			}
 			catch (Exception ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex, ServiceRef.Localizer[nameof(AppResources.AlertThingSearchFailedTitle)]);
 			}
 		}
 
@@ -160,7 +160,7 @@ namespace NeuroAccessMaui.Services.ThingRegistries
 			}
 			catch (Exception ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex, ServiceRef.Localizer[nameof(AppResources.AlertThingOpenFailedTitle)]);
 			}
 		}
 

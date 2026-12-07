@@ -177,7 +177,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertServerCopyFailedTitle)]);
 			}
 		}
 
@@ -206,10 +207,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			if (!Opened)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.EmailClientNotAvailable), Address],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertServerNoEmailAppTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertServerEmailInsteadBody), Address]);
 			}
 		}
 

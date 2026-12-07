@@ -270,13 +270,9 @@ namespace NeuroAccessMaui.Services.Wallet.Tokens
 			string Title = GetTitle(Command);
 			string? Confirmation = SelectText(Command.Confirmation);
 
-			if (Confirmation is not null &&
-				!await ServiceRef.UiService.DisplayAlert(Title, Confirmation,
-					ServiceRef.Localizer[nameof(AppResources.Confirm)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]))
-			{
+			// The command's title names its action, so it is also the button that runs it.
+			if (Confirmation is not null && !await ServiceRef.AlertService.AskAsync(Title, Confirmation, Title))
 				return false;
-			}
 
 			string FailureText = SelectText(Command.Failure) ?? ServiceRef.Localizer[nameof(AppResources.NoteCommandFailed)];
 			object? Note;
@@ -362,9 +358,10 @@ namespace NeuroAccessMaui.Services.Wallet.Tokens
 		/// </summary>
 		/// <param name="Title">The command's title.</param>
 		/// <param name="Message">The message.</param>
+		/// <returns>A task that completes when the user has closed the message.</returns>
 		private static Task ShowFailureAsync(string Title, string Message)
 		{
-			return ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			return ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertTokenCommandFailedTitle), Title], Message);
 		}
 
 		/// <summary>

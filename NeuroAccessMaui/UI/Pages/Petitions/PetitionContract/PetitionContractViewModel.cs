@@ -8,6 +8,7 @@ using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.UI.Photos;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
@@ -610,25 +611,18 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 				if (Item is string Label)
 				{
 					if (Label == this.LegalId)
-					{
 						await Clipboard.SetTextAsync(Constants.UriSchemes.IotId + ":" + this.LegalId);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.IdCopiedSuccessfully)]);
-					}
 					else
-					{
 						await Clipboard.SetTextAsync(Label);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
-					}
+
+					await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 				}
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractNotCopiedTitle)]);
 			}
 		}
 	}

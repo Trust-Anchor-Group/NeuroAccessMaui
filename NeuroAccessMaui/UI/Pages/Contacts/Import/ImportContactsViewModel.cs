@@ -182,7 +182,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactFileReadFailedTitle)]);
 				await this.GoBack();
 			}
 		}
@@ -240,7 +240,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactFileReadFailedTitle)]);
 				await this.GoBack();
 			}
 		}
@@ -250,7 +250,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 		/// </summary>
 		private async Task ShowProblemAsync(string MessageKey)
 		{
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], ServiceRef.Localizer[MessageKey]);
+			await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactImportFileTitle)],
+				ServiceRef.Localizer[MessageKey]);
 			await this.GoBack();
 		}
 
@@ -295,7 +296,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactImportFailedTitle)]);
 			}
 			finally
 			{

@@ -10523,4 +10523,1273 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="AlertPinHelpFailedTitle" xml:space="preserve">
     <value>No se pudo abrir el restablecimiento del PIN</value>
   </data>
+  <data name="AlertCopied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="AlertDeleteAction" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="AlertRemoveAction" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="AlertNotNowAction" xml:space="preserve">
+    <value>Ahora no</value>
+  </data>
+  <data name="AlertNoConnectionTitle" xml:space="preserve">
+    <value>Sin conexión</value>
+  </data>
+  <data name="AlertContractNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el contrato</value>
+  </data>
+  <data name="AlertContractNotOpenedBody" xml:space="preserve">
+    <value>No se pudo leer en este momento. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertContractOfflineBody" xml:space="preserve">
+    <value>La app no pudo conectarse. Comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertContractNotUpdatedTitle" xml:space="preserve">
+    <value>No se pudo actualizar el contrato</value>
+  </data>
+  <data name="AlertContractNotUpdatedBody" xml:space="preserve">
+    <value>El contrato que ves no ha cambiado. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertContractMachineReadableNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la parte legible por máquina</value>
+  </data>
+  <data name="AlertContractProposalNotSentTitle" xml:space="preserve">
+    <value>La propuesta no se envió</value>
+  </data>
+  <data name="AlertContractProposalNoAddressBody" xml:space="preserve">
+    <value>La app no sabe cómo contactar con esta persona.</value>
+  </data>
+  <data name="AlertContractProposalTitle" xml:space="preserve">
+    <value>Enviar una propuesta</value>
+  </data>
+  <data name="AlertContractSendProposalAction" xml:space="preserve">
+    <value>Enviar propuesta</value>
+  </data>
+  <data name="AlertContractNobodyToInviteTitle" xml:space="preserve">
+    <value>Aún no se puede invitar a nadie</value>
+  </data>
+  <data name="AlertContractNobodyToInviteBody" xml:space="preserve">
+    <value>Para invitar a alguien cuyo ID no puedes ver, primero pide ver su ID en Partes.</value>
+  </data>
+  <data name="AlertContractDeclineTitle" xml:space="preserve">
+    <value>¿Rechazar la invitación?</value>
+  </data>
+  <data name="AlertContractDeclineBody" xml:space="preserve">
+    <value>El contrato se quitará de tu lista.</value>
+  </data>
+  <data name="AlertContractDeclineAction" xml:space="preserve">
+    <value>Rechazar invitación</value>
+  </data>
+  <data name="AlertContractRemoveTitle" xml:space="preserve">
+    <value>¿Quitar el contrato de tu lista?</value>
+  </data>
+  <data name="AlertContractRemoveBody" xml:space="preserve">
+    <value>Solo se quita de este teléfono. El contrato en sí no cambia.</value>
+  </data>
+  <data name="AlertContractRemoveAction" xml:space="preserve">
+    <value>Quitar de la lista</value>
+  </data>
+  <data name="AlertContractWithdrawTitle" xml:space="preserve">
+    <value>¿Retirar el contrato?</value>
+  </data>
+  <data name="AlertContractWithdrawBody" xml:space="preserve">
+    <value>Se cancela para todas las partes. No se puede deshacer.</value>
+  </data>
+  <data name="AlertContractWithdrawnDone" xml:space="preserve">
+    <value>Contrato retirado</value>
+  </data>
+  <data name="AlertContractNotWithdrawnTitle" xml:space="preserve">
+    <value>No se pudo retirar el contrato</value>
+  </data>
+  <data name="AlertContractDeleteTitle" xml:space="preserve">
+    <value>¿Eliminar el contrato?</value>
+  </data>
+  <data name="AlertContractDeleteBody" xml:space="preserve">
+    <value>Se elimina para todas las partes. No se puede deshacer.</value>
+  </data>
+  <data name="AlertContractDeletedDone" xml:space="preserve">
+    <value>Contrato eliminado</value>
+  </data>
+  <data name="AlertContractNotDeletedTitle" xml:space="preserve">
+    <value>No se pudo eliminar el contrato</value>
+  </data>
+  <data name="AlertContractNotCopiedTitle" xml:space="preserve">
+    <value>No se pudo copiar</value>
+  </data>
+  <data name="AlertContractFileNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el archivo</value>
+  </data>
+  <data name="AlertContractFileNotUsableTitle" xml:space="preserve">
+    <value>Este archivo no se puede usar</value>
+  </data>
+  <data name="AlertContractFileNotAddedTitle" xml:space="preserve">
+    <value>No se pudo añadir el archivo</value>
+  </data>
+  <data name="AlertContractTemplateNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la plantilla</value>
+  </data>
+  <data name="AlertContractTemplateMissingBody" xml:space="preserve">
+    <value>No se encontró la plantilla, así que no se empezó ningún contrato.</value>
+  </data>
+  <data name="AlertContractNotCreatedTitle" xml:space="preserve">
+    <value>El contrato no se creó</value>
+  </data>
+  <data name="AlertContractNotFinishedTitle" xml:space="preserve">
+    <value>El contrato se creó, pero no se terminó</value>
+  </data>
+  <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
+    <value>No se pudo añadir al firmante</value>
+  </data>
+  <data name="AlertContractTemplatesNotOpenedTitle" xml:space="preserve">
+    <value>No se pudieron abrir las plantillas</value>
+  </data>
+  <data name="AlertContractMissingRemoveTitle" xml:space="preserve">
+    <value>¿Quitar de tu lista el contrato que falta?</value>
+  </data>
+  <data name="AlertContractMissingRemoveBody" xml:space="preserve">
+    <value>No se encuentra el contrato. Puede que se haya eliminado.</value>
+  </data>
+  <data name="AlertContractTemplateQrTitle" xml:space="preserve">
+    <value>No se puede usar este código</value>
+  </data>
+  <data name="AlertContractLocationNotFoundTitle" xml:space="preserve">
+    <value>No se pudo encontrar tu ubicación</value>
+  </data>
+  <data name="AlertContractPersonNotShownTitle" xml:space="preserve">
+    <value>No se pudieron mostrar los datos de la persona</value>
+  </data>
+  <data name="AlertContractPlaceNotSharedTitle" xml:space="preserve">
+    <value>No se pudo compartir el lugar</value>
+  </data>
+  <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el ID</value>
+  </data>
+  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
+    <value>Su ID se abrirá en la app cuando acepten.</value>
+  </data>
+  <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
+    <value>La solicitud de ID no se envió</value>
+  </data>
+  <data name="AlertPetitionIdRequestsPartlySentTitle" xml:space="preserve">
+    <value>Algunas solicitudes de ID no se enviaron</value>
+  </data>
+  <data name="AlertPetitionContractAccessDeclinedTitle" xml:space="preserve">
+    <value>Rechazaron tu solicitud para ver el contrato</value>
+  </data>
+  <data name="AlertPetitionContractAccessDeclinedBody" xml:space="preserve">
+    <value>Una de las personas que lo firmaron dijo que no. Puedes volver a pedirlo más tarde.</value>
+  </data>
+  <data name="AlertPetitionNoOneToAskTitle" xml:space="preserve">
+    <value>Aún no puedes pedir acceso</value>
+  </data>
+  <data name="AlertPetitionContractAccessTitle" xml:space="preserve">
+    <value>Pedir ver el contrato</value>
+  </data>
+  <data name="AlertPetitionSendRequestAction" xml:space="preserve">
+    <value>Enviar solicitud</value>
+  </data>
+  <data name="AlertPetitionRequestNotSentTitle" xml:space="preserve">
+    <value>La solicitud no se envió</value>
+  </data>
+  <data name="AlertPetitionRequestSentTitle" xml:space="preserve">
+    <value>Solicitud enviada</value>
+  </data>
+  <data name="AlertPetitionReviewNotCheckedTitle" xml:space="preserve">
+    <value>No se pudo comprobar la revisión</value>
+  </data>
+  <data name="AlertPetitionReviewNotAddedTitle" xml:space="preserve">
+    <value>No se pudo añadir la revisión</value>
+  </data>
+  <data name="AlertPetitionAddContactTitle" xml:space="preserve">
+    <value>¿Añadir a {0} a tus contactos?</value>
+  </data>
+  <data name="AlertPetitionAddContactBody" xml:space="preserve">
+    <value>No se le envía nada.</value>
+  </data>
+  <data name="AlertPetitionAddContactAction" xml:space="preserve">
+    <value>Añadir contacto</value>
+  </data>
+  <data name="AlertPetitionContactNotAddedTitle" xml:space="preserve">
+    <value>No se pudo añadir a {0} a tus contactos</value>
+  </data>
+  <data name="AlertPetitionRemoveContactTitle" xml:space="preserve">
+    <value>¿Eliminar a {0} de tus contactos?</value>
+  </data>
+  <data name="AlertPetitionRemoveContactBody" xml:space="preserve">
+    <value>Puedes volver a añadirlo más tarde.</value>
+  </data>
+  <data name="AlertPetitionContactNotRemovedTitle" xml:space="preserve">
+    <value>No se pudo eliminar a {0} de tus contactos</value>
+  </data>
+  <data name="AlertSignatureKeysMissingTitle" xml:space="preserve">
+    <value>No se pueden leer las claves de tu ID</value>
+  </data>
+  <data name="AlertSignatureKeysMissingBody" xml:space="preserve">
+    <value>Sin ellas no puedes firmar nada hasta que solicites un ID nuevo.</value>
+  </data>
+  <data name="AlertSignatureKeysContinueAction" xml:space="preserve">
+    <value>Seguir sin claves</value>
+  </data>
+  <data name="AlertSignatureKeysCloseAppAction" xml:space="preserve">
+    <value>Cerrar la app</value>
+  </data>
+  <data name="AlertSignatureIdCompromisedTitle" xml:space="preserve">
+    <value>Tu ID se marcó como comprometido</value>
+  </data>
+  <data name="AlertSignatureIdObsoletedTitle" xml:space="preserve">
+    <value>Tu ID ya no es válido</value>
+  </data>
+  <data name="AlertSignatureIdUnusableBody" xml:space="preserve">
+    <value>Ya no puedes firmar con él. Puedes solicitar un ID nuevo.</value>
+  </data>
+  <data name="AlertTokenCantGiveTitle" xml:space="preserve">
+    <value>No se puede regalar el token a este contacto</value>
+  </data>
+  <data name="AlertTokenCommandFailedTitle" xml:space="preserve">
+    <value>{0} no funcionó</value>
+  </data>
+  <data name="AlertTokenContractMissingBody" xml:space="preserve">
+    <value>La app no encontró el contrato necesario. No se cambió nada.</value>
+  </data>
+  <data name="AlertTokenContractNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el contrato</value>
+  </data>
+  <data name="AlertTokenCreateNotStartedTitle" xml:space="preserve">
+    <value>No se pudo empezar a crear un token</value>
+  </data>
+  <data name="AlertTokenDefinitionNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la definición</value>
+  </data>
+  <data name="AlertTokenDestroyAction" xml:space="preserve">
+    <value>Destruir token</value>
+  </data>
+  <data name="AlertTokenDestroyBody" xml:space="preserve">
+    <value>A continuación, revisarás el contrato. Una vez firmado, no se puede deshacer.</value>
+  </data>
+  <data name="AlertTokenDestroyTitle" xml:space="preserve">
+    <value>¿Quieres destruir {0}?</value>
+  </data>
+  <data name="AlertTokenEventsNotOpenedTitle" xml:space="preserve">
+    <value>No se pudieron abrir las notas y el historial</value>
+  </data>
+  <data name="AlertTokenFailedTitle" xml:space="preserve">
+    <value>Algo salió mal con el token</value>
+  </data>
+  <data name="AlertTokenFileNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el archivo</value>
+  </data>
+  <data name="AlertTokenGiveFailedTitle" xml:space="preserve">
+    <value>No se pudo regalar el token</value>
+  </data>
+  <data name="AlertTokenIdNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el ID</value>
+  </data>
+  <data name="AlertTokenLinkNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el enlace</value>
+  </data>
+  <data name="AlertTokenLinkNotSharedTitle" xml:space="preserve">
+    <value>No se pudo compartir el enlace</value>
+  </data>
+  <data name="AlertTokenListNotOpenedTitle" xml:space="preserve">
+    <value>No se pudieron abrir tus tokens</value>
+  </data>
+  <data name="AlertTokenNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el token</value>
+  </data>
+  <data name="AlertTokenNotSharedTitle" xml:space="preserve">
+    <value>No se pudo compartir el token</value>
+  </data>
+  <data name="AlertTokenNoteNotAddedTitle" xml:space="preserve">
+    <value>No se pudo añadir la nota</value>
+  </data>
+  <data name="AlertTokenNoteSourceNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el origen de la nota</value>
+  </data>
+  <data name="AlertTokenPictureNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la imagen</value>
+  </data>
+  <data name="AlertTokenReportNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el informe</value>
+  </data>
+  <data name="AlertTokenShareAction" xml:space="preserve">
+    <value>Compartir token</value>
+  </data>
+  <data name="AlertTokenShareTitle" xml:space="preserve">
+    <value>¿Compartir el token con {0}?</value>
+  </data>
+  <data name="AlertTokenValueNotCopiedTitle" xml:space="preserve">
+    <value>No se pudo copiar el valor</value>
+  </data>
+  <data name="AlertTokenVariableNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la variable</value>
+  </data>
+  <data name="AlertTokenVariablesNotLoadedTitle" xml:space="preserve">
+    <value>No se pudieron cargar las variables</value>
+  </data>
+  <data name="AlertTokenWebPageNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la página del token</value>
+  </data>
+  <data name="AlertWalletAddCreditsNotStartedTitle" xml:space="preserve">
+    <value>No se pudo empezar a añadir créditos</value>
+  </data>
+  <data name="AlertWalletAlreadySentBody" xml:space="preserve">
+    <value>No se pagó nada más.</value>
+  </data>
+  <data name="AlertWalletAlreadySentTitle" xml:space="preserve">
+    <value>Este pago ya se envió</value>
+  </data>
+  <data name="AlertWalletCalculatorNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la calculadora</value>
+  </data>
+  <data name="AlertWalletCantEncryptTitle" xml:space="preserve">
+    <value>No se puede cifrar el mensaje</value>
+  </data>
+  <data name="AlertWalletCantPayContactTitle" xml:space="preserve">
+    <value>No se puede pagar a este contacto</value>
+  </data>
+  <data name="AlertWalletCashOutFailedTitle" xml:space="preserve">
+    <value>No se pudo completar la retirada</value>
+  </data>
+  <data name="AlertWalletCashOutNotStartedTitle" xml:space="preserve">
+    <value>No se pudo empezar la retirada</value>
+  </data>
+  <data name="AlertWalletChatNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el chat</value>
+  </data>
+  <data name="AlertWalletCodeExpiredBody" xml:space="preserve">
+    <value>Pide uno nuevo. No se pagó nada.</value>
+  </data>
+  <data name="AlertWalletCodeExpiredTitle" xml:space="preserve">
+    <value>Este código de pago ha caducado</value>
+  </data>
+  <data name="AlertWalletCodeNotMadeTitle" xml:space="preserve">
+    <value>No se pudo crear el código de pago</value>
+  </data>
+  <data name="AlertWalletCodeNotSharedTitle" xml:space="preserve">
+    <value>No se pudo compartir el código de pago</value>
+  </data>
+  <data name="AlertWalletCodeNotShownTitle" xml:space="preserve">
+    <value>No se pudo mostrar el código de pago</value>
+  </data>
+  <data name="AlertWalletCodeUnknownBody" xml:space="preserve">
+    <value>La app no reconoce este tipo de código. No se pagó nada.</value>
+  </data>
+  <data name="AlertWalletCodeUnreadableBody" xml:space="preserve">
+    <value>Puede estar dañado o incompleto. No se pagó nada.</value>
+  </data>
+  <data name="AlertWalletCodeUnreadableTitle" xml:space="preserve">
+    <value>No se pudo leer el código de pago</value>
+  </data>
+  <data name="AlertWalletContactNoAddressBody" xml:space="preserve">
+    <value>La app no sabe dónde encontrar a este contacto.</value>
+  </data>
+  <data name="AlertWalletCreditsNotAddedTitle" xml:space="preserve">
+    <value>No se añadieron los créditos</value>
+  </data>
+  <data name="AlertWalletHistoryNotOpenedTitle" xml:space="preserve">
+    <value>No se pudieron abrir tus pagos</value>
+  </data>
+  <data name="AlertWalletIdNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir tu ID</value>
+  </data>
+  <data name="AlertWalletIdRequestDeclinedTitle" xml:space="preserve">
+    <value>Se rechazó tu solicitud de ID</value>
+  </data>
+  <data name="AlertWalletIdRequestNotSentTitle" xml:space="preserve">
+    <value>No se envió tu solicitud de ID</value>
+  </data>
+  <data name="AlertWalletIdRequestSentBody" xml:space="preserve">
+    <value>No se pagó nada. Cuando el destinatario comparta su ID, paga de nuevo para enviar el mensaje cifrado.</value>
+  </data>
+  <data name="AlertWalletIdRequestSentTitle" xml:space="preserve">
+    <value>Solicitud de ID enviada</value>
+  </data>
+  <data name="AlertWalletNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la billetera</value>
+  </data>
+  <data name="AlertWalletPaymentNotAcceptedTitle" xml:space="preserve">
+    <value>No se aceptó el pago</value>
+  </data>
+  <data name="AlertWalletPaymentNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el pago</value>
+  </data>
+  <data name="AlertWalletPaymentNotSentTitle" xml:space="preserve">
+    <value>No se envió el pago</value>
+  </data>
+  <data name="AlertWalletPaymentUnclearBody" xml:space="preserve">
+    <value>Revisa tus pagos en la billetera antes de volver a intentarlo.</value>
+  </data>
+  <data name="AlertWalletPaymentUnclearTitle" xml:space="preserve">
+    <value>Puede que el pago no se haya completado</value>
+  </data>
+  <data name="AlertWalletPaymentUnreadableBody" xml:space="preserve">
+    <value>La app no puede leer el código de este pago.</value>
+  </data>
+  <data name="AlertWalletRecipientNotPickedTitle" xml:space="preserve">
+    <value>No se pudo elegir el destinatario</value>
+  </data>
+  <data name="AlertWalletRequestNotSharedTitle" xml:space="preserve">
+    <value>No se pudo compartir la solicitud de pago</value>
+  </data>
+  <data name="AlertWalletRequestNotStartedTitle" xml:space="preserve">
+    <value>No se pudo empezar la solicitud de pago</value>
+  </data>
+  <data name="AlertWalletScanFailedTitle" xml:space="preserve">
+    <value>No se pudo escanear el código</value>
+  </data>
+  <data name="AlertWalletSenderNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir la página del remitente</value>
+  </data>
+  <data name="AlertWalletServiceNotChangedTitle" xml:space="preserve">
+    <value>No se pudo cambiar el servicio de pago</value>
+  </data>
+  <data name="AlertWalletServicesNotLoadedTitle" xml:space="preserve">
+    <value>No se pudieron cargar los servicios de pago</value>
+  </data>
+  <data name="AlertWalletXmlNotCopiedTitle" xml:space="preserve">
+    <value>No se pudo copiar el XML</value>
+  </data>
+  <data name="AlertWalletXmlNotSharedTitle" xml:space="preserve">
+    <value>No se pudo compartir el XML</value>
+  </data>
+  <data name="AlertWalletXmlNotShownTitle" xml:space="preserve">
+    <value>No se pudo mostrar el XML</value>
+  </data>
+  <data name="AlertChatSendFailedTitle" xml:space="preserve">
+    <value>El mensaje no se envió</value>
+  </data>
+  <data name="AlertChatCopyFailedTitle" xml:space="preserve">
+    <value>No se pudo copiar el mensaje</value>
+  </data>
+  <data name="AlertChatForwardFailedTitle" xml:space="preserve">
+    <value>El mensaje no se reenvió</value>
+  </data>
+  <data name="AlertChatDeleteMessageFailedTitle" xml:space="preserve">
+    <value>No se pudo eliminar el mensaje</value>
+  </data>
+  <data name="AlertChatShareFailedTitle" xml:space="preserve">
+    <value>No se pudo compartir en el chat</value>
+  </data>
+  <data name="AlertChatPhotosNotSupportedTitle" xml:space="preserve">
+    <value>No se pueden enviar fotos</value>
+  </data>
+  <data name="AlertChatPhotosNotSupportedBody" xml:space="preserve">
+    <value>El servidor de tu cuenta no acepta archivos subidos, así que no se pueden enviar fotos a otros.</value>
+  </data>
+  <data name="AlertChatCameraFailedTitle" xml:space="preserve">
+    <value>No se pudo hacer la foto</value>
+  </data>
+  <data name="AlertChatCameraFailedBody" xml:space="preserve">
+    <value>Puede que este teléfono no permita hacer fotos. No se envió nada.</value>
+  </data>
+  <data name="AlertChatPhotoSendFailedTitle" xml:space="preserve">
+    <value>La foto no se envió</value>
+  </data>
+  <data name="AlertChatOpenLinkFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el enlace</value>
+  </data>
+  <data name="AlertChatOpenFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el chat</value>
+  </data>
+  <data name="AlertChatNewFailedTitle" xml:space="preserve">
+    <value>No se pudo empezar un chat nuevo</value>
+  </data>
+  <data name="AlertChatDeleteFailedTitle" xml:space="preserve">
+    <value>No se pudo eliminar el chat</value>
+  </data>
+  <data name="AlertChatChangeFailedTitle" xml:space="preserve">
+    <value>No se pudo cambiar el chat</value>
+  </data>
+  <data name="AlertChatDeleteNotesTitle" xml:space="preserve">
+    <value>¿Eliminar tus notas?</value>
+  </data>
+  <data name="AlertChatDeleteAction" xml:space="preserve">
+    <value>Eliminar chat</value>
+  </data>
+  <data name="AlertChatDeleteNotesAction" xml:space="preserve">
+    <value>Eliminar notas</value>
+  </data>
+  <data name="AlertContactOpenFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el contacto</value>
+  </data>
+  <data name="AlertContactAddTitle" xml:space="preserve">
+    <value>¿Añadir a {0} a tus contactos?</value>
+  </data>
+  <data name="AlertContactAddBody" xml:space="preserve">
+    <value>Recibirá una solicitud para aceptar.</value>
+  </data>
+  <data name="AlertContactAddAction" xml:space="preserve">
+    <value>Añadir contacto</value>
+  </data>
+  <data name="AlertContactAddFailedTitle" xml:space="preserve">
+    <value>No se pudo añadir el contacto</value>
+  </data>
+  <data name="AlertContactAddNamedFailedTitle" xml:space="preserve">
+    <value>No se pudo añadir a {0} a tus contactos</value>
+  </data>
+  <data name="AlertContactStopSeeingFailedTitle" xml:space="preserve">
+    <value>No se pudo dejar de ver cuándo {0} está en línea</value>
+  </data>
+  <data name="AlertContactRequestFailedTitle" xml:space="preserve">
+    <value>La solicitud a {0} no se envió</value>
+  </data>
+  <data name="AlertContactLetSeeFailedTitle" xml:space="preserve">
+    <value>No se pudo permitir que {0} vea cuándo estás en línea</value>
+  </data>
+  <data name="AlertContactStopLetSeeFailedTitle" xml:space="preserve">
+    <value>No se pudo impedir que {0} vea cuándo estás en línea</value>
+  </data>
+  <data name="AlertContactPayFailedTitle" xml:space="preserve">
+    <value>No se pudo empezar el pago</value>
+  </data>
+  <data name="AlertContactContractFailedTitle" xml:space="preserve">
+    <value>No se pudieron abrir las plantillas de contrato</value>
+  </data>
+  <data name="AlertContactShareFailedTitle" xml:space="preserve">
+    <value>No se pudo compartir el contacto</value>
+  </data>
+  <data name="AlertContactCallFailedTitle" xml:space="preserve">
+    <value>No se pudo hacer la llamada</value>
+  </data>
+  <data name="AlertContactEmailFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir tu app de correo</value>
+  </data>
+  <data name="AlertContactMapFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el mapa</value>
+  </data>
+  <data name="AlertContactBlockTitle" xml:space="preserve">
+    <value>¿Bloquear a {0}?</value>
+  </data>
+  <data name="AlertContactBlockFailedTitle" xml:space="preserve">
+    <value>No se pudo bloquear a {0}</value>
+  </data>
+  <data name="AlertContactUnblockFailedTitle" xml:space="preserve">
+    <value>No se pudo desbloquear a {0}</value>
+  </data>
+  <data name="AlertContactRemoveTitle" xml:space="preserve">
+    <value>¿Eliminar a {0} de tus contactos?</value>
+  </data>
+  <data name="AlertContactRemoveBody" xml:space="preserve">
+    <value>El chat se mantiene hasta que lo borres.</value>
+  </data>
+  <data name="AlertContactRemoveFailedTitle" xml:space="preserve">
+    <value>No se pudo eliminar a {0} de tus contactos</value>
+  </data>
+  <data name="AlertContactRestoreTitle" xml:space="preserve">
+    <value>¿Restaurar tus contactos desde la copia?</value>
+  </data>
+  <data name="AlertContactRestoreBody" xml:space="preserve">
+    <value>Los contactos que ya tienes reciben lo que añade la copia. Los contactos restaurados no se marcan como verificados.</value>
+  </data>
+  <data name="AlertContactRestoreOfferBody" xml:space="preserve">
+    <value>Se encontró una copia de tus contactos. Los contactos restaurados no se marcan como verificados.</value>
+  </data>
+  <data name="AlertContactRestoreAction" xml:space="preserve">
+    <value>Restaurar contactos</value>
+  </data>
+  <data name="AlertContactRestoreFailedTitle" xml:space="preserve">
+    <value>No se pudieron restaurar tus contactos</value>
+  </data>
+  <data name="AlertContactScanNotCurrentTitle" xml:space="preserve">
+    <value>Este ID no es válido ahora</value>
+  </data>
+  <data name="AlertContactScanNotCurrentBody" xml:space="preserve">
+    <value>No se añadió a nadie ni se envió nada. Pídeles el código de su ID actual.</value>
+  </data>
+  <data name="AlertContactNoChatAddressTitle" xml:space="preserve">
+    <value>Este ID no se puede añadir</value>
+  </data>
+  <data name="AlertContactNoChatAddressBody" xml:space="preserve">
+    <value>No tiene dirección de chat. No se añadió a nadie ni se envió nada.</value>
+  </data>
+  <data name="AlertContactScanCheckFailedTitle" xml:space="preserve">
+    <value>No se pudo comprobar este ID</value>
+  </data>
+  <data name="AlertContactScanCheckFailedBody" xml:space="preserve">
+    <value>Puede que no tengas conexión o que el servicio que lo emitió no haya respondido. No se añadió a nadie ni se envió nada.</value>
+  </data>
+  <data name="AlertContactScanNotCheckedTitle" xml:space="preserve">
+    <value>No se puede confiar en este ID</value>
+  </data>
+  <data name="AlertContactScanNotCheckedBody" xml:space="preserve">
+    <value>El servicio que lo emitió no lo confirma, así que puede que sea falso. No se añadió a nadie ni se envió nada.</value>
+  </data>
+  <data name="AlertContactPickFailedTitle" xml:space="preserve">
+    <value>No se pudo elegir el contacto</value>
+  </data>
+  <data name="AlertContactBackupOnFailedTitle" xml:space="preserve">
+    <value>No se pudo activar la copia de seguridad</value>
+  </data>
+  <data name="AlertContactBackupOffFailedTitle" xml:space="preserve">
+    <value>No se pudo desactivar la copia de seguridad</value>
+  </data>
+  <data name="AlertContactBackupFailedTitle" xml:space="preserve">
+    <value>No se pudo hacer la copia de tus contactos</value>
+  </data>
+  <data name="AlertContactBackupDeleteTitle" xml:space="preserve">
+    <value>¿Eliminar la copia de seguridad de los contactos?</value>
+  </data>
+  <data name="AlertContactBackupDeleteBody" xml:space="preserve">
+    <value>Tus contactos en este teléfono se mantienen. La copia de seguridad se desactiva.</value>
+  </data>
+  <data name="AlertContactBackupDeleteAction" xml:space="preserve">
+    <value>Eliminar copia</value>
+  </data>
+  <data name="AlertContactBackupDeleteFailedTitle" xml:space="preserve">
+    <value>No se pudo eliminar la copia de seguridad</value>
+  </data>
+  <data name="AlertContactPhotoFailedTitle" xml:space="preserve">
+    <value>No se pudo añadir la foto</value>
+  </data>
+  <data name="AlertContactPhotoUnreadableTitle" xml:space="preserve">
+    <value>No se pudo usar esa imagen</value>
+  </data>
+  <data name="AlertContactPhotoUnreadableBody" xml:space="preserve">
+    <value>La app no pudo leerla. Prueba con otra.</value>
+  </data>
+  <data name="AlertContactCardSaveFailedTitle" xml:space="preserve">
+    <value>No se pudo guardar tu tarjeta</value>
+  </data>
+  <data name="AlertContactCheckAddressTitle" xml:space="preserve">
+    <value>Revisa la dirección de chat</value>
+  </data>
+  <data name="AlertContactAlreadyAddedTitle" xml:space="preserve">
+    <value>{0} ya está en tus contactos</value>
+  </data>
+  <data name="AlertContactAlreadyAddedBody" xml:space="preserve">
+    <value>No se añadió nada. Puedes abrir el contacto desde tu lista de contactos.</value>
+  </data>
+  <data name="AlertContactCheckBirthdayTitle" xml:space="preserve">
+    <value>Revisa el cumpleaños</value>
+  </data>
+  <data name="AlertContactSaveFailedTitle" xml:space="preserve">
+    <value>No se pudo guardar el contacto</value>
+  </data>
+  <data name="AlertContactDiscardAction" xml:space="preserve">
+    <value>Descartar cambios</value>
+  </data>
+  <data name="AlertContactFileReadFailedTitle" xml:space="preserve">
+    <value>No se pudo leer el archivo de contactos</value>
+  </data>
+  <data name="AlertContactImportFileTitle" xml:space="preserve">
+    <value>Este archivo no se puede importar</value>
+  </data>
+  <data name="AlertContactImportFailedTitle" xml:space="preserve">
+    <value>No se pudieron importar los contactos</value>
+  </data>
+  <data name="AlertContactOfflineBody" xml:space="preserve">
+    <value>Conéctate a internet y vuelve a intentarlo.</value>
+  </data>
+  <data name="AlertContactStopSeeingTitle" xml:space="preserve">
+    <value>¿Dejar de ver cuándo {0} está en línea?</value>
+  </data>
+  <data name="AlertContactStopSeeingBody" xml:space="preserve">
+    <value>Para volver a verlo, tendrás que enviarle una nueva solicitud.</value>
+  </data>
+  <data name="AlertContactLoadFailedTitle" xml:space="preserve">
+    <value>No se pudieron cargar tus contactos</value>
+  </data>
+  <data name="AlertContactExportFailedTitle" xml:space="preserve">
+    <value>No se pudieron compartir los contactos</value>
+  </data>
+  <data name="AlertGroupOpenFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el grupo</value>
+  </data>
+  <data name="AlertGroupJoinTitle" xml:space="preserve">
+    <value>¿Unirte a este grupo?</value>
+  </data>
+  <data name="AlertGroupJoinBody" xml:space="preserve">
+    <value>Los miembros verán tu nombre en el grupo y tus mensajes.</value>
+  </data>
+  <data name="AlertGroupJoinAction" xml:space="preserve">
+    <value>Unirse al grupo</value>
+  </data>
+  <data name="AlertGroupJoinFailedTitle" xml:space="preserve">
+    <value>No se pudo entrar en {0}</value>
+  </data>
+  <data name="AlertGroupDeclineFailedTitle" xml:space="preserve">
+    <value>No se pudo rechazar la invitación a {0}</value>
+  </data>
+  <data name="AlertGroupNotificationsFailedTitle" xml:space="preserve">
+    <value>No se pudieron cambiar las notificaciones del grupo</value>
+  </data>
+  <data name="AlertGroupMembersCanAddFailedTitle" xml:space="preserve">
+    <value>No se pudo cambiar quién puede añadir personas</value>
+  </data>
+  <data name="AlertGroupEditFailedTitle" xml:space="preserve">
+    <value>No se pudieron guardar el nombre y la descripción del grupo</value>
+  </data>
+  <data name="AlertGroupShareLinkFailedTitle" xml:space="preserve">
+    <value>No se pudo compartir el enlace de invitación</value>
+  </data>
+  <data name="AlertGroupMyNameFailedTitle" xml:space="preserve">
+    <value>No se pudo cambiar tu nombre en el grupo</value>
+  </data>
+  <data name="AlertGroupLeaveFailedTitle" xml:space="preserve">
+    <value>No se pudo salir del grupo</value>
+  </data>
+  <data name="AlertGroupDeleteAction" xml:space="preserve">
+    <value>Eliminar grupo</value>
+  </data>
+  <data name="AlertGroupDeleteFailedTitle" xml:space="preserve">
+    <value>No se pudo eliminar el grupo</value>
+  </data>
+  <data name="AlertGroupMakeAdminFailedTitle" xml:space="preserve">
+    <value>No se pudo hacer admin a {0}</value>
+  </data>
+  <data name="AlertGroupRemoveMemberFailedTitle" xml:space="preserve">
+    <value>No se pudo quitar a {0} del grupo</value>
+  </data>
+  <data name="AlertGroupMemberOptionsFailedTitle" xml:space="preserve">
+    <value>No se pudo mostrar lo que puedes hacer con {0}</value>
+  </data>
+  <data name="AlertGroupAddPeopleFailedTitle" xml:space="preserve">
+    <value>No se pudo añadir a las personas al grupo</value>
+  </data>
+  <data name="AlertGroupCreateFailedTitle" xml:space="preserve">
+    <value>No se pudo crear el grupo</value>
+  </data>
+  <data name="AlertThingReadingsFailedTitle" xml:space="preserve">
+    <value>No se pudieron abrir las lecturas</value>
+  </data>
+  <data name="AlertThingControlsFailedTitle" xml:space="preserve">
+    <value>No se pudieron abrir los controles</value>
+  </data>
+  <data name="AlertThingChatFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el chat</value>
+  </data>
+  <data name="AlertThingShareFailedTitle" xml:space="preserve">
+    <value>No se pudo mostrar el código de la cosa</value>
+  </data>
+  <data name="AlertThingFollowFailedTitle" xml:space="preserve">
+    <value>No se pudo enviar la solicitud al propietario</value>
+  </data>
+  <data name="AlertThingUnfollowFailedTitle" xml:space="preserve">
+    <value>No se pudo dejar de ver cuándo está en línea</value>
+  </data>
+  <data name="AlertThingResetTitle" xml:space="preserve">
+    <value>¿Restablecer el acceso a {0}?</value>
+  </data>
+  <data name="AlertThingResetBody" xml:space="preserve">
+    <value>Se olvidan todas las respuestas y todos tendrán que volver a pedirlo. No se puede deshacer.</value>
+  </data>
+  <data name="AlertThingResetFailedTitle" xml:space="preserve">
+    <value>No se pudo restablecer el acceso</value>
+  </data>
+  <data name="AlertThingReleaseTitle" xml:space="preserve">
+    <value>¿Liberar {0}?</value>
+  </data>
+  <data name="AlertThingReleaseBody" xml:space="preserve">
+    <value>Saldrá de Mis cosas y otra persona podrá reclamarla.</value>
+  </data>
+  <data name="AlertThingReleaseAction" xml:space="preserve">
+    <value>Liberar</value>
+  </data>
+  <data name="AlertThingReleaseFailedTitle" xml:space="preserve">
+    <value>No se pudo liberar {0}</value>
+  </data>
+  <data name="AlertThingReleaseUnconfirmedTitle" xml:space="preserve">
+    <value>La liberación aún no está confirmada</value>
+  </data>
+  <data name="AlertThingNotConnectedTitle" xml:space="preserve">
+    <value>La aplicación no está conectada</value>
+  </data>
+  <data name="AlertThingRequestFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir la solicitud</value>
+  </data>
+  <data name="AlertThingAddFailedTitle" xml:space="preserve">
+    <value>No se pudo añadir la cosa</value>
+  </data>
+  <data name="AlertThingRemoveFailedTitle" xml:space="preserve">
+    <value>No se pudo quitar la cosa</value>
+  </data>
+  <data name="AlertThingCopyLinkFailedTitle" xml:space="preserve">
+    <value>No se pudo copiar el enlace</value>
+  </data>
+  <data name="AlertThingAddContactFailedTitle" xml:space="preserve">
+    <value>No se pudo añadir el contacto</value>
+  </data>
+  <data name="AlertThingRemoveRequestBody" xml:space="preserve">
+    <value>No se responde. No se avisa a {0}, que puede volver a pedirlo.</value>
+  </data>
+  <data name="AlertThingRemoveRequestFailedTitle" xml:space="preserve">
+    <value>No se pudo quitar la solicitud</value>
+  </data>
+  <data name="AlertThingNoLongerWaitingTitle" xml:space="preserve">
+    <value>Esta solicitud ya no se puede responder</value>
+  </data>
+  <data name="AlertThingNoLongerWaitingBody" xml:space="preserve">
+    <value>Puede que la cosa se haya liberado o que se haya restablecido su acceso. Se puede volver a pedir.</value>
+  </data>
+  <data name="AlertThingAnswerNotSentTitle" xml:space="preserve">
+    <value>Tu respuesta no se envió</value>
+  </data>
+  <data name="AlertThingAnswerFailedTitle" xml:space="preserve">
+    <value>No se pudo responder a la solicitud</value>
+  </data>
+  <data name="AlertThingOldRequestTitle" xml:space="preserve">
+    <value>Esta solicitud no se puede responder aquí</value>
+  </data>
+  <data name="AlertThingOldRequestBody" xml:space="preserve">
+    <value>La guardó una versión anterior de la aplicación. Para que se pueda volver a pedir, restablece el acceso en la página de la cosa.</value>
+  </data>
+  <data name="AlertThingDetailFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir este dato</value>
+  </data>
+  <data name="AlertThingClaimFailedTitle" xml:space="preserve">
+    <value>No se pudo añadir la cosa como tuya</value>
+  </data>
+  <data name="AlertThingClaimFailedBody" xml:space="preserve">
+    <value>La cosa no se añadió. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertThingOpenFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir la cosa</value>
+  </data>
+  <data name="AlertThingScanFailedTitle" xml:space="preserve">
+    <value>No se pudo escanear el código de la cosa</value>
+  </data>
+  <data name="AlertThingNoneFoundTitle" xml:space="preserve">
+    <value>No se encontró ninguna cosa</value>
+  </data>
+  <data name="AlertThingNoneFoundBody" xml:space="preserve">
+    <value>Ninguna cosa coincide con este código.</value>
+  </data>
+  <data name="AlertThingSearchFailedTitle" xml:space="preserve">
+    <value>No se pudieron buscar cosas</value>
+  </data>
+  <data name="AlertNotificationOpenFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir la notificación</value>
+  </data>
+  <data name="AlertNotificationRemoveFailedTitle" xml:space="preserve">
+    <value>No se pudo quitar la notificación</value>
+  </data>
+  <data name="AlertNotificationClearFailedTitle" xml:space="preserve">
+    <value>No se pudieron borrar las notificaciones</value>
+  </data>
+  <data name="AlertNotificationRemoveRequestAction" xml:space="preserve">
+    <value>Quitar solicitud</value>
+  </data>
+  <data name="AlertNotificationRequestGoneTitle" xml:space="preserve">
+    <value>No se puede abrir esta solicitud</value>
+  </data>
+  <data name="AlertQrCopyFailedTitle" xml:space="preserve">
+    <value>No se pudo copiar el enlace</value>
+  </data>
+  <data name="AlertQrOpenIdFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir tu ID</value>
+  </data>
+  <data name="AlertHelpEmailFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir tu app de correo</value>
+  </data>
+  <data name="AlertHelpEmailFailedBody" xml:space="preserve">
+    <value>Envía un correo a {0} en su lugar.</value>
+  </data>
+  <data name="AlertFormPickContactFailedTitle" xml:space="preserve">
+    <value>No se pudo elegir un contacto</value>
+  </data>
+  <data name="AlertFormContinueFailedTitle" xml:space="preserve">
+    <value>No se pudo continuar</value>
+  </data>
+  <data name="AlertFormResultFailedTitle" xml:space="preserve">
+    <value>No se pudo mostrar el resultado del formulario</value>
+  </data>
+  <data name="AlertFormSendFailedTitle" xml:space="preserve">
+    <value>El formulario no se envió</value>
+  </data>
+  <data name="AlertXmlOpenFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir este valor</value>
+  </data>
+  <data name="AlertXmlCopyFailedTitle" xml:space="preserve">
+    <value>No se pudo copiar el texto</value>
+  </data>
+  <data name="AlertScanCopyFailedTitle" xml:space="preserve">
+    <value>No se pudo copiar el texto</value>
+  </data>
+  <data name="AlertFileOpenFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir el archivo</value>
+  </data>
+  <data name="AlertImageShareFailedTitle" xml:space="preserve">
+    <value>No se pudo compartir la imagen</value>
+  </data>
+  <data name="AlertApplicationMoreNotLoadedTitle" xml:space="preserve">
+    <value>No se pudieron cargar más solicitudes</value>
+  </data>
+  <data name="AlertApplicationNotStartedTitle" xml:space="preserve">
+    <value>No se pudo empezar la solicitud</value>
+  </data>
+  <data name="AlertChangeContactNotStoppedTitle" xml:space="preserve">
+    <value>No se pudo detener el cambio</value>
+  </data>
+  <data name="AlertChangeContactNotStoppedBody" xml:space="preserve">
+    <value>El cambio sigue en curso. Comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertChangeContactOfflineBody" xml:space="preserve">
+    <value>No se envió nada. Conéctate a internet e inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertIdAnswerUncheckedBody" xml:space="preserve">
+    <value>No se pudo comprobar la respuesta. No se cambió nada en este teléfono, así que inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertIdAnswerUnexpectedBody" xml:space="preserve">
+    <value>La respuesta no era la esperada. No se cambió nada en este teléfono.</value>
+  </data>
+  <data name="AlertIdChatNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el chat</value>
+  </data>
+  <data name="AlertIdContactNotAddedTitle" xml:space="preserve">
+    <value>No se pudo añadir el contacto</value>
+  </data>
+  <data name="AlertIdContactNotRemovedTitle" xml:space="preserve">
+    <value>No se pudo eliminar el contacto</value>
+  </data>
+  <data name="AlertIdContactRequestNotSentTitle" xml:space="preserve">
+    <value>Tu solicitud de contacto no se envió</value>
+  </data>
+  <data name="AlertIdContactRequestOfflineBody" xml:space="preserve">
+    <value>No tienes conexión. Conéctate a internet e inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertIdContactRequestConnectionLostBody" xml:space="preserve">
+    <value>Se perdió la conexión mientras se enviaba. Inténtalo de nuevo cuando vuelvas a estar en línea.</value>
+  </data>
+  <data name="AlertIdMoveFailedTitle" xml:space="preserve">
+    <value>No se pudo pasar tu ID</value>
+  </data>
+  <data name="AlertIdMoveNoCodeBody" xml:space="preserve">
+    <value>No se pudo crear el código para tu nuevo teléfono. Tu ID sigue en este teléfono, así que inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertIdNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir tu ID</value>
+  </data>
+  <data name="AlertIdRemoveContactTitle" xml:space="preserve">
+    <value>¿Eliminar a {0} de tus contactos?</value>
+  </data>
+  <data name="AlertIdRemoveContactBody" xml:space="preserve">
+    <value>El chat se mantiene hasta que lo borres.</value>
+  </data>
+  <data name="AlertIdReportFailedTitle" xml:space="preserve">
+    <value>No se pudo denunciar tu ID</value>
+  </data>
+  <data name="AlertIdShareFailedTitle" xml:space="preserve">
+    <value>No se pudo compartir tu ID</value>
+  </data>
+  <data name="AlertIdShowFailedTitle" xml:space="preserve">
+    <value>No se pudo mostrar tu ID</value>
+  </data>
+  <data name="AlertIdStartOverFailedTitle" xml:space="preserve">
+    <value>No se pudo empezar de nuevo</value>
+  </data>
+  <data name="AlertIdStopFailedTitle" xml:space="preserve">
+    <value>No se pudo dejar de usar tu identificación personal</value>
+  </data>
+  <data name="AlertIdStopEarlierIdUncheckedBody" xml:space="preserve">
+    <value>No se pudo comprobar tu identificación anterior ahora mismo. No se cambió nada, así que inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertKycApplicationNotFoundBody" xml:space="preserve">
+    <value>La app no pudo encontrarla. No se cambió nada.</value>
+  </data>
+  <data name="AlertKycFormNotLoadedBody" xml:space="preserve">
+    <value>No se pudo cargar el formulario. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertKycApplicationNotSentTitle" xml:space="preserve">
+    <value>Tu solicitud no se envió</value>
+  </data>
+  <data name="AlertKycNotSentOfflineBody" xml:space="preserve">
+    <value>No tienes conexión, así que no se envió nada. Conéctate a internet e inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertKycNotSentTryLaterBody" xml:space="preserve">
+    <value>No se envió nada. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertKycNotSignedBody" xml:space="preserve">
+    <value>La app no pudo firmarla, así que no se envió nada. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertKycSendNotConfirmedTitle" xml:space="preserve">
+    <value>No se pudo confirmar que tu solicitud se enviara</value>
+  </data>
+  <data name="AlertKycSendNotConfirmedBody" xml:space="preserve">
+    <value>La respuesta no coincidía con tu solicitud. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertKycDocumentDetailsNotClearedTitle" xml:space="preserve">
+    <value>No se pudieron borrar los datos del documento</value>
+  </data>
+  <data name="AlertKycCantApplyYetTitle" xml:space="preserve">
+    <value>Todavía no puedes hacer la solicitud</value>
+  </data>
+  <data name="AlertKycApplicationObsoletedTitle" xml:space="preserve">
+    <value>Tu solicitud ya no es válida</value>
+  </data>
+  <data name="AlertKycApplicationCompromisedTitle" xml:space="preserve">
+    <value>Tu solicitud se marcó como usada indebidamente</value>
+  </data>
+  <data name="AlertKycApplicationRejectedTitle" xml:space="preserve">
+    <value>Tu solicitud fue rechazada</value>
+  </data>
+  <data name="AlertKycApplicationEndedBody" xml:space="preserve">
+    <value>Tus datos se conservan aquí, así que puedes revisarlos y enviar una nueva solicitud.</value>
+  </data>
+  <data name="AlertKycContactCheckNotOpenedTitle" xml:space="preserve">
+    <value>No se pudieron confirmar tu teléfono y tu correo</value>
+  </data>
+  <data name="AlertKycReplacementNotSentTitle" xml:space="preserve">
+    <value>Tu nueva solicitud no se envió</value>
+  </data>
+  <data name="AlertKycStatusNotLoadedTitle" xml:space="preserve">
+    <value>No se pudo comprobar tu solicitud</value>
+  </data>
+  <data name="AlertKycReviewRequestNotSentTitle" xml:space="preserve">
+    <value>Tu petición no se envió</value>
+  </data>
+  <data name="AlertKycServiceUnreachableBody" xml:space="preserve">
+    <value>No se pudieron leer los datos del servicio. Prueba otra forma o inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="AlertKycCameraOffTitle" xml:space="preserve">
+    <value>El acceso a la cámara está desactivado</value>
+  </data>
+  <data name="AlertKycPhotoNotTakenTitle" xml:space="preserve">
+    <value>No se pudo tomar la foto</value>
+  </data>
+  <data name="AlertKycCameraNotStartedTitle" xml:space="preserve">
+    <value>No se pudo iniciar la cámara</value>
+  </data>
+  <data name="AlertKycCameraNotStartedBody" xml:space="preserve">
+    <value>Inténtalo de nuevo en un momento. Si sigue sin iniciarse, reinicia el teléfono.</value>
+  </data>
+  <data name="AlertKycPhotoNotAddedTitle" xml:space="preserve">
+    <value>No se pudo añadir la foto</value>
+  </data>
+  <data name="AlertKycWithdrawTitle" xml:space="preserve">
+    <value>¿Retirar tu solicitud?</value>
+  </data>
+  <data name="AlertKycWithdrawBody" xml:space="preserve">
+    <value>El proveedor del ID dejará de revisarla. No se puede deshacer, pero podrás volver a solicitarla más tarde.</value>
+  </data>
+  <data name="AlertKycNotWithdrawnTitle" xml:space="preserve">
+    <value>Tu solicitud no se retiró</value>
+  </data>
+  <data name="AlertKycServicePageNotOpenedTitle" xml:space="preserve">
+    <value>La página no se abrió</value>
+  </data>
+  <data name="AlertKycCodeOfflineBody" xml:space="preserve">
+    <value>No se envió ningún código. Conéctate a internet e inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertKycPhoneCodeNotSentTitle" xml:space="preserve">
+    <value>No se envió ningún código a tu teléfono</value>
+  </data>
+  <data name="AlertKycEMailCodeNotSentTitle" xml:space="preserve">
+    <value>No se envió ningún código a tu correo</value>
+  </data>
+  <data name="AlertKycCodeNotSentBody" xml:space="preserve">
+    <value>Espera un momento y vuelve a intentarlo.</value>
+  </data>
+  <data name="AlertNfcTagNotReadTitle" xml:space="preserve">
+    <value>No se pudo leer la etiqueta</value>
+  </data>
+  <data name="AlertNfcTagWrittenDone" xml:space="preserve">
+    <value>Enlace grabado en la etiqueta</value>
+  </data>
+  <data name="AlertNfcTagNotWrittenTitle" xml:space="preserve">
+    <value>No se pudo escribir en la etiqueta</value>
+  </data>
+  <data name="AlertNfcTagNotWrittenBody" xml:space="preserve">
+    <value>Puede que la etiqueta esté bloqueada o sea demasiado pequeña para el enlace. Prueba otra etiqueta.</value>
+  </data>
+  <data name="AlertNfcFileNotSharedTitle" xml:space="preserve">
+    <value>No se pudo compartir NFC.xml</value>
+  </data>
+  <data name="AlertAppAreYouSureTitle" xml:space="preserve">
+    <value>¿Quieres continuar?</value>
+  </data>
+  <data name="AlertAppCloseAppAction" xml:space="preserve">
+    <value>Cerrar la app</value>
+  </data>
+  <data name="AlertAppFinishSignUpBody" xml:space="preserve">
+    <value>Primero termina de registrarte y luego vuelve a abrir el enlace.</value>
+  </data>
+  <data name="AlertAppIdScanUnlockedTitle" xml:space="preserve">
+    <value>Ya puedes escanear los ID de otras personas</value>
+  </data>
+  <data name="AlertAppIdScanUnlockedBody" xml:space="preserve">
+    <value>Escanea el código del ID de otra persona para pedir más datos sobre ella.</value>
+  </data>
+  <data name="AlertAppLinkNotOpenedTitle" xml:space="preserve">
+    <value>No se pudo abrir el enlace</value>
+  </data>
+  <data name="AlertAppRepairRestartTitle" xml:space="preserve">
+    <value>La app tiene que reiniciarse</value>
+  </data>
+  <data name="AlertAppRepairRestartBody" xml:space="preserve">
+    <value>Algunos datos guardados necesitan una reparación, a menudo porque la app no se cerró bien. La app se cierra ahora y los repara cuando la vuelvas a abrir.</value>
+  </data>
+  <data name="AlertHomeOpenApplicationFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir tu solicitud</value>
+  </data>
+  <data name="AlertHomeOpenIdFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir tu ID</value>
+  </data>
+  <data name="AlertHomeOpenRequestFailedTitle" xml:space="preserve">
+    <value>No se pudo abrir la solicitud</value>
+  </data>
+  <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
+    <value>No se pudo empezar a pedir dinero</value>
+  </data>
+  <data name="AlertHomeScanFailedTitle" xml:space="preserve">
+    <value>No se pudo escanear el código</value>
+  </data>
+  <data name="AlertNetworkMayHaveGoneThroughBody" xml:space="preserve">
+    <value>Puede que tu solicitud se haya completado de todos modos. Compruébalo antes de volver a intentarlo.</value>
+  </data>
+  <data name="AlertNetworkOfflineBody" xml:space="preserve">
+    <value>Conéctate a internet y vuelve a intentarlo. No se envió nada.</value>
+  </data>
+  <data name="AlertNetworkRequestFailedTitle" xml:space="preserve">
+    <value>La solicitud no se completó</value>
+  </data>
+  <data name="AlertNetworkStoppedTitle" xml:space="preserve">
+    <value>La solicitud no terminó</value>
+  </data>
+  <data name="AlertNetworkTimedOutTitle" xml:space="preserve">
+    <value>El servidor no respondió a tiempo</value>
+  </data>
+  <data name="AlertOnboardingAccountFailedTitle" xml:space="preserve">
+    <value>No se pudo crear tu cuenta</value>
+  </data>
+  <data name="AlertOnboardingAccountNotMovedTitle" xml:space="preserve">
+    <value>Tu cuenta no se pasó</value>
+  </data>
+  <data name="AlertOnboardingApplicationRejectedTitle" xml:space="preserve">
+    <value>Tu solicitud fue rechazada</value>
+  </data>
+  <data name="AlertOnboardingApplicationRejectedBody" xml:space="preserve">
+    <value>Vuelve a confirmar tu número de teléfono para enviar una solicitud nueva.</value>
+  </data>
+  <data name="AlertOnboardingCodeNotSentTitle" xml:space="preserve">
+    <value>No se envió el código</value>
+  </data>
+  <data name="AlertOnboardingCodeStepFailedTitle" xml:space="preserve">
+    <value>No se pudo pasar al siguiente paso</value>
+  </data>
+  <data name="AlertOnboardingEmailCodeNotSentBody" xml:space="preserve">
+    <value>Revisa la dirección y tu conexión, y vuelve a intentarlo.</value>
+  </data>
+  <data name="AlertOnboardingPhoneCodeNotSentBody" xml:space="preserve">
+    <value>Revisa el número y tu conexión, y vuelve a intentarlo.</value>
+  </data>
+  <data name="AlertOnboardingIdUnusableTitle" xml:space="preserve">
+    <value>No se puede usar tu ID</value>
+  </data>
+  <data name="AlertOnboardingIdMisusedBody" xml:space="preserve">
+    <value>Se denunció un uso indebido. Vuelve a confirmar tu número de teléfono para obtener uno nuevo.</value>
+  </data>
+  <data name="AlertOnboardingIdClosedBody" xml:space="preserve">
+    <value>Se cerró. Vuelve a confirmar tu número de teléfono para obtener uno nuevo.</value>
+  </data>
+  <data name="AlertOnboardingInviteFailedTitle" xml:space="preserve">
+    <value>No se pudo usar el código de invitación</value>
+  </data>
+  <data name="AlertOnboardingInviteInvalidBody" xml:space="preserve">
+    <value>El código está incompleto o no es válido. Revísalo o pide uno nuevo.</value>
+  </data>
+  <data name="AlertOnboardingInviteNotUsedTitle" xml:space="preserve">
+    <value>No se usó el código de invitación</value>
+  </data>
+  <data name="AlertOnboardingInviteTooLateBody" xml:space="preserve">
+    <value>Un código de invitación solo se puede usar al comienzo del registro, antes de que este teléfono tenga una cuenta.</value>
+  </data>
+  <data name="AlertOnboardingInviteUnreachableBody" xml:space="preserve">
+    <value>No se pudo leer la invitación. Revisa tu conexión y vuelve a probar el código.</value>
+  </data>
+  <data name="AlertOnboardingMoveFailedTitle" xml:space="preserve">
+    <value>No se pudo pasar tu cuenta</value>
+  </data>
+  <data name="AlertOnboardingNoCodeOfflineBody" xml:space="preserve">
+    <value>No se envió ningún código. Conéctate a internet y vuelve a intentarlo.</value>
+  </data>
+  <data name="AlertOnboardingNoProviderBody" xml:space="preserve">
+    <value>No hay ningún proveedor elegido para tu cuenta. Vuelve al comienzo del registro e inténtalo de nuevo.</value>
+  </data>
+  <data name="AlertOnboardingOldIdsOpenTitle" xml:space="preserve">
+    <value>Algunos ID anteriores no se cerraron</value>
+  </data>
+  <data name="AlertOnboardingStartFailedTitle" xml:space="preserve">
+    <value>No se pudo empezar el registro</value>
+  </data>
+  <data name="AlertOnboardingTestCodeTitle" xml:space="preserve">
+    <value>Usaste un código de prueba</value>
+  </data>
+  <data name="AlertOnboardingTestCodeBody" xml:space="preserve">
+    <value>La app dejará de funcionar en una semana más o menos. Después tendrás que volver a instalarla para seguir usándola.</value>
+  </data>
+  <data name="AlertOnboardingTestNumberTitle" xml:space="preserve">
+    <value>No se puede cambiar a un número de prueba</value>
+  </data>
+  <data name="AlertOnboardingTestNumberBody" xml:space="preserve">
+    <value>Tu número se confirmó con un código real, así que un número de prueba no puede reemplazarlo.</value>
+  </data>
+  <data name="AlertPinChangeDone" xml:space="preserve">
+    <value>PIN cambiado</value>
+  </data>
+  <data name="AlertPinChangeFailedTitle" xml:space="preserve">
+    <value>No se pudo cambiar tu PIN</value>
+  </data>
+  <data name="AlertPinChangeFailedBody" xml:space="preserve">
+    <value>Tu PIN no se cambió. Revisa tu conexión y vuelve a intentarlo.</value>
+  </data>
+  <data name="AlertPinChangeWrongPinTitle" xml:space="preserve">
+    <value>El PIN actual no es correcto</value>
+  </data>
+  <data name="AlertPinChangeTriesLeftBody" xml:space="preserve">
+    <value>Tu PIN no se cambió. Te quedan {0} intentos antes de que la app se bloquee.</value>
+  </data>
+  <data name="AlertPinChangeLastTryBody" xml:space="preserve">
+    <value>Tu PIN no se cambió. Te queda un intento antes de que la app se bloquee.</value>
+  </data>
+  <data name="AlertServerAnswerFailedTitle" xml:space="preserve">
+    <value>No se pudo mostrar la respuesta a tu solicitud</value>
+  </data>
+  <data name="AlertServerCopyFailedTitle" xml:space="preserve">
+    <value>No se pudieron copiar los detalles</value>
+  </data>
+  <data name="AlertServerEmailInsteadBody" xml:space="preserve">
+    <value>Envía un correo a {0} en su lugar.</value>
+  </data>
+  <data name="AlertServerIdUpdateFailedTitle" xml:space="preserve">
+    <value>No se pudo guardar un cambio de tu ID</value>
+  </data>
+  <data name="AlertServerNoEmailAppTitle" xml:space="preserve">
+    <value>No se pudo abrir tu app de correo</value>
+  </data>
+  <data name="AlertSettingsChangePinFailedTitle" xml:space="preserve">
+    <value>No se pudo empezar a cambiar el PIN</value>
+  </data>
+  <data name="AlertSettingsLanguageFailedTitle" xml:space="preserve">
+    <value>No se pudo cambiar el idioma</value>
+  </data>
+  <data name="AlertSettingsNoPinTitle" xml:space="preserve">
+    <value>Todavía no hay un PIN</value>
+  </data>
+  <data name="AlertSettingsNoPinBody" xml:space="preserve">
+    <value>Elige un PIN antes de dejar de desbloquear con tu huella o tu cara.</value>
+  </data>
+  <data name="AlertSettingsShareIdFailedTitle" xml:space="preserve">
+    <value>No se pudo compartir tu ID</value>
+  </data>
+  <data name="AlertStorageDeleteApplicationAction" xml:space="preserve">
+    <value>Eliminar solicitud</value>
+  </data>
+  <data name="AlertStorageDeleteApplicationFailedTitle" xml:space="preserve">
+    <value>No se pudo eliminar la solicitud</value>
+  </data>
+  <data name="AlertStorageFreeUpFailedTitle" xml:space="preserve">
+    <value>No se pudo liberar espacio</value>
+  </data>
+  <data name="AlertPinChangeNotChangedBody" xml:space="preserve">
+    <value>Tu PIN no se cambió.</value>
+  </data>
+  <data name="AlertContractMaybeCreatedTitle" xml:space="preserve">
+    <value>Puede que el contrato se haya creado</value>
+  </data>
+  <data name="AlertContractMaybeCreatedBody" xml:space="preserve">
+    <value>El servidor no respondió a tiempo. Revisa tus contratos antes de volver a intentarlo.</value>
+  </data>
 </root>

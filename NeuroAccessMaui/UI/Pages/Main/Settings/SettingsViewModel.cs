@@ -14,6 +14,7 @@ using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contracts;
@@ -552,7 +553,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertSettingsShareIdFailedTitle)]);
 			}
 		}
 
@@ -858,7 +860,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertSettingsChangePinFailedTitle)]);
 			}
 		}
 
@@ -875,9 +878,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 			try
 			{
 				WeakReferenceMessenger.Default.Unregister<RegistrationPageMessage>(this);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.PasswordChanged)]);
+				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertPinChangeDone)]);
 			}
 			catch (Exception Ex)
 			{
@@ -917,9 +918,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 
 				if (Method == AuthenticationMethod.Password && !ServiceRef.TagProfile.HasLocalPassword)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.PinNotDefined)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertSettingsNoPinTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertSettingsNoPinBody)]);
 					return;
 				}
 

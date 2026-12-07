@@ -5,6 +5,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Identity;
@@ -252,10 +253,11 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 
 			if (!this.ThirdPartyInContacts && this.RequestorIdentity is not null)
 			{
-				bool Add = await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.AddContact)],
-					ServiceRef.Localizer[nameof(AppResources.WouldYouLikeToAddThisIdentityToYourContacts)],
-					ServiceRef.Localizer[nameof(AppResources.Yes)], ServiceRef.Localizer[nameof(AppResources.No)]);
+				bool Add = await ServiceRef.AlertService.AskAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactTitle), this.RequestorName],
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactBody)],
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactAction)],
+					ServiceRef.Localizer[nameof(AppResources.AlertNotNowAction)]);
 
 				if (Add)
 					await this.AddContactAsync();
@@ -299,7 +301,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdNotOpenedTitle)]);
 			}
 		}
 
@@ -361,7 +364,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionContactNotAddedTitle), this.RequestorName]);
 			}
 		}
 
@@ -378,9 +382,11 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		{
 			try
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.Confirm)],
-					ServiceRef.Localizer[nameof(AppResources.AreYouSureYouWantToRemoveContact)],
-					ServiceRef.Localizer[nameof(AppResources.Yes)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionRemoveContactTitle), this.RequestorName],
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionRemoveContactBody)],
+					ServiceRef.Localizer[nameof(AppResources.ContactRemove)],
+					Mark: AlertMark.Delete))
 				{
 					return;
 				}
@@ -408,7 +414,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionContactNotRemovedTitle), this.RequestorName]);
 			}
 		}
 

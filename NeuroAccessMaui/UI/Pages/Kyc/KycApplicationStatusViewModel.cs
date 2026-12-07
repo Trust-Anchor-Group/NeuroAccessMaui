@@ -630,7 +630,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				string Title = this.PrimaryAction switch
+				{
+					KycStatusAction.ShowId => L(nameof(AppResources.AlertIdNotOpenedTitle)),
+					KycStatusAction.TryAgain => L(nameof(AppResources.AlertKycStatusNotLoadedTitle)),
+					_ => L(nameof(AppResources.KycOpenFailedTitle))
+				};
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, Title);
 			}
 		}
 
@@ -660,7 +666,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, L(nameof(AppResources.KycOpenFailedTitle)));
 			}
 		}
 
@@ -726,7 +732,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, L(nameof(AppResources.AlertKycReviewRequestNotSentTitle)));
 			}
 		}
 
@@ -754,7 +760,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, L(nameof(AppResources.AlertKycReviewRequestNotSentTitle)));
 			}
 		}
 
@@ -833,7 +839,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, L(nameof(AppResources.KycOpenFailedTitle)));
 			}
 		}
 
@@ -998,7 +1004,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				catch (Exception Ex)
 				{
 					ServiceRef.LogService.LogException(Ex);
-					await ServiceRef.UiService.DisplayException(Ex);
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex, L(nameof(AppResources.AlertKycReviewRequestNotSentTitle)));
 					return false;
 				}
 
@@ -1006,8 +1012,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					ServiceRef.LogService.LogWarning("The address of a review service could not be read, so it is not asked.",
 						new KeyValuePair<string, object?>("ReviewerId", ReviewerId));
-					await ServiceRef.UiService.DisplayAlert(L(nameof(AppResources.ErrorTitle)), L(nameof(AppResources.SomethingWentWrong)),
-						L(nameof(AppResources.Ok)));
+					await ServiceRef.AlertService.ShowErrorAsync(L(nameof(AppResources.AlertKycReviewRequestNotSentTitle)),
+						L(nameof(AppResources.AlertKycServiceUnreachableBody)));
 					return false;
 				}
 			}
@@ -1060,7 +1066,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, L(nameof(AppResources.AlertKycReviewRequestNotSentTitle)));
 				return false;
 			}
 		}

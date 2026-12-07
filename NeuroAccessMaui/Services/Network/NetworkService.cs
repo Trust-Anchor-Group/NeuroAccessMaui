@@ -4,6 +4,7 @@ using System.Runtime.ExceptionServices;
 using NeuroAccessMaui.Exceptions;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.Xmpp;
 using Waher.Content.Getters;
 using Waher.Events;
@@ -153,9 +154,9 @@ namespace NeuroAccessMaui.Services.Network
 
 					if (displayAlert)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.ThereIsNoNetwork)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertNetworkOfflineBody)]);
 					}
 				}
 				else
@@ -174,9 +175,9 @@ namespace NeuroAccessMaui.Services.Network
 
 					if (displayAlert)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.RequestTimedOut)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertNetworkTimedOutTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertNetworkMayHaveGoneThroughBody)]);
 					}
 				}
 				else if (ae.InnerException is TaskCanceledException tce)
@@ -185,9 +186,9 @@ namespace NeuroAccessMaui.Services.Network
 
 					if (displayAlert)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.RequestWasCancelled)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertNetworkStoppedTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertNetworkMayHaveGoneThroughBody)]);
 					}
 				}
 				else if (ae.InnerException is not null)
@@ -196,9 +197,10 @@ namespace NeuroAccessMaui.Services.Network
 
 					if (displayAlert)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							MessageFor(ae.InnerException, ae.InnerException.Message));
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertNetworkRequestFailedTitle)],
+							MessageFor(ae.InnerException, ae.InnerException.Message),
+							SupportDetails: AlertRules.SupportText(ae.InnerException));
 					}
 				}
 				else
@@ -207,9 +209,8 @@ namespace NeuroAccessMaui.Services.Network
 
 					if (displayAlert)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ae.Message);
+						await ServiceRef.AlertService.ShowExceptionAsync(ae,
+							ServiceRef.Localizer[nameof(AppResources.AlertNetworkRequestFailedTitle)]);
 					}
 				}
 			}
@@ -220,9 +221,9 @@ namespace NeuroAccessMaui.Services.Network
 
 				if (displayAlert)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.RequestTimedOut)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertNetworkTimedOutTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertNetworkMayHaveGoneThroughBody)]);
 				}
 			}
 			catch (TaskCanceledException tce)
@@ -232,9 +233,9 @@ namespace NeuroAccessMaui.Services.Network
 
 				if (displayAlert)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.RequestWasCancelled)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertNetworkStoppedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertNetworkMayHaveGoneThroughBody)]);
 				}
 			}
 			catch (Exception ex)
@@ -254,9 +255,10 @@ namespace NeuroAccessMaui.Services.Network
 
 				if (displayAlert)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						message);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertNetworkRequestFailedTitle)],
+						message,
+						SupportDetails: AlertRules.SupportText(ex));
 				}
 			}
 

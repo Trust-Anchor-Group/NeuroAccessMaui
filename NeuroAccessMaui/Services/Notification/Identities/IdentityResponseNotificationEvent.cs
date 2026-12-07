@@ -42,9 +42,9 @@ namespace NeuroAccessMaui.Services.Notification.Identities
 		{
 			if (!this.Response || this.Identity is null)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.Message)],
-					ServiceRef.Localizer[nameof(AppResources.SignaturePetitionDenied)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowNoticeAsync(
+					ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclined)],
+					ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclinedText)]);
 			}
 			else
 				await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(this.Identity));

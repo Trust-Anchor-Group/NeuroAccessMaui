@@ -321,10 +321,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			// The warning about a temporary code is shown before moving on, since sign-up may go straight to Home from here.
 			if (ServiceRef.TagProfile.TestOtpTimestamp is not null)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.WarningTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TestOtpUsed)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowNoticeAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingTestCodeTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertOnboardingTestCodeBody)]);
 			}
 
 			if (this.CoordinatorViewModel is not null)

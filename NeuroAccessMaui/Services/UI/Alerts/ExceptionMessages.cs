@@ -58,5 +58,25 @@ namespace NeuroAccessMaui.Services.UI.Alerts
 
 			return ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)];
 		}
+
+		/// <summary>
+		/// Tells if a request may still have been carried out even though it failed, because no answer came in time.
+		/// </summary>
+		/// <remarks>
+		/// The XMPP library reports a request that got no answer in time as the recipient being unavailable, so that error
+		/// counts too.
+		/// </remarks>
+		/// <param name="Exception">The error, or null.</param>
+		/// <returns>If the app can't tell whether the request was carried out.</returns>
+		public static bool MayHaveGoneThrough(Exception? Exception)
+		{
+			for (Exception? Current = Exception; Current is not null; Current = Current.InnerException)
+			{
+				if (Current is TimeoutException || Current is RecipientUnavailableException)
+					return true;
+			}
+
+			return false;
+		}
 	}
 }

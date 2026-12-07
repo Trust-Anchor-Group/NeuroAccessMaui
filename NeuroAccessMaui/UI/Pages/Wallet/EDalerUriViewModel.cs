@@ -13,6 +13,7 @@ using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.MVVM;
@@ -214,10 +215,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				// This page handles the answer to its own request, also a no, which nothing else shows.
 				if (!e.Response)
 				{
-					MainThread.BeginInvokeOnMainThread(async () => await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclined)],
-						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclinedText)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]));
+					MainThread.BeginInvokeOnMainThread(async () => await ServiceRef.AlertService.ShowNoticeAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertWalletIdRequestDeclinedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclinedText)]));
 					return;
 				}
 
@@ -775,13 +775,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 					return;
 
 				await Clipboard.SetTextAsync(Value);
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
+				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletSenderNotOpenedTitle)]);
 			}
 		}
 
@@ -810,7 +809,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ShowFailedAsync(Ex, PaymentContext.Code, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotAccepted)]);
+				await ShowFailedAsync(Ex, PaymentContext.Code, ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotAcceptedTitle)]);
 			}
 		}
 
@@ -833,8 +832,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			{
 				if (!this.NotPaid)
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.PaymentAlreadySent)]);
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletAlreadySentTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertWalletAlreadySentBody)]);
 					return;
 				}
 
@@ -895,7 +894,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			{
 				this.NotPaid = true;
 				ServiceRef.LogService.LogException(Ex);
-				await ShowFailedAsync(Ex, PaymentContext.Send, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
+				await ShowFailedAsync(Ex, PaymentContext.Send, ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotSentTitle)]);
 			}
 		}
 
@@ -921,7 +920,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		{
 			this.NotPaid = true;
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.EncryptedPayment)],
+			await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCantEncryptTitle)],
 				ServiceRef.Localizer[nameof(AppResources.WalletCantEncrypt)]);
 		}
 
@@ -968,8 +967,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 			if (Succeeded)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
-					ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentForEncryption)]);
+				await ServiceRef.AlertService.ShowNoticeAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletIdRequestSentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletIdRequestSentBody)]);
 			}
 		}
 
@@ -995,8 +994,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		{
 			if (!this.NotPaid)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.PaymentAlreadySent)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletAlreadySentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletAlreadySentBody)]);
 				return;
 			}
 
@@ -1044,7 +1043,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeNotMadeTitle)]);
 			}
 		}
 
@@ -1072,7 +1071,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeNotSharedTitle)]);
 			}
 		}
 
@@ -1102,7 +1101,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ShowFailedAsync(Ex, PaymentContext.Code, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
+				await ShowFailedAsync(Ex, PaymentContext.Code, ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotSentTitle)]);
 			}
 		}
 
@@ -1134,7 +1133,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeNotShownTitle)]);
 			}
 		}
 
@@ -1151,8 +1150,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		{
 			if (!this.NotPaid)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.PaymentAlreadySent)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletAlreadySentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletAlreadySentBody)]);
 				return;
 			}
 
@@ -1201,7 +1200,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotSentTitle)]);
 			}
 		}
 
@@ -1231,7 +1230,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			}
 			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCalculatorNotOpenedTitle)]);
 			}
 		}
 
@@ -1286,20 +1285,26 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 		}
 
 		/// <summary>
-		/// Tells the user why a payment failed: in plain words when the reason is known, else in the server's own words, else
-		/// as an error.
+		/// Tells the user why a payment failed: in plain words when the reason is known, else in the server's own words. Both
+		/// mean the server turned the payment down. Without a reason, or when no answer came in time or the answer couldn't be
+		/// read, the app can't tell if the payment went through, so the user is asked to check their payments before trying
+		/// again.
 		/// </summary>
 		/// <param name="Ex">The exception.</param>
 		/// <param name="Context">What the user was doing, which decides the reasons that fit.</param>
-		/// <param name="Title">The title of the message.</param>
+		/// <param name="Title">The title when the server turned the payment down, which says what happened to it.</param>
 		private static async Task ShowFailedAsync(Exception Ex, PaymentContext Context, string Title)
 		{
 			string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, Context)) ?? WalletTexts.ServerTextOf(Ex);
+			string SupportDetails = AlertRules.SupportText(Ex);
 
-			if (Reason is null)
-				await ServiceRef.UiService.DisplayException(Ex, Title);
+			if (Reason is null || WalletTexts.OutcomeUnknown(Ex))
+			{
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentUnclearTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentUnclearBody)], SupportDetails: SupportDetails);
+			}
 			else
-				await ServiceRef.UiService.DisplayAlert(Title, Reason);
+				await ServiceRef.AlertService.ShowErrorAsync(Title, Reason, SupportDetails: SupportDetails);
 		}
 
 		#region ILinkableView
@@ -1344,8 +1349,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				}
 				else
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.NetworkAddressOfContactUnknown)]);
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCantPayContactTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertWalletContactNoAddressBody)]);
 					return;
 				}
 
@@ -1354,7 +1359,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletRecipientNotPickedTitle)]);
 			}
 		}
 
@@ -1435,14 +1440,13 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				catch (Exception Ex2)
 				{
 					ServiceRef.LogService.LogException(Ex2);
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.UnableToOpenLink)]);
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex2, ServiceRef.Localizer[nameof(AppResources.AlertWalletIdRequestNotSentTitle)]);
 				}
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletScanFailedTitle)]);
 			}
 		}
 

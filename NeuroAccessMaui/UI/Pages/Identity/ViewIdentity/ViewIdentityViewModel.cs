@@ -16,6 +16,7 @@ using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls;
@@ -943,7 +944,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdShowFailedTitle)]);
 			}
 		}
 
@@ -965,7 +966,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdShareFailedTitle)]);
 			}
 		}
 
@@ -1143,7 +1144,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdChatNotOpenedTitle)]);
 			}
 		}
 
@@ -1182,7 +1183,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdContactNotAddedTitle)]);
 			}
 		}
 
@@ -1239,11 +1240,13 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 
 			try
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Confirm)],
-					ServiceRef.Localizer[nameof(AppResources.AreYouSureYouWantToRemoveContact)],
-					ServiceRef.Localizer[nameof(AppResources.Yes)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				string Name = this.DisplayName ?? ContactInfo.GetFriendlyName(Identity);
+
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertIdRemoveContactTitle), Name],
+					ServiceRef.Localizer[nameof(AppResources.AlertIdRemoveContactBody)],
+					ServiceRef.Localizer[nameof(AppResources.ContactRemove)],
+					Mark: AlertMark.Delete))
 				{
 					return;
 				}
@@ -1274,7 +1277,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdContactNotRemovedTitle)]);
 			}
 		}
 

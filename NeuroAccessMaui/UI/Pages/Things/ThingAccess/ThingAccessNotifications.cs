@@ -131,8 +131,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 			if (Request is null)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ThingAccessHeading)],
-					ServiceRef.Localizer[nameof(AppResources.ThingAccessOldRequest)]);
+				await ServiceRef.AlertService.ShowNoticeAsync(ServiceRef.Localizer[nameof(AppResources.AlertThingOldRequestTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertThingOldRequestBody)]);
 
 				return NotificationRouteResult.NoLongerWaiting;
 			}
@@ -141,7 +141,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			{
 				if (!IsTrusted(Request))
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ThingAccessHeading)],
+					await ServiceRef.AlertService.ShowNoticeAsync(ServiceRef.Localizer[nameof(AppResources.AlertNotificationRequestGoneTitle)],
 						ServiceRef.Localizer[nameof(AppResources.PetitionNoLongerAvailable)]);
 
 					return NotificationRouteResult.NoLongerWaiting;

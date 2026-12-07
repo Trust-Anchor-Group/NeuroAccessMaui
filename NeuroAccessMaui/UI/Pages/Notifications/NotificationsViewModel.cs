@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.UI.Alerts;
 
 namespace NeuroAccessMaui.UI.Pages.Notifications
 {
@@ -220,7 +221,7 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertNotificationOpenFailedTitle)]);
 			}
 		}
 
@@ -295,7 +296,7 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertNotificationRemoveFailedTitle)]);
 			}
 		}
 
@@ -316,7 +317,7 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertNotificationClearFailedTitle)]);
 			}
 		}
 
@@ -349,11 +350,11 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 
 			string Message = ServiceRef.Localizer[nameof(AppResources.NotificationsRemoveRequestText)].Value + " " + Where;
 
-			return ServiceRef.UiService.DisplayAlert(
+			return ServiceRef.AlertService.ConfirmAsync(
 				ServiceRef.Localizer[nameof(AppResources.NotificationsRemoveRequestTitle)],
 				Message,
-				ServiceRef.Localizer[nameof(AppResources.RemoveFromList)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+				ServiceRef.Localizer[nameof(AppResources.AlertNotificationRemoveRequestAction)],
+				Mark: AlertMark.Delete);
 		}
 
 		/// <summary>

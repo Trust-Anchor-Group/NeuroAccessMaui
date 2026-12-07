@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using NeuroAccessMaui.Exceptions;
 using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services.UI.Alerts;
 using Waher.Networking.XMPP.StanzaErrors;
 
 namespace NeuroAccessMaui.Services.Wallet.Tokens
@@ -54,18 +55,20 @@ namespace NeuroAccessMaui.Services.Wallet.Tokens
 		}
 
 		/// <summary>
-		/// Shows an error from a token action in a dialog: the mapped message when there is one, and the generic error otherwise.
+		/// Shows an error from a token action: the mapped message when there is one, and the error in plain words otherwise.
 		/// </summary>
 		/// <param name="Error">The exception that was raised.</param>
-		public static Task ShowAsync(Exception Error)
+		/// <param name="Title">What failed, such as "Couldn't open the token", or null for a general title about the token.</param>
+		/// <returns>A task that completes when the user has closed the message.</returns>
+		public static Task ShowAsync(Exception Error, string? Title = null)
 		{
 			string? Message = ToMessage(Error);
+			string ShownTitle = Title ?? ServiceRef.Localizer[nameof(AppResources.AlertTokenFailedTitle)];
 
 			if (Message is null)
-				return ServiceRef.UiService.DisplayException(Error);
+				return ServiceRef.AlertService.ShowExceptionAsync(Error, ShownTitle);
 
-			return ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Message,
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			return ServiceRef.AlertService.ShowErrorAsync(ShownTitle, Message, SupportDetails: AlertRules.SupportText(Error));
 		}
 
 		/// <summary>

@@ -225,10 +225,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			bool CameraPermitted = await this.camera.RequestPermissionAsync();
 			if (!CameraPermitted)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer["KycDocumentScanCameraPermissionTitle"],
-					ServiceRef.Localizer["KycDocumentScanCameraPermissionDescription"],
-					ServiceRef.Localizer["Ok"]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertKycCameraOffTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentCameraPermissionDescription)]);
 				this.ReturnResult(null);
 				await ServiceRef.NavigationService.GoBackAsync();
 				return;
@@ -346,9 +345,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.FailedToLoadPhoto)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertKycPhotoNotTakenTitle)]);
 			}
 			finally
 			{
@@ -519,10 +517,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			this.ReturnResult(null);
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.KycCameraStartFailedTitle)],
-				ServiceRef.Localizer[nameof(AppResources.KycCameraStartFailedMessage)],
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			await ServiceRef.AlertService.ShowErrorAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertKycCameraNotStartedTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertKycCameraNotStartedBody)]);
 
 			await ServiceRef.NavigationService.GoBackAsync();
 		}

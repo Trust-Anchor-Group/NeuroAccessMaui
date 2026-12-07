@@ -9,6 +9,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.MVVM;
@@ -569,7 +570,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractTemplatesNotOpenedTitle)]);
 			}
 		}
 
@@ -1339,11 +1341,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				if (string.IsNullOrEmpty(Ref.ContractId?.Value))
 				{
 					bool Remove = await MainThread.InvokeOnMainThreadAsync(async () =>
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.ContractCouldNotBeFound)],
-							ServiceRef.Localizer[nameof(AppResources.Yes)],
-							ServiceRef.Localizer[nameof(AppResources.No)]));
+						await ServiceRef.AlertService.ConfirmAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertContractMissingRemoveTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertContractMissingRemoveBody)],
+							ServiceRef.Localizer[nameof(AppResources.AlertContractRemoveAction)],
+							Mark: AlertMark.Delete));
 
 					if (Remove)
 					{
@@ -2003,10 +2005,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 
 				if (!this.IsUsableTemplate(Template))
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.TemplateQrNotUsable)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertContractTemplateQrTitle)],
+						ServiceRef.Localizer[nameof(AppResources.TemplateQrNotUsable)]);
 					return;
 				}
 

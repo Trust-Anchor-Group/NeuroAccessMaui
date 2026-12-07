@@ -90,7 +90,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		protected override string CodeSentTemplate => ServiceRef.Localizer[nameof(AppResources.SignUpCodeSentEmail)];
 
 		/// <inheritdoc/>
-		protected override string SendFailedText => ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingEmailCode)];
+		protected override string SendFailedText => ServiceRef.Localizer[nameof(AppResources.AlertOnboardingEmailCodeNotSentBody)];
 
 		/// <inheritdoc/>
 		protected override int CodeWaitSeconds => 30;
@@ -195,9 +195,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			{
 				if (!ServiceRef.NetworkService.IsOnline)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertOnboardingNoCodeOfflineBody)]);
 					return;
 				}
 

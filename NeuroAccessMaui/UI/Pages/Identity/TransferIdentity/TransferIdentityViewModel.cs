@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI.Toasts;
 
 namespace NeuroAccessMaui.UI.Pages.Identity.TransferIdentity
 {
@@ -75,9 +76,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.TransferIdentity
 		{
 			await Clipboard.SetTextAsync(this.Uri);
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-				ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
+			await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 		}
 
 		#region ILinkableView

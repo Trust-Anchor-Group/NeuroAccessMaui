@@ -46,11 +46,10 @@ namespace NeuroAccessMaui.Services.Wallet.Tokens
 			if (IsPublic(Token))
 				return Task.FromResult(true);
 
-			return ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.Share)],
+			return ServiceRef.AlertService.AskAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertTokenShareTitle), ContactName],
 				ServiceRef.Localizer[nameof(AppResources.TokenShareNotPublic), ContactName],
-				ServiceRef.Localizer[nameof(AppResources.Continue)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+				ServiceRef.Localizer[nameof(AppResources.AlertTokenShareAction)]);
 		}
 	}
 }

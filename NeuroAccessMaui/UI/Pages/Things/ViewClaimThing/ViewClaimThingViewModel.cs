@@ -4,6 +4,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Things.ViewThing;
@@ -223,13 +224,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 				}
 
 				await Clipboard.SetTextAsync(LocalizedValue);
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
+				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex, ServiceRef.Localizer[nameof(AppResources.AlertThingDetailFailedTitle)]);
 			}
 		}
 
@@ -357,15 +357,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 				{
 					string Msg = e.ErrorText;
 					if (string.IsNullOrEmpty(Msg))
-						Msg = ServiceRef.Localizer[nameof(AppResources.UnableToClaimThing)];
+						Msg = ServiceRef.Localizer[nameof(AppResources.AlertThingClaimFailedBody)];
 
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Msg);
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertThingClaimFailedTitle)], Msg);
 				}
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex, ServiceRef.Localizer[nameof(AppResources.AlertThingClaimFailedTitle)]);
 			}
 		}
 

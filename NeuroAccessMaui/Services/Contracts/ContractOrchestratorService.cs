@@ -12,6 +12,7 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Identities;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Controls.Toasts;
@@ -343,10 +344,9 @@ namespace NeuroAccessMaui.Services.Contracts
 
 				if (Identity is null)
 				{
-					await ServiceRef.UiService.DisplayAlert(
+					await ServiceRef.AlertService.ShowNoticeAsync(
 						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclined)],
-						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclinedText)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclinedText)]);
 				}
 				else if (ServiceRef.NavigationService.CurrentPage is not (NewContractPage or ViewContractPage))
 					await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(Identity));
@@ -375,12 +375,11 @@ namespace NeuroAccessMaui.Services.Contracts
 						return;
 
 					string? AskedName = Asked?.Name;
-					await ServiceRef.UiService.DisplayAlert(
+					await ServiceRef.AlertService.ShowNoticeAsync(
 						ServiceRef.Localizer[nameof(AppResources.KycNotConfirmedTitle)],
 						string.IsNullOrWhiteSpace(AskedName)
 							? ServiceRef.Localizer[nameof(AppResources.KycPersonDeclinedUnnamed)]
-							: ServiceRef.Localizer[nameof(AppResources.KycPersonDeclined), AskedName],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+							: ServiceRef.Localizer[nameof(AppResources.KycPersonDeclined), AskedName]);
 
 					return;
 				}
@@ -403,16 +402,16 @@ namespace NeuroAccessMaui.Services.Contracts
 					}
 					catch (Exception ex)
 					{
-						await ServiceRef.UiService.DisplayException(ex);
+						await ServiceRef.AlertService.ShowExceptionAsync(ex,
+							ServiceRef.Localizer[nameof(AppResources.AlertPetitionReviewNotCheckedTitle)]);
 						return;
 					}
 
 					if (!Result.HasValue || !Result.Value)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.KycNotConfirmedTitle)],
-							ServiceRef.Localizer[nameof(AppResources.APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError)],
-							ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertPetitionReviewNotCheckedTitle)],
+							ServiceRef.Localizer[nameof(AppResources.APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError)]);
 					}
 					else
 					{
@@ -435,9 +434,8 @@ namespace NeuroAccessMaui.Services.Contracts
 				catch (Exception ex)
 				{
 					ServiceRef.LogService.LogException(ex);
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], ex.Message,
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowExceptionAsync(ex,
+						ServiceRef.Localizer[nameof(AppResources.AlertPetitionReviewNotAddedTitle)]);
 				}
 			}
 			catch (Exception ex)
@@ -676,26 +674,28 @@ namespace NeuroAccessMaui.Services.Contracts
 				this.laterPeerReviews.TryRemove(ReviewKey, out _);
 
 			string Accepted = ServiceRef.Localizer[nameof(AppResources.PeerReviewAccepted)];
-			string Neutral = ServiceRef.Localizer[nameof(AppResources.PeerReviewTitle)];
+			string NoConnection = ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)];
+			string NotAdded = ServiceRef.Localizer[nameof(AppResources.AlertPetitionReviewNotAddedTitle)];
 
-			(string Title, string Message)? Notice = Outcome switch
+			// A review that is kept or added is a notice. One that waits for the connection, or can't be added, is an error.
+			(string Title, string Message, bool IsError)? Notice = Outcome switch
 			{
-				PeerReviewOutcome.Added => (Accepted, ServiceRef.Localizer[nameof(AppResources.PeerReviewAdded)].Value),
+				PeerReviewOutcome.Added => (Accepted, ServiceRef.Localizer[nameof(AppResources.PeerReviewAdded)].Value, false),
 				PeerReviewOutcome.Later or PeerReviewOutcome.NotConfirmed or PeerReviewOutcome.Failed =>
-					(Accepted, ServiceRef.Localizer[nameof(AppResources.PeerReviewKept)].Value),
-				PeerReviewOutcome.Offline => (Neutral, ServiceRef.Localizer[nameof(AppResources.PeerReviewOffline)].Value),
-				PeerReviewOutcome.Refused or PeerReviewOutcome.Unusable => (Neutral, ReviewerName is null
+					(Accepted, ServiceRef.Localizer[nameof(AppResources.PeerReviewKept)].Value, false),
+				PeerReviewOutcome.Offline => (NoConnection, ServiceRef.Localizer[nameof(AppResources.PeerReviewOffline)].Value, true),
+				PeerReviewOutcome.Refused or PeerReviewOutcome.Unusable => (NotAdded, ReviewerName is null
 					? ServiceRef.Localizer[nameof(AppResources.PeerReviewCantBeAddedUnnamed)].Value
-					: ServiceRef.Localizer[nameof(AppResources.PeerReviewCantBeAdded), ReviewerName].Value),
+					: ServiceRef.Localizer[nameof(AppResources.PeerReviewCantBeAdded), ReviewerName].Value, true),
 				_ => null
 			};
 
 			if (Notice.HasValue)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					Notice.Value.Title,
-					Notice.Value.Message,
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				if (Notice.Value.IsError)
+					await ServiceRef.AlertService.ShowErrorAsync(Notice.Value.Title, Notice.Value.Message);
+				else
+					await ServiceRef.AlertService.ShowNoticeAsync(Notice.Value.Title, Notice.Value.Message);
 			}
 
 			return Outcome;
@@ -1175,10 +1175,9 @@ namespace NeuroAccessMaui.Services.Contracts
 		{
 			if (!Accepted)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Message)],
-					ServiceRef.Localizer[nameof(AppResources.PetitionToViewContractWasDenied)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowNoticeAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionContractAccessDeclinedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionContractAccessDeclinedBody)]);
 				return;
 			}
 
@@ -1535,18 +1534,21 @@ namespace NeuroAccessMaui.Services.Contracts
 					try
 					{
 
+						string? UserTitle = null;
 						string? UserMessage = null;
 						bool GotoRegistrationPage = false;
 
 						if (Identity.State == IdentityState.Compromised)
 						{
-							UserMessage = ServiceRef.Localizer[nameof(AppResources.YourLegalIdentityHasBeenCompromised)];
+							UserTitle = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdCompromisedTitle)];
+							UserMessage = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdUnusableBody)];
 							await ServiceRef.TagProfile.CompromiseLegalIdentity(Identity);
 							GotoRegistrationPage = true;
 						}
 						else if (Identity.State == IdentityState.Obsoleted)
 						{
-							UserMessage = ServiceRef.Localizer[nameof(AppResources.YourLegalIdentityHasBeenObsoleted)];
+							UserTitle = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdObsoletedTitle)];
+							UserMessage = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdUnusableBody)];
 							await ServiceRef.TagProfile.RevokeLegalIdentity(Identity);
 							GotoRegistrationPage = true;
 						}
@@ -1569,13 +1571,14 @@ namespace NeuroAccessMaui.Services.Contracts
 								return;
 							}
 
-							bool Response = await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.WarningTitle)],
-							ServiceRef.Localizer[nameof(AppResources.UnableToGetAccessToYourPrivateKeys)],
-							ServiceRef.Localizer[nameof(AppResources.Continue)],
-							ServiceRef.Localizer[nameof(AppResources.Repair)]);
+							// Closing the app is the main action, so Back or a stray tap goes on with the app instead of closing it.
+							bool CloseApp = await ServiceRef.AlertService.ConfirmAsync(
+								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysMissingTitle)],
+								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysMissingBody)],
+								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysCloseAppAction)],
+								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysContinueAction)]);
 
-							if (Response)
+							if (!CloseApp)
 								await ServiceRef.TagProfile.SetLegalIdentity(Identity, true);
 							else
 							{
@@ -1601,15 +1604,14 @@ namespace NeuroAccessMaui.Services.Contracts
 							//await App.SetRegistrationPageAsync();
 
 							// After navigating to the registration page, show the user why this happened.
-							if (!string.IsNullOrWhiteSpace(UserMessage))
+							if (UserTitle is not null && !string.IsNullOrWhiteSpace(UserMessage))
 							{
 								// Do a begin invoke here so the page animation has time to finish,
 								// and the view model loads state et.c. before showing the alert.
 								// This gives a better UX experience.
 								MainThread.BeginInvokeOnMainThread(async () =>
 								{
-									await ServiceRef.UiService.DisplayAlert(
-										ServiceRef.Localizer[nameof(AppResources.YourLegalIdentity)], UserMessage);
+									await ServiceRef.AlertService.ShowNoticeAsync(UserTitle, UserMessage);
 								});
 							}
 						}
@@ -1652,18 +1654,19 @@ namespace NeuroAccessMaui.Services.Contracts
 			}
 			catch (TimeoutException)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.AppNotConnected)],
-					ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				if (await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdNotOpenedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContractOfflineBody)],
+					ServiceRef.Localizer[nameof(AppResources.TryAgain)]))
+				{
+					await this.OpenLegalIdentity(LegalId, Purpose);
+				}
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex, this.GetClassAndMethod(MethodBase.GetCurrentMethod()));
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-					ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdNotOpenedTitle)]);
 			}
 		}
 
@@ -1693,9 +1696,9 @@ namespace NeuroAccessMaui.Services.Contracts
 						this.pagePetitions.TryRemove(PetitionId, out _);
 					else
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
-							ServiceRef.Localizer[nameof(AppResources.APetitionHasBeenSentToTheOwner)]);
+						await ServiceRef.AlertService.ShowNoticeAsync(
+							ServiceRef.Localizer[nameof(AppResources.IDRequestSent)],
+							ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdRequestSentBody)]);
 					}
 				}
 				catch (Exception Ex)
@@ -1874,10 +1877,9 @@ namespace NeuroAccessMaui.Services.Contracts
 						// The server says the contract is gone, so its invitations wait for nothing.
 						await MarkInvitationsAnsweredAsync(ContractId);
 
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.ContractWasDeleted)],
-							ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertContractNotOpenedTitle)],
+							ServiceRef.Localizer[nameof(AppResources.ContractWasDeleted)]);
 						return false;
 
 					case ContractRefreshStatus.Forbidden:
@@ -1897,27 +1899,30 @@ namespace NeuroAccessMaui.Services.Contracts
 							return true;
 						}
 
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.AppNotConnected)],
-							ServiceRef.Localizer[nameof(AppResources.PleaseTryAgain)],
-							ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						if (await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertContractNotOpenedTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertContractOfflineBody)],
+							ServiceRef.Localizer[nameof(AppResources.TryAgain)]))
+						{
+							return await this.OpenContractAsync(ContractId, Options);
+						}
+
 						return false;
 
 					default:
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.ContractCouldNotBeOpened)],
-							ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertContractNotOpenedTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertContractNotOpenedBody)]);
 						return false;
 				}
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex, this.GetClassAndMethod(MethodBase.GetCurrentMethod()));
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContractNotOpenedTitle)],
 					ContractErrorMessages.GetMessage(Ex),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					SupportDetails: AlertRules.SupportText(Ex));
 				return false;
 			}
 		}
@@ -1942,10 +1947,10 @@ namespace NeuroAccessMaui.Services.Contracts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex, this.GetClassAndMethod(MethodBase.GetCurrentMethod()));
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContractNotOpenedTitle)],
 					ContractErrorMessages.GetMessage(Ex),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					SupportDetails: AlertRules.SupportText(Ex));
 			}
 		}
 
@@ -2023,10 +2028,10 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				string Sender = await GetPersonNameAsync(Ref.InvitedBy, null, null);
 
-				bool Decline = await ServiceRef.UiService.DisplayAlert(
+				bool Decline = await ServiceRef.AlertService.ConfirmAsync(
 					ServiceRef.Localizer[nameof(AppResources.ContractCantBeRead)],
 					ServiceRef.Localizer[nameof(AppResources.InvitationUnreadable), Sender],
-					ServiceRef.Localizer[nameof(AppResources.DeclineInvitation)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContractDeclineAction)],
 					ServiceRef.Localizer[nameof(AppResources.Close)]);
 
 				if (Decline)
@@ -2035,11 +2040,10 @@ namespace NeuroAccessMaui.Services.Contracts
 				return;
 			}
 
-			bool Ask = await ServiceRef.UiService.DisplayAlert(
+			bool Ask = await ServiceRef.AlertService.AskAsync(
 				ServiceRef.Localizer[nameof(AppResources.ContractCantBeRead)],
 				ServiceRef.Localizer[nameof(AppResources.ContractForbiddenAskAccess)],
-				ServiceRef.Localizer[nameof(AppResources.AskForAccess)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+				ServiceRef.Localizer[nameof(AppResources.AskForAccess)]);
 
 			if (Ask)
 				await this.RequestContractAccessAsync(ContractId);
@@ -2060,18 +2064,18 @@ namespace NeuroAccessMaui.Services.Contracts
 
 			if (Saved is not null && (Saved.ClientSignatures?.Length ?? 0) == 0)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.AskForAccess)],
-					ServiceRef.Localizer[nameof(AppResources.ContractAccessNoSignatures)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionNoOneToAskTitle)],
+					ServiceRef.Localizer[nameof(AppResources.ContractAccessNoSignatures)]);
 				return false;
 			}
 
-			string? Purpose = await ServiceRef.UiService.DisplayPrompt(
-				ServiceRef.Localizer[nameof(AppResources.AskForAccess)],
+			// A blank answer sends the default purpose, so the field shows it as its hint.
+			string? Purpose = await ServiceRef.AlertService.PromptAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertPetitionContractAccessTitle)],
 				ServiceRef.Localizer[nameof(AppResources.ContractAccessPurposePrompt)],
-				ServiceRef.Localizer[nameof(AppResources.Send)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+				ServiceRef.Localizer[nameof(AppResources.AlertPetitionSendRequestAction)],
+				Placeholder: ServiceRef.Localizer[nameof(AppResources.ContractAccessPurposeDefault)]);
 
 			if (Purpose is null)
 				return false;
@@ -2095,17 +2099,16 @@ namespace NeuroAccessMaui.Services.Contracts
 				this.contractPetitions.TryRemove(PetitionId, out _);
 				ServiceRef.LogService.LogException(Ex);
 
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionRequestNotSentTitle)],
 					ContractErrorMessages.GetMessage(Ex),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					SupportDetails: AlertRules.SupportText(Ex));
 				return false;
 			}
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.PetitionSent)],
-				ServiceRef.Localizer[nameof(AppResources.ContractAccessRequestSent)],
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			await ServiceRef.AlertService.ShowNoticeAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertPetitionRequestSentTitle)],
+				ServiceRef.Localizer[nameof(AppResources.ContractAccessRequestSent)]);
 
 			return true;
 		}
@@ -2133,10 +2136,10 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				ServiceRef.LogService.LogException(Ex);
 
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdRequestNotSentTitle)],
 					ContractErrorMessages.GetMessage(Ex),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					SupportDetails: AlertRules.SupportText(Ex));
 				return null;
 			}
 		}
@@ -2175,10 +2178,12 @@ namespace NeuroAccessMaui.Services.Contracts
 
 			if (FirstError is not null)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ContractErrorMessages.GetMessage(FirstError),
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				string Title = Sent.Count > 0
+					? ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdRequestsPartlySentTitle)]
+					: ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdRequestNotSentTitle)];
+
+				await ServiceRef.AlertService.ShowErrorAsync(Title, ContractErrorMessages.GetMessage(FirstError),
+					SupportDetails: AlertRules.SupportText(FirstError));
 			}
 
 			return Sent;
@@ -2235,10 +2240,9 @@ namespace NeuroAccessMaui.Services.Contracts
 
 				if (!e.Response || Identity is null)
 				{
-					await ServiceRef.UiService.DisplayAlert(
+					await ServiceRef.AlertService.ShowNoticeAsync(
 						ServiceRef.Localizer[nameof(AppResources.SignatureRequestDeclined)],
-						ServiceRef.Localizer[nameof(AppResources.SignatureRequestDeclinedText)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						ServiceRef.Localizer[nameof(AppResources.SignatureRequestDeclinedText)]);
 				}
 				else
 				{
@@ -2246,10 +2250,9 @@ namespace NeuroAccessMaui.Services.Contracts
 					// against it here. The user is told who signed, and no unrelated page opens.
 					string Signer = await GetPersonNameAsync(Identity.GetJid(), Identity, Identity.Id);
 
-					await ServiceRef.UiService.DisplayAlert(
+					await ServiceRef.AlertService.ShowNoticeAsync(
 						ServiceRef.Localizer[nameof(AppResources.SignatureRequestAccepted)],
-						ServiceRef.Localizer[nameof(AppResources.SignatureRequestAcceptedText), Signer],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						ServiceRef.Localizer[nameof(AppResources.SignatureRequestAcceptedText), Signer]);
 				}
 			}
 			catch (Exception ex)

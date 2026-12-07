@@ -329,7 +329,8 @@ namespace NeuroAccessMaui.UI.Pages.Groups.NewGroup
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[this.IsAddMode ?
+					nameof(AppResources.AlertGroupAddPeopleFailedTitle) : nameof(AppResources.AlertGroupCreateFailedTitle)]);
 			}
 			finally
 			{

@@ -247,7 +247,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineVariables
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenVariableNotOpenedTitle)]);
 			}
 		}
 
@@ -262,10 +262,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineVariables
 				await Clipboard.SetTextAsync(this.AsScript);
 				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenValueNotCopiedTitle)]);
 			}
 		}
 

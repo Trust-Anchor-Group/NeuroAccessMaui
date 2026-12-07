@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 
 namespace NeuroAccessMaui.UI.Controls
@@ -38,7 +39,7 @@ namespace NeuroAccessMaui.UI.Controls
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertImageShareFailedTitle)]);
 			}
 		}
 	}

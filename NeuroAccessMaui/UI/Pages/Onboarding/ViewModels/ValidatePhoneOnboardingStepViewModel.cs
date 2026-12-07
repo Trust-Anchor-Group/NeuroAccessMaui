@@ -168,7 +168,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		protected override string CodeSentTemplate => ServiceRef.Localizer[nameof(AppResources.SignUpCodeSentPhone)];
 
 		/// <inheritdoc/>
-		protected override string SendFailedText => ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)];
+		protected override string SendFailedText => ServiceRef.Localizer[nameof(AppResources.AlertOnboardingPhoneCodeNotSentBody)];
 
 		/// <inheritdoc/>
 #if DEBUG
@@ -377,9 +377,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 			{
 				if (!ServiceRef.NetworkService.IsOnline)
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertOnboardingNoCodeOfflineBody)]);
 					return;
 				}
 
@@ -396,9 +396,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 					// A number confirmed with a real code can't be swapped for a test number.
 					if (!string.IsNullOrEmpty(ServiceRef.TagProfile.PhoneNumber) && ServiceRef.TagProfile.TestOtpTimestamp is null && SendIsTemporary)
 					{
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-							ServiceRef.Localizer[nameof(AppResources.SwitchingToTestPhoneNumberNotAllowed)]);
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertOnboardingTestNumberTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertOnboardingTestNumberBody)]);
 					}
 					else
 					{

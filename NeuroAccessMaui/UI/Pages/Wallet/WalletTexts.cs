@@ -1,6 +1,7 @@
 using System.Globalization;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
 using Waher.Networking.XMPP.StanzaErrors;
 
@@ -11,6 +12,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 	/// </summary>
 	public static class WalletTexts
 	{
+		/// <summary>
+		/// The text of the error the eDaler client throws when the server answered a payment with something it couldn't read.
+		/// </summary>
+		private const string unreadableAnswer = "Unable to process eDaler URI.";
+
 		/// <summary>
 		/// An amount used in texts that show how to write an amount.
 		/// </summary>
@@ -104,6 +110,30 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			}
 
 			return PaymentProblem.Unknown;
+		}
+
+		/// <summary>
+		/// Tells if a payment may have gone through even though the app got an error: when the server didn't answer in time,
+		/// or answered in a way the app couldn't read.
+		/// </summary>
+		/// <param name="Ex">The exception.</param>
+		/// <returns>If the app can't tell whether the payment went through.</returns>
+		public static bool OutcomeUnknown(Exception Ex)
+		{
+			if (ExceptionMessages.MayHaveGoneThrough(Ex))
+				return true;
+
+			// The server took the payment, but its answer couldn't be read.
+			for (Exception? Current = Ex; Current is not null; Current = Current.InnerException)
+			{
+				if (Current.GetType() == typeof(Exception) &&
+					string.Equals(Current.Message.Trim(), unreadableAnswer, StringComparison.OrdinalIgnoreCase))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		/// <summary>

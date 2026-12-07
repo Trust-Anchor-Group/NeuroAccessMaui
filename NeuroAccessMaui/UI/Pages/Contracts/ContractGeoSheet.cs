@@ -308,7 +308,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractPlaceNotSharedTitle)]);
 			}
 		}
 	}

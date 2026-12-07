@@ -407,9 +407,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (!ServiceRef.NetworkService.IsOnline)
 			{
 				this.IsSendingCode = false;
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertKycCodeOfflineBody)]);
 				return;
 			}
 
@@ -514,9 +514,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.hasEnded)
 				return;
 
-			string Message = Kind == KycContactKind.Phone
-				? ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingPhoneCode)]
-				: ServiceRef.Localizer[nameof(AppResources.SomethingWentWrongWhenSendingEmailCode)];
+			string Title = Kind == KycContactKind.Phone
+				? ServiceRef.Localizer[nameof(AppResources.AlertKycPhoneCodeNotSentTitle)]
+				: ServiceRef.Localizer[nameof(AppResources.AlertKycEMailCodeNotSentTitle)];
+			string Message = ServiceRef.Localizer[nameof(AppResources.AlertKycCodeNotSentBody)];
 
 			// The service's own words name this network's address, so the app says it in its own words.
 			if (Ex is Waher.Content.Getters.WebException WebError && CodeEntryRules.IsRefusedForNow((int)WebError.StatusCode))
@@ -525,7 +526,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				Message = ServerRefusalTexts.CodesText(Refusal);
 			}
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Message);
+			await ServiceRef.AlertService.ShowErrorAsync(Title, Message);
 		}
 
 		/// <summary>

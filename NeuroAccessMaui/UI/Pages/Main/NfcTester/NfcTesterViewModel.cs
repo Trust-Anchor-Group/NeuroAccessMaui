@@ -233,11 +233,10 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			if (!this.HasRawXml)
 				return;
 
-			bool Confirmed = await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer["NfcTesterShareConfirmTitle"],
-				ServiceRef.Localizer["NfcTesterShareWarning"],
-				ServiceRef.Localizer["NfcTesterShareConfirmButton"],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+			bool Confirmed = await ServiceRef.AlertService.AskAsync(
+				ServiceRef.Localizer[nameof(AppResources.NfcTesterShareConfirmTitle)],
+				ServiceRef.Localizer[nameof(AppResources.NfcTesterShareWarning)],
+				ServiceRef.Localizer[nameof(AppResources.NfcTesterShareButton)]);
 			if (!Confirmed)
 				return;
 
@@ -258,10 +257,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer["NfcTesterShareFailed"],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertNfcFileNotSharedTitle)]);
 			}
 		}
 

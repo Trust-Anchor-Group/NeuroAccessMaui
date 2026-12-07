@@ -4,6 +4,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.Services.UI.Toasts;
 using Waher.Networking.XMPP;
 
 namespace NeuroAccessMaui.UI.Pages.Main.ChangePassword
@@ -164,24 +165,23 @@ namespace NeuroAccessMaui.UI.Pages.Main.ChangePassword
 						// Also puts the new account password in the profile and saves it.
 						if (!await ServiceRef.XmppService.TryGenerateAndChangePassword())
 						{
-							await ServiceRef.UiService.DisplayAlert(
-								ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-								ServiceRef.Localizer[nameof(AppResources.UnableToChangePassword)]);
+							await ServiceRef.AlertService.ShowErrorAsync(
+								ServiceRef.Localizer[nameof(AppResources.AlertPinChangeFailedTitle)],
+								ServiceRef.Localizer[nameof(AppResources.AlertPinChangeFailedBody)]);
 							return;
 						}
 
 						ServiceRef.TagProfile.LocalPassword = this.NewPassword;
 
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.PasswordChanged)]);
+						await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertPinChangeDone)]);
 
 						await this.GoBack();
 					}
-					catch (Exception ex)
+					catch (Exception Ex)
 					{
-						ServiceRef.LogService.LogException(ex);
-						await ServiceRef.UiService.DisplayException(ex);
+						ServiceRef.LogService.LogException(Ex);
+						await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+							ServiceRef.Localizer[nameof(AppResources.AlertPinChangeFailedTitle)]);
 					}
 				}
 				else
@@ -191,9 +191,17 @@ namespace NeuroAccessMaui.UI.Pages.Main.ChangePassword
 					long PasswordAttemptCounter = await this.authenticationService.GetCurrentPasswordCounterAsync();
 					long RemainingAttempts = Math.Max(0, Constants.Password.FirstMaxPasswordAttempts - PasswordAttemptCounter);
 
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.PasswordIsInvalid), RemainingAttempts]);
+					// The count only covers the first round of tries, so at zero the message gives no count.
+					string WrongPinMessage = RemainingAttempts switch
+					{
+						<= 0 => ServiceRef.Localizer[nameof(AppResources.AlertPinChangeNotChangedBody)],
+						1 => ServiceRef.Localizer[nameof(AppResources.AlertPinChangeLastTryBody)],
+						_ => ServiceRef.Localizer[nameof(AppResources.AlertPinChangeTriesLeftBody), RemainingAttempts]
+					};
+
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertPinChangeWrongPinTitle)],
+						WrongPinMessage);
 
 					await this.authenticationService.CheckUserBlockingAsync();
 				}

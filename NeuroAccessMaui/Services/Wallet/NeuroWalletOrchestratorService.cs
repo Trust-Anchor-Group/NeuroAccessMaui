@@ -6,6 +6,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Wallet;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
@@ -178,7 +179,7 @@ namespace NeuroAccessMaui.Services.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await TokenErrors.ShowAsync(Ex);
+				await TokenErrors.ShowAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenCreateNotStartedTitle)]);
 			}
 		}
 
@@ -212,12 +213,22 @@ namespace NeuroAccessMaui.Services.Wallet
 			{
 				ServiceRef.LogService.LogException(Ex);
 
-				// The reason in plain words when it is known, such as too little money, else the server's own words.
+				// The reason in plain words when it is known, such as too little money, else the server's own words. Both mean the
+				// server turned the payment down. Without a reason, or when no answer came in time or the answer couldn't be read,
+				// the app can't tell if the payment went through.
 				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, PaymentContext.Send)) ?? WalletTexts.ServerTextOf(Ex);
-				if (Reason is null)
-					await ServiceRef.UiService.DisplayException(Ex, ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)]);
+				string SupportDetails = AlertRules.SupportText(Ex);
+
+				if (Reason is null || WalletTexts.OutcomeUnknown(Ex))
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentUnclearTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentUnclearBody)], SupportDetails: SupportDetails);
+				}
 				else
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.WalletPaymentNotSent)], Reason);
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotSentTitle)], Reason,
+						SupportDetails: SupportDetails);
+				}
 			}
 		}
 
@@ -319,9 +330,9 @@ namespace NeuroAccessMaui.Services.Wallet
 				MainNavigationArgs Args = new() { TargetTabKey = MainTabKeys.Wallet };
 				await ServiceRef.NavigationService.GoToAsync(nameof(MainPage), Args);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletNotOpenedTitle)]);
 			}
 		}
 
@@ -333,15 +344,15 @@ namespace NeuroAccessMaui.Services.Wallet
 		{
 			if (!ServiceRef.XmppService.TryParseEDalerUri(Uri, out EDalerUri Parsed, out string Reason))
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.InvalidEDalerUri), Reason]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnreadableTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnreadableBody)], SupportDetails: Reason);
 				return;
 			}
 
 			if (Parsed.Expires.AddDays(1) < DateTime.UtcNow)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.ExpiredEDalerUri)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeExpiredTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeExpiredBody)]);
 				return;
 			}
 
@@ -372,8 +383,8 @@ namespace NeuroAccessMaui.Services.Wallet
 			}
 			else
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.UnrecognizedEDalerURI)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnreadableTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnknownBody)]);
 				return;
 			}
 		}
@@ -412,7 +423,7 @@ namespace NeuroAccessMaui.Services.Wallet
 
 					if (SharedCopy is null)
 					{
-						await TokenErrors.ShowAsync(Ex);
+						await TokenErrors.ShowAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNotOpenedTitle)]);
 						return false;
 					}
 
@@ -427,7 +438,7 @@ namespace NeuroAccessMaui.Services.Wallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNotOpenedTitle)]);
 				return false;
 			}
 		}

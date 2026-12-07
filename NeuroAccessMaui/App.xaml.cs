@@ -1297,9 +1297,9 @@ namespace NeuroAccessMaui
             {
                 if (!ServiceRef.TagProfile.IsComplete() && !url.StartsWith("obinfo", StringComparison.OrdinalIgnoreCase))
                 {
-                    await ServiceRef.UiService.DisplayAlert(
-                        ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-                        ServiceRef.Localizer[nameof(AppResources.NotCompletedOnboardingError)]);
+                    await ServiceRef.AlertService.ShowErrorAsync(
+                        ServiceRef.Localizer[nameof(AppResources.AlertAppLinkNotOpenedTitle)],
+                        ServiceRef.Localizer[nameof(AppResources.AlertAppFinishSignUpBody)]);
                     return;
                 }
 

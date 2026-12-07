@@ -923,7 +923,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.kycReference = this.navigationArguments?.Reference;
 			if (this.kycReference is null)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], "Missing KYC reference.", ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.KycOpenFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationNotFoundBody)]);
 				await this.GoBack();
 				return false;
 			}
@@ -933,7 +935,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			this.OnPropertyChanged(nameof(this.Pages));
 			if (this.process is null)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], "Unable to load KYC process.", ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.KycOpenFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertKycFormNotLoadedBody)]);
 				await this.GoBack();
 				return false;
 			}
@@ -2321,10 +2325,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				new KeyValuePair<string, object?>("FileName", TooLarge.FileName),
 				new KeyValuePair<string, object?>("Bytes", TooLarge.Data?.LongLength ?? 0),
 				new KeyValuePair<string, object?>("MaxBytes", MaxSize));
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeTitle)],
-				ServiceRef.Localizer[nameof(AppResources.KycApplicationPhotoTooLargeMessage)],
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			await ServiceRef.AlertService.ShowErrorAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationNotSentTitle)],
+				ServiceRef.Localizer[nameof(AppResources.KycApplicationPhotoTooLargeMessage)]);
 			return true;
 		}
 
@@ -2449,7 +2452,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertKycDocumentDetailsNotClearedTitle)]);
 			}
 		}
 
@@ -2505,11 +2509,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					case KycReservationRecovery.TryLater:
 						// The reservation may still be valid, so the chip read is kept for a later attempt.
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+						await ServiceRef.AlertService.ShowErrorAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationNotSentTitle)],
 							ServiceRef.NetworkService.IsOnline
 								? ServiceRef.Localizer[nameof(AppResources.KycCantCheckApplications)]
-								: ServiceRef.Localizer[nameof(AppResources.ThereIsNoNetwork)]);
+								: ServiceRef.Localizer[nameof(AppResources.AlertKycNotSentOfflineBody)]);
 						return true;
 
 					case KycReservationRecovery.RecordAsSent when ReservedIdentity is not null:
@@ -2705,12 +2709,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (!EvidenceValidation.CanSubmit)
 			{
 				string Title = EvidenceValidation.TitleResourceKey is null
-					? ServiceRef.Localizer[nameof(AppResources.ErrorTitle)]
+					? ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationNotSentTitle)]
 					: ServiceRef.Localizer[EvidenceValidation.TitleResourceKey];
 				string Message = EvidenceValidation.MessageResourceKey is null
-					? ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)]
+					? ServiceRef.Localizer[nameof(AppResources.AlertKycNotSentTryLaterBody)]
 					: ServiceRef.Localizer[EvidenceValidation.MessageResourceKey];
-				await ServiceRef.UiService.DisplayAlert(Title, Message, ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(Title, Message);
 				return false;
 			}
 
@@ -2769,10 +2773,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			(bool CanSubmitWithKeys, bool GenerateNewKeys) = await this.ResolveSubmissionKeyGenerationAsync(this.process.ApplicationPolicy.Mode == KycApplicationMode.Preview);
 			if (!CanSubmitWithKeys)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationNotSentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertKycNotSignedBody)]);
 				return false;
 			}
 
@@ -2810,10 +2813,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 				if (!this.ValidateReservedPreviewSubmissionIdentity(Added, ReservedPreviewIdentityId))
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertKycSendNotConfirmedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertKycSendNotConfirmedBody)]);
 					return false;
 				}
 
@@ -2952,10 +2954,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (!this.IsStillShown(Lifetime))
 					return false;
 
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.KycCantCheckApplications)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationNotSentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycCantCheckApplications)]);
 				return false;
 			}
 
@@ -2975,10 +2976,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				if (this.IsStillShown(Lifetime))
 				{
-					await ServiceRef.UiService.DisplayAlert(
+					await ServiceRef.AlertService.ShowNoticeAsync(
 						ServiceRef.Localizer[nameof(AppResources.KycReplaceNotPossibleTitle)],
-						ServiceRef.Localizer[nameof(AppResources.KycReplaceOtherApplicationWaiting)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						ServiceRef.Localizer[nameof(AppResources.KycReplaceOtherApplicationWaiting)]);
 				}
 
 				return false;
@@ -3018,10 +3018,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (!await ContactChangeService.IsUnderWayAsync())
 				return false;
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaitingTitle)],
-				ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaiting)],
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			await ServiceRef.AlertService.ShowNoticeAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertKycCantApplyYetTitle)],
+				ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaiting)]);
 			return true;
 		}
 
@@ -3389,19 +3388,19 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 								AlertMessage = ServiceRef.Localizer[nameof(AppResources.IdCardRanOutOfTimeBody)];
 								break;
 							case IdentityState.Obsoleted:
-								AlertTitle = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
-								AlertMessage = ServiceRef.Localizer[nameof(AppResources.YourLegalIdentityHasBeenObsoleted)];
+								AlertTitle = ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationObsoletedTitle)];
+								AlertMessage = ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationEndedBody)];
 								break;
 							case IdentityState.Compromised:
-								AlertTitle = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
-								AlertMessage = ServiceRef.Localizer[nameof(AppResources.YourLegalIdentityHasBeenCompromised)];
+								AlertTitle = ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationCompromisedTitle)];
+								AlertMessage = ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationEndedBody)];
 								break;
 							default:
-								AlertTitle = ServiceRef.Localizer[nameof(AppResources.Rejected)];
-								AlertMessage = ServiceRef.Localizer[nameof(AppResources.YourApplicationWasRejected)];
+								AlertTitle = ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationRejectedTitle)];
+								AlertMessage = ServiceRef.Localizer[nameof(AppResources.AlertKycApplicationEndedBody)];
 								break;
 						}
-						await ServiceRef.UiService.DisplayAlert(AlertTitle, AlertMessage);
+						await ServiceRef.AlertService.ShowNoticeAsync(AlertTitle, AlertMessage);
 					}
 				}
 				this.UpdateReviewIndicators();
@@ -3643,7 +3642,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex, new KeyValuePair<string, object?>("Operation", "KYC.ConfirmContact"));
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertKycContactCheckNotOpenedTitle)]);
 				return false;
 			}
 
@@ -4034,10 +4034,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				string? Refusal = RefusalOf(Check);
 				if (Refusal is not null)
 				{
-					await ServiceRef.UiService.DisplayAlert(
+					await ServiceRef.AlertService.ShowNoticeAsync(
 						ServiceRef.Localizer[nameof(AppResources.KycReplaceNotPossibleTitle)],
-						ServiceRef.Localizer[Refusal],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+						ServiceRef.Localizer[Refusal]);
 				}
 
 				return;
@@ -4126,10 +4125,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ServiceRef.LogService.LogException(Ex);
 			}
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSentTitle)],
-				ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSent)],
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			await ServiceRef.AlertService.ShowErrorAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertKycReplacementNotSentTitle)],
+				ServiceRef.Localizer[nameof(AppResources.KycReplaceNotSent)]);
 		}
 
 		/// <summary>

@@ -287,7 +287,7 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertKycPhotoNotAddedTitle)]);
 			}
 		}
 
@@ -337,9 +337,7 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.FailedToLoadPhoto)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertKycPhotoNotAddedTitle)]);
 			}
 		}
 
@@ -376,10 +374,9 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 					new KeyValuePair<string, object?>("Bytes", ImageBytes.LongLength),
 					new KeyValuePair<string, object?>("MaxBytes", ServiceRef.TagProfile.HttpFileUploadMaxSize),
 					new KeyValuePair<string, object?>("Profile", this.CaptureProfile.ToString()));
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeTitle)],
-					ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeMessage)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertKycPhotoNotAddedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeMessage)]);
 				return;
 			}
 

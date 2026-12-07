@@ -440,7 +440,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletAddCreditsNotStartedTitle)]);
 			}
 		}
 
@@ -461,7 +461,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCashOutNotStartedTitle)]);
 			}
 		}
 
@@ -488,7 +488,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletRequestNotStartedTitle)]);
 			}
 		}
 
@@ -505,7 +505,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenCreateNotStartedTitle)]);
 			}
 		}
 
@@ -522,7 +522,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenListNotOpenedTitle)]);
 			}
 		}
 
@@ -548,7 +548,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletHistoryNotOpenedTitle)]);
 			}
 		}
 
@@ -579,7 +579,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotOpenedTitle)]);
 			}
 		}
 
@@ -708,8 +708,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			{
 				ServiceRef.LogService.LogWarning("Unable to read the code of a payment waiting to be picked up.",
 					new KeyValuePair<string, object?>("Reason", Reason));
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.WalletPaymentUnreadable)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotOpenedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentUnreadableBody)], SupportDetails: Reason);
 			}
 		}
 

@@ -8,6 +8,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.Wallet;
 using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler;
@@ -166,7 +167,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletIdNotOpenedTitle)]);
 			}
 		}
 
@@ -198,9 +199,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 				// The reason in plain words when it is known, else in the server's own words.
 				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, PaymentContext.Service)) ?? WalletTexts.ServerTextOf(Ex);
 				if (Reason is null)
-					await ServiceRef.UiService.DisplayException(Ex);
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletAddCreditsNotStartedTitle)]);
 				else
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Reason);
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletAddCreditsNotStartedTitle)], Reason,
+						SupportDetails: AlertRules.SupportText(Ex));
+				}
 			}
 		}
 
@@ -217,7 +221,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletRequestNotStartedTitle)]);
 			}
 		}
 
@@ -312,7 +316,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 				});
 
 				if (!IsAccessProblem && Ex is not TimeoutException)
-					await ServiceRef.UiService.DisplayException(Ex);
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletServicesNotLoadedTitle)]);
 			}
 		}
 

@@ -7,6 +7,7 @@ using NeuroAccessMaui.Services.Chat;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
@@ -364,7 +365,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupNotificationsFailedTitle)]);
 			}
 		}
 
@@ -378,7 +379,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupMembersCanAddFailedTitle)]);
 				await this.LoadAsync();
 			}
 		}
@@ -410,7 +411,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupEditFailedTitle)]);
 			}
 		}
 
@@ -446,7 +447,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupShareLinkFailedTitle)]);
 			}
 		}
 
@@ -472,7 +473,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupMyNameFailedTitle)]);
 			}
 		}
 
@@ -487,11 +488,10 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 
 			try
 			{
-				bool Leave = await ServiceRef.UiService.DisplayAlert(
+				bool Leave = await ServiceRef.AlertService.ConfirmAsync(
 					ServiceRef.Localizer[nameof(AppResources.GroupsLeaveQuestion), this.group.Name],
 					ServiceRef.Localizer[nameof(AppResources.GroupsLeaveMessage)],
-					ServiceRef.Localizer[nameof(AppResources.GroupsLeave)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+					ServiceRef.Localizer[nameof(AppResources.GroupsLeave)]);
 
 				if (Leave)
 					await GroupService.LeaveAsync(this.group);
@@ -499,7 +499,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupLeaveFailedTitle)]);
 			}
 		}
 
@@ -514,11 +514,11 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 
 			try
 			{
-				bool Delete = await ServiceRef.UiService.DisplayAlert(
+				bool Delete = await ServiceRef.AlertService.ConfirmAsync(
 					ServiceRef.Localizer[nameof(AppResources.GroupsDeleteQuestion), this.group.Name],
 					ServiceRef.Localizer[nameof(AppResources.GroupsDeleteMessage)],
-					ServiceRef.Localizer[nameof(AppResources.ChatsDeleteConfirm)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+					ServiceRef.Localizer[nameof(AppResources.AlertGroupDeleteAction)],
+					Mark: AlertMark.Delete);
 
 				if (Delete)
 					await GroupService.DeleteForEveryoneAsync(this.group);
@@ -526,7 +526,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupDeleteFailedTitle)]);
 			}
 		}
 
@@ -543,6 +543,8 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			if (Group is null || Item.IsMe)
 				return;
 
+			GroupMemberAction? Action = null;
+
 			try
 			{
 				bool HasAddress = !string.IsNullOrEmpty(Item.Address);
@@ -551,7 +553,7 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 				bool CanRemove = Group.CanManage && HasAddress && Item.Member.Role != GroupRole.Owner &&
 					(Group.MyRole == GroupRole.Owner || Item.Member.Role == GroupRole.Member);
 
-				GroupMemberAction? Action = await GroupMemberPopup.ShowAsync(Item.Name, HasAddress, Item.IsContact, CanMakeAdmin, CanRemove);
+				Action = await GroupMemberPopup.ShowAsync(Item.Name, HasAddress, Item.IsContact, CanMakeAdmin, CanRemove);
 
 				switch (Action)
 				{
@@ -578,8 +580,26 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, MemberActionFailedTitle(Action, Item.Name));
 			}
+		}
+
+		/// <summary>
+		/// Gets the title of the alert shown when something done with a member didn't work.
+		/// </summary>
+		/// <param name="Action">What the user chose, or null if the choices didn't show.</param>
+		/// <param name="Name">The member's name in the group.</param>
+		/// <returns>The title.</returns>
+		private static string MemberActionFailedTitle(GroupMemberAction? Action, string Name)
+		{
+			return Action switch
+			{
+				GroupMemberAction.Message => ServiceRef.Localizer[nameof(AppResources.AlertChatOpenFailedTitle)],
+				GroupMemberAction.ViewContact => ServiceRef.Localizer[nameof(AppResources.AlertContactOpenFailedTitle)],
+				GroupMemberAction.MakeAdmin => ServiceRef.Localizer[nameof(AppResources.AlertGroupMakeAdminFailedTitle), Name],
+				GroupMemberAction.Remove => ServiceRef.Localizer[nameof(AppResources.AlertGroupRemoveMemberFailedTitle), Name],
+				_ => ServiceRef.Localizer[nameof(AppResources.AlertGroupMemberOptionsFailedTitle), Name]
+			};
 		}
 
 		/// <summary>
@@ -587,11 +607,11 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 		/// </summary>
 		private async Task RemoveMemberAsync(ChatGroup Group, GroupMemberItem Item)
 		{
-			bool Remove = await ServiceRef.UiService.DisplayAlert(
+			bool Remove = await ServiceRef.AlertService.ConfirmAsync(
 				ServiceRef.Localizer[nameof(AppResources.GroupsRemoveQuestion), Item.Name],
 				ServiceRef.Localizer[nameof(AppResources.GroupsRemoveMessage)],
-				ServiceRef.Localizer[nameof(AppResources.GroupsRemoveConfirm)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+				ServiceRef.Localizer[nameof(AppResources.GroupsRemoveFromGroup)],
+				Mark: AlertMark.Delete);
 
 			if (!Remove)
 				return;
@@ -624,7 +644,8 @@ namespace NeuroAccessMaui.UI.Pages.Groups.GroupInfo
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContactAddNamedFailedTitle), Item.Name]);
 			}
 		}
 

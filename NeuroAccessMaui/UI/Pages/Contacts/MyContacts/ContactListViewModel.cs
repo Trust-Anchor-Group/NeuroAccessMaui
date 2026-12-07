@@ -758,10 +758,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 				await ContactBackup.MarkRestoreOfferedAsync();
 
-				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactBackupRestoreTitle)],
-					ServiceRef.Localizer[nameof(AppResources.ContactBackupOfferQuestion)],
-					ServiceRef.Localizer[nameof(AppResources.ContactBackupRestore)],
-					ServiceRef.Localizer[nameof(AppResources.ContactBackupLater)]))
+				if (!await ServiceRef.AlertService.AskAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreOfferBody)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreAction)],
+					ServiceRef.Localizer[nameof(AppResources.AlertNotNowAction)]))
 				{
 					return;
 				}
@@ -774,7 +774,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreFailedTitle)]);
 			}
 		}
 
@@ -844,15 +844,15 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 				if (!ReceivedIdCheck.IsCurrent(Checked))
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
-						ServiceRef.Localizer[nameof(AppResources.ContactScanNotCurrent)]);
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactScanNotCurrentTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertContactScanNotCurrentBody)]);
 					return;
 				}
 
 				if (string.IsNullOrEmpty(ChatAddress))
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
-						ServiceRef.Localizer[nameof(AppResources.ContactNoChatAddress)]);
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactNoChatAddressTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertContactNoChatAddressBody)]);
 					return;
 				}
 
@@ -868,7 +868,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactAddFailedTitle)]);
 			}
 		}
 
@@ -888,9 +888,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 			while (IdCheckRules.CanTryAgain(Check))
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
-					ServiceRef.Localizer[nameof(AppResources.ContactScanCouldNotCheck)],
-					ServiceRef.Localizer[nameof(AppResources.TryAgain)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactScanCheckFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactScanCheckFailedBody)],
+					ServiceRef.Localizer[nameof(AppResources.TryAgain)]))
 				{
 					return null;
 				}
@@ -905,8 +905,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			if (ProviderCopy is not null)
 				return ProviderCopy;
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
-				ServiceRef.Localizer[nameof(AppResources.ContactScanNotChecked)]);
+			await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactScanNotCheckedTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertContactScanNotCheckedBody)]);
 
 			return null;
 		}
@@ -981,7 +981,15 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+
+				string Title = this.Action switch
+				{
+					SelectContactAction.MakePayment => ServiceRef.Localizer[nameof(AppResources.AlertContactPayFailedTitle)],
+					SelectContactAction.Select => ServiceRef.Localizer[nameof(AppResources.AlertContactPickFailedTitle)],
+					_ => ServiceRef.Localizer[nameof(AppResources.AlertContactOpenFailedTitle)]
+				};
+
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, Title);
 			}
 			finally
 			{

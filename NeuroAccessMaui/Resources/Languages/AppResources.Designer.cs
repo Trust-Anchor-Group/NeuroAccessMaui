@@ -31274,5 +31274,3812 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("AlertPinHelpFailedTitle", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copied.
+        /// </summary>
+        public static string AlertCopied {
+            get {
+                return ResourceManager.GetString("AlertCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string AlertDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string AlertRemoveAction {
+            get {
+                return ResourceManager.GetString("AlertRemoveAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string AlertNotNowAction {
+            get {
+                return ResourceManager.GetString("AlertNotNowAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No connection.
+        /// </summary>
+        public static string AlertNoConnectionTitle {
+            get {
+                return ResourceManager.GetString("AlertNoConnectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contract.
+        /// </summary>
+        public static string AlertContractNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It couldn't be read right now. Try again later..
+        /// </summary>
+        public static string AlertContractNotOpenedBody {
+            get {
+                return ResourceManager.GetString("AlertContractNotOpenedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't connect. Check your connection and try again..
+        /// </summary>
+        public static string AlertContractOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertContractOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't update the contract.
+        /// </summary>
+        public static string AlertContractNotUpdatedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotUpdatedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract shown is unchanged. Try again later..
+        /// </summary>
+        public static string AlertContractNotUpdatedBody {
+            get {
+                return ResourceManager.GetString("AlertContractNotUpdatedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the machine-readable part.
+        /// </summary>
+        public static string AlertContractMachineReadableNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractMachineReadableNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The proposal wasn't sent.
+        /// </summary>
+        public static string AlertContractProposalNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertContractProposalNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know how to reach this person..
+        /// </summary>
+        public static string AlertContractProposalNoAddressBody {
+            get {
+                return ResourceManager.GetString("AlertContractProposalNoAddressBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send a proposal.
+        /// </summary>
+        public static string AlertContractProposalTitle {
+            get {
+                return ResourceManager.GetString("AlertContractProposalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send proposal.
+        /// </summary>
+        public static string AlertContractSendProposalAction {
+            get {
+                return ResourceManager.GetString("AlertContractSendProposalAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody can be invited yet.
+        /// </summary>
+        public static string AlertContractNobodyToInviteTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNobodyToInviteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To invite someone whose ID you can't see, ask to see their ID under Parties first..
+        /// </summary>
+        public static string AlertContractNobodyToInviteBody {
+            get {
+                return ResourceManager.GetString("AlertContractNobodyToInviteBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decline the invitation?.
+        /// </summary>
+        public static string AlertContractDeclineTitle {
+            get {
+                return ResourceManager.GetString("AlertContractDeclineTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract is removed from your list..
+        /// </summary>
+        public static string AlertContractDeclineBody {
+            get {
+                return ResourceManager.GetString("AlertContractDeclineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decline invitation.
+        /// </summary>
+        public static string AlertContractDeclineAction {
+            get {
+                return ResourceManager.GetString("AlertContractDeclineAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the contract from your list?.
+        /// </summary>
+        public static string AlertContractRemoveTitle {
+            get {
+                return ResourceManager.GetString("AlertContractRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's only removed from this phone. The contract itself isn't changed..
+        /// </summary>
+        public static string AlertContractRemoveBody {
+            get {
+                return ResourceManager.GetString("AlertContractRemoveBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from list.
+        /// </summary>
+        public static string AlertContractRemoveAction {
+            get {
+                return ResourceManager.GetString("AlertContractRemoveAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw the contract?.
+        /// </summary>
+        public static string AlertContractWithdrawTitle {
+            get {
+                return ResourceManager.GetString("AlertContractWithdrawTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's cancelled for everyone in it. This can't be undone..
+        /// </summary>
+        public static string AlertContractWithdrawBody {
+            get {
+                return ResourceManager.GetString("AlertContractWithdrawBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract withdrawn.
+        /// </summary>
+        public static string AlertContractWithdrawnDone {
+            get {
+                return ResourceManager.GetString("AlertContractWithdrawnDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't withdraw the contract.
+        /// </summary>
+        public static string AlertContractNotWithdrawnTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotWithdrawnTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the contract?.
+        /// </summary>
+        public static string AlertContractDeleteTitle {
+            get {
+                return ResourceManager.GetString("AlertContractDeleteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's deleted for everyone in it. This can't be undone..
+        /// </summary>
+        public static string AlertContractDeleteBody {
+            get {
+                return ResourceManager.GetString("AlertContractDeleteBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract deleted.
+        /// </summary>
+        public static string AlertContractDeletedDone {
+            get {
+                return ResourceManager.GetString("AlertContractDeletedDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the contract.
+        /// </summary>
+        public static string AlertContractNotDeletedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotDeletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy.
+        /// </summary>
+        public static string AlertContractNotCopiedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotCopiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the file.
+        /// </summary>
+        public static string AlertContractFileNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractFileNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file can't be used.
+        /// </summary>
+        public static string AlertContractFileNotUsableTitle {
+            get {
+                return ResourceManager.GetString("AlertContractFileNotUsableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the file.
+        /// </summary>
+        public static string AlertContractFileNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractFileNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the template.
+        /// </summary>
+        public static string AlertContractTemplateNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTemplateNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The template wasn't found, so no contract was started..
+        /// </summary>
+        public static string AlertContractTemplateMissingBody {
+            get {
+                return ResourceManager.GetString("AlertContractTemplateMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract wasn't created.
+        /// </summary>
+        public static string AlertContractNotCreatedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotCreatedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract was created, but not finished.
+        /// </summary>
+        public static string AlertContractNotFinishedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotFinishedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the signer.
+        /// </summary>
+        public static string AlertContractSignerNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractSignerNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the templates.
+        /// </summary>
+        public static string AlertContractTemplatesNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTemplatesNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the missing contract from your list?.
+        /// </summary>
+        public static string AlertContractMissingRemoveTitle {
+            get {
+                return ResourceManager.GetString("AlertContractMissingRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract can't be found. It may have been deleted..
+        /// </summary>
+        public static string AlertContractMissingRemoveBody {
+            get {
+                return ResourceManager.GetString("AlertContractMissingRemoveBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't use this code.
+        /// </summary>
+        public static string AlertContractTemplateQrTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTemplateQrTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't find your location.
+        /// </summary>
+        public static string AlertContractLocationNotFoundTitle {
+            get {
+                return ResourceManager.GetString("AlertContractLocationNotFoundTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the person's details.
+        /// </summary>
+        public static string AlertContractPersonNotShownTitle {
+            get {
+                return ResourceManager.GetString("AlertContractPersonNotShownTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the place.
+        /// </summary>
+        public static string AlertContractPlaceNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractPlaceNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the ID.
+        /// </summary>
+        public static string AlertPetitionIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Their ID opens in the app when they accept..
+        /// </summary>
+        public static string AlertPetitionIdRequestSentBody {
+            get {
+                return ResourceManager.GetString("AlertPetitionIdRequestSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The ID request wasn't sent.
+        /// </summary>
+        public static string AlertPetitionIdRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionIdRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some ID requests weren't sent.
+        /// </summary>
+        public static string AlertPetitionIdRequestsPartlySentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionIdRequestsPartlySentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request to see the contract was declined.
+        /// </summary>
+        public static string AlertPetitionContractAccessDeclinedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContractAccessDeclinedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One of the people who signed it said no. You can ask again later..
+        /// </summary>
+        public static string AlertPetitionContractAccessDeclinedBody {
+            get {
+                return ResourceManager.GetString("AlertPetitionContractAccessDeclinedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't ask for access yet.
+        /// </summary>
+        public static string AlertPetitionNoOneToAskTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionNoOneToAskTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see the contract.
+        /// </summary>
+        public static string AlertPetitionContractAccessTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContractAccessTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send request.
+        /// </summary>
+        public static string AlertPetitionSendRequestAction {
+            get {
+                return ResourceManager.GetString("AlertPetitionSendRequestAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request wasn't sent.
+        /// </summary>
+        public static string AlertPetitionRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent.
+        /// </summary>
+        public static string AlertPetitionRequestSentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionRequestSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check the review.
+        /// </summary>
+        public static string AlertPetitionReviewNotCheckedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionReviewNotCheckedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the review.
+        /// </summary>
+        public static string AlertPetitionReviewNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionReviewNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} to your contacts?.
+        /// </summary>
+        public static string AlertPetitionAddContactTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionAddContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing is sent to them..
+        /// </summary>
+        public static string AlertPetitionAddContactBody {
+            get {
+                return ResourceManager.GetString("AlertPetitionAddContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add contact.
+        /// </summary>
+        public static string AlertPetitionAddContactAction {
+            get {
+                return ResourceManager.GetString("AlertPetitionAddContactAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add {0} to your contacts.
+        /// </summary>
+        public static string AlertPetitionContactNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContactNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from your contacts?.
+        /// </summary>
+        public static string AlertPetitionRemoveContactTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionRemoveContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can add them again later..
+        /// </summary>
+        public static string AlertPetitionRemoveContactBody {
+            get {
+                return ResourceManager.GetString("AlertPetitionRemoveContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove {0} from your contacts.
+        /// </summary>
+        public static string AlertPetitionContactNotRemovedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContactNotRemovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID's keys can't be read.
+        /// </summary>
+        public static string AlertSignatureKeysMissingTitle {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysMissingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Without them you can't sign anything until you apply for a new ID..
+        /// </summary>
+        public static string AlertSignatureKeysMissingBody {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Go on without keys.
+        /// </summary>
+        public static string AlertSignatureKeysContinueAction {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysContinueAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close the app.
+        /// </summary>
+        public static string AlertSignatureKeysCloseAppAction {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysCloseAppAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID was marked as compromised.
+        /// </summary>
+        public static string AlertSignatureIdCompromisedTitle {
+            get {
+                return ResourceManager.GetString("AlertSignatureIdCompromisedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is no longer valid.
+        /// </summary>
+        public static string AlertSignatureIdObsoletedTitle {
+            get {
+                return ResourceManager.GetString("AlertSignatureIdObsoletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign with it anymore. You can apply for a new ID..
+        /// </summary>
+        public static string AlertSignatureIdUnusableBody {
+            get {
+                return ResourceManager.GetString("AlertSignatureIdUnusableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't give the token to this contact.
+        /// </summary>
+        public static string AlertTokenCantGiveTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenCantGiveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't work.
+        /// </summary>
+        public static string AlertTokenCommandFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenCommandFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't find the contract this needs. Nothing was changed..
+        /// </summary>
+        public static string AlertTokenContractMissingBody {
+            get {
+                return ResourceManager.GetString("AlertTokenContractMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contract.
+        /// </summary>
+        public static string AlertTokenContractNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenContractNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start creating a token.
+        /// </summary>
+        public static string AlertTokenCreateNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenCreateNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the definition.
+        /// </summary>
+        public static string AlertTokenDefinitionNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenDefinitionNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroy token.
+        /// </summary>
+        public static string AlertTokenDestroyAction {
+            get {
+                return ResourceManager.GetString("AlertTokenDestroyAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You review the contract next. Once it's signed, this can't be undone..
+        /// </summary>
+        public static string AlertTokenDestroyBody {
+            get {
+                return ResourceManager.GetString("AlertTokenDestroyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroy {0}?.
+        /// </summary>
+        public static string AlertTokenDestroyTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenDestroyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the notes and history.
+        /// </summary>
+        public static string AlertTokenEventsNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenEventsNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong with the token.
+        /// </summary>
+        public static string AlertTokenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the file.
+        /// </summary>
+        public static string AlertTokenFileNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenFileNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't give the token away.
+        /// </summary>
+        public static string AlertTokenGiveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenGiveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the ID.
+        /// </summary>
+        public static string AlertTokenIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the link.
+        /// </summary>
+        public static string AlertTokenLinkNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenLinkNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the link.
+        /// </summary>
+        public static string AlertTokenLinkNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenLinkNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your tokens.
+        /// </summary>
+        public static string AlertTokenListNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenListNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the token.
+        /// </summary>
+        public static string AlertTokenNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the token.
+        /// </summary>
+        public static string AlertTokenNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the note.
+        /// </summary>
+        public static string AlertTokenNoteNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNoteNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the note's source.
+        /// </summary>
+        public static string AlertTokenNoteSourceNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNoteSourceNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the picture.
+        /// </summary>
+        public static string AlertTokenPictureNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenPictureNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the report.
+        /// </summary>
+        public static string AlertTokenReportNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenReportNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share token.
+        /// </summary>
+        public static string AlertTokenShareAction {
+            get {
+                return ResourceManager.GetString("AlertTokenShareAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the token with {0}?.
+        /// </summary>
+        public static string AlertTokenShareTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the value.
+        /// </summary>
+        public static string AlertTokenValueNotCopiedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenValueNotCopiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the variable.
+        /// </summary>
+        public static string AlertTokenVariableNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenVariableNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load the variables.
+        /// </summary>
+        public static string AlertTokenVariablesNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenVariablesNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the token's page.
+        /// </summary>
+        public static string AlertTokenWebPageNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenWebPageNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start adding credits.
+        /// </summary>
+        public static string AlertWalletAddCreditsNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletAddCreditsNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing more was paid..
+        /// </summary>
+        public static string AlertWalletAlreadySentBody {
+            get {
+                return ResourceManager.GetString("AlertWalletAlreadySentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This payment was already sent.
+        /// </summary>
+        public static string AlertWalletAlreadySentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletAlreadySentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the calculator.
+        /// </summary>
+        public static string AlertWalletCalculatorNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCalculatorNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't encrypt the message.
+        /// </summary>
+        public static string AlertWalletCantEncryptTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCantEncryptTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't pay this contact.
+        /// </summary>
+        public static string AlertWalletCantPayContactTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCantPayContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't finish cashing out.
+        /// </summary>
+        public static string AlertWalletCashOutFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCashOutFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start cashing out.
+        /// </summary>
+        public static string AlertWalletCashOutNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCashOutNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertWalletChatNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletChatNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask for a new one. Nothing was paid..
+        /// </summary>
+        public static string AlertWalletCodeExpiredBody {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeExpiredBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This payment code has expired.
+        /// </summary>
+        public static string AlertWalletCodeExpiredTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeExpiredTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't make the payment code.
+        /// </summary>
+        public static string AlertWalletCodeNotMadeTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeNotMadeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the payment code.
+        /// </summary>
+        public static string AlertWalletCodeNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the payment code.
+        /// </summary>
+        public static string AlertWalletCodeNotShownTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeNotShownTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know this kind of code. Nothing was paid..
+        /// </summary>
+        public static string AlertWalletCodeUnknownBody {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeUnknownBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It may be damaged or incomplete. Nothing was paid..
+        /// </summary>
+        public static string AlertWalletCodeUnreadableBody {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeUnreadableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't read the payment code.
+        /// </summary>
+        public static string AlertWalletCodeUnreadableTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeUnreadableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know where to reach this contact..
+        /// </summary>
+        public static string AlertWalletContactNoAddressBody {
+            get {
+                return ResourceManager.GetString("AlertWalletContactNoAddressBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The credits weren't added.
+        /// </summary>
+        public static string AlertWalletCreditsNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCreditsNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your payments.
+        /// </summary>
+        public static string AlertWalletHistoryNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletHistoryNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertWalletIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID request was declined.
+        /// </summary>
+        public static string AlertWalletIdRequestDeclinedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestDeclinedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID request wasn't sent.
+        /// </summary>
+        public static string AlertWalletIdRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was paid. Once the recipient shares their ID, pay again to send the message encrypted..
+        /// </summary>
+        public static string AlertWalletIdRequestSentBody {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID request sent.
+        /// </summary>
+        public static string AlertWalletIdRequestSentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the wallet.
+        /// </summary>
+        public static string AlertWalletNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment wasn't accepted.
+        /// </summary>
+        public static string AlertWalletPaymentNotAcceptedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentNotAcceptedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the payment.
+        /// </summary>
+        public static string AlertWalletPaymentNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment wasn't sent.
+        /// </summary>
+        public static string AlertWalletPaymentNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check your payments in the wallet before you try again..
+        /// </summary>
+        public static string AlertWalletPaymentUnclearBody {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentUnclearBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment may not have gone through.
+        /// </summary>
+        public static string AlertWalletPaymentUnclearTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentUnclearTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't read this payment's code..
+        /// </summary>
+        public static string AlertWalletPaymentUnreadableBody {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentUnreadableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't pick the recipient.
+        /// </summary>
+        public static string AlertWalletRecipientNotPickedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletRecipientNotPickedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the payment request.
+        /// </summary>
+        public static string AlertWalletRequestNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletRequestNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the payment request.
+        /// </summary>
+        public static string AlertWalletRequestNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletRequestNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't scan the code.
+        /// </summary>
+        public static string AlertWalletScanFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletScanFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the sender's page.
+        /// </summary>
+        public static string AlertWalletSenderNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletSenderNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the payment service.
+        /// </summary>
+        public static string AlertWalletServiceNotChangedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletServiceNotChangedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load the payment services.
+        /// </summary>
+        public static string AlertWalletServicesNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletServicesNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the XML.
+        /// </summary>
+        public static string AlertWalletXmlNotCopiedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletXmlNotCopiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the XML.
+        /// </summary>
+        public static string AlertWalletXmlNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletXmlNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the XML.
+        /// </summary>
+        public static string AlertWalletXmlNotShownTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletXmlNotShownTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The message wasn't sent.
+        /// </summary>
+        public static string AlertChatSendFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatSendFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the message.
+        /// </summary>
+        public static string AlertChatCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The message wasn't forwarded.
+        /// </summary>
+        public static string AlertChatForwardFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatForwardFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the message.
+        /// </summary>
+        public static string AlertChatDeleteMessageFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteMessageFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share it in the chat.
+        /// </summary>
+        public static string AlertChatShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photos can't be sent.
+        /// </summary>
+        public static string AlertChatPhotosNotSupportedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatPhotosNotSupportedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account's server doesn't take uploaded files, so photos can't be sent to others..
+        /// </summary>
+        public static string AlertChatPhotosNotSupportedBody {
+            get {
+                return ResourceManager.GetString("AlertChatPhotosNotSupportedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't take a photo.
+        /// </summary>
+        public static string AlertChatCameraFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatCameraFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Taking photos may not work on this phone. Nothing was sent..
+        /// </summary>
+        public static string AlertChatCameraFailedBody {
+            get {
+                return ResourceManager.GetString("AlertChatCameraFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The photo wasn't sent.
+        /// </summary>
+        public static string AlertChatPhotoSendFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatPhotoSendFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the link.
+        /// </summary>
+        public static string AlertChatOpenLinkFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatOpenLinkFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertChatOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start a new chat.
+        /// </summary>
+        public static string AlertChatNewFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatNewFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the chat.
+        /// </summary>
+        public static string AlertChatDeleteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the chat.
+        /// </summary>
+        public static string AlertChatChangeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatChangeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete your notes?.
+        /// </summary>
+        public static string AlertChatDeleteNotesTitle {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteNotesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete chat.
+        /// </summary>
+        public static string AlertChatDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete notes.
+        /// </summary>
+        public static string AlertChatDeleteNotesAction {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteNotesAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contact.
+        /// </summary>
+        public static string AlertContactOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} to your contacts?.
+        /// </summary>
+        public static string AlertContactAddTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAddTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get a request to accept..
+        /// </summary>
+        public static string AlertContactAddBody {
+            get {
+                return ResourceManager.GetString("AlertContactAddBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add contact.
+        /// </summary>
+        public static string AlertContactAddAction {
+            get {
+                return ResourceManager.GetString("AlertContactAddAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the contact.
+        /// </summary>
+        public static string AlertContactAddFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAddFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add {0} to your contacts.
+        /// </summary>
+        public static string AlertContactAddNamedFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAddNamedFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop seeing when {0} is online.
+        /// </summary>
+        public static string AlertContactStopSeeingFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactStopSeeingFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request to {0} wasn't sent.
+        /// </summary>
+        public static string AlertContactRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't let {0} see when you're online.
+        /// </summary>
+        public static string AlertContactLetSeeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactLetSeeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop {0} from seeing when you're online.
+        /// </summary>
+        public static string AlertContactStopLetSeeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactStopLetSeeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the payment.
+        /// </summary>
+        public static string AlertContactPayFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPayFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contract templates.
+        /// </summary>
+        public static string AlertContactContractFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactContractFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the contact.
+        /// </summary>
+        public static string AlertContactShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the call.
+        /// </summary>
+        public static string AlertContactCallFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCallFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your email app.
+        /// </summary>
+        public static string AlertContactEmailFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactEmailFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the map.
+        /// </summary>
+        public static string AlertContactMapFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactMapFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block {0}?.
+        /// </summary>
+        public static string AlertContactBlockTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBlockTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't block {0}.
+        /// </summary>
+        public static string AlertContactBlockFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBlockFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't unblock {0}.
+        /// </summary>
+        public static string AlertContactUnblockFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactUnblockFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from your contacts?.
+        /// </summary>
+        public static string AlertContactRemoveTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your chat with them stays until you delete it..
+        /// </summary>
+        public static string AlertContactRemoveBody {
+            get {
+                return ResourceManager.GetString("AlertContactRemoveBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove {0} from your contacts.
+        /// </summary>
+        public static string AlertContactRemoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRemoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore your contacts from the backup?.
+        /// </summary>
+        public static string AlertContactRestoreTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contacts you already have get what the backup adds. Restored contacts aren't marked as verified..
+        /// </summary>
+        public static string AlertContactRestoreBody {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A backup of your contacts was found. Restored contacts aren't marked as verified..
+        /// </summary>
+        public static string AlertContactRestoreOfferBody {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreOfferBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore contacts.
+        /// </summary>
+        public static string AlertContactRestoreAction {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't restore your contacts.
+        /// </summary>
+        public static string AlertContactRestoreFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID isn't valid now.
+        /// </summary>
+        public static string AlertContactScanNotCurrentTitle {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCurrentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody was added and nothing was sent. Ask them for the code of their current ID..
+        /// </summary>
+        public static string AlertContactScanNotCurrentBody {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCurrentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID can't be added.
+        /// </summary>
+        public static string AlertContactNoChatAddressTitle {
+            get {
+                return ResourceManager.GetString("AlertContactNoChatAddressTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has no chat address. Nobody was added and nothing was sent..
+        /// </summary>
+        public static string AlertContactNoChatAddressBody {
+            get {
+                return ResourceManager.GetString("AlertContactNoChatAddressBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check this ID.
+        /// </summary>
+        public static string AlertContactScanCheckFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactScanCheckFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You may be offline, or the service that issued it didn't answer. Nobody was added and nothing was sent..
+        /// </summary>
+        public static string AlertContactScanCheckFailedBody {
+            get {
+                return ResourceManager.GetString("AlertContactScanCheckFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out.
+        /// </summary>
+        public static string AlertContactScanNotCheckedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCheckedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The service that issued it doesn't confirm it, so it may be forged. Nobody was added and nothing was sent..
+        /// </summary>
+        public static string AlertContactScanNotCheckedBody {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't pick the contact.
+        /// </summary>
+        public static string AlertContactPickFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPickFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't turn on the backup.
+        /// </summary>
+        public static string AlertContactBackupOnFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupOnFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't turn off the backup.
+        /// </summary>
+        public static string AlertContactBackupOffFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupOffFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't back up your contacts.
+        /// </summary>
+        public static string AlertContactBackupFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the contacts backup?.
+        /// </summary>
+        public static string AlertContactBackupDeleteTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contacts on this phone stay. Backing up is turned off..
+        /// </summary>
+        public static string AlertContactBackupDeleteBody {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete backup.
+        /// </summary>
+        public static string AlertContactBackupDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the backup.
+        /// </summary>
+        public static string AlertContactBackupDeleteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the photo.
+        /// </summary>
+        public static string AlertContactPhotoFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPhotoFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't use that picture.
+        /// </summary>
+        public static string AlertContactPhotoUnreadableTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPhotoUnreadableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't read it. Try another one..
+        /// </summary>
+        public static string AlertContactPhotoUnreadableBody {
+            get {
+                return ResourceManager.GetString("AlertContactPhotoUnreadableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save your card.
+        /// </summary>
+        public static string AlertContactCardSaveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCardSaveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the chat address.
+        /// </summary>
+        public static string AlertContactCheckAddressTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCheckAddressTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already in your contacts.
+        /// </summary>
+        public static string AlertContactAlreadyAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAlreadyAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was added. You can open them from your contact list..
+        /// </summary>
+        public static string AlertContactAlreadyAddedBody {
+            get {
+                return ResourceManager.GetString("AlertContactAlreadyAddedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the birthday.
+        /// </summary>
+        public static string AlertContactCheckBirthdayTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCheckBirthdayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save the contact.
+        /// </summary>
+        public static string AlertContactSaveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactSaveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discard changes.
+        /// </summary>
+        public static string AlertContactDiscardAction {
+            get {
+                return ResourceManager.GetString("AlertContactDiscardAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't read the contact file.
+        /// </summary>
+        public static string AlertContactFileReadFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactFileReadFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file can't be imported.
+        /// </summary>
+        public static string AlertContactImportFileTitle {
+            get {
+                return ResourceManager.GetString("AlertContactImportFileTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't import the contacts.
+        /// </summary>
+        public static string AlertContactImportFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactImportFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet and try again..
+        /// </summary>
+        public static string AlertContactOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertContactOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop seeing when {0} is online?.
+        /// </summary>
+        public static string AlertContactStopSeeingTitle {
+            get {
+                return ResourceManager.GetString("AlertContactStopSeeingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To see it again, you'll have to send them a new request..
+        /// </summary>
+        public static string AlertContactStopSeeingBody {
+            get {
+                return ResourceManager.GetString("AlertContactStopSeeingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load your contacts.
+        /// </summary>
+        public static string AlertContactLoadFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactLoadFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the contacts.
+        /// </summary>
+        public static string AlertContactExportFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactExportFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the group.
+        /// </summary>
+        public static string AlertGroupOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join this group?.
+        /// </summary>
+        public static string AlertGroupJoinTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The members will see your name in the group and your messages..
+        /// </summary>
+        public static string AlertGroupJoinBody {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join group.
+        /// </summary>
+        public static string AlertGroupJoinAction {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't join {0}.
+        /// </summary>
+        public static string AlertGroupJoinFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't decline the invite to {0}.
+        /// </summary>
+        public static string AlertGroupDeclineFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupDeclineFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the group's notifications.
+        /// </summary>
+        public static string AlertGroupNotificationsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupNotificationsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change who can add people.
+        /// </summary>
+        public static string AlertGroupMembersCanAddFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMembersCanAddFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save the group's name and description.
+        /// </summary>
+        public static string AlertGroupEditFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupEditFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the invite link.
+        /// </summary>
+        public static string AlertGroupShareLinkFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupShareLinkFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change your name in the group.
+        /// </summary>
+        public static string AlertGroupMyNameFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMyNameFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't leave the group.
+        /// </summary>
+        public static string AlertGroupLeaveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupLeaveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete group.
+        /// </summary>
+        public static string AlertGroupDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertGroupDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the group.
+        /// </summary>
+        public static string AlertGroupDeleteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupDeleteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't make {0} an admin.
+        /// </summary>
+        public static string AlertGroupMakeAdminFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMakeAdminFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove {0} from the group.
+        /// </summary>
+        public static string AlertGroupRemoveMemberFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupRemoveMemberFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show what you can do with {0}.
+        /// </summary>
+        public static string AlertGroupMemberOptionsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMemberOptionsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the people to the group.
+        /// </summary>
+        public static string AlertGroupAddPeopleFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupAddPeopleFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't make the group.
+        /// </summary>
+        public static string AlertGroupCreateFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupCreateFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the readings.
+        /// </summary>
+        public static string AlertThingReadingsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReadingsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the controls.
+        /// </summary>
+        public static string AlertThingControlsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingControlsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertThingChatFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingChatFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the thing's code.
+        /// </summary>
+        public static string AlertThingShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't send the request to the owner.
+        /// </summary>
+        public static string AlertThingFollowFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingFollowFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop seeing when it's online.
+        /// </summary>
+        public static string AlertThingUnfollowFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingUnfollowFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access to {0}?.
+        /// </summary>
+        public static string AlertThingResetTitle {
+            get {
+                return ResourceManager.GetString("AlertThingResetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every answer given is forgotten, and everyone must ask again. This can't be undone..
+        /// </summary>
+        public static string AlertThingResetBody {
+            get {
+                return ResourceManager.GetString("AlertThingResetBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't reset access.
+        /// </summary>
+        public static string AlertThingResetFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingResetFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release {0}?.
+        /// </summary>
+        public static string AlertThingReleaseTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It leaves My things, and someone else can claim it..
+        /// </summary>
+        public static string AlertThingReleaseBody {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release.
+        /// </summary>
+        public static string AlertThingReleaseAction {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't release {0}.
+        /// </summary>
+        public static string AlertThingReleaseFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The release isn't confirmed yet.
+        /// </summary>
+        public static string AlertThingReleaseUnconfirmedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseUnconfirmedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app isn't connected.
+        /// </summary>
+        public static string AlertThingNotConnectedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingNotConnectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the request.
+        /// </summary>
+        public static string AlertThingRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the thing.
+        /// </summary>
+        public static string AlertThingAddFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAddFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the thing.
+        /// </summary>
+        public static string AlertThingRemoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingRemoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the link.
+        /// </summary>
+        public static string AlertThingCopyLinkFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingCopyLinkFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the contact.
+        /// </summary>
+        public static string AlertThingAddContactFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAddContactFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It isn't answered. {0} isn't told, and can ask again..
+        /// </summary>
+        public static string AlertThingRemoveRequestBody {
+            get {
+                return ResourceManager.GetString("AlertThingRemoveRequestBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the request.
+        /// </summary>
+        public static string AlertThingRemoveRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingRemoveRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request can't be answered any more.
+        /// </summary>
+        public static string AlertThingNoLongerWaitingTitle {
+            get {
+                return ResourceManager.GetString("AlertThingNoLongerWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The thing may have been released, or its access reset. They can ask again..
+        /// </summary>
+        public static string AlertThingNoLongerWaitingBody {
+            get {
+                return ResourceManager.GetString("AlertThingNoLongerWaitingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your answer wasn't sent.
+        /// </summary>
+        public static string AlertThingAnswerNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAnswerNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't answer the request.
+        /// </summary>
+        public static string AlertThingAnswerFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAnswerFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request can't be answered here.
+        /// </summary>
+        public static string AlertThingOldRequestTitle {
+            get {
+                return ResourceManager.GetString("AlertThingOldRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An earlier version of the app saved it. To let them ask again, reset access on the thing's page..
+        /// </summary>
+        public static string AlertThingOldRequestBody {
+            get {
+                return ResourceManager.GetString("AlertThingOldRequestBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open this detail.
+        /// </summary>
+        public static string AlertThingDetailFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingDetailFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the thing as yours.
+        /// </summary>
+        public static string AlertThingClaimFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingClaimFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The thing wasn't added. Try again later..
+        /// </summary>
+        public static string AlertThingClaimFailedBody {
+            get {
+                return ResourceManager.GetString("AlertThingClaimFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the thing.
+        /// </summary>
+        public static string AlertThingOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't scan the thing's code.
+        /// </summary>
+        public static string AlertThingScanFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingScanFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No thing found.
+        /// </summary>
+        public static string AlertThingNoneFoundTitle {
+            get {
+                return ResourceManager.GetString("AlertThingNoneFoundTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No thing matches this code..
+        /// </summary>
+        public static string AlertThingNoneFoundBody {
+            get {
+                return ResourceManager.GetString("AlertThingNoneFoundBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't search for things.
+        /// </summary>
+        public static string AlertThingSearchFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingSearchFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the notification.
+        /// </summary>
+        public static string AlertNotificationOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the notification.
+        /// </summary>
+        public static string AlertNotificationRemoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationRemoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't clear the notifications.
+        /// </summary>
+        public static string AlertNotificationClearFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationClearFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove request.
+        /// </summary>
+        public static string AlertNotificationRemoveRequestAction {
+            get {
+                return ResourceManager.GetString("AlertNotificationRemoveRequestAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't open this request.
+        /// </summary>
+        public static string AlertNotificationRequestGoneTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationRequestGoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the link.
+        /// </summary>
+        public static string AlertQrCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertQrCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertQrOpenIdFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertQrOpenIdFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your email app.
+        /// </summary>
+        public static string AlertHelpEmailFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHelpEmailFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send an email to {0} instead..
+        /// </summary>
+        public static string AlertHelpEmailFailedBody {
+            get {
+                return ResourceManager.GetString("AlertHelpEmailFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't pick a contact.
+        /// </summary>
+        public static string AlertFormPickContactFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormPickContactFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't continue.
+        /// </summary>
+        public static string AlertFormContinueFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormContinueFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the form's result.
+        /// </summary>
+        public static string AlertFormResultFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormResultFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The form wasn't sent.
+        /// </summary>
+        public static string AlertFormSendFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormSendFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open this value.
+        /// </summary>
+        public static string AlertXmlOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertXmlOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the text.
+        /// </summary>
+        public static string AlertXmlCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertXmlCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the text.
+        /// </summary>
+        public static string AlertScanCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertScanCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the file.
+        /// </summary>
+        public static string AlertFileOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFileOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the image.
+        /// </summary>
+        public static string AlertImageShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertImageShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load more applications.
+        /// </summary>
+        public static string AlertApplicationMoreNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertApplicationMoreNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the application.
+        /// </summary>
+        public static string AlertApplicationNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertApplicationNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop the change.
+        /// </summary>
+        public static string AlertChangeContactNotStoppedTitle {
+            get {
+                return ResourceManager.GetString("AlertChangeContactNotStoppedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The change is still going on. Check your connection and try again..
+        /// </summary>
+        public static string AlertChangeContactNotStoppedBody {
+            get {
+                return ResourceManager.GetString("AlertChangeContactNotStoppedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertChangeContactOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertChangeContactOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The answer couldn't be checked. Nothing was changed on this phone, so try again..
+        /// </summary>
+        public static string AlertIdAnswerUncheckedBody {
+            get {
+                return ResourceManager.GetString("AlertIdAnswerUncheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The answer wasn't the one expected. Nothing was changed on this phone..
+        /// </summary>
+        public static string AlertIdAnswerUnexpectedBody {
+            get {
+                return ResourceManager.GetString("AlertIdAnswerUnexpectedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertIdChatNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdChatNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the contact.
+        /// </summary>
+        public static string AlertIdContactNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdContactNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the contact.
+        /// </summary>
+        public static string AlertIdContactNotRemovedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdContactNotRemovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contact request wasn't sent.
+        /// </summary>
+        public static string AlertIdContactRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertIdContactRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertIdContactRequestOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertIdContactRequestOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection was lost while it was being sent. Try again when you're back online..
+        /// </summary>
+        public static string AlertIdContactRequestConnectionLostBody {
+            get {
+                return ResourceManager.GetString("AlertIdContactRequestConnectionLostBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't move your ID.
+        /// </summary>
+        public static string AlertIdMoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdMoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your new phone couldn't be made. Your ID stays on this phone, so try again..
+        /// </summary>
+        public static string AlertIdMoveNoCodeBody {
+            get {
+                return ResourceManager.GetString("AlertIdMoveNoCodeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from your contacts?.
+        /// </summary>
+        public static string AlertIdRemoveContactTitle {
+            get {
+                return ResourceManager.GetString("AlertIdRemoveContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your chat stays until you delete it..
+        /// </summary>
+        public static string AlertIdRemoveContactBody {
+            get {
+                return ResourceManager.GetString("AlertIdRemoveContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't report your ID.
+        /// </summary>
+        public static string AlertIdReportFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdReportFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share your ID.
+        /// </summary>
+        public static string AlertIdShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show your ID.
+        /// </summary>
+        public static string AlertIdShowFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdShowFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start over.
+        /// </summary>
+        public static string AlertIdStartOverFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdStartOverFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop your Personal ID.
+        /// </summary>
+        public static string AlertIdStopFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdStopFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your earlier ID couldn't be checked right now. Nothing was changed, so try again later..
+        /// </summary>
+        public static string AlertIdStopEarlierIdUncheckedBody {
+            get {
+                return ResourceManager.GetString("AlertIdStopEarlierIdUncheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't find it. Nothing was changed..
+        /// </summary>
+        public static string AlertKycApplicationNotFoundBody {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationNotFoundBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Its form couldn't be loaded. Try again later..
+        /// </summary>
+        public static string AlertKycFormNotLoadedBody {
+            get {
+                return ResourceManager.GetString("AlertKycFormNotLoadedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application wasn't sent.
+        /// </summary>
+        public static string AlertKycApplicationNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline, so nothing was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertKycNotSentOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertKycNotSentOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was sent. Try again later..
+        /// </summary>
+        public static string AlertKycNotSentTryLaterBody {
+            get {
+                return ResourceManager.GetString("AlertKycNotSentTryLaterBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't sign it, so nothing was sent. Try again later..
+        /// </summary>
+        public static string AlertKycNotSignedBody {
+            get {
+                return ResourceManager.GetString("AlertKycNotSignedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't confirm that your application was sent.
+        /// </summary>
+        public static string AlertKycSendNotConfirmedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycSendNotConfirmedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The answer didn't match your application. Try again later..
+        /// </summary>
+        public static string AlertKycSendNotConfirmedBody {
+            get {
+                return ResourceManager.GetString("AlertKycSendNotConfirmedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't clear the document's details.
+        /// </summary>
+        public static string AlertKycDocumentDetailsNotClearedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycDocumentDetailsNotClearedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't apply yet.
+        /// </summary>
+        public static string AlertKycCantApplyYetTitle {
+            get {
+                return ResourceManager.GetString("AlertKycCantApplyYetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application is no longer valid.
+        /// </summary>
+        public static string AlertKycApplicationObsoletedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationObsoletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was marked as misused.
+        /// </summary>
+        public static string AlertKycApplicationCompromisedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationCompromisedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was rejected.
+        /// </summary>
+        public static string AlertKycApplicationRejectedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationRejectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details are kept here, so you can check them and send a new application..
+        /// </summary>
+        public static string AlertKycApplicationEndedBody {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationEndedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't confirm your phone and email.
+        /// </summary>
+        public static string AlertKycContactCheckNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycContactCheckNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application wasn't sent.
+        /// </summary>
+        public static string AlertKycReplacementNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycReplacementNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check your application.
+        /// </summary>
+        public static string AlertKycStatusNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycStatusNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request wasn't sent.
+        /// </summary>
+        public static string AlertKycReviewRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycReviewRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The service's details couldn't be read. Try another way, or try again later..
+        /// </summary>
+        public static string AlertKycServiceUnreachableBody {
+            get {
+                return ResourceManager.GetString("AlertKycServiceUnreachableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Camera access is off.
+        /// </summary>
+        public static string AlertKycCameraOffTitle {
+            get {
+                return ResourceManager.GetString("AlertKycCameraOffTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't take the photo.
+        /// </summary>
+        public static string AlertKycPhotoNotTakenTitle {
+            get {
+                return ResourceManager.GetString("AlertKycPhotoNotTakenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the camera.
+        /// </summary>
+        public static string AlertKycCameraNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycCameraNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again in a moment. If it still doesn't start, restart your phone..
+        /// </summary>
+        public static string AlertKycCameraNotStartedBody {
+            get {
+                return ResourceManager.GetString("AlertKycCameraNotStartedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the photo.
+        /// </summary>
+        public static string AlertKycPhotoNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycPhotoNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw your application?.
+        /// </summary>
+        public static string AlertKycWithdrawTitle {
+            get {
+                return ResourceManager.GetString("AlertKycWithdrawTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider stops checking it. This can't be undone, but you can apply again later..
+        /// </summary>
+        public static string AlertKycWithdrawBody {
+            get {
+                return ResourceManager.GetString("AlertKycWithdrawBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application wasn't withdrawn.
+        /// </summary>
+        public static string AlertKycNotWithdrawnTitle {
+            get {
+                return ResourceManager.GetString("AlertKycNotWithdrawnTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The page wasn't opened.
+        /// </summary>
+        public static string AlertKycServicePageNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycServicePageNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertKycCodeOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertKycCodeOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent to your phone.
+        /// </summary>
+        public static string AlertKycPhoneCodeNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycPhoneCodeNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent to your email.
+        /// </summary>
+        public static string AlertKycEMailCodeNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycEMailCodeNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wait a moment, then try again..
+        /// </summary>
+        public static string AlertKycCodeNotSentBody {
+            get {
+                return ResourceManager.GetString("AlertKycCodeNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't read the tag.
+        /// </summary>
+        public static string AlertNfcTagNotReadTitle {
+            get {
+                return ResourceManager.GetString("AlertNfcTagNotReadTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Link written to the tag.
+        /// </summary>
+        public static string AlertNfcTagWrittenDone {
+            get {
+                return ResourceManager.GetString("AlertNfcTagWrittenDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't write to the tag.
+        /// </summary>
+        public static string AlertNfcTagNotWrittenTitle {
+            get {
+                return ResourceManager.GetString("AlertNfcTagNotWrittenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The tag may be locked, or too small for the link. Try another tag..
+        /// </summary>
+        public static string AlertNfcTagNotWrittenBody {
+            get {
+                return ResourceManager.GetString("AlertNfcTagNotWrittenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share NFC.xml.
+        /// </summary>
+        public static string AlertNfcFileNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertNfcFileNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are you sure?.
+        /// </summary>
+        public static string AlertAppAreYouSureTitle {
+            get {
+                return ResourceManager.GetString("AlertAppAreYouSureTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close app.
+        /// </summary>
+        public static string AlertAppCloseAppAction {
+            get {
+                return ResourceManager.GetString("AlertAppCloseAppAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish signing up first, then open the link again..
+        /// </summary>
+        public static string AlertAppFinishSignUpBody {
+            get {
+                return ResourceManager.GetString("AlertAppFinishSignUpBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can now scan other people's IDs.
+        /// </summary>
+        public static string AlertAppIdScanUnlockedTitle {
+            get {
+                return ResourceManager.GetString("AlertAppIdScanUnlockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan the code on someone else's ID to ask for more details about them..
+        /// </summary>
+        public static string AlertAppIdScanUnlockedBody {
+            get {
+                return ResourceManager.GetString("AlertAppIdScanUnlockedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the link.
+        /// </summary>
+        public static string AlertAppLinkNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertAppLinkNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app needs to restart.
+        /// </summary>
+        public static string AlertAppRepairRestartTitle {
+            get {
+                return ResourceManager.GetString("AlertAppRepairRestartTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some saved data needs a repair, often because the app wasn't closed properly. The app closes now and repairs it when you open it again..
+        /// </summary>
+        public static string AlertAppRepairRestartBody {
+            get {
+                return ResourceManager.GetString("AlertAppRepairRestartBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your application.
+        /// </summary>
+        public static string AlertHomeOpenApplicationFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeOpenApplicationFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertHomeOpenIdFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeOpenIdFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the request.
+        /// </summary>
+        public static string AlertHomeOpenRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeOpenRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start a money request.
+        /// </summary>
+        public static string AlertHomeRequestMoneyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeRequestMoneyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't scan the code.
+        /// </summary>
+        public static string AlertHomeScanFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeScanFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request may still have gone through. Check before you try again..
+        /// </summary>
+        public static string AlertNetworkMayHaveGoneThroughBody {
+            get {
+                return ResourceManager.GetString("AlertNetworkMayHaveGoneThroughBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet and try again. Nothing was sent..
+        /// </summary>
+        public static string AlertNetworkOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertNetworkOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request didn't go through.
+        /// </summary>
+        public static string AlertNetworkRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNetworkRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request didn't finish.
+        /// </summary>
+        public static string AlertNetworkStoppedTitle {
+            get {
+                return ResourceManager.GetString("AlertNetworkStoppedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server didn't answer in time.
+        /// </summary>
+        public static string AlertNetworkTimedOutTitle {
+            get {
+                return ResourceManager.GetString("AlertNetworkTimedOutTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't create your account.
+        /// </summary>
+        public static string AlertOnboardingAccountFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingAccountFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account wasn't moved.
+        /// </summary>
+        public static string AlertOnboardingAccountNotMovedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingAccountNotMovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was turned down.
+        /// </summary>
+        public static string AlertOnboardingApplicationRejectedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingApplicationRejectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number again to send a new application..
+        /// </summary>
+        public static string AlertOnboardingApplicationRejectedBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingApplicationRejectedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code wasn't sent.
+        /// </summary>
+        public static string AlertOnboardingCodeNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingCodeNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't go on to the next step.
+        /// </summary>
+        public static string AlertOnboardingCodeStepFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingCodeStepFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the address and your connection, then try again..
+        /// </summary>
+        public static string AlertOnboardingEmailCodeNotSentBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingEmailCodeNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the number and your connection, then try again..
+        /// </summary>
+        public static string AlertOnboardingPhoneCodeNotSentBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingPhoneCodeNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID can't be used.
+        /// </summary>
+        public static string AlertOnboardingIdUnusableTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingIdUnusableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was reported as misused. Confirm your phone number again to get a new one..
+        /// </summary>
+        public static string AlertOnboardingIdMisusedBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingIdMisusedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was closed. Confirm your phone number again to get a new one..
+        /// </summary>
+        public static string AlertOnboardingIdClosedBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingIdClosedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't use the invite code.
+        /// </summary>
+        public static string AlertOnboardingInviteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code isn't complete or isn't valid. Check it, or ask for a new one..
+        /// </summary>
+        public static string AlertOnboardingInviteInvalidBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteInvalidBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The invite code wasn't used.
+        /// </summary>
+        public static string AlertOnboardingInviteNotUsedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteNotUsedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An invite code can only be used at the start of sign-up, before this phone has an account..
+        /// </summary>
+        public static string AlertOnboardingInviteTooLateBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteTooLateBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The invite couldn't be read. Check your connection, then try the code again..
+        /// </summary>
+        public static string AlertOnboardingInviteUnreachableBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteUnreachableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't move your account.
+        /// </summary>
+        public static string AlertOnboardingMoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingMoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertOnboardingNoCodeOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingNoCodeOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No provider is chosen for your account. Go back to the start of sign-up and try again..
+        /// </summary>
+        public static string AlertOnboardingNoProviderBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingNoProviderBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some older IDs weren't closed.
+        /// </summary>
+        public static string AlertOnboardingOldIdsOpenTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingOldIdsOpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start sign-up.
+        /// </summary>
+        public static string AlertOnboardingStartFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingStartFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You used a test code.
+        /// </summary>
+        public static string AlertOnboardingTestCodeTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestCodeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app stops working in about a week. Then you'll need to install it again to keep using it..
+        /// </summary>
+        public static string AlertOnboardingTestCodeBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestCodeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't switch to a test number.
+        /// </summary>
+        public static string AlertOnboardingTestNumberTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestNumberTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your number was confirmed with a real code, so a test number can't take its place..
+        /// </summary>
+        public static string AlertOnboardingTestNumberBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestNumberBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PIN changed.
+        /// </summary>
+        public static string AlertPinChangeDone {
+            get {
+                return ResourceManager.GetString("AlertPinChangeDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change your PIN.
+        /// </summary>
+        public static string AlertPinChangeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinChangeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed. Check your connection, then try again..
+        /// </summary>
+        public static string AlertPinChangeFailedBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong current PIN.
+        /// </summary>
+        public static string AlertPinChangeWrongPinTitle {
+            get {
+                return ResourceManager.GetString("AlertPinChangeWrongPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed. You have {0} more tries before the app locks..
+        /// </summary>
+        public static string AlertPinChangeTriesLeftBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeTriesLeftBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed. You have one more try before the app locks..
+        /// </summary>
+        public static string AlertPinChangeLastTryBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeLastTryBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the answer to your request.
+        /// </summary>
+        public static string AlertServerAnswerFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertServerAnswerFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the details.
+        /// </summary>
+        public static string AlertServerCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertServerCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send an email to {0} instead..
+        /// </summary>
+        public static string AlertServerEmailInsteadBody {
+            get {
+                return ResourceManager.GetString("AlertServerEmailInsteadBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save a change to your ID.
+        /// </summary>
+        public static string AlertServerIdUpdateFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertServerIdUpdateFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your email app.
+        /// </summary>
+        public static string AlertServerNoEmailAppTitle {
+            get {
+                return ResourceManager.GetString("AlertServerNoEmailAppTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the PIN change.
+        /// </summary>
+        public static string AlertSettingsChangePinFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsChangePinFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the language.
+        /// </summary>
+        public static string AlertSettingsLanguageFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsLanguageFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There's no PIN yet.
+        /// </summary>
+        public static string AlertSettingsNoPinTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsNoPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a PIN before you stop unlocking with your fingerprint or face..
+        /// </summary>
+        public static string AlertSettingsNoPinBody {
+            get {
+                return ResourceManager.GetString("AlertSettingsNoPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share your ID.
+        /// </summary>
+        public static string AlertSettingsShareIdFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsShareIdFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete application.
+        /// </summary>
+        public static string AlertStorageDeleteApplicationAction {
+            get {
+                return ResourceManager.GetString("AlertStorageDeleteApplicationAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the application.
+        /// </summary>
+        public static string AlertStorageDeleteApplicationFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertStorageDeleteApplicationFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't free up space.
+        /// </summary>
+        public static string AlertStorageFreeUpFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertStorageFreeUpFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed..
+        /// </summary>
+        public static string AlertPinChangeNotChangedBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeNotChangedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract may have been created.
+        /// </summary>
+        public static string AlertContractMaybeCreatedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractMaybeCreatedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server didn't answer in time. Check your contracts before you try again..
+        /// </summary>
+        public static string AlertContractMaybeCreatedBody {
+            get {
+                return ResourceManager.GetString("AlertContractMaybeCreatedBody", resourceCulture);
+            }
+        }
     }
 }

@@ -12,6 +12,7 @@ using NeuroAccessMaui.Services.Contacts.VCard;
 using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
@@ -366,7 +367,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertGroupOpenFailedTitle)]);
 			}
 		}
 
@@ -694,7 +695,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				_ = ServiceRef.UiService.DisplayException(Ex);
+				_ = ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContactStopSeeingFailedTitle), this.Name]);
 			}
 		}
 
@@ -723,7 +725,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContactRequestFailedTitle), this.Name]);
 			}
 
 			// Nothing was sent, so the switch shows again what the user and the contact share.
@@ -767,7 +770,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, Lets ?
+					ServiceRef.Localizer[nameof(AppResources.AlertContactLetSeeFailedTitle), this.Name] :
+					ServiceRef.Localizer[nameof(AppResources.AlertContactStopLetSeeFailedTitle), this.Name]);
 			}
 		}
 
@@ -852,7 +857,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactPayFailedTitle)]);
 			}
 		}
 
@@ -870,7 +875,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactContractFailedTitle)]);
 			}
 		}
 
@@ -900,7 +905,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactShareFailedTitle)]);
 			}
 		}
 
@@ -937,8 +942,23 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, DetailFailedTitle(Item.Kind));
 			}
+		}
+
+		/// <summary>
+		/// Gets the title of the alert shown when a tapped detail couldn't be opened.
+		/// </summary>
+		/// <param name="Kind">The kind of detail.</param>
+		/// <returns>The title.</returns>
+		private static string DetailFailedTitle(ContactDetailKind Kind)
+		{
+			return Kind switch
+			{
+				ContactDetailKind.Phone => ServiceRef.Localizer[nameof(AppResources.AlertContactCallFailedTitle)],
+				ContactDetailKind.Email => ServiceRef.Localizer[nameof(AppResources.AlertContactEmailFailedTitle)],
+				_ => ServiceRef.Localizer[nameof(AppResources.AlertContactMapFailedTitle)]
+			};
 		}
 
 		/// <summary>
@@ -994,14 +1014,14 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			if (this.contact is null)
 				return;
 
+			bool Block = !this.contact.IsBlocked;
+
 			try
 			{
-				bool Block = !this.contact.IsBlocked;
-
-				if (Block && !await ServiceRef.UiService.DisplayAlert(this.BlockText,
+				if (Block && !await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContactBlockTitle), this.Name],
 					ServiceRef.Localizer[nameof(AppResources.ContactBlockQuestion), this.Name],
-					ServiceRef.Localizer[nameof(AppResources.ContactBlockButton)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+					ServiceRef.Localizer[nameof(AppResources.Block)]))
 				{
 					return;
 				}
@@ -1021,7 +1041,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, Block ?
+					ServiceRef.Localizer[nameof(AppResources.AlertContactBlockFailedTitle), this.Name] :
+					ServiceRef.Localizer[nameof(AppResources.AlertContactUnblockFailedTitle), this.Name]);
 			}
 		}
 
@@ -1037,10 +1059,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 
 			try
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactRemove)],
-					ServiceRef.Localizer[nameof(AppResources.ContactRemoveQuestion), this.Name],
-					ServiceRef.Localizer[nameof(AppResources.ContactRemoveButton)],
-					ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContactRemoveTitle), this.Name],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactRemoveBody)],
+					ServiceRef.Localizer[nameof(AppResources.ContactRemove)],
+					Mark: AlertMark.Delete))
 				{
 					return;
 				}
@@ -1055,7 +1078,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContactRemoveFailedTitle), this.Name]);
 			}
 		}
 

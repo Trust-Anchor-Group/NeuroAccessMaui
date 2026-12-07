@@ -260,7 +260,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 					NewChatAddress = ContactStore.ParseChatAddress(this.ChatAddress);
 					if (NewChatAddress is null)
 					{
-						await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactChatAddress)],
+						await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactCheckAddressTitle)],
 							ServiceRef.Localizer[nameof(AppResources.ContactChatAddressInvalid)]);
 						return;
 					}
@@ -268,15 +268,16 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 					Contact? Known = await ContactStore.FindByChatAddressAsync(NewChatAddress);
 					if (Known is not null)
 					{
-						await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactNew)],
-							ServiceRef.Localizer[nameof(AppResources.ContactAlreadyAdded), Known.DisplayName]);
+						await ServiceRef.AlertService.ShowNoticeAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertContactAlreadyAddedTitle), Known.DisplayName],
+							ServiceRef.Localizer[nameof(AppResources.AlertContactAlreadyAddedBody)]);
 						return;
 					}
 				}
 
 				if (!TryNormalizeBirthday(this.Birthday, out string? BirthdayValue))
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactBirthday)],
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactCheckBirthdayTitle)],
 						ServiceRef.Localizer[nameof(AppResources.ContactBirthdayInvalid)]);
 					return;
 				}
@@ -342,7 +343,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactSaveFailedTitle)]);
 			}
 		}
 
@@ -420,9 +421,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 		public override async Task GoBack()
 		{
 			if (!this.saved && !string.Equals(this.StateOf(), this.originalState, StringComparison.Ordinal) &&
-				!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactDiscardQuestion)],
+				!await ServiceRef.AlertService.ConfirmAsync(ServiceRef.Localizer[nameof(AppResources.ContactDiscardQuestion)],
 					ServiceRef.Localizer[nameof(AppResources.ContactDiscardMessage)],
-					ServiceRef.Localizer[nameof(AppResources.ContactDiscard)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactDiscardAction)],
 					ServiceRef.Localizer[nameof(AppResources.ContactKeepEditing)]))
 			{
 				return;

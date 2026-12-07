@@ -214,7 +214,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		[RelayCommand]
 		private Task ShowDescriptionAsync()
 		{
-			return ServiceRef.UiService.DisplayAlert(this.Label, this.Description, ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			return ServiceRef.AlertService.ShowNoticeAsync(this.Label, this.Description);
 		}
 
 		/// <summary>
@@ -1993,11 +1993,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			{
 				// Ignore this case
 				// Display an alert requesting permission
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Error)],
-					ServiceRef.Localizer[nameof(AppResources.LocationError)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]
-				);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContractLocationNotFoundTitle)],
+					ServiceRef.Localizer[nameof(AppResources.LocationError)]);
 			}
 			finally
 			{

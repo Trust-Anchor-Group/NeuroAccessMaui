@@ -398,8 +398,19 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ChangeContact
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, this.NotChangedTitle());
 			}
+		}
+
+		/// <summary>
+		/// Gets the title of an alert that says the phone number or email address was not changed.
+		/// </summary>
+		/// <returns>The title.</returns>
+		private string NotChangedTitle()
+		{
+			return this.IsPhone
+				? ServiceRef.Localizer[nameof(AppResources.ChangeContactRejectedPhoneTitle)]
+				: ServiceRef.Localizer[nameof(AppResources.ChangeContactRejectedEMailTitle)];
 		}
 
 		/// <summary>
@@ -526,7 +537,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ChangeContact
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, this.NotChangedTitle());
 			}
 		}
 
@@ -557,15 +568,20 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ChangeContact
 
 				if (!Stopped && Kept is not null && ContactChangeRules.IsWaiting(Kept.Stage))
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.ChangeContactStopFailed)]);
+					if (await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertChangeContactNotStoppedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertChangeContactNotStoppedBody)],
+						ServiceRef.Localizer[nameof(AppResources.TryAgain)]))
+					{
+						await this.StopAsync();
+					}
 				}
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertChangeContactNotStoppedTitle)]);
 			}
 		}
 
@@ -859,9 +875,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ChangeContact
 			if (ServiceRef.NetworkService.IsOnline)
 				return true;
 
-			await ServiceRef.UiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-				ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)]);
+			await ServiceRef.AlertService.ShowErrorAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertChangeContactOfflineBody)]);
 			return false;
 		}
 

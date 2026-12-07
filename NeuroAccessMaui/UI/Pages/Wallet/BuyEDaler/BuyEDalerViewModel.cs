@@ -284,7 +284,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCalculatorNotOpenedTitle)]);
 			}
 		}
 
@@ -319,7 +319,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletIdNotOpenedTitle)]);
 			}
 		}
 
@@ -411,7 +411,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler
 			await this.ShowFailedAsync(Reason);
 
 			if (Reason is null)
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCreditsNotAddedTitle)]);
 		}
 
 		/// <summary>

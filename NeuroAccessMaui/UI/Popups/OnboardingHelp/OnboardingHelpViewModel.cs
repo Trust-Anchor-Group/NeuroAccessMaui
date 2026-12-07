@@ -38,18 +38,16 @@ namespace NeuroAccessMaui.UI.Popups.OnboardingHelp
 			{
 				if (!await Launcher.OpenAsync(new Uri(MailtoUri)))
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.EmailClientNotAvailable), this.SupportEmail],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedBody), this.SupportEmail]);
 				}
 			}
 			catch (Exception)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					 ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					 ServiceRef.Localizer[nameof(AppResources.EmailClientNotAvailable), this.SupportEmail],
-					 ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedBody), this.SupportEmail]);
 			}
 		}
 	}

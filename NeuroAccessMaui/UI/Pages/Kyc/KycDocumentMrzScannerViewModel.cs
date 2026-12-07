@@ -20,6 +20,7 @@ using NeuroAccessMaui.Camera;
 using NeuroAccessMaui.OCR.Models;
 using NeuroAccessMaui.OCR.Pipeline;
 using NeuroAccessMaui.OCR.Services;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.TravelDocuments;
 #if OCR_DEBUG_ARTIFACTS_TO_JID
@@ -346,10 +347,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				// Recorded before the alert, so leaving while it is shown still reports the missing permission.
 				this.RecordOutcome(KycDocumentMrzScannerOutcome.CameraPermissionDenied);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer["KycDocumentScanCameraPermissionTitle"],
-					ServiceRef.Localizer["KycDocumentScanCameraPermissionDescription"],
-					ServiceRef.Localizer["Ok"]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertKycCameraOffTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentCameraPermissionDescription)]);
 				if (!this.resultReturned)
 				{
 					await this.EndSessionWithoutResultAsync(KycDocumentMrzScannerOutcome.CameraPermissionDenied);

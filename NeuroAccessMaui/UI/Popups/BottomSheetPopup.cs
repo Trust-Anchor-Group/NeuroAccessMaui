@@ -270,7 +270,7 @@ namespace NeuroAccessMaui.UI.Popups
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex);
 			}
 		}
 

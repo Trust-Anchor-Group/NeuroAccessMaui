@@ -480,7 +480,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			}
 			catch
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.Error)], ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)], ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactOfflineBody)]);
 				return;
 			}
 
@@ -493,9 +494,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 			if (Subscribed)
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.Question)],
-					ServiceRef.Localizer[nameof(AppResources.RemoveSubscriptionFrom), this.FriendlyName ?? string.Empty],
-					ServiceRef.Localizer[nameof(AppResources.Yes)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContactStopSeeingTitle), this.FriendlyName ?? string.Empty],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactStopSeeingBody)],
+					ServiceRef.Localizer[nameof(AppResources.UnsubscribeFrom)]))
 				{
 					return;
 				}

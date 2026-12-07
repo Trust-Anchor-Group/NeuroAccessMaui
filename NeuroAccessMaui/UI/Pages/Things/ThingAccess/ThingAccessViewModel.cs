@@ -11,6 +11,7 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Things;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Things.ViewThing;
 using Waher.Events;
@@ -924,7 +925,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingAddContactFailedTitle)]);
 			}
 		}
 
@@ -1001,10 +1002,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 
 			try
 			{
-				if (!this.IsLost && !await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ThingAccessRemove)],
-					ServiceRef.Localizer[nameof(AppResources.ThingAccessRemoveQuestion), this.RemoteName],
-					ServiceRef.Localizer[nameof(AppResources.ThingAccessRemove)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!this.IsLost && !await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.NotificationsRemoveRequestTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertThingRemoveRequestBody), this.RemoteName],
+					ServiceRef.Localizer[nameof(AppResources.ThingAccessRemove)], Mark: AlertMark.Delete))
 				{
 					return;
 				}
@@ -1019,7 +1020,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingRemoveRequestFailedTitle)]);
 			}
 		}
 
@@ -1060,8 +1061,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 					{
 						ThingAccessNotifications.ForgetUnconfirmed(Request);
 						await this.MarkAnsweredAsync(Request, ThingAccessScope.Caller, null);
-						await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ThingAccessHeading)],
-							ServiceRef.Localizer[nameof(AppResources.ThingAccessNoLongerWaiting)]);
+						await ServiceRef.AlertService.ShowNoticeAsync(ServiceRef.Localizer[nameof(AppResources.AlertThingNoLongerWaitingTitle)],
+							ServiceRef.Localizer[nameof(AppResources.AlertThingNoLongerWaitingBody)]);
 						await ServiceRef.NavigationService.GoBackAsync();
 					}
 					else if (Error is TimeoutException ||
@@ -1071,7 +1072,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 						this.ApplyUnconfirmed(Answer);
 					}
 					else
-						await ServiceRef.UiService.DisplayException(Error);
+						await ServiceRef.AlertService.ShowExceptionAsync(Error, ServiceRef.Localizer[nameof(AppResources.AlertThingAnswerNotSentTitle)]);
 
 					return;
 				}
@@ -1093,7 +1094,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingAnswerFailedTitle)]);
 			}
 			finally
 			{

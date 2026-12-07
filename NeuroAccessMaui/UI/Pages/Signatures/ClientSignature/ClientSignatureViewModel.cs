@@ -5,6 +5,7 @@ using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI.Toasts;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
 
@@ -424,14 +425,13 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.ClientSignature
 				else
 					await Clipboard.SetTextAsync(Item?.ToString() ?? string.Empty);
 
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
+				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractNotCopiedTitle)]);
 			}
 		}
 

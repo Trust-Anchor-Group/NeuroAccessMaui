@@ -312,9 +312,9 @@ namespace NeuroAccessMaui.Services.Notification
 
 					if (RequestorIdentity is null || string.IsNullOrEmpty(RequestorFullJid))
 					{
-						string Title = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
+						string Title = ServiceRef.Localizer[nameof(AppResources.AlertNotificationRequestGoneTitle)];
 						string Message = ServiceRef.Localizer[nameof(AppResources.PetitionNoLongerAvailable)];
-						await ServiceRef.UiService.DisplayAlert(Title, Message);
+						await ServiceRef.AlertService.ShowNoticeAsync(Title, Message);
 						return NotificationRouteResult.Failed;
 					}
 
@@ -562,9 +562,9 @@ namespace NeuroAccessMaui.Services.Notification
 
 		private static async Task<NotificationRouteResult> ShowPetitionNoLongerAvailableAsync()
 		{
-			string Title = ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
+			string Title = ServiceRef.Localizer[nameof(AppResources.AlertNotificationRequestGoneTitle)];
 			string Message = ServiceRef.Localizer[nameof(AppResources.PetitionNoLongerAvailable)];
-			await ServiceRef.UiService.DisplayAlert(Title, Message);
+			await ServiceRef.AlertService.ShowNoticeAsync(Title, Message);
 			return NotificationRouteResult.NoLongerWaiting;
 		}
 

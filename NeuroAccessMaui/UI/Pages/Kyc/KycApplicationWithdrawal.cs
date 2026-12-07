@@ -97,8 +97,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <returns>How it ended.</returns>
 		public static async Task<KycWithdrawOutcome> WithdrawAsync(KycReference Reference, string ConfirmedApplicationId)
 		{
-			if (!await BaseViewModel.AreYouSure(ServiceRef.Localizer[nameof(AppResources.KycWithdrawConfirm)]))
+			if (!await ServiceRef.AlertService.ConfirmAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertKycWithdrawTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertKycWithdrawBody)],
+				ServiceRef.Localizer[nameof(AppResources.KycWithdraw)]))
+			{
 				return KycWithdrawOutcome.Cancelled;
+			}
 
 			IAuthenticationService Authentication = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 			if (!await Authentication.AuthenticateUserAsync(AuthenticationPurpose.RevokeApplication, true,
@@ -157,7 +162,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				// Neither withdrawn nor remembered for later, so the application may still wait for review.
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertKycNotWithdrawnTitle)]);
 				return KycWithdrawOutcome.Failed;
 			}
 

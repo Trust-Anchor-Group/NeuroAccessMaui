@@ -289,8 +289,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 
 				if (string.IsNullOrEmpty(Contact.BareJid))
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.NetworkAddressOfContactUnknown)]);
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletRequestNotSharedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertWalletContactNoAddressBody)]);
 					return;
 				}
 
@@ -312,10 +312,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 					await ServiceRef.NavigationService.GoToAsync(nameof(ChatPage), ChatArgs, BackMethod.Inherited, Contact.BareJid);
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletRequestNotSharedTitle)]);
 			}
 		}
 
@@ -337,10 +337,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 				ServiceRef.PlatformSpecific.ShareImage(this.QrCodeBin, string.Format(LocalizationManager.Current.CurrentCulture, Message, this.Amount, this.Currency),
 					ServiceRef.Localizer[nameof(AppResources.Share)], "RequestPayment.png");
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletRequestNotSharedTitle)]);
 			}
 		}
 
@@ -368,9 +368,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.RequestPayment
 						break;
 				}
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCalculatorNotOpenedTitle)]);
 			}
 		}
 

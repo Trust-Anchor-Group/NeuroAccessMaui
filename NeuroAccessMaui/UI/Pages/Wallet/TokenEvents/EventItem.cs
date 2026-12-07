@@ -269,9 +269,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 				XmlViewerNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.XmlNote)], Subtitle, Xml);
 				await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage), Args, BackMethod.Pop);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletXmlNotShownTitle)]);
 			}
 		}
 
@@ -307,9 +307,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 
 				await App.OpenUrlAsync(Source);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNoteSourceNotOpenedTitle)]);
 			}
 		}
 	}

@@ -913,7 +913,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertHomeOpenIdFailedTitle)]);
 			}
 		}
 
@@ -949,7 +949,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertHomeOpenApplicationFailedTitle)]);
 			}
 		}
 
@@ -971,7 +971,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertHomeOpenApplicationFailedTitle)]);
 			}
 		}
 
@@ -997,7 +997,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertHomeOpenIdFailedTitle)]);
 			}
 		}
 
@@ -1066,7 +1066,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertHomeOpenRequestFailedTitle)]);
 			}
 		}
 
@@ -1113,7 +1113,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertHomeRequestMoneyFailedTitle)]);
 			}
 		}
 

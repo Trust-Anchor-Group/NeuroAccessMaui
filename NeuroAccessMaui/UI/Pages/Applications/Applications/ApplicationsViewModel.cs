@@ -302,10 +302,9 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 				// An application sent now would remove the waiting application for the new ID of a phone number or email change.
 				if (await ContactChangeService.IsUnderWayAsync())
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaitingTitle)],
-						ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaiting)],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowNoticeAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertKycCantApplyYetTitle)],
+						ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaiting)]);
 					return;
 				}
 
@@ -406,7 +405,8 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertApplicationNotStartedTitle)]);
 			}
 		}
 
@@ -445,7 +445,8 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertApplicationMoreNotLoadedTitle)]);
 			}
 		}
 
@@ -522,7 +523,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.KycOpenFailedTitle)]);
 			}
 		}
 
@@ -543,7 +544,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdNotOpenedTitle)]);
 			}
 		}
 

@@ -360,7 +360,7 @@ namespace NeuroAccessMaui.UI.Pages.Forms
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, FormTexts.Get(nameof(AppResources.AlertFormPickContactFailedTitle)));
 				return null;
 			}
 		}
@@ -430,7 +430,7 @@ namespace NeuroAccessMaui.UI.Pages.Forms
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, FormTexts.Get(nameof(AppResources.AlertFormContinueFailedTitle)));
 			}
 		}
 

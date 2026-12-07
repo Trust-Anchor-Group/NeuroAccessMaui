@@ -10523,4 +10523,1273 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="AlertPinHelpFailedTitle" xml:space="preserve">
     <value>Det gick inte att öppna återställningen av PIN-koden</value>
   </data>
+  <data name="AlertCopied" xml:space="preserve">
+    <value>Kopierat</value>
+  </data>
+  <data name="AlertDeleteAction" xml:space="preserve">
+    <value>Radera</value>
+  </data>
+  <data name="AlertRemoveAction" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="AlertNotNowAction" xml:space="preserve">
+    <value>Inte nu</value>
+  </data>
+  <data name="AlertNoConnectionTitle" xml:space="preserve">
+    <value>Ingen anslutning</value>
+  </data>
+  <data name="AlertContractNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna kontraktet</value>
+  </data>
+  <data name="AlertContractNotOpenedBody" xml:space="preserve">
+    <value>Det gick inte att läsa det just nu. Försök igen senare.</value>
+  </data>
+  <data name="AlertContractOfflineBody" xml:space="preserve">
+    <value>Appen kunde inte ansluta. Kontrollera anslutningen och försök igen.</value>
+  </data>
+  <data name="AlertContractNotUpdatedTitle" xml:space="preserve">
+    <value>Det gick inte att uppdatera kontraktet</value>
+  </data>
+  <data name="AlertContractNotUpdatedBody" xml:space="preserve">
+    <value>Kontraktet som visas är oförändrat. Försök igen senare.</value>
+  </data>
+  <data name="AlertContractMachineReadableNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna den maskinläsbara delen</value>
+  </data>
+  <data name="AlertContractProposalNotSentTitle" xml:space="preserve">
+    <value>Förslaget skickades inte</value>
+  </data>
+  <data name="AlertContractProposalNoAddressBody" xml:space="preserve">
+    <value>Appen vet inte hur den ska nå den här personen.</value>
+  </data>
+  <data name="AlertContractProposalTitle" xml:space="preserve">
+    <value>Skicka ett förslag</value>
+  </data>
+  <data name="AlertContractSendProposalAction" xml:space="preserve">
+    <value>Skicka förslag</value>
+  </data>
+  <data name="AlertContractNobodyToInviteTitle" xml:space="preserve">
+    <value>Ingen kan bjudas in än</value>
+  </data>
+  <data name="AlertContractNobodyToInviteBody" xml:space="preserve">
+    <value>För att bjuda in någon vars ID du inte kan se, be först att få se deras ID under Parter.</value>
+  </data>
+  <data name="AlertContractDeclineTitle" xml:space="preserve">
+    <value>Avböja inbjudan?</value>
+  </data>
+  <data name="AlertContractDeclineBody" xml:space="preserve">
+    <value>Kontraktet tas bort från din lista.</value>
+  </data>
+  <data name="AlertContractDeclineAction" xml:space="preserve">
+    <value>Avböj inbjudan</value>
+  </data>
+  <data name="AlertContractRemoveTitle" xml:space="preserve">
+    <value>Ta bort kontraktet från din lista?</value>
+  </data>
+  <data name="AlertContractRemoveBody" xml:space="preserve">
+    <value>Det tas bara bort från den här telefonen. Själva kontraktet ändras inte.</value>
+  </data>
+  <data name="AlertContractRemoveAction" xml:space="preserve">
+    <value>Ta bort från listan</value>
+  </data>
+  <data name="AlertContractWithdrawTitle" xml:space="preserve">
+    <value>Dra tillbaka kontraktet?</value>
+  </data>
+  <data name="AlertContractWithdrawBody" xml:space="preserve">
+    <value>Det avbryts för alla parter. Det går inte att ångra.</value>
+  </data>
+  <data name="AlertContractWithdrawnDone" xml:space="preserve">
+    <value>Kontraktet har dragits tillbaka</value>
+  </data>
+  <data name="AlertContractNotWithdrawnTitle" xml:space="preserve">
+    <value>Det gick inte att dra tillbaka kontraktet</value>
+  </data>
+  <data name="AlertContractDeleteTitle" xml:space="preserve">
+    <value>Ta bort kontraktet?</value>
+  </data>
+  <data name="AlertContractDeleteBody" xml:space="preserve">
+    <value>Det tas bort för alla parter. Det går inte att ångra.</value>
+  </data>
+  <data name="AlertContractDeletedDone" xml:space="preserve">
+    <value>Kontraktet har tagits bort</value>
+  </data>
+  <data name="AlertContractNotDeletedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort kontraktet</value>
+  </data>
+  <data name="AlertContractNotCopiedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera</value>
+  </data>
+  <data name="AlertContractFileNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna filen</value>
+  </data>
+  <data name="AlertContractFileNotUsableTitle" xml:space="preserve">
+    <value>Den här filen kan inte användas</value>
+  </data>
+  <data name="AlertContractFileNotAddedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till filen</value>
+  </data>
+  <data name="AlertContractTemplateNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna mallen</value>
+  </data>
+  <data name="AlertContractTemplateMissingBody" xml:space="preserve">
+    <value>Mallen hittades inte, så inget kontrakt påbörjades.</value>
+  </data>
+  <data name="AlertContractNotCreatedTitle" xml:space="preserve">
+    <value>Kontraktet skapades inte</value>
+  </data>
+  <data name="AlertContractNotFinishedTitle" xml:space="preserve">
+    <value>Kontraktet skapades, men blev inte klart</value>
+  </data>
+  <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till den som ska signera</value>
+  </data>
+  <data name="AlertContractTemplatesNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna mallarna</value>
+  </data>
+  <data name="AlertContractMissingRemoveTitle" xml:space="preserve">
+    <value>Ta bort det saknade kontraktet från din lista?</value>
+  </data>
+  <data name="AlertContractMissingRemoveBody" xml:space="preserve">
+    <value>Kontraktet går inte att hitta. Det kan ha tagits bort.</value>
+  </data>
+  <data name="AlertContractTemplateQrTitle" xml:space="preserve">
+    <value>Koden kan inte användas</value>
+  </data>
+  <data name="AlertContractLocationNotFoundTitle" xml:space="preserve">
+    <value>Det gick inte att hitta din plats</value>
+  </data>
+  <data name="AlertContractPersonNotShownTitle" xml:space="preserve">
+    <value>Det gick inte att visa personens uppgifter</value>
+  </data>
+  <data name="AlertContractPlaceNotSharedTitle" xml:space="preserve">
+    <value>Det gick inte att dela platsen</value>
+  </data>
+  <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna ID:t</value>
+  </data>
+  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
+    <value>Deras ID öppnas i appen när de godkänner.</value>
+  </data>
+  <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
+    <value>ID-förfrågan skickades inte</value>
+  </data>
+  <data name="AlertPetitionIdRequestsPartlySentTitle" xml:space="preserve">
+    <value>Några ID-förfrågningar skickades inte</value>
+  </data>
+  <data name="AlertPetitionContractAccessDeclinedTitle" xml:space="preserve">
+    <value>Din förfrågan om att se kontraktet avböjdes</value>
+  </data>
+  <data name="AlertPetitionContractAccessDeclinedBody" xml:space="preserve">
+    <value>En av dem som har signerat det sa nej. Du kan fråga igen senare.</value>
+  </data>
+  <data name="AlertPetitionNoOneToAskTitle" xml:space="preserve">
+    <value>Det går inte att be om åtkomst än</value>
+  </data>
+  <data name="AlertPetitionContractAccessTitle" xml:space="preserve">
+    <value>Be om att få se kontraktet</value>
+  </data>
+  <data name="AlertPetitionSendRequestAction" xml:space="preserve">
+    <value>Skicka förfrågan</value>
+  </data>
+  <data name="AlertPetitionRequestNotSentTitle" xml:space="preserve">
+    <value>Förfrågan skickades inte</value>
+  </data>
+  <data name="AlertPetitionRequestSentTitle" xml:space="preserve">
+    <value>Förfrågan skickad</value>
+  </data>
+  <data name="AlertPetitionReviewNotCheckedTitle" xml:space="preserve">
+    <value>Det gick inte att kontrollera attesten</value>
+  </data>
+  <data name="AlertPetitionReviewNotAddedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till attesten</value>
+  </data>
+  <data name="AlertPetitionAddContactTitle" xml:space="preserve">
+    <value>Lägga till {0} i dina kontakter?</value>
+  </data>
+  <data name="AlertPetitionAddContactBody" xml:space="preserve">
+    <value>Inget skickas till dem.</value>
+  </data>
+  <data name="AlertPetitionAddContactAction" xml:space="preserve">
+    <value>Lägg till kontakt</value>
+  </data>
+  <data name="AlertPetitionContactNotAddedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till {0} i dina kontakter</value>
+  </data>
+  <data name="AlertPetitionRemoveContactTitle" xml:space="preserve">
+    <value>Ta bort {0} från dina kontakter?</value>
+  </data>
+  <data name="AlertPetitionRemoveContactBody" xml:space="preserve">
+    <value>Du kan lägga till dem igen senare.</value>
+  </data>
+  <data name="AlertPetitionContactNotRemovedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort {0} från dina kontakter</value>
+  </data>
+  <data name="AlertSignatureKeysMissingTitle" xml:space="preserve">
+    <value>Det går inte att läsa nycklarna till ditt ID</value>
+  </data>
+  <data name="AlertSignatureKeysMissingBody" xml:space="preserve">
+    <value>Utan dem kan du inte signera något förrän du ansöker om ett nytt ID.</value>
+  </data>
+  <data name="AlertSignatureKeysContinueAction" xml:space="preserve">
+    <value>Fortsätt utan nycklar</value>
+  </data>
+  <data name="AlertSignatureKeysCloseAppAction" xml:space="preserve">
+    <value>Stäng appen</value>
+  </data>
+  <data name="AlertSignatureIdCompromisedTitle" xml:space="preserve">
+    <value>Ditt ID har markerats som komprometterat</value>
+  </data>
+  <data name="AlertSignatureIdObsoletedTitle" xml:space="preserve">
+    <value>Ditt ID är inte längre giltigt</value>
+  </data>
+  <data name="AlertSignatureIdUnusableBody" xml:space="preserve">
+    <value>Du kan inte längre signera med det. Du kan ansöka om ett nytt ID.</value>
+  </data>
+  <data name="AlertTokenCantGiveTitle" xml:space="preserve">
+    <value>Det går inte att ge bort token till den här kontakten</value>
+  </data>
+  <data name="AlertTokenCommandFailedTitle" xml:space="preserve">
+    <value>{0} fungerade inte</value>
+  </data>
+  <data name="AlertTokenContractMissingBody" xml:space="preserve">
+    <value>Appen hittade inte kontraktet som behövs. Inget har ändrats.</value>
+  </data>
+  <data name="AlertTokenContractNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna kontraktet</value>
+  </data>
+  <data name="AlertTokenCreateNotStartedTitle" xml:space="preserve">
+    <value>Det gick inte att börja skapa en token</value>
+  </data>
+  <data name="AlertTokenDefinitionNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna definitionen</value>
+  </data>
+  <data name="AlertTokenDestroyAction" xml:space="preserve">
+    <value>Förstör token</value>
+  </data>
+  <data name="AlertTokenDestroyBody" xml:space="preserve">
+    <value>Du granskar kontraktet härnäst. När det är signerat går det inte att ångra.</value>
+  </data>
+  <data name="AlertTokenDestroyTitle" xml:space="preserve">
+    <value>Vill du förstöra {0}?</value>
+  </data>
+  <data name="AlertTokenEventsNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna anteckningar och historik</value>
+  </data>
+  <data name="AlertTokenFailedTitle" xml:space="preserve">
+    <value>Något gick fel med token</value>
+  </data>
+  <data name="AlertTokenFileNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna filen</value>
+  </data>
+  <data name="AlertTokenGiveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ge bort token</value>
+  </data>
+  <data name="AlertTokenIdNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna ID:t</value>
+  </data>
+  <data name="AlertTokenLinkNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna länken</value>
+  </data>
+  <data name="AlertTokenLinkNotSharedTitle" xml:space="preserve">
+    <value>Det gick inte att dela länken</value>
+  </data>
+  <data name="AlertTokenListNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna dina token</value>
+  </data>
+  <data name="AlertTokenNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna token</value>
+  </data>
+  <data name="AlertTokenNotSharedTitle" xml:space="preserve">
+    <value>Det gick inte att dela token</value>
+  </data>
+  <data name="AlertTokenNoteNotAddedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till anteckningen</value>
+  </data>
+  <data name="AlertTokenNoteSourceNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna anteckningens källa</value>
+  </data>
+  <data name="AlertTokenPictureNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna bilden</value>
+  </data>
+  <data name="AlertTokenReportNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna rapporten</value>
+  </data>
+  <data name="AlertTokenShareAction" xml:space="preserve">
+    <value>Dela token</value>
+  </data>
+  <data name="AlertTokenShareTitle" xml:space="preserve">
+    <value>Vill du dela token med {0}?</value>
+  </data>
+  <data name="AlertTokenValueNotCopiedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera värdet</value>
+  </data>
+  <data name="AlertTokenVariableNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna variabeln</value>
+  </data>
+  <data name="AlertTokenVariablesNotLoadedTitle" xml:space="preserve">
+    <value>Det gick inte att ladda variablerna</value>
+  </data>
+  <data name="AlertTokenWebPageNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna sidan för token</value>
+  </data>
+  <data name="AlertWalletAddCreditsNotStartedTitle" xml:space="preserve">
+    <value>Det gick inte att börja sätta in krediter</value>
+  </data>
+  <data name="AlertWalletAlreadySentBody" xml:space="preserve">
+    <value>Inget mer har betalats.</value>
+  </data>
+  <data name="AlertWalletAlreadySentTitle" xml:space="preserve">
+    <value>Den här betalningen har redan skickats</value>
+  </data>
+  <data name="AlertWalletCalculatorNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna miniräknaren</value>
+  </data>
+  <data name="AlertWalletCantEncryptTitle" xml:space="preserve">
+    <value>Meddelandet kan inte krypteras</value>
+  </data>
+  <data name="AlertWalletCantPayContactTitle" xml:space="preserve">
+    <value>Det går inte att betala den här kontakten</value>
+  </data>
+  <data name="AlertWalletCashOutFailedTitle" xml:space="preserve">
+    <value>Det gick inte att slutföra uttaget</value>
+  </data>
+  <data name="AlertWalletCashOutNotStartedTitle" xml:space="preserve">
+    <value>Det gick inte att påbörja uttaget</value>
+  </data>
+  <data name="AlertWalletChatNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna chatten</value>
+  </data>
+  <data name="AlertWalletCodeExpiredBody" xml:space="preserve">
+    <value>Be om en ny. Inget har betalats.</value>
+  </data>
+  <data name="AlertWalletCodeExpiredTitle" xml:space="preserve">
+    <value>Den här betalningskoden har gått ut</value>
+  </data>
+  <data name="AlertWalletCodeNotMadeTitle" xml:space="preserve">
+    <value>Det gick inte att skapa betalningskoden</value>
+  </data>
+  <data name="AlertWalletCodeNotSharedTitle" xml:space="preserve">
+    <value>Det gick inte att dela betalningskoden</value>
+  </data>
+  <data name="AlertWalletCodeNotShownTitle" xml:space="preserve">
+    <value>Det gick inte att visa betalningskoden</value>
+  </data>
+  <data name="AlertWalletCodeUnknownBody" xml:space="preserve">
+    <value>Appen känner inte igen den här sortens kod. Inget har betalats.</value>
+  </data>
+  <data name="AlertWalletCodeUnreadableBody" xml:space="preserve">
+    <value>Den kan vara skadad eller ofullständig. Inget har betalats.</value>
+  </data>
+  <data name="AlertWalletCodeUnreadableTitle" xml:space="preserve">
+    <value>Det gick inte att läsa betalningskoden</value>
+  </data>
+  <data name="AlertWalletContactNoAddressBody" xml:space="preserve">
+    <value>Appen vet inte var den här kontakten kan nås.</value>
+  </data>
+  <data name="AlertWalletCreditsNotAddedTitle" xml:space="preserve">
+    <value>Krediterna sattes inte in</value>
+  </data>
+  <data name="AlertWalletHistoryNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna dina betalningar</value>
+  </data>
+  <data name="AlertWalletIdNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna ditt ID</value>
+  </data>
+  <data name="AlertWalletIdRequestDeclinedTitle" xml:space="preserve">
+    <value>Din begäran om ID avböjdes</value>
+  </data>
+  <data name="AlertWalletIdRequestNotSentTitle" xml:space="preserve">
+    <value>Din begäran om ID skickades inte</value>
+  </data>
+  <data name="AlertWalletIdRequestSentBody" xml:space="preserve">
+    <value>Inget har betalats. När mottagaren har delat sitt ID kan du betala igen och skicka meddelandet krypterat.</value>
+  </data>
+  <data name="AlertWalletIdRequestSentTitle" xml:space="preserve">
+    <value>Begäran om ID skickad</value>
+  </data>
+  <data name="AlertWalletNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna plånboken</value>
+  </data>
+  <data name="AlertWalletPaymentNotAcceptedTitle" xml:space="preserve">
+    <value>Betalningen togs inte emot</value>
+  </data>
+  <data name="AlertWalletPaymentNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna betalningen</value>
+  </data>
+  <data name="AlertWalletPaymentNotSentTitle" xml:space="preserve">
+    <value>Betalningen skickades inte</value>
+  </data>
+  <data name="AlertWalletPaymentUnclearBody" xml:space="preserve">
+    <value>Kontrollera dina betalningar i plånboken innan du försöker igen.</value>
+  </data>
+  <data name="AlertWalletPaymentUnclearTitle" xml:space="preserve">
+    <value>Betalningen kanske inte gick igenom</value>
+  </data>
+  <data name="AlertWalletPaymentUnreadableBody" xml:space="preserve">
+    <value>Appen kan inte läsa den här betalningens kod.</value>
+  </data>
+  <data name="AlertWalletRecipientNotPickedTitle" xml:space="preserve">
+    <value>Det gick inte att välja mottagare</value>
+  </data>
+  <data name="AlertWalletRequestNotSharedTitle" xml:space="preserve">
+    <value>Det gick inte att dela betalningsbegäran</value>
+  </data>
+  <data name="AlertWalletRequestNotStartedTitle" xml:space="preserve">
+    <value>Det gick inte att påbörja betalningsbegäran</value>
+  </data>
+  <data name="AlertWalletScanFailedTitle" xml:space="preserve">
+    <value>Det gick inte att skanna koden</value>
+  </data>
+  <data name="AlertWalletSenderNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna avsändarens sida</value>
+  </data>
+  <data name="AlertWalletServiceNotChangedTitle" xml:space="preserve">
+    <value>Det gick inte att byta betaltjänst</value>
+  </data>
+  <data name="AlertWalletServicesNotLoadedTitle" xml:space="preserve">
+    <value>Det gick inte att ladda betaltjänsterna</value>
+  </data>
+  <data name="AlertWalletXmlNotCopiedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera XML-koden</value>
+  </data>
+  <data name="AlertWalletXmlNotSharedTitle" xml:space="preserve">
+    <value>Det gick inte att dela XML-koden</value>
+  </data>
+  <data name="AlertWalletXmlNotShownTitle" xml:space="preserve">
+    <value>Det gick inte att visa XML-koden</value>
+  </data>
+  <data name="AlertChatSendFailedTitle" xml:space="preserve">
+    <value>Meddelandet skickades inte</value>
+  </data>
+  <data name="AlertChatCopyFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera meddelandet</value>
+  </data>
+  <data name="AlertChatForwardFailedTitle" xml:space="preserve">
+    <value>Meddelandet vidarebefordrades inte</value>
+  </data>
+  <data name="AlertChatDeleteMessageFailedTitle" xml:space="preserve">
+    <value>Det gick inte att radera meddelandet</value>
+  </data>
+  <data name="AlertChatShareFailedTitle" xml:space="preserve">
+    <value>Det gick inte att dela det i chatten</value>
+  </data>
+  <data name="AlertChatPhotosNotSupportedTitle" xml:space="preserve">
+    <value>Det går inte att skicka bilder</value>
+  </data>
+  <data name="AlertChatPhotosNotSupportedBody" xml:space="preserve">
+    <value>Servern för ditt konto tar inte emot uppladdade filer, så bilder kan inte skickas till andra.</value>
+  </data>
+  <data name="AlertChatCameraFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ta en bild</value>
+  </data>
+  <data name="AlertChatCameraFailedBody" xml:space="preserve">
+    <value>Det kanske inte går att ta bilder på den här telefonen. Inget skickades.</value>
+  </data>
+  <data name="AlertChatPhotoSendFailedTitle" xml:space="preserve">
+    <value>Bilden skickades inte</value>
+  </data>
+  <data name="AlertChatOpenLinkFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna länken</value>
+  </data>
+  <data name="AlertChatOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna chatten</value>
+  </data>
+  <data name="AlertChatNewFailedTitle" xml:space="preserve">
+    <value>Det gick inte att starta en ny chatt</value>
+  </data>
+  <data name="AlertChatDeleteFailedTitle" xml:space="preserve">
+    <value>Det gick inte att radera chatten</value>
+  </data>
+  <data name="AlertChatChangeFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ändra chatten</value>
+  </data>
+  <data name="AlertChatDeleteNotesTitle" xml:space="preserve">
+    <value>Radera dina anteckningar?</value>
+  </data>
+  <data name="AlertChatDeleteAction" xml:space="preserve">
+    <value>Radera chatten</value>
+  </data>
+  <data name="AlertChatDeleteNotesAction" xml:space="preserve">
+    <value>Radera anteckningarna</value>
+  </data>
+  <data name="AlertContactOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna kontakten</value>
+  </data>
+  <data name="AlertContactAddTitle" xml:space="preserve">
+    <value>Lägga till {0} i dina kontakter?</value>
+  </data>
+  <data name="AlertContactAddBody" xml:space="preserve">
+    <value>Hen får en förfrågan att godkänna.</value>
+  </data>
+  <data name="AlertContactAddAction" xml:space="preserve">
+    <value>Lägg till kontakt</value>
+  </data>
+  <data name="AlertContactAddFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till kontakten</value>
+  </data>
+  <data name="AlertContactAddNamedFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till {0} i dina kontakter</value>
+  </data>
+  <data name="AlertContactStopSeeingFailedTitle" xml:space="preserve">
+    <value>Det gick inte att sluta se när {0} är online</value>
+  </data>
+  <data name="AlertContactRequestFailedTitle" xml:space="preserve">
+    <value>Förfrågan till {0} skickades inte</value>
+  </data>
+  <data name="AlertContactLetSeeFailedTitle" xml:space="preserve">
+    <value>Det gick inte att låta {0} se när du är online</value>
+  </data>
+  <data name="AlertContactStopLetSeeFailedTitle" xml:space="preserve">
+    <value>Det gick inte att hindra {0} från att se när du är online</value>
+  </data>
+  <data name="AlertContactPayFailedTitle" xml:space="preserve">
+    <value>Det gick inte att starta betalningen</value>
+  </data>
+  <data name="AlertContactContractFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna kontraktsmallarna</value>
+  </data>
+  <data name="AlertContactShareFailedTitle" xml:space="preserve">
+    <value>Det gick inte att dela kontakten</value>
+  </data>
+  <data name="AlertContactCallFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ringa</value>
+  </data>
+  <data name="AlertContactEmailFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna din e-postapp</value>
+  </data>
+  <data name="AlertContactMapFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna kartan</value>
+  </data>
+  <data name="AlertContactBlockTitle" xml:space="preserve">
+    <value>Blockera {0}?</value>
+  </data>
+  <data name="AlertContactBlockFailedTitle" xml:space="preserve">
+    <value>Det gick inte att blockera {0}</value>
+  </data>
+  <data name="AlertContactUnblockFailedTitle" xml:space="preserve">
+    <value>Det gick inte att avblockera {0}</value>
+  </data>
+  <data name="AlertContactRemoveTitle" xml:space="preserve">
+    <value>Ta bort {0} från dina kontakter?</value>
+  </data>
+  <data name="AlertContactRemoveBody" xml:space="preserve">
+    <value>Chatten med hen finns kvar tills du raderar den.</value>
+  </data>
+  <data name="AlertContactRemoveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort {0} från dina kontakter</value>
+  </data>
+  <data name="AlertContactRestoreTitle" xml:space="preserve">
+    <value>Återställa dina kontakter från säkerhetskopian?</value>
+  </data>
+  <data name="AlertContactRestoreBody" xml:space="preserve">
+    <value>Kontakter du redan har får det som säkerhetskopian lägger till. Återställda kontakter markeras inte som verifierade.</value>
+  </data>
+  <data name="AlertContactRestoreOfferBody" xml:space="preserve">
+    <value>En säkerhetskopia av dina kontakter hittades. Återställda kontakter markeras inte som verifierade.</value>
+  </data>
+  <data name="AlertContactRestoreAction" xml:space="preserve">
+    <value>Återställ kontakter</value>
+  </data>
+  <data name="AlertContactRestoreFailedTitle" xml:space="preserve">
+    <value>Det gick inte att återställa dina kontakter</value>
+  </data>
+  <data name="AlertContactScanNotCurrentTitle" xml:space="preserve">
+    <value>Det här ID:t gäller inte nu</value>
+  </data>
+  <data name="AlertContactScanNotCurrentBody" xml:space="preserve">
+    <value>Ingen lades till och inget skickades. Be om koden till deras nuvarande ID.</value>
+  </data>
+  <data name="AlertContactNoChatAddressTitle" xml:space="preserve">
+    <value>Det här ID:t kan inte läggas till</value>
+  </data>
+  <data name="AlertContactNoChatAddressBody" xml:space="preserve">
+    <value>Det har ingen chattadress. Ingen lades till och inget skickades.</value>
+  </data>
+  <data name="AlertContactScanCheckFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kontrollera det här ID:t</value>
+  </data>
+  <data name="AlertContactScanCheckFailedBody" xml:space="preserve">
+    <value>Du kan vara offline, eller så svarade inte tjänsten som utfärdade det. Ingen lades till och inget skickades.</value>
+  </data>
+  <data name="AlertContactScanNotCheckedTitle" xml:space="preserve">
+    <value>Det här ID:t stämmer inte</value>
+  </data>
+  <data name="AlertContactScanNotCheckedBody" xml:space="preserve">
+    <value>Tjänsten som utfärdade det bekräftar det inte, så det kan vara förfalskat. Ingen lades till och inget skickades.</value>
+  </data>
+  <data name="AlertContactPickFailedTitle" xml:space="preserve">
+    <value>Det gick inte att välja kontakten</value>
+  </data>
+  <data name="AlertContactBackupOnFailedTitle" xml:space="preserve">
+    <value>Det gick inte att slå på säkerhetskopieringen</value>
+  </data>
+  <data name="AlertContactBackupOffFailedTitle" xml:space="preserve">
+    <value>Det gick inte att stänga av säkerhetskopieringen</value>
+  </data>
+  <data name="AlertContactBackupFailedTitle" xml:space="preserve">
+    <value>Det gick inte att säkerhetskopiera dina kontakter</value>
+  </data>
+  <data name="AlertContactBackupDeleteTitle" xml:space="preserve">
+    <value>Radera säkerhetskopian av kontakterna?</value>
+  </data>
+  <data name="AlertContactBackupDeleteBody" xml:space="preserve">
+    <value>Dina kontakter på den här telefonen finns kvar. Säkerhetskopieringen stängs av.</value>
+  </data>
+  <data name="AlertContactBackupDeleteAction" xml:space="preserve">
+    <value>Radera säkerhetskopian</value>
+  </data>
+  <data name="AlertContactBackupDeleteFailedTitle" xml:space="preserve">
+    <value>Det gick inte att radera säkerhetskopian</value>
+  </data>
+  <data name="AlertContactPhotoFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till bilden</value>
+  </data>
+  <data name="AlertContactPhotoUnreadableTitle" xml:space="preserve">
+    <value>Det gick inte att använda bilden</value>
+  </data>
+  <data name="AlertContactPhotoUnreadableBody" xml:space="preserve">
+    <value>Appen kunde inte läsa den. Försök med en annan.</value>
+  </data>
+  <data name="AlertContactCardSaveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att spara ditt kort</value>
+  </data>
+  <data name="AlertContactCheckAddressTitle" xml:space="preserve">
+    <value>Kontrollera chattadressen</value>
+  </data>
+  <data name="AlertContactAlreadyAddedTitle" xml:space="preserve">
+    <value>{0} finns redan bland dina kontakter</value>
+  </data>
+  <data name="AlertContactAlreadyAddedBody" xml:space="preserve">
+    <value>Inget lades till. Du kan öppna kontakten från din kontaktlista.</value>
+  </data>
+  <data name="AlertContactCheckBirthdayTitle" xml:space="preserve">
+    <value>Kontrollera födelsedagen</value>
+  </data>
+  <data name="AlertContactSaveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att spara kontakten</value>
+  </data>
+  <data name="AlertContactDiscardAction" xml:space="preserve">
+    <value>Släng ändringarna</value>
+  </data>
+  <data name="AlertContactFileReadFailedTitle" xml:space="preserve">
+    <value>Det gick inte att läsa kontaktfilen</value>
+  </data>
+  <data name="AlertContactImportFileTitle" xml:space="preserve">
+    <value>Den här filen kan inte importeras</value>
+  </data>
+  <data name="AlertContactImportFailedTitle" xml:space="preserve">
+    <value>Det gick inte att importera kontakterna</value>
+  </data>
+  <data name="AlertContactOfflineBody" xml:space="preserve">
+    <value>Anslut till internet och försök igen.</value>
+  </data>
+  <data name="AlertContactStopSeeingTitle" xml:space="preserve">
+    <value>Sluta se när {0} är online?</value>
+  </data>
+  <data name="AlertContactStopSeeingBody" xml:space="preserve">
+    <value>För att se det igen måste du skicka en ny förfrågan till hen.</value>
+  </data>
+  <data name="AlertContactLoadFailedTitle" xml:space="preserve">
+    <value>Det gick inte att läsa in dina kontakter</value>
+  </data>
+  <data name="AlertContactExportFailedTitle" xml:space="preserve">
+    <value>Det gick inte att dela kontakterna</value>
+  </data>
+  <data name="AlertGroupOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna gruppen</value>
+  </data>
+  <data name="AlertGroupJoinTitle" xml:space="preserve">
+    <value>Gå med i gruppen?</value>
+  </data>
+  <data name="AlertGroupJoinBody" xml:space="preserve">
+    <value>Medlemmarna ser ditt namn i gruppen och dina meddelanden.</value>
+  </data>
+  <data name="AlertGroupJoinAction" xml:space="preserve">
+    <value>Gå med i gruppen</value>
+  </data>
+  <data name="AlertGroupJoinFailedTitle" xml:space="preserve">
+    <value>Det gick inte att gå med i {0}</value>
+  </data>
+  <data name="AlertGroupDeclineFailedTitle" xml:space="preserve">
+    <value>Det gick inte att tacka nej till inbjudan till {0}</value>
+  </data>
+  <data name="AlertGroupNotificationsFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ändra gruppens aviseringar</value>
+  </data>
+  <data name="AlertGroupMembersCanAddFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ändra vem som kan lägga till personer</value>
+  </data>
+  <data name="AlertGroupEditFailedTitle" xml:space="preserve">
+    <value>Det gick inte att spara gruppens namn och beskrivning</value>
+  </data>
+  <data name="AlertGroupShareLinkFailedTitle" xml:space="preserve">
+    <value>Det gick inte att dela inbjudningslänken</value>
+  </data>
+  <data name="AlertGroupMyNameFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ändra ditt namn i gruppen</value>
+  </data>
+  <data name="AlertGroupLeaveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lämna gruppen</value>
+  </data>
+  <data name="AlertGroupDeleteAction" xml:space="preserve">
+    <value>Radera gruppen</value>
+  </data>
+  <data name="AlertGroupDeleteFailedTitle" xml:space="preserve">
+    <value>Det gick inte att radera gruppen</value>
+  </data>
+  <data name="AlertGroupMakeAdminFailedTitle" xml:space="preserve">
+    <value>Det gick inte att göra {0} till admin</value>
+  </data>
+  <data name="AlertGroupRemoveMemberFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort {0} från gruppen</value>
+  </data>
+  <data name="AlertGroupMemberOptionsFailedTitle" xml:space="preserve">
+    <value>Det gick inte att visa vad du kan göra med {0}</value>
+  </data>
+  <data name="AlertGroupAddPeopleFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till personerna i gruppen</value>
+  </data>
+  <data name="AlertGroupCreateFailedTitle" xml:space="preserve">
+    <value>Det gick inte att skapa gruppen</value>
+  </data>
+  <data name="AlertThingReadingsFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna mätvärdena</value>
+  </data>
+  <data name="AlertThingControlsFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna styrningen</value>
+  </data>
+  <data name="AlertThingChatFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna chatten</value>
+  </data>
+  <data name="AlertThingShareFailedTitle" xml:space="preserve">
+    <value>Det gick inte att visa sakens kod</value>
+  </data>
+  <data name="AlertThingFollowFailedTitle" xml:space="preserve">
+    <value>Det gick inte att skicka förfrågan till ägaren</value>
+  </data>
+  <data name="AlertThingUnfollowFailedTitle" xml:space="preserve">
+    <value>Det gick inte att sluta se när den är online</value>
+  </data>
+  <data name="AlertThingResetTitle" xml:space="preserve">
+    <value>Återställa åtkomsten till {0}?</value>
+  </data>
+  <data name="AlertThingResetBody" xml:space="preserve">
+    <value>Alla svar glöms, och alla måste fråga igen. Det går inte att ångra.</value>
+  </data>
+  <data name="AlertThingResetFailedTitle" xml:space="preserve">
+    <value>Det gick inte att återställa åtkomsten</value>
+  </data>
+  <data name="AlertThingReleaseTitle" xml:space="preserve">
+    <value>Släppa {0}?</value>
+  </data>
+  <data name="AlertThingReleaseBody" xml:space="preserve">
+    <value>Den försvinner från Mina saker, och någon annan kan ta över den.</value>
+  </data>
+  <data name="AlertThingReleaseAction" xml:space="preserve">
+    <value>Släpp</value>
+  </data>
+  <data name="AlertThingReleaseFailedTitle" xml:space="preserve">
+    <value>Det gick inte att släppa {0}</value>
+  </data>
+  <data name="AlertThingReleaseUnconfirmedTitle" xml:space="preserve">
+    <value>Det är inte bekräftat att saken har släppts</value>
+  </data>
+  <data name="AlertThingNotConnectedTitle" xml:space="preserve">
+    <value>Appen är inte ansluten</value>
+  </data>
+  <data name="AlertThingRequestFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna förfrågan</value>
+  </data>
+  <data name="AlertThingAddFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till saken</value>
+  </data>
+  <data name="AlertThingRemoveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort saken</value>
+  </data>
+  <data name="AlertThingCopyLinkFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera länken</value>
+  </data>
+  <data name="AlertThingAddContactFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till kontakten</value>
+  </data>
+  <data name="AlertThingRemoveRequestBody" xml:space="preserve">
+    <value>Den besvaras inte. {0} får inget besked och kan fråga igen.</value>
+  </data>
+  <data name="AlertThingRemoveRequestFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort förfrågan</value>
+  </data>
+  <data name="AlertThingNoLongerWaitingTitle" xml:space="preserve">
+    <value>Förfrågan kan inte besvaras längre</value>
+  </data>
+  <data name="AlertThingNoLongerWaitingBody" xml:space="preserve">
+    <value>Saken kan ha släppts, eller så har åtkomsten återställts. De kan fråga igen.</value>
+  </data>
+  <data name="AlertThingAnswerNotSentTitle" xml:space="preserve">
+    <value>Ditt svar skickades inte</value>
+  </data>
+  <data name="AlertThingAnswerFailedTitle" xml:space="preserve">
+    <value>Det gick inte att svara på förfrågan</value>
+  </data>
+  <data name="AlertThingOldRequestTitle" xml:space="preserve">
+    <value>Förfrågan kan inte besvaras här</value>
+  </data>
+  <data name="AlertThingOldRequestBody" xml:space="preserve">
+    <value>En tidigare version av appen sparade den. Återställ åtkomsten på sakens sida, så kan de fråga igen.</value>
+  </data>
+  <data name="AlertThingDetailFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna uppgiften</value>
+  </data>
+  <data name="AlertThingClaimFailedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till saken som din</value>
+  </data>
+  <data name="AlertThingClaimFailedBody" xml:space="preserve">
+    <value>Saken lades inte till. Försök igen senare.</value>
+  </data>
+  <data name="AlertThingOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna saken</value>
+  </data>
+  <data name="AlertThingScanFailedTitle" xml:space="preserve">
+    <value>Det gick inte att skanna sakens kod</value>
+  </data>
+  <data name="AlertThingNoneFoundTitle" xml:space="preserve">
+    <value>Ingen sak hittades</value>
+  </data>
+  <data name="AlertThingNoneFoundBody" xml:space="preserve">
+    <value>Ingen sak matchar den här koden.</value>
+  </data>
+  <data name="AlertThingSearchFailedTitle" xml:space="preserve">
+    <value>Det gick inte att söka efter saker</value>
+  </data>
+  <data name="AlertNotificationOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna aviseringen</value>
+  </data>
+  <data name="AlertNotificationRemoveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort aviseringen</value>
+  </data>
+  <data name="AlertNotificationClearFailedTitle" xml:space="preserve">
+    <value>Det gick inte att rensa aviseringarna</value>
+  </data>
+  <data name="AlertNotificationRemoveRequestAction" xml:space="preserve">
+    <value>Ta bort förfrågan</value>
+  </data>
+  <data name="AlertNotificationRequestGoneTitle" xml:space="preserve">
+    <value>Förfrågan kan inte öppnas</value>
+  </data>
+  <data name="AlertQrCopyFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera länken</value>
+  </data>
+  <data name="AlertQrOpenIdFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna ditt ID</value>
+  </data>
+  <data name="AlertHelpEmailFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna din e-postapp</value>
+  </data>
+  <data name="AlertHelpEmailFailedBody" xml:space="preserve">
+    <value>Skicka ett mejl till {0} i stället.</value>
+  </data>
+  <data name="AlertFormPickContactFailedTitle" xml:space="preserve">
+    <value>Det gick inte att välja en kontakt</value>
+  </data>
+  <data name="AlertFormContinueFailedTitle" xml:space="preserve">
+    <value>Det gick inte att fortsätta</value>
+  </data>
+  <data name="AlertFormResultFailedTitle" xml:space="preserve">
+    <value>Det gick inte att visa formulärets resultat</value>
+  </data>
+  <data name="AlertFormSendFailedTitle" xml:space="preserve">
+    <value>Formuläret skickades inte</value>
+  </data>
+  <data name="AlertXmlOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna värdet</value>
+  </data>
+  <data name="AlertXmlCopyFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera texten</value>
+  </data>
+  <data name="AlertScanCopyFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera texten</value>
+  </data>
+  <data name="AlertFileOpenFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna filen</value>
+  </data>
+  <data name="AlertImageShareFailedTitle" xml:space="preserve">
+    <value>Det gick inte att dela bilden</value>
+  </data>
+  <data name="AlertApplicationMoreNotLoadedTitle" xml:space="preserve">
+    <value>Det gick inte att ladda fler ansökningar</value>
+  </data>
+  <data name="AlertApplicationNotStartedTitle" xml:space="preserve">
+    <value>Det gick inte att påbörja ansökan</value>
+  </data>
+  <data name="AlertChangeContactNotStoppedTitle" xml:space="preserve">
+    <value>Det gick inte att avbryta bytet</value>
+  </data>
+  <data name="AlertChangeContactNotStoppedBody" xml:space="preserve">
+    <value>Bytet pågår fortfarande. Kontrollera anslutningen och försök igen.</value>
+  </data>
+  <data name="AlertChangeContactOfflineBody" xml:space="preserve">
+    <value>Inget skickades. Anslut till internet och försök igen.</value>
+  </data>
+  <data name="AlertIdAnswerUncheckedBody" xml:space="preserve">
+    <value>Svaret kunde inte kontrolleras. Inget ändrades på den här telefonen, så försök igen.</value>
+  </data>
+  <data name="AlertIdAnswerUnexpectedBody" xml:space="preserve">
+    <value>Svaret var inte det väntade. Inget ändrades på den här telefonen.</value>
+  </data>
+  <data name="AlertIdChatNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna chatten</value>
+  </data>
+  <data name="AlertIdContactNotAddedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till kontakten</value>
+  </data>
+  <data name="AlertIdContactNotRemovedTitle" xml:space="preserve">
+    <value>Det gick inte att ta bort kontakten</value>
+  </data>
+  <data name="AlertIdContactRequestNotSentTitle" xml:space="preserve">
+    <value>Din kontaktförfrågan skickades inte</value>
+  </data>
+  <data name="AlertIdContactRequestOfflineBody" xml:space="preserve">
+    <value>Du är offline. Anslut till internet och försök igen.</value>
+  </data>
+  <data name="AlertIdContactRequestConnectionLostBody" xml:space="preserve">
+    <value>Anslutningen bröts medan den skickades. Försök igen när du är online igen.</value>
+  </data>
+  <data name="AlertIdMoveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att flytta ditt ID</value>
+  </data>
+  <data name="AlertIdMoveNoCodeBody" xml:space="preserve">
+    <value>Koden till din nya telefon kunde inte skapas. Ditt ID finns kvar på den här telefonen, så försök igen.</value>
+  </data>
+  <data name="AlertIdNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna ditt ID</value>
+  </data>
+  <data name="AlertIdRemoveContactTitle" xml:space="preserve">
+    <value>Ta bort {0} från dina kontakter?</value>
+  </data>
+  <data name="AlertIdRemoveContactBody" xml:space="preserve">
+    <value>Chatten finns kvar tills du raderar den.</value>
+  </data>
+  <data name="AlertIdReportFailedTitle" xml:space="preserve">
+    <value>Det gick inte att anmäla ditt ID</value>
+  </data>
+  <data name="AlertIdShareFailedTitle" xml:space="preserve">
+    <value>Det gick inte att dela ditt ID</value>
+  </data>
+  <data name="AlertIdShowFailedTitle" xml:space="preserve">
+    <value>Det gick inte att visa ditt ID</value>
+  </data>
+  <data name="AlertIdStartOverFailedTitle" xml:space="preserve">
+    <value>Det gick inte att börja om</value>
+  </data>
+  <data name="AlertIdStopFailedTitle" xml:space="preserve">
+    <value>Det gick inte att sluta använda ditt personliga ID</value>
+  </data>
+  <data name="AlertIdStopEarlierIdUncheckedBody" xml:space="preserve">
+    <value>Ditt tidigare ID kunde inte kontrolleras just nu. Inget ändrades, så försök igen senare.</value>
+  </data>
+  <data name="AlertKycApplicationNotFoundBody" xml:space="preserve">
+    <value>Appen kunde inte hitta den. Inget ändrades.</value>
+  </data>
+  <data name="AlertKycFormNotLoadedBody" xml:space="preserve">
+    <value>Formuläret kunde inte laddas. Försök igen senare.</value>
+  </data>
+  <data name="AlertKycApplicationNotSentTitle" xml:space="preserve">
+    <value>Din ansökan skickades inte</value>
+  </data>
+  <data name="AlertKycNotSentOfflineBody" xml:space="preserve">
+    <value>Du är offline, så inget skickades. Anslut till internet och försök igen.</value>
+  </data>
+  <data name="AlertKycNotSentTryLaterBody" xml:space="preserve">
+    <value>Inget skickades. Försök igen senare.</value>
+  </data>
+  <data name="AlertKycNotSignedBody" xml:space="preserve">
+    <value>Appen kunde inte signera den, så inget skickades. Försök igen senare.</value>
+  </data>
+  <data name="AlertKycSendNotConfirmedTitle" xml:space="preserve">
+    <value>Det gick inte att bekräfta att din ansökan skickades</value>
+  </data>
+  <data name="AlertKycSendNotConfirmedBody" xml:space="preserve">
+    <value>Svaret stämde inte med din ansökan. Försök igen senare.</value>
+  </data>
+  <data name="AlertKycDocumentDetailsNotClearedTitle" xml:space="preserve">
+    <value>Det gick inte att rensa handlingens uppgifter</value>
+  </data>
+  <data name="AlertKycCantApplyYetTitle" xml:space="preserve">
+    <value>Du kan inte ansöka än</value>
+  </data>
+  <data name="AlertKycApplicationObsoletedTitle" xml:space="preserve">
+    <value>Din ansökan gäller inte längre</value>
+  </data>
+  <data name="AlertKycApplicationCompromisedTitle" xml:space="preserve">
+    <value>Din ansökan markerades som missbrukad</value>
+  </data>
+  <data name="AlertKycApplicationRejectedTitle" xml:space="preserve">
+    <value>Din ansökan avslogs</value>
+  </data>
+  <data name="AlertKycApplicationEndedBody" xml:space="preserve">
+    <value>Dina uppgifter finns kvar här, så du kan kontrollera dem och skicka en ny ansökan.</value>
+  </data>
+  <data name="AlertKycContactCheckNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att bekräfta din telefon och e-post</value>
+  </data>
+  <data name="AlertKycReplacementNotSentTitle" xml:space="preserve">
+    <value>Din nya ansökan skickades inte</value>
+  </data>
+  <data name="AlertKycStatusNotLoadedTitle" xml:space="preserve">
+    <value>Det gick inte att kontrollera din ansökan</value>
+  </data>
+  <data name="AlertKycReviewRequestNotSentTitle" xml:space="preserve">
+    <value>Din förfrågan skickades inte</value>
+  </data>
+  <data name="AlertKycServiceUnreachableBody" xml:space="preserve">
+    <value>Tjänstens uppgifter kunde inte läsas. Välj ett annat sätt eller försök igen senare.</value>
+  </data>
+  <data name="AlertKycCameraOffTitle" xml:space="preserve">
+    <value>Kameraåtkomst är avstängd</value>
+  </data>
+  <data name="AlertKycPhotoNotTakenTitle" xml:space="preserve">
+    <value>Det gick inte att ta fotot</value>
+  </data>
+  <data name="AlertKycCameraNotStartedTitle" xml:space="preserve">
+    <value>Det gick inte att starta kameran</value>
+  </data>
+  <data name="AlertKycCameraNotStartedBody" xml:space="preserve">
+    <value>Försök igen om en stund. Om den fortfarande inte startar, starta om telefonen.</value>
+  </data>
+  <data name="AlertKycPhotoNotAddedTitle" xml:space="preserve">
+    <value>Det gick inte att lägga till fotot</value>
+  </data>
+  <data name="AlertKycWithdrawTitle" xml:space="preserve">
+    <value>Dra tillbaka din ansökan?</value>
+  </data>
+  <data name="AlertKycWithdrawBody" xml:space="preserve">
+    <value>ID-utfärdaren slutar granska den. Det går inte att ångra, men du kan ansöka igen senare.</value>
+  </data>
+  <data name="AlertKycNotWithdrawnTitle" xml:space="preserve">
+    <value>Din ansökan drogs inte tillbaka</value>
+  </data>
+  <data name="AlertKycServicePageNotOpenedTitle" xml:space="preserve">
+    <value>Sidan öppnades inte</value>
+  </data>
+  <data name="AlertKycCodeOfflineBody" xml:space="preserve">
+    <value>Ingen kod skickades. Anslut till internet och försök igen.</value>
+  </data>
+  <data name="AlertKycPhoneCodeNotSentTitle" xml:space="preserve">
+    <value>Ingen kod skickades till din telefon</value>
+  </data>
+  <data name="AlertKycEMailCodeNotSentTitle" xml:space="preserve">
+    <value>Ingen kod skickades till din e-post</value>
+  </data>
+  <data name="AlertKycCodeNotSentBody" xml:space="preserve">
+    <value>Vänta en stund och försök sedan igen.</value>
+  </data>
+  <data name="AlertNfcTagNotReadTitle" xml:space="preserve">
+    <value>Det gick inte att läsa taggen</value>
+  </data>
+  <data name="AlertNfcTagWrittenDone" xml:space="preserve">
+    <value>Länken skrevs till taggen</value>
+  </data>
+  <data name="AlertNfcTagNotWrittenTitle" xml:space="preserve">
+    <value>Det gick inte att skriva till taggen</value>
+  </data>
+  <data name="AlertNfcTagNotWrittenBody" xml:space="preserve">
+    <value>Taggen kan vara låst eller för liten för länken. Prova en annan tagg.</value>
+  </data>
+  <data name="AlertNfcFileNotSharedTitle" xml:space="preserve">
+    <value>Det gick inte att dela NFC.xml</value>
+  </data>
+  <data name="AlertAppAreYouSureTitle" xml:space="preserve">
+    <value>Är du säker?</value>
+  </data>
+  <data name="AlertAppCloseAppAction" xml:space="preserve">
+    <value>Stäng appen</value>
+  </data>
+  <data name="AlertAppFinishSignUpBody" xml:space="preserve">
+    <value>Slutför registreringen först och öppna sedan länken igen.</value>
+  </data>
+  <data name="AlertAppIdScanUnlockedTitle" xml:space="preserve">
+    <value>Nu kan du skanna andras ID</value>
+  </data>
+  <data name="AlertAppIdScanUnlockedBody" xml:space="preserve">
+    <value>Skanna koden på någon annans ID för att be om fler uppgifter om personen.</value>
+  </data>
+  <data name="AlertAppLinkNotOpenedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna länken</value>
+  </data>
+  <data name="AlertAppRepairRestartTitle" xml:space="preserve">
+    <value>Appen behöver starta om</value>
+  </data>
+  <data name="AlertAppRepairRestartBody" xml:space="preserve">
+    <value>En del sparad data behöver repareras, ofta för att appen inte stängdes ordentligt. Appen stängs nu och reparerar den när du öppnar den igen.</value>
+  </data>
+  <data name="AlertHomeOpenApplicationFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna din ansökan</value>
+  </data>
+  <data name="AlertHomeOpenIdFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna ditt ID</value>
+  </data>
+  <data name="AlertHomeOpenRequestFailedTitle" xml:space="preserve">
+    <value>Det gick inte att öppna förfrågan</value>
+  </data>
+  <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
+    <value>Det gick inte att börja be om pengar</value>
+  </data>
+  <data name="AlertHomeScanFailedTitle" xml:space="preserve">
+    <value>Det gick inte att skanna koden</value>
+  </data>
+  <data name="AlertNetworkMayHaveGoneThroughBody" xml:space="preserve">
+    <value>Din begäran kan ändå ha gått igenom. Kontrollera det innan du försöker igen.</value>
+  </data>
+  <data name="AlertNetworkOfflineBody" xml:space="preserve">
+    <value>Anslut till internet och försök igen. Inget skickades.</value>
+  </data>
+  <data name="AlertNetworkRequestFailedTitle" xml:space="preserve">
+    <value>Begäran gick inte igenom</value>
+  </data>
+  <data name="AlertNetworkStoppedTitle" xml:space="preserve">
+    <value>Begäran blev inte klar</value>
+  </data>
+  <data name="AlertNetworkTimedOutTitle" xml:space="preserve">
+    <value>Servern svarade inte i tid</value>
+  </data>
+  <data name="AlertOnboardingAccountFailedTitle" xml:space="preserve">
+    <value>Det gick inte att skapa ditt konto</value>
+  </data>
+  <data name="AlertOnboardingAccountNotMovedTitle" xml:space="preserve">
+    <value>Ditt konto flyttades inte</value>
+  </data>
+  <data name="AlertOnboardingApplicationRejectedTitle" xml:space="preserve">
+    <value>Din ansökan avslogs</value>
+  </data>
+  <data name="AlertOnboardingApplicationRejectedBody" xml:space="preserve">
+    <value>Bekräfta ditt telefonnummer igen för att skicka en ny ansökan.</value>
+  </data>
+  <data name="AlertOnboardingCodeNotSentTitle" xml:space="preserve">
+    <value>Koden skickades inte</value>
+  </data>
+  <data name="AlertOnboardingCodeStepFailedTitle" xml:space="preserve">
+    <value>Det gick inte att gå vidare till nästa steg</value>
+  </data>
+  <data name="AlertOnboardingEmailCodeNotSentBody" xml:space="preserve">
+    <value>Kontrollera adressen och din anslutning och försök sedan igen.</value>
+  </data>
+  <data name="AlertOnboardingPhoneCodeNotSentBody" xml:space="preserve">
+    <value>Kontrollera numret och din anslutning och försök sedan igen.</value>
+  </data>
+  <data name="AlertOnboardingIdUnusableTitle" xml:space="preserve">
+    <value>Ditt ID kan inte användas</value>
+  </data>
+  <data name="AlertOnboardingIdMisusedBody" xml:space="preserve">
+    <value>Det har anmälts som missbrukat. Bekräfta ditt telefonnummer igen för att få ett nytt.</value>
+  </data>
+  <data name="AlertOnboardingIdClosedBody" xml:space="preserve">
+    <value>Det har stängts. Bekräfta ditt telefonnummer igen för att få ett nytt.</value>
+  </data>
+  <data name="AlertOnboardingInviteFailedTitle" xml:space="preserve">
+    <value>Det gick inte att använda inbjudningskoden</value>
+  </data>
+  <data name="AlertOnboardingInviteInvalidBody" xml:space="preserve">
+    <value>Koden är inte komplett eller inte giltig. Kontrollera den, eller be om en ny.</value>
+  </data>
+  <data name="AlertOnboardingInviteNotUsedTitle" xml:space="preserve">
+    <value>Inbjudningskoden användes inte</value>
+  </data>
+  <data name="AlertOnboardingInviteTooLateBody" xml:space="preserve">
+    <value>En inbjudningskod kan bara användas i början av registreringen, innan telefonen har ett konto.</value>
+  </data>
+  <data name="AlertOnboardingInviteUnreachableBody" xml:space="preserve">
+    <value>Inbjudan kunde inte läsas. Kontrollera din anslutning och försök sedan med koden igen.</value>
+  </data>
+  <data name="AlertOnboardingMoveFailedTitle" xml:space="preserve">
+    <value>Det gick inte att flytta ditt konto</value>
+  </data>
+  <data name="AlertOnboardingNoCodeOfflineBody" xml:space="preserve">
+    <value>Ingen kod skickades. Anslut till internet och försök igen.</value>
+  </data>
+  <data name="AlertOnboardingNoProviderBody" xml:space="preserve">
+    <value>Ingen leverantör är vald för ditt konto. Gå tillbaka till början av registreringen och försök igen.</value>
+  </data>
+  <data name="AlertOnboardingOldIdsOpenTitle" xml:space="preserve">
+    <value>Några äldre ID stängdes inte</value>
+  </data>
+  <data name="AlertOnboardingStartFailedTitle" xml:space="preserve">
+    <value>Det gick inte att börja registreringen</value>
+  </data>
+  <data name="AlertOnboardingTestCodeTitle" xml:space="preserve">
+    <value>Du använde en testkod</value>
+  </data>
+  <data name="AlertOnboardingTestCodeBody" xml:space="preserve">
+    <value>Appen slutar fungera om ungefär en vecka. Sedan behöver du installera den igen för att fortsätta använda den.</value>
+  </data>
+  <data name="AlertOnboardingTestNumberTitle" xml:space="preserve">
+    <value>Det går inte att byta till ett testnummer</value>
+  </data>
+  <data name="AlertOnboardingTestNumberBody" xml:space="preserve">
+    <value>Ditt nummer bekräftades med en riktig kod, så ett testnummer kan inte ersätta det.</value>
+  </data>
+  <data name="AlertPinChangeDone" xml:space="preserve">
+    <value>PIN-koden är ändrad</value>
+  </data>
+  <data name="AlertPinChangeFailedTitle" xml:space="preserve">
+    <value>Det gick inte att ändra din PIN-kod</value>
+  </data>
+  <data name="AlertPinChangeFailedBody" xml:space="preserve">
+    <value>Din PIN-kod ändrades inte. Kontrollera din anslutning och försök sedan igen.</value>
+  </data>
+  <data name="AlertPinChangeWrongPinTitle" xml:space="preserve">
+    <value>Fel nuvarande PIN-kod</value>
+  </data>
+  <data name="AlertPinChangeTriesLeftBody" xml:space="preserve">
+    <value>Din PIN-kod ändrades inte. Du har {0} försök kvar innan appen låses.</value>
+  </data>
+  <data name="AlertPinChangeLastTryBody" xml:space="preserve">
+    <value>Din PIN-kod ändrades inte. Du har ett försök kvar innan appen låses.</value>
+  </data>
+  <data name="AlertServerAnswerFailedTitle" xml:space="preserve">
+    <value>Det gick inte att visa svaret på din förfrågan</value>
+  </data>
+  <data name="AlertServerCopyFailedTitle" xml:space="preserve">
+    <value>Det gick inte att kopiera uppgifterna</value>
+  </data>
+  <data name="AlertServerEmailInsteadBody" xml:space="preserve">
+    <value>Skicka ett mejl till {0} i stället.</value>
+  </data>
+  <data name="AlertServerIdUpdateFailedTitle" xml:space="preserve">
+    <value>Det gick inte att spara en ändring av ditt ID</value>
+  </data>
+  <data name="AlertServerNoEmailAppTitle" xml:space="preserve">
+    <value>Det gick inte att öppna din e-postapp</value>
+  </data>
+  <data name="AlertSettingsChangePinFailedTitle" xml:space="preserve">
+    <value>Det gick inte att börja ändra PIN-koden</value>
+  </data>
+  <data name="AlertSettingsLanguageFailedTitle" xml:space="preserve">
+    <value>Det gick inte att byta språk</value>
+  </data>
+  <data name="AlertSettingsNoPinTitle" xml:space="preserve">
+    <value>Det finns ingen PIN-kod än</value>
+  </data>
+  <data name="AlertSettingsNoPinBody" xml:space="preserve">
+    <value>Välj en PIN-kod innan du slutar låsa upp med fingeravtryck eller ansikte.</value>
+  </data>
+  <data name="AlertSettingsShareIdFailedTitle" xml:space="preserve">
+    <value>Det gick inte att dela ditt ID</value>
+  </data>
+  <data name="AlertStorageDeleteApplicationAction" xml:space="preserve">
+    <value>Radera ansökan</value>
+  </data>
+  <data name="AlertStorageDeleteApplicationFailedTitle" xml:space="preserve">
+    <value>Det gick inte att radera ansökan</value>
+  </data>
+  <data name="AlertStorageFreeUpFailedTitle" xml:space="preserve">
+    <value>Det gick inte att frigöra utrymme</value>
+  </data>
+  <data name="AlertPinChangeNotChangedBody" xml:space="preserve">
+    <value>Din PIN-kod ändrades inte.</value>
+  </data>
+  <data name="AlertContractMaybeCreatedTitle" xml:space="preserve">
+    <value>Kontraktet kan ha skapats</value>
+  </data>
+  <data name="AlertContractMaybeCreatedBody" xml:space="preserve">
+    <value>Servern svarade inte i tid. Kontrollera dina kontrakt innan du försöker igen.</value>
+  </data>
 </root>

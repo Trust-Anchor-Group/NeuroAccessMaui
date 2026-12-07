@@ -244,7 +244,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingOpenFailedTitle)]);
 			}
 		}
 
@@ -268,7 +268,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingRequestFailedTitle)]);
 			}
 		}
 
@@ -285,7 +285,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertThingScanFailedTitle)]);
 			}
 		}
 

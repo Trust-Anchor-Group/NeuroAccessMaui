@@ -14,6 +14,7 @@ using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Controls.Kit;
@@ -1229,7 +1230,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatSendFailedTitle)]);
 			}
 			finally
 			{
@@ -1379,7 +1380,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatCopyFailedTitle)]);
 			}
 		}
 
@@ -1427,7 +1428,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 				string? To = Contact.BareJid?.Value;
 				if (string.IsNullOrEmpty(To))
 				{
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertChatForwardFailedTitle)],
 						ServiceRef.Localizer[nameof(AppResources.ChatForwardNotPossible)]);
 					return;
 				}
@@ -1443,7 +1444,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatForwardFailedTitle)]);
 			}
 		}
 
@@ -1481,7 +1482,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatDeleteMessageFailedTitle)]);
 			}
 		}
 
@@ -1598,7 +1599,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatShareFailedTitle)]);
 			}
 		}
 
@@ -1611,7 +1612,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatSendFailedTitle)]);
 			}
 		}
 
@@ -1619,8 +1620,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		{
 			if (!this.isSelfChat && !ServiceRef.XmppService.FileUploadIsSupported)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.PickPhoto)],
-					ServiceRef.Localizer[nameof(AppResources.SelectingAPhotoIsNotSupported)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertChatPhotosNotSupportedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertChatPhotosNotSupportedBody)]);
 				return;
 			}
 
@@ -1638,8 +1639,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 		{
 			if (!this.isSelfChat && !ServiceRef.XmppService.FileUploadIsSupported)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.TakePhoto)],
-					ServiceRef.Localizer[nameof(AppResources.ServerDoesNotSupportFileUpload)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertChatPhotosNotSupportedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertChatPhotosNotSupportedBody)]);
 				return;
 			}
 
@@ -1662,8 +1663,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			}
 			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.TakePhoto)],
-					ServiceRef.Localizer[nameof(AppResources.TakingAPhotoIsNotSupported)] + ": " + Ex.Message);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertChatCameraFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertChatCameraFailedBody)], SupportDetails: AlertRules.SupportText(Ex));
 				return;
 			}
 
@@ -1692,7 +1693,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Ex.Message);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatPhotoSendFailedTitle)]);
 			}
 			finally
 			{
@@ -2007,7 +2008,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertChatOpenLinkFailedTitle)]);
 			}
 		}
 
@@ -2055,7 +2056,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			}
 			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, this.isGroup ?
+					ServiceRef.Localizer[nameof(AppResources.AlertGroupOpenFailedTitle)] :
+					ServiceRef.Localizer[nameof(AppResources.AlertContactOpenFailedTitle)]);
 			}
 		}
 
@@ -2089,9 +2092,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 			{
 				case "join":
 					// A group's invite link: the user is asked, then joins and sees the chat.
-					if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.GroupsJoin)],
-						ServiceRef.Localizer[nameof(AppResources.GroupsJoinLinkQuestion)],
-						ServiceRef.Localizer[nameof(AppResources.GroupsJoin)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+					if (!await ServiceRef.AlertService.AskAsync(ServiceRef.Localizer[nameof(AppResources.AlertGroupJoinTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertGroupJoinBody)],
+						ServiceRef.Localizer[nameof(AppResources.AlertGroupJoinAction)]))
 					{
 						return true;
 					}
@@ -2114,9 +2117,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Chat
 					// says who it is. The contact is saved only once the user has agreed. Without an ID, nothing is shared, so the
 					// user is asked here instead.
 					if (ServiceRef.TagProfile.LegalIdentity is null &&
-						!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ContactAddTitle)],
-							ServiceRef.Localizer[nameof(AppResources.ContactAddQuestion), IdShareRules.CleanAddress(Jid) ?? Jid],
-							ServiceRef.Localizer[nameof(AppResources.ContactAdd)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+						!await ServiceRef.AlertService.AskAsync(
+							ServiceRef.Localizer[nameof(AppResources.AlertContactAddTitle), IdShareRules.CleanAddress(Jid) ?? Jid],
+							ServiceRef.Localizer[nameof(AppResources.AlertContactAddBody)],
+							ServiceRef.Localizer[nameof(AppResources.AlertContactAddAction)]))
 					{
 						return true;
 					}

@@ -1,6 +1,7 @@
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Links;
 using NeuroAccessMaui.Models;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.EventLog;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Kyc;
@@ -295,7 +296,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 			catch (Exception Ex)
 			{
 				this.logService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertQrOpenIdFailedTitle)]);
 			}
 		}
 	}
