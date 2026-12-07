@@ -42,13 +42,6 @@ internal sealed class IosPlatform : MobilePlatform
 
 	internal override void TypeDigits(UiSession Session, IWebElement Input, string Digits) => Input.SendKeys(Digits);
 
-	internal override (ISearchContext? Scope, IReadOnlyList<IWebElement> Buttons) Alert(UiSession Session, double Seconds)
-	{
-		IWebElement Root = Session.Ui.Wait(() => Session.Driver.FindElements(By.ClassName("XCUIElementTypeAlert"))
-			.SingleOrDefault(Session.Ui.IsVisible), "native alert", Seconds);
-		return (Root, Root.FindElements(By.ClassName("XCUIElementTypeButton")).Where(Session.Ui.IsVisible).ToArray());
-	}
-
 	internal override (IWebElement Message, IWebElement? Allow)? NotificationPrompt(UiSession Session)
 	{
 		IWebElement? Root = Session.Driver.FindElements(By.ClassName("XCUIElementTypeAlert")).SingleOrDefault(Session.Ui.IsVisible);

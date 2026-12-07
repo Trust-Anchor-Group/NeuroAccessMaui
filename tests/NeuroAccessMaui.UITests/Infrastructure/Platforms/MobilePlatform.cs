@@ -43,9 +43,6 @@ internal abstract class MobilePlatform
 	/// <summary>Types digits into the focused verification code input.</summary>
 	internal abstract void TypeDigits(UiSession Session, IWebElement Input, string Digits);
 
-	/// <summary>Waits for the app's native alert and returns the scope that holds its texts, and its visible buttons.</summary>
-	internal abstract (ISearchContext? Scope, IReadOnlyList<IWebElement> Buttons) Alert(UiSession Session, double Seconds);
-
 	/// <summary>Returns the system notification permission prompt's message and Allow button, or null when no prompt is shown.</summary>
 	internal abstract (IWebElement Message, IWebElement? Allow)? NotificationPrompt(UiSession Session);
 

@@ -185,31 +185,31 @@ internal sealed class MobileUi
 		return Matches.SingleOrDefault();
 	}, $"the text '{Expected}'", Seconds);
 
-	/// <summary>Checks a native alert's title and message, then taps <paramref name="Button"/>.</summary>
+	/// <summary>Checks the app's alert's title and message, then taps <paramref name="Button"/>.</summary>
 	internal void Dialog(string Title, Func<string, bool>? Message, string Button, double Seconds = 15)
 	{
-		(ISearchContext? Scope, IReadOnlyList<IWebElement> Buttons) = this.Platform.Alert(this.session, Seconds);
-		this.AlertText(Scope, Value => Value == Title, $"the title '{Title}'");
+		(IWebElement Sheet, IReadOnlyList<IWebElement> Buttons) = this.Alert(Seconds);
+		this.AlertText(Sheet, Value => Value == Title, $"the title '{Title}'");
 		if (Message is not null)
-			this.AlertText(Scope, Message, "the expected message");
+			this.AlertText(Sheet, Message, "the expected message");
 		this.Press(Buttons, Button);
 	}
 
-	/// <summary>Dismisses a native alert that has a single button, whatever its text.</summary>
+	/// <summary>Dismisses an alert of the app that has a single button, whatever its text.</summary>
 	internal void DismissInformationDialog()
 	{
-		IReadOnlyList<IWebElement> Buttons = this.Platform.Alert(this.session, 15).Buttons;
+		IReadOnlyList<IWebElement> Buttons = this.Alert(15).Buttons;
 		Assert.HasCount(1, Buttons, "Expected an information dialog with one button.");
-		this.Press(Buttons, this.Value(Buttons[0]));
+		this.Press(Buttons, this.ButtonText(Buttons[0]));
 	}
 
-	/// <summary>Checks a native confirmation's texts and its accept and cancel buttons, then accepts it.</summary>
+	/// <summary>Checks the texts of the app's confirmation and its accept and cancel buttons, then accepts it.</summary>
 	internal void Confirm(string Title, string Message, string Accept, string Cancel)
 	{
-		(ISearchContext? Scope, IReadOnlyList<IWebElement> Buttons) = this.Platform.Alert(this.session, 30);
-		this.AlertText(Scope, Value => Value == Title, $"the title '{Title}'");
-		this.AlertText(Scope, Value => Value == Message, $"the message '{Message}'");
-		string[] Labels = Buttons.Select(this.Value).ToArray();
+		(IWebElement Sheet, IReadOnlyList<IWebElement> Buttons) = this.Alert(30);
+		this.AlertText(Sheet, Value => Value == Title, $"the title '{Title}'");
+		this.AlertText(Sheet, Value => Value == Message, $"the message '{Message}'");
+		string[] Labels = Buttons.Select(this.ButtonText).ToArray();
 		CollectionAssert.AreEquivalent(new[] { Accept, Cancel }, Labels, $"Unexpected confirmation buttons: {Quote(Labels)}.");
 		this.Press(Buttons, Accept);
 	}
@@ -313,7 +313,21 @@ internal sealed class MobileUi
 		catch (StaleElementReferenceException) { return false; }
 	}
 
-	private void AlertText(ISearchContext? Scope, Func<string, bool> Matches, string Description)
+	/// <summary>Waits for the app's own alert sheet and returns it with its visible buttons, the main action first when it has one.</summary>
+	private (IWebElement Sheet, IReadOnlyList<IWebElement> Buttons) Alert(double Seconds)
+	{
+		IWebElement Sheet = this.Wait(() => this.FindAll(AutomationIds.PopupSharedAlert).SingleOrDefault(), "the app's alert", Seconds);
+		IWebElement[] Buttons = new[] { AutomationIds.ButtonSharedAlertAccept, AutomationIds.ButtonSharedAlertCancel }
+			.SelectMany(Id => this.FindAll(Id)).ToArray();
+		return (Sheet, Buttons);
+	}
+
+	/// <summary>Reads the words on one of the alert's buttons, from the label inside it.</summary>
+	private string ButtonText(IWebElement Button) =>
+		this.Descendants(Button).Where(Element => this.IsLabel(Element) && this.IsVisible(Element))
+			.Select(this.Value).FirstOrDefault(Value => Value.Length > 0) ?? "";
+
+	private void AlertText(ISearchContext Scope, Func<string, bool> Matches, string Description)
 	{
 		string[] Texts = this.TextElements(_ => true, Scope).Select(this.Value).ToArray();
 		Assert.IsTrue(Texts.Count(Matches) == 1, $"The dialog should show {Description} but shows: {Quote(Texts)}.");
@@ -321,8 +335,8 @@ internal sealed class MobileUi
 
 	private void Press(IReadOnlyList<IWebElement> Buttons, string Label)
 	{
-		IWebElement? Button = Buttons.SingleOrDefault(Element => this.Value(Element) == Label);
-		Assert.IsNotNull(Button, $"The dialog has no '{Label}' button; it has: {Quote(Buttons.Select(this.Value))}.");
+		IWebElement? Button = Buttons.SingleOrDefault(Element => this.ButtonText(Element) == Label);
+		Assert.IsNotNull(Button, $"The dialog has no '{Label}' button; it has: {Quote(Buttons.Select(this.ButtonText))}.");
 		Assert.IsTrue(Button.Enabled, $"The dialog's '{Label}' button is disabled.");
 		Button.Click();
 		this.Until(() => !this.IsVisible(Button), "the dialog to close");

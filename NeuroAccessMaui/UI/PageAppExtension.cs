@@ -26,6 +26,7 @@ using NeuroAccessMaui.Services.Theme;
 using NeuroAccessMaui.Services.ThingRegistries;
 using NeuroAccessMaui.Services.TravelDocuments;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet;
@@ -214,6 +215,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddSingleton<IQrService, QrService>();
 			Builder.Services.AddSingleton<IPopupService, PopupService>();
 			Builder.Services.AddSingleton<IToastService, ToastService>();
+			Builder.Services.AddSingleton<IAlertService, AlertService>();
 			Builder.Services.AddSingleton<IMotionSettings, MotionSettings>();
 			Builder.Services.AddSingleton<IAnimationRegistry>((_) =>
 			{

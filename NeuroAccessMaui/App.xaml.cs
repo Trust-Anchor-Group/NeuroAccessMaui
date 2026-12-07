@@ -1174,7 +1174,13 @@ namespace NeuroAccessMaui
         {
             Window? Window = Current?.Windows.FirstOrDefault();
             if (Window is not null && Window.Page is not BootstrapErrorPage)
+			{
+				// Nobody could answer an alert on the shell once it is off the window, and the alerts after it would wait for it.
+				if (Window.Page is CustomShell Shell)
+					Shell.CancelAlert();
+
                 Window.Page = new BootstrapErrorPage(Title, StackTrace);
+			}
         }
 
         private static async Task SendErrorReportFromPreviousRunAsync()

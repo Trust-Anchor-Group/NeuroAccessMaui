@@ -10487,4 +10487,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdShareBody" xml:space="preserve">
     <value>Den som skannar koden eller öppnar länken kan be om ditt ID. Om du säger ja, eller redan har delat det med dem, får de alla uppgifter i ditt ID och kan spara en kopia.</value>
   </data>
+  <data name="AlertCopyDetails" xml:space="preserve">
+    <value>Kopiera detaljer till supporten</value>
+  </data>
+  <data name="AlertDetailsCopied" xml:space="preserve">
+    <value>Detaljerna har kopierats</value>
+  </data>
 </root>

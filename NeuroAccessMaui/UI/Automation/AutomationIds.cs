@@ -766,6 +766,42 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/BottomSheetPopup.cs.</remarks>
     public const string ButtonSharedSheetClose = "button_shared_sheet_close";
 
+    /// <summary>Identifies the app's own alert, the sheet that asks a question, confirms an action, or tells of an error or a notice.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string PopupSharedAlert = "popup_shared_alert";
+
+    /// <summary>Identifies the title of the app's own alert.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string LabelSharedAlertTitle = "label_shared_alert_title";
+
+    /// <summary>Identifies the lines below the title of the app's own alert.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string LabelSharedAlertMessage = "label_shared_alert_message";
+
+    /// <summary>Identifies the card below the text of the app's own alert, such as the link it asks about.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string LabelSharedAlertDetail = "label_shared_alert_detail";
+
+    /// <summary>Identifies the field of the app's own alert that asks the user to type an answer.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string InputSharedAlertText = "input_shared_alert_text";
+
+    /// <summary>Identifies the main action of the app's own alert.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string ButtonSharedAlertAccept = "button_shared_alert_accept";
+
+    /// <summary>Identifies the button that closes the app's own alert without its main action.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string ButtonSharedAlertCancel = "button_shared_alert_cancel";
+
+    /// <summary>Identifies copying the technical text of an error for support, on the app's own alert.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Alerts/AlertSheet.cs.</remarks>
+    public const string ButtonSharedAlertCopydetails = "button_shared_alert_copydetails";
+
+    /// <summary>Identifies the words of the short note that something was done or copied.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Controls/Toasts/DoneToastView.cs.</remarks>
+    public const string LabelSharedToastDone = "label_shared_toast_done";
+
     /// <summary>Identifies the sheet with the ways to add a contact.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/AddContactPopup.cs.</remarks>
     public const string PopupContactsAdd = "popup_contacts_add";

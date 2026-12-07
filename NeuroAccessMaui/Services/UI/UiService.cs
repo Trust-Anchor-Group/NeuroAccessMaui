@@ -1,20 +1,16 @@
 ﻿//#define PROFILING
 
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using IdApp.Cv;
 using IdApp.Cv.ColorModels;
-using NeuroAccessMaui.Exceptions;
 using NeuroAccessMaui.Resources.Languages;
-using NeuroAccessMaui.Services.UI.Tasks;
-using NeuroAccessMaui.Services.Xmpp;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Popups;
 using SkiaSharp;
 using Svg.Skia;
-using System.Collections.Concurrent;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
-using Waher.Networking.XMPP.StanzaErrors;
 using Waher.Events;
 using Waher.Runtime.Inventory;
 
@@ -29,9 +25,7 @@ namespace NeuroAccessMaui.Services.UI
 	public class UiService : LoadableService, IUiService
 	{
 		private readonly Dictionary<string, NavigationArgs> navigationArgsMap = [];
-		private readonly ConcurrentQueue<UiTask> taskQueue = new();
 		private NavigationArgs? latestArguments = null;
-		private bool isExecutingUiTasks = false;
 		private bool isNavigating = false;
 
 		/// <summary>
@@ -41,115 +35,42 @@ namespace NeuroAccessMaui.Services.UI
 		{
 		}
 
-		#region UI-tasks
-
-		private void AddTask(UiTask Task)
-		{
-			this.taskQueue.Enqueue(Task);
-
-			if (!this.isExecutingUiTasks)
-			{
-				this.isExecutingUiTasks = true;
-
-				MainThread.BeginInvokeOnMainThread(async () =>
-				{
-					await this.ProcessAllTasks();
-				});
-			}
-		}
-
-		private async Task ProcessAllTasks()
-		{
-			try
-			{
-				do
-				{
-					if (this.taskQueue.TryDequeue(out UiTask? Task))
-						await Task.Execute();
-				}
-				while (!this.taskQueue.IsEmpty);
-			}
-			finally
-			{
-				this.isExecutingUiTasks = false;
-			}
-		}
-
-		#endregion
-
-		#region DisplayAlert
+		#region Alerts
 
 		/// <inheritdoc/>
-		public Task<bool> DisplayAlert(string Title, string Message, string? Accept = null, string? Cancel = null)
+		/// <remarks>
+		/// Shown in the app's own sheet. With two buttons it is a question, and gives if the user took the accept button.
+		/// With one button, or none, it is a notice, or an error when its title is the general error title, and the button
+		/// says Close where it would have said OK. It then always gives <c>true</c>, as the phone's own alert did.
+		/// </remarks>
+		public async Task<bool> DisplayAlert(string Title, string Message, string? Accept = null, string? Cancel = null)
 		{
-			DisplayAlert Task = new(Title, Message, Accept, Cancel);
-			this.AddTask(Task);
-			return Task.CompletionSource.Task;
+			AlertKind Kind = AlertRules.LegacyKind(Accept, Cancel,
+				string.Equals(Title, ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], StringComparison.Ordinal));
+
+			if (Kind == AlertKind.Question && Accept is not null)
+				return await ServiceRef.AlertService.AskAsync(Title, Message, Accept, Cancel);
+
+			AlertRequest Request = new(Kind, Title, Message)
+			{
+				CancelText = AlertRules.LegacyCloseText(Accept, Cancel, ServiceRef.Localizer[nameof(AppResources.Ok)])
+			};
+
+			await ServiceRef.AlertService.ShowAsync(Request);
+			return true;
 		}
 
 		/// <inheritdoc/>
 		public Task DisplayException(Exception Exception, string? Title = null)
 		{
-			Exception = Log.UnnestException(Exception);
-
-			return this.DisplayAlert(
-				Title ?? ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)], GetUserFriendlyMessage(Exception),
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			return ServiceRef.AlertService.ShowExceptionAsync(Exception, Title);
 		}
-
-		private static string GetUserFriendlyMessage(Exception? Exception)
-		{
-			if (Exception is null)
-				return ServiceRef.Localizer[nameof(AppResources.ErrorTitle)];
-
-			Exception? Current = Exception;
-
-			while (Current is not null)
-			{
-				// The server turned the account off while the session stayed open. The app shows that everywhere.
-				if (ServerRefusalText.IsAccountDisabled(Current.Message))
-				{
-					_ = ServiceRef.XmppService.NoteAccountTurnedOffAsync(Current.Message);
-					return ServiceRef.Localizer[nameof(AppResources.ServerTurnedOffBar)];
-				}
-
-				if (Current is MissingNetworkException)
-					return ServiceRef.Localizer[nameof(AppResources.ThereIsNoNetwork)];
-
-				if (Current is TimeoutException)
-					return ServiceRef.Localizer[nameof(AppResources.RequestTimedOut)];
-
-				if (Current is TaskCanceledException || Current is OperationCanceledException)
-					return ServiceRef.Localizer[nameof(AppResources.RequestWasCancelled)];
-
-				if (Current is RecipientUnavailableException)
-					return ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)];
-
-				if (Current is NotAuthorizedException || Current is UnauthorizedAccessException)
-					return ServiceRef.Localizer[nameof(AppResources.NotAuthorized)];
-
-				if (Current is NotAllowedException)
-					return ServiceRef.Localizer[nameof(AppResources.ActionNotAllowed)];
-
-				if (Current is InternalServerErrorException)
-					return ServiceRef.Localizer[nameof(AppResources.ServiceUnavailable)];
-
-				Current = Current.InnerException;
-			}
-
-			return ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)];
-		}
-
-		#endregion
-
-		#region DisplayPrompt
 
 		/// <inheritdoc/>
 		public Task<string?> DisplayPrompt(string Title, string Message, string? Accept = null, string? Cancel = null)
 		{
-			DisplayPrompt Task = new(Title, Message, Accept, Cancel);
-			this.AddTask(Task);
-			return Task.CompletionSource.Task;
+			string AcceptText = string.IsNullOrWhiteSpace(Accept) ? ServiceRef.Localizer[nameof(AppResources.Send)] : Accept;
+			return ServiceRef.AlertService.PromptAsync(Title, Message, AcceptText, Cancel);
 		}
 
 		#endregion

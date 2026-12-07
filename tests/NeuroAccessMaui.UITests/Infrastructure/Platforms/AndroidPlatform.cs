@@ -38,16 +38,6 @@ internal sealed class AndroidPlatform : MobilePlatform
 			Session.Execute("pressKey", new Dictionary<string, object> { ["keycode"] = 7 + Digit - '0' });
 	}
 
-	internal override (ISearchContext? Scope, IReadOnlyList<IWebElement> Buttons) Alert(UiSession Session, double Seconds)
-	{
-		IWebElement Message = Session.Ui.Wait(() => Session.Ui.FindAll("android:id/message").SingleOrDefault(), "native dialog", Seconds);
-		Assert.AreEqual(Session.Settings.AppId, Message.GetAttribute("package"), "The dialog belongs to another app.");
-		// UiAutomator2 reads only the focused window, which is the dialog while it is open, so its texts are searched screen-wide.
-		IWebElement[] Buttons = new[] { "android:id/button1", "android:id/button2", "android:id/button3" }
-			.SelectMany(Id => Session.Ui.FindAll(Id)).ToArray();
-		return (null, Buttons);
-	}
-
 	internal override (IWebElement Message, IWebElement? Allow)? NotificationPrompt(UiSession Session)
 	{
 		foreach (string Package in new[] { "com.android.permissioncontroller", "com.google.android.permissioncontroller" })

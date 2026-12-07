@@ -291,6 +291,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry OpenExternal => Parse("M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5");
 
 		/// <summary>
+		/// Two links of a chain: a link to a web page.
+		/// </summary>
+		public static Geometry Link => Parse("M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1");
+
+		/// <summary>
 		/// A picture with a sun and a hill: saved images and files.
 		/// </summary>
 		public static Geometry Image => Parse("M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M9 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M21 16l-5-5-8 8");

@@ -87,7 +87,7 @@ internal sealed class PersonalIdWorkflow
 		this.context.WriteLine($"Waiting up to {Timeout.TotalMinutes} minutes for an administrator to approve the application.");
 		if (ExpectUnlockedDialog)
 			this.session.Ui.Dialog(this.session.Text["Unlocked"], Value => Value == this.session.Text["YouCanNowScanIdCodes"],
-				this.session.Text["Ok"], Timeout.TotalSeconds);
+				this.session.Text["Close"], Timeout.TotalSeconds);
 		else
 			this.session.Ui.Until(() => this.session.Ui.Visible(AutomationIds.ScreenApplicationsCatalog),
 				"the approved application to return to Applications", Timeout.TotalSeconds);

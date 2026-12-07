@@ -27,6 +27,7 @@ using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.Theme;
 using NeuroAccessMaui.Services.ThingRegistries;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet;
@@ -82,6 +83,7 @@ namespace NeuroAccessMaui.Services
 		private static IXmlSchemaValidationService? xmlSchemaValidationService;
 		private static IPopupService? popupService;
 		private static IToastService? toastService;
+		private static IAlertService? alertService;
 		private static IKeyboardInsetsService? keyboardInsetsService;
 
 		private static IAuthenticationService? authenticationService;
@@ -115,6 +117,19 @@ namespace NeuroAccessMaui.Services
 			{
 				popupService ??= Provider.GetRequiredService<IPopupService>();
 				return popupService;
+			}
+		}
+
+		/// <summary>
+		/// Shows the app's own alerts: questions, confirms, errors, notices and prompts, in a sheet above the page and any open
+		/// sheet.
+		/// </summary>
+		public static IAlertService AlertService
+		{
+			get
+			{
+				alertService ??= Provider.GetRequiredService<IAlertService>();
+				return alertService;
 			}
 		}
 

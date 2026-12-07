@@ -126,7 +126,7 @@ internal sealed class OnboardingScreen
 		this.Ui.Enter(AutomationIds.InputOnboardingPasswordConfirmation, Pin, Screen);
 		this.Ui.Click(AutomationIds.ButtonOnboardingPasswordCreate, Screen);
 		if (TemporaryWarning)
-			this.Ui.Dialog(this.Text["WarningTitle"], Value => Value == this.Text["TestOtpUsed"], this.Text["Ok"]);
+			this.Ui.Dialog(this.Text["WarningTitle"], Value => Value == this.Text["TestOtpUsed"], this.Text["Close"]);
 		// Sign up goes straight to Home; changing the PIN and confirming the ID again end on the finish page.
 		string Next = this.Ui.Any(AutomationIds.ScreenOnboardingBiometrics, AutomationIds.ScreenOnboardingFinalize, AutomationIds.ScreenMainHome);
 		if (Next == AutomationIds.ScreenOnboardingBiometrics)

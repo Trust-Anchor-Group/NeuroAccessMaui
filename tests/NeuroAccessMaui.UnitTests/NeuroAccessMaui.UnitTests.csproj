@@ -96,6 +96,13 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/LanguageSheetRules.cs" Link="Settings/Sources/LanguageSheetRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Popups/BottomSheetSizing.cs" Link="Popups/Sources/BottomSheetSizing.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Popups/PopupPlacement.cs" Link="Popups/Sources/PopupPlacement.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertKind.cs" Link="Popups/Sources/AlertKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertMark.cs" Link="Popups/Sources/AlertMark.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertAnswer.cs" Link="Popups/Sources/AlertAnswer.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertRequest.cs" Link="Popups/Sources/AlertRequest.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertPresenter.cs" Link="Popups/Sources/AlertPresenter.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertRules.cs" Link="Popups/Sources/AlertRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertQueue.cs" Link="Popups/Sources/AlertQueue.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/KeyboardOverlap.cs" Link="Navigation/Sources/KeyboardOverlap.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SavedDataKind.cs" Link="Settings/Sources/SavedDataKind.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/StrictNumber.cs" Link="Localization/Sources/StrictNumber.cs" />

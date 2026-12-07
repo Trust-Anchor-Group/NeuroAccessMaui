@@ -31166,5 +31166,23 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("IdShareBody", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for support.
+        /// </summary>
+        public static string AlertCopyDetails {
+            get {
+                return ResourceManager.GetString("AlertCopyDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details copied.
+        /// </summary>
+        public static string AlertDetailsCopied {
+            get {
+                return ResourceManager.GetString("AlertDetailsCopied", resourceCulture);
+            }
+        }
     }
 }
