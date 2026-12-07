@@ -121,6 +121,17 @@ namespace NeuroAccessMaui.Services.Identity.ContactChange
 		}
 
 		/// <summary>
+		/// Gets if the application for a new ID waits for the provider, so no application for another ID is started
+		/// meanwhile. Sending one would remove the waiting application on the server.
+		/// </summary>
+		/// <returns>If a change waits.</returns>
+		public static async Task<bool> IsUnderWayAsync()
+		{
+			KeptContactChange? Kept = await ContactChangeStore.LoadAsync();
+			return Kept is not null && ContactChangeRules.IsWaiting(Kept.Stage);
+		}
+
+		/// <summary>
 		/// Follows the server's news about one of the user's IDs. When it is the application for the new ID, the change goes
 		/// on in the background, so the chat connection is never held up.
 		/// </summary>
@@ -435,17 +446,18 @@ namespace NeuroAccessMaui.Services.Identity.ContactChange
 		}
 
 		/// <summary>
-		/// Marks the ID the new one replaces as replaced on the server, unless it has ended already, and ends the change. The
-		/// ID in use is never marked. When the server can't be asked, or doesn't confirm, the change is kept, and the next try
-		/// marks it.
+		/// Marks the ID the new one replaces as replaced on the server, and the user's other approved IDs made before the new
+		/// one (<see cref="ContactChangeRules.OlderApprovedIds"/>), unless they have ended already, and ends the change. So no
+		/// approved ID with the old details is left for the app to go back to later, such as a basic ID kept under a Personal
+		/// ID. Nothing is marked unless the server says the new ID is approved, and the other IDs only while the new ID is the
+		/// approved ID in use. The ID in use and the new ID are never marked. When the server can't be asked, or doesn't
+		/// confirm, the change is kept, and the next try marks what is left.
 		/// </summary>
 		/// <param name="Kept">The kept change, with the new ID in use.</param>
 		/// <returns>A task that completes when the ID is marked, or the change was kept for later.</returns>
 		private static async Task ReplaceOldAsync(KeptContactChange Kept)
 		{
 			string OldId = Kept.ReplacesId;
-			if (string.IsNullOrWhiteSpace(OldId))
-				return;
 
 			// The profile still holds the old ID, so the new one is taken in again before anything is marked.
 			if (OwnIdRules.SameId(ServiceRef.TagProfile.LegalIdentity?.Id, OldId))
@@ -473,14 +485,82 @@ namespace NeuroAccessMaui.Services.Identity.ContactChange
 				}
 			}
 
-			(ContactChangeServerState State, LegalIdentity? Old) = await ReadApplicationAsync(OldId);
+			// Nothing is marked unless the new ID is still approved, so the user is never left without an approved ID.
+			(ContactChangeServerState NewIdState, LegalIdentity? _) = await ReadApplicationAsync(Kept.ApplicationId);
+			if (NewIdState != ContactChangeServerState.Approved)
+			{
+				if (NewIdState != ContactChangeServerState.Waiting)
+				{
+					ServiceRef.LogService.LogWarning("ContactChangeNewIdEnded",
+						new KeyValuePair<string, object?>("State", NewIdState.ToString()));
+					await ContactChangeStore.SaveAsync(Kept with { Stage = ContactChangeStage.Rejected });
+				}
 
-			if (Old is not null && !Old.IsDiscarded() && !await ObsoleteQuietlyAsync(OldId))
 				return;
+			}
+
+			List<string> ToReplace = [];
+			if (!string.IsNullOrWhiteSpace(OldId))
+				ToReplace.Add(OldId);
+
+			LegalIdentity? InUse = ServiceRef.TagProfile.LegalIdentity;
+			if (InUse is not null && IsNewIdInUse(Kept))
+				ToReplace.AddRange(await OlderApprovedIdsAsync(Kept.ApplicationId, InUse.Created));
+
+			foreach (string Id in ToReplace.Distinct(StringComparer.OrdinalIgnoreCase))
+			{
+				if (OwnIdRules.SameId(Id, Kept.ApplicationId))
+					continue;
+
+				(ContactChangeServerState _, LegalIdentity? Old) = await ReadApplicationAsync(Id);
+				if (Old is null || Old.IsDiscarded())
+					continue;
+
+				// The profile can change while the server is asked, so it is looked at right before each mark. The ID in use is
+				// never marked, and the others than the replaced ID only while the new ID is the approved ID in use.
+				if (OwnIdRules.SameId(Id, ServiceRef.TagProfile.LegalIdentity?.Id))
+					continue;
+
+				if (!OwnIdRules.SameId(Id, OldId) && !IsNewIdInUse(Kept))
+					return;
+
+				if (!await ObsoleteQuietlyAsync(Id))
+					return;
+			}
 
 			await ContactChangeStore.SaveAsync(Kept with { Stage = ContactChangeStage.Done });
 			ServiceRef.LogService.LogInformational("ContactChangeDone",
-				new KeyValuePair<string, object?>("OldIdFound", State != ContactChangeServerState.Missing));
+				new KeyValuePair<string, object?>("Replaced", ToReplace.Count));
+		}
+
+		/// <summary>
+		/// Gets if the profile's ID is the new ID, and approved.
+		/// </summary>
+		/// <param name="Kept">The kept change.</param>
+		/// <returns>If the new ID is the approved ID in use.</returns>
+		private static bool IsNewIdInUse(KeptContactChange Kept)
+		{
+			LegalIdentity? InUse = ServiceRef.TagProfile.LegalIdentity;
+			return InUse is not null && InUse.State == IdentityState.Approved && OwnIdRules.SameId(InUse.Id, Kept.ApplicationId);
+		}
+
+		/// <summary>
+		/// Lists the user's IDs on the server, and gets the approved ones made before the new ID.
+		/// </summary>
+		/// <param name="NewId">The new ID's number.</param>
+		/// <param name="NewCreated">When the new ID was made, from the checked copy in use.</param>
+		/// <returns>Their numbers.</returns>
+		private static async Task<IReadOnlyList<string>> OlderApprovedIdsAsync(string NewId, DateTime NewCreated)
+		{
+			LegalIdentity[] Listed = await ServiceRef.XmppService.GetLegalIdentities();
+			string? Address = OwnIdReading.OwnAddress();
+
+			IEnumerable<ContactChangeListedId> Facts = Listed
+				.Where(Identity => Identity is not null)
+				.Select(Identity => new ContactChangeListedId(Identity.Id, Identity.State == IdentityState.Approved,
+					AttachedIdRules.IsOwnedBy(Identity.GetJid(), Address), Identity.IsOrganizational(), Identity.Created.ToUniversalTime()));
+
+			return ContactChangeRules.OlderApprovedIds(Facts, NewId, NewCreated.ToUniversalTime());
 		}
 
 		/// <summary>

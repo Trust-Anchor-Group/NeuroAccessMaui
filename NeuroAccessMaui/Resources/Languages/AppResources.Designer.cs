@@ -31139,5 +31139,23 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("SettingsContactChanging", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not right now.
+        /// </summary>
+        public static string KycContactChangeWaitingTitle {
+            get {
+                return ResourceManager.GetString("KycContactChangeWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number or email address is being changed. You can apply once the change is done..
+        /// </summary>
+        public static string KycContactChangeWaiting {
+            get {
+                return ResourceManager.GetString("KycContactChangeWaiting", resourceCulture);
+            }
+        }
     }
 }

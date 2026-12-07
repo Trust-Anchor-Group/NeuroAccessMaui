@@ -237,5 +237,62 @@ namespace NeuroAccessMaui.UnitTests.Identity
 			Assert.AreEqual(ContactChangeRejection.Other, ContactChangeRules.RejectionOf(["SomethingElse", null]));
 			Assert.AreEqual(ContactChangeRejection.Other, ContactChangeRules.RejectionOf([]));
 		}
+
+		/// <summary>Gives every approved personal ID of the user's own address made before the new one.</summary>
+		[TestMethod]
+		public void Test_22_OlderApprovedIds_ApprovedAndOlder()
+		{
+			DateTime NewCreated = new(2026, 12, 7, 14, 0, 0, DateTimeKind.Utc);
+			ContactChangeListedId[] Listed =
+			[
+				new(" basic@legal.example ", true, true, false, NewCreated.AddDays(-30)),
+				new("personal@legal.example", true, true, false, NewCreated.AddSeconds(-1)),
+				new("new@legal.example", true, true, false, NewCreated),
+			];
+
+			IReadOnlyList<string> Found = ContactChangeRules.OlderApprovedIds(Listed, "new@legal.example", NewCreated);
+
+			CollectionAssert.AreEqual(new[] { "basic@legal.example", "personal@legal.example" }, Found.ToArray());
+		}
+
+		/// <summary>Leaves out IDs that are not approved, made at the same time or later, without a number, of another
+		/// address, an organization's, or the new ID.</summary>
+		[TestMethod]
+		public void Test_23_OlderApprovedIds_LeavesOut()
+		{
+			DateTime NewCreated = new(2026, 12, 7, 14, 0, 0, DateTimeKind.Utc);
+			ContactChangeListedId[] Listed =
+			[
+				new("waiting@legal.example", false, true, false, NewCreated.AddDays(-1)),
+				new("later@legal.example", true, true, false, NewCreated.AddMinutes(1)),
+				new("same@legal.example", true, true, false, NewCreated),
+				new(null, true, true, false, NewCreated.AddDays(-1)),
+				new("  ", true, true, false, NewCreated.AddDays(-1)),
+				new("other@legal.example", true, false, false, NewCreated.AddDays(-1)),
+				new("company@legal.example", true, true, true, NewCreated.AddDays(-1)),
+				new(" NEW@legal.example", true, true, false, NewCreated.AddDays(-1)),
+			];
+
+			IReadOnlyList<string> Found = ContactChangeRules.OlderApprovedIds(Listed, "new@legal.example ", NewCreated);
+
+			Assert.AreEqual(0, Found.Count);
+		}
+
+		/// <summary>Leaves out a number the list holds twice, since neither copy can be trusted.</summary>
+		[TestMethod]
+		public void Test_24_OlderApprovedIds_LeavesOutTwice()
+		{
+			DateTime NewCreated = new(2026, 12, 7, 14, 0, 0, DateTimeKind.Utc);
+			ContactChangeListedId[] Listed =
+			[
+				new("basic@legal.example", true, true, false, NewCreated.AddDays(-30)),
+				new("BASIC@legal.example", false, true, false, NewCreated.AddDays(1)),
+				new("personal@legal.example", true, true, false, NewCreated.AddDays(-10)),
+			];
+
+			IReadOnlyList<string> Found = ContactChangeRules.OlderApprovedIds(Listed, "new@legal.example", NewCreated);
+
+			CollectionAssert.AreEqual(new[] { "personal@legal.example" }, Found.ToArray());
+		}
 	}
 }

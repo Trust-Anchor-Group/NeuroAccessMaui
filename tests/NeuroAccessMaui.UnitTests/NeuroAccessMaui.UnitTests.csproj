@@ -73,6 +73,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeServerState.cs" Link="Identity/Sources/ContactChangeServerState.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeAction.cs" Link="Identity/Sources/ContactChangeAction.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeScreen.cs" Link="Identity/Sources/ContactChangeScreen.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeListedId.cs" Link="Identity/Sources/ContactChangeListedId.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/OwnIdRules.cs" Link="Identity/Sources/OwnIdRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/CheckedOwnId.cs" Link="Identity/Sources/CheckedOwnId.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/BurnedKeyEntry.cs" Link="Identity/Sources/BurnedKeyEntry.cs" />

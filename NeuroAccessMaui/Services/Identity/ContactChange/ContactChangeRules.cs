@@ -246,6 +246,50 @@ namespace NeuroAccessMaui.Services.Identity.ContactChange
 		}
 
 		/// <summary>
+		/// Gets the user's IDs to mark as replaced once the new ID is in use, besides the one it replaces: every approved
+		/// personal ID of the user's own chat address made before the new one, so none with the old phone number, email
+		/// address or country is left for the app to go back to later.
+		/// </summary>
+		/// <remarks>
+		/// A number the list holds twice can't be trusted for either copy, so it is left out. Organization IDs are left out
+		/// too: they take a review of their own, and contracts may wait for them.
+		/// </remarks>
+		/// <param name="Listed">The user's IDs as the server lists them.</param>
+		/// <param name="NewId">The new ID's number. It is never given.</param>
+		/// <param name="NewCreated">When the new ID was made, in UTC, from the copy in use.</param>
+		/// <returns>The numbers, in the order listed.</returns>
+		public static IReadOnlyList<string> OlderApprovedIds(IEnumerable<ContactChangeListedId> Listed, string NewId,
+			DateTime NewCreated)
+		{
+			List<ContactChangeListedId> All = Listed.ToList();
+			HashSet<string> Seen = new(StringComparer.OrdinalIgnoreCase);
+			HashSet<string> Twice = new(StringComparer.OrdinalIgnoreCase);
+
+			foreach (ContactChangeListedId Item in All)
+			{
+				string Clean = Item.Id?.Trim() ?? string.Empty;
+				if (Clean.Length > 0 && !Seen.Add(Clean))
+					Twice.Add(Clean);
+			}
+
+			List<string> Found = [];
+
+			foreach (ContactChangeListedId Item in All)
+			{
+				string Clean = Item.Id?.Trim() ?? string.Empty;
+				if (Clean.Length == 0 || Twice.Contains(Clean) || !Item.IsApproved || !Item.IsOwnAddress || Item.IsOrganization ||
+					Item.Created >= NewCreated || string.Equals(Clean, NewId.Trim(), StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				Found.Add(Clean);
+			}
+
+			return Found;
+		}
+
+		/// <summary>
 		/// Gets why the provider turned the new ID down, from the codes in its review.
 		/// </summary>
 		/// <param name="ReasonCodes">The codes of the details it found wrong and of its errors.</param>

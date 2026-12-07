@@ -10478,4 +10478,10 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="SettingsContactChanging" xml:space="preserve">
     <value>Cambiando a {0}</value>
   </data>
+  <data name="KycContactChangeWaitingTitle" xml:space="preserve">
+    <value>Ahora no</value>
+  </data>
+  <data name="KycContactChangeWaiting" xml:space="preserve">
+    <value>Se está cambiando tu número de teléfono o tu correo electrónico. Podrás solicitarlo cuando termine el cambio.</value>
+  </data>
 </root>

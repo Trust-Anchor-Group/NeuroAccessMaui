@@ -10478,4 +10478,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SettingsContactChanging" xml:space="preserve">
     <value>Byts till {0}</value>
   </data>
+  <data name="KycContactChangeWaitingTitle" xml:space="preserve">
+    <value>Inte just nu</value>
+  </data>
+  <data name="KycContactChangeWaiting" xml:space="preserve">
+    <value>Ditt telefonnummer eller din e-postadress håller på att bytas. Du kan ansöka när bytet är klart.</value>
+  </data>
 </root>

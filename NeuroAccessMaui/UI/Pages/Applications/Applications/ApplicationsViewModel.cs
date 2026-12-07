@@ -12,6 +12,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Identity.ContactChange;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Localization;
@@ -298,6 +299,16 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		{
 			try
 			{
+				// An application sent now would remove the waiting application for the new ID of a phone number or email change.
+				if (await ContactChangeService.IsUnderWayAsync())
+				{
+					await ServiceRef.UiService.DisplayAlert(
+						ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaitingTitle)],
+						ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaiting)],
+						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					return;
+				}
+
 				KycFieldValue[]? PreviousFields = null;
 
 				if (this.CurrentApplication is not null)

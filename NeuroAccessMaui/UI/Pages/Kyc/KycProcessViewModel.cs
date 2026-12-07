@@ -15,6 +15,7 @@ using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Identity.ContactChange;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Actions;
 using NeuroAccessMaui.Services.Kyc.Domain;
@@ -2684,6 +2685,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.applicationSent || this.process is null || this.kycReference is null)
 				return false;
 
+			if (await StopForContactChangeAsync())
+				return false;
+
 			// An approved application waits for its final ID, and is never sent again.
 			if (this.IsAwaitingFinalId)
 			{
@@ -3002,6 +3006,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			await this.ShowWaitingApplicationAsync(Waiting, Owner, Check.Kind == KycSendCheckKind.Adopt, Lifetime);
 			return false;
+		}
+
+		/// <summary>
+		/// Tells the user when a change of the phone number or email address waits for its new ID. An application sent now
+		/// would remove that new ID's application on the server, so nothing is sent or asked for meanwhile.
+		/// </summary>
+		/// <returns>If a change waits, and the user was told.</returns>
+		private static async Task<bool> StopForContactChangeAsync()
+		{
+			if (!await ContactChangeService.IsUnderWayAsync())
+				return false;
+
+			await ServiceRef.UiService.DisplayAlert(
+				ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaitingTitle)],
+				ServiceRef.Localizer[nameof(AppResources.KycContactChangeWaiting)],
+				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			return true;
 		}
 
 		/// <summary>
@@ -4002,6 +4023,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			KycReference? Reference = this.kycReference;
 			LegalIdentity? Pending = KycApplicationWithdrawal.SentApplicationOf(Reference);
 			if (Reference is null || Pending is null || this.process is null)
+				return;
+
+			if (await StopForContactChangeAsync())
 				return;
 
 			KycReplaceCheck Check = KycReplaceRules.Check(this.ReplaceFactsOf(Reference));

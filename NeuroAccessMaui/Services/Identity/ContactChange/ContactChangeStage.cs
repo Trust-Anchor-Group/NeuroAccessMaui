@@ -17,12 +17,13 @@ namespace NeuroAccessMaui.Services.Identity.ContactChange
 		Sent,
 
 		/// <summary>
-		/// The new ID is approved and in use, and the ID it replaces is still to be marked as replaced on the server.
+		/// The new ID is approved and in use, and the ID it replaces, and the user's other approved IDs made before it, are
+		/// still to be marked as replaced on the server.
 		/// </summary>
 		Approved,
 
 		/// <summary>
-		/// The new ID is in use and the ID it replaced is marked as replaced.
+		/// The new ID is in use, and the ID it replaced and the user's older approved IDs are marked as replaced.
 		/// </summary>
 		Done,
 

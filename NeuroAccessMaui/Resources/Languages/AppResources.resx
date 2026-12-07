@@ -10382,4 +10382,10 @@ Document read. You can move your iPhone.</value>
   <data name="SettingsContactChanging" xml:space="preserve">
     <value>Changing to {0}</value>
   </data>
+  <data name="KycContactChangeWaitingTitle" xml:space="preserve">
+    <value>Not right now</value>
+  </data>
+  <data name="KycContactChangeWaiting" xml:space="preserve">
+    <value>Your phone number or email address is being changed. You can apply once the change is done.</value>
+  </data>
 </root>
