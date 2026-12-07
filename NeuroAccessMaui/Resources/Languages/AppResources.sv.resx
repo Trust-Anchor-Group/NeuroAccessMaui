@@ -10484,4 +10484,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="KycContactChangeWaiting" xml:space="preserve">
     <value>Ditt telefonnummer eller din e-postadress håller på att bytas. Du kan ansöka när bytet är klart.</value>
   </data>
+  <data name="IdShareBody" xml:space="preserve">
+    <value>Den som skannar koden eller öppnar länken kan be om ditt ID. Om du säger ja, eller redan har delat det med dem, får de alla uppgifter i ditt ID och kan spara en kopia.</value>
+  </data>
 </root>

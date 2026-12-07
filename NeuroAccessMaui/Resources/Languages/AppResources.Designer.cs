@@ -31157,5 +31157,14 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("KycContactChangeWaiting", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get every detail on your ID and can keep a copy..
+        /// </summary>
+        public static string IdShareBody {
+            get {
+                return ResourceManager.GetString("IdShareBody", resourceCulture);
+            }
+        }
     }
 }

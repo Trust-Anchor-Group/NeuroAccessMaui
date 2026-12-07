@@ -10484,4 +10484,7 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="KycContactChangeWaiting" xml:space="preserve">
     <value>Seu número de telefone ou seu e-mail está sendo alterado. Você pode fazer a solicitação quando a alteração terminar.</value>
   </data>
+  <data name="IdShareBody" xml:space="preserve">
+    <value>Quem escanear este código ou abrir o link pode pedir seu ID. Se você disser sim, ou já tiver compartilhado com a pessoa, ela recebe todos os dados do seu ID e pode guardar uma cópia.</value>
+  </data>
 </root>

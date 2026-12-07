@@ -10388,4 +10388,7 @@ Document read. You can move your iPhone.</value>
   <data name="KycContactChangeWaiting" xml:space="preserve">
     <value>Your phone number or email address is being changed. You can apply once the change is done.</value>
   </data>
+  <data name="IdShareBody" xml:space="preserve">
+    <value>Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get every detail on your ID and can keep a copy.</value>
+  </data>
 </root>

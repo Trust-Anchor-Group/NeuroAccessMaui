@@ -3286,10 +3286,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
     public const string PopupIdentityShare = "popup_identity_share";
 
-    /// <summary>Identifies what the one who gets the code gets, on the Share sheet.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
-    public const string ControlIdentityShareShared = "control_identity_share_shared";
-
     /// <summary>Identifies sharing the code through the phone's share menu.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ShowId/ShareIdSheet.cs.</remarks>
     public const string ButtonIdentityShareSend = "button_identity_share_send";

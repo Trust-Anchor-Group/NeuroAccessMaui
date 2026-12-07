@@ -5,15 +5,15 @@ using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
-using NeuroAccessMaui.UI.Pages.Petitions;
 using Waher.Networking.XMPP.Contracts;
 
 namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 {
 	/// <summary>
-	/// A sheet that shares the code of the user's ID through the phone's share menu, or copies its link. It says what whoever
-	/// gets the code can do with it, and lists everything the ID holds, as a request for the ID does. Sharing the code and
-	/// copying the link each ask the user to confirm who they are, after they have seen this.
+	/// A sheet that shares the code of the user's ID through the phone's share menu, or copies its link. One line says what
+	/// whoever gets the code can do with it: ask for the ID, and get every detail on it. The details are not listed, so both
+	/// actions show without scrolling. Sharing the code and copying the link each ask the user to confirm who they are,
+	/// after they have seen this.
 	/// </summary>
 	/// <remarks>
 	/// Both go through <see cref="OwnIdActions.ShareAsync"/>. The images of the code are written to a folder of their own in
@@ -44,19 +44,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 
 			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.IdShareTitle)], null));
 
-			Label BodyLabel = CreateText(ServiceRef.Localizer[nameof(AppResources.IdWholeIdBody)], "FontSizeMd", false);
+			Label BodyLabel = CreateText(ServiceRef.Localizer[nameof(AppResources.IdShareBody)], "FontSizeMd", false);
 			BodyLabel.Padding = new Thickness(4, 0);
 			this.Add(BodyLabel);
-
-			IReadOnlyList<IdDetail> Details = IdDetail.SharedBy(Identity);
-			if (Details.Count > 0)
-			{
-				this.Add(CreateWhatTheyGetHeading());
-
-				Border Shared = CreateWhatTheyGet(Details);
-				Shared.AutomationId = AutomationIds.ControlIdentityShareShared;
-				this.Add(Shared);
-			}
 
 			// Sharing the code is the one main action, and fills the width.
 			TextButton ShareButton = CreateButton(ServiceRef.Localizer[nameof(AppResources.IdShareCode)], "FilledTextButton",
