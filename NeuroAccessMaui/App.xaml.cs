@@ -40,6 +40,7 @@ using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Forms;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
 using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
+using NeuroAccessMaui.UI.Pages.Identity.ChangeContact;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -757,6 +758,7 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(KycDocumentMrzScannerPage), typeof(KycDocumentMrzScannerPage));
 			Routing.RegisterRoute(nameof(KycProfilePhotoCameraPage), typeof(KycProfilePhotoCameraPage));
 			Routing.RegisterRoute(nameof(KycConfirmContactPage), typeof(KycConfirmContactPage));
+			Routing.RegisterRoute(nameof(ChangeContactPage), typeof(ChangeContactPage));
 			Routing.RegisterRoute(nameof(KycTravelDocumentPage), typeof(KycTravelDocumentPage));
 
 			// Contacts

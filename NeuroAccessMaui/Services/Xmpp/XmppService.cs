@@ -27,6 +27,7 @@ using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Groups;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.ContactChange;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Notification;
@@ -1046,6 +1047,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 						ServiceRef.LogService.AddListener(this.kycTelemetryEventSink);
 
 					await this.RefreshPendingIdentityApplicationsAsync();
+
+					// A change of the phone number or email address the app was closed in the middle of goes on, in the background.
+					_ = Task.Run(ContactChangeService.RefreshAsync);
 
 					if (this.xmppFilteredEventSink is not null)
 						ServiceRef.LogService.AddListener(this.xmppFilteredEventSink);
@@ -3021,6 +3025,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				try
 				{
+					// A review of the application for a new ID after a change of the phone number or email address says why it
+					// was turned down. It belongs to no ID application form.
+					if (FromLegalComponent && await ContactChangeService.KeepReviewAsync(Review))
+						return;
+
 					KycReviewRoute Route = await ServiceRef.KycService.ReceiveApplicationReviewAsync(Review, SenderBareJid, FromLegalComponent);
 
 					// The form shows what the automatic result names, only when it shows that very application.
@@ -4658,6 +4667,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			if (await this.TryHandleAbandonedApplicationIdentityUpdateAsync(e.Identity))
 				return;
+
+			// A change of the phone number or email address follows its own application for a new ID, in the background. That
+			// application is never the profile's identity or identity application, so nothing below changes it.
+			ContactChangeService.Notice(e.Identity);
 
 			// The server ends an application the user withdrew on this phone as rejected or obsoleted. That is the user's own act,
 			// not news from the provider, so no notification is stored for it.

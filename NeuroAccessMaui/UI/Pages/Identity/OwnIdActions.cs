@@ -8,6 +8,7 @@ using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Identity.ContactChange;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
@@ -664,6 +665,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				string Details = ServiceRef.Localizer[nameof(AppResources.IdStartOverDetails)];
 				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.RevokeIdentity, true, Details))
 					return;
+
+				// A change of the phone number or email address that waits is withdrawn first, so its new ID is never taken into
+				// use after the user started over. A new ID approved meanwhile is taken into use, and the check below sees it.
+				await ContactChangeService.StopAsync();
 
 				// The ID may have changed while the user confirmed, for example when a Personal ID was approved meanwhile.
 				LegalIdentity? Current = ServiceRef.TagProfile.LegalIdentity;

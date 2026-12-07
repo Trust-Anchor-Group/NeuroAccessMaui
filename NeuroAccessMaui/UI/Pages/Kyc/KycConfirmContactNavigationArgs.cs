@@ -42,6 +42,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public string EMail { get; }
 
 		/// <summary>
+		/// If the email address gets its code first, as when it is the detail the user changes. Otherwise the phone number does.
+		/// </summary>
+		public bool EMailFirst { get; init; }
+
+		/// <summary>
 		/// Completes with true once every code was accepted and kept, and with false when the user went back or the page
 		/// closed before that.
 		/// </summary>

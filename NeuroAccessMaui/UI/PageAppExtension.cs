@@ -53,6 +53,7 @@ using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Forms;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
 using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
+using NeuroAccessMaui.UI.Pages.Identity.ChangeContact;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -240,6 +241,7 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<KycDocumentMrzScannerPage>();
 			Builder.Services.AddTransient<KycProfilePhotoCameraPage>();
 			Builder.Services.AddTransient<KycConfirmContactPage>();
+			Builder.Services.AddTransient<ChangeContactPage>();
 			Builder.Services.AddTransient<KycTravelDocumentPage, KycTravelDocumentViewModel>();
 
 			// Contacts

@@ -4786,6 +4786,114 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/NameEntryStepView.xaml.</remarks>
     public const string ButtonOnboardingUsernameCopydetails = "button_onboarding_username_copydetails";
 
+    /// <summary>Identifies the Phone number row on Profile, which opens the change of the phone number.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsPhone = "button_main_settings_phone";
+
+    /// <summary>Identifies the Email row on Profile, which opens the change of the email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/Settings/SettingsPage.xaml.</remarks>
+    public const string ButtonMainSettingsEmail = "button_main_settings_email";
+
+    /// <summary>Identifies the page that changes the phone number or email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ScreenIdentityChangecontact = "screen_identity_changecontact";
+
+    /// <summary>Identifies Back on the page that changes the phone number or email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactBack = "button_identity_changecontact_back";
+
+    /// <summary>Identifies the title of the page that changes the phone number or email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactTitle = "label_identity_changecontact_title";
+
+    /// <summary>Identifies why a change gives a new ID, on the page that changes the phone number or email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactIntro = "label_identity_changecontact_intro";
+
+    /// <summary>Identifies the phone number or email address the ID has now, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactCurrent = "label_identity_changecontact_current";
+
+    /// <summary>Identifies why nothing can be changed now, on the page that changes the phone number or email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactBlocked = "label_identity_changecontact_blocked";
+
+    /// <summary>Identifies the calling code of the new phone number, which opens the list of countries.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactCountry = "button_identity_changecontact_country";
+
+    /// <summary>Identifies the new phone number, after its calling code.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string InputIdentityChangecontactPhone = "input_identity_changecontact_phone";
+
+    /// <summary>Identifies the new email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string InputIdentityChangecontactEmail = "input_identity_changecontact_email";
+
+    /// <summary>Identifies the choice of the country of the phone number the user keeps, with a new email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactChoosecountry = "button_identity_changecontact_choosecountry";
+
+    /// <summary>Identifies what is wrong with what was typed, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactError = "label_identity_changecontact_error";
+
+    /// <summary>Identifies the notice that the new ID gets another country, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactCountrynotice = "label_identity_changecontact_countrynotice";
+
+    /// <summary>Identifies which details get a code, above Send code on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactCodes = "label_identity_changecontact_codes";
+
+    /// <summary>Identifies Send code on the page that changes the phone number or email address.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactSend = "button_identity_changecontact_send";
+
+    /// <summary>Identifies the message that the new ID is being checked, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ControlIdentityChangecontactWorking = "control_identity_changecontact_working";
+
+    /// <summary>Identifies the message that the check of the new ID takes longer than usual, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ControlIdentityChangecontactSlow = "control_identity_changecontact_slow";
+
+    /// <summary>Identifies Close while the check of the new ID takes longer than usual, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactLeave = "button_identity_changecontact_leave";
+
+    /// <summary>Identifies Stop the change, while the new ID is being checked.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactStop = "button_identity_changecontact_stop";
+
+    /// <summary>Identifies the message that the new ID is in use, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactApproved = "label_identity_changecontact_approved";
+
+    /// <summary>Identifies Done after the new ID is in use, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactDone = "button_identity_changecontact_done";
+
+    /// <summary>Identifies the message that the new ID was not approved, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactRejected = "label_identity_changecontact_rejected";
+
+    /// <summary>Identifies Try again after the new ID was not approved, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactTryagain = "button_identity_changecontact_tryagain";
+
+    /// <summary>Identifies Close after the new ID was not approved, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactClose = "button_identity_changecontact_close";
+
+    /// <summary>Identifies the message that the change could not be sent, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string LabelIdentityChangecontactFailed = "label_identity_changecontact_failed";
+
+    /// <summary>Identifies Try again after the change could not be sent, on the change page.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/ChangeContact/ChangeContactPage.xaml.</remarks>
+    public const string ButtonIdentityChangecontactSendagain = "button_identity_changecontact_sendagain";
+
     private static readonly HashSet<string> dynamicPrefixes = new HashSet<string>(StringComparer.Ordinal)
     {
         ButtonContractsNewFile,

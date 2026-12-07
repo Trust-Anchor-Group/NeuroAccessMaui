@@ -65,6 +65,14 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/FallbackOutcome.cs" Link="Identity/Sources/FallbackOutcome.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/FreshFallbackRead.cs" Link="Identity/Sources/FreshFallbackRead.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/OwnIdFacts.cs" Link="Identity/Sources/OwnIdFacts.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeRules.cs" Link="Identity/Sources/ContactChangeRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/KeptContactChange.cs" Link="Identity/Sources/KeptContactChange.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeKind.cs" Link="Identity/Sources/ContactChangeKind.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeStage.cs" Link="Identity/Sources/ContactChangeStage.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeRejection.cs" Link="Identity/Sources/ContactChangeRejection.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeServerState.cs" Link="Identity/Sources/ContactChangeServerState.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeAction.cs" Link="Identity/Sources/ContactChangeAction.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Identity/ContactChange/ContactChangeScreen.cs" Link="Identity/Sources/ContactChangeScreen.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/OwnIdRules.cs" Link="Identity/Sources/OwnIdRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/CheckedOwnId.cs" Link="Identity/Sources/CheckedOwnId.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/BurnedKeyEntry.cs" Link="Identity/Sources/BurnedKeyEntry.cs" />

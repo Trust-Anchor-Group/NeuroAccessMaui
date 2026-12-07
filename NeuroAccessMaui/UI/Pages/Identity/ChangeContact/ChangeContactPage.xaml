@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Class="NeuroAccessMaui.UI.Pages.Identity.ChangeContact.ChangeContactPage"
+					  x:DataType="viewmodel:ChangeContactViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.ChangeContact"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Onboarding.Views"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenIdentityChangecontact}">
+
+	<base:BaseContentPage.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<views:SignUpStyles />
+			</ResourceDictionary.MergedDictionaries>
+
+			<!-- Body text of the page -->
+			<Style x:Key="ChangeContactBody"
+				   TargetType="Label">
+				<Setter Property="FontFamily"
+						Value="HaasGroteskRegular" />
+				<Setter Property="FontSize"
+						Value="{StaticResource FontSizeMd}" />
+				<Setter Property="LineBreakMode"
+						Value="WordWrap" />
+				<Setter Property="TextColor"
+						Value="{DynamicResource ContentPrimaryWL}" />
+			</Style>
+		</ResourceDictionary>
+	</base:BaseContentPage.Resources>
+
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{Binding TitleText}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactTitle}" />
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="24">
+
+				<!-- What a change means: a new ID that replaces the one in use. And what the ID has now. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding ShowsIntro}">
+					<Label Style="{StaticResource ChangeContactBody}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactIntro}"
+						   Text="{Binding IntroText}" />
+					<Label IsVisible="{Binding HasCurrentText}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactCurrent}"
+						   Text="{Binding CurrentText}" />
+				</VerticalStackLayout>
+
+				<!-- Nothing can be changed now, and why -->
+				<kit:InfoBanner IsVisible="{Binding IsBlocked}"
+								AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactBlocked}"
+								Icon="{x:Static kit:KitIcons.Info}"
+								Text="{Binding BlockedText}"
+								Tint="Orange" />
+
+				<!-- The new phone number or email address, and Send code -->
+				<VerticalStackLayout Spacing="24"
+									 IsVisible="{Binding IsForm}">
+
+					<!-- A new phone number: its country's calling code, and the digits after it -->
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding IsPhone}">
+						<Label Style="{StaticResource SignUpFieldLabel}"
+							   Text="{l:Localize ChangeContactNewPhone}" />
+						<Border Style="{StaticResource SignUpFieldFrame}">
+							<Border.Triggers>
+								<DataTrigger Binding="{Binding HasError}"
+											 TargetType="Border"
+											 Value="True">
+									<Setter Property="Stroke"
+											Value="{DynamicResource TnPDangerContentWL}" />
+									<Setter Property="StrokeThickness"
+											Value="{StaticResource MediumStrokeThickness}" />
+								</DataTrigger>
+							</Border.Triggers>
+
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="8">
+								<controls:TemplatedButton Grid.Column="0"
+														  VerticalOptions="Center"
+														  Command="{Binding SelectPhoneCodeCommand}"
+														  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactCountry}"
+														  SemanticProperties.Description="{Binding CountryDescription}">
+									<HorizontalStackLayout VerticalOptions="Center"
+														   Spacing="4">
+										<Label VerticalOptions="Center"
+											   FontFamily="HaasGroteskMedium"
+											   FontSize="{StaticResource FontSizeLg}"
+											   Text="+"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+										<Label VerticalOptions="Center"
+											   FontFamily="HaasGroteskMedium"
+											   FontSize="{StaticResource FontSizeLg}"
+											   Text="{Binding SelectedCountry.DialCode}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+										<Path VerticalOptions="Center"
+											  Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.Chevron}"
+											  Rotation="90"
+											  Stroke="{DynamicResource ContentSecondaryWL}"
+											  kit:LineIcon.Size="16" />
+									</HorizontalStackLayout>
+								</controls:TemplatedButton>
+
+								<Entry Grid.Column="1"
+									   Style="{StaticResource SignUpFieldEntry}"
+									   AutomationId="{x:Static automation:AutomationIds.InputIdentityChangecontactPhone}"
+									   IsSpellCheckEnabled="False"
+									   IsTextPredictionEnabled="False"
+									   Keyboard="Telephone"
+									   Text="{Binding PhoneDigits}"
+									   SemanticProperties.Description="{l:Localize ChangeContactNewPhone}" />
+							</Grid>
+						</Border>
+						<Label Style="{StaticResource KitQuietLabel}"
+							   Text="{Binding SelectedCountry.FlagAndName}" />
+					</VerticalStackLayout>
+
+					<!-- A new email address -->
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding IsEMail}">
+						<Label Style="{StaticResource SignUpFieldLabel}"
+							   Text="{l:Localize ChangeContactNewEMail}" />
+						<Border Style="{StaticResource SignUpFieldFrame}">
+							<Border.Triggers>
+								<DataTrigger Binding="{Binding HasError}"
+											 TargetType="Border"
+											 Value="True">
+									<Setter Property="Stroke"
+											Value="{DynamicResource TnPDangerContentWL}" />
+									<Setter Property="StrokeThickness"
+											Value="{StaticResource MediumStrokeThickness}" />
+								</DataTrigger>
+							</Border.Triggers>
+
+							<Entry Style="{StaticResource SignUpFieldEntry}"
+								   AutomationId="{x:Static automation:AutomationIds.InputIdentityChangecontactEmail}"
+								   IsSpellCheckEnabled="False"
+								   IsTextPredictionEnabled="False"
+								   Keyboard="Email"
+								   Text="{Binding EMailText}"
+								   SemanticProperties.Description="{l:Localize ChangeContactNewEMail}" />
+						</Border>
+					</VerticalStackLayout>
+
+					<!-- The country of the phone number the user keeps, when its calling code doesn't say which it is -->
+					<VerticalStackLayout Spacing="8"
+										 IsVisible="{Binding ShowsCountryChoice}">
+						<Label Style="{StaticResource SignUpFieldLabel}"
+							   Text="{l:Localize Country}" />
+						<Label Style="{StaticResource KitQuietLabel}"
+							   Text="{l:Localize ChangeContactCountryHint}" />
+						<controls:TemplatedButton Command="{Binding ChooseCountryCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactChoosecountry}"
+												  SemanticProperties.Description="{Binding ChosenCountryText}">
+							<Border InputTransparent="True"
+									Style="{StaticResource SignUpFieldFrame}">
+								<Grid ColumnDefinitions="*,Auto"
+									  ColumnSpacing="8">
+									<Label Grid.Column="0"
+										   VerticalOptions="Center"
+										   FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeLg}"
+										   LineBreakMode="WordWrap"
+										   Text="{Binding ChosenCountryText}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+									<Path Grid.Column="1"
+										  VerticalOptions="Center"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Chevron}"
+										  Rotation="90"
+										  Stroke="{DynamicResource ContentSecondaryWL}"
+										  kit:LineIcon.Size="16" />
+								</Grid>
+							</Border>
+						</controls:TemplatedButton>
+					</VerticalStackLayout>
+
+					<!-- What is wrong with what was typed -->
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="8"
+						  IsVisible="{Binding HasError}"
+						  AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactError}">
+						<Path Grid.Column="0"
+							  VerticalOptions="Center"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Warning}"
+							  Stroke="{DynamicResource TnPDangerContentWL}"
+							  kit:LineIcon.Size="20" />
+						<Label Grid.Column="1"
+							   Style="{StaticResource SignUpErrorLabel}"
+							   Text="{Binding ErrorText}"
+							   controls:ScreenReader.AnnouncesChanges="True" />
+					</Grid>
+
+					<!-- The new ID gets another country, to match the phone number. Said before anything is sent. -->
+					<kit:InfoBanner IsVisible="{Binding HasCountryNotice}"
+									AnnouncesChanges="True"
+									AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactCountrynotice}"
+									Icon="{x:Static kit:KitIcons.Info}"
+									Text="{Binding CountryNoticeText}"
+									Tint="Blue" />
+
+					<VerticalStackLayout Spacing="8">
+						<Label Style="{StaticResource KitQuietLabel}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactCodes}"
+							   Text="{Binding CodesText}" />
+						<controls:TextButton HorizontalOptions="Fill"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 Command="{Binding SendCodeCommand}"
+											 Style="{DynamicResource FilledTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactSend}"
+											 LabelData="{l:Localize SignUpSendCode}" />
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- The new ID is being sent or checked. The ID in use keeps working meanwhile. -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsWorking}">
+					<kit:InfoBanner IsVisible="{Binding IsSlow, Converter={StaticResource InvertedBoolConverter}}"
+									AnnouncesChanges="True"
+									AutomationId="{x:Static automation:AutomationIds.ControlIdentityChangecontactWorking}"
+									ShowsProgress="True"
+									Text="{l:Localize ChangeContactWorkingBody}"
+									Tint="Blue"
+									Title="{l:Localize ChangeContactWorkingTitle}" />
+					<kit:InfoBanner IsVisible="{Binding IsSlow}"
+									AnnouncesChanges="True"
+									AutomationId="{x:Static automation:AutomationIds.ControlIdentityChangecontactSlow}"
+									ShowsProgress="True"
+									Text="{l:Localize ChangeContactSlowBody}"
+									Tint="Orange"
+									Title="{l:Localize ChangeContactSlowTitle}" />
+					<controls:TextButton HorizontalOptions="Fill"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 IsVisible="{Binding IsSlow}"
+										 Command="{Binding GoBackCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactLeave}"
+										 LabelData="{l:Localize Close}" />
+					<controls:TextButton HorizontalOptions="Center"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 Command="{Binding StopCommand}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactStop}"
+										 LabelData="{l:Localize ChangeContactStop}" />
+				</VerticalStackLayout>
+
+				<!-- The new ID is in use -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsApproved}">
+					<kit:InfoBanner AnnouncesChanges="True"
+									AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactApproved}"
+									Icon="{x:Static kit:KitIcons.Check}"
+									Text="{Binding ResultText}"
+									Tint="Teal"
+									Title="{Binding ResultTitle}" />
+					<controls:TextButton HorizontalOptions="Fill"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 Command="{Binding DoneCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactDone}"
+										 LabelData="{l:Localize ChangeContactDone}" />
+				</VerticalStackLayout>
+
+				<!-- The new ID was turned down, and the ID in use still works -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsRejected}">
+					<kit:InfoBanner AnnouncesChanges="True"
+									AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactRejected}"
+									Icon="{x:Static kit:KitIcons.Warning}"
+									Text="{Binding ResultText}"
+									Tint="Red"
+									Title="{Binding ResultTitle}" />
+					<controls:TextButton HorizontalOptions="Fill"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 Command="{Binding TryAgainCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactTryagain}"
+										 LabelData="{l:Localize TryAgain}" />
+					<controls:TextButton HorizontalOptions="Center"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 Command="{Binding DoneCommand}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactClose}"
+										 LabelData="{l:Localize Close}" />
+				</VerticalStackLayout>
+
+				<!-- The application could not be sent, and the ID in use still works -->
+				<VerticalStackLayout Spacing="16"
+									 IsVisible="{Binding IsFailed}">
+					<kit:InfoBanner AnnouncesChanges="True"
+									AutomationId="{x:Static automation:AutomationIds.LabelIdentityChangecontactFailed}"
+									Icon="{x:Static kit:KitIcons.Offline}"
+									Text="{l:Localize ChangeContactFailed}"
+									Tint="Grey" />
+					<controls:TextButton HorizontalOptions="Fill"
+										 MinimumHeightRequest="48"
+										 MinimumWidthRequest="48"
+										 Command="{Binding SendAgainCommand}"
+										 Style="{DynamicResource FilledTextButton}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactSendagain}"
+										 LabelData="{l:Localize TryAgain}" />
+				</VerticalStackLayout>
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</base:BaseContentPage>

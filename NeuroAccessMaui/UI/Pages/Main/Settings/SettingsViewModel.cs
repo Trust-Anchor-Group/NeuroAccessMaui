@@ -8,6 +8,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Identity.ContactChange;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Profiles;
@@ -17,6 +18,7 @@ using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Identity;
+using NeuroAccessMaui.UI.Pages.Identity.ChangeContact;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Main.Home;
@@ -26,6 +28,7 @@ using NeuroAccessMaui.UI.Pages.Onboarding;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
+using Waher.Security;
 
 namespace NeuroAccessMaui.UI.Pages.Main.Settings
 {
@@ -302,6 +305,25 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		private IdentityPageActions idActions = new();
 
 		/// <summary>
+		/// The phone number on Profile: the ID's number, what it is changing to, or that none was added.
+		/// </summary>
+		[ObservableProperty]
+		private string phoneText = string.Empty;
+
+		/// <summary>
+		/// The email address on Profile: the ID's address, what it is changing to, or that none was added.
+		/// </summary>
+		[ObservableProperty]
+		private string eMailText = string.Empty;
+
+		/// <summary>
+		/// If Profile shows the phone number and email address, which open their change. Only an approved ID can be replaced
+		/// with one that has new ones.
+		/// </summary>
+		[ObservableProperty]
+		private bool showsContactRows;
+
+		/// <summary>
 		/// If the summary of the ID shows.
 		/// </summary>
 		public bool HasCard => this.Card is not null;
@@ -361,6 +383,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 				string? Name = Loaded.FullName ?? CardName ?? LegalFirstName;
 				bool Identified = ServiceRef.TagProfile.LegalIdentity is not null;
 				IdentityPageActions Actions = ActionsOf(Loaded.Identity, Loaded.CanShowId);
+				(string Phone, string EMail, bool ShowsContact) = await ReadContactAsync();
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
@@ -368,6 +391,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 						return;
 
 					this.Card = Shown;
+					this.PhoneText = Phone;
+					this.EMailText = EMail;
+					this.ShowsContactRows = ShowsContact;
 					this.DisplayName = Name;
 					this.HasIdentity = Identified;
 					this.IdActions = Actions;
@@ -394,6 +420,39 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 					this.IsCardLoading = false;
 				});
 			}
+		}
+
+		/// <summary>
+		/// Reads the phone number and email address Profile shows. A change that waits shows what the detail is changing to.
+		/// </summary>
+		/// <returns>The texts of the phone number and email address, and if they show: only with an approved ID.</returns>
+		private static async Task<(string Phone, string EMail, bool Shows)> ReadContactAsync()
+		{
+			if (ServiceRef.TagProfile.LegalIdentity?.State != IdentityState.Approved)
+				return (string.Empty, string.Empty, false);
+
+			(string Phone, string EMail, string _) = ContactChangeService.CurrentDetails();
+			KeptContactChange? Kept = await ContactChangeStore.LoadAsync();
+			KeptContactChange? Waiting = Kept is not null && ContactChangeRules.IsWaiting(Kept.Stage) ? Kept : null;
+
+			return (
+				ContactText(Phone, Waiting?.Kind == ContactChangeKind.Phone ? Waiting.Phone : null),
+				ContactText(EMail, Waiting?.Kind == ContactChangeKind.EMail ? Waiting.EMail : null),
+				true);
+		}
+
+		/// <summary>
+		/// Gets the text of a phone number or email address on Profile.
+		/// </summary>
+		/// <param name="Current">What the ID has, or an empty string.</param>
+		/// <param name="ChangingTo">What a change that waits changes it to, or null.</param>
+		/// <returns>What it is changing to, else what the ID has, else that none was added.</returns>
+		private static string ContactText(string Current, string? ChangingTo)
+		{
+			if (!string.IsNullOrEmpty(ChangingTo))
+				return ServiceRef.Localizer[nameof(AppResources.SettingsContactChanging), ChangingTo];
+
+			return string.IsNullOrEmpty(Current) ? ServiceRef.Localizer[nameof(AppResources.SettingsContactNotAdded)] : Current;
 		}
 
 		/// <summary>
@@ -494,6 +553,41 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.UiService.DisplayException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens the change of the phone number, which gives a new ID.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private static Task ChangePhoneAsync()
+		{
+			return OpenChangeAsync(ContactChangeKind.Phone);
+		}
+
+		/// <summary>
+		/// Opens the change of the email address, which gives a new ID.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private static Task ChangeEMailAsync()
+		{
+			return OpenChangeAsync(ContactChangeKind.EMail);
+		}
+
+		/// <summary>
+		/// Opens the page that changes the phone number or email address.
+		/// </summary>
+		/// <param name="Kind">What is changed.</param>
+		/// <returns>A task that completes when the page has opened, or the failure was logged.</returns>
+		private static async Task OpenChangeAsync(ContactChangeKind Kind)
+		{
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(ChangeContactPage), new ChangeContactNavigationArgs(Kind));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 

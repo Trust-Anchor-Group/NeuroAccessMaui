@@ -10361,4 +10361,121 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="SignUpImNew" xml:space="preserve">
     <value>Jag är ny</value>
   </data>
+  <data name="ChangeContactPhoneTitle" xml:space="preserve">
+    <value>Byt telefonnummer</value>
+  </data>
+  <data name="ChangeContactEMailTitle" xml:space="preserve">
+    <value>Byt e-postadress</value>
+  </data>
+  <data name="ChangeContactPhoneIntro" xml:space="preserve">
+    <value>Ditt telefonnummer är en del av ditt ID, så när du byter det får du ett nytt ID. Det ersätter ditt nuvarande, och vissa tjänster kan be dig ansöka igen.</value>
+  </data>
+  <data name="ChangeContactEMailIntro" xml:space="preserve">
+    <value>Din e-postadress är en del av ditt ID, så när du byter den får du ett nytt ID. Det ersätter ditt nuvarande, och vissa tjänster kan be dig ansöka igen.</value>
+  </data>
+  <data name="ChangeContactCurrentPhone" xml:space="preserve">
+    <value>Ditt nummer nu är {0}.</value>
+  </data>
+  <data name="ChangeContactCurrentEMail" xml:space="preserve">
+    <value>Din e-postadress nu är {0}.</value>
+  </data>
+  <data name="ChangeContactNewPhone" xml:space="preserve">
+    <value>Nytt telefonnummer</value>
+  </data>
+  <data name="ChangeContactNewEMail" xml:space="preserve">
+    <value>Ny e-postadress</value>
+  </data>
+  <data name="ChangeContactSamePhone" xml:space="preserve">
+    <value>Det här är numret du har nu.</value>
+  </data>
+  <data name="ChangeContactSameEMail" xml:space="preserve">
+    <value>Det här är e-postadressen du har nu.</value>
+  </data>
+  <data name="ChangeContactChooseCountry" xml:space="preserve">
+    <value>Välj land</value>
+  </data>
+  <data name="ChangeContactCountryHint" xml:space="preserve">
+    <value>Ditt nya ID visar ett land, och det måste stämma med landsnumret i ditt telefonnummer. Välj landet som ditt nummer hör till.</value>
+  </data>
+  <data name="ChangeContactCountryMismatch" xml:space="preserve">
+    <value>Ditt telefonnummer börjar inte med +{0}. Välj landet det hör till.</value>
+  </data>
+  <data name="ChangeContactCountryNotice" xml:space="preserve">
+    <value>Ditt nya ID kommer att visa {0} som ditt land, så att det stämmer med ditt telefonnummer.</value>
+  </data>
+  <data name="ChangeContactCodesNotePhone" xml:space="preserve">
+    <value>Sedan bekräftar du ditt nya nummer och din e-postadress med en kod var.</value>
+  </data>
+  <data name="ChangeContactCodesNoteEMail" xml:space="preserve">
+    <value>Sedan bekräftar du din nya e-postadress och ditt telefonnummer med en kod var.</value>
+  </data>
+  <data name="ChangeContactCodeNote" xml:space="preserve">
+    <value>Sedan bekräftar du det med en kod.</value>
+  </data>
+  <data name="ChangeContactPinDetails" xml:space="preserve">
+    <value>Nytt ID med {0}</value>
+  </data>
+  <data name="ChangeContactNotApproved" xml:space="preserve">
+    <value>Du kan byta det när ditt ID är godkänt.</value>
+  </data>
+  <data name="ChangeContactWaitingApplication" xml:space="preserve">
+    <value>En ansökan om ID granskas. Du kan byta det när den är klar.</value>
+  </data>
+  <data name="ChangeContactWorkingTitle" xml:space="preserve">
+    <value>Ditt nya ID kontrolleras</value>
+  </data>
+  <data name="ChangeContactWorkingBody" xml:space="preserve">
+    <value>Det brukar gå snabbt. Ditt nuvarande ID fungerar tills det nya är godkänt.</value>
+  </data>
+  <data name="ChangeContactSlowTitle" xml:space="preserve">
+    <value>Det här tar längre tid än vanligt</value>
+  </data>
+  <data name="ChangeContactSlowBody" xml:space="preserve">
+    <value>Du kan stänga sidan. Bytet fortsätter, och Profil visar när det är klart.</value>
+  </data>
+  <data name="ChangeContactStop" xml:space="preserve">
+    <value>Avbryt bytet</value>
+  </data>
+  <data name="ChangeContactStopFailed" xml:space="preserve">
+    <value>Bytet kunde inte avbrytas. Kontrollera anslutningen och försök igen.</value>
+  </data>
+  <data name="ChangeContactReadyTitle" xml:space="preserve">
+    <value>Ditt nya ID är klart</value>
+  </data>
+  <data name="ChangeContactReadyPhone" xml:space="preserve">
+    <value>Det har telefonnumret {0} och ersätter ditt tidigare ID.</value>
+  </data>
+  <data name="ChangeContactReadyEMail" xml:space="preserve">
+    <value>Det har e-postadressen {0} och ersätter ditt tidigare ID.</value>
+  </data>
+  <data name="ChangeContactRejectedPhoneTitle" xml:space="preserve">
+    <value>Ditt telefonnummer byttes inte</value>
+  </data>
+  <data name="ChangeContactRejectedEMailTitle" xml:space="preserve">
+    <value>Din e-postadress byttes inte</value>
+  </data>
+  <data name="ChangeContactRejectedCodes" xml:space="preserve">
+    <value>Koderna kunde inte kopplas till ditt telefonnummer och din e-postadress. Ditt nuvarande ID fungerar fortfarande. Försök igen för att få nya koder.</value>
+  </data>
+  <data name="ChangeContactRejectedCountry" xml:space="preserve">
+    <value>Nya ID kan inte ges för {0} just nu. Ditt nuvarande ID fungerar fortfarande.</value>
+  </data>
+  <data name="ChangeContactRejectedOther" xml:space="preserve">
+    <value>Det nya ID:t godkändes inte. Ditt nuvarande ID fungerar fortfarande, och du kan försöka igen.</value>
+  </data>
+  <data name="ChangeContactFailed" xml:space="preserve">
+    <value>Bytet kunde inte skickas. Ditt nuvarande ID fungerar fortfarande. Kontrollera anslutningen och försök igen.</value>
+  </data>
+  <data name="ChangeContactDone" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="SettingsEMail" xml:space="preserve">
+    <value>E-post</value>
+  </data>
+  <data name="SettingsContactNotAdded" xml:space="preserve">
+    <value>Saknas</value>
+  </data>
+  <data name="SettingsContactChanging" xml:space="preserve">
+    <value>Byts till {0}</value>
+  </data>
 </root>

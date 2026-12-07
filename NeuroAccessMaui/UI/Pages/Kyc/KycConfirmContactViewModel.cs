@@ -62,7 +62,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.steps.Add(KycContactKind.Phone);
 
 			if (!string.IsNullOrWhiteSpace(Args?.EMail))
-				this.steps.Add(KycContactKind.EMail);
+			{
+				if (Args?.EMailFirst == true)
+					this.steps.Insert(0, KycContactKind.EMail);
+				else
+					this.steps.Add(KycContactKind.EMail);
+			}
 
 			// The first code is sent as the page opens.
 			this.IsSendingCode = this.steps.Count > 0;

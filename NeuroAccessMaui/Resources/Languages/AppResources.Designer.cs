@@ -30788,5 +30788,356 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("SignUpImNew", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change phone number.
+        /// </summary>
+        public static string ChangeContactPhoneTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change email address.
+        /// </summary>
+        public static string ChangeContactEMailTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactEMailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number is part of your ID, so changing it gives you a new ID. It replaces your current one, and some services may ask you to apply again..
+        /// </summary>
+        public static string ChangeContactPhoneIntro {
+            get {
+                return ResourceManager.GetString("ChangeContactPhoneIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address is part of your ID, so changing it gives you a new ID. It replaces your current one, and some services may ask you to apply again..
+        /// </summary>
+        public static string ChangeContactEMailIntro {
+            get {
+                return ResourceManager.GetString("ChangeContactEMailIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your number now is {0}..
+        /// </summary>
+        public static string ChangeContactCurrentPhone {
+            get {
+                return ResourceManager.GetString("ChangeContactCurrentPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address now is {0}..
+        /// </summary>
+        public static string ChangeContactCurrentEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactCurrentEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New phone number.
+        /// </summary>
+        public static string ChangeContactNewPhone {
+            get {
+                return ResourceManager.GetString("ChangeContactNewPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New email address.
+        /// </summary>
+        public static string ChangeContactNewEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactNewEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is the number you have now..
+        /// </summary>
+        public static string ChangeContactSamePhone {
+            get {
+                return ResourceManager.GetString("ChangeContactSamePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is the email address you have now..
+        /// </summary>
+        public static string ChangeContactSameEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactSameEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose country.
+        /// </summary>
+        public static string ChangeContactChooseCountry {
+            get {
+                return ResourceManager.GetString("ChangeContactChooseCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new ID shows a country, and it has to match the calling code of your phone number. Choose the country your number belongs to..
+        /// </summary>
+        public static string ChangeContactCountryHint {
+            get {
+                return ResourceManager.GetString("ChangeContactCountryHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number doesn't start with +{0}. Choose the country it belongs to..
+        /// </summary>
+        public static string ChangeContactCountryMismatch {
+            get {
+                return ResourceManager.GetString("ChangeContactCountryMismatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new ID will show {0} as your country, to match your phone number..
+        /// </summary>
+        public static string ChangeContactCountryNotice {
+            get {
+                return ResourceManager.GetString("ChangeContactCountryNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next, you confirm your new number and your email address with a code each..
+        /// </summary>
+        public static string ChangeContactCodesNotePhone {
+            get {
+                return ResourceManager.GetString("ChangeContactCodesNotePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next, you confirm your new email address and your phone number with a code each..
+        /// </summary>
+        public static string ChangeContactCodesNoteEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactCodesNoteEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next, you confirm it with a code..
+        /// </summary>
+        public static string ChangeContactCodeNote {
+            get {
+                return ResourceManager.GetString("ChangeContactCodeNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New ID with {0}.
+        /// </summary>
+        public static string ChangeContactPinDetails {
+            get {
+                return ResourceManager.GetString("ChangeContactPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can change this once your ID is approved..
+        /// </summary>
+        public static string ChangeContactNotApproved {
+            get {
+                return ResourceManager.GetString("ChangeContactNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An application for an ID is being checked. You can change this once it is done..
+        /// </summary>
+        public static string ChangeContactWaitingApplication {
+            get {
+                return ResourceManager.GetString("ChangeContactWaitingApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking your new ID.
+        /// </summary>
+        public static string ChangeContactWorkingTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactWorkingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This usually takes a moment. Your current ID keeps working until the new one is approved..
+        /// </summary>
+        public static string ChangeContactWorkingBody {
+            get {
+                return ResourceManager.GetString("ChangeContactWorkingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is taking longer than usual.
+        /// </summary>
+        public static string ChangeContactSlowTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactSlowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can close this page. The change goes on, and Profile shows when it is done..
+        /// </summary>
+        public static string ChangeContactSlowBody {
+            get {
+                return ResourceManager.GetString("ChangeContactSlowBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the change.
+        /// </summary>
+        public static string ChangeContactStop {
+            get {
+                return ResourceManager.GetString("ChangeContactStop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The change could not be stopped. Check your connection and try again..
+        /// </summary>
+        public static string ChangeContactStopFailed {
+            get {
+                return ResourceManager.GetString("ChangeContactStopFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new ID is ready.
+        /// </summary>
+        public static string ChangeContactReadyTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactReadyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has the phone number {0}, and it replaces your earlier ID..
+        /// </summary>
+        public static string ChangeContactReadyPhone {
+            get {
+                return ResourceManager.GetString("ChangeContactReadyPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has the email address {0}, and it replaces your earlier ID..
+        /// </summary>
+        public static string ChangeContactReadyEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactReadyEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number was not changed.
+        /// </summary>
+        public static string ChangeContactRejectedPhoneTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address was not changed.
+        /// </summary>
+        public static string ChangeContactRejectedEMailTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedEMailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The codes could not be matched to your phone number and email address. Your current ID still works. Try again to get new codes..
+        /// </summary>
+        public static string ChangeContactRejectedCodes {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedCodes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New IDs can't be given for {0} right now. Your current ID still works..
+        /// </summary>
+        public static string ChangeContactRejectedCountry {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The new ID was not approved. Your current ID still works, and you can try again..
+        /// </summary>
+        public static string ChangeContactRejectedOther {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedOther", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The change could not be sent. Your current ID still works. Check your connection and try again..
+        /// </summary>
+        public static string ChangeContactFailed {
+            get {
+                return ResourceManager.GetString("ChangeContactFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string ChangeContactDone {
+            get {
+                return ResourceManager.GetString("ChangeContactDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email.
+        /// </summary>
+        public static string SettingsEMail {
+            get {
+                return ResourceManager.GetString("SettingsEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not added.
+        /// </summary>
+        public static string SettingsContactNotAdded {
+            get {
+                return ResourceManager.GetString("SettingsContactNotAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changing to {0}.
+        /// </summary>
+        public static string SettingsContactChanging {
+            get {
+                return ResourceManager.GetString("SettingsContactChanging", resourceCulture);
+            }
+        }
     }
 }

@@ -10361,4 +10361,121 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="SignUpImNew" xml:space="preserve">
     <value>Es mi primera vez</value>
   </data>
+  <data name="ChangeContactPhoneTitle" xml:space="preserve">
+    <value>Cambiar número de teléfono</value>
+  </data>
+  <data name="ChangeContactEMailTitle" xml:space="preserve">
+    <value>Cambiar correo electrónico</value>
+  </data>
+  <data name="ChangeContactPhoneIntro" xml:space="preserve">
+    <value>Tu número de teléfono forma parte de tu ID, así que al cambiarlo obtienes un ID nuevo. Sustituye al actual, y algunos servicios pueden pedirte que vuelvas a solicitarlo.</value>
+  </data>
+  <data name="ChangeContactEMailIntro" xml:space="preserve">
+    <value>Tu correo electrónico forma parte de tu ID, así que al cambiarlo obtienes un ID nuevo. Sustituye al actual, y algunos servicios pueden pedirte que vuelvas a solicitarlo.</value>
+  </data>
+  <data name="ChangeContactCurrentPhone" xml:space="preserve">
+    <value>Tu número ahora es {0}.</value>
+  </data>
+  <data name="ChangeContactCurrentEMail" xml:space="preserve">
+    <value>Tu correo electrónico ahora es {0}.</value>
+  </data>
+  <data name="ChangeContactNewPhone" xml:space="preserve">
+    <value>Nuevo número de teléfono</value>
+  </data>
+  <data name="ChangeContactNewEMail" xml:space="preserve">
+    <value>Nuevo correo electrónico</value>
+  </data>
+  <data name="ChangeContactSamePhone" xml:space="preserve">
+    <value>Este es el número que ya tienes.</value>
+  </data>
+  <data name="ChangeContactSameEMail" xml:space="preserve">
+    <value>Este es el correo electrónico que ya tienes.</value>
+  </data>
+  <data name="ChangeContactChooseCountry" xml:space="preserve">
+    <value>Elegir país</value>
+  </data>
+  <data name="ChangeContactCountryHint" xml:space="preserve">
+    <value>Tu nuevo ID muestra un país, y debe coincidir con el prefijo de tu número de teléfono. Elige el país al que pertenece tu número.</value>
+  </data>
+  <data name="ChangeContactCountryMismatch" xml:space="preserve">
+    <value>Tu número de teléfono no empieza por +{0}. Elige el país al que pertenece.</value>
+  </data>
+  <data name="ChangeContactCountryNotice" xml:space="preserve">
+    <value>Tu nuevo ID mostrará {0} como tu país, para que coincida con tu número de teléfono.</value>
+  </data>
+  <data name="ChangeContactCodesNotePhone" xml:space="preserve">
+    <value>Después confirmas tu nuevo número y tu correo electrónico con un código cada uno.</value>
+  </data>
+  <data name="ChangeContactCodesNoteEMail" xml:space="preserve">
+    <value>Después confirmas tu nuevo correo electrónico y tu número de teléfono con un código cada uno.</value>
+  </data>
+  <data name="ChangeContactCodeNote" xml:space="preserve">
+    <value>Después lo confirmas con un código.</value>
+  </data>
+  <data name="ChangeContactPinDetails" xml:space="preserve">
+    <value>ID nuevo con {0}</value>
+  </data>
+  <data name="ChangeContactNotApproved" xml:space="preserve">
+    <value>Podrás cambiarlo cuando tu ID esté aprobado.</value>
+  </data>
+  <data name="ChangeContactWaitingApplication" xml:space="preserve">
+    <value>Se está revisando una solicitud de ID. Podrás cambiarlo cuando termine.</value>
+  </data>
+  <data name="ChangeContactWorkingTitle" xml:space="preserve">
+    <value>Comprobando tu nuevo ID</value>
+  </data>
+  <data name="ChangeContactWorkingBody" xml:space="preserve">
+    <value>Suele tardar poco. Tu ID actual sigue funcionando hasta que se apruebe el nuevo.</value>
+  </data>
+  <data name="ChangeContactSlowTitle" xml:space="preserve">
+    <value>Esto está tardando más de lo habitual</value>
+  </data>
+  <data name="ChangeContactSlowBody" xml:space="preserve">
+    <value>Puedes cerrar esta página. El cambio continúa, y Perfil muestra cuándo termina.</value>
+  </data>
+  <data name="ChangeContactStop" xml:space="preserve">
+    <value>Detener el cambio</value>
+  </data>
+  <data name="ChangeContactStopFailed" xml:space="preserve">
+    <value>No se pudo detener el cambio. Comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="ChangeContactReadyTitle" xml:space="preserve">
+    <value>Tu nuevo ID está listo</value>
+  </data>
+  <data name="ChangeContactReadyPhone" xml:space="preserve">
+    <value>Tiene el número de teléfono {0} y sustituye a tu ID anterior.</value>
+  </data>
+  <data name="ChangeContactReadyEMail" xml:space="preserve">
+    <value>Tiene el correo electrónico {0} y sustituye a tu ID anterior.</value>
+  </data>
+  <data name="ChangeContactRejectedPhoneTitle" xml:space="preserve">
+    <value>Tu número de teléfono no se cambió</value>
+  </data>
+  <data name="ChangeContactRejectedEMailTitle" xml:space="preserve">
+    <value>Tu correo electrónico no se cambió</value>
+  </data>
+  <data name="ChangeContactRejectedCodes" xml:space="preserve">
+    <value>Los códigos no se pudieron asociar a tu número de teléfono y tu correo electrónico. Tu ID actual sigue funcionando. Inténtalo de nuevo para recibir códigos nuevos.</value>
+  </data>
+  <data name="ChangeContactRejectedCountry" xml:space="preserve">
+    <value>Ahora no se pueden dar IDs nuevos para {0}. Tu ID actual sigue funcionando.</value>
+  </data>
+  <data name="ChangeContactRejectedOther" xml:space="preserve">
+    <value>El nuevo ID no se aprobó. Tu ID actual sigue funcionando y puedes intentarlo de nuevo.</value>
+  </data>
+  <data name="ChangeContactFailed" xml:space="preserve">
+    <value>No se pudo enviar el cambio. Tu ID actual sigue funcionando. Comprueba tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="ChangeContactDone" xml:space="preserve">
+    <value>Listo</value>
+  </data>
+  <data name="SettingsEMail" xml:space="preserve">
+    <value>Correo electrónico</value>
+  </data>
+  <data name="SettingsContactNotAdded" xml:space="preserve">
+    <value>Sin añadir</value>
+  </data>
+  <data name="SettingsContactChanging" xml:space="preserve">
+    <value>Cambiando a {0}</value>
+  </data>
 </root>

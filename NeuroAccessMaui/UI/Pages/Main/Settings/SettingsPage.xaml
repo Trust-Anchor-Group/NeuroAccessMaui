@@ -167,6 +167,36 @@
 											Tint="Identity" />
 							</kit:ListRow.Leading>
 						</kit:ListRow>
+						<kit:ListRow IsVisible="{Binding ShowsContactRows}"
+									 Command="{Binding ChangePhoneCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsPhone}"
+									 CardPosition="Middle"
+									 DividerInset="68"
+									 Subtitle="{Binding PhoneText}"
+									 Title="{l:Localize PhoneNr}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Phone}"
+											IsTile="True"
+											Size="Small"
+											Tint="Blue" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+						<kit:ListRow IsVisible="{Binding ShowsContactRows}"
+									 Command="{Binding ChangeEMailCommand}"
+									 Accessory="Chevron"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsEmail}"
+									 CardPosition="Middle"
+									 DividerInset="68"
+									 Subtitle="{Binding EMailText}"
+									 Title="{l:Localize SettingsEMail}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Mail}"
+											IsTile="True"
+											Size="Small"
+											Tint="Blue" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
 						<kit:ListRow Command="{Binding ShowIdApplicationsCommand}"
 									 Accessory="Chevron"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonMainSettingsIdapplications}"
