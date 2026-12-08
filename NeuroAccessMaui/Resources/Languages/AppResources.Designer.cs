@@ -9385,7 +9385,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No roles selected — you will not sign this contract now..
+        ///   Looks up a localized string similar to No roles selected, so you won't sign this contract now..
         /// </summary>
         public static string NoRolesSelectedWarning {
             get {

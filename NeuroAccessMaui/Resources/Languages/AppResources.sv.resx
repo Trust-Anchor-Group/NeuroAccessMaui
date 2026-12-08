@@ -1090,7 +1090,7 @@
     <value>Välj roller du vill signera som (valfritt)</value>
   </data>
   <data name="NoRolesSelectedWarning" xml:space="preserve">
-    <value>Inga roller valda — du kommer inte att signera detta kontrakt nu.</value>
+    <value>Inga roller valda, så du signerar inte det här kontraktet nu.</value>
   </data>
   <data name="SignAs" xml:space="preserve">
     <value>Signera som</value>

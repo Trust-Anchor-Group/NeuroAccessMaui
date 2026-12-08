@@ -1090,7 +1090,7 @@
     <value>Selecciona los roles con los que firmarás (opcional)</value>
   </data>
   <data name="NoRolesSelectedWarning" xml:space="preserve">
-    <value>No se seleccionaron roles — no firmarás este contrato ahora.</value>
+    <value>No se seleccionaron roles, así que no firmarás este contrato ahora.</value>
   </data>
   <data name="SignAs" xml:space="preserve">
     <value>Firmar como</value>
@@ -7536,13 +7536,13 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Tu ID en este teléfono</value>
   </data>
   <data name="SettingsMovePhone" xml:space="preserve">
-    <value>Pasar a un teléfono nuevo</value>
+    <value>Transferir a un teléfono nuevo</value>
   </data>
   <data name="SettingsMovePhoneHint" xml:space="preserve">
     <value>Llévate tu ID a otro teléfono</value>
   </data>
   <data name="SettingsMovePhoneConfirm" xml:space="preserve">
-    <value>¿Pasar tu ID a un teléfono nuevo? Se quitará de este teléfono cuando termine el traslado. Asegúrate de que nadie más vea tu pantalla mientras tanto.</value>
+    <value>¿Transferir tu ID a un teléfono nuevo? Se quitará de este teléfono cuando termine la transferencia. Asegúrate de que nadie más vea tu pantalla mientras tanto.</value>
   </data>
   <data name="SettingsReportMisused" xml:space="preserve">
     <value>Denunciar uso indebido del ID</value>
@@ -7557,7 +7557,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Quita este ID de la app y vuelve a solicitarlo</value>
   </data>
   <data name="SettingsNeedsConnection" xml:space="preserve">
-    <value>No tienes conexión. Para cambiar el PIN, pasar tu ID, denunciarlo o empezar de nuevo necesitas conexión.</value>
+    <value>No tienes conexión. Para cambiar el PIN, transferir tu ID, denunciarlo o empezar de nuevo necesitas conexión.</value>
   </data>
   <data name="SettingsTryFeatures" xml:space="preserve">
     <value>Probar funciones nuevas</value>
@@ -8217,7 +8217,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Renovar o cambiar datos</value>
   </data>
   <data name="IdNeedsConnection" xml:space="preserve">
-    <value>No tienes conexión. Para pasar tu ID o denunciarlo necesitas conexión.</value>
+    <value>No tienes conexión. Para transferir tu ID o denunciarlo necesitas conexión.</value>
   </data>
   <data name="IdWholeIdBody" xml:space="preserve">
     <value>Quien escanee este código o abra su enlace puede pedir tu ID. Si dices que sí, o ya lo has compartido con esa persona, recibe tu ID completo, con todo lo que aparece abajo, y puede guardar una copia.</value>
@@ -8241,7 +8241,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Empezar de nuevo</value>
   </data>
   <data name="IdMovePhoneConfirm" xml:space="preserve">
-    <value>Pasar mi ID</value>
+    <value>Transferir mi ID</value>
   </data>
   <data name="IdReportMisusedDetails" xml:space="preserve">
     <value>Bloquear tu ID para siempre</value>
@@ -8301,7 +8301,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Aún no tienes cosas para compartir.</value>
   </data>
   <data name="IdWaitsForConnection" xml:space="preserve">
-    <value>Conectando. Podrás pasar tu ID o denunciarlo cuando la app esté conectada.</value>
+    <value>Conectando. Podrás transferir tu ID o denunciarlo cuando la app esté conectada.</value>
   </data>
   <data name="IdShareDetails" xml:space="preserve">
     <value>Compartir tu ID completo</value>
@@ -8469,7 +8469,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>No tienes conexión</value>
   </data>
   <data name="SignUpOldPhoneSteps" xml:space="preserve">
-    <value>En tu teléfono anterior, elige Pasar a un teléfono nuevo. Luego escanea el código que aparece.</value>
+    <value>En tu teléfono anterior, elige Transferir a un teléfono nuevo. Luego escanea el código que aparece.</value>
   </data>
   <data name="SignUpPhoneBody" xml:space="preserve">
     <value>Te enviaremos un código por SMS para comprobar que el número es tuyo.</value>
@@ -8538,10 +8538,10 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Registro, paso {0} de {1}</value>
   </data>
   <data name="SignUpTransferBody" xml:space="preserve">
-    <value>Este código pasa tu cuenta y tu identidad desde tu teléfono anterior. Después eliges un PIN para este teléfono.</value>
+    <value>Este código transfiere tu cuenta y tu identidad desde tu teléfono anterior. Después eliges un PIN para este teléfono.</value>
   </data>
   <data name="SignUpTransferTitle" xml:space="preserve">
-    <value>¿Pasar tu cuenta a este teléfono?</value>
+    <value>¿Transferir tu cuenta a este teléfono?</value>
   </data>
   <data name="SignUpUsernameBody" xml:space="preserve">
     <value>Es el nombre de tu cuenta. No podrás cambiarlo después.</value>
@@ -8874,7 +8874,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>El servidor no confirmó tu respuesta a tiempo. Puede que se haya recibido igualmente, así que solo se puede volver a enviar la misma respuesta. Para deshacer un permiso, restablece el acceso en la página de la cosa.</value>
   </data>
   <data name="SignUpTransferReplaceBody" xml:space="preserve">
-    <value>Este código pasa tu cuenta y tu identidad desde tu teléfono anterior. Sustituye a la cuenta {0}, que un registro sin terminar creó en este teléfono.</value>
+    <value>Este código transfiere tu cuenta y tu identidad desde tu teléfono anterior. Sustituye a la cuenta {0}, que un registro sin terminar creó en este teléfono.</value>
   </data>
   <data name="SignUpCodeHint" xml:space="preserve">
     <value>Abre el teclado para escribir el código</value>
@@ -8913,19 +8913,19 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>No se pudo acceder a la cuenta de tu teléfono anterior. No se ha cambiado nada en este teléfono. Comprueba que tienes conexión y vuelve a escanear el código de tu teléfono anterior.</value>
   </data>
   <data name="SignUpMoveRefused" xml:space="preserve">
-    <value>El proveedor rechazó pasar la cuenta de tu teléfono anterior. No se ha cambiado nada en este teléfono. Vuelve a escanear el código de tu teléfono anterior y, si se rechaza otra vez, contacta con el proveedor.</value>
+    <value>El proveedor rechazó transferir la cuenta de tu teléfono anterior. No se ha cambiado nada en este teléfono. Vuelve a escanear el código de tu teléfono anterior y, si se rechaza otra vez, contacta con el proveedor.</value>
   </data>
   <data name="SignUpMoveTimedOut" xml:space="preserve">
-    <value>Pasar la cuenta de tu teléfono anterior tardó demasiado y se detuvo. No se ha cambiado nada en este teléfono. Comprueba que tienes conexión y vuelve a escanear el código de tu teléfono anterior.</value>
+    <value>La transferencia de la cuenta de tu teléfono anterior tardó demasiado y se detuvo. No se ha cambiado nada en este teléfono. Comprueba que tienes conexión y vuelve a escanear el código de tu teléfono anterior.</value>
   </data>
   <data name="SignUpMoveFailed" xml:space="preserve">
-    <value>No se pudo pasar la cuenta de tu teléfono anterior. No se ha cambiado nada en este teléfono. Vuelve a escanear el código de tu teléfono anterior.</value>
+    <value>No se pudo transferir la cuenta de tu teléfono anterior. No se ha cambiado nada en este teléfono. Vuelve a escanear el código de tu teléfono anterior.</value>
   </data>
   <data name="SignUpMoveCleanupFailed" xml:space="preserve">
     <value>Tu cuenta ya está en este teléfono. No se pudieron cerrar algunas identidades anteriores de la cuenta. Eso no afecta a la identidad que usas en este teléfono.</value>
   </data>
   <data name="SignUpMoveApprovedKept" xml:space="preserve">
-    <value>Tu identidad en este teléfono se aprobó, así que la cuenta de tu teléfono anterior no se pasó. No se ha cambiado nada en este teléfono.</value>
+    <value>Tu identidad en este teléfono se aprobó, así que la cuenta de tu teléfono anterior no se transfirió. No se ha cambiado nada en este teléfono.</value>
   </data>
   <data name="IdNotCheckedBody" xml:space="preserve">
     <value>La app no puede comprobar este ID ahora, porque está sin conexión o el servicio que lo emitió no respondió, así que aún no muestra lo que dice. Lo comprobará de nuevo cuando vuelva a tener conexión.</value>
@@ -10266,7 +10266,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Este teléfono perdió el acceso</value>
   </data>
   <data name="ServerLostAccessBody" xml:space="preserve">
-    <value>Tu cuenta se trasladó a otro teléfono o se eliminó. Si no fuiste tú, contacta al soporte de inmediato.</value>
+    <value>Tu cuenta se transfirió a otro teléfono o se eliminó. Si no fuiste tú, contacta al soporte de inmediato.</value>
   </data>
   <data name="ServerStartOverHere" xml:space="preserve">
     <value>Empezar de nuevo en este teléfono</value>
@@ -11454,7 +11454,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Se perdió la conexión mientras se enviaba. Inténtalo de nuevo cuando vuelvas a estar en línea.</value>
   </data>
   <data name="AlertIdMoveFailedTitle" xml:space="preserve">
-    <value>No se pudo pasar tu ID</value>
+    <value>No se pudo transferir tu ID</value>
   </data>
   <data name="AlertIdMoveNoCodeBody" xml:space="preserve">
     <value>No se pudo crear el código para tu nuevo teléfono. Tu ID sigue en este teléfono, así que inténtalo de nuevo.</value>
@@ -11655,7 +11655,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>No se pudo crear tu cuenta</value>
   </data>
   <data name="AlertOnboardingAccountNotMovedTitle" xml:space="preserve">
-    <value>Tu cuenta no se pasó</value>
+    <value>Tu cuenta no se transfirió</value>
   </data>
   <data name="AlertOnboardingApplicationRejectedTitle" xml:space="preserve">
     <value>Tu solicitud fue rechazada</value>
@@ -11700,7 +11700,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>No se pudo leer la invitación. Revisa tu conexión y vuelve a probar el código.</value>
   </data>
   <data name="AlertOnboardingMoveFailedTitle" xml:space="preserve">
-    <value>No se pudo pasar tu cuenta</value>
+    <value>No se pudo transferir tu cuenta</value>
   </data>
   <data name="AlertOnboardingNoCodeOfflineBody" xml:space="preserve">
     <value>No se envió ningún código. Conéctate a internet y vuelve a intentarlo.</value>

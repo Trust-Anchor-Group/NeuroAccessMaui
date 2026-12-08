@@ -1090,7 +1090,7 @@
     <value>Select roles you will sign as (optional)</value>
   </data>
   <data name="NoRolesSelectedWarning" xml:space="preserve">
-    <value>No roles selected — you will not sign this contract now.</value>
+    <value>No roles selected, so you won't sign this contract now.</value>
   </data>
   <data name="SignAs" xml:space="preserve">
     <value>Sign as</value>
