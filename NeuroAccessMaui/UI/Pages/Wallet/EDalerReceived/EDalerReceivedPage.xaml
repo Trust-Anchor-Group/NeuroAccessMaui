@@ -25,7 +25,7 @@
 				<Border Style="{DynamicResource BorderSet}">
 					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
 						<!-- Note -->
-						<Border HeightRequest="150" Stroke="{DynamicResource ForegroundColor}" StrokeShape="RoundRectangle 6" BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+						<Border HeightRequest="150" Stroke="{DynamicResource SurfaceStrokeWL}" StrokeShape="RoundRectangle 6" BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 							<Grid HeightRequest="150" WidthRequest="10000" BackgroundColor="Transparent">
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="*"/>

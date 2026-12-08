@@ -409,24 +409,15 @@ namespace NeuroAccessMaui.UI.Controls
 				this.entry.TextChanged += this.Entry_TextChanged;
 
 				this.entry.HorizontalTextAlignment = TextAlignment.Center;
-				this.numberField = new Border
-				{
-					Style = AppStyles.RegularCompositeEntryBorder,
-					Padding = new Thickness(4, 0),
-					WidthRequest = 64,
-					Content = this.entry
-				};
+				this.numberField = CreateField(this.entry, new Thickness(4, 0));
+				this.numberField.WidthRequest = 64;
 
 				this.unitPicker = new Picker
 				{
 					VerticalOptions = LayoutOptions.Center
 				};
 				this.unitPicker.SelectedIndexChanged += this.UnitPicker_SelectedIndexChanged;
-				this.unitField = new Border
-				{
-					Style = AppStyles.RegularCompositeEntryBorder,
-					Content = this.unitPicker
-				};
+				this.unitField = CreateField(this.unitPicker, new Thickness(8, 0));
 
 				this.removeLabel = new Label
 				{
@@ -462,6 +453,29 @@ namespace NeuroAccessMaui.UI.Controls
 				Row.Add(this.removeLabel, 4, 0);
 
 				this.View = Row;
+			}
+
+			/// <summary>
+			/// Creates the frame around the number or the unit, drawn like the app's other input fields and as tall as the
+			/// buttons beside it.
+			/// </summary>
+			/// <param name="Content">The entry or picker inside.</param>
+			/// <param name="Padding">The space between the frame and what is inside.</param>
+			/// <returns>The frame.</returns>
+			private static Border CreateField(View Content, Thickness Padding)
+			{
+				Border Field = new()
+				{
+					MinimumHeightRequest = 48,
+					Padding = Padding,
+					StrokeThickness = 1,
+					StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 10 },
+					Content = Content
+				};
+				Field.SetDynamicResource(Border.StrokeProperty, "InputFieldsSurfaceStroke");
+				Field.SetDynamicResource(VisualElement.BackgroundColorProperty, "InputFieldsSurfaceBackgroundActive");
+
+				return Field;
 			}
 
 			/// <summary>

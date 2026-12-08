@@ -29,7 +29,7 @@
 				<Border Style="{DynamicResource BorderSet}">
 					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
 						<Border HeightRequest="150"
-								Stroke="{DynamicResource ForegroundColor}"
+								Stroke="{DynamicResource SurfaceStrokeWL}"
 								StrokeShape="RoundRectangle 6"
 								BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 							<Grid HeightRequest="150"
