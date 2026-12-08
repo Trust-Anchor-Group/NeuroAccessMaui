@@ -11717,4 +11717,46 @@ Document read. You can move your iPhone.</value>
   <data name="AlertLinkNotOpenedBody" xml:space="preserve">
     <value>Try again in a moment, or ask the sender for a new link.</value>
   </data>
+  <data name="ContractServiceTermsWaiting" xml:space="preserve">
+    <value>Getting the payment service's terms</value>
+  </data>
+  <data name="ContractServiceOfferLabel" xml:space="preserve">
+    <value>Offer from the payment service</value>
+  </data>
+  <data name="ContractServiceOfferPlaceholder" xml:space="preserve">
+    <value>Choose an offer</value>
+  </data>
+  <data name="ContractServiceOfferNumbered" xml:space="preserve">
+    <value>Offer {0}</value>
+  </data>
+  <data name="AlertContractOfferMissingTitle" xml:space="preserve">
+    <value>Choose an offer first</value>
+  </data>
+  <data name="AlertContractOfferMissingBody" xml:space="preserve">
+    <value>The payment service has more than one offer. Choose one at the top of the form, and its values are filled in.</value>
+  </data>
+  <data name="AlertContractTermsNotReceivedTitle" xml:space="preserve">
+    <value>Couldn't get the payment service's terms</value>
+  </data>
+  <data name="AlertContractTermsNotReceivedBody" xml:space="preserve">
+    <value>The contract needs them, so it was closed and nothing was signed. Try again in a moment.</value>
+  </data>
+  <data name="AlertContractTermsNotFitTitle" xml:space="preserve">
+    <value>The payment service's terms don't fit the contract</value>
+  </data>
+  <data name="AlertContractTermsNotFitBody" xml:space="preserve">
+    <value>These fields couldn't be filled in: {0}. The contract was closed, so nothing was signed.</value>
+  </data>
+  <data name="AlertContractValuesNotFitTitle" xml:space="preserve">
+    <value>The contract couldn't be filled in</value>
+  </data>
+  <data name="AlertContractValuesNotFitBody" xml:space="preserve">
+    <value>The values it came with don't fit these fields: {0}. The contract was closed, so nothing was signed.</value>
+  </data>
+  <data name="AlertContractOfferNotFilledTitle" xml:space="preserve">
+    <value>The offer couldn't be filled in</value>
+  </data>
+  <data name="AlertContractOfferNotFilledBody" xml:space="preserve">
+    <value>The contract was closed, so nothing was signed. Try again in a moment.</value>
+  </data>
 </root>

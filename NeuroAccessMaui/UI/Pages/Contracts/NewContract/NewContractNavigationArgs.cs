@@ -57,6 +57,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		public Dictionary<CaseInsensitiveString, object>? ParameterValues { get; } = ParameterValues;
 
 		/// <summary>
+		/// Gets the terms of the payment service the contract is made for, if any: one or more offers, each with values and
+		/// limits for the contract's parameters. The wizard asks for them once the template has loaded, and fills them in
+		/// before the user can go on.
+		/// </summary>
+		public Func<Task<IDictionary<CaseInsensitiveString, object>[]>>? ServiceTerms { get; init; }
+
+		/// <summary>
 		/// Any legal IDs to whom proposals should not be sent. May be null if no proposals should be suppressed.
 		/// </summary>
 		public CaseInsensitiveString[]? SuppressedProposalLegalIds

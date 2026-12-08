@@ -324,31 +324,45 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		public object? Value
 		{
 			get => this.value;
-			set
-			{
-				try
-				{
-					if (value is null)
-						this.ClearValue();
-					else if (value is string Text && this.Parameter is
-						DateParameter or DateTimeParameter or TimeParameter or DurationParameter or GeoParameter)
-						this.Parameter.StringValue = Text;
-					else if (this.Parameter is StringParameter && value is IFormattable Formattable)
-						this.Parameter.SetValue(Formattable.ToString(null, CultureInfo.InvariantCulture));
-					else
-						this.Parameter.SetValue(value);
+			set => this.TrySetValue(value);
+		}
 
-					value = this.Parameter.ObjectValue;
-				}
-				catch (Exception E)
-				{
-					ServiceRef.LogService.LogException(E);
-					return;
-				}
-				this.SetProperty(ref this.value, value);
-				this.OnPropertyChanged(nameof(this.CanReadValue));
-				this.OnPropertyChanged(nameof(this.IsValueMissing));
+		/// <summary>
+		/// Sets the parameter's value, as <see cref="Value"/> does, and tells if the parameter took it. A value of the wrong
+		/// type is not taken, and leaves the value the parameter had. Text for a date, a time, a duration or a place that
+		/// doesn't read as one clears the value, and is not taken either.
+		/// </summary>
+		/// <param name="NewValue">The value, or null to clear it.</param>
+		/// <returns>If the parameter now holds the value, or holds none when null was given.</returns>
+		public bool TrySetValue(object? NewValue)
+		{
+			object? Converted;
+
+			try
+			{
+				if (NewValue is null)
+					this.ClearValue();
+				else if (NewValue is string Text && this.Parameter is
+					DateParameter or DateTimeParameter or TimeParameter or DurationParameter or GeoParameter)
+					this.Parameter.StringValue = Text;
+				else if (this.Parameter is StringParameter && NewValue is IFormattable Formattable)
+					this.Parameter.SetValue(Formattable.ToString(null, CultureInfo.InvariantCulture));
+				else
+					this.Parameter.SetValue(NewValue);
+
+				Converted = this.Parameter.ObjectValue;
 			}
+			catch (Exception E)
+			{
+				ServiceRef.LogService.LogException(E);
+				return false;
+			}
+
+			this.SetProperty(ref this.value, Converted, nameof(this.Value));
+			this.OnPropertyChanged(nameof(this.CanReadValue));
+			this.OnPropertyChanged(nameof(this.IsValueMissing));
+
+			return NewValue is null || Converted is not null;
 		}
 
 		/// <summary>

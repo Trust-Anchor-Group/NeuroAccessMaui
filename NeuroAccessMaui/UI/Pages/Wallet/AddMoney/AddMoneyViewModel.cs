@@ -6,11 +6,11 @@ using CommunityToolkit.Mvvm.Input;
 using EDaler;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.Wallet;
-using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
 using NeuroAccessMaui.UI.Pages.Wallet.RequestPayment;
@@ -226,8 +226,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 		}
 
 		/// <summary>
-		/// Opens a payment service's purchase contract, filled in with the wallet's currency, and offers the service's
-		/// options when the contract page can show them. The money arrives when the signed contract is carried out.
+		/// Opens a payment service's purchase contract, filled in with the wallet's currency. The contract asks the service
+		/// for its terms once it has opened, and fills them in before the user can go on. The money arrives when the signed
+		/// contract is carried out.
 		/// </summary>
 		/// <param name="Provider">The payment service.</param>
 		/// <param name="Balance">The wallet's balance, if known.</param>
@@ -242,14 +243,24 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 				{ "TrustProvider", Attributes.TrustProviderId }
 			};
 
-			await ServiceRef.ContractOrchestratorService.OpenContract(Provider.BuyEDalerTemplateContractId,
-				ServiceRef.Localizer[nameof(AppResources.WalletAddMoney)], Parameters);
+			ContractOpenOptions Options = new()
+			{
+				ParameterValues = Parameters,
+				ServiceTerms = () => GetBuyTermsAsync(Provider)
+			};
 
-			OptionsTransaction OptionsTransaction = await ServiceRef.XmppService.InitiateBuyEDalerGetOptions(Provider.Id, Provider.Type);
-			IDictionary<CaseInsensitiveString, object>[] Options = await OptionsTransaction.Wait();
+			await ServiceRef.ContractOrchestratorService.OpenContractAsync(Provider.BuyEDalerTemplateContractId, Options);
+		}
 
-			if (ServiceRef.NavigationService.CurrentPage is IContractOptionsPage ContractOptionsPage)
-				MainThread.BeginInvokeOnMainThread(async () => await ContractOptionsPage.ShowContractOptions(Options));
+		/// <summary>
+		/// Asks a payment service for its terms for a purchase contract, and waits for them.
+		/// </summary>
+		/// <param name="Provider">The payment service.</param>
+		/// <returns>The service's offers.</returns>
+		private static async Task<IDictionary<CaseInsensitiveString, object>[]> GetBuyTermsAsync(IBuyEDalerServiceProvider Provider)
+		{
+			OptionsTransaction Transaction = await ServiceRef.XmppService.InitiateBuyEDalerGetOptions(Provider.Id, Provider.Type);
+			return await Transaction.Wait();
 		}
 
 		/// <summary>

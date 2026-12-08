@@ -11813,4 +11813,46 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="AlertLinkNotOpenedBody" xml:space="preserve">
     <value>Försök igen om en stund, eller be avsändaren om en ny länk.</value>
   </data>
+  <data name="ContractServiceTermsWaiting" xml:space="preserve">
+    <value>Hämtar betaltjänstens villkor</value>
+  </data>
+  <data name="ContractServiceOfferLabel" xml:space="preserve">
+    <value>Erbjudande från betaltjänsten</value>
+  </data>
+  <data name="ContractServiceOfferPlaceholder" xml:space="preserve">
+    <value>Välj ett erbjudande</value>
+  </data>
+  <data name="ContractServiceOfferNumbered" xml:space="preserve">
+    <value>Erbjudande {0}</value>
+  </data>
+  <data name="AlertContractOfferMissingTitle" xml:space="preserve">
+    <value>Välj ett erbjudande först</value>
+  </data>
+  <data name="AlertContractOfferMissingBody" xml:space="preserve">
+    <value>Betaltjänsten har mer än ett erbjudande. Välj ett överst i formuläret, så fylls dess värden i.</value>
+  </data>
+  <data name="AlertContractTermsNotReceivedTitle" xml:space="preserve">
+    <value>Det gick inte att hämta betaltjänstens villkor</value>
+  </data>
+  <data name="AlertContractTermsNotReceivedBody" xml:space="preserve">
+    <value>Kontraktet behöver dem, så det stängdes och inget skrevs under. Försök igen om en stund.</value>
+  </data>
+  <data name="AlertContractTermsNotFitTitle" xml:space="preserve">
+    <value>Betaltjänstens villkor passar inte kontraktet</value>
+  </data>
+  <data name="AlertContractTermsNotFitBody" xml:space="preserve">
+    <value>De här fälten kunde inte fyllas i: {0}. Kontraktet stängdes, så inget skrevs under.</value>
+  </data>
+  <data name="AlertContractValuesNotFitTitle" xml:space="preserve">
+    <value>Det gick inte att fylla i kontraktet</value>
+  </data>
+  <data name="AlertContractValuesNotFitBody" xml:space="preserve">
+    <value>Värdena det kom med passar inte de här fälten: {0}. Kontraktet stängdes, så inget skrevs under.</value>
+  </data>
+  <data name="AlertContractOfferNotFilledTitle" xml:space="preserve">
+    <value>Erbjudandet kunde inte fyllas i</value>
+  </data>
+  <data name="AlertContractOfferNotFilledBody" xml:space="preserve">
+    <value>Kontraktet stängdes, så inget skrevs under. Försök igen om en stund.</value>
+  </data>
 </root>

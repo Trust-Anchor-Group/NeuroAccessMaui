@@ -273,6 +273,8 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFillRules.cs" Link="Contracts/Sources/ContractFillRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFieldState.cs" Link="Contracts/Sources/ContractFieldState.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractFixTitle.cs" Link="Contracts/Sources/ContractFixTitle.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractPresetRules.cs" Link="Contracts/Sources/ContractPresetRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/NewContract/ContractOptionKeyKind.cs" Link="Contracts/Sources/ContractOptionKeyKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailProtection.cs" Link="Contracts/Sources/ContractDetailProtection.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailMarkKind.cs" Link="Contracts/Sources/ContractDetailMarkKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/ContractDetailFacts.cs" Link="Contracts/Sources/ContractDetailFacts.cs" />

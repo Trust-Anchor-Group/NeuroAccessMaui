@@ -1964,7 +1964,7 @@ namespace NeuroAccessMaui.Services.Contracts
 		private async Task OpenContractAsync(Contract Contract, ContractReference? Ref, ContractOpenOptions? Options, bool IsCurrent = false)
 		{
 			if (Contract.PartsMode == ContractParts.TemplateOnly && Contract.State == ContractState.Approved)
-				await this.OpenTemplateAsync(Contract, Options?.ParameterValues);
+				await this.OpenTemplateAsync(Contract, Options?.ParameterValues, Options?.ServiceTerms);
 			else
 				await this.OpenContractPageAsync(Contract, Ref, Options, IsCurrent);
 		}
@@ -1973,7 +1973,11 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// Opens an approved template in the new-contract wizard. Token and payment templates get the creation attributes
 		/// of the user's trust provider as parameter values.
 		/// </summary>
-		private async Task OpenTemplateAsync(Contract Template, Dictionary<CaseInsensitiveString, object>? ParameterValues)
+		/// <param name="Template">The template.</param>
+		/// <param name="ParameterValues">Values for the contract's parameters and roles, if any.</param>
+		/// <param name="ServiceTerms">Gets the terms of the payment service the contract is made for, if any.</param>
+		private async Task OpenTemplateAsync(Contract Template, Dictionary<CaseInsensitiveString, object>? ParameterValues,
+			Func<Task<IDictionary<CaseInsensitiveString, object>[]>>? ServiceTerms)
 		{
 			if (Template.ForMachinesNamespace == NeuroFeaturesClient.NamespaceNeuroFeatures ||
 				Template.ForMachinesNamespace == Constants.ContractMachineNames.PaymentInstructionsNamespace)
@@ -1986,7 +1990,10 @@ namespace NeuroAccessMaui.Services.Contracts
 				ParameterValues.TryAdd(new CaseInsensitiveString("CommissionPercent"), CreationAttr.Commission);
 			}
 
-			NewContractNavigationArgs Args = new(Template, ParameterValues);
+			NewContractNavigationArgs Args = new(Template, ParameterValues)
+			{
+				ServiceTerms = ServiceTerms
+			};
 
 			await MainThread.InvokeOnMainThreadAsync(() =>
 				ServiceRef.NavigationService.GoToAsync(nameof(NewContractPage), Args, BackMethod.CurrentPage));

@@ -29,6 +29,13 @@
 				   LineBreakMode="WordWrap"
 				   Text="{Binding UploadStatusText}"
 				   TextColor="{DynamicResource ContentSecondaryWL}" />
+			<!-- Waiting for the payment service's terms, which are filled in before the form is shown -->
+			<Label IsVisible="{Binding IsWaitingForServiceTerms}"
+				   HorizontalTextAlignment="Center"
+				   FontSize="{StaticResource FontSizeMd}"
+				   LineBreakMode="WordWrap"
+				   Text="{l:Localize ContractServiceTermsWaiting}"
+				   TextColor="{DynamicResource ContentSecondaryWL}" />
 		</VerticalStackLayout>
 
 		<!-- A file couldn't be added: what happened, and what the user can do. Nobody has signed, so files can still be

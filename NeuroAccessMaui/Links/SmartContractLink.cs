@@ -1,8 +1,7 @@
-﻿using System.Collections.Specialized;
-using System.Web;
-using NeuroAccessMaui.Models;
+﻿using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contracts;
+using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.StanzaErrors;
 using Waher.Persistence;
@@ -69,15 +68,16 @@ namespace NeuroAccessMaui.Links
 			if (string.IsNullOrWhiteSpace(Identifier) || Identifier.Any(char.IsWhiteSpace))
 				return null;
 
+			// A name given more than once keeps all its values, so the contract stops on it instead of joining them into one.
+			// Names the contract would read as the same, though the link writes them differently, are put together too.
 			Dictionary<CaseInsensitiveString, object> Parameters = [];
 			if (QueryStart > 0)
 			{
-				NameValueCollection QueryParameters = HttpUtility.ParseQueryString(Payload[QueryStart..]);
-
-				foreach (string? Key in QueryParameters.AllKeys)
+				foreach (KeyValuePair<string, object> Value in ContractPresetRules.ReadLinkQuery(Payload[QueryStart..]))
 				{
-					if (Key is not null && QueryParameters[Key] is string Value)
-						Parameters[Key] = Value;
+					Parameters[Value.Key] = Parameters.TryGetValue(Value.Key, out object? Earlier)
+						? ContractPresetRules.JoinValues(Earlier, Value.Value)
+						: Value.Value;
 				}
 			}
 

@@ -30,10 +30,21 @@
 	</ContentView.Resources>
 
 	<!-- Parameters -->
-	<Grid RowDefinitions="Auto,*">
+	<Grid RowDefinitions="Auto,Auto,*">
+		<!-- The payment service's offers when it gave more than one: choosing one fills in its values. It stays above the
+			 list, so it shows even when no field is left to fill in. -->
+		<controls:CompositePicker Grid.Row="0"
+								  Margin="20,0,20,16"
+								  IsVisible="{Binding HasServiceOffers}"
+								  LabelText="{l:Localize ContractServiceOfferLabel}"
+								  Style="{DynamicResource RegularCompositePicker}"
+								  Placeholder="{l:Localize ContractServiceOfferPlaceholder}"
+								  ItemsSource="{Binding ServiceOffers}"
+								  SelectedItem="{Binding SelectedServiceOffer}" />
+
 		<!-- What needs a fix after the user tapped Next: how many fields, or that a file the app can't add is missing, and
 			 under it the field it is about. Show scrolls to that field. -->
-		<kit:InfoBanner Grid.Row="0"
+		<kit:InfoBanner Grid.Row="1"
 						Margin="16,0,16,12"
 						Padding="16,12,8,12"
 						IsVisible="{Binding HasParameterFixes}"
@@ -48,7 +59,7 @@
 						Title="{Binding ParameterFixText}" />
 
 		<CollectionView x:Name="ParametersList"
-						Grid.Row="1"
+						Grid.Row="2"
 						HorizontalOptions="Center"
 						ItemsSource="{Binding InputParameters}"
 						ItemTemplate="{StaticResource ParameterTemplateSelector}"
@@ -64,8 +75,18 @@
 					   Text="{l:Localize ContractFillHint}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
 			</CollectionView.Header>
+			<!-- With the payment service's offers, the step can have no field of its own, and that is not an error -->
 			<CollectionView.EmptyView>
-				<Label Text="{l:Localize SomethingWentWrong}" />
+				<Label Text="{l:Localize SomethingWentWrong}">
+					<Label.Triggers>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding HasServiceOffers}"
+									 Value="True">
+							<Setter Property="IsVisible"
+									Value="False" />
+						</DataTrigger>
+					</Label.Triggers>
+				</Label>
 			</CollectionView.EmptyView>
 			<CollectionView.Footer>
 				<VerticalStackLayout Spacing="16"

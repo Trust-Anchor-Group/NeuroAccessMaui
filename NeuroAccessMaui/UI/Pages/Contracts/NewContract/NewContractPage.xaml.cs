@@ -1,13 +1,11 @@
 using CommunityToolkit.Maui.Layouts;
-using NeuroAccessMaui.Services;
-using Waher.Persistence;
 
 namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 {
 	/// <summary>
 	/// A page that allows the user to create a new contract.
 	/// </summary>
-	public partial class NewContractPage : BaseContentPage, IContractOptionsPage
+	public partial class NewContractPage : BaseContentPage
 	{
 
 		/// <summary>
@@ -21,19 +19,5 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			ViewModel.StateObject = this.StateGrid;
 			this.BindingContext = ViewModel;
 		}
-
-
-		/// <summary>
-		/// Method called (from main thread) when contract options are made available.
-		/// </summary>
-		/// <param name="Options">Available options, as dictionaries with contract parameters.</param>
-		public Task ShowContractOptions(IDictionary<CaseInsensitiveString, object>[] Options)
-		{
-			//if (this.ContentPageModel is NewContractViewModel ViewModel)
-			//await ViewModel.ShowContractOptions(Options);
-
-			return Task.CompletedTask;
-		}
-
 	}
 }

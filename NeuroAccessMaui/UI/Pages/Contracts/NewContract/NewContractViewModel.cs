@@ -653,30 +653,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 
 				TaskCompletionSource<bool> HasInitializedParameters = new();
+				List<string> PresetsNotFilled = [];
 
 				MainThread.BeginInvokeOnMainThread(async () =>
 				{
 					if (this.args.ParameterValues is not null)
 					{
-						// Set the parameter values
-						foreach (ObservableParameter Parameter in this.Contract.Parameters)
-						{
-							if (this.args.ParameterValues.TryGetValue(Parameter.Parameter.Name, out object? Value))
-							{
-								// A number in a link is written with a point, whatever the phone's region. A number written any
-								// other way is left out, so the same link never gives different numbers in different regions.
-								if (Parameter.Parameter is NumericalParameter && Value is string Text)
-								{
-									if (decimal.TryParse(Text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
-										CultureInfo.InvariantCulture, out decimal Number))
-									{
-										Parameter.Value = Number;
-									}
-								}
-								else
-									Parameter.Value = Value;
-							}
-						}
+						// The values the contract was opened with, such as from a link. One that can't be filled in closes
+						// the contract below, so it is never signed with other values than those given.
+						PresetsNotFilled = this.ApplyParameterPresets(this.args.ParameterValues);
 
 						lock (this.debounceLock)
 						{
@@ -687,15 +672,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 								this.debounceValidationTimer = null;
 							}
 						}
-						// Set Role values
-						foreach (ObservableRole RoleItem in this.Contract.Roles)
-						{
-							if (this.args.ParameterValues.TryGetValue(RoleItem.Role.Name, out object? RoleValue))
-							{
-								if (RoleValue is string LegalID)
-									await RoleItem.AddPart(LegalID, PresetFromArgs: true);
-							}
-						}
+						// The people the contract was opened with, by role.
+						PresetsNotFilled.AddRange(await this.ApplyRolePresetsAsync(this.args.ParameterValues));
 					}
 					foreach (ObservableParameter Parameter in this.Contract.Parameters)
 					{
@@ -729,6 +707,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				});
 				await HasInitializedParameters.Task;
 
+				if (PresetsNotFilled.Count > 0)
+				{
+					if (!this.hasClosed)
+						await ShowValuesNotFitAsync(PresetsNotFilled);
+
+					await this.CloseAsync();
+					return;
+				}
+
+				// The payment service's terms are filled in before the user sees the form.
+				if (this.args.ServiceTerms is not null && !await this.ReceiveServiceTermsAsync(this.args.ServiceTerms))
+				{
+					await this.CloseAsync();
+					return;
+				}
+
 				// The sentences under the values are found once, before the first check fills them in.
 				this.BuildSentenceIndex();
 
@@ -759,6 +753,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				this.Contract.PartChanged -= this.Contract_RolePartsChanged;
 			}
 			ServiceRef.ContractOrchestratorService.IdentityPetitionAnswered -= this.OrchestratorService_IdentityPetitionAnswered;
+			this.hasClosed = true;
 
 			// A file that couldn't be added is left for later when the page closes.
 			this.uploadChoice?.TrySetResult(ContractFileUploadChoice.FinishLater);
@@ -816,7 +811,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			// role already has the people it needs, such as those the caller set.
 			List<string> Order = [];
 
-			if (this.InputParameters.Count > 0)
+			// The service's offers are chosen on the step of filling in, so it is shown for them too.
+			if (this.InputParameters.Count > 0 || this.HasServiceOffers)
 				Order.Add(nameof(NewContractStep.Parameters));
 
 			if (!this.AreRolesFilledAtStart())
@@ -832,7 +828,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				{
 					ValidateFunc = () =>
 					{
-						bool Ok = this.EditableParameters.All(IsParameterComplete);
+						bool Ok = this.AreParametersComplete();
 						this.IsParametersOk = Ok;
 						return Task.FromResult(Ok);
 					};
@@ -1189,7 +1185,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 				await this.CheckCanCreateAsync();
 
-				if (this.EditableParameters.All(IsParameterComplete) && this.AreRoleCountsMet() && this.CheckSettingsValid())
+				if (this.AreParametersComplete() && this.AreRoleCountsMet() && this.CheckSettingsValid())
 					await this.CreateAsync();
 			}
 		}
@@ -1201,6 +1197,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// <returns>If the user can go on to the next step.</returns>
 		private async Task<bool> AreParametersReadyAsync()
 		{
+			if (this.IsServiceOfferMissing)
+			{
+				await ShowServiceOfferMissingAsync();
+				return false;
+			}
+
 			await this.FlushValidationAsync();
 
 			if (this.EditableParameters.All(IsParameterComplete))
@@ -1278,7 +1280,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			await this.FlushValidationAsync();
 
-			bool ParametersOk = this.EditableParameters.All(IsParameterComplete);
+			bool ParametersOk = this.AreParametersComplete();
 			bool RolesOk = this.AreRoleCountsMet();
 
 			MainThread.BeginInvokeOnMainThread(() =>
@@ -1398,7 +1400,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 							Numerical.RefreshUnit();
 					}
 					// Reflect aggregate state for step gating without triggering another validation run
-					this.IsParametersOk = this.EditableParameters.All(IsParameterComplete);
+					this.IsParametersOk = this.AreParametersComplete();
 					this.UpdateParameterFixes();
 
 					// The sentences under the values follow this check, not each key the user presses.

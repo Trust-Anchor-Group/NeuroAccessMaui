@@ -11813,4 +11813,46 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="AlertLinkNotOpenedBody" xml:space="preserve">
     <value>Tente de novo daqui a pouco ou peça um novo link a quem enviou.</value>
   </data>
+  <data name="ContractServiceTermsWaiting" xml:space="preserve">
+    <value>Obtendo as condições do serviço de pagamento</value>
+  </data>
+  <data name="ContractServiceOfferLabel" xml:space="preserve">
+    <value>Oferta do serviço de pagamento</value>
+  </data>
+  <data name="ContractServiceOfferPlaceholder" xml:space="preserve">
+    <value>Escolha uma oferta</value>
+  </data>
+  <data name="ContractServiceOfferNumbered" xml:space="preserve">
+    <value>Oferta {0}</value>
+  </data>
+  <data name="AlertContractOfferMissingTitle" xml:space="preserve">
+    <value>Escolha uma oferta primeiro</value>
+  </data>
+  <data name="AlertContractOfferMissingBody" xml:space="preserve">
+    <value>O serviço de pagamento tem mais de uma oferta. Escolha uma no topo do formulário e os valores dela serão preenchidos.</value>
+  </data>
+  <data name="AlertContractTermsNotReceivedTitle" xml:space="preserve">
+    <value>Não foi possível obter as condições do serviço de pagamento</value>
+  </data>
+  <data name="AlertContractTermsNotReceivedBody" xml:space="preserve">
+    <value>O contrato precisa delas, então foi fechado e nada foi assinado. Tente novamente em instantes.</value>
+  </data>
+  <data name="AlertContractTermsNotFitTitle" xml:space="preserve">
+    <value>As condições do serviço de pagamento não se encaixam no contrato</value>
+  </data>
+  <data name="AlertContractTermsNotFitBody" xml:space="preserve">
+    <value>Não foi possível preencher estes campos: {0}. O contrato foi fechado, então nada foi assinado.</value>
+  </data>
+  <data name="AlertContractValuesNotFitTitle" xml:space="preserve">
+    <value>Não foi possível preencher o contrato</value>
+  </data>
+  <data name="AlertContractValuesNotFitBody" xml:space="preserve">
+    <value>Os valores com que ele veio não se encaixam nestes campos: {0}. O contrato foi fechado, então nada foi assinado.</value>
+  </data>
+  <data name="AlertContractOfferNotFilledTitle" xml:space="preserve">
+    <value>Não foi possível preencher a oferta</value>
+  </data>
+  <data name="AlertContractOfferNotFilledBody" xml:space="preserve">
+    <value>O contrato foi fechado, então nada foi assinado. Tente novamente em instantes.</value>
+  </data>
 </root>

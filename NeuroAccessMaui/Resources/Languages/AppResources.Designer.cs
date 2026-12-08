@@ -35144,5 +35144,131 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("AlertLinkNotOpenedBody", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Getting the payment service's terms.
+        /// </summary>
+        public static string ContractServiceTermsWaiting {
+            get {
+                return ResourceManager.GetString("ContractServiceTermsWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offer from the payment service.
+        /// </summary>
+        public static string ContractServiceOfferLabel {
+            get {
+                return ResourceManager.GetString("ContractServiceOfferLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose an offer.
+        /// </summary>
+        public static string ContractServiceOfferPlaceholder {
+            get {
+                return ResourceManager.GetString("ContractServiceOfferPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offer {0}.
+        /// </summary>
+        public static string ContractServiceOfferNumbered {
+            get {
+                return ResourceManager.GetString("ContractServiceOfferNumbered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose an offer first.
+        /// </summary>
+        public static string AlertContractOfferMissingTitle {
+            get {
+                return ResourceManager.GetString("AlertContractOfferMissingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service has more than one offer. Choose one at the top of the form, and its values are filled in..
+        /// </summary>
+        public static string AlertContractOfferMissingBody {
+            get {
+                return ResourceManager.GetString("AlertContractOfferMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't get the payment service's terms.
+        /// </summary>
+        public static string AlertContractTermsNotReceivedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotReceivedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract needs them, so it was closed and nothing was signed. Try again in a moment..
+        /// </summary>
+        public static string AlertContractTermsNotReceivedBody {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotReceivedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service's terms don't fit the contract.
+        /// </summary>
+        public static string AlertContractTermsNotFitTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotFitTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These fields couldn't be filled in: {0}. The contract was closed, so nothing was signed..
+        /// </summary>
+        public static string AlertContractTermsNotFitBody {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotFitBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract couldn't be filled in.
+        /// </summary>
+        public static string AlertContractValuesNotFitTitle {
+            get {
+                return ResourceManager.GetString("AlertContractValuesNotFitTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The values it came with don't fit these fields: {0}. The contract was closed, so nothing was signed..
+        /// </summary>
+        public static string AlertContractValuesNotFitBody {
+            get {
+                return ResourceManager.GetString("AlertContractValuesNotFitBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The offer couldn't be filled in.
+        /// </summary>
+        public static string AlertContractOfferNotFilledTitle {
+            get {
+                return ResourceManager.GetString("AlertContractOfferNotFilledTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract was closed, so nothing was signed. Try again in a moment..
+        /// </summary>
+        public static string AlertContractOfferNotFilledBody {
+            get {
+                return ResourceManager.GetString("AlertContractOfferNotFilledBody", resourceCulture);
+            }
+        }
     }
 }

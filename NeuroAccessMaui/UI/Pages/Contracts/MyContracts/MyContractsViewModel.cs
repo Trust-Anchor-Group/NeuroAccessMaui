@@ -2012,7 +2012,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				}
 
 				ContractReference Ref = await ServiceRef.ContractStore.UpsertAsync(Template, ContractOrigin.Opened);
-				await this.ContractSelectedAsync(new ContractModel(Ref));
+
+				// Values in the code are filled in, as when the code is scanned from the main scan button.
+				if (this.Action == SelectContractAction.ViewContract && Scan is not null && Scan.Parameters.Count > 0)
+				{
+					await ServiceRef.ContractOrchestratorService.OpenContractAsync(Template.ContractId,
+						new ContractOpenOptions { ParameterValues = Scan.Parameters });
+				}
+				else
+					await this.ContractSelectedAsync(new ContractModel(Ref));
 			}
 			catch (Exception Ex)
 			{
