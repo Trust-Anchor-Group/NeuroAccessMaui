@@ -6606,7 +6606,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
 
 			TransactionId = await this.EDalerClient.InitiateGetOptionsBuyEDalerAsync(ServiceId, ServiceProvider, TransactionId, SuccessUrl, FailureUrl, CancelUrl);
-			OptionsTransaction Result = new(TransactionId);
+			OptionsTransaction Result = new(TransactionId, this.ForgetTransaction);
 
 			lock (this.currentTransactions)
 			{
@@ -6618,18 +6618,47 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task NeuroWallet_BuyEDalerOptionsClientUrlReceived(object? Sender, BuyEDalerClientUrlEventArgs e)
 		{
-			lock (this.currentTransactions)
+			if (!this.TryOpenOptionsPage(e.TransactionId))
 			{
-				if (!this.currentTransactions.ContainsKey(e.TransactionId))
-				{
-					ServiceRef.LogService.LogWarning("Client URL message for getting options for buying eDaler ignored. Transaction ID not recognized.",
-						new KeyValuePair<string, object?>("TransactionId", e.TransactionId),
-						new KeyValuePair<string, object?>("ClientUrl", e.ClientUrl));
-					return;
-				}
+				ServiceRef.LogService.LogWarning("Client URL message for getting options for buying eDaler ignored. Transaction ID not recognized, or no longer waited for.",
+					new KeyValuePair<string, object?>("TransactionId", e.TransactionId),
+					new KeyValuePair<string, object?>("ClientUrl", e.ClientUrl));
+				return;
 			}
 
 			await Wallet.Transaction.OpenUrl(e.ClientUrl);
+		}
+
+		/// <summary>
+		/// Checks that the app still waits for the payment options a page from the service is for, and notes that the page
+		/// opens, so the wait isn't given up while the user is on it.
+		/// </summary>
+		/// <param name="TransactionId">Transaction ID</param>
+		/// <returns>If the page may open.</returns>
+		private bool TryOpenOptionsPage(string TransactionId)
+		{
+			Wallet.Transaction? Transaction;
+
+			lock (this.currentTransactions)
+			{
+				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
+					return false;
+			}
+
+			// A transaction the app has stopped waiting for is forgotten as it stops, see ForgetTransaction.
+			return Transaction is not OptionsTransaction Options || Options.TryOpenPage();
+		}
+
+		/// <summary>
+		/// Forgets a transaction the app no longer waits for, so a later message for it is ignored.
+		/// </summary>
+		/// <param name="TransactionId">Transaction ID</param>
+		private void ForgetTransaction(string TransactionId)
+		{
+			lock (this.currentTransactions)
+			{
+				this.currentTransactions.Remove(TransactionId);
+			}
 		}
 
 		private Task NeuroWallet_BuyEDalerOptionsCompleted(object? _, PaymentOptionsEventArgs e)
@@ -6849,7 +6878,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
 
 			TransactionId = await this.EDalerClient.InitiateGetOptionsSellEDalerAsync(ServiceId, ServiceProvider, TransactionId, SuccessUrl, FailureUrl, CancelUrl);
-			OptionsTransaction Result = new(TransactionId);
+			OptionsTransaction Result = new(TransactionId, this.ForgetTransaction);
 
 			lock (this.currentTransactions)
 			{
@@ -6861,15 +6890,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task NeuroWallet_SellEDalerOptionsClientUrlReceived(object? Sender, SellEDalerClientUrlEventArgs e)
 		{
-			lock (this.currentTransactions)
+			if (!this.TryOpenOptionsPage(e.TransactionId))
 			{
-				if (!this.currentTransactions.ContainsKey(e.TransactionId))
-				{
-					ServiceRef.LogService.LogWarning("Client URL message for getting options for selling eDaler ignored. Transaction ID not recognized.",
-						new KeyValuePair<string, object?>("TransactionId", e.TransactionId),
-						new KeyValuePair<string, object?>("ClientUrl", e.ClientUrl));
-					return;
-				}
+				ServiceRef.LogService.LogWarning("Client URL message for getting options for selling eDaler ignored. Transaction ID not recognized, or no longer waited for.",
+					new KeyValuePair<string, object?>("TransactionId", e.TransactionId),
+					new KeyValuePair<string, object?>("ClientUrl", e.ClientUrl));
+				return;
 			}
 
 			await Wallet.Transaction.OpenUrl(e.ClientUrl);

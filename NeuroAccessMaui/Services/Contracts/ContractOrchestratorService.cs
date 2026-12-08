@@ -1977,7 +1977,7 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <param name="ParameterValues">Values for the contract's parameters and roles, if any.</param>
 		/// <param name="ServiceTerms">Gets the terms of the payment service the contract is made for, if any.</param>
 		private async Task OpenTemplateAsync(Contract Template, Dictionary<CaseInsensitiveString, object>? ParameterValues,
-			Func<Task<IDictionary<CaseInsensitiveString, object>[]>>? ServiceTerms)
+			Func<CancellationToken, Task<IDictionary<CaseInsensitiveString, object>[]>>? ServiceTerms)
 		{
 			if (Template.ForMachinesNamespace == NeuroFeaturesClient.NamespaceNeuroFeatures ||
 				Template.ForMachinesNamespace == Constants.ContractMachineNames.PaymentInstructionsNamespace)

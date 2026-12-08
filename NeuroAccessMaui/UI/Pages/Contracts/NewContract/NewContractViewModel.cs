@@ -755,6 +755,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			ServiceRef.ContractOrchestratorService.IdentityPetitionAnswered -= this.OrchestratorService_IdentityPetitionAnswered;
 			this.hasClosed = true;
 
+			// Waiting for the payment service's terms stops when the user leaves.
+			this.closing.Cancel();
+
 			// A file that couldn't be added is left for later when the page closes.
 			this.uploadChoice?.TrySetResult(ContractFileUploadChoice.FinishLater);
 

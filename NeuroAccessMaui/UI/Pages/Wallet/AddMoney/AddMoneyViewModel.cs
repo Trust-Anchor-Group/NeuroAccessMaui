@@ -246,21 +246,27 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 			ContractOpenOptions Options = new()
 			{
 				ParameterValues = Parameters,
-				ServiceTerms = () => GetBuyTermsAsync(Provider)
+				ServiceTerms = Cancel => GetBuyTermsAsync(Provider, Cancel)
 			};
 
 			await ServiceRef.ContractOrchestratorService.OpenContractAsync(Provider.BuyEDalerTemplateContractId, Options);
 		}
 
 		/// <summary>
-		/// Asks a payment service for its terms for a purchase contract, and waits for them.
+		/// Asks a payment service for its terms for a purchase contract, and waits for them. The service has a time limit
+		/// to answer or open a page for the user; once a page is open, the user takes the time they need.
 		/// </summary>
 		/// <param name="Provider">The payment service.</param>
+		/// <param name="Cancel">Stops waiting when the user leaves.</param>
 		/// <returns>The service's offers.</returns>
-		private static async Task<IDictionary<CaseInsensitiveString, object>[]> GetBuyTermsAsync(IBuyEDalerServiceProvider Provider)
+		private static async Task<IDictionary<CaseInsensitiveString, object>[]> GetBuyTermsAsync(IBuyEDalerServiceProvider Provider,
+			CancellationToken Cancel)
 		{
+			// Nothing is asked of the service once the user has left.
+			Cancel.ThrowIfCancellationRequested();
+
 			OptionsTransaction Transaction = await ServiceRef.XmppService.InitiateBuyEDalerGetOptions(Provider.Id, Provider.Type);
-			return await Transaction.Wait();
+			return await Transaction.WaitAsync(Constants.Timeouts.GenericRequest, Cancel);
 		}
 
 		/// <summary>

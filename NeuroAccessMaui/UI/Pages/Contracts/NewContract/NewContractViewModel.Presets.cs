@@ -39,6 +39,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private bool hasClosed;
 
 		/// <summary>
+		/// Stops waiting for the payment service's terms when the page closes.
+		/// </summary>
+		private readonly CancellationTokenSource closing = new();
+
+		/// <summary>
 		/// If the contract stopped while another page was over it, so it closes when it is shown again.
 		/// </summary>
 		private bool closeWhenShown;
@@ -178,14 +183,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// </summary>
 		/// <param name="GetTerms">Gets the service's terms.</param>
 		/// <returns>If the contract can go on. When it can't, the user has been told why.</returns>
-		private async Task<bool> ReceiveServiceTermsAsync(Func<Task<IDictionary<CaseInsensitiveString, object>[]>> GetTerms)
+		private async Task<bool> ReceiveServiceTermsAsync(
+			Func<CancellationToken, Task<IDictionary<CaseInsensitiveString, object>[]>> GetTerms)
 		{
 			IDictionary<CaseInsensitiveString, object>[]? Terms;
 
 			await MainThread.InvokeOnMainThreadAsync(() => this.IsWaitingForServiceTerms = true);
 			try
 			{
-				Terms = await GetTerms();
+				Terms = await GetTerms(this.closing.Token);
+			}
+			catch (OperationCanceledException) when (this.hasClosed)
+			{
+				return false;
 			}
 			catch (Exception Ex)
 			{

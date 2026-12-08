@@ -15,9 +15,9 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <summary>
 		/// Gets the terms of the payment service a template is opened for, if any: one or more offers, each with values and
 		/// limits for the contract's parameters. The new-contract wizard asks for them once the template has loaded, and
-		/// fills them in before the user can go on.
+		/// fills them in before the user can go on. The token stops the wait when the user leaves.
 		/// </summary>
-		public Func<Task<IDictionary<CaseInsensitiveString, object>[]>>? ServiceTerms { get; set; }
+		public Func<CancellationToken, Task<IDictionary<CaseInsensitiveString, object>[]>>? ServiceTerms { get; set; }
 
 		/// <summary>
 		/// If the contract page is shown without actions.
