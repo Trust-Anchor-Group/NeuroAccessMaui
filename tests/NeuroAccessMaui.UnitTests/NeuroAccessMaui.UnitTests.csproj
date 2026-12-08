@@ -48,6 +48,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/UI/QR/ScanRequest.cs" Link="Scan/Sources/ScanRequest.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Wallet/Model/*.cs" Link="Wallet/Sources/%(Filename)%(Extension)" />
     <Compile Include="../../NeuroAccessMaui/Services/Wallet/ServiceAnswerWait.cs" Link="Wallet/Sources/ServiceAnswerWait.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Wallet/BalanceRules.cs" Link="Wallet/Sources/BalanceRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardState.cs" Link="Home/Sources/IdCardState.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardIdentityStatus.cs" Link="Home/Sources/IdCardIdentityStatus.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardApplicationStage.cs" Link="Home/Sources/IdCardApplicationStage.cs" />

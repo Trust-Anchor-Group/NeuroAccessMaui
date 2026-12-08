@@ -6292,7 +6292,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		#region e-Daler
 
 		private readonly Dictionary<string, Wallet.Transaction> currentTransactions = [];
+		private readonly object balanceSynch = new();
 		private Balance? lastBalance = null;
+		private string? lastBalanceAccount = null;
 		private DateTime lastBalanceReceived = DateTime.MinValue;
 		private DateTime lastEDalerEvent = DateTime.MinValue;
 
@@ -6330,8 +6332,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task EDalerClient_BalanceUpdated(object? _, BalanceEventArgs e)
 		{
-			this.lastBalance = e.Balance;
-			this.lastBalanceReceived = DateTime.UtcNow;
+			this.KeepBalance(e.Balance);
 			this.lastEDalerEvent = DateTime.Now;
 
 			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationBalanceUpdatedTitle)];
@@ -6358,9 +6359,33 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public event EventHandlerAsync<BalanceEventArgs>? EDalerBalanceUpdated;
 
 		/// <summary>
-		/// Last reported balance
+		/// Last reported balance of the account signed in now, or null before the first one.
 		/// </summary>
-		public Balance? LastEDalerBalance => this.lastBalance;
+		public Balance? LastEDalerBalance
+		{
+			get
+			{
+				lock (this.balanceSynch)
+				{
+					return this.KeptBalance();
+				}
+			}
+		}
+
+		/// <summary>
+		/// When, in UTC, the server last sent the balance or answered a request for it. <see cref="DateTime.MinValue"/>
+		/// before the first balance of the account signed in now.
+		/// </summary>
+		public DateTime LastEDalerBalanceReceived
+		{
+			get
+			{
+				lock (this.balanceSynch)
+				{
+					return this.KeptBalance() is null ? DateTime.MinValue : this.lastBalanceReceived;
+				}
+			}
+		}
 
 		/// <summary>
 		/// The balance last received over the current connection, or null when none has been received since the app
@@ -6370,10 +6395,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			get
 			{
-				if (!this.IsOnline || this.lastBalanceReceived < this.connectedSince)
+				if (!this.IsOnline || this.LastEDalerBalanceReceived < this.connectedSince)
 					return null;
 
-				return this.lastBalance;
+				return this.LastEDalerBalance;
 			}
 		}
 
@@ -6454,11 +6479,49 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			Balance Balance = await this.EDalerClient.GetBalanceAsync();
 
-			this.lastBalance = Balance;
-			this.lastBalanceReceived = DateTime.UtcNow;
-
-			return Balance;
+			return this.KeepBalance(Balance);
 		}
+
+		/// <summary>
+		/// Keeps a balance received from the server, unless the balance already kept for the account is newer. A request's
+		/// answer can arrive after the server sent a newer balance.
+		/// </summary>
+		/// <param name="Balance">The balance received.</param>
+		/// <returns>The balance kept: the one received, or the newer one kept before it.</returns>
+		private Balance KeepBalance(Balance Balance)
+		{
+			lock (this.balanceSynch)
+			{
+				Balance? Kept = this.KeptBalance();
+
+				if (Kept is not null && !BalanceRules.Replaces(Kept.Timestamp, Balance.Timestamp))
+					return Kept;
+
+				this.lastBalance = Balance;
+				this.lastBalanceAccount = this.BalanceAccount;
+				this.lastBalanceReceived = DateTime.UtcNow;
+
+				return Balance;
+			}
+		}
+
+		/// <summary>
+		/// Gets the balance kept, if it is of the account signed in now. A balance of an account removed from the phone is
+		/// never shown for the next one, whose server timestamp may be older. Called while <see cref="balanceSynch"/> is held.
+		/// </summary>
+		/// <returns>The balance kept, or null.</returns>
+		private Balance? KeptBalance()
+		{
+			if (!string.Equals(this.lastBalanceAccount, this.BalanceAccount, StringComparison.OrdinalIgnoreCase))
+				return null;
+
+			return this.lastBalance;
+		}
+
+		/// <summary>
+		/// The account signed in now, which the balance kept belongs to.
+		/// </summary>
+		private string BalanceAccount => this.accountName + "@" + this.domainName;
 
 		/// <summary>
 		/// Gets pending payments

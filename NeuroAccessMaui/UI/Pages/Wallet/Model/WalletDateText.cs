@@ -77,6 +77,24 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Model
 		}
 
 		/// <summary>
+		/// Writes when the balance was last checked with the server, for the line under the amount.
+		/// </summary>
+		/// <param name="When">When it was checked, in local time.</param>
+		/// <param name="Now">The current local time.</param>
+		/// <param name="Culture">The language to write it in.</param>
+		/// <returns>The time of day for today, such as "12:04", and the date and the time for another day, such as
+		/// "Mon 16 Nov, 12:04".</returns>
+		public static string Checked(DateTime When, DateTime Now, CultureInfo Culture)
+		{
+			string Time = When.ToString("t", Culture);
+
+			if (When.Date == Now.Date)
+				return Time;
+
+			return Date(When, Now, Culture) + ", " + Time;
+		}
+
+		/// <summary>
 		/// Gives a time in local time. Times from the server are in UTC; other times are taken as local already.
 		/// </summary>
 		/// <param name="Time">The time.</param>

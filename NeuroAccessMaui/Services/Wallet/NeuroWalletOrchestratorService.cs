@@ -95,24 +95,18 @@ namespace NeuroAccessMaui.Services.Wallet
 
 		#region Event Handlers
 
-		private async Task Wallet_BalanceUpdated(object? Sender, BalanceEventArgs e)
+		/// <summary>
+		/// Notes that the user has a wallet once it holds money. The notification of the new balance is stored by
+		/// <see cref="NeuroAccessMaui.Services.Xmpp.XmppService"/>.
+		/// </summary>
+		/// <param name="Sender">The sender of the event.</param>
+		/// <param name="Args">The new balance.</param>
+		private Task Wallet_BalanceUpdated(object? Sender, BalanceEventArgs Args)
 		{
-			if (e.Balance.Amount > 0 && !ServiceRef.TagProfile.HasWallet)
+			if (Args.Balance.Amount > 0 && !ServiceRef.TagProfile.HasWallet)
 				ServiceRef.TagProfile.HasWallet = true;
 
-			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationBalanceUpdatedTitle)];
-			string Body = ServiceRef.Localizer[nameof(AppResources.NotificationBalanceUpdatedBody)];
-
-			NotificationIntent Intent = new()
-			{
-				Channel = Constants.PushChannels.EDaler,
-				Title = Title,
-				Body = Body,
-				Action = NotificationAction.OpenBalance,
-				EntityId = e.Balance.Currency
-			};
-
-			await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
+			return Task.CompletedTask;
 		}
 
 		/// <summary>

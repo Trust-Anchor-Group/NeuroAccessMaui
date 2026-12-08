@@ -12,6 +12,7 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.Wallet;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.Pages.Wallet.AccountEvent;
@@ -70,6 +71,23 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		private string? pendingCurrency;
 
 		/// <summary>
+		/// If the view model has added its event handlers. Both the page and the tab view start and stop the view model, so
+		/// it ignores the second call.
+		/// </summary>
+		private bool hasStarted;
+
+		/// <summary>
+		/// If the Wallet tab is shown.
+		/// </summary>
+		private bool isShown;
+
+		/// <summary>
+		/// The passes asked for that mark the notifications of balance changes as seen: 0 when none runs, 1 while one runs,
+		/// and more when another pass was asked for while it ran.
+		/// </summary>
+		private int noticePasses;
+
+		/// <summary>
 		/// Creates the view model of the Wallet tab.
 		/// </summary>
 		public WalletViewModel()
@@ -92,6 +110,14 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		[NotifyPropertyChangedFor(nameof(WaitingText))]
 		[NotifyPropertyChangedFor(nameof(BalanceDescription))]
 		private Balance? fetchedBalance;
+
+		/// <summary>
+		/// When, in UTC, the server last sent the balance shown or answered a request for it, or null before then.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(UpdatedText))]
+		[NotifyPropertyChangedFor(nameof(ShowsUpdated))]
+		private DateTime? balanceUpdated;
 
 		/// <summary>
 		/// The total of the payment codes the user made that wait to be picked up.
@@ -160,15 +186,30 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 			AmountFormat.FormatWithCurrency(this.FetchedBalance?.Amount ?? 0, this.Currency, LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
-		/// What the balance card shows: the balance once it is known, or that it is loading, offline or failed.
+		/// When the balance was last checked with the server, for the line under the amount, or an empty string before then.
+		/// </summary>
+		public string UpdatedText => this.BalanceUpdated is DateTime Updated
+			? ServiceRef.Localizer[nameof(AppResources.WalletBalanceUpdated),
+				WalletDateText.Checked(Updated.ToLocalTime(), DateTime.Now, LocalizationManager.Current.CurrentCulture)].Value
+			: string.Empty;
+
+		/// <summary>
+		/// What the balance card shows: the balance once it is known, or that it is loading, offline or failed. A load that
+		/// was stopped counts as failed, so the card never keeps loading.
 		/// </summary>
 		public WalletLoadState BalanceState => WalletLoadStates.Evaluate(this.GetBalanceTask.IsRunning || this.GetBalanceTask.IsPending,
-			this.FetchedBalance is not null, this.GetBalanceTask.IsFailed, this.IsConnected, this.FetchedBalance is null ? 0 : 1);
+			this.FetchedBalance is not null, this.GetBalanceTask.IsFailed || this.GetBalanceTask.IsCanceled, this.IsConnected,
+			this.FetchedBalance is null ? 0 : 1);
 
 		/// <summary>
 		/// If the balance card shows the balance.
 		/// </summary>
 		public bool ShowsBalance => this.BalanceState == WalletLoadState.Loaded;
+
+		/// <summary>
+		/// If the balance card says when the balance was last checked with the server.
+		/// </summary>
+		public bool ShowsUpdated => this.ShowsBalance && this.BalanceUpdated is not null;
 
 		/// <summary>
 		/// If the balance card shows that the balance is loading.
@@ -317,6 +358,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
 		{
+			if (this.hasStarted)
+				return;
+
+			this.hasStarted = true;
+
 			await base.OnInitializeAsync();
 
 			ServiceRef.XmppService.EDalerBalanceUpdated += this.Wallet_BalanceUpdated;
@@ -330,7 +376,15 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		{
 			await base.OnAppearingAsync();
 
-			this.GetBalanceTask.Load(this.LoadBalanceAsync);
+			this.isShown = true;
+
+			// The balance is asked for each time the tab is shown. The page and the tab view both say that it is shown, so a
+			// load that is still running goes on.
+			if (!this.GetBalanceTask.IsRunning)
+				this.LoadBalance();
+
+			// The day may have changed since the time was written.
+			this.OnPropertyChanged(nameof(this.UpdatedText));
 
 			if (!this.hasHistoryLoaded && !this.isHistoryLoading)
 				this.LoadHistory(false);
@@ -352,14 +406,29 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		}
 
 		/// <inheritdoc/>
+		public override async Task OnDisappearingAsync()
+		{
+			this.isShown = false;
+
+			await base.OnDisappearingAsync();
+		}
+
+		/// <inheritdoc/>
 		public override async Task OnDisposeAsync()
 		{
+			if (!this.hasStarted)
+				return;
+
+			this.hasStarted = false;
+			this.isShown = false;
+
 			ServiceRef.XmppService.EDalerBalanceUpdated -= this.Wallet_BalanceUpdated;
 			ServiceRef.XmppService.NeuroFeatureAdded -= this.Wallet_TokensChanged;
 			ServiceRef.XmppService.NeuroFeatureRemoved -= this.Wallet_TokensChanged;
 			ServiceRef.TokenUnreadTracker.UnreadChanged -= this.TokenUnreadTracker_UnreadChanged;
-			this.GetBalanceTask.StateChanged -= this.GetBalanceTask_StateChanged;
-			this.RecentTokensTask.StateChanged -= this.RecentTokensTask_StateChanged;
+
+			// The handlers of the view model's own tasks, added when it was created, stay, so a view model started again
+			// still shows how its loads end.
 
 			this.tokensRefreshCancel?.Cancel();
 			this.historyRefreshCancel?.Cancel();
@@ -383,9 +452,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 
 				if (this.IsConnected)
 				{
-					// Sections that could not load while offline load again once connected.
-					if (this.FetchedBalance is null && !this.GetBalanceTask.IsRunning)
-						this.GetBalanceTask.Load(this.LoadBalanceAsync);
+					// The balance is asked for again on each new connection, such as when the app comes back from the
+					// background, since changes the server sent while the app was away were not received. Other sections
+					// that could not load while offline load again.
+					this.LoadBalance();
 
 					if (this.AreTokensEnabled && (this.RecentTokensTask.IsFailed || this.RecentTokensTask.IsCanceled))
 						this.LoadTokens();
@@ -424,7 +494,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		[RelayCommand]
 		private void ReloadBalance()
 		{
-			this.GetBalanceTask.Load(this.LoadBalanceAsync);
+			this.LoadBalance();
 		}
 
 		/// <summary>
@@ -620,53 +690,148 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		#region Balance loading
 
 		/// <summary>
-		/// Shows the current balance. A balance already received over the current connection is shown without asking the
-		/// server, since the server sends every change. While offline, the last balance received since the app started is
-		/// shown. A refresh the user asks for always asks the server.
+		/// Starts loading the balance, and shows that it loads. The task only reports its state when it ends.
+		/// </summary>
+		private void LoadBalance()
+		{
+			this.GetBalanceTask.Load(this.LoadBalanceAsync);
+			MainThread.BeginInvokeOnMainThread(this.NotifyBalanceState);
+		}
+
+		/// <summary>
+		/// Asks the server for the balance. Until it answers, the last balance received since the app started is shown, with
+		/// when it was received. A connection that doesn't come in time fails the load, so the card shows that the phone is
+		/// offline, or that the balance couldn't be loaded, instead of loading on. Once the server's balance is shown on the
+		/// visible tab, the notifications of balance changes have been seen.
 		/// </summary>
 		/// <param name="Ctx">Task context</param>
 		private async Task LoadBalanceAsync(TaskContext<bool> Ctx)
 		{
-			Balance? KnownBalance = Ctx.IsRefreshing ? null : ServiceRef.XmppService.CurrentEDalerBalance;
-
-			if (KnownBalance is not null)
+			Balance? LastBalance = ServiceRef.XmppService.LastEDalerBalance;
+			if (LastBalance is not null)
 			{
-				await MainThread.InvokeOnMainThreadAsync(() => this.FetchedBalance = KnownBalance);
-				return;
+				DateTime LastReceived = ServiceRef.XmppService.LastEDalerBalanceReceived;
+				await MainThread.InvokeOnMainThreadAsync(() => this.ShowBalance(LastBalance, LastReceived));
 			}
 
-			Balance? LastBalance = ServiceRef.XmppService.LastEDalerBalance;
-			if (LastBalance is not null && this.FetchedBalance is null)
-				await MainThread.InvokeOnMainThreadAsync(() => this.FetchedBalance = LastBalance);
+			if (!await ServiceRef.XmppService.WaitForConnectedState(Constants.Timeouts.XmppConnect).WaitAsync(Ctx.CancellationToken))
+				throw new TimeoutException("Not connected in time to load the balance.");
 
-			if (!await ServiceRef.XmppService.WaitForConnectedState(Constants.Timeouts.XmppConnect))
-				return;
+			// A request lost with a dropped connection is never answered, so the wait has a limit, and a newer load stops
+			// it. A request left behind that fails later is logged.
+			Task<Balance> Request = ServiceRef.XmppService.GetEDalerBalance();
+			Balance CurrentBalance;
 
-			Balance CurrentBalance = await ServiceRef.XmppService.GetEDalerBalance();
+			try
+			{
+				CurrentBalance = await Request.WaitAsync(Constants.Timeouts.GenericRequest, Ctx.CancellationToken);
+			}
+			catch (Exception) when (!Request.IsCompleted)
+			{
+				_ = Request.ContinueWith(LogFault, TaskContinuationOptions.OnlyOnFaulted);
+				throw;
+			}
 
-			await MainThread.InvokeOnMainThreadAsync(() => this.ShowBalance(CurrentBalance));
+			DateTime Received = ServiceRef.XmppService.LastEDalerBalanceReceived;
+
+			await MainThread.InvokeOnMainThreadAsync(() =>
+			{
+				this.ShowBalance(CurrentBalance, Received);
+
+				if (this.isShown)
+					_ = this.MarkBalanceNoticesSeenAsync();
+			});
 		}
 
 		/// <summary>
-		/// Shows a balance, and stores its amount for the other wallet pages. Called on the main thread.
+		/// Shows a balance, unless the balance shown is newer, and stores its amount for the other wallet pages. Called on
+		/// the main thread.
 		/// </summary>
 		/// <param name="Balance">The balance.</param>
-		private void ShowBalance(Balance Balance)
+		/// <param name="Received">When, in UTC, the server last sent the balance or answered a request for it.</param>
+		private void ShowBalance(Balance Balance, DateTime Received)
 		{
+			if (this.FetchedBalance is not null && !BalanceRules.Replaces(this.FetchedBalance.Timestamp, Balance.Timestamp))
+				return;
+
 			this.FetchedBalance = Balance;
+
+			if (Received > DateTime.MinValue && (this.BalanceUpdated is null || Received > this.BalanceUpdated.Value))
+				this.BalanceUpdated = Received;
+
+			// The profile changes, and is saved, only when the balance or its time does.
 			ServiceRef.TagProfile.LastEDalerBalanceDecimal = Balance.Amount;
-			ServiceRef.TagProfile.LastEDalerBalanceUpdate = DateTime.Now;
+
+			if (Received > DateTime.MinValue)
+				ServiceRef.TagProfile.LastEDalerBalanceUpdate = Received;
 		}
 
 		/// <summary>
-		/// Shows a new balance from the server, and loads the history again, since a payment changed it.
+		/// Shows a new balance from the server, and loads the history again, since a payment changed it. While the tab is
+		/// shown, the notification of the change has been seen.
 		/// </summary>
 		/// <param name="Sender">The sender of the event.</param>
 		/// <param name="Args">The new balance.</param>
 		private async Task Wallet_BalanceUpdated(object? Sender, BalanceEventArgs Args)
 		{
-			await MainThread.InvokeOnMainThreadAsync(() => this.ShowBalance(Args.Balance));
+			DateTime Received = ServiceRef.XmppService.LastEDalerBalanceReceived;
+
+			// The notifications are marked in the background, so the server's messages are not held up.
+			await MainThread.InvokeOnMainThreadAsync(() =>
+			{
+				this.ShowBalance(Args.Balance, Received);
+
+				if (this.isShown)
+					_ = this.MarkBalanceNoticesSeenAsync();
+			});
+
 			this.ScheduleHistoryRefresh();
+		}
+
+		/// <summary>
+		/// Marks the notifications of balance changes as seen, since the tab shows the balance. One pass runs at a time. A
+		/// call while a pass runs makes it run once more, so a notification stored meanwhile is marked too.
+		/// </summary>
+		private async Task MarkBalanceNoticesSeenAsync()
+		{
+			if (Interlocked.Increment(ref this.noticePasses) > 1)
+				return;
+
+			do
+			{
+				Interlocked.Exchange(ref this.noticePasses, 1);
+				await MarkBalanceNoticesOnceAsync();
+			}
+			while (Interlocked.CompareExchange(ref this.noticePasses, 0, 1) != 1);
+		}
+
+		/// <summary>
+		/// Marks the stored notifications of balance changes as seen. Errors are logged, since the notifications stay in the
+		/// list and are marked the next time the tab is shown.
+		/// </summary>
+		private static async Task MarkBalanceNoticesOnceAsync()
+		{
+			try
+			{
+				INotificationServiceV2 NotificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
+				IReadOnlyList<NotificationRecord> Records = await NotificationService.GetAsync(new NotificationQuery()
+				{
+					Channels = [Constants.PushChannels.EDaler],
+					States = [NotificationState.New, NotificationState.Delivered, NotificationState.Read]
+				}, CancellationToken.None);
+
+				string OpenBalance = NotificationAction.OpenBalance.ToString();
+
+				foreach (NotificationRecord Record in Records)
+				{
+					if (string.Equals(Record.Action, OpenBalance, StringComparison.Ordinal))
+						await NotificationService.MarkConsumedAsync(Record.Id, CancellationToken.None);
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <summary>
@@ -676,6 +841,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		{
 			this.OnPropertyChanged(nameof(this.BalanceState));
 			this.OnPropertyChanged(nameof(this.ShowsBalance));
+			this.OnPropertyChanged(nameof(this.ShowsUpdated));
 			this.OnPropertyChanged(nameof(this.ShowsBalanceLoading));
 			this.OnPropertyChanged(nameof(this.ShowsBalanceOffline));
 			this.OnPropertyChanged(nameof(this.ShowsBalanceFailed));
@@ -912,7 +1078,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 				AccountEventItem EventItem = new(Event, WalletCurrency, FriendlyName, CategoryEvents);
 
 				// A payment shown on the visible tab has been seen, so its notifications are cleared.
-				if (this.IsAppearing)
+				if (this.isShown)
 					_ = EventItem.New;
 
 				Items.Add(WalletHistoryItem.FromEvent(EventItem, Now));

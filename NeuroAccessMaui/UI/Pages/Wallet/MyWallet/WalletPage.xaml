@@ -77,6 +77,14 @@
 										   AutomationProperties.IsInAccessibleTree="False" />
 								</FlexLayout>
 
+								<!-- When the balance was last checked with the server, which matters when the phone is offline -->
+								<Label IsVisible="{Binding ShowsUpdated}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="WordWrap"
+									   Text="{Binding UpdatedText}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+
 								<ActivityIndicator HorizontalOptions="Start"
 												   IsVisible="{Binding ShowsBalanceLoading}"
 												   AutomationId="{x:Static automation:AutomationIds.ControlWalletMainBalanceloading}"

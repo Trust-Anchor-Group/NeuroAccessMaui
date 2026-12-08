@@ -65,4 +65,15 @@ public sealed class WalletDateTextTests
 		Assert.AreEqual(Utc.ToLocalTime(), WalletDateText.ToLocal(Utc));
 		Assert.AreEqual(Unspecified, WalletDateText.ToLocal(Unspecified));
 	}
+
+	/// <summary>Writes when the balance was checked: the time of day for today, and the date and the time otherwise.</summary>
+	[TestMethod]
+	public void Test_06_Checked()
+	{
+		CultureInfo Culture = CultureInfo.InvariantCulture;
+
+		Assert.AreEqual("12:04", WalletDateText.Checked(new DateTime(2026, 11, 19, 12, 4, 0), now, Culture));
+		Assert.AreEqual("Wed Nov 18, 21:40", WalletDateText.Checked(new DateTime(2026, 11, 18, 21, 40, 0), now, Culture));
+		Assert.AreEqual("12/31/2025, 08:15", WalletDateText.Checked(new DateTime(2025, 12, 31, 8, 15, 0), now, Culture));
+	}
 }

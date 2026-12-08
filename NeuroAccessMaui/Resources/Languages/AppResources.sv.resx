@@ -11855,4 +11855,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="AlertContractOfferNotFilledBody" xml:space="preserve">
     <value>Kontraktet stängdes, så inget skrevs under. Försök igen om en stund.</value>
   </data>
+  <data name="WalletBalanceUpdated" xml:space="preserve">
+    <value>Uppdaterat {0}</value>
+  </data>
 </root>

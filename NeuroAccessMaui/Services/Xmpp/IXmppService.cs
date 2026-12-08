@@ -1528,6 +1528,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Balance? LastEDalerBalance { get; }
 
 		/// <summary>
+		/// When, in UTC, the server last sent the balance or answered a request for it. <see cref="DateTime.MinValue"/>
+		/// before the first balance since the app started.
+		/// </summary>
+		DateTime LastEDalerBalanceReceived { get; }
+
+		/// <summary>
 		/// The balance last received over the current connection, or null when none has been received since the app
 		/// connected. While connected, the server sends each change of the balance, so it stays current.
 		/// </summary>

@@ -229,7 +229,7 @@ A tap that starts the app arrives before any page exists, so it is deferred. [`L
 | `OpenIdentity` | `KycApplicationStatusPage` when a KYC application exists for the identity and is not approved, otherwise `ViewIdentityPage` | `EntityId` as the identity ID, extra `state` |
 | `OpenContract` | The contract, through `ContractOrchestratorService.OpenContractAsync`. `MyContractsPage` when there is no ID or the contract cannot be opened. | `EntityId` or extra `contractId`. Extras `kind` set to `invitation`, `role`, `fromJid` and `message` for invitations. |
 | `OpenToken` | Token details through `NeuroWalletOrchestratorService.OpenTokenFromNotificationAsync`, or the token list with a message when the token is gone | `EntityId` or extra `tokenId` |
-| `OpenBalance` | `MainPage` on the wallet tab | Nothing |
+| `OpenBalance` | `MainPage` on the wallet tab. While the tab is shown, it marks balance notices `Consumed` each time it shows a balance from the server. | Nothing |
 | `OpenPetition` | `PetitionIdentityPage` (extra `requestedIdentityId`), `PetitionSignaturePage` (extras `signatoryId` and `contentToSign`) or `PetitionContractPage` (extra `contractId`). `MyContactsPage` otherwise. | Extras, completed from stored `Petitions` records with the same petition ID, and their raw payload as the requestor's identity |
 | `OpenPresenceRequest` | `MyContactsPage` | Nothing |
 | `OpenProfile` | `MyContactsPage`, the same as `OpenPresenceRequest` | Nothing |
@@ -540,7 +540,6 @@ The service logs every store, merge and ignore with the notification ID, channel
 - Old `NotificationEvent` records were not migrated. The legacy service still loads them for some contact, thing and wallet views, and only old token events are deleted, once.
 - The service looks records up by correlation ID and by ID with `Database.FindFirstDeleteRest`, which keeps one match and deletes the others. A record stored with a salted ID can be deleted by the next lookup of its correlation ID. Identical intents without a correlation ID are inserted with the same ID, and are collapsed into one the next time that ID is looked up.
 - Some push rules do not match their XMPP producers: the provisioning rules set no correlation ID, and the signature petition rule uses `OpenProfile` instead of `OpenPetition`. Their push and XMPP records do not merge.
-- Two balance records are stored for each balance change: one by `XmppService` and one, without a correlation ID, by `NeuroWalletOrchestratorService`.
 - The `OpenPresenceRequest` and `OpenProfile` routes navigate and then return `Deferred`, so the intent is queued and `MyContactsPage` is opened a second time.
 - A push shown by Android or iOS while the app was closed or in the background is stored only when the user taps it. One the user dismisses is not stored; the message itself still reaches the app over XMPP when it connects, and is stored then.
 - When the app is closed, Android shows an identity push itself, so `PrepareIdentityPushAsync` cannot hide one that is news of nothing. It only keeps the tap from storing it.

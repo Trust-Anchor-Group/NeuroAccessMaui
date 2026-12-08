@@ -35270,5 +35270,14 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("AlertContractOfferNotFilledBody", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updated {0}.
+        /// </summary>
+        public static string WalletBalanceUpdated {
+            get {
+                return ResourceManager.GetString("WalletBalanceUpdated", resourceCulture);
+            }
+        }
     }
 }
