@@ -4,6 +4,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -223,7 +224,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 						break;
 				}
 
-				await Clipboard.SetTextAsync(LocalizedValue);
+				// A thing's key lets whoever has it claim the thing.
+				if (string.Equals(Name, Constants.XmppProperties.Key, StringComparison.OrdinalIgnoreCase))
+					await SensitiveClipboard.SetTextAsync(LocalizedValue);
+				else
+					await Clipboard.SetTextAsync(LocalizedValue);
+
 				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 			}
 			catch (Exception ex)

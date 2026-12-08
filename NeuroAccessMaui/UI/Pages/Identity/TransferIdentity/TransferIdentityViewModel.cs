@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
 
 namespace NeuroAccessMaui.UI.Pages.Identity.TransferIdentity
@@ -71,11 +72,18 @@ namespace NeuroAccessMaui.UI.Pages.Identity.TransferIdentity
 
 		#endregion
 
+		/// <summary>
+		/// Copies the link that moves the ID to another phone. It opens the PIN, the ID's keys and the account's password
+		/// hash, so it is marked as sensitive.
+		/// </summary>
+		/// <returns>A task that completes when the link is copied.</returns>
 		[RelayCommand]
-		private async Task CopyUriToClipboard()
+		private async Task CopyUriToClipboardAsync()
 		{
-			await Clipboard.SetTextAsync(this.Uri);
+			if (string.IsNullOrEmpty(this.Uri))
+				return;
 
+			await SensitiveClipboard.SetTextAsync(this.Uri);
 			await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 		}
 

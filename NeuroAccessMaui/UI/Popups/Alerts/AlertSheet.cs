@@ -344,7 +344,7 @@ namespace NeuroAccessMaui.UI.Popups.Alerts
 		{
 			try
 			{
-				await SetSensitiveClipboardTextAsync(SupportDetails);
+				await SensitiveClipboard.SetTextAsync(SupportDetails);
 				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertDetailsCopied)]);
 			}
 			catch (Exception Ex)
@@ -352,34 +352,6 @@ namespace NeuroAccessMaui.UI.Popups.Alerts
 				// Shown nowhere else: an alert about the copy would wait behind this one.
 				ServiceRef.LogService.LogException(Ex);
 			}
-		}
-
-		/// <summary>
-		/// Puts text on the clipboard. On Android it is marked as sensitive, as an error's text can hold addresses and IDs, so
-		/// Android 13 and later don't show it in the note that something was copied.
-		/// </summary>
-		/// <param name="Text">The text.</param>
-		/// <returns>A task that completes when the text is on the clipboard.</returns>
-		private static Task SetSensitiveClipboardTextAsync(string Text)
-		{
-#if ANDROID
-			if (Android.App.Application.Context.GetSystemService(Android.Content.Context.ClipboardService) is
-				Android.Content.ClipboardManager Manager &&
-				Android.Content.ClipData.NewPlainText(string.Empty, Text) is Android.Content.ClipData Clip)
-			{
-				if (Clip.Description is not null)
-				{
-					// The name of ClipDescription.ExtraIsSensitive, which only Android 13 binds, and which older versions ignore.
-					Android.OS.PersistableBundle Extras = new();
-					Extras.PutBoolean("android.content.extra.IS_SENSITIVE", true);
-					Clip.Description.Extras = Extras;
-				}
-
-				Manager.PrimaryClip = Clip;
-				return Task.CompletedTask;
-			}
-#endif
-			return Clipboard.Default.SetTextAsync(Text);
 		}
 
 		/// <summary>
