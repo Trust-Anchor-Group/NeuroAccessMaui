@@ -327,5 +327,29 @@ namespace NeuroAccessMaui.Services
 		/// </summary>
 		[DefaultValueNull]
 		public DateTime? LastEDalerBalanceUpdate { get; set; }
+
+		/// <summary>
+		/// The account, as account@domain, that the stored eDaler balance belongs to.
+		/// </summary>
+		[DefaultValueNull]
+		public string? LastEDalerBalanceAccount { get; set; }
+
+		/// <summary>
+		/// The currency of the stored eDaler balance.
+		/// </summary>
+		[DefaultValueNull]
+		public string? LastEDalerBalanceCurrency { get; set; }
+
+		/// <summary>
+		/// The amount of the stored eDaler balance that the server reserves.
+		/// </summary>
+		[DefaultValue(0)]
+		public decimal LastEDalerBalanceReserved { get; set; }
+
+		/// <summary>
+		/// The server timestamp of the stored eDaler balance.
+		/// </summary>
+		[DefaultValueNull]
+		public DateTime? LastEDalerBalanceTimestamp { get; set; }
 	}
 }

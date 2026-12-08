@@ -54,4 +54,14 @@ public sealed class WalletLoadStatesTests
 	{
 		Assert.AreEqual(WalletLoadState.Loading, WalletLoadStates.Evaluate(false, false, false, true, 0));
 	}
+
+	/// <summary>Says that what is shown is only the last known once nothing loads and the phone is offline.</summary>
+	[TestMethod]
+	public void Test_07_IsLastKnown_ShownOffline()
+	{
+		Assert.IsTrue(WalletLoadStates.IsLastKnown(false, false, 1));
+		Assert.IsFalse(WalletLoadStates.IsLastKnown(true, false, 1));
+		Assert.IsFalse(WalletLoadStates.IsLastKnown(false, true, 1));
+		Assert.IsFalse(WalletLoadStates.IsLastKnown(false, false, 0));
+	}
 }

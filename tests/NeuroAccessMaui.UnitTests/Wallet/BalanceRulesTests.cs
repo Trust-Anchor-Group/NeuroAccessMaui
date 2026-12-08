@@ -29,4 +29,14 @@ public sealed class BalanceRulesTests
 	{
 		Assert.IsFalse(BalanceRules.Replaces(kept, kept.AddMilliseconds(-1)));
 	}
+
+	/// <summary>A balance stored on the phone before the app started is replaced by any balance from the server.</summary>
+	[TestMethod]
+	public void Test_04_Replaces_StoredAlwaysReplaced()
+	{
+		Assert.IsTrue(BalanceRules.Replaces(kept, true, kept.AddHours(-1)));
+		Assert.IsTrue(BalanceRules.Replaces(kept, true, kept.AddHours(1)));
+		Assert.IsTrue(BalanceRules.Replaces(null, false, kept));
+		Assert.IsFalse(BalanceRules.Replaces(kept, false, kept.AddHours(-1)));
+	}
 }

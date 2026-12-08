@@ -11762,4 +11762,7 @@ Document read. You can move your iPhone.</value>
   <data name="WalletBalanceUpdated" xml:space="preserve">
     <value>Updated {0}</value>
   </data>
+  <data name="WalletBalanceOfflineNote" xml:space="preserve">
+    <value>You're offline, so this may not be your latest balance.</value>
+  </data>
 </root>

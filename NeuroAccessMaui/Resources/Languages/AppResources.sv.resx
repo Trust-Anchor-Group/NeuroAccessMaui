@@ -11858,4 +11858,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="WalletBalanceUpdated" xml:space="preserve">
     <value>Uppdaterat {0}</value>
   </data>
+  <data name="WalletBalanceOfflineNote" xml:space="preserve">
+    <value>Du är inte uppkopplad, så det här kanske inte är ditt senaste saldo.</value>
+  </data>
 </root>

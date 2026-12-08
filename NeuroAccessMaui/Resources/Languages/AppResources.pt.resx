@@ -11858,4 +11858,7 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="WalletBalanceUpdated" xml:space="preserve">
     <value>Atualizado {0}</value>
   </data>
+  <data name="WalletBalanceOfflineNote" xml:space="preserve">
+    <value>Você está offline, então este pode não ser seu saldo mais recente.</value>
+  </data>
 </root>

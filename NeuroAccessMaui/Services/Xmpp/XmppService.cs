@@ -6296,6 +6296,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		private Balance? lastBalance = null;
 		private string? lastBalanceAccount = null;
 		private DateTime lastBalanceReceived = DateTime.MinValue;
+		private bool lastBalanceStored = false;
 		private DateTime lastEDalerEvent = DateTime.MinValue;
 
 		/// <summary>
@@ -6359,46 +6360,62 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public event EventHandlerAsync<BalanceEventArgs>? EDalerBalanceUpdated;
 
 		/// <summary>
-		/// Last reported balance of the account signed in now, or null before the first one.
+		/// Last balance of the account signed in now: the last one received from the server, or, before the first one since
+		/// the app started, the one stored on the phone. Null when there is none.
 		/// </summary>
-		public Balance? LastEDalerBalance
-		{
-			get
-			{
-				lock (this.balanceSynch)
-				{
-					return this.KeptBalance();
-				}
-			}
-		}
+		public Balance? LastEDalerBalance => this.GetLastEDalerBalance(out _);
 
 		/// <summary>
-		/// When, in UTC, the server last sent the balance or answered a request for it. <see cref="DateTime.MinValue"/>
-		/// before the first balance of the account signed in now.
+		/// When, in UTC, the server last sent the balance or answered a request for it, also before the app started for a
+		/// balance stored on the phone. <see cref="DateTime.MinValue"/> when there is no balance of the account signed in
+		/// now.
 		/// </summary>
 		public DateTime LastEDalerBalanceReceived
 		{
 			get
 			{
-				lock (this.balanceSynch)
-				{
-					return this.KeptBalance() is null ? DateTime.MinValue : this.lastBalanceReceived;
-				}
+				_ = this.GetLastEDalerBalance(out DateTime Received);
+				return Received;
+			}
+		}
+
+		/// <summary>
+		/// Gets the last balance of the account signed in now, as <see cref="LastEDalerBalance"/>, and when it was received,
+		/// as <see cref="LastEDalerBalanceReceived"/>, read together.
+		/// </summary>
+		/// <param name="Received">When, in UTC, the balance was received, or <see cref="DateTime.MinValue"/> when there is
+		/// none.</param>
+		/// <returns>The balance, or null when there is none.</returns>
+		public Balance? GetLastEDalerBalance(out DateTime Received)
+		{
+			lock (this.balanceSynch)
+			{
+				Balance? Kept = this.KeptBalance();
+				Received = Kept is null ? DateTime.MinValue : this.lastBalanceReceived;
+				return Kept;
 			}
 		}
 
 		/// <summary>
 		/// The balance last received over the current connection, or null when none has been received since the app
-		/// connected. While connected, the server sends each change of the balance, so it stays current.
+		/// connected. While connected, the server sends each change of the balance, so it stays current. A balance stored on
+		/// the phone before the app started is never current.
 		/// </summary>
 		public Balance? CurrentEDalerBalance
 		{
 			get
 			{
-				if (!this.IsOnline || this.LastEDalerBalanceReceived < this.connectedSince)
+				if (!this.IsOnline)
 					return null;
 
-				return this.LastEDalerBalance;
+				lock (this.balanceSynch)
+				{
+					Balance? Kept = this.KeptBalance();
+					if (Kept is null || this.lastBalanceStored || this.lastBalanceReceived < this.connectedSince)
+						return null;
+
+					return Kept;
+				}
 			}
 		}
 
@@ -6483,8 +6500,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <summary>
-		/// Keeps a balance received from the server, unless the balance already kept for the account is newer. A request's
-		/// answer can arrive after the server sent a newer balance.
+		/// Keeps a balance received from the server, and stores it on the phone, unless the balance already received for the
+		/// account since the app started is newer. A request's answer can arrive after the server sent a newer balance. A
+		/// balance that arrives after the account was removed from the phone is neither kept nor stored.
 		/// </summary>
 		/// <param name="Balance">The balance received.</param>
 		/// <returns>The balance kept: the one received, or the newer one kept before it.</returns>
@@ -6492,14 +6510,19 @@ namespace NeuroAccessMaui.Services.Xmpp
 		{
 			lock (this.balanceSynch)
 			{
+				if (string.IsNullOrEmpty(this.accountName) || string.IsNullOrEmpty(this.domainName))
+					return Balance;
+
 				Balance? Kept = this.KeptBalance();
 
-				if (Kept is not null && !BalanceRules.Replaces(Kept.Timestamp, Balance.Timestamp))
+				if (Kept is not null && !BalanceRules.Replaces(Kept.Timestamp, this.lastBalanceStored, Balance.Timestamp))
 					return Kept;
 
 				this.lastBalance = Balance;
 				this.lastBalanceAccount = this.BalanceAccount;
 				this.lastBalanceReceived = DateTime.UtcNow;
+				this.lastBalanceStored = false;
+				this.StoreBalance(Balance, this.lastBalanceReceived);
 
 				return Balance;
 			}
@@ -6507,15 +6530,72 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		/// <summary>
 		/// Gets the balance kept, if it is of the account signed in now. A balance of an account removed from the phone is
-		/// never shown for the next one, whose server timestamp may be older. Called while <see cref="balanceSynch"/> is held.
+		/// never shown for the next one, whose server timestamp may be older. Until a balance of the account is received, the
+		/// one stored on the phone for it is kept, if any. Called while <see cref="balanceSynch"/> is held.
 		/// </summary>
 		/// <returns>The balance kept, or null.</returns>
 		private Balance? KeptBalance()
 		{
-			if (!string.Equals(this.lastBalanceAccount, this.BalanceAccount, StringComparison.OrdinalIgnoreCase))
-				return null;
+			string Account = this.BalanceAccount;
+
+			if (!string.Equals(this.lastBalanceAccount, Account, StringComparison.OrdinalIgnoreCase))
+			{
+				ITagProfile Profile = ServiceRef.TagProfile;
+				Balance? Stored = StoredBalance(Profile, Account);
+
+				this.lastBalance = Stored;
+				this.lastBalanceAccount = Stored is null ? null : Account;
+				this.lastBalanceReceived = Stored is null ? DateTime.MinValue : Profile.LastEDalerBalanceUpdate ?? DateTime.MinValue;
+				this.lastBalanceStored = Stored is not null;
+			}
 
 			return this.lastBalance;
+		}
+
+		/// <summary>
+		/// Gets the balance stored on the phone for an account.
+		/// </summary>
+		/// <param name="Profile">The profile the balance is stored in.</param>
+		/// <param name="Account">The account, as account@domain.</param>
+		/// <returns>The stored balance, or null when none is stored for the account.</returns>
+		private static Balance? StoredBalance(ITagProfile Profile, string Account)
+		{
+			if (Profile.LastEDalerBalanceTimestamp is not DateTime Timestamp || string.IsNullOrEmpty(Profile.LastEDalerBalanceCurrency) ||
+				!string.Equals(Profile.LastEDalerBalanceAccount, Account, StringComparison.OrdinalIgnoreCase))
+			{
+				return null;
+			}
+
+			return new Balance(Timestamp, Profile.LastEDalerBalanceDecimal, Profile.LastEDalerBalanceReserved, Profile.LastEDalerBalanceCurrency,
+				null);
+		}
+
+		/// <summary>
+		/// Stores a balance received from the server on the phone, so it is shown after a restart, also offline. Called while
+		/// <see cref="balanceSynch"/> is held, so balances are stored in the order they are kept. The account is cleared
+		/// first and set last, so a profile saved while the balance is written never names an account for another account's
+		/// balance. A failure is logged, since the balance is still kept and shown.
+		/// </summary>
+		/// <param name="Balance">The balance received.</param>
+		/// <param name="Received">When, in UTC, it was received.</param>
+		private void StoreBalance(Balance Balance, DateTime Received)
+		{
+			try
+			{
+				ITagProfile Profile = ServiceRef.TagProfile;
+
+				Profile.LastEDalerBalanceAccount = null;
+				Profile.LastEDalerBalanceDecimal = Balance.Amount;
+				Profile.LastEDalerBalanceReserved = Balance.Reserved;
+				Profile.LastEDalerBalanceCurrency = Balance.Currency?.Value;
+				Profile.LastEDalerBalanceTimestamp = Balance.Timestamp;
+				Profile.LastEDalerBalanceUpdate = Received;
+				Profile.LastEDalerBalanceAccount = this.BalanceAccount;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <summary>

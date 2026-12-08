@@ -35279,5 +35279,14 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("WalletBalanceUpdated", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline, so this may not be your latest balance..
+        /// </summary>
+        public static string WalletBalanceOfflineNote {
+            get {
+                return ResourceManager.GetString("WalletBalanceOfflineNote", resourceCulture);
+            }
+        }
     }
 }

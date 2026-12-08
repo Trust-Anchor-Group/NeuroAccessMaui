@@ -174,7 +174,7 @@ Some things follow from this:
 | Identity | `LegalIdentity`, `IdentityApplication`, `NrReviews`, `LastIdentityUpdate`, `TrustProviderId` |
 | Server components | `LegalJid`, `RegistryJid`, `ProvisioningJid`, `HttpFileUploadJid` and `HttpFileUploadMaxSize`, `LogJid`, `EDalerJid`, `NeuroFeaturesJid`, `PubSubJid`, `SupportsPushNotification` |
 | Local security | `LocalPasswordHash`, `HasLocalPassword`, `IsNumericPassword`, `AuthenticationMethod` |
-| Preferences and flags | `Theme`, `HasWallet`, `HasThing`, `HasBetaFeatures`, `HasContractReferences`, `HasContractTemplateReferences`, `HasContractTokenCreationTemplatesReferences`, `LastEDalerBalanceDecimal`, `LastEDalerBalanceUpdate`, `IsMerchant` |
+| Preferences and flags | `Theme`, `HasWallet`, `HasThing`, `HasBetaFeatures`, `HasContractReferences`, `HasContractTemplateReferences`, `HasContractTokenCreationTemplatesReferences`, `LastEDalerBalanceDecimal`, `LastEDalerBalanceUpdate`, `LastEDalerBalanceAccount`, `LastEDalerBalanceCurrency`, `LastEDalerBalanceReserved`, `LastEDalerBalanceTimestamp`, `IsMerchant` |
 
 Most setters are private. Change the profile through its methods, such as `SetDomain`, `SetAccount`, `SetLegalIdentity`, `SetIdentityApplication`, `SetPurpose`, `GoToStep` or `ClearAll`, so that related fields change together.
 

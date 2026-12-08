@@ -85,6 +85,14 @@
 									   Text="{Binding UpdatedText}"
 									   TextColor="{DynamicResource ContentSecondaryWL}" />
 
+								<!-- The balance shown is the last one received, since the phone is offline -->
+								<Label IsVisible="{Binding ShowsBalanceOfflineNote}"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeCaption}"
+									   LineBreakMode="WordWrap"
+									   Text="{l:Localize WalletBalanceOfflineNote}"
+									   TextColor="{DynamicResource ContentSecondaryWL}" />
+
 								<ActivityIndicator HorizontalOptions="Start"
 												   IsVisible="{Binding ShowsBalanceLoading}"
 												   AutomationId="{x:Static automation:AutomationIds.ControlWalletMainBalanceloading}"

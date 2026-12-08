@@ -1523,15 +1523,26 @@ namespace NeuroAccessMaui.Services.Xmpp
 		string CreateIncompleteEDalerPayMeUri(LegalIdentity To, decimal? Amount, decimal? AmountExtra, string Currency, string PrivateMessage);
 
 		/// <summary>
-		/// Last reported balance
+		/// Last balance of the account signed in now: the last one received from the server, or, before the first one since
+		/// the app started, the one stored on the phone. Null when there is none.
 		/// </summary>
 		Balance? LastEDalerBalance { get; }
 
 		/// <summary>
-		/// When, in UTC, the server last sent the balance or answered a request for it. <see cref="DateTime.MinValue"/>
-		/// before the first balance since the app started.
+		/// When, in UTC, the server last sent the balance or answered a request for it, also before the app started for a
+		/// balance stored on the phone. <see cref="DateTime.MinValue"/> when there is no balance of the account signed in
+		/// now.
 		/// </summary>
 		DateTime LastEDalerBalanceReceived { get; }
+
+		/// <summary>
+		/// Gets the last balance of the account signed in now, as <see cref="LastEDalerBalance"/>, and when it was received,
+		/// as <see cref="LastEDalerBalanceReceived"/>, read together.
+		/// </summary>
+		/// <param name="Received">When, in UTC, the balance was received, or <see cref="DateTime.MinValue"/> when there is
+		/// none.</param>
+		/// <returns>The balance, or null when there is none.</returns>
+		Balance? GetLastEDalerBalance(out DateTime Received);
 
 		/// <summary>
 		/// The balance last received over the current connection, or null when none has been received since the app

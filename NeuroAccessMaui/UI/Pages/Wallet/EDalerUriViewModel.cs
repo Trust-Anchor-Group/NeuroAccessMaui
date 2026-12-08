@@ -1388,10 +1388,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 
 			MainThread.BeginInvokeOnMainThread(() =>
 			{
+				// The app stores the balance on the phone when it receives it.
 				this.FetchedBalance = CurrentBalance;
 				this.BalanceUpdated = DateTime.UtcNow;
-				ServiceRef.TagProfile.LastEDalerBalanceDecimal = this.BalanceDecimal;
-				ServiceRef.TagProfile.LastEDalerBalanceUpdate = DateTime.UtcNow;
 			});
 
 			ServiceRef.LogService.LogDebug("Refreshing Edaler Completed");

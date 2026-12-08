@@ -99,6 +99,10 @@ namespace NeuroAccessMaui.Services.Tag
 		private bool hasBetaFeatures;
 		private decimal lastEDalerBalanceDecimal;
 		private DateTime? lastEDalerBalanceUpdate;
+		private string? lastEDalerBalanceAccount;
+		private string? lastEDalerBalanceCurrency;
+		private decimal lastEDalerBalanceReserved;
+		private DateTime? lastEDalerBalanceTimestamp;
 
 		/// <summary>
 		/// TODO: When implemented, is property to determine if the user is a merchant.
@@ -189,7 +193,11 @@ namespace NeuroAccessMaui.Services.Tag
 				LastIdentityUpdate = this.LastIdentityUpdate,
 				HasBetaFeatures = this.HasBetaFeatures,
 				LastEDalerBalanceDecimal = this.LastEDalerBalanceDecimal,
-				LastEDalerBalanceUpdate = this.LastEDalerBalanceUpdate
+				LastEDalerBalanceUpdate = this.LastEDalerBalanceUpdate,
+				LastEDalerBalanceAccount = this.LastEDalerBalanceAccount,
+				LastEDalerBalanceCurrency = this.LastEDalerBalanceCurrency,
+				LastEDalerBalanceReserved = this.LastEDalerBalanceReserved,
+				LastEDalerBalanceTimestamp = this.LastEDalerBalanceTimestamp
 			};
 
 			return Clone;
@@ -255,6 +263,10 @@ namespace NeuroAccessMaui.Services.Tag
 				this.HasBetaFeatures = Configuration.HasBetaFeatures;
 				this.LastEDalerBalanceDecimal = Configuration.LastEDalerBalanceDecimal;
 				this.LastEDalerBalanceUpdate = Configuration.LastEDalerBalanceUpdate;
+				this.LastEDalerBalanceAccount = Configuration.LastEDalerBalanceAccount;
+				this.LastEDalerBalanceCurrency = Configuration.LastEDalerBalanceCurrency;
+				this.LastEDalerBalanceReserved = Configuration.LastEDalerBalanceReserved;
+				this.LastEDalerBalanceTimestamp = Configuration.LastEDalerBalanceTimestamp;
 
 				this.SetLegalIdentityInternal(Configuration.LegalIdentity);
 
@@ -954,6 +966,62 @@ namespace NeuroAccessMaui.Services.Tag
 			}
 		}
 
+		/// <inheritdoc/>
+		public string? LastEDalerBalanceAccount
+		{
+			get => this.lastEDalerBalanceAccount;
+			set
+			{
+				if (!string.Equals(this.lastEDalerBalanceAccount, value, StringComparison.Ordinal))
+				{
+					this.lastEDalerBalanceAccount = value;
+					this.FlagAsDirty(nameof(this.LastEDalerBalanceAccount));
+				}
+			}
+		}
+
+		/// <inheritdoc/>
+		public string? LastEDalerBalanceCurrency
+		{
+			get => this.lastEDalerBalanceCurrency;
+			set
+			{
+				if (!string.Equals(this.lastEDalerBalanceCurrency, value, StringComparison.Ordinal))
+				{
+					this.lastEDalerBalanceCurrency = value;
+					this.FlagAsDirty(nameof(this.LastEDalerBalanceCurrency));
+				}
+			}
+		}
+
+		/// <inheritdoc/>
+		public decimal LastEDalerBalanceReserved
+		{
+			get => this.lastEDalerBalanceReserved;
+			set
+			{
+				if (this.lastEDalerBalanceReserved != value)
+				{
+					this.lastEDalerBalanceReserved = value;
+					this.FlagAsDirty(nameof(this.LastEDalerBalanceReserved));
+				}
+			}
+		}
+
+		/// <inheritdoc/>
+		public DateTime? LastEDalerBalanceTimestamp
+		{
+			get => this.lastEDalerBalanceTimestamp;
+			set
+			{
+				if (this.lastEDalerBalanceTimestamp != value)
+				{
+					this.lastEDalerBalanceTimestamp = value;
+					this.FlagAsDirty(nameof(this.LastEDalerBalanceTimestamp));
+				}
+			}
+		}
+
 		/// <summary>
 		/// This profile's current registration step.
 		/// </summary>
@@ -1506,6 +1574,12 @@ namespace NeuroAccessMaui.Services.Tag
 			this.defaultXmppConnectivity = false;
 			this.nrReviews = 0;
 			this.supportsPushNotification = false;
+			this.lastEDalerBalanceDecimal = 0;
+			this.lastEDalerBalanceUpdate = null;
+			this.lastEDalerBalanceAccount = null;
+			this.lastEDalerBalanceCurrency = null;
+			this.lastEDalerBalanceReserved = 0;
+			this.lastEDalerBalanceTimestamp = null;
 
 			this.IsDirty = true;
 		}

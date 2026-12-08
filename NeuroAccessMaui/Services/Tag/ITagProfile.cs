@@ -282,6 +282,27 @@ namespace NeuroAccessMaui.Services.Tag
 		DateTime? LastEDalerBalanceUpdate { get; set; }
 
 		/// <summary>
+		/// The account, as account@domain, that the stored eDaler balance belongs to, or null when none is stored. The
+		/// stored balance is only shown for that account.
+		/// </summary>
+		string? LastEDalerBalanceAccount { get; set; }
+
+		/// <summary>
+		/// The currency of the stored eDaler balance, or null when none is stored.
+		/// </summary>
+		string? LastEDalerBalanceCurrency { get; set; }
+
+		/// <summary>
+		/// The amount of the stored eDaler balance that the server reserves.
+		/// </summary>
+		decimal LastEDalerBalanceReserved { get; set; }
+
+		/// <summary>
+		/// The server timestamp of the stored eDaler balance, or null when none is stored.
+		/// </summary>
+		DateTime? LastEDalerBalanceTimestamp { get; set; }
+
+		/// <summary>
 		/// Returns <c>true</c> if the current <see cref="ITagProfile"/> has changed values and need saving, <c>false</c> otherwise.
 		/// </summary>
 		bool IsDirty { get; }

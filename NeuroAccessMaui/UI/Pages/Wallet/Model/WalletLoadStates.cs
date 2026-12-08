@@ -34,5 +34,17 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.Model
 
 			return WalletLoadState.Loading;
 		}
+
+		/// <summary>
+		/// Decides if what a list or the balance shows is only the last that is known, since the phone is offline.
+		/// </summary>
+		/// <param name="IsLoading">If it is being loaded now. While it loads, the phone may still be connecting.</param>
+		/// <param name="IsConnected">If the phone is connected to the server.</param>
+		/// <param name="Count">The number of items shown.</param>
+		/// <returns>If something is shown, it isn't loading, and the phone is offline.</returns>
+		public static bool IsLastKnown(bool IsLoading, bool IsConnected, int Count)
+		{
+			return Count > 0 && !IsLoading && !IsConnected;
+		}
 	}
 }
