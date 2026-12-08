@@ -354,8 +354,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			!this.IsPresetFromArgs && this.Role != "TrustProvider";
 
 		/// <summary>
-		/// True if this part was preselected via navigation args. It can be removed like any other part, but isn't offered an
-		/// identity request for inviting.
+		/// True if this part was preselected via navigation args, such as from a contract link. The user can't remove it,
+		/// and it isn't offered an identity request for inviting.
 		/// </summary>
 		public bool IsPresetFromArgs
 		{

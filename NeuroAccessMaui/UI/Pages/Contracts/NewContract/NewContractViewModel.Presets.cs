@@ -20,9 +20,20 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 	/// A value that can't be filled in closes the contract with a message that names the field, so the user never reaches
 	/// signing with values other than those given, unless they changed a field themselves. Values for parameters that are
 	/// worked out, and names the contract doesn't have, are left out and logged.
+	/// <para>
+	/// One key in the values a contract is opened with is the app's own, unless the contract has a parameter or role of
+	/// that name: <c>Role</c> names the role the user signs in. The payment service's terms can't set it, so a service
+	/// never chooses who signs. The contract's own settings, such as who can see it and how long it lasts, come from
+	/// the template and are changed under Options.
+	/// </para>
 	/// </remarks>
 	public partial class NewContractViewModel
 	{
+		/// <summary>
+		/// The key for the role the user signs in, given by the role's name, such as <c>Role=Buyer</c>.
+		/// </summary>
+		private const string ownRoleKey = "Role";
+
 		/// <summary>
 		/// Puts back the values and limits the parameters had before an offer from the service was filled in.
 		/// </summary>
@@ -117,7 +128,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			foreach (CaseInsensitiveString Name in Values.Keys)
 			{
-				if (this.FindParameter(Name.Value) is null && !this.Contract.Roles.Any(Role => Role.Role.Name == Name))
+				if (this.FindParameter(Name.Value) is null && !this.HasRole(Name.Value) && Name != ownRoleKey)
 					LogLeftOut(Name.Value, "Unknown");
 			}
 
@@ -127,6 +138,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		/// <summary>
 		/// Adds the people the contract was opened with to their roles. A link that names a role more than once gives a
 		/// person for each, but never more than the role allows. An empty value leaves the role for the user to fill.
+		/// Then adds the user to the role named for them, if any.
 		/// </summary>
 		/// <param name="Values">The values by role name: a legal ID, or several.</param>
 		/// <returns>The labels of the roles whose people couldn't be added.</returns>
@@ -163,7 +175,65 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					await Role.AddPart(Id, PresetFromArgs: true);
 			}
 
+			if (!await this.TryApplyOwnRolePresetAsync(Values))
+				Failed.Add(ServiceRef.Localizer[nameof(AppResources.YourRole)]);
+
 			return Failed;
+		}
+
+		/// <summary>
+		/// Adds the user to the role the values the contract was opened with name for them, such as the buyer's role when
+		/// the user buys credits. The user can't take themselves out of it. An empty value leaves the choice to the user.
+		/// </summary>
+		/// <param name="Values">The values the contract was opened with.</param>
+		/// <returns>If no role was named for the user, or the user is in it.</returns>
+		private async Task<bool> TryApplyOwnRolePresetAsync(Dictionary<CaseInsensitiveString, object> Values)
+		{
+			if (!this.TryGetOwnKeyValue(Values, ownRoleKey, out object? Value) || IsBlank(Value))
+				return true;
+
+			string? MyId = ServiceRef.TagProfile.LegalIdentity?.Id;
+			ObservableRole? Role = Value is string Name ? this.FindRole(Name) : null;
+
+			if (string.IsNullOrEmpty(MyId) || Role is null)
+				return false;
+
+			// Compared exactly, as signing finds the user's roles.
+			bool IsIn = Role.Parts.Any(Part => Part.LegalId == MyId);
+			if (!IsIn && Role.Parts.Count >= Role.MaxCount)
+				return false;
+
+			await Role.AddPart(MyId, PresetFromArgs: true);
+			return true;
+		}
+
+		/// <summary>
+		/// Gets the value given for one of the app's own keys, such as <see cref="ownRoleKey"/>. A parameter or role of the
+		/// same name takes the value instead, so the key is then not the app's.
+		/// </summary>
+		/// <param name="Values">The values the contract was opened with.</param>
+		/// <param name="Key">The key.</param>
+		/// <param name="Value">The value given, read as a plain value.</param>
+		/// <returns>If a value is given for the key, and the key is the app's.</returns>
+		private bool TryGetOwnKeyValue(Dictionary<CaseInsensitiveString, object> Values, string Key, out object? Value)
+		{
+			Value = null;
+
+			if (this.FindParameter(Key) is not null || this.HasRole(Key) || !Values.TryGetValue(Key, out object? Given))
+				return false;
+
+			Value = ReadGivenValue(Given);
+			return true;
+		}
+
+		/// <summary>
+		/// Checks if a value is empty, which leaves the choice to the user.
+		/// </summary>
+		/// <param name="Value">The value.</param>
+		/// <returns>If it is empty.</returns>
+		private static bool IsBlank(object? Value)
+		{
+			return Value is null || Value is string Text && string.IsNullOrWhiteSpace(Text);
 		}
 
 		/// <summary>
@@ -601,6 +671,30 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		{
 			CaseInsensitiveString Key = new(Name);
 			return this.Contract?.Parameters.FirstOrDefault(Parameter => Key == Parameter.Parameter.Name);
+		}
+
+		/// <summary>
+		/// Finds a role of the contract by name, compared the way the contract compares names. A name two roles share
+		/// isn't found, since it doesn't say which of them is meant.
+		/// </summary>
+		/// <param name="Name">The name.</param>
+		/// <returns>The role, or null if the contract has no single role by that name.</returns>
+		private ObservableRole? FindRole(string Name)
+		{
+			CaseInsensitiveString Key = new(Name);
+			ObservableRole[] Found = this.Contract?.Roles.Where(Role => Key == Role.Role.Name).ToArray() ?? [];
+			return Found.Length == 1 ? Found[0] : null;
+		}
+
+		/// <summary>
+		/// Checks if the contract has a role by a name, compared the way the contract compares names.
+		/// </summary>
+		/// <param name="Name">The name.</param>
+		/// <returns>If it has.</returns>
+		private bool HasRole(string Name)
+		{
+			CaseInsensitiveString Key = new(Name);
+			return this.Contract?.Roles.Any(Role => Key == Role.Role.Name) ?? false;
 		}
 
 		/// <summary>

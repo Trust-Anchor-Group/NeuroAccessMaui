@@ -237,7 +237,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.AddMoney
 			CreationAttributesEventArgs Attributes = await ServiceRef.XmppService.GetNeuroFeatureCreationAttributes();
 			Dictionary<CaseInsensitiveString, object> Parameters = new()
 			{
-				{ "Visibility", "CreatorAndParts" },
 				{ "Role", "Buyer" },
 				{ "Currency", Balance?.Currency ?? Attributes.Currency },
 				{ "TrustProvider", Attributes.TrustProviderId }
