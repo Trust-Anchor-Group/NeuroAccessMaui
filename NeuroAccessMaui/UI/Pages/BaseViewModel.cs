@@ -258,16 +258,29 @@ namespace NeuroAccessMaui.UI.Pages
 				await ChildViewModel.OnDisposeAsync();
 		}
 
+		/// <inheritdoc/>
+		/// <remarks>
+		/// Sets <see cref="IsAppearing"/>. Work that ends after the user may have left the page checks it before changing
+		/// what the page shows.
+		/// </remarks>
 		public virtual async Task OnAppearingAsync()
 		{
 			await App.WaitForServicesAsync();
 
 			foreach (BaseViewModel ChildViewModel in this.childViewModels)
 				await ChildViewModel.OnAppearingAsync();
+
+			this.IsAppearing = true;
 		}
 
+		/// <inheritdoc/>
+		/// <remarks>
+		/// Clears <see cref="IsAppearing"/>.
+		/// </remarks>
 		public virtual async Task OnDisappearingAsync()
 		{
+			this.IsAppearing = false;
+
 			foreach (BaseViewModel ChildViewModel in this.childViewModels)
 				await ChildViewModel.OnDisappearingAsync();
 		}

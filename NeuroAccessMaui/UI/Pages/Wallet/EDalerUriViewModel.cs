@@ -1030,20 +1030,36 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				// TODO: Offline options: Expiry days
 
 				if (this.IsAppearing)
-				{
-					MainThread.BeginInvokeOnMainThread(async () =>
-					{
-						this.GenerateQrCode(Uri);
-
-						if (this.shareQrCode is not null)
-							await this.shareQrCode.ShowQrCode();
-					});
-				}
+					await this.ShowQrCodeAsync(Uri);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeNotMadeTitle)]);
+			}
+		}
+
+		/// <summary>
+		/// Draws a payment code as a QR code on the page, and scrolls to it. A code that can't be drawn, such as one too long
+		/// for a QR code, is reported, and the app goes on.
+		/// </summary>
+		/// <param name="Code">The payment code.</param>
+		private async Task ShowQrCodeAsync(string Code)
+		{
+			try
+			{
+				await MainThread.InvokeOnMainThreadAsync(async () =>
+				{
+					this.GenerateQrCode(Code);
+
+					if (this.shareQrCode is not null)
+						await this.shareQrCode.ShowQrCode();
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeNotShownTitle)]);
 			}
 		}
 
@@ -1117,24 +1133,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ShowUriAsQr, true))
 				return;
 
-			try
-			{
-				if (this.IsAppearing)
-				{
-					MainThread.BeginInvokeOnMainThread(async () =>
-					{
-						this.GenerateQrCode(this.Uri);
-
-						if (this.shareQrCode is not null)
-							await this.shareQrCode.ShowQrCode();
-					});
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeNotShownTitle)]);
-			}
+			if (this.IsAppearing)
+				await this.ShowQrCodeAsync(this.Uri);
 		}
 
 		private bool CanSendPayment()
