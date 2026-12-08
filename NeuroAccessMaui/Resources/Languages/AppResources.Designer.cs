@@ -6820,7 +6820,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Killed.
+        ///   Looks up a localized string similar to State machine stopped.
         /// </summary>
         public static string Killed {
             get {
@@ -6829,7 +6829,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Killer id.
+        ///   Looks up a localized string similar to Operator's ID.
         /// </summary>
         public static string KillerId {
             get {
@@ -6838,7 +6838,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Killer user.
+        ///   Looks up a localized string similar to Operator.
         /// </summary>
         public static string KillerUser {
             get {
@@ -34597,7 +34597,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Couldn't start a money request.
+        ///   Looks up a localized string similar to Couldn't start a request for credits.
         /// </summary>
         public static string AlertHomeRequestMoneyFailedTitle {
             get {

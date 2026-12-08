@@ -4964,13 +4964,13 @@ Nastavite samo ako verujete izvoru.</value>
     <value>Ugrađeni raspored</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Ugašeno</value>
+    <value>Mašina stanja zaustavljena</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Ugasio korisnik</value>
+    <value>Operater</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>ID onoga ko je ugasio</value>
+    <value>ID operatera</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪
@@ -8787,7 +8787,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Nije moguće otvoriti zahtev</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Nije moguće započeti zahtev za plaćanje</value>
+    <value>Nije moguće započeti traženje kredita</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Nije moguće skenirati kôd</value>

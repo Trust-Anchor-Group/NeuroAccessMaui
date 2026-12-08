@@ -4964,13 +4964,13 @@ Ne continuez que si vous faites confiance à sa provenance.</value>
     <value>Mise en page intégrée</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Arrêté</value>
+    <value>Machine à états arrêtée</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Arrêté par l’utilisateur</value>
+    <value>Opérateur</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>Arrêté par l’ID</value>
+    <value>ID de l’opérateur</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪

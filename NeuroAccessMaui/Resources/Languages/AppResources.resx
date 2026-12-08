@@ -4868,13 +4868,13 @@ Only continue if you trust where it came from.</value>
     <value>Embedded layout</value>
   </data>
   <data name="Killed">
-    <value>Killed</value>
+    <value>State machine stopped</value>
   </data>
   <data name="KillerUser">
-    <value>Killer user</value>
+    <value>Operator</value>
   </data>
   <data name="KillerId">
-    <value>Killer id</value>
+    <value>Operator's ID</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪
@@ -11535,7 +11535,7 @@ Document read. You can move your iPhone.</value>
     <value>Couldn't open the request</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Couldn't start a money request</value>
+    <value>Couldn't start a request for credits</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Couldn't scan the code</value>

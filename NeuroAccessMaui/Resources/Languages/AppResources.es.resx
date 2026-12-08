@@ -6357,13 +6357,13 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Diseño incrustado</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Terminada</value>
+    <value>Máquina de estados detenida</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Terminada por</value>
+    <value>Operador</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>ID de quien la terminó</value>
+    <value>ID del operador</value>
   </data>
   <data name="Tokens" xml:space="preserve">
     <value>Tokens</value>
@@ -11631,7 +11631,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>No se pudo abrir la solicitud</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>No se pudo empezar a pedir dinero</value>
+    <value>No se pudo empezar a pedir créditos</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>No se pudo escanear el código</value>

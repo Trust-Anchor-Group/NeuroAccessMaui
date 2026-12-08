@@ -4964,13 +4964,13 @@ Jatka vain, jos luotat sen lähteeseen.</value>
     <value>Upotettu asettelu</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Lopetettu</value>
+    <value>Tilakone pysäytetty</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Lopettanut käyttäjä</value>
+    <value>Ylläpitäjä</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>Lopettajan tunnus</value>
+    <value>Ylläpitäjän tunnus</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪
@@ -8787,7 +8787,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Pyyntöä ei voitu avata</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Maksupyyntöä ei voitu aloittaa</value>
+    <value>Krediittien pyytämistä ei voitu aloittaa</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Koodia ei voitu skannata</value>

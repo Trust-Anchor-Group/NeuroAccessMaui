@@ -6357,13 +6357,13 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Inbäddad layout</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Avbruten</value>
+    <value>Tillståndsmaskin stoppad</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Avbruten av</value>
+    <value>Operatör</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>Avbrytarens ID</value>
+    <value>Operatörens ID</value>
   </data>
   <data name="Tokens" xml:space="preserve">
     <value>Token</value>
@@ -11631,7 +11631,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Det gick inte att öppna förfrågan</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Det gick inte att börja be om pengar</value>
+    <value>Det gick inte att börja begära krediter</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Det gick inte att skanna koden</value>

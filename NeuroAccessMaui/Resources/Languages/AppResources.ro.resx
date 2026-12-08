@@ -4964,13 +4964,13 @@ Continuați doar dacă aveți încredere în sursa lui.</value>
     <value>Aspect încorporat</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Oprit forțat</value>
+    <value>Mașină de stări oprită</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Utilizatorul care l-a oprit</value>
+    <value>Operator</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>ID-ul celui care l-a oprit</value>
+    <value>ID-ul operatorului</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪
@@ -8787,7 +8787,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Nu s-a putut deschide cererea</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Nu s-a putut începe o cerere de bani</value>
+    <value>Nu s-a putut începe o cerere de credite</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Nu s-a putut scana codul</value>

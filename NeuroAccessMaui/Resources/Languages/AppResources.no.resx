@@ -4964,13 +4964,13 @@ Fortsett bare hvis du stoler på hvor den kommer fra.</value>
     <value>Innebygd oppsett</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Avsluttet</value>
+    <value>Tilstandsmaskin stoppet</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Avsluttet av bruker</value>
+    <value>Operatør</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>Avsluttet av ID</value>
+    <value>Operatørens ID</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪
@@ -8787,7 +8787,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Kunne ikke åpne forespørselen</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Kunne ikke starte en betalingsforespørsel</value>
+    <value>Kunne ikke starte en forespørsel om kreditter</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Kunne ikke skanne koden</value>

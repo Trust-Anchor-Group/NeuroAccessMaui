@@ -4964,13 +4964,13 @@ Fortsæt kun, hvis du stoler på, hvor det kommer fra.</value>
     <value>Indlejret layout</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Afsluttet</value>
+    <value>Tilstandsmaskine stoppet</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Afsluttet af bruger</value>
+    <value>Operatør</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>Afsluttet af ID</value>
+    <value>Operatørens ID</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪

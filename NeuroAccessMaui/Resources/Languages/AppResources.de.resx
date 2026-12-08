@@ -4964,13 +4964,13 @@ Fahren Sie nur fort, wenn Sie der Quelle vertrauen.</value>
     <value>Eingebettetes Layout</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Vernichtet</value>
+    <value>Zustandsautomat gestoppt</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Vernichtet von Benutzer</value>
+    <value>Betreiber</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>Vernichtet von ID</value>
+    <value>ID des Betreibers</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪
@@ -8787,7 +8787,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Die Anfrage konnte nicht geöffnet werden</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Die Zahlungsanforderung konnte nicht gestartet werden</value>
+    <value>Die Anforderung von Credits konnte nicht gestartet werden</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Der Code konnte nicht gescannt werden</value>

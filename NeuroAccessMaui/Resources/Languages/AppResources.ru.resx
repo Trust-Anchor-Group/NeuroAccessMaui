@@ -4964,13 +4964,13 @@
     <value>Встроенный макет</value>
   </data>
   <data name="Killed" xml:space="preserve">
-    <value>Уничтожен</value>
+    <value>Машина состояний остановлена</value>
   </data>
   <data name="KillerUser" xml:space="preserve">
-    <value>Кто уничтожил</value>
+    <value>Оператор</value>
   </data>
   <data name="KillerId" xml:space="preserve">
-    <value>ID уничтожившего</value>
+    <value>ID оператора</value>
   </data>
   <data name="TravelDocumentScan_IosNfcIntroPassport" xml:space="preserve">
     <value>⚪ ⚪ ⚪
@@ -8787,7 +8787,7 @@
     <value>Не удалось открыть запрос</value>
   </data>
   <data name="AlertHomeRequestMoneyFailedTitle" xml:space="preserve">
-    <value>Не удалось начать запрос денег</value>
+    <value>Не удалось начать запрос кредитов</value>
   </data>
   <data name="AlertHomeScanFailedTitle" xml:space="preserve">
     <value>Не удалось отсканировать код</value>
