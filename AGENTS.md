@@ -163,12 +163,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc.References
     }
 
     this.ValidCount = Count;
-    await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.SuccessTitle)]);
+    await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.ReferencesRefreshed)]);
    }
    catch (Exception Ex)
    {
     ServiceRef.LogService.LogException(Ex);
-    await ServiceRef.UiService.DisplayException(Ex);
+    await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.ReferencesNotLoadedTitle)]);
    }
   }
  }
@@ -182,7 +182,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc.References
 - **Navigation.** Change screens with `ServiceRef.NavigationService`, which is backed by `CustomShell`. Never push MAUI pages directly. Show popups with `ServiceRef.PopupService` and toasts with `ServiceRef.ToastService`. See `docs/navigation.md`.
 - **Localization.** All user-facing text is localized: `ServiceRef.Localizer[nameof(AppResources.Key)]` in C# and `{l:Localize Key}` in XAML. For every new or changed key, update `AppResources.resx` (English), `AppResources.sv.resx`, `AppResources.es.resx` and `AppResources.pt.resx` by hand so the four keep the same keys, and add the matching property to `AppResources.Designer.cs`, which only Visual Studio regenerates. The other eight languages (da, de, fi, fr, no, ro, ru, sr) are filled in by `Translation/TranslateResources.bat`; leave them to it.
 - **Main thread.** Update bound properties and UI on the main thread, with `MainThread.BeginInvokeOnMainThread()` or `Dispatcher.Dispatch()`, whenever the code can run off it, such as in service events, timers and `Task.Run`. Use `MainThread.InvokeOnMainThreadAsync()` when the caller must wait for the UI update.
-- **Errors.** Catch, log with `ServiceRef.LogService.LogException(Ex)`, and show with `ServiceRef.UiService.DisplayException(Ex)` when the user should know.
+- **Errors.** Catch, log with `ServiceRef.LogService.LogException(Ex)`, and show with `ServiceRef.AlertService.ShowExceptionAsync(Ex, Title)` when the user should know, with a title that names what failed.
+- **Alerts.** Questions, confirms, notices, errors and prompts go through `ServiceRef.AlertService`. Titles say what happened or what is asked, and buttons are verbs, never Yes, No or OK. A short note that something was done or copied is a toast, with `ServiceRef.ToastService.ShowDoneAsync`.
 - **Safe areas and keyboard.** Never hard-code safe-area margins. Use the `SafeArea` attached properties on pages, or bind to `SafeInsetsExtension` when a literal `Thickness` is needed. Keyboard insets are applied automatically; opt out with `KeyboardInsets.Mode="Manual"` or `IKeyboardInsetAware` only when a view must manage that padding itself. Popups and toasts already adjust to inset changes, so override that only with a clear reason.
 - **Testability.** Inject dependencies where you can, avoid new static state, and keep plain .NET logic apart from platform code.
 

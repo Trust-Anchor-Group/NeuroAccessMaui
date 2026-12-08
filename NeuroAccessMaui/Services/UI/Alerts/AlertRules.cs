@@ -4,7 +4,7 @@ namespace NeuroAccessMaui.Services.UI.Alerts
 {
 	/// <summary>
 	/// The rules of the app's alerts that need no page: which buttons a sheet shows, which taps close it, where it is shown,
-	/// and how the calls written for the phone's own alerts map to the kinds of alert.
+	/// and the text for support.
 	/// </summary>
 	public static class AlertRules
 	{
@@ -66,40 +66,36 @@ namespace NeuroAccessMaui.Services.UI.Alerts
 		}
 
 		/// <summary>
-		/// Picks the kind of alert for a call written for the phone's own alert: a question when it has two buttons, an
-		/// error when its title is the general error title, and otherwise a notice.
+		/// Gets the text of an alert shown in the phone's own alert, which has no detail card: the message, and below it the
+		/// card's lines, so a question before a link still says where the link goes.
 		/// </summary>
-		/// <param name="Accept">The text of the call's accept button, if any.</param>
-		/// <param name="Cancel">The text of the call's cancel button, if any.</param>
-		/// <param name="IsErrorTitle">If the call's title is the general error title.</param>
-		/// <returns>The kind of alert.</returns>
-		public static AlertKind LegacyKind(string? Accept, string? Cancel, bool IsErrorTitle)
+		/// <param name="Request">What the alert shows.</param>
+		/// <returns>The text.</returns>
+		public static string PhoneMessage(AlertRequest Request)
 		{
-			if (!string.IsNullOrWhiteSpace(Accept) && !string.IsNullOrWhiteSpace(Cancel))
-				return AlertKind.Question;
+			ArgumentNullException.ThrowIfNull(Request);
 
-			return IsErrorTitle ? AlertKind.Error : AlertKind.Notice;
-		}
+			bool HasTitle = !string.IsNullOrWhiteSpace(Request.DetailTitle);
+			bool HasText = !string.IsNullOrWhiteSpace(Request.DetailText);
 
-		/// <summary>
-		/// Gets the text of the one button of a call written for the phone's own alert with at most one button. A blank
-		/// button, or OK, gives null, so the sheet says Close instead.
-		/// </summary>
-		/// <param name="Accept">The text of the call's accept button, if any.</param>
-		/// <param name="Cancel">The text of the call's cancel button, if any.</param>
-		/// <param name="OkText">The word for OK, in the user's language.</param>
-		/// <returns>The button's text, or null for the default.</returns>
-		public static string? LegacyCloseText(string? Accept, string? Cancel, string OkText)
-		{
-			string? Button = !string.IsNullOrWhiteSpace(Cancel) ? Cancel : Accept;
+			if (!HasTitle && !HasText)
+				return Request.Message;
 
-			if (string.IsNullOrWhiteSpace(Button))
-				return null;
+			StringBuilder Text = new(Request.Message);
 
-			if (string.Equals(Button.Trim(), OkText?.Trim(), StringComparison.OrdinalIgnoreCase))
-				return null;
+			if (Text.Length > 0)
+				Text.Append("\n\n");
 
-			return Button;
+			if (HasTitle)
+				Text.Append(Request.DetailTitle);
+
+			if (HasTitle && HasText)
+				Text.Append('\n');
+
+			if (HasText)
+				Text.Append(Request.DetailText);
+
+			return Text.ToString();
 		}
 
 		/// <summary>

@@ -67,7 +67,7 @@ These are the services with a property on `ServiceRef`.
 | `NavigationService` | [`INavigationService`](../NeuroAccessMaui/Services/UI/INavigationService.cs) | Route-based navigation on top of `CustomShell`: `GoToAsync`, `GoBackAsync`, `SetRootAsync`, `PopToRootAsync` and navigation arguments. See [navigation.md](navigation.md). |
 | `PopupService` | [`IPopupService`](../NeuroAccessMaui/Services/UI/Popups/IPopupService.cs) | Shows and closes popups, one stack, with `PopupOptions` for placement and dismissal. |
 | `ToastService` | [`IToastService`](../NeuroAccessMaui/Services/UI/Toasts/IToastService.cs) | Shows one toast at a time. The `ShowTextAsync` extension in [`ToastServiceExtensions`](../NeuroAccessMaui/Services/UI/Toasts/ToastServiceExtensions.cs) shows a plain text toast. |
-| `UiService` | [`IUiService`](../NeuroAccessMaui/Services/UI/IUiService.cs) | Alerts (`DisplayAlert`), prompts (`DisplayPrompt`), error messages (`DisplayException`), screenshots and SVG conversion. Its `GoToAsync`, `GoBackAsync` and `CurrentPage` come from the earlier MAUI Shell navigation and do not work with `CustomShell`. Use `NavigationService` instead. |
+| `AlertService` | [`IAlertService`](../NeuroAccessMaui/Services/UI/Alerts/IAlertService.cs) | The app's own alerts: questions, confirms, notices, errors and prompts, one at a time in a sheet above the page and any popup. |
 | `ThemeService` | [`IThemeService`](../NeuroAccessMaui/Services/Theme/IThemeService.cs) | The light or dark theme, and the provider's branding: fetching, caching and applying colors, and the URIs of branded images. See [branding.md](branding.md). |
 
 ### Identity, KYC and contracts
@@ -156,7 +156,7 @@ Some things follow from this:
 - `App.WaitForServicesAsync()`, and with it every page's lifecycle, waits for all session services to load. Keep `Load` short and never wait for the network in it. `XmppService` starts connecting in `Load` but does not wait for the connection.
 - Core services must not depend on session services, which load later.
 - The activation's cancellation token is cancelled when the app goes to the background before startup has finished. Pass it on to anything slow in `Load`.
-- `UiService` and `INotificationServiceV2` implement `ILoadableService`, but `App` does not load them, so their `Load` overrides never run.
+- `INotificationServiceV2` implements `ILoadableService`, but `App` does not load it, so its `Load` override never runs.
 - `TagProfile` is not loadable. Core initialization restores it from the database right after storage starts.
 
 `ContractOrchestratorService.Load` shows the usual shape of a session service: it subscribes to `XmppService` events, starts work if the connection is already up, and `Unload` removes every subscription again.

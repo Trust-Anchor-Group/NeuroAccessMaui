@@ -122,7 +122,7 @@ private async Task OpenCalculatorAsync()
 	catch (Exception Ex)
 	{
 		ServiceRef.LogService.LogException(Ex);
-		await ServiceRef.UiService.DisplayException(Ex);
+		await ServiceRef.AlertService.ShowExceptionAsync(Ex);
 	}
 }
 ```
@@ -404,7 +404,7 @@ When a popup is pushed, the service calls `OnInitializeAsync` on the view and th
 
 ### Alerts and prompts
 
-For a plain message or question, use `ServiceRef.UiService.DisplayAlert`, `DisplayPrompt` and `DisplayException` on [`IUiService`](../NeuroAccessMaui/Services/UI/IUiService.cs). They show the platform's own dialog on top of `CustomShell` and do not go through `PopupService`. See [Services](services.md).
+For a message, question or prompt, use [`IAlertService`](../NeuroAccessMaui/Services/UI/Alerts/IAlertService.cs) through `ServiceRef.AlertService`: `AskAsync`, `ConfirmAsync`, `ShowNoticeAsync`, `ShowErrorAsync`, `ShowExceptionAsync` and `PromptAsync`. Alerts show one at a time in the app's own sheet in `CustomShell`, above the page and any popup, and do not go through `PopupService`. For a short note that something was done or copied, use the `ShowDoneAsync` toast instead. See [Services](services.md).
 
 ## Toasts
 
@@ -522,7 +522,6 @@ Popups and toasts already move above the keyboard, so leave that alone unless yo
 
 - **Awaiting the queue from inside the queue.** Some callbacks run inside a service's queue, and that queue cannot start the next operation until the callback returns. Awaiting a navigation from a page's `OnDisappearingAsync` or `OnDisposeAsync`, or from an `IBackButtonHandler` on a page, never completes. The same goes for awaiting a `PopupService` call from a popup's `OnInitializeAsync`, `OnAppearingAsync`, `OnDisappearingAsync`, `OnPopAsync` or `OnDisposeAsync`. Navigating from `OnAppearingAsync` or from a command is fine, as `LoadingPage` does. If you must start work from one of these callbacks, discard the task with `_ =`.
 - **Forgetting that `PushAsync` waits for the popup to close.** A command that awaits a popup stays busy until the user closes it.
-- **Using the old navigation methods on `IUiService`.** `GoToAsync`, `GoBackAsync`, `PopLatestArgs`, `TryGetArgs` and `CurrentPage` on `IUiService` belong to the earlier MAUI Shell navigation and do not work with `CustomShell`. Use `INavigationService`.
 - **Setting popup placement in XAML.** `PopupService` replaces it with the `PopupOptions` values. Pass the options instead.
 - **Overlay opacity.** Each popup's options set the backdrop opacity. When the top popup closes, the backdrop fades to the opacity of the popup below it.
 
@@ -534,7 +533,7 @@ These come from reading the code and are worth fixing:
 - The popup overlay and the toast layer are padded with the current page's safe area, not the device's. On a page with `SafeArea.Mode="Ignore"`, popups and toasts can sit under the status bar.
 - `NoteCommandPopup` sets `Placement="Bottom"` in XAML but is pushed without options, so `PopupService` resets it to `Center`. The same reset replaces the 16 unit margin that `BasicPopup` sets in its constructor with the default of 0.
 - When the hardware back button hides a toast, the shell bypasses `ToastService`, so `HasActiveToast` stays `true` and `ToastChanged` is not raised until the auto-dismiss timer runs.
-- Some code still uses the MAUI Shell APIs, which fail because the window hosts `CustomShell`: `TokenItem.Clicked` calls `ServiceRef.UiService.GoBackAsync()`, `XmppService` reads `Shell.Current.CurrentState` when a discarded identity is received, and `WalletViewModel.ViewMainPage` calls `Application.Current.MainPage.Navigation.PopToRootAsync()`.
+- Some code still uses the MAUI Shell APIs, which fail because the window hosts `CustomShell`: `XmppService` reads `Shell.Current.CurrentState` when a discarded identity is received, and `WalletViewModel.ViewMainPage` calls `Application.Current.MainPage.Navigation.PopToRootAsync()`.
 - `IShellPresenter.ShowScreen` defaults to `TransitionType.None`, while `CustomShell.ShowScreen` defaults to `Fade`.
 
 ## Related docs

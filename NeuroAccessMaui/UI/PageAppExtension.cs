@@ -149,7 +149,6 @@ namespace NeuroAccessMaui.UI
 			// interface: HybridServiceProvider maps a request for an implementation type to the registered singleton.
 			Builder.Services.AddSingleton<ITagProfile, TagProfile>();
 			Builder.Services.AddSingleton<ILogService, LogService>();
-			Builder.Services.AddSingleton<IUiService, UiService>();
 			Builder.Services.AddSingleton<ICryptoService, CryptoService>();
 			Builder.Services.AddSingleton<INetworkService, NetworkService>();
 			Builder.Services.AddSingleton<IStorageService, StorageService>();

@@ -103,6 +103,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertPresenter.cs" Link="Popups/Sources/AlertPresenter.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertRules.cs" Link="Popups/Sources/AlertRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/Alerts/AlertQueue.cs" Link="Popups/Sources/AlertQueue.cs" />
+    <Compile Include="../../NeuroAccessMaui/Links/ExternalLinkCard.cs" Link="Links/Sources/ExternalLinkCard.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/KeyboardOverlap.cs" Link="Navigation/Sources/KeyboardOverlap.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Settings/FreeSpace/SavedDataKind.cs" Link="Settings/Sources/SavedDataKind.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/StrictNumber.cs" Link="Localization/Sources/StrictNumber.cs" />

@@ -34,7 +34,7 @@
 		}
 
 		/// <summary>
-		/// Get the route used for the <see cref="IUiService.GoBackAsync"/> method.
+		/// Get the route used for the <see cref="INavigationService.GoBackAsync"/> method.
 		/// </summary>
 		public string GetBackRoute()
 		{

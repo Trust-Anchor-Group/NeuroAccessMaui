@@ -6,7 +6,7 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.EventLog;
 using NeuroAccessMaui.Services.Tag;
-using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.Xmpp;
 using Waher.Networking.XMPP.StanzaErrors;
 using Waher.Runtime.Inventory;
@@ -24,7 +24,7 @@ namespace NeuroAccessMaui.Links
 		private readonly ITagProfile tagProfile;
 		private readonly IXmppService xmppService;
 		private readonly ILogService logService;
-		private readonly IUiService uiService;
+		private readonly IAlertService alertService;
 
 		/// <summary>
 		/// Initializes a new instance of the <see cref="LinkService"/> class with the application's link handlers.
@@ -32,9 +32,10 @@ namespace NeuroAccessMaui.Links
 		/// <param name="TagProfile">The profile that decides which application schemes are enabled.</param>
 		/// <param name="XmppService">The connection used by handlers that need XMPP.</param>
 		/// <param name="LogService">The log that receives preparation failures, without payloads.</param>
-		/// <param name="UiService">The UI service used to present errors at the entry point.</param>
-		public LinkService(ITagProfile TagProfile, IXmppService XmppService, ILogService LogService, IUiService UiService)
-			: this(CreateDefaultHandlers(), TagProfile, XmppService, LogService, UiService)
+		/// <param name="AlertService">The alerts that ask before a link opens outside the app, and say when a link can't be
+		/// opened.</param>
+		public LinkService(ITagProfile TagProfile, IXmppService XmppService, ILogService LogService, IAlertService AlertService)
+			: this(CreateDefaultHandlers(), TagProfile, XmppService, LogService, AlertService)
 		{
 		}
 
@@ -45,15 +46,16 @@ namespace NeuroAccessMaui.Links
 		/// <param name="TagProfile">The profile that decides which application schemes are enabled.</param>
 		/// <param name="XmppService">The connection used by handlers that need XMPP.</param>
 		/// <param name="LogService">The log that receives preparation failures, without payloads.</param>
-		/// <param name="UiService">The UI service used to present errors at the entry point.</param>
+		/// <param name="AlertService">The alerts that ask before a link opens outside the app, and say when a link can't be
+		/// opened.</param>
 		internal LinkService(IEnumerable<ILinkOpener> Handlers, ITagProfile TagProfile, IXmppService XmppService,
-			ILogService LogService, IUiService UiService)
+			ILogService LogService, IAlertService AlertService)
 		{
 			this.handlers = [.. Handlers];
 			this.tagProfile = TagProfile;
 			this.xmppService = XmppService;
 			this.logService = LogService;
-			this.uiService = UiService;
+			this.alertService = AlertService;
 		}
 
 		/// <summary>
@@ -148,7 +150,7 @@ namespace NeuroAccessMaui.Links
 			{
 				this.LogFailure("InvalidUri", null);
 				if (ShowErrorIfUnable)
-					await this.DisplayErrorAsync(nameof(AppResources.CodeNotRecognized));
+					await this.DisplayErrorAsync(nameof(AppResources.AlertLinkNotRecognizedBody));
 				return false;
 			}
 
@@ -162,7 +164,7 @@ namespace NeuroAccessMaui.Links
 			{
 				this.LogFailure("SchemeNotAllowed", Scheme);
 				if (ShowErrorIfUnable)
-					await this.DisplayErrorAsync(nameof(AppResources.UrlSchemaNotPermitted));
+					await this.DisplayErrorAsync(nameof(AppResources.AlertLinkNeedsIdBody));
 				return false;
 			}
 
@@ -186,9 +188,9 @@ namespace NeuroAccessMaui.Links
 			{
 				await this.DisplayErrorAsync(Result.Status switch
 				{
-					PreparationStatus.Unavailable => nameof(AppResources.UnableToConnect),
-					PreparationStatus.Unsupported => nameof(AppResources.CodeNotRecognized),
-					_ => nameof(AppResources.UnableToOpenLink)
+					PreparationStatus.Unavailable => nameof(AppResources.AlertLinkUnreachableBody),
+					PreparationStatus.Unsupported => nameof(AppResources.AlertLinkNotRecognizedBody),
+					_ => nameof(AppResources.AlertLinkNotOpenedBody)
 				});
 			}
 
@@ -211,7 +213,7 @@ namespace NeuroAccessMaui.Links
 					new KeyValuePair<string, object?>("Scheme", Link.Uri.Scheme),
 					new KeyValuePair<string, object?>("ExceptionType", Ex.GetType().Name));
 				if (ShowErrorIfUnable)
-					await this.DisplayErrorAsync(nameof(AppResources.UnableToOpenLink));
+					await this.DisplayErrorAsync(nameof(AppResources.AlertLinkNotOpenedBody));
 				return false;
 			}
 		}
@@ -248,18 +250,25 @@ namespace NeuroAccessMaui.Links
 		/// </summary>
 		/// <param name="Link">The link that would be opened by the browser or the operating system.</param>
 		/// <returns>Whether the user chose to open the link.</returns>
-		private Task<bool> ConfirmExternalLinkAsync(Uri Link)
+		/// <remarks>
+		/// The card's lines come from <see cref="ExternalLinkCard"/>: a web link's host in its ASCII form, and the link
+		/// percent-encoded, so neither a look-alike name, a name hidden before an @, nor marks that turn text around can pass
+		/// the link off as a trusted site.
+		/// </remarks>
+		private async Task<bool> ConfirmExternalLinkAsync(Uri Link)
 		{
-			const int maxDisplayedLength = 200;
-			string Target = Link.OriginalString.Length > maxDisplayedLength
-				? Link.OriginalString[..maxDisplayedLength] + "…"
-				: Link.OriginalString;
+			AlertRequest Request = new(AlertKind.Question,
+				ServiceRef.Localizer[nameof(AppResources.AlertLinkOpenTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertLinkOpenBody)])
+			{
+				AcceptText = ServiceRef.Localizer[nameof(AppResources.AlertLinkOpenAction)],
+				Mark = AlertMark.Link,
+				DetailTitle = ExternalLinkCard.HostLine(Link),
+				DetailText = ExternalLinkCard.LinkLine(Link)
+			};
 
-			return MainThread.InvokeOnMainThreadAsync(() => this.uiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.OpenExternalLinkTitle)],
-				ServiceRef.Localizer[nameof(AppResources.OpenExternalLinkMessage), Target],
-				ServiceRef.Localizer[nameof(AppResources.Open)],
-				ServiceRef.Localizer[nameof(AppResources.Cancel)]));
+			AlertAnswer Answer = await this.alertService.ShowAsync(Request);
+			return Answer.Accepted;
 		}
 
 		private Task<PreparationResult<T>> ReadAsync<T>(string Text, IReadOnlyCollection<string>? AllowedSchemes,
@@ -377,11 +386,16 @@ namespace NeuroAccessMaui.Links
 				new KeyValuePair<string, object?>("ExceptionType", ExceptionType ?? string.Empty));
 		}
 
+		/// <summary>
+		/// Tells the user that a link couldn't be opened.
+		/// </summary>
+		/// <param name="MessageKey">The resource key of the line that says why.</param>
+		/// <returns>A task that completes when the user has closed the message.</returns>
 		private Task DisplayErrorAsync(string MessageKey)
 		{
-			return MainThread.InvokeOnMainThreadAsync(() => this.uiService.DisplayAlert(
-				ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-				ServiceRef.Localizer[MessageKey]));
+			return this.alertService.ShowErrorAsync(
+				ServiceRef.Localizer[nameof(AppResources.AlertAppLinkNotOpenedTitle)],
+				ServiceRef.Localizer[MessageKey]);
 		}
 	}
 }

@@ -35081,5 +35081,68 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("AlertContractMaybeCreatedBody", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open this link?.
+        /// </summary>
+        public static string AlertLinkOpenTitle {
+            get {
+                return ResourceManager.GetString("AlertLinkOpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It opens outside the app. Only open it if you trust where it came from..
+        /// </summary>
+        public static string AlertLinkOpenBody {
+            get {
+                return ResourceManager.GetString("AlertLinkOpenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open link.
+        /// </summary>
+        public static string AlertLinkOpenAction {
+            get {
+                return ResourceManager.GetString("AlertLinkOpenAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know this kind of code or link..
+        /// </summary>
+        public static string AlertLinkNotRecognizedBody {
+            get {
+                return ResourceManager.GetString("AlertLinkNotRecognizedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need an approved ID before you can open this kind of link..
+        /// </summary>
+        public static string AlertLinkNeedsIdBody {
+            get {
+                return ResourceManager.GetString("AlertLinkNeedsIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't reach what the link points to. Try again in a moment..
+        /// </summary>
+        public static string AlertLinkUnreachableBody {
+            get {
+                return ResourceManager.GetString("AlertLinkUnreachableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again in a moment, or ask the sender for a new link..
+        /// </summary>
+        public static string AlertLinkNotOpenedBody {
+            get {
+                return ResourceManager.GetString("AlertLinkNotOpenedBody", resourceCulture);
+            }
+        }
     }
 }

@@ -3,13 +3,12 @@ using NeuroAccessMaui.Services.UI.Alerts;
 namespace NeuroAccessMaui.UnitTests.Popups;
 
 /// <summary>Checks the rules of the app's own alerts that need no page: which taps close a sheet, which buttons it shows,
-/// where it is shown, how calls written for the phone's own alerts map to the kinds, and the text for support.</summary>
+/// where it is shown, and the text for support.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class AlertRulesTests
 {
 	private const string close = "Close";
 	private const string cancel = "Cancel";
-	private const string ok = "OK";
 
 	/// <summary>A tap outside a confirm before something that can't be undone leaves it open.</summary>
 	[TestMethod]
@@ -87,48 +86,6 @@ public sealed class AlertRulesTests
 		Assert.AreEqual(AlertPresenter.Phone, AlertRules.PresenterFor(true, false));
 	}
 
-	/// <summary>A call with two buttons is a question, whatever its title.</summary>
-	[TestMethod]
-	public void Test_10_LegacyKind_TwoButtons_IsQuestion()
-	{
-		Assert.AreEqual(AlertKind.Question, AlertRules.LegacyKind("Delete", "Cancel", false));
-		Assert.AreEqual(AlertKind.Question, AlertRules.LegacyKind("Delete", "Cancel", true));
-	}
-
-	/// <summary>A call with one button and the general error title is an error.</summary>
-	[TestMethod]
-	public void Test_11_LegacyKind_OneButtonErrorTitle_IsError()
-	{
-		Assert.AreEqual(AlertKind.Error, AlertRules.LegacyKind(ok, null, true));
-		Assert.AreEqual(AlertKind.Error, AlertRules.LegacyKind(null, null, true));
-	}
-
-	/// <summary>A call with one button, or none, and another title is a notice.</summary>
-	[TestMethod]
-	public void Test_12_LegacyKind_OneButton_IsNotice()
-	{
-		Assert.AreEqual(AlertKind.Notice, AlertRules.LegacyKind(ok, null, false));
-		Assert.AreEqual(AlertKind.Notice, AlertRules.LegacyKind(null, "Close", false));
-		Assert.AreEqual(AlertKind.Notice, AlertRules.LegacyKind("", " ", false));
-	}
-
-	/// <summary>A blank button, or OK in any case, gives the default Close.</summary>
-	[TestMethod]
-	public void Test_13_LegacyCloseText_OkOrBlank_IsDefault()
-	{
-		Assert.IsNull(AlertRules.LegacyCloseText(ok, null, ok));
-		Assert.IsNull(AlertRules.LegacyCloseText(null, " ok ", ok));
-		Assert.IsNull(AlertRules.LegacyCloseText(null, null, ok));
-	}
-
-	/// <summary>The cancel button's text is the one button when a call has it, and the accept button's otherwise.</summary>
-	[TestMethod]
-	public void Test_14_LegacyCloseText_CancelBeforeAccept()
-	{
-		Assert.AreEqual("Got it", AlertRules.LegacyCloseText("Continue", "Got it", ok));
-		Assert.AreEqual("Continue", AlertRules.LegacyCloseText("Continue", null, ok));
-	}
-
 	/// <summary>The text for support lists the error and each error inside it, with type and message, one on each
 	/// line.</summary>
 	[TestMethod]
@@ -162,5 +119,29 @@ public sealed class AlertRulesTests
 	{
 		Assert.IsFalse(AlertAnswer.Cancelled.Accepted);
 		Assert.IsNull(AlertAnswer.Cancelled.Text);
+	}
+
+	/// <summary>The phone's own alert has no detail card, so the card's lines go below the message.</summary>
+	[TestMethod]
+	public void Test_18_PhoneMessage_WithCard_AddsCardLines()
+	{
+		AlertRequest Request = new(AlertKind.Question, "T", "M")
+		{
+			DetailTitle = "evil.example",
+			DetailText = "https://evil.example/pay"
+		};
+
+		Assert.AreEqual("M\n\nevil.example\nhttps://evil.example/pay", AlertRules.PhoneMessage(Request));
+	}
+
+	/// <summary>Without a card, the phone's own alert shows the message alone.</summary>
+	[TestMethod]
+	public void Test_19_PhoneMessage_WithoutCard_IsMessage()
+	{
+		Assert.AreEqual("M", AlertRules.PhoneMessage(new AlertRequest(AlertKind.Notice, "T", "M")));
+		Assert.AreEqual("M\n\nhttps://site.example/", AlertRules.PhoneMessage(new AlertRequest(AlertKind.Question, "T", "M")
+		{
+			DetailText = "https://site.example/"
+		}));
 	}
 }

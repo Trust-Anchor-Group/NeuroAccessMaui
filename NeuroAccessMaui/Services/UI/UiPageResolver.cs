@@ -38,20 +38,6 @@ namespace NeuroAccessMaui.Services.UI
 		}
 
 		/// <summary>
-		/// Gets the MAUI <see cref="Shell"/> hosted by the active window, if any.
-		/// </summary>
-		/// <param name="ApplicationInstance">The application to inspect, or <c>null</c> to use the current application.</param>
-		/// <returns>The hosted shell, or <c>null</c> when the window does not host a <see cref="Shell"/>.</returns>
-		internal static Shell? GetShell(Application? ApplicationInstance = null)
-		{
-			Page? WindowPage = GetWindowPage(ApplicationInstance);
-			if (WindowPage is Shell Shell)
-				return Shell;
-
-			return GetPresentedPage(ApplicationInstance) as Shell;
-		}
-
-		/// <summary>
 		/// Gets the <see cref="IShellPresenter"/> that hosts screens, popups, and toasts.
 		/// </summary>
 		/// <param name="ApplicationInstance">The application to inspect, or <c>null</c> to use the current application.</param>

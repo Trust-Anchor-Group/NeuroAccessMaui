@@ -11696,4 +11696,25 @@ Document read. You can move your iPhone.</value>
   <data name="AlertContractMaybeCreatedBody" xml:space="preserve">
     <value>The server didn't answer in time. Check your contracts before you try again.</value>
   </data>
+  <data name="AlertLinkOpenTitle" xml:space="preserve">
+    <value>Open this link?</value>
+  </data>
+  <data name="AlertLinkOpenBody" xml:space="preserve">
+    <value>It opens outside the app. Only open it if you trust where it came from.</value>
+  </data>
+  <data name="AlertLinkOpenAction" xml:space="preserve">
+    <value>Open link</value>
+  </data>
+  <data name="AlertLinkNotRecognizedBody" xml:space="preserve">
+    <value>The app doesn't know this kind of code or link.</value>
+  </data>
+  <data name="AlertLinkNeedsIdBody" xml:space="preserve">
+    <value>You need an approved ID before you can open this kind of link.</value>
+  </data>
+  <data name="AlertLinkUnreachableBody" xml:space="preserve">
+    <value>The app couldn't reach what the link points to. Try again in a moment.</value>
+  </data>
+  <data name="AlertLinkNotOpenedBody" xml:space="preserve">
+    <value>Try again in a moment, or ask the sender for a new link.</value>
+  </data>
 </root>

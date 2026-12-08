@@ -198,10 +198,11 @@ namespace NeuroAccessMaui.Services.UI.Alerts
 		{
 			string PlainText = AlertRules.PlainButtonText(Request, ServiceRef.Localizer[nameof(AppResources.Close)],
 				ServiceRef.Localizer[nameof(AppResources.Cancel)]);
+			string Message = AlertRules.PhoneMessage(Request);
 
 			if (Request.Kind == AlertKind.Prompt)
 			{
-				string? Text = await Page.DisplayPromptAsync(Request.Title, Request.Message, Request.AcceptText ?? PlainText,
+				string? Text = await Page.DisplayPromptAsync(Request.Title, Message, Request.AcceptText ?? PlainText,
 					PlainText, Request.Placeholder, initialValue: Request.InitialText ?? string.Empty);
 
 				return Text is null ? AlertAnswer.Cancelled : new AlertAnswer(true, Text);
@@ -209,11 +210,11 @@ namespace NeuroAccessMaui.Services.UI.Alerts
 
 			if (AlertRules.HasMainAction(Request))
 			{
-				bool Accepted = await Page.DisplayAlertAsync(Request.Title, Request.Message, Request.AcceptText, PlainText);
+				bool Accepted = await Page.DisplayAlertAsync(Request.Title, Message, Request.AcceptText, PlainText);
 				return new AlertAnswer(Accepted, null);
 			}
 
-			await Page.DisplayAlertAsync(Request.Title, Request.Message, PlainText);
+			await Page.DisplayAlertAsync(Request.Title, Message, PlainText);
 			return AlertAnswer.Cancelled;
 		}
 	}

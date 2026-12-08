@@ -11792,4 +11792,25 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="AlertContractMaybeCreatedBody" xml:space="preserve">
     <value>O servidor não respondeu a tempo. Confira seus contratos antes de tentar de novo.</value>
   </data>
+  <data name="AlertLinkOpenTitle" xml:space="preserve">
+    <value>Abrir este link?</value>
+  </data>
+  <data name="AlertLinkOpenBody" xml:space="preserve">
+    <value>Ele abre fora do app. Só abra se você confiar na origem dele.</value>
+  </data>
+  <data name="AlertLinkOpenAction" xml:space="preserve">
+    <value>Abrir link</value>
+  </data>
+  <data name="AlertLinkNotRecognizedBody" xml:space="preserve">
+    <value>O app não reconhece este tipo de código ou link.</value>
+  </data>
+  <data name="AlertLinkNeedsIdBody" xml:space="preserve">
+    <value>Você precisa de um ID aprovado para abrir este tipo de link.</value>
+  </data>
+  <data name="AlertLinkUnreachableBody" xml:space="preserve">
+    <value>O app não conseguiu acessar o destino do link. Tente de novo daqui a pouco.</value>
+  </data>
+  <data name="AlertLinkNotOpenedBody" xml:space="preserve">
+    <value>Tente de novo daqui a pouco ou peça um novo link a quem enviou.</value>
+  </data>
 </root>

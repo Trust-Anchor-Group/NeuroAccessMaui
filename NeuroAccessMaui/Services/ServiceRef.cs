@@ -51,7 +51,6 @@ namespace NeuroAccessMaui.Services
 		public static IServiceProvider Provider { get; private set; } = null!;
 
 		private static IXmppService? xmppService;
-		private static IUiService? uiService;
 		private static INavigationService? navigationService;
 		private static ITagProfile? tagProfile;
 		private static ILogService? logService;
@@ -94,18 +93,6 @@ namespace NeuroAccessMaui.Services
 		{
 			ArgumentNullException.ThrowIfNull(provider);
 			Provider ??= provider;
-		}
-
-		/// <summary>
-		/// Service serializing and managing UI-related tasks.
-		/// </summary>
-		public static IUiService UiService
-		{
-			get
-			{
-				uiService ??= Provider.GetRequiredService<IUiService>();
-				return uiService;
-			}
 		}
 
 		/// <summary>
