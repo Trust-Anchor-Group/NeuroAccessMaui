@@ -10973,9 +10973,6 @@
   <data name="IdCardNationality" xml:space="preserve">
     <value>Гражданство: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Открывает «Ваш ID»</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Ожидание {0}…</value>
   </data>

@@ -8918,9 +8918,6 @@ Document read. You can move your iPhone.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Nationality: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Opens Your ID</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Waiting for {0}…</value>
   </data>

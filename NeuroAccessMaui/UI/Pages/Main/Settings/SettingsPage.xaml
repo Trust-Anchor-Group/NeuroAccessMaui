@@ -127,7 +127,7 @@
 						<!-- Show my ID is the card's one main button. The negative margin takes back the space under the last line of
 							 buttons. -->
 						<FlexLayout Margin="0,0,0,-8"
-									IsVisible="{Binding Card.ShowsShowId}"
+									IsVisible="{Binding Card.CanShowId}"
 									AlignItems="Start"
 									Wrap="Wrap">
 							<controls:TextButton Margin="0,0,8,8"

@@ -185,14 +185,16 @@ internal sealed class OnboardingScreen
 	{
 		string Screen = AutomationIds.ScreenMainHome;
 		this.Ui.Find(Screen);
-		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ControlMainHomeScroll, Down: false);
-		// Onboarding can finish while the basic ID still waits for approval. That card is Checking, without Show my ID.
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeIdcard, AutomationIds.ControlMainHomeScroll, Down: false);
+		// Onboarding can finish while the basic ID still waits for approval. That card is Checking, without a button; its row
+		// for applications says where the ID is. The basic ID's card has Get your Personal ID, and a tap on it shows the ID.
 		string Basic = AutomationIds.ForKey(AutomationIds.ControlMainHomeIdcard, "basic");
 		string Checking = AutomationIds.ForKey(AutomationIds.ControlMainHomeIdcard, "checking");
 		string Card = this.Ui.Any(Basic, Checking);
-		this.Ui.Find(AutomationIds.ButtonMainHomeApplyidentity, Screen, Ready: true);
+		this.Ui.Find(AutomationIds.ButtonMainHomeIdcard, Screen, Ready: true);
+		this.Ui.Find(AutomationIds.ButtonMainHomeApplicationrow, Screen, Ready: true);
 		if (Card == Basic)
-			this.Ui.Find(AutomationIds.ButtonMainHomeShowidentity, Screen, Ready: true);
+			this.Ui.Find(AutomationIds.ButtonMainHomeApplyidentity, Screen, Ready: true);
 		this.Ui.Find(AutomationIds.ButtonMainTabsScan, AutomationIds.ScreenMainTabs, Ready: true);
 	}
 

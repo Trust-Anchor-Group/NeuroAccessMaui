@@ -10973,9 +10973,6 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Državljanstvo: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Otvara stranicu Vaš ID</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Čeka se {0}…</value>
   </data>

@@ -8,9 +8,9 @@ using NeuroAccessMaui.UI.Controls.Kit;
 namespace NeuroAccessMaui.UI.Pages.Main.Home
 {
 	/// <summary>
-	/// What the ID card on Home shows for an <see cref="IdCard"/>: its words, its chip, and which buttons it has. The card
-	/// always shows the ID the user has now. Each state has a chip that says the state in words, and at most one main
-	/// button.
+	/// What the ID card on Home shows for an <see cref="IdCard"/>: its words, its chip, its button, and what a tap on it does.
+	/// The card always shows the ID the user has now. Each state has a chip that says the state in words, and at most one
+	/// button, only when there is something to do. A tap on the card shows the ID whenever it can be shown.
 	/// </summary>
 	public sealed record HomeIdCard
 	{
@@ -85,54 +85,58 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		public bool HasBody => !string.IsNullOrEmpty(this.Body);
 
 		/// <summary>
-		/// What the card's action button does, or <see cref="IdCardAction.None"/> when the card has none.
+		/// What the card's button does, or <see cref="IdCardAction.None"/> when the card has none.
 		/// </summary>
 		public IdCardAction Action { get; init; }
 
 		/// <summary>
-		/// The text of the action button, which gets a Personal ID, renews it, confirms the phone number and email address,
-		/// or opens the ID in use, or null when the card has none.
+		/// The text of the card's button, which gets a Personal ID, renews it, confirms the phone number and email address, or
+		/// applies again, or null when the card has none.
 		/// </summary>
 		public string? ApplicationActionText { get; init; }
 
 		/// <summary>
-		/// If the card has the action button.
+		/// If the card has its button.
 		/// </summary>
 		public bool HasApplicationAction => !string.IsNullOrEmpty(this.ApplicationActionText);
 
 		/// <summary>
-		/// If the action button is the card's main button, rather than a second button.
+		/// If the ID in use can be shown, on Show my ID. A tap on the card on Home then shows it, and the card has the code
+		/// symbol in its corner.
 		/// </summary>
-		public bool ApplicationActionIsMain { get; init; }
+		public bool CanShowId { get; init; }
 
 		/// <summary>
-		/// If the card has the Show my ID button. It does whenever the ID in use can be shown.
+		/// What a tap on the card does when it can't show the ID, or <see cref="IdCardAction.None"/> when the tap opens the
+		/// list of applications instead.
 		/// </summary>
-		public bool ShowsShowId { get; init; }
+		public IdCardAction TapAction { get; init; }
 
 		/// <summary>
-		/// If Show my ID is the card's main button, as it is for a Personal ID without another main button.
+		/// What screen readers say a tap on the card does.
 		/// </summary>
-		public bool ShowIdIsMain { get; init; }
+		public string TapHint { get; init; } = string.Empty;
 
 		/// <summary>
-		/// If the card has any button, the action button or Show my ID. An expired Personal ID whose renewal is under way has
-		/// none.
+		/// If the row for the user's ID applications shows at the bottom of the card. It does once the user has signed up and
+		/// has an ID.
 		/// </summary>
-		public bool HasButtons => this.HasApplicationAction || this.ShowsShowId;
+		public bool ShowsApplications { get; init; }
 
 		/// <summary>
 		/// Creates what the card shows for an ID card.
 		/// </summary>
 		/// <param name="Card">The ID card.</param>
-		/// <param name="HasApplicationRow">If a row for an application shows under the card, which takes the place of the
-		/// buttons that lead to an application.</param>
+		/// <param name="HasApplicationRow">If an application is under way, which the row for applications shows. It takes the
+		/// place of the buttons that lead to an application.</param>
 		/// <returns>What the card on Home shows.</returns>
 		public static HomeIdCard From(IdCard Card, bool HasApplicationRow = false)
 		{
 			ArgumentNullException.ThrowIfNull(Card);
 
 			IdCardButtons Buttons = IdCardStateMapper.ButtonsOf(Card.State, Card.CanShowId, HasApplicationRow);
+			IdCardAction TapAction = IdCardStateMapper.ActionOf(Card.State);
+			bool CanShowId = Buttons.TapShowsId && !Card.NeedsOnboarding;
 
 			HomeIdCard Common = new()
 			{
@@ -141,9 +145,11 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 				Name = Card.FullName,
 				Action = Buttons.Action,
 				ApplicationActionText = ActionText(Buttons.Action),
-				ApplicationActionIsMain = Buttons.ActionIsMain,
-				ShowsShowId = Buttons.ShowsShowId,
-				ShowIdIsMain = Buttons.ShowIdIsMain
+				CanShowId = CanShowId,
+				TapAction = TapAction,
+				TapHint = CanShowId ? Text(nameof(AppResources.IdCardShowMyId)) :
+					ActionText(TapAction) ?? Text(nameof(AppResources.IdApplications)),
+				ShowsApplications = !Card.NeedsOnboarding && Card.State != IdCardState.NoId
 			};
 
 			switch (Card.State)
@@ -258,10 +264,10 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		}
 
 		/// <summary>
-		/// Gets the text of the card's action button.
+		/// Gets the text of the card's button, or of what a tap on the card does.
 		/// </summary>
-		/// <param name="Action">What the button does.</param>
-		/// <returns>The text, or null when the card has no action button.</returns>
+		/// <param name="Action">What the button or the tap does.</param>
+		/// <returns>The text, or null when the action is none.</returns>
 		private static string? ActionText(IdCardAction Action)
 		{
 			return Action switch

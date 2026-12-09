@@ -15,8 +15,9 @@ internal sealed class AccountScreen
 	internal void OpenIdentity(bool RequirePin = false, bool Authenticated = false)
 	{
 		this.Home();
-		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeShowidentity, AutomationIds.ControlMainHomeScroll, Down: false);
-		this.Ui.Click(AutomationIds.ButtonMainHomeShowidentity, AutomationIds.ScreenMainHome);
+		// A tap on the ID card shows the ID.
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeIdcard, AutomationIds.ControlMainHomeScroll, Down: false);
+		this.Ui.Click(AutomationIds.ButtonMainHomeIdcard, AutomationIds.ScreenMainHome);
 		if (RequirePin)
 			this.AssertPin();
 		else if (Authenticated)

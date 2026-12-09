@@ -334,56 +334,53 @@ public sealed class IdCardStateMapperTests
 		}
 	}
 
-	/// <summary>Gives the basic ID Get your Personal ID as the main button and Show my ID as the second, and only Show my ID, still second, with a row for an application.</summary>
+	/// <summary>Gives the basic ID Get your Personal ID, which gives way to an application under way, and shows the ID on a tap.</summary>
 	[TestMethod]
 	public void Test_22_Buttons_BasicId()
 	{
-		Assert.AreEqual(new IdCardButtons(IdCardAction.GetPersonalId, true, true, false), IdCardStateMapper.ButtonsOf(IdCardState.BasicId, true, false));
-		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, false), IdCardStateMapper.ButtonsOf(IdCardState.BasicId, true, true));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.GetPersonalId, true), IdCardStateMapper.ButtonsOf(IdCardState.BasicId, true, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, true), IdCardStateMapper.ButtonsOf(IdCardState.BasicId, true, true));
 	}
 
-	/// <summary>Gives a verified Personal ID only Show my ID, as the main button, with or without a row.</summary>
+	/// <summary>Gives a verified Personal ID no button, with or without an application under way, and shows the ID on a tap.</summary>
 	[TestMethod]
 	public void Test_23_Buttons_Verified()
 	{
-		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, true), IdCardStateMapper.ButtonsOf(IdCardState.Verified, true, false));
-		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, true), IdCardStateMapper.ButtonsOf(IdCardState.Verified, true, true));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, true), IdCardStateMapper.ButtonsOf(IdCardState.Verified, true, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, true), IdCardStateMapper.ButtonsOf(IdCardState.Verified, true, true));
 	}
 
-	/// <summary>Gives a Personal ID that expires soon Renew as the main button and Show my ID as the second, and only Show my ID, as the main button, while a renewal shows as a row.</summary>
+	/// <summary>Gives a Personal ID that expires soon Renew, and no button while a renewal is under way.</summary>
 	[TestMethod]
 	public void Test_24_Buttons_ExpiresSoon()
 	{
-		Assert.AreEqual(new IdCardButtons(IdCardAction.Renew, true, true, false), IdCardStateMapper.ButtonsOf(IdCardState.ExpiresSoon, true, false));
-		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, true, true), IdCardStateMapper.ButtonsOf(IdCardState.ExpiresSoon, true, true));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.Renew, true), IdCardStateMapper.ButtonsOf(IdCardState.ExpiresSoon, true, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, true), IdCardStateMapper.ButtonsOf(IdCardState.ExpiresSoon, true, true));
 	}
 
-	/// <summary>Gives an expired Personal ID Renew as the main button, and no buttons at all while a renewal shows as a row.</summary>
+	/// <summary>Gives an expired Personal ID Renew, and no button while a renewal is under way. The ID can't be shown.</summary>
 	[TestMethod]
 	public void Test_25_Buttons_Expired()
 	{
-		IdCardButtons Alone = IdCardStateMapper.ButtonsOf(IdCardState.Expired, false, false);
-		IdCardButtons WithRow = IdCardStateMapper.ButtonsOf(IdCardState.Expired, false, true);
-
-		Assert.AreEqual(new IdCardButtons(IdCardAction.Renew, true, false, false), Alone);
-		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, false, false), WithRow);
+		Assert.AreEqual(new IdCardButtons(IdCardAction.Renew, false), IdCardStateMapper.ButtonsOf(IdCardState.Expired, false, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false), IdCardStateMapper.ButtonsOf(IdCardState.Expired, false, true));
 	}
 
-	/// <summary>Gives a basic ID that expires soon Confirm phone and email as the main button and Show my ID as the second, also with a row.</summary>
+	/// <summary>Gives a basic ID that expires soon Confirm phone and email, also with an application under way.</summary>
 	[TestMethod]
 	public void Test_26_Buttons_BasicExpiresSoon()
 	{
-		IdCardButtons Expected = new(IdCardAction.ConfirmPhoneAndEmail, true, true, false);
+		IdCardButtons Expected = new(IdCardAction.ConfirmPhoneAndEmail, true);
 
 		Assert.AreEqual(Expected, IdCardStateMapper.ButtonsOf(IdCardState.BasicExpiresSoon, true, false));
 		Assert.AreEqual(Expected, IdCardStateMapper.ButtonsOf(IdCardState.BasicExpiresSoon, true, true));
 	}
 
-	/// <summary>Gives an expired basic ID, a blocked ID, a replaced ID and no ID only Confirm phone and email, as the main button, also with a row.</summary>
+	/// <summary>Gives an expired basic ID, a blocked ID, a replaced ID and no ID Confirm phone and email, also with an application under way.</summary>
 	[TestMethod]
 	public void Test_27_Buttons_ConfirmPhoneAndEmail()
 	{
-		IdCardButtons Expected = new(IdCardAction.ConfirmPhoneAndEmail, true, false, false);
+		IdCardButtons Expected = new(IdCardAction.ConfirmPhoneAndEmail, false);
 
 		foreach (IdCardState State in new[] { IdCardState.BasicExpired, IdCardState.Blocked, IdCardState.Replaced, IdCardState.NoId })
 		{
@@ -392,19 +389,19 @@ public sealed class IdCardStateMapperTests
 		}
 	}
 
-	/// <summary>Keeps See status, as a second button, while the ID in use waits for approval, and Apply again, as the main button, when it was not approved; a row for another application takes their place.</summary>
+	/// <summary>Gives no See status button while the ID in use waits for approval, as the row for applications leads there, and Apply again when it was not approved, unless another application is under way.</summary>
 	[TestMethod]
 	public void Test_28_Buttons_IdInUseNotApprovedYet()
 	{
-		Assert.AreEqual(new IdCardButtons(IdCardAction.SeeStatus, false, false, false), IdCardStateMapper.ButtonsOf(IdCardState.Checking, false, false));
-		Assert.AreEqual(new IdCardButtons(IdCardAction.ApplyAgain, true, false, false), IdCardStateMapper.ButtonsOf(IdCardState.NotApproved, false, false));
-		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, false, false), IdCardStateMapper.ButtonsOf(IdCardState.Checking, false, true));
-		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false, false, false), IdCardStateMapper.ButtonsOf(IdCardState.NotApproved, false, true));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false), IdCardStateMapper.ButtonsOf(IdCardState.Checking, false, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.ApplyAgain, false), IdCardStateMapper.ButtonsOf(IdCardState.NotApproved, false, false));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false), IdCardStateMapper.ButtonsOf(IdCardState.Checking, false, true));
+		Assert.AreEqual(new IdCardButtons(IdCardAction.None, false), IdCardStateMapper.ButtonsOf(IdCardState.NotApproved, false, true));
 	}
 
-	/// <summary>Never gives the card more than one main button, and gives Show my ID only when the ID can be shown.</summary>
+	/// <summary>Shows the ID on a tap exactly when it can be shown, never gives See status a button, and gives a button only for an action of the state.</summary>
 	[TestMethod]
-	public void Test_29_Buttons_AtMostOneMain()
+	public void Test_29_Buttons_TapAndOneButton()
 	{
 		foreach (IdCardState State in Enum.GetValues<IdCardState>())
 		{
@@ -415,10 +412,9 @@ public sealed class IdCardStateMapperTests
 					IdCardButtons Buttons = IdCardStateMapper.ButtonsOf(State, CanShowId, HasRow);
 					string Case = $"{State}, show {CanShowId}, row {HasRow}";
 
-					Assert.IsFalse(Buttons.ActionIsMain && Buttons.ShowIdIsMain, Case);
-					Assert.AreEqual(CanShowId, Buttons.ShowsShowId, Case);
-					Assert.IsFalse(Buttons.ShowIdIsMain && !Buttons.ShowsShowId, Case);
-					Assert.IsFalse(Buttons.ActionIsMain && Buttons.Action == IdCardAction.None, Case);
+					Assert.AreEqual(CanShowId, Buttons.TapShowsId, Case);
+					Assert.AreNotEqual(IdCardAction.SeeStatus, Buttons.Action, Case);
+					Assert.IsTrue(Buttons.Action == IdCardAction.None || Buttons.Action == IdCardStateMapper.ActionOf(State), Case);
 				}
 			}
 		}

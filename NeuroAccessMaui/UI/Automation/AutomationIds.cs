@@ -153,13 +153,9 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ImageMainHomeBanner = "image_main_home_banner";
 
-    /// <summary>Identifies the ID card's action button: Get your Personal ID, Renew, Confirm phone and email, See status or Apply again.</summary>
+    /// <summary>Identifies the ID card's one button, shown only when there is something to do: Get your Personal ID, Renew, Confirm phone and email, or Apply again.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeApplyidentity = "button_main_home_applyidentity";
-
-    /// <summary>Identifies Show my ID on the ID card.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
-    public const string ButtonMainHomeShowidentity = "button_main_home_showidentity";
 
     /// <summary>Identifies screen onboarding account.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Onboarding/Views/CreateAccountStepView.xaml.</remarks>
@@ -3974,7 +3970,7 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardView.xaml.</remarks>
     public const string ImageIdentityCardPhoto = "image_identity_card_photo";
 
-    /// <summary>Identifies the ID card on Home as a button; a tap opens the ID page.</summary>
+    /// <summary>Identifies the ID card on Home as a button; a tap shows the ID on Show my ID, or does what the card's button does when there is no ID to show.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeIdcard = "button_main_home_idcard";
 
@@ -4430,15 +4426,15 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/MyContacts/MyContactsPage.xaml.</remarks>
     public const string LabelContactsListEmpty = "label_contacts_list_empty";
 
-    /// <summary>Identifies the row at the bottom of Home's ID card for the latest application for a Personal ID, keyed by the row's state.</summary>
+    /// <summary>Identifies the row for ID applications at the bottom of Home's ID card, keyed by the latest application's state, or none.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ControlMainHomeApplicationrow = "control_main_home_applicationrow";
 
-    /// <summary>Identifies the row at the bottom of Home's ID card for the latest application; a tap continues the form of an application that is not sent, or opens the application's status.</summary>
+    /// <summary>Identifies the row for ID applications at the bottom of Home's ID card; a tap opens the list of applications.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeApplicationrow = "button_main_home_applicationrow";
 
-    /// <summary>Identifies the state of the latest application, in words, on the row at the bottom of Home's ID card.</summary>
+    /// <summary>Identifies the latest application and its state, in words, on the row for ID applications at the bottom of Home's ID card.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string LabelMainHomeApplicationrowStatus = "label_main_home_applicationrowstatus";
 
@@ -5194,6 +5190,7 @@ public static class AutomationIds
         "button_petitions_signature_later",
         "button_things_access_later",
         "button_contacts_request_notnow",
+        "button_main_home_showidentity",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

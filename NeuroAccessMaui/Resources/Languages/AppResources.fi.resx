@@ -10973,9 +10973,6 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Kansalaisuus: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Avaa sivun Tunnuksesi</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Odotetaan palvelua {0}…</value>
   </data>

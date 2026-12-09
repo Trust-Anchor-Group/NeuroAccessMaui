@@ -9014,9 +9014,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Nacionalidade: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Abre Seu ID</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Aguardando {0}…</value>
   </data>

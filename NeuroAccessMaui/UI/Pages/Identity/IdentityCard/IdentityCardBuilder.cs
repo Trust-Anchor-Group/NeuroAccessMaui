@@ -196,7 +196,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 				Body = null,
 				Action = IdCardAction.None,
 				ApplicationActionText = null,
-				ShowsShowId = false
+				CanShowId = false
 			};
 		}
 
@@ -215,7 +215,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 				ChipText = ServiceRef.Localizer[nameof(AppResources.IdLastChecked), DateText(LastCheckedUtc)].Value,
 				ChipTint = Tint.Grey,
 				ChipIcon = KitIcons.Clock,
-				ShowsShowId = false
+				CanShowId = false
 			};
 		}
 

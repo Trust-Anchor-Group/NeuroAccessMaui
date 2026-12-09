@@ -391,25 +391,22 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		}
 
 		/// <summary>
-		/// Decides the buttons on the card. An action that leads to an application gives way to the row for an application
-		/// under the card, which opens it: Get your Personal ID, Renew, See status and Apply again only show without one.
-		/// Confirming the phone number and email address always shows. Show my ID shows whenever the ID can be shown; it is the
-		/// main button of a Personal ID when no other button is, and always a second button on the basic ID.
+		/// Decides the card's button, and if a tap on the card shows the ID. A tap shows the ID whenever it can be shown, so the
+		/// card has no Show my ID button. The one button shows only when there is something to do: Get your Personal ID, Renew
+		/// and Apply again, unless an application is under way, which the row for applications under the card shows, and
+		/// Confirm phone and email, which always shows. See status has no button, as the row for applications leads there.
 		/// </summary>
 		/// <param name="State">The card's state.</param>
 		/// <param name="CanShowId">If the ID in use can be shown (<see cref="IsUsable"/>).</param>
-		/// <param name="HasApplicationRow">If a row for an application shows under the card.</param>
-		/// <returns>The buttons.</returns>
+		/// <param name="HasApplicationRow">If an application is under way, which the row for applications under the card shows.</param>
+		/// <returns>The button, and what a tap does.</returns>
 		public static IdCardButtons ButtonsOf(IdCardState State, bool CanShowId, bool HasApplicationRow)
 		{
 			IdCardAction Action = ActionOf(State);
-			if (HasApplicationRow && LeadsToApplication(Action))
+			if (Action == IdCardAction.SeeStatus || (HasApplicationRow && LeadsToApplication(Action)))
 				Action = IdCardAction.None;
 
-			bool ActionIsMain = Action is not (IdCardAction.None or IdCardAction.SeeStatus);
-			bool ShowIdIsMain = CanShowId && !ActionIsMain && IsPersonalId(State);
-
-			return new IdCardButtons(Action, ActionIsMain, CanShowId, ShowIdIsMain);
+			return new IdCardButtons(Action, CanShowId);
 		}
 
 		/// <summary>

@@ -26749,15 +26749,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Opens Your ID.
-        /// </summary>
-        public static string IdOpensYourId {
-            get {
-                return ResourceManager.GetString("IdOpensYourId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Waiting for {0}….
         /// </summary>
         public static string SignInWaitingFor {

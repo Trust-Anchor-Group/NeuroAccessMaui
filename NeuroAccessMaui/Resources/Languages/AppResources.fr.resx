@@ -10973,9 +10973,6 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Nationalité : {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Ouvre Votre ID</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>En attente de {0}…</value>
   </data>

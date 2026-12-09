@@ -10973,9 +10973,6 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Nasjonalitet: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Åpner Din ID</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Venter på {0}…</value>
   </data>

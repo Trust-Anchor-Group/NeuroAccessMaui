@@ -558,17 +558,6 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		[RelayCommand]
 		private void CancelLoading() => this.Loader.Cancel();
 
-		/// <summary>
-		/// Continues an application that is saved on the phone and not sent, where the list of applications continues it: the
-		/// form, or first the document's chip when the provider asks for it and nothing is filled in yet.
-		/// </summary>
-		/// <param name="Reference">The application.</param>
-		/// <returns>A task that completes when the page is open.</returns>
-		public static Task ContinueAsync(KycReference Reference)
-		{
-			return OpenKycEntryAsync(Reference, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, false);
-		}
-
 		private static async Task OpenKycEntryAsync(KycReference Reference, string Language, bool PreferDocumentChip)
 		{
 			if (await ShouldOpenDocumentChipFirstAsync(Reference, Language, PreferDocumentChip))

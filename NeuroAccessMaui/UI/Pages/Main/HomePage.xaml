@@ -90,145 +90,126 @@
 								   IsRunning="{Binding IsLoading}"
 								   SemanticProperties.Description="{l:Localize HomeLoading}" />
 
-				<!-- The ID card: the ID the user has now, its state in words, and what to do next. An application for a Personal ID
-					 is never a card of its own: it is one row at the bottom of this card. The card's automation id is keyed by
-					 the state. -->
+				<!-- The ID card: the ID the user has now, its state in words, and what to do next. The user's ID applications are
+					 one row at the bottom of this card, never a card of their own. The card's automation id is keyed by the
+					 state. -->
 				<Border IsVisible="{Binding HasCard}"
 						Style="{StaticResource KitCard}"
 						AutomationId="{Binding Card.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeIdcard}}}">
 					<Border.Triggers>
-						<!-- The row for the application at the bottom brings its own padding and reaches the card's bottom edge -->
-						<DataTrigger Binding="{Binding HasApplicationRow}"
+						<!-- The row for applications at the bottom brings its own padding and reaches the card's bottom edge -->
+						<DataTrigger Binding="{Binding Card.ShowsApplications}"
 									 TargetType="Border"
 									 Value="True">
 							<Setter Property="Padding" Value="16,16,16,0" />
 						</DataTrigger>
 					</Border.Triggers>
 					<VerticalStackLayout Spacing="12">
-						<!-- Tapping the card opens Your ID, where the user looks after the ID. The buttons below it do what they say. -->
+						<!-- The card is the ID, so tapping it shows the ID on Show my ID, after the PIN, as the code symbol in its corner
+							 says. When there is no ID to show, the tap does what the card's button does. -->
 						<controls:TemplatedButton Command="{Binding OpenIdCardCommand}"
 												  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeIdcard}"
-												  SemanticProperties.Hint="{l:Localize IdOpensYourId}">
-							<VerticalStackLayout Spacing="12"
-												 InputTransparent="True">
-								<!-- For a Personal ID, the person's picture and name. Then the state, and how long the ID is valid. Each part
-									 has its own line and wraps, so nothing is cut off with large text. -->
-								<Grid RowDefinitions="Auto,Auto,Auto"
-									  ColumnDefinitions="Auto,*">
-									<kit:Avatar Grid.RowSpan="3"
-												VerticalOptions="Center"
-												Margin="0,0,16,0"
-												IsVisible="{Binding Card.ShowsPerson}"
-												ColorKey="{Binding ProfileColorKey}"
-												Name="{Binding Card.Name}"
-												Size="ExtraLarge"
-												Tint="{Binding Card.AvatarTint}" />
-									<Label Grid.Row="0"
-										   Grid.Column="1"
-										   Margin="0,0,0,4"
-										   IsVisible="{Binding Card.ShowsPerson}"
+												  SemanticProperties.Hint="{Binding Card.TapHint}">
+							<Grid ColumnDefinitions="*,Auto"
+								  ColumnSpacing="12"
+								  InputTransparent="True">
+								<VerticalStackLayout Grid.Column="0"
+													 Spacing="12">
+									<!-- For a Personal ID, the person's picture and name. Then the state, and how long the ID is valid. Each part
+										 has its own line and wraps, so nothing is cut off with large text. -->
+									<Grid RowDefinitions="Auto,Auto,Auto"
+										  ColumnDefinitions="Auto,*">
+										<kit:Avatar Grid.RowSpan="3"
+													VerticalOptions="Center"
+													Margin="0,0,16,0"
+													IsVisible="{Binding Card.ShowsPerson}"
+													ColorKey="{Binding ProfileColorKey}"
+													Name="{Binding Card.Name}"
+													Size="ExtraLarge"
+													Tint="{Binding Card.AvatarTint}" />
+										<Label Grid.Row="0"
+											   Grid.Column="1"
+											   Margin="0,0,0,4"
+											   IsVisible="{Binding Card.ShowsPerson}"
+											   FontFamily="SpaceGroteskSemiBold"
+											   FontSize="{StaticResource FontSizeXl}"
+											   LineBreakMode="WordWrap"
+											   SemanticProperties.HeadingLevel="Level2"
+											   Text="{Binding Card.Name}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+										<kit:StatusChip Grid.Row="1"
+														Grid.Column="1"
+														AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardStatus}"
+														Icon="{Binding Card.ChipIcon}"
+														Text="{Binding Card.ChipText}"
+														Tint="{Binding Card.ChipTint}" />
+										<Label Grid.Row="2"
+											   Grid.Column="1"
+											   Margin="0,4,0,0"
+											   IsVisible="{Binding Card.HasValidUntil}"
+											   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardValiduntil}"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeCaption}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding Card.ValidUntilText}"
+											   TextColor="{DynamicResource ContentSecondaryWL}" />
+									</Grid>
+
+									<!-- Otherwise a title that says which ID the user has, or that there is none -->
+									<Label IsVisible="{Binding Card.ShowsTitle}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardTitle}"
 										   FontFamily="SpaceGroteskSemiBold"
 										   FontSize="{StaticResource FontSizeXl}"
 										   LineBreakMode="WordWrap"
 										   SemanticProperties.HeadingLevel="Level2"
-										   Text="{Binding Card.Name}"
+										   Text="{Binding Card.Title}"
 										   TextColor="{DynamicResource ContentPrimaryWL}" />
-									<kit:StatusChip Grid.Row="1"
-													Grid.Column="1"
-													AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardStatus}"
-													Icon="{Binding Card.ChipIcon}"
-													Text="{Binding Card.ChipText}"
-													Tint="{Binding Card.ChipTint}" />
-									<Label Grid.Row="2"
-										   Grid.Column="1"
-										   Margin="0,4,0,0"
-										   IsVisible="{Binding Card.HasValidUntil}"
-										   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardValiduntil}"
+
+									<Label IsVisible="{Binding Card.HasBody}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardBody}"
 										   FontFamily="HaasGroteskRegular"
-										   FontSize="{StaticResource FontSizeCaption}"
+										   FontSize="{StaticResource FontSizeSm}"
 										   LineBreakMode="WordWrap"
-										   Text="{Binding Card.ValidUntilText}"
+										   Text="{Binding Card.Body}"
 										   TextColor="{DynamicResource ContentSecondaryWL}" />
-								</Grid>
-
-								<!-- Otherwise a title that says which ID the user has, or that there is none -->
-								<Label IsVisible="{Binding Card.ShowsTitle}"
-									   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardTitle}"
-									   FontFamily="SpaceGroteskSemiBold"
-									   FontSize="{StaticResource FontSizeXl}"
-									   LineBreakMode="WordWrap"
-									   SemanticProperties.HeadingLevel="Level2"
-									   Text="{Binding Card.Title}"
-									   TextColor="{DynamicResource ContentPrimaryWL}" />
-
-								<Label IsVisible="{Binding Card.HasBody}"
-									   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardBody}"
-									   FontFamily="HaasGroteskRegular"
-									   FontSize="{StaticResource FontSizeSm}"
-									   LineBreakMode="WordWrap"
-									   Text="{Binding Card.Body}"
-									   TextColor="{DynamicResource ContentSecondaryWL}" />
-							</VerticalStackLayout>
+								</VerticalStackLayout>
+								<Path Grid.Column="1"
+									  VerticalOptions="Start"
+									  IsVisible="{Binding Card.CanShowId}"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.QrCode}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="24" />
+							</Grid>
 						</controls:TemplatedButton>
 
-						<!-- The action button and Show my ID. Each is the main or the second button, as the state says. The negative
-							 margin takes back the space under the last line of buttons. A card without buttons shows none of it. -->
-						<FlexLayout Margin="0,0,0,-8"
-									IsVisible="{Binding Card.HasButtons}"
-									AlignItems="Start"
-									Wrap="Wrap">
-							<controls:TextButton Margin="0,0,8,8"
-												 MinimumHeightRequest="48"
-												 MinimumWidthRequest="48"
-												 IsVisible="{Binding Card.HasApplicationAction}"
-												 Command="{Binding IdCardActionCommand}"
-												 Style="{DynamicResource SecondTextButton}"
-												 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeApplyidentity}"
-												 LabelData="{Binding Card.ApplicationActionText}">
-								<controls:TextButton.Triggers>
-									<DataTrigger Binding="{Binding Card.ApplicationActionIsMain}"
-												 TargetType="controls:TextButton"
-												 Value="True">
-										<Setter Property="BorderStyle" Value="{DynamicResource FilledTextButtonBorder}" />
-										<Setter Property="LabelStyle" Value="{DynamicResource FilledTextButtonLabel}" />
-									</DataTrigger>
-								</controls:TextButton.Triggers>
-							</controls:TextButton>
+						<!-- The one button, only when there is something to do: get a Personal ID, renew it, confirm the phone number
+							 and email address, or apply again -->
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 IsVisible="{Binding Card.HasApplicationAction}"
+											 Command="{Binding IdCardActionCommand}"
+											 Style="{DynamicResource FilledTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeApplyidentity}"
+											 LabelData="{Binding Card.ApplicationActionText}" />
 
-							<controls:TextButton Margin="0,0,8,8"
-												 MinimumHeightRequest="48"
-												 MinimumWidthRequest="48"
-												 IsVisible="{Binding Card.ShowsShowId}"
-												 Command="{Binding ShowIdCommand}"
-												 Style="{DynamicResource SecondTextButton}"
-												 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeShowidentity}"
-												 LabelData="{l:Localize IdCardShowMyId}">
-								<controls:TextButton.Triggers>
-									<DataTrigger Binding="{Binding Card.ShowIdIsMain}"
-												 TargetType="controls:TextButton"
-												 Value="True">
-										<Setter Property="BorderStyle" Value="{DynamicResource FilledTextButtonBorder}" />
-										<Setter Property="LabelStyle" Value="{DynamicResource FilledTextButtonLabel}" />
-									</DataTrigger>
-								</controls:TextButton.Triggers>
-							</controls:TextButton>
-						</FlexLayout>
-
-						<!-- The latest application for a Personal ID, as one row at the bottom of the card: what it is, and its state in
-							 words, in the danger colour only when the words say something is wrong. The row reaches the card's sides,
-							 under a line, and is one button that continues the form or opens the application. The card drops its
-							 bottom padding for it (see the card's trigger), as a negative bottom margin here would make the row's
-							 space shorter than its text and cut off the state. Its automation id is keyed by the row's state. -->
+						<!-- The user's ID applications, as one row at the bottom of the card, always there once the user has an ID. Under
+							 its name, the latest application and its state in words, when one is under way, in the danger colour only
+							 when the words say something is wrong. The row reaches the card's sides, under a line, and is one button
+							 that opens the list of applications, newest first. The card drops its bottom padding for it (see the card's
+							 trigger), as a negative bottom margin here would make the row's space shorter than its text and cut off the
+							 state. Its automation id is keyed by the latest application's state. -->
 						<VerticalStackLayout Margin="-16,0,-16,0"
-											 IsVisible="{Binding HasApplicationRow}"
-											 AutomationId="{Binding ApplicationRow.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeApplicationrow}}}">
+											 IsVisible="{Binding Card.ShowsApplications}"
+											 AutomationId="{Binding ApplicationsRowStateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeApplicationrow}}}">
 							<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
 									 Color="{DynamicResource SurfaceDividerWL}" />
 							<controls:TemplatedButton Padding="16,8"
 													  MinimumHeightRequest="56"
-													  Command="{Binding OpenApplicationRowCommand}"
+													  Command="{Binding OpenApplicationsCommand}"
 													  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeApplicationrow}"
-													  SemanticProperties.Description="{Binding ApplicationRow.Description}">
+													  SemanticProperties.Description="{Binding ApplicationsRowDescription}">
 								<Grid ColumnDefinitions="*,Auto"
 									  ColumnSpacing="12"
 									  InputTransparent="True">
@@ -236,13 +217,14 @@
 										<Label FontFamily="HaasGroteskMedium"
 											   FontSize="{StaticResource FontSizeMd}"
 											   LineBreakMode="WordWrap"
-											   Text="{Binding ApplicationRow.Title}"
+											   Text="{l:Localize IdApplications}"
 											   TextColor="{DynamicResource ContentPrimaryWL}" />
-										<Label AutomationId="{x:Static automation:AutomationIds.LabelMainHomeApplicationrowStatus}"
+										<Label IsVisible="{Binding HasApplicationRow}"
+											   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeApplicationrowStatus}"
 											   FontFamily="HaasGroteskRegular"
 											   FontSize="{StaticResource FontSizeCaption}"
 											   LineBreakMode="WordWrap"
-											   Text="{Binding ApplicationRow.StatusText}"
+											   Text="{Binding ApplicationRow.Description}"
 											   TextColor="{DynamicResource ContentSecondaryWL}">
 											<Label.Triggers>
 												<DataTrigger Binding="{Binding ApplicationRow.IsWarning}"

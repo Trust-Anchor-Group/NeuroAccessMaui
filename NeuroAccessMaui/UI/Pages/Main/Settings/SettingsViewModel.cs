@@ -543,7 +543,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		private async Task ShareIdAsync()
 		{
 			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
-			if (Identity is null || !(this.Card?.ShowsShowId ?? false))
+			if (Identity is null || !(this.Card?.CanShowId ?? false))
 				return;
 
 			try

@@ -10973,9 +10973,6 @@ Document citit. Puteți muta iPhone-ul.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Naționalitate: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Deschide ID-ul dvs.</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Se așteaptă {0}…</value>
   </data>

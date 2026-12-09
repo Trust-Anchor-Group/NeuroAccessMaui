@@ -10973,9 +10973,6 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
   <data name="IdCardNationality" xml:space="preserve">
     <value>Staatsangehörigkeit: {0}</value>
   </data>
-  <data name="IdOpensYourId" xml:space="preserve">
-    <value>Öffnet „Ihre ID“</value>
-  </data>
   <data name="SignInWaitingFor" xml:space="preserve">
     <value>Warten auf {0}…</value>
   </data>
