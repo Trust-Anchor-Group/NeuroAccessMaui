@@ -811,7 +811,7 @@
 						<HorizontalStackLayout HorizontalOptions="Center"
 											   Spacing="10">
 							<Path Style="{StaticResource KitLineIcon}"
-								  Data="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M9 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4 M21 17l-5-5L5 20"
+								  Data="{x:Static kit:KitIcons.Image}"
 								  Stroke="{DynamicResource ContentAccessWL}" />
 							<Label VerticalOptions="Center"
 								   FontFamily="HaasGroteskMedium"
@@ -862,9 +862,9 @@
 										 MinimumHeightRequest="88"
 										 InputTransparent="True">
 						<kit:Avatar HorizontalOptions="Center"
-									Icon="M12 4a4 4 0 1 1 0 8a4 4 0 1 1 0-8 M4 21a8 8 0 0 1 16 0"
+									Icon="{x:Static kit:KitIcons.Person}"
 									Size="ExtraLarge"
-									Tint="Teal" />
+									Tint="Purple" />
 						<Label Text="{l:Localize ChatShareContact}"
 							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
@@ -880,9 +880,9 @@
 										 MinimumHeightRequest="88"
 										 InputTransparent="True">
 						<kit:Avatar HorizontalOptions="Center"
-									Icon="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M9 9a2 2 0 1 1 0 4a2 2 0 1 1 0-4 M6 16a3 3 0 0 1 6 0 M14 10h4 M14 14h4"
+									Icon="{x:Static kit:KitIcons.IdSymbol}"
 									Size="ExtraLarge"
-									Tint="Teal" />
+									Tint="Identity" />
 						<Label Text="{l:Localize ChatShareMyId}"
 							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
@@ -897,9 +897,9 @@
 										 MinimumHeightRequest="88"
 										 InputTransparent="True">
 						<kit:Avatar HorizontalOptions="Center"
-									Icon="M14 3H6v18h12V7l-4-4z M14 3v4h4 M9 13h6 M9 17h6"
+									Icon="{x:Static kit:KitIcons.ContractSymbol}"
 									Size="ExtraLarge"
-									Tint="Teal" />
+									Tint="Blue" />
 						<Label Text="{l:Localize MarkdownContract}"
 							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
@@ -915,9 +915,9 @@
 										 MinimumHeightRequest="88"
 										 InputTransparent="True">
 						<kit:Avatar HorizontalOptions="Center"
-									Icon="M7 17L17 7 M9 7h8v8"
+									Icon="{x:Static kit:KitIcons.CreditsSymbol}"
 									Size="ExtraLarge"
-									Tint="Teal" />
+									Tint="Gold" />
 						<Label Text="{l:Localize Payment}"
 							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
@@ -932,7 +932,7 @@
 										 MinimumHeightRequest="88"
 										 InputTransparent="True">
 						<kit:Avatar HorizontalOptions="Center"
-									Icon="M12 2l8.5 5v10L12 22l-8.5-5V7z"
+									Icon="{x:Static kit:KitIcons.Token}"
 									Size="ExtraLarge"
 									Tint="Teal" />
 						<Label Text="{l:Localize MarkdownToken}"
@@ -949,9 +949,9 @@
 										 MinimumHeightRequest="88"
 										 InputTransparent="True">
 						<kit:Avatar HorizontalOptions="Center"
-									Icon="M9 7h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M10 3v4 M14 3v4 M10 17v4 M14 17v4 M3 10h4 M3 14h4 M17 10h4 M17 14h4"
+									Icon="{x:Static kit:KitIcons.Thing}"
 									Size="ExtraLarge"
-									Tint="Teal" />
+									Tint="Purple" />
 						<Label Text="{l:Localize Thing}"
 							   Style="{StaticResource ShareLabel}" />
 					</VerticalStackLayout>
