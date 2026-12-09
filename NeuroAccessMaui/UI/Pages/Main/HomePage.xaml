@@ -405,15 +405,9 @@
 					</VerticalStackLayout>
 				</VerticalStackLayout>
 
-				<!-- The provider of the user's ID, with its banner. A spinner holds its place until branding has loaded. -->
+				<!-- The banner of the provider of the user's ID. A spinner holds its place until branding has loaded. -->
 				<VerticalStackLayout HorizontalOptions="Center"
-									 Padding="0,8,0,0"
-									 Spacing="8">
-					<Label HorizontalTextAlignment="Center"
-						   FontFamily="HaasGroteskRegular"
-						   FontSize="{StaticResource FontSizeCaption}"
-						   Text="{l:Localize HomeIdProvidedBy}"
-						   TextColor="{DynamicResource ContentSecondaryWL}" />
+									 Padding="0,8,0,0">
 					<controls:ConditionView HorizontalOptions="Center"
 											Condition="{Binding ThemeLoaded}">
 						<controls:ConditionView.True>

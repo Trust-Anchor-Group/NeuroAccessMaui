@@ -9200,9 +9200,6 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
   <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
     <value>Smarte Geräte sind eine Vorschau. Um sie auszuprobieren, tippen Sie oben auf Ihr Bild und schalten Sie Beta ein.</value>
   </data>
-  <data name="HomeIdProvidedBy" xml:space="preserve">
-    <value>Ihre ID wird bereitgestellt von</value>
-  </data>
   <data name="IdCardChipBasic" xml:space="preserve">
     <value>Basis-ID</value>
   </data>

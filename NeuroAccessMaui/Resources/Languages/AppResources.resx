@@ -7145,9 +7145,6 @@ Document read. You can move your iPhone.</value>
   <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
     <value>Smart things is a preview. To try it, tap your picture at the top and turn on Beta.</value>
   </data>
-  <data name="HomeIdProvidedBy" xml:space="preserve">
-    <value>Your ID is provided by</value>
-  </data>
   <data name="IdCardChipBasic" xml:space="preserve">
     <value>Basic ID</value>
   </data>

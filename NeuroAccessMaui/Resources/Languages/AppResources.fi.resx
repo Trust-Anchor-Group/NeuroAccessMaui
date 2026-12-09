@@ -9200,9 +9200,6 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
     <value>Älylaitteet on esiversio. Kokeile sitä napauttamalla kuvaasi ylhäällä ja ottamalla Beta käyttöön.</value>
   </data>
-  <data name="HomeIdProvidedBy" xml:space="preserve">
-    <value>Tunnuksesi tarjoaa</value>
-  </data>
   <data name="IdCardChipBasic" xml:space="preserve">
     <value>Perustunnus</value>
   </data>

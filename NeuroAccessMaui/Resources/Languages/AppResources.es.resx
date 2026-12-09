@@ -7241,9 +7241,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
     <value>Cosas inteligentes es una versión preliminar. Para probarla, toca tu foto arriba y activa Beta.</value>
   </data>
-  <data name="HomeIdProvidedBy" xml:space="preserve">
-    <value>Tu identificación la proporciona</value>
-  </data>
   <data name="IdCardChipBasic" xml:space="preserve">
     <value>Identificación básica</value>
   </data>

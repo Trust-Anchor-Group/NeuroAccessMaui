@@ -143,7 +143,7 @@ The app looks up these image IDs, defined in [`Constants.Branding`](../NeuroAcce
 
 | ID | Where it shows | Display box (device-independent units) | When the ID is missing |
 | --- | --- | --- | --- |
-| `banner_large_light`, `banner_large_dark` | End of Home, under "ID provided by" | 120 × 120, aspect fit | The bundled Neuro-Access logo |
+| `banner_large_light`, `banner_large_dark` | End of Home | 120 × 120, aspect fit | The bundled Neuro-Access logo |
 | `banner_small_light`, `banner_small_dark` | The "setting up your account" step of sign-up, when branding for the domain is already cached on the phone | 32 high, aspect fit | Nothing |
 | `logo_light`, `logo_dark` | Not used yet | | |
 

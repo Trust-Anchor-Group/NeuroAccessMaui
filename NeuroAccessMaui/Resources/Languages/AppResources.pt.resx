@@ -7241,9 +7241,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
     <value>Coisas inteligentes é uma prévia. Para experimentar, toque na sua foto no topo e ative o Beta.</value>
   </data>
-  <data name="HomeIdProvidedBy" xml:space="preserve">
-    <value>Seu ID é fornecido por</value>
-  </data>
   <data name="IdCardChipBasic" xml:space="preserve">
     <value>ID básico</value>
   </data>

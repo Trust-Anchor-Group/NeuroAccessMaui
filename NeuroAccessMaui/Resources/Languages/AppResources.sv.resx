@@ -7241,9 +7241,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="HomeSmartThingsPreviewInfo" xml:space="preserve">
     <value>Smarta saker är en förhandsversion. Tryck på din bild högst upp och slå på Beta för att prova.</value>
   </data>
-  <data name="HomeIdProvidedBy" xml:space="preserve">
-    <value>Ditt ID tillhandahålls av</value>
-  </data>
   <data name="IdCardChipBasic" xml:space="preserve">
     <value>Grundläggande ID</value>
   </data>

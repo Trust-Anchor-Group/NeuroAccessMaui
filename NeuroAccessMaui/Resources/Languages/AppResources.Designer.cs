@@ -21439,15 +21439,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID is provided by.
-        /// </summary>
-        public static string HomeIdProvidedBy {
-            get {
-                return ResourceManager.GetString("HomeIdProvidedBy", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Basic ID.
         /// </summary>
         public static string IdCardChipBasic {
