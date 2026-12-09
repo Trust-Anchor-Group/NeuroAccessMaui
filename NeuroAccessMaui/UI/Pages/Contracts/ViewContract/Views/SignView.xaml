@@ -302,7 +302,7 @@
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- Agree, sign, or leave it for now -->
+		<!-- Agree and sign. Close at the top leaves it for now. -->
 		<Border Grid.Row="1"
 				Style="{DynamicResource BottomBarBorder}">
 			<VerticalStackLayout Padding="{DynamicResource SmallMargins}"
@@ -329,9 +329,6 @@
 					   FontSize="13"
 					   Text="{l:Localize ContractSignUsesAuth}"
 					   TextColor="{DynamicResource ContentSecondaryWL}" />
-				<controls:TextButton Command="{Binding BackCommand}"
-									 Style="{DynamicResource TransparentTextButton}"
-									 LabelData="{l:Localize ContractNotNow}" />
 			</VerticalStackLayout>
 		</Border>
 	</Grid>

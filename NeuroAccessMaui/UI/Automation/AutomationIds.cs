@@ -858,10 +858,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
     public const string ButtonContactsRequestAccept = "button_contacts_request_accept";
 
-    /// <summary>Identifies answering a contact request later.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
-    public const string ButtonContactsRequestNotnow = "button_contacts_request_notnow";
-
     /// <summary>Identifies blocking or reporting the requester.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Popups/Contacts/ContactRequestPopup.cs.</remarks>
     public const string ButtonContactsRequestBlock = "button_contacts_request_block";
@@ -5197,6 +5193,7 @@ public static class AutomationIds
         "button_petitions_identity_later",
         "button_petitions_signature_later",
         "button_things_access_later",
+        "button_contacts_request_notnow",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

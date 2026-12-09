@@ -13,8 +13,8 @@ using Waher.Networking.XMPP.Contracts;
 namespace NeuroAccessMaui.UI.Popups.Contacts
 {
 	/// <summary>
-	/// Shows a request from someone who wants to add the user: who they are, what accepting means, and Accept, Not now, or
-	/// Block or report.
+	/// Shows a request from someone who wants to add the user: who they are, what accepting means, and Accept, or Block or
+	/// report. Closing the sheet leaves the request waiting.
 	/// </summary>
 	public sealed class ContactRequestPopup : BottomSheetPopup
 	{
@@ -88,17 +88,11 @@ namespace NeuroAccessMaui.UI.Popups.Contacts
 			if (Facts.Count > 0)
 				this.Add(CreateFactsCard(Facts));
 
-			// Accept is the one main action, and fills the width. Not now and Block or report are sized to their text.
+			// Accept is the one main action, and fills the width. Block or report is sized to its text.
 			TextButton Accept = CreateButton(ServiceRef.Localizer[nameof(AppResources.ContactRequestAccept)], "FilledTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync(this.AcceptAsync)));
 			Accept.AutomationId = AutomationIds.ButtonContactsRequestAccept;
 			this.Add(Accept);
-
-			TextButton NotNow = CreateButton(ServiceRef.Localizer[nameof(AppResources.ContactRequestNotNow)], "TransparentTextButton",
-				new AsyncRelayCommand(() => this.CloseAsync()));
-			NotNow.HorizontalOptions = LayoutOptions.Center;
-			NotNow.AutomationId = AutomationIds.ButtonContactsRequestNotnow;
-			this.Add(NotNow);
 
 			View BlockLink = this.CreateBlockLink();
 			BlockLink.AutomationId = AutomationIds.ButtonContactsRequestBlock;
