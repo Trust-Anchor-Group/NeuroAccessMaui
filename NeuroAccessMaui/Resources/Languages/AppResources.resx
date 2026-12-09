@@ -6605,12 +6605,6 @@ Document read. You can move your iPhone.</value>
   <data name="MainTabSelected" xml:space="preserve">
     <value>{0}, selected</value>
   </data>
-  <data name="HomeGreeting" xml:space="preserve">
-    <value>Hi, {0}</value>
-  </data>
-  <data name="HomeGreetingNoName" xml:space="preserve">
-    <value>Hi</value>
-  </data>
   <data name="HomeProfileAndSettings" xml:space="preserve">
     <value>Profile and settings</value>
   </data>

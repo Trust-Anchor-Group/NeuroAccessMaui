@@ -6701,12 +6701,6 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   <data name="MainTabSelected" xml:space="preserve">
     <value>{0}, valgt</value>
   </data>
-  <data name="HomeGreeting" xml:space="preserve">
-    <value>Hei, {0}</value>
-  </data>
-  <data name="HomeGreetingNoName" xml:space="preserve">
-    <value>Hei</value>
-  </data>
   <data name="HomeProfileAndSettings" xml:space="preserve">
     <value>Profil og innstillinger</value>
   </data>

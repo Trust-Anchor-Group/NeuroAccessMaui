@@ -19819,24 +19819,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hi, {0}.
-        /// </summary>
-        public static string HomeGreeting {
-            get {
-                return ResourceManager.GetString("HomeGreeting", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Hi.
-        /// </summary>
-        public static string HomeGreetingNoName {
-            get {
-                return ResourceManager.GetString("HomeGreetingNoName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Profile and settings.
         /// </summary>
         public static string HomeProfileAndSettings {

@@ -6701,12 +6701,6 @@ Document citit. Puteți muta iPhone-ul.</value>
   <data name="MainTabSelected" xml:space="preserve">
     <value>{0}, selectat</value>
   </data>
-  <data name="HomeGreeting" xml:space="preserve">
-    <value>Bună, {0}</value>
-  </data>
-  <data name="HomeGreetingNoName" xml:space="preserve">
-    <value>Bună</value>
-  </data>
   <data name="HomeProfileAndSettings" xml:space="preserve">
     <value>Profil și setări</value>
   </data>

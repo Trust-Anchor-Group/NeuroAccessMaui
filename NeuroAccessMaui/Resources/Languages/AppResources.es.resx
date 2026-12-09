@@ -1793,7 +1793,7 @@ Continúa solo si confías en su origen.</value>
     <value>Información técnica</value>
   </data>
   <data name="Home" xml:space="preserve">
-    <value>Hogar</value>
+    <value>Inicio</value>
   </data>
   <data name="ID" xml:space="preserve">
     <value>IDENTIFICACIÓN</value>
@@ -6700,12 +6700,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="MainTabSelected" xml:space="preserve">
     <value>{0}, seleccionada</value>
-  </data>
-  <data name="HomeGreeting" xml:space="preserve">
-    <value>Hola, {0}</value>
-  </data>
-  <data name="HomeGreetingNoName" xml:space="preserve">
-    <value>Hola</value>
   </data>
   <data name="HomeProfileAndSettings" xml:space="preserve">
     <value>Perfil y ajustes</value>

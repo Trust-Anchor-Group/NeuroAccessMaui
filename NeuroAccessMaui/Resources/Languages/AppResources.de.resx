@@ -6701,12 +6701,6 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
   <data name="MainTabSelected" xml:space="preserve">
     <value>{0}, ausgewählt</value>
   </data>
-  <data name="HomeGreeting" xml:space="preserve">
-    <value>Hallo, {0}</value>
-  </data>
-  <data name="HomeGreetingNoName" xml:space="preserve">
-    <value>Hallo</value>
-  </data>
   <data name="HomeProfileAndSettings" xml:space="preserve">
     <value>Profil und Einstellungen</value>
   </data>

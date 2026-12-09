@@ -6701,12 +6701,6 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="MainTabSelected" xml:space="preserve">
     <value>{0}, izabrano</value>
   </data>
-  <data name="HomeGreeting" xml:space="preserve">
-    <value>Zdravo, {0}</value>
-  </data>
-  <data name="HomeGreetingNoName" xml:space="preserve">
-    <value>Zdravo</value>
-  </data>
   <data name="HomeProfileAndSettings" xml:space="preserve">
     <value>Profil i podešavanja</value>
   </data>

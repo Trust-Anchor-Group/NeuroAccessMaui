@@ -141,9 +141,13 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ScreenMainHome = "screen_main_home";
 
-    /// <summary>Identifies the user's picture on Home, which opens Profile and settings.</summary>
+    /// <summary>Identifies the cog on Home, which opens Profile and settings.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
     public const string ButtonMainHomeSettings = "button_main_home_settings";
+
+    /// <summary>Identifies the user's picture on Home, which also opens Profile and settings.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>
+    public const string ButtonMainHomeProfile = "button_main_home_profile";
 
     /// <summary>Identifies image main home banner.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Main/HomePage.xaml.</remarks>

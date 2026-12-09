@@ -18,12 +18,13 @@
 			<VerticalStackLayout Padding="16,16,16,24"
 								 Spacing="16">
 
-				<!-- Your picture, which opens Profile and settings; the greeting; and notifications, with the unread count -->
+				<!-- Your picture, the title, the cog, and notifications with the unread count. The picture and the cog both open
+					 Profile and settings. -->
 				<Grid ColumnDefinitions="Auto,*,Auto"
 					  ColumnSpacing="12">
 					<controls:TemplatedButton VerticalOptions="Center"
 											  Command="{Binding ShowSettingsCommand}"
-											  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeSettings}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeProfile}"
 											  SemanticProperties.Description="{l:Localize HomeProfileAndSettings}">
 						<kit:Avatar ColorKey="{Binding ProfileColorKey}"
 									Name="{Binding ProfileName}"
@@ -37,28 +38,36 @@
 						   FontSize="{StaticResource FontSize6xl}"
 						   LineBreakMode="WordWrap"
 						   SemanticProperties.HeadingLevel="Level1"
-						   Text="{Binding Greeting}"
+						   Text="{l:Localize Home}"
 						   TextColor="{DynamicResource ContentPrimaryWL}" />
 
-					<Grid Grid.Column="2"
-						  VerticalOptions="Center">
-						<kit:HeaderButton Command="{Binding OpenNotificationsCommand}"
-										  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNotifications}"
-										  Icon="{x:Static kit:KitIcons.Notifications}"
-										  SemanticProperties.Description="{Binding NotificationsDescription}" />
-						<!-- The button's spoken name says the count, so screen readers skip the badge -->
-						<controls:Badge VerticalOptions="Start"
-										HorizontalOptions="End"
-										Margin="0,-4,-4,0"
-										IsVisible="{Binding HasUnreadNotifications}"
-										Style="{StaticResource KitCountBadge}"
-										AutomationProperties.IsInAccessibleTree="False"
-										BackgroundColor="{DynamicResource TnPDangerFigureWL}"
-										Stroke="{DynamicResource SurfaceBackgroundWL}"
-										StrokeThickness="{StaticResource MediumStrokeThickness}"
-										Text="{Binding UnreadNotificationCount}"
-										TextColor="{DynamicResource TnPNeutralv750ContentWL}" />
-					</Grid>
+					<HorizontalStackLayout Grid.Column="2"
+										   VerticalOptions="Center"
+										   Spacing="8">
+						<kit:HeaderButton Command="{Binding ShowSettingsCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeSettings}"
+										  Icon="{x:Static kit:KitIcons.Settings}"
+										  SemanticProperties.Description="{l:Localize HomeProfileAndSettings}" />
+
+						<Grid>
+							<kit:HeaderButton Command="{Binding OpenNotificationsCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNotifications}"
+											  Icon="{x:Static kit:KitIcons.Notifications}"
+											  SemanticProperties.Description="{Binding NotificationsDescription}" />
+							<!-- The button's spoken name says the count, so screen readers skip the badge -->
+							<controls:Badge VerticalOptions="Start"
+											HorizontalOptions="End"
+											Margin="0,-4,-4,0"
+											IsVisible="{Binding HasUnreadNotifications}"
+											Style="{StaticResource KitCountBadge}"
+											AutomationProperties.IsInAccessibleTree="False"
+											BackgroundColor="{DynamicResource TnPDangerFigureWL}"
+											Stroke="{DynamicResource SurfaceBackgroundWL}"
+											StrokeThickness="{StaticResource MediumStrokeThickness}"
+											Text="{Binding UnreadNotificationCount}"
+											TextColor="{DynamicResource TnPNeutralv750ContentWL}" />
+						</Grid>
+					</HorizontalStackLayout>
 				</Grid>
 
 				<!-- When the ID card or the requests could not be read. Needs you then does not claim that nothing needs the user. -->

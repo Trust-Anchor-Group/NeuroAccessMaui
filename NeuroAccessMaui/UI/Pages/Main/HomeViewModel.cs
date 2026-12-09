@@ -35,7 +35,7 @@ using Waher.Networking.XMPP.Contracts.EventArguments;
 namespace NeuroAccessMaui.UI.Pages.Main
 {
 	/// <summary>
-	/// Home: the user's picture and greeting, the ID card, the requests that need the user, four shortcuts, the rest of the
+	/// Home: the user's picture, the cog and notifications, the ID card, the requests that need the user, four shortcuts, the rest of the
 	/// app, and the banner of the provider of the user's ID. The ID card always shows the ID the user has now. The latest
 	/// application for a Personal ID is one row at the bottom of the card.
 	/// </summary>
@@ -123,22 +123,15 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			this.notificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 			this.idCardService = ServiceRef.Provider.GetRequiredService<IIdCardService>();
 
-			// Until the user's card is read, the greeting uses the first given name in the user's ID.
+			// Until the user's card is read, the picture's initials come from the first given name in the user's ID.
 			string LegalFirstName = PersonName.FirstGiven(ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName]);
 			this.ProfileName = LegalFirstName.Length > 0 ? LegalFirstName : null;
-			this.Greeting = GreetingFor(this.ProfileName);
 
 			if (Application.Current is not null)
 				Application.Current.RequestedThemeChanged += this.Application_RequestedThemeChanged;
 		}
 
 		#region Header
-
-		/// <summary>
-		/// The greeting at the top of the page, with the user's first name when it is known.
-		/// </summary>
-		[ObservableProperty]
-		private string greeting = string.Empty;
 
 		/// <summary>
 		/// The user's name, whose initials the picture that opens Profile shows when there is no photo.
@@ -649,7 +642,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Reads the user's card, for the picture that opens Profile and the greeting.
+		/// Reads the user's card, for the picture that opens Profile.
 		/// </summary>
 		private async Task LoadProfileHeaderAsync()
 		{
@@ -661,7 +654,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				if (LegalFirstName.Length == 0)
 					LegalFirstName = null;
 
-				// A name on the card that is the whole name in the ID is greeted as the ID's first given name, with capitals
+				// A name on the card that is the whole name in the ID gives way to the ID's first given name, with capitals
 				// where names have them. A name the user wrote themselves is used as they wrote it.
 				string? CardName = string.IsNullOrWhiteSpace(Profile.Name) || (LegalFirstName is not null &&
 					PersonName.IsWholeName(Profile.Name, Identity?[Constants.XmppProperties.FirstName],
@@ -671,7 +664,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 				MainThread.BeginInvokeOnMainThread(() =>
 				{
 					this.ProfileName = CardName ?? LegalFirstName;
-					this.Greeting = GreetingFor(FirstWord(CardName) ?? FirstWord(LegalFirstName));
 
 					if (PhotoPath != this.profilePhotoPath)
 					{
@@ -705,32 +697,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
-		}
-
-		/// <summary>
-		/// Gets the greeting for a first name.
-		/// </summary>
-		/// <param name="FirstName">The user's first name, or null if it is not known.</param>
-		/// <returns>The greeting.</returns>
-		private static string GreetingFor(string? FirstName)
-		{
-			return FirstName is null
-				? ServiceRef.Localizer[nameof(AppResources.HomeGreetingNoName)]
-				: ServiceRef.Localizer[nameof(AppResources.HomeGreeting), FirstName];
-		}
-
-		/// <summary>
-		/// Gets the first word of a name.
-		/// </summary>
-		/// <param name="Name">The name.</param>
-		/// <returns>The first word, or null if the name is empty.</returns>
-		private static string? FirstWord(string? Name)
-		{
-			if (string.IsNullOrWhiteSpace(Name))
-				return null;
-
-			string[] Words = Name.Split((char[]?)null, 2, StringSplitOptions.RemoveEmptyEntries);
-			return Words.Length > 0 ? Words[0] : null;
 		}
 
 		#endregion

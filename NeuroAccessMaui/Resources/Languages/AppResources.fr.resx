@@ -6701,12 +6701,6 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
   <data name="MainTabSelected" xml:space="preserve">
     <value>{0}, sélectionné</value>
   </data>
-  <data name="HomeGreeting" xml:space="preserve">
-    <value>Bonjour, {0}</value>
-  </data>
-  <data name="HomeGreetingNoName" xml:space="preserve">
-    <value>Bonjour</value>
-  </data>
   <data name="HomeProfileAndSettings" xml:space="preserve">
     <value>Profil et paramètres</value>
   </data>

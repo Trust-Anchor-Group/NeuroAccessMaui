@@ -91,6 +91,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		public static Geometry Notifications => Parse("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z M10 21h4");
 
 		/// <summary>
+		/// A cog with six teeth, for settings.
+		/// </summary>
+		public static Geometry Settings => Parse("M9.85 5.76L10.13 3.2A9 9 0 0 1 13.87 3.2L14.15 5.76A6.6 6.6 0 0 1 16.33 7.02L18.69 5.98A9 9 0 0 1 20.56 9.22L18.48 10.74A6.6 6.6 0 0 1 18.48 13.26L20.56 14.78A9 9 0 0 1 18.69 18.02L16.33 16.98A6.6 6.6 0 0 1 14.15 18.24L13.87 20.8A9 9 0 0 1 10.13 20.8L9.85 18.24A6.6 6.6 0 0 1 7.67 16.98L5.31 18.02A9 9 0 0 1 3.44 14.78L5.52 13.26A6.6 6.6 0 0 1 5.52 10.74L3.44 9.22A9 9 0 0 1 5.31 5.98L7.67 7.02A6.6 6.6 0 0 1 9.85 5.76z M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6z");
+
+		/// <summary>
 		/// An ID card, for showing the user's ID.
 		/// </summary>
 		public static Geometry IdCard => Parse("M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M10 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M6.5 16a3.5 3.5 0 0 1 7 0 M15 10h3 M15 14h3");
