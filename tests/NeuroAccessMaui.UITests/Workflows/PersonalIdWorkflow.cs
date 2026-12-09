@@ -88,10 +88,12 @@ internal sealed class PersonalIdWorkflow
 		if (ExpectUnlockedDialog)
 			this.session.Ui.Dialog(this.session.Text["AlertAppIdScanUnlockedTitle"], Value => Value == this.session.Text["AlertAppIdScanUnlockedBody"],
 				this.session.Text["Close"], Timeout.TotalSeconds);
-		else
-			this.session.Ui.Until(() => this.session.Ui.Visible(AutomationIds.ScreenApplicationsCatalog),
-				"the approved application to return to Applications", Timeout.TotalSeconds);
-		new ApplicationsScreen(this.session).AssertApproved();
+		// An approved application takes the app to Home, where the new ID's card is.
+		this.session.Ui.Until(() => this.session.Ui.Visible(AutomationIds.ScreenMainHome),
+			"the approved application to return to Home", Timeout.TotalSeconds);
+		ApplicationsScreen Applications = new ApplicationsScreen(this.session);
+		Applications.OpenFromProfile();
+		Applications.AssertApproved();
 	}
 
 	/// <summary>Opens the approved application's identity card from Applications, reads its ID and returns to Applications.</summary>

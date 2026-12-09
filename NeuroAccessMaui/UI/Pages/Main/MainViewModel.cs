@@ -245,6 +245,22 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
+		/// Closes the pages that are open over the tabs and shows a tab. When the tabs are not under those pages, as when the app
+		/// was opened on another page, the tabs take their place. Runs on the main thread.
+		/// </summary>
+		/// <param name="Key">The tab's key, from <see cref="MainTabKeys"/>.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		public static async Task ShowTabAsync(string Key)
+		{
+			await ServiceRef.NavigationService.PopToRootAsync();
+
+			if (ServiceRef.NavigationService.CurrentPage is MainPage { BindingContext: MainViewModel Tabs })
+				Tabs.SelectTab(Key);
+			else
+				await ServiceRef.NavigationService.SetRootAsync(nameof(MainPage), new MainNavigationArgs() { TargetTabKey = Key });
+		}
+
+		/// <summary>
 		/// Opens the scanner and handles the scanned code. The Scan tab runs it.
 		/// </summary>
 		[RelayCommand(AllowConcurrentExecutions = false)]

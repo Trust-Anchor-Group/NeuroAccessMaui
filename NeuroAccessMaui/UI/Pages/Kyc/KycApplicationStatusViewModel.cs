@@ -25,6 +25,7 @@ using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
+using NeuroAccessMaui.UI.Pages.Main;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
 using Waher.Persistence;
@@ -1198,7 +1199,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		/// <summary>
 		/// Reads the status again when the server says the application changed. An application that was approved, or whose
-		/// final ID was made, returns the user to ID applications, as the form did before.
+		/// final ID was made, takes the user to Home, where the card of the new ID is.
 		/// </summary>
 		private async Task XmppService_IdentityApplicationChanged(object? Sender, LegalIdentityEventArgs E)
 		{
@@ -1217,7 +1218,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					if (E.Identity.State == IdentityState.Approved)
 					{
-						await this.ReturnToApplicationsAsync();
+						await MainViewModel.ShowTabAsync(MainTabKeys.Home);
 						return;
 					}
 
@@ -1227,7 +1228,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						Latest.IsFinalIdentity(E.Identity.Id) &&
 						!string.IsNullOrWhiteSpace(Latest.PreviewIdentityId))
 					{
-						await this.ReturnToApplicationsAsync();
+						await MainViewModel.ShowTabAsync(MainTabKeys.Home);
 						return;
 					}
 				}

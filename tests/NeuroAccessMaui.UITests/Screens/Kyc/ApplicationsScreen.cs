@@ -20,15 +20,23 @@ internal sealed class ApplicationsScreen
 		// the card opens that application, its form or its status, never the list, so the list opens from Profile instead.
 		string Entry = this.Ui.Any(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ButtonMainHomeApplicationrow);
 		if (Entry == AutomationIds.ButtonMainHomeApplyidentity)
-			this.Ui.Click(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ScreenMainHome);
-		else
 		{
-			this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeSettings, AutomationIds.ControlMainHomeScroll, Down: false);
-			this.Ui.Click(AutomationIds.ButtonMainHomeSettings, AutomationIds.ScreenMainHome);
-			this.Ui.Find(AutomationIds.ScreenMainSettings);
-			this.Ui.Reveal(AutomationIds.ButtonMainSettingsIdapplications, AutomationIds.ScreenMainSettings);
-			this.Ui.Click(AutomationIds.ButtonMainSettingsIdapplications, AutomationIds.ScreenMainSettings);
+			this.Ui.Click(AutomationIds.ButtonMainHomeApplyidentity, AutomationIds.ScreenMainHome);
+			this.AssertDisplayed();
 		}
+		else
+			this.OpenFromProfile();
+	}
+
+	// Opens the list through Profile and settings, whatever the ID card on Home shows.
+	internal void OpenFromProfile()
+	{
+		this.Ui.Find(AutomationIds.ScreenMainHome);
+		this.Ui.RevealWhenShown(AutomationIds.ButtonMainHomeSettings, AutomationIds.ControlMainHomeScroll, Down: false);
+		this.Ui.Click(AutomationIds.ButtonMainHomeSettings, AutomationIds.ScreenMainHome);
+		this.Ui.Find(AutomationIds.ScreenMainSettings);
+		this.Ui.Reveal(AutomationIds.ButtonMainSettingsIdapplications, AutomationIds.ScreenMainSettings);
+		this.Ui.Click(AutomationIds.ButtonMainSettingsIdapplications, AutomationIds.ScreenMainSettings);
 		this.AssertDisplayed();
 	}
 
@@ -94,6 +102,9 @@ internal sealed class ApplicationsScreen
 		this.AssertDisplayed();
 		this.Ui.Click(AutomationIds.ButtonApplicationsCatalogBack, AutomationIds.ScreenApplicationsCatalog);
 		this.Ui.Hidden(AutomationIds.ScreenApplicationsCatalog);
+		// The list opened from Profile and settings returns there first.
+		if (this.Ui.Any(AutomationIds.ScreenMainHome, AutomationIds.ScreenMainSettings) == AutomationIds.ScreenMainSettings)
+			this.Ui.Click(AutomationIds.ButtonMainSettingsBack, AutomationIds.ScreenMainSettings);
 		this.Ui.Find(AutomationIds.ScreenMainHome);
 	}
 }

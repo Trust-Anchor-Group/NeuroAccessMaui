@@ -31,9 +31,9 @@ using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.MVVM.Building;
 using NeuroAccessMaui.UI.MVVM.Policies;
 using NeuroAccessMaui.UI.MVVM.Reentrancy;
-using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Applications.ApplyId;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
+using NeuroAccessMaui.UI.Pages.Main;
 using SkiaSharp;
 using Waher.Content.Html.Elements;
 using Waher.Networking.XMPP;
@@ -2268,22 +2268,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			await base.GoBack();
 		}
 
-		private async Task ReturnToApplicationsAsync()
-		{
-			await ServiceRef.NavigationService.PopToRootAsync();
-
-			if (ServiceRef.NavigationService.CurrentPage is not ApplicationsPage)
-			{
-				if (ServiceRef.NavigationService.CurrentPage is KycProcessPage or KycTravelDocumentPage or KycApplicationStatusPage)
-				{
-					await ServiceRef.NavigationService.SetRootAsync(nameof(ApplicationsPage));
-					return;
-				}
-
-				await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
-			}
-		}
-
 		private async Task<bool> ValidateCurrentPageAsync()
 		{
 			if (this.CurrentPage is null) return false;
@@ -3344,16 +3328,19 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					}
 
 					this.kycReference = UpdatedReference;
+
+					// An approved application, or one whose final ID was made from the approved preview, takes the user to Home,
+					// where the card of the new ID is.
 					if (E.Identity.State == IdentityState.Approved)
 					{
-						await this.ReturnToApplicationsAsync();
+						await MainViewModel.ShowTabAsync(MainTabKeys.Home);
 						return;
 					}
 					else if (E.Identity.State == IdentityState.Created &&
 						this.kycReference.IsFinalIdentity(E.Identity.Id) &&
 						!string.IsNullOrWhiteSpace(this.kycReference.PreviewIdentityId))
 					{
-						await this.ReturnToApplicationsAsync();
+						await MainViewModel.ShowTabAsync(MainTabKeys.Home);
 						return;
 					}
 					else if (E.Identity.State == IdentityState.Rejected || E.Identity.State == IdentityState.Obsoleted || E.Identity.State == IdentityState.Compromised)
