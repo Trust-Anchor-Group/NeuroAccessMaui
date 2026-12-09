@@ -308,10 +308,10 @@ namespace NeuroAccessMaui.UI.Controls
 			}
 			else
 			{
-				// Escape any single-quotes in the placeholder,
-				// then wrap the whole thing in single-quotes.
-				string escaped = this.Placeholder.Replace("'", "''");
-				this.picker.Format = $"'{escaped}'";
+				// Escape any single-quotes in the placeholder, then wrap the whole thing in single-quotes. The placeholder is null
+				// when its binding gives none, as while a list clears the binding context of a removed date field.
+				string Escaped = (this.Placeholder ?? string.Empty).Replace("'", "''");
+				this.picker.Format = $"'{Escaped}'";
 			}
 		}
 
