@@ -165,6 +165,10 @@ namespace NeuroAccessMaui.Services.Contacts
 			if (!string.IsNullOrEmpty(Contact.ObjectId))
 				await Database.Delete(Contact);
 
+			// A yes to their contact request, given when the user shared their ID with them, goes with them.
+			if (!string.IsNullOrEmpty(Contact.ChatAddress))
+				await ContactPairings.RemoveAsync(Contact.ChatAddress);
+
 			RaiseChanged();
 		}
 

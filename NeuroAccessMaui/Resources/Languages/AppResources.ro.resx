@@ -7857,7 +7857,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Adăugați {0} la contacte?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Persoanei nu i se trimite nimic.</value>
+    <value>Persoanei nu i se trimite nimic acum. Dacă cere să vă adauge în decurs de o zi, cererea este acceptată și fiecare vede când celălalt este online.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Adăugați contactul</value>
@@ -11845,5 +11845,29 @@ Document citit. Puteți muta iPhone-ul.</value>
   </data>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} nu a fost încă adăugat la contract. Doar creatorul său îl poate adăuga, înainte ca cineva să semneze.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Cereți ca {0} să își arate ID-ul și să deveniți contacte?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Cereți să vedeți acest ID și să deveniți contacte?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>ID-ul persoanei nu vă este accesibil, așa că i se cere să îl arate. Când îl partajează, deveniți contacte. Cererea conține întregul dvs. ID, cu tot ce este mai jos, deci îl vede și ea.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Cereți ca {0} să își arate ID-ul și să deveniți contacte</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Cereți să vedeți acest ID și să deveniți contacte</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Cerere trimisă. Deveniți contacte când persoana își partajează ID-ul.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} cere să vă vadă ID-ul și să vă adauge ca contact</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Partajați ID-ul meu și adăugați</value>
   </data>
 </root>

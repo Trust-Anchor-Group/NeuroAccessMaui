@@ -338,6 +338,8 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactPickerRules.cs" Link="Contacts/Sources/ContactPickerRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPageCursor.cs" Link="Contacts/Sources/ChatPageCursor.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Contacts/PersonName.cs" Link="Contacts/Sources/PersonName.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Contacts/ContactPairing.cs" Link="Contacts/Sources/ContactPairing.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Contacts/ContactPairingRules.cs" Link="Contacts/Sources/ContactPairingRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/QR/ScanCrop.cs" Link="Scan/Sources/ScanCrop.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/QR/ScanFrameRegion.cs" Link="Scan/Sources/ScanFrameRegion.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationPhase.cs" Link="Kyc/Sources/KycApplicationPhase.cs" />

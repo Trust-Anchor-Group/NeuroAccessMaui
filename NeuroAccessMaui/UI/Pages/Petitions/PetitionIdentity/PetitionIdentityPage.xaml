@@ -168,7 +168,7 @@
 										 Command="{Binding AcceptCommand}"
 										 Style="{DynamicResource FilledTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsIdentityAccept}"
-										 LabelData="{l:Localize PetitionShareMyId}" />
+										 LabelData="{Binding AcceptText}" />
 				</Grid>
 			</VerticalStackLayout>
 		</VerticalStackLayout>

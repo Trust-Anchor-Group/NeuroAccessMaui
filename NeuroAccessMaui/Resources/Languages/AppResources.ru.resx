@@ -7857,7 +7857,7 @@
     <value>Добавить {0} в контакты?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Этому человеку ничего не отправляется.</value>
+    <value>Сейчас этому человеку ничего не отправляется. Если в течение суток он попросит добавить вас, запрос будет принят, и вы оба будете видеть, когда другой в сети.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Добавить контакт</value>
@@ -11845,5 +11845,29 @@
   </data>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} еще не добавлен в контракт. Добавить его может только создатель контракта, пока никто не подписал.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Попросить {0} показать свой ID и добавить в контакты?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Попросить показать этот ID и добавить в контакты?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>Этот ID вам недоступен, поэтому человека попросят его показать. Когда человек им поделится, вы станете контактами. Запрос содержит ваш ID целиком, со всем, что указано ниже, поэтому его тоже увидят.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Попросить {0} показать свой ID и добавить в контакты</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Попросить показать этот ID и добавить в контакты</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Запрос отправлен. Вы станете контактами, когда человек поделится своим ID.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} просит показать ваш ID и добавить вас в контакты</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Поделиться ID и добавить</value>
   </data>
 </root>

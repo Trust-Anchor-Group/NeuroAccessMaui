@@ -2575,8 +2575,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		/// <summary>
 		/// Handles a request from a person who wants to add the user. A blocked person is turned down, and someone the user
-		/// has asked to add, or already lets see them online, is accepted. Anyone else waits in the requests list, without
-		/// interrupting the user, until the user answers.
+		/// has asked to add, or already lets see them online, is accepted. So is someone the user said yes to when sharing their
+		/// ID with them, if the request carries their own checked ID (<see cref="ContactRequests.TryAcceptPairedAsync"/>).
+		/// Anyone else waits in the requests list, without interrupting the user, until the user answers.
 		/// </summary>
 		private async Task HandleContactRequestAsync(PresenceEventArgs e, LegalIdentity? RemoteIdentity, string Name)
 		{
@@ -2592,8 +2593,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				await e.Accept();
 				await ContactStore.AddOrUpdateAsync(e.FromBareJID, RemoteIdentity, Name);
+				await ContactRequests.RemoveAsync(e.FromBareJID);
 				return;
 			}
+
+			if (await ContactRequests.TryAcceptPairedAsync(e, e.FromBareJID, RemoteIdentity, Name))
+				return;
 
 			string? PhotoFile = null;
 
@@ -2604,6 +2609,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 
 			await ContactRequests.AddAsync(new ContactRequest(e.FromBareJID, Name, RemoteIdentity, PhotoFile, DateTime.UtcNow, e));
+
+			// The user may have said yes while the request was being added, and a yes looks only at requests that already wait.
+			await ContactRequests.AcceptWaitingIfPairedAsync(e.FromBareJID);
 		}
 
 		/// <inheritdoc/>

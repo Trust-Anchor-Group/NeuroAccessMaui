@@ -7857,7 +7857,7 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
     <value>Føj {0} til dine kontakter?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Der sendes ikke noget til vedkommende.</value>
+    <value>Der sendes ikke noget til vedkommende nu. Hvis vedkommende beder om at tilføje dig inden for et døgn, accepteres anmodningen, og I kan begge se, når den anden er online.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Tilføj kontakt</value>
@@ -11845,5 +11845,29 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
   </data>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} er ikke føjet til kontrakten endnu. Kun opretteren kan tilføje den, før nogen underskriver.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Bed {0} om at vise sit ID og tilføje vedkommende som kontakt?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Bed om at se dette ID og tilføje vedkommende som kontakt?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>Vedkommendes ID er ikke åbent for dig, så vedkommende bliver bedt om at vise det. Når vedkommende deler det, bliver I kontakter. Anmodningen indeholder hele dit ID med alt nedenfor, så vedkommende også ser det.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Bed {0} om at vise sit ID og tilføje vedkommende som kontakt</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Bed om at se dette ID og tilføje vedkommende som kontakt</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Anmodning sendt. I bliver kontakter, når vedkommende deler sit ID.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} beder om at se dit ID og tilføje dig som kontakt</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Del mit ID og tilføj</value>
   </data>
 </root>

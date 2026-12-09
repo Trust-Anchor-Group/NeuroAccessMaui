@@ -35243,5 +35243,77 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("WalletBalanceOfflineNote", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to show their ID and add them as a contact?.
+        /// </summary>
+        public static string IdRequestAddContactTitle {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see this ID and add them as a contact?.
+        /// </summary>
+        public static string IdRequestAddContactTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Their ID isn't open to you, so they are asked to show it. When they share it, you become contacts. The request carries your whole ID, with everything below, so they see it too..
+        /// </summary>
+        public static string IdRequestAddContactBody {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to show their ID and add them as a contact.
+        /// </summary>
+        public static string IdRequestAddContactDetails {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see this ID and add them as a contact.
+        /// </summary>
+        public static string IdRequestAddContactDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent. You become contacts when they share their ID..
+        /// </summary>
+        public static string IdRequestAddContactSent {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks to see your ID and add you as a contact.
+        /// </summary>
+        public static string PetitionIdentityAsksAddContact {
+            get {
+                return ResourceManager.GetString("PetitionIdentityAsksAddContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share my ID and add.
+        /// </summary>
+        public static string PetitionShareMyIdAndAdd {
+            get {
+                return ResourceManager.GetString("PetitionShareMyIdAndAdd", resourceCulture);
+            }
+        }
     }
 }

@@ -10692,7 +10692,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Adicionar {0} aos seus contatos?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Nada é enviado à pessoa.</value>
+    <value>Nada é enviado à pessoa agora. Se ela pedir para adicionar você em até um dia, o pedido é aceito e vocês dois veem quando o outro está online.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Adicionar contato</value>
@@ -11845,5 +11845,29 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="WalletBalanceOfflineNote" xml:space="preserve">
     <value>Você está offline, então este pode não ser seu saldo mais recente.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Pedir para {0} mostrar o ID e adicionar como contato?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Pedir para ver este ID e adicionar como contato?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>O ID da pessoa não está aberto para você, então pedimos que ela o mostre. Quando ela compartilhar, vocês passam a ser contatos. O pedido leva seu ID inteiro, com tudo o que aparece abaixo, então ela também o vê.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Pedir para {0} mostrar o ID e adicionar como contato</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Pedir para ver este ID e adicionar como contato</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Pedido enviado. Vocês passam a ser contatos quando a pessoa compartilhar o ID.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} quer ver seu ID e adicionar você como contato</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Compartilhar meu ID e adicionar</value>
   </data>
 </root>

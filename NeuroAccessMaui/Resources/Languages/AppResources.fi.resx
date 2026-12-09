@@ -7857,7 +7857,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Lisätäänkö {0} yhteystietoihisi?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Hänelle ei lähetetä mitään.</value>
+    <value>Hänelle ei lähetetä nyt mitään. Jos hän pyytää lisätä sinut vuorokauden sisällä, pyyntö hyväksytään ja näette molemmat, milloin toinen on verkossa.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Lisää yhteystieto</value>
@@ -11845,5 +11845,29 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   </data>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>Tiedostoa {0} ei ole vielä lisätty sopimukseen. Vain sopimuksen luoja voi lisätä sen, ennen kuin kukaan allekirjoittaa.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Pyydetäänkö henkilöä {0} näyttämään tunnuksensa ja lisätäänkö hänet yhteystiedoksi?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Pyydetäänkö nähdä tämä tunnus ja lisätäänkö sen haltija yhteystiedoksi?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>Hänen tunnuksensa ei ole avoin sinulle, joten häntä pyydetään näyttämään se. Kun hän jakaa sen, olette toistenne yhteystiedoissa. Pyynnön mukana on koko tunnuksesi kaikkine alla olevine tietoineen, joten hänkin näkee sen.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Pyydä henkilöä {0} näyttämään tunnuksensa ja lisää hänet yhteystiedoksi</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Pyydä nähdä tämä tunnus ja lisää sen haltija yhteystiedoksi</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Pyyntö lähetetty. Olette toistenne yhteystiedoissa, kun hän jakaa tunnuksensa.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} pyytää nähdä tunnuksesi ja lisätä sinut yhteystiedoksi</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Jaa tunnukseni ja lisää</value>
   </data>
 </root>

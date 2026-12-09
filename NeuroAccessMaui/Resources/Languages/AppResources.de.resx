@@ -7857,7 +7857,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>{0} zu Ihren Kontakten hinzufügen?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Der Person wird nichts gesendet.</value>
+    <value>Der Person wird jetzt nichts gesendet. Wenn sie Sie innerhalb eines Tages hinzufügen möchte, wird ihre Anfrage angenommen, und Sie sehen beide, wann der andere online ist.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Kontakt hinzufügen</value>
@@ -11845,5 +11845,29 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
   </data>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>{0} wurde dem Vertrag noch nicht hinzugefügt. Nur der Ersteller kann es hinzufügen, bevor jemand unterschreibt.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>{0} bitten, die ID zu zeigen, und als Kontakt hinzufügen?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Diese ID anfragen und als Kontakt hinzufügen?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>Die ID ist für Sie nicht einsehbar, daher wird die Person gebeten, sie zu zeigen. Wenn sie sie teilt, werden Sie Kontakte. Die Anfrage enthält Ihre ganze ID, mit allem unten Aufgeführten, sodass die Person sie ebenfalls sieht.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>{0} bitten, die ID zu zeigen, und als Kontakt hinzufügen</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Diese ID anfragen und als Kontakt hinzufügen</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Anfrage gesendet. Sie werden Kontakte, sobald die Person ihre ID teilt.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} möchte Ihre ID sehen und Sie als Kontakt hinzufügen</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Meine ID teilen und hinzufügen</value>
   </data>
 </root>

@@ -13,17 +13,19 @@ using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Identities;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Alerts;
+using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Controls.Toasts;
+using NeuroAccessMaui.UI.Pages.Contacts.ContactCard;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
-using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Main;
+using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
@@ -38,7 +40,7 @@ using Waher.Persistence;
 using Waher.Persistence.Filters;
 using Waher.Runtime.Inventory;
 using Waher.Security;
-using NeuroAccessMaui.Services.UI.Popups;
+using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
 namespace NeuroAccessMaui.Services.Contracts
 {
@@ -54,6 +56,12 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// of the ID asked for. Only an answer to one of these, or to one in <see cref="identityPetitions"/>, opens anything.
 		/// </summary>
 		private readonly ConcurrentDictionary<string, string> pagePetitions = new(StringComparer.Ordinal);
+
+		/// <summary>
+		/// The requests in <see cref="pagePetitions"/> that also ask to add the owner of the ID as a contact, by request number,
+		/// with the ID number of the user's own ID that the request carried.
+		/// </summary>
+		private readonly ConcurrentDictionary<string, string> contactPetitions = new(StringComparer.Ordinal);
 		private readonly ConcurrentDictionary<string, string> contractPetitions = new(StringComparer.Ordinal);
 		private readonly Dictionary<string, CachedIdentityLookup> identityLookups = new(StringComparer.OrdinalIgnoreCase);
 		private readonly object identityLookupsLock = new();
@@ -332,6 +340,8 @@ namespace NeuroAccessMaui.Services.Contracts
 					return;
 				}
 
+				this.contactPetitions.TryRemove(PetitionId, out string? SharedId);
+
 				// The page shows only the ID that was asked for.
 				if (Identity is not null && !string.Equals(Identity.Id, LegalId, StringComparison.OrdinalIgnoreCase))
 				{
@@ -348,13 +358,38 @@ namespace NeuroAccessMaui.Services.Contracts
 						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclined)],
 						ServiceRef.Localizer[nameof(AppResources.IdentityRequestDeclinedText)]);
 				}
-				else if (ServiceRef.NavigationService.CurrentPage is not (NewContractPage or ViewContractPage))
-					await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(Identity));
+				else
+				{
+					// When the user also asked to add them as a contact, their contact card opens instead.
+					bool Added = SharedId is not null && await AddAnsweredContactAsync(Identity, SharedId);
+
+					if (!Added && ServiceRef.NavigationService.CurrentPage is not (NewContractPage or ViewContractPage))
+						await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(Identity));
+				}
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
 			}
+		}
+
+		/// <summary>
+		/// Adds the owner of an ID who shared it after the user asked for it and to add them as a contact, sends them a contact
+		/// request, and opens their contact card, unless a contract page is open.
+		/// </summary>
+		/// <param name="Identity">Their ID: the one the user asked for.</param>
+		/// <param name="SharedId">The ID number of the user's ID, which the request for their ID carried.</param>
+		/// <returns>If they were added. When their ID can't be used, nothing is added, and the ID opens as for any answer.</returns>
+		private static async Task<bool> AddAnsweredContactAsync(LegalIdentity Identity, string SharedId)
+		{
+			Contact? Card = await ContactRequests.AddSharedAsync(Identity, SharedId);
+			if (Card is null)
+				return false;
+
+			if (ServiceRef.NavigationService.CurrentPage is not (NewContractPage or ViewContractPage))
+				await ServiceRef.NavigationService.GoToAsync(nameof(ContactCardPage), new ContactCardNavigationArgs(Card));
+
+			return true;
 		}
 
 		private async Task Contracts_PetitionedPeerReviewResponseReceived(object? Sender, SignaturePetitionResponseEventArgs e)
@@ -1674,9 +1709,11 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <remarks>
 		/// The petition is signed with the user's keys, and carries the user's whole ID. The user first sees, on a sheet, that
 		/// the owner gets the user's ID and what that is, and then confirms with a fresh PIN or a strong fingerprint or face
-		/// check, with a line that names the owner. Nothing is sent if the user stops or doesn't confirm.
+		/// check, with a line that names the owner. Nothing is sent if the user stops or doesn't confirm. A petition that also
+		/// asks to add the owner as a contact says so by its number (<see cref="ContactPairingRules.NewPetitionId"/>), which
+		/// apps that don't know it ignore.
 		/// </remarks>
-		public Task PetitionLegalIdentity(string LegalId, string Purpose)
+		public Task PetitionLegalIdentity(string LegalId, string Purpose, bool AddsContact = false)
 		{
 			MainThread.BeginInvokeOnMainThread(async () =>
 			{
@@ -1684,16 +1721,25 @@ namespace NeuroAccessMaui.Services.Contracts
 				{
 					string? Owner = await GetKnownPersonNameAsync(null, null, LegalId);
 
-					if (!await this.ConfirmIdentityPetitionAsync(Owner, 1, LegalId))
+					if (!await this.ConfirmIdentityPetitionAsync(Owner, 1, LegalId, AddsContact))
 						return;
 
-					// The request is kept, so only its answer opens the ID.
-					string PetitionId = Guid.NewGuid().ToString();
+					// The request is kept, so only its answer opens the ID, or adds its owner as a contact.
+					string PetitionId = ContactPairingRules.NewPetitionId(AddsContact);
+					string? OwnId = ServiceRef.TagProfile.LegalIdentity?.Id;
 					this.pagePetitions[PetitionId] = LegalId;
+
+					if (AddsContact && OwnId is not null)
+						this.contactPetitions[PetitionId] = OwnId;
 
 					bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.PetitionIdentity(LegalId, PetitionId, Purpose));
 					if (!Succeeded)
+					{
 						this.pagePetitions.TryRemove(PetitionId, out _);
+						this.contactPetitions.TryRemove(PetitionId, out _);
+					}
+					else if (AddsContact)
+						await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.IdRequestAddContactSent)]);
 					else
 					{
 						await ServiceRef.AlertService.ShowNoticeAsync(
@@ -1719,10 +1765,11 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <param name="Owner">The name of the one asked, if the app has one.</param>
 		/// <param name="Count">How many people are asked at once.</param>
 		/// <param name="LegalId">The ID asked for, shown in full when the app has no name for its owner, when one is asked.</param>
+		/// <param name="AddsContact">If the request also asks to add the one asked as a contact, which the sheet then says.</param>
 		/// <returns>If the user went on and confirmed.</returns>
-		private Task<bool> ConfirmIdentityPetitionAsync(string? Owner, int Count, string? LegalId)
+		private Task<bool> ConfirmIdentityPetitionAsync(string? Owner, int Count, string? LegalId, bool AddsContact = false)
 		{
-			return OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, Owner, Count, LegalId);
+			return OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, Owner, Count, LegalId, AddsContact);
 		}
 
 		/// <summary>

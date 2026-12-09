@@ -10692,7 +10692,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Lägga till {0} i dina kontakter?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Inget skickas till dem.</value>
+    <value>Inget skickas till dem nu. Om de ber att få lägga till dig inom ett dygn godkänns förfrågan, och ni ser båda när den andra är online.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Lägg till kontakt</value>
@@ -11845,5 +11845,29 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="WalletBalanceOfflineNote" xml:space="preserve">
     <value>Du är inte uppkopplad, så det här kanske inte är ditt senaste saldo.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Be {0} att visa sitt ID och bli kontakter?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Be att få se det här ID:t och bli kontakter?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>Deras ID är inte öppet för dig, så de ombeds visa det. När de delar det blir ni kontakter. Förfrågan innehåller hela ditt ID med allt som står nedan, så de ser det också.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Be {0} att visa sitt ID och bli kontakter</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Be att få se det här ID:t och bli kontakter</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Förfrågan skickad. Ni blir kontakter när de delar sitt ID.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} vill se ditt ID och lägga till dig som kontakt</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Dela mitt ID och lägg till</value>
   </data>
 </root>

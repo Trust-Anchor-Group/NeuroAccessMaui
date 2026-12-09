@@ -866,6 +866,28 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		}
 
 		/// <summary>
+		/// Sends a contact request, without asking, to someone the user has already shown their ID in the same exchange, when
+		/// asking for their ID or answering their request for it, after confirming who they are. The request carries the
+		/// user's whole ID, so it goes only while the user still has the ID they showed, as it then shares nothing new.
+		/// Otherwise nothing is sent, as this runs in the background, and the user can send a request later with the switch on
+		/// the contact card.
+		/// </summary>
+		/// <param name="Address">The chat address the request goes to: the one of the checked ID of the one who was shown the
+		/// user's ID.</param>
+		/// <param name="SharedId">The ID number of the user's ID they were shown.</param>
+		/// <returns>If the request was sent.</returns>
+		public static async Task<bool> SendContactRequestAfterShareAsync(string Address, string SharedId)
+		{
+			ArgumentException.ThrowIfNullOrEmpty(Address);
+
+			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+			if (Identity is null || !ContactPairingRules.SendsWithoutAsking(SharedId, Identity.Id))
+				return false;
+
+			return await SendRequestAsync(Address, IdentityXml(Identity));
+		}
+
+		/// <summary>
 		/// Sends a contact request, and tells the user if it could not be sent: when writing it fails, or when the connection
 		/// was lost meanwhile, so it may never have left the phone. Only a request that was written while connected counts as
 		/// sent.
@@ -948,20 +970,26 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <param name="Count">How many people are asked at once.</param>
 		/// <param name="Address">What the app has instead of a name, such as the ID's number, shown in full when there is no
 		/// name.</param>
+		/// <param name="AddsContact">If the request also asks to add the one asked as a contact, which the sheet and the line
+		/// then say. Only for one person, and not for a payment.</param>
 		/// <returns>If the user went on and confirmed who they are. Nothing is asked of anyone otherwise.</returns>
 		public static async Task<bool> ConfirmIdRequestAsync(IAuthenticationService Authentication, bool ForPayment, string? Name,
-			int Count = 1, string? Address = null)
+			int Count = 1, string? Address = null, bool AddsContact = false)
 		{
 			ArgumentNullException.ThrowIfNull(Authentication);
 
 			string? Cleaned = Count > 1 ? null : IdShareRules.RecipientLabel(Name, Address);
 			IdRequestWording Wording = IdRequestRules.WordingFor(ForPayment, Count, Cleaned is not null);
+			bool WithContact = AddsContact && !ForPayment && Count == 1;
 
-			if (!await IdRequestSheet.AskAsync(ForPayment, Wording, Cleaned, Count, ServiceRef.TagProfile.LegalIdentity))
+			if (!await IdRequestSheet.AskAsync(ForPayment, Wording, Cleaned, Count, ServiceRef.TagProfile.LegalIdentity, WithContact))
 				return false;
 
 			string Details = Wording switch
 			{
+				IdRequestWording.Named when WithContact =>
+					ServiceRef.Localizer[nameof(AppResources.IdRequestAddContactDetails), Cleaned ?? string.Empty].Value,
+				IdRequestWording.Unnamed when WithContact => ServiceRef.Localizer[nameof(AppResources.IdRequestAddContactDetailsUnnamed)].Value,
 				IdRequestWording.Named => ServiceRef.Localizer[nameof(AppResources.IdRequestDetails), Cleaned ?? string.Empty].Value,
 				IdRequestWording.Payment => Cleaned is null
 					? ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentDetailsUnnamed)].Value

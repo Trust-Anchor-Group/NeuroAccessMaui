@@ -10596,7 +10596,7 @@ Document read. You can move your iPhone.</value>
     <value>Add {0} to your contacts?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Nothing is sent to them.</value>
+    <value>Nothing is sent to them now. If they ask to add you within a day, their request is accepted, and you both see when the other is online.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Add contact</value>
@@ -11749,5 +11749,29 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="WalletBalanceOfflineNote" xml:space="preserve">
     <value>You're offline, so this may not be your latest balance.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Ask {0} to show their ID and add them as a contact?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Ask to see this ID and add them as a contact?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>Their ID isn't open to you, so they are asked to show it. When they share it, you become contacts. The request carries your whole ID, with everything below, so they see it too.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Ask {0} to show their ID and add them as a contact</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Ask to see this ID and add them as a contact</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Request sent. You become contacts when they share their ID.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} asks to see your ID and add you as a contact</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Share my ID and add</value>
   </data>
 </root>

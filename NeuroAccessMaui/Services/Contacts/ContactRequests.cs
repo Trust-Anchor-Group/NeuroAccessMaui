@@ -1,8 +1,11 @@
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Identity;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Abuse;
+using Waher.Networking.XMPP.Contracts;
+using Waher.Networking.XMPP.Events;
 
 namespace NeuroAccessMaui.Services.Contacts
 {
@@ -109,6 +112,125 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
+		/// Notes the user's yes to becoming contacts with someone who asked for the user's ID, as the user shares it with them,
+		/// so that their contact request is accepted without asking (<see cref="ContactPairings"/>). The yes also lets them see
+		/// again when the user is online, if the user had stopped that before. A request from them that already waits is
+		/// accepted at once.
+		/// </summary>
+		/// <param name="ChatAddress">Their chat address.</param>
+		/// <param name="LegalId">The ID number of the ID that came with their request for the user's ID.</param>
+		/// <param name="SharedId">The ID number of the user's ID, which the user shares with them.</param>
+		public static async Task PairAsync(string ChatAddress, string LegalId, string SharedId)
+		{
+			Contact? Existing = await ContactStore.FindByChatAddressAsync(ChatAddress);
+			if (Existing is not null && Existing.StoppedSharing)
+			{
+				Existing.StoppedSharing = false;
+				await ContactStore.SaveAsync(Existing, Existing.GetCard());
+			}
+
+			await ContactPairings.AddAsync(ChatAddress, LegalId, SharedId);
+			await AcceptWaitingIfPairedAsync(ChatAddress);
+		}
+
+		/// <summary>
+		/// Accepts a request that waits, if the user has said yes to it meanwhile, as in <see cref="TryAcceptPairedAsync"/>. A
+		/// request and the user's yes can arrive in either order, so this runs when either has arrived.
+		/// </summary>
+		/// <param name="ChatAddress">The chat address the request comes from.</param>
+		public static async Task AcceptWaitingIfPairedAsync(string ChatAddress)
+		{
+			ContactRequest? Waiting = Find(ChatAddress);
+			if (Waiting is not null)
+				await TryAcceptPairedAsync(Waiting.Request, Waiting.ChatAddress, Waiting.Identity, Waiting.Name);
+		}
+
+		/// <summary>
+		/// Accepts a request without asking when the user said yes to it when sharing their ID with the person: it comes from
+		/// the same chat address, with the same ID, checked and current, within a day (<see cref="ContactPairingRules"/>). The
+		/// yes is used once. The person becomes a contact, any notification about the request goes, and a request is sent
+		/// back, so both see when the other is online. If the user has since stopped letting them see when the user is online,
+		/// the request waits for the user.
+		/// </summary>
+		/// <param name="Request">The request from the network.</param>
+		/// <param name="ChatAddress">The chat address it comes from.</param>
+		/// <param name="CheckedIdentity">The ID that came with it, only if the app has checked it, or null.</param>
+		/// <param name="Name">Their name.</param>
+		/// <returns>If the request was accepted. Otherwise it waits for the user.</returns>
+		public static async Task<bool> TryAcceptPairedAsync(PresenceEventArgs Request, string ChatAddress, LegalIdentity? CheckedIdentity,
+			string Name)
+		{
+			Contact? Existing = await ContactStore.FindByChatAddressAsync(ChatAddress);
+			if (Existing is not null && Existing.StoppedSharing)
+				return false;
+
+			ContactPairing? Pairing = await ContactPairings.TakeAsync(ChatAddress, CheckedIdentity);
+			if (Pairing is null)
+				return false;
+
+			try
+			{
+				await Request.Accept();
+				await ContactStore.AddOrUpdateAsync(ChatAddress, CheckedIdentity, Name);
+			}
+			catch (Exception Ex)
+			{
+				// The request then waits for the user, as any other.
+				ServiceRef.LogService.LogException(Ex);
+				return false;
+			}
+
+			await RemoveAsync(ChatAddress);
+
+			if (!SharesBothWays(ChatAddress))
+				await OwnIdActions.SendContactRequestAfterShareAsync(ChatAddress, Pairing.SharedId);
+
+			return true;
+		}
+
+		/// <summary>
+		/// Adds someone who has shared their ID after the user asked for it and to add them as a contact, and sends them a
+		/// contact request. Their app accepts it without asking, as they said yes when they shared, so both see when the other
+		/// is online. Nothing is saved or sent unless their ID is found authentic now, is valid now, and has a chat address.
+		/// The request goes only while the user still has the ID that asked for theirs; otherwise the user can send one with
+		/// the switch on the contact card.
+		/// </summary>
+		/// <param name="Identity">Their ID, as it came with their answer: the ID the user asked for.</param>
+		/// <param name="SharedId">The ID number of the user's ID, which the request for their ID carried.</param>
+		/// <returns>The contact, or null when their ID can't be used.</returns>
+		public static async Task<Contact?> AddSharedAsync(LegalIdentity Identity, string SharedId)
+		{
+			ArgumentNullException.ThrowIfNull(Identity);
+
+			string? ChatAddress = Identity[Constants.XmppProperties.Jid];
+			if (string.IsNullOrEmpty(ChatAddress) || !ReceivedIdCheck.IsCurrent(Identity) ||
+				(await ReceivedIdCheck.CheckAsync(Identity)).Check != IdCheck.Checked)
+			{
+				return null;
+			}
+
+			Contact Card = await ContactStore.AddOrUpdateAsync(ChatAddress, Identity, null);
+
+			if (!SharesBothWays(ChatAddress) && await OwnIdActions.SendContactRequestAfterShareAsync(ChatAddress, SharedId))
+			{
+				await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactRequestSent), Card.DisplayName]);
+			}
+
+			return Card;
+		}
+
+		/// <summary>
+		/// Gets if the user already sees when someone is online, so no request needs to go to them.
+		/// </summary>
+		/// <param name="ChatAddress">Their chat address.</param>
+		/// <returns>If the user already sees it.</returns>
+		private static bool SharesBothWays(string ChatAddress)
+		{
+			RosterItem? Item = ServiceRef.XmppService.GetRosterItem(ChatAddress);
+			return Item is not null && (Item.State == SubscriptionState.To || Item.State == SubscriptionState.Both);
+		}
+
+		/// <summary>
 		/// The second half of accepting a request: the person may now see when the user is online, and a request is sent back,
 		/// so that the user may also see when they are online. Their app accepts the request sent back without asking, so one
 		/// tap connects both ways. Each side can later stop sharing with the switches on the contact card.
@@ -178,7 +300,8 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
-		/// Removes a request, and its notification, when it has been answered.
+		/// Removes a request, and its notification, when it has been answered. A yes the user gave to it before it came
+		/// (<see cref="PairAsync"/>) goes too.
 		/// </summary>
 		/// <param name="ChatAddress">The chat address it came from.</param>
 		public static async Task RemoveAsync(string ChatAddress)
@@ -204,6 +327,8 @@ namespace NeuroAccessMaui.Services.Contacts
 				string[] Ids = [.. Records.Where(Record => Record.CorrelationId == Correlation).Select(Record => Record.Id)];
 				if (Ids.Length > 0)
 					await Notifications.DeleteAsync(Ids, CancellationToken.None);
+
+				await ContactPairings.RemoveAsync(ChatAddress);
 			}
 			catch (Exception Ex)
 			{

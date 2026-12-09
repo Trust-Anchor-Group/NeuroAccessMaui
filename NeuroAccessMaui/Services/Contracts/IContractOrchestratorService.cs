@@ -25,8 +25,10 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// </summary>
 		/// <param name="LegalId">The id of the legal identity to petition.</param>
 		/// <param name="Purpose">The purpose to state in the petition.</param>
+		/// <param name="AddsContact">If the petition also asks to add the owner as a contact. When they share their ID, they
+		/// are added and get a contact request, and their contact card opens.</param>
 		/// <returns>A task representing the petition.</returns>
-		Task PetitionLegalIdentity(string LegalId, string Purpose);
+		Task PetitionLegalIdentity(string LegalId, string Purpose, bool AddsContact = false);
 
 		/// <summary>
 		/// Tries to get a legal identity. No petition is sent when the identity is protected; use <see cref="RequestIdentityAsync"/> for that.

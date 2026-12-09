@@ -816,7 +816,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// <summary>
 		/// Scans someone's code and adds them: their card is saved from their ID, and they get a request. Nothing is saved or
 		/// sent unless the ID read for the code is the one the code names, is found authentic now, and is valid now. When the
-		/// check can't run, the user is told why and can try again.
+		/// check can't run, the user is told why and can try again. An ID that isn't open to the user is asked for in one
+		/// request that also asks to add them, so they are added once they share it.
 		/// </summary>
 		private async Task ScanToAddAsync()
 		{
@@ -828,9 +829,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			{
 				if (Scan.Identity is null)
 				{
-					// Their ID is not open to everyone, so it is opened by asking them for it.
-					await ServiceRef.ContractOrchestratorService.OpenLegalIdentity(Scan.Identifier,
-						ServiceRef.Localizer[nameof(AppResources.ScannedQrCode)]);
+					// Their ID is not open to everyone, so they are asked for it, and to become contacts, in one request.
+					await ServiceRef.ContractOrchestratorService.PetitionLegalIdentity(Scan.Identifier,
+						ServiceRef.Localizer[nameof(AppResources.ScannedQrCode)], true);
 					return;
 				}
 

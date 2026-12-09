@@ -7857,7 +7857,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Dodati korisnika {0} u kontakte?</value>
   </data>
   <data name="AlertPetitionAddContactBody" xml:space="preserve">
-    <value>Toj osobi se ništa ne šalje.</value>
+    <value>Toj osobi se sada ništa ne šalje. Ako u roku od jednog dana zatraži da vas doda, zahtev se prihvata i oboje vidite kada je onaj drugi na mreži.</value>
   </data>
   <data name="AlertPetitionAddContactAction" xml:space="preserve">
     <value>Dodaj kontakt</value>
@@ -11845,5 +11845,29 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   </data>
   <data name="ContractGuardFileMissing" xml:space="preserve">
     <value>Datoteka {0} još nije dodata u ugovor. Može da je doda samo kreator ugovora, pre nego što bilo ko potpiše.</value>
+  </data>
+  <data name="IdRequestAddContactTitle" xml:space="preserve">
+    <value>Zamoliti korisnika {0} da pokaže svoj ID i dodati ga u kontakte?</value>
+  </data>
+  <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
+    <value>Zatražiti uvid u ovaj ID i dodati vlasnika u kontakte?</value>
+  </data>
+  <data name="IdRequestAddContactBody" xml:space="preserve">
+    <value>Njihov ID vam nije dostupan, pa se od njih traži da ga pokažu. Kada ga podele, postajete kontakti. Zahtev sadrži ceo vaš ID, sa svim navedenim ispod, pa ga i oni vide.</value>
+  </data>
+  <data name="IdRequestAddContactDetails" xml:space="preserve">
+    <value>Zamolite korisnika {0} da pokaže svoj ID i dodajte ga u kontakte</value>
+  </data>
+  <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
+    <value>Zatražite uvid u ovaj ID i dodajte vlasnika u kontakte</value>
+  </data>
+  <data name="IdRequestAddContactSent" xml:space="preserve">
+    <value>Zahtev je poslat. Postaćete kontakti kada podele svoj ID.</value>
+  </data>
+  <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
+    <value>{0} traži da vidi vaš ID i da vas doda u kontakte</value>
+  </data>
+  <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
+    <value>Podeli moj ID i dodaj</value>
   </data>
 </root>

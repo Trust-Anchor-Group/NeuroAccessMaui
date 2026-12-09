@@ -7,6 +7,7 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Photos;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -21,7 +22,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 	/// <summary>
 	/// View model for the page where someone asks to see the user's ID. Sharing gives them the whole ID, never a part of it,
 	/// so the page lists all that the ID holds. Sharing asks for the PIN or a strong fingerprint or face check once, through
-	/// <see cref="OwnIdActions.ShareAsync"/>, as every way of showing or sending the user's ID does.
+	/// <see cref="OwnIdActions.ShareAsync"/>, as every way of showing or sending the user's ID does. When they also ask to add
+	/// the user as a contact, sharing says yes to that too, so their contact request is accepted without asking.
 	/// </summary>
 	public partial class PetitionIdentityViewModel : BaseViewModel
 	{
@@ -30,6 +32,12 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		private readonly string? requestedIdentityId;
 		private readonly string? petitionId;
 		private string? bareJid;
+
+		/// <summary>
+		/// If the user added the one who asks as a contact on this page, which says yes to their contact request once the
+		/// user has shared their ID.
+		/// </summary>
+		private bool addedHere;
 
 		/// <summary>
 		/// Creates the view model for a request to see the user's ID.
@@ -137,9 +145,23 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		private bool isAnswering;
 
 		/// <summary>
-		/// The page's heading: "Erik asks to see your ID".
+		/// If they also ask to add the user as a contact, as when they scanned the user's code to add the user.
 		/// </summary>
-		public string Heading => ServiceRef.Localizer[nameof(AppResources.PetitionIdentityAsks), this.RequestorName];
+		public bool AddsContact => this.RequestorIdentity is not null && ContactPairingRules.AsksToAddContact(this.petitionId);
+
+		/// <summary>
+		/// The page's heading: "Erik asks to see your ID", and "and add you as a contact" when they ask that too.
+		/// </summary>
+		public string Heading => this.AddsContact
+			? ServiceRef.Localizer[nameof(AppResources.PetitionIdentityAsksAddContact), this.RequestorName]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionIdentityAsks), this.RequestorName];
+
+		/// <summary>
+		/// The text of the button that shares the user's ID: "Share my ID and add" when they also ask to add the user.
+		/// </summary>
+		public string AcceptText => this.AddsContact
+			? ServiceRef.Localizer[nameof(AppResources.PetitionShareMyIdAndAdd)]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionShareMyId)];
 
 		/// <summary>
 		/// The warning shown while the one who asks is not in the user's contacts.
@@ -241,29 +263,74 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		public bool CanShare => this.CanAnswer && this.HasSharedIdentity;
 
 		/// <summary>
-		/// Shares the user's ID, once the user has confirmed with the PIN or a strong fingerprint or face check, and offers to
-		/// add the one who asked to the contacts. The check, and the line on the PIN sheet that names the one who asked, come
-		/// from <see cref="OwnIdActions.ShareAsync"/>.
+		/// Shares the user's ID, once the user has confirmed with the PIN or a strong fingerprint or face check. The check, and
+		/// the line on the PIN sheet that names the one who asked, come from <see cref="OwnIdActions.ShareAsync"/>.
 		/// </summary>
+		/// <remarks>
+		/// When they also ask to add the user as a contact, they are added, and their contact request, which their app sends
+		/// once the ID arrives, is accepted without asking. Otherwise the user is offered to add them, and when the user adds
+		/// them on this page, their contact request is accepted without asking too. Their request may come before or after the
+		/// yes is noted; either way it is accepted.
+		/// </remarks>
 		[RelayCommand(CanExecute = nameof(CanShare))]
 		private async Task AcceptAsync()
 		{
 			if (!await OwnIdActions.ShareAsync(OwnIdShareAct.AnswerRequest, this.RequestorName, () => this.SendAnswerAsync(true)))
 				return;
 
-			if (!this.ThirdPartyInContacts && this.RequestorIdentity is not null)
+			if (this.AddsContact)
 			{
-				bool Add = await ServiceRef.AlertService.AskAsync(
-					ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactTitle), this.RequestorName],
-					ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactBody)],
-					ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactAction)],
-					ServiceRef.Localizer[nameof(AppResources.AlertNotNowAction)]);
-
-				if (Add)
+				if (!this.ThirdPartyInContacts)
 					await this.AddContactAsync();
+
+				await this.PairAsync();
+
+				if (this.ThirdPartyInContacts)
+				{
+					await ServiceRef.ToastService.ShowTextAsync(
+						ServiceRef.Localizer[nameof(AppResources.ContactRequestAccepted), this.RequestorName]);
+				}
+			}
+			else
+			{
+				if (!this.ThirdPartyInContacts && this.RequestorIdentity is not null)
+				{
+					bool Add = await ServiceRef.AlertService.AskAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactTitle), this.RequestorName],
+						ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactBody)],
+						ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactAction)],
+						ServiceRef.Localizer[nameof(AppResources.AlertNotNowAction)]);
+
+					if (Add)
+						await this.AddContactAsync();
+				}
+
+				if (this.addedHere && this.ThirdPartyInContacts)
+					await this.PairAsync();
 			}
 
 			await ServiceRef.NavigationService.GoBackAsync();
+		}
+
+		/// <summary>
+		/// Notes the user's yes to becoming contacts with the one who asks, as the user shares their ID with them, so their
+		/// contact request is accepted without asking (<see cref="ContactRequests.PairAsync"/>). A failure is only logged, as
+		/// their request then waits for the user as any other.
+		/// </summary>
+		/// <returns>A task that completes when the yes is noted.</returns>
+		private async Task PairAsync()
+		{
+			if (this.RequestorIdentity is null || string.IsNullOrEmpty(this.requestorFullJid) || string.IsNullOrEmpty(this.requestedIdentityId))
+				return;
+
+			try
+			{
+				await ContactRequests.PairAsync(XmppClient.GetBareJID(this.requestorFullJid), this.RequestorIdentity.Id, this.requestedIdentityId);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <summary>
@@ -351,6 +418,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				await ContactStore.AddOrUpdateAsync(BareJid, this.RequestorIdentity, FriendlyName);
 
 				this.ThirdPartyInContacts = true;
+				this.addedHere = true;
 			}
 			catch (Exception Ex)
 			{
@@ -401,6 +469,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 					ServiceRef.XmppService.RemoveRosterItem(BareJid);
 
 				this.ThirdPartyInContacts = false;
+				this.addedHere = false;
 			}
 			catch (Exception Ex)
 			{

@@ -26,12 +26,15 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <param name="Name">The cleaned name of the one asked, if any.</param>
 		/// <param name="Count">How many people are asked at once.</param>
 		/// <param name="Identity">The user's ID, which the request carries.</param>
-		private IdRequestSheet(bool ForPayment, IdRequestWording Wording, string? Name, int Count, LegalIdentity? Identity)
+		/// <param name="AddsContact">If the request also asks to add the one asked as a contact.</param>
+		private IdRequestSheet(bool ForPayment, IdRequestWording Wording, string? Name, int Count, LegalIdentity? Identity, bool AddsContact)
 		{
-			this.Add(this.CreateHeader(TitleOf(ForPayment, Wording, Name, Count), null));
+			this.Add(this.CreateHeader(AddsContact ? AddContactTitleOf(Name) : TitleOf(ForPayment, Wording, Name, Count), null));
 
 			string Body = ForPayment
 				? ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentBody)].Value
+				: AddsContact
+				? ServiceRef.Localizer[nameof(AppResources.IdRequestAddContactBody)].Value
 				: ServiceRef.Localizer[nameof(AppResources.IdRequestBody)].Value;
 
 			Label BodyLabel = CreateText(Body, "FontSizeMd", false);
@@ -87,10 +90,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <param name="Name">The cleaned name of the one asked, if any.</param>
 		/// <param name="Count">How many people are asked at once.</param>
 		/// <param name="Identity">The user's ID, whose details the sheet lists.</param>
+		/// <param name="AddsContact">If the request also asks to add the one asked as a contact, which the sheet then says.</param>
 		/// <returns>If the user chose to go on. Cancel, and closing the sheet, give <c>false</c>.</returns>
-		public static async Task<bool> AskAsync(bool ForPayment, IdRequestWording Wording, string? Name, int Count, LegalIdentity? Identity)
+		public static async Task<bool> AskAsync(bool ForPayment, IdRequestWording Wording, string? Name, int Count, LegalIdentity? Identity,
+			bool AddsContact = false)
 		{
-			IdRequestSheet Sheet = new(ForPayment, Wording, Name, Count, Identity);
+			IdRequestSheet Sheet = new(ForPayment, Wording, Name, Count, Identity, AddsContact);
 			await ShowSheetAsync(Sheet);
 			return Sheet.confirmed;
 		}
@@ -116,6 +121,19 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 					? ServiceRef.Localizer[nameof(AppResources.IdRequestPaymentTitleUnnamed)].Value
 					: ServiceRef.Localizer[nameof(AppResources.IdRequestTitleUnnamed)].Value
 			};
+		}
+
+		/// <summary>
+		/// Gets the title of the sheet for a request that also asks to add the one asked as a contact, which names them when
+		/// the app knows.
+		/// </summary>
+		/// <param name="Name">The cleaned name of the one asked, if any.</param>
+		/// <returns>The title.</returns>
+		private static string AddContactTitleOf(string? Name)
+		{
+			return Name is null
+				? ServiceRef.Localizer[nameof(AppResources.IdRequestAddContactTitleUnnamed)].Value
+				: ServiceRef.Localizer[nameof(AppResources.IdRequestAddContactTitle), Name].Value;
 		}
 
 		/// <summary>
