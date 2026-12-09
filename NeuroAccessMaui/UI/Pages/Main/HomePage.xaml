@@ -416,7 +416,8 @@
 											   AutomationId="{x:Static automation:AutomationIds.ImageMainHomeBanner}"
 											   Aspect="AspectFit"
 											   ErrorPlaceholder="{AppThemeBinding Light=neuro_access_logo_light.png, Dark=neuro_access_logo_dark.png}"
-											   Source="{Binding BannerUri}" />
+											   Source="{Binding BannerUri}"
+											   SemanticProperties.Description="{Binding ProviderDomain}" />
 						</controls:ConditionView.True>
 						<controls:ConditionView.False>
 							<ActivityIndicator VerticalOptions="Center"

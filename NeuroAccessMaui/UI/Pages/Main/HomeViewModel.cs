@@ -320,6 +320,11 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		/// </summary>
 		public string BannerUri => Application.Current?.RequestedTheme == AppTheme.Dark ? this.BannerUriDark : this.BannerUriLight;
 
+		/// <summary>
+		/// The domain of the provider of the user's ID, which screen readers say for the banner.
+		/// </summary>
+		public string ProviderDomain => ServiceRef.TagProfile.Domain ?? string.Empty;
+
 		#endregion
 
 		#region Life cycle
