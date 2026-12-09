@@ -1708,10 +1708,10 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <inheritdoc/>
 		/// <remarks>
 		/// The petition is signed with the user's keys, and carries the user's whole ID. The user first sees, on a sheet, that
-		/// the owner gets the user's ID and what that is, and then confirms with a fresh PIN or a strong fingerprint or face
-		/// check, with a line that names the owner. Nothing is sent if the user stops or doesn't confirm. A petition that also
-		/// asks to add the owner as a contact says so by its number (<see cref="ContactPairingRules.NewPetitionId"/>), which
-		/// apps that don't know it ignore.
+		/// the owner gets the user's ID, with a link to what that is, and then confirms with a fresh PIN or a strong fingerprint
+		/// or face check, with a line that names the owner. Nothing is sent if the user stops or doesn't confirm. A petition
+		/// that also asks to add the owner as a contact says so by its number (<see cref="ContactPairingRules.NewPetitionId"/>),
+		/// which apps that don't know it ignore. Once it is sent, a short note says so, and nothing waits for the user to close.
 		/// </remarks>
 		public Task PetitionLegalIdentity(string LegalId, string Purpose, bool AddsContact = false)
 		{
@@ -1738,14 +1738,8 @@ namespace NeuroAccessMaui.Services.Contracts
 						this.pagePetitions.TryRemove(PetitionId, out _);
 						this.contactPetitions.TryRemove(PetitionId, out _);
 					}
-					else if (AddsContact)
-						await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.IdRequestAddContactSent)]);
 					else
-					{
-						await ServiceRef.AlertService.ShowNoticeAsync(
-							ServiceRef.Localizer[nameof(AppResources.IDRequestSent)],
-							ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdRequestSentBody)]);
-					}
+						await ServiceRef.ToastService.ShowDoneAsync(RequestSentText(Owner));
 				}
 				catch (Exception Ex)
 				{
@@ -1757,10 +1751,25 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
+		/// Gets the short note that an ID request was sent: "Request sent to Anna Karlsson", or "Request sent" when the app
+		/// has no name for the one asked.
+		/// </summary>
+		/// <param name="Owner">The name of the one asked, if the app has one. It is cleaned and shortened before it is shown.</param>
+		/// <returns>The note.</returns>
+		private static string RequestSentText(string? Owner)
+		{
+			string? Name = IdShareRules.CleanName(Owner);
+
+			return Name is null
+				? ServiceRef.Localizer[nameof(AppResources.IdRequestSentToast)].Value
+				: ServiceRef.Localizer[nameof(AppResources.IdRequestSentTo), Name].Value;
+		}
+
+		/// <summary>
 		/// Asks the user before a request to see someone's identity, which is signed with the user's keys and carries the
-		/// user's whole ID: a sheet that says so and lists what the owner gets, and then a fresh PIN or a strong fingerprint or
-		/// face check, every time, with a line that names who is asked. The same sheet and line are used everywhere the app
-		/// asks for an identity.
+		/// user's whole ID: a sheet that says so, with a link to what the owner gets, and then a fresh PIN or a strong
+		/// fingerprint or face check, every time, with a line that names who is asked. The same sheet and line are used
+		/// everywhere the app asks for an identity.
 		/// </summary>
 		/// <param name="Owner">The name of the one asked, if the app has one.</param>
 		/// <param name="Count">How many people are asked at once.</param>

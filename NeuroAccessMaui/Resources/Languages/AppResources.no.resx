@@ -7817,9 +7817,6 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
     <value>Kunne ikke åpne ID-en</value>
   </data>
-  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
-    <value>ID-en deres åpnes i appen når de godtar.</value>
-  </data>
   <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
     <value>ID-forespørselen ble ikke sendt</value>
   </data>
@@ -9638,9 +9635,6 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
     <value>Dette ser {0}</value>
   </data>
-  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
-    <value>Alt ID-en din inneholder. {0} beholder en kopi.</value>
-  </data>
   <data name="PetitionShareIdDetails" xml:space="preserve">
     <value>Vis ID-en din til {0}</value>
   </data>
@@ -10166,12 +10160,6 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   <data name="IdNeedsConnection" xml:space="preserve">
     <value>Du er ikke på nett. Å flytte ID-en og rapportere den krever tilkobling.</value>
   </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Den som skanner denne koden eller åpner lenken, kan be om ID-en din. Hvis du sier ja, eller har delt den med vedkommende før, får de hele ID-en, med alt nedenfor, og kan beholde en kopi.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>Dette får de</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Del ID-en din</value>
   </data>
@@ -10260,10 +10248,10 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Sende ID-en din til {0}?</value>
   </data>
   <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} får hele ID-en din med kontaktforespørselen, med alt nedenfor, og kan beholde en kopi.</value>
+    <value>{0} får hele ID-en din med kontaktforespørselen og kan beholde en kopi.</value>
   </data>
   <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} får hele ID-en din i chatten, med alt nedenfor, og kan beholde en kopi.</value>
+    <value>{0} får hele ID-en din i chatten og kan beholde en kopi.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>ID-en din kan ikke vises nå. Bare en godkjent ID som ikke er utløpt, kan vises.</value>
@@ -10596,10 +10584,10 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Sende ID-en din?</value>
   </data>
   <data name="IdSendContactBodyUnnamed" xml:space="preserve">
-    <value>De får hele ID-en din med kontaktforespørselen, med alt nedenfor, og kan beholde en kopi.</value>
+    <value>De får hele ID-en din med kontaktforespørselen og kan beholde en kopi.</value>
   </data>
   <data name="IdSendChatBodyUnnamed" xml:space="preserve">
-    <value>De får hele ID-en din i chatten, med alt nedenfor, og kan beholde en kopi.</value>
+    <value>De får hele ID-en din i chatten og kan beholde en kopi.</value>
   </data>
   <data name="IdSharedFilesForAnHour" xml:space="preserve">
     <value>De kan åpne bildet og vedlagte filer i én time</value>
@@ -10617,7 +10605,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Be {0} personer om å vise ID-en sin?</value>
   </data>
   <data name="IdRequestBody" xml:space="preserve">
-    <value>ID-en deres er ikke åpen for deg, så de blir bedt om å vise den. Forespørselen inneholder hele ID-en din, med alt nedenfor, så de ser den også.</value>
+    <value>De ser også hele ID-en din.</value>
   </data>
   <data name="IdRequestPaymentTitle" xml:space="preserve">
     <value>Be {0} om ID-en?</value>
@@ -10626,7 +10614,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Be mottakeren om ID-en?</value>
   </data>
   <data name="IdRequestPaymentBody" xml:space="preserve">
-    <value>For å kryptere meldingen trenger appen mottakerens ID, så mottakeren må bli bedt om den. Forespørselen inneholder hele ID-en din, med alt nedenfor. Betalingen sendes ikke nå. Betal på nytt når mottakeren har svart, eller send meldingen ukryptert.</value>
+    <value>For å kryptere meldingen trenger appen mottakerens ID, så mottakeren må bli bedt om den. Mottakeren ser også hele ID-en din. Betalingen sendes ikke nå. Betal på nytt når mottakeren har svart, eller send meldingen ukryptert.</value>
   </data>
   <data name="IdRequestDetails" xml:space="preserve">
     <value>Be {0} om å vise ID-en sin</value>
@@ -10779,10 +10767,10 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Bli ferdig med å dele ID-en din først, og prøv deretter igjen.</value>
   </data>
   <data name="IdSendGroupBody" xml:space="preserve">
-    <value>Alle i {0} får hele ID-en din i chatten, med alt nedenfor, også de som blir med senere, og kan beholde en kopi.</value>
+    <value>Alle i {0} får hele ID-en din i chatten, også de som blir med senere, og kan beholde en kopi.</value>
   </data>
   <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
-    <value>Alle i gruppen får hele ID-en din i chatten, med alt nedenfor, også de som blir med senere, og kan beholde en kopi.</value>
+    <value>Alle i gruppen får hele ID-en din i chatten, også de som blir med senere, og kan beholde en kopi.</value>
   </data>
   <data name="IdSendGroupDetails" xml:space="preserve">
     <value>Send hele ID-en din til alle i {0}</value>
@@ -11847,27 +11835,45 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>{0} er ikke lagt til i kontrakten ennå. Bare den som opprettet den, kan legge den til, før noen signerer.</value>
   </data>
   <data name="IdRequestAddContactTitle" xml:space="preserve">
-    <value>Be {0} om å vise ID-en sin og legge dem til som kontakt?</value>
+    <value>Legge til {0} som kontakt?</value>
   </data>
   <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
-    <value>Be om å se denne ID-en og legge dem til som kontakt?</value>
+    <value>Legge dem til som kontakt?</value>
   </data>
   <data name="IdRequestAddContactBody" xml:space="preserve">
-    <value>ID-en deres er ikke åpen for deg, så de blir bedt om å vise den. Når de deler den, blir dere kontakter. Forespørselen inneholder hele ID-en din, med alt nedenfor, så de ser den også.</value>
+    <value>De blir bedt om å dele ID-en sin, og de ser din.</value>
   </data>
   <data name="IdRequestAddContactDetails" xml:space="preserve">
-    <value>Be {0} om å vise ID-en sin og legge dem til som kontakt</value>
+    <value>Legg til {0} som kontakt</value>
   </data>
   <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
-    <value>Be om å se denne ID-en og legge dem til som kontakt</value>
-  </data>
-  <data name="IdRequestAddContactSent" xml:space="preserve">
-    <value>Forespørsel sendt. Dere blir kontakter når de deler ID-en sin.</value>
+    <value>Legg dem til som kontakt</value>
   </data>
   <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
     <value>{0} ber om å se ID-en din og legge deg til som kontakt</value>
   </data>
   <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
     <value>Del ID-en min og legg til</value>
+  </data>
+  <data name="IdSeeWhatYouShare" xml:space="preserve">
+    <value>Se hva du deler</value>
+  </data>
+  <data name="IdWhatYouShareTitle" xml:space="preserve">
+    <value>Dette deler du</value>
+  </data>
+  <data name="IdWhatYouShareBody" xml:space="preserve">
+    <value>Alt på ID-en din. De kan beholde en kopi.</value>
+  </data>
+  <data name="IdRequestSend" xml:space="preserve">
+    <value>Send forespørsel</value>
+  </data>
+  <data name="IdRequestSentTo" xml:space="preserve">
+    <value>Forespørsel sendt til {0}</value>
+  </data>
+  <data name="IdRequestSentToast" xml:space="preserve">
+    <value>Forespørsel sendt</value>
+  </data>
+  <data name="PetitionIdentityWholeId" xml:space="preserve">
+    <value>Hele ID-en din</value>
   </data>
 </root>

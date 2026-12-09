@@ -108,15 +108,17 @@ internal sealed class ContactsScreen
 			: this.Ui.Visible(AutomationIds.ScreenIdentityCard) ? "approved" : null, "the ID request sheet or the identity to open", 120);
 		if (Result == "approved")
 			return false;
-		// Asking for the peer's ID sends the user's own: the sheet lists it, then the PIN.
+		// Asking for the peer's ID sends the user's own: the sheet says so, then the PIN.
 		this.Ui.Click(AutomationIds.ButtonIdentityRequestContinue, AutomationIds.PopupIdentityRequest);
 		this.Ui.Hidden(AutomationIds.PopupIdentityRequest);
 		this.Ui.Enter(AutomationIds.InputSecurityPasswordValue, this.session.Settings.Pin(), AutomationIds.PopupSecurityPassword);
 		this.Ui.Click(AutomationIds.ButtonSecurityPasswordEnter, AutomationIds.PopupSecurityPassword);
 		this.Ui.Hidden(AutomationIds.PopupSecurityPassword);
-		this.Ui.Wait(() => this.Ui.TextElements(Value => Value == this.Text["PetitionSent"]).Count > 0 ? "sent" : null,
-			"the petition to be sent", 120);
-		this.Ui.Text(this.Text["Ok"]).Click();
+		// A short note says it was sent, with the peer's name when the app knows it. Nothing waits to be closed.
+		string Sent = "\\A(?:" + Regex.Escape(this.Text["IdRequestSentToast"]) + "|"
+			+ Regex.Escape(this.Text["IdRequestSentTo"]).Replace(Regex.Escape("{0}"), ".+") + ")\\z";
+		this.Ui.Wait(() => this.Ui.TextElements(Value => Regex.IsMatch(Value, Sent)).Count > 0 ? "sent" : null,
+			"the request to be sent", 120);
 		return true;
 	}
 
@@ -186,9 +188,9 @@ internal sealed class ContactsScreen
 	/// <summary>Saves the peer shown on the open identity or petition screen as a contact, unless it already is one.</summary>
 	internal void AddContact()
 	{
-		// The identity page and the petition page each have their own pair of contact actions.
+		// The identity page has both contact actions. The petition page only removes, as sharing the ID there offers to add.
 		string[] Remove = new[] { AutomationIds.ButtonIdentityCardRemovecontact, AutomationIds.ButtonPetitionsIdentityRemovecontact };
-		string[] Add = new[] { AutomationIds.ButtonIdentityCardAddcontact, AutomationIds.ButtonPetitionsIdentityAddcontact };
+		string[] Add = new[] { AutomationIds.ButtonIdentityCardAddcontact };
 		for (int i = 0; i < 15; i++)
 		{
 			if (Remove.Any(Id => this.Ui.Visible(Id)))
@@ -199,7 +201,7 @@ internal sealed class ContactsScreen
 				this.Ui.Click(AddId);
 				if (AddId == AutomationIds.ButtonIdentityCardAddcontact)
 				{
-					// Adding a contact from an ID page sends the user's ID with the request: a sheet lists it, then the PIN.
+					// Adding a contact from an ID page sends the user's ID with the request: a sheet says so, then the PIN.
 					this.Ui.Find(AutomationIds.PopupIdentitySend);
 					this.Ui.Click(AutomationIds.ButtonIdentitySendContinue, AutomationIds.PopupIdentitySend);
 					this.Ui.Hidden(AutomationIds.PopupIdentitySend);

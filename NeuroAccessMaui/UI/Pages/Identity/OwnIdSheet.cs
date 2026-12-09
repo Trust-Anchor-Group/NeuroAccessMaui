@@ -1,30 +1,40 @@
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Controls.Shapes;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Petitions;
 using NeuroAccessMaui.UI.Popups;
+using Waher.Networking.XMPP.Contracts;
 
 namespace NeuroAccessMaui.UI.Pages.Identity
 {
 	/// <summary>
-	/// A sheet that shares or sends the user's ID, and lists what the other person gets: everything the ID holds, as a request
-	/// for the ID lists it.
+	/// A sheet about the user's own ID: one that shares or sends it, one that asks someone for theirs, which carries the
+	/// user's ID too, or the one that lists what the other person gets. The first ones say in a line that the whole ID goes,
+	/// and offer "See what you share", which opens the list on a sheet of its own, so their actions show without scrolling.
 	/// </summary>
 	public abstract class OwnIdSheet : BottomSheetPopup
 	{
 		/// <summary>
-		/// The heading above the list of what the other person gets.
+		/// The link "See what you share", which opens the list of what the user's ID holds on a sheet of its own.
 		/// </summary>
-		/// <returns>The label.</returns>
-		protected static Label CreateWhatTheyGetHeading()
+		/// <param name="Identity">The user's ID.</param>
+		/// <returns>The link, or null when the ID holds nothing to list, or there is no ID.</returns>
+		/// <remarks>The caller gives it its automation id.</remarks>
+		protected static TextButton? CreateSeeWhatYouShare(LegalIdentity? Identity)
 		{
-			Label Heading = CreateText(ServiceRef.Localizer[nameof(AppResources.IdWhatTheyGet)], "FontSizeSm", true);
-			Heading.FontFamily = "HaasGroteskMedium";
-			Heading.Padding = new Thickness(4, 0);
-			SemanticProperties.SetHeadingLevel(Heading, SemanticHeadingLevel.Level2);
+			if (IdDetail.SharedBy(Identity).Count == 0)
+				return null;
 
-			return Heading;
+			TextButton Link = CreateButton(ServiceRef.Localizer[nameof(AppResources.IdSeeWhatYouShare)], "TransparentTextButton",
+				new AsyncRelayCommand(() => OwnIdDetailsSheet.ShowAsync(Identity)));
+			Link.HorizontalOptions = LayoutOptions.Start;
+			Link.MinimumHeightRequest = 48;
+			Link.MinimumWidthRequest = 48;
+
+			return Link;
 		}
 
 		/// <summary>
@@ -32,7 +42,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// </summary>
 		/// <param name="Details">What the ID holds.</param>
 		/// <returns>The card. The caller gives it its automation id.</returns>
-		protected static Border CreateWhatTheyGet(IReadOnlyList<IdDetail> Details)
+		protected static Border CreateSharedDetails(IReadOnlyList<IdDetail> Details)
 		{
 			VerticalStackLayout Rows = new();
 

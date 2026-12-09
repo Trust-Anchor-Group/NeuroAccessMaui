@@ -960,8 +960,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 
 		/// <summary>
 		/// Asks the user before the app asks someone, or several people, to show their ID: a sheet says that the request
-		/// carries the user's whole ID and lists what they get, and then the user confirms who they are, with a line that names
-		/// who is asked. This is a different act from sharing the user's ID with <see cref="ShareAsync"/>, with its own
+		/// carries the user's whole ID, with a link to what that holds, and then the user confirms who they are, with a line
+		/// that names who is asked. This is a different act from sharing the user's ID with <see cref="ShareAsync"/>, with its own
 		/// purpose, but the one asked gets the user's ID by design.
 		/// </summary>
 		/// <param name="Authentication">Confirms who the user is.</param>

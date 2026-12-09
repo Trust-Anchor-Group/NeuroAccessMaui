@@ -11,7 +11,6 @@
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
-					  xmlns:petitions="clr-namespace:NeuroAccessMaui.UI.Pages.Petitions"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenPetitionsIdentity}">
 
 	<Grid RowDefinitions="Auto,*,Auto"
@@ -51,17 +50,14 @@
 									Tint="{Binding StateTint}" />
 				</VerticalStackLayout>
 
-				<!-- Only while they are not in the contacts -->
+				<!-- Only while they are not in the contacts. Sharing offers to add them. -->
 				<kit:InfoBanner IsVisible="{Binding IsNotInContacts}"
-								ActionAutomationId="{x:Static automation:AutomationIds.ButtonPetitionsIdentityAddcontact}"
-								ActionCommand="{Binding AddContactCommand}"
-								ActionText="{l:Localize AddContact}"
 								AutomationId="{x:Static automation:AutomationIds.LabelPetitionsIdentityNotincontacts}"
 								Icon="{x:Static kit:KitIcons.Warning}"
 								Text="{Binding NotInContactsText}"
 								Tint="Orange" />
 
-				<!-- Why they ask, when they said -->
+				<!-- Why they ask, when they said themselves -->
 				<Border IsVisible="{Binding HasPurpose}"
 						Style="{StaticResource KitCard}">
 					<VerticalStackLayout Spacing="4">
@@ -79,53 +75,27 @@
 					</VerticalStackLayout>
 				</Border>
 
-				<!-- What they get: the whole ID, since an ID is never shared in part -->
-				<VerticalStackLayout Spacing="4">
-					<kit:SectionHeader Title="{Binding SharedHeading}" />
-					<Label Margin="4,0"
-						   Style="{StaticResource KitQuietLabel}"
-						   Text="{Binding SharedBody}" />
-				</VerticalStackLayout>
-
-				<Border Padding="16,0"
-						IsVisible="{Binding HasSharedDetails}"
-						Style="{StaticResource KitCard}">
-					<VerticalStackLayout BindableLayout.ItemsSource="{Binding SharedDetails}"
-										 AutomationId="{x:Static automation:AutomationIds.ControlPetitionsIdentityShared}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="petitions:IdDetail">
-								<VerticalStackLayout>
-									<BoxView Margin="0"
-											 IsVisible="{Binding ShowsDivider}"
-											 Style="{StaticResource ListCardRowDivider}" />
-									<Grid ColumnDefinitions="Auto,*"
-										  Padding="0,12"
-										  ColumnSpacing="12"
-										  MinimumHeightRequest="48">
-										<Path VerticalOptions="Center"
-											  Style="{StaticResource KitLineIcon}"
-											  Data="{x:Static kit:KitIcons.Check}"
-											  Stroke="{DynamicResource ContentAccessWL}"
-											  kit:LineIcon.Size="18" />
-										<VerticalStackLayout Grid.Column="1"
-															 VerticalOptions="Center"
-															 Spacing="4">
-											<Label FontFamily="HaasGroteskRegular"
-												   FontSize="{StaticResource FontSizeMd}"
-												   LineBreakMode="WordWrap"
-												   Text="{Binding Title}"
-												   TextColor="{DynamicResource ContentPrimaryWL}" />
-											<Label IsVisible="{Binding HasValue}"
-												   FontFamily="HaasGroteskRegular"
-												   FontSize="{StaticResource FontSizeSm}"
-												   LineBreakMode="WordWrap"
-												   Text="{Binding Value}"
-												   TextColor="{DynamicResource ContentSecondaryWL}" />
-										</VerticalStackLayout>
-									</Grid>
-								</VerticalStackLayout>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
+				<!-- What they get: the whole ID, since an ID is never shared in part. The link lists what it holds. -->
+				<Border Style="{StaticResource KitCard}">
+					<VerticalStackLayout Spacing="4">
+						<Label FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeCaption}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding SharedHeading}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<Label FontFamily="HaasGroteskRegular"
+							   FontSize="{StaticResource FontSizeLg}"
+							   LineBreakMode="WordWrap"
+							   Text="{l:Localize PetitionIdentityWholeId}"
+							   TextColor="{DynamicResource ContentPrimaryWL}" />
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 IsVisible="{Binding HasSharedDetails}"
+											 Command="{Binding SeeWhatYouShareCommand}"
+											 Style="{DynamicResource TransparentTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsIdentityShared}"
+											 LabelData="{l:Localize IdSeeWhatYouShare}" />
 					</VerticalStackLayout>
 				</Border>
 

@@ -3,16 +3,16 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
-using NeuroAccessMaui.UI.Pages.Petitions;
 using Waher.Networking.XMPP.Contracts;
 
 namespace NeuroAccessMaui.UI.Pages.Identity
 {
 	/// <summary>
-	/// A sheet that asks before the app asks someone, or several people, to show their ID. It says that the request carries
-	/// the user's whole ID, and lists what they get, as the sheets that share the user's ID do. A payment's own sheet also
-	/// says that the payment waits until the recipient has answered. Continue is the one main action, and the caller then
-	/// asks the user to confirm who they are. Nothing is sent from here.
+	/// A sheet that asks before the app asks someone, or several people, to show their ID. One line says that they see the
+	/// user's whole ID too, and "See what you share" opens the list of what it holds. A request that also adds them as a
+	/// contact says so in its title, and a payment's own sheet also says that the payment waits until the recipient has
+	/// answered. Send request is the one main action, and the caller then asks the user to confirm who they are. Nothing is
+	/// sent from here.
 	/// </summary>
 	public sealed class IdRequestSheet : OwnIdSheet
 	{
@@ -41,19 +41,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			BodyLabel.Padding = new Thickness(4, 0);
 			this.Add(BodyLabel);
 
-			IReadOnlyList<IdDetail> Details = IdDetail.SharedBy(Identity);
-			Border? Shared = null;
-
-			if (Details.Count > 0)
-			{
-				this.Add(CreateWhatTheyGetHeading());
-
-				Shared = CreateWhatTheyGet(Details);
+			TextButton? Shared = CreateSeeWhatYouShare(Identity);
+			if (Shared is not null)
 				this.Add(Shared);
-			}
 
-			// Going on is the one main action, and fills the width.
-			TextButton Continue = CreateButton(ServiceRef.Localizer[nameof(AppResources.Continue)], "FilledTextButton",
+			// Sending the request is the one main action, and fills the width.
+			TextButton Continue = CreateButton(ServiceRef.Localizer[nameof(AppResources.IdRequestSend)], "FilledTextButton",
 				new AsyncRelayCommand(this.ContinueAsync));
 			this.Add(Continue);
 
@@ -69,7 +62,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				Cancel.AutomationId = AutomationIds.ButtonIdentityPaymentrequestCancel;
 
 				if (Shared is not null)
-					Shared.AutomationId = AutomationIds.ControlIdentityPaymentrequestShared;
+					Shared.AutomationId = AutomationIds.ButtonIdentityPaymentrequestShared;
 			}
 			else
 			{
@@ -78,7 +71,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				Cancel.AutomationId = AutomationIds.ButtonIdentityRequestCancel;
 
 				if (Shared is not null)
-					Shared.AutomationId = AutomationIds.ControlIdentityRequestShared;
+					Shared.AutomationId = AutomationIds.ButtonIdentityRequestShared;
 			}
 		}
 
@@ -89,7 +82,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// <param name="Wording">Which words the sheet uses, from <see cref="IdRequestRules.WordingFor"/>.</param>
 		/// <param name="Name">The cleaned name of the one asked, if any.</param>
 		/// <param name="Count">How many people are asked at once.</param>
-		/// <param name="Identity">The user's ID, whose details the sheet lists.</param>
+		/// <param name="Identity">The user's ID, whose details "See what you share" lists.</param>
 		/// <param name="AddsContact">If the request also asks to add the one asked as a contact, which the sheet then says.</param>
 		/// <returns>If the user chose to go on. Cancel, and closing the sheet, give <c>false</c>.</returns>
 		public static async Task<bool> AskAsync(bool ForPayment, IdRequestWording Wording, string? Name, int Count, LegalIdentity? Identity,

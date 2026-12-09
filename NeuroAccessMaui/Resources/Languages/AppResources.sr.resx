@@ -7817,9 +7817,6 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
     <value>Nije moguće otvoriti ID</value>
   </data>
-  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
-    <value>ID te osobe se otvara u aplikaciji kada prihvati.</value>
-  </data>
   <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
     <value>Zahtev za ID nije poslat</value>
   </data>
@@ -9638,9 +9635,6 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
     <value>Šta će {0} videti</value>
   </data>
-  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
-    <value>Sve što vaš ID sadrži. {0} zadržava kopiju.</value>
-  </data>
   <data name="PetitionShareIdDetails" xml:space="preserve">
     <value>Pokaži svoj ID korisniku {0}</value>
   </data>
@@ -10166,12 +10160,6 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="IdNeedsConnection" xml:space="preserve">
     <value>Niste na mreži. Za prebacivanje ID-a i prijavu zloupotrebe potrebna je veza.</value>
   </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Ko god skenira ovaj kôd ili otvori njegovu vezu može da zatraži vaš ID. Ako pristanete, ili ste ga ranije podelili sa tom osobom, ona dobija ceo ID, sa svim navedenim ispod, i može da zadrži kopiju.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>Šta dobija</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Podelite svoj ID</value>
   </data>
@@ -10260,10 +10248,10 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Poslati ID korisniku {0}?</value>
   </data>
   <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} dobija ceo vaš ID uz vaš zahtev za kontakt, sa svim navedenim ispod, i može da zadrži kopiju.</value>
+    <value>{0} dobija ceo vaš ID uz vaš zahtev za kontakt i može da zadrži kopiju.</value>
   </data>
   <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} dobija ceo vaš ID u ćaskanju, sa svim navedenim ispod, i može da zadrži kopiju.</value>
+    <value>{0} dobija ceo vaš ID u ćaskanju i može da zadrži kopiju.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>Vaš ID trenutno ne može da se prikaže. Može da se prikaže samo odobren ID koji nije istekao.</value>
@@ -10596,10 +10584,10 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Poslati vaš ID?</value>
   </data>
   <data name="IdSendContactBodyUnnamed" xml:space="preserve">
-    <value>Osoba dobija ceo vaš ID uz vaš zahtev za kontakt, sa svim navedenim ispod, i može da zadrži kopiju.</value>
+    <value>Osoba dobija ceo vaš ID uz vaš zahtev za kontakt i može da zadrži kopiju.</value>
   </data>
   <data name="IdSendChatBodyUnnamed" xml:space="preserve">
-    <value>Osoba dobija ceo vaš ID u ćaskanju, sa svim navedenim ispod, i može da zadrži kopiju.</value>
+    <value>Osoba dobija ceo vaš ID u ćaskanju i može da zadrži kopiju.</value>
   </data>
   <data name="IdSharedFilesForAnHour" xml:space="preserve">
     <value>Mogu da otvaraju fotografiju i priložene datoteke sat vremena</value>
@@ -10617,7 +10605,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Zamoliti osobe ({0}) da pokažu svoj ID?</value>
   </data>
   <data name="IdRequestBody" xml:space="preserve">
-    <value>Njihov ID vam nije dostupan, pa se od njih traži da ga pokažu. Zahtev sadrži ceo vaš ID, sa svim navedenim ispod, pa ga i oni vide.</value>
+    <value>I oni vide ceo vaš ID.</value>
   </data>
   <data name="IdRequestPaymentTitle" xml:space="preserve">
     <value>Zatražiti ID od korisnika {0}?</value>
@@ -10626,7 +10614,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Zatražiti ID od primaoca?</value>
   </data>
   <data name="IdRequestPaymentBody" xml:space="preserve">
-    <value>Da bi šifrovala poruku, aplikaciji je potreban ID primaoca, pa ga treba zatražiti. Zahtev sadrži ceo vaš ID, sa svim navedenim ispod. Plaćanje se sada ne šalje: platite ponovo kada primalac odgovori ili pošaljite poruku nešifrovanu.</value>
+    <value>Da bi šifrovala poruku, aplikaciji je potreban ID primaoca, pa ga treba zatražiti. Primalac takođe vidi ceo vaš ID. Plaćanje se sada ne šalje: platite ponovo kada primalac odgovori ili pošaljite poruku nešifrovanu.</value>
   </data>
   <data name="IdRequestDetails" xml:space="preserve">
     <value>Zamolite korisnika {0} da pokaže svoj ID</value>
@@ -10779,10 +10767,10 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Prvo završite deljenje ID-a, pa pokušajte ponovo.</value>
   </data>
   <data name="IdSendGroupBody" xml:space="preserve">
-    <value>Svi u grupi {0}, uključujući i one koji se pridruže kasnije, dobijaju ceo vaš ID u ćaskanju, sa svim navedenim ispod, i mogu da zadrže kopiju.</value>
+    <value>Svi u grupi {0}, uključujući i one koji se pridruže kasnije, dobijaju ceo vaš ID u ćaskanju i mogu da zadrže kopiju.</value>
   </data>
   <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
-    <value>Svi u grupi, uključujući i one koji se pridruže kasnije, dobijaju ceo vaš ID u ćaskanju, sa svim navedenim ispod, i mogu da zadrže kopiju.</value>
+    <value>Svi u grupi, uključujući i one koji se pridruže kasnije, dobijaju ceo vaš ID u ćaskanju i mogu da zadrže kopiju.</value>
   </data>
   <data name="IdSendGroupDetails" xml:space="preserve">
     <value>Pošaljite ceo ID svima u grupi {0}</value>
@@ -11847,27 +11835,45 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Datoteka {0} još nije dodata u ugovor. Može da je doda samo kreator ugovora, pre nego što bilo ko potpiše.</value>
   </data>
   <data name="IdRequestAddContactTitle" xml:space="preserve">
-    <value>Zamoliti korisnika {0} da pokaže svoj ID i dodati ga u kontakte?</value>
+    <value>Dodati korisnika {0} u kontakte?</value>
   </data>
   <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
-    <value>Zatražiti uvid u ovaj ID i dodati vlasnika u kontakte?</value>
+    <value>Dodati osobu u kontakte?</value>
   </data>
   <data name="IdRequestAddContactBody" xml:space="preserve">
-    <value>Njihov ID vam nije dostupan, pa se od njih traži da ga pokažu. Kada ga podele, postajete kontakti. Zahtev sadrži ceo vaš ID, sa svim navedenim ispod, pa ga i oni vide.</value>
+    <value>Od njih se traži da podele svoj ID, a oni vide vaš.</value>
   </data>
   <data name="IdRequestAddContactDetails" xml:space="preserve">
-    <value>Zamolite korisnika {0} da pokaže svoj ID i dodajte ga u kontakte</value>
+    <value>Dodajte korisnika {0} u kontakte</value>
   </data>
   <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
-    <value>Zatražite uvid u ovaj ID i dodajte vlasnika u kontakte</value>
-  </data>
-  <data name="IdRequestAddContactSent" xml:space="preserve">
-    <value>Zahtev je poslat. Postaćete kontakti kada podele svoj ID.</value>
+    <value>Dodajte osobu u kontakte</value>
   </data>
   <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
     <value>{0} traži da vidi vaš ID i da vas doda u kontakte</value>
   </data>
   <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
     <value>Podeli moj ID i dodaj</value>
+  </data>
+  <data name="IdSeeWhatYouShare" xml:space="preserve">
+    <value>Pogledajte šta delite</value>
+  </data>
+  <data name="IdWhatYouShareTitle" xml:space="preserve">
+    <value>Šta delite</value>
+  </data>
+  <data name="IdWhatYouShareBody" xml:space="preserve">
+    <value>Sve što vaš ID sadrži. Mogu da zadrže kopiju.</value>
+  </data>
+  <data name="IdRequestSend" xml:space="preserve">
+    <value>Pošalji zahtev</value>
+  </data>
+  <data name="IdRequestSentTo" xml:space="preserve">
+    <value>Zahtev je poslat korisniku {0}</value>
+  </data>
+  <data name="IdRequestSentToast" xml:space="preserve">
+    <value>Zahtev je poslat</value>
+  </data>
+  <data name="PetitionIdentityWholeId" xml:space="preserve">
+    <value>Ceo vaš ID</value>
   </data>
 </root>

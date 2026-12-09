@@ -7817,9 +7817,6 @@ Document citit. Puteți muta iPhone-ul.</value>
   <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
     <value>Nu s-a putut deschide ID-ul</value>
   </data>
-  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
-    <value>ID-ul persoanei se deschide în aplicație când aceasta acceptă.</value>
-  </data>
   <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
     <value>Cererea de ID nu a fost trimisă</value>
   </data>
@@ -9638,9 +9635,6 @@ Document citit. Puteți muta iPhone-ul.</value>
   <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
     <value>Ce va vedea {0}</value>
   </data>
-  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
-    <value>Tot ce conține ID-ul dvs. {0} păstrează o copie.</value>
-  </data>
   <data name="PetitionShareIdDetails" xml:space="preserve">
     <value>Afișați ID-ul dvs. pentru {0}</value>
   </data>
@@ -10166,12 +10160,6 @@ Document citit. Puteți muta iPhone-ul.</value>
   <data name="IdNeedsConnection" xml:space="preserve">
     <value>Sunteți offline. Mutarea și raportarea ID-ului necesită o conexiune.</value>
   </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Oricine scanează acest cod sau deschide linkul său vă poate cere ID-ul. Dacă acceptați sau l-ați partajat deja cu persoana respectivă, aceasta îl primește în întregime, cu tot ce este mai jos, și poate păstra o copie.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>Ce primește</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Partajați ID-ul</value>
   </data>
@@ -10260,10 +10248,10 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Trimiteți ID-ul către {0}?</value>
   </data>
   <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} primește întregul dvs. ID împreună cu cererea de contact, cu tot ce este mai jos, și poate păstra o copie.</value>
+    <value>{0} primește întregul dvs. ID împreună cu cererea de contact și poate păstra o copie.</value>
   </data>
   <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} primește întregul dvs. ID în conversație, cu tot ce este mai jos, și poate păstra o copie.</value>
+    <value>{0} primește întregul dvs. ID în conversație și poate păstra o copie.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>ID-ul dvs. nu poate fi afișat acum. Doar un ID aprobat și neexpirat poate fi afișat.</value>
@@ -10596,10 +10584,10 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Trimiteți ID-ul?</value>
   </data>
   <data name="IdSendContactBodyUnnamed" xml:space="preserve">
-    <value>Persoana primește întregul dvs. ID împreună cu cererea de contact, cu tot ce este mai jos, și poate păstra o copie.</value>
+    <value>Persoana primește întregul dvs. ID împreună cu cererea de contact și poate păstra o copie.</value>
   </data>
   <data name="IdSendChatBodyUnnamed" xml:space="preserve">
-    <value>Persoana primește întregul dvs. ID în conversație, cu tot ce este mai jos, și poate păstra o copie.</value>
+    <value>Persoana primește întregul dvs. ID în conversație și poate păstra o copie.</value>
   </data>
   <data name="IdSharedFilesForAnHour" xml:space="preserve">
     <value>Poate deschide fotografia și fișierele atașate timp de o oră</value>
@@ -10617,7 +10605,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Cereți ca {0} persoane să își arate ID-ul?</value>
   </data>
   <data name="IdRequestBody" xml:space="preserve">
-    <value>ID-ul persoanei nu vă este accesibil, așa că i se cere să îl arate. Cererea conține întregul dvs. ID, cu tot ce este mai jos, deci îl vede și ea.</value>
+    <value>Persoana vede și întregul dvs. ID.</value>
   </data>
   <data name="IdRequestPaymentTitle" xml:space="preserve">
     <value>Cereți ID-ul de la {0}?</value>
@@ -10626,7 +10614,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Cereți ID-ul destinatarului?</value>
   </data>
   <data name="IdRequestPaymentBody" xml:space="preserve">
-    <value>Pentru a cripta mesajul, aplicația are nevoie de ID-ul destinatarului, așa că trebuie să i-l cereți. Cererea conține întregul dvs. ID, cu tot ce este mai jos. Plata nu este trimisă acum: plătiți din nou după ce răspunde sau trimiteți mesajul necriptat.</value>
+    <value>Pentru a cripta mesajul, aplicația are nevoie de ID-ul destinatarului, așa că trebuie să i-l cereți. Destinatarul vede și întregul dvs. ID. Plata nu este trimisă acum: plătiți din nou după ce răspunde sau trimiteți mesajul necriptat.</value>
   </data>
   <data name="IdRequestDetails" xml:space="preserve">
     <value>Cereți ca {0} să își arate ID-ul</value>
@@ -10779,10 +10767,10 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Terminați mai întâi partajarea ID-ului, apoi încercați din nou.</value>
   </data>
   <data name="IdSendGroupBody" xml:space="preserve">
-    <value>Toți cei din {0} primesc întregul dvs. ID în conversație, cu tot ce este mai jos, inclusiv persoanele care se alătură ulterior, și pot păstra o copie.</value>
+    <value>Toți cei din {0} primesc întregul dvs. ID în conversație, inclusiv persoanele care se alătură ulterior, și pot păstra o copie.</value>
   </data>
   <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
-    <value>Toți cei din grup primesc întregul dvs. ID în conversație, cu tot ce este mai jos, inclusiv persoanele care se alătură ulterior, și pot păstra o copie.</value>
+    <value>Toți cei din grup primesc întregul dvs. ID în conversație, inclusiv persoanele care se alătură ulterior, și pot păstra o copie.</value>
   </data>
   <data name="IdSendGroupDetails" xml:space="preserve">
     <value>Trimiteți întregul ID tuturor celor din {0}</value>
@@ -11847,27 +11835,45 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>{0} nu a fost încă adăugat la contract. Doar creatorul său îl poate adăuga, înainte ca cineva să semneze.</value>
   </data>
   <data name="IdRequestAddContactTitle" xml:space="preserve">
-    <value>Cereți ca {0} să își arate ID-ul și să deveniți contacte?</value>
+    <value>Adăugați {0} la contacte?</value>
   </data>
   <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
-    <value>Cereți să vedeți acest ID și să deveniți contacte?</value>
+    <value>Adăugați persoana la contacte?</value>
   </data>
   <data name="IdRequestAddContactBody" xml:space="preserve">
-    <value>ID-ul persoanei nu vă este accesibil, așa că i se cere să îl arate. Când îl partajează, deveniți contacte. Cererea conține întregul dvs. ID, cu tot ce este mai jos, deci îl vede și ea.</value>
+    <value>Persoanei i se cere să își partajeze ID-ul și îl vede pe al dvs.</value>
   </data>
   <data name="IdRequestAddContactDetails" xml:space="preserve">
-    <value>Cereți ca {0} să își arate ID-ul și să deveniți contacte</value>
+    <value>Adăugați {0} la contacte</value>
   </data>
   <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
-    <value>Cereți să vedeți acest ID și să deveniți contacte</value>
-  </data>
-  <data name="IdRequestAddContactSent" xml:space="preserve">
-    <value>Cerere trimisă. Deveniți contacte când persoana își partajează ID-ul.</value>
+    <value>Adăugați persoana la contacte</value>
   </data>
   <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
     <value>{0} cere să vă vadă ID-ul și să vă adauge ca contact</value>
   </data>
   <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
     <value>Partajați ID-ul meu și adăugați</value>
+  </data>
+  <data name="IdSeeWhatYouShare" xml:space="preserve">
+    <value>Vedeți ce partajați</value>
+  </data>
+  <data name="IdWhatYouShareTitle" xml:space="preserve">
+    <value>Ce partajați</value>
+  </data>
+  <data name="IdWhatYouShareBody" xml:space="preserve">
+    <value>Tot ce conține ID-ul dvs. Persoana poate păstra o copie.</value>
+  </data>
+  <data name="IdRequestSend" xml:space="preserve">
+    <value>Trimiteți cererea</value>
+  </data>
+  <data name="IdRequestSentTo" xml:space="preserve">
+    <value>Cerere trimisă către {0}</value>
+  </data>
+  <data name="IdRequestSentToast" xml:space="preserve">
+    <value>Cerere trimisă</value>
+  </data>
+  <data name="PetitionIdentityWholeId" xml:space="preserve">
+    <value>Întregul dvs. ID</value>
   </data>
 </root>

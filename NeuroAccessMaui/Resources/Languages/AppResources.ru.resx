@@ -7817,9 +7817,6 @@
   <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
     <value>Не удалось открыть ID</value>
   </data>
-  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
-    <value>ID откроется в приложении, когда запрос примут.</value>
-  </data>
   <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
     <value>Запрос ID не отправлен</value>
   </data>
@@ -9638,9 +9635,6 @@
   <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
     <value>Что увидит {0}</value>
   </data>
-  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
-    <value>Все, что есть в вашем ID. {0} сохранит копию.</value>
-  </data>
   <data name="PetitionShareIdDetails" xml:space="preserve">
     <value>Показать ваш ID получателю {0}</value>
   </data>
@@ -10166,12 +10160,6 @@
   <data name="IdNeedsConnection" xml:space="preserve">
     <value>Вы не в сети. Для переноса ID и сообщения о злоупотреблении нужно подключение.</value>
   </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Любой, кто отсканирует этот код или откроет его ссылку, может запросить ваш ID. Если вы согласитесь или уже делились им с этим человеком, он получит ID целиком, со всем, что указано ниже, и сможет сохранить копию.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>Что будет передано</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Поделиться ID</value>
   </data>
@@ -10260,10 +10248,10 @@
     <value>Отправить ваш ID получателю {0}?</value>
   </data>
   <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} получит ваш ID целиком вместе с запросом на добавление в контакты, со всем, что указано ниже, и сможет сохранить копию.</value>
+    <value>{0} получит ваш ID целиком вместе с запросом на добавление в контакты и сможет сохранить копию.</value>
   </data>
   <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} получит ваш ID целиком в чате, со всем, что указано ниже, и сможет сохранить копию.</value>
+    <value>{0} получит ваш ID целиком в чате и сможет сохранить копию.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>Сейчас нельзя показать ваш ID. Показать можно только одобренный ID с неистекшим сроком действия.</value>
@@ -10596,10 +10584,10 @@
     <value>Отправить ваш ID?</value>
   </data>
   <data name="IdSendContactBodyUnnamed" xml:space="preserve">
-    <value>Получатель получит ваш ID целиком вместе с запросом на добавление в контакты, со всем, что указано ниже, и сможет сохранить копию.</value>
+    <value>Получатель получит ваш ID целиком вместе с запросом на добавление в контакты и сможет сохранить копию.</value>
   </data>
   <data name="IdSendChatBodyUnnamed" xml:space="preserve">
-    <value>Получатель получит ваш ID целиком в чате, со всем, что указано ниже, и сможет сохранить копию.</value>
+    <value>Получатель получит ваш ID целиком в чате и сможет сохранить копию.</value>
   </data>
   <data name="IdSharedFilesForAnHour" xml:space="preserve">
     <value>Фото и вложенные файлы можно открыть в течение часа</value>
@@ -10617,7 +10605,7 @@
     <value>Попросить людей ({0}) показать свой ID?</value>
   </data>
   <data name="IdRequestBody" xml:space="preserve">
-    <value>Этот ID вам недоступен, поэтому человека попросят его показать. Запрос содержит ваш ID целиком, со всем, что указано ниже, поэтому его тоже увидят.</value>
+    <value>Человек тоже увидит ваш ID целиком.</value>
   </data>
   <data name="IdRequestPaymentTitle" xml:space="preserve">
     <value>Запросить ID у {0}?</value>
@@ -10626,7 +10614,7 @@
     <value>Запросить ID у получателя?</value>
   </data>
   <data name="IdRequestPaymentBody" xml:space="preserve">
-    <value>Чтобы зашифровать сообщение, приложению нужен ID получателя, поэтому его нужно запросить. Запрос содержит ваш ID целиком, со всем, что указано ниже. Платеж сейчас не отправляется: заплатите снова после ответа или отправьте сообщение без шифрования.</value>
+    <value>Чтобы зашифровать сообщение, приложению нужен ID получателя, поэтому его нужно запросить. Получатель тоже увидит ваш ID целиком. Платеж сейчас не отправляется: заплатите снова после ответа или отправьте сообщение без шифрования.</value>
   </data>
   <data name="IdRequestDetails" xml:space="preserve">
     <value>Попросить {0} показать свой ID</value>
@@ -10779,10 +10767,10 @@
     <value>Сначала завершите отправку ID, затем повторите попытку.</value>
   </data>
   <data name="IdSendGroupBody" xml:space="preserve">
-    <value>Все участники {0}, включая тех, кто вступит позже, получат ваш ID целиком в чате, со всем, что указано ниже, и смогут сохранить копию.</value>
+    <value>Все участники {0}, включая тех, кто вступит позже, получат ваш ID целиком в чате и смогут сохранить копию.</value>
   </data>
   <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
-    <value>Все участники группы, включая тех, кто вступит позже, получат ваш ID целиком в чате, со всем, что указано ниже, и смогут сохранить копию.</value>
+    <value>Все участники группы, включая тех, кто вступит позже, получат ваш ID целиком в чате и смогут сохранить копию.</value>
   </data>
   <data name="IdSendGroupDetails" xml:space="preserve">
     <value>Отправить весь ваш ID всем участникам {0}</value>
@@ -11847,27 +11835,45 @@
     <value>{0} еще не добавлен в контракт. Добавить его может только создатель контракта, пока никто не подписал.</value>
   </data>
   <data name="IdRequestAddContactTitle" xml:space="preserve">
-    <value>Попросить {0} показать свой ID и добавить в контакты?</value>
+    <value>Добавить {0} в контакты?</value>
   </data>
   <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
-    <value>Попросить показать этот ID и добавить в контакты?</value>
+    <value>Добавить в контакты?</value>
   </data>
   <data name="IdRequestAddContactBody" xml:space="preserve">
-    <value>Этот ID вам недоступен, поэтому человека попросят его показать. Когда человек им поделится, вы станете контактами. Запрос содержит ваш ID целиком, со всем, что указано ниже, поэтому его тоже увидят.</value>
+    <value>Человека попросят поделиться своим ID, и он увидит ваш.</value>
   </data>
   <data name="IdRequestAddContactDetails" xml:space="preserve">
-    <value>Попросить {0} показать свой ID и добавить в контакты</value>
+    <value>Добавить {0} в контакты</value>
   </data>
   <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
-    <value>Попросить показать этот ID и добавить в контакты</value>
-  </data>
-  <data name="IdRequestAddContactSent" xml:space="preserve">
-    <value>Запрос отправлен. Вы станете контактами, когда человек поделится своим ID.</value>
+    <value>Добавить в контакты</value>
   </data>
   <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
     <value>{0} просит показать ваш ID и добавить вас в контакты</value>
   </data>
   <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
     <value>Поделиться ID и добавить</value>
+  </data>
+  <data name="IdSeeWhatYouShare" xml:space="preserve">
+    <value>Посмотреть, чем вы делитесь</value>
+  </data>
+  <data name="IdWhatYouShareTitle" xml:space="preserve">
+    <value>Чем вы делитесь</value>
+  </data>
+  <data name="IdWhatYouShareBody" xml:space="preserve">
+    <value>Все, что есть в вашем ID. Получатель сможет сохранить копию.</value>
+  </data>
+  <data name="IdRequestSend" xml:space="preserve">
+    <value>Отправить запрос</value>
+  </data>
+  <data name="IdRequestSentTo" xml:space="preserve">
+    <value>Запрос отправлен: {0}</value>
+  </data>
+  <data name="IdRequestSentToast" xml:space="preserve">
+    <value>Запрос отправлен</value>
+  </data>
+  <data name="PetitionIdentityWholeId" xml:space="preserve">
+    <value>Ваш ID целиком</value>
   </data>
 </root>

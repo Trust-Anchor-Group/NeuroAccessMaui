@@ -3,16 +3,15 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Controls;
-using NeuroAccessMaui.UI.Pages.Petitions;
 using Waher.Networking.XMPP.Contracts;
 
 namespace NeuroAccessMaui.UI.Pages.Identity
 {
 	/// <summary>
-	/// A sheet that asks before the user's ID is sent to someone with a contact request or in a chat, or to a group: it says
-	/// plainly that they get the whole ID and can keep a copy, and in a group that every member gets it, and lists everything
-	/// the ID holds. Continue is the one main action, and the
-	/// caller then asks the user to confirm who they are. Nothing is sent from here.
+	/// A sheet that asks before the user's ID is sent to someone with a contact request or in a chat, or to a group: one line
+	/// says plainly that they get the whole ID and can keep a copy, and in a group that every member gets it, and "See what
+	/// you share" opens the list of what the ID holds. Continue is the one main action, and the caller then asks the user to
+	/// confirm who they are. Nothing is sent from here.
 	/// </summary>
 	public sealed class IdSendSheet : OwnIdSheet
 	{
@@ -34,13 +33,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			BodyLabel.Padding = new Thickness(4, 0);
 			this.Add(BodyLabel);
 
-			IReadOnlyList<IdDetail> Details = IdDetail.SharedBy(Identity);
-			if (Details.Count > 0)
+			TextButton? Shared = CreateSeeWhatYouShare(Identity);
+			if (Shared is not null)
 			{
-				this.Add(CreateWhatTheyGetHeading());
-
-				Border Shared = CreateWhatTheyGet(Details);
-				Shared.AutomationId = AutomationIds.ControlIdentitySendShared;
+				Shared.AutomationId = AutomationIds.ButtonIdentitySendShared;
 				this.Add(Shared);
 			}
 
@@ -62,7 +58,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		/// </summary>
 		/// <param name="Act">How the ID is sent: with a contact request, or in a chat.</param>
 		/// <param name="Name">The cleaned name or whole address of the one who gets it, or null when neither is known.</param>
-		/// <param name="Identity">The user's ID, whose details the sheet lists.</param>
+		/// <param name="Identity">The user's ID, whose details "See what you share" lists.</param>
 		/// <returns>If the user chose to go on. Cancel, and closing the sheet, give <c>false</c>.</returns>
 		public static async Task<bool> AskAsync(OwnIdShareAct Act, string? Name, LegalIdentity? Identity)
 		{

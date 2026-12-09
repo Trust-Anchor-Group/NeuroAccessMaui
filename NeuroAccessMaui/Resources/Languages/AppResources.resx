@@ -7583,9 +7583,6 @@ Document read. You can move your iPhone.</value>
   <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
     <value>What {0} will see</value>
   </data>
-  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
-    <value>Everything your ID holds. {0} keeps a copy.</value>
-  </data>
   <data name="PetitionShareIdDetails" xml:space="preserve">
     <value>Show your ID to {0}</value>
   </data>
@@ -8111,12 +8108,6 @@ Document read. You can move your iPhone.</value>
   <data name="IdNeedsConnection" xml:space="preserve">
     <value>You're offline. Moving your ID and reporting it need a connection.</value>
   </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get all of it, with everything below, and can keep a copy.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>What they get</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Share your ID</value>
   </data>
@@ -8205,10 +8196,10 @@ Document read. You can move your iPhone.</value>
     <value>Send your ID to {0}?</value>
   </data>
   <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} gets your whole ID with your contact request, with everything below, and can keep a copy.</value>
+    <value>{0} gets your whole ID with your contact request and can keep a copy.</value>
   </data>
   <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} gets your whole ID in the chat, with everything below, and can keep a copy.</value>
+    <value>{0} gets your whole ID in the chat and can keep a copy.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>Your ID can't be shown now. Only an approved ID that hasn't expired can be shown.</value>
@@ -8541,10 +8532,10 @@ Document read. You can move your iPhone.</value>
     <value>Send your ID?</value>
   </data>
   <data name="IdSendContactBodyUnnamed" xml:space="preserve">
-    <value>They get your whole ID with your contact request, with everything below, and can keep a copy.</value>
+    <value>They get your whole ID with your contact request and can keep a copy.</value>
   </data>
   <data name="IdSendChatBodyUnnamed" xml:space="preserve">
-    <value>They get your whole ID in the chat, with everything below, and can keep a copy.</value>
+    <value>They get your whole ID in the chat and can keep a copy.</value>
   </data>
   <data name="IdSharedFilesForAnHour" xml:space="preserve">
     <value>They can open the photo and attached files for an hour</value>
@@ -8562,7 +8553,7 @@ Document read. You can move your iPhone.</value>
     <value>Ask {0} people to show their ID?</value>
   </data>
   <data name="IdRequestBody" xml:space="preserve">
-    <value>Their ID isn't open to you, so they are asked to show it. The request carries your whole ID, with everything below, so they see it too.</value>
+    <value>They see your whole ID too.</value>
   </data>
   <data name="IdRequestPaymentTitle" xml:space="preserve">
     <value>Ask {0} for their ID?</value>
@@ -8571,7 +8562,7 @@ Document read. You can move your iPhone.</value>
     <value>Ask the recipient for their ID?</value>
   </data>
   <data name="IdRequestPaymentBody" xml:space="preserve">
-    <value>To encrypt the message, the app needs the recipient's ID, so they must be asked for it. The request carries your whole ID, with everything below. The payment isn't sent now: pay again once they have answered, or send the message unencrypted.</value>
+    <value>To encrypt the message, the app needs the recipient's ID, so they must be asked for it. They see your whole ID too. The payment isn't sent now: pay again once they have answered, or send the message unencrypted.</value>
   </data>
   <data name="IdRequestDetails" xml:space="preserve">
     <value>Ask {0} to show their ID</value>
@@ -8724,10 +8715,10 @@ Document read. You can move your iPhone.</value>
     <value>Finish sharing your ID first, then try again.</value>
   </data>
   <data name="IdSendGroupBody" xml:space="preserve">
-    <value>Everyone in {0} gets your whole ID in the chat, with everything below, also people who join later, and can keep a copy.</value>
+    <value>Everyone in {0} gets your whole ID in the chat, also people who join later, and can keep a copy.</value>
   </data>
   <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
-    <value>Everyone in the group gets your whole ID in the chat, with everything below, also people who join later, and can keep a copy.</value>
+    <value>Everyone in the group gets your whole ID in the chat, also people who join later, and can keep a copy.</value>
   </data>
   <data name="IdSendGroupDetails" xml:space="preserve">
     <value>Send your whole ID to everyone in {0}</value>
@@ -10556,9 +10547,6 @@ Document read. You can move your iPhone.</value>
   <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
     <value>Couldn't open the ID</value>
   </data>
-  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
-    <value>Their ID opens in the app when they accept.</value>
-  </data>
   <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
     <value>The ID request wasn't sent</value>
   </data>
@@ -11751,27 +11739,45 @@ Document read. You can move your iPhone.</value>
     <value>You're offline, so this may not be your latest balance.</value>
   </data>
   <data name="IdRequestAddContactTitle" xml:space="preserve">
-    <value>Ask {0} to show their ID and add them as a contact?</value>
+    <value>Add {0} as a contact?</value>
   </data>
   <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
-    <value>Ask to see this ID and add them as a contact?</value>
+    <value>Add them as a contact?</value>
   </data>
   <data name="IdRequestAddContactBody" xml:space="preserve">
-    <value>Their ID isn't open to you, so they are asked to show it. When they share it, you become contacts. The request carries your whole ID, with everything below, so they see it too.</value>
+    <value>They're asked to share their ID, and they see yours.</value>
   </data>
   <data name="IdRequestAddContactDetails" xml:space="preserve">
-    <value>Ask {0} to show their ID and add them as a contact</value>
+    <value>Add {0} as a contact</value>
   </data>
   <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
-    <value>Ask to see this ID and add them as a contact</value>
-  </data>
-  <data name="IdRequestAddContactSent" xml:space="preserve">
-    <value>Request sent. You become contacts when they share their ID.</value>
+    <value>Add them as a contact</value>
   </data>
   <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
     <value>{0} asks to see your ID and add you as a contact</value>
   </data>
   <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
     <value>Share my ID and add</value>
+  </data>
+  <data name="IdSeeWhatYouShare" xml:space="preserve">
+    <value>See what you share</value>
+  </data>
+  <data name="IdWhatYouShareTitle" xml:space="preserve">
+    <value>What you share</value>
+  </data>
+  <data name="IdWhatYouShareBody" xml:space="preserve">
+    <value>Everything on your ID. They can keep a copy.</value>
+  </data>
+  <data name="IdRequestSend" xml:space="preserve">
+    <value>Send request</value>
+  </data>
+  <data name="IdRequestSentTo" xml:space="preserve">
+    <value>Request sent to {0}</value>
+  </data>
+  <data name="IdRequestSentToast" xml:space="preserve">
+    <value>Request sent</value>
+  </data>
+  <data name="PetitionIdentityWholeId" xml:space="preserve">
+    <value>Your whole ID</value>
   </data>
 </root>

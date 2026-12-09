@@ -7817,9 +7817,6 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   <data name="AlertPetitionIdNotOpenedTitle" xml:space="preserve">
     <value>Tunnusta ei voitu avata</value>
   </data>
-  <data name="AlertPetitionIdRequestSentBody" xml:space="preserve">
-    <value>Hänen tunnuksensa avautuu sovelluksessa, kun hän hyväksyy pyynnön.</value>
-  </data>
   <data name="AlertPetitionIdRequestNotSentTitle" xml:space="preserve">
     <value>Tunnuspyyntöä ei lähetetty</value>
   </data>
@@ -9638,9 +9635,6 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   <data name="PetitionIdentityWhatTheySee" xml:space="preserve">
     <value>Mitä {0} näkee</value>
   </data>
-  <data name="PetitionIdentityWhatTheySeeBody" xml:space="preserve">
-    <value>Kaiken, mitä tunnuksesi sisältää. {0} säilyttää kopion.</value>
-  </data>
   <data name="PetitionShareIdDetails" xml:space="preserve">
     <value>Näytä tunnuksesi henkilölle {0}</value>
   </data>
@@ -10166,12 +10160,6 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   <data name="IdNeedsConnection" xml:space="preserve">
     <value>Et ole verkossa. Tunnuksen siirtäminen ja siitä ilmoittaminen vaativat verkkoyhteyden.</value>
   </data>
-  <data name="IdWholeIdBody" xml:space="preserve">
-    <value>Kuka tahansa, joka skannaa tämän koodin tai avaa sen linkin, voi pyytää tunnustasi. Jos vastaat kyllä tai olet jakanut sen hänelle aiemmin, hän saa sen kokonaan kaikkine alla olevine tietoineen ja voi säilyttää kopion.</value>
-  </data>
-  <data name="IdWhatTheyGet" xml:space="preserve">
-    <value>Mitä hän saa</value>
-  </data>
   <data name="IdShareTitle" xml:space="preserve">
     <value>Jaa tunnuksesi</value>
   </data>
@@ -10260,10 +10248,10 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Lähetetäänkö tunnuksesi henkilölle {0}?</value>
   </data>
   <data name="IdSendContactBody" xml:space="preserve">
-    <value>{0} saa koko tunnuksesi yhteystietopyyntösi mukana kaikkine alla olevine tietoineen ja voi säilyttää kopion.</value>
+    <value>{0} saa koko tunnuksesi yhteystietopyyntösi mukana ja voi säilyttää kopion.</value>
   </data>
   <data name="IdSendChatBody" xml:space="preserve">
-    <value>{0} saa koko tunnuksesi keskustelussa kaikkine alla olevine tietoineen ja voi säilyttää kopion.</value>
+    <value>{0} saa koko tunnuksesi keskustelussa ja voi säilyttää kopion.</value>
   </data>
   <data name="IdCantShowNow" xml:space="preserve">
     <value>Tunnustasi ei voi näyttää nyt. Vain hyväksytyn tunnuksen, joka ei ole vanhentunut, voi näyttää.</value>
@@ -10596,10 +10584,10 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Lähetetäänkö tunnuksesi?</value>
   </data>
   <data name="IdSendContactBodyUnnamed" xml:space="preserve">
-    <value>Hän saa koko tunnuksesi yhteystietopyyntösi mukana kaikkine alla olevine tietoineen ja voi säilyttää kopion.</value>
+    <value>Hän saa koko tunnuksesi yhteystietopyyntösi mukana ja voi säilyttää kopion.</value>
   </data>
   <data name="IdSendChatBodyUnnamed" xml:space="preserve">
-    <value>Hän saa koko tunnuksesi keskustelussa kaikkine alla olevine tietoineen ja voi säilyttää kopion.</value>
+    <value>Hän saa koko tunnuksesi keskustelussa ja voi säilyttää kopion.</value>
   </data>
   <data name="IdSharedFilesForAnHour" xml:space="preserve">
     <value>Hän voi avata kuvan ja liitetiedostot tunnin ajan</value>
@@ -10617,7 +10605,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Pyydetäänkö {0} henkilöä näyttämään tunnuksensa?</value>
   </data>
   <data name="IdRequestBody" xml:space="preserve">
-    <value>Hänen tunnuksensa ei ole avoin sinulle, joten häntä pyydetään näyttämään se. Pyynnön mukana on koko tunnuksesi kaikkine alla olevine tietoineen, joten hänkin näkee sen.</value>
+    <value>Hän näkee myös koko tunnuksesi.</value>
   </data>
   <data name="IdRequestPaymentTitle" xml:space="preserve">
     <value>Pyydetäänkö henkilöltä {0} hänen tunnustaan?</value>
@@ -10626,7 +10614,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Pyydetäänkö vastaanottajalta hänen tunnustaan?</value>
   </data>
   <data name="IdRequestPaymentBody" xml:space="preserve">
-    <value>Viestin salaamiseen sovellus tarvitsee vastaanottajan tunnuksen, joten sitä on pyydettävä häneltä. Pyynnön mukana on koko tunnuksesi kaikkine alla olevine tietoineen. Maksua ei lähetetä nyt: maksa uudelleen, kun hän on vastannut, tai lähetä viesti salaamattomana.</value>
+    <value>Viestin salaamiseen sovellus tarvitsee vastaanottajan tunnuksen, joten sitä on pyydettävä häneltä. Hän näkee myös koko tunnuksesi. Maksua ei lähetetä nyt: maksa uudelleen, kun hän on vastannut, tai lähetä viesti salaamattomana.</value>
   </data>
   <data name="IdRequestDetails" xml:space="preserve">
     <value>Pyydä henkilöä {0} näyttämään tunnuksensa</value>
@@ -10779,10 +10767,10 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Viimeistele ensin tunnuksesi jakaminen ja yritä sitten uudelleen.</value>
   </data>
   <data name="IdSendGroupBody" xml:space="preserve">
-    <value>Kaikki ryhmän {0} jäsenet, myös myöhemmin liittyvät, saavat koko tunnuksesi keskustelussa kaikkine alla olevine tietoineen ja voivat säilyttää kopion.</value>
+    <value>Kaikki ryhmän {0} jäsenet, myös myöhemmin liittyvät, saavat koko tunnuksesi keskustelussa ja voivat säilyttää kopion.</value>
   </data>
   <data name="IdSendGroupBodyUnnamed" xml:space="preserve">
-    <value>Kaikki ryhmän jäsenet, myös myöhemmin liittyvät, saavat koko tunnuksesi keskustelussa kaikkine alla olevine tietoineen ja voivat säilyttää kopion.</value>
+    <value>Kaikki ryhmän jäsenet, myös myöhemmin liittyvät, saavat koko tunnuksesi keskustelussa ja voivat säilyttää kopion.</value>
   </data>
   <data name="IdSendGroupDetails" xml:space="preserve">
     <value>Lähetä koko tunnuksesi kaikille ryhmässä {0}</value>
@@ -11847,27 +11835,45 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Tiedostoa {0} ei ole vielä lisätty sopimukseen. Vain sopimuksen luoja voi lisätä sen, ennen kuin kukaan allekirjoittaa.</value>
   </data>
   <data name="IdRequestAddContactTitle" xml:space="preserve">
-    <value>Pyydetäänkö henkilöä {0} näyttämään tunnuksensa ja lisätäänkö hänet yhteystiedoksi?</value>
+    <value>Lisätäänkö {0} yhteystiedoksi?</value>
   </data>
   <data name="IdRequestAddContactTitleUnnamed" xml:space="preserve">
-    <value>Pyydetäänkö nähdä tämä tunnus ja lisätäänkö sen haltija yhteystiedoksi?</value>
+    <value>Lisätäänkö hänet yhteystiedoksi?</value>
   </data>
   <data name="IdRequestAddContactBody" xml:space="preserve">
-    <value>Hänen tunnuksensa ei ole avoin sinulle, joten häntä pyydetään näyttämään se. Kun hän jakaa sen, olette toistenne yhteystiedoissa. Pyynnön mukana on koko tunnuksesi kaikkine alla olevine tietoineen, joten hänkin näkee sen.</value>
+    <value>Häntä pyydetään jakamaan tunnuksensa, ja hän näkee sinun tunnuksesi.</value>
   </data>
   <data name="IdRequestAddContactDetails" xml:space="preserve">
-    <value>Pyydä henkilöä {0} näyttämään tunnuksensa ja lisää hänet yhteystiedoksi</value>
+    <value>Lisää {0} yhteystiedoksi</value>
   </data>
   <data name="IdRequestAddContactDetailsUnnamed" xml:space="preserve">
-    <value>Pyydä nähdä tämä tunnus ja lisää sen haltija yhteystiedoksi</value>
-  </data>
-  <data name="IdRequestAddContactSent" xml:space="preserve">
-    <value>Pyyntö lähetetty. Olette toistenne yhteystiedoissa, kun hän jakaa tunnuksensa.</value>
+    <value>Lisää hänet yhteystiedoksi</value>
   </data>
   <data name="PetitionIdentityAsksAddContact" xml:space="preserve">
     <value>{0} pyytää nähdä tunnuksesi ja lisätä sinut yhteystiedoksi</value>
   </data>
   <data name="PetitionShareMyIdAndAdd" xml:space="preserve">
     <value>Jaa tunnukseni ja lisää</value>
+  </data>
+  <data name="IdSeeWhatYouShare" xml:space="preserve">
+    <value>Katso, mitä jaat</value>
+  </data>
+  <data name="IdWhatYouShareTitle" xml:space="preserve">
+    <value>Mitä jaat</value>
+  </data>
+  <data name="IdWhatYouShareBody" xml:space="preserve">
+    <value>Kaikki tunnuksesi tiedot. Hän voi säilyttää kopion.</value>
+  </data>
+  <data name="IdRequestSend" xml:space="preserve">
+    <value>Lähetä pyyntö</value>
+  </data>
+  <data name="IdRequestSentTo" xml:space="preserve">
+    <value>Pyyntö lähetetty henkilölle {0}</value>
+  </data>
+  <data name="IdRequestSentToast" xml:space="preserve">
+    <value>Pyyntö lähetetty</value>
+  </data>
+  <data name="PetitionIdentityWholeId" xml:space="preserve">
+    <value>Koko tunnuksesi</value>
   </data>
 </root>

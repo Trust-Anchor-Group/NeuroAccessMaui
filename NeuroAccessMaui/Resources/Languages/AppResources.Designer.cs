@@ -22753,15 +22753,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Everything your ID holds. {0} keeps a copy..
-        /// </summary>
-        public static string PetitionIdentityWhatTheySeeBody {
-            get {
-                return ResourceManager.GetString("PetitionIdentityWhatTheySeeBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Show your ID to {0}.
         /// </summary>
         public static string PetitionShareIdDetails {
@@ -24328,24 +24319,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get all of it, with everything below, and can keep a copy..
-        /// </summary>
-        public static string IdWholeIdBody {
-            get {
-                return ResourceManager.GetString("IdWholeIdBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to What they get.
-        /// </summary>
-        public static string IdWhatTheyGet {
-            get {
-                return ResourceManager.GetString("IdWhatTheyGet", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Share your ID.
         /// </summary>
         public static string IdShareTitle {
@@ -24607,7 +24580,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} gets your whole ID with your contact request, with everything below, and can keep a copy..
+        ///   Looks up a localized string similar to {0} gets your whole ID with your contact request and can keep a copy..
         /// </summary>
         public static string IdSendContactBody {
             get {
@@ -24616,7 +24589,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} gets your whole ID in the chat, with everything below, and can keep a copy..
+        ///   Looks up a localized string similar to {0} gets your whole ID in the chat and can keep a copy..
         /// </summary>
         public static string IdSendChatBody {
             get {
@@ -25615,7 +25588,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to They get your whole ID with your contact request, with everything below, and can keep a copy..
+        ///   Looks up a localized string similar to They get your whole ID with your contact request and can keep a copy..
         /// </summary>
         public static string IdSendContactBodyUnnamed {
             get {
@@ -25624,7 +25597,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to They get your whole ID in the chat, with everything below, and can keep a copy..
+        ///   Looks up a localized string similar to They get your whole ID in the chat and can keep a copy..
         /// </summary>
         public static string IdSendChatBodyUnnamed {
             get {
@@ -25678,7 +25651,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Their ID isn't open to you, so they are asked to show it. The request carries your whole ID, with everything below, so they see it too..
+        ///   Looks up a localized string similar to They see your whole ID too..
         /// </summary>
         public static string IdRequestBody {
             get {
@@ -25705,7 +25678,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to To encrypt the message, the app needs the recipient's ID, so they must be asked for it. The request carries your whole ID, with everything below. The payment isn't sent now: pay again once they have answered, or send the message unencrypted..
+        ///   Looks up a localized string similar to To encrypt the message, the app needs the recipient's ID, so they must be asked for it. They see your whole ID too. The payment isn't sent now: pay again once they have answered, or send the message unencrypted..
         /// </summary>
         public static string IdRequestPaymentBody {
             get {
@@ -26164,7 +26137,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Everyone in {0} gets your whole ID in the chat, with everything below, also people who join later, and can keep a copy..
+        ///   Looks up a localized string similar to Everyone in {0} gets your whole ID in the chat, also people who join later, and can keep a copy..
         /// </summary>
         public static string IdSendGroupBody {
             get {
@@ -26173,7 +26146,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Everyone in the group gets your whole ID in the chat, with everything below, also people who join later, and can keep a copy..
+        ///   Looks up a localized string similar to Everyone in the group gets your whole ID in the chat, also people who join later, and can keep a copy..
         /// </summary>
         public static string IdSendGroupBodyUnnamed {
             get {
@@ -31663,15 +31636,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Their ID opens in the app when they accept..
-        /// </summary>
-        public static string AlertPetitionIdRequestSentBody {
-            get {
-                return ResourceManager.GetString("AlertPetitionIdRequestSentBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The ID request wasn't sent.
         /// </summary>
         public static string AlertPetitionIdRequestNotSentTitle {
@@ -35245,7 +35209,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ask {0} to show their ID and add them as a contact?.
+        ///   Looks up a localized string similar to Add {0} as a contact?.
         /// </summary>
         public static string IdRequestAddContactTitle {
             get {
@@ -35254,7 +35218,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ask to see this ID and add them as a contact?.
+        ///   Looks up a localized string similar to Add them as a contact?.
         /// </summary>
         public static string IdRequestAddContactTitleUnnamed {
             get {
@@ -35263,7 +35227,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Their ID isn't open to you, so they are asked to show it. When they share it, you become contacts. The request carries your whole ID, with everything below, so they see it too..
+        ///   Looks up a localized string similar to They're asked to share their ID, and they see yours..
         /// </summary>
         public static string IdRequestAddContactBody {
             get {
@@ -35272,7 +35236,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ask {0} to show their ID and add them as a contact.
+        ///   Looks up a localized string similar to Add {0} as a contact.
         /// </summary>
         public static string IdRequestAddContactDetails {
             get {
@@ -35281,20 +35245,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Ask to see this ID and add them as a contact.
+        ///   Looks up a localized string similar to Add them as a contact.
         /// </summary>
         public static string IdRequestAddContactDetailsUnnamed {
             get {
                 return ResourceManager.GetString("IdRequestAddContactDetailsUnnamed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Request sent. You become contacts when they share their ID..
-        /// </summary>
-        public static string IdRequestAddContactSent {
-            get {
-                return ResourceManager.GetString("IdRequestAddContactSent", resourceCulture);
             }
         }
         
@@ -35313,6 +35268,69 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PetitionShareMyIdAndAdd {
             get {
                 return ResourceManager.GetString("PetitionShareMyIdAndAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See what you share.
+        /// </summary>
+        public static string IdSeeWhatYouShare {
+            get {
+                return ResourceManager.GetString("IdSeeWhatYouShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you share.
+        /// </summary>
+        public static string IdWhatYouShareTitle {
+            get {
+                return ResourceManager.GetString("IdWhatYouShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everything on your ID. They can keep a copy..
+        /// </summary>
+        public static string IdWhatYouShareBody {
+            get {
+                return ResourceManager.GetString("IdWhatYouShareBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send request.
+        /// </summary>
+        public static string IdRequestSend {
+            get {
+                return ResourceManager.GetString("IdRequestSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent to {0}.
+        /// </summary>
+        public static string IdRequestSentTo {
+            get {
+                return ResourceManager.GetString("IdRequestSentTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent.
+        /// </summary>
+        public static string IdRequestSentToast {
+            get {
+                return ResourceManager.GetString("IdRequestSentToast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your whole ID.
+        /// </summary>
+        public static string PetitionIdentityWholeId {
+            get {
+                return ResourceManager.GetString("PetitionIdentityWholeId", resourceCulture);
             }
         }
     }

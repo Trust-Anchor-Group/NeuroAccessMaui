@@ -2634,17 +2634,13 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
     public const string LabelPetitionsIdentityNotincontacts = "label_petitions_identity_notincontacts";
 
-    /// <summary>Identifies adding the one who asks to see the ID to the contacts.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
-    public const string ButtonPetitionsIdentityAddcontact = "button_petitions_identity_addcontact";
-
     /// <summary>Identifies why the one who asks to see the ID says they ask.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
     public const string LabelPetitionsIdentityPurpose = "label_petitions_identity_purpose";
 
-    /// <summary>Identifies the list of what sharing the ID gives.</summary>
+    /// <summary>Identifies "See what you share", which opens the list of what sharing the ID gives.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
-    public const string ControlPetitionsIdentityShared = "control_petitions_identity_shared";
+    public const string ButtonPetitionsIdentityShared = "button_petitions_identity_shared";
 
     /// <summary>Identifies opening the ID of the one who asks to see the user's ID.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
@@ -3362,9 +3358,17 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdSendSheet.cs.</remarks>
     public const string PopupIdentitySend = "popup_identity_send";
 
-    /// <summary>Identifies the list of what the other person gets, on the sheet before the user's ID is sent.</summary>
+    /// <summary>Identifies "See what you share", on the sheet before the user's ID is sent.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdSendSheet.cs.</remarks>
-    public const string ControlIdentitySendShared = "control_identity_send_shared";
+    public const string ButtonIdentitySendShared = "button_identity_send_shared";
+
+    /// <summary>Identifies the sheet that lists what the user's ID holds, opened from "See what you share".</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/OwnIdDetailsSheet.cs.</remarks>
+    public const string PopupIdentityShared = "popup_identity_shared";
+
+    /// <summary>Identifies the list of what the user's ID holds, on the sheet opened from "See what you share".</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/OwnIdDetailsSheet.cs.</remarks>
+    public const string ControlIdentitySharedList = "control_identity_shared_list";
 
     /// <summary>Identifies going on to send the user's ID, which then asks for the PIN.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdSendSheet.cs.</remarks>
@@ -3682,9 +3686,9 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
     public const string PopupIdentityRequest = "popup_identity_request";
 
-    /// <summary>Identifies the list of what the one asked gets, on the sheet before an ID request.</summary>
+    /// <summary>Identifies "See what you share", on the sheet before an ID request.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ControlIdentityRequestShared = "control_identity_request_shared";
+    public const string ButtonIdentityRequestShared = "button_identity_request_shared";
 
     /// <summary>Identifies going on with an ID request, which then asks for the PIN.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
@@ -3698,9 +3702,9 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
     public const string PopupIdentityPaymentrequest = "popup_identity_paymentrequest";
 
-    /// <summary>Identifies the list of what the recipient gets, on the payment's ID request sheet.</summary>
+    /// <summary>Identifies "See what you share", on the payment's ID request sheet.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>
-    public const string ControlIdentityPaymentrequestShared = "control_identity_paymentrequest_shared";
+    public const string ButtonIdentityPaymentrequestShared = "button_identity_paymentrequest_shared";
 
     /// <summary>Identifies going on to ask the payment's recipient for their ID, which then asks for the PIN.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Identity/IdRequestSheet.cs.</remarks>

@@ -136,6 +136,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionHints.cs" Link="Signatures/Sources/PetitionHints.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PeerReviewPolicy.cs" Link="Notifications/Sources/PeerReviewPolicy.cs" />
     <None Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityViewModel.cs" Link="Notifications/Sources/PetitionIdentityViewModel.cs.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionPurposeRules.cs" Link="Notifications/Sources/PetitionPurposeRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/NumberField.cs" Link="Localization/Sources/NumberField.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/LanguageSwitchRules.cs" Link="Localization/Sources/LanguageSwitchRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Localization/LanguageSwitchOrigin.cs" Link="Localization/Sources/LanguageSwitchOrigin.cs" />

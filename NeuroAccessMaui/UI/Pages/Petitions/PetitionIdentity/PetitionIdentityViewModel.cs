@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
@@ -21,9 +22,11 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 {
 	/// <summary>
 	/// View model for the page where someone asks to see the user's ID. Sharing gives them the whole ID, never a part of it,
-	/// so the page lists all that the ID holds. Sharing asks for the PIN or a strong fingerprint or face check once, through
-	/// <see cref="OwnIdActions.ShareAsync"/>, as every way of showing or sending the user's ID does. When they also ask to add
-	/// the user as a contact, sharing says yes to that too, so their contact request is accepted without asking.
+	/// so the page says so, and "See what you share" lists all that the ID holds. A reason shows only when someone gave
+	/// one, not one their app filled in (<see cref="PetitionPurposeRules"/>). Sharing asks for the PIN or a strong
+	/// fingerprint or face check once, through <see cref="OwnIdActions.ShareAsync"/>, as every way of showing or sending the
+	/// user's ID does. When they also ask to add the user as a contact, sharing says yes to that too, so their contact
+	/// request is accepted without asking.
 	/// </summary>
 	public partial class PetitionIdentityViewModel : BaseViewModel
 	{
@@ -32,6 +35,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		private readonly string? requestedIdentityId;
 		private readonly string? petitionId;
 		private string? bareJid;
+		private LegalIdentity? sharedIdentity;
 
 		/// <summary>
 		/// If the user added the one who asks as a contact on this page, which says yes to their contact request once the
@@ -53,7 +57,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				this.requestorFullJid = Args.RequestorFullJid;
 				this.requestedIdentityId = Args.RequestedIdentityId;
 				this.petitionId = Args.PetitionId;
-				this.Purpose = string.IsNullOrWhiteSpace(Args.Purpose) ? null : Args.Purpose.Trim();
+				this.Purpose = PetitionPurposeRules.ShownPurpose(Args.Purpose, FilledInPurposes());
 			}
 
 			this.State = this.RequestorIdentity?.State ?? IdentityState.Compromised;
@@ -71,11 +75,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		public LegalIdentity? RequestorIdentity { get; }
 
 		/// <summary>
-		/// What sharing gives the one who asks: everything the user's ID holds.
-		/// </summary>
-		public ObservableCollection<IdDetail> SharedDetails { get; } = [];
-
-		/// <summary>
 		/// The name of the one who asks.
 		/// </summary>
 		[ObservableProperty]
@@ -83,7 +82,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		[NotifyPropertyChangedFor(nameof(NotInContactsText))]
 		[NotifyPropertyChangedFor(nameof(WhyHeading))]
 		[NotifyPropertyChangedFor(nameof(SharedHeading))]
-		[NotifyPropertyChangedFor(nameof(SharedBody))]
 		private string requestorName = string.Empty;
 
 		/// <summary>
@@ -107,7 +105,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		private IdentityState state;
 
 		/// <summary>
-		/// Why the one who asks says they ask, if they said.
+		/// Why the one who asks says they ask, if they said, and not a reason their app filled in.
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasPurpose))]
@@ -118,12 +116,11 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(IsNotInContacts))]
-		[NotifyCanExecuteChangedFor(nameof(AddContactCommand))]
 		[NotifyCanExecuteChangedFor(nameof(RemoveContactCommand))]
 		private bool thirdPartyInContacts = true;
 
 		/// <summary>
-		/// If the list of what sharing gives has anything in it.
+		/// If what the user's ID holds can be listed, so "See what you share" shows.
 		/// </summary>
 		[ObservableProperty]
 		private bool hasSharedDetails;
@@ -179,17 +176,12 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		public string SharedHeading => ServiceRef.Localizer[nameof(AppResources.PetitionIdentityWhatTheySee), this.RequestorName];
 
 		/// <summary>
-		/// The line under that heading, which says the whole ID is shared and kept.
-		/// </summary>
-		public string SharedBody => ServiceRef.Localizer[nameof(AppResources.PetitionIdentityWhatTheySeeBody), this.RequestorName];
-
-		/// <summary>
 		/// If the one who asks is not in the user's contacts, so the page warns.
 		/// </summary>
 		public bool IsNotInContacts => !this.ThirdPartyInContacts;
 
 		/// <summary>
-		/// If the one who asks gave a reason.
+		/// If the one who asks gave a reason of their own.
 		/// </summary>
 		public bool HasPurpose => !string.IsNullOrWhiteSpace(this.Purpose);
 
@@ -228,11 +220,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 					this.RequestorColorKey = Requestor.ColorKey;
 					this.ThirdPartyInContacts = Requestor.IsInContacts;
 
-					this.SharedDetails.Clear();
-					foreach (IdDetail Detail in IdDetail.SharedBy(Shared))
-						this.SharedDetails.Add(Detail);
-
-					this.HasSharedDetails = this.SharedDetails.Count > 0;
+					this.sharedIdentity = Shared;
+					this.HasSharedDetails = IdDetail.SharedBy(Shared).Count > 0;
 					this.HasSharedIdentity = Shared is not null;
 				});
 
@@ -365,15 +354,21 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 		}
 
 		/// <summary>
-		/// If <see cref="AddContactCommand"/> can be executed.
+		/// Opens the sheet that lists what the user's ID holds: all that sharing gives the one who asks.
 		/// </summary>
-		public bool CanAddContact => !this.ThirdPartyInContacts && this.RequestorIdentity is not null;
+		/// <returns>A task that completes when the sheet has closed.</returns>
+		[RelayCommand]
+		private Task SeeWhatYouShareAsync()
+		{
+			return OwnIdDetailsSheet.ShowAsync(this.sharedIdentity);
+		}
 
 		/// <summary>
-		/// Saves the one who asks as a contact on this phone. Nothing is sent to them, so this neither answers the request nor
-		/// shares anything about the user: the ID is shared only by <see cref="AcceptCommand"/>, after the PIN.
+		/// Saves the one who asks as a contact on this phone, when the user shares the ID with them and adds them. Nothing is
+		/// sent to them, so this neither answers the request nor shares anything about the user: the ID is shared only by
+		/// <see cref="AcceptCommand"/>, after the PIN.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(CanAddContact))]
+		/// <returns>A task that completes when they have been saved.</returns>
 		private async Task AddContactAsync()
 		{
 			if (this.RequestorIdentity is null || string.IsNullOrEmpty(this.requestorFullJid))
@@ -597,6 +592,19 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 			Photo? First = await this.photosLoader.LoadPhotos(Requestor, SignWith.LatestApprovedId);
 			if (First?.Source is not null)
 				MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
+		}
+
+		/// <summary>
+		/// Gets the reason an app fills in when the one who asks scanned the user's code and gave none, in every language of
+		/// the app, since their app sends it in its own language.
+		/// </summary>
+		/// <returns>The texts.</returns>
+		private static IEnumerable<string?> FilledInPurposes()
+		{
+			yield return AppResources.ResourceManager.GetString(nameof(AppResources.ScannedQrCode), CultureInfo.InvariantCulture);
+
+			foreach (CultureInfo Language in App.SupportedLanguages)
+				yield return AppResources.ResourceManager.GetString(nameof(AppResources.ScannedQrCode), Language);
 		}
 	}
 }
