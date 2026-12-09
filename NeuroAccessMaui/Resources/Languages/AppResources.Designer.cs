@@ -22798,15 +22798,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Decide later.
-        /// </summary>
-        public static string PetitionDecideLater {
-            get {
-                return ResourceManager.GetString("PetitionDecideLater", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to {0} asks you to sign.
         /// </summary>
         public static string PetitionSignatureAsks {

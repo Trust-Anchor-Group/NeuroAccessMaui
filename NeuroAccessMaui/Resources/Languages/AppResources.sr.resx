@@ -9653,9 +9653,6 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Podeli moj ID</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Odluči kasnije</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} traži da potpišete</value>
   </data>

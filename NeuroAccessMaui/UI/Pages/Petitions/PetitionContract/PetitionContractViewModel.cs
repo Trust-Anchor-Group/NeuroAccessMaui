@@ -188,15 +188,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 			});
 		}
 
-		/// <summary>
-		/// The command to bind to for ignoring the petition
-		/// </summary>
-		[RelayCommand]
-		private async Task Ignore()
-		{
-			await this.GoBack();
-		}
-
 		// Full name of requesting entity.
 		public string FullName => ContactInfo.GetFullName(this.FirstName, this.MiddleNames, this.LastNames);
 

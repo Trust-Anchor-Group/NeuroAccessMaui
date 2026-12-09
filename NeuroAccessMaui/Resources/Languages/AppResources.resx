@@ -7598,9 +7598,6 @@ Document read. You can move your iPhone.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Share my ID</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Decide later</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} asks you to sign</value>
   </data>

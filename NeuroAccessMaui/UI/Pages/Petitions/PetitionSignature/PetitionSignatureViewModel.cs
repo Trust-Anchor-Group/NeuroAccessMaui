@@ -289,15 +289,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		}
 
 		/// <summary>
-		/// Leaves the request for later. It stays under Needs you.
-		/// </summary>
-		[RelayCommand]
-		private Task LaterAsync()
-		{
-			return ServiceRef.NavigationService.GoBackAsync();
-		}
-
-		/// <summary>
 		/// Opens the ID of the one who asks, so the user can check who they are before answering. For a website's ID, this is
 		/// the one place its personal details show, and only when the user asks for them.
 		/// </summary>

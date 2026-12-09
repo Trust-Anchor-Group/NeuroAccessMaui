@@ -7694,9 +7694,6 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Compartir mi ID</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Decidir más tarde</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} te pide que firmes</value>
   </data>

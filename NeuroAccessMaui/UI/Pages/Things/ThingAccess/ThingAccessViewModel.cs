@@ -982,7 +982,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		}
 
 		/// <summary>
-		/// Leaves the request for later. It stays under Needs you.
+		/// Leaves the request for later, from the Close button. It stays under Needs you.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanLeave))]
 		private Task LaterAsync()

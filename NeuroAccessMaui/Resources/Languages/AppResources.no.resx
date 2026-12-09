@@ -9653,9 +9653,6 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Del ID-en min</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Bestem senere</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} ber deg signere</value>
   </data>

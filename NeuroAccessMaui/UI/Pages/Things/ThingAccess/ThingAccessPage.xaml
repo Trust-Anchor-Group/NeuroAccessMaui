@@ -16,7 +16,7 @@
 	<Grid RowDefinitions="Auto,*,Auto"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<!-- Closing leaves the request for later, as Decide later does -->
+		<!-- Closing, like Back, leaves the request for later under Needs you -->
 		<Grid Grid.Row="0"
 			  ColumnDefinitions="Auto,*"
 			  Padding="16,12,16,8">
@@ -339,7 +339,7 @@
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- Say no, or allow with the PIN; or leave it under Needs you for later -->
+		<!-- Say no, or allow with the PIN -->
 		<VerticalStackLayout Grid.Row="2"
 							 IsVisible="{Binding ShowsAnswerBar}"
 							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
@@ -381,13 +381,6 @@
 						</Border>
 					</controls:TemplatedButton>
 				</Grid>
-				<controls:TextButton HorizontalOptions="Center"
-									 MinimumHeightRequest="48"
-									 MinimumWidthRequest="48"
-									 Command="{Binding LaterCommand}"
-									 Style="{DynamicResource TransparentTextButton}"
-									 AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessLater}"
-									 LabelData="{l:Localize PetitionDecideLater}" />
 			</VerticalStackLayout>
 		</VerticalStackLayout>
 	</Grid>

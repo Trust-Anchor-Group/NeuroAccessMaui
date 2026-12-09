@@ -7694,9 +7694,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Dela mitt ID</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Bestäm senare</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} ber dig signera</value>
   </data>

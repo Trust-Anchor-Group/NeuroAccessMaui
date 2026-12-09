@@ -9653,9 +9653,6 @@ Document citit. Puteți muta iPhone-ul.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Partajați ID-ul meu</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Decideți mai târziu</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} vă cere să semnați</value>
   </data>

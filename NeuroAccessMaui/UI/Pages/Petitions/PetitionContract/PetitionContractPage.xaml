@@ -273,9 +273,6 @@
 
 					<controls:TextButton x:Name="DeclineButton" LabelData="{l:Localize Decline}" Command="{Binding DeclineCommand}"
 												Style="{DynamicResource FilledTextButton}" />
-
-					<controls:TextButton x:Name="IgnoreButton" LabelData="{l:Localize Ignore}" Command="{Binding IgnoreCommand}"
-												Style="{DynamicResource FilledTextButton}" />
 				</VerticalStackLayout>
 			</VerticalStackLayout>
 		</ScrollView>

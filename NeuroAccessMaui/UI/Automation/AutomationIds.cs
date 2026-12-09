@@ -2666,10 +2666,6 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
     public const string ButtonPetitionsIdentityDecline = "button_petitions_identity_decline";
 
-    /// <summary>Identifies leaving a request to see the user's ID for later.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionIdentity/PetitionIdentityPage.xaml.</remarks>
-    public const string ButtonPetitionsIdentityLater = "button_petitions_identity_later";
-
     /// <summary>Identifies the page where the user confirms someone's details for their ID application.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionPeerReview/PetitionPeerReviewPage.xaml.</remarks>
     public const string ScreenPetitionsPeerreview = "screen_petitions_peerreview";
@@ -2765,10 +2761,6 @@ public static class AutomationIds
     /// <summary>Identifies saying no to a signature request.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
     public const string ButtonPetitionsSignatureDecline = "button_petitions_signature_decline";
-
-    /// <summary>Identifies leaving a signature request for later.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Petitions/PetitionSignature/PetitionSignaturePage.xaml.</remarks>
-    public const string ButtonPetitionsSignatureLater = "button_petitions_signature_later";
 
     /// <summary>Identifies the page that waits for a website's sign-in request after its code is scanned.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Signatures/SignIn/SignInPage.xaml.</remarks>
@@ -3181,10 +3173,6 @@ public static class AutomationIds
     /// <summary>Identifies allowing an access request.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
     public const string ButtonThingsAccessAllow = "button_things_access_allow";
-
-    /// <summary>Identifies leaving an access request for later.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ThingAccess/ThingAccessPage.xaml.</remarks>
-    public const string ButtonThingsAccessLater = "button_things_access_later";
 
     /// <summary>Identifies all of a thing's readings.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/ReadSensor/ReadSensorPage.xaml.</remarks>
@@ -5206,6 +5194,9 @@ public static class AutomationIds
         "control_kyc_process_sent",
         "control_kyc_process_unvalidated",
         "button_kyc_process_reapply",
+        "button_petitions_identity_later",
+        "button_petitions_signature_later",
+        "button_things_access_later",
     });
 
     /// <summary>Creates a stable instance identity without collapsing punctuation or segment boundaries.</summary>

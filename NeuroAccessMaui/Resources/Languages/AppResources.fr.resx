@@ -9653,9 +9653,6 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Partager mon ID</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Décider plus tard</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} vous demande de signer</value>
   </data>

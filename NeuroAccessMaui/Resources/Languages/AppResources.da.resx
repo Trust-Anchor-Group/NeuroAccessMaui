@@ -9653,9 +9653,6 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Del mit ID</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Beslut senere</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} beder dig om at underskrive</value>
   </data>

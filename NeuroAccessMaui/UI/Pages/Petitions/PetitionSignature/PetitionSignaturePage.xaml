@@ -144,13 +144,12 @@
 			</VerticalStackLayout>
 		</ScrollView>
 
-		<!-- Say no, or sign with the PIN; the request can also wait under Needs you -->
+		<!-- Say no, or sign with the PIN. Back leaves the request under Needs you. -->
 		<VerticalStackLayout Grid.Row="2"
 							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
 			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
 					 Color="{DynamicResource SurfaceDividerWL}" />
-			<VerticalStackLayout Padding="16,12,16,16"
-								 Spacing="8">
+			<VerticalStackLayout Padding="16,12,16,16">
 				<Grid ColumnDefinitions="*,*"
 					  ColumnSpacing="8">
 					<controls:TextButton Grid.Column="0"
@@ -164,13 +163,6 @@
 										 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureAccept}"
 										 LabelData="{l:Localize Sign}" />
 				</Grid>
-				<controls:TextButton HorizontalOptions="Center"
-									 MinimumHeightRequest="48"
-									 MinimumWidthRequest="48"
-									 Command="{Binding LaterCommand}"
-									 Style="{DynamicResource TransparentTextButton}"
-									 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsSignatureLater}"
-									 LabelData="{l:Localize PetitionDecideLater}" />
 			</VerticalStackLayout>
 		</VerticalStackLayout>
 	</Grid>

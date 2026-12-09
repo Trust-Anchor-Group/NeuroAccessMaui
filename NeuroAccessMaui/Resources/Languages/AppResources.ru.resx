@@ -9653,9 +9653,6 @@
   <data name="PetitionShareMyId" xml:space="preserve">
     <value>Поделиться моим ID</value>
   </data>
-  <data name="PetitionDecideLater" xml:space="preserve">
-    <value>Решить позже</value>
-  </data>
   <data name="PetitionSignatureAsks" xml:space="preserve">
     <value>{0} просит вас подписать</value>
   </data>
