@@ -52,49 +52,6 @@
 					</kit:ListRow.TrailingContent>
 				</kit:ListRow>
 
-				<!-- Reading the earlier IDs from the server -->
-				<ActivityIndicator HorizontalOptions="Center"
-								   IsVisible="{Binding IsLoadingEarlier}"
-								   AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogLoading}"
-								   Color="{DynamicResource ButtonAccessPrimarybgWL}"
-								   IsRunning="{Binding IsLoadingEarlier}"
-								   SemanticProperties.Description="{l:Localize HomeLoading}" />
-
-				<!-- The user's earlier IDs, newest first. Hidden while there are none. -->
-				<VerticalStackLayout Spacing="4"
-									 IsVisible="{Binding HasEarlier}"
-									 AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogEarlier}">
-					<kit:SectionHeader Title="{l:Localize KycListEarlier}" />
-					<VerticalStackLayout controls:ListCard.IsEnabled="True"
-										 BindableLayout.ItemsSource="{Binding EarlierRows}">
-						<BindableLayout.ItemTemplate>
-							<DataTemplate x:DataType="viewmodel:ApplicationRowItem">
-								<kit:ListRow Command="{Binding OpenEarlierCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ApplicationsViewModel}}, x:DataType=viewmodel:ApplicationsViewModel}"
-											 CommandParameter="{Binding .}"
-											 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemApplicationsCatalogEarlier}}}"
-											 CardPosition="{Binding CardPosition}"
-											 DividerInset="68"
-											 Subtitle="{Binding DateText}"
-											 Title="{Binding Kind}"
-											 TrailingDescription="{Binding ChipText}">
-									<kit:ListRow.Leading>
-										<kit:Avatar Icon="{x:Static kit:KitIcons.IdSymbol}"
-													IsTile="True"
-													Size="Small"
-													Tint="Identity" />
-									</kit:ListRow.Leading>
-									<kit:ListRow.TrailingContent>
-										<kit:StatusChip HorizontalOptions="End"
-														AutomationProperties.IsInAccessibleTree="False"
-														Text="{Binding ChipText}"
-														Tint="{Binding ChipTint}" />
-									</kit:ListRow.TrailingContent>
-								</kit:ListRow>
-							</DataTemplate>
-						</BindableLayout.ItemTemplate>
-					</VerticalStackLayout>
-				</VerticalStackLayout>
-
 				<!-- The applications the provider offers to start -->
 				<VerticalStackLayout Spacing="4">
 					<kit:SectionHeader Title="{l:Localize AvailableApplications}" />
@@ -141,6 +98,49 @@
 										 Style="{DynamicResource SecondTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogLoadmore}"
 										 LabelData="{l:Localize LoadMore}" />
+				</VerticalStackLayout>
+
+				<!-- Reading the earlier IDs from the server -->
+				<ActivityIndicator HorizontalOptions="Center"
+								   IsVisible="{Binding IsLoadingEarlier}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogLoading}"
+								   Color="{DynamicResource ButtonAccessPrimarybgWL}"
+								   IsRunning="{Binding IsLoadingEarlier}"
+								   SemanticProperties.Description="{l:Localize HomeLoading}" />
+
+				<!-- The user's earlier IDs, newest first. Hidden while there are none. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding HasEarlier}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlApplicationsCatalogEarlier}">
+					<kit:SectionHeader Title="{l:Localize KycListEarlier}" />
+					<VerticalStackLayout controls:ListCard.IsEnabled="True"
+										 BindableLayout.ItemsSource="{Binding EarlierRows}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="viewmodel:ApplicationRowItem">
+								<kit:ListRow Command="{Binding OpenEarlierCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ApplicationsViewModel}}, x:DataType=viewmodel:ApplicationsViewModel}"
+											 CommandParameter="{Binding .}"
+											 AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemApplicationsCatalogEarlier}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{Binding DateText}"
+											 Title="{Binding Kind}"
+											 TrailingDescription="{Binding ChipText}">
+									<kit:ListRow.Leading>
+										<kit:Avatar Icon="{x:Static kit:KitIcons.IdSymbol}"
+													IsTile="True"
+													Size="Small"
+													Tint="Identity" />
+									</kit:ListRow.Leading>
+									<kit:ListRow.TrailingContent>
+										<kit:StatusChip HorizontalOptions="End"
+														AutomationProperties.IsInAccessibleTree="False"
+														Text="{Binding ChipText}"
+														Tint="{Binding ChipTint}" />
+									</kit:ListRow.TrailingContent>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
 				</VerticalStackLayout>
 			</VerticalStackLayout>
 		</ScrollView>
