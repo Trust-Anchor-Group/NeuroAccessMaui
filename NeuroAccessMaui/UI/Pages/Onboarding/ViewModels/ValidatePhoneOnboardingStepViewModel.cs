@@ -174,7 +174,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 #if DEBUG
 		protected override int CodeWaitSeconds => 10;
 #else
-		protected override int CodeWaitSeconds => 300;
+		protected override int CodeWaitSeconds => 60;
 #endif
 
 		/// <inheritdoc/>

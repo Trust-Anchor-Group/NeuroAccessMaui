@@ -38,7 +38,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 #if DEBUG
 		private const int phoneWaitSeconds = 10;
 #else
-		private const int phoneWaitSeconds = 300;
+		private const int phoneWaitSeconds = 60;
 #endif
 		private const int eMailWaitSeconds = 30;
 

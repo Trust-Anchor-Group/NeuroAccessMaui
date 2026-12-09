@@ -95,7 +95,7 @@ What the service does, and what the app does about it (`CodeEntryRules`):
 - A code waits an hour. Checking when none is waiting is answered with 400, which the app shows as a code that has run out; a new one can be asked for at once.
 - Sending again while a code waits makes a new code and counts as a failed login, unless the request says `Resend`, which sends the waiting code again. The app says `Resend` whenever the user hasn't tried the code.
 - After too many failed logins from a network the service refuses to send (429) with a text that says until when, in the server's local time, or that the network is blocked. The app never shows that text: the step says the codes are paused, with "later today", "tomorrow" or the date (the exact time when the app knows the server's time zone), and holds back Send code until the pause is over or the phone changes network; for a block it hides Send code and offers Email support and Copy details for support. Attempts during a pause or a block are not counted. See `ServerRefusalText` and `ServerRefusal`.
-- A new code to the same number or address waits 300 seconds (10 in debug builds) for a phone and 30 for an email. "Change it" goes back to the number or address: a different one can have a code at once, and while the wait runs for the old one, a button goes back to its code entry.
+- A new code to the same number or address waits 60 seconds (10 in debug builds) for a phone and 30 for an email. "Change it" goes back to the number or address: a different one can have a code at once, and while the wait runs for the old one, a button goes back to its code entry.
 
 The number is read-only in `ReverifyIdentity`, and in `FullSetup` when the profile already has an account, so that the user verifies the number already on file. With no number on file, as after an account was moved from an old phone, the user types one (`OnboardingRules.KeepsStoredPhoneNumber`).
 
@@ -358,7 +358,7 @@ Tips:
 
 - If the app returns to onboarding after the last step, the profile is not complete. Check that it has both a legal identity and a local password.
 - To test a fresh install, clear the app's data or reinstall it.
-- In debug builds, the phone code can be sent again after 10 seconds instead of five minutes.
+- In debug builds, the phone code can be sent again after 10 seconds instead of a minute.
 - `OnboardingRules.InitialStep` chooses where `FullSetup` starts from the profile, so a profile left halfway through a previous attempt starts at `ValidatePhone` or `DefinePassword` rather than `Welcome`.
 
 ## Related files
