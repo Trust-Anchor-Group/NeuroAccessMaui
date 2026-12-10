@@ -103,7 +103,7 @@ namespace NeuroAccessMaui.UI.Controls
 						{
 							transitionCompleted = true;
 						}
-						else if (this.ShouldUseCoordinator())
+						else if (!request.IsInitial && this.ShouldUseCoordinator())
 						{
 							AnimationOptions? Options = null;
 							if (this.Duration > 0)
