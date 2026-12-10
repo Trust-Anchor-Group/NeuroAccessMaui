@@ -105,8 +105,9 @@
 						</DataTrigger>
 					</Border.Triggers>
 					<VerticalStackLayout Spacing="12">
-						<!-- The card is the ID, so tapping it shows the ID on Show my ID, after the PIN, as the code symbol in its corner
-							 says. When there is no ID to show, the tap does what the card's button does. -->
+						<!-- The card is the ID, so tapping it shows the ID on Show my ID, after the PIN, as the code symbol on its right
+							 says. The symbol is centred against the picture and name, or the title, also when large text makes them taller.
+							 When there is no ID to show, the tap does what the card's button does. -->
 						<controls:TemplatedButton Command="{Binding OpenIdCardCommand}"
 												  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeIdcard}"
 												  SemanticProperties.Hint="{Binding Card.TapHint}">
@@ -174,7 +175,7 @@
 										   TextColor="{DynamicResource ContentSecondaryWL}" />
 								</VerticalStackLayout>
 								<Path Grid.Column="1"
-									  VerticalOptions="Start"
+									  VerticalOptions="Center"
 									  IsVisible="{Binding Card.CanShowId}"
 									  Style="{StaticResource KitLineIcon}"
 									  Data="{x:Static kit:KitIcons.QrCode}"

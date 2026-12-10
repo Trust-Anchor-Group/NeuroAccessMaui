@@ -102,7 +102,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 
 		/// <summary>
 		/// If the ID in use can be shown, on Show my ID. A tap on the card on Home then shows it, and the card has the code
-		/// symbol in its corner.
+		/// symbol on its right, centred against the picture and name.
 		/// </summary>
 		public bool CanShowId { get; init; }
 
