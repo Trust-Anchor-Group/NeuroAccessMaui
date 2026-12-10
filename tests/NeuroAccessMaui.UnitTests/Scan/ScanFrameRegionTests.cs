@@ -132,4 +132,16 @@ public sealed class ScanFrameRegionTests
 		Assert.IsFalse(ScanFrameRegion.ReadsWholeFrame(6));
 		Assert.IsTrue(ScanFrameRegion.ReadsWholeFrame(10));
 	}
+
+	/// <summary>Samples glare in the viewfinder even when the decoder retries on the whole frame.</summary>
+	[TestMethod]
+	public void Test_12_SelectCrops_WholeFrameRetryKeepsGlareCrop()
+	{
+		ScanCrop Area = new ScanCrop(100, 100, 200, 200);
+
+		(ScanCrop? DecodeCrop, ScanCrop? GlareCrop) = ScanFrameRegion.SelectCrops(Area, 5, true);
+
+		Assert.IsNull(DecodeCrop);
+		Assert.AreEqual<ScanCrop?>(Area, GlareCrop);
+	}
 }

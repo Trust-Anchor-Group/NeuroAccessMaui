@@ -179,5 +179,15 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		{
 			return FramesWithoutCode > 0 && FramesWithoutCode % FullFrameEvery == 0;
 		}
+
+		/// <summary>Selects the regions to decode and to measure for glare independently.</summary>
+		/// <param name="Area">The viewfinder crop, if available.</param>
+		/// <param name="FramesWithoutCode">How many frames in a row had no code.</param>
+		/// <param name="ChecksGlare">Whether this frame is due for a glare check.</param>
+		/// <returns>The decode crop, with <c>null</c> for the whole frame, and the optional glare crop.</returns>
+		internal static (ScanCrop? DecodeCrop, ScanCrop? GlareCrop) SelectCrops(ScanCrop? Area, int FramesWithoutCode, bool ChecksGlare)
+		{
+			return (ReadsWholeFrame(FramesWithoutCode) ? null : Area, ChecksGlare ? Area : null);
+		}
 	}
 }

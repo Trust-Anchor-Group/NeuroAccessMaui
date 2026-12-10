@@ -21,7 +21,7 @@
 		<!-- Versions -->
 		<ApplicationDisplayVersion>3.0.0</ApplicationDisplayVersion>
 		<Version>3.0.0</Version>
-		<ApplicationVersion>1200</ApplicationVersion>
+		<ApplicationVersion>1206</ApplicationVersion>
 
 		<NeutralLanguage>en</NeutralLanguage>
 
@@ -116,7 +116,7 @@
 	</ItemGroup>
 
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' and Exists('GoogleService-Info.plist')">
-		<BundleResource Include="GoogleService-Info.plist" />
+		<BundleResource Include="GoogleService-Info.plist" Optimize="false" />
 	</ItemGroup>
 
 	<ItemGroup>

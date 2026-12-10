@@ -1205,23 +1205,32 @@ namespace NeuroAccessMaui.Camera
 			});
 		}
 
-		private void HandleSampleBuffer(CMSampleBuffer SampleBuffer, int RotationDegrees)
+		/// <summary>Copies the luminance of an eligible sample into a managed camera frame.</summary>
+		/// <param name="SampleBuffer">The sample delivered by the capture session.</param>
+		/// <param name="RotationDegrees">The rotation needed to show the frame upright.</param>
+		/// <returns>The copied frame, or <c>null</c> if the sample was skipped.</returns>
+		private CameraFrame? CopySampleFrame(CMSampleBuffer SampleBuffer, int RotationDegrees)
 		{
 			if (this.VirtualView is null)
-				return;
+				return null;
 			if (!this.ShouldEnableFrameOutput())
-				return;
+				return null;
 
 			DateTimeOffset Now = DateTimeOffset.UtcNow;
 			TimeSpan Interval = this.options.FrameDeliveryInterval;
 			if (Interval > TimeSpan.Zero && Now - this.lastFrameTimestamp < Interval)
-				return;
+				return null;
 
-			CVPixelBuffer? PixelBuffer = SampleBuffer.GetImageBuffer() as CVPixelBuffer;
-			if (PixelBuffer is null)
-				return;
+			using CVImageBuffer? ImageBuffer = SampleBuffer.GetImageBuffer();
+			if (ImageBuffer is not CVPixelBuffer PixelBuffer)
+				return null;
 
-			PixelBuffer.Lock(CVPixelBufferLock.ReadOnly);
+			CVReturn LockResult = PixelBuffer.Lock(CVPixelBufferLock.ReadOnly);
+			if (LockResult != CVReturn.Success)
+			{
+				LogWarning($"Unable to lock the iOS preview frame. Status={LockResult}");
+				return null;
+			}
 			try
 			{
 				int Width = (int)PixelBuffer.Width;
@@ -1229,12 +1238,11 @@ namespace NeuroAccessMaui.Camera
 				if (!TryExtractLuminance(PixelBuffer, Width, Height, out byte[]? Luminance, out string FailureReason) || Luminance is null)
 				{
 					this.LogFrameDrop(FailureReason, PixelBuffer, Width, Height);
-					return;
+					return null;
 				}
 
 				this.lastFrameTimestamp = Now;
-				CameraFrame Frame = new CameraFrame(Width, Height, CameraFrameFormat.Grayscale8, RotationDegrees, Now, Luminance);
-				this.VirtualView.RaiseFrameReady(Frame);
+				return new CameraFrame(Width, Height, CameraFrameFormat.Grayscale8, RotationDegrees, Now, Luminance);
 			}
 			finally
 			{
@@ -1803,16 +1811,25 @@ namespace NeuroAccessMaui.Camera
 				this.handler = Handler;
 			}
 
+			/// <inheritdoc />
 			public override void DidOutputSampleBuffer(AVCaptureOutput Output, CMSampleBuffer SampleBuffer, AVCaptureConnection Connection)
 			{
 				try
 				{
-					int RotationDegrees = this.handler.ResolveFrameRotationDegrees();
-					this.handler.HandleSampleBuffer(SampleBuffer, RotationDegrees);
+					CameraFrame? Frame;
+					// Return the capture buffers to AVFoundation before notifying subscribers, even when skipping a sample.
+					using (SampleBuffer)
+					{
+						int RotationDegrees = this.handler.ResolveFrameRotationDegrees();
+						Frame = this.handler.CopySampleFrame(SampleBuffer, RotationDegrees);
+					}
+
+					if (Frame is not null)
+						this.handler.VirtualView?.RaiseFrameReady(Frame);
 				}
-				catch (Exception Exception)
+				catch (Exception Ex)
 				{
-					LogWarning($"Unhandled iOS frame analysis error. Message={Exception.Message}");
+					LogWarning($"Unhandled iOS frame analysis error. Message={Ex.Message}");
 				}
 			}
 		}

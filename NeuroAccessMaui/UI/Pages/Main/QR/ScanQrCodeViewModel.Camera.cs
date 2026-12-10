@@ -446,8 +446,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			try
 			{
 				CancellationToken Token = new CancellationToken(true);
-				ScanCrop? Crop = null;
-				bool ChecksGlare = false;
+				ScanCrop? DecodeCrop = null;
+				ScanCrop? GlareCrop = null;
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					if (Generation != this.scannerGeneration || this.firstFrame is null ||
@@ -475,19 +475,17 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 						// The scan frame is read first, and the whole frame now and then, so a code outside the frame is found too.
 						ScanCrop? Area = ScanFrameRegion.CropOf(Frame.Width, Frame.Height, Frame.RotationDegrees,
 							this.previewWidth, this.previewHeight, this.scanAreaX, this.scanAreaY, this.scanAreaWidth, this.scanAreaHeight);
-						Crop = Area is not null && !ScanFrameRegion.ReadsWholeFrame(this.framesWithoutCode) ? Area : null;
-						ChecksGlare = Area is not null && ++this.framesSinceGlareCheck >= glareCheckEvery;
+						bool ChecksGlare = Area is not null && ++this.framesSinceGlareCheck >= glareCheckEvery;
 						if (ChecksGlare)
-						{
 							this.framesSinceGlareCheck = 0;
-							Crop ??= Area;
-						}
+
+						(DecodeCrop, GlareCrop) = ScanFrameRegion.SelectCrops(Area, this.framesWithoutCode, ChecksGlare);
 					}
 				});
 				if (Token.IsCancellationRequested)
 					return;
-				string? Text = await this.frameDecoder.DecodeAsync(Frame, Crop, Token);
-				double BlownOut = ChecksGlare && Crop is ScanCrop Checked && string.IsNullOrWhiteSpace(Text)
+				string? Text = await this.frameDecoder.DecodeAsync(Frame, DecodeCrop, Token);
+				double BlownOut = GlareCrop is ScanCrop Checked && string.IsNullOrWhiteSpace(Text)
 					? ScanFrameRegion.BlownOutShare(Frame.Buffer.Span, Frame.Width, Checked, glareSampleStep)
 					: -1;
 				await MainThread.InvokeOnMainThreadAsync(() =>
