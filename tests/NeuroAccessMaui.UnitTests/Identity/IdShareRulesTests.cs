@@ -48,12 +48,12 @@ public sealed class IdShareRulesTests
 		Assert.IsFalse(Check.AsksWhatTheyGet, "The request page already lists what is shared.");
 	}
 
-	/// <summary>Showing the code, sharing it and copying the link keep the check opening Show my ID has always had, since the
-	/// code and the link only let the one who gets them ask for the ID.</summary>
+	/// <summary>Sharing the code and copying the link keep the plain check for viewing the ID, since the code and the link
+	/// only let the one who gets them ask for the ID.</summary>
 	[TestMethod]
 	public void Test_04_CodeAndLink_KeepViewCheck()
 	{
-		foreach (OwnIdShareAct Act in new[] { OwnIdShareAct.ShowCode, OwnIdShareAct.ShareCode, OwnIdShareAct.CopyLink })
+		foreach (OwnIdShareAct Act in new[] { OwnIdShareAct.ShareCode, OwnIdShareAct.CopyLink })
 		{
 			OwnIdShareCheck Check = IdShareRules.CheckFor(Act);
 
@@ -61,6 +61,20 @@ public sealed class IdShareRulesTests
 			Assert.IsFalse(Check.Force, Act.ToString());
 			Assert.IsFalse(Check.AsksWhatTheyGet, Act.ToString());
 		}
+	}
+
+	/// <summary>Opening Show my ID puts the ID on the screen for whoever holds the phone, so it asks every time, even right after
+	/// the user confirmed who they are for something else.</summary>
+	[TestMethod]
+	public void Test_04a_ShowCode_AsksEveryTime()
+	{
+		OwnIdShareCheck Check = IdShareRules.CheckFor(OwnIdShareAct.ShowCode);
+
+		Assert.AreEqual(AuthenticationPurpose.ViewId, Check.Purpose);
+		Assert.IsTrue(Check.Force);
+		Assert.IsFalse(Check.AsksWhatTheyGet);
+		Assert.IsTrue(UnlockPolicy.NeedsAuthentication(new DateTime(2026, 12, 10, 12, 0, 1, DateTimeKind.Utc),
+			new DateTime(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromMinutes(5), Check.Force, Check.Purpose));
 	}
 
 	/// <summary>Sends that no page has described first, a contact request and a chat message, first list what the other person

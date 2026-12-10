@@ -16,9 +16,10 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 	/// </para>
 	/// <para>
 	/// The code and the link only let the person who gets them ask for the ID: the server gives an ID only to its owner, and
-	/// to those the owner has said yes to. So showing, sharing or copying the code or the link keeps the check opening Show
-	/// my ID has always had, and the user's yes to the request that follows is asked as
-	/// <see cref="OwnIdShareAct.AnswerRequest"/>. Everything that sends the ID itself to someone asks again with a strong
+	/// to those the owner has said yes to. So sharing or copying the code or the link keeps the plain check for viewing the ID,
+	/// and the user's yes to the request that follows is asked as <see cref="OwnIdShareAct.AnswerRequest"/>. Show my ID puts
+	/// the user's ID on the screen for whoever holds the phone, so opening it asks every time, even right after the user
+	/// confirmed who they are for something else. Everything that sends the ID itself to someone asks again with a strong
 	/// purpose, once, after the user has seen what is sent.
 	/// </para>
 	/// </remarks>
@@ -80,7 +81,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 		{
 			return Act switch
 			{
-				OwnIdShareAct.ShowCode => new OwnIdShareCheck(AuthenticationPurpose.ViewId, false, false, false),
+				OwnIdShareAct.ShowCode => new OwnIdShareCheck(AuthenticationPurpose.ViewId, true, false, false),
 				OwnIdShareAct.ShareCode => new OwnIdShareCheck(AuthenticationPurpose.ViewId, false, false, false),
 				OwnIdShareAct.CopyLink => new OwnIdShareCheck(AuthenticationPurpose.ViewId, false, false, false),
 				OwnIdShareAct.ContactRequest => new OwnIdShareCheck(AuthenticationPurpose.ShareIdentity, true, true, true),

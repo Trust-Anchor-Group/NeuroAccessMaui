@@ -792,7 +792,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 
 		/// <summary>
 		/// Opens Show my ID, the user's ID for a person in front of them, with the code of the ID to scan, once the user has
-		/// confirmed who they are.
+		/// confirmed who they are. The user is asked every time, even right after confirming for something else.
 		/// </summary>
 		/// <param name="FromYourId">If Your ID opens it, so its "See all details" goes back to Your ID.</param>
 		/// <returns>If the page was opened.</returns>
