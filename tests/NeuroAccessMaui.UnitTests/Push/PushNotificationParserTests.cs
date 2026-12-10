@@ -27,10 +27,60 @@ namespace NeuroAccessMaui.UnitTests.Push
 			NotificationIntent Intent = PushNotificationParser.Parse(ChatPush(), null, null, NotificationPresentation.StoreOnly);
 
 			Assert.AreEqual(NotificationAction.OpenChat, Intent.Action);
-			Assert.AreEqual("alice@example.org/phone", Intent.EntityId);
-			Assert.AreEqual("alice@example.org/phone", Intent.CorrelationId);
+			Assert.AreEqual("alice@example.org", Intent.EntityId);
+			Assert.AreEqual("alice@example.org", Intent.CorrelationId);
 			Assert.AreEqual("Messages", Intent.Channel);
 			Assert.AreEqual(NotificationPresentation.StoreOnly, Intent.Presentation);
+		}
+
+		/// <summary>A chat push names the sender by the connection that sent it. The chat it opens, and the record it merges with, use the bare address, which the app keeps the conversation under.</summary>
+		[TestMethod]
+		public void Test_01a_Parse_OpenChat_BareAddress()
+		{
+			Dictionary<string, string> Data = ChatPush();
+			Data["entityId"] = " bob@example.org/5f2c9a71d0e84b7c ";
+			Data["correlationId"] = "bob@example.org/5f2c9a71d0e84b7c";
+
+			NotificationIntent Intent = PushNotificationParser.Parse(Data, null, null, NotificationPresentation.StoreOnly);
+
+			Assert.AreEqual("bob@example.org", Intent.EntityId);
+			Assert.AreEqual("bob@example.org", Intent.CorrelationId);
+			Assert.AreEqual("alice@example.org/phone", Intent.Extras["fromJid"], "The extras keep what the push said.");
+
+			Data["entityId"] = "bob@example.org";
+			Data["correlationId"] = "bob@example.org";
+			Intent = PushNotificationParser.Parse(Data, null, null, NotificationPresentation.StoreOnly);
+
+			Assert.AreEqual("bob@example.org", Intent.EntityId, "A bare address stays as it is.");
+			Assert.AreEqual("bob@example.org", Intent.CorrelationId);
+		}
+
+		/// <summary>Only a chat push loses the resource; other actions keep their entity and correlation ID as sent.</summary>
+		[TestMethod]
+		public void Test_01b_Parse_OtherActions_KeepAddress()
+		{
+			Dictionary<string, string> Data = new()
+			{
+				["actionType"] = "OpenPresenceRequest",
+				["entityId"] = "bob@example.org/5f2c9a71d0e84b7c",
+				["correlationId"] = "bob@example.org/5f2c9a71d0e84b7c",
+				["channelId"] = "Contacts"
+			};
+
+			NotificationIntent Intent = PushNotificationParser.Parse(Data, null, null, NotificationPresentation.StoreOnly);
+
+			Assert.AreEqual("bob@example.org/5f2c9a71d0e84b7c", Intent.EntityId);
+			Assert.AreEqual("bob@example.org/5f2c9a71d0e84b7c", Intent.CorrelationId);
+		}
+
+		/// <summary>The bare address is the part before the first slash, trimmed; null stays null.</summary>
+		[TestMethod]
+		public void Test_01c_BareAddressOf()
+		{
+			Assert.AreEqual("bob@example.org", PushNotificationParser.BareAddressOf("bob@example.org/res/with/slashes"));
+			Assert.AreEqual("bob@example.org", PushNotificationParser.BareAddressOf(" bob@example.org "));
+			Assert.AreEqual("room@muc.example.org", PushNotificationParser.BareAddressOf("room@muc.example.org/Nick"));
+			Assert.IsNull(PushNotificationParser.BareAddressOf(null));
 		}
 
 		/// <summary>The text of the notification part wins; without it, the data's title and body are used, then the old keys.</summary>

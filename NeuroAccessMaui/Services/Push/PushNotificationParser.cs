@@ -66,14 +66,24 @@ namespace NeuroAccessMaui.Services.Push
 		public static NotificationIntent Parse(IReadOnlyDictionary<string, string> Data, string? Title, string? Body,
 			NotificationPresentation Presentation)
 		{
+			NotificationAction Action = ParseAction(FirstText(ValueOf(Data, "actionType"), ValueOf(Data, "action")));
+			string? EntityId = FirstText(ValueOf(Data, "entityId"));
+			string? CorrelationId = FirstText(ValueOf(Data, "correlationId"));
+
+			if (Action == NotificationAction.OpenChat)
+			{
+				EntityId = BareAddressOf(EntityId);
+				CorrelationId = BareAddressOf(CorrelationId);
+			}
+
 			NotificationIntent Intent = new()
 			{
 				Title = FirstText(Title, ValueOf(Data, "title"), ValueOf(Data, "myTitle")) ?? string.Empty,
 				Body = FirstText(Body, ValueOf(Data, "body"), ValueOf(Data, "myBody")),
 				Channel = FirstText(ValueOf(Data, "channelId")),
-				Action = ParseAction(FirstText(ValueOf(Data, "actionType"), ValueOf(Data, "action"))),
-				EntityId = FirstText(ValueOf(Data, "entityId")),
-				CorrelationId = FirstText(ValueOf(Data, "correlationId")),
+				Action = Action,
+				EntityId = EntityId,
+				CorrelationId = CorrelationId,
 				Presentation = IsSilent(Data) ? NotificationPresentation.StoreOnly : Presentation
 			};
 
@@ -112,6 +122,27 @@ namespace NeuroAccessMaui.Services.Push
 			}
 
 			return NotificationAction.Unknown;
+		}
+
+		/// <summary>
+		/// Gets an address without its resource, the part after the first /.
+		/// </summary>
+		/// <remarks>
+		/// The broker's chat rule names the sender by the full address of the connection that sent the message. That
+		/// connection is usually gone when the push is tapped, and the app keeps each conversation under the bare address, so
+		/// a chat push is routed and merged by the bare address.
+		/// </remarks>
+		/// <param name="Address">The address, if any.</param>
+		/// <returns>The address without its resource, or null when there is none.</returns>
+		public static string? BareAddressOf(string? Address)
+		{
+			if (Address is null)
+				return null;
+
+			string Result = Address.Trim();
+			int Slash = Result.IndexOf('/');
+
+			return Slash >= 0 ? Result[..Slash] : Result;
 		}
 
 		/// <summary>

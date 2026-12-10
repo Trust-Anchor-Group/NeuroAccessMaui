@@ -1,27 +1,27 @@
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Groups;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
-using NeuroAccessMaui.UI.Pages.Main.Settings;
-using NeuroAccessMaui.Resources.Languages;
-using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
-using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
-using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
-using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
-using NeuroAccessMaui.Services.Kyc;
+using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
+using NeuroAccessMaui.UI.Pages.Kyc;
+using NeuroAccessMaui.UI.Pages.Main;
+using NeuroAccessMaui.UI.Pages.Main.Settings;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionContract;
+using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
 using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
-using NeuroAccessMaui.UI.Pages.Kyc;
-using NeuroAccessMaui.UI.Pages.Main;
+using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
+using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 using NeuroAccessMaui.UI.Popups.Contacts;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
@@ -89,12 +89,18 @@ namespace NeuroAccessMaui.Services.Notification
 			}
 		}
 
+		/// <summary>
+		/// Opens the chat a notification is about. Conversations are kept under the bare address, so a notification stored
+		/// with the sender's full address, as chat pushes were before, opens the same chat.
+		/// </summary>
 		private async Task<NotificationRouteResult> RouteChatAsync(NotificationIntent Intent, CancellationToken CancellationToken)
 		{
-			if (string.IsNullOrEmpty(Intent.EntityId))
+			if (string.IsNullOrWhiteSpace(Intent.EntityId))
 				return NotificationRouteResult.NoHandler;
 
-			ChatGroup? Group = await GroupStore.FindAsync(Intent.EntityId);
+			string BareJid = XmppClient.GetBareJID(Intent.EntityId.Trim());
+
+			ChatGroup? Group = await GroupStore.FindAsync(BareJid);
 			if (Group is not null)
 			{
 				// Invites are answered at the top of Chats; a group the user is in opens its chat.
@@ -106,12 +112,12 @@ namespace NeuroAccessMaui.Services.Notification
 				return NotificationRouteResult.Success;
 			}
 
-			Contact? Card = await ContactStore.FindByChatAddressAsync(Intent.EntityId);
-			ContactInfo? Info = Card is null ? await ContactInfo.FindByBareJid(Intent.EntityId) : null;
-			string? FriendlyName = Card?.DisplayName ?? Info?.FriendlyName ?? Intent.EntityId;
+			Contact? Card = await ContactStore.FindByChatAddressAsync(BareJid);
+			ContactInfo? Info = Card is null ? await ContactInfo.FindByBareJid(BareJid) : null;
+			string? FriendlyName = Card?.DisplayName ?? Info?.FriendlyName ?? BareJid;
 			string? LegalId = Card?.LegalId ?? Info?.LegalId;
 
-			ChatNavigationArgs Args = new(LegalId, Intent.EntityId, FriendlyName);
+			ChatNavigationArgs Args = new(LegalId, BareJid, FriendlyName);
 			await ServiceRef.NavigationService.GoToAsync(nameof(ChatPage), Args);
 			return NotificationRouteResult.Success;
 		}
