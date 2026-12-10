@@ -325,24 +325,24 @@ namespace NeuroAccessMaui.Camera
 			return Task.CompletedTask;
 		}
 
-		private partial Task SetFocusPointInternalAsync(Point? FocusPoint, CancellationToken CancellationToken)
+		private async partial Task SetFocusPointInternalAsync(Point? FocusPoint, CancellationToken CancellationToken)
 		{
 			if (FocusPoint is null)
-				return Task.CompletedTask;
+				return;
 			if (this.deviceInput?.Device is not AVCaptureDevice Device)
-				return Task.CompletedTask;
+				return;
 			if (!Device.FocusPointOfInterestSupported || !Device.IsFocusModeSupported(AVCaptureFocusMode.AutoFocus))
-				return Task.CompletedTask;
+				return;
+
+			CoreGraphics.CGPoint DevicePoint = await this.ToDevicePointAsync(FocusPoint.Value).ConfigureAwait(false);
 
 			NSError? Error;
 			if (Device.LockForConfiguration(out Error))
 			{
-				Device.FocusPointOfInterest = new CoreGraphics.CGPoint(FocusPoint.Value.X, FocusPoint.Value.Y);
+				Device.FocusPointOfInterest = DevicePoint;
 				Device.FocusMode = AVCaptureFocusMode.AutoFocus;
 				Device.UnlockForConfiguration();
 			}
-
-			return Task.CompletedTask;
 		}
 
 		private partial Task SetExposureCompensationInternalAsync(double Ev, CancellationToken CancellationToken)
@@ -362,25 +362,59 @@ namespace NeuroAccessMaui.Camera
 			return Task.CompletedTask;
 		}
 
-		private partial Task SetMeteringAreaInternalAsync(Rect? Area, CancellationToken CancellationToken)
+		private async partial Task SetMeteringAreaInternalAsync(Rect? Area, CancellationToken CancellationToken)
 		{
 			if (this.deviceInput?.Device is not AVCaptureDevice Device)
-				return Task.CompletedTask;
+				return;
 			if (!Device.ExposurePointOfInterestSupported || !Device.IsExposureModeSupported(AVCaptureExposureMode.ContinuousAutoExposure))
-				return Task.CompletedTask;
+				return;
 
-			// The camera meters around one point, so the area's centre is used. Focus is left as it is.
-			Point Center = Area?.Center ?? new Point(0.5, 0.5);
+			// The camera meters around one point, so the area's centre is used. Focus is left as it is. Without an area, the
+			// camera meters around the middle of its picture again.
+			CoreGraphics.CGPoint DevicePoint = Area is Rect Value
+				? await this.ToDevicePointAsync(Value.Center).ConfigureAwait(false)
+				: new CoreGraphics.CGPoint(0.5, 0.5);
 
 			NSError? Error;
 			if (Device.LockForConfiguration(out Error))
 			{
-				Device.ExposurePointOfInterest = new CoreGraphics.CGPoint(Center.X, Center.Y);
+				Device.ExposurePointOfInterest = DevicePoint;
 				Device.ExposureMode = AVCaptureExposureMode.ContinuousAutoExposure;
 				Device.UnlockForConfiguration();
 			}
+		}
 
-			return Task.CompletedTask;
+		/// <summary>
+		/// Turns a point on the preview into the camera's own coordinates, which its focus and exposure points use.
+		/// </summary>
+		/// <remarks>
+		/// The camera's coordinates follow its sensor, which lies on its side whichever way the phone is held, and cover its
+		/// whole picture, of which the preview may show only a part. The preview layer knows both, so it converts the point.
+		/// </remarks>
+		/// <param name="PreviewPoint">The point, as shares of the preview's width and height.</param>
+		/// <returns>The point in the camera's coordinates, or the middle of its picture if the preview isn't laid out.</returns>
+		private async Task<CoreGraphics.CGPoint> ToDevicePointAsync(Point PreviewPoint)
+		{
+			CoreGraphics.CGPoint DevicePoint = new CoreGraphics.CGPoint(0.5, 0.5);
+
+			await this.RunOnMainQueueAsync(() =>
+			{
+				if (this.PlatformView is not CameraPreviewContainerView ContainerView ||
+					ContainerView.PreviewLayer is not AVCaptureVideoPreviewLayer PreviewLayer)
+				{
+					return;
+				}
+
+				double Width = PreviewLayer.Bounds.Width;
+				double Height = PreviewLayer.Bounds.Height;
+				if (Width <= 0 || Height <= 0)
+					return;
+
+				CoreGraphics.CGPoint LayerPoint = new CoreGraphics.CGPoint(PreviewPoint.X * Width, PreviewPoint.Y * Height);
+				DevicePoint = PreviewLayer.CaptureDevicePointOfInterestForPoint(LayerPoint);
+			}).ConfigureAwait(false);
+
+			return DevicePoint;
 		}
 
 		private partial void OnSelectedCameraChanged(CameraDescriptor? SelectedCamera)
@@ -413,14 +447,18 @@ namespace NeuroAccessMaui.Camera
 			this.session.BeginConfiguration();
 			try
 			{
+				AVCaptureDevice? PreviousDevice = null;
 				if (this.deviceInput is not null)
 				{
+					PreviousDevice = this.deviceInput.Device;
 					this.session.RemoveInput(this.deviceInput);
 					this.deviceInput.Dispose();
 					this.deviceInput = null;
 				}
 
 				AVCaptureDevice? Device = this.GetSelectedDevice();
+				if (PreviousDevice is not null && !string.Equals(PreviousDevice.UniqueID, Device?.UniqueID, StringComparison.Ordinal))
+					ResetDeviceAdjustments(PreviousDevice);
 				if (Device is null)
 				{
 					LogWarning("No suitable camera device was found for current configuration.");
@@ -799,6 +837,8 @@ namespace NeuroAccessMaui.Camera
 
 		private void DisposeSessionResources(AVCaptureSession? Session)
 		{
+			ResetDeviceAdjustments(this.deviceInput?.Device);
+
 			if (this.photoOutput is not null)
 			{
 				if (Session is not null && Array.Exists(Session.Outputs, Output => Output == this.photoOutput))
@@ -857,6 +897,15 @@ namespace NeuroAccessMaui.Camera
 				? AVCaptureDevicePosition.Front
 				: AVCaptureDevicePosition.Back;
 
+			// For close focus, the back lenses are used together, whichever back lens was asked for, so the phone can move to a
+			// lens that focuses closer by itself.
+			if (this.options.CloseFocus && DesiredPosition == AVCaptureDevicePosition.Back)
+			{
+				AVCaptureDevice? CombinedDevice = DiscoverCombinedDevice(DesiredPosition);
+				if (CombinedDevice is not null)
+					return CombinedDevice;
+			}
+
 			string? RequestedDeviceId = this.selectedCamera?.Id;
 			if (!string.IsNullOrWhiteSpace(RequestedDeviceId))
 			{
@@ -880,6 +929,168 @@ namespace NeuroAccessMaui.Camera
 				AVCaptureDevicePosition.Unspecified);
 
 			return DiscoverySession.Devices.FirstOrDefault(Device => string.Equals(Device.UniqueID, UniqueId, StringComparison.Ordinal));
+		}
+
+		/// <summary>
+		/// Finds the camera that uses a side's normal and wide lenses together, preferring the one with the most lenses.
+		/// </summary>
+		/// <param name="DesiredPosition">The side of the phone.</param>
+		/// <returns>The camera, or <c>null</c> if the phone has no wide lens on that side.</returns>
+		private static AVCaptureDevice? DiscoverCombinedDevice(AVCaptureDevicePosition DesiredPosition)
+		{
+			AVCaptureDeviceType[] DeviceTypes =
+			{
+				AVCaptureDeviceType.BuiltInTripleCamera,
+				AVCaptureDeviceType.BuiltInDualWideCamera
+			};
+
+			foreach (AVCaptureDeviceType DeviceType in DeviceTypes)
+			{
+				AVCaptureDevice? Device = AVCaptureDevice.GetDefaultDevice(DeviceType, AVMediaTypes.Video, DesiredPosition);
+				if (Device is not null)
+					return Device;
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Sets the zoom a session starts at, for <see cref="CameraOptions.CloseFocus"/>. Lenses used together start on the
+		/// normal lens, as they would otherwise start on the wide one, and the picture is zoomed in a little more when the lens
+		/// can't focus as close as a small code is usually held. Without close focus, the zoom is left as it is.
+		/// </summary>
+		/// <param name="Device">The camera, once the session is configured.</param>
+		private void ApplyStartZoom(AVCaptureDevice Device)
+		{
+			if (!this.options.CloseFocus)
+				return;
+
+			try
+			{
+				AVCaptureDeviceFormat Format = Device.ActiveFormat;
+				(float StartZoom, float ZoomLimit) = StartZoomOf(Device);
+				float Zoom = StartZoom * (float)CloseFocusRules.ExtraZoom(Format.VideoFieldOfView, ShortToLongOf(Format), StartZoom,
+					MinimumFocusDistanceOf(Device));
+
+				Zoom = Math.Max(1f, Math.Min(Zoom, Math.Min(ZoomLimit, (float)Format.VideoMaxZoomFactor)));
+				if (Math.Abs((float)Device.VideoZoomFactor - Zoom) < 0.01f)
+					return;
+
+				if (Device.LockForConfiguration(out _))
+				{
+					try
+					{
+						Device.VideoZoomFactor = Zoom;
+					}
+					finally
+					{
+						Device.UnlockForConfiguration();
+					}
+				}
+
+				LogDebug($"Configured start zoom: {Zoom.ToString(CultureInfo.InvariantCulture)}");
+			}
+			catch (Exception Exception)
+			{
+				LogWarning($"Unable to set the start zoom. Details={Exception.Message}");
+			}
+		}
+
+		/// <summary>
+		/// Gets the zoom at which a camera shows its normal lens, and the zoom to stay below so it doesn't move on to a longer
+		/// lens, which can't focus as close.
+		/// </summary>
+		/// <param name="Device">The camera.</param>
+		/// <returns>The start zoom, and the zoom to stay below.</returns>
+		private static (float Start, float Limit) StartZoomOf(AVCaptureDevice Device)
+		{
+			if (!(OperatingSystem.IsIOSVersionAtLeast(13) || OperatingSystem.IsMacCatalystVersionAtLeast(13)) || !Device.VirtualDevice)
+				return (1f, float.MaxValue);
+
+			NSNumber[] SwitchOvers = Device.VirtualDeviceSwitchOverVideoZoomFactors ?? Array.Empty<NSNumber>();
+			AVCaptureDevice[] Lenses = Device.ConstituentDevices ?? Array.Empty<AVCaptureDevice>();
+
+			// Lenses used together start on the widest. With a wide lens, the first switch-over is where the normal lens takes
+			// over.
+			int NormalLens = Lenses.Any(Lens => Lens.DeviceType == AVCaptureDeviceType.BuiltInUltraWideCamera) ? 1 : 0;
+			float Start = NormalLens > 0 && SwitchOvers.Length >= NormalLens ? SwitchOvers[NormalLens - 1].FloatValue : 1f;
+			float Limit = SwitchOvers.Length > NormalLens ? SwitchOvers[NormalLens].FloatValue * 0.95f : float.MaxValue;
+
+			return (Start, Limit);
+		}
+
+		/// <summary>
+		/// Gets the closest the camera can focus, in millimetres.
+		/// </summary>
+		/// <param name="Device">The camera.</param>
+		/// <returns>The distance, or -1 if the camera doesn't say.</returns>
+		private static double MinimumFocusDistanceOf(AVCaptureDevice Device)
+		{
+			if (!(OperatingSystem.IsIOSVersionAtLeast(15) || OperatingSystem.IsMacCatalystVersionAtLeast(15)))
+				return -1;
+
+			return Device.MinimumFocusDistance;
+		}
+
+		/// <summary>
+		/// Gets the short side of a camera format's picture divided by its long side.
+		/// </summary>
+		/// <param name="Format">The format.</param>
+		/// <returns>The ratio, or that of a 16:9 picture if the format doesn't say.</returns>
+		private static double ShortToLongOf(AVCaptureDeviceFormat Format)
+		{
+			if (Format.FormatDescription is CMVideoFormatDescription Video)
+			{
+				CMVideoDimensions Dimensions = Video.Dimensions;
+				int Long = Math.Max(Dimensions.Width, Dimensions.Height);
+				int Short = Math.Min(Dimensions.Width, Dimensions.Height);
+				if (Short > 0)
+					return (double)Short / Long;
+			}
+
+			return 9.0 / 16.0;
+		}
+
+		/// <summary>
+		/// Puts back what a camera page may have changed on the camera: its exposure step, the points it sets its exposure and
+		/// focus by, and its zoom. The phone can keep these on the camera after a session ends, so a photo taken after scanning
+		/// a bright screen could otherwise come out dark.
+		/// </summary>
+		/// <param name="Device">The camera, or <c>null</c>.</param>
+		private static void ResetDeviceAdjustments(AVCaptureDevice? Device)
+		{
+			if (Device is null)
+				return;
+
+			try
+			{
+				if (!Device.LockForConfiguration(out _))
+					return;
+
+				try
+				{
+					CoreGraphics.CGPoint Middle = new CoreGraphics.CGPoint(0.5, 0.5);
+
+					if (Device.ExposureTargetBias != 0)
+						Device.SetExposureTargetBias(0, null);
+					if (Device.ExposurePointOfInterestSupported)
+						Device.ExposurePointOfInterest = Middle;
+					if (Device.IsExposureModeSupported(AVCaptureExposureMode.ContinuousAutoExposure))
+						Device.ExposureMode = AVCaptureExposureMode.ContinuousAutoExposure;
+					if (Device.FocusPointOfInterestSupported)
+						Device.FocusPointOfInterest = Middle;
+					if (Device.VideoZoomFactor != 1)
+						Device.VideoZoomFactor = 1;
+				}
+				finally
+				{
+					Device.UnlockForConfiguration();
+				}
+			}
+			catch (Exception Exception)
+			{
+				LogWarning($"Unable to reset the camera's adjustments. Details={Exception.Message}");
+			}
 		}
 
 		private static AVCaptureDevice? DiscoverPreferredDevice(AVCaptureDevicePosition DesiredPosition)
@@ -1324,7 +1535,10 @@ namespace NeuroAccessMaui.Camera
 
 					// The device's active format follows the session preset once the configuration is committed.
 					if (this.deviceInput?.Device is AVCaptureDevice ConfiguredDevice)
+					{
 						this.ApplyMaxPhotoDimensions(ConfiguredDevice);
+						this.ApplyStartZoom(ConfiguredDevice);
+					}
 
 					AVCaptureSession? Session = this.session;
 					if (Session is null)

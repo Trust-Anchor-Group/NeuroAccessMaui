@@ -35,6 +35,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			this.SizeChanged += this.PageSizeChanged;
 			this.ScanArea.SizeChanged += this.ScanAreaSizeChanged;
 			this.ScanFeedback.SizeChanged += this.ScanFrameMoved;
+			this.ScanFrameHost.SizeChanged += this.ScanFrameMoved;
+			this.ScanArea.SizeChanged += this.ScanFrameMoved;
 			this.CameraHost.SizeChanged += this.ScanFrameMoved;
 
 			// The panel below the camera is a sheet that sits on the bottom edge, so only its top corners are rounded.
@@ -96,6 +98,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			this.SizeChanged -= this.PageSizeChanged;
 			this.ScanArea.SizeChanged -= this.ScanAreaSizeChanged;
 			this.ScanFeedback.SizeChanged -= this.ScanFrameMoved;
+			this.ScanFrameHost.SizeChanged -= this.ScanFrameMoved;
+			this.ScanArea.SizeChanged -= this.ScanFrameMoved;
 			this.CameraHost.SizeChanged -= this.ScanFrameMoved;
 			this.HideScanner();
 			await this.EnterCameraGateAsync(AllowDisposing: true);
@@ -142,7 +146,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		}
 
 		/// <summary>Tells the view model where the scan frame is on the preview, so frames are read there first and the camera meters
-		/// its exposure there. The preview fills the camera host, which covers the whole scanner.</summary>
+		/// its exposure there. The preview fills the camera host, which covers the whole scanner. Called whenever the frame or a
+		/// view around it is laid out again, as the frame can move without changing size.</summary>
 		private void ScanFrameMoved(object? Sender, EventArgs Args)
 		{
 			double Width = this.CameraHost.Width;
@@ -272,6 +277,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 						{
 							PreferRearCamera = true,
 							ContinuousAutoFocus = true,
+							CloseFocus = true,
 							TargetResolution = new Size(1280, 720),
 							FrameDeliveryInterval = TimeSpan.FromMilliseconds(200)
 						}

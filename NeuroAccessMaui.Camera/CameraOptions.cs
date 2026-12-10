@@ -47,6 +47,16 @@ namespace NeuroAccessMaui.Camera
 		public bool ContinuousAutoFocus { get; set; }
 
 		/// <summary>
+		/// Gets or sets whether the back camera should keep things held close in focus, such as a code on another phone.
+		/// </summary>
+		/// <remarks>
+		/// On an iPhone with more than one back lens, the lenses are then used together, starting on the normal lens, so the
+		/// phone can move to a lens that focuses closer by itself, and the picture is zoomed in a little when the lens can't
+		/// focus as close as a code is usually held. Other platforms leave the camera as it is.
+		/// </remarks>
+		public bool CloseFocus { get; set; }
+
+		/// <summary>
 		/// Gets or sets the minimum interval between delivered frames.
 		/// </summary>
 		public TimeSpan FrameDeliveryInterval { get; set; }

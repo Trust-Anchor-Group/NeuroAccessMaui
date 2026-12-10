@@ -222,20 +222,26 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		/// <param name="PreviewHeight">The preview's height.</param>
 		internal void SetScanArea(double X, double Y, double Width, double Height, double PreviewWidth, double PreviewHeight)
 		{
+			bool Moved = X != this.scanAreaX || Y != this.scanAreaY || Width != this.scanAreaWidth || Height != this.scanAreaHeight;
+
 			this.scanAreaX = X;
 			this.scanAreaY = Y;
 			this.scanAreaWidth = Width;
 			this.scanAreaHeight = Height;
 			this.previewWidth = PreviewWidth;
 			this.previewHeight = PreviewHeight;
+
+			// Once the camera runs, it is metered on the frame where it is now. The exposure step for glare is kept.
+			if (Moved && this.firstFrame?.Task.IsCompletedSuccessfully == true)
+				_ = this.MeterOnScanAreaAsync(false);
 		}
 
 		/// <summary>
-		/// Sets the camera to normal exposure, metered on the scan frame, as a camera session starts. Focus stays the camera's
-		/// own, so codes at any distance stay sharp.
+		/// Meters the camera's exposure on the scan frame. Focus stays the camera's own, so codes at any distance stay sharp.
 		/// </summary>
+		/// <param name="ResetsExposure">If the camera is set back to normal exposure too, as when a camera session starts.</param>
 		/// <returns>A task that completes when the camera has been told.</returns>
-		private async Task MeterOnScanAreaAsync()
+		private async Task MeterOnScanAreaAsync(bool ResetsExposure)
 		{
 			if (this.cameraView?.Controller is not ICameraController Controller || this.scanAreaWidth <= 0 || this.scanAreaHeight <= 0)
 				return;
@@ -245,7 +251,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 			await this.exposureGate.WaitAsync();
 			try
 			{
-				await Controller.SetExposureCompensationAsync(0, CancellationToken.None);
+				if (ResetsExposure)
+					await Controller.SetExposureCompensationAsync(0, CancellationToken.None);
 				await Controller.SetMeteringAreaAsync(Area, CancellationToken.None);
 			}
 			catch (Exception)
@@ -459,7 +466,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 						this.framesWithoutCode = 0;
 						this.exposureStep = 0;
 						this.framesSinceGlareCheck = 0;
-						_ = this.MeterOnScanAreaAsync();
+						_ = this.MeterOnScanAreaAsync(true);
 					}
 					if (this.IsDetecting)
 					{
