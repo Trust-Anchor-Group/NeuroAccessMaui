@@ -4194,6 +4194,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
     public const string ButtonApplicationsCatalogLoadmore = "button_applications_catalog_loadmore";
 
+    /// <summary>Identifies the button that deletes the current application, which is not sent, after asking, on the applications screen.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsPage.xaml.</remarks>
+    public const string ButtonApplicationsCatalogDelete = "button_applications_catalog_delete";
+
     /// <summary>Identifies the quiet link that opens what the user sent while the application waits, outside review, on the KYC status screen.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusPage.xaml.</remarks>
     public const string ButtonKycStatusSentdetails = "button_kyc_status_sentdetails";

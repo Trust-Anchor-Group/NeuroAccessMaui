@@ -196,11 +196,12 @@
 											 LabelData="{Binding Card.ApplicationActionText}" />
 
 						<!-- The user's ID applications, as one row at the bottom of the card, always there once the user has an ID. Under
-							 its name, the latest application and its state in words, when one is under way, in the danger colour only
-							 when the words say something is wrong. The row reaches the card's sides, under a line, and is one button
-							 that opens the list of applications, newest first. The card drops its bottom padding for it (see the card's
-							 trigger), as a negative bottom margin here would make the row's space shorter than its text and cut off the
-							 state. Its automation id is keyed by the latest application's state. -->
+							 its name, the state of the latest sent application in a word or two, when one is under way, in the danger
+							 colour only when the words say something is wrong. An application that is not sent shows no line here. The
+							 row reaches the card's sides, under a line, and is one button that opens the list of applications, newest
+							 first. The card drops its bottom padding for it (see the card's trigger), as a negative bottom margin here
+							 would make the row's space shorter than its text and cut off the state. Its automation id is keyed by the
+							 latest application's state. -->
 						<VerticalStackLayout Margin="-16,0,-16,0"
 											 IsVisible="{Binding Card.ShowsApplications}"
 											 AutomationId="{Binding ApplicationsRowStateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeApplicationrow}}}">
@@ -225,7 +226,7 @@
 											   FontFamily="HaasGroteskRegular"
 											   FontSize="{StaticResource FontSizeCaption}"
 											   LineBreakMode="WordWrap"
-											   Text="{Binding ApplicationRow.Description}"
+											   Text="{Binding ApplicationRow.StatusText}"
 											   TextColor="{DynamicResource ContentSecondaryWL}">
 											<Label.Triggers>
 												<DataTrigger Binding="{Binding ApplicationRow.IsWarning}"

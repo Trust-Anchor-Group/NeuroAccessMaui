@@ -285,14 +285,15 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		public string ApplicationsRowStateKey => this.ApplicationRow?.StateKey ?? IdApplicationRowMapper.KeyOf(IdApplicationRowState.None);
 
 		/// <summary>
-		/// What screen readers say for the row for applications: its name, and the latest application and its state, if any.
+		/// What screen readers say for the row for applications: its name, and the state of the latest sent application, if
+		/// one is under way.
 		/// </summary>
 		public string ApplicationsRowDescription
 		{
 			get
 			{
 				string Name = ServiceRef.Localizer[nameof(AppResources.IdApplications)];
-				return this.ApplicationRow is null ? Name : string.Join(", ", Name, this.ApplicationRow.Description);
+				return this.ApplicationRow is null ? Name : string.Join(", ", Name, this.ApplicationRow.StatusText);
 			}
 		}
 
@@ -877,8 +878,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 		/// <summary>
 		/// Does an action of the ID card: gets a Personal ID or renews it, confirms the phone number and email address again
-		/// for a new basic ID, or opens the ID in use while it waits for approval or after it was not approved. Before the user
-		/// has finished signing up, every action leads there.
+		/// for a new basic ID, or opens the ID in use while it waits for approval or after it was not approved. Getting or
+		/// renewing a Personal ID carries on with an application that is not sent. Before the user has finished signing up,
+		/// every action leads there.
 		/// </summary>
 		/// <param name="Current">The ID card.</param>
 		/// <param name="Action">The action.</param>
@@ -906,11 +908,16 @@ namespace NeuroAccessMaui.UI.Pages.Main
 					break;
 
 				case IdCardAction.Renew:
-					// A renewal that is already sent opens its status. Otherwise the user picks or resumes an application.
+					// A renewal that is already sent opens its status. Otherwise the user carries on with one that is not sent, or
+					// picks an application.
 					if (Current.ApplicationStage is IdCardApplicationStage.Checking or IdCardApplicationStage.Finishing or IdCardApplicationStage.NeedsChanges)
 						await OpenApplicationStatusAsync(Current.Reference);
 					else
-						await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
+						await ContinueOrPickApplicationAsync(Current);
+					break;
+
+				case IdCardAction.GetPersonalId:
+					await ContinueOrPickApplicationAsync(Current);
 					break;
 
 				default:
@@ -1011,6 +1018,20 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		{
 			if (Reference is not null)
 				await ServiceRef.NavigationService.GoToAsync(nameof(KycApplicationStatusPage), new KycProcessNavigationArgs(Reference));
+			else
+				await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
+		}
+
+		/// <summary>
+		/// Carries on with the latest application when it is not sent, in its form where the user left it, as the list of
+		/// applications does. Home shows no state for such an application, so the card's button leads back to it. Otherwise
+		/// opens the list of applications, where the user picks one.
+		/// </summary>
+		/// <param name="Current">The ID card.</param>
+		private static async Task ContinueOrPickApplicationAsync(IdCard Current)
+		{
+			if (Current.ApplicationStage == IdCardApplicationStage.Draft && Current.Reference is not null)
+				await ApplicationsViewModel.ContinueFormAsync(Current.Reference);
 			else
 				await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
 		}

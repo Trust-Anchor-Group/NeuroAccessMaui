@@ -9521,12 +9521,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Inga kontakter matchar ”{0}”</value>
   </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Ansökan om personligt ID</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Nytt personligt ID</value>
-  </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Skickad {0}.</value>
   </data>
@@ -10034,23 +10028,17 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Bekräfta telefon och e-post</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Inte skickad. Nästa steg: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Granskas automatiskt</value>
+    <value>Kontrolleras</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>En handläggare granskar den</value>
+    <value>Granskas</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Inte godkänd. Tryck för att se varför och ansöka igen</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Inte godkänd. Ditt nuvarande ID fungerar fortfarande</value>
+    <value>Inte godkänd</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Tiden gick ut. Ansök igen med ditt pass</value>
+    <value>Tiden gick ut</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Snart klart</value>

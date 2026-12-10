@@ -3,7 +3,7 @@ using NeuroAccessMaui.Services.Identity.Card;
 
 namespace NeuroAccessMaui.UnitTests.Home;
 
-/// <summary>Checks the row under the ID card for the latest application for a Personal ID: its state from the application alone, its title and words, and where a tap leads.</summary>
+/// <summary>Checks the row under the ID card for the latest application for a Personal ID: its state from the application alone, if Home shows it, and its words.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class IdApplicationRowMapperTests
 {
@@ -144,115 +144,74 @@ public sealed class IdApplicationRowMapperTests
 		Assert.AreEqual(Expected.Count, Expected.Values.Distinct(StringComparer.Ordinal).Count());
 	}
 
-	/// <summary>Titles the row "New Personal ID" under a Personal ID, verified, expiring or expired, and "Personal ID application" under any other card.</summary>
+	/// <summary>Shows a state on Home only for a sent application, never for one that is not sent, which waits in the list of applications, and never without a row.</summary>
 	[TestMethod]
-	public void Test_13_TitleKeyOf_PersonalOrNot()
+	public void Test_13_ShowsOnHome_OnlySentApplications()
 	{
-		foreach (IdCardState CardState in Enum.GetValues<IdCardState>())
+		foreach (IdApplicationRowState State in Enum.GetValues<IdApplicationRowState>())
 		{
-			bool UnderPersonalId = CardState is IdCardState.Verified or IdCardState.ExpiresSoon or IdCardState.Expired;
-			string Expected = UnderPersonalId ? "HomeApplicationRenewal" : "HomeApplicationTitle";
-
-			Assert.AreEqual(Expected, IdApplicationRowMapper.TitleKeyOf(CardState), CardState.ToString());
+			bool Expected = State is not (IdApplicationRowState.None or IdApplicationRowState.NotSent);
+			Assert.AreEqual(Expected, IdApplicationRowMapper.ShowsOnHome(State), State.ToString());
 		}
 	}
 
-	/// <summary>Says each state in its own words: the next step of an application that is not sent when it is known, and no state for no row.</summary>
+	/// <summary>Says each sent state in its own short words, the same under any ID, and no words for an application that is not sent or no row.</summary>
 	[TestMethod]
 	public void Test_14_StatusKeyOf_EachState()
 	{
-		Assert.AreEqual("HomeApplicationRowNotSentNext", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotSent, IdCardState.BasicId, true));
-		Assert.AreEqual("IdCardChipNotSent", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotSent, IdCardState.BasicId, false));
-		Assert.AreEqual("HomeApplicationRowChecking", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.Checking, IdCardState.BasicId, false));
-		Assert.AreEqual("HomeApplicationRowInReview", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.InReview, IdCardState.Verified, false));
-		Assert.AreEqual("IdCardChipNeedsChanges", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NeedsChanges, IdCardState.Expired, false));
-		Assert.AreEqual("HomeApplicationRowRanOutOfTime", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.RanOutOfTime, IdCardState.BasicId, false));
-		Assert.AreEqual("HomeApplicationRowFinishing", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.Finishing, IdCardState.BasicId, false));
-		Assert.IsNull(IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.None, IdCardState.BasicId, false));
+		Assert.AreEqual("HomeApplicationRowChecking", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.Checking));
+		Assert.AreEqual("HomeApplicationRowInReview", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.InReview));
+		Assert.AreEqual("IdCardChipNeedsChanges", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NeedsChanges));
+		Assert.AreEqual("HomeApplicationRowNotApproved", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotApproved));
+		Assert.AreEqual("HomeApplicationRowRanOutOfTime", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.RanOutOfTime));
+		Assert.AreEqual("HomeApplicationRowFinishing", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.Finishing));
+		Assert.IsNull(IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotSent));
+		Assert.IsNull(IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.None));
 	}
 
-	/// <summary>Says a not approved application leaves the user's Personal ID working while that ID can still be used, and otherwise asks the user to see why and apply again, also under an expired Personal ID.</summary>
+	/// <summary>Has words for every state Home shows, and for no other.</summary>
 	[TestMethod]
-	public void Test_15_StatusKeyOf_NotApproved_ByCard()
+	public void Test_15_StatusKeyOf_WordsExactlyWhenShown()
 	{
-		foreach (IdCardState CardState in new[] { IdCardState.Verified, IdCardState.ExpiresSoon })
-			Assert.AreEqual("HomeApplicationRowNotApprovedKeepsId", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotApproved, CardState, false), CardState.ToString());
-
-		foreach (IdCardState CardState in new[] { IdCardState.Expired, IdCardState.BasicId, IdCardState.BasicExpiresSoon, IdCardState.BasicExpired, IdCardState.Blocked, IdCardState.NoId })
-			Assert.AreEqual("HomeApplicationRowNotApproved", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotApproved, CardState, false), CardState.ToString());
+		foreach (IdApplicationRowState State in Enum.GetValues<IdApplicationRowState>())
+			Assert.AreEqual(IdApplicationRowMapper.ShowsOnHome(State), IdApplicationRowMapper.StatusKeyOf(State) is not null, State.ToString());
 	}
 
-	/// <summary>Says only changes asked, not approved and ran out of time in the danger colour, and only a row for an application that is not sent continues the form.</summary>
+	/// <summary>Says only changes asked, not approved and ran out of time in the danger colour.</summary>
 	[TestMethod]
-	public void Test_16_IsWarningAndContinuesForm()
+	public void Test_16_IsWarning_OnlyWhenSomethingIsWrong()
 	{
 		foreach (IdApplicationRowState State in Enum.GetValues<IdApplicationRowState>())
 		{
 			bool Warning = State is IdApplicationRowState.NeedsChanges or IdApplicationRowState.NotApproved or IdApplicationRowState.RanOutOfTime;
-
 			Assert.AreEqual(Warning, IdApplicationRowMapper.IsWarning(State), State.ToString());
-			Assert.AreEqual(State == IdApplicationRowState.NotSent, IdApplicationRowMapper.ContinuesForm(State), State.ToString());
 		}
 	}
 
-	/// <summary>Names the first page the form shows that the user has not finished, skipping hidden and finished pages.</summary>
+	/// <summary>Finds every text the row names in each language kept by hand, each a word or two rather than a sentence, and never a percentage, a middle dot or a dash.</summary>
 	[TestMethod]
-	public void Test_17_NextPageTitle_FirstUnfinishedShownPage()
+	public void Test_17_Texts_ExistInHandKeptLanguages()
 	{
-		IdApplicationDraftPage[] Pages =
+		string[] Keys =
 		[
-			new("Your name", true, true),
-			new("Your address", false, false),
-			new(" Photo of you ", true, false),
-			new("Your passport", true, false)
+			IdApplicationRowMapper.CheckingKey,
+			IdApplicationRowMapper.InReviewKey,
+			IdApplicationRowMapper.NeedsChangesKey,
+			IdApplicationRowMapper.NotApprovedKey,
+			IdApplicationRowMapper.RanOutOfTimeKey,
+			IdApplicationRowMapper.FinishingKey
 		];
-
-		Assert.AreEqual("Photo of you", IdApplicationRowMapper.NextPageTitle(Pages));
-	}
-
-	/// <summary>Can't tell the next step when every shown page is finished, when there are no pages, or when the next page has no title.</summary>
-	[TestMethod]
-	public void Test_18_NextPageTitle_CantBeTold()
-	{
-		IdApplicationDraftPage[] AllFinished = [new("Your name", true, true), new("Your passport", false, false)];
-		IdApplicationDraftPage[] NoTitle = [new("Your name", true, true), new(" ", true, false), new("Your passport", true, false)];
-
-		Assert.IsNull(IdApplicationRowMapper.NextPageTitle(AllFinished));
-		Assert.IsNull(IdApplicationRowMapper.NextPageTitle(Array.Empty<IdApplicationDraftPage>()));
-		Assert.IsNull(IdApplicationRowMapper.NextPageTitle(NoTitle));
-	}
-
-	/// <summary>Finds every text the row names in each language kept by hand, with the next step's place in the not sent text, and never a percentage, a middle dot or a dash.</summary>
-	[TestMethod]
-	public void Test_19_Texts_ExistInHandKeptLanguages()
-	{
-		Dictionary<string, int> Keys = new(StringComparer.Ordinal)
-		{
-			[IdApplicationRowMapper.ApplicationTitleKey] = 0,
-			[IdApplicationRowMapper.NewPersonalIdTitleKey] = 0,
-			[IdApplicationRowMapper.NotSentKey] = 0,
-			[IdApplicationRowMapper.NotSentNextKey] = 1,
-			[IdApplicationRowMapper.CheckingKey] = 0,
-			[IdApplicationRowMapper.InReviewKey] = 0,
-			[IdApplicationRowMapper.NeedsChangesKey] = 0,
-			[IdApplicationRowMapper.NotApprovedKey] = 0,
-			[IdApplicationRowMapper.NotApprovedKeepsIdKey] = 0,
-			[IdApplicationRowMapper.RanOutOfTimeKey] = 0,
-			[IdApplicationRowMapper.FinishingKey] = 0
-		};
 
 		foreach (string Code in handKeptLanguages)
 		{
 			Dictionary<string, string> Values = ReadResources(Code);
 
-			foreach (KeyValuePair<string, int> Entry in Keys)
+			foreach (string Key in Keys)
 			{
-				Assert.IsTrue(Values.TryGetValue(Entry.Key, out string? Value), $"{Code}: missing {Entry.Key}.");
-
-				for (int i = 0; i < Entry.Value; i++)
-					Assert.IsTrue(Value.Contains("{" + i + "}", StringComparison.Ordinal), $"{Code}: {Entry.Key} lacks {{{i}}}.");
-
-				Assert.IsFalse(Value.IndexOfAny(['%', '\u00B7', '\u2014', '\u2013']) >= 0, $"{Code}: {Entry.Key} has a percentage, a middle dot or a dash.");
+				Assert.IsTrue(Values.TryGetValue(Key, out string? Value), $"{Code}: missing {Key}.");
+				Assert.IsFalse(string.IsNullOrWhiteSpace(Value), $"{Code}: {Key} is empty.");
+				Assert.IsFalse(Value.Contains('.', StringComparison.Ordinal), $"{Code}: {Key} reads as a sentence.");
+				Assert.IsFalse(Value.IndexOfAny(['%', '\u00B7', '\u2014', '\u2013']) >= 0, $"{Code}: {Key} has a percentage, a middle dot or a dash.");
 			}
 		}
 	}

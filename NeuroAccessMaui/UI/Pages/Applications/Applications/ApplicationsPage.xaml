@@ -27,30 +27,60 @@
 			<VerticalStackLayout Padding="16,0,16,24"
 								 Spacing="16">
 
-				<!-- The current application, with where it is in the ID card's words -->
-				<kit:ListRow IsVisible="{Binding HasCurrentApplication}"
-							 Command="{Binding OpenApplicationCommand}"
-							 CommandParameter="{Binding CurrentApplication}"
-							 Accessory="Chevron"
-							 AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogCurrent}"
-							 CardPosition="Only"
-							 Subtitle="{Binding CurrentRow.DateText}"
-							 Title="{Binding CurrentRow.Kind}"
-							 TrailingDescription="{Binding CurrentRow.ChipText}">
-					<kit:ListRow.Leading>
-						<kit:Avatar Icon="{x:Static kit:KitIcons.IdSymbol}"
-									IsTile="True"
-									Size="Small"
-									Tint="Identity" />
-					</kit:ListRow.Leading>
-					<kit:ListRow.TrailingContent>
-						<kit:StatusChip HorizontalOptions="End"
-										AutomationId="{Binding CurrentRow.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelApplicationsCatalogState}}}"
-										AutomationProperties.IsInAccessibleTree="False"
-										Text="{Binding CurrentRow.ChipText}"
-										Tint="{Binding CurrentRow.ChipTint}" />
-					</kit:ListRow.TrailingContent>
-				</kit:ListRow>
+				<!-- The current application, with where it is in the ID card's words. A tap carries on with it. One that is not
+					 sent has a button at the end of the card, in place of the chevron, that deletes it after asking. Home shows no
+					 state for such an application, so this is where the user finds it. -->
+				<Border Padding="0"
+						IsVisible="{Binding HasCurrentApplication}"
+						Style="{StaticResource KitCard}">
+					<Grid ColumnDefinitions="*,Auto">
+						<kit:ListRow Command="{Binding OpenApplicationCommand}"
+									 CommandParameter="{Binding CurrentApplication}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogCurrent}"
+									 Subtitle="{Binding CurrentRow.DateText}"
+									 Title="{Binding CurrentRow.Kind}"
+									 TrailingDescription="{Binding CurrentRow.ChipText}">
+							<!-- The chevron, unless the delete button takes its place -->
+							<kit:ListRow.Triggers>
+								<DataTrigger Binding="{Binding CanDeleteCurrentApplication}"
+											 TargetType="kit:ListRow"
+											 Value="False">
+									<Setter Property="Accessory" Value="Chevron" />
+								</DataTrigger>
+							</kit:ListRow.Triggers>
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.IdSymbol}"
+											IsTile="True"
+											Size="Small"
+											Tint="Identity" />
+							</kit:ListRow.Leading>
+							<kit:ListRow.TrailingContent>
+								<kit:StatusChip HorizontalOptions="End"
+												AutomationId="{Binding CurrentRow.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelApplicationsCatalogState}}}"
+												AutomationProperties.IsInAccessibleTree="False"
+												Text="{Binding CurrentRow.ChipText}"
+												Tint="{Binding CurrentRow.ChipTint}" />
+							</kit:ListRow.TrailingContent>
+						</kit:ListRow>
+						<controls:TemplatedButton Grid.Column="1"
+												  VerticalOptions="Center"
+												  Margin="0,0,4,0"
+												  MinimumHeightRequest="48"
+												  MinimumWidthRequest="48"
+												  IsVisible="{Binding CanDeleteCurrentApplication}"
+												  Command="{Binding DeleteCurrentApplicationCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonApplicationsCatalogDelete}"
+												  SemanticProperties.Description="{l:Localize AlertStorageDeleteApplicationAction}">
+							<Path VerticalOptions="Center"
+								  HorizontalOptions="Center"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Trash}"
+								  InputTransparent="True"
+								  Stroke="{DynamicResource TnPDangerContentWL}"
+								  kit:LineIcon.Size="22" />
+						</controls:TemplatedButton>
+					</Grid>
+				</Border>
 
 				<!-- The applications the provider offers to start -->
 				<VerticalStackLayout Spacing="4">

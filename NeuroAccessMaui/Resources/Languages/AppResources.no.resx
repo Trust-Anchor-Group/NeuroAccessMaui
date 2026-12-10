@@ -7208,23 +7208,17 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Bekreft telefon og e-post</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Ikke sendt. Neste: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Kontrolleres automatisk</value>
+    <value>Kontrolleres</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>En operatør går gjennom den</value>
+    <value>Under gjennomgang</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Ikke godkjent. Trykk for å se hvorfor og søke på nytt</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Ikke godkjent. Den nåværende ID-en din fungerer fortsatt</value>
+    <value>Ikke godkjent</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Tiden løp ut. Søk på nytt med passet ditt</value>
+    <value>Tiden løp ut</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Nesten klar</value>
@@ -11476,12 +11470,6 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Ingen kontakter samsvarer med «{0}»</value>
-  </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Søknad om personlig ID</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Ny personlig ID</value>
   </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Sendt {0}.</value>

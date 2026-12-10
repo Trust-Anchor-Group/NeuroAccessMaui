@@ -7208,23 +7208,17 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Vahvista puhelin ja sähköposti</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Ei lähetetty. Seuraavaksi: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Tarkistetaan automaattisesti</value>
+    <value>Tarkistetaan</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>Käsittelijä tarkistaa sitä</value>
+    <value>Käsittelyssä</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Ei hyväksytty. Katso syy ja hae uudelleen napauttamalla</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Ei hyväksytty. Nykyinen tunnuksesi toimii edelleen</value>
+    <value>Ei hyväksytty</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Aika loppui. Hae uudelleen passillasi</value>
+    <value>Aika loppui</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Melkein valmis</value>
@@ -11476,12 +11470,6 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Haulla ”{0}” ei löytynyt yhteystietoja</value>
-  </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Henkilökohtaisen tunnuksen hakemus</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Uusi henkilökohtainen tunnus</value>
   </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Lähetetty {0}.</value>

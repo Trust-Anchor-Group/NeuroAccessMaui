@@ -7208,23 +7208,17 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Telefon und E-Mail bestätigen</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Nicht gesendet. Als Nächstes: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Wird automatisch geprüft</value>
+    <value>Wird geprüft</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>Wird manuell geprüft</value>
+    <value>In Prüfung</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Nicht genehmigt. Tippen Sie, um den Grund zu sehen und einen neuen Antrag zu stellen</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Nicht genehmigt. Ihre aktuelle ID funktioniert weiterhin</value>
+    <value>Nicht genehmigt</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Zeit abgelaufen. Stellen Sie mit Ihrem Reisepass einen neuen Antrag</value>
+    <value>Zeit abgelaufen</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Fast fertig</value>
@@ -11476,12 +11470,6 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Keine Kontakte passen zu „{0}“</value>
-  </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Antrag auf persönliche ID</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Neue persönliche ID</value>
   </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Gesendet {0}.</value>

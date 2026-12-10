@@ -7208,23 +7208,17 @@ Document citit. Puteți muta iPhone-ul.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Confirmați telefonul și e-mailul</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Netrimisă. Următorul pas: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Se verifică automat</value>
+    <value>În verificare</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>Un operator o analizează</value>
+    <value>În analiză</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Neaprobată. Atingeți pentru a vedea motivul și a depune din nou cererea</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Neaprobată. ID-ul dvs. actual funcționează în continuare</value>
+    <value>Neaprobată</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Timp expirat. Depuneți din nou cererea cu pașaportul</value>
+    <value>Timp expirat</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Aproape gata</value>
@@ -11476,12 +11470,6 @@ Document citit. Puteți muta iPhone-ul.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Niciun contact nu corespunde cu „{0}”</value>
-  </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Cerere de ID personal</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>ID personal nou</value>
   </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Trimisă {0}.</value>

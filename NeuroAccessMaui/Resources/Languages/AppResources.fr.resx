@@ -7208,23 +7208,17 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Confirmer le téléphone et l’e-mail</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Non envoyée. Ensuite : {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Vérification automatique</value>
+    <value>En vérification</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>Un opérateur l’examine</value>
+    <value>En cours d’examen</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Non approuvée. Touchez pour savoir pourquoi et refaire une demande</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Non approuvée. Votre ID actuel fonctionne toujours</value>
+    <value>Non approuvée</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Délai dépassé. Refaites une demande avec votre passeport</value>
+    <value>Délai dépassé</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Presque prêt</value>
@@ -11476,12 +11470,6 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Aucun contact ne correspond à « {0} »</value>
-  </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Demande d’identification personnelle</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Nouvelle identification personnelle</value>
   </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Envoyée : {0}.</value>

@@ -59,7 +59,6 @@
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdApplicationFacts.cs" Link="Home/Sources/IdApplicationFacts.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdApplicationRowState.cs" Link="Home/Sources/IdApplicationRowState.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdApplicationRowMapper.cs" Link="Home/Sources/IdApplicationRowMapper.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdApplicationDraftPage.cs" Link="Home/Sources/IdApplicationDraftPage.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/OwnIdLifecycleRules.cs" Link="Identity/Sources/OwnIdLifecycleRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/RunningApplication.cs" Link="Identity/Sources/RunningApplication.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/StopApplicationNote.cs" Link="Identity/Sources/StopApplicationNote.cs" />

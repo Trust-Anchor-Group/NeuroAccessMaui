@@ -2,14 +2,16 @@ namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
 	/// Decides the row at the bottom of the ID card that shows the user's latest application for a Personal ID: its state,
-	/// its stable key, its title and its words, and where a tap leads.
+	/// its stable key, and the word or two that say where a sent application is.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// The row's state comes from the application alone, never from the ID the card shows, and is read the same way as the
 	/// application status page reads it: a review that names details to change wins, and an application whose automatic
 	/// check left details open, or that people have started to confirm, is reviewed by a person. An application that is the
-	/// ID the card shows has no row, and one that was not approved stays until the user opens it once.
+	/// ID the card shows has no row, and one that was not approved stays until the user opens it once. An application that
+	/// is not sent never shows on Home (<see cref="ShowsOnHome"/>): it waits in the list of applications, where the user
+	/// carries on with it or deletes it, so one the user left half done doesn't follow them around.
 	/// </para>
 	/// <para>
 	/// Texts are given as the names of localized texts. Plain .NET without MAUI, so unit tests can link it.
@@ -18,32 +20,12 @@ namespace NeuroAccessMaui.Services.Identity.Card
 	public static class IdApplicationRowMapper
 	{
 		/// <summary>
-		/// The name of the text that titles the row under the basic ID, or under no ID: "Personal ID application".
-		/// </summary>
-		public const string ApplicationTitleKey = "HomeApplicationTitle";
-
-		/// <summary>
-		/// The name of the text that titles the row under a Personal ID: "New Personal ID".
-		/// </summary>
-		public const string NewPersonalIdTitleKey = "HomeApplicationRenewal";
-
-		/// <summary>
-		/// The name of the text for an application that is not sent, when the next step is not known: "Not sent".
-		/// </summary>
-		public const string NotSentKey = "IdCardChipNotSent";
-
-		/// <summary>
-		/// The name of the text for an application that is not sent, with the next step as {0}: "Not sent. Next: {0}".
-		/// </summary>
-		public const string NotSentNextKey = "HomeApplicationRowNotSentNext";
-
-		/// <summary>
-		/// The name of the text for an application the provider checks: "Checking automatically".
+		/// The name of the text for an application the provider checks: "Being checked".
 		/// </summary>
 		public const string CheckingKey = "HomeApplicationRowChecking";
 
 		/// <summary>
-		/// The name of the text for an application a person reviews: "An operator is reviewing it".
+		/// The name of the text for an application a person reviews: "In review".
 		/// </summary>
 		public const string InReviewKey = "HomeApplicationRowInReview";
 
@@ -53,19 +35,12 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		public const string NeedsChangesKey = "IdCardChipNeedsChanges";
 
 		/// <summary>
-		/// The name of the text for an application that was not approved, under the basic ID or no ID: "Not approved. Tap to
-		/// see why and apply again".
+		/// The name of the text for an application that was not approved: "Not approved".
 		/// </summary>
 		public const string NotApprovedKey = "HomeApplicationRowNotApproved";
 
 		/// <summary>
-		/// The name of the text for an application that was not approved, under a Personal ID: "Not approved. Your current ID
-		/// still works".
-		/// </summary>
-		public const string NotApprovedKeepsIdKey = "HomeApplicationRowNotApprovedKeepsId";
-
-		/// <summary>
-		/// The name of the text for an application that ran out of time: "Ran out of time. Apply again with your passport".
+		/// The name of the text for an application that ran out of time: "Ran out of time".
 		/// </summary>
 		public const string RanOutOfTimeKey = "HomeApplicationRowRanOutOfTime";
 
@@ -192,34 +167,31 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		}
 
 		/// <summary>
-		/// Gets the name of the row's title: "New Personal ID" under a Personal ID, which the new application would replace,
-		/// and "Personal ID application" under the basic ID, an ID that can't be used, or no ID.
+		/// Checks if Home shows the row's state under the user's ID applications. It does for an application that is sent.
+		/// One that is not sent stays in the list of applications, and with the basic ID, the card's Get your Personal ID
+		/// carries on with it.
 		/// </summary>
-		/// <param name="CardState">The state of the ID card the row is under.</param>
-		/// <returns>The name of the text.</returns>
-		public static string TitleKeyOf(IdCardState CardState)
+		/// <param name="State">The row's state.</param>
+		/// <returns>If Home shows the state.</returns>
+		public static bool ShowsOnHome(IdApplicationRowState State)
 		{
-			return IdCardStateMapper.IsPersonalId(CardState) ? NewPersonalIdTitleKey : ApplicationTitleKey;
+			return State is not (IdApplicationRowState.None or IdApplicationRowState.NotSent);
 		}
 
 		/// <summary>
-		/// Gets the name of the text that says the row's state. An application that was not approved says what it means for
-		/// the ID the user has: under a Personal ID, that it still works, and otherwise, how to apply again.
+		/// Gets the name of the text that says where a sent application is, in a word or two. What to do next is on the
+		/// application's page, one tap away.
 		/// </summary>
 		/// <param name="State">The row's state.</param>
-		/// <param name="CardState">The state of the ID card the row is under.</param>
-		/// <param name="HasNextStep">If the next step of an application that is not sent is known.</param>
-		/// <returns>The name of the text, or null when no row shows.</returns>
-		public static string? StatusKeyOf(IdApplicationRowState State, IdCardState CardState, bool HasNextStep)
+		/// <returns>The name of the text, or null when Home shows no state (<see cref="ShowsOnHome"/>).</returns>
+		public static string? StatusKeyOf(IdApplicationRowState State)
 		{
 			return State switch
 			{
-				IdApplicationRowState.NotSent => HasNextStep ? NotSentNextKey : NotSentKey,
 				IdApplicationRowState.Checking => CheckingKey,
 				IdApplicationRowState.InReview => InReviewKey,
 				IdApplicationRowState.NeedsChanges => NeedsChangesKey,
-				// Only a Personal ID that can still be used keeps working; an expired one doesn't.
-				IdApplicationRowState.NotApproved => CardState is IdCardState.Verified or IdCardState.ExpiresSoon ? NotApprovedKeepsIdKey : NotApprovedKey,
+				IdApplicationRowState.NotApproved => NotApprovedKey,
 				IdApplicationRowState.RanOutOfTime => RanOutOfTimeKey,
 				IdApplicationRowState.Finishing => FinishingKey,
 				_ => null
@@ -235,38 +207,6 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		public static bool IsWarning(IdApplicationRowState State)
 		{
 			return State is IdApplicationRowState.NeedsChanges or IdApplicationRowState.NotApproved or IdApplicationRowState.RanOutOfTime;
-		}
-
-		/// <summary>
-		/// Checks if a tap on the row continues the form, as for an application that is not sent. Any other row opens the
-		/// application's status.
-		/// </summary>
-		/// <param name="State">The row's state.</param>
-		/// <returns>If a tap continues the form.</returns>
-		public static bool ContinuesForm(IdApplicationRowState State)
-		{
-			return State == IdApplicationRowState.NotSent;
-		}
-
-		/// <summary>
-		/// Gets the title of the next step of an application that is not sent: the first page the form shows that the user
-		/// has not finished. A page without a title can't be named, and when every page is finished, only sending is left.
-		/// </summary>
-		/// <param name="Pages">The pages of the form, in order.</param>
-		/// <returns>The title, or null when the next step can't be told.</returns>
-		public static string? NextPageTitle(IReadOnlyList<IdApplicationDraftPage> Pages)
-		{
-			ArgumentNullException.ThrowIfNull(Pages);
-
-			foreach (IdApplicationDraftPage Page in Pages)
-			{
-				if (Page is null || !Page.IsVisible || Page.IsFinished)
-					continue;
-
-				return string.IsNullOrWhiteSpace(Page.Title) ? null : Page.Title.Trim();
-			}
-
-			return null;
 		}
 	}
 }

@@ -127,8 +127,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		/// Creates what the card shows for an ID card.
 		/// </summary>
 		/// <param name="Card">The ID card.</param>
-		/// <param name="HasApplicationRow">If an application is under way, which the row for applications shows. It takes the
-		/// place of the buttons that lead to an application.</param>
+		/// <param name="HasApplicationRow">If a sent application is under way, which the row for applications shows. It takes
+		/// the place of the buttons that lead to an application. An application that is not sent has no row, so the button
+		/// stays and carries on with it.</param>
 		/// <returns>What the card on Home shows.</returns>
 		public static HomeIdCard From(IdCard Card, bool HasApplicationRow = false)
 		{

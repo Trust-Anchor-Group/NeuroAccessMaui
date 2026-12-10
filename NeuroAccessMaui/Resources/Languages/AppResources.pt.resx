@@ -9521,12 +9521,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Nenhum contato corresponde a “{0}”</value>
   </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Solicitação de ID de pessoa física</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Novo ID de pessoa física</value>
-  </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Enviada {0}.</value>
   </data>
@@ -10034,23 +10028,17 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Confirmar telefone e e-mail</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Não enviada. Próxima etapa: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Verificando automaticamente</value>
+    <value>Em verificação</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>Um operador está analisando</value>
+    <value>Em análise</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Não aprovada. Toque para ver o motivo e solicitar novamente</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Não aprovada. Seu ID atual continua funcionando</value>
+    <value>Não aprovada</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>O tempo acabou. Solicite novamente com seu passaporte</value>
+    <value>O tempo acabou</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Quase pronto</value>

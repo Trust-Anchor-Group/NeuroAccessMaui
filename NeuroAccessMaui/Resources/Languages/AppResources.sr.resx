@@ -7208,23 +7208,17 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Potvrdi telefon i e-poštu</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Nije poslato. Sledeće: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Automatska provera</value>
+    <value>U proveri</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>Operater je pregleda</value>
+    <value>Na pregledu</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Nije odobreno. Dodirnite da vidite zašto i ponovo podnesite prijavu</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Nije odobreno. Vaš trenutni ID i dalje radi</value>
+    <value>Nije odobrena</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Vreme je isteklo. Ponovo podnesite prijavu sa pasošem</value>
+    <value>Vreme je isteklo</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Skoro gotovo</value>
@@ -11476,12 +11470,6 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Nijedan kontakt ne odgovara upitu „{0}“</value>
-  </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Prijava za lični ID</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Novi lični ID</value>
   </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Poslato {0}.</value>

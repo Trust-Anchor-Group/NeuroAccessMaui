@@ -9425,12 +9425,6 @@ Document read. You can move your iPhone.</value>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>No contacts match “{0}”</value>
   </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Personal ID application</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>New Personal ID</value>
-  </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Sent {0}.</value>
   </data>
@@ -9938,23 +9932,17 @@ Document read. You can move your iPhone.</value>
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Confirm phone and email</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Not sent. Next: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Checking automatically</value>
+    <value>Being checked</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>An operator is reviewing it</value>
+    <value>In review</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Not approved. Tap to see why and apply again</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Not approved. Your current ID still works</value>
+    <value>Not approved</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Ran out of time. Apply again with your passport</value>
+    <value>Ran out of time</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Almost ready</value>

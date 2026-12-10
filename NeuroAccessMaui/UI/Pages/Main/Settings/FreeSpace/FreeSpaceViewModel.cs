@@ -9,7 +9,6 @@ using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
-using Waher.Networking.XMPP.StanzaErrors;
 using Waher.Persistence;
 
 namespace NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace
@@ -222,38 +221,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace
 			if (Shown is null)
 				return;
 
-			try
-			{
-				bool Confirmed = await ServiceRef.AlertService.ConfirmAsync(
-					ServiceRef.Localizer[nameof(AppResources.FreeSpaceDeleteApplicationTitle)],
-					ServiceRef.Localizer[nameof(AppResources.FreeSpaceDeleteApplicationBody)],
-					ServiceRef.Localizer[nameof(AppResources.AlertStorageDeleteApplicationAction)],
-					Mark: AlertMark.Delete);
-
-				if (!Confirmed)
-					return;
-
-				// The application may have been sent or replaced since the page read it, also while the question showed.
-				IdCard Card = await this.idCardService.GetAsync();
-				KycReference? Current = Card.Reference;
-
-				if (Current is null || !FreeSpaceRules.MayDeleteApplication(Card.ApplicationStage, Current.ObjectId, Shown.ObjectId))
-				{
-					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.FreeSpaceApplicationChanged)]);
-				}
-				else
-				{
-					await DeleteAsync(Current);
-					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.FreeSpaceApplicationDeleted)]);
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
-					ServiceRef.Localizer[nameof(AppResources.AlertStorageDeleteApplicationFailedTitle)]);
-			}
-
+			// The application may have been sent or replaced since the page read it, also while the question showed, which
+			// the deletion checks.
+			await UnsentApplicationDeletion.AskAndDeleteAsync(this.idCardService, Shown.ObjectId);
 			await this.LoadAsync(false);
 		}
 
@@ -362,68 +332,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace
 			};
 
 			return ServiceRef.Localizer[Key, Amount.Number];
-		}
-
-		#endregion
-
-		#region The unfinished application
-
-		/// <summary>
-		/// Deletes an unfinished application, as the ID form does when its application is cancelled: a preview ID reserved
-		/// for it stops being the application in use, and is retired on the server at once, or the next time the app connects
-		/// if it can't be now. Then the application is removed from the phone.
-		/// </summary>
-		/// <param name="Application">The application, read again just before.</param>
-		private static async Task DeleteAsync(KycReference Application)
-		{
-			string? ReservedId = Application.ReservedPreviewIdentityId?.Trim();
-
-			if (!string.IsNullOrEmpty(ReservedId))
-			{
-				if (Application.IsUnsubmittedReservedPreviewIdentity(ReservedId) &&
-					string.Equals(ServiceRef.TagProfile.IdentityApplication?.Id, ReservedId, StringComparison.OrdinalIgnoreCase))
-				{
-					await ServiceRef.TagProfile.SetIdentityApplication(null, true);
-				}
-
-				// The reservation is forgotten first, under the KYC service's lock, so an update that arrives while the ID is
-				// retired no longer matches the application and can't bring it back. Then the application is removed.
-				await ServiceRef.KycService.ForgetReservedPreviewIdentityAsync(Application, ReservedId);
-				await Database.Delete(Application);
-				await Database.Provider.Flush();
-
-				// The ID the app uses is never retired, even if the stored application still names it.
-				if (!string.Equals(ServiceRef.TagProfile.LegalIdentity?.Id, ReservedId, StringComparison.OrdinalIgnoreCase))
-					await ObsoleteOrAbandonAsync(ReservedId);
-
-				return;
-			}
-
-			await Database.Delete(Application);
-			await Database.Provider.Flush();
-		}
-
-		/// <summary>
-		/// Retires a reserved preview ID on the server. If the server can't do it now, for example while offline, the ID is
-		/// remembered as abandoned instead: it is never taken for a new application, and is retired once the server can be
-		/// reached.
-		/// </summary>
-		/// <param name="IdentityId">The id of the reserved preview ID.</param>
-		private static async Task ObsoleteOrAbandonAsync(string IdentityId)
-		{
-			try
-			{
-				await ServiceRef.XmppService.ObsoleteLegalIdentity(IdentityId);
-			}
-			catch (ItemNotFoundException)
-			{
-				// Already gone on the server.
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.KycService.AddAbandonedApplicationIdentityIdAsync(IdentityId);
-			}
 		}
 
 		#endregion

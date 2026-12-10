@@ -97,6 +97,11 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		public bool HasCurrentApplication => this.CurrentApplication is not null && this.CurrentRow is not null;
 
 		/// <summary>
+		/// If the current application is not sent, so its row has a button that deletes it, after asking.
+		/// </summary>
+		public bool CanDeleteCurrentApplication => this.HasCurrentApplication && this.CurrentRow?.State == ApplicationListState.NotSent;
+
+		/// <summary>
 		/// Gets a value indicating whether another page of application templates can be loaded.
 		/// </summary>
 		public bool CanLoadMoreAvailableApplications => this.CanExecuteCommands && this.HasMoreAvailableTemplates;
@@ -129,11 +134,13 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		partial void OnCurrentApplicationChanged(KycReference? Value)
 		{
 			this.OnPropertyChanged(nameof(this.HasCurrentApplication));
+			this.OnPropertyChanged(nameof(this.CanDeleteCurrentApplication));
 		}
 
 		partial void OnCurrentRowChanged(ApplicationRowItem? Value)
 		{
 			this.OnPropertyChanged(nameof(this.HasCurrentApplication));
+			this.OnPropertyChanged(nameof(this.CanDeleteCurrentApplication));
 		}
 
 		partial void OnHasMoreAvailableTemplatesChanged(bool Value)
@@ -528,6 +535,22 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 		}
 
 		/// <summary>
+		/// Deletes the current application, which is not sent, after asking, and reads the list again, also when the
+		/// application changed in the meantime and was kept.
+		/// </summary>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private async Task DeleteCurrentApplicationAsync()
+		{
+			KycReference? Shown = this.CurrentApplication;
+			if (Shown is null || !this.CanDeleteCurrentApplication)
+				return;
+
+			IIdCardService IdCardService = ServiceRef.Provider.GetRequiredService<IIdCardService>();
+			await UnsentApplicationDeletion.AskAndDeleteAsync(IdCardService, Shown.ObjectId);
+			this.Loader.Reload();
+		}
+
+		/// <summary>
 		/// Opens an earlier ID of the user's.
 		/// </summary>
 		/// <param name="Row">The row of the ID.</param>
@@ -557,6 +580,18 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 
 		[RelayCommand]
 		private void CancelLoading() => this.Loader.Cancel();
+
+		/// <summary>
+		/// Opens the form of an application that is not sent, where the user left it, as a tap on it in the list does. When
+		/// the form reads the passport's chip and nothing is filled in yet, the chip comes first.
+		/// </summary>
+		/// <param name="Reference">The application on the phone.</param>
+		/// <returns>A task that completes when the form is shown.</returns>
+		internal static Task ContinueFormAsync(KycReference Reference)
+		{
+			string Language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+			return OpenKycEntryAsync(Reference, Language, false);
+		}
 
 		private static async Task OpenKycEntryAsync(KycReference Reference, string Language, bool PreferDocumentChip)
 		{

@@ -16,7 +16,8 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		None,
 
 		/// <summary>
-		/// The application is saved on the phone but not sent.
+		/// The application is saved on the phone but not sent. Home shows no state for it; it waits in the list of
+		/// applications.
 		/// </summary>
 		NotSent,
 

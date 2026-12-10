@@ -28270,24 +28270,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Personal ID application.
-        /// </summary>
-        public static string HomeApplicationTitle {
-            get {
-                return ResourceManager.GetString("HomeApplicationTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to New Personal ID.
-        /// </summary>
-        public static string HomeApplicationRenewal {
-            get {
-                return ResourceManager.GetString("HomeApplicationRenewal", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Sent {0}..
         /// </summary>
         public static string HomeApplicationSent {
@@ -29809,16 +29791,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Not sent. Next: {0}.
-        /// </summary>
-        public static string HomeApplicationRowNotSentNext {
-            get {
-                return ResourceManager.GetString("HomeApplicationRowNotSentNext", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Checking automatically.
+        ///   Looks up a localized string similar to Being checked.
         /// </summary>
         public static string HomeApplicationRowChecking {
             get {
@@ -29827,7 +29800,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An operator is reviewing it.
+        ///   Looks up a localized string similar to In review.
         /// </summary>
         public static string HomeApplicationRowInReview {
             get {
@@ -29836,7 +29809,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Not approved. Tap to see why and apply again.
+        ///   Looks up a localized string similar to Not approved.
         /// </summary>
         public static string HomeApplicationRowNotApproved {
             get {
@@ -29845,16 +29818,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Not approved. Your current ID still works.
-        /// </summary>
-        public static string HomeApplicationRowNotApprovedKeepsId {
-            get {
-                return ResourceManager.GetString("HomeApplicationRowNotApprovedKeepsId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ran out of time. Apply again with your passport.
+        ///   Looks up a localized string similar to Ran out of time.
         /// </summary>
         public static string HomeApplicationRowRanOutOfTime {
             get {

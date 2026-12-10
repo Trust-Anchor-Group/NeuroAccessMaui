@@ -7208,23 +7208,17 @@
   <data name="IdCardConfirmPhoneAndEmail" xml:space="preserve">
     <value>Подтвердить телефон и эл. почту</value>
   </data>
-  <data name="HomeApplicationRowNotSentNext" xml:space="preserve">
-    <value>Не отправлена. Далее: {0}</value>
-  </data>
   <data name="HomeApplicationRowChecking" xml:space="preserve">
-    <value>Автоматическая проверка</value>
+    <value>Проверяется</value>
   </data>
   <data name="HomeApplicationRowInReview" xml:space="preserve">
-    <value>Проверяется оператором</value>
+    <value>На рассмотрении</value>
   </data>
   <data name="HomeApplicationRowNotApproved" xml:space="preserve">
-    <value>Не одобрена. Нажмите, чтобы узнать причину и подать заявку снова</value>
-  </data>
-  <data name="HomeApplicationRowNotApprovedKeepsId" xml:space="preserve">
-    <value>Не одобрена. Ваш текущий ID по-прежнему действует</value>
+    <value>Не одобрена</value>
   </data>
   <data name="HomeApplicationRowRanOutOfTime" xml:space="preserve">
-    <value>Время истекло. Подайте заявку снова с паспортом</value>
+    <value>Время истекло</value>
   </data>
   <data name="HomeApplicationRowFinishing" xml:space="preserve">
     <value>Почти готово</value>
@@ -11476,12 +11470,6 @@
   </data>
   <data name="ContactsNoMatch" xml:space="preserve">
     <value>Нет контактов по запросу «{0}»</value>
-  </data>
-  <data name="HomeApplicationTitle" xml:space="preserve">
-    <value>Заявка на личный ID</value>
-  </data>
-  <data name="HomeApplicationRenewal" xml:space="preserve">
-    <value>Новый личный ID</value>
   </data>
   <data name="HomeApplicationSent" xml:space="preserve">
     <value>Отправлена {0}.</value>
