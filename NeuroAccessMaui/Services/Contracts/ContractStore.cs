@@ -1,11 +1,13 @@
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.RegularExpressions;
+using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Services.Contacts;
 using Waher.Events;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
 using Waher.Persistence.Filters;
+using Waher.Runtime.Settings;
 
 namespace NeuroAccessMaui.Services.Contracts
 {
@@ -15,12 +17,14 @@ namespace NeuroAccessMaui.Services.Contracts
 	internal class ContractStore : IContractStore
 	{
 		private readonly ConcurrentDictionary<string, SemaphoreSlim> locks = new(StringComparer.OrdinalIgnoreCase);
+		private readonly Lazy<Task> listMigration;
 
 		/// <summary>
 		/// The only writer of stored contracts (<see cref="ContractReference"/> rows).
 		/// </summary>
 		public ContractStore()
 		{
+			this.listMigration = new(() => Task.Run(this.MigrateListAsync));
 		}
 
 		/// <inheritdoc/>
@@ -161,21 +165,16 @@ namespace NeuroAccessMaui.Services.Contracts
 
 				if (Ref is not null)
 				{
-					if (Ref.HasSigned)
+					if (Ref.IsDeletedOnServer)
+						Kept = Ref;
+					else if (await KeepDeletedCopyAsync(Ref))
 					{
-						if (!Ref.IsDeletedOnServer)
-						{
-							Ref.IsDeletedOnServer = true;
-							Ref.State = ContractState.Deleted;
-							await ComputeDerivedFieldsAsync(Ref, await Ref.GetContract());
-
-							DateTime UtcNow = DateTime.UtcNow;
-							if (Ref.LastChanged < UtcNow)
-								Ref.LastChanged = UtcNow;
-
-							await Database.Update(Ref);
-						}
-
+						Ref.IsDeletedOnServer = true;
+						Ref.State = ContractState.Deleted;
+						Ref.ListGroup = ContractListGroup.Ended;
+						Ref.SearchText ??= BuildSearchText(Ref);
+						Ref.LastChanged = Max(Ref.LastChanged, DateTime.UtcNow);
+						await Database.Update(Ref);
 						Kept = Ref;
 					}
 					else
@@ -188,6 +187,36 @@ namespace NeuroAccessMaui.Services.Contracts
 			}
 
 			await this.RaiseAsync(new ContractChangedEventArgs(ContractId, ContractChangeKind.Deleted, Kept, null));
+		}
+
+		/// <summary>
+		/// Older copies have no signature flag. Check their XML under the write lock even if deletion arrives before
+		/// the first list query. Keep an unreadable copy without claiming the user signed it.
+		/// </summary>
+		/// <param name="Ref">The stored row.</param>
+		/// <returns>Whether to keep a read-only copy.</returns>
+		private static async Task<bool> KeepDeletedCopyAsync(ContractReference Ref)
+		{
+			if (Ref.HasSigned)
+				return true;
+
+			if (!Ref.ContractLoaded && string.IsNullOrEmpty(Ref.ContractXml))
+				return false;
+
+			try
+			{
+				Contract? Saved = await Ref.ReadLocalAsync();
+				bool? Signed = StoredContractRules.SignedByUser(
+					Saved?.ClientSignatures?.Select(Signature => (Signature.LegalId, Signature.BareJid)),
+					ServiceRef.TagProfile.LegalIdentity?.Id, GetMyBareJid());
+				Ref.HasSigned = Signed is true;
+				return Signed is not false;
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return true;
+			}
 		}
 
 		/// <inheritdoc/>
@@ -232,7 +261,12 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <inheritdoc/>
-		public async Task<bool> RecomputeAsync(CaseInsensitiveString ContractId, bool IsCreator)
+		public Task<bool> RecomputeAsync(CaseInsensitiveString ContractId, bool IsCreator)
+		{
+			return this.RecomputeAsync(ContractId, IsCreator, false);
+		}
+
+		private async Task<bool> RecomputeAsync(CaseInsensitiveString ContractId, bool IsCreator, bool Migrating)
 		{
 			ContractReference? Ref;
 
@@ -240,16 +274,30 @@ namespace NeuroAccessMaui.Services.Contracts
 			await Lock.WaitAsync();
 			try
 			{
-				Ref = await Database.FindFirstDeleteRest<ContractReference>(new FilterFieldEqualTo("ContractId", ContractId));
-				if (Ref is null)
+				Ref = Migrating ? await this.GetAsync(ContractId) :
+					await Database.FindFirstDeleteRest<ContractReference>(new FilterFieldEqualTo("ContractId", ContractId));
+				if (Ref is null || (Migrating && !NeedsListFields(Ref)))
 					return false;
+
+				Contract? Saved;
+				try
+				{
+					Saved = await Ref.ReadLocalAsync();
+					if (Saved is null && Ref.ContractLoaded)
+						throw new InvalidDataException("Unable to read the stored contract.");
+				}
+				catch (Exception Ex) when (!Migrating)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					return false;
+				}
 
 				string Before = DerivedFieldsSnapshot(Ref);
 
 				if (IsCreator)
 					Ref.IsCreator = true;
 
-				await ComputeDerivedFieldsAsync(Ref, await Ref.GetContract());
+				await ComputeDerivedFieldsAsync(Ref, Saved, Migrating);
 
 				if (Ref.LastViewed == DateTime.MinValue)
 					Ref.LastViewed = Ref.LastChanged;
@@ -264,13 +312,91 @@ namespace NeuroAccessMaui.Services.Contracts
 				Lock.Release();
 			}
 
-			await this.RaiseAsync(new ContractChangedEventArgs(ContractId, ContractChangeKind.Updated, Ref, null));
+			// List queries wait for the migration. A change handler querying the list here would wait for itself.
+			if (!Migrating)
+				await this.RaiseAsync(new ContractChangedEventArgs(ContractId, ContractChangeKind.Updated, Ref, null));
+
 			return true;
+		}
+
+		// Every indexed row includes at least the contract ID in its search text.
+		private static bool NeedsListFields(ContractReference Ref)
+		{
+			return Ref.ContractLoaded && !Ref.IsDeletedOnServer && string.IsNullOrEmpty(Ref.SearchText);
+		}
+
+		/// <summary>
+		/// Walks the contract ID index in small batches so saved XML does not accumulate in memory. The cursor stays
+		/// valid when a concurrent sync adds or removes a row or changes its list group.
+		/// </summary>
+		/// <returns>The IDs of copies that still need list fields.</returns>
+		private static async System.Collections.Generic.IAsyncEnumerable<CaseInsensitiveString> GetUnindexedIdsAsync()
+		{
+			const int BatchSize = 32;
+			CaseInsensitiveString LastId = CaseInsensitiveString.Empty;
+			while (true)
+			{
+				IEnumerable<ContractReference> Rows = await Database.Find<ContractReference>(0, BatchSize,
+					new FilterFieldGreaterThan(nameof(ContractReference.ContractId), LastId), nameof(ContractReference.ContractId));
+				int Count = 0;
+				foreach (ContractReference Row in Rows)
+				{
+					if (Row.ContractId is null)
+						continue;
+
+					LastId = Row.ContractId;
+					Count++;
+					if (NeedsListFields(Row))
+						yield return LastId;
+				}
+
+				if (Count < BatchSize)
+					yield break;
+			}
+		}
+
+		/// <summary>
+		/// Backfills older copies once, before the first filtered query. Recheck each row under its write lock in case
+		/// a sync has already updated it. A damaged copy can be retried on the next launch without hiding other rows.
+		/// </summary>
+		/// <returns>A task that completes when the stored copies have been checked.</returns>
+		private async Task MigrateListAsync()
+		{
+			const string CompletedKey = "Contracts.ListFieldsPopulated";
+			try
+			{
+				if (await RuntimeSettings.GetAsync(CompletedKey, false))
+					return;
+
+				bool Completed = true;
+				await foreach (CaseInsensitiveString ContractId in GetUnindexedIdsAsync())
+				{
+					try
+					{
+						await this.RecomputeAsync(ContractId, false, true);
+					}
+					catch (Exception Ex)
+					{
+						Completed = false;
+						ServiceRef.LogService.LogException(Ex);
+					}
+				}
+
+				if (Completed)
+					await RuntimeSettings.SetAsync(CompletedKey, true);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <inheritdoc/>
 		public async Task<IReadOnlyList<ContractReference>> QueryAsync(ContractListQuery Query)
 		{
+			if (ServiceRef.TagProfile.LegalIdentity is not null)
+				await this.listMigration.Value;
+
 			List<Filter> Filters =
 			[
 				new FilterFieldEqualTo("IsTemplate", Query.IsTemplate)
@@ -331,15 +457,23 @@ namespace NeuroAccessMaui.Services.Contracts
 			Ref.LastViewed = Ref.LastChanged > UtcNow ? Ref.LastChanged : UtcNow;
 		}
 
+		private static string? GetMyBareJid()
+		{
+			string Address = ServiceRef.XmppService.BareJid;
+			return string.IsNullOrEmpty(Address) ? ServiceRef.TagProfile.LegalIdentity?.GetJid() : Address;
+		}
+
 		/// <summary>
 		/// Computes the fields that are derived from the contract and the user's identity.
 		/// </summary>
 		/// <param name="Ref">The row to update.</param>
 		/// <param name="Contract">The contract, if the row has one.</param>
-		private static async Task ComputeDerivedFieldsAsync(ContractReference Ref, Contract? Contract)
+		/// <param name="LocalOnly">Use only saved names when rebuilding the list offline.</param>
+		/// <returns>A task that completes when the row has been populated.</returns>
+		private static async Task ComputeDerivedFieldsAsync(ContractReference Ref, Contract? Contract, bool LocalOnly = false)
 		{
 			string? MyLegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
-			string? MyBareJid = ServiceRef.XmppService.BareJid;
+			string? MyBareJid = GetMyBareJid();
 			SortedSet<string> MyLegalIds = new(StringComparer.OrdinalIgnoreCase);
 			SortedSet<string> MyRoles = new(StringComparer.OrdinalIgnoreCase);
 			bool HasSigned = false;
@@ -347,15 +481,14 @@ namespace NeuroAccessMaui.Services.Contracts
 
 			if (Contract is not null)
 			{
+				Ref.SignBefore = Contract.SignBefore;
+				Ref.CanActAsTemplate = Contract.CanActAsTemplate;
+
 				if (Contract.ClientSignatures is not null)
 				{
 					foreach (ClientSignature Signature in Contract.ClientSignatures)
 					{
-						bool IsMine =
-							(!string.IsNullOrEmpty(MyLegalId) && string.Equals(Signature.LegalId, MyLegalId, StringComparison.OrdinalIgnoreCase)) ||
-							(!string.IsNullOrEmpty(MyBareJid) && string.Equals(Signature.BareJid, MyBareJid, StringComparison.OrdinalIgnoreCase));
-
-						if (IsMine)
+						if (StoredContractRules.IsMySignature(Signature.LegalId, Signature.BareJid, MyLegalId, MyBareJid))
 						{
 							HasSigned = true;
 							MyLegalIds.Add(Signature.LegalId);
@@ -388,7 +521,7 @@ namespace NeuroAccessMaui.Services.Contracts
 			Ref.MyRoles = [.. MyRoles];
 			Ref.HasSigned = HasSigned;
 			Ref.LastChanged = LastChanged;
-			Ref.PartyNames = Contract is null ? Ref.Name : await GetPartyNamesAsync(Contract, MyLegalId, MyBareJid);
+			Ref.PartyNames = Contract is null ? Ref.Name : await GetPartyNamesAsync(Contract, MyLegalId, MyBareJid, LocalOnly);
 			Ref.SearchText = BuildSearchText(Ref);
 			Ref.ListGroup = GetListGroup(Ref, Contract, MyLegalId, DateTime.UtcNow);
 		}
@@ -404,7 +537,7 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <summary>
 		/// Gets the display names of the other parties: listed parts and signatories that aren't the user.
 		/// </summary>
-		private static async Task<string> GetPartyNamesAsync(Contract Contract, string? MyLegalId, string? MyBareJid)
+		private static async Task<string> GetPartyNamesAsync(Contract Contract, string? MyLegalId, string? MyBareJid, bool LocalOnly)
 		{
 			List<string> LegalIds = [];
 
@@ -433,7 +566,9 @@ namespace NeuroAccessMaui.Services.Contracts
 				if (string.IsNullOrEmpty(LegalId) || string.Equals(LegalId, MyLegalId, StringComparison.OrdinalIgnoreCase))
 					continue;
 
-				string Name = await ContactInfo.GetFriendlyName(LegalId);
+				string Name = LocalOnly
+					? await ContactStore.TryGetNameAsync(LegalId) ?? (await ContactInfo.FindByLegalId(LegalId))?.FriendlyName ?? LegalId
+					: await ContactInfo.GetFriendlyName(LegalId);
 				if (!Seen.Add(Name))
 					continue;
 
@@ -518,6 +653,8 @@ namespace NeuroAccessMaui.Services.Contracts
 			return string.Join('\u001f',
 				Ref.IsCreator,
 				Ref.HasSigned,
+				Ref.SignBefore?.Ticks,
+				Ref.CanActAsTemplate,
 				Ref.ListGroup,
 				Ref.LastChanged.Ticks,
 				Ref.LastViewed.Ticks,

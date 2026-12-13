@@ -191,19 +191,27 @@ namespace NeuroAccessMaui.Services.Contracts
 		public async Task<Contract?> GetContract()
 		{
 			if (this.contract is null && !string.IsNullOrEmpty(this.ContractXml))
-			{
-				XmlDocument Doc = new()
-				{
-					PreserveWhitespace = true
-				};
-				Doc.LoadXml(this.ContractXml);
-
-				ParsedContract Parsed = await Contract.Parse(Doc.DocumentElement, ServiceRef.XmppService.ContractsClient, false);
-
-				this.contract = Parsed?.Contract;
-			}
+				this.contract = await this.ParseAsync(ServiceRef.XmppService.ContractsClient);
 
 			return this.contract;
+		}
+
+		/// <summary>
+		/// Reads the stored XML without resolving contract references over XMPP. A local parse must not replace the
+		/// fully resolved contract used when opening the page.
+		/// </summary>
+		/// <returns>The stored contract, or null if unavailable.</returns>
+		internal Task<Contract?> ReadLocalAsync() => this.ParseAsync(null);
+
+		private async Task<Contract?> ParseAsync(ContractsClient? Client)
+		{
+			if (string.IsNullOrEmpty(this.ContractXml))
+				return null;
+
+			XmlDocument Doc = new() { PreserveWhitespace = true };
+			Doc.LoadXml(this.ContractXml);
+			ParsedContract? Parsed = await Contract.Parse(Doc.DocumentElement, Client, false);
+			return Parsed?.Contract;
 		}
 
 		/// <summary>

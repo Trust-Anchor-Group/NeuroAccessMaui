@@ -26,6 +26,7 @@ namespace NeuroAccessMaui.Services.Contacts
 		public const int MaxImportLength = 8 * 1024 * 1024;
 
 		private const string chatScheme = "xmpp:";
+		private const string pendingCardIds = Constants.Settings.ContactsMovedToCards + ".PendingIds";
 
 		private static readonly string[] olderChatAddressProperties = ["X-JABBER", "X-XMPP"];
 
@@ -435,11 +436,9 @@ namespace NeuroAccessMaui.Services.Contacts
 
 			try
 			{
+				HashSet<string>? PendingAddresses = null;
 				if (!await RuntimeSettings.GetAsync(Constants.Settings.ContactsMovedToCards, false))
-				{
-					await MoveOldContactsAsync();
-					await RuntimeSettings.SetAsync(Constants.Settings.ContactsMovedToCards, true);
-				}
+					PendingAddresses = await MoveOldContactsAsync();
 
 				if (!await RuntimeSettings.GetAsync(Constants.Settings.ContactNamesShortened, false))
 				{
@@ -447,7 +446,7 @@ namespace NeuroAccessMaui.Services.Contacts
 					await RuntimeSettings.SetAsync(Constants.Settings.ContactNamesShortened, true);
 				}
 
-				await AddServerListCardsAsync();
+				await AddServerListCardsAsync(PendingAddresses);
 			}
 			catch (Exception Ex)
 			{
@@ -484,61 +483,118 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
-		/// Makes a card for each person in the old contact list. Smart things stay where they are, and the old rows are left
-		/// in place. Blocked people stay blocked.
+		/// Moves people to cards, keeping the old rows intact. Retry only failed rows so a card removed by the user
+		/// after a partial migration stays removed.
 		/// </summary>
-		private static async Task MoveOldContactsAsync()
+		/// <returns>Addresses reserved for a retry, so roster sync cannot replace a blocked contact with a blank card.</returns>
+		private static async Task<HashSet<string>> MoveOldContactsAsync()
 		{
-			IEnumerable<ContactInfo> Old = await Database.Find<ContactInfo>();
-			List<ContactInfo> Rows = [.. Old];
-			HashSet<string> Things = new(Rows.Where(IsThing).Select(Info => Info.BareJid.Value), StringComparer.OrdinalIgnoreCase);
+			string Pending = await RuntimeSettings.GetAsync(pendingCardIds, string.Empty);
+			HashSet<string> PendingAddresses = new(StringComparer.OrdinalIgnoreCase);
+			List<string> FailedIds = [];
+			List<ContactInfo> Rows = await LoadOldContactsAsync(Pending, FailedIds);
+			HashSet<string> Things = new(StringComparer.OrdinalIgnoreCase);
+			foreach (ContactInfo Info in Rows)
+			{
+				if (Info?.BareJid?.Value is string Address && IsThing(Info))
+					Things.Add(Address);
+			}
+
 			int Moved = 0;
 
 			foreach (ContactInfo Info in Rows)
 			{
-				string BareJid = Info.BareJid?.Value ?? string.Empty;
-				string LegalId = Info.LegalId?.Value ?? string.Empty;
-
-				// Every contact has a chat address, so old rows without one are not moved.
-				if (IsThing(Info) || Things.Contains(BareJid) || string.IsNullOrEmpty(BareJid))
+				if (Info is null)
 					continue;
 
-				if (await FindAsync(BareJid, LegalId) is not null)
+				string? BareJid = Info.BareJid?.Value;
+				if (string.IsNullOrWhiteSpace(BareJid) || Things.Contains(BareJid))
 					continue;
 
-				VCard.VCard Card = new();
-				Contact Contact = new()
+				try
 				{
-					IsBlocked = Info.AllowSubscriptionFrom.HasValue && !Info.AllowSubscriptionFrom.Value
-				};
-
-				if (Info.LegalIdentity is not null)
-				{
-					FillFromIdentity(Card, Info.LegalIdentity);
-					Contact.LegalIdentity = Info.LegalIdentity;
-					Contact.IsVerified = Info.LegalIdentity.State == IdentityState.Approved;
+					if (await MoveOldContactAsync(Info, BareJid))
+						Moved++;
 				}
-
-				if (!string.IsNullOrWhiteSpace(Info.FriendlyName) && !string.Equals(Info.FriendlyName, BareJid, StringComparison.OrdinalIgnoreCase))
-					Card.FormattedName ??= Info.FriendlyName;
-
-				Card.AddImpp(chatScheme + BareJid);
-
-				if (!string.IsNullOrEmpty(LegalId))
-					Card.SetSingle(LegalIdProperty, LegalId);
-
-				await SaveAsync(Contact, Card);
-				Moved++;
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					PendingAddresses.Add(BareJid);
+					if (!string.IsNullOrEmpty(Info.ObjectId))
+						FailedIds.Add(Info.ObjectId);
+				}
 			}
 
-			ServiceRef.LogService.LogInformational("ContactsMovedToCards", new KeyValuePair<string, object?>("Count", Moved));
+			if (FailedIds.Count == 0)
+				await RuntimeSettings.SetAsync(Constants.Settings.ContactsMovedToCards, true);
+
+			if (FailedIds.Count > 0 || Pending.Length > 0)
+				await RuntimeSettings.SetAsync(pendingCardIds, string.Join(',', FailedIds));
+
+			ServiceRef.LogService.LogInformational("ContactsMovedToCards", new KeyValuePair<string, object?>("Count", Moved),
+				new KeyValuePair<string, object?>("Failed", FailedIds.Count));
+			return PendingAddresses;
+		}
+
+		private static async Task<List<ContactInfo>> LoadOldContactsAsync(string Pending, List<string> FailedIds)
+		{
+			if (Pending.Length == 0)
+				return [.. await Database.Find<ContactInfo>()];
+
+			List<ContactInfo> Rows = [];
+			foreach (string Id in Pending.Split(',', StringSplitOptions.RemoveEmptyEntries))
+			{
+				try
+				{
+					ContactInfo? Info = await Database.TryLoadObject<ContactInfo>(Id);
+					if (Info is not null)
+						Rows.Add(Info);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					FailedIds.Add(Id);
+				}
+			}
+
+			return Rows;
+		}
+
+		private static async Task<bool> MoveOldContactAsync(ContactInfo Info, string BareJid)
+		{
+			string LegalId = Info.LegalId?.Value ?? string.Empty;
+			if (await FindAsync(BareJid, LegalId) is not null)
+				return false;
+
+			VCard.VCard Card = new();
+			Contact Contact = new() { IsBlocked = Info.AllowSubscriptionFrom is false };
+
+			if (Info.LegalIdentity is not null)
+			{
+				FillFromIdentity(Card, Info.LegalIdentity);
+				Contact.LegalIdentity = Info.LegalIdentity;
+				Contact.IsVerified = Info.LegalIdentity.State == IdentityState.Approved;
+			}
+
+			if (!string.IsNullOrWhiteSpace(Info.FriendlyName) && !string.Equals(Info.FriendlyName, BareJid, StringComparison.OrdinalIgnoreCase))
+				Card.FormattedName ??= Info.FriendlyName;
+
+			Card.AddImpp(chatScheme + BareJid);
+
+			if (!string.IsNullOrEmpty(LegalId))
+				Card.SetSingle(LegalIdProperty, LegalId);
+
+			await SaveAsync(Contact, Card);
+			return true;
 		}
 
 		/// <summary>
 		/// Makes a card, with just a name, for each person on the server's contact list who has none. Smart things and the
 		/// user's own address are left out.
 		/// </summary>
-		private static async Task AddServerListCardsAsync()
+		/// <param name="PendingAddresses">Addresses awaiting conversion from the old contact list.</param>
+		/// <returns>A task that completes when missing cards have been added.</returns>
+		private static async Task AddServerListCardsAsync(HashSet<string>? PendingAddresses)
 		{
 			RosterItem[] Items;
 
@@ -555,29 +611,42 @@ namespace NeuroAccessMaui.Services.Contacts
 				return;
 
 			IReadOnlyList<Contact> Contacts = await GetAllAsync();
-			HashSet<string> Known = new(Contacts.Select(C => C.ChatAddress.Value), StringComparer.OrdinalIgnoreCase);
+			HashSet<string> Known = PendingAddresses ?? new(StringComparer.OrdinalIgnoreCase);
+			foreach (Contact Contact in Contacts)
+			{
+				if (Contact?.ChatAddress?.Value is string Address)
+					Known.Add(Address);
+			}
+
 			string Own = ServiceRef.XmppService.BareJid ?? string.Empty;
 
 			foreach (RosterItem Item in Items)
 			{
-				if (Known.Contains(Item.BareJid) || string.Equals(Item.BareJid, Own, StringComparison.OrdinalIgnoreCase))
+				if (Item is null || Known.Contains(Item.BareJid) || string.Equals(Item.BareJid, Own, StringComparison.OrdinalIgnoreCase))
 					continue;
 
-				ContactInfo? Thing = await Database.FindFirstIgnoreRest<ContactInfo>(new FilterAnd(
-					new FilterFieldEqualTo("BareJid", Item.BareJid),
-					new FilterFieldEqualTo("IsThing", true)));
+				try
+				{
+					ContactInfo? Thing = await Database.FindFirstIgnoreRest<ContactInfo>(new FilterAnd(
+						new FilterFieldEqualTo("BareJid", Item.BareJid),
+						new FilterFieldEqualTo("IsThing", true)));
 
-				if (Thing is not null)
-					continue;
+					if (Thing is not null)
+						continue;
 
-				VCard.VCard Card = new();
-				if (!string.IsNullOrWhiteSpace(Item.Name))
-					Card.FormattedName = Item.Name.Trim();
+					VCard.VCard Card = new();
+					if (!string.IsNullOrWhiteSpace(Item.Name))
+						Card.FormattedName = Item.Name.Trim();
 
-				Card.AddImpp(chatScheme + Item.BareJid);
+					Card.AddImpp(chatScheme + Item.BareJid);
 
-				await SaveAsync(new Contact(), Card);
-				Known.Add(Item.BareJid);
+					await SaveAsync(new Contact(), Card);
+					Known.Add(Item.BareJid);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+				}
 			}
 		}
 

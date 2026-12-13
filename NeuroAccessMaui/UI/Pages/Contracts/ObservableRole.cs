@@ -7,12 +7,10 @@ using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using Waher.Networking.XMPP.Contracts;
-using Waher.Persistence;
 
 namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 {
@@ -406,27 +404,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 
 		#region Commands
 		[RelayCommand(AllowConcurrentExecutions = false)]
-		private async Task AddPartFromContacts()
+		private async Task AddPartFromContactsAsync()
 		{
-			IEnumerable<ContactInfo> Contacts = await Database.Find<ContactInfo>();
 			TaskCompletionSource<ContactInfoModel?> Selected = new();
 			ContactListNavigationArgs Args = new(this.ChooseText, Selected)
 			{
 				Subtitle = this.ContractName,
 				OnlyDigitalIds = true,
-				CanScanQrCode = true,
-				Contacts = Contacts
+				CanScanQrCode = true
 			};
 
 			await ServiceRef.NavigationService.GoToAsync(nameof(MyContactsPage), Args, BackMethod.Pop);
 
 			ContactInfoModel? Contact = await Selected.Task;
-			if (Contact is null)
-				return;
-
-			string LegalId = Contact.LegalId;
-
-			await this.AddPart(LegalId);
+			string? LegalId = Contact?.LegalId?.Value;
+			if (!string.IsNullOrWhiteSpace(LegalId))
+				await this.AddPart(LegalId);
 		}
 
 		[RelayCommand(AllowConcurrentExecutions = false)]
