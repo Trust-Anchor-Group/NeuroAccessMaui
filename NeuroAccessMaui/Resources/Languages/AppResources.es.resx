@@ -5343,16 +5343,16 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Este contrato ha sido eliminado.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Este contrato ha fallado y ya no se puede firmar.</value>
+    <value>No se pudo completar el contrato. Contacta con quien te lo envió o con soporte.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Este contrato ha sido rechazado.</value>
+    <value>Se rechazó este contrato. Ya no puedes firmarlo.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Este contrato aún no ha sido aprobado para firmar.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>El valor de {0} no es válido.</value>
+    <value>Revisa el campo «{0}».</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>No se encontró este contrato. Puede que se haya eliminado.</value>
@@ -6258,7 +6258,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Firmaste el contrato</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>El contrato no se firmó</value>
+    <value>No se pudo firmar el contrato</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>El contrato ya tiene todas las firmas que necesita.</value>
@@ -10602,7 +10602,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>El contrato no se creó</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>El contrato se creó, pero no se terminó</value>
+    <value>No se pudo terminar de preparar el contrato</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>No se pudo añadir al firmante</value>
@@ -11902,5 +11902,11 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="ContactBackupPrevious" xml:space="preserve">
     <value>La copia más reciente está dañada. Puedes restaurar la copia anterior que se muestra aquí.</value>
+  </data>
+  <data name="ContractErrorCountryCode" xml:space="preserve">
+    <value>No pudimos verificar el código de país. Si es correcto, contacta con soporte.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Se guardó tu contrato. {0}</value>
   </data>
 </root>

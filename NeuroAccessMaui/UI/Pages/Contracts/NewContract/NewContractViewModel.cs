@@ -1550,7 +1550,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				{
 					await ServiceRef.AlertService.ShowErrorAsync(
 						ServiceRef.Localizer[nameof(AppResources.AlertContractNotCreatedTitle)],
-						ContractErrorMessages.GetMessage(Ex),
+						ContractErrorMessages.GetMessage(Ex, this.Contract.Contract),
 						SupportDetails: AlertRules.SupportText(Ex));
 				}
 
@@ -1574,6 +1574,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				return;
 			}
 
+			string ErrorTitle = nameof(AppResources.AlertContractNotFinishedTitle);
 			try
 			{
 				await this.OpenCreatedContract();
@@ -1585,7 +1586,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					{
 						if (Role.Parts.Any(p => p.LegalId == MyId))
 						{
+							ErrorTitle = nameof(AppResources.ContractSignResultFailedTitle);
 							CreatedContract = await ServiceRef.XmppService.SignContract(CreatedContract, Role.Name, false);
+							ErrorTitle = nameof(AppResources.AlertContractNotFinishedTitle);
 						}
 					}
 				}
@@ -1605,8 +1608,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.AlertService.ShowErrorAsync(
-					ServiceRef.Localizer[nameof(AppResources.AlertContractNotFinishedTitle)],
-					ContractErrorMessages.GetMessage(Ex, CreatedContract),
+					ServiceRef.Localizer[ErrorTitle],
+					ServiceRef.Localizer[nameof(AppResources.AlertContractSavedBody), ContractErrorMessages.GetMessage(Ex, CreatedContract)],
 					SupportDetails: AlertRules.SupportText(Ex));
 			}
 			finally

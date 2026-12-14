@@ -2,6 +2,7 @@
 using System.Reflection;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Xmpp;
+using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.StanzaErrors;
 
@@ -106,8 +107,13 @@ namespace NeuroAccessMaui.Services.Contracts
 				int Index = Text.IndexOf(InvalidParameterInfix, InvalidParameterPrefix.Length, StringComparison.Ordinal);
 				if (Index > InvalidParameterPrefix.Length)
 				{
-					string Name = Text[InvalidParameterPrefix.Length..Index];
-					return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidParameter), Name];
+					if (Text.Contains("Invalid country code:", StringComparison.Ordinal))
+						return ServiceRef.Localizer[nameof(AppResources.ContractErrorCountryCode)];
+
+					string Name = Text[InvalidParameterPrefix.Length..Index].Trim();
+					Parameter? Field = Contract?.Parameters?.FirstOrDefault(Item => Item.Name == Name);
+					string Label = ObservableParameter.LabelOf(null, Field?.Guide, Name);
+					return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidParameter), Label];
 				}
 			}
 

@@ -15924,7 +15924,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This contract has failed and can no longer be signed..
+        ///   Looks up a localized string similar to This contract couldn't be completed. Contact the person who sent it or ask support for help..
         /// </summary>
         public static string ContractErrorFailed {
             get {
@@ -15933,7 +15933,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This contract has been rejected..
+        ///   Looks up a localized string similar to This contract was declined. You can no longer sign it..
         /// </summary>
         public static string ContractErrorRejected {
             get {
@@ -15951,7 +15951,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The value of {0} isn't valid..
+        ///   Looks up a localized string similar to Check the field “{0}”..
         /// </summary>
         public static string ContractErrorInvalidParameter {
             get {
@@ -18669,7 +18669,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The contract wasn't signed.
+        ///   Looks up a localized string similar to Couldn't sign the contract.
         /// </summary>
         public static string ContractSignResultFailedTitle {
             get {
@@ -31575,7 +31575,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The contract was created, but not finished.
+        ///   Looks up a localized string similar to Couldn't finish setting up the contract.
         /// </summary>
         public static string AlertContractNotFinishedTitle {
             get {
@@ -35362,5 +35362,15 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("PetitionIdentityWholeId", resourceCulture);
             }
         }
+
+		/// <summary>
+		/// Looks up a localized string similar to We couldn't verify the country code. If it looks right, contact support..
+		/// </summary>
+		public static string ContractErrorCountryCode => ResourceManager.GetString("ContractErrorCountryCode", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Your contract was saved. {0}.
+		/// </summary>
+		public static string AlertContractSavedBody => ResourceManager.GetString("AlertContractSavedBody", resourceCulture);
     }
 }

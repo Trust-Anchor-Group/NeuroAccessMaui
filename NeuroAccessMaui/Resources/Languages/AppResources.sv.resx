@@ -5343,16 +5343,16 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Kontraktet har tagits bort.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Kontraktet har misslyckats och kan inte längre signeras.</value>
+    <value>Avtalet kunde inte slutföras. Kontakta avsändaren eller supporten.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Kontraktet har avvisats.</value>
+    <value>Avtalet avvisades. Du kan inte längre skriva under det.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Kontraktet har inte godkänts för signering än.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Värdet för {0} är ogiltigt.</value>
+    <value>Kontrollera fältet ”{0}”.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Kontraktet kunde inte hittas. Det kan ha tagits bort.</value>
@@ -6258,7 +6258,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Du har signerat kontraktet</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>Kontraktet signerades inte</value>
+    <value>Det gick inte att skriva under avtalet</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>Kontraktet har nu alla signaturer som behövs.</value>
@@ -10602,7 +10602,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Kontraktet skapades inte</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>Kontraktet skapades, men blev inte klart</value>
+    <value>Det gick inte att slutföra avtalet</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Det gick inte att lägga till den som ska signera</value>
@@ -11902,5 +11902,11 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ContactBackupPrevious" xml:space="preserve">
     <value>Den senaste säkerhetskopian är skadad. Du kan återställa den tidigare kopian som visas här.</value>
+  </data>
+  <data name="ContractErrorCountryCode" xml:space="preserve">
+    <value>Vi kunde inte verifiera landskoden. Kontakta supporten om den stämmer.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Ditt avtal har sparats. {0}</value>
   </data>
 </root>

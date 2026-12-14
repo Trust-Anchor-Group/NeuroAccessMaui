@@ -5259,16 +5259,16 @@ Document read. You can move your iPhone.</value>
     <value>This contract has been deleted.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>This contract has failed and can no longer be signed.</value>
+    <value>This contract couldn't be completed. Contact the person who sent it or ask support for help.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>This contract has been rejected.</value>
+    <value>This contract was declined. You can no longer sign it.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>This contract hasn't been approved for signing yet.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>The value of {0} isn't valid.</value>
+    <value>Check the field “{0}”.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>This contract couldn't be found. It may have been deleted.</value>
@@ -6174,7 +6174,7 @@ Document read. You can move your iPhone.</value>
     <value>You signed the contract</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>The contract wasn't signed</value>
+    <value>Couldn't sign the contract</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>The contract now has all the signatures it needs.</value>
@@ -10506,7 +10506,7 @@ Document read. You can move your iPhone.</value>
     <value>The contract wasn't created</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>The contract was created, but not finished</value>
+    <value>Couldn't finish setting up the contract</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Couldn't add the signer</value>
@@ -11806,5 +11806,11 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="ContactBackupPrevious" xml:space="preserve">
     <value>The latest backup is damaged. You can restore the previous copy shown here.</value>
+  </data>
+  <data name="ContractErrorCountryCode" xml:space="preserve">
+    <value>We couldn't verify the country code. If it looks right, contact support.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Your contract was saved. {0}</value>
   </data>
 </root>

@@ -169,8 +169,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 					return Text;
 				}
 
-				if (Current.State is ContractState.Rejected or ContractState.Failed)
-					return ServiceRef.Localizer[nameof(AppResources.ContractNobodyCanSign)];
+				if (Current.State == ContractState.Rejected)
+					return ServiceRef.Localizer[nameof(AppResources.ContractErrorRejected)];
+
+				if (Current.State == ContractState.Failed)
+					return ServiceRef.Localizer[nameof(AppResources.ContractErrorFailed)];
 
 				return string.Empty;
 			}
