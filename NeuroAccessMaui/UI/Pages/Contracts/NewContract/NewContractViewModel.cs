@@ -24,8 +24,6 @@ using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
 using Waher.Script;
 
-using Timer = System.Timers.Timer;
-
 namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 {
 	public partial class NewContractViewModel : BaseViewModel, ILinkableView, IDisposable
@@ -47,8 +45,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		#region Fields
 
 		private readonly NewContractNavigationArgs? args;
-		private System.Timers.Timer? debounceValidationTimer;
-		private readonly object debounceLock = new();
+		private IDispatcherTimer? validationTimer;
 		private Task? latestValidationTask;
 		private bool suppressParameterValidation;
 		private TaskCompletionSource<Contract?>? postCreateCompletion;
@@ -663,15 +660,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 						// the contract below, so it is never signed with other values than those given.
 						PresetsNotFilled = this.ApplyParameterPresets(this.args.ParameterValues);
 
-						lock (this.debounceLock)
-						{
-							if (this.debounceValidationTimer is not null)
-							{
-								this.debounceValidationTimer.Stop();
-								this.debounceValidationTimer.Dispose();
-								this.debounceValidationTimer = null;
-							}
-						}
+						this.validationTimer?.Stop();
 						// The people the contract was opened with, by role.
 						PresetsNotFilled.AddRange(await this.ApplyRolePresetsAsync(this.args.ParameterValues));
 					}
@@ -754,6 +743,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			}
 			ServiceRef.ContractOrchestratorService.IdentityPetitionAnswered -= this.OrchestratorService_IdentityPetitionAnswered;
 			this.hasClosed = true;
+			if (this.validationTimer is not null)
+			{
+				this.validationTimer.Stop();
+				this.validationTimer.Tick -= this.OnValidationTimerTickAsync;
+			}
 
 			// Waiting for the payment service's terms stops when the user leaves.
 			this.closing.Cancel();
@@ -1106,15 +1100,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					else if (Target == NewContractStep.Parameters)
 					{
 						// Suppress validation noise caused by initial UI bindings when entering the Parameters step
-						lock (this.debounceLock)
-						{
-							if (this.debounceValidationTimer is not null)
-							{
-								this.debounceValidationTimer.Stop();
-								this.debounceValidationTimer.Dispose();
-								this.debounceValidationTimer = null;
-							}
-						}
+						this.validationTimer?.Stop();
 						this.suppressParameterValidation = true;
 
 						await this.GoToState(Target);
@@ -1309,12 +1295,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 				Variables["Duration"] = this.Contract.Contract.Duration;
 
-				DateTime? FirstSignature = this.Contract.Contract.FirstSignatureAt;
-				if (FirstSignature.HasValue)
-				{
-					Variables["Now"] = FirstSignature.Value.ToLocalTime();
-					Variables["NowUtc"] = FirstSignature.Value.ToUniversalTime();
-				}
+				DateTime CalculationTime = this.Contract.Contract.FirstSignatureAt ?? DateTime.UtcNow;
+				Variables["Now"] = CalculationTime.ToLocalTime();
+				Variables["NowUtc"] = CalculationTime.ToUniversalTime();
 
 				foreach (ObservableParameter ParamLoop in this.Contract.Parameters)
 				ParamLoop.Parameter.Populate(Variables);
@@ -1354,10 +1337,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 							IsValid = IsValid || ParamToValidate.Parameter.ErrorText == ContractStatus.ClientIdentityInvalid.ToString();
 							ValidationText = IsValid ? string.Empty : ParameterMessages.GetErrorText(ParamToValidate.Parameter);
 						}
-
-						// Optional: keep debug noise low when simply entering the Parameters step
-						if (!this.suppressParameterValidation)
-							ServiceRef.LogService.LogDebug($"Parameter '{ParamToValidate.Parameter.Name}' validation result: {IsValid}, Error: {ParamToValidate.Parameter.ErrorReason} - {ValidationText}");
 					}
 					catch (Exception Ex2)
 					{
@@ -1417,78 +1396,57 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			}
 		}
 
-		private void DebounceValidateParameters()
+		private void ScheduleValidation()
 		{
-			lock (this.debounceLock)
+			if (this.hasClosed || this.disposedValue || App.Current is not App Application)
+				return;
+
+			if (this.validationTimer is null)
 			{
-				if (this.debounceValidationTimer is not null)
-				{
-					this.debounceValidationTimer.Stop();
-					this.debounceValidationTimer.Dispose();
-					this.debounceValidationTimer = null;
-				}
+				this.validationTimer = Application.Dispatcher.CreateTimer();
+				this.validationTimer.Interval = TimeSpan.FromMilliseconds(700);
+				this.validationTimer.IsRepeating = false;
+				this.validationTimer.Tick += this.OnValidationTimerTickAsync;
+			}
 
-				this.debounceValidationTimer = new Timer(700); // e.g., 1.5 seconds
-				this.debounceValidationTimer.Elapsed += async (s, e) =>
-				{
-					lock (this.debounceLock)
-					{
-						this.debounceValidationTimer?.Stop();
-						this.debounceValidationTimer?.Dispose();
-						this.debounceValidationTimer = null;
-					}
+			this.validationTimer.Stop();
+			this.validationTimer.Start();
+		}
 
-					// Run and store validation task
-					Task ValidationTask = MainThread.InvokeOnMainThreadAsync(async () =>
-					{
-						await this.ValidateParametersAsync();
-					});
-
-					// Store the task for possible awaiting later
-					this.latestValidationTask = ValidationTask;
-					await ValidationTask;
-					// After validation finishes, update step validity based on current flags (no re-validation)
-					await MainThread.InvokeOnMainThreadAsync(async () =>
-					{
-						await this.UpdateCurrentStepValidityAsync();
-					});
-				};
-				this.debounceValidationTimer.AutoReset = false;
-				this.debounceValidationTimer.Start();
+		private async void OnValidationTimerTickAsync(object? Sender, EventArgs e)
+		{
+			try
+			{
+				this.latestValidationTask = this.ValidateParametersAsync();
+				await this.latestValidationTask;
+				if (!this.hasClosed)
+					await this.UpdateCurrentStepValidityAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
+
 		private async Task FlushValidationAsync()
 		{
-			Task? ValidationTask = null;
 			this.IsValidatingParameters = true;
-
-			lock (this.debounceLock)
+			try
 			{
-				if (this.debounceValidationTimer is not null)
+				if (this.validationTimer?.IsRunning == true || this.latestValidationTask is null ||
+					this.CurrentState == nameof(NewContractStep.Check))
 				{
-					this.debounceValidationTimer.Stop();
-					this.debounceValidationTimer.Dispose();
-					this.debounceValidationTimer = null;
-					ValidationTask = MainThread.InvokeOnMainThreadAsync(this.ValidateParametersAsync);
-					this.latestValidationTask = ValidationTask;
+					this.validationTimer?.Stop();
+					this.latestValidationTask = this.ValidateParametersAsync();
 				}
-				else if (this.latestValidationTask is not null)
-				{
-					ValidationTask = this.latestValidationTask;
-				}
-				else
-				{
-					ValidationTask = MainThread.InvokeOnMainThreadAsync(this.ValidateParametersAsync);
-					this.latestValidationTask = ValidationTask;
-				}
+
+				await this.latestValidationTask;
 			}
-
-			if (ValidationTask is not null)
-				await ValidationTask;
-			this.IsValidatingParameters = false;
+			finally
+			{
+				this.IsValidatingParameters = false;
+			}
 		}
-
-
 
 		#endregion
 
@@ -1731,15 +1689,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			await this.GoToState(NewContractStep.Loading);
 
 			// Suppress initial validation during entry
-			lock (this.debounceLock)
-			{
-				if (this.debounceValidationTimer is not null)
-				{
-					this.debounceValidationTimer.Stop();
-					this.debounceValidationTimer.Dispose();
-					this.debounceValidationTimer = null;
-				}
-			}
+			this.validationTimer?.Stop();
 			this.suppressParameterValidation = true;
 
 			await this.GoToState(NewContractStep.Parameters);
@@ -1808,16 +1758,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		#region Event Handlers
 
 		/// <summary>
-		/// Event handler for when a parameter changes.
-		/// Validates the parameter.
+		/// Validates edits. Refreshing a calculated value during validation must not start another pass.
 		/// </summary>
-		private void Parameter_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+		/// <param name="Sender">The parameter that changed.</param>
+		/// <param name="e">The property that changed.</param>
+		private void Parameter_PropertyChanged(object? Sender, PropertyChangedEventArgs e)
 		{
-			if (e.PropertyName == nameof(ObservableParameter.Value))
+			if (e.PropertyName == nameof(ObservableParameter.Value) && Sender is not ObservableCalcParameter &&
+				!this.suppressParameterValidation && !this.hasClosed)
 			{
-				if (this.suppressParameterValidation)
-					return;
-				this.DebounceValidateParameters();
+				MainThread.BeginInvokeOnMainThread(this.ScheduleValidation);
 			}
 		}
 
@@ -1912,15 +1862,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (!this.disposedValue)
 			{
 				if (disposing)
-				{
-					// Dispose managed state (managed objects)
-					lock (this.debounceLock)
-					{
-						this.debounceValidationTimer?.Stop();
-						this.debounceValidationTimer?.Dispose();
-						this.debounceValidationTimer = null;
-					}
-				}
+					this.validationTimer?.Stop();
 
 				this.disposedValue = true;
 			}
