@@ -602,8 +602,6 @@ The scanner returns its result through a `TaskCompletionSource` in [`KycDocument
 
 After a successful scan the travel document page saves the MRZ in the draft and fills fields that map to `LAST`, `FIRST`, `MIDDLE`, `COUNTRY` (from the issuing state), `NATIONALITY`, `GENDER`, `PNR` (from the optional data, when it is a valid personal number for the issuing state) and the birth date keys. It records the fields it filled in as `ScannedFieldIds`, and they stay locked while the scan is kept. A personal number the MRZ doesn't hold stays empty, editable and as optional as the template makes it. A full MRZ is 72, 88 or 90 characters without line breaks, and a shorter saved MRZ sends the user back to scan again.
 
-The older [`OcrService`](../NeuroAccessMaui/Services/Ocr/OcrService.cs) in `Services/Ocr` sends images to a Tesseract endpoint on the broker. Nothing in the KYC flow uses it.
-
 ### Reading the chip
 
 1. The page reserves a preview identity on the broker with `XmppService.ApplyPreviewLegalIdentity`, sending the properties the form has at that moment. It reuses an earlier reservation when the current signing keys can still sign for it. The reserved identity ID is passed to the chip reader as a key seed, which ties the readout to this application.
@@ -851,7 +849,7 @@ To look at what the scanner sees, build with the compile symbol `OCR_DEBUG_ARTIF
 ## Known limitations
 
 - `file` fields cannot be filled in, because their template has no working buttons.
-- `email` and `phone` fields are not checked for format. `EmailRule`, `PhoneRule`, `NumericRangeRule` and `CountryRule` exist in `KycRules.cs` but the parser never adds them.
+- `email` and `phone` fields are not checked for format. Add a `RegexRule` to the template when a field needs a format check.
 - Built-in validation messages, and the quick "is required" message shown while typing, are in English only.
 - A required `country` field that the user never touches may pass page validation, because `RequiredRule` checks for `ObservableCountryField` while the parser creates `ObservablePickerField` for country fields.
 - The schema's uniqueness and reference checks for IDs do not take effect, so duplicate IDs and dangling `FieldRef` values pass validation.

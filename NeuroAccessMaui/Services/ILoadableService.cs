@@ -19,10 +19,5 @@ namespace NeuroAccessMaui.Services
 		/// Unloads the specified service.
 		/// </summary>
 		Task Unload();
-
-		/// <summary>
-		/// Fires whenever the loading state of the service changes.
-		/// </summary>
-		event EventHandler<LoadedEventArgs> Loaded;
 	}
 }

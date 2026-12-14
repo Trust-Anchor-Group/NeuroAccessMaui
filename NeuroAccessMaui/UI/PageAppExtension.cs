@@ -6,7 +6,6 @@ using NeuroAccessMaui.Services.AppPermissions;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Cache.AttachmentCache;
 using NeuroAccessMaui.Services.Cache.InternetCache;
-using NeuroAccessMaui.Services.Cache.Invalidation;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Crypto;
 using NeuroAccessMaui.Services.EventLog;
@@ -174,7 +173,6 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddSingleton<IAttachmentCacheService, AttachmentCacheService>();
 			Builder.Services.AddSingleton<IInternetCacheService, InternetCacheService>();
 			Builder.Services.AddSingleton<ILogoImageService, LogoImageService>();
-			Builder.Services.AddSingleton<ICacheInvalidationService, CacheInvalidationService>();
 			Builder.Services.AddSingleton<IContractStore, ContractStore>();
 			Builder.Services.AddSingleton<IContractSyncService, ContractSyncService>();
 			Builder.Services.AddSingleton<IContractOrchestratorService, ContractOrchestratorService>();

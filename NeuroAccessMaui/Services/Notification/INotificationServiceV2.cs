@@ -2,14 +2,13 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Waher.Events;
-using Waher.Runtime.Inventory;
 
 namespace NeuroAccessMaui.Services.Notification
 {
 	/// <summary>
 	/// Interface for the redesigned notification service.
 	/// </summary>
-	public interface INotificationServiceV2 : ILoadableService
+	public interface INotificationServiceV2
 	{
 		/// <summary>
 		/// Adds or updates a notification based on the provided intent.
@@ -30,14 +29,6 @@ namespace NeuroAccessMaui.Services.Notification
 		/// <param name="Id">Notification identifier.</param>
 		/// <param name="CancellationToken">Cancellation token.</param>
 		Task OpenAsync(string Id, CancellationToken CancellationToken);
-
-		/// <summary>
-		/// Opens a notification, the same as <see cref="OpenAsync"/>. Kept for the code that handles taps on the phone's own
-		/// notifications.
-		/// </summary>
-		/// <param name="Id">Notification identifier.</param>
-		/// <param name="CancellationToken">Cancellation token.</param>
-		Task ConsumeAsync(string Id, CancellationToken CancellationToken);
 
 		/// <summary>
 		/// Opens the stored notifications of one event, as a tap on the newest of them does, for a caller that knows the
@@ -84,36 +75,13 @@ namespace NeuroAccessMaui.Services.Notification
 		Task DismissAsync(IEnumerable<string> Ids, CancellationToken CancellationToken);
 
 		/// <summary>
-		/// Retrieves notifications matching the query with optional paging. Requests that have expired are marked answered
+		/// Retrieves notifications matching the query in descending timestamp order. Requests that have expired are marked answered
 		/// first, so every reader sees them as no longer waiting.
 		/// </summary>
 		/// <param name="Query">Query filter.</param>
 		/// <param name="CancellationToken">Cancellation token.</param>
 		/// <returns>List of notifications.</returns>
 		Task<IReadOnlyList<NotificationRecord>> GetAsync(NotificationQuery Query, CancellationToken CancellationToken);
-
-		/// <summary>
-		/// Applies retention pruning.
-		/// </summary>
-		/// <param name="CancellationToken">Cancellation token.</param>
-		Task PruneAsync(CancellationToken CancellationToken);
-
-		/// <summary>
-		/// Awaits a notification matching the predicate within a timeout.
-		/// </summary>
-		/// <param name="Predicate">Match predicate.</param>
-		/// <param name="Timeout">Timeout.</param>
-		/// <param name="CancellationToken">Cancellation token.</param>
-		/// <returns>The matching notification, if any.</returns>
-		Task<NotificationRecord?> WaitForAsync(Func<NotificationRecord, bool> Predicate, TimeSpan Timeout, CancellationToken CancellationToken);
-
-		/// <summary>
-		/// Registers an expectation that will auto-route a matching notification when it arrives.
-		/// </summary>
-		/// <param name="Predicate">Match predicate.</param>
-		/// <param name="Timeout">Timeout.</param>
-		/// <param name="CancellationToken">Cancellation token.</param>
-		Task ExpectAsync(Func<NotificationRecord, bool> Predicate, TimeSpan Timeout, CancellationToken CancellationToken);
 
 		/// <summary>
 		/// Event raised when a notification is added or updated.
@@ -128,23 +96,10 @@ namespace NeuroAccessMaui.Services.Notification
 		Task MarkReadAsync(string Id, CancellationToken CancellationToken);
 
 		/// <summary>
-		/// Current counts per channel.
-		/// </summary>
-		IReadOnlyDictionary<string, int> ChannelCounts { get; }
-
-		/// <summary>
 		/// Adds a runtime ignore filter. Dispose the handle to remove it.
 		/// </summary>
 		/// <param name="Predicate">Predicate to decide which handling to ignore.</param>
 		IDisposable AddIgnoreFilter(Func<NotificationIntent, NotificationFilterDecision> Predicate);
-
-		/// <summary>
-		/// Computes the stable identifier for an intent using the same logic as storage.
-		/// </summary>
-		/// <param name="Intent">Notification intent.</param>
-		/// <param name="Source">Source used when hashing the intent.</param>
-		/// <returns>Stable identifier.</returns>
-		string ComputeId(NotificationIntent Intent, NotificationSource Source);
 
 		/// <summary>
 		/// Deletes notifications by identifier.

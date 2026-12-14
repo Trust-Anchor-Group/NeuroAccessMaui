@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Reflection;
 using System.Text;
 using EDaler;
@@ -10,7 +9,6 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Notification;
-using NeuroAccessMaui.Services.Notification.Identities;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Popups;
@@ -25,7 +23,6 @@ using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Main;
-using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
@@ -114,10 +111,6 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// 1 while the app offers kept peer reviews by itself the next time it is connected, else 0.
 		/// </summary>
 		private int offersPeerReviewsWhenConnected;
-
-		public ContractOrchestratorService()
-		{
-		}
 
 		/// <inheritdoc/>
 		public event EventHandlerAsync<IdentityPetitionAnsweredEventArgs>? IdentityPetitionAnswered;
@@ -1419,52 +1412,22 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <returns>A display name.</returns>
 		private static async Task<string> GetPersonNameAsync(string? BareJid, LegalIdentity? Identity, string? LegalId)
 		{
-			try
-			{
-				if (!string.IsNullOrEmpty(BareJid))
-				{
-					ContactInfo? Info = await ContactInfo.FindByBareJid(BareJid);
-					if (!string.IsNullOrEmpty(Info?.FriendlyName))
-						return Info.FriendlyName;
-				}
-
-				if (!string.IsNullOrEmpty(LegalId))
-				{
-					ContactInfo? Info = await ContactInfo.FindByLegalId(LegalId);
-					if (!string.IsNullOrEmpty(Info?.FriendlyName))
-						return Info.FriendlyName;
-
-					Identity ??= Info?.LegalIdentity;
-				}
-
-				if (Identity is not null)
-				{
-					string Name = ContactInfo.GetFriendlyName(Identity);
-					if (!string.IsNullOrEmpty(Name))
-						return Name;
-				}
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
-
-			if (!string.IsNullOrEmpty(BareJid))
-				return BareJid;
-
-			return LegalId ?? string.Empty;
+			string? Name = await GetKnownPersonNameAsync(BareJid, Identity, LegalId, AllowAddress: true);
+			return Name ?? (string.IsNullOrEmpty(BareJid) ? LegalId ?? string.Empty : BareJid);
 		}
 
 		/// <summary>
-		/// Gets the name a prompt uses for a person: from contacts, else from their identity. An address or an ID isn't a
-		/// name, so null is returned when only those are known, and the prompt is worded without a name.
+		/// Looks for a name in contacts, then on the identity. Prompts omit a name when only an address or ID is known.
 		/// </summary>
 		/// <param name="BareJid">The person's bare JID, if known.</param>
 		/// <param name="Identity">The person's legal identity, if known.</param>
 		/// <param name="LegalId">The person's legal ID, if known.</param>
+		/// <param name="AllowAddress">Notifications accept any nonempty name, including a stored address.</param>
 		/// <returns>The name, or null.</returns>
-		private static async Task<string?> GetKnownPersonNameAsync(string? BareJid, LegalIdentity? Identity, string? LegalId)
+		private static async Task<string?> GetKnownPersonNameAsync(string? BareJid, LegalIdentity? Identity, string? LegalId, bool AllowAddress = false)
 		{
+			bool Accepts(string? Name, string? Id) => AllowAddress ? !string.IsNullOrEmpty(Name) : IsPlainName(Name, BareJid, Id);
+
 			try
 			{
 				if (!string.IsNullOrEmpty(BareJid))
@@ -1472,7 +1435,7 @@ namespace NeuroAccessMaui.Services.Contracts
 					ContactInfo? Info = await ContactInfo.FindByBareJid(BareJid);
 					string? Name = Info?.FriendlyName;
 
-					if (IsPlainName(Name, BareJid, LegalId))
+					if (Accepts(Name, LegalId))
 						return Name;
 				}
 
@@ -1481,7 +1444,7 @@ namespace NeuroAccessMaui.Services.Contracts
 					ContactInfo? Info = await ContactInfo.FindByLegalId(LegalId);
 					string? Name = Info?.FriendlyName;
 
-					if (IsPlainName(Name, BareJid, LegalId))
+					if (Accepts(Name, LegalId))
 						return Name;
 
 					Identity ??= Info?.LegalIdentity;
@@ -1491,7 +1454,7 @@ namespace NeuroAccessMaui.Services.Contracts
 				{
 					string Name = ContactInfo.GetFriendlyName(Identity);
 
-					if (IsPlainName(Name, BareJid, Identity.Id))
+					if (Accepts(Name, Identity.Id))
 						return Name;
 				}
 			}
@@ -1533,131 +1496,6 @@ namespace NeuroAccessMaui.Services.Contracts
 		#endregion
 
 		#endregion
-
-		protected static async Task ReDownloadLegalIdentity()
-		{
-			if (ServiceRef.XmppService is null ||
-				!await ServiceRef.XmppService.WaitForConnectedState(Constants.Timeouts.XmppConnect) ||
-				!ServiceRef.XmppService.IsOnline ||
-				ServiceRef.TagProfile.LegalIdentity is null)
-			{
-				return;
-			}
-
-			LegalIdentity? Identity;
-
-			try
-			{
-				Identity = await ServiceRef.XmppService!.GetLegalIdentity(ServiceRef.TagProfile.LegalIdentity.Id);
-			}
-			catch (ForbiddenException)    // Old ID belonging to a previous account, for example. Simply discard.
-			{
-				await ServiceRef.TagProfile.ClearLegalIdentity();
-				await ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage), new OnboardingNavigationArgs() { Scenario = OnboardingScenario.FullSetup });
-				return;
-			}
-			catch (Exception ex)
-			{
-				ServiceRef.LogService.LogException(ex);
-				return;
-			}
-
-			if (Identity is not null)
-			{
-				MainThread.BeginInvokeOnMainThread(async () =>
-				{
-					try
-					{
-
-						string? UserTitle = null;
-						string? UserMessage = null;
-						bool GotoRegistrationPage = false;
-
-						if (Identity.State == IdentityState.Compromised)
-						{
-							UserTitle = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdCompromisedTitle)];
-							UserMessage = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdUnusableBody)];
-							await ServiceRef.TagProfile.CompromiseLegalIdentity(Identity);
-							GotoRegistrationPage = true;
-						}
-						else if (Identity.State == IdentityState.Obsoleted)
-						{
-							UserTitle = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdObsoletedTitle)];
-							UserMessage = ServiceRef.Localizer[nameof(AppResources.AlertSignatureIdUnusableBody)];
-							await ServiceRef.TagProfile.RevokeLegalIdentity(Identity);
-							GotoRegistrationPage = true;
-						}
-						else if (Identity.State == IdentityState.Approved)
-						{
-							bool HasPrivateKeys = false;
-							try
-							{
-								HasPrivateKeys = await ServiceRef.XmppService.HasUsableKeyAsync(Identity);
-
-							}
-							catch (Exception Ex)
-							{
-								ServiceRef.LogService.LogException(Ex);
-							}
-
-							if (HasPrivateKeys)
-							{
-								await ServiceRef.TagProfile.SetLegalIdentity(Identity, true);
-								return;
-							}
-
-							// Closing the app is the main action, so Back or a stray tap goes on with the app instead of closing it.
-							bool CloseApp = await ServiceRef.AlertService.ConfirmAsync(
-								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysMissingTitle)],
-								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysMissingBody)],
-								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysCloseAppAction)],
-								ServiceRef.Localizer[nameof(AppResources.AlertSignatureKeysContinueAction)]);
-
-							if (!CloseApp)
-								await ServiceRef.TagProfile.SetLegalIdentity(Identity, true);
-							else
-							{
-								try
-								{
-									File.WriteAllText(Path.Combine(ServiceRef.StorageService.DataFolder, "Start.txt"),
-										DateTime.Now.AddHours(1).Ticks.ToString(CultureInfo.InvariantCulture));
-								}
-								catch (Exception ex)
-								{
-									ServiceRef.LogService.LogException(ex);
-								}
-
-								await App.StopAsync();
-								return;
-							}
-						}
-						else
-							await ServiceRef.TagProfile.SetLegalIdentity(Identity, true);
-
-						if (GotoRegistrationPage)
-						{
-							//await App.SetRegistrationPageAsync();
-
-							// After navigating to the registration page, show the user why this happened.
-							if (UserTitle is not null && !string.IsNullOrWhiteSpace(UserMessage))
-							{
-								// Do a begin invoke here so the page animation has time to finish,
-								// and the view model loads state et.c. before showing the alert.
-								// This gives a better UX experience.
-								MainThread.BeginInvokeOnMainThread(async () =>
-								{
-									await ServiceRef.AlertService.ShowNoticeAsync(UserTitle, UserMessage);
-								});
-							}
-						}
-					}
-					catch (Exception E)
-					{
-						ServiceRef.LogService.LogException(E);
-					}
-				});
-			}
-		}
 
 		/// <summary>
 		/// Downloads the specified <see cref="LegalIdentity"/> and opens the corresponding page in the app to show it.
@@ -1785,14 +1623,13 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// Tries to get a legal identity.
 		/// </summary>
 		/// <param name="LegalId">The id of the legal identity to show.</param>
-		/// <param name="Purpose">The purpose to state if the identity can't be downloaded and needs to be petitioned instead.</param>
 		/// <returns>Legal Identity, if possible to get, null otherwise.</returns>
 		/// <remarks>
 		/// Identities that were found are kept for <see cref="identityCacheDuration"/>, and parts of the app asking for the
 		/// same identity at the same time share one request. Protected identities and failed lookups aren't kept, so they
 		/// are asked for again the next time.
 		/// </remarks>
-		public Task<LegalIdentity?> TryGetLegalIdentity(string LegalId, string Purpose)
+		public Task<LegalIdentity?> TryGetLegalIdentityAsync(string LegalId)
 		{
 			lock (this.identityLookupsLock)
 			{
@@ -1845,37 +1682,6 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				if (this.identityLookups.TryGetValue(LegalId, out CachedIdentityLookup? Current) && ReferenceEquals(Current, Entry))
 					this.identityLookups.Remove(LegalId);
-			}
-		}
-
-		/// <inheritdoc/>
-		public Task OpenContract(string ContractId, string Purpose, Dictionary<CaseInsensitiveString, object>? ParameterValues)
-		{
-			return this.OpenContractAsync(ContractId, new ContractOpenOptions()
-			{
-				ParameterValues = ParameterValues
-			});
-		}
-
-		/// <inheritdoc/>
-		public Task OpenContract(Contract Contract, Dictionary<CaseInsensitiveString, object>? ParameterValues)
-		{
-			return this.OpenContractAsync(Contract, new ContractOpenOptions()
-			{
-				ParameterValues = ParameterValues
-			});
-		}
-
-		/// <inheritdoc/>
-		public async Task PetitionContract(string ContractId, string Purpose)
-		{
-			try
-			{
-				await this.OfferContractAccessRequestAsync(ContractId, null);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 

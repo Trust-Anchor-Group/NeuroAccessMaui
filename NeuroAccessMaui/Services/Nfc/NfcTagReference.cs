@@ -6,59 +6,38 @@ using Waher.Persistence.Filters;
 namespace NeuroAccessMaui.Services.Nfc
 {
 	/// <summary>
-	/// Contains information about a contact.
+	/// Stores the name and metadata of an NFC tag.
 	/// </summary>
 	[CollectionName("NfcTags")]
 	[TypeName(TypeNameSerialization.None)]
 	[Index("TagId")]
 	public class NfcTagReference
 	{
-		private string? objectId = null;
-		private CaseInsensitiveString tagId = CaseInsensitiveString.Empty;
-		private Property[]? metaData = null;
-		private string friendlyName = string.Empty;
-
 		/// <summary>
 		/// Object ID
 		/// </summary>
 		[ObjectId]
-		public string? ObjectId
-		{
-			get => this.objectId;
-			set => this.objectId = value;
-		}
+		public string? ObjectId { get; set; }
 
 		/// <summary>
-		/// Bare JID of contact.
+		/// Tag identifier.
 		/// </summary>
-		public CaseInsensitiveString TagId
-		{
-			get => this.tagId;
-			set => this.tagId = value;
-		}
+		public CaseInsensitiveString TagId { get; set; } = CaseInsensitiveString.Empty;
 
 		/// <summary>
 		/// Friendly name.
 		/// </summary>
 		[DefaultValueStringEmpty]
-		public string FriendlyName
-		{
-			get => this.friendlyName;
-			set => this.friendlyName = value;
-		}
+		public string FriendlyName { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Meta-data related to a thing.
 		/// </summary>
 		[DefaultValueNull]
-		public Property[]? MetaData
-		{
-			get => this.metaData;
-			set => this.metaData = value;
-		}
+		public Property[]? MetaData { get; set; }
 
 		/// <summary>
-		/// Finds information about a contact, given its Bare JID.
+		/// Finds a stored NFC tag by its identifier.
 		/// </summary>
 		/// <param name="TagId">Tag ID</param>
 		/// <returns>Tag reference, if found.</returns>
@@ -76,9 +55,9 @@ namespace NeuroAccessMaui.Services.Nfc
 		{
 			get
 			{
-				if (this.metaData is not null)
+				if (this.MetaData is not null)
 				{
-					foreach (Property P in this.metaData)
+					foreach (Property P in this.MetaData)
 					{
 						if (string.Equals(P.Name, PropertyName, StringComparison.OrdinalIgnoreCase))
 							return P.Value;

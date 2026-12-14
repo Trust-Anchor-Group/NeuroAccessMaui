@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Threading;
 using System.Collections.Generic;
+using System.Threading;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Kyc.Domain;
 using NeuroAccessMaui.Services.Kyc.Models;
@@ -39,12 +39,6 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// <param name="IdentityId">The identity identifier to match.</param>
 		/// <returns>The matching KYC reference, or null if no match is found.</returns>
 		Task<KycReference?> FindReferenceByIdentityIdAsync(string? IdentityId);
-
-		/// <summary>
-		/// Loads available KYC processes from server, falling back to bundled test KYC.
-		/// </summary>
-		/// <param name="Lang">Optional language code.</param>
-		Task<IReadOnlyList<KycReference>> LoadAvailableKycReferencesAsync(string? Lang = null);
 
 		/// <summary>
 		/// Loads a page of KYC application templates using PubSub pagination, with bundled fallback when remote data is unavailable.

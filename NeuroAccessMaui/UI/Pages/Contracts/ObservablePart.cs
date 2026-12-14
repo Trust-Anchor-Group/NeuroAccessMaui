@@ -78,7 +78,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 						// when it has the part's number and is found authentic.
 						LegalIdentity? Read = PreparedIdentity is not null
 							? PreparedIdentity.Identity
-							: await ServiceRef.ContractOrchestratorService.TryGetLegalIdentity(this.LegalId, string.Empty);
+							: await ServiceRef.ContractOrchestratorService.TryGetLegalIdentityAsync(this.LegalId);
 
 						Identity = await this.CheckedIdentityAsync(Read);
 					}

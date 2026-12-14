@@ -21,21 +21,10 @@ namespace NeuroAccessMaui.Services.Kyc.Domain
 				return;
 			HashSet<string> invalidSet = new(invalidClaims, StringComparer.OrdinalIgnoreCase);
 			Dictionary<string, string> reasons = BuildInvalidReasonsByMapping(review, fallbackReason);
-			foreach (KycPage Page in process.Pages)
+			foreach (ObservableKycField Field in process.Fields)
 			{
-				foreach (ObservableKycField Field in Page.AllFields)
-				{
-					if (IsInvalid(Field, invalidSet))
-						Apply(Field, reasons, fallbackReason);
-				}
-				foreach (KycSection Section in Page.AllSections)
-				{
-					foreach (ObservableKycField Field in Section.AllFields)
-					{
-						if (IsInvalid(Field, invalidSet))
-							Apply(Field, reasons, fallbackReason);
-					}
-				}
+				if (IsInvalid(Field, invalidSet))
+					Apply(Field, reasons, fallbackReason);
 			}
 		}
 

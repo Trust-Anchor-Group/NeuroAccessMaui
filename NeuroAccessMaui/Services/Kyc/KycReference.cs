@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using Waher.Networking.XMPP.Contracts;
-using Waher.Persistence;
-using Waher.Persistence.Attributes;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
+using Waher.Networking.XMPP.Contracts;
+using Waher.Persistence;
+using Waher.Persistence.Attributes;
 using Waher.Security;
 
 namespace NeuroAccessMaui.Services.Kyc
@@ -409,23 +409,9 @@ namespace NeuroAccessMaui.Services.Kyc
 
 				if (this.Fields is not null)
 				{
-					foreach (KycFieldValue Field in this.Fields)
-					{
-						if (KycReference.IsDerivedProcessValue(Field.FieldId))
-							continue;
-
-						this.process.Values[Field.FieldId] = Field.Value;
-					}
-
-					foreach (KycPage Page in this.process.Pages)
-					{
-						foreach (ObservableKycField Field in Page.AllFields)
-							this.ApplyFieldValue(Field);
-
-						foreach (KycSection Section in Page.AllSections)
-							foreach (ObservableKycField Field in Section.AllFields)
-								this.ApplyFieldValue(Field);
-					}
+					this.RestoreValues(this.process);
+					foreach (ObservableKycField Field in this.process.Fields)
+						this.ApplyFieldValue(Field);
 				}
 			}
 
@@ -437,16 +423,6 @@ namespace NeuroAccessMaui.Services.Kyc
 			}
 
 			return this.process;
-		}
-
-		/// <summary>
-		/// Stores a parsed KYC process into the reference.
-		/// </summary>
-		/// <param name="Process">KYC process.</param>
-		/// <param name="Xml">Process XML.</param>
-		public void SetProcess(KycProcess Process, string Xml)
-		{
-			this.SetProcess(Process, Xml, DateTime.UtcNow, DateTime.UtcNow);
 		}
 
 		/// <summary>
@@ -470,14 +446,12 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// Applies the stored value for a field to the supplied observable field.
 		/// </summary>
 		/// <param name="Field">The observable field to update.</param>
-		public void ApplyFieldValue(ObservableKycField Field)
+		private void ApplyFieldValue(ObservableKycField Field)
 		{
 			if (this.process is null || !this.process.Values.TryGetValue(Field.Id, out string? Val) || Val is null)
 				return;
 			Field.StringValue = Val;
 		}
-
-		// SetFieldValue removed; logic is now in Field.StringValue
 
 		/// <summary>
 		/// Determines whether this reference tracks the specified identity identifier.
@@ -673,29 +647,27 @@ namespace NeuroAccessMaui.Services.Kyc
 			if (Proc is null)
 				return;
 
-			if (this.Fields is not null)
-			{
-				foreach (KycFieldValue Field in this.Fields)
-				{
-					if (KycReference.IsDerivedProcessValue(Field.FieldId))
-						continue;
-
-					Proc.Values[Field.FieldId] = Field.Value;
-				}
-			}
-
+			this.RestoreValues(Proc);
 			this.ApplyEvidenceStateToProcess(Proc);
 
 			foreach (KycPage Page in Proc.Pages)
 			{
-				foreach (ObservableKycField Field in Page.AllFields)
+				foreach (ObservableKycField Field in Page.FieldsIncludingSections)
 					this.ApplyFieldValue(Field);
 
-				foreach (KycSection Section in Page.AllSections)
-					foreach (ObservableKycField Field in Section.AllFields)
-						this.ApplyFieldValue(Field);
-
 				Page.UpdateVisibilities(Proc.Values);
+			}
+		}
+
+		private void RestoreValues(KycProcess Process)
+		{
+			if (this.Fields is null)
+				return;
+
+			foreach (KycFieldValue Field in this.Fields)
+			{
+				if (!IsDerivedProcessValue(Field.FieldId))
+					Process.Values[Field.FieldId] = Field.Value;
 			}
 		}
 
@@ -732,17 +704,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				HasNfcReadout,
 				this.NfcVerifiedFieldIds);
 
-			foreach (KycPage Page in Process.Pages)
-			{
-				foreach (ObservableKycField Field in Page.AllFields)
-					Field.IsReadOnly = VerifiedFieldIds.Contains(Field.Id);
-
-				foreach (KycSection Section in Page.AllSections)
-				{
-					foreach (ObservableKycField Field in Section.AllFields)
-						Field.IsReadOnly = VerifiedFieldIds.Contains(Field.Id);
-				}
-			}
+			foreach (ObservableKycField Field in Process.Fields)
+				Field.IsReadOnly = VerifiedFieldIds.Contains(Field.Id);
 		}
 
 		/// <summary>
@@ -753,8 +716,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// <returns>The values, by field identifier.</returns>
 		public static IEnumerable<KeyValuePair<string, string?>> GetReservableFieldValues(KycProcess Process)
 		{
-			return Process.Pages
-				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+			return Process.Fields
 				.Where(Field => Field.FieldType != FieldType.Image &&
 					Field.FieldType != FieldType.File &&
 					!KycReference.IsDerivedProcessValue(Field.Id))

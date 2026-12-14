@@ -20,41 +20,11 @@ namespace NeuroAccessMaui.Services.Contacts
 	[Index("LegalId")]
 	public class ContactInfo
 	{
-		private string? objectId = null;
-		private CaseInsensitiveString bareJid = CaseInsensitiveString.Empty;
-		private CaseInsensitiveString legalId = CaseInsensitiveString.Empty;
-		private LegalIdentity? legalIdentity = null;
-		private Property[]? metaData = null;
-		private string friendlyName = string.Empty;
-		private string sourceId = string.Empty;
-		private string partition = string.Empty;
-		private string nodeId = string.Empty;
-		private CaseInsensitiveString registryJid = string.Empty;
-		private bool? subscribeTo = null;
-		private bool? allowSubscriptionFrom = null;
-		private bool? isThing = null;
-		private bool? isSensor = null;
-		private bool? isActuator = null;
-		private bool? isConcentrator = null;
-		private bool? supportsSensorEvents = null;
-		private bool? owner = null;
-
-		/// <summary>
-		/// Contains information about a contact.
-		/// </summary>
-		public ContactInfo()
-		{
-		}
-
 		/// <summary>
 		/// Object ID
 		/// </summary>
 		[ObjectId]
-		public string? ObjectId
-		{
-			get => this.objectId;
-			set => this.objectId = value;
-		}
+		public string? ObjectId { get; set; }
 
 		/// <summary>
 		/// The bare JID of the account that owns this record.
@@ -65,159 +35,91 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <summary>
 		/// Bare JID of contact.
 		/// </summary>
-		public CaseInsensitiveString BareJid
-		{
-			get => this.bareJid;
-			set => this.bareJid = value;
-		}
+		public CaseInsensitiveString BareJid { get; set; } = CaseInsensitiveString.Empty;
 
 		/// <summary>
 		/// Legal ID of contact.
 		/// </summary>
-		public CaseInsensitiveString LegalId
-		{
-			get => this.legalId;
-			set => this.legalId = value;
-		}
+		public CaseInsensitiveString LegalId { get; set; } = CaseInsensitiveString.Empty;
 
 		/// <summary>
 		/// Legal Identity object.
 		/// </summary>
 		[DefaultValueNull]
-		public LegalIdentity? LegalIdentity
-		{
-			get => this.legalIdentity;
-			set => this.legalIdentity = value;
-		}
+		public LegalIdentity? LegalIdentity { get; set; }
 
 		/// <summary>
 		/// Friendly name.
 		/// </summary>
 		[DefaultValueStringEmpty]
-		public string FriendlyName
-		{
-			get => this.friendlyName;
-			set => this.friendlyName = value;
-		}
+		public string FriendlyName { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Source ID
 		/// </summary>
-		public string SourceId
-		{
-			get => this.sourceId;
-			set => this.sourceId = value;
-		}
+		public string SourceId { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Partition
 		/// </summary>
-		public string Partition
-		{
-			get => this.partition;
-			set => this.partition = value;
-		}
+		public string Partition { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Node ID
 		/// </summary>
-		public string NodeId
-		{
-			get => this.nodeId;
-			set => this.nodeId = value;
-		}
+		public string NodeId { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Registry JID
 		/// </summary>
-		public CaseInsensitiveString RegistryJid
-		{
-			get => this.registryJid;
-			set => this.registryJid = value;
-		}
+		public CaseInsensitiveString RegistryJid { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Subscribe to this contact
 		/// </summary>
-		public bool? SubscribeTo
-		{
-			get => this.subscribeTo;
-			set => this.subscribeTo = value;
-		}
+		public bool? SubscribeTo { get; set; }
 
 		/// <summary>
 		/// Allow subscriptions from this contact
 		/// </summary>
-		public bool? AllowSubscriptionFrom
-		{
-			get => this.allowSubscriptionFrom;
-			set => this.allowSubscriptionFrom = value;
-		}
+		public bool? AllowSubscriptionFrom { get; set; }
 
 		/// <summary>
 		/// The contact is a thing
 		/// </summary>
-		public bool? IsThing
-		{
-			get => this.isThing;
-			set => this.isThing = value;
-		}
+		public bool? IsThing { get; set; }
 
 		/// <summary>
 		/// The contact is a sensor
 		/// </summary>
-		public bool? IsSensor
-		{
-			get => this.isSensor;
-			set => this.isSensor = value;
-		}
+		public bool? IsSensor { get; set; }
 
 		/// <summary>
 		/// The contact supports sensor events
 		/// </summary>
-		public bool? SupportsSensorEvents
-		{
-			get => this.supportsSensorEvents;
-			set => this.supportsSensorEvents = value;
-		}
+		public bool? SupportsSensorEvents { get; set; }
 
 		/// <summary>
 		/// The contact is a actuator
 		/// </summary>
-		public bool? IsActuator
-		{
-			get => this.isActuator;
-			set => this.isActuator = value;
-		}
+		public bool? IsActuator { get; set; }
 
 		/// <summary>
 		/// The contact is a concentrator
 		/// </summary>
-		public bool? IsConcentrator
-		{
-			get => this.isConcentrator;
-			set => this.isConcentrator = value;
-		}
+		public bool? IsConcentrator { get; set; }
 
 		/// <summary>
 		/// If the account is registered as the owner of the thing.
 		/// </summary>
 		[DefaultValueNull]
-		public bool? Owner
-		{
-			get => this.owner;
-			set => this.owner = value;
-		}
+		public bool? Owner { get; set; }
 
 		/// <summary>
 		/// Meta-data related to a thing.
 		/// </summary>
 		[DefaultValueNull]
-		public Property[]? MetaData
-		{
-			get => this.metaData;
-			set => this.metaData = value;
-		}
+		public Property[]? MetaData { get; set; }
 
 		/// <summary>
 		/// Finds information about a contact, given its Bare JID.
@@ -690,8 +592,8 @@ namespace NeuroAccessMaui.Services.Contacts
 		{
 			get
 			{
-				if (this.metaData is not null)
-					foreach (Property P in this.metaData)
+				if (this.MetaData is not null)
+					foreach (Property P in this.MetaData)
 						if (string.Equals(P.Name, PropertyName, StringComparison.OrdinalIgnoreCase))
 							return P.Value;
 
@@ -706,7 +608,7 @@ namespace NeuroAccessMaui.Services.Contacts
 		{
 			get
 			{
-				return GetThingNotificationCategoryKey(this.bareJid, this.nodeId, this.sourceId, this.partition);
+				return GetThingNotificationCategoryKey(this.BareJid, this.NodeId, this.SourceId, this.Partition);
 			}
 		}
 

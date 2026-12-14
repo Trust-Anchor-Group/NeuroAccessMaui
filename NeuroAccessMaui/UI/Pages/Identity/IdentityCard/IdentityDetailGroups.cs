@@ -92,7 +92,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 
 			// Use the state of this ID even when the card describes its expiry or a property has the same key.
 			IdentitySummaryFormatter.DisplayField State = new(Constants.CustomXmppProperties.State,
-				ServiceRef.Localizer[nameof(AppResources.State)].Value, Identity.State.ToString(), false);
+				ServiceRef.Localizer[nameof(AppResources.State)].Value, Identity.State.ToString());
 
 			return new IdentityDetailGroups(
 				IsForDomain ? [] : ItemsOf(Groups.Personal),

@@ -1315,8 +1315,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 					ThingReference Node = new(Request.NodeId, Request.SourceId, Request.Partition);
 
 					Available = Request.Kind == ThingAccessKind.Read
-						? await CanReadNotificationEvent.GetAvailableFieldNames(Request.ThingJid, Node)
-						: await CanControlNotificationEvent.GetAvailableParameterNames(Request.ThingJid, Node);
+						? await CanReadNotificationEvent.GetAvailableFieldNamesAsync(Request.ThingJid, Node)
+						: await CanControlNotificationEvent.GetAvailableParameterNamesAsync(Request.ThingJid, Node);
 				}
 				catch (Exception Ex)
 				{

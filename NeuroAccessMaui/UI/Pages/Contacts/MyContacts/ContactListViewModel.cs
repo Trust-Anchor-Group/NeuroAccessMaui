@@ -306,7 +306,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			await base.OnInitializeAsync();
 
 			ServiceRef.XmppService.OnPresence += this.Xmpp_OnPresence;
-			ServiceRef.NotificationService.OnNewNotification += this.NotificationService_OnNewNotification;
 			ServiceRef.NotificationService.OnNotificationsDeleted += this.NotificationService_OnNotificationsDeleted;
 			ContactStore.Changed += this.ContactStore_Changed;
 			ContactRequests.Changed += this.ContactRequests_Changed;
@@ -341,7 +340,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		public override Task OnDisposeAsync()
 		{
 			ServiceRef.XmppService.OnPresence -= this.Xmpp_OnPresence;
-			ServiceRef.NotificationService.OnNewNotification -= this.NotificationService_OnNewNotification;
 			ServiceRef.NotificationService.OnNotificationsDeleted -= this.NotificationService_OnNotificationsDeleted;
 			ContactStore.Changed -= this.ContactStore_Changed;
 			ServiceRef.XmppService.ConnectionStateChanged -= this.ConnectionChangedAsync;
@@ -1121,14 +1119,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 				this.BuildChips();
 				this.ApplyFilter();
 			});
-		}
-
-		private Task NotificationService_OnNewNotification(object? Sender, NotificationEventArgs e)
-		{
-			if (e.Event.Type == NotificationEventType.Contacts)
-				MainThread.BeginInvokeOnMainThread(() => this.UpdateNotifications(e.Event.Category ?? string.Empty));
-
-			return Task.CompletedTask;
 		}
 
 		private Task NotificationService_OnNotificationsDeleted(object? Sender, NotificationEventsArgs e)

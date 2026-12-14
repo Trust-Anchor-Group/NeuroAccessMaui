@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace NeuroAccessMaui.Services.Notification
 {
@@ -56,5 +58,31 @@ namespace NeuroAccessMaui.Services.Notification
 		/// Gets or sets how the notification should be presented.
 		/// </summary>
 		public NotificationPresentation Presentation { get; set; } = NotificationPresentation.StoreOnly;
+
+		/// <summary>
+		/// Computes the identifier stored for a notification and used to find it again after an OS tap.
+		/// The field order, separators and ordinal ordering of extras are part of the stored format.
+		/// </summary>
+		/// <param name="Source">The origin of the notification.</param>
+		/// <param name="Salt">An optional suffix to distinguish events sharing a correlation ID.</param>
+		/// <returns>The uppercase SHA-256 digest of the UTF-8 encoded fields.</returns>
+		internal string ComputeId(NotificationSource Source, string? Salt = null)
+		{
+			StringBuilder Input = new();
+			Input.AppendJoin('|', this.Channel, this.Action.ToString(), this.EntityId, this.CorrelationId, this.Title, this.Body);
+			Input.Append('|');
+
+			if (this.Extras is not null)
+			{
+				foreach (KeyValuePair<string, string> Pair in this.Extras.OrderBy(Item => Item.Key, StringComparer.Ordinal))
+					Input.Append(Pair.Key).Append('=').Append(Pair.Value).Append(';');
+			}
+
+			Input.Append('|').Append(Source);
+			if (Salt is not null)
+				Input.Append('|').Append(Salt);
+
+			return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Input.ToString())));
+		}
 	}
 }

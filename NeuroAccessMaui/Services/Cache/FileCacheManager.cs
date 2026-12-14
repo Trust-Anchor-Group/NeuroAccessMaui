@@ -16,8 +16,6 @@ namespace NeuroAccessMaui.Services.Cache
 		private readonly string folderPath;
 		private readonly TimeSpan defaultExpiry;
 
-		private static int evictionPerformed = 0;   // 0 = not yet, 1 = done
-
 		/// <summary>
 		/// Creates a cache manager for one cache.
 		/// </summary>
@@ -29,86 +27,60 @@ namespace NeuroAccessMaui.Services.Cache
 			this.defaultExpiry = defaultExpiry;
 		}
 
-		public async Task EvictOldEntries()
-		{
-			try
-			{
-				// Only allow the first caller to actually perform eviction
-				// This is not really needed,
-				// but added justin case there ever is a situations where the cache contains a ridicoulus amount of files
-				if (Interlocked.Exchange(ref evictionPerformed, 1) == 1)
-					return;
-
-				IEnumerable<CacheEntry> Expired = await Database.FindDelete<CacheEntry>(
-					new FilterFieldLesserOrEqualTo("Expires", DateTime.UtcNow));
-
-				foreach (CacheEntry Entry in Expired)
-					DeleteLegacyFile(Entry);
-			}
-			catch
-			{
-				// Ignore
-			}
-		}
-
+		/// <summary>Looks up a fresh attachment, migrating older files before checking expiry.</summary>
+		/// <param name="Key">The cached URL.</param>
+		/// <returns>The bytes and content type, or a cache miss.</returns>
 		public async Task<(byte[]?, string)> TryGet(string Key)
 		{
-			if (string.IsNullOrEmpty(Key))
-				return (null, string.Empty);
-
-			CacheEntry? Entry = await Database.FindFirstDeleteRest<CacheEntry>(
-				new FilterFieldEqualTo("Url", Key));
-
-			if (Entry is not null)
-				await this.TryMigrateLegacyEntryAsync(Entry);
-
-			if (Entry is null || Entry.Data is null || Entry.Data.Length == 0)
-			{
-				if (Entry is not null)
-				{
-					DeleteLegacyFile(Entry);
-					await Database.Delete(Entry);
-					await Database.Provider.Flush();
-				}
-				return (null, string.Empty);
-			}
-
-			// Only return non-Expired entries from this method.
-			if (DateTime.UtcNow >= Entry.Expires)
+			CacheEntry? Entry = await this.ReadEntryAsync(Key, IgnoreDeleteFailure: false);
+			if (Entry is null || DateTime.UtcNow >= Entry.Expires)
 				return (null, string.Empty);
 
 			return (Entry.Data, Entry.ContentType);
 		}
 
-		/// <summary>
-		/// Tries to get a cached entry and indicates if it is past its expiry.
-		/// Returns bytes for both fresh and Expired items (if data exists). Expired items are not deleted here.
-		/// </summary>
+		/// <summary>Reads both fresh and expired content for callers that allow an offline fallback.</summary>
+		/// <param name="Key">The cached URL.</param>
+		/// <returns>The bytes, content type and expiry status.</returns>
 		public async Task<(byte[]? Data, string ContentType, bool IsExpired)> TryGetWithExpiry(string Key)
 		{
-			if (string.IsNullOrEmpty(Key))
-				return (null, string.Empty, false);
-
-			CacheEntry? Entry = await Database.FindFirstDeleteRest<CacheEntry>(
-				new FilterFieldEqualTo("Url", Key));
-
+			CacheEntry? Entry = await this.ReadEntryAsync(Key, IgnoreDeleteFailure: true);
 			if (Entry is null)
 				return (null, string.Empty, false);
 
-			await this.TryMigrateLegacyEntryAsync(Entry);
-
-			if (Entry.Data is null || Entry.Data.Length == 0)
-			{
-				DeleteLegacyFile(Entry);
-
-				try { await Database.Delete(Entry); }
-				catch { }
-				await Database.Provider.Flush();
-				return (null, string.Empty, false);
-			}
-
 			bool Expired = DateTime.UtcNow >= Entry.Expires && Entry.Expires != DateTime.MaxValue;
 			return (Entry.Data, Entry.ContentType, Expired);
+		}
+
+		/// <summary>Migrates legacy entries and removes empty records before returning cached data.</summary>
+		/// <param name="Key">The cached URL.</param>
+		/// <param name="IgnoreDeleteFailure">Allow remote content to be fetched even if deleting a broken record fails.</param>
+		/// <returns>The matching entry with usable content, if any.</returns>
+		private async Task<CacheEntry?> ReadEntryAsync(string Key, bool IgnoreDeleteFailure)
+		{
+			if (string.IsNullOrEmpty(Key))
+				return null;
+
+			CacheEntry? Entry = await Database.FindFirstDeleteRest<CacheEntry>(new FilterFieldEqualTo("Url", Key));
+			if (Entry is null)
+				return null;
+
+			await this.TryMigrateLegacyEntryAsync(Entry);
+			if (Entry.Data is { Length: > 0 })
+				return Entry;
+
+			DeleteLegacyFile(Entry);
+			try
+			{
+				await Database.Delete(Entry);
+			}
+			catch (Exception) when (IgnoreDeleteFailure)
+			{
+				// A failed cleanup must still allow an online refresh.
+			}
+
+			await Database.Provider.Flush();
+			return null;
 		}
 
 		public async Task AddOrUpdate(string key, string parentId, bool permanent,
@@ -170,31 +142,21 @@ namespace NeuroAccessMaui.Services.Cache
 			return true;
 		}
 
-		public async Task MakeTemporary(string parentId)
+		/// <summary>Changes the lifetime of all attachments belonging to a parent.</summary>
+		/// <param name="ParentId">The attachment owner.</param>
+		/// <param name="Permanent">Whether to keep the entries without expiry.</param>
+		/// <returns>A task that completes once the changes are flushed.</returns>
+		public async Task SetPermanentAsync(string ParentId, bool Permanent)
 		{
-			foreach (CacheEntry Entry in await Database.Find<CacheEntry>(
-				new FilterFieldEqualTo("ParentId", parentId)))
+			foreach (CacheEntry Entry in await Database.Find<CacheEntry>(new FilterFieldEqualTo("ParentId", ParentId)))
 			{
-				if (Entry.Expires == DateTime.MaxValue)
-				{
-					Entry.Expires = DateTime.UtcNow + this.defaultExpiry;
-					await Database.Update(Entry);
-				}
-			}
-			await Database.Provider.Flush();
-		}
+				if ((Entry.Expires == DateTime.MaxValue) == Permanent)
+					continue;
 
-		public async Task MakePermanent(string parentId)
-		{
-			foreach (CacheEntry Entry in await Database.Find<CacheEntry>(
-				new FilterFieldEqualTo("ParentId", parentId)))
-			{
-				if (Entry.Expires != DateTime.MaxValue)
-				{
-					Entry.Expires = DateTime.MaxValue;
-					await Database.Update(Entry);
-				}
+				Entry.Expires = Permanent ? DateTime.MaxValue : DateTime.UtcNow + this.defaultExpiry;
+				await Database.Update(Entry);
 			}
+
 			await Database.Provider.Flush();
 		}
 

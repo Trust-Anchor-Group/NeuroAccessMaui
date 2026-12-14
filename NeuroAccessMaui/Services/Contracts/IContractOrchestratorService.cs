@@ -34,33 +34,8 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// Tries to get a legal identity. No petition is sent when the identity is protected; use <see cref="RequestIdentityAsync"/> for that.
 		/// </summary>
 		/// <param name="LegalId">The id of the legal identity to get.</param>
-		/// <param name="Purpose">Not used. Kept for existing callers.</param>
 		/// <returns>Legal Identity, if possible to get, null otherwise.</returns>
-		Task<LegalIdentity?> TryGetLegalIdentity(string LegalId, string Purpose);
-
-		/// <summary>
-		/// Opens a contract. Calls <see cref="OpenContractAsync(CaseInsensitiveString, ContractOpenOptions?)"/>.
-		/// </summary>
-		/// <param name="ContractId">The id of the contract to show.</param>
-		/// <param name="Purpose">Not used. Access is only requested after the user confirms.</param>
-		/// <param name="ParameterValues">Parameter values to set in new contract.</param>
-		Task OpenContract(string ContractId, string Purpose, Dictionary<CaseInsensitiveString, object>? ParameterValues);
-
-		/// <summary>
-		/// Opens a contract that has already been downloaded. Calls <see cref="OpenContractAsync(Contract, ContractOpenOptions?)"/>.
-		/// </summary>
-		/// <param name="Contract">The downloaded contract to show.</param>
-		/// <param name="ParameterValues">Parameter values to set in new contract.</param>
-		/// <returns>A task representing opening the contract.</returns>
-		Task OpenContract(Contract Contract, Dictionary<CaseInsensitiveString, object>? ParameterValues);
-
-		/// <summary>
-		/// Asks the user whether to request access to a contract they can't read. Calls <see cref="RequestContractAccessAsync"/>.
-		/// </summary>
-		/// <param name="ContractId">The id of the contract.</param>
-		/// <param name="Purpose">Not used. The user enters the purpose.</param>
-		/// <returns>A task representing the request.</returns>
-		Task PetitionContract(string ContractId, string Purpose);
+		Task<LegalIdentity?> TryGetLegalIdentityAsync(string LegalId);
 
 		/// <summary>
 		/// Opens a contract. A saved copy is shown at once and refreshed in the background. Templates that can be used open

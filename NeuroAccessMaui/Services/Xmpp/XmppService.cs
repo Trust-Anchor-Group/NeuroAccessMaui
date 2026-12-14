@@ -34,7 +34,6 @@ using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Things;
 using NeuroAccessMaui.Services.Notification.Xmpp;
 using NeuroAccessMaui.Services.Profiles;
-using NeuroAccessMaui.Services.Push;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.Services.Wallet;
@@ -97,6 +96,7 @@ using Waher.Security.JWT;
 using Waher.Things;
 using Waher.Things.SensorData;
 using Contact = NeuroAccessMaui.Services.Contacts.Contact;
+using DeviceSearchResult = Waher.Networking.XMPP.Provisioning.Events.SearchResultEventArgs;
 
 namespace NeuroAccessMaui.Services.Xmpp
 {
@@ -109,7 +109,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 	[Singleton]
 	internal sealed class XmppService : LoadableService, IXmppService, IDisposableAsync
 	{
-		//private bool isDisposed;
 		private XmppClient? xmppClient;
 		private ContractsClient? contractsClient;
 		private HttpFileUploadClient? fileUploadClient;
@@ -124,7 +123,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		private AbuseClient? abuseClient;
 		private PepClient? pepClient;
 		private HttpxClient? httpxClient;
-		private PubSubClient? pubSubClient;
 		private AvatarClient? avatarClient;
 		private Timer? reconnectTimer;
 		private Timer? updatePasswordTimer;
@@ -173,10 +171,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 #endif
 
 		#region Creation / Destruction
-
-		public XmppService()
-		{
-		}
 
 		private async Task CreateXmppClient(bool WaitForConnection = true)
 		{
@@ -287,24 +281,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 #endif
 				this.xmppClient.DefaultRetryTimeout = 30000;
 				this.xmppClient.DefaultNrRetries = 0;
-				this.xmppClient.RequestRosterOnStartup = false;
-#if DEBUG
-				this.xmppClient.TrustServer = IsIpAddress;
-#else
-				this.xmppClient.TrustServer = false;
-#endif
-				this.xmppClient.AllowCramMD5 = false;
-				this.xmppClient.AllowDigestMD5 = false;
-				this.xmppClient.AllowPlain = false;
-				this.xmppClient.AllowEncryption = true;
-				this.xmppClient.AllowScramSHA1 = true;
-				this.xmppClient.AllowScramSHA256 = true;
-				this.xmppClient.AllowQuickLogin = true;
-
+				ConfigureAuthentication(this.xmppClient, IsIpAddress);
 				this.xmppClient.RequestRosterOnStartup = true;
 				this.xmppClient.OnStateChanged += this.XmppClient_StateChanged;
 				this.xmppClient.OnConnectionError += this.XmppClient_ConnectionError;
-				this.xmppClient.OnError += this.XmppClient_Error;
 				this.xmppClient.OnChatMessage += this.XmppClient_OnChatMessage;
 				this.xmppClient.OnNormalMessage += this.XmppClient_OnNormalMessage;
 				this.xmppClient.OnPresenceSubscribe += this.XmppClient_OnPresenceSubscribe;
@@ -400,10 +380,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 				this.httpxClient = new HttpxClient(this.xmppClient, 8192);
 				Types.SetModuleParameter("XMPP", this.xmppClient);      // Makes the XMPP Client the default XMPP client, when resolving HTTP over XMPP requests.
 
-				//if(this.pubSubClient is null && !string.IsNullOrEmpty(ServiceRef.TagProfile.PubSubJid))
-				//	this.pubSubClient = new PubSubClient(this.xmppClient, ServiceRef.TagProfile.PubSubJid);
-
-				this.IsLoggedOut = false;
 				this.connectDomain = IsIpAddress ? string.Empty : this.domainName ?? string.Empty;
 
 				// After the server said no, the app decides when to try again, so the client doesn't retry on its own.
@@ -416,6 +392,27 @@ namespace NeuroAccessMaui.Services.Xmpp
 				if (WaitForConnection)
 					await this.connectionTask;
 			}
+		}
+
+		/// <summary>
+		/// Applies the same authentication and encryption policy to session and onboarding clients.
+		/// </summary>
+		/// <param name="Client">The newly created client.</param>
+		/// <param name="IsIpAddress">Whether the connection uses an IP address, trusted only in debug builds.</param>
+		private static void ConfigureAuthentication(XmppClient Client, bool IsIpAddress)
+		{
+#if DEBUG
+			Client.TrustServer = IsIpAddress;
+#else
+			Client.TrustServer = false;
+#endif
+			Client.AllowCramMD5 = false;
+			Client.AllowDigestMD5 = false;
+			Client.AllowPlain = false;
+			Client.AllowEncryption = true;
+			Client.AllowScramSHA1 = true;
+			Client.AllowScramSHA256 = true;
+			Client.AllowQuickLogin = true;
 		}
 
 		private async Task ConnectClientAsync(XmppClient Client, bool IsIpAddress, bool WaitForConnection)
@@ -558,9 +555,23 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task DestroyXmppClient()
 		{
-			List<Exception> Errors = new List<Exception>();
-			try { this.reconnectTimer?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.reconnectTimer = null;
+			List<Exception> Errors = [];
+
+			void DisposeClient<T>(ref T? Client) where T : class, IDisposable
+			{
+				try
+				{
+					Client?.Dispose();
+				}
+				catch (Exception Ex)
+				{
+					Errors.Add(Ex);
+				}
+
+				Client = null;
+			}
+
+			DisposeClient(ref this.reconnectTimer);
 
 			try { await this.OnConnectionStateChanged(XmppState.Offline); } catch (Exception Ex) { Errors.Add(Ex); }
 
@@ -576,48 +587,23 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 			try { GroupService.Detach(); } catch (Exception Ex) { Errors.Add(Ex); }
 
-			try { this.contractsClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.contractsClient = null;
-
-			try { this.fileUploadClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.fileUploadClient = null;
-
-			try { this.thingRegistryClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.thingRegistryClient = null;
-
-			try { this.provisioningClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.provisioningClient = null;
-
-			try { this.eDalerClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.eDalerClient = null;
-
-			try { this.neuroFeaturesClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.neuroFeaturesClient = null;
-
-			try { this.pushNotificationClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.pushNotificationClient = null;
-
-			try { this.sensorClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.sensorClient = null;
-
-			try { this.controlClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.controlClient = null;
-
-			try { this.concentratorClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.concentratorClient = null;
-
-			try { this.pepClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.pepClient = null;
+			DisposeClient(ref this.contractsClient);
+			DisposeClient(ref this.fileUploadClient);
+			DisposeClient(ref this.thingRegistryClient);
+			DisposeClient(ref this.provisioningClient);
+			DisposeClient(ref this.eDalerClient);
+			DisposeClient(ref this.neuroFeaturesClient);
+			DisposeClient(ref this.pushNotificationClient);
+			DisposeClient(ref this.sensorClient);
+			DisposeClient(ref this.controlClient);
+			DisposeClient(ref this.concentratorClient);
+			DisposeClient(ref this.pepClient);
 
 			try { PhotoCache.Detach(); AccountConnection.Detach(); this.avatarClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
 			this.avatarClient = null;
 
-			try { this.httpxClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.httpxClient = null;
-			try { this.pubSubClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.pubSubClient = null;
-			try { this.abuseClient?.Dispose(); } catch (Exception Ex) { Errors.Add(Ex); }
-			this.abuseClient = null;
+			DisposeClient(ref this.httpxClient);
+			DisposeClient(ref this.abuseClient);
 
 #if DEBUG_XMPP_REMOTE || DEBUG_DB_REMOTE || DEBUG_NFC_REMOTE
 			this.debugSniffer = null;
@@ -747,7 +733,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		public Task DisposeAsync() => this.UnloadAsync(true);
 
-#endregion
+		#endregion
 
 		#region Lifecycle
 
@@ -873,20 +859,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 				this.TagProfile_StepChanged(Sender, new EventArgs());
 		}
 
-		private Task XmppClient_Error(object? _, Exception e)
-		{
-			this.LatestError = e.Message;
-			return Task.CompletedTask;
-		}
-
 		private Task XmppClient_ConnectionError(object? Sender, Exception e)
 		{
-			if (e is ObjectDisposedException)
-				this.LatestConnectionError = ServiceRef.Localizer[nameof(AppResources.UnableToConnect)];
-			else if (e is Waher.Networking.XMPP.AuthenticationErrors.TemporaryAuthFailureException)
+			if (e is Waher.Networking.XMPP.AuthenticationErrors.TemporaryAuthFailureException)
 			{
 				// A pause or a block of this network. Attempts during either are turned away unchecked, so they don't count.
-				this.LatestConnectionError = e.Message;
 				ServerRefusalKind Kind = ServerRefusalText.KindOf(e.Message) == ServerRefusalKind.Blocked
 					? ServerRefusalKind.Blocked
 					: ServerRefusalKind.Paused;
@@ -895,7 +872,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 			else if (e is Waher.Networking.XMPP.AuthenticationErrors.AccountDisabledException)
 			{
-				this.LatestConnectionError = e.Message;
 				HoldBack(Sender);
 				SafeFireAndForget(this.RecordRefusalAsync(ServerRefusalKind.TurnedOff, e.Message));
 			}
@@ -903,7 +879,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				this.reconnectTimer?.Dispose();
 				this.reconnectTimer = null;
-				this.LatestConnectionError = e.Message;
 
 				// A refused login can mean that the server took a new password whose answer was lost. A stream error only means
 				// that another session of the account changed the password or was kicked, which says nothing about the stored one.
@@ -919,8 +894,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 					SafeFireAndForget(this.PasswordAfterRefusedLoginAsync());
 				}
 			}
-			else
-				this.LatestConnectionError = e.Message;
 
 			return Task.CompletedTask;
 		}
@@ -949,15 +922,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 			switch (NewState)
 			{
 				case XmppState.Connecting:
-					this.LatestError = string.Empty;
-					this.LatestConnectionError = string.Empty;
 					SafeFireAndForget(this.NoteAttemptAsync());
 					break;
 
 				case XmppState.Connected:
-					this.LatestError = string.Empty;
-					this.LatestConnectionError = string.Empty;
-
 					this.xmppConnected = true;
 					this.connectedSince = DateTime.UtcNow;
 #if DEBUG
@@ -1039,7 +1007,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 					{
 						this.pepClient = new PepClient(this.xmppClient, ServiceRef.TagProfile.PubSubJid);
 						this.ReregisterPepEventHandlers(this.pepClient);
-						//this.RegisterPubSubEventHandlers(this.pubSubClient);
 					}
 
 					if (this.kycTelemetryEventSink is not null)
@@ -1121,30 +1088,21 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		#region State
 
-		public bool IsLoggedOut { get; private set; }
 		public bool IsOnline => (this.xmppClient is not null) && this.xmppClient.State == XmppState.Connected;
 		public XmppState State => this.xmppClient?.State ?? XmppState.Offline;
 		public string BareJid => this.xmppClient?.BareJID ?? string.Empty;
-
-		public string? LatestError { get; private set; }
-		public string? LatestConnectionError { get; private set; }
 
 		#endregion
 
 		#region Connections
 
+		/// <summary>
+		/// The account operation performed with a temporary client.
+		/// </summary>
 		private enum ConnectOperation
 		{
-			Connect,
 			ConnectAndCreateAccount,
 			ConnectToAccount
-		}
-
-		public Task<(bool Succeeded, string? ErrorMessage, string[]? Alternatives)> TryConnect(string domain, bool isIpAddress, string hostName, int portNumber,
-			string languageCode, Assembly applicationAssembly, Func<XmppClient, Task> connectedFunc)
-		{
-			return this.TryConnectInner(domain, isIpAddress, hostName, portNumber, string.Empty, string.Empty, string.Empty, languageCode,
-				string.Empty, string.Empty, applicationAssembly, connectedFunc, ConnectOperation.Connect);
 		}
 
 		public Task<(bool Succeeded, string? ErrorMessage, string[]? Alternatives)> TryConnectAndCreateAccount(string domain, bool isIpAddress, string hostName,
@@ -1228,14 +1186,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 					case ObjectDisposedException:
 						ConnectionError = ServiceRef.Localizer[nameof(AppResources.UnableToConnect)];
 						break;
-					case Waher.Networking.XMPP.StreamErrors.NotAuthorizedException:
-					case Waher.Networking.XMPP.AuthenticationErrors.NotAuthorizedException:
-						// The temporary client's credentials were refused. The main client keeps its own reconnect timer.
-						ConnectionError = NormalizeXmppFailureMessage(Ex);
-						break;
-					case Waher.Networking.XMPP.AuthenticationErrors.TemporaryAuthFailureException:
-						ConnectionError = NormalizeXmppFailureMessage(Ex);
-						break;
 					case Waher.Networking.XMPP.StanzaErrors.ConflictException Conflict:
 						Alternatives = Conflict.Alternatives;
 						break;
@@ -1245,20 +1195,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 				}
 			}
 
-			// Connection error event handler
-			Task OnConnectionError(object? _, Exception ex)
-			{
-				if (Interlocked.CompareExchange(ref Disposed, 0, 0) == 1)
-					return Task.CompletedTask; // Ignore after dispose
-
-				CaptureConnectionFailure(ex);
-
-				TrySetResult(false);
-				return Task.CompletedTask;
-			}
-
-			// Authentication and registration failures, such as rate limiting, are reported here rather than as connection errors.
-			Task OnError(object? _, Exception Ex)
+			// Authentication or registration errors can arrive through either event.
+			Task OnErrorAsync(object? Sender, Exception Ex)
 			{
 				if (Interlocked.CompareExchange(ref Disposed, 0, 0) == 1)
 					return Task.CompletedTask;
@@ -1288,8 +1226,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 						break;
 					case XmppState.Authenticating:
 						Authenticating = true;
-						if (Operation == ConnectOperation.Connect)
-							TrySetResult(true);
 						break;
 					case XmppState.Registering:
 						Registering = true;
@@ -1323,43 +1259,25 @@ namespace NeuroAccessMaui.Services.Xmpp
 						Client.AllowRegistration();
 				}
 
-#if DEBUG
-				Client.TrustServer = IsIpAddress;
-#else
-					Client.TrustServer = false;
-#endif
-				Client.AllowCramMD5 = false;
-				Client.AllowDigestMD5 = false;
-				Client.AllowPlain = false;
-				Client.AllowEncryption = true;
-				Client.AllowScramSHA1 = true;
-				Client.AllowScramSHA256 = true;
-				Client.AllowQuickLogin = true;
+				ConfigureAuthentication(Client, IsIpAddress);
 
 				// Register handlers
-				Client.OnConnectionError += OnConnectionError;
-				Client.OnError += OnError;
+				Client.OnConnectionError += OnErrorAsync;
+				Client.OnError += OnErrorAsync;
 				Client.OnStateChanged += OnStateChanged;
 
 				// Begin connect
 				Task ConnectTask = Client.Connect(IsIpAddress ? string.Empty : Domain);
 
 				// Set up timeout with cancellation
-				using CancellationTokenSource Cts = new (Constants.Timeouts.XmppConnect);
+				using CancellationTokenSource Cts = new(Constants.Timeouts.XmppConnect);
 
 				Task CompletedTask = await Task.WhenAny(Tcs.Task, ConnectTask, Task.Delay(TimeSpan.FromSeconds(5), Cts.Token));
 				bool Succeeded = false;
 
-				if (CompletedTask == Tcs.Task)
-				{
-					Succeeded = Tcs.Task.Result;
-				}
-				else if (CompletedTask == ConnectTask)
-				{
-					// The connect operation finished before the state machine did,
-					// but we need to wait for state change events
+				// Connect can finish before the client reports the final state.
+				if (CompletedTask == Tcs.Task || CompletedTask == ConnectTask)
 					Succeeded = await Tcs.Task;
-				}
 				else
 				{
 					// Timeout
@@ -1381,14 +1299,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 				// Remove event handlers BEFORE disposal
 				Interlocked.Exchange(ref Disposed, 1);
 				Client.OnStateChanged -= OnStateChanged;
-				Client.OnConnectionError -= OnConnectionError;
-				Client.OnError -= OnError;
+				Client.OnConnectionError -= OnErrorAsync;
+				Client.OnError -= OnErrorAsync;
 
 				await Client.DisposeAsync();
 				Client = null;
 
 				// Set error message if needed
-				if (!Succeeded && string.IsNullOrEmpty(ErrorMessage))
+				if (!Succeeded)
 				{
 					if (this.sniffer is not null)
 						System.Diagnostics.Debug.WriteLine(await this.sniffer.SnifferToTextAsync(), "Sniffer");
@@ -1410,10 +1328,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 					}
 					else if (Operation == ConnectOperation.ConnectAndCreateAccount)
 						ErrorMessage = ServiceRef.Localizer[nameof(AppResources.UsernameNameAlreadyTaken), this.accountName ?? string.Empty];
-					else if (Operation == ConnectOperation.ConnectToAccount)
-						ErrorMessage = ServiceRef.Localizer[nameof(AppResources.InvalidUsernameOrPassword), this.accountName ?? string.Empty];
 					else
-						ErrorMessage = ServiceRef.Localizer[nameof(AppResources.UnableToConnectTo), Domain];
+						ErrorMessage = ServiceRef.Localizer[nameof(AppResources.InvalidUsernameOrPassword), this.accountName ?? string.Empty];
 				}
 
 				if (!Succeeded && RefusalText is not null)
@@ -1447,8 +1363,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 					{
 						Interlocked.Exchange(ref Disposed, 1);
 						Client.OnStateChanged -= OnStateChanged;
-						Client.OnConnectionError -= OnConnectionError;
-						Client.OnError -= OnError;
+						Client.OnConnectionError -= OnErrorAsync;
+						Client.OnError -= OnErrorAsync;
 						await Client.DisposeAsync();
 						Client = null;
 
@@ -2171,15 +2087,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <returns>Service Discovery response.</returns>
 		public Task<ServiceDiscoveryEventArgs> SendServiceDiscoveryRequest(string FullJid)
 		{
-			TaskCompletionSource<ServiceDiscoveryEventArgs> Result = new();
-
-			this.XmppClient.SendServiceDiscoveryRequest(FullJid, (_, e) =>
-			{
-				Result.TrySetResult(e);
-				return Task.CompletedTask;
-			}, null);
-
-			return Result.Task;
+			return this.XmppClient.ServiceDiscoveryAsync(FullJid);
 		}
 
 		/// <summary>
@@ -2410,7 +2318,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			if (Info is null || !Info.IsThing.HasValue || !Info.IsThing.Value)
 			{
 				await this.HandleContactRequestAsync(e, RemoteIdentity, FriendlyName);
-				await this.OnPresenceSubscribe.Raise(this, e);
 				return;
 			}
 
@@ -2570,8 +2477,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 				default:
 					break;
 			}
-
-			await this.OnPresenceSubscribe.Raise(this, e);
 		}
 
 		/// <summary>
@@ -2640,8 +2545,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 				ContactInfo.AllowSubscriptionFrom = null;
 				await Database.Update(ContactInfo);
 			}
-
-			await this.OnPresenceUnsubscribed.Raise(this, e);
 		}
 
 		#endregion
@@ -2664,16 +2567,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Reference to XMPP Client. If no such client is available, an exception is thrown.
 		/// </summary>
-		private XmppClient XmppClient
-		{
-			get
-			{
-				if (this.xmppClient is null)
-					throw new Exception("Not connected to XMPP network.");
-
-				return this.xmppClient;
-			}
-		}
+		private XmppClient XmppClient => this.xmppClient ??
+			throw new Exception("Not connected to XMPP network.");
 
 		#endregion
 
@@ -3196,16 +3091,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public event EventHandlerAsync<PresenceEventArgs>? OnPresence;
 
 		/// <summary>
-		/// Event raised when a new presence subscription request has been received.
-		/// </summary>
-		public event EventHandlerAsync<PresenceEventArgs>? OnPresenceSubscribe;
-
-		/// <summary>
-		/// Event raised when a presence subscription has been revoked.
-		/// </summary>
-		public event EventHandlerAsync<PresenceEventArgs>? OnPresenceUnsubscribed;
-
-		/// <summary>
 		/// Requests subscription of presence information from a contact.
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
@@ -3333,35 +3218,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Reference to the Push-notification client.
 		/// </summary>
-		private PushNotificationClient PushNotificationClient
-		{
-			get
-			{
-				if (this.pushNotificationClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.PushNotificationServiceNotFound)]);
-
-				return this.pushNotificationClient;
-			}
-		}
-
-		/// <summary>
-		/// Registers a new token.
-		/// </summary>
-		/// <param name="TokenInformation">Token information.</param>
-		/// <returns>If token could be registered.</returns>
-		public async Task<bool> NewPushNotificationToken(TokenInformation TokenInformation)
-		{
-			// TODO: Check if started
-
-			if (this.pushNotificationClient is null || !this.IsOnline || string.IsNullOrEmpty(TokenInformation.Token))
-				return false;
-			else
-			{
-				await this.ReportNewPushNotificationToken(TokenInformation.Token, TokenInformation.Service, TokenInformation.ClientType);
-
-				return true;
-			}
-		}
+		private PushNotificationClient PushNotificationClient => this.pushNotificationClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.PushNotificationServiceNotFound)]);
 
 		/// <summary>
 		/// Reports a new push-notification token to the broker.
@@ -3437,49 +3295,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			return this.token;
 		}
 
-		/// <summary>
-		/// Performs an HTTP POST to a protected API on the server, over the current XMPP connection,
-		/// authenticating the client using the credentials already provided over XMPP.
-		/// </summary>
-		/// <param name="LocalResource">Local Resource on the server to POST to.</param>
-		/// <param name="Data">Data to post. This will be encoded using encoders in the type inventory.</param>
-		/// <param name="Headers">Headers to provide in the POST.</param>
-		/// <returns>Decoded response from the resource.</returns>
-		/// <exception cref="Exception">Any communication error will be handle by raising the corresponding exception.</exception>
-		public async Task<object> PostToProtectedApi(string LocalResource, object Data, params KeyValuePair<string, string>[] Headers)
-		{
-			StringBuilder Url = new();
-
-			if (this.IsOnline)
-				Url.Append("httpx://");
-			else if (!string.IsNullOrEmpty(this.token))     // Token needs to be retrieved regularly when connected, if protected APIs are to be used when disconnected or during connection.
-			{
-				Url.Append("https://");
-
-				KeyValuePair<string, string> Authorization = new("Authorization", "Bearer " + this.token);
-
-				if (Headers is null)
-					Headers = [Authorization];
-				else
-				{
-					int c = Headers.Length;
-
-					Array.Resize(ref Headers, c + 1);
-					Headers[c] = Authorization;
-				}
-			}
-			else
-				throw new IOException("No connection and no token available for call to protect API.");
-
-			Url.Append(ServiceRef.TagProfile.Domain);
-			Url.Append(LocalResource);
-
-			ContentResponse Response = await InternetContent.PostAsync(new Uri(Url.ToString()), Data, Headers);
-			Response.AssertOk();
-
-			return Response.Decoded;
-		}
-
 		#endregion
 
 		#region HTTP File Upload
@@ -3488,16 +3303,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Reference to HTTP File Upload client, with a check that one is created.
 		/// Note: Do not make public. Reference only from inside the XmppService class.
 		/// </summary>
-		private HttpFileUploadClient FileUploadClient
-		{
-			get
-			{
-				if (this.fileUploadClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.FileUploadServiceNotFound)]);
-
-				return this.fileUploadClient;
-			}
-		}
+		private HttpFileUploadClient FileUploadClient => this.fileUploadClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.FileUploadServiceNotFound)]);
 
 		/// <summary>
 		/// Returns <c>true</c> if file upload is supported, <c>false</c> otherwise.
@@ -3542,16 +3349,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Reference to Personal Eventing Protocol (PEP) client, with a check that one is created.
 		/// Note: Do not make public. Reference only from inside the XmppService class.
 		/// </summary>
-		private PepClient PepClient
-		{
-			get
-			{
-				if (this.pepClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.PepServiceNotFound)]);
-
-				return this.pepClient;
-			}
-		}
+		private PepClient PepClient => this.pepClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.PepServiceNotFound)]);
 
 		/// <summary>
 		/// Registers an event handler of a specific type of personal events.
@@ -3614,16 +3413,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Reference to thing registry client, with a check that one is created.
 		/// Note: Do not make public. Reference only from inside the XmppService class.
 		/// </summary>
-		private ThingRegistryClient ThingRegistryClient
-		{
-			get
-			{
-				if (this.thingRegistryClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ThingRegistryServiceNotFound)]);
-
-				return this.thingRegistryClient;
-			}
-		}
+		private ThingRegistryClient ThingRegistryClient => this.thingRegistryClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ThingRegistryServiceNotFound)]);
 
 		/// <summary>
 		/// JID of thing registry service.
@@ -3678,7 +3469,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Operators">Search operators.</param>
 		/// <param name="RegistryJid">Registry Service JID</param>
 		/// <returns>If the URI could be parsed.</returns>
-		public bool TryDecodeIoTDiscoSearchURI(string DiscoUri, [NotNullWhen(true)] out SearchOperator[]? Operators,
+		private static bool TryDecodeIoTDiscoSearchURI(string DiscoUri, [NotNullWhen(true)] out SearchOperator[]? Operators,
 			out string? RegistryJid)
 		{
 			RegistryJid = null;
@@ -3821,87 +3612,55 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <summary>
-		/// Searches for devices in accordance with settings in a iotdisco-URI.
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <param name="DiscoUri">iotdisco URI.</param>
-		/// <returns>Devices found, Registry JID, and if more devices are available.</returns>
-		public async Task<(SearchResultThing[], string?, bool)> Search(int Offset, int MaxCount, string DiscoUri)
-		{
-			if (!this.TryDecodeIoTDiscoSearchURI(DiscoUri, out SearchOperator[]? Operators, out string? RegistryJid))
-				return (Array.Empty<SearchResultThing>(), RegistryJid, false);
-
-			(SearchResultThing[] Things, bool More) = await this.Search(Offset, MaxCount, RegistryJid, Operators);
-
-			return (Things, RegistryJid, More);
-		}
-
-		/// <summary>
-		/// Searches for devices in accordance with settings in a iotdisco-URI.
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <param name="RegistryJid">Registry Service JID</param>
-		/// <param name="Operators">Search operators.</param>
-		/// <returns>Devices found, and if more devices are available.</returns>
-		public Task<(SearchResultThing[], bool)> Search(int Offset, int MaxCount, string? RegistryJid, params SearchOperator[] Operators)
-		{
-			TaskCompletionSource<(SearchResultThing[], bool)> Result = new();
-
-			this.ThingRegistryClient.Search(RegistryJid ?? ServiceRef.TagProfile.RegistryJid, Offset, MaxCount, Operators, (sender, e) =>
-			{
-				if (e.Ok)
-					Result.TrySetResult((e.Things, e.More));
-				else
-					Result.TrySetException(e.StanzaError ?? new Exception("Unable to perform search."));
-
-				return Task.CompletedTask;
-			}, null);
-
-			return Result.Task;
-		}
-
-		/// <summary>
 		/// Searches for all devices in accordance with settings in a iotdisco-URI.
 		/// </summary>
 		/// <param name="DiscoUri">iotdisco URI.</param>
 		/// <returns>Complete list of devices in registry matching the search operators, and the JID of the registry service.</returns>
 		public async Task<(SearchResultThing[], string?)> SearchAll(string DiscoUri)
 		{
-			if (!this.TryDecodeIoTDiscoSearchURI(DiscoUri, out SearchOperator[]? Operators, out string? RegistryJid))
+			if (!TryDecodeIoTDiscoSearchURI(DiscoUri, out SearchOperator[]? Operators, out string? RegistryJid))
 				return (Array.Empty<SearchResultThing>(), RegistryJid);
 
-			SearchResultThing[] Things = await this.SearchAll(RegistryJid ?? ServiceRef.TagProfile.RegistryJid, Operators);
-
+			SearchResultThing[] Things = await this.LoadDevicesAsync(RegistryJid ?? ServiceRef.TagProfile.RegistryJid, Operators);
 			return (Things, RegistryJid);
 		}
 
 		/// <summary>
-		/// Searches for all devices in accordance with settings in a iotdisco-URI.
+		/// Collects pages of devices from the provisioning service or from a registry search.
 		/// </summary>
-		/// <param name="RegistryJid">Registry Service JID</param>
-		/// <param name="Operators">Search operators.</param>
-		/// <returns>Complete list of devices in registry matching the search operators.</returns>
-		public async Task<SearchResultThing[]> SearchAll(string? RegistryJid, params SearchOperator[] Operators)
+		/// <param name="RegistryJid">Registry to search, if known.</param>
+		/// <param name="Operators">Search criteria, or null to list the user's own devices.</param>
+		/// <returns>All matching devices.</returns>
+		private async Task<SearchResultThing[]> LoadDevicesAsync(string? RegistryJid, SearchOperator[]? Operators)
 		{
-			(SearchResultThing[] Things, bool More) = await this.Search(0, Constants.BatchSizes.DeviceBatchSize, RegistryJid, Operators);
-			if (!More)
-				return Things;
-
 			List<SearchResultThing> Result = [];
-			int Offset = Things.Length;
-
-			Result.AddRange(Things);
-
-			while (More)
+			while (true)
 			{
-				(Things, More) = await this.Search(Offset, Constants.BatchSizes.DeviceBatchSize, RegistryJid, Operators);
-				Result.AddRange(Things);
-				Offset += Things.Length;
-			}
+				TaskCompletionSource<DeviceSearchResult> Page = new();
+				Task ReceiveAsync(object? Sender, DeviceSearchResult Args)
+				{
+					Page.TrySetResult(Args);
+					return Task.CompletedTask;
+				}
 
-			return [.. Result];
+				if (Operators is null)
+					await this.ProvisioningClient.GetDevices(Result.Count, Constants.BatchSizes.DeviceBatchSize, ReceiveAsync, null);
+				else
+					await this.ThingRegistryClient.Search(RegistryJid ?? ServiceRef.TagProfile.RegistryJid, Result.Count,
+						Constants.BatchSizes.DeviceBatchSize, Operators, ReceiveAsync, null);
+
+				DeviceSearchResult Response = await Page.Task;
+				if (!Response.Ok)
+				{
+					throw Response.StanzaError ?? new Exception(Operators is null
+						? ServiceRef.Localizer[nameof(AppResources.UnableToGetListOfMyDevices)]
+						: "Unable to perform search.");
+				}
+
+				Result.AddRange(Response.Things);
+				if (!Response.More)
+					return [.. Result];
+			}
 		}
 
 		#endregion
@@ -3993,19 +3752,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			await this.ContractsClient.ReadyForApprovalAsync(Identity.Id);
 
 			return Identity;
-		}
-
-		/// <summary>
-		/// Adds a legal identity.
-		/// </summary>
-		/// <param name="Model">The model holding all the values needed.</param>
-		/// <param name="GenerateNewKeys">If new keys should be generated.</param>
-		/// <param name="Attachments">The physical attachments to upload.</param>
-		/// <returns>Legal Identity</returns>
-		public async Task<LegalIdentity> AddLegalIdentity(RegisterIdentityModel Model, bool GenerateNewKeys,
-			params LegalIdentityAttachment[] Attachments)
-		{
-			return await this.AddLegalIdentity(Model.ToProperties(ServiceRef.XmppService), GenerateNewKeys, Attachments);
 		}
 
 		/// <summary>
@@ -4979,16 +4725,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <summary>
-		/// Imports keys
-		/// </summary>
-		/// <param name="Xml">XML Definition of keys.</param>
-		/// <returns>If keys could be loaded into the client.</returns>
-		public Task<bool> ImportSigningKeys(XmlElement Xml)
-		{
-			return this.ContractsClient.ImportKeys(Xml);
-		}
-
-		/// <summary>
 		/// Validates someone else's legal identity: it is approved and valid now, by the app's own rules
 		/// (<see cref="IdCheckRules.IsCurrent"/>), and its signatures check out with its provider's key as the provider itself
 		/// gave it (<see cref="ValidateIdentitySignatures"/>). Its attachments are never downloaded, and Waher's own validation,
@@ -5073,19 +4809,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		#region Smart Contracts
 
 		/// <summary>
-		/// Reference to contracts client, with a check that one is created.
-		/// Note: Do not make public. Reference only from inside the XmppService class.
+		/// The current contracts client, when the legal service is available.
 		/// </summary>
-		public ContractsClient ContractsClient
-		{
-			get
-			{
-				if (this.contractsClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.LegalServiceNotFound)]);
-
-				return this.contractsClient;
-			}
-		}
+		public ContractsClient ContractsClient => this.contractsClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.LegalServiceNotFound)]);
 
 		private void RegisterContractsEventHandlers()
 		{
@@ -5141,46 +4868,17 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Gets created contracts.
 		/// </summary>
 		/// <returns>Created contracts.</returns>
-		public async Task<string[]> GetCreatedContractReferences()
+		private async Task<HashSet<string>> GetCreatedContractReferencesAsync()
 		{
-			List<string> Result = [];
-			string[] ContractIds;
-			int Offset = 0;
-			int Nr;
-
-			do
+			HashSet<string> Result = new(StringComparer.OrdinalIgnoreCase);
+			const int PageSize = 20;
+			for (int Offset = 0; ; Offset += PageSize)
 			{
-				ContractIds = await this.ContractsClient.GetCreatedContractReferencesAsync(Offset, 20);
-				Result.AddRange(ContractIds);
-				Nr = ContractIds.Length;
-				Offset += Nr;
+				string[] ContractIds = await this.ContractsClient.GetCreatedContractReferencesAsync(Offset, PageSize);
+				Result.UnionWith(ContractIds);
+				if (ContractIds.Length != PageSize)
+					return Result;
 			}
-			while (Nr == 20);
-
-			return [.. Result];
-		}
-
-		/// <summary>
-		/// Gets signed contracts.
-		/// </summary>
-		/// <returns>Signed contracts.</returns>
-		public async Task<string[]> GetSignedContractReferences()
-		{
-			List<string> Result = [];
-			string[] ContractIds;
-			int Offset = 0;
-			int Nr;
-
-			do
-			{
-				ContractIds = await this.ContractsClient.GetSignedContractReferencesAsync(Offset, 20);
-				Result.AddRange(ContractIds);
-				Nr = ContractIds.Length;
-				Offset += Nr;
-			}
-			while (Nr == 20);
-
-			return [.. Result];
 		}
 
 		/// <summary>
@@ -5299,8 +4997,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 			{
 				if (this.createdContractIds is null || this.createdContractIdsAccount != Account)
 				{
-					string[] ContractIds = await this.GetCreatedContractReferences();
-					this.createdContractIds = new HashSet<string>(ContractIds, StringComparer.OrdinalIgnoreCase);
+					this.createdContractIds = await this.GetCreatedContractReferencesAsync();
 					this.createdContractIdsAccount = Account;
 				}
 
@@ -5721,16 +5418,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Access to provisioning client, for authorization control, with a check that one is created.
 		/// Note: Do not make public. Reference only from inside the XmppService class.
 		/// </summary>
-		private ProvisioningClient ProvisioningClient
-		{
-			get
-			{
-				if (this.provisioningClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ProvisioningServiceNotFound)]);
-
-				return this.provisioningClient;
-			}
-		}
+		private ProvisioningClient ProvisioningClient => this.provisioningClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ProvisioningServiceNotFound)]);
 
 		private async Task ProvisioningClient_IsFriendQuestion(object? Sender, IsFriendEventArgs e)
 		{
@@ -6097,106 +5786,23 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Access to sensor client, for sensor data readout and subscription, with a check that one is created.
 		/// Note: Do not make public. Reference only from inside the XmppService class.
 		/// </summary>
-		private SensorClient SensorClient
-		{
-			get
-			{
-				if (this.sensorClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.SensorServiceNotFound)]);
-
-				return this.sensorClient;
-			}
-		}
+		private SensorClient SensorClient => this.sensorClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.SensorServiceNotFound)]);
 
 		/// <summary>
 		/// Access to control client, for access to actuators, with a check that one is created.
 		/// Note: Do not make public. Reference only from inside the XmppService class.
 		/// </summary>
-		private ControlClient ControlClient
-		{
-			get
-			{
-				if (this.controlClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ControlServiceNotFound)]);
-
-				return this.controlClient;
-			}
-		}
-
-		/// <summary>
-		/// Access to concentrator client, for administrative purposes of concentrators, with a check that one is created.
-		/// Note: Do not make public. Reference only from inside the XmppService class.
-		/// </summary>
-		private ConcentratorClient ConcentratorClient
-		{
-			get
-			{
-				if (this.concentratorClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ConcentratorServiceNotFound)]);
-
-				return this.concentratorClient;
-			}
-		}
-
-		/// <summary>
-		/// Gets a (partial) list of my devices.
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <returns>Found devices, and if there are more devices available.</returns>
-		public Task<(SearchResultThing[], bool)> GetMyDevices(int Offset, int MaxCount)
-		{
-			TaskCompletionSource<(SearchResultThing[], bool)> Result = new();
-
-			this.ProvisioningClient.GetDevices(Offset, MaxCount, (sender, e) =>
-			{
-				if (e.Ok)
-					Result.TrySetResult((e.Things, e.More));
-				else
-					Result.TrySetException(e.StanzaError ?? new Exception(ServiceRef.Localizer[nameof(AppResources.UnableToGetListOfMyDevices)]));
-
-				return Task.CompletedTask;
-			}, null);
-
-			return Result.Task;
-		}
+		private ControlClient ControlClient => this.controlClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ControlServiceNotFound)]);
 
 		/// <summary>
 		/// Gets the full list of my devices.
 		/// </summary>
 		/// <returns>Complete list of my devices.</returns>
-		public async Task<SearchResultThing[]> GetAllMyDevices()
+		public Task<SearchResultThing[]> GetAllMyDevices()
 		{
-			(SearchResultThing[] Things, bool More) = await this.GetMyDevices(0, Constants.BatchSizes.DeviceBatchSize);
-			if (!More)
-				return Things;
-
-			List<SearchResultThing> Result = [];
-			int Offset = Things.Length;
-
-			Result.AddRange(Things);
-
-			while (More)
-			{
-				(Things, More) = await this.GetMyDevices(Offset, Constants.BatchSizes.DeviceBatchSize);
-				Result.AddRange(Things);
-				Offset += Things.Length;
-			}
-
-			return [.. Result];
-		}
-
-		/// <summary>
-		/// Gets the certificate the corresponds to a token. This certificate can be used
-		/// to identify services, devices or users. Tokens are challenged to make sure they
-		/// correspond to the holder of the private part of the corresponding certificate.
-		/// </summary>
-		/// <param name="Token">Token corresponding to the requested certificate.</param>
-		/// <param name="Callback">Callback method called, when certificate is available.</param>
-		/// <param name="State">State object that will be passed on to the callback method.</param>
-		public void GetCertificate(string Token, EventHandlerAsync<CertificateEventArgs> Callback, object? State)
-		{
-			this.ProvisioningClient.GetCertificate(Token, Callback, State);
+			return this.LoadDevicesAsync(null, null);
 		}
 
 		/// <summary>
@@ -6321,32 +5927,24 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Reference to the e-Daler client implementing the e-Daler XMPP extension
 		/// Note: Do not make public. Reference only from inside the XmppService class.
 		/// </summary>
-		private EDalerClient EDalerClient
-		{
-			get
-			{
-				if (this.eDalerClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.EDalerServiceNotFound)]);
-
-				return this.eDalerClient;
-			}
-		}
+		private EDalerClient EDalerClient => this.eDalerClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.EDalerServiceNotFound)]);
 
 		private void RegisterEDalerEventHandlers(EDalerClient Client)
 		{
 			Client.BalanceUpdated += this.EDalerClient_BalanceUpdated;
 			Client.BuyEDalerOptionsClientUrlReceived += this.NeuroWallet_BuyEDalerOptionsClientUrlReceived;
-			Client.BuyEDalerOptionsCompleted += this.NeuroWallet_BuyEDalerOptionsCompleted;
-			Client.BuyEDalerOptionsError += this.NeuroWallet_BuyEDalerOptionsError;
+			Client.BuyEDalerOptionsCompleted += this.OptionsCompletedAsync;
+			Client.BuyEDalerOptionsError += this.TransactionFailedAsync;
 			Client.BuyEDalerClientUrlReceived += this.NeuroWallet_BuyEDalerClientUrlReceived;
-			Client.BuyEDalerCompleted += this.NeuroWallet_BuyEDalerCompleted;
-			Client.BuyEDalerError += this.NeuroWallet_BuyEDalerError;
+			Client.BuyEDalerCompleted += this.PaymentCompletedAsync;
+			Client.BuyEDalerError += this.TransactionFailedAsync;
 			Client.SellEDalerOptionsClientUrlReceived += this.NeuroWallet_SellEDalerOptionsClientUrlReceived;
-			Client.SellEDalerOptionsCompleted += this.NeuroWallet_SellEDalerOptionsCompleted;
-			Client.SellEDalerOptionsError += this.NeuroWallet_SellEDalerOptionsError;
+			Client.SellEDalerOptionsCompleted += this.OptionsCompletedAsync;
+			Client.SellEDalerOptionsError += this.TransactionFailedAsync;
 			Client.SellEDalerClientUrlReceived += this.NeuroWallet_SellEDalerClientUrlReceived;
-			Client.SellEDalerCompleted += this.NeuroWallet_SellEDalerCompleted;
-			Client.SellEDalerError += this.NeuroWallet_SellEDalerError;
+			Client.SellEDalerCompleted += this.PaymentCompletedAsync;
+			Client.SellEDalerError += this.TransactionFailedAsync;
 		}
 
 		private async Task EDalerClient_BalanceUpdated(object? _, BalanceEventArgs e)
@@ -6384,22 +5982,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public Balance? LastEDalerBalance => this.GetLastEDalerBalance(out _);
 
 		/// <summary>
-		/// When, in UTC, the server last sent the balance or answered a request for it, also before the app started for a
-		/// balance stored on the phone. <see cref="DateTime.MinValue"/> when there is no balance of the account signed in
-		/// now.
-		/// </summary>
-		public DateTime LastEDalerBalanceReceived
-		{
-			get
-			{
-				_ = this.GetLastEDalerBalance(out DateTime Received);
-				return Received;
-			}
-		}
-
-		/// <summary>
-		/// Gets the last balance of the account signed in now, as <see cref="LastEDalerBalance"/>, and when it was received,
-		/// as <see cref="LastEDalerBalanceReceived"/>, read together.
+		/// Gets the last balance of the account signed in now, as <see cref="LastEDalerBalance"/>, and its receipt time together.
 		/// </summary>
 		/// <param name="Received">When, in UTC, the balance was received, or <see cref="DateTime.MinValue"/> when there is
 		/// none.</param>
@@ -6638,22 +6221,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="AmountExtra">Any amount extra of eDaler to pay.</param>
 		/// <param name="Currency">Currency to pay.</param>
 		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
-		/// <returns>Signed payment URI.</returns>
-		public async Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays)
-		{
-			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
-			this.lastEDalerEvent = DateTime.Now;
-			return await this.EDalerClient.CreateFullPaymentUri(ToBareJid, Amount, AmountExtra, Currency, ValidNrDays);
-		}
-
-		/// <summary>
-		/// Creates a full payment URI.
-		/// </summary>
-		/// <param name="ToBareJid">To whom the payment is to be made.</param>
-		/// <param name="Amount">Amount of eDaler to pay.</param>
-		/// <param name="AmountExtra">Any amount extra of eDaler to pay.</param>
-		/// <param name="Currency">Currency to pay.</param>
-		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
 		/// <param name="Message">Unencrypted message to send to recipient.</param>
 		/// <returns>Signed payment URI.</returns>
 		public async Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays, string Message)
@@ -6661,22 +6228,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
 			this.lastEDalerEvent = DateTime.Now;
 			return await this.EDalerClient.CreateFullPaymentUri(ToBareJid, Amount, AmountExtra, Currency, ValidNrDays, Message);
-		}
-
-		/// <summary>
-		/// Creates a full payment URI.
-		/// </summary>
-		/// <param name="To">To whom the payment is to be made.</param>
-		/// <param name="Amount">Amount of eDaler to pay.</param>
-		/// <param name="AmountExtra">Any amount extra of eDaler to pay.</param>
-		/// <param name="Currency">Currency to pay.</param>
-		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
-		/// <returns>Signed payment URI.</returns>
-		public async Task<string> CreateFullEDalerPaymentUri(LegalIdentity To, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays)
-		{
-			await BurnedKeyBlocking.EnsureKeysNotBurnedAsync(true);
-			this.lastEDalerEvent = DateTime.Now;
-			return await this.EDalerClient.CreateFullPaymentUri(To, Amount, AmountExtra, Currency, ValidNrDays);
 		}
 
 		/// <summary>
@@ -6744,30 +6295,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public async Task<OptionsTransaction> InitiateBuyEDalerGetOptions(string ServiceId, string ServiceProvider)
 		{
 			string TransactionId = Guid.NewGuid().ToString();
-			string SuccessUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "beos"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string FailureUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "beof"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string CancelUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "beoc"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
+			string SuccessUrl = await GenerateTransactionUrlAsync("beos", TransactionId);
+			string FailureUrl = await GenerateTransactionUrlAsync("beof", TransactionId);
+			string CancelUrl = await GenerateTransactionUrlAsync("beoc", TransactionId);
 
 			TransactionId = await this.EDalerClient.InitiateGetOptionsBuyEDalerAsync(ServiceId, ServiceProvider, TransactionId, SuccessUrl, FailureUrl, CancelUrl);
-			OptionsTransaction Result = new(TransactionId, this.ForgetTransaction);
+			OptionsTransaction Result = new(TransactionId, Id => this.TakeTransaction(Id));
 
 			lock (this.currentTransactions)
 			{
@@ -6806,73 +6339,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 					return false;
 			}
 
-			// A transaction the app has stopped waiting for is forgotten as it stops, see ForgetTransaction.
+			// A transaction the app has stopped waiting for is forgotten as it stops, see TakeTransaction.
 			return Transaction is not OptionsTransaction Options || Options.TryOpenPage();
-		}
-
-		/// <summary>
-		/// Forgets a transaction the app no longer waits for, so a later message for it is ignored.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		private void ForgetTransaction(string TransactionId)
-		{
-			lock (this.currentTransactions)
-			{
-				this.currentTransactions.Remove(TransactionId);
-			}
-		}
-
-		private Task NeuroWallet_BuyEDalerOptionsCompleted(object? _, PaymentOptionsEventArgs e)
-		{
-			this.BuyEDalerGetOptionsCompleted(e.TransactionId, e.Options);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated getting of payment options for buying eDaler as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Options">Available options.</param>
-		public void BuyEDalerGetOptionsCompleted(string TransactionId, IDictionary<CaseInsensitiveString, object>[] Options)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			if (Transaction is OptionsTransaction OptionsTransaction)
-				OptionsTransaction.Completed(Options);
-		}
-
-		private Task NeuroWallet_BuyEDalerOptionsError(object? _, PaymentErrorEventArgs e)
-		{
-			this.BuyEDalerGetOptionsFailed(e.TransactionId, e.Message);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated getting of payment options for buying eDaler as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		public void BuyEDalerGetOptionsFailed(string TransactionId, string Message)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			Transaction.ErrorReported(Message);
 		}
 
 		/// <summary>
@@ -6886,29 +6354,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public async Task<PaymentTransaction> InitiateBuyEDaler(string ServiceId, string ServiceProvider, decimal Amount, string Currency)
 		{
 			string TransactionId = Guid.NewGuid().ToString();
-			string SuccessUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "bes"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>("amt", Amount),
-				new KeyValuePair<string, object?>("cur", Currency),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string FailureUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "bef"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string CancelUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "bec"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
+			string SuccessUrl = await GenerateTransactionUrlAsync("bes", TransactionId, Amount, Currency);
+			string FailureUrl = await GenerateTransactionUrlAsync("bef", TransactionId);
+			string CancelUrl = await GenerateTransactionUrlAsync("bec", TransactionId);
 
 			TransactionId = await this.EDalerClient.InitiateBuyEDalerAsync(ServiceId, ServiceProvider, Amount, Currency, TransactionId, SuccessUrl, FailureUrl, CancelUrl);
 			PaymentTransaction Result = new(TransactionId, Currency);
@@ -6921,10 +6369,67 @@ namespace NeuroAccessMaui.Services.Xmpp
 			return Result;
 		}
 
-		private static async Task<string> GenerateNeuroAccessUrl(params KeyValuePair<string, object?>[] Claims)
+		/// <summary>
+		/// Signs one eDaler callback. Only a successful payment includes the amount and currency.
+		/// </summary>
+		/// <param name="Command">The broker's callback command.</param>
+		/// <param name="TransactionId">Transaction the callback belongs to.</param>
+		/// <param name="Amount">Amount of the successful payment.</param>
+		/// <param name="Currency">Currency of the successful payment.</param>
+		/// <returns>The signed callback URL.</returns>
+		private static async Task<string> GenerateTransactionUrlAsync(string Command, string TransactionId,
+			decimal? Amount = null, string? Currency = null)
 		{
-			string Token = await ServiceRef.CryptoService.GenerateJwtToken(Claims);
+			List<KeyValuePair<string, object?>> Claims = [new("cmd", Command), new("tid", TransactionId)];
+			if (Amount.HasValue)
+			{
+				Claims.Add(new("amt", Amount.Value));
+				Claims.Add(new("cur", Currency));
+			}
+
+			Claims.Add(new(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID));
+			Claims.Add(new(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID));
+			Claims.Add(new(JwtClaims.Subject, ServiceRef.XmppService.BareJid));
+			Claims.Add(new(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
+
+			string Token = await ServiceRef.CryptoService.GenerateJwtToken([.. Claims]);
 			return Constants.UriSchemes.NeuroAccess + ":" + Token;
+		}
+
+		/// <summary>
+		/// Takes the pending transaction once. Complete it outside the lock since waiting code may resume immediately.
+		/// </summary>
+		/// <param name="TransactionId">ID from the service's reply.</param>
+		/// <returns>The pending transaction, or null for a late or duplicate reply.</returns>
+		private Wallet.Transaction? TakeTransaction(string TransactionId)
+		{
+			lock (this.currentTransactions)
+			{
+				this.currentTransactions.Remove(TransactionId, out Wallet.Transaction? Transaction);
+				return Transaction;
+			}
+		}
+
+		private Task OptionsCompletedAsync(object? Sender, PaymentOptionsEventArgs Args)
+		{
+			if (this.TakeTransaction(Args.TransactionId) is OptionsTransaction Options)
+				Options.Completed(Args.Options);
+
+			return Task.CompletedTask;
+		}
+
+		private Task PaymentCompletedAsync(object? Sender, PaymentCompletedEventArgs Args)
+		{
+			if (this.TakeTransaction(Args.TransactionId) is PaymentTransaction Payment)
+				Payment.Completed(Args.Amount, Args.Currency);
+
+			return Task.CompletedTask;
+		}
+
+		private Task TransactionFailedAsync(object? Sender, PaymentErrorEventArgs Args)
+		{
+			this.TakeTransaction(Args.TransactionId)?.ErrorReported(Args.Message);
+			return Task.CompletedTask;
 		}
 
 		private async Task NeuroWallet_BuyEDalerClientUrlReceived(object? Sender, BuyEDalerClientUrlEventArgs e)
@@ -6941,60 +6446,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 
 			await Wallet.Transaction.OpenUrl(e.ClientUrl);
-		}
-
-		private Task NeuroWallet_BuyEDalerCompleted(object? _, PaymentCompletedEventArgs e)
-		{
-			this.BuyEDalerCompleted(e.TransactionId, e.Amount, e.Currency);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated payment as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Amount">Amount</param>
-		/// <param name="Currency">Currency</param>
-		public void BuyEDalerCompleted(string TransactionId, decimal Amount, string Currency)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			if (Transaction is PaymentTransaction PaymentTransaction)
-				PaymentTransaction.Completed(Amount, Currency);
-		}
-
-		private Task NeuroWallet_BuyEDalerError(object? _, PaymentErrorEventArgs e)
-		{
-			this.BuyEDalerFailed(e.TransactionId, e.Message);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated payment as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		public void BuyEDalerFailed(string TransactionId, string Message)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			Transaction.ErrorReported(Message);
 		}
 
 		/// <summary>
@@ -7016,30 +6467,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public async Task<OptionsTransaction> InitiateSellEDalerGetOptions(string ServiceId, string ServiceProvider)
 		{
 			string TransactionId = Guid.NewGuid().ToString();
-			string SuccessUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "seos"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string FailureUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "seof"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string CancelUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "seoc"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
+			string SuccessUrl = await GenerateTransactionUrlAsync("seos", TransactionId);
+			string FailureUrl = await GenerateTransactionUrlAsync("seof", TransactionId);
+			string CancelUrl = await GenerateTransactionUrlAsync("seoc", TransactionId);
 
 			TransactionId = await this.EDalerClient.InitiateGetOptionsSellEDalerAsync(ServiceId, ServiceProvider, TransactionId, SuccessUrl, FailureUrl, CancelUrl);
-			OptionsTransaction Result = new(TransactionId, this.ForgetTransaction);
+			OptionsTransaction Result = new(TransactionId, Id => this.TakeTransaction(Id));
 
 			lock (this.currentTransactions)
 			{
@@ -7062,59 +6495,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			await Wallet.Transaction.OpenUrl(e.ClientUrl);
 		}
 
-		private Task NeuroWallet_SellEDalerOptionsCompleted(object? _, PaymentOptionsEventArgs e)
-		{
-			this.SellEDalerGetOptionsCompleted(e.TransactionId, e.Options);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated getting of payment options for selling eDaler as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Options">Available options.</param>
-		public void SellEDalerGetOptionsCompleted(string TransactionId, IDictionary<CaseInsensitiveString, object>[] Options)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			if (Transaction is OptionsTransaction OptionsTransaction)
-				OptionsTransaction.Completed(Options);
-		}
-
-		private Task NeuroWallet_SellEDalerOptionsError(object? _, PaymentErrorEventArgs e)
-		{
-			this.SellEDalerGetOptionsFailed(e.TransactionId, e.Message);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated getting of payment options for selling eDaler as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		public void SellEDalerGetOptionsFailed(string TransactionId, string Message)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			Transaction.ErrorReported(Message);
-		}
-
 		/// <summary>
 		/// Initiates the selling of eDaler using a service provider that does not use a smart contract.
 		/// </summary>
@@ -7126,29 +6506,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public async Task<PaymentTransaction> InitiateSellEDaler(string ServiceId, string ServiceProvider, decimal Amount, string Currency)
 		{
 			string TransactionId = Guid.NewGuid().ToString();
-			string SuccessUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "ses"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>("amt", Amount),
-				new KeyValuePair<string, object?>("cur", Currency),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string FailureUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "sef"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
-			string CancelUrl = await GenerateNeuroAccessUrl(
-				new KeyValuePair<string, object?>("cmd", "sec"),
-				new KeyValuePair<string, object?>("tid", TransactionId),
-				new KeyValuePair<string, object?>(JwtClaims.ClientId, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Issuer, ServiceRef.CryptoService.DeviceID),
-				new KeyValuePair<string, object?>(JwtClaims.Subject, ServiceRef.XmppService.BareJid),
-				new KeyValuePair<string, object?>(JwtClaims.ExpirationTime, (int)DateTime.UtcNow.AddHours(1).Subtract(JSON.UnixEpoch).TotalSeconds));
+			string SuccessUrl = await GenerateTransactionUrlAsync("ses", TransactionId, Amount, Currency);
+			string FailureUrl = await GenerateTransactionUrlAsync("sef", TransactionId);
+			string CancelUrl = await GenerateTransactionUrlAsync("sec", TransactionId);
 
 			TransactionId = await this.EDalerClient.InitiateSellEDalerAsync(ServiceId, ServiceProvider, Amount, Currency, TransactionId, SuccessUrl, FailureUrl, CancelUrl);
 			PaymentTransaction Result = new(TransactionId, Currency);
@@ -7177,60 +6537,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 			await Wallet.Transaction.OpenUrl(e.ClientUrl);
 		}
 
-		private Task NeuroWallet_SellEDalerError(object? _, PaymentErrorEventArgs e)
-		{
-			this.SellEDalerFailed(e.TransactionId, e.Message);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated payment as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		public void SellEDalerFailed(string TransactionId, string Message)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			Transaction.ErrorReported(Message);
-		}
-
-		private Task NeuroWallet_SellEDalerCompleted(object? _, PaymentCompletedEventArgs e)
-		{
-			this.SellEDalerCompleted(e.TransactionId, e.Amount, e.Currency);
-			return Task.CompletedTask;
-		}
-
-		/// <summary>
-		/// Registers an initiated payment as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Amount">Amount</param>
-		/// <param name="Currency">Currency</param>
-		public void SellEDalerCompleted(string TransactionId, decimal Amount, string Currency)
-		{
-			Wallet.Transaction? Transaction;
-
-			lock (this.currentTransactions)
-			{
-				if (!this.currentTransactions.TryGetValue(TransactionId, out Transaction))
-					return;
-
-				this.currentTransactions.Remove(TransactionId);
-			}
-
-			if (Transaction is PaymentTransaction PaymentTransaction)
-				PaymentTransaction.Completed(Amount, Currency);
-		}
-
 		#endregion
 
 		#region Neuro-Features
@@ -7240,16 +6546,8 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Reference to the Neuro-Features client implementing the Neuro-Features XMPP extension
 		/// </summary>
-		private NeuroFeaturesClient NeuroFeaturesClient
-		{
-			get
-			{
-				if (this.neuroFeaturesClient is null)
-					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.NeuroFeaturesServiceNotFound)]);
-
-				return this.neuroFeaturesClient;
-			}
-		}
+		private NeuroFeaturesClient NeuroFeaturesClient => this.neuroFeaturesClient ??
+			throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.NeuroFeaturesServiceNotFound)]);
 
 		private void RegisterNeuroFeatureEventHandlers(NeuroFeaturesClient Client)
 		{
@@ -7372,15 +6670,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public event EventHandlerAsync<NewStateEventArgs>? NeuroFeatureStateUpdated;
 
 		/// <summary>
-		/// Gets available tokens
-		/// </summary>
-		/// <returns>Response with tokens.</returns>
-		public Task<TokensEventArgs> GetNeuroFeatures()
-		{
-			return this.GetNeuroFeatures(0, int.MaxValue);
-		}
-
-		/// <summary>
 		/// Gets a section of available tokens
 		/// </summary>
 		/// <param name="Offset">Start offset of list</param>
@@ -7389,26 +6678,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public Task<TokensEventArgs> GetNeuroFeatures(int Offset, int MaxCount)
 		{
 			return this.NeuroFeaturesClient.GetTokensAsync(Offset, MaxCount);
-		}
-
-		/// <summary>
-		/// Gets references to available tokens
-		/// </summary>
-		/// <returns>Response with tokens.</returns>
-		public Task<string[]> GetNeuroFeatureReferences()
-		{
-			return this.GetNeuroFeatureReferences(0, int.MaxValue);
-		}
-
-		/// <summary>
-		/// Gets references to a section of available tokens
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <returns>Response with tokens.</returns>
-		public Task<string[]> GetNeuroFeatureReferences(int Offset, int MaxCount)
-		{
-			return this.NeuroFeaturesClient.GetTokenReferencesAsync(Offset, MaxCount);
 		}
 
 		/// <summary>
@@ -7424,44 +6693,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Gets tokens created by a smart contract
 		/// </summary>
 		/// <param name="ContractId">Contract ID</param>
-		/// <returns>Response with tokens.</returns>
-		public Task<TokensEventArgs> GetNeuroFeaturesForContract(string ContractId)
-		{
-			return this.NeuroFeaturesClient.GetContractTokensAsync(ContractId);
-		}
-
-		/// <summary>
-		/// Gets tokens created by a smart contract
-		/// </summary>
-		/// <param name="ContractId">Contract ID</param>
 		/// <param name="Offset">Start offset of list</param>
 		/// <param name="MaxCount">Maximum number of items in response.</param>
 		/// <returns>Response with tokens.</returns>
 		public Task<TokensEventArgs> GetNeuroFeaturesForContract(string ContractId, int Offset, int MaxCount)
 		{
 			return this.NeuroFeaturesClient.GetContractTokensAsync(ContractId, Offset, MaxCount);
-		}
-
-		/// <summary>
-		/// Gets token references created by a smart contract
-		/// </summary>
-		/// <param name="ContractId">Contract ID</param>
-		/// <returns>Response with tokens.</returns>
-		public Task<string[]> GetNeuroFeatureReferencesForContract(string ContractId)
-		{
-			return this.NeuroFeaturesClient.GetContractTokenReferencesAsync(ContractId);
-		}
-
-		/// <summary>
-		/// Gets token references created by a smart contract
-		/// </summary>
-		/// <param name="ContractId">Contract ID</param>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <returns>Response with tokens.</returns>
-		public Task<string[]> GetNeuroFeatureReferencesForContract(string ContractId, int Offset, int MaxCount)
-		{
-			return this.NeuroFeaturesClient.GetContractTokenReferencesAsync(ContractId, Offset, MaxCount);
 		}
 
 		/// <summary>
@@ -7472,16 +6709,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		public Task<Token> GetNeuroFeature(string TokenId)
 		{
 			return this.NeuroFeaturesClient.GetTokenAsync(TokenId);
-		}
-
-		/// <summary>
-		/// Gets events relating to a specific token.
-		/// </summary>
-		/// <param name="TokenId">Token ID</param>
-		/// <returns>Token events.</returns>
-		public Task<TokenEvent[]> GetNeuroFeatureEvents(string TokenId)
-		{
-			return this.GetNeuroFeatureEvents(TokenId, 0, int.MaxValue);
 		}
 
 		/// <summary>
@@ -7501,17 +6728,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		/// <param name="TokenId">Token ID</param>
 		/// <param name="TextNote">Text Note</param>
-		public Task AddNeuroFeatureTextNote(string TokenId, string TextNote)
-		{
-			return this.AddNeuroFeatureTextNote(TokenId, TextNote, false);
-		}
-
-		/// <summary>
-		/// Adds a text note on a token.
-		/// </summary>
-		/// <param name="TokenId">Token ID</param>
-		/// <param name="TextNote">Text Note</param>
-		/// <param name="Personal">If the text note contains personal information. (default=false).
+		/// <param name="Personal">If the text note contains personal information.
 		///
 		/// Note: Personal notes are deleted when ownership of token is transferred.</param>
 		public Task AddNeuroFeatureTextNote(string TokenId, string TextNote, bool Personal)
@@ -7526,17 +6743,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		/// <param name="TokenId">Token ID</param>
 		/// <param name="XmlNote">Xml Note</param>
-		public Task AddNeuroFeatureXmlNote(string TokenId, string XmlNote)
-		{
-			return this.AddNeuroFeatureXmlNote(TokenId, XmlNote, false);
-		}
-
-		/// <summary>
-		/// Adds a xml note on a token.
-		/// </summary>
-		/// <param name="TokenId">Token ID</param>
-		/// <param name="XmlNote">Xml Note</param>
-		/// <param name="Personal">If the xml note contains personal information. (default=false).
+		/// <param name="Personal">If the xml note contains personal information.
 		///
 		/// Note: Personal notes are deleted when ownership of token is transferred.</param>
 		public Task AddNeuroFeatureXmlNote(string TokenId, string XmlNote, bool Personal)
@@ -7713,65 +6920,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		#endregion
 
-		#region Private XML
-
-		/// <summary>
-		/// Saves Private XML to the server. Private XML are separated by
-		/// Local Name and Namespace of the root element. Only one document
-		/// per fully qualified name. When saving private XML, the XML overwrites
-		/// any existing XML having the same local name and namespace.
-		/// </summary>
-		/// <param name="Xml">XML to save.</param>
-		public Task SavePrivateXml(string Xml)
-		{
-			return this.xmppClient?.SetPrivateXmlElementAsync(Xml)
-				?? throw new Exception("Not connected to XMPP network.");
-		}
-
-		/// <summary>
-		/// Saves Private XML to the server. Private XML are separated by
-		/// Local Name and Namespace of the root element. Only one document
-		/// per fully qualified name. When saving private XML, the XML overwrites
-		/// any existing XML having the same local name and namespace.
-		/// </summary>
-		/// <param name="Xml">XML to save.</param>
-		public Task SavePrivateXml(XmlElement Xml)
-		{
-			return this.xmppClient?.SetPrivateXmlElementAsync(Xml)
-				?? throw new Exception("Not connected to XMPP network.");
-		}
-
-		/// <summary>
-		/// Loads private XML previously stored, given the local name and
-		/// namespace of the XML.
-		/// </summary>
-		/// <param name="LocalName">Local Name</param>
-		/// <param name="Namespace">Namespace</param>
-		/// <returns>XML Element, if found.</returns>
-		public async Task<XmlElement?> LoadPrivateXml(string LocalName, string Namespace)
-		{
-			return await this.XmppClient.GetPrivateXmlElementAsync(LocalName, Namespace);
-		}
-
-		/// <summary>
-		/// Deletes private XML previously saved to the account.
-		/// </summary>
-		/// <param name="LocalName">Local Name</param>
-		/// <param name="Namespace">Namespace</param>
-		public Task DeletePrivateXml(string LocalName, string Namespace)
-		{
-			StringBuilder Xml = new();
-
-			Xml.Append('<');
-			Xml.Append(XML.Encode(LocalName));
-			Xml.Append(" xmlns='");
-			Xml.Append(XML.Encode(Namespace));
-			Xml.Append("'/>");
-			return this.SavePrivateXml(Xml.ToString());
-		}
-
-		#endregion
-
 		#region PubSub
 
 		/// <summary>
@@ -7791,63 +6939,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 		}
 
 		/// <inheritdoc />
-		public async Task<Item[]?> GetAllNodeIdsAsync()
-		{
-			try
-			{
-				TaskCompletionSource<ServiceItemsDiscoveryEventArgs> Tcs = new();
-				await this.XmppClient.SendServiceItemsDiscoveryRequest(
-					this.PubSubClient.ComponentAddress,
-					(s, e) => { Tcs.TrySetResult(e); return Task.CompletedTask; },
-					null);
-				ServiceItemsDiscoveryEventArgs Result = await Tcs.Task;
-				return Result.Items;
-			}
-			catch
-			{
-				return null;
-			}
-		}
-
-		/// <inheritdoc />
-		public async Task<PubSubItem[]?> GetItemsAsync(string NodeId)
-		{
-			try
-			{
-				TaskCompletionSource<ItemsEventArgs> Tcs = new();
-				await this.PubSubClient.GetItems(NodeId, (s, e) => HandleResult(e, Tcs), null);
-				ItemsEventArgs Result = await Tcs.Task;
-				return Result.Items;
-			}
-			catch
-			{
-				return null;
-			}
-		}
-
-		/// <inheritdoc />
-		public async Task<PubSubItem[]?> GetItemsAsync(string NodeId, string[] ItemIds)
-		{
-			try
-			{
-				TaskCompletionSource<ItemsEventArgs> Tcs = new();
-				await this.PubSubClient.GetItems(NodeId, ItemIds, (s, e) => HandleResult(e, Tcs), null);
-				ItemsEventArgs Result = await Tcs.Task;
-				return Result.Items;
-			}
-			catch
-			{
-				return null;
-			}
-		}
-
-		/// <inheritdoc />
 		public async Task<PubSubItem?> GetItemAsync(string NodeId, string ItemId)
 		{
 			try
 			{
 				TaskCompletionSource<ItemsEventArgs> Tcs = new();
-				await this.PubSubClient.GetItems(NodeId, [ItemId], (s, e) => HandleResult(e, Tcs), null);
+				await this.PubSubClient.GetItems(NodeId, [ItemId], (Sender, Args) => HandleResultAsync(Args, Tcs), null);
 				ItemsEventArgs Result = await Tcs.Task;
 				return Result.Items.FirstOrDefault();
 			}
@@ -7857,64 +6954,29 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 		}
 
-		/// <inheritdoc />
-		public async Task<PubSubItem[]?> GetLatestItemsAsync(string NodeId, int Count)
+		/// <summary>
+		/// Requests a page of PubSub items, keeping the server's pagination metadata.
+		/// </summary>
+		/// <param name="NodeId">Node identifier.</param>
+		/// <param name="ServiceAddress">The service address, defaulting to the configured PubSub component.</param>
+		/// <param name="After">Fetch items after this item identifier.</param>
+		/// <param name="Before">Fetch items before this item identifier.</param>
+		/// <param name="Index">Optional index offset to request.</param>
+		/// <param name="Max">Maximum number of items to return.</param>
+		/// <returns>The items and pagination metadata, or null on failure.</returns>
+		public async Task<ItemsEventArgs?> GetItemsPageAsync(string NodeId, string? ServiceAddress = null, string? After = null,
+			string? Before = null, int? Index = null, int? Max = null)
 		{
 			try
 			{
-				TaskCompletionSource<ItemsEventArgs> Tcs = new();
-				await this.PubSubClient.GetLatestItems(NodeId, Count, (s, e) => HandleResult(e, Tcs), null);
-				ItemsEventArgs Result = await Tcs.Task;
-				return Result.Items;
-			}
-			catch
-			{
-				return null;
-			}
-		}
-
-		/// <inheritdoc />
-		public async Task<PubSubPageResult?> GetItemsPageAsync(string NodeId, string? ServiceAddress = null, string? After = null, string? Before = null, int? Index = null, int? Max = null)
-		{
-			try
-			{
-				RestrictedQuery? Query = null;
+				PubSubClient Client = this.PubSubClient;
+				string Address = string.IsNullOrWhiteSpace(ServiceAddress) ? Client.ComponentAddress : ServiceAddress;
 				bool HasCursor = !string.IsNullOrWhiteSpace(After) || !string.IsNullOrWhiteSpace(Before) || Index.HasValue || Max.HasValue;
-				if (HasCursor)
-				{
-					Query = new RestrictedQuery(After, Before, Index, Max);
-				}
+				RestrictedQuery? Query = HasCursor ? new RestrictedQuery(After, Before, Index, Max) : null;
 
-				TaskCompletionSource<ItemsEventArgs> Tcs = new();
-				string? EffectiveServiceAddress = ServiceAddress ?? this.PubSubClient.ComponentAddress;
-
-				if (Query is null)
-				{
-					if (string.IsNullOrWhiteSpace(EffectiveServiceAddress))
-					{
-						await this.PubSubClient.GetItems(NodeId, (s, e) => HandleResult(e, Tcs), null);
-					}
-					else
-					{
-						await this.PubSubClient.GetItems(EffectiveServiceAddress, NodeId, (s, e) => HandleResult(e, Tcs), null);
-					}
-				}
-				else
-				{
-					if (string.IsNullOrWhiteSpace(EffectiveServiceAddress))
-					{
-						await this.PubSubClient.GetItems(NodeId, Query, (s, e) => HandleResult(e, Tcs), null);
-					}
-					else
-					{
-						await this.PubSubClient.GetItems(EffectiveServiceAddress, NodeId, Query, (s, e) => HandleResult(e, Tcs), null);
-					}
-				}
-
-				ItemsEventArgs Result = await Tcs.Task;
-				PubSubItem[] Items = Result.Items ?? [];
-				ResultPage? Page = Result.Page;
-				return new PubSubPageResult(NodeId, Items, Page);
+				TaskCompletionSource<ItemsEventArgs> Page = new();
+				await Client.GetItems(Address, NodeId, Query, (Sender, Args) => HandleResultAsync(Args, Page), null);
+				return await Page.Task;
 			}
 			catch
 			{
@@ -7922,123 +6984,13 @@ namespace NeuroAccessMaui.Services.Xmpp
 			}
 		}
 
-		/// <inheritdoc />
-		public async Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> CreateNodeAsync(string NodeId, NodeConfiguration? Config = null)
+		private static Task HandleResultAsync(ItemsEventArgs Args, TaskCompletionSource<ItemsEventArgs> Tcs)
 		{
-			TaskCompletionSource<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs> Tcs = new();
-			if (Config is null)
-				await this.PubSubClient.CreateNode(NodeId, (s, e) => HandleResult(e, Tcs), null);
+			if (Args.Ok)
+				Tcs.TrySetResult(Args);
 			else
-				await this.PubSubClient.CreateNode(NodeId, Config, (s, e) => HandleResult(e, Tcs), null);
-			return await Tcs.Task;
-		}
+				Tcs.TrySetException(Args.StanzaError ?? new Exception());
 
-		/// <inheritdoc />
-		public async Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> TryCreateNodeAsync(string NodeId, NodeConfiguration? Config = null)
-		{
-			try { return await this.CreateNodeAsync(NodeId, Config); }
-			catch { return null; }
-		}
-
-		/// <inheritdoc />
-		public async Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> DeleteNodeAsync(string NodeId, string? RedirectUri = null)
-		{
-			TaskCompletionSource<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs> Tcs = new();
-			await this.PubSubClient.DeleteNode(NodeId, RedirectUri, (s, e) => HandleResult(e, Tcs), null);
-			return await Tcs.Task;
-		}
-
-		/// <inheritdoc />
-		public async Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> TryDeleteNodeAsync(string NodeId, string? RedirectUri = null)
-		{
-			try { return await this.DeleteNodeAsync(NodeId, RedirectUri); }
-			catch { return null; }
-		}
-
-		/// <inheritdoc />
-		public async Task<SubscriptionEventArgs> SubscribeAsync(string NodeId, string? Jid = null, SubscriptionOptions? Options = null)
-		{
-			TaskCompletionSource<SubscriptionEventArgs> Tcs = new();
-			if (Options is null)
-				await this.PubSubClient.Subscribe(NodeId, Jid, (s, e) => HandleResult(e, Tcs), null);
-			else
-				await this.PubSubClient.Subscribe(NodeId, Jid, Options, (s, e) => HandleResult(e, Tcs), null);
-			return await Tcs.Task;
-		}
-
-		/// <inheritdoc />
-		public async Task<SubscriptionEventArgs?> TrySubscribeAsync(string NodeId, string? Jid = null, SubscriptionOptions? Options = null)
-		{
-			try { return await this.SubscribeAsync(NodeId, Jid, Options); }
-			catch { return null; }
-		}
-
-		/// <inheritdoc />
-		public async Task<SubscriptionEventArgs> UnsubscribeAsync(string NodeId, string? Jid = null, string? SubscriptionId = null)
-		{
-			TaskCompletionSource<SubscriptionEventArgs> Tcs = new();
-			await this.PubSubClient.Unsubscribe(NodeId, Jid, SubscriptionId, (s, e) => HandleResult(e, Tcs), null);
-			return await Tcs.Task;
-		}
-
-		/// <inheritdoc />
-		public async Task<SubscriptionEventArgs?> TryUnsubscribeAsync(string NodeId, string? Jid = null, string? SubscriptionId = null)
-		{
-			try { return await this.UnsubscribeAsync(NodeId, Jid, SubscriptionId); }
-			catch { return null; }
-		}
-
-		/// <inheritdoc />
-		public async Task<ItemResultEventArgs> PublishAsync(string NodeId, string? ItemId = null, string PayloadXml = "")
-		{
-			TaskCompletionSource<ItemResultEventArgs> Tcs = new();
-			await this.PubSubClient.Publish(NodeId, ItemId ?? string.Empty, PayloadXml, (s, e) => HandleResult(e, Tcs), null);
-			return await Tcs.Task;
-		}
-
-		/// <inheritdoc />
-		public async Task<ItemResultEventArgs?> TryPublishAsync(string NodeId, string? ItemId = null, string PayloadXml = "")
-		{
-			try { return await this.PublishAsync(NodeId, ItemId, PayloadXml); }
-			catch { return null; }
-		}
-
-		/// <inheritdoc />
-		public async Task<IqResultEventArgs> RetractAsync(string NodeId, string ItemId)
-		{
-			TaskCompletionSource<IqResultEventArgs> Tcs = new();
-			await this.PubSubClient.Retract(NodeId, ItemId, (s, e) => HandleResult(e, Tcs), null);
-			return await Tcs.Task;
-		}
-
-		/// <inheritdoc />
-		public async Task<IqResultEventArgs?> TryRetractAsync(string NodeId, string ItemId)
-		{
-			try { return await this.RetractAsync(NodeId, ItemId); }
-			catch { return null; }
-		}
-
-		/// <inheritdoc />
-		public async Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs> PurgeNodeAsync(string NodeId)
-		{
-			TaskCompletionSource<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs> Tcs = new();
-			await this.PubSubClient.PurgeNode(NodeId, (s, e) => HandleResult(e, Tcs), null);
-			return await Tcs.Task;
-		}
-
-		/// <inheritdoc />
-		public async Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> TryPurgeNodeAsync(string NodeId)
-		{
-			try { return await this.PurgeNodeAsync(NodeId); }
-			catch { return null; }
-		}
-
-		private static Task HandleResult<T>(T e, TaskCompletionSource<T> Tcs) where T : IqResultEventArgs
-		{
-			if (e.Ok)
-				Tcs.TrySetResult(e);
-			else
-				Tcs.TrySetException(e.StanzaError ?? new Exception());
 			return Task.CompletedTask;
 		}
 		#endregion

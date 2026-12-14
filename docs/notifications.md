@@ -32,7 +32,7 @@ This guide explains how Neuro-Access turns XMPP events and push messages into st
 
 All of these are singletons registered in `RegisterTypes` in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs). `INotificationServiceV2` has no `ServiceRef` property. Inject it in the constructor, as [`NotificationsViewModel`](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsViewModel.cs) does, or resolve it with `ServiceRef.Provider.GetRequiredService<INotificationServiceV2>()`.
 
-`ServiceRef.NotificationService` is a different, older service ([`NotificationService`](../NeuroAccessMaui/Services/Notification/NotificationService.cs) with `NotificationEvent` classes). Nothing creates new events in it any more, but some contact, thing and wallet views still read the events it stored in earlier versions. Do not use it for new work.
+`ServiceRef.NotificationService` is a different, older service ([`NotificationService`](../NeuroAccessMaui/Services/Notification/NotificationService.cs) with `NotificationEvent` classes). It reads and deletes events stored by earlier versions. Contact and thing views still read them, and provisioning requests can still be opened. Keep the concrete event types and their full names for Waher deserialization.
 
 ## The notification model
 
@@ -96,14 +96,14 @@ The UI treats `New` and `Delivered` alike as unread. Because a merge sets the st
 
 ## How notifications enter the app
 
-Notifications reach `AddAsync` from three places: XMPP event handlers while the app is connected, push messages handled by the platform code, and taps on OS notifications. Taps in the in-app list go straight to `ConsumeAsync`.
+Notifications reach `AddAsync` from three places: XMPP event handlers while the app is connected, push messages handled by the platform code, and taps on OS notifications. Taps in the in-app list go straight to `OpenAsync`.
 
 ```mermaid
 flowchart TD
     X[XMPP event handler] --> A[AddAsync]
     P[Push data message] --> A
     O[Tap on OS notification] --> A
-    O --> C[ConsumeAsync]
+    O --> C[OpenAsync]
     L[Tap in notifications list] --> C
     A --> S[(NotificationsV2)]
     A --> R[INotificationRenderer]
@@ -134,11 +134,11 @@ Petition producers put the details the petition pages need into `Extras` (`petit
 
 A push arrives as an FCM message with a notification part (the title and body) and data. When the app is not in the foreground, Android and iOS show the notification part themselves and the app only sees the push when the user taps it. Otherwise the Android and iOS handlers turn the push into an intent with [`PushNotificationParser`](../NeuroAccessMaui/Services/Push/PushNotificationParser.cs) and call `AddAsync` with `NotificationSource.Push`. See [Push notifications end to end](#push-notifications-end-to-end) for the keys they read.
 
-`AddAsync` waits for `App.WaitForCoreAsync` before it touches the database, and so does `ConsumeAsync`. A push or a tap that starts the process is therefore stored once local storage is ready instead of being lost. A process that Android or iOS start only to deliver a push runs core initialization and nothing more: the session (network, XMPP) starts only when a window is created or resumed, see the `App` constructor. The broker therefore still sees the user as offline and keeps sending pushes. The messages themselves wait on the broker and reach the app over XMPP when it next connects.
+`AddAsync` waits for `App.WaitForCoreAsync` before it touches the database, and so does `OpenAsync`. A push or a tap that starts the process is therefore stored once local storage is ready instead of being lost. A process that Android or iOS start only to deliver a push runs core initialization and nothing more: the session (network, XMPP) starts only when a window is created or resumed, see the `App` constructor. The broker therefore still sees the user as offline and keeps sending pushes. The messages themselves wait on the broker and reach the app over XMPP when it next connects.
 
 ### Taps on OS notifications
 
-Both renderers attach the serialized intent to the OS notification. A notification that Android or iOS showed for a push carries the push's data instead. When the user taps a notification, the platform code rebuilds the intent (from that attachment, or from the push's data with `PushNotificationParser`), sets its presentation to `StoreOnly` so it is not shown again, and calls `AddAsync` so a record exists. It then opens the event with `OpenEventAsync` (channel, action, correlation ID and entity), which also finds a record the tap was merged into, and falls back to `ConsumeAsync` with `ComputeId(Intent, NotificationSource.Push)` for an intent without a correlation ID.
+Both renderers attach the serialized intent to the OS notification. A notification that Android or iOS showed for a push carries the push's data instead. When the user taps a notification, the platform code rebuilds the intent (from that attachment, or from the push's data with `PushNotificationParser`), sets its presentation to `StoreOnly` so it is not shown again, and calls `AddAsync` so a record exists. It then opens the event with `OpenEventAsync` (channel, action, correlation ID and entity), which also finds a record the tap was merged into, and falls back to `OpenAsync` with `Intent.ComputeId(NotificationSource.Push)` for an intent without a correlation ID.
 
 ## Storing, merging and pruning
 
@@ -146,9 +146,9 @@ Both renderers attach the serialized intent to the OS notification. A notificati
 
 1. Asks the filter registry for a decision, then works out whether to store and whether to render from `Presentation`. `IgnoreStore` turns off storing and `IgnoreRender` turns off rendering.
 2. If nothing is to be stored, it renders when allowed, logs "Notification ignored" and returns. Rendering still happens when only `IgnoreStore` was set.
-3. Looks for a stored record with the same `CorrelationId`, in any channel.
-4. If one exists, has the same `Action`, `EntityId` and `CorrelationId`, and is an answered petition or invitation, or a request the user removed that still waits and the copy comes from the same sender, the new copy is ignored ("Notification already answered" or "Notification already removed").
-5. Otherwise, if one exists and has the same `Action`, `EntityId` and `CorrelationId`, it merges: title, body, extras, source and presentation are replaced by the new values, the raw payload is replaced when the new one is not null, `TimestampCreated` is set to now, the state goes back to `New` and `OccurrenceCount` goes up by one. The record keeps its ID. It logs "Notification merged".
+3. Looks for a stored record with the same `CorrelationId`, action, entity and kind of request, in any channel. A record with a conflicting correlation ID stays in the database.
+4. If a match exists and is an answered petition or invitation, or a request the user removed that still waits and the copy comes from the same sender, the new copy is ignored ("Notification already answered" or "Notification already removed").
+5. Otherwise, if a match exists, it merges: title, body, extras, source and presentation are replaced by the new values, the raw payload is replaced when the new one is not null, `TimestampCreated` is set to now, the state goes back to `New` and `OccurrenceCount` goes up by one. The record keeps its ID. It logs "Notification merged".
 6. Otherwise it inserts a new record in the `Delivered` state, logs "Notification stored" and prunes.
 7. Raises `OnNotificationAdded`, then renders if allowed. A request that expires by itself (a website's sign-in) is marked answered when it expires, while the app runs.
 
@@ -156,7 +156,7 @@ An intent without a `CorrelationId` never merges. Each one becomes a new record.
 
 ### Record IDs
 
-The ID is the hex SHA-256 hash of the channel, action, entity ID, correlation ID, title, body, the extras sorted by key, and the source. `ComputeId` returns this hash, so code that built the same intent can find the record again.
+The ID is the hex SHA-256 hash of the channel, action, entity ID, correlation ID, title, body, the extras sorted by key, and the source. `NotificationIntent.ComputeId` returns this hash, so code that built the same intent can find the record again.
 
 Two cases break that. When a record with the same correlation ID exists but is not merge-compatible, the new record's ID gets a random salt. When an intent is merged, the record keeps the ID of the event that created it, which may have a different source, title or extras. Code that needs to find records for an event after merges should query by channel, action and correlation ID, as `MarkNotificationsConsumedAsync` in `ContractOrchestratorService` does.
 
@@ -187,10 +187,6 @@ this.identityFilter = NotificationService.AddIgnoreFilter((NotificationIntent In
 
 The app registers two filters today, both for the life of the process. `XmppService` ignores notifications about the old identity once a new one is approved, and the account creation step in onboarding ignores those about the identity it is replacing. The check that skips chat notifications while that chat is open is done in `XmppService` itself, not with a filter.
 
-### Waiting for a notification
-
-`WaitForAsync` returns the first record that matches a predicate, looking at stored records of any age first and then waiting up to a timeout for new ones. `ExpectAsync` registers a predicate for a time window and consumes (and so routes) the first matching record. Nothing in the app calls either one yet. An expectation only routes stored records, because `ConsumeAsync` looks the record up by ID.
-
 ## Who shows what
 
 | Situation | OS notification | In the app |
@@ -207,7 +203,7 @@ On Android, `MainActivity.OnResume` cancels all of the app's OS notifications, s
 
 ## Taps, actions and routing
 
-`OpenAsync(Id, CancellationToken)`, and `ConsumeAsync`, which does the same for taps on OS notifications, marks a notice `Consumed` and a request `Read`, rebuilds an intent from the record and calls `INotificationIntentRouter.RouteAsync` with `FromUserInteraction` set to true. A request that has expired opens no page: it is marked answered, and the router's `ShowNoLongerAvailableAsync` says it is no longer available. On a tap that starts the app, that message waits for the first page and is shown by `ProcessPendingAsync`. `MarkConsumedAsync` marks a record consumed without routing, for code that has already opened the page.
+`OpenAsync(Id, CancellationToken)` marks a notice `Consumed` and a request `Read`, rebuilds an intent from the record and calls `INotificationIntentRouter.RouteAsync` with `FromUserInteraction` set to true. A request that has expired opens no page: it is marked answered, and the router's `ShowNoLongerAvailableAsync` says it is no longer available. On a tap that starts the app, that message waits for the first page and is shown by `ProcessPendingAsync`. `MarkConsumedAsync` marks a record consumed without routing, for code that has already opened the page.
 
 The router returns a [`NotificationRouteResult`](../NeuroAccessMaui/Services/Notification/NotificationRouteResult.cs):
 
@@ -216,10 +212,10 @@ The router returns a [`NotificationRouteResult`](../NeuroAccessMaui/Services/Not
 | `Success` | Navigation happened. |
 | `NoHandler` | The action is `Unknown`, or required data such as the entity ID is missing. |
 | `Failed` | An exception was logged, or the petition is no longer available (the user sees an alert). |
-| `Deferred` | No page is showing yet. `ConsumeAsync` queues the intent. |
+| `Deferred` | No page is showing yet. `OpenAsync` queues the intent. |
 | `Ignored` | A filter set `IgnoreRoute`. |
 
-A tap that starts the app arrives before any page exists, so it is deferred. [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) calls `ProcessPendingAsync` after it has shown `MainPage` for an onboarded user, and `ConsumeAsync` drains the queue itself if a page appeared in the meantime. Routing goes through `ServiceRef.NavigationService`, see [Navigation](navigation.md).
+A tap that starts the app arrives before any page exists, so it is deferred. [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) calls `ProcessPendingAsync` after it has shown `MainPage` for an onboarded user, and `OpenAsync` drains the queue itself if a page appeared in the meantime. Routing goes through `ServiceRef.NavigationService`, see [Navigation](navigation.md).
 
 ### Routing table
 
@@ -537,8 +533,8 @@ The service logs every store, merge and ignore with the notification ID, channel
 ## Known limitations
 
 - There is no push on Windows.
-- Old `NotificationEvent` records were not migrated. The legacy service still loads them for some contact, thing and wallet views, and only old token events are deleted, once.
-- The service looks records up by correlation ID and by ID with `Database.FindFirstDeleteRest`, which keeps one match and deletes the others. A record stored with a salted ID can be deleted by the next lookup of its correlation ID. Identical intents without a correlation ID are inserted with the same ID, and are collapsed into one the next time that ID is looked up.
+- Old `NotificationEvent` records were not migrated. The legacy service loads the first four categories. Wallet has category number 4, outside that range, so old wallet events remain in storage even after the one-time token cleanup runs.
+- Identical intents without a correlation ID are inserted with the same ID, and are collapsed into one the next time that ID is looked up.
 - Some push rules do not match their XMPP producers: the provisioning rules set no correlation ID, and the signature petition rule uses `OpenProfile` instead of `OpenPetition`. Their push and XMPP records do not merge.
 - The `OpenPresenceRequest` and `OpenProfile` routes navigate and then return `Deferred`, so the intent is queued and `MyContactsPage` is opened a second time.
 - A push shown by Android or iOS while the app was closed or in the background is stored only when the user taps it. One the user dismisses is not stored; the message itself still reaches the app over XMPP when it connects, and is stored then.
@@ -546,8 +542,7 @@ The service logs every store, merge and ignore with the notification ID, channel
 - The Android channel names are not localized.
 - On iOS, delivered OS notifications stay in Notification Center after the request is answered; Android removes all of the app's OS notifications when the app is opened.
 - A contact request answered on another phone, or withdrawn, stays under Needs you until the user taps it while connected.
-- `ChannelCounts` is not rebuilt from the database at start-up, because nothing calls `NotificationServiceV2.Load`, so it only reflects changes made in the current process. `WaitForAsync`, `ExpectAsync`, `DeepLink`, `NotificationSource.Local`, `RenderOnly` and `Transient` are not used by the app.
-- `IPushNotificationService.NewToken`, `OnNewToken` and `TryGetToken`, and the `Show*Notification` methods on `IPlatformSpecific`, are unused leftovers of the earlier push implementation.
+- `DeepLink`, `NotificationSource.Local`, `RenderOnly` and `Transient` are not used by the app.
 
 ## Related docs
 

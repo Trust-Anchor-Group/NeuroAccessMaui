@@ -50,12 +50,6 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		}
 
 		/// <inheritdoc/>
-		public Task<bool> Remove(string Url)
-		{
-			return this.cacheManager.Remove(Url);
-		}
-
-		/// <inheritdoc/>
 		public async Task<bool> RemoveAttachments(Attachment[]? Attachments)
 		{
 			if (Attachments is null)
@@ -78,13 +72,13 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		/// <inheritdoc/>
 		public Task MakeTemporary(string ParentId)
 		{
-			return this.cacheManager.MakeTemporary(ParentId);
+			return this.cacheManager.SetPermanentAsync(ParentId, false);
 		}
 
 		/// <inheritdoc/>
 		public Task MakePermanent(string ParentId)
 		{
-			return this.cacheManager.MakePermanent(ParentId);
+			return this.cacheManager.SetPermanentAsync(ParentId, true);
 		}
 	}
 }

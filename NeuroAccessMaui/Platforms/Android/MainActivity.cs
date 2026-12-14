@@ -445,7 +445,7 @@ namespace NeuroAccessMaui
 			if (!await NotificationService.OpenEventAsync(Tapped.Channel, Tapped.Action, Tapped.CorrelationId, Tapped.EntityId,
 				CancellationToken.None))
 			{
-				await NotificationService.ConsumeAsync(NotificationService.ComputeId(Tapped, NotificationSource.Push), CancellationToken.None);
+				await NotificationService.OpenAsync(Tapped.ComputeId(NotificationSource.Push), CancellationToken.None);
 			}
 		}
 

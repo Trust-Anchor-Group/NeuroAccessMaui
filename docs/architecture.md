@@ -181,7 +181,7 @@ The fallback never blocks. If the type inventory is still being built, it return
 
 ### ServiceRef
 
-[`ServiceRef`](../NeuroAccessMaui/Services/ServiceRef.cs) is a static facade with one property per common service. Each property resolves its service from `ServiceRef.Provider` on first use and caches it. Use it from view models, controls and services:
+[`ServiceRef`](../NeuroAccessMaui/Services/ServiceRef.cs) is a static facade with one property per common service. Registered singletons are resolved through the process service provider, which manages their lifetime. Use it from view models, controls and services:
 
 ```csharp
 ServiceRef.LogService.LogException(Ex);
@@ -500,7 +500,7 @@ The user profile, `ITagProfile`, is persisted as a single `TagConfiguration` rec
 
 ### File caches
 
-`AttachmentCacheService` and `InternetCacheService` keep cached content as files under `FileSystem.CacheDirectory` and keep their index in the `FileCache` collection. The operating system may clear the cache directory, so never store anything there that cannot be fetched again.
+`AttachmentCacheService` and `InternetCacheService` store cached content in the encrypted database in the `FileCache` collection. They migrate older files from `FileSystem.CacheDirectory` during startup and on access.
 
 ## Threading rules
 

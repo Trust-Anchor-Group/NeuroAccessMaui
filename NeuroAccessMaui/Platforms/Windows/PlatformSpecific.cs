@@ -1,6 +1,6 @@
+using System.Diagnostics;
 using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.Services.Push;
-using System.Diagnostics;
 using Waher.Networking.XMPP.Push;
 
 namespace NeuroAccessMaui.Services
@@ -217,20 +217,10 @@ namespace NeuroAccessMaui.Services
 		}
 		#endregion
 
-		#region Notifications (No-op placeholders)
-		public void ShowMessageNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowIdentitiesNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowPetitionNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowContractsNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowEDalerNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowTokenNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowProvisioningNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		#endregion
-
 		/// <inheritdoc/>
 		public Thickness GetInsets()
 		{
-			return new Thickness(0,16,0,0); // No safe area concept needed for desktop window.
+			return new Thickness(0, 16, 0, 0); // No safe area concept needed for desktop window.
 		}
 	}
 }

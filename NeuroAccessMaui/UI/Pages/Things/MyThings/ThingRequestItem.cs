@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
-using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.Notification.Things;
 using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
@@ -23,7 +23,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		/// <param name="ColorKey">A stable key for the colour of their avatar.</param>
 		/// <param name="LegacyEvent">The request, when the app kept it the way it did before the notification records.</param>
 		public ThingRequestItem(string Id, string Title, string? Subtitle, string TimeText, string? RequesterName, string ColorKey,
-			NotificationEvent? LegacyEvent)
+			ProvisioningNotificationEvent? LegacyEvent)
 		{
 			this.Id = Id;
 			this.Title = Title;
@@ -77,7 +77,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		/// <summary>
 		/// The request, when the app kept it the way it did before the notification records. It opens itself.
 		/// </summary>
-		public NotificationEvent? LegacyEvent { get; }
+		public ProvisioningNotificationEvent? LegacyEvent { get; }
 
 		/// <summary>
 		/// Where the row sits in its card.

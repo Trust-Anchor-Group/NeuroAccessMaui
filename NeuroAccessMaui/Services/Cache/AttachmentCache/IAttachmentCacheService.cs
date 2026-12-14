@@ -33,13 +33,6 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		Task Add(string Url, string ParentId, bool Permanent, byte[] Data, string ContentType);
 
 		/// <summary>
-		/// Removes the cached entry for the specified URL, if it exists.
-		/// </summary>
-		/// <param name="Url">The URL key of the attachment.</param>
-		/// <returns>True if the entry was found and removed; otherwise false.</returns>
-		Task<bool> Remove(string Url);
-
-		/// <summary>
 		/// Removes any attachments found in the given array from the cache.
 		/// </summary>
 		/// <param name="Attachments">An array of attachments to remove.</param>

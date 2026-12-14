@@ -7,10 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Maui.ApplicationModel;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Xmpp;
-using Waher.Events;
 using Waher.Networking.XMPP;
-using Waher.Networking.XMPP.Push;
-using Waher.Runtime.Inventory;
 using Waher.Runtime.Settings;
 
 namespace NeuroAccessMaui.Services.Push
@@ -28,7 +25,6 @@ namespace NeuroAccessMaui.Services.Push
 		private readonly IPushTransport pushTransport;
 		private readonly IPushTokenRegistrar tokenRegistrar;
 		private readonly IXmppService xmppService;
-		private readonly Dictionary<PushMessagingService, string> tokens = [];
 		private readonly SemaphoreSlim initializationSemaphore = new SemaphoreSlim(1, 1);
 		private readonly SemaphoreSlim verificationSemaphore = new SemaphoreSlim(1, 1);
 		private volatile bool isInitialized;
@@ -148,24 +144,6 @@ namespace NeuroAccessMaui.Services.Push
 			LocalizationManager.CurrentCultureChanged -= this.LocalizationManager_CurrentCultureChanged;
 		}
 
-		/// <summary>
-		/// New token received from push notification back-end.
-		/// </summary>
-		/// <param name="TokenInformation">Token information</param>
-		public async Task NewToken(TokenInformation TokenInformation)
-		{
-			if (!string.IsNullOrEmpty(TokenInformation.Token))
-			{
-				lock (this.tokens)
-				{
-					this.tokens[TokenInformation.Service] = TokenInformation.Token;
-				}
-
-				await this.xmppService.NewPushNotificationToken(TokenInformation);
-				await this.OnNewToken.Raise(this, new TokenEventArgs(TokenInformation.Service, TokenInformation.Token, TokenInformation.ClientType));
-			}
-		}
-
 		private void App_AppActivated(object? Sender, EventArgs EventArgs)
 		{
 			this.ScheduleTokenVerification();
@@ -236,25 +214,6 @@ namespace NeuroAccessMaui.Services.Push
 		}
 
 		/// <summary>
-		/// Event raised when a new token is made available.
-		/// </summary>
-		public event EventHandlerAsync<TokenEventArgs>? OnNewToken;
-
-		/// <summary>
-		/// Tries to get a token from a push notification service.
-		/// </summary>
-		/// <param name="Source">Source of token</param>
-		/// <param name="Token">Token, if found.</param>
-		/// <returns>If a token was found for the corresponding source.</returns>
-		public bool TryGetToken(PushMessagingService Source, out string? Token)
-		{
-			lock (this.tokens)
-			{
-				return this.tokens.TryGetValue(Source, out Token);
-			}
-		}
-
-		/// <summary>
 		/// Checks if the Push Notification Token is current and registered properly.
 		/// </summary>
 		/// <remarks>
@@ -262,7 +221,7 @@ namespace NeuroAccessMaui.Services.Push
 		/// process and whenever the token or the account changed, and registers the rules again when they changed, see
 		/// <see cref="RegisterRulesIfChangedAsync"/>.
 		/// </remarks>
-		/// <param name="TokenInformation">Non null if we got it from the OnNewToken</param>
+		/// <param name="TokenInformation">Token supplied by the platform, if any.</param>
 		/// <param name="CancellationToken">Cancellation token.</param>
 		public async Task CheckPushNotificationToken(TokenInformation? TokenInformation, CancellationToken CancellationToken = default)
 		{

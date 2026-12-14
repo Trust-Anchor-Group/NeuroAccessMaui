@@ -1,14 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
-using System.Linq;
 using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Threading.Channels;
+using System.Threading.Tasks;
+using System.Xml;
+using Microsoft.Maui.Storage;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
@@ -18,22 +21,17 @@ using NeuroAccessMaui.Services.Kyc.Photography;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
 using NeuroAccessMaui.Services.Resilience;
 using NeuroAccessMaui.Services.Resilience.Dispatch;
-using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.MVVM.Building;
 using NeuroAccessMaui.UI.MVVM.Policies;
-using Waher.Runtime.Inventory;
-using Waher.Persistence;
-using Waher.Persistence.Filters;
-using Waher.Runtime.Settings;
 using SkiaSharp;
 using Waher.Networking.XMPP.Contracts;
-using System.Diagnostics;
-using System.Security.Cryptography;
-using System.Xml;
-using Microsoft.Maui.Storage;
 using Waher.Networking.XMPP.PubSub;
-using Waher.Networking.XMPP.ResultSetManagement;
+using Waher.Networking.XMPP.PubSub.Events;
+using Waher.Persistence;
+using Waher.Persistence.Filters;
+using Waher.Runtime.Inventory;
+using Waher.Runtime.Settings;
 using Waher.Security;
 
 namespace NeuroAccessMaui.Services.Kyc
@@ -79,20 +77,12 @@ namespace NeuroAccessMaui.Services.Kyc
 		private readonly CancellationTokenSource autosaveCts = new();
 		private readonly Task autosaveWorkerTask;
 
-		// Snapshot metrics (exposed for future diagnostics)
-		private long snapshotsPersisted = 0;
-		private long snapshotsSkipped = 0;
-
-		private sealed class AutosaveEntry
-		{
-			public AutosaveEntry(KycReference reference, KycReferenceSnapshot snapshot)
-			{
-				this.Reference = reference;
-				this.Snapshot = snapshot;
-			}
-			public KycReference Reference { get; }
-			public KycReferenceSnapshot Snapshot { get; }
-		}
+		/// <summary>
+		/// Pending form changes paired with their live reference for stale version checks.
+		/// </summary>
+		/// <param name="Reference">The live reference.</param>
+		/// <param name="Snapshot">The form state to persist.</param>
+		private sealed record AutosaveEntry(KycReference Reference, KycReferenceSnapshot Snapshot);
 
 		private bool disposedValue;
 		public event EventHandler<ApplicationReviewEventArgs>? ApplicationReviewUpdated;
@@ -295,30 +285,6 @@ namespace NeuroAccessMaui.Services.Kyc
 			}
 		}
 
-		/// <summary>
-		/// Loads available KYC references from the provider; falls back to local bundled test definition.
-		/// Always returns a list (empty on failure).
-		/// </summary>
-		/// <param name="Lang">Optional language code.</param>
-		public async Task<IReadOnlyList<KycReference>> LoadAvailableKycReferencesAsync(string? Lang = null)
-		{
-			try
-			{
-				KycApplicationPage Page = await this.LoadKycApplicationsPageAsync(null, null, null, null, Lang).ConfigureAwait(false);
-				List<KycReference> References = new List<KycReference>();
-				foreach (KycApplicationTemplate Template in Page.Templates)
-				{
-					References.Add(Template.Reference);
-				}
-				return References;
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex, this.GetClassAndMethod(MethodBase.GetCurrentMethod()));
-				return Array.Empty<KycReference>();
-			}
-		}
-
 		public async Task<KycApplicationPage> LoadKycApplicationsPageAsync(string? After = null, string? Before = null, int? Index = null, int? Max = null, string? Lang = null, CancellationToken CancellationToken = default)
 		{
 			int PageSize = Max.HasValue && Max.Value > 0 ? Max.Value : defaultTemplatePageSize;
@@ -329,35 +295,17 @@ namespace NeuroAccessMaui.Services.Kyc
 
 			try
 			{
-				PubSubPageResult? PageResult = await ServiceRef.XmppService.GetItemsPageAsync(kycTemplateNodeId, ServiceAddress, After, Before, Index, PageSize).ConfigureAwait(false);
+				ItemsEventArgs? PageResult = await ServiceRef.XmppService.GetItemsPageAsync(kycTemplateNodeId, ServiceAddress, After, Before, Index, PageSize).ConfigureAwait(false);
 				if (PageResult is null && !string.IsNullOrWhiteSpace(ServiceAddress))
 				{
 					PageResult = await ServiceRef.XmppService.GetItemsPageAsync(kycTemplateNodeId, null, After, Before, Index, PageSize).ConfigureAwait(false);
 				}
-				if (PageResult is null)
-				{
-					if (IsInitialRequest)
-					{
-						IReadOnlyList<KycApplicationTemplate> FallbackTemplates = await this.LoadFallbackTemplatesAsync(Lang, CancellationToken).ConfigureAwait(false);
-						return new KycApplicationPage(FallbackTemplates, null, true);
-					}
-					// Subsequent page but could not load -> return empty page, no fallback.
-					return new KycApplicationPage(Array.Empty<KycApplicationTemplate>(), null, false);
-				}
+				IReadOnlyList<KycApplicationTemplate> Templates = await this.ConvertToTemplatesAsync(PageResult?.Items ?? [], Domain, Lang, CancellationToken).ConfigureAwait(false);
+				bool UseFallback = IsInitialRequest && Templates.Count == 0;
+				if (UseFallback)
+					Templates = await this.LoadFallbackTemplatesAsync(Lang, CancellationToken).ConfigureAwait(false);
 
-				IReadOnlyList<KycApplicationTemplate> Templates = await this.ConvertToTemplatesAsync(PageResult.Items, Domain, Lang, CancellationToken).ConfigureAwait(false);
-				if (Templates.Count == 0)
-				{
-					if (IsInitialRequest)
-					{
-						IReadOnlyList<KycApplicationTemplate> FallbackTemplates = await this.LoadFallbackTemplatesAsync(Lang, CancellationToken).ConfigureAwait(false);
-						return new KycApplicationPage(FallbackTemplates, PageResult.ResultPage, true);
-					}
-					// No more remote items -> return empty page without fallback.
-					return new KycApplicationPage(Array.Empty<KycApplicationTemplate>(), PageResult.ResultPage, false);
-				}
-
-				return new KycApplicationPage(Templates, PageResult.ResultPage, false);
+				return new KycApplicationPage(Templates, PageResult?.Page, UseFallback);
 			}
 			catch (OperationCanceledException)
 			{
@@ -538,10 +486,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		{
 			if (Page is null)
 				return false;
-			IEnumerable<ObservableKycField> Fields = Page.VisibleFields;
-			ReadOnlyObservableCollection<KycSection> Sections = Page.VisibleSections;
-			if (Sections is not null)
-				Fields = Fields.Concat(Sections.SelectMany(S => S.VisibleFields));
+			IEnumerable<ObservableKycField> Fields = Page.VisibleFields.Concat(Page.VisibleSections.SelectMany(Section => Section.VisibleFields));
 			bool Ok = true;
 			List<Task> Tasks = new();
 			foreach (ObservableKycField Field in Fields)
@@ -592,26 +537,15 @@ namespace NeuroAccessMaui.Services.Kyc
 			{
 				if (!Page.IsVisible(Process.Values))
 					continue;
-				foreach (ObservableKycField Field in Page.VisibleFields)
+				IEnumerable<ObservableKycField> Fields = Page.VisibleFields.Concat(Page.AllSections.SelectMany(Section => Section.VisibleFields));
+				foreach (ObservableKycField Field in Fields)
 				{
-					if (this.CheckAndHandleFile(Process, Field, Attachments))
-						continue;
-					foreach (Property P in await this.BuildPropertiesFromFieldAsync(Process, Field, CancellationToken))
-						Mapped.Add(P);
-				}
-				foreach (KycSection Section in Page.AllSections)
-				{
-					foreach (ObservableKycField Field in Section.VisibleFields)
-					{
-						if (this.CheckAndHandleFile(Process, Field, Attachments))
-							continue;
-						foreach (Property P in await this.BuildPropertiesFromFieldAsync(Process, Field, CancellationToken))
-							Mapped.Add(P);
-					}
+					if (!this.CheckAndHandleFile(Process, Field, Attachments))
+						Mapped.AddRange(await this.BuildPropertiesFromFieldAsync(Process, Field, CancellationToken));
 				}
 			}
-			KycOrderingComparer Comparer = KycOrderingComparer.Create(Process);
-			Mapped.Sort(Comparer.PropertyComparer);
+			KycOrderingComparer Comparer = new(Process);
+			Mapped.Sort(Comparer.CompareProperties);
 			return (Mapped, Attachments);
 		}
 
@@ -636,8 +570,8 @@ namespace NeuroAccessMaui.Services.Kyc
 			List<Property> Result = Properties.ToList();
 			KycService.AddApplicationRequiredProperties(Process, Result);
 
-			KycOrderingComparer Comparer = KycOrderingComparer.Create(Process);
-			Result.Sort(Comparer.PropertyComparer);
+			KycOrderingComparer Comparer = new(Process);
+			Result.Sort(Comparer.CompareProperties);
 			return Result;
 		}
 
@@ -715,15 +649,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (SubmissionTransition)
 					KycService.SetSubmittedTelemetry(Reference, UsedNfc);
 				Reference.ApplicationReview = await StoredReviewForAsync(Reference, Identity.Id).ConfigureAwait(false);
-				Reference.RejectionMessage = null;
-				Reference.RejectionCode = null;
-				Reference.InvalidClaims = null;
-				Reference.InvalidPhotos = null;
-				Reference.InvalidClaimDetails = null;
-				Reference.InvalidPhotoDetails = null;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				ClearLegacyRejection(Reference);
+				await this.SaveChangeAsync(Reference);
 			}
 
 			if (SubmissionTransition)
@@ -764,15 +691,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (SubmissionTransition)
 					KycService.SetSubmittedTelemetry(Reference, UsedNfc);
 				Reference.ApplicationReview = await StoredReviewForAsync(Reference, Identity.Id).ConfigureAwait(false);
-				Reference.RejectionMessage = null;
-				Reference.RejectionCode = null;
-				Reference.InvalidClaims = null;
-				Reference.InvalidPhotos = null;
-				Reference.InvalidClaimDetails = null;
-				Reference.InvalidPhotoDetails = null;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				ClearLegacyRejection(Reference);
+				await this.SaveChangeAsync(Reference);
 			}
 
 			if (SubmissionTransition)
@@ -806,15 +726,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.CreatedIdentityId = Identity.Id;
 				Reference.CreatedIdentityState = Identity.State;
 				Reference.ApplicationReview = null;
-				Reference.RejectionMessage = null;
-				Reference.RejectionCode = null;
-				Reference.InvalidClaims = null;
-				Reference.InvalidPhotos = null;
-				Reference.InvalidClaimDetails = null;
-				Reference.InvalidPhotoDetails = null;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				ClearLegacyRejection(Reference);
+				await this.SaveChangeAsync(Reference);
 			}
 		}
 
@@ -849,9 +762,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (Reference.IdentityStage == KycIdentityApplicationStage.ReservedPreview)
 					Reference.IdentityStage = KycIdentityApplicationStage.None;
 
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				await this.SaveChangeAsync(Reference);
 			}
 		}
 
@@ -883,9 +794,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.IdentityStage = KycIdentityApplicationStage.FinalizationInProgress;
 				Reference.CreatedIdentityId = Reference.PreviewIdentityId;
 				Reference.CreatedIdentityState = IdentityState.Created;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				await this.SaveChangeAsync(Reference);
 				CopySubmissionState(Reference, CallerReference);
 			}
 		}
@@ -927,15 +836,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.CreatedIdentityId = Identity.Id;
 				Reference.CreatedIdentityState = Identity.State;
 				Reference.ApplicationReview = await StoredReviewForAsync(Reference, Identity.Id).ConfigureAwait(false);
-				Reference.RejectionMessage = null;
-				Reference.RejectionCode = null;
-				Reference.InvalidClaims = null;
-				Reference.InvalidPhotos = null;
-				Reference.InvalidClaimDetails = null;
-				Reference.InvalidPhotoDetails = null;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				ClearLegacyRejection(Reference);
+				await this.SaveChangeAsync(Reference);
 				CopySubmissionState(Reference, CallerReference);
 			}
 
@@ -1037,9 +939,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (EndsChipCheck)
 					ClearChipCheck(Reference);
 
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				await this.SaveChangeAsync(Reference);
 				CopySubmissionState(Reference, CallerReference);
 				if (EndsChipCheck && !ReferenceEquals(Reference, CallerReference))
 					ClearChipCheck(CallerReference);
@@ -1250,9 +1150,7 @@ namespace NeuroAccessMaui.Services.Kyc
 					ClearEvidence(Reference);
 				Reference.SubmittedKycTemplateId = null;
 				Reference.SubmittedVerificationMethod = null;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				await this.SaveChangeAsync(Reference);
 
 				if (!ReferenceEquals(Reference, CallerReference))
 				{
@@ -1280,9 +1178,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (HasChipCheck(Reference))
 				{
 					ClearChipCheck(Reference);
-					Reference.Version++;
-					Reference.UpdatedUtc = DateTime.UtcNow;
-					await SaveReferenceAsync(Reference);
+					await this.SaveChangeAsync(Reference);
 				}
 
 				if (!ReferenceEquals(Reference, CallerReference))
@@ -1354,9 +1250,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				ClearEvidence(Reference);
 				Reference.SubmittedKycTemplateId = null;
 				Reference.SubmittedVerificationMethod = null;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				await this.SaveChangeAsync(Reference);
 
 				if (!ReferenceEquals(Reference, CallerReference))
 				{
@@ -1460,16 +1354,9 @@ namespace NeuroAccessMaui.Services.Kyc
 				}
 
 				Reference.ApplicationReview = Clone;
-				Reference.RejectionMessage = null;
-				Reference.RejectionCode = null;
-				Reference.InvalidClaims = null;
-				Reference.InvalidPhotos = null;
-				Reference.InvalidClaimDetails = null;
-				Reference.InvalidPhotoDetails = null;
+				ClearLegacyRejection(Reference);
 				TakeReviewedFingerprints(Reference, Clone);
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference).ConfigureAwait(false);
+				await this.SaveChangeAsync(Reference).ConfigureAwait(false);
 				CopySubmissionState(Reference, CallerReference);
 			}
 
@@ -1652,12 +1539,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference.LastVisitedMode = "Form";
 				Reference.LastVisitedPageId = null;
 				Reference.ApplicationReview = null;
-				Reference.RejectionMessage = null;
-				Reference.RejectionCode = null;
-				Reference.InvalidClaims = null;
-				Reference.InvalidPhotos = null;
-				Reference.InvalidClaimDetails = null;
-				Reference.InvalidPhotoDetails = null;
+				ClearLegacyRejection(Reference);
 				Reference.ReviewedFieldFingerprints = null;
 				Reference.ReviewedIdentityId = null;
 				Reference.AdoptedIdentityId = null;
@@ -1684,9 +1566,7 @@ namespace NeuroAccessMaui.Services.Kyc
 					Reference.Fields = ReusableSeedFields;
 				else
 					Reference.Fields = null;
-				Reference.Version++;
-				Reference.UpdatedUtc = DateTime.UtcNow;
-				await SaveReferenceAsync(Reference);
+				await this.SaveChangeAsync(Reference);
 			}
 
 			if (ReusableSeedFields.Length > 0 && !string.IsNullOrWhiteSpace(Language))
@@ -1714,8 +1594,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			if (Process is null)
 				return Array.Empty<KycFieldValue>();
 
-			HashSet<string> ReusableFieldIds = Process.Pages
-				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+			HashSet<string> ReusableFieldIds = Process.Fields
 				.Where(Field => Field.FieldType != FieldType.Image && Field.FieldType != FieldType.File)
 				.Select(Field => Field.Id)
 				.Where(FieldId => !string.IsNullOrWhiteSpace(FieldId))
@@ -1743,25 +1622,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			Reference.LastVisitedPageId = LastVisitedPageId;
 			Reference.LastVisitedMode = Mode;
 
-			ApplicationReview? SnapshotReview = CloneReview(Reference.ApplicationReview);
-			KycReferenceSnapshot Snapshot = new KycReferenceSnapshot(
-				Reference.ObjectId,
-				Reference.Version,
-				Fields,
-				Reference.CreatedIdentityId,
-				Reference.CreatedIdentityState,
-				Reference.ReservedPreviewIdentityId,
-				Reference.PreviewIdentityId,
-				Reference.PreviewIdentityState,
-				Reference.FinalIdentityId,
-				Reference.FinalIdentityState,
-				Reference.IdentityStage,
-				Progress,
-				LastVisitedPageId,
-				Mode,
-				SnapshotReview,
-				Reference.CreatedUtc,
-				Now);
+			KycReferenceSnapshot Snapshot = new(Reference.Version, Fields, Progress, LastVisitedPageId, Mode, Now);
 
 			try
 			{
@@ -1790,6 +1651,16 @@ namespace NeuroAccessMaui.Services.Kyc
 			if (PersistedReference is not null)
 				CopySubmissionState(PersistedReference, Reference);
 			return PersistedReference;
+		}
+
+		private static void ClearLegacyRejection(KycReference Reference)
+		{
+			Reference.RejectionMessage = null;
+			Reference.RejectionCode = null;
+			Reference.InvalidClaims = null;
+			Reference.InvalidPhotos = null;
+			Reference.InvalidClaimDetails = null;
+			Reference.InvalidPhotoDetails = null;
 		}
 
 		private static void CopySubmissionState(KycReference Source, KycReference Target)
@@ -1895,7 +1766,6 @@ namespace NeuroAccessMaui.Services.Kyc
 					int CurrentVersion = Math.Max(Reference.Version, PersistedReference.Version);
 					if (Snapshot.Version < CurrentVersion)
 					{
-						Interlocked.Increment(ref this.snapshotsSkipped);
 						ServiceRef.LogService.LogDebug("KycSnapshotStaleSkipped",
 							new KeyValuePair<string, object?>("ReferenceId", Reference.ObjectId ?? string.Empty),
 							new KeyValuePair<string, object?>("SnapshotVersion", Snapshot.Version),
@@ -1910,14 +1780,13 @@ namespace NeuroAccessMaui.Services.Kyc
 					PersistedReference.LastVisitedMode = Snapshot.LastVisitedMode;
 					PersistedReference.Version = Snapshot.Version;
 					PersistedReference.UpdatedUtc = Snapshot.UpdatedUtc;
-					await SaveReferenceAsync(PersistedReference).ConfigureAwait(false);
+					await this.SaveKycReferenceAsync(PersistedReference).ConfigureAwait(false);
 
-					Interlocked.Increment(ref this.snapshotsPersisted);
 					string Hash = ComputeFieldsHash(Snapshot.Fields);
 					ServiceRef.LogService.LogInformational("KycSnapshotPersisted",
 						new KeyValuePair<string, object?>("ReferenceId", Reference.ObjectId ?? string.Empty),
 						new KeyValuePair<string, object?>("Version", Snapshot.Version),
-						new KeyValuePair<string, object?>("FieldCount", Snapshot.Fields?.Length ?? 0),
+						new KeyValuePair<string, object?>("FieldCount", Snapshot.Fields.Length),
 						new KeyValuePair<string, object?>("DurationMs", Sw.ElapsedMilliseconds),
 						new KeyValuePair<string, object?>("Hash", Hash));
 				}
@@ -2007,23 +1876,16 @@ namespace NeuroAccessMaui.Services.Kyc
 			}
 		}
 
-		private static async Task SaveReferenceAsync(KycReference Reference)
+		/// <summary>
+		/// Advances the version under the reference lock so older form snapshots cannot overwrite this change.
+		/// </summary>
+		/// <param name="Reference">The changed reference.</param>
+		/// <returns>The database write.</returns>
+		private Task SaveChangeAsync(KycReference Reference)
 		{
-			try
-			{
-				if (string.IsNullOrEmpty(Reference.ObjectId))
-				{
-					await ServiceRef.StorageService.Insert(Reference);
-				}
-				else
-				{
-					await ServiceRef.StorageService.Update(Reference);
-				}
-			}
-			catch (KeyNotFoundException)
-			{
-				await ServiceRef.StorageService.Insert(Reference);
-			}
+			Reference.Version++;
+			Reference.UpdatedUtc = DateTime.UtcNow;
+			return this.SaveKycReferenceAsync(Reference);
 		}
 
 		private async Task<List<Property>> BuildPropertiesFromFieldAsync(KycProcess Process, ObservableKycField Field, CancellationToken Ct)
@@ -2059,7 +1921,12 @@ namespace NeuroAccessMaui.Services.Kyc
 			return Result;
 		}
 
-		private static void AddApplicationRequiredProperties(KycProcess Process, List<Property> Properties)
+		/// <summary>
+		/// Adds the same device and account properties to the preview reservation and the application summary.
+		/// </summary>
+		/// <param name="Process">The form defining which properties are mapped explicitly.</param>
+		/// <param name="Properties">The mapped values to complete.</param>
+		internal static void AddApplicationRequiredProperties(KycProcess Process, List<Property> Properties)
 		{
 			string Jid = ServiceRef.TagProfile.LegalIdentity?.Properties.FirstOrDefault(Property => Property.Name == Constants.XmppProperties.Jid)?.Value ??
 				ServiceRef.XmppService.BareJid ??
@@ -2273,10 +2140,5 @@ namespace NeuroAccessMaui.Services.Kyc
 			this.Dispose(true);
 			GC.SuppressFinalize(this);
 		}
-
-		/// <summary>
-		/// Returns current snapshot persistence metrics.
-		/// </summary>
-		internal (long Persisted, long Skipped) GetSnapshotMetrics() => (Interlocked.Read(ref this.snapshotsPersisted), Interlocked.Read(ref this.snapshotsSkipped));
 	}
 }

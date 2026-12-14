@@ -42,16 +42,6 @@ namespace NeuroAccessMaui.Services.Kyc
 		public string? NextAfter => this.ResultPage?.Last;
 
 		/// <summary>
-		/// Gets the item identifier to use in a "before" query when requesting the previous page.
-		/// </summary>
-		public string? PreviousBefore => this.ResultPage?.First;
-
-		/// <summary>
-		/// Gets the total item count if provided by the server.
-		/// </summary>
-		public int? TotalCount => this.ResultPage?.Count;
-
-		/// <summary>
 		/// Gets a value indicating whether more pages are likely available after the current one.
 		/// </summary>
 		public bool HasMoreAfter => !string.IsNullOrEmpty(this.ResultPage?.Last);

@@ -17,7 +17,7 @@ Services live in [`NeuroAccessMaui/Services/`](../NeuroAccessMaui/Services), one
 
 There are three ways to get one:
 
-- Through a [`ServiceRef`](../NeuroAccessMaui/Services/ServiceRef.cs) property, such as `ServiceRef.XmppService`. Each property resolves its service on first use and caches it. This is what most code does.
+- Through a [`ServiceRef`](../NeuroAccessMaui/Services/ServiceRef.cs) property, such as `ServiceRef.XmppService`. The container creates each registered singleton on first use and reuses it. This is what most code does.
 - Through a constructor parameter, for anything the container creates: pages, view models, popups and other services. [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) and [`NotificationsViewModel`](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsViewModel.cs) do this.
 - Through `ServiceRef.Provider.GetRequiredService<T>()`, for registered services that have no `ServiceRef` property.
 
@@ -38,7 +38,7 @@ These are the services with a property on `ServiceRef`.
 | --- | --- | --- |
 | `TagProfile` | [`ITagProfile`](../NeuroAccessMaui/Services/Tag/ITagProfile.cs) | The user's profile: onboarding progress, account, legal identity, server components and app preferences. See [TagProfile](#tagprofile). |
 | `StorageService` | [`IStorageService`](../NeuroAccessMaui/Services/Storage/IStorageService.cs) | Starts and stops the encrypted object database, inserts and updates objects (with a flush), exports the database and flags it for repair. See [architecture.md](architecture.md#local-persistence). |
-| `SettingsService` | [`ISettingsService`](../NeuroAccessMaui/Services/Settings/ISettingsService.cs) | Saves and restores key and value pairs (`SaveState`, `RestoreStringState`, `RestoreBoolState`, `RestoreState<T>` and so on) through Waher `RuntimeSettings`. |
+| `SettingsService` | [`ISettingsService`](../NeuroAccessMaui/Services/Settings/ISettingsService.cs) | Saves and restores key and value pairs for strings, booleans, long integers and dates through Waher `RuntimeSettings`. |
 | `CryptoService` | [`ICryptoService`](../NeuroAccessMaui/Services/Crypto/ICryptoService.cs) | The device ID, the per-file database keys kept in secure storage, random passwords, and creating and validating JWT tokens. |
 | `AuthenticationService` | [`IAuthenticationService`](../NeuroAccessMaui/Services/Authentication/IAuthenticationService.cs) | Asks the user for the app password or biometrics before sensitive actions, and blocks the user after too many wrong passwords. |
 | `PermissionService` | [`IPermissionService`](../NeuroAccessMaui/Services/AppPermissions/IPermissionService.cs) | Checks and requests the camera and notification permissions. |
@@ -100,7 +100,6 @@ These are the services with a property on `ServiceRef`.
 | `InternetCacheService` | [`IInternetCacheService`](../NeuroAccessMaui/Services/Cache/InternetCache/IInternetCacheService.cs) | Caches content fetched from the internet, for example branding files. |
 | `XmlSchemaValidationService` | [`IXmlSchemaValidationService`](../NeuroAccessMaui/Services/Xml/IXmlSchemaValidationService.cs) | Validates XML against registered schemas. Core initialization registers the branding and KYC process schemas from `Resources/Raw/Schemas`. |
 | `NfcService` | [`INfcService`](../NeuroAccessMaui/Services/Nfc/INfcService.cs) | Handles an NFC tag found by the platform code: hands it to an active ISO-DEP session, reads a travel document, or reads or programs NDEF content. |
-| `BarcodeReader` | ZXing `IBarcodeReader` | Not registered, so reading this property throws. Scan codes with `IQrService` or the scanner pages instead. |
 
 ## Other registered services
 
@@ -113,7 +112,6 @@ These are the services with a property on `ServiceRef`.
 | [`IPushTransport`](../NeuroAccessMaui/Services/Push/IPushTransport.cs), [`IPushTokenRegistrar`](../NeuroAccessMaui/Services/Push/IPushTokenRegistrar.cs) | The Firebase push transport, and storing and reporting push tokens. |
 | [`ILinkService`](../NeuroAccessMaui/Links/ILinkService.cs) | Routes a link to the `ILinkOpener` that handles it, prepares it and opens it. |
 | [`IQrService`](../NeuroAccessMaui/Services/UI/QR/IQrService.cs) | Scans codes, preparing their content before the scanner closes, and generates QR code images. |
-| [`ICacheInvalidationService`](../NeuroAccessMaui/Services/Cache/Invalidation/ICacheInvalidationService.cs) | Removes cache entries by parent ID or by key. |
 | [`IKycPreviewPromotionService`](../NeuroAccessMaui/Services/Kyc/KycPreviewPromotionService.cs), [`KycEvidenceValidationService`](../NeuroAccessMaui/Services/Kyc/KycEvidenceValidationService.cs), [`KycActionRegistry`](../NeuroAccessMaui/Services/Kyc/Actions/KycActionRegistry.cs), [`IKycPageAction`](../NeuroAccessMaui/Services/Kyc/Actions/IKycPageAction.cs) | KYC helpers: promoting a preview identity to a real application, checking evidence requirements before submission, and the built-in page actions such as reading a travel document chip. |
 | [`ITravelDocumentReadoutService`](../NeuroAccessMaui/Services/TravelDocuments/TravelDocumentReadoutService.cs), [`ITravelDocumentEvidenceService`](../NeuroAccessMaui/Services/TravelDocuments/TravelDocumentEvidenceService.cs), [`INfcIsoDepSessionService`](../NeuroAccessMaui/Services/Nfc/NfcIsoDepSessionService.cs) | Reading ICAO travel document chips over ISO-DEP, storing the evidence for the KYC flow, and the platform NFC session. |
 | [`IOcrScanService`](../NeuroAccessMaui.OCR/Services/IOcrScanService.cs), [`IMrzPreviewAnalysisService`](../NeuroAccessMaui.OCR/Services/IMrzPreviewAnalysisService.cs), [`IOcrArtifactExportService`](../NeuroAccessMaui.OCR/Services/IOcrArtifactExportService.cs) | OCR from `NeuroAccessMaui.OCR`: scanning, reading the MRZ in live camera frames, and sharing debug artifacts. |
@@ -127,7 +125,6 @@ Services that must start and stop with the app implement [`ILoadableService`](..
 | --- | --- |
 | `Load(bool isResuming, CancellationToken cancellationToken)` | Starts the service. `isResuming` is `false` the first time in a process and `true` when a session starts again after the app was in the background. |
 | `Unload()` | Stops the service. It must undo `Load`, so that `Load` can run again later. |
-| `Loaded` event | Raised when the loaded state changes. A new subscriber is called at once with the current state. |
 
 ### The LoadableService base class
 
@@ -136,9 +133,9 @@ Most loadable services derive from [`LoadableService`](../NeuroAccessMaui/Servic
 | Helper | What it does |
 | --- | --- |
 | `BeginLoad(IsResuming, CancellationToken)` | Returns `false` if the service is already loaded. Otherwise it sets `IsLoading` and `IsResuming`, throws if cancellation was requested, and returns `true`. |
-| `EndLoad(bool IsLoaded)` | Sets `IsLoaded`, clears `IsLoading` and raises `Loaded`. Pass `false` when loading failed. |
+| `EndLoad(bool IsLoaded)` | Sets `IsLoaded` and clears `IsLoading`. Pass `false` when loading failed. |
 | `BeginUnload()` | Returns `false` if the service is not loaded. Otherwise it sets `IsUnloading` and returns `true`. |
-| `EndUnload()` | Clears `IsLoaded` and `IsUnloading` and raises `Loaded`. |
+| `EndUnload()` | Clears `IsLoaded` and `IsUnloading`. |
 
 The default `Load` and `Unload` do nothing, not even update the flags. `LoadableService` has no locking either. `App` never runs two lifecycle transitions at once, but a service that other code can load or call concurrently needs its own guard. `XmppService`, `NotificationService` and `PushNotificationService` use a `SemaphoreSlim` for this.
 
@@ -156,7 +153,6 @@ Some things follow from this:
 - `App.WaitForServicesAsync()`, and with it every page's lifecycle, waits for all session services to load. Keep `Load` short and never wait for the network in it. `XmppService` starts connecting in `Load` but does not wait for the connection.
 - Core services must not depend on session services, which load later.
 - The activation's cancellation token is cancelled when the app goes to the background before startup has finished. Pass it on to anything slow in `Load`.
-- `INotificationServiceV2` implements `ILoadableService`, but `App` does not load it, so its `Load` override never runs.
 - `TagProfile` is not loadable. Core initialization restores it from the database right after storage starts.
 
 `ContractOrchestratorService.Load` shows the usual shape of a session service: it subscribes to `XmppService` events, starts work if the connection is already up, and `Unload` removes every subscription again.
@@ -323,19 +319,10 @@ The steps below add a small loadable service. A service that needs no start or s
 4. If the service will be used in many places, add a property to `ServiceRef` that follows the existing pattern:
 
 	```csharp
-	private static IBookmarkService? bookmarkService;
-
 	/// <summary>
 	/// Keeps the links the user has saved for later.
 	/// </summary>
-	public static IBookmarkService BookmarkService
-	{
-		get
-		{
-			bookmarkService ??= Provider.GetRequiredService<IBookmarkService>();
-			return bookmarkService;
-		}
-	}
+	public static IBookmarkService BookmarkService => Provider.GetRequiredService<IBookmarkService>();
 	```
 
 	Otherwise inject `IBookmarkService` through constructors.

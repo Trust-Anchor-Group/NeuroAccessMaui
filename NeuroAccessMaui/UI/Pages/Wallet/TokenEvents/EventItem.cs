@@ -241,7 +241,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		/// <param name="ContractId">Contract ID</param>
 		public static Task ViewContract(string ContractId)
 		{
-			return ServiceRef.ContractOrchestratorService.OpenContract(ContractId, ServiceRef.Localizer[nameof(AppResources.PurposeReviewToken)], null);
+			return ServiceRef.ContractOrchestratorService.OpenContractAsync(ContractId, null);
 		}
 
 		/// <summary>

@@ -11,7 +11,6 @@ using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
-using NeuroAccessMaui.UI.Pages.Main;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.IssueEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.Model;
@@ -25,7 +24,6 @@ using NeuroAccessMaui.UI.Pages.Wallet.TokenDetails;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
 using Waher.Networking.XMPP.Contracts;
-using Waher.Persistence;
 using Waher.Runtime.Inventory;
 using Waher.Runtime.Settings;
 
@@ -281,52 +279,20 @@ namespace NeuroAccessMaui.Services.Wallet
 
 				await ServiceRef.NotificationService.Load(false, CancellationToken.None);
 
-				List<NotificationEvent> ToDelete = [];
-
 #pragma warning disable CS0618 // The old event types are kept only so that stored events can be loaded and deleted.
-				SortedDictionary<CaseInsensitiveString, TokenNotificationEvent[]> EventsByToken =
-					ServiceRef.NotificationService.GetEventsByCategory<TokenNotificationEvent>(NotificationEventType.Wallet);
-
-				foreach (TokenNotificationEvent[] Events in EventsByToken.Values)
-				{
-					foreach (TokenNotificationEvent Event in Events)
-					{
-						if (Event is TokenAddedNotificationEvent ||
-							Event is TokenRemovedNotificationEvent ||
-							Event is StateMachineNewStateNotificationEvent ||
-							Event is StateMachineVariablesUpdatedNotificationEvent)
-						{
-							ToDelete.Add(Event);
-						}
-					}
-				}
+				NotificationEvent[] ToDelete = [.. ServiceRef.NotificationService.GetEvents(NotificationEventType.Wallet)
+					.Where(Event => Event is TokenAddedNotificationEvent or TokenRemovedNotificationEvent or
+						StateMachineNewStateNotificationEvent or StateMachineVariablesUpdatedNotificationEvent)];
 #pragma warning restore CS0618
 
-				if (ToDelete.Count > 0)
-					await ServiceRef.NotificationService.DeleteEvents([.. ToDelete]);
+				if (ToDelete.Length > 0)
+					await ServiceRef.NotificationService.DeleteEvents(ToDelete);
 
 				await RuntimeSettings.SetAsync(Constants.Settings.LegacyTokenEventsDeleted, true);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-			}
-		}
-
-		/// <summary>
-		/// Opens the wallet
-		/// </summary>
-		public async Task OpenEDalerWallet()
-		{
-			try
-			{
-				// The wallet is a tab of the main page, opened the way the other tabs are.
-				MainNavigationArgs Args = new() { TargetTabKey = MainTabKeys.Wallet };
-				await ServiceRef.NavigationService.GoToAsync(nameof(MainPage), Args);
-			}
-			catch (Exception Ex)
-			{
-				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletNotOpenedTitle)]);
 			}
 		}
 

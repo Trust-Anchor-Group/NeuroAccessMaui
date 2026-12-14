@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text;
 using _Microsoft.Android.Resource.Designer;
 using Android;
@@ -18,10 +19,9 @@ using AndroidX.Core.View;
 using AndroidX.Fragment.App;
 using AndroidX.Lifecycle;
 using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.Maui.Devices;
-
 //using Firebase.Messaging;	// TODO: Firebase
 using Java.Util.Concurrent;
+using Microsoft.Maui.Devices;
 using NeuroAccessMaui.AndroidPlatform.Security;
 using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.Services.Push;
@@ -31,7 +31,6 @@ using Waher.Networking.XMPP.Push;
 using Application = Android.App.Application;
 using FileProvider = AndroidX.Core.Content.FileProvider;
 using Resource = Android.Resource;
-using System.Globalization;
 
 namespace NeuroAccessMaui.Services
 {
@@ -1125,263 +1124,8 @@ namespace NeuroAccessMaui.Services
 			}
 		}
 		#endregion
-
-		#region Notifications
-		public void ShowMessageNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-		{
-			Context Context = Application.Context;
-			Intent Intent = new Intent(Context, typeof(MainActivity));
-			Intent.AddFlags(ActivityFlags.ClearTop);
-			foreach (string Key in Data.Keys)
-			{
-				Intent.PutExtra(Key, Data[Key]);
-			}
-			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 100, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
-			if (ResIdentifier == 0)
-			{
-				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
-				return;
-			}
-
-			if (Data.TryGetValue("fromJid", out string? FromJid) && !string.IsNullOrEmpty(FromJid))
-			{
-				Intent.SetData(Android.Net.Uri.Parse(Constants.UriSchemes.Xmpp + ":" + FromJid));
-				Intent.SetAction(Intent.ActionView);
-			}
-
-			NotificationCompat.Builder Builder = new NotificationCompat.Builder(Context, Constants.PushChannels.Messages)
-				 .SetSmallIcon(ResIdentifier)
-				 .SetContentTitle(Title)
-				 .SetContentText(MessageBody)
-				 .SetAutoCancel(true)
-				 .SetContentIntent(PendingIntent);
-
-			NotificationManagerCompat NotificationManager = NotificationManagerCompat.From(Context);
-			NotificationManager.Notify(100, Builder.Build());
-		}
-
-		public void ShowIdentitiesNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-		{
-			Context Context = Application.Context;
-			Intent Intent = new Intent(Context, typeof(MainActivity));
-
-			Intent.AddFlags(ActivityFlags.ClearTop);
-			foreach (string Key in Data.Keys)
-			{
-				Intent.PutExtra(Key, Data[Key]);
-			}
-
-			// Optionally add additional details (for example, appending a legal id)
-			string ContentText = MessageBody;
-			if (Data.TryGetValue("legalId", out string? LegalId) && !string.IsNullOrEmpty(LegalId))
-			{
-				Intent.SetData(Android.Net.Uri.Parse(Constants.UriSchemes.IotId + ":" + LegalId));
-				Intent.SetAction(Intent.ActionView);
-				ContentText += System.Environment.NewLine + $"({LegalId})";
-			}
-
-			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 101, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-
-			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
-			if (ResIdentifier == 0)
-			{
-				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
-				return;
-			}
-
-
-			NotificationCompat.Builder Builder = new NotificationCompat.Builder(Context, Constants.PushChannels.Identities)
-				 .SetSmallIcon(ResIdentifier)
-				 .SetContentTitle(Title)
-				 .SetContentText(ContentText)
-				 .SetAutoCancel(true)
-				 .SetContentIntent(PendingIntent);
-
-			NotificationManagerCompat NotificationManager = NotificationManagerCompat.From(Context);
-			NotificationManager.Notify(101, Builder.Build());
-		}
-
-		public void ShowPetitionNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-		{
-			Context Context = Application.Context;
-			Intent Intent = new Intent(Context, typeof(MainActivity));
-			Intent.AddFlags(ActivityFlags.ClearTop);
-			foreach (string Key in Data.Keys)
-			{
-				Intent.PutExtra(Key, Data[Key]);
-			}
-
-			// Use fromJid and rosterName to compose the notification body
-			string FromJid = Data.TryGetValue("fromJid", out string? Value) ? Value : string.Empty;
-			string RosterName = Data.TryGetValue("rosterName", out string? Value1) ? Value1 : string.Empty;
-			string ContentText = $"{(string.IsNullOrEmpty(RosterName) ? FromJid : RosterName)}: {MessageBody}";
-
-			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 102, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
-			if (ResIdentifier == 0)
-			{
-				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
-				return;
-			}
-			NotificationCompat.Builder Builder = new NotificationCompat.Builder(Context, Constants.PushChannels.Petitions)
-				 .SetSmallIcon(ResIdentifier)
-				 .SetContentTitle(Title)
-				 .SetContentText(ContentText)
-				 .SetAutoCancel(true)
-				 .SetContentIntent(PendingIntent);
-
-			NotificationManagerCompat NotificationManager = NotificationManagerCompat.From(Context);
-			NotificationManager.Notify(102, Builder.Build());
-		}
-
-		public void ShowContractsNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-		{
-			Context Context = Application.Context;
-			Intent Intent = new Intent(Context, typeof(MainActivity));
-			Intent.AddFlags(ActivityFlags.ClearTop);
-
-			foreach (string Key in Data.Keys)
-			{
-				Intent.PutExtra(Key, Data[Key]);
-			}
-
-			StringBuilder ContentBuilder = new StringBuilder();
-			ContentBuilder.Append(MessageBody);
-			if (Data.TryGetValue("role", out string? Role) && !string.IsNullOrEmpty(Role))
-			{
-				ContentBuilder.AppendLine().Append(Role);
-			}
-			if (Data.TryGetValue("contractId", out string? ContractId) && !string.IsNullOrEmpty(ContractId))
-			{
-				ContentBuilder.AppendLine().Append(CultureInfo.InvariantCulture, $"({ContractId})");
-			}
-			if (Data.TryGetValue("legalId", out string? LegalId) && !string.IsNullOrEmpty(LegalId))
-			{
-				ContentBuilder.AppendLine().Append(CultureInfo.InvariantCulture, $"({LegalId})");
-			}
-
-			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 103, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
-			if (ResIdentifier == 0)
-			{
-				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
-				return;
-			}
-			NotificationCompat.Builder Builder = new NotificationCompat.Builder(Context, Constants.PushChannels.Contracts)
-				 .SetSmallIcon(ResIdentifier)
-				 .SetContentTitle(Title)
-				 .SetContentText(ContentBuilder.ToString())
-				 .SetAutoCancel(true)
-				 .SetContentIntent(PendingIntent);
-
-			NotificationManagerCompat NotificationManager = NotificationManagerCompat.From(Context);
-			NotificationManager.Notify(103, Builder.Build());
-		}
-
-		public void ShowEDalerNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-		{
-			Context Context = Application.Context;
-			Intent Intent = new Intent(Context, typeof(MainActivity));
-			Intent.AddFlags(ActivityFlags.ClearTop);
-			foreach (string Key in Data.Keys)
-			{
-				Intent.PutExtra(Key, Data[Key]);
-			}
-
-			StringBuilder ContentBuilder = new StringBuilder();
-			ContentBuilder.Append(MessageBody);
-			if (Data.TryGetValue("amount", out string? Amount) && !string.IsNullOrEmpty(Amount))
-			{
-				ContentBuilder.AppendLine().Append(Amount);
-				if (Data.TryGetValue("currency", out string? Currency) && !string.IsNullOrEmpty(Currency))
-					ContentBuilder.Append(" " + Currency);
-				if (Data.TryGetValue("timestamp", out string? Timestamp) && !string.IsNullOrEmpty(Timestamp))
-               ContentBuilder.Append(string.Format(CultureInfo.InvariantCulture, " ({0})", Timestamp));
-			}
-
-			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 104, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
-			if (ResIdentifier == 0)
-			{
-				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
-				return;
-			}
-			NotificationCompat.Builder Builder = new NotificationCompat.Builder(Context, Constants.PushChannels.EDaler)
-				 .SetSmallIcon(ResIdentifier)
-				 .SetContentTitle(Title)
-				 .SetContentText(ContentBuilder.ToString())
-				 .SetAutoCancel(true)
-				 .SetContentIntent(PendingIntent);
-
-			NotificationManagerCompat NotificationManager = NotificationManagerCompat.From(Context);
-			NotificationManager.Notify(104, Builder.Build());
-		}
-
-		public void ShowTokenNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-		{
-			Context Context = Application.Context;
-			Intent Intent = new Intent(Context, typeof(MainActivity));
-			Intent.AddFlags(ActivityFlags.ClearTop);
-			foreach (string Key in Data.Keys)
-			{
-				Intent.PutExtra(Key, Data[Key]);
-			}
-
-			StringBuilder ContentBuilder = new StringBuilder();
-			ContentBuilder.Append(MessageBody);
-			if (Data.TryGetValue("value", out string? Value) && !string.IsNullOrEmpty(Value))
-			{
-				ContentBuilder.AppendLine().Append(Value);
-				if (Data.TryGetValue("currency", out string? Currency) && !string.IsNullOrEmpty(Currency))
-					ContentBuilder.Append(" " + Currency);
-			}
-
-			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 105, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
-			if (ResIdentifier == 0)
-			{
-				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
-				return;
-			}
-			NotificationCompat.Builder Builder = new NotificationCompat.Builder(Context, Constants.PushChannels.Tokens)
-				 .SetSmallIcon(ResIdentifier)
-				 .SetContentTitle(Title)
-				 .SetContentText(ContentBuilder.ToString())
-				 .SetAutoCancel(true)
-				 .SetContentIntent(PendingIntent);
-
-			NotificationManagerCompat NotificationManager = NotificationManagerCompat.From(Context);
-			NotificationManager.Notify(105, Builder.Build());
-		}
-
-		public void ShowProvisioningNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-		{
-			Context Context = Application.Context;
-			Intent Intent = new Intent(Context, typeof(MainActivity));
-			Intent.AddFlags(ActivityFlags.ClearTop);
-			foreach (string Key in Data.Keys)
-			{
-				Intent.PutExtra(Key, Data[Key]);
-			}
-			PendingIntent? PendingIntent = Android.App.PendingIntent.GetActivity(Context, 106, Intent, PendingIntentFlags.OneShot | PendingIntentFlags.Immutable);
-			int ResIdentifier = Context.Resources?.GetIdentifier("ic_stat_appiconfg", "drawable", Context.PackageName) ?? 0;
-			if (ResIdentifier == 0)
-			{
-				ServiceRef.LogService.LogWarning("App icon not found. Aborting local notification");
-				return;
-			}
-			NotificationCompat.Builder Builder = new NotificationCompat.Builder(Context, Constants.PushChannels.Provisioning)
-				 .SetSmallIcon(ResIdentifier)
-				 .SetContentTitle(Title)
-				 .SetContentText(MessageBody)
-				 .SetAutoCancel(true)
-				 .SetContentIntent(PendingIntent);
-
-			NotificationManagerCompat NotificationManager = NotificationManagerCompat.From(Context);
-			NotificationManager.Notify(106, Builder.Build());
-		}
-
+		/// <summary>Gets the safe area of the current Android window.</summary>
+		/// <returns>The system insets in device-independent units.</returns>
 		public Thickness GetInsets()
 		{
 			Activity? Activity = Platform.CurrentActivity;
@@ -1421,7 +1165,5 @@ namespace NeuroAccessMaui.Services
 
 			return new Thickness(0);
 		}
-
-		#endregion
 	}
 }

@@ -529,7 +529,7 @@ Popups and toasts already move above the keyboard, so leave that alone unless yo
 
 These come from reading the code and are worth fixing:
 
-- `NavigationArgs.GetBackRoute` reassigns its local `BackMethod` before the `CurrentPage` case tests it, so `BackMethod.CurrentPage` always returns `..` and behaves like `Pop`. `BackMethod.PopToRoot` has no case and also behaves like `Pop`.
+- In relative back routes, `BackMethod.CurrentPage` and `BackMethod.PopToRoot` both go back one page.
 - The popup overlay and the toast layer are padded with the current page's safe area, not the device's. On a page with `SafeArea.Mode="Ignore"`, popups and toasts can sit under the status bar.
 - `NoteCommandPopup` sets `Placement="Bottom"` in XAML but is pushed without options, so `PopupService` resets it to `Center`. The same reset replaces the 16 unit margin that `BasicPopup` sets in its constructor with the default of 0.
 - When the hardware back button hides a toast, the shell bypasses `ToastService`, so `HasActiveToast` stays `true` and `ToastChanged` is not raised until the auto-dismiss timer runs.

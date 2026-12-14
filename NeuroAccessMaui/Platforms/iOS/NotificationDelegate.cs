@@ -180,7 +180,7 @@ namespace NeuroAccessMaui
 				if (!await Service.OpenEventAsync(Intent.Channel, Intent.Action, Intent.CorrelationId, Intent.EntityId,
 					CancellationToken.None))
 				{
-					await Service.ConsumeAsync(Service.ComputeId(Intent, NotificationSource.Push), CancellationToken.None);
+					await Service.OpenAsync(Intent.ComputeId(NotificationSource.Push), CancellationToken.None);
 				}
 			}
 			catch (Exception Ex)

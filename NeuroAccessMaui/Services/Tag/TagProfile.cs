@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -394,14 +395,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? InitialDomain
 		{
 			get => this.initialDomain;
-			private set
-			{
-				if (!string.Equals(this.initialDomain, value, StringComparison.Ordinal))
-				{
-					this.initialDomain = value;
-					this.FlagAsDirty(nameof(this.InitialDomain));
-				}
-			}
+			private set => this.SetValue(ref this.initialDomain, value);
 		}
 
 		/// <summary>
@@ -410,14 +404,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool InitialDefaultXmppConnectivity
 		{
 			get => this.initialDefaultXmppConnectivity;
-			private set
-			{
-				if (this.initialDefaultXmppConnectivity != value)
-				{
-					this.initialDefaultXmppConnectivity = value;
-					this.FlagAsDirty(nameof(this.InitialDefaultXmppConnectivity));
-				}
-			}
+			private set => this.SetValue(ref this.initialDefaultXmppConnectivity, value);
 		}
 
 		/// <summary>
@@ -426,14 +413,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? InitialApiKey
 		{
 			get => this.initialApiKey;
-			private set
-			{
-				if (!string.Equals(this.initialApiKey, value, StringComparison.Ordinal))
-				{
-					this.initialApiKey = value;
-					this.FlagAsDirty(nameof(this.InitialApiKey));
-				}
-			}
+			private set => this.SetValue(ref this.initialApiKey, value);
 		}
 
 		/// <summary>
@@ -442,14 +422,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? InitialApiSecret
 		{
 			get => this.initialApiSecret;
-			private set
-			{
-				if (!string.Equals(this.initialApiSecret, value, StringComparison.Ordinal))
-				{
-					this.initialApiSecret = value;
-					this.FlagAsDirty(nameof(this.InitialApiSecret));
-				}
-			}
+			private set => this.SetValue(ref this.initialApiSecret, value);
 		}
 
 		/// <summary>
@@ -458,14 +431,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? Domain
 		{
 			get => this.domain;
-			private set
-			{
-				if (!string.Equals(this.domain, value, StringComparison.Ordinal))
-				{
-					this.domain = value;
-					this.FlagAsDirty(nameof(this.Domain));
-				}
-			}
+			private set => this.SetValue(ref this.domain, value);
 		}
 
 		/// <summary>
@@ -474,14 +440,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool DefaultXmppConnectivity
 		{
 			get => this.defaultXmppConnectivity;
-			private set
-			{
-				if (this.defaultXmppConnectivity != value)
-				{
-					this.defaultXmppConnectivity = value;
-					this.FlagAsDirty(nameof(this.DefaultXmppConnectivity));
-				}
-			}
+			private set => this.SetValue(ref this.defaultXmppConnectivity, value);
 		}
 
 		/// <summary>
@@ -490,14 +449,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? ApiKey
 		{
 			get => this.apiKey;
-			private set
-			{
-				if (!string.Equals(this.apiKey, value, StringComparison.Ordinal))
-				{
-					this.apiKey = value;
-					this.FlagAsDirty(nameof(this.ApiKey));
-				}
-			}
+			private set => this.SetValue(ref this.apiKey, value);
 		}
 
 		/// <summary>
@@ -506,14 +458,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? ApiSecret
 		{
 			get => this.apiSecret;
-			private set
-			{
-				if (!string.Equals(this.apiSecret, value, StringComparison.Ordinal))
-				{
-					this.apiSecret = value;
-					this.FlagAsDirty(nameof(this.ApiSecret));
-				}
-			}
+			private set => this.SetValue(ref this.apiSecret, value);
 		}
 
 		/// <summary>
@@ -522,14 +467,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? SelectedCountry
 		{
 			get => this.selectedCountry;
-			private set
-			{
-				if (!string.Equals(this.selectedCountry, value, StringComparison.Ordinal))
-				{
-					this.selectedCountry = value;
-					this.FlagAsDirty(nameof(this.SelectedCountry));
-				}
-			}
+			private set => this.SetValue(ref this.selectedCountry, value);
 		}
 
 		/// <summary>
@@ -538,14 +476,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? FirstName
 		{
 			get => this.firstName;
-			set
-			{
-				if (!string.Equals(this.firstName, value, StringComparison.Ordinal))
-				{
-					this.firstName = value;
-					this.FlagAsDirty(nameof(this.FirstName));
-				}
-			}
+			set => this.SetValue(ref this.firstName, value);
 		}
 
 		/// <summary>
@@ -554,27 +485,16 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? LastName
 		{
 			get => this.lastName;
-			set
-			{
-				if (!string.Equals(this.lastName, value, StringComparison.Ordinal))
-				{
-					this.lastName = value;
-					this.FlagAsDirty(nameof(this.LastName));
-				}
-			}
+			set => this.SetValue(ref this.lastName, value);
 		}
 
+		/// <summary>
+		/// User's friendly name.
+		/// </summary>
 		public string? FriendlyName
 		{
 			get => this.friendlyName;
-			set
-			{
-				if (!string.Equals(this.friendlyName, value, StringComparison.Ordinal))
-				{
-					this.friendlyName = value;
-					this.FlagAsDirty(nameof(this.FriendlyName));
-				}
-			}
+			set => this.SetValue(ref this.friendlyName, value);
 		}
 
 		/// <summary>
@@ -583,14 +503,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? PhoneNumber
 		{
 			get => this.phoneNumber;
-			private set
-			{
-				if (!string.Equals(this.phoneNumber, value, StringComparison.Ordinal))
-				{
-					this.phoneNumber = value;
-					this.FlagAsDirty(nameof(this.PhoneNumber));
-				}
-			}
+			private set => this.SetValue(ref this.phoneNumber, value);
 		}
 
 		/// <summary>
@@ -599,14 +512,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? EMail
 		{
 			get => this.eMail;
-			set
-			{
-				if (!string.Equals(this.eMail, value, StringComparison.Ordinal))
-				{
-					this.eMail = value;
-					this.FlagAsDirty(nameof(this.EMail));
-				}
-			}
+			set => this.SetValue(ref this.eMail, value);
 		}
 
 		/// <summary>
@@ -634,14 +540,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? XmppPasswordHash
 		{
 			get => this.xmppPasswordHash;
-			private set
-			{
-				if (!string.Equals(this.xmppPasswordHash, value, StringComparison.Ordinal))
-				{
-					this.xmppPasswordHash = value;
-					this.FlagAsDirty(nameof(this.XmppPasswordHash));
-				}
-			}
+			private set => this.SetValue(ref this.xmppPasswordHash, value);
 		}
 
 		/// <summary>
@@ -650,14 +549,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? XmppPasswordHashMethod
 		{
 			get => this.xmppPasswordHashMethod;
-			private set
-			{
-				if (!string.Equals(this.xmppPasswordHashMethod, value, StringComparison.Ordinal))
-				{
-					this.xmppPasswordHashMethod = value;
-					this.FlagAsDirty(nameof(this.XmppPasswordHashMethod));
-				}
-			}
+			private set => this.SetValue(ref this.xmppPasswordHashMethod, value);
 		}
 
 		/// <summary>
@@ -666,14 +558,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? LegalJid
 		{
 			get => this.legalJid;
-			set
-			{
-				if (!string.Equals(this.legalJid, value, StringComparison.Ordinal))
-				{
-					this.legalJid = value;
-					this.FlagAsDirty(nameof(this.LegalJid));
-				}
-			}
+			set => this.SetValue(ref this.legalJid, value);
 		}
 
 		/// <summary>
@@ -682,14 +567,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? RegistryJid
 		{
 			get => this.registryJid;
-			set
-			{
-				if (!string.Equals(this.registryJid, value, StringComparison.Ordinal))
-				{
-					this.registryJid = value;
-					this.FlagAsDirty(nameof(this.RegistryJid));
-				}
-			}
+			set => this.SetValue(ref this.registryJid, value);
 		}
 
 		/// <summary>
@@ -698,14 +576,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? ProvisioningJid
 		{
 			get => this.provisioningJid;
-			set
-			{
-				if (!string.Equals(this.provisioningJid, value, StringComparison.Ordinal))
-				{
-					this.provisioningJid = value;
-					this.FlagAsDirty(nameof(this.ProvisioningJid));
-				}
-			}
+			set => this.SetValue(ref this.provisioningJid, value);
 		}
 
 		/// <summary>
@@ -714,14 +585,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? HttpFileUploadJid
 		{
 			get => this.httpFileUploadJid;
-			private set
-			{
-				if (!string.Equals(this.httpFileUploadJid, value, StringComparison.Ordinal))
-				{
-					this.httpFileUploadJid = value;
-					this.FlagAsDirty(nameof(this.HttpFileUploadJid));
-				}
-			}
+			private set => this.SetValue(ref this.httpFileUploadJid, value);
 		}
 
 		/// <summary>
@@ -730,14 +594,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public long HttpFileUploadMaxSize
 		{
 			get => this.httpFileUploadMaxSize;
-			private set
-			{
-				if (this.httpFileUploadMaxSize != value)
-				{
-					this.httpFileUploadMaxSize = value;
-					this.FlagAsDirty(nameof(this.HttpFileUploadMaxSize));
-				}
-			}
+			private set => this.SetValue(ref this.httpFileUploadMaxSize, value);
 		}
 
 		/// <summary>
@@ -746,14 +603,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? LogJid
 		{
 			get => this.logJid;
-			set
-			{
-				if (!string.Equals(this.logJid, value, StringComparison.Ordinal))
-				{
-					this.logJid = value;
-					this.FlagAsDirty(nameof(this.LogJid));
-				}
-			}
+			set => this.SetValue(ref this.logJid, value);
 		}
 
 		/// <summary>
@@ -762,14 +612,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? EDalerJid
 		{
 			get => this.eDalerJid;
-			set
-			{
-				if (!string.Equals(this.eDalerJid, value, StringComparison.Ordinal))
-				{
-					this.eDalerJid = value;
-					this.FlagAsDirty(nameof(this.EDalerJid));
-				}
-			}
+			set => this.SetValue(ref this.eDalerJid, value);
 		}
 
 		/// <summary>
@@ -778,14 +621,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? NeuroFeaturesJid
 		{
 			get => this.neuroFeaturesJid;
-			set
-			{
-				if (!string.Equals(this.neuroFeaturesJid, value, StringComparison.Ordinal))
-				{
-					this.neuroFeaturesJid = value;
-					this.FlagAsDirty(nameof(this.NeuroFeaturesJid));
-				}
-			}
+			set => this.SetValue(ref this.neuroFeaturesJid, value);
 		}
 
 		/// <summary>
@@ -794,27 +630,16 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? PubSubJid
 		{
 			get => this.pubSubJid;
-			set
-			{
-				if (!string.Equals(this.pubSubJid, value, StringComparison.Ordinal))
-				{
-					this.pubSubJid = value;
-					this.FlagAsDirty(nameof(this.PubSubJid));
-				}
-			}
+			set => this.SetValue(ref this.pubSubJid, value);
 		}
 
+		/// <summary>
+		/// The XMPP server's Trust Provider ID, if any.
+		/// </summary>
 		public string? TrustProviderId
 		{
 			get => this.trustProviderId;
-			set
-			{
-				if (!string.Equals(this.trustProviderId, value, StringComparison.Ordinal))
-				{
-					this.trustProviderId = value;
-					this.FlagAsDirty(nameof(this.TrustProviderId));
-				}
-			}
+			set => this.SetValue(ref this.trustProviderId, value);
 		}
 
 		/// <summary>
@@ -823,14 +648,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool SupportsPushNotification
 		{
 			get => this.supportsPushNotification;
-			set
-			{
-				if (this.supportsPushNotification != value)
-				{
-					this.supportsPushNotification = value;
-					this.FlagAsDirty(nameof(this.SupportsPushNotification));
-				}
-			}
+			set => this.SetValue(ref this.supportsPushNotification, value);
 		}
 
 		/// <summary>
@@ -839,14 +657,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool HasContractReferences
 		{
 			get => this.hasContractReferences;
-			set
-			{
-				if (this.hasContractReferences != value)
-				{
-					this.hasContractReferences = value;
-					this.FlagAsDirty(nameof(this.HasContractReferences));
-				}
-			}
+			set => this.SetValue(ref this.hasContractReferences, value);
 		}
 
 		/// <summary>
@@ -855,14 +666,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool HasContractTemplateReferences
 		{
 			get => this.hasContractTemplateReferences;
-			set
-			{
-				if (this.hasContractTemplateReferences != value)
-				{
-					this.hasContractTemplateReferences = value;
-					this.FlagAsDirty(nameof(this.HasContractTemplateReferences));
-				}
-			}
+			set => this.SetValue(ref this.hasContractTemplateReferences, value);
 		}
 
 		/// <summary>
@@ -871,14 +675,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool HasContractTokenCreationTemplatesReferences
 		{
 			get => this.hasContractTokenCreationTemplatesReferences;
-			set
-			{
-				if (this.hasContractTokenCreationTemplatesReferences != value)
-				{
-					this.hasContractTokenCreationTemplatesReferences = value;
-					this.FlagAsDirty(nameof(this.HasContractTokenCreationTemplatesReferences));
-				}
-			}
+			set => this.SetValue(ref this.hasContractTokenCreationTemplatesReferences, value);
 		}
 
 		/// <summary>
@@ -887,14 +684,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool HasWallet
 		{
 			get => this.hasWallet;
-			set
-			{
-				if (this.hasWallet != value)
-				{
-					this.hasWallet = value;
-					this.FlagAsDirty(nameof(this.HasWallet));
-				}
-			}
+			set => this.SetValue(ref this.hasWallet, value);
 		}
 
 		/// <summary>
@@ -903,122 +693,71 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool HasBetaFeatures
 		{
 			get => this.hasBetaFeatures;
-			set
-			{
-				if (this.hasBetaFeatures != value)
-				{
-					this.hasBetaFeatures = value;
-					this.FlagAsDirty(nameof(this.HasBetaFeatures));
-				}
-			}
+			set => this.SetValue(ref this.hasBetaFeatures, value);
 		}
 
+		/// <summary>
+		/// If the user has a thing.
+		/// </summary>
 		public bool HasThing
 		{
 			get => this.hasThing;
-			set
-			{
-				if (this.hasThing != value)
-				{
-					this.hasThing = value;
-					this.FlagAsDirty(nameof(this.HasThing));
-				}
-			}
+			set => this.SetValue(ref this.hasThing, value);
 		}
 
+		/// <summary>
+		/// The date and time of the last identity update.
+		/// </summary>
 		public DateTime LastIdentityUpdate
 		{
 			get => this.lastIdentityUpdate ?? DateTime.MinValue;
-			set
-			{
-				if (this.lastIdentityUpdate != value)
-				{
-					this.lastIdentityUpdate = value;
-					this.FlagAsDirty(nameof(this.LastIdentityUpdate));
-				}
-			}
+			set => this.SetValue(ref this.lastIdentityUpdate, value);
 		}
 
+		/// <summary>
+		/// The cached eDaler balance.
+		/// </summary>
 		public decimal LastEDalerBalanceDecimal
 		{
 			get => this.lastEDalerBalanceDecimal;
-			set
-			{
-				if (this.lastEDalerBalanceDecimal != value)
-				{
-					this.lastEDalerBalanceDecimal = value;
-					this.FlagAsDirty(nameof(this.LastEDalerBalanceDecimal));
-				}
-			}
+			set => this.SetValue(ref this.lastEDalerBalanceDecimal, value);
 		}
 
+		/// <summary>
+		/// Last time the eDaler balance was updated.
+		/// </summary>
 		public DateTime? LastEDalerBalanceUpdate
 		{
 			get => this.lastEDalerBalanceUpdate;
-			set
-			{
-				if (this.lastEDalerBalanceUpdate != value)
-				{
-					this.lastEDalerBalanceUpdate = value;
-					this.FlagAsDirty(nameof(this.LastEDalerBalanceUpdate));
-				}
-			}
+			set => this.SetValue(ref this.lastEDalerBalanceUpdate, value);
 		}
 
 		/// <inheritdoc/>
 		public string? LastEDalerBalanceAccount
 		{
 			get => this.lastEDalerBalanceAccount;
-			set
-			{
-				if (!string.Equals(this.lastEDalerBalanceAccount, value, StringComparison.Ordinal))
-				{
-					this.lastEDalerBalanceAccount = value;
-					this.FlagAsDirty(nameof(this.LastEDalerBalanceAccount));
-				}
-			}
+			set => this.SetValue(ref this.lastEDalerBalanceAccount, value);
 		}
 
 		/// <inheritdoc/>
 		public string? LastEDalerBalanceCurrency
 		{
 			get => this.lastEDalerBalanceCurrency;
-			set
-			{
-				if (!string.Equals(this.lastEDalerBalanceCurrency, value, StringComparison.Ordinal))
-				{
-					this.lastEDalerBalanceCurrency = value;
-					this.FlagAsDirty(nameof(this.LastEDalerBalanceCurrency));
-				}
-			}
+			set => this.SetValue(ref this.lastEDalerBalanceCurrency, value);
 		}
 
 		/// <inheritdoc/>
 		public decimal LastEDalerBalanceReserved
 		{
 			get => this.lastEDalerBalanceReserved;
-			set
-			{
-				if (this.lastEDalerBalanceReserved != value)
-				{
-					this.lastEDalerBalanceReserved = value;
-					this.FlagAsDirty(nameof(this.LastEDalerBalanceReserved));
-				}
-			}
+			set => this.SetValue(ref this.lastEDalerBalanceReserved, value);
 		}
 
 		/// <inheritdoc/>
 		public DateTime? LastEDalerBalanceTimestamp
 		{
 			get => this.lastEDalerBalanceTimestamp;
-			set
-			{
-				if (this.lastEDalerBalanceTimestamp != value)
-				{
-					this.lastEDalerBalanceTimestamp = value;
-					this.FlagAsDirty(nameof(this.LastEDalerBalanceTimestamp));
-				}
-			}
+			set => this.SetValue(ref this.lastEDalerBalanceTimestamp, value);
 		}
 
 		/// <summary>
@@ -1069,14 +808,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public string? LocalPasswordHash
 		{
 			get => this.localPasswordHash;
-			private set
-			{
-				if (!string.Equals(this.localPasswordHash, value, StringComparison.Ordinal))
-				{
-					this.localPasswordHash = value;
-					this.FlagAsDirty(nameof(this.LocalPasswordHash));
-				}
-			}
+			private set => this.SetValue(ref this.localPasswordHash, value);
 		}
 
 		/// <summary>
@@ -1093,15 +825,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool IsNumericPassword
 		{
 			get => this.isNumericPassword;
-			private set
-			{
-				if (this.isNumericPassword != value)
-				{
-					this.isNumericPassword = value;
-					this.FlagAsDirty(nameof(this.IsNumericPassword));
-				}
-
-			}
+			private set => this.SetValue(ref this.isNumericPassword, value);
 		}
 
 		/// <summary>
@@ -1110,14 +834,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public AuthenticationMethod AuthenticationMethod
 		{
 			get => this.authenticationMethod;
-			set
-			{
-				if (this.authenticationMethod != value)
-				{
-					this.authenticationMethod = value;
-					this.FlagAsDirty(nameof(this.AuthenticationMethod));
-				}
-			}
+			set => this.SetValue(ref this.authenticationMethod, value);
 		}
 
 		/// <summary>
@@ -1126,14 +843,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public bool IsTest
 		{
 			get => this.isTest;
-			private set
-			{
-				if (this.isTest != value)
-				{
-					this.isTest = value;
-					this.FlagAsDirty(nameof(this.IsTest));
-				}
-			}
+			private set => this.SetValue(ref this.isTest, value);
 		}
 
 		/// <summary>
@@ -1142,14 +852,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public PurposeUse Purpose
 		{
 			get => this.purpose;
-			private set
-			{
-				if (this.purpose != value)
-				{
-					this.purpose = value;
-					this.FlagAsDirty(nameof(this.Purpose));
-				}
-			}
+			private set => this.SetValue(ref this.purpose, value);
 		}
 
 		/// <summary>
@@ -1158,14 +861,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public DateTime? TestOtpTimestamp
 		{
 			get => this.testOtpTimestamp;
-			set
-			{
-				if (this.testOtpTimestamp != value)
-				{
-					this.testOtpTimestamp = value;
-					this.FlagAsDirty(nameof(this.TestOtpTimestamp));
-				}
-			}
+			set => this.SetValue(ref this.testOtpTimestamp, value);
 		}
 
 		/// <summary>
@@ -1236,14 +932,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public int NrReviews
 		{
 			get => this.nrReviews;
-			set
-			{
-				if (this.nrReviews != value)
-				{
-					this.nrReviews = value;
-					this.FlagAsDirty(nameof(this.NrReviews));
-				}
-			}
+			set => this.SetValue(ref this.nrReviews, value);
 		}
 
 		/// <summary>
@@ -1262,14 +951,7 @@ namespace NeuroAccessMaui.Services.Tag
 		public AppTheme Theme
 		{
 			get => this.theme;
-			set
-			{
-				if (!Equals(this.theme, value))
-				{
-					this.theme = value;
-					this.FlagAsDirty(nameof(this.Theme));
-				}
-			}
+			set => this.SetValue(ref this.theme, value);
 		}
 
 		/// <summary>
@@ -1279,6 +961,20 @@ namespace NeuroAccessMaui.Services.Tag
 
 		/// <inheritdoc/>
 		public void RestoreIsDirty() => this.IsDirty = true;
+
+		/// <summary>Only notify observers when a profile value actually changes.</summary>
+		/// <typeparam name="T">The type of the profile value.</typeparam>
+		/// <param name="Field">The property's backing field.</param>
+		/// <param name="Value">The new value.</param>
+		/// <param name="PropertyName">The property being updated.</param>
+		private void SetValue<T>(ref T Field, T Value, [CallerMemberName] string PropertyName = "")
+		{
+			if (EqualityComparer<T>.Default.Equals(Field, Value))
+				return;
+
+			Field = Value;
+			this.FlagAsDirty(PropertyName);
+		}
 
 		private void FlagAsDirty(string PropertyName)
 		{

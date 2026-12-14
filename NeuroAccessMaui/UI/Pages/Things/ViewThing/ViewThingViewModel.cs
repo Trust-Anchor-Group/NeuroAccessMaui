@@ -923,7 +923,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 			try
 			{
 				if (Item.LegacyEvent is not null)
-					await Item.LegacyEvent.Open();
+					await Item.LegacyEvent.OpenAsync();
 				else
 					await this.notificationService.OpenAsync(Item.Id, CancellationToken.None);
 			}

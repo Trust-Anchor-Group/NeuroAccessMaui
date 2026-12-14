@@ -137,7 +137,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			ServiceRef.XmppService.OnRosterItemUpdated += this.Xmpp_OnRosterItemChanged;
 			ServiceRef.XmppService.OnRosterItemRemoved += this.Xmpp_OnRosterItemChanged;
 			this.notificationService.OnNotificationAdded += this.NotificationService_OnNotificationAdded;
-			ServiceRef.NotificationService.OnNewNotification += this.NotificationService_OnNewNotification;
 			ServiceRef.NotificationService.OnNotificationsDeleted += this.NotificationService_OnNotificationsDeleted;
 		}
 
@@ -163,7 +162,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			ServiceRef.XmppService.OnRosterItemUpdated -= this.Xmpp_OnRosterItemChanged;
 			ServiceRef.XmppService.OnRosterItemRemoved -= this.Xmpp_OnRosterItemChanged;
 			this.notificationService.OnNotificationAdded -= this.NotificationService_OnNotificationAdded;
-			ServiceRef.NotificationService.OnNewNotification -= this.NotificationService_OnNewNotification;
 			ServiceRef.NotificationService.OnNotificationsDeleted -= this.NotificationService_OnNotificationsDeleted;
 
 			this.result?.TrySetResult(null);
@@ -261,7 +259,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 			try
 			{
 				if (Item.LegacyEvent is not null)
-					await Item.LegacyEvent.Open();
+					await Item.LegacyEvent.OpenAsync();
 				else
 					await this.notificationService.OpenAsync(Item.Id, CancellationToken.None);
 			}
@@ -578,7 +576,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 					continue;
 
 				string Id = Event.ObjectId ?? Request.CorrelationId;
-				Found.Add((Event.Received, await CreateItemAsync(Id, Request, Event.Received, Event)));
+				Found.Add((Event.Received, await CreateItemAsync(Id, Request, Event.Received, Question)));
 			}
 
 			return [.. Found.OrderByDescending(Entry => Entry.When).Select(Entry => Entry.Item)];
@@ -592,7 +590,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		/// <param name="Received">When the request came, in UTC.</param>
 		/// <param name="LegacyEvent">The older event, when the request is one.</param>
 		/// <returns>The row.</returns>
-		private static async Task<ThingRequestItem> CreateItemAsync(string Id, ThingAccessRequest Request, DateTime Received, NotificationEvent? LegacyEvent)
+		private static async Task<ThingRequestItem> CreateItemAsync(string Id, ThingAccessRequest Request, DateTime Received, ProvisioningNotificationEvent? LegacyEvent)
 		{
 			string RemoteName = await ThingAccessNotifications.RemoteNameAsync(Request);
 			string ThingName = await ThingAccessNotifications.ThingNameAsync(Request);
@@ -687,14 +685,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		private Task NotificationService_OnNotificationAdded(object? Sender, NotificationRecordEventArgs Args)
 		{
 			if (string.Equals(Args.Record.Channel, Constants.PushChannels.Provisioning, StringComparison.OrdinalIgnoreCase))
-				_ = this.ReloadRequestsAsync();
-
-			return Task.CompletedTask;
-		}
-
-		private Task NotificationService_OnNewNotification(object? Sender, NotificationEventArgs Args)
-		{
-			if (Args.Event.Type == NotificationEventType.Things)
 				_ = this.ReloadRequestsAsync();
 
 			return Task.CompletedTask;

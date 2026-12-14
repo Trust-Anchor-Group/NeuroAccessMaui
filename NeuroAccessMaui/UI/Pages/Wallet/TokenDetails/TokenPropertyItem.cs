@@ -164,8 +164,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 						break;
 
 					case TokenPropertyKind.Contract:
-						await ServiceRef.ContractOrchestratorService.OpenContract(this.Target,
-							ServiceRef.Localizer[nameof(AppResources.PurposeReviewToken)], null);
+						await ServiceRef.ContractOrchestratorService.OpenContractAsync(this.Target, null);
 						break;
 
 					case TokenPropertyKind.Jid:

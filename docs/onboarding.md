@@ -50,7 +50,7 @@ The back button is disabled on `DefinePassword`, `Biometrics` and `Finalize`, so
 
 | Scenario | Started from | Base sequence | First step |
 | --- | --- | --- | --- |
-| `FullSetup` | `LoadingPage` when the profile is not complete. An `obinfo:` link. The home page when the identity gate says onboarding is needed. `ContractOrchestratorService` when the stored identity belongs to another account. `XmppService` after this device's identity has been transferred to another device. | `Welcome`, `ValidatePhone`, `ValidateEmail`, `NameEntry`, `CreateAccount`, `DefinePassword`, `Biometrics`, `Finalize` | `DefinePassword` if the profile has an approved or pending identity, `ValidatePhone` if it has an account but no identity, `Welcome` otherwise |
+| `FullSetup` | `LoadingPage` when the profile is not complete. An `obinfo:` link. The home page when the identity gate says onboarding is needed. `XmppService` after this device's identity has been transferred to another device. | `Welcome`, `ValidatePhone`, `ValidateEmail`, `NameEntry`, `CreateAccount`, `DefinePassword`, `Biometrics`, `Finalize` | `DefinePassword` if the profile has an approved or pending identity, `ValidatePhone` if it has an account but no identity, `Welcome` otherwise |
 | `ChangePin` | Settings, change password, after the user has authenticated and the app has changed the XMPP account password | `DefinePassword`, `Biometrics`, `Finalize` | `DefinePassword` |
 | `ReverifyIdentity` | Settings, after the user revokes the identity or reports it as compromised | `ValidatePhone`, `ValidateEmail`, `CreateAccount`, `Finalize` | `ValidatePhone` |
 

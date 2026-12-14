@@ -1468,7 +1468,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			List<ObservableKycField> Fields = this.GetCurrentPageFields().ToList();
 			return Fields.FirstOrDefault(Field => Field.Mappings.Any(Map => string.Equals(Map.Key, MappingKey, StringComparison.OrdinalIgnoreCase)))
-				?? Fields.FirstOrDefault(Field => FieldMatches(Field, MappingKey));
+				?? Fields.FirstOrDefault(Field => KycProcess.FieldMatchesMapping(Field, MappingKey));
 		}
 
 		private int FindPageIndexByMapping(string Mapping)
@@ -1480,31 +1480,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				KycPage Page = this.Pages[I];
 				if (!Page.IsVisible(this.process.Values)) continue;
-				foreach (ObservableKycField Field in Page.AllFields)
-				{
-					if (FieldMatches(Field, MappingKey)) return I;
-				}
-				foreach (KycSection Section in Page.AllSections)
-				{
-					foreach (ObservableKycField Field in Section.AllFields)
-					{
-						if (FieldMatches(Field, MappingKey)) return I;
-					}
-				}
+				if (Page.FieldsIncludingSections.Any(Field => KycProcess.FieldMatchesMapping(Field, MappingKey)))
+					return I;
 			}
 			return -1;
-		}
-
-		/// <summary>
-		/// Gets if a field holds the detail a mapping names, with the one matcher the form, the summary and the fix count all
-		/// use (<see cref="KycMappingMatcher"/>).
-		/// </summary>
-		/// <param name="Field">The field.</param>
-		/// <param name="MappingKey">The mapping that names the detail.</param>
-		/// <returns>If the field holds the detail.</returns>
-		private static bool FieldMatches(ObservableKycField Field, string MappingKey)
-		{
-			return Field.Mappings.Any(Map => KycMappingMatcher.Matches(MappingKey, Map.Key));
 		}
 
 		partial void OnApplicationSentPublicChanged(bool value)
@@ -1897,8 +1876,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					if (this.Pages[I].IsVisible(this.process.Values)) VisibleIndices.Add(I);
 				}
-				KycProcessState ProcessState = this.BuildProcessState();
-				KycNavigationSnapshot NextSnap = KycTransitions.Advance(ProcessState, VisibleIndices);
+				this.RefreshDerivedEvidenceState();
+				KycNavigationSnapshot NextSnap = KycTransitions.Advance(this.navigation, VisibleIndices, this.applicationSent);
 				if (NextSnap.State == KycFlowState.Summary || NextSnap.State == KycFlowState.PendingSummary)
 				{
 					// After the last page the user chooses what the ID shows, when the form lets them leave details off. The chip
@@ -2031,8 +2010,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			await this.BuildMappedValuesAsync();
 			this.ScrollUp();
-			KycProcessState ProcessState = this.BuildProcessState();
-			this.navigation = KycTransitions.EnterSummary(ProcessState);
+			this.RefreshDerivedEvidenceState();
+			this.navigation = KycTransitions.EnterSummary(this.navigation, this.applicationSent);
 			int Anchor = this.navigation.AnchorPageIndex >= 0 ? this.navigation.AnchorPageIndex : this.currentPageIndex;
 			if (Anchor >= 0)
 			{
@@ -2123,8 +2102,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					return;
 			}
 
-			KycProcessState ProcessState = this.BuildProcessState();
-			KycNavigationSnapshot PrevSnap = KycTransitions.Back(ProcessState, VisibleIndices);
+			this.RefreshDerivedEvidenceState();
+			KycNavigationSnapshot PrevSnap = KycTransitions.Back(this.navigation, VisibleIndices);
 			if (this.IsInSummary || this.IsInIdContents)
 			{
 				this.navigation = PrevSnap;
@@ -3408,17 +3387,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				(IReadOnlyList<Property> Props, IReadOnlyList<LegalIdentityAttachment> Atts) = await this.kycService.PreparePropertiesAndAttachmentsAsync(this.process, CancellationToken.None);
 				this.mappedValues = Props.ToList();
 				this.attachments = Atts.ToList();
-				string? Jid = ServiceRef.TagProfile.LegalIdentity?.Properties.FirstOrDefault(p => p.Name == Constants.XmppProperties.Jid)?.Value ?? ServiceRef.XmppService.BareJid ?? string.Empty;
-				string? Phone = ServiceRef.TagProfile.LegalIdentity?.Properties.FirstOrDefault(p => p.Name == Constants.XmppProperties.Phone)?.Value ?? ServiceRef.TagProfile.PhoneNumber ?? string.Empty;
-				string? Email = ServiceRef.TagProfile.LegalIdentity?.Properties.FirstOrDefault(p => p.Name == Constants.XmppProperties.EMail)?.Value ?? ServiceRef.TagProfile.EMail ?? string.Empty;
-				this.mappedValues.Add(new Property(Constants.XmppProperties.DeviceId, ServiceRef.PlatformSpecific.GetDeviceId()));
-				if (!this.process.HasMapping(Constants.XmppProperties.Jid)) this.mappedValues.Add(new Property(Constants.XmppProperties.Jid, Jid));
-				if (!this.process.HasMapping(Constants.XmppProperties.Phone)) this.mappedValues.Add(new Property(Constants.XmppProperties.Phone, Phone));
-				if (!this.process.HasMapping(Constants.XmppProperties.EMail)) this.mappedValues.Add(new Property(Constants.XmppProperties.EMail, Email));
-				if (!this.process.HasMapping(Constants.XmppProperties.Country) && !string.IsNullOrEmpty(ServiceRef.TagProfile.SelectedCountry))
-					this.mappedValues.Add(new Property(Constants.XmppProperties.Country, ServiceRef.TagProfile.SelectedCountry));
+				KycService.AddApplicationRequiredProperties(this.process, this.mappedValues);
 				ISet<string> Invalid = KycSummary.BuildInvalidMappingSet(this.kycReference);
-				KycSummaryModel Model = KycSummary.Generate(this.process, this.mappedValues, this.attachments, Invalid);
+				KycSummaryModel Model = IdentitySummaryFormatter.BuildKycSummary(this.process, this.mappedValues, this.attachments, Invalid);
 				// Wait until the summary is applied, so callers can decide on the next step from the keep choices it builds.
 				// The photo is decoded here, off the main thread, and only when it changed.
 				ImageSource? Photo = this.PhotoOfUser();
@@ -3756,8 +3727,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.process is null)
 				return null;
 
-			IEnumerable<ObservableKycField> Fields = this.process.Pages
-				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)));
+			IEnumerable<ObservableKycField> Fields = this.process.Fields;
 			ObservableImageField? Photo = Fields
 				.OfType<ObservableImageField>()
 				.FirstOrDefault(Field => !string.IsNullOrWhiteSpace(Field.StringValue) &&
@@ -3916,38 +3886,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
-		}
-
-		private KycProcessState BuildProcessState()
-		{
-			if (this.process is null)
-				return new KycProcessState(Array.Empty<KycPageState>(), this.navigation, this.applicationSent);
-
-			this.RefreshDerivedEvidenceState();
-			List<KycPageState> PageStates = new List<KycPageState>(this.process.Pages.Count);
-			foreach (KycPage Page in this.process.Pages)
-			{
-				bool IsVisible = Page.IsVisible(this.process.Values);
-				List<KycFieldState> FieldStates = new List<KycFieldState>();
-				foreach (ObservableKycField Field in Page.AllFields)
-				{
-					if (!Field.IsVisible) continue;
-					string? Value = string.IsNullOrWhiteSpace(Field.StringValue) ? null : Field.StringValue;
-					FieldStates.Add(new KycFieldState(Field.Id, Field.IsValid, Value));
-				}
-				foreach (KycSection Section in Page.AllSections)
-				{
-					if (!Section.IsVisible) continue;
-					foreach (ObservableKycField Field in Section.AllFields)
-					{
-						if (!Field.IsVisible) continue;
-						string? Value = string.IsNullOrWhiteSpace(Field.StringValue) ? null : Field.StringValue;
-						FieldStates.Add(new KycFieldState(Field.Id, Field.IsValid, Value));
-					}
-				}
-				PageStates.Add(new KycPageState(Page.Id, IsVisible, FieldStates));
-			}
-			return new KycProcessState(PageStates, this.navigation, this.applicationSent);
 		}
 
 		/// <summary>
@@ -4206,8 +4144,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (MappingKeys.Count == 0)
 				return Names;
 
-			IEnumerable<ObservableKycField> Fields = this.process.Pages
-				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)));
+			IEnumerable<ObservableKycField> Fields = this.process.Fields;
 
 			foreach (ObservableKycField Field in Fields)
 			{
@@ -4236,8 +4173,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (MappingKeys.Count == 0)
 				return false;
 
-			return this.process.Pages
-				.SelectMany(Page => Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+			return this.process.Fields
 				.Any(Field => !string.IsNullOrWhiteSpace(Field.StringValue) && Field.Mappings.Any(Map => MappingKeys.Contains(Map.Key)));
 		}
 
@@ -4334,17 +4270,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.process is null || mappingKeys.Count == 0)
 				return false;
 
-			bool cleared = false;
-			foreach (KycPage Page in this.process.Pages)
-			{
-				cleared |= this.ClearFields(Page.AllFields, mappingKeys);
-
-				foreach (KycSection Section in Page.AllSections)
-				{
-					cleared |= this.ClearFields(Section.AllFields, mappingKeys);
-				}
-			}
-			return cleared;
+			return this.ClearFields(this.process.Fields, mappingKeys);
 		}
 
 		private bool ClearFields(IEnumerable<ObservableKycField> fields, HashSet<string> mappingKeys)
@@ -4420,7 +4346,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			List<KeyValuePair<string, IReadOnlyCollection<string>>> FieldMappings = new List<KeyValuePair<string, IReadOnlyCollection<string>>>();
 			foreach (KycPage Page in this.process.Pages)
 			{
-				foreach (ObservableKycField Field in Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields)))
+				foreach (ObservableKycField Field in Page.FieldsIncludingSections)
 				{
 					IReadOnlyCollection<string> Mappings = Field.Mappings.Select(Map => Map.Key).ToList();
 					FieldMappings.Add(new KeyValuePair<string, IReadOnlyCollection<string>>(Field.Id, Mappings));
@@ -4475,8 +4401,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			foreach (KycPage Page in this.process.Pages)
 			{
-				IEnumerable<ObservableKycField> Fields = Page.AllFields.Concat(Page.AllSections.SelectMany(Section => Section.AllFields));
-				ObservableKycField? Field = Fields.FirstOrDefault(Candidate => FieldMatches(Candidate, Mapping));
+				IEnumerable<ObservableKycField> Fields = Page.FieldsIncludingSections;
+				ObservableKycField? Field = Fields.FirstOrDefault(Candidate => KycProcess.FieldMatchesMapping(Candidate, Mapping));
 				if (Field?.Label?.Text is string Label && !string.IsNullOrWhiteSpace(Label))
 					return Label;
 			}

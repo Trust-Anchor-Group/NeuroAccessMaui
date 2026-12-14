@@ -179,20 +179,6 @@ namespace NeuroAccessMaui.Services
 
 		#endregion
 
-		#region Notifications
-
-		public void ShowMessageNotification(string Title, string MessageBody, IDictionary<string, string> Data);
-		public void ShowIdentitiesNotification(string Title, string MessageBody, IDictionary<string, string> Data);
-		public void ShowPetitionNotification(string Title, string MessageBody, IDictionary<string, string> Data);
-		public void ShowContractsNotification(string Title, string MessageBody, IDictionary<string, string> Data);
-		public void ShowEDalerNotification(string Title, string MessageBody, IDictionary<string, string> Data);
-		public void ShowTokenNotification(string Title, string MessageBody, IDictionary<string, string> Data);
-		public void ShowProvisioningNotification(string Title, string MessageBody, IDictionary<string, string> Data);
-
-
-
-		#endregion
-
 		/// <summary>
 		/// Gets the safe area insets for the device (top, bottom, left, right).
 		/// </summary>

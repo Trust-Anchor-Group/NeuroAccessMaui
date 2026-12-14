@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Reflection.Metadata;
 using System.Text.RegularExpressions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Data.PersonalNumbers;
@@ -166,88 +164,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 	}
 
 	/// <summary>
-	/// Validates integer and decimal ranges.
-	/// </summary>
-	public class NumericRangeRule : IKycRule
-	{
-		private readonly decimal? min;
-		private readonly decimal? max;
-		private readonly string? message;
-
-		public NumericRangeRule(decimal? Min, decimal? Max, string? Message)
-		{
-			this.min = Min;
-			this.max = Max;
-			this.message = Message;
-		}
-
-		public bool Validate(ObservableKycField Field, KycProcess? process, out string Error, string? Lang = null)
-		{
-			Error = string.Empty;
-			decimal? Value = Field.FieldType switch
-			{
-				FieldType.Integer => Field is ObservableIntegerField IntField ? IntField.IntValue : null,
-				FieldType.Decimal => Field is ObservableDecimalField DecField ? DecField.DecimalValue : null,
-				_ => null
-			};
-			if (Value is decimal Dec)
-			{
-				if (this.min.HasValue && Dec < this.min.Value)
-					Error = this.message ?? $"{Field.Label?.Get(Lang) ?? Field.Id} must be at least {this.min}";
-				else if (this.max.HasValue && Dec > this.max.Value)
-					Error = this.message ?? $"{Field.Label?.Get(Lang) ?? Field.Id} must be at most {this.max}";
-			}
-			return string.IsNullOrEmpty(Error);
-		}
-	}
-
-	/// <summary>
-	/// Validates email format using a simple regex.
-	/// </summary>
-	public class EmailRule : IKycRule
-	{
-		private static readonly Regex emailRegex = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
-
-		private readonly string? message;
-
-		public EmailRule(string? Message = null) => this.message = Message;
-
-		public bool Validate(ObservableKycField Field, KycProcess? process, out string Error, string? Lang = null)
-		{
-			Error = string.Empty;
-			if (Field.FieldType == FieldType.Email && Field.StringValue is string Email && !string.IsNullOrEmpty(Email))
-			{
-				if (!emailRegex.IsMatch(Email))
-					Error = this.message ?? $"{Field.Label?.Get(Lang) ?? Field.Id} must be a valid email address";
-			}
-			return string.IsNullOrEmpty(Error);
-		}
-	}
-
-	/// <summary>
-	/// Validates phone format using a simple international regex.
-	/// </summary>
-	public partial class PhoneRule : IKycRule
-	{
-		// You can use a more complex regex/library for real world
-		private static readonly Regex phoneRegex = new(@"^\+?[1-9]\d{7,15}$", RegexOptions.Compiled);
-		private readonly string? message;
-
-		public PhoneRule(string? Message = null) => this.message = Message;
-
-		public bool Validate(ObservableKycField Field, KycProcess? process, out string Error, string? Lang = null)
-		{
-			Error = string.Empty;
-			if (Field.FieldType == FieldType.Phone && Field.StringValue is string Phone && !string.IsNullOrEmpty(Phone))
-			{
-				if (!phoneRegex.IsMatch(Phone))
-					Error = this.message ?? $"{Field.Label?.Get(Lang) ?? Field.Id} must be a valid phone number";
-			}
-			return string.IsNullOrEmpty(Error);
-		}
-	}
-
-	/// <summary>
 	/// Validates Personal number format (no normalization side-effects; normalization should be handled via transform).
 	/// </summary>
 	public partial class PersonalNumberRule(string? fieldRef, string? message) : IAsyncKycRule
@@ -306,55 +222,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 
 			bool Ok = string.IsNullOrEmpty(Error);
 			return (Ok, Error);
-		}
-	}
-
-	/// <summary>
-	/// Ensures the value is a supported country code.
-	/// </summary>
-	public class CountryRule : IKycRule
-	{
-		private readonly HashSet<string> validCountries;
-		private readonly string? message;
-
-		public CountryRule(IEnumerable<string> AllowedCountries, string? Message = null)
-		{
-			this.validCountries = new HashSet<string>(AllowedCountries, StringComparer.OrdinalIgnoreCase);
-			this.message = Message;
-		}
-
-		public bool Validate(ObservableKycField Field, KycProcess? process, out string Error, string? Lang = null)
-		{
-			Error = string.Empty;
-			if (Field.FieldType == FieldType.Country && Field is ObservableCountryField CountryField && !string.IsNullOrEmpty(CountryField.CountryCode))
-			{
-				if (!this.validCountries.Contains(CountryField.CountryCode))
-					Error = this.message ?? $"{Field.Label?.Get(Lang) ?? Field.Id} is not a valid country";
-			}
-			return string.IsNullOrEmpty(Error);
-		}
-	}
-
-	/// <summary>
-	/// Validates file field (size/type) - implement details as needed.
-	/// </summary>
-	public class FileRule : IKycRule
-	{
-		private readonly long? maxSizeBytes;
-		private readonly string[] allowedExtensions;
-		private readonly string? message;
-
-		public FileRule(long? MaxSizeBytes, string[] AllowedExtensions, string? Message = null)
-		{
-			this.maxSizeBytes = MaxSizeBytes;
-			this.allowedExtensions = AllowedExtensions ?? Array.Empty<string>();
-			this.message = Message;
-		}
-
-		public bool Validate(ObservableKycField Field, KycProcess? process, out string Error, string? Lang = null)
-		{
-			Error = string.Empty;
-			return true;
 		}
 	}
 }

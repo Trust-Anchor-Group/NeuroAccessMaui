@@ -8,7 +8,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 	public partial class KycSection : ObservableObject, IDisposable
 	{
 		private bool disposed;
-		private readonly List<IDisposable> subscriptions = new();
 
 		public KycSection()
 		{
@@ -22,7 +21,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		public FilteredObservableCollection<ObservableKycField> VisibleFieldsCollection { get; }
 		public ReadOnlyObservableCollection<ObservableKycField> VisibleFields => this.VisibleFieldsCollection;
 
-		public int VisibleFieldsCount => this.VisibleFields.Count;
 		public bool IsVisible { get; private set; } = true;
 
 		public void UpdateVisibilities(IDictionary<string, string?> Values)
@@ -44,8 +42,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 			if (Disposing)
 			{
 				this.VisibleFieldsCollection.Dispose();
-				this.subscriptions.ForEach(Sub => Sub.Dispose());
-				this.subscriptions.Clear();
 			}
 			this.disposed = true;
 		}
