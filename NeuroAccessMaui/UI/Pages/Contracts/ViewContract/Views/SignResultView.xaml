@@ -92,7 +92,7 @@
 									 Command="{Binding FinishSigningCommand}"
 									 Style="{DynamicResource FilledTextButton}"
 									 LabelData="{l:Localize ContractSignDone}" />
-				<controls:TextButton IsVisible="{Binding IsSignFailure}"
+				<controls:TextButton IsVisible="{Binding CanRetrySigning}"
 									 Command="{Binding RetrySigningCommand}"
 									 Style="{DynamicResource FilledTextButton}"
 									 LabelData="{l:Localize ContractSignTryAgain}" />

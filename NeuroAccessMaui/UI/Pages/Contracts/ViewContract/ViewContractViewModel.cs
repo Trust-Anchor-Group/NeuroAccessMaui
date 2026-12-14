@@ -148,6 +148,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 			if (e.PropertyName == nameof(this.IsBusy))
 				this.OnPropertyChanged(nameof(this.CanSign));
 
+			if (e.PropertyName == nameof(this.CanSign))
+				this.OnPropertyChanged(nameof(this.CanRetrySigning));
+
 			this.OnPageValueChanged(e.PropertyName);
 		}
 
@@ -692,11 +695,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 			this.OnPropertyChanged(nameof(this.HasMachineReadable));
 			this.OnPropertyChanged(nameof(this.MachineReadablePreview));
 			this.OnOverviewChanged();
+			this.RefreshSignResult();
 		}
 
 		partial void OnIsDeletedOnServerChanged(bool value)
 		{
 			this.OnOverviewChanged();
+			this.RefreshSignResult();
 		}
 
 		/// <summary>
@@ -798,12 +803,18 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(IsSignFailure))]
+		[NotifyPropertyChangedFor(nameof(CanRetrySigning))]
 		private bool isSignSuccess;
 
 		/// <summary>
 		/// If the last signing attempt failed.
 		/// </summary>
 		public bool IsSignFailure => !this.IsSignSuccess;
+
+		/// <summary>
+		/// Whether another attempt is possible after a signing error.
+		/// </summary>
+		public bool CanRetrySigning => this.IsSignFailure && !this.IsStateDanger && this.CanSign;
 
 		/// <summary>
 		/// The heading of the result step.
@@ -847,7 +858,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				IReadOnlyList<ContractSigningBlocker> Blockers = await ContractSigningGuard.CheckAsync(ToSign, RoleName);
 				if (Blockers.Count > 0)
 				{
-					await this.ShowSignResultAsync(false, string.Join(Environment.NewLine, Blockers.Select(Blocker => Blocker.Message)));
+					await this.ShowSignResultAsync(null, string.Join(Environment.NewLine, Blockers.Select(Blocker => Blocker.Message)));
 					return;
 				}
 
@@ -871,35 +882,71 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 				if (SignedContract is null)
 				{
-					await this.ShowSignResultAsync(false, ErrorText);
+					await this.ShowSignResultAsync(null, ErrorText);
 					return;
 				}
 
-				await this.ShowSignResultAsync(true, GetSignedText(SignedContract));
-				await this.RefreshContractAsync(SignedContract);
+				// Signing already updates the store. Read back once for decisions made after the signature.
+				await this.ShowSignResultAsync(SignedContract);
+				this.RequestRefresh(null);
 			});
 		}
 
 		/// <summary>
 		/// Shows the result step.
 		/// </summary>
-		/// <param name="Success">If the contract was signed.</param>
-		/// <param name="Text">What happens next, or why it wasn't signed.</param>
-		private async Task ShowSignResultAsync(bool Success, string Text)
+		/// <param name="Signed">The contract returned after signing, if the signature was accepted.</param>
+		/// <param name="Error">What prevented signing.</param>
+		/// <returns>A task that completes when the result is visible.</returns>
+		private async Task ShowSignResultAsync(Contract? Signed, string? Error = null)
 		{
 			await MainThread.InvokeOnMainThreadAsync(() =>
 			{
-				this.IsSignSuccess = Success;
-				this.SignResultTitle = Success
-					? ServiceRef.Localizer[nameof(AppResources.ContractSignResultSuccessTitle)]
-					: ServiceRef.Localizer[nameof(AppResources.ContractSignResultFailedTitle)];
-				this.SignResultText = string.IsNullOrWhiteSpace(Text)
+				this.IsSignSuccess = Signed is not null;
+				this.SignResultTitle = ServiceRef.Localizer[nameof(AppResources.ContractSignResultFailedTitle)];
+				this.SignResultText = string.IsNullOrWhiteSpace(Error)
 					? ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)]
-					: Text;
+					: Error;
+
+				this.RefreshSignResult(Signed);
 			});
 
 			await this.GoToStateAsync(ViewContractStep.Result);
 			ScreenReader.Announce(this.SignResultTitle + ". " + this.SignResultText);
+		}
+
+		/// <summary>
+		/// Keeps an open result in sync with later signatures and the provider's final decision.
+		/// </summary>
+		/// <param name="Signed">The signing response when the store update is still pending.</param>
+		private void RefreshSignResult(Contract? Signed = null)
+		{
+			if (!this.IsSigningFlow || this.Contract is null || (!this.IsSignSuccess && !this.IsStateDanger))
+				return;
+
+			Contract Current = this.Contract.Contract;
+			if (Signed is not null && !this.IsStateDanger && !this.IsStateSuccess && Signed.Updated >= Current.Updated)
+				Current = Signed;
+
+			string Previous = this.SignResultText;
+			ContractState State = this.IsDeletedOnServer ? ContractState.Deleted : Current.State;
+			string? ErrorKey = State switch
+			{
+				ContractState.Rejected => nameof(AppResources.ContractErrorRejected),
+				ContractState.Obsoleted => nameof(AppResources.ContractErrorObsoleted),
+				ContractState.Deleted => nameof(AppResources.ContractErrorDeleted),
+				ContractState.Failed => nameof(AppResources.ContractErrorFailed),
+				_ => null
+			};
+
+			this.IsSignSuccess = ErrorKey is null;
+			this.SignResultTitle = this.IsSignSuccess
+				? ServiceRef.Localizer[nameof(AppResources.ContractSignResultSuccessTitle)]
+				: ContractStateToString.GetText(State, false);
+			this.SignResultText = ErrorKey is null ? GetSignedText(Current) : ServiceRef.Localizer[ErrorKey];
+
+			if (this.CurrentState == nameof(ViewContractStep.Result) && Previous != this.SignResultText)
+				ScreenReader.Announce(this.SignResultTitle + ". " + this.SignResultText);
 		}
 
 		/// <summary>
@@ -2072,7 +2119,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		private Task RefreshContractAsync(Contract? newContract)
 		{
 			// If the command was triggered by our programmatic IsRefreshing change, ignore once
-			if (this.suppressNextRefreshCommand)
+			if (newContract is null && this.suppressNextRefreshCommand)
 			{
 				this.suppressNextRefreshCommand = false;
 				return Task.CompletedTask;
@@ -2091,8 +2138,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		{
 			lock (this.refreshLock)
 			{
-				if (newContract is not null)
+				if (newContract is not null && (this.pendingContractForRefresh is null ||
+					!IsOlderOrUnchanged(newContract, this.pendingContractForRefresh)))
+				{
 					this.pendingContractForRefresh = newContract;
+				}
 
 				this.refreshQueued = true;
 
@@ -2142,6 +2192,26 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 					this.pendingContractForRefresh = null;
 				}
 			}
+		}
+
+		// The provider can finish a contract in the same second as the signing response.
+		private static bool IsOlderOrUnchanged(Contract Incoming, Contract Shown)
+		{
+			if (Incoming.Updated != Shown.Updated)
+				return Incoming.Updated < Shown.Updated;
+
+			if (Incoming.State == Shown.State)
+			{
+				int Signatures = Incoming.ClientSignatures?.Length ?? 0;
+				int Previous = Shown.ClientSignatures?.Length ?? 0;
+				return Signatures < Previous || (Signatures == Previous &&
+					Incoming.ServerSignature?.Timestamp == Shown.ServerSignature?.Timestamp);
+			}
+
+			if (Shown.State is ContractState.Failed or ContractState.Deleted or ContractState.Obsoleted or ContractState.Rejected)
+				return Incoming.State is ContractState.Signed or ContractState.BeingSigned or ContractState.Approved;
+
+			return Shown.State == ContractState.Signed && Incoming.State == ContractState.BeingSigned;
 		}
 
 		private async Task DoRefreshAsync(Contract? NewContract)
@@ -2214,11 +2284,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 				// A saved copy is always replaced, since only the current version has readable encrypted values.
 				Contract Shown = this.Contract.Contract;
-				if (NewContract is null ||
-					(!this.showingSavedCopy &&
-					NewContract.ServerSignature?.Timestamp == Shown.ServerSignature?.Timestamp &&
-					NewContract.State == Shown.State &&
-					NewContract.Updated == Shown.Updated))
+				if (NewContract is null || (!this.showingSavedCopy && IsOlderOrUnchanged(NewContract, Shown)))
 				{
 					ServiceRef.LogService.LogDebug("RefreshContractAsync skipped (no changes)");
 					return;
