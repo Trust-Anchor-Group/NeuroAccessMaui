@@ -5352,7 +5352,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Kontraktet har inte godkänts för signering än.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Kontrollera fältet ”{0}”.</value>
+    <value>Kontrollera ”{0}” och försök igen.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Kontraktet kunde inte hittas. Det kan ha tagits bort.</value>
@@ -11903,9 +11903,6 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContactBackupPrevious" xml:space="preserve">
     <value>Den senaste säkerhetskopian är skadad. Du kan återställa den tidigare kopian som visas här.</value>
   </data>
-  <data name="ContractErrorCountryCode" xml:space="preserve">
-    <value>Vi kunde inte verifiera landskoden. Kontakta supporten om den stämmer.</value>
-  </data>
   <data name="AlertContractSavedBody" xml:space="preserve">
     <value>Ditt avtal har sparats. {0}</value>
   </data>
@@ -11941,5 +11938,11 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ContractMissingIdDetails" xml:space="preserve">
     <value>Saknas i ditt ID</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Kontrollera ”{0}” i ditt ID.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Försök igen senare. Kontakta supporten om problemet kvarstår.</value>
   </data>
 </root>

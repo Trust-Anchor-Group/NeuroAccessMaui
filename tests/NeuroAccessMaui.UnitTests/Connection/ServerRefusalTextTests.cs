@@ -203,6 +203,31 @@ public sealed class ServerRefusalTextTests
 		Assert.AreEqual("85.228.12.34", Block.NetworkAddress);
 	}
 
+	/// <summary>Missing ID details and rejected values require different actions.</summary>
+	[TestMethod]
+	public void Test_16_MissingIdProperty_OnlyReturnsTheRequestedDetail()
+	{
+		const string Text = "Legal identity does not have required property PHONE defined.";
+		Assert.AreEqual("PHONE", ServerRefusalText.MissingIdProperty(Text));
+		Assert.IsNull(ServerRefusalText.InvalidContractParameter(Text));
+		Assert.IsNull(ServerRefusalText.MissingIdProperty("Legal identity does not have required property  defined."));
+		Assert.IsNull(ServerRefusalText.MissingIdProperty("Legal identity does not have required property defined."));
+		Assert.IsNull(ServerRefusalText.MissingIdProperty(Text + " Internal details."));
+	}
+
+	/// <summary>Reads only the field name from a refusal, including for calculated fields.</summary>
+	[TestMethod]
+	public void Test_17_InvalidContractParameter_ExcludesTheValueAndDiagnostics()
+	{
+		const string Text = "Contract parameter TotalCost contains invalid value: Calculation failed.";
+		Assert.AreEqual("TotalCost", ServerRefusalText.InvalidContractParameter(Text));
+		Assert.AreEqual("Unit price", ServerRefusalText.InvalidContractParameter("Contract parameter Unit price contains invalid value: 42"));
+		Assert.IsNull(ServerRefusalText.MissingIdProperty(Text));
+		Assert.IsNull(ServerRefusalText.InvalidContractParameter("Contract parameter  contains invalid value"));
+		Assert.IsNull(ServerRefusalText.InvalidContractParameter("Contract parameter unknown"));
+		Assert.IsNull(ServerRefusalText.InvalidContractParameter("Network error"));
+	}
+
 	private static DateTime Utc(int DayOfMonth, int Hour, int Minute)
 	{
 		return new DateTime(2026, 12, DayOfMonth, Hour, Minute, 0, DateTimeKind.Utc);

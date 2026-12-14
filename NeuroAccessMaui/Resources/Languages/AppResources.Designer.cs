@@ -15951,7 +15951,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Check the field “{0}”..
+        ///   Looks up a localized string similar to Check “{0}” and try again.
         /// </summary>
         public static string ContractErrorInvalidParameter {
             get {
@@ -35364,11 +35364,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
 
 		/// <summary>
-		/// Looks up a localized string similar to We couldn't verify the country code. If it looks right, contact support..
-		/// </summary>
-		public static string ContractErrorCountryCode => ResourceManager.GetString("ContractErrorCountryCode", resourceCulture);
-
-		/// <summary>
 		/// Looks up a localized string similar to Your contract was saved. {0}.
 		/// </summary>
 		public static string AlertContractSavedBody => ResourceManager.GetString("AlertContractSavedBody", resourceCulture);
@@ -35427,5 +35422,15 @@ namespace NeuroAccessMaui.Resources.Languages {
 		/// Looks up a localized string similar to Missing from your ID.
 		/// </summary>
 		public static string ContractMissingIdDetails => ResourceManager.GetString("ContractMissingIdDetails", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Check “{0}” on your ID.
+		/// </summary>
+		public static string ContractErrorInvalidIdDetail => ResourceManager.GetString("ContractErrorInvalidIdDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Try again later. If the problem continues, contact support.
+		/// </summary>
+		public static string ContractErrorTryLater => ResourceManager.GetString("ContractErrorTryLater", resourceCulture);
     }
 }

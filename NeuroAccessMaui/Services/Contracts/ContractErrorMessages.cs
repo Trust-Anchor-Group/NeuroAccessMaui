@@ -20,10 +20,6 @@ namespace NeuroAccessMaui.Services.Contracts
 		private const string NotOpenYetPrefix = "Contract will be open for signatures after ";
 		private const string SigningClosedPrefix = "Contract closed for signatures as of ";
 		private const string UtcSuffix = "(UTC)";
-		private const string MissingPropertyPrefix = "Legal identity does not have required property ";
-		private const string MissingPropertySuffix = " defined.";
-		private const string InvalidParameterPrefix = "Contract parameter ";
-		private const string InvalidParameterInfix = " contains invalid value";
 
 		/// <summary>
 		/// Server and client texts that map directly to a resource key, matched by prefix.
@@ -93,28 +89,23 @@ namespace NeuroAccessMaui.Services.Contracts
 				return ServiceRef.Localizer[nameof(AppResources.ContractErrorSigningClosed), When];
 			}
 
-			if (Text.StartsWith(MissingPropertyPrefix, StringComparison.Ordinal))
-			{
-				string Property = Text[MissingPropertyPrefix.Length..];
-				if (Property.EndsWith(MissingPropertySuffix, StringComparison.Ordinal))
-					Property = Property[..^MissingPropertySuffix.Length];
+			if (ServerRefusalText.MissingIdProperty(Text) is string Property)
+				return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), ContractSigningGuard.DetailLabel(Property)];
 
-				return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), ContractSigningGuard.DetailLabel(Property.Trim())];
-			}
-
-			if (Text.StartsWith(InvalidParameterPrefix, StringComparison.Ordinal))
+			if (ServerRefusalText.InvalidContractParameter(Text) is string Name)
 			{
-				int Index = Text.IndexOf(InvalidParameterInfix, InvalidParameterPrefix.Length, StringComparison.Ordinal);
-				if (Index > InvalidParameterPrefix.Length)
+				Parameter? Field = Contract?.Parameters?.FirstOrDefault(Item => Item.Name == Name);
+				if (Field is null or CalcParameter)
+					return ServiceRef.Localizer[nameof(AppResources.ContractErrorTryLater)];
+
+				if (Field is RoleParameter Detail)
 				{
-					if (Text.Contains("Invalid country code:", StringComparison.Ordinal))
-						return ServiceRef.Localizer[nameof(AppResources.ContractErrorCountryCode)];
-
-					string Name = Text[InvalidParameterPrefix.Length..Index].Trim();
-					Parameter? Field = Contract?.Parameters?.FirstOrDefault(Item => Item.Name == Name);
-					string Label = ObservableParameter.LabelOf(null, Field?.Guide, Name);
-					return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidParameter), Label];
+					return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidIdDetail),
+						ContractSigningGuard.DetailLabel(Detail.Property)];
 				}
+
+				string Label = ObservableParameter.LabelOf(null, Field.Guide, Field.Name);
+				return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidParameter), Label];
 			}
 
 			foreach ((string Prefix, string Key) in fixedTexts)

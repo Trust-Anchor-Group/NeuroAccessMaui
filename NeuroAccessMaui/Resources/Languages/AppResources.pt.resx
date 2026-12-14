@@ -5352,7 +5352,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Este contrato ainda não foi aprovado para assinatura.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Verifique o campo «{0}».</value>
+    <value>Confira “{0}” e tente de novo.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Não foi possível encontrar este contrato. Ele pode ter sido excluído.</value>
@@ -11903,9 +11903,6 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContactBackupPrevious" xml:space="preserve">
     <value>A cópia mais recente está danificada. Pode restaurar a cópia anterior apresentada aqui.</value>
   </data>
-  <data name="ContractErrorCountryCode" xml:space="preserve">
-    <value>Não foi possível verificar o código do país. Se estiver correto, contacte o suporte.</value>
-  </data>
   <data name="AlertContractSavedBody" xml:space="preserve">
     <value>O seu contrato foi guardado. {0}</value>
   </data>
@@ -11941,5 +11938,11 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="ContractMissingIdDetails" xml:space="preserve">
     <value>Falta na sua identidade</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Confira “{0}” na sua identidade.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Tente de novo mais tarde. Se o problema continuar, fale com o suporte.</value>
   </data>
 </root>

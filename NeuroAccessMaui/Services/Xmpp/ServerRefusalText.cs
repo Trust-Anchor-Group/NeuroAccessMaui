@@ -23,6 +23,42 @@ namespace NeuroAccessMaui.Services.Xmpp
 	/// </remarks>
 	public static class ServerRefusalText
 	{
+		/// <summary>
+		/// Reads the ID property requested by the provider without including a trailing diagnostic.
+		/// </summary>
+		/// <param name="Text">The provider's response.</param>
+		/// <returns>The missing property or null for a different response.</returns>
+		internal static string? MissingIdProperty(string Text)
+		{
+			const string Prefix = "Legal identity does not have required property ";
+			const string Suffix = " defined.";
+			if (Text.Length <= Prefix.Length + Suffix.Length || !Text.StartsWith(Prefix, StringComparison.Ordinal) ||
+				!Text.EndsWith(Suffix, StringComparison.Ordinal))
+				return null;
+
+			string Name = Text[Prefix.Length..^Suffix.Length].Trim();
+			return Name.Length == 0 ? null : Name;
+		}
+
+		/// <summary>
+		/// Reads a rejected contract field's name without its value or the provider's error details.
+		/// </summary>
+		/// <param name="Text">The provider's response.</param>
+		/// <returns>The parameter name or null for a different response.</returns>
+		internal static string? InvalidContractParameter(string Text)
+		{
+			const string Prefix = "Contract parameter ";
+			if (!Text.StartsWith(Prefix, StringComparison.Ordinal))
+				return null;
+
+			int End = Text.IndexOf(" contains invalid value", Prefix.Length, StringComparison.Ordinal);
+			if (End <= Prefix.Length)
+				return null;
+
+			string Name = Text[Prefix.Length..End].Trim();
+			return Name.Length == 0 ? null : Name;
+		}
+
 		private const string remoteEndpointMarker = "Remote Endpoint:";
 
 		/// <summary>
