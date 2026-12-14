@@ -9765,10 +9765,10 @@ Document read. You can move your iPhone.</value>
     <value>{0}, file missing</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>The file couldn't be opened. Check your connection and try again.</value>
+    <value>Check your connection or ask the sender for a copy.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>The app couldn't confirm that this contract comes from its provider, so it doesn't open its files.</value>
+    <value>We couldn't verify this contract. For your safety, its files are blocked.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>{0} was added.</value>

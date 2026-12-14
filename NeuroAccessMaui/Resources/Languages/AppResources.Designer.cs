@@ -29352,7 +29352,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The file couldn't be opened. Check your connection and try again..
+        ///   Looks up a localized string similar to Check your connection or ask the sender for a copy..
         /// </summary>
         public static string ContractFileCantOpen {
             get {
@@ -29361,7 +29361,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The app couldn't confirm that this contract comes from its provider, so it doesn't open its files..
+        ///   Looks up a localized string similar to We couldn't verify this contract. For your safety, its files are blocked..
         /// </summary>
         public static string ContractFileNotChecked {
             get {

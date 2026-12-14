@@ -4785,23 +4785,35 @@ namespace NeuroAccessMaui.Services.Xmpp
 			Identity.Serialize(Xml, false, true, true, true, true, false, false);
 			byte[] Data = Encoding.UTF8.GetBytes(Xml.ToString());
 
+			IE2eEndpoint? Key = await GetProviderKeyAsync(this.ContractsClient, Identity.Provider, Identity.Updated);
+			if (Key is null)
+				return IdentityStatus.NoProviderPublicKey;
+
+			return Key.Verify(Data, Identity.ServerSignature) ? IdentityStatus.Valid : IdentityStatus.ProviderSignatureInvalid;
+		}
+
+		/// <summary>
+		/// Gets the provider's signing key and checks who returned it, including for cached answers.
+		/// </summary>
+		/// <param name="Client">Client connected to the provider.</param>
+		/// <param name="Provider">The provider that signed the ID or contract.</param>
+		/// <param name="Updated">When the signed data was updated.</param>
+		/// <returns>The key for that time, or null if its source could not be verified.</returns>
+		internal static async Task<IE2eEndpoint?> GetProviderKeyAsync(ContractsClient Client, string Provider, DateTime Updated)
+		{
 			TaskCompletionSource<KeyEventArgs> KeyResult = new();
-			await this.ContractsClient.GetServerPublicKey(Identity.Provider, Identity.Updated, (Sender, e) =>
+			await Client.GetServerPublicKey(Provider, Updated, (Sender, e) =>
 			{
 				KeyResult.TrySetResult(e);
 				return Task.CompletedTask;
 			}, null);
 
-			// The key counts only when the provider itself gave it. Waher matches answers by their number alone and keeps a key
-			// under the address it asked, so a key that anyone else answered with, also one kept from before, is never used.
+			// Waher matches replies by number alone, so check the sender even for a cached key.
 			KeyEventArgs Key = await KeyResult.Task;
-			if (!Key.Ok || Key.Key is null ||
-				!string.Equals(XmppClient.GetBareJID(Key.From ?? string.Empty), Identity.Provider, StringComparison.OrdinalIgnoreCase))
-			{
-				return IdentityStatus.NoProviderPublicKey;
-			}
+			if (!Key.Ok || !string.Equals(XmppClient.GetBareJID(Key.From ?? string.Empty), Provider, StringComparison.OrdinalIgnoreCase))
+				return null;
 
-			return Key.Key.Verify(Data, Identity.ServerSignature) ? IdentityStatus.Valid : IdentityStatus.ProviderSignatureInvalid;
+			return Key.Key;
 		}
 
 		#endregion

@@ -9861,10 +9861,10 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>{0}, arquivo ausente</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Não foi possível abrir o arquivo. Verifique sua conexão e tente de novo.</value>
+    <value>Confira sua conexão ou peça uma cópia a quem enviou o arquivo.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>O app não conseguiu confirmar que este contrato vem do seu provedor, então não abre seus arquivos.</value>
+    <value>Não foi possível verificar o contrato. Para sua segurança, os arquivos foram bloqueados.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>{0} foi adicionado.</value>

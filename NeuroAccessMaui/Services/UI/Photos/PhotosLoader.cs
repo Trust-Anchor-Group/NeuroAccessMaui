@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Security.Cryptography;
+using System.Text;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Services.Cache.AttachmentCache;
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Pages.Identity;
 using SkiaSharp;
@@ -11,6 +13,7 @@ using Waher.Events;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
 using Waher.Runtime.Temporary;
+using Waher.Security;
 
 namespace NeuroAccessMaui.Services.UI.Photos
 {
@@ -129,8 +132,7 @@ namespace NeuroAccessMaui.Services.UI.Photos
 		}
 
 		/// <summary>
-		/// Checks the contract's provider signature, which covers the addresses of its files, without downloading anything
-		/// from those addresses.
+		/// Checks the provider signature over the file IDs. The download checks each address separately.
 		/// </summary>
 		/// <param name="Contract">The contract.</param>
 		/// <returns>If the signature is valid.</returns>
@@ -138,6 +140,24 @@ namespace NeuroAccessMaui.Services.UI.Photos
 		{
 			try
 			{
+				// Full validation requires every signature. A signer must be able to read the files before signing.
+				if (Contract.State == ContractState.BeingSigned)
+				{
+					DateTime Now = DateTime.UtcNow;
+					if (Contract.ServerSignature?.DigitalSignature is not { Length: > 0 } Signature ||
+						string.IsNullOrEmpty(Contract.Provider) || Contract.PartsMode == ContractParts.TemplateOnly ||
+						Now < Contract.From.ToUniversalTime() || Now > Contract.To.ToUniversalTime())
+					{
+						return false;
+					}
+
+					StringBuilder Xml = new();
+					Contract.Serialize(Xml, false, true, true, true, true, false, false);
+					IE2eEndpoint? Key = await XmppService.GetProviderKeyAsync(ServiceRef.XmppService.ContractsClient,
+						Contract.Provider, Contract.Updated);
+					return Key is not null && Key.Verify(Encoding.UTF8.GetBytes(Xml.ToString()), Signature);
+				}
+
 				ContractValidationEventArgs Result = await ServiceRef.XmppService.ContractsClient.ValidateAsync(Contract, false, false,
 					false, false);
 

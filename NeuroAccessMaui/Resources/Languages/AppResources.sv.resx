@@ -9861,10 +9861,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>{0}, fil saknas</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Filen kunde inte öppnas. Kontrollera anslutningen och försök igen.</value>
+    <value>Kontrollera din uppkoppling eller be avsändaren om en kopia.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>Appen kunde inte bekräfta att kontraktet kommer från dess leverantör, så den öppnar inte dess filer.</value>
+    <value>Vi kunde inte verifiera avtalet. För din säkerhet har vi blockerat filerna.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>{0} lades till.</value>
