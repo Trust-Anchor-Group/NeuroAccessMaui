@@ -11945,4 +11945,7 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="ContractErrorTryLater" xml:space="preserve">
     <value>Tente de novo mais tarde. Se o problema continuar, fale com o suporte.</value>
   </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Não recebemos resposta. Confira o contrato antes de tentar de novo.</value>
+  </data>
 </root>

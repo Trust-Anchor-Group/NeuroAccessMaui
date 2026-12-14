@@ -35432,5 +35432,10 @@ namespace NeuroAccessMaui.Resources.Languages {
 		/// Looks up a localized string similar to Try again later. If the problem continues, contact support.
 		/// </summary>
 		public static string ContractErrorTryLater => ResourceManager.GetString("ContractErrorTryLater", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to We didn’t get a reply. Check the contract before trying again.
+		/// </summary>
+		public static string ContractErrorNoReply => ResourceManager.GetString("ContractErrorNoReply", resourceCulture);
     }
 }

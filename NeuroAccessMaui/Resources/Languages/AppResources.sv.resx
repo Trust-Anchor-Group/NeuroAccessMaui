@@ -11945,4 +11945,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="ContractErrorTryLater" xml:space="preserve">
     <value>Försök igen senare. Kontakta supporten om problemet kvarstår.</value>
   </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Vi fick inget svar. Kontrollera avtalet innan du försöker igen.</value>
+  </data>
 </root>

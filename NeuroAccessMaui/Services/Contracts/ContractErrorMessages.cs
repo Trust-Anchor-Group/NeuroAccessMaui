@@ -13,7 +13,7 @@ namespace NeuroAccessMaui.Services.Contracts
 	/// </summary>
 	/// <remarks>
 	/// Server refusals are matched on the stable English texts the Neuron sends, by prefix.
-	/// A server that answers in another language falls back to its own text.
+	/// Unrecognized responses stay in the log and support details.
 	/// </remarks>
 	public static class ContractErrorMessages
 	{
@@ -65,8 +65,8 @@ namespace NeuroAccessMaui.Services.Contracts
 		{
 			Exception Inner = Unwrap(Error);
 
-			if (Inner is TimeoutException || Inner is RemoteServerTimeoutException)
-				return ServiceRef.Localizer[nameof(AppResources.AppNotConnected)];
+			if (Inner is TimeoutException or RemoteServerTimeoutException)
+				return ServiceRef.Localizer[nameof(AppResources.ContractErrorNoReply)];
 
 			string Text = Inner.Message?.Trim() ?? string.Empty;
 
@@ -118,12 +118,9 @@ namespace NeuroAccessMaui.Services.Contracts
 				return ServiceRef.Localizer[nameof(AppResources.ContractErrorNotFound)];
 
 			if (Inner is not StanzaExceptionException && !ServiceRef.NetworkService.IsOnline)
-				return ServiceRef.Localizer[nameof(AppResources.AppNotConnected)];
+				return ServiceRef.Localizer[nameof(AppResources.AlertContractOfflineBody)];
 
-			if (!string.IsNullOrWhiteSpace(Text))
-				return Text;
-
-			return ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)];
+			return ServiceRef.Localizer[nameof(AppResources.ContractErrorTryLater)];
 		}
 
 		/// <summary>

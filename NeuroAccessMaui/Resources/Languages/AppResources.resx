@@ -11849,4 +11849,7 @@ Document read. You can move your iPhone.</value>
   <data name="ContractErrorTryLater" xml:space="preserve">
     <value>Try again later. If the problem continues, contact support.</value>
   </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>We didn’t get a reply. Check the contract before trying again.</value>
+  </data>
 </root>
