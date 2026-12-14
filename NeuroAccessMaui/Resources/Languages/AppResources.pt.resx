@@ -5316,10 +5316,10 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Você não é uma das partes indicadas neste contrato.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>Seu ID não inclui {0}, que este papel exige.</value>
+    <value>Seu ID precisa incluir {0} para você assinar.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>Seu ID aprovado e as chaves dele não estão neste dispositivo, então você não pode assinar aqui.</value>
+    <value>Você não pode assinar com seu ID neste dispositivo. Use o dispositivo onde configurou seu ID.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Só quem criou este contrato pode fazer isso.</value>
@@ -9774,7 +9774,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Do seu ID, adicionado quando você assinou em {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>Seu ID não tem {0}, que este contrato exige. Você não pode assinar como {1} com este ID.</value>
+    <value>Para assinar como {1}, seu ID precisa incluir {0}.</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Escolher arquivo</value>

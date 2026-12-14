@@ -35,16 +35,7 @@ namespace NeuroAccessMaui.Services.Contracts
 			List<ContractSigningBlocker> Blockers = [];
 			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
 
-			// 1. An approved identity, with its keys on this device.
-			if (Identity is null || Identity.State != IdentityState.Approved)
-			{
-				Blockers.Add(new ContractSigningBlocker(
-					ServiceRef.Localizer[nameof(AppResources.ContractGuardIdentityNotApproved)],
-					ServiceRef.Localizer[nameof(AppResources.ContractGuardOpenIdentity)],
-					OpenIdentityAsync));
-			}
-			else if (!await HasKeysAsync(Identity))
-				Blockers.Add(new ContractSigningBlocker(ServiceRef.Localizer[nameof(AppResources.ContractErrorNoKeysOnDevice)]));
+			await CheckIdentityAsync(Identity, Blockers);
 
 			// 2. The signing window, compared in UTC and shown in local time.
 			DateTime UtcNow = DateTime.UtcNow;
@@ -95,6 +86,63 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
+		/// Checks the ID for each role the creator will sign immediately. Files are uploaded after creation.
+		/// </summary>
+		/// <param name="Template">The template for the new contract.</param>
+		/// <param name="Roles">The roles the creator will sign.</param>
+		/// <returns>What prevents the creator from signing.</returns>
+		internal static async Task<IReadOnlyList<ContractSigningBlocker>> CheckBeforeCreationAsync(Contract Template, string[] Roles)
+		{
+			List<ContractSigningBlocker> Blockers = [];
+			LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
+			await CheckIdentityAsync(Identity, Blockers);
+
+			if (Identity is not null && Blockers.Count == 0)
+			{
+				// A new contract has no signatures, so the creator is first in each role.
+				foreach (string Role in Roles)
+					CheckRequiredProperties(Template, Role, 1, Identity, Blockers);
+			}
+
+			return Blockers;
+		}
+
+		private static async Task CheckIdentityAsync(LegalIdentity? Identity, List<ContractSigningBlocker> Blockers)
+		{
+			if (Identity is null || Identity.State != IdentityState.Approved)
+			{
+				Blockers.Add(new ContractSigningBlocker(
+					ServiceRef.Localizer[nameof(AppResources.ContractGuardIdentityNotApproved)],
+					ServiceRef.Localizer[nameof(AppResources.ContractGuardOpenIdentity)],
+					OpenIdentityAsync));
+			}
+			else if (!await HasKeysAsync(Identity))
+				Blockers.Add(new ContractSigningBlocker(ServiceRef.Localizer[nameof(AppResources.ContractErrorNoKeysOnDevice)]));
+		}
+
+		private static void CheckRequiredProperties(Contract Contract, string RoleName, int NextIndex, LegalIdentity Identity,
+			List<ContractSigningBlocker> Blockers)
+		{
+			foreach (Parameter Parameter in Contract.Parameters ?? [])
+			{
+				if (Parameter is RoleParameter RoleParameter &&
+					RoleParameter.Required &&
+					RoleParameter.Role == RoleName &&
+					RoleParameter.Index == NextIndex &&
+					!HasProperty(Identity, RoleParameter))
+				{
+					string Message = RoleParameter.RefersToAttachment
+						? MissingFileText(RoleParameter)
+						: ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty),
+							ContractExtensions.FriendlyPropertyLabel(RoleParameter.Property) ?? RoleParameter.Property];
+
+					if (!Blockers.Any(Blocker => Blocker.Message == Message))
+						Blockers.Add(new ContractSigningBlocker(Message));
+				}
+			}
+		}
+
+		/// <summary>
 		/// Runs the checks for one role: room left, named parts, required properties, and an earlier signature.
 		/// </summary>
 		/// <param name="Contract">The contract.</param>
@@ -134,23 +182,7 @@ namespace NeuroAccessMaui.Services.Contracts
 				Blockers.Add(new ContractSigningBlocker(ServiceRef.Localizer[nameof(AppResources.ContractErrorNotAPart)]));
 
 			// 5. Required properties, for the index the next signature of the role gets.
-			int NextIndex = RoleSignatureCount + 1;
-
-			foreach (Parameter Parameter in Contract.Parameters ?? [])
-			{
-				if (Parameter is RoleParameter RoleParameter &&
-					RoleParameter.Required &&
-					RoleParameter.Role == RoleName &&
-					RoleParameter.Index == NextIndex &&
-					!HasProperty(Identity, RoleParameter))
-				{
-					string Message = RoleParameter.RefersToAttachment
-						? MissingFileText(RoleParameter)
-						: ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), RoleParameter.Property];
-
-					Blockers.Add(new ContractSigningBlocker(Message));
-				}
-			}
+			CheckRequiredProperties(Contract, RoleName, RoleSignatureCount + 1, Identity, Blockers);
 
 			return Blockers;
 		}
@@ -462,17 +494,23 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// Checks if this device holds a key that can sign for the identity.
 		/// </summary>
 		/// <param name="Identity">The identity.</param>
-		/// <returns>If the keys are available, or true if it can't be checked.</returns>
+		/// <returns>Whether a usable signing key was found.</returns>
 		private static async Task<bool> HasKeysAsync(LegalIdentity Identity)
 		{
 			try
 			{
-				return await ServiceRef.XmppService.HasUsableKeyAsync(Identity);
+				if (await ServiceRef.XmppService.HasUsableKeyAsync(Identity))
+					return true;
+
+				// A newly approved ID may not be in the signing client's list yet.
+				LegalIdentity[] Identities = await ServiceRef.XmppService.GetLegalIdentities();
+				LegalIdentity? Current = Identities.FirstOrDefault(Item => Item.Id == Identity.Id && Item.State == IdentityState.Approved);
+				return Current is not null && await ServiceRef.XmppService.HasUsableKeyAsync(Current);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				return true;
+				return false;
 			}
 		}
 

@@ -18,6 +18,7 @@ using NeuroAccessMaui.UI.Pages.Contracts.InviteParts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract.ObjectModel;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
+using NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using Waher.Content;
 using Waher.Networking.XMPP.Contracts;
@@ -1458,6 +1459,20 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (this.Contract is null)
 				return;
 
+			string? MyId = ServiceRef.TagProfile.LegalIdentity?.Id;
+			string[] MyRoles = [.. this.Contract.Roles
+				.Where(Role => Role.Parts.Any(Part => Part.IsMe))
+				.Select(Role => Role.Name)];
+			if (MyRoles.Length > 0)
+			{
+				IReadOnlyList<ContractSigningBlocker> Blockers = await ContractSigningGuard.CheckBeforeCreationAsync(this.Contract.Contract, MyRoles);
+				if (Blockers.Count > 0)
+				{
+					await SigningBlockersViewModel.ShowAsync(Blockers);
+					return;
+				}
+			}
+
 			await this.GoToState(NewContractStep.Loading);
 
 			if (!await ServiceRef.AuthenticationService.AuthenticateUserAsync(AuthenticationPurpose.SignContract, true))
@@ -1536,19 +1551,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			try
 			{
 				await this.OpenCreatedContract();
-				// Sign for all selected roles (could be none)
-				string? MyId = ServiceRef.TagProfile.LegalIdentity?.Id;
-				if (!string.IsNullOrEmpty(MyId))
+				if (MyRoles.Length > 0 && MyId == ServiceRef.TagProfile.LegalIdentity?.Id)
 				{
-					foreach (ObservableRole Role in this.Contract.Roles)
-					{
-						if (Role.Parts.Any(p => p.LegalId == MyId))
-						{
-							ErrorTitle = nameof(AppResources.ContractSignResultFailedTitle);
-							CreatedContract = await ServiceRef.XmppService.SignContract(CreatedContract, Role.Name, false);
-							ErrorTitle = nameof(AppResources.AlertContractNotFinishedTitle);
-						}
-					}
+					ErrorTitle = nameof(AppResources.ContractSignResultFailedTitle);
+					foreach (string Role in MyRoles)
+						CreatedContract = await ServiceRef.XmppService.SignContract(CreatedContract, Role, false);
+
+					ErrorTitle = nameof(AppResources.AlertContractNotFinishedTitle);
 				}
 
 				// One sheet invites everyone, with one message. Access is only granted to those the user sends to.

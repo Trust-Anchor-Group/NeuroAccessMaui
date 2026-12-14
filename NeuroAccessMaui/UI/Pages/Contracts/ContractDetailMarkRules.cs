@@ -163,6 +163,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 			string? Key = Name switch
 			{
 				"FULLNAME" => "Name",
+				"JID" => "ContactChatAddress",
 				"FULLADDR" => "Address",
 				"FULLORGADDR" => "OrgAddress",
 				"ORGNAME" => "OrgName",

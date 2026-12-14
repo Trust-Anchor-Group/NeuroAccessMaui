@@ -5316,10 +5316,10 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Du är inte en av parterna som anges i det här kontraktet.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>Ditt ID saknar {0}, som den här rollen kräver.</value>
+    <value>Ditt ID måste innehålla {0} för att du ska kunna skriva under.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>Ditt godkända ID och dess nycklar finns inte på den här enheten, så du kan inte signera här.</value>
+    <value>Du kan inte skriva under med ditt ID på den här enheten. Använd enheten där du skapade ditt ID.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Bara den som skapade kontraktet kan göra detta.</value>
@@ -9774,7 +9774,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Från ditt ID, lades till när du skrev under {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>Ditt ID saknar {0}, som det här kontraktet behöver. Du kan inte skriva under som {1} med det här ID:t.</value>
+    <value>Ditt ID behöver {0} för att du ska kunna skriva under som {1}.</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Välj fil</value>

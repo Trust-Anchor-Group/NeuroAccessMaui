@@ -15843,7 +15843,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID doesn't include {0}, which this role requires..
+        ///   Looks up a localized string similar to Your ID needs to include {0} before you can sign..
         /// </summary>
         public static string ContractErrorMissingProperty {
             get {
@@ -15852,7 +15852,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your approved ID and its keys aren't on this device, so you can't sign here..
+        ///   Looks up a localized string similar to This device can't sign with your ID. Use the device where you set up your ID..
         /// </summary>
         public static string ContractErrorNoKeysOnDevice {
             get {
@@ -29091,7 +29091,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID has no {0}, and this contract needs one. You can't sign as {1} with this ID..
+        ///   Looks up a localized string similar to Your ID needs to include “{0}” to sign as {1}..
         /// </summary>
         public static string ContractErrorMissingFile {
             get {

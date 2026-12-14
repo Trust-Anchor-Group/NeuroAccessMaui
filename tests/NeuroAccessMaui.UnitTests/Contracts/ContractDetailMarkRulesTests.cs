@@ -243,6 +243,7 @@ public sealed class ContractDetailMarkRulesTests
 	[DataRow("PNR", "PersonalNumber")]
 	[DataRow("ADDR", "Address")]
 	[DataRow("COUNTRY", "Country")]
+	[DataRow("JID", "ContactChatAddress")]
 	[DataRow("EMAIL", "EMail")]
 	[DataRow("ORGNAME", "OrgName")]
 	[DataRow("ORGNR", "OrgNumber")]
