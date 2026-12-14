@@ -164,6 +164,48 @@
 					</VerticalStackLayout>
 				</Border>
 
+				<Label IsVisible="{Binding HasFiles}"
+					   Style="{DynamicResource ListCardSectionLabel}"
+					   Text="{l:Localize ContractFilesSection}" />
+				<Border IsVisible="{Binding HasFiles}"
+						Style="{DynamicResource ListCardBorder}">
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding Files}"
+										 Style="{StaticResource RowsLayout}">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="base:ContractFileItem">
+								<controls:TemplatedButton MinimumHeightRequest="48"
+														  MinimumWidthRequest="48"
+														  IsEnabled="{Binding IsPresent}"
+														  Command="{Binding OpenContractFileCommand, Source={RelativeSource AncestorType={x:Type base:ViewContractViewModel}}, x:DataType=base:ViewContractViewModel}"
+														  CommandParameter="{Binding .}"
+														  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsSignAttachment}}}"
+														  SemanticProperties.Description="{Binding SpokenText}">
+									<Grid ColumnDefinitions="*, auto"
+										  Style="{StaticResource RowGrid}">
+										<VerticalStackLayout VerticalOptions="Center"
+															 Spacing="2">
+											<Label Style="{StaticResource RowActionLabel}"
+												   Text="{Binding Label}" />
+											<Label IsVisible="{Binding HasFileName}"
+												   FontSize="{StaticResource FontSizeSm}"
+												   LineBreakMode="WordWrap"
+												   Text="{Binding FileName}"
+												   TextColor="{DynamicResource ContentSecondaryWL}" />
+											<Label IsVisible="{Binding IsMissing}"
+												   FontSize="{StaticResource FontSizeSm}"
+												   Text="{l:Localize ContractFileMissing}"
+												   TextColor="{DynamicResource TnPWarningContentWL}" />
+										</VerticalStackLayout>
+										<Label Grid.Column="1"
+											   IsVisible="{Binding IsPresent}"
+											   Style="{StaticResource RowChevronLabel}" />
+									</Grid>
+								</controls:TemplatedButton>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</Border>
+
 				<!-- What signing takes from the user's ID. A file, such as a photo, shows the user's own copy, and opens on a tap. -->
 				<Label IsVisible="{Binding HasFromIdValues}"
 					   Style="{DynamicResource ListCardSectionLabel}"

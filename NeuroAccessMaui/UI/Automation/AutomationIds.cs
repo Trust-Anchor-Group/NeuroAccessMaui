@@ -4594,6 +4594,10 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/SignView.xaml.</remarks>
     public const string ItemContractsSignFile = "item_contracts_sign_file";
 
+    /// <summary>Identifies a contract attachment on the signing page by its parameter name or attachment ID.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/ViewContract/Views/SignView.xaml.</remarks>
+    public const string ItemContractsSignAttachment = "item_contracts_sign_attachment";
+
     /// <summary>Namespaces the rows of a token's file tags, which open the file, by the tag's name.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/TokenDetails/TokenDetailsPage.xaml.</remarks>
     public const string ItemWalletTokenFiletag = "item_wallet_token_filetag";
@@ -4944,6 +4948,7 @@ public static class AutomationIds
         ButtonContractsTextFile,
         ItemContractsValuesFile,
         ItemContractsSignFile,
+        ItemContractsSignAttachment,
         ItemWalletTokenFiletag,
         ButtonWalletXmlviewerPicture,
         ItemSharedPhonecountryOption,
