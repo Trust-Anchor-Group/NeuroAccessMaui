@@ -1,3 +1,4 @@
+using System.Globalization;
 using NeuroAccessMaui.UI.Pages.Contracts;
 
 namespace NeuroAccessMaui.UnitTests.Contracts;
@@ -40,5 +41,31 @@ public sealed class ContractPassageTests
 
 		Assert.IsNotNull(Passage);
 		Assert.IsNull(Passage.Lines[0][0].ParameterName);
+	}
+
+	/// <summary>Only floating-point residue in calculated amounts is shortened.</summary>
+	[TestMethod]
+	public void Test_03_ShortAmount_UsesCurrencyAndCulture()
+	{
+		ContractSentence? Sentence = ContractSentence.Create([
+			ContractSentencePart.ForParameter("Return"), ContractSentencePart.ForText(" "),
+			ContractSentencePart.ForParameter("Currency")]);
+		Assert.IsNotNull(Sentence);
+		const decimal Value = 0.2999999999999999888977697537m;
+		Assert.AreEqual("0.30", ContractPassage.ShortAmount(Value, "Return", "Currency", [Sentence], CultureInfo.InvariantCulture));
+		Assert.AreEqual("0,30", ContractPassage.ShortAmount(Value, "Return", "Currency", [Sentence], CultureInfo.GetCultureInfo("sv-SE")));
+		Assert.IsNull(ContractPassage.ShortAmount(0.3099999999999876m, "Return", "Currency", [Sentence], CultureInfo.InvariantCulture));
+		Assert.IsNull(ContractPassage.ShortAmount(0.0000000000000001m, "Return", "Currency", [Sentence], CultureInfo.InvariantCulture));
+	}
+
+	/// <summary>A currency elsewhere in the sentence does not change a measurement.</summary>
+	[TestMethod]
+	public void Test_04_ShortAmount_LeavesMeasurementsAlone()
+	{
+		ContractSentence? Sentence = ContractSentence.Create([
+			ContractSentencePart.ForParameter("Weight"), ContractSentencePart.ForText(" kg costs "),
+			ContractSentencePart.ForParameter("Price"), ContractSentencePart.ForParameter("Currency")]);
+		Assert.IsNotNull(Sentence);
+		Assert.IsNull(ContractPassage.ShortAmount(0.2999999999999999888977697537m, "Weight", "Currency", [Sentence], CultureInfo.InvariantCulture));
 	}
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace NeuroAccessMaui.UI.Pages.Contracts
@@ -96,6 +97,44 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 			}
 
 			return new ContractPassage(Heading, Lines, Speak(Heading, Spoken));
+		}
+
+		/// <summary>
+		/// Shortens a calculation's decimal tail only when the shorter amount represents the same floating-point
+		/// value and the text pairs it with a currency. The contract still holds the exact value.
+		/// </summary>
+		/// <param name="Value">The calculated value.</param>
+		/// <param name="Name">The calculated parameter.</param>
+		/// <param name="Currency">The currency parameter.</param>
+		/// <param name="Sentences">Where the value occurs.</param>
+		/// <param name="Culture">The display culture.</param>
+		/// <returns>The shorter amount, or null to keep the original text.</returns>
+		internal static string? ShortAmount(decimal Value, string Name, string Currency,
+			IReadOnlyList<ContractSentence> Sentences, CultureInfo Culture)
+		{
+			if (Value.Scale <= 15)
+				return null;
+
+			decimal Amount = decimal.Round(Value, 3);
+			if (Amount == Value || (double)Amount != (double)Value)
+				return null;
+
+			foreach (ContractSentence Sentence in Sentences)
+			{
+				string? Previous = null;
+				foreach (ContractSentencePart Part in Sentence.Parts)
+				{
+					if (!Part.IsParameter && string.IsNullOrWhiteSpace(Part.Text))
+						continue;
+
+					if ((Previous == Name && Part.ParameterName == Currency) || (Previous == Currency && Part.ParameterName == Name))
+						return Amount.ToString("#,##0.00#", Culture);
+
+					Previous = Part.ParameterName;
+				}
+			}
+
+			return null;
 		}
 
 		/// <summary>

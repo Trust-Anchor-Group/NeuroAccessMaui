@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -501,8 +502,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			if (this.Contract is not null)
 			{
+				Parameter? Currency = ParameterUnit.FindCurrency(this.Contract.Contract);
 				foreach (ObservableParameter Parameter in this.Contract.Parameters)
-					Values[Parameter.Name] = Parameter.SentenceValue;
+				{
+					string Text = Parameter.SentenceValue;
+					if (Text.Length > 0 && Parameter is ObservableCalcParameter { Value: decimal Amount } &&
+						Currency?.StringValue is { Length: 3 })
+					{
+						Text = ContractPassage.ShortAmount(Amount, Parameter.Name, Currency.Name,
+							this.sentenceIndex.GetSentences(Parameter.Name), CultureInfo.CurrentCulture) ?? Text;
+					}
+
+					Values[Parameter.Name] = Text;
+				}
 			}
 
 			return Values;
