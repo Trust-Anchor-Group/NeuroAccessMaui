@@ -52,35 +52,26 @@ public sealed class KycChipReadoutRulesTests
 	{
 		Assert.IsFalse(KycChipReadoutRules.IsReadoutOutdated(false, firstPreview, secondPreview));
 		Assert.IsFalse(KycChipReadoutRules.IsReadoutCurrent(false, firstPreview, firstPreview));
-		Assert.AreEqual(KycReadoutOnSend.SendWithout, KycChipReadoutRules.OnSend(false, firstPreview, firstPreview, true));
 	}
 
-	/// <summary>A readout is attached only when the application completes the very reservation it was read for.</summary>
+	/// <summary>Requires a fresh chip read when the saved reservation no longer matches.</summary>
+	/// <param name="HasReadout">If the application holds a chip readout.</param>
+	/// <param name="SeedId">The identifier of the reserved preview the readout was read for, or null when it is not known.</param>
+	/// <param name="ReservedPreviewIdentityId">The identifier of the reserved preview held now, or null when none is.</param>
+	/// <param name="CompletesReservation">Whether sending completes the existing reservation.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_06_OnSend_AttachesOnlyToItsSeed()
+	[DataRow(true, firstPreview, firstPreview, true, KycReadoutOnSend.Attach)]
+	[DataRow(true, firstPreview, secondPreview, true, KycReadoutOnSend.ReadChipAgain)]
+	[DataRow(true, null, firstPreview, true, KycReadoutOnSend.ReadChipAgain)]
+	[DataRow(true, firstPreview, null, false, KycReadoutOnSend.ReadChipAgain)]
+	[DataRow(true, firstPreview, firstPreview, false, KycReadoutOnSend.ReadChipAgain)]
+	[DataRow(true, firstPreview, null, true, KycReadoutOnSend.ReadChipAgain)]
+	[DataRow(false, firstPreview, firstPreview, true, KycReadoutOnSend.SendWithout)]
+	public void Test_06_OnSend(bool HasReadout, string? SeedId, string? ReservedPreviewIdentityId,
+		bool CompletesReservation, KycReadoutOnSend Expected)
 	{
-		Assert.AreEqual(KycReadoutOnSend.Attach, KycChipReadoutRules.OnSend(true, firstPreview, firstPreview, true));
-		Assert.AreEqual(KycReadoutOnSend.ReadChipAgain, KycChipReadoutRules.OnSend(true, firstPreview, secondPreview, true));
-		Assert.AreEqual(KycReadoutOnSend.ReadChipAgain, KycChipReadoutRules.OnSend(true, null, firstPreview, true));
-	}
-
-	/// <summary>A preview sent without a reservation makes a new identity, so it never carries a readout.</summary>
-	[TestMethod]
-	public void Test_07_OnSend_NeverAttachesToNewIdentity()
-	{
-		Assert.AreEqual(KycReadoutOnSend.ReadChipAgain, KycChipReadoutRules.OnSend(true, firstPreview, null, false));
-		Assert.AreEqual(KycReadoutOnSend.ReadChipAgain, KycChipReadoutRules.OnSend(true, firstPreview, firstPreview, false));
-	}
-
-	/// <summary>A readout is only ever attached to the identity it was read for, whatever is reserved or sent.</summary>
-	[TestMethod]
-	public void Test_08_OnSend_OnlyTheSeededIdentity()
-	{
-		Assert.AreEqual(KycReadoutOnSend.Attach, KycChipReadoutRules.OnSend(true, firstPreview, firstPreview, true));
-		Assert.AreEqual(KycReadoutOnSend.ReadChipAgain, KycChipReadoutRules.OnSend(true, firstPreview, secondPreview, true));
-		Assert.AreEqual(KycReadoutOnSend.ReadChipAgain, KycChipReadoutRules.OnSend(true, firstPreview, null, true));
-		Assert.AreEqual(KycReadoutOnSend.ReadChipAgain, KycChipReadoutRules.OnSend(true, null, firstPreview, true));
-		Assert.AreEqual(KycReadoutOnSend.SendWithout, KycChipReadoutRules.OnSend(false, firstPreview, firstPreview, true));
+		Assert.AreEqual(Expected, KycChipReadoutRules.OnSend(HasReadout, SeedId, ReservedPreviewIdentityId, CompletesReservation));
 	}
 
 	/// <summary>Sending again after Needs changes reads the chip again, for a new reservation, and only that read is sent.</summary>
@@ -137,19 +128,18 @@ public sealed class KycChipReadoutRulesTests
 		Assert.IsFalse(KycChipReadoutRules.DropsChipCheck(KycServerState.Unreachable));
 	}
 
-	/// <summary>A reservation that waits and holds no files was never being sent, so it is sent as usual.</summary>
+	/// <summary>Chooses how to recover a reservation from its server state and attachments.</summary>
+	/// <param name="State">What the server holds for the reservation.</param>
+	/// <param name="HasAttachments">If the server's copy of the reservation holds files.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_13_Recover_BareCreatedIsSent()
+	[DataRow(KycServerState.Created, false, KycReservationRecovery.Send)]
+	[DataRow(KycServerState.Created, true, KycReservationRecovery.FinishSending)]
+	[DataRow(KycServerState.NotFound, false, KycReservationRecovery.StartOver)]
+	[DataRow(KycServerState.Unreachable, false, KycReservationRecovery.TryLater)]
+	public void Test_13_Recover(KycServerState State, bool HasAttachments, KycReservationRecovery Expected)
 	{
-		Assert.AreEqual(KycReservationRecovery.Send, KycChipReadoutRules.Recover(KycServerState.Created, false));
-	}
-
-	/// <summary>A reservation that waits but already holds files was being sent, so its sending is finished instead of
-	/// completed again, which the server would refuse for the files it holds.</summary>
-	[TestMethod]
-	public void Test_13a_Recover_CreatedWithFilesIsFinished()
-	{
-		Assert.AreEqual(KycReservationRecovery.FinishSending, KycChipReadoutRules.Recover(KycServerState.Created, true));
+		Assert.AreEqual(Expected, KycChipReadoutRules.Recover(State, HasAttachments));
 	}
 
 	/// <summary>An approved reservation is recorded as sent and never sent again, with files or without.</summary>
@@ -168,20 +158,6 @@ public sealed class KycChipReadoutRulesTests
 		Assert.AreEqual(KycReservationRecovery.RecordAsSent, KycChipReadoutRules.Recover(KycServerState.Ended, true));
 		Assert.AreEqual(KycReservationRecovery.RecordAsSent, KycChipReadoutRules.Recover(KycServerState.Ended, false));
 		Assert.IsTrue(KycChipReadoutRules.DropsChipCheck(KycServerState.Ended));
-	}
-
-	/// <summary>A reservation the server no longer has is let go, and the chip is read again for a new one.</summary>
-	[TestMethod]
-	public void Test_16_Recover_NotFoundStartsOver()
-	{
-		Assert.AreEqual(KycReservationRecovery.StartOver, KycChipReadoutRules.Recover(KycServerState.NotFound, false));
-	}
-
-	/// <summary>When the server can't be asked, nothing is sent or let go.</summary>
-	[TestMethod]
-	public void Test_17_Recover_UnreachableTriesLater()
-	{
-		Assert.AreEqual(KycReservationRecovery.TryLater, KycChipReadoutRules.Recover(KycServerState.Unreachable, false));
 	}
 
 	/// <summary>Only answers that say the reservation is gone, or not the user's, let it go; every other error keeps it.</summary>

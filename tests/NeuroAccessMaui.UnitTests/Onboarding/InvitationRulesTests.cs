@@ -7,40 +7,21 @@ namespace NeuroAccessMaui.UnitTests.Onboarding;
 [TestClass, TestCategory("Unit")]
 public sealed class InvitationRulesTests
 {
-	/// <summary>Without an account, a code that chooses a provider is used.</summary>
+	/// <summary>Chooses how to apply the invitation given the existing account and identity.</summary>
+	/// <param name="IsTransfer">If the invitation moves an account from an old phone.</param>
+	/// <param name="HasAccount">If the profile already has an account.</param>
+	/// <param name="HasApprovedIdentity">If the profile holds an approved ID.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_NoAccount_ProviderCode_Applied()
+	[DataRow(false, false, false, InvitationUse.Apply)]
+	[DataRow(true, false, false, InvitationUse.Apply)]
+	[DataRow(false, true, false, InvitationUse.StartOver)]
+	[DataRow(true, true, false, InvitationUse.ReplaceAccount)]
+	[DataRow(false, true, true, InvitationUse.Refuse)]
+	[DataRow(true, true, true, InvitationUse.Refuse)]
+	public void Test_01_Decide(bool IsTransfer, bool HasAccount, bool HasApprovedIdentity, InvitationUse Expected)
 	{
-		Assert.AreEqual(InvitationUse.Apply, InvitationRules.Decide(false, false, false));
-	}
-
-	/// <summary>Without an account, a code from an old phone is used.</summary>
-	[TestMethod]
-	public void Test_02_NoAccount_OldPhoneCode_Applied()
-	{
-		Assert.AreEqual(InvitationUse.Apply, InvitationRules.Decide(true, false, false));
-	}
-
-	/// <summary>After an unfinished sign-up made an account with nothing approved, a code that only chooses a provider offers to start over with it.</summary>
-	[TestMethod]
-	public void Test_03_Account_ProviderCode_OffersStartOver()
-	{
-		Assert.AreEqual(InvitationUse.StartOver, InvitationRules.Decide(false, true, false));
-	}
-
-	/// <summary>After an unfinished sign-up made an account, a code from an old phone is used, and its account replaces the one on this phone.</summary>
-	[TestMethod]
-	public void Test_04_Account_OldPhoneCode_ReplacesAccount()
-	{
-		Assert.AreEqual(InvitationUse.ReplaceAccount, InvitationRules.Decide(true, true, false));
-	}
-
-	/// <summary>With an approved ID, no code is used here.</summary>
-	[TestMethod]
-	public void Test_05_ApprovedId_AnyCode_Refused()
-	{
-		Assert.AreEqual(InvitationUse.Refuse, InvitationRules.Decide(false, true, true));
-		Assert.AreEqual(InvitationUse.Refuse, InvitationRules.Decide(true, true, true));
+		Assert.AreEqual(Expected, InvitationRules.Decide(IsTransfer, HasAccount, HasApprovedIdentity));
 	}
 
 	/// <summary>A provider code read from its XML offers to start over after a sign-up made an account, and an old-phone

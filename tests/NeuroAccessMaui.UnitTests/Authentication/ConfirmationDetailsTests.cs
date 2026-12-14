@@ -59,14 +59,12 @@ public sealed class ConfirmationDetailsTests
 	[TestMethod]
 	public void Test_05_LongLine_CutWithEllipsis()
 	{
-		Assert.AreEqual(160, ConfirmationDetails.MaxLength);
-
-		string AtLimit = new('a', ConfirmationDetails.MaxLength);
+		string AtLimit = new('a', 160);
 		Assert.AreEqual(AtLimit, ConfirmationDetails.Clean(AtLimit));
 
-		string? Cut = ConfirmationDetails.Clean(new string('a', ConfirmationDetails.MaxLength + 40));
+		string? Cut = ConfirmationDetails.Clean(new string('a', 161));
 		Assert.IsNotNull(Cut);
-		Assert.AreEqual(ConfirmationDetails.MaxLength, Cut.Length);
+		Assert.AreEqual(160, Cut.Length);
 		Assert.AreEqual(ConfirmationDetails.Ellipsis, Cut[^1]);
 	}
 

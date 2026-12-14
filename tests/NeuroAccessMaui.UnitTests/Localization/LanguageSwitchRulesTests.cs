@@ -9,39 +9,22 @@ public sealed class LanguageSwitchRulesTests
 	private static readonly LanguageSwitchOrigin[] allOrigins =
 		[LanguageSwitchOrigin.Other, LanguageSwitchOrigin.Onboarding, LanguageSwitchOrigin.Profile];
 
-	/// <summary>Counts another language as a change.</summary>
+	/// <summary>Ignores blank selections and changes in code casing.</summary>
+	/// <param name="CurrentLanguage">The name of the language in use, such as "en", if any.</param>
+	/// <param name="PickedLanguage">The name of the picked language, such as "sv", if any.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_IsChange_OtherLanguage_True()
+	[DataRow("en", "sv", true)]
+	[DataRow("sv", "sv", false)]
+	[DataRow("SV", "sv", false)]
+	[DataRow("en", null, false)]
+	[DataRow("en", "  ", false)]
+	[DataRow(null, null, false)]
+	[DataRow(null, "en", true)]
+	[DataRow("", "en", true)]
+	public void Test_01_IsChange(string? CurrentLanguage, string? PickedLanguage, bool Expected)
 	{
-		Assert.IsTrue(LanguageSwitchRules.IsChange("en", "sv"));
-		Assert.IsTrue(LanguageSwitchRules.IsChange("sv", "pt"));
-	}
-
-	/// <summary>Does not count the language in use as a change, whatever the case of its name.</summary>
-	[TestMethod]
-	public void Test_02_IsChange_SameLanguage_False()
-	{
-		Assert.IsFalse(LanguageSwitchRules.IsChange("sv", "sv"));
-		Assert.IsFalse(LanguageSwitchRules.IsChange("SV", "sv"));
-		Assert.IsFalse(LanguageSwitchRules.IsChange("pt", "PT"));
-	}
-
-	/// <summary>Does not count a missing or blank pick as a change.</summary>
-	[TestMethod]
-	public void Test_03_IsChange_NothingPicked_False()
-	{
-		Assert.IsFalse(LanguageSwitchRules.IsChange("en", null));
-		Assert.IsFalse(LanguageSwitchRules.IsChange("en", string.Empty));
-		Assert.IsFalse(LanguageSwitchRules.IsChange("en", "  "));
-		Assert.IsFalse(LanguageSwitchRules.IsChange(null, null));
-	}
-
-	/// <summary>Counts a pick as a change when no language, or the invariant culture, is in use.</summary>
-	[TestMethod]
-	public void Test_04_IsChange_NoLanguageInUse_True()
-	{
-		Assert.IsTrue(LanguageSwitchRules.IsChange(null, "en"));
-		Assert.IsTrue(LanguageSwitchRules.IsChange(string.Empty, "en"));
+		Assert.AreEqual(Expected, LanguageSwitchRules.IsChange(CurrentLanguage, PickedLanguage));
 	}
 
 	/// <summary>Only closes the picker for the language in use, wherever it was picked.</summary>

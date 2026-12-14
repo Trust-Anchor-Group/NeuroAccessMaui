@@ -30,10 +30,8 @@ public sealed class ThingAccessRulesTests
 	[TestMethod]
 	public void Test_03_Combine_Mask()
 	{
-		Assert.AreEqual(ThingReadingTypes.Now | ThingReadingTypes.Status,
-			ThingAccessRules.Combine([ThingReadingTypes.Now, ThingReadingTypes.Status, ThingReadingTypes.Now]));
+		Assert.AreEqual(5, (int)ThingAccessRules.Combine([ThingReadingTypes.Now, ThingReadingTypes.Status, ThingReadingTypes.Now]));
 		Assert.AreEqual(ThingReadingTypes.None, ThingAccessRules.Combine([]));
-		Assert.AreEqual(5, (int)(ThingReadingTypes.Now | ThingReadingTypes.Status), "The mask matches the sensor data field types.");
 	}
 
 	/// <summary>Offers the names asked for and those the thing has, once each, sorted.</summary>

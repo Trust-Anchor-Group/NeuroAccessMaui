@@ -9,30 +9,22 @@ public sealed class IdCheckRulesTests
 {
 	private const string fingerprint = "q83vEjRWeJq8sN7wESIzRA==";
 
-	/// <summary>Valid signatures of an ID that is its provider's: checked.</summary>
+	/// <summary>Only a matching issuer can use a previous check when signatures cannot be checked now.</summary>
+	/// <param name="Valid">Signature validation result, or null when unavailable.</param>
+	/// <param name="Issuer">Whether the provider issued the identity.</param>
+	/// <param name="Previous">Whether this copy passed an earlier check.</param>
+	/// <param name="Expected">Result of the identity check.</param>
 	[TestMethod]
-	public void Test_01_OutcomeOf_Valid_Checked()
+	[DataRow(true, true, false, IdCheck.Checked)]
+	[DataRow(true, true, true, IdCheck.Checked)]
+	[DataRow(false, true, true, IdCheck.NotAuthentic)]
+	[DataRow(true, false, true, IdCheck.NotAuthentic)]
+	[DataRow(null, false, true, IdCheck.NotAuthentic)]
+	[DataRow(null, true, true, IdCheck.CheckedEarlier)]
+	[DataRow(null, true, false, IdCheck.CouldNotCheck)]
+	public void Test_01_OutcomeOf(bool? Valid, bool Issuer, bool Previous, IdCheck Expected)
 	{
-		Assert.AreEqual(IdCheck.Checked, IdCheckRules.OutcomeOf(true, true, false));
-		Assert.AreEqual(IdCheck.Checked, IdCheckRules.OutcomeOf(true, true, true));
-	}
-
-	/// <summary>Signatures that don't check out, or an ID that isn't its provider's, can't be authentic, whatever else
-	/// holds.</summary>
-	[TestMethod]
-	public void Test_02_OutcomeOf_Invalid_NotAuthentic()
-	{
-		Assert.AreEqual(IdCheck.NotAuthentic, IdCheckRules.OutcomeOf(false, true, true));
-		Assert.AreEqual(IdCheck.NotAuthentic, IdCheckRules.OutcomeOf(true, false, true));
-		Assert.AreEqual(IdCheck.NotAuthentic, IdCheckRules.OutcomeOf(null, false, true));
-	}
-
-	/// <summary>A check that couldn't run counts as checked before only with a record of this very copy.</summary>
-	[TestMethod]
-	public void Test_03_OutcomeOf_CouldNotRun()
-	{
-		Assert.AreEqual(IdCheck.CheckedEarlier, IdCheckRules.OutcomeOf(null, true, true));
-		Assert.AreEqual(IdCheck.CouldNotCheck, IdCheckRules.OutcomeOf(null, true, false));
+		Assert.AreEqual(Expected, IdCheckRules.OutcomeOf(Valid, Issuer, Previous));
 	}
 
 	/// <summary>Details show for an ID found authentic, now or before; files are downloaded only for one found authentic

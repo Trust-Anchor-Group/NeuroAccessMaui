@@ -7,36 +7,26 @@ namespace NeuroAccessMaui.UnitTests.Kyc;
 [TestClass, TestCategory("Unit")]
 public sealed class KycServiceUrlRulesTests
 {
-	/// <summary>Opens a web page over https or http.</summary>
+	/// <summary>Restricts review service links to acceptable web addresses.</summary>
+	/// <param name="Url">The address.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_WebPages_Allowed()
+	[DataRow("https://review.example.org/start?id=42", KycServiceUrlCheck.Allowed)]
+	[DataRow("http://review.example.org/start", KycServiceUrlCheck.Allowed)]
+	[DataRow("  HTTPS://Review.Example.org/  ", KycServiceUrlCheck.Allowed)]
+	[DataRow("bankid:///?autostarttoken=abc&redirect=null", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("examplereview://start/42", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("market://details?id=org.example", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("javascript:alert(1)", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("JavaScript:alert(1)", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("file:///data/data/app/secret.db", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("content://contacts/people/1", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("data:text/html,<b>hi</b>", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("tel:+46700000000", KycServiceUrlCheck.BlockedScheme)]
+	[DataRow("itms-services://?action=download-manifest", KycServiceUrlCheck.BlockedScheme)]
+	public void Test_01_Check(string? Url, KycServiceUrlCheck Expected)
 	{
-		Assert.AreEqual(KycServiceUrlCheck.Allowed, KycServiceUrlRules.Check("https://review.example.org/start?id=42"));
-		Assert.AreEqual(KycServiceUrlCheck.Allowed, KycServiceUrlRules.Check("http://review.example.org/start"));
-		Assert.AreEqual(KycServiceUrlCheck.Allowed, KycServiceUrlRules.Check("  HTTPS://Review.Example.org/  "));
-	}
-
-	/// <summary>Never opens a link to another app: the app's link service opens only web pages, so it would only show an
-	/// error.</summary>
-	[TestMethod]
-	public void Test_02_OtherApps_Blocked()
-	{
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("bankid:///?autostarttoken=abc&redirect=null"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("examplereview://start/42"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("market://details?id=org.example"));
-	}
-
-	/// <summary>Never opens an address that runs code, reads files or content on the phone, or holds data.</summary>
-	[TestMethod]
-	public void Test_03_DangerousSchemes_Blocked()
-	{
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("javascript:alert(1)"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("JavaScript:alert(1)"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("file:///data/data/app/secret.db"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("content://contacts/people/1"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("data:text/html,<b>hi</b>"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("tel:+46700000000"));
-		Assert.AreEqual(KycServiceUrlCheck.BlockedScheme, KycServiceUrlRules.Check("itms-services://?action=download-manifest"));
+		Assert.AreEqual(Expected, KycServiceUrlRules.Check(Url));
 	}
 
 	/// <summary>Never opens one of this app's own links, which would act inside the app.</summary>

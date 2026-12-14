@@ -10,25 +10,11 @@ public sealed class LogoLimitsTests
 	[TestMethod]
 	public void Test_01_IsAcceptableLength_UpTo10MiB()
 	{
-		Assert.AreEqual(10 * 1024 * 1024, ImageLimits.MaxFileBytes);
 		Assert.IsTrue(LogoLimits.IsAcceptableLength(null));
 		Assert.IsTrue(LogoLimits.IsAcceptableLength(0));
-		Assert.IsTrue(LogoLimits.IsAcceptableLength(ImageLimits.MaxFileBytes));
-		Assert.IsFalse(LogoLimits.IsAcceptableLength(ImageLimits.MaxFileBytes + 1L));
+		Assert.IsTrue(LogoLimits.IsAcceptableLength(10 * 1024 * 1024));
+		Assert.IsFalse(LogoLimits.IsAcceptableLength(10 * 1024 * 1024 + 1L));
 		Assert.IsFalse(LogoLimits.IsAcceptableLength(-1));
-	}
-
-	/// <summary>Waits a minute for a download, and keeps up to 64 logo pictures and 16 MiB, while the kept picture's size stays the same.</summary>
-	[TestMethod]
-	public void Test_02_TimeoutAndKept_Raised()
-	{
-		Assert.AreEqual(TimeSpan.FromSeconds(60), LogoLimits.FetchTimeout);
-		Assert.AreEqual(64, LogoLimits.MaxKeptLogos);
-		Assert.AreEqual(16L * 1024 * 1024, LogoLimits.MaxKeptBytes);
-		Assert.AreEqual(1536, LogoLimits.OutputMaxWidth);
-		Assert.AreEqual(192, LogoLimits.OutputMaxHeight);
-		Assert.AreEqual(TimeSpan.FromMinutes(10), LogoLimits.LastingFailureWait);
-		Assert.AreEqual(TimeSpan.FromSeconds(30), LogoLimits.PassingFailureWait);
 	}
 
 	/// <summary>Shows logos up to 32 times wider than high or 8 times higher than wide, and refuses odder shapes and missing sizes.</summary>

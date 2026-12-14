@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Xml.Linq;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Controls.Kit;
 
@@ -9,8 +8,6 @@ namespace NeuroAccessMaui.UnitTests.Kyc;
 [TestClass, TestCategory("Unit")]
 public sealed class KycApplicationProgressTests
 {
-	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
-
 	/// <summary>Counts only the phases of a sent application that is not finished as running, so the step bar shows only for them.</summary>
 	[TestMethod]
 	public void Test_01_IsRunning_OnlyRunningPhases()
@@ -23,8 +20,6 @@ public sealed class KycApplicationProgressTests
 	[TestMethod]
 	public void Test_03_StepAndTint_ByPhase()
 	{
-		Assert.AreEqual(4, KycApplicationProgress.StepCount);
-
 		Assert.AreEqual(KycApplicationProgress.AutomaticCheckStep, KycApplicationProgress.StepOf(KycApplicationPhase.Checking));
 		Assert.AreEqual(KycApplicationProgress.InReviewStep, KycApplicationProgress.StepOf(KycApplicationPhase.InReview));
 		Assert.AreEqual(KycApplicationProgress.InReviewStep, KycApplicationProgress.StepOf(KycApplicationPhase.NeedsChanges));
@@ -80,9 +75,9 @@ public sealed class KycApplicationProgressTests
 		Assert.IsNull(KycApplicationProgress.SpokenStepNameKey(KycApplicationPhase.None));
 	}
 
-	/// <summary>Finds every text the rule names in each language kept by hand, with its values.</summary>
+	/// <summary>Checks that the resource formats accept the arguments supplied by the app.</summary>
 	[TestMethod]
-	public void Test_07_Texts_ExistInHandKeptLanguages()
+	public void Test_07_ResourceArgumentCounts()
 	{
 		Dictionary<string, int> Keys = new(StringComparer.Ordinal)
 		{
@@ -99,18 +94,9 @@ public sealed class KycApplicationProgressTests
 				Keys[Chip] = 0;
 		}
 
-		foreach (string Code in handKeptLanguages)
-		{
-			Dictionary<string, string> Values = ReadResources(Code);
-
-			foreach (KeyValuePair<string, int> Entry in Keys)
-			{
-				Assert.IsTrue(Values.TryGetValue(Entry.Key, out string? Value), $"{Code}: missing {Entry.Key}.");
-
-				for (int i = 0; i < Entry.Value; i++)
-					Assert.IsTrue(Value.Contains("{" + i + "}", StringComparison.Ordinal), $"{Code}: {Entry.Key} lacks {{{i}}}.");
-			}
-		}
+		AppTranslations English = new("en");
+		foreach ((string Key, int Arguments) in Keys)
+			Assert.AreEqual(Arguments, System.Text.CompositeFormat.Parse(English[Key]).MinimumArgumentCount, Key);
 	}
 
 	private static string Localize(string Key, object[] Arguments)
@@ -119,23 +105,5 @@ public sealed class KycApplicationProgressTests
 			return Key;
 
 		return Key + "(" + string.Join("|", Arguments.Select(Argument => Convert.ToString(Argument, CultureInfo.InvariantCulture))) + ")";
-	}
-
-	private static Dictionary<string, string> ReadResources(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		Dictionary<string, string> Values = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
-		{
-			string? Key = (string?)Entry.Attribute("name");
-			string? Value = Entry.Element("value")?.Value;
-
-			if (Key is not null && Value is not null)
-				Values[Key] = Value;
-		}
-
-		return Values;
 	}
 }

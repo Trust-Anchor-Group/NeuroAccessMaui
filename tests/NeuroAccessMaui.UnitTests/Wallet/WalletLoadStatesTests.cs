@@ -6,53 +6,30 @@ namespace NeuroAccessMaui.UnitTests.Wallet;
 [TestClass, TestCategory("Unit")]
 public sealed class WalletLoadStatesTests
 {
-	/// <summary>Shows items already loaded, also while loading again, after a failed reload, or offline.</summary>
+	/// <summary>Keeps visible items through reloads and distinguishes empty, offline and failed loads.</summary>
+	/// <param name="IsLoading">If the list is being loaded now.</param>
+	/// <param name="HasLoaded">If the list has been loaded at least once.</param>
+	/// <param name="HasFailed">If the last load failed.</param>
+	/// <param name="IsConnected">If the phone is connected to the server.</param>
+	/// <param name="Count">The number of items the list has.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_WithItems_Loaded()
+	[DataRow(false, true, false, true, 3, WalletLoadState.Loaded)]
+	[DataRow(true, true, false, true, 3, WalletLoadState.Loaded)]
+	[DataRow(false, true, true, false, 3, WalletLoadState.Loaded)]
+	[DataRow(true, false, false, true, 0, WalletLoadState.Loading)]
+	[DataRow(true, false, true, false, 0, WalletLoadState.Loading)]
+	[DataRow(false, true, false, true, 0, WalletLoadState.Empty)]
+	[DataRow(false, true, false, false, 0, WalletLoadState.Empty)]
+	[DataRow(false, false, false, false, 0, WalletLoadState.Offline)]
+	[DataRow(false, false, true, false, 0, WalletLoadState.Offline)]
+	[DataRow(false, true, true, false, 0, WalletLoadState.Offline)]
+	[DataRow(false, false, true, true, 0, WalletLoadState.Failed)]
+	[DataRow(false, true, true, true, 0, WalletLoadState.Failed)]
+	[DataRow(false, false, false, true, 0, WalletLoadState.Loading)]
+	public void Test_01_Evaluate(bool IsLoading, bool HasLoaded, bool HasFailed, bool IsConnected, int Count, WalletLoadState Expected)
 	{
-		Assert.AreEqual(WalletLoadState.Loaded, WalletLoadStates.Evaluate(false, true, false, true, 3));
-		Assert.AreEqual(WalletLoadState.Loaded, WalletLoadStates.Evaluate(true, true, false, true, 3));
-		Assert.AreEqual(WalletLoadState.Loaded, WalletLoadStates.Evaluate(false, true, true, false, 3));
-	}
-
-	/// <summary>Shows the loading state while the first load runs.</summary>
-	[TestMethod]
-	public void Test_02_FirstLoad_Loading()
-	{
-		Assert.AreEqual(WalletLoadState.Loading, WalletLoadStates.Evaluate(true, false, false, true, 0));
-		Assert.AreEqual(WalletLoadState.Loading, WalletLoadStates.Evaluate(true, false, true, false, 0));
-	}
-
-	/// <summary>Shows the empty state for a list that loaded empty, also after the phone goes offline.</summary>
-	[TestMethod]
-	public void Test_03_LoadedEmpty_Empty()
-	{
-		Assert.AreEqual(WalletLoadState.Empty, WalletLoadStates.Evaluate(false, true, false, true, 0));
-		Assert.AreEqual(WalletLoadState.Empty, WalletLoadStates.Evaluate(false, true, false, false, 0));
-	}
-
-	/// <summary>Says the phone is offline when nothing could be loaded without a connection.</summary>
-	[TestMethod]
-	public void Test_04_NothingLoadedOffline_Offline()
-	{
-		Assert.AreEqual(WalletLoadState.Offline, WalletLoadStates.Evaluate(false, false, false, false, 0));
-		Assert.AreEqual(WalletLoadState.Offline, WalletLoadStates.Evaluate(false, false, true, false, 0));
-		Assert.AreEqual(WalletLoadState.Offline, WalletLoadStates.Evaluate(false, true, true, false, 0));
-	}
-
-	/// <summary>Shows the error state when a load failed while connected.</summary>
-	[TestMethod]
-	public void Test_05_FailedConnected_Failed()
-	{
-		Assert.AreEqual(WalletLoadState.Failed, WalletLoadStates.Evaluate(false, false, true, true, 0));
-		Assert.AreEqual(WalletLoadState.Failed, WalletLoadStates.Evaluate(false, true, true, true, 0));
-	}
-
-	/// <summary>Shows the loading state before the first load has started.</summary>
-	[TestMethod]
-	public void Test_06_NotStarted_Loading()
-	{
-		Assert.AreEqual(WalletLoadState.Loading, WalletLoadStates.Evaluate(false, false, false, true, 0));
+		Assert.AreEqual(Expected, WalletLoadStates.Evaluate(IsLoading, HasLoaded, HasFailed, IsConnected, Count));
 	}
 
 	/// <summary>Says that what is shown is only the last known once nothing loads and the phone is offline.</summary>

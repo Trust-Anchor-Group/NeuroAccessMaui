@@ -64,26 +64,17 @@ public sealed class AlertRulesTests
 		Assert.IsFalse(AlertRules.HasMainAction(new AlertRequest(AlertKind.Notice, "T", "M")));
 	}
 
-	/// <summary>Before the app has a page, an alert is shown nowhere.</summary>
+	/// <summary>Chooses a presenter for the available page.</summary>
+	/// <param name="HasPage">If the app's window has a page.</param>
+	/// <param name="PageIsShell">If that page is the app's shell, which has a layer for alerts.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_07_PresenterFor_NoPage_IsNone()
+	[DataRow(false, false, AlertPresenter.None)]
+	[DataRow(true, true, AlertPresenter.Sheet)]
+	[DataRow(true, false, AlertPresenter.Phone)]
+	public void Test_07_PresenterFor(bool HasPage, bool PageIsShell, AlertPresenter Expected)
 	{
-		Assert.AreEqual(AlertPresenter.None, AlertRules.PresenterFor(false, false));
-	}
-
-	/// <summary>On the app's shell, an alert is the app's own sheet.</summary>
-	[TestMethod]
-	public void Test_08_PresenterFor_Shell_IsSheet()
-	{
-		Assert.AreEqual(AlertPresenter.Sheet, AlertRules.PresenterFor(true, true));
-	}
-
-	/// <summary>On a page outside the shell, such as the page shown when the app could not start, an alert is the phone's
-	/// own.</summary>
-	[TestMethod]
-	public void Test_09_PresenterFor_OtherPage_IsPhone()
-	{
-		Assert.AreEqual(AlertPresenter.Phone, AlertRules.PresenterFor(true, false));
+		Assert.AreEqual(Expected, AlertRules.PresenterFor(HasPage, PageIsShell));
 	}
 
 	/// <summary>The text for support lists the error and each error inside it, with type and message, one on each

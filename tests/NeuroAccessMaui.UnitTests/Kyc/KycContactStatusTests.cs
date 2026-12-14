@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.UI.Controls.Kit;
@@ -98,11 +97,11 @@ public sealed class KycContactStatusTests
 
 		foreach (string Code in handKeptLanguages)
 		{
-			Dictionary<string, string> Values = ReadResources(Code);
+			AppTranslations Values = new(Code);
 
 			foreach (string Key in Keys.Concat(WithValue))
 			{
-				Assert.IsTrue(Values.TryGetValue(Key, out string? Value) && !string.IsNullOrWhiteSpace(Value), $"{Code}: missing {Key}.");
+				string Value = Values[Key];
 				Assert.IsFalse(Value.Contains('\u00B7') || Value.Contains('\u2014') || Value.Contains('%'), $"{Code}: {Key} has a sign it must not have.");
 			}
 
@@ -122,23 +121,5 @@ public sealed class KycContactStatusTests
 				new ApplicationReviewClaimDetail("EMAIL", "Could not be confirmed.", "en", "EMailOrPhoneInvalid", null)
 			]
 		};
-	}
-
-	private static Dictionary<string, string> ReadResources(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		Dictionary<string, string> Values = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
-		{
-			string? Key = (string?)Entry.Attribute("name");
-			string? Value = Entry.Element("value")?.Value;
-
-			if (Key is not null && Value is not null)
-				Values[Key] = Value;
-		}
-
-		return Values;
 	}
 }

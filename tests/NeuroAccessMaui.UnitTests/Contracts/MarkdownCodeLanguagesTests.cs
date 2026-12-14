@@ -7,33 +7,23 @@ namespace NeuroAccessMaui.UnitTests.Contracts
 	[TestClass, TestCategory("Unit")]
 	public sealed class MarkdownCodeLanguagesTests
 	{
-		/// <summary>A code block in the layout language holds a layout, in any letter case.</summary>
+		/// <summary>Recognizes layout blocks with optional titles, ignoring whitespace and case.</summary>
+		/// <param name="Language">The code block's language, if any.</param>
+		/// <param name="Expected">Expected result for this case.</param>
 		[TestMethod]
-		public void Test_01_IsLayout_LayoutLanguage_True()
+		[DataRow("layout", true)]
+		[DataRow("Layout", true)]
+		[DataRow(" layout ", true)]
+		[DataRow("layout:Vote board", true)]
+		[DataRow("layout :Vote board", true)]
+		[DataRow(null, false)]
+		[DataRow("", false)]
+		[DataRow("image/png:Title", false)]
+		[DataRow("layouts", false)]
+		public void Test_01_IsLayout(string? Language, bool Expected)
 		{
-			Assert.IsTrue(MarkdownCodeLanguages.IsLayout("layout"));
-			Assert.IsTrue(MarkdownCodeLanguages.IsLayout("Layout"));
-			Assert.IsTrue(MarkdownCodeLanguages.IsLayout(" layout "));
+			Assert.AreEqual(Expected, MarkdownCodeLanguages.IsLayout(Language));
 		}
 
-		/// <summary>A layout may carry a title after a colon, as an image block does.</summary>
-		[TestMethod]
-		public void Test_02_IsLayout_WithTitle_True()
-		{
-			Assert.IsTrue(MarkdownCodeLanguages.IsLayout("layout:Vote board"));
-			Assert.IsTrue(MarkdownCodeLanguages.IsLayout("layout :Vote board"));
-		}
-
-		/// <summary>Other code blocks, a block without a language, and a language that only starts like layout are not layouts.</summary>
-		[TestMethod]
-		public void Test_03_IsLayout_OtherLanguages_False()
-		{
-			Assert.IsFalse(MarkdownCodeLanguages.IsLayout(null));
-			Assert.IsFalse(MarkdownCodeLanguages.IsLayout(string.Empty));
-			Assert.IsFalse(MarkdownCodeLanguages.IsLayout("xml"));
-			Assert.IsFalse(MarkdownCodeLanguages.IsLayout("graph"));
-			Assert.IsFalse(MarkdownCodeLanguages.IsLayout("image/png:Title"));
-			Assert.IsFalse(MarkdownCodeLanguages.IsLayout("layouts"));
-		}
 	}
 }

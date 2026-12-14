@@ -6,43 +6,20 @@ namespace NeuroAccessMaui.UnitTests.Navigation;
 [TestClass, TestCategory("Unit")]
 public sealed class TabTextScaleLimitTests
 {
-	/// <summary>Keeps the size at the phone's normal text size.</summary>
+	/// <summary>Scales a 13-point tab label with the phone setting up to the accessibility cap.</summary>
+	/// <param name="Scale">Scale reported by the phone.</param>
+	/// <param name="Expected">Resulting label size in points.</param>
 	[TestMethod]
-	public void Test_01_NormalText_Unchanged()
+	[DataRow(0.85, 11.05)]
+	[DataRow(1.1, 14.3)]
+	[DataRow(1.2, 15.6)]
+	[DataRow(2.0, 15.6)]
+	[DataRow(0.0, 13.0)]
+	[DataRow(-1.0, 13.0)]
+	[DataRow(double.NaN, 13.0)]
+	[DataRow(double.PositiveInfinity, 13.0)]
+	public void Test_01_Apply(double Scale, double Expected)
 	{
-		Assert.AreEqual(13.0, TabTextScaleLimit.Apply(13, 1.0), 1e-9);
-	}
-
-	/// <summary>Follows a text size below the limit.</summary>
-	[TestMethod]
-	public void Test_02_BelowLimit_Follows()
-	{
-		Assert.AreEqual(14.3, TabTextScaleLimit.Apply(13, 1.1), 1e-9);
-	}
-
-	/// <summary>Stops at 1.2 times, for example at the phone's largest text size of 2.0.</summary>
-	[TestMethod]
-	public void Test_03_AboveLimit_Capped()
-	{
-		Assert.AreEqual(1.2, TabTextScaleLimit.MaxScale, 1e-9);
-		Assert.AreEqual(15.6, TabTextScaleLimit.Apply(13, 1.3), 1e-9);
-		Assert.AreEqual(15.6, TabTextScaleLimit.Apply(13, 2.0), 1e-9);
-	}
-
-	/// <summary>Follows a text size smaller than normal, as other text does.</summary>
-	[TestMethod]
-	public void Test_04_SmallText_Shrinks()
-	{
-		Assert.AreEqual(11.05, TabTextScaleLimit.Apply(13, 0.85), 1e-9);
-	}
-
-	/// <summary>Keeps the size when the phone reports no usable text size.</summary>
-	[TestMethod]
-	public void Test_05_UnknownScale_Unchanged()
-	{
-		Assert.AreEqual(13.0, TabTextScaleLimit.Apply(13, 0), 1e-9);
-		Assert.AreEqual(13.0, TabTextScaleLimit.Apply(13, -1), 1e-9);
-		Assert.AreEqual(13.0, TabTextScaleLimit.Apply(13, double.NaN), 1e-9);
-		Assert.AreEqual(13.0, TabTextScaleLimit.Apply(13, double.PositiveInfinity), 1e-9);
+		Assert.AreEqual(Expected, TabTextScaleLimit.Apply(13, Scale), 1e-9);
 	}
 }

@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Pages.Main.Settings;
 
@@ -8,18 +7,18 @@ namespace NeuroAccessMaui.UnitTests.Settings;
 [TestClass, TestCategory("Unit")]
 public sealed class LanguageSheetRulesTests
 {
-	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
-
 	/// <summary>Has a name for every language the app offers, a different one for each.</summary>
 	[TestMethod]
 	public void Test_01_NameKey_EachSupportedLanguage_OwnKey()
 	{
 		HashSet<string> Keys = new(StringComparer.Ordinal);
+		AppTranslations English = new("en");
 
 		foreach (string Code in AppTranslations.SupportedCodes)
 		{
 			string? Key = LanguageSheetRules.NameKey(Code);
 			Assert.IsNotNull(Key, $"{Code}: no name.");
+			Assert.IsNotEmpty(English[Key]);
 			Assert.IsTrue(Keys.Add(Key), $"{Code}: {Key} names another language too.");
 		}
 
@@ -85,72 +84,22 @@ public sealed class LanguageSheetRulesTests
 		}
 	}
 
-	/// <summary>Names another language in the app's language under its own name.</summary>
+	/// <summary>Shows a distinct translated name only for inactive languages.</summary>
+	/// <param name="NativeName">The language's name in its own words, such as "Svenska".</param>
+	/// <param name="LocalName">The language's name in the app's language, such as "Swedish", if there is one.</param>
+	/// <param name="InUse">If the row's language is the language in use.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_07_SecondLine_OtherLanguage_LocalName()
+	[DataRow("Svenska", "Swedish", false, "Swedish")]
+	[DataRow("English", " Engelska ", false, "Engelska")]
+	[DataRow("Svenska", "Swedish", true, null)]
+	[DataRow("English", "English", false, null)]
+	[DataRow("Svenska", "svenska", false, null)]
+	[DataRow("Русский", "русский", false, null)]
+	[DataRow("Svenska", null, false, null)]
+	[DataRow("Svenska", "  ", false, null)]
+	public void Test_07_SecondLine(string NativeName, string? LocalName, bool InUse, string? Expected)
 	{
-		Assert.AreEqual("Swedish", LanguageSheetRules.SecondLine("Svenska", "Swedish", false));
-		Assert.AreEqual("Engelska", LanguageSheetRules.SecondLine("English", " Engelska ", false));
-	}
-
-	/// <summary>Has no second line for the language in use.</summary>
-	[TestMethod]
-	public void Test_08_SecondLine_InUse_None()
-	{
-		Assert.IsNull(LanguageSheetRules.SecondLine("Svenska", "Swedish", true));
-		Assert.IsNull(LanguageSheetRules.SecondLine("English", "English", true));
-	}
-
-	/// <summary>Has no second line when the name reads the same in both languages, whatever its case.</summary>
-	[TestMethod]
-	public void Test_09_SecondLine_SameAsOwnName_None()
-	{
-		Assert.IsNull(LanguageSheetRules.SecondLine("English", "English", false));
-		Assert.IsNull(LanguageSheetRules.SecondLine("Svenska", "svenska", false));
-		Assert.IsNull(LanguageSheetRules.SecondLine("Русский", "русский", false));
-	}
-
-	/// <summary>Has no second line when the app has no name for the language.</summary>
-	[TestMethod]
-	public void Test_10_SecondLine_NoName_None()
-	{
-		Assert.IsNull(LanguageSheetRules.SecondLine("Svenska", null, false));
-		Assert.IsNull(LanguageSheetRules.SecondLine("Svenska", string.Empty, false));
-		Assert.IsNull(LanguageSheetRules.SecondLine("Svenska", "  ", false));
-	}
-
-	/// <summary>Has every language's name, not blank, in each language kept by hand.</summary>
-	[TestMethod]
-	public void Test_11_NameKeys_InEachHandKeptLanguage()
-	{
-		foreach (string Language in handKeptLanguages)
-		{
-			Dictionary<string, string> Values = ReadResources(Language);
-
-			foreach (string Code in AppTranslations.SupportedCodes)
-			{
-				string Key = LanguageSheetRules.NameKey(Code)!;
-				Assert.IsTrue(Values.TryGetValue(Key, out string? Value), $"{Language}: missing {Key}.");
-				Assert.IsFalse(string.IsNullOrWhiteSpace(Value), $"{Language}: {Key} is blank.");
-			}
-		}
-	}
-
-	private static Dictionary<string, string> ReadResources(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		Dictionary<string, string> Values = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
-		{
-			string? Key = (string?)Entry.Attribute("name");
-			string? Value = Entry.Element("value")?.Value;
-
-			if (Key is not null && Value is not null)
-				Values[Key] = Value;
-		}
-
-		return Values;
+		Assert.AreEqual(Expected, LanguageSheetRules.SecondLine(NativeName, LocalName, InUse));
 	}
 }

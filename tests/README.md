@@ -4,7 +4,7 @@ All mobile tests are plain `net11.0` MSTest projects. None references the MAUI a
 
 | Project | What it holds | Runs on |
 |---|---|---|
-| [NeuroAccessMaui.UnitTests](NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj) | Checks of the automation ID catalog and every `AppResources*.resx` file | Any .NET host |
+| [NeuroAccessMaui.UnitTests](NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj) | App rules linked from production, localization, automation IDs and test support | Any .NET host |
 | [NeuroAccessMaui.UITests](NeuroAccessMaui.UITests/NeuroAccessMaui.UITests.csproj) | Appium scenarios for Android (UiAutomator2) and iOS (XCUITest) | .NET host plus an Appium server and a device |
 | [NeuroAccessMaui.Testing](NeuroAccessMaui.Testing/NeuroAccessMaui.Testing.csproj) | Shared support: run settings, the linked app resources and `AutomationIds`, the OTP client | Referenced by the tests only |
 
@@ -17,7 +17,7 @@ pwsh -File tests/scripts/run-tests.ps1 -Suite Unit
 pwsh -File tests/scripts/validate-automation-contract.ps1
 ```
 
-`dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj` works too. `LocalizationResourceTests` catches duplicate or unknown keys, empty values and broken format placeholders in every language.
+`dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj` works too. `LocalizationResourceTests` catches duplicate or unknown keys, empty values and broken format placeholders in every language. It also checks that Swedish, Spanish and Portuguese contain every English key. Other translations may fall back to English.
 
 ## UI tests
 
@@ -109,7 +109,7 @@ Each setting is a `<Parameter name="NAME" value="..."/>` in a `.runsettings` fil
 
 Common settings: `PLATFORM` (`Android` or `iOS`), `DEVICE_ID`, `APPIUM_URL`, `APP_ID`, `APP_PATH`, `PLATFORM_VERSION`, `LANGUAGE_CODE`, `SYSTEM_LANGUAGE_CODE`, `APP_ACTIVITY`, `SYSTEM_PORT`, `WDA_LOCAL_PORT`, `IOS_SIMULATOR` and `CAPABILITIES` (extra scalar capabilities as JSON). `RESET_BEFORE_TEST=true` clears app data when a session opens; any reset needs `ALLOW_RESET=true`, and on iOS only runs on a simulator.
 
-`PHONE_NUMBER` is digits without the country code; registration selects the USA and sends `+1`. `REGISTRATION_USERNAME_TIMESTAMP` overrides the generated `yyyyMMddHHmmss` username.
+`PHONE_NUMBER` contains digits without the country code. Registration selects the USA and sends `+1`. The OTP client accepts responses up to 1 MiB and retries timeouts, rate limits and server errors. Other HTTP 4xx responses stop the test immediately. `REGISTRATION_USERNAME_TIMESTAMP` overrides the generated `yyyyMMddHHmmss` username.
 
 Contacts uses two roles: `DEVICE_ID_A`/`_B`, `PIN_A`/`_B`, and optionally `PLATFORM`, `APP_ID`, `APPIUM_URL`, `APP_PATH`, `CAPABILITIES`, `SYSTEM_PORT` and `WDA_LOCAL_PORT` with `_A`/`_B`. A role falls back to the common setting. Two sessions on one Appium server need different `SYSTEM_PORT` or `WDA_LOCAL_PORT` values. On a physical iPhone, `WDA_BUNDLE_ID` names the signed WebDriverAgent used to read the clipboard.
 

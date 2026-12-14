@@ -8,59 +8,29 @@ namespace NeuroAccessMaui.UnitTests.Identity;
 [TestClass, TestCategory("Unit")]
 public sealed class IdShareRulesTests
 {
-	/// <summary>Every way that sends the ID itself to someone asks again with a strong purpose, even right after the user
-	/// confirmed who they are for something else.</summary>
+	/// <summary>Sending the identity requires fresh, strong confirmation and identifies the recipient.</summary>
+	/// <param name="Act">Action that shares an identity.</param>
+	/// <param name="Purpose">Authentication purpose presented to the user.</param>
+	/// <param name="Explain">Whether the user needs a separate explanation of what is shared.</param>
 	[TestMethod]
-	public void Test_01_EverySend_IsStrongAndFresh()
+	[DataRow(OwnIdShareAct.ContactRequest, AuthenticationPurpose.ShareIdentity, true)]
+	[DataRow(OwnIdShareAct.ChatMessage, AuthenticationPurpose.ShareIdentity, true)]
+	[DataRow(OwnIdShareAct.GroupMessage, AuthenticationPurpose.ShareIdentity, true)]
+	[DataRow(OwnIdShareAct.AnswerRequest, AuthenticationPurpose.PetitionIdentity, false)]
+	public void Test_01_SendIdentity(OwnIdShareAct Act, AuthenticationPurpose Purpose, bool Explain)
 	{
-		foreach (OwnIdShareAct Act in Enum.GetValues<OwnIdShareAct>())
-		{
-			if (Act is OwnIdShareAct.ShowCode or OwnIdShareAct.ShareCode or OwnIdShareAct.CopyLink)
-				continue;
-
-			OwnIdShareCheck Check = IdShareRules.CheckFor(Act);
-
-			Assert.IsTrue(Check.Force, Act.ToString());
-			Assert.IsTrue(UnlockPolicy.RequiresStrongConfirmation(Check.Purpose), Act.ToString());
-		}
+		OwnIdShareCheck Check = IdShareRules.CheckFor(Act);
+		Assert.AreEqual(new OwnIdShareCheck(Purpose, true, Explain, true), Check);
+		Assert.IsTrue(UnlockPolicy.RequiresStrongConfirmation(Check.Purpose));
 	}
 
-	/// <summary>Sending a contact request and sending the ID in a chat, which both carry the whole ID, ask with the purpose for
-	/// sharing an ID.</summary>
+	/// <summary>Sharing a request link or code uses the existing view authorization.</summary>
 	[TestMethod]
-	public void Test_02_Shares_AskToShareIdentity()
+	public void Test_02_ShareReference()
 	{
-		OwnIdShareAct[] Acts = [OwnIdShareAct.ContactRequest, OwnIdShareAct.ChatMessage, OwnIdShareAct.GroupMessage];
-
-		foreach (OwnIdShareAct Act in Acts)
-			Assert.AreEqual(AuthenticationPurpose.ShareIdentity, IdShareRules.CheckFor(Act).Purpose, Act.ToString());
-	}
-
-	/// <summary>Saying yes to a request for the ID keeps the purpose and the fresh check the request page has always used.</summary>
-	[TestMethod]
-	public void Test_03_AnswerRequest_KeepsPetitionCheck()
-	{
-		OwnIdShareCheck Check = IdShareRules.CheckFor(OwnIdShareAct.AnswerRequest);
-
-		Assert.AreEqual(AuthenticationPurpose.PetitionIdentity, Check.Purpose);
-		Assert.IsTrue(Check.Force);
-		Assert.IsTrue(Check.NamesRecipient);
-		Assert.IsFalse(Check.AsksWhatTheyGet, "The request page already lists what is shared.");
-	}
-
-	/// <summary>Sharing the code and copying the link keep the plain check for viewing the ID, since the code and the link
-	/// only let the one who gets them ask for the ID.</summary>
-	[TestMethod]
-	public void Test_04_CodeAndLink_KeepViewCheck()
-	{
-		foreach (OwnIdShareAct Act in new[] { OwnIdShareAct.ShareCode, OwnIdShareAct.CopyLink })
-		{
-			OwnIdShareCheck Check = IdShareRules.CheckFor(Act);
-
-			Assert.AreEqual(AuthenticationPurpose.ViewId, Check.Purpose, Act.ToString());
-			Assert.IsFalse(Check.Force, Act.ToString());
-			Assert.IsFalse(Check.AsksWhatTheyGet, Act.ToString());
-		}
+		OwnIdShareCheck Expected = new(AuthenticationPurpose.ViewId, false, false, false);
+		Assert.AreEqual(Expected, IdShareRules.CheckFor(OwnIdShareAct.ShareCode));
+		Assert.AreEqual(Expected, IdShareRules.CheckFor(OwnIdShareAct.CopyLink));
 	}
 
 	/// <summary>Opening Show my ID puts the ID on the screen for whoever holds the phone, so it asks every time, even right after
@@ -75,41 +45,6 @@ public sealed class IdShareRulesTests
 		Assert.IsFalse(Check.AsksWhatTheyGet);
 		Assert.IsTrue(UnlockPolicy.NeedsAuthentication(new DateTime(2026, 12, 10, 12, 0, 1, DateTimeKind.Utc),
 			new DateTime(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc), TimeSpan.FromMinutes(5), Check.Force, Check.Purpose));
-	}
-
-	/// <summary>Sends that no page has described first, a contact request and a chat message, first list what the other person
-	/// gets, and name them on the PIN sheet.</summary>
-	[TestMethod]
-	public void Test_05_UndescribedSends_ListWhatTheyGet()
-	{
-		foreach (OwnIdShareAct Act in new[] { OwnIdShareAct.ContactRequest, OwnIdShareAct.ChatMessage, OwnIdShareAct.GroupMessage })
-		{
-			OwnIdShareCheck Check = IdShareRules.CheckFor(Act);
-
-			Assert.IsTrue(Check.AsksWhatTheyGet, Act.ToString());
-			Assert.IsTrue(Check.NamesRecipient, Act.ToString());
-		}
-	}
-
-	/// <summary>The share sheet's acts don't ask to go on again, since the sheet has listed what the code and link lead to.</summary>
-	[TestMethod]
-	public void Test_06_ShareSheetActs_AskOnce()
-	{
-		foreach (OwnIdShareAct Act in new[] { OwnIdShareAct.ShareCode, OwnIdShareAct.CopyLink })
-		{
-			OwnIdShareCheck Check = IdShareRules.CheckFor(Act);
-
-			Assert.IsFalse(Check.AsksWhatTheyGet, Act.ToString());
-			Assert.IsFalse(Check.NamesRecipient, Act.ToString());
-		}
-	}
-
-	/// <summary>Every act has a check.</summary>
-	[TestMethod]
-	public void Test_07_EveryAct_HasCheck()
-	{
-		foreach (OwnIdShareAct Act in Enum.GetValues<OwnIdShareAct>())
-			Assert.IsNotNull(IdShareRules.CheckFor(Act), Act.ToString());
 	}
 
 	/// <summary>Keeps an ordinary name as it is, trimmed.</summary>

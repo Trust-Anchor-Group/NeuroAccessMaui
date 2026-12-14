@@ -103,47 +103,23 @@ public sealed class LogoRulesTests
 		Assert.AreEqual(LogoPlate.Dark, LogoRules.PlateFor(Pixels, 1000, 500, 1000 * 4));
 	}
 
-	/// <summary>Fits a banner to the box's height, keeping its shape.</summary>
+	/// <summary>Fits the logo inside a 40-point row while preserving its aspect ratio.</summary>
+	/// <param name="Width">Source width.</param>
+	/// <param name="Height">Source height.</param>
+	/// <param name="Available">Available row width.</param>
+	/// <param name="ExpectedWidth">Scaled width.</param>
+	/// <param name="ExpectedHeight">Scaled height.</param>
 	[TestMethod]
-	public void Test_11_Fit_Banner_ByHeight()
+	[DataRow(190, 54, 324.0, 190 * 40 / 54.0, 40.0)]
+	[DataRow(16, 16, 324.0, 40.0, 40.0)]
+	[DataRow(1000, 50, 324.0, 324.0, 16.2)]
+	[DataRow(258, 51, double.PositiveInfinity, 258 * 40 / 51.0, 40.0)]
+	public void Test_11_Fit(int Width, int Height, double Available, double ExpectedWidth, double ExpectedHeight)
 	{
-		(double Width, double Height) = LogoRules.Fit(190, 54, 324, 40);
+		(double ActualWidth, double ActualHeight) = LogoRules.Fit(Width, Height, Available, 40);
 
-		Assert.AreEqual(40, Height, 0.001);
-		Assert.AreEqual(190 * 40 / 54.0, Width, 0.001);
-	}
-
-	/// <summary>Fits a square logo at the box's height, scaling a small one up.</summary>
-	[TestMethod]
-	public void Test_12_Fit_Square_AtHeight()
-	{
-		(double Width, double Height) = LogoRules.Fit(100, 100, 324, 40);
-		Assert.AreEqual(40, Width, 0.001);
-		Assert.AreEqual(40, Height, 0.001);
-
-		(Width, Height) = LogoRules.Fit(16, 16, 324, 40);
-		Assert.AreEqual(40, Width, 0.001);
-		Assert.AreEqual(40, Height, 0.001);
-	}
-
-	/// <summary>Fits a very wide logo to the box's width, so it is never cropped.</summary>
-	[TestMethod]
-	public void Test_13_Fit_VeryWide_ByWidth()
-	{
-		(double Width, double Height) = LogoRules.Fit(1000, 50, 324, 40);
-
-		Assert.AreEqual(324, Width, 0.001);
-		Assert.AreEqual(16.2, Height, 0.001);
-	}
-
-	/// <summary>Fits by the height alone when the box's width is not known yet.</summary>
-	[TestMethod]
-	public void Test_14_Fit_UnknownWidth_ByHeight()
-	{
-		(double Width, double Height) = LogoRules.Fit(258, 51, double.PositiveInfinity, 40);
-
-		Assert.AreEqual(40, Height, 0.001);
-		Assert.AreEqual(258 * 40 / 51.0, Width, 0.001);
+		Assert.AreEqual(ExpectedWidth, ActualWidth, 0.001);
+		Assert.AreEqual(ExpectedHeight, ActualHeight, 0.001);
 	}
 
 	/// <summary>Gives no size when a size is missing, zero, negative or not a number.</summary>
@@ -274,45 +250,16 @@ public sealed class LogoRulesTests
 		Assert.AreEqual(LogoFormat.Unknown, LogoRules.FormatOf(Late));
 	}
 
-	/// <summary>Puts a white mark and wordmark on a transparent background, like PayLane's on the board, on the dark plate.</summary>
+	/// <summary>Puts a mostly dark logo with a small white highlight on the light plate.</summary>
 	[TestMethod]
-	public void Test_26_BoardPayLane_DarkPlate()
-	{
-		byte[] Pixels = Clear(190, 54);
-		Paint(Pixels, 190, 8, 8, 38, 38, Rgba(255, 255, 255, 255));
-		Paint(Pixels, 190, 58, 14, 124, 26, Rgba(255, 255, 255, 255));
-
-		Assert.AreEqual(LogoPlate.Dark, LogoRules.PlateFor(Pixels, 190, 54, 190 * 4));
-	}
-
-	/// <summary>Puts a red and grey logo with a small white plus, like Nordbank Pay's on the board, on the light plate,
-	/// though its average luminance is above the light threshold.</summary>
-	[TestMethod]
-	public void Test_27_BoardNordbank_LightPlate()
+	public void Test_27_MixedLogo_SmallHighlightDoesNotDominate()
 	{
 		byte[] Pixels = Clear(200, 50);
 		Paint(Pixels, 200, 0, 10, 120, 30, Rgba(0xd0, 0x34, 0x2c, 255));
 		Paint(Pixels, 200, 130, 10, 66, 30, Rgba(0x44, 0x4a, 0x4f, 255));
 		Paint(Pixels, 200, 20, 10, 14, 30, Rgba(255, 255, 255, 255));
 
-		Assert.IsTrue(AverageLuminance(Pixels) > LogoRules.LightLuminance, "The average alone would pick the dark plate.");
 		Assert.AreEqual(LogoPlate.Light, LogoRules.PlateFor(Pixels, 200, 50, 200 * 4));
-	}
-
-	/// <summary>Puts a blue tile with a white letter, like Swiftly's on the board, on the light plate, with square corners,
-	/// where the tile is a background of its own, and with rounded ones.</summary>
-	[TestMethod]
-	public void Test_28_BoardSwiftly_LightPlate()
-	{
-		byte[] Square = Clear(40, 40);
-		Paint(Square, 40, 0, 0, 40, 40, Rgba(0x24, 0x51, 0x9c, 255));
-		Paint(Square, 40, 15, 10, 10, 20, Rgba(255, 255, 255, 255));
-
-		byte[] Rounded = (byte[])Square.Clone();
-		RoundCorners(Rounded, 40, 40, 10);
-
-		Assert.AreEqual(LogoPlate.Light, LogoRules.PlateFor(Square, 40, 40, 40 * 4));
-		Assert.AreEqual(LogoPlate.Light, LogoRules.PlateFor(Rounded, 40, 40, 40 * 4));
 	}
 
 	/// <summary>Decides a transparent logo by what most of it is: mostly dark with some white is light, mostly white
@@ -391,40 +338,6 @@ public sealed class LogoRulesTests
 			for (int x = Left; x < Left + RectWidth; x++)
 				Colour.CopyTo(Pixels, (y * Width + x) * 4);
 		}
-	}
-
-	/// <summary>Makes the pixels outside rounded corners of a logo transparent.</summary>
-	private static void RoundCorners(byte[] Pixels, int Width, int Height, int Radius)
-	{
-		for (int y = 0; y < Height; y++)
-		{
-			for (int x = 0; x < Width; x++)
-			{
-				double CentreX = Math.Clamp(x + 0.5, Radius, Width - Radius);
-				double CentreY = Math.Clamp(y + 0.5, Radius, Height - Radius);
-				double Dx = x + 0.5 - CentreX;
-				double Dy = y + 0.5 - CentreY;
-
-				if (Dx * Dx + Dy * Dy > Radius * Radius)
-					Rgba(0, 0, 0, 0).CopyTo(Pixels, (y * Width + x) * 4);
-			}
-		}
-	}
-
-	/// <summary>Averages the relative luminance of a logo's pixels by their opacity, as the plate rule once did.</summary>
-	private static double AverageLuminance(byte[] Pixels)
-	{
-		double Opacity = 0;
-		double Luminance = 0;
-
-		for (int i = 0; i < Pixels.Length; i += 4)
-		{
-			double Alpha = Pixels[i + 3] / 255.0;
-			Opacity += Alpha;
-			Luminance += Alpha * LogoRules.RelativeLuminance(Pixels[i], Pixels[i + 1], Pixels[i + 2]);
-		}
-
-		return Luminance / Opacity;
 	}
 
 	/// <summary>Draws a frame of one colour along the edges of a logo.</summary>

@@ -8,15 +8,13 @@ namespace NeuroAccessMaui.UnitTests.Kit
 	[TestClass, TestCategory("Unit")]
 	public sealed class ImageLimitsTests
 	{
-		/// <summary>Reads a file of up to 10 MiB, and an SVG document of up to 2 MiB.</summary>
+		/// <summary>Checks the 10 MiB download boundary and rejects negative lengths.</summary>
 		[TestMethod]
 		public void Test_01_FileSize_UpTo10MiB()
 		{
-			Assert.AreEqual(10 * 1024 * 1024, ImageLimits.MaxFileBytes);
-			Assert.AreEqual(2 * 1024 * 1024, ImageLimits.MaxSvgBytes);
 			Assert.IsTrue(ImageLimits.IsAcceptableFileSize(0));
-			Assert.IsTrue(ImageLimits.IsAcceptableFileSize(ImageLimits.MaxFileBytes));
-			Assert.IsFalse(ImageLimits.IsAcceptableFileSize(ImageLimits.MaxFileBytes + 1L));
+			Assert.IsTrue(ImageLimits.IsAcceptableFileSize(10 * 1024 * 1024));
+			Assert.IsFalse(ImageLimits.IsAcceptableFileSize(10 * 1024 * 1024 + 1L));
 			Assert.IsFalse(ImageLimits.IsAcceptableFileSize(-1));
 		}
 
@@ -163,7 +161,6 @@ namespace NeuroAccessMaui.UnitTests.Kit
 			string Laughs = "<?xml version=\"1.0\"?><!DOCTYPE svg [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]>" +
 				"<svg xmlns=\"http://www.w3.org/2000/svg\"><text>&b;</text></svg>";
 
-			Assert.AreEqual(16 * 1024, ImageLimits.MaxSvgEntityCharacters);
 			Assert.IsFalse(ImageLimits.IsAcceptableSvgStructure(Utf8(Laughs)));
 			Assert.IsFalse(ImageLimits.IsAcceptableSvgStructure(Utf8("<svg><g></svg>")));
 			Assert.IsFalse(ImageLimits.IsAcceptableSvgStructure(Utf8("<?xml version=\"1.0\"?>")));

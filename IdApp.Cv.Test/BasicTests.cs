@@ -1,29 +1,23 @@
 ﻿using IdApp.Cv.Basic;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace IdApp.Cv.Test
 {
+	/// <summary>Checks how views and copies share pixel storage.</summary>
 	[TestClass]
-	public class BasicTests
+	public sealed class BasicTests
 	{
+		/// <summary>Filling a region changes only those pixels and leaves an earlier copy intact.</summary>
 		[TestMethod]
-		public void Test_01_Copy()
+		public void Test_01_FillRegion_LeavesCopyUnchanged()
 		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			Matrix<uint>? M2 = M as Matrix<uint>;
-			Assert.IsNotNull(M2);
-			Matrix<uint> M3 = M2.Copy();
-			Bitmaps.ToImageFile(M3, "Results\\Basic\\Test_01_Copy.png");
-		}
+			Matrix<uint> Image = new(3, 2, [1, 2, 3, 4, 5, 6]);
+			Matrix<uint> Copy = Image.Copy();
 
-		[TestMethod]
-		public void Test_02_Fill()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			Matrix<uint>? M2 = M as Matrix<uint>;
-			Assert.IsNotNull(M2);
-			Matrix<uint> Region = M2.Region(200, 200, M2.Width - 400, M2.Height - 400);
-			Region.Fill<uint>(0xff4080c0);
-			Bitmaps.ToImageFile(M2, "Results\\Basic\\Test_02_Fill.png");
+			Image.Region(1, 0, 1, 2).Fill(42u);
+
+			CollectionAssert.AreEqual(new uint[] { 1, 42, 3, 4, 42, 6 }, Image.Data);
+			CollectionAssert.AreEqual(new uint[] { 1, 2, 3, 4, 5, 6 }, Copy.Data);
 		}
 	}
 }

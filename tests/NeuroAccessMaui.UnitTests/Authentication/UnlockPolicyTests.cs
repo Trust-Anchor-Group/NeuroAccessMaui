@@ -36,41 +36,32 @@ public sealed class UnlockPolicyTests
 		AuthenticationPurpose.DeleteContract
 	];
 
-	/// <summary>Asks for the fingerprint or face first when biometric unlock is on.</summary>
+	/// <summary>Selects an available method with the required confirmation strength.</summary>
+	/// <param name="Method">How the user has chosen to unlock the app.</param>
+	/// <param name="BiometricsAvailable">If the phone can check a fingerprint or face now, at any level.</param>
+	/// <param name="StrongBiometricsAvailable">If the phone can confirm a strong check now. Unknown counts as no.</param>
+	/// <param name="HasPin">If an app PIN is stored.</param>
+	/// <param name="RequiresStrongConfirmation">Whether the action requires a PIN or strong biometrics.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_ChooseMethod_BiometricsOn_UsesBiometrics()
+	[DataRow(AuthenticationMethod.Fingerprint, true, false, true, false, UnlockMethod.Biometrics)]
+	[DataRow(AuthenticationMethod.Fingerprint, true, true, true, false, UnlockMethod.Biometrics)]
+	[DataRow(AuthenticationMethod.Password, true, true, true, false, UnlockMethod.Pin)]
+	[DataRow(AuthenticationMethod.Fingerprint, false, false, true, false, UnlockMethod.Pin)]
+	[DataRow(AuthenticationMethod.Fingerprint, true, true, true, true, UnlockMethod.StrongBiometrics)]
+	[DataRow(AuthenticationMethod.Fingerprint, true, false, true, true, UnlockMethod.Pin)]
+	[DataRow(AuthenticationMethod.Password, true, true, true, true, UnlockMethod.Pin)]
+	[DataRow(AuthenticationMethod.Fingerprint, true, true, false, false, UnlockMethod.StrongBiometrics)]
+	[DataRow(AuthenticationMethod.Password, true, true, false, true, UnlockMethod.StrongBiometrics)]
+	[DataRow(AuthenticationMethod.Fingerprint, true, false, false, false, UnlockMethod.Biometrics)]
+	[DataRow(AuthenticationMethod.Fingerprint, true, false, false, true, UnlockMethod.None)]
+	[DataRow(AuthenticationMethod.Password, true, false, false, false, UnlockMethod.None)]
+	[DataRow(AuthenticationMethod.Fingerprint, false, false, false, false, UnlockMethod.None)]
+	public void Test_01_ChooseMethod(AuthenticationMethod Method, bool BiometricsAvailable, bool StrongBiometricsAvailable,
+		bool HasPin, bool RequiresStrongConfirmation, UnlockMethod Expected)
 	{
-		Assert.AreEqual(UnlockMethod.Biometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, true, false, true, false));
-		Assert.AreEqual(UnlockMethod.Biometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, true, true, true, false));
-	}
-
-	/// <summary>Asks for the PIN when biometric unlock is off, or the phone cannot check biometrics right now.</summary>
-	[TestMethod]
-	public void Test_02_ChooseMethod_BiometricsOffOrUnavailable_UsesPin()
-	{
-		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Password, true, true, true, false));
-		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, false, false, true, false));
-	}
-
-	/// <summary>Signing, sharing or transferring the identity and a new PIN accept only the PIN or a strong check, never a weak one.</summary>
-	[TestMethod]
-	public void Test_03_ChooseMethod_StrongPurposes_NeverWeakBiometrics()
-	{
-		Assert.AreEqual(UnlockMethod.StrongBiometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, true, true, true, true));
-		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, true, false, true, true));
-		Assert.AreEqual(UnlockMethod.Pin, UnlockPolicy.ChooseMethod(AuthenticationMethod.Password, true, true, true, true));
-	}
-
-	/// <summary>Without a stored PIN, uses a strong check where there is one, and otherwise refuses, whatever the unlock method.</summary>
-	[TestMethod]
-	public void Test_04_ChooseMethod_NoPin_StrongOrNothing()
-	{
-		Assert.AreEqual(UnlockMethod.StrongBiometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, true, true, false, false));
-		Assert.AreEqual(UnlockMethod.StrongBiometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Password, true, true, false, true));
-		Assert.AreEqual(UnlockMethod.Biometrics, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, true, false, false, false));
-		Assert.AreEqual(UnlockMethod.None, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, true, false, false, true));
-		Assert.AreEqual(UnlockMethod.None, UnlockPolicy.ChooseMethod(AuthenticationMethod.Password, true, false, false, false));
-		Assert.AreEqual(UnlockMethod.None, UnlockPolicy.ChooseMethod(AuthenticationMethod.Fingerprint, false, false, false, false));
+		Assert.AreEqual(Expected,
+		UnlockPolicy.ChooseMethod(Method, BiometricsAvailable, StrongBiometricsAvailable, HasPin, RequiresStrongConfirmation));
 	}
 
 	/// <summary>An identity transfer without a stored PIN never gets a PIN: only a strong check, which leads to defining one, or nothing.</summary>

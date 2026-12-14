@@ -8,33 +8,25 @@ namespace NeuroAccessMaui.UnitTests.Kyc;
 [TestClass, TestCategory("Unit")]
 public sealed class KycMappingMatcherTests
 {
-	/// <summary>Matches the same mapping without regard to case, and nothing else.</summary>
+	/// <summary>Matches complete mappings and their date or representative components.</summary>
+	/// <param name="Mapping">The mapping that names the detail, such as <c>ADDR</c>, <c>BDATE</c> or a photo's tag.</param>
+	/// <param name="FieldMapping">One of the field's mappings, such as <c>ADDR</c> or <c>BYEAR</c>.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_SameMapping_Matches()
+	[DataRow("ADDR", "addr", true)]
+	[DataRow("ADDR", "ADDR2", false)]
+	[DataRow(null, "ADDR", false)]
+	[DataRow("ADDR", " ", false)]
+	[DataRow("BDATE", "BDAY", true)]
+	[DataRow("BDATE", "BMONTH", true)]
+	[DataRow("BDATE", "BYEAR", true)]
+	[DataRow("BDATE", "AGEABOVE", false)]
+	[DataRow("ORGREPBDATE", "ORGREPBYEAR", true)]
+	[DataRow("ORGREPNAME", "ORGREPFIRST", true)]
+	[DataRow("ORGREPNAME", "ORGNAME", false)]
+	public void Test_01_Matches(string? Mapping, string? FieldMapping, bool Expected)
 	{
-		Assert.IsTrue(KycMappingMatcher.Matches("ADDR", "addr"));
-		Assert.IsFalse(KycMappingMatcher.Matches("ADDR", "ADDR2"));
-		Assert.IsFalse(KycMappingMatcher.Matches(null, "ADDR"));
-		Assert.IsFalse(KycMappingMatcher.Matches("ADDR", " "));
-	}
-
-	/// <summary>Holds a birth date in any of its three parts.</summary>
-	[TestMethod]
-	public void Test_02_BirthDate_MatchesItsParts()
-	{
-		Assert.IsTrue(KycMappingMatcher.Matches("BDATE", "BDAY"));
-		Assert.IsTrue(KycMappingMatcher.Matches("BDATE", "BMONTH"));
-		Assert.IsTrue(KycMappingMatcher.Matches("BDATE", "BYEAR"));
-		Assert.IsFalse(KycMappingMatcher.Matches("BDATE", "AGEABOVE"));
-	}
-
-	/// <summary>Holds any representative detail in any representative field, as the form opens it.</summary>
-	[TestMethod]
-	public void Test_03_Representative_MatchesAnyRepresentativeField()
-	{
-		Assert.IsTrue(KycMappingMatcher.Matches("ORGREPBDATE", "ORGREPBYEAR"));
-		Assert.IsTrue(KycMappingMatcher.Matches("ORGREPNAME", "ORGREPFIRST"));
-		Assert.IsFalse(KycMappingMatcher.Matches("ORGREPNAME", "ORGNAME"));
+		Assert.AreEqual(Expected, KycMappingMatcher.Matches(Mapping, FieldMapping));
 	}
 
 	/// <summary>Counts a representative detail as fixed once a representative field changed, so Send is not held back for good

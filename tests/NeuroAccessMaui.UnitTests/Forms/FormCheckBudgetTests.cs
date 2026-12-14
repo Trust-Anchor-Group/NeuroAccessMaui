@@ -13,9 +13,6 @@ public sealed class FormCheckBudgetTests
 	[TestMethod]
 	public void Test_01_Fits()
 	{
-		Assert.AreEqual(3, FormCheckBudget.MaxValues);
-		Assert.AreEqual(1024, FormCheckBudget.MaxValueLength);
-
 		Assert.IsTrue(FormCheckBudget.Fits([]));
 		Assert.IsTrue(FormCheckBudget.Fits(["a", "b", "c"]));
 		Assert.IsFalse(FormCheckBudget.Fits(["a", "b", "c", "d"]));

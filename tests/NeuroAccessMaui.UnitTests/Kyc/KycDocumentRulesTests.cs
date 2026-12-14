@@ -136,46 +136,31 @@ public sealed class KycDocumentRulesTests
 		Assert.IsFalse(KycDocumentRules.OpensWhereSomethingIsNeeded(false, false));
 	}
 
-	/// <summary>After the last page of a scanned application whose chip is unread, the chip read comes next.</summary>
+	/// <summary>Routes to the chip reader when a required read is missing or stale.</summary>
+	/// <param name="ChipOffered">If the provider's form offers the chip read and the phone can read chips.</param>
+	/// <param name="ChipRequired">If the provider's form requires the chip.</param>
+	/// <param name="HasScan">If the machine-readable lines are kept.</param>
+	/// <param name="HasChipReadout">If the chip has been read.</param>
+	/// <param name="ChipSkipped">If the user went on without reading the chip.</param>
+	/// <param name="ReservationOutdated">Whether the form has changed since the chip read.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_13_AfterLastPage_UnreadChipIsNext()
+	[DataRow(true, false, true, false, false, false, KycAfterLastPage.ReadChip)]
+	[DataRow(true, false, true, true, false, false, KycAfterLastPage.Summary)]
+	[DataRow(true, false, true, false, true, false, KycAfterLastPage.Summary)]
+	[DataRow(true, false, false, false, false, false, KycAfterLastPage.Summary)]
+	[DataRow(false, false, true, false, false, false, KycAfterLastPage.Summary)]
+	[DataRow(false, true, false, false, false, false, KycAfterLastPage.Summary)]
+	[DataRow(false, false, true, true, false, true, KycAfterLastPage.Summary)]
+	[DataRow(true, false, true, true, false, true, KycAfterLastPage.ReadChip)]
+	[DataRow(true, true, false, false, false, false, KycAfterLastPage.ReadChip)]
+	[DataRow(true, true, true, true, false, true, KycAfterLastPage.ReadChip)]
+	[DataRow(true, true, true, true, false, false, KycAfterLastPage.Summary)]
+	public void Test_13_AfterLastPage(bool ChipOffered, bool ChipRequired, bool HasScan, bool HasChipReadout,
+		bool ChipSkipped, bool ReservationOutdated, KycAfterLastPage Expected)
 	{
-		Assert.AreEqual(KycAfterLastPage.ReadChip, KycDocumentRules.AfterLastPage(true, false, true, false, false, false));
-	}
-
-	/// <summary>The summary comes next once the chip is read, when the user went on without it, or without a scan.</summary>
-	[TestMethod]
-	public void Test_14_AfterLastPage_SummaryWhenNothingToRead()
-	{
-		Assert.AreEqual(KycAfterLastPage.Summary, KycDocumentRules.AfterLastPage(true, false, true, true, false, false));
-		Assert.AreEqual(KycAfterLastPage.Summary, KycDocumentRules.AfterLastPage(true, false, true, false, true, false));
-		Assert.AreEqual(KycAfterLastPage.Summary, KycDocumentRules.AfterLastPage(true, false, false, false, false, false));
-	}
-
-	/// <summary>The summary comes next when the chip can't be read here: the form doesn't offer it, or the phone can't.</summary>
-	[TestMethod]
-	public void Test_15_AfterLastPage_SummaryWhenChipNotOffered()
-	{
-		Assert.AreEqual(KycAfterLastPage.Summary, KycDocumentRules.AfterLastPage(false, false, true, false, false, false));
-		Assert.AreEqual(KycAfterLastPage.Summary, KycDocumentRules.AfterLastPage(false, true, false, false, false, false));
-		Assert.AreEqual(KycAfterLastPage.Summary, KycDocumentRules.AfterLastPage(false, false, true, true, false, true));
-	}
-
-	/// <summary>An outdated reservation sends the user to read the chip again, even after a read.</summary>
-	[TestMethod]
-	public void Test_16_AfterLastPage_OutdatedReservationReadsAgain()
-	{
-		Assert.AreEqual(KycAfterLastPage.ReadChip, KycDocumentRules.AfterLastPage(true, false, true, true, false, true));
-	}
-
-	/// <summary>When the chip is required and unread, the chip read comes next even with nothing scanned, so the summary
-	/// and sending can't be reached without it.</summary>
-	[TestMethod]
-	public void Test_16a_AfterLastPage_RequiredChipWithoutScan()
-	{
-		Assert.AreEqual(KycAfterLastPage.ReadChip, KycDocumentRules.AfterLastPage(true, true, false, false, false, false));
-		Assert.AreEqual(KycAfterLastPage.ReadChip, KycDocumentRules.AfterLastPage(true, true, true, true, false, true));
-		Assert.AreEqual(KycAfterLastPage.Summary, KycDocumentRules.AfterLastPage(true, true, true, true, false, false));
+		Assert.AreEqual(Expected,
+		KycDocumentRules.AfterLastPage(ChipOffered, ChipRequired, HasScan, HasChipReadout, ChipSkipped, ReservationOutdated));
 	}
 
 	/// <summary>A value changed after the chip read makes the reservation outdated, a typed address included.</summary>

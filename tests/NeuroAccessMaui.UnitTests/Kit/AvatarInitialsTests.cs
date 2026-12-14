@@ -6,44 +6,23 @@ namespace NeuroAccessMaui.UnitTests.Kit;
 [TestClass, TestCategory("Unit")]
 public sealed class AvatarInitialsTests
 {
-	/// <summary>Takes the first letter of each of the first two words, in upper case.</summary>
+	/// <summary>Uses the first two words and keeps Unicode text elements intact.</summary>
+	/// <param name="Name">The name, such as "Elin Berg".</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_TwoWords_FirstLetters()
+	[DataRow("Elin Berg", "EB")]
+	[DataRow("lucas pereira andersson", "LP")]
+	[DataRow("Maria", "M")]
+	[DataRow(null, "")]
+	[DataRow("   ", "")]
+	[DataRow("- ( )", "")]
+	[DataRow("  Anna\t(work) ", "AW")]
+	[DataRow("Johan \"2nd\"", "J2")]
+	[DataRow("åsa öberg", "ÅÖ")]
+	[DataRow("émile Lund", "ÉL")]
+	[DataRow("\U0001D49Cda Berg", "\U0001D49CB")]
+	public void Test_01_From(string? Name, string Expected)
 	{
-		Assert.AreEqual("EB", AvatarInitials.From("Elin Berg"));
-		Assert.AreEqual("LP", AvatarInitials.From("lucas pereira andersson"));
-	}
-
-	/// <summary>Uses one letter for a single word.</summary>
-	[TestMethod]
-	public void Test_02_OneWord_OneLetter()
-	{
-		Assert.AreEqual("M", AvatarInitials.From("Maria"));
-	}
-
-	/// <summary>Gives no initials for a missing or blank name, so the avatar shows a person icon.</summary>
-	[TestMethod]
-	public void Test_03_MissingName_Empty()
-	{
-		Assert.AreEqual(string.Empty, AvatarInitials.From(null));
-		Assert.AreEqual(string.Empty, AvatarInitials.From("   "));
-		Assert.AreEqual(string.Empty, AvatarInitials.From("- ( )"));
-	}
-
-	/// <summary>Skips punctuation and extra white space before a word's first letter or digit.</summary>
-	[TestMethod]
-	public void Test_04_Punctuation_Skipped()
-	{
-		Assert.AreEqual("AW", AvatarInitials.From("  Anna\t(work) "));
-		Assert.AreEqual("J2", AvatarInitials.From("Johan \"2nd\""));
-	}
-
-	/// <summary>Keeps letters with accents and letters outside the basic plane whole.</summary>
-	[TestMethod]
-	public void Test_05_Unicode_KeptWhole()
-	{
-		Assert.AreEqual("ÅÖ", AvatarInitials.From("åsa öberg"));
-		Assert.AreEqual("ÉL", AvatarInitials.From("émile Lund"));
-		Assert.AreEqual("\U0001D49CB", AvatarInitials.From("\U0001D49Cda Berg"));
+		Assert.AreEqual(Expected, AvatarInitials.From(Name));
 	}
 }

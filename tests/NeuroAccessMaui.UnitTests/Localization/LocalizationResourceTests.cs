@@ -25,7 +25,7 @@ public sealed class LocalizationResourceTests
 	public void Test_01_ValidateResourcesAndEnglishFallback(string Code)
 	{
 		Dictionary<string, string> Neutral = ReadResources("en");
-		Dictionary<string, string> Localized = ReadResources(Code);
+		Dictionary<string, string> Localized = Code == "en" ? Neutral : ReadResources(Code);
 		AppTranslations Translations = new AppTranslations(Code);
 		foreach (KeyValuePair<string, string> Entry in Localized)
 		{
@@ -35,6 +35,8 @@ public sealed class LocalizationResourceTests
 		}
 		foreach (KeyValuePair<string, string> Entry in Neutral)
 		{
+			if (Code is "sv" or "es" or "pt")
+				Assert.IsTrue(Localized.ContainsKey(Entry.Key), $"{Code}: missing translation for {Entry.Key}.");
 			string Expected = Localized.GetValueOrDefault(Entry.Key, Entry.Value);
 			// XML normalizes newlines, while MSBuild's resource reader preserves the checkout's line endings.
 			Assert.AreEqual(Expected.ReplaceLineEndings("\n"), Translations[Entry.Key].ReplaceLineEndings("\n"),

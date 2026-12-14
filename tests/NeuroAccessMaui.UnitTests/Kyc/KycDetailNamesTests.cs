@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using NeuroAccessMaui.Services.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
@@ -7,8 +6,6 @@ namespace NeuroAccessMaui.UnitTests.Kyc;
 [TestClass, TestCategory("Unit")]
 public sealed class KycDetailNamesTests
 {
-	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
-
 	private static readonly string[] knownMappings =
 	[
 		"FIRST", "MIDDLE", "LAST", "BDATE", "AGEABOVE", "PNR", "NATIONALITY", "GENDER", "PHONE", "EMAIL", "ADDR", "ADDR2", "ZIP",
@@ -35,36 +32,16 @@ public sealed class KycDetailNamesTests
 		Assert.IsNull(KycDetailNames.KeyOf(null));
 	}
 
-	/// <summary>Finds every name in each language kept by hand.</summary>
+	/// <summary>Every known mapping resolves to an application resource.</summary>
 	[TestMethod]
-	public void Test_03_Texts_ExistInHandKeptLanguages()
+	public void Test_03_KnownMappings_ResolveToResources()
 	{
-		foreach (string Code in handKeptLanguages)
+		AppTranslations English = new("en");
+		foreach (string Mapping in knownMappings)
 		{
-			HashSet<string> Keys = ReadKeys(Code);
-
-			foreach (string Mapping in knownMappings)
-			{
-				string? Key = KycDetailNames.KeyOf(Mapping);
-				Assert.IsNotNull(Key, Mapping);
-				Assert.IsTrue(Keys.Contains(Key), $"{Code}: missing {Key}.");
-			}
+			string? Key = KycDetailNames.KeyOf(Mapping);
+			Assert.IsNotNull(Key, Mapping);
+			Assert.IsNotEmpty(English[Key]);
 		}
-	}
-
-	private static HashSet<string> ReadKeys(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		HashSet<string> Keys = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
-		{
-			string? Key = (string?)Entry.Attribute("name");
-			if (Key is not null)
-				Keys.Add(Key);
-		}
-
-		return Keys;
 	}
 }

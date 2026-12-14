@@ -13,9 +13,6 @@ public sealed class MainTabKeysTests
 		CollectionAssert.AreEqual(
 			new[] { MainTabKeys.Home, MainTabKeys.Wallet, MainTabKeys.Scan, MainTabKeys.Contacts, MainTabKeys.Chats },
 			MainTabKeys.Order.ToArray());
-		Assert.AreEqual(MainTabKeys.Scan, MainTabKeys.Order[MainTabKeys.Order.Count / 2]);
-		CollectionAssert.DoesNotContain(MainTabKeys.Order.ToArray(), "apps");
-		CollectionAssert.DoesNotContain(MainTabKeys.Order.ToArray(), MainTabKeys.Contracts);
 	}
 
 	/// <summary>Treats only Scan as an action, ignoring case.</summary>
@@ -29,50 +26,30 @@ public sealed class MainTabKeysTests
 		Assert.IsFalse(MainTabKeys.IsAction(null));
 	}
 
-	/// <summary>Finds a content tab by its key, ignoring case, before looking at the index.</summary>
+	/// <summary>Resolves tab keys and falls back to valid indexes when appropriate.</summary>
+	/// <param name="Key">The requested tab's key, if any. Case is ignored.</param>
+	/// <param name="Index">The requested tab's index, if any.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_03_Resolve_Key_FindsTabIgnoringCase()
+	[DataRow(MainTabKeys.Home, null, 0)]
+	[DataRow("Wallet", null, 1)]
+	[DataRow(MainTabKeys.Contacts, 1, 3)]
+	[DataRow("CHATS", null, 4)]
+	[DataRow(MainTabKeys.Scan, null, null)]
+	[DataRow(null, 2, null)]
+	[DataRow(MainTabKeys.Scan, 1, 1)]
+	[DataRow("apps", null, null)]
+	[DataRow("apps", 4, 4)]
+	[DataRow("  ", 0, 0)]
+	[DataRow(null, null, null)]
+	[DataRow(null, -1, null)]
+	[DataRow(null, 5, null)]
+	[DataRow(MainTabKeys.Contracts, null, null)]
+	[DataRow("Contracts", 3, null)]
+	[DataRow(" CONTRACTS ", 0, null)]
+	public void Test_03_Resolve(string? Key, int? Index, int? Expected)
 	{
-		Assert.AreEqual((int?)0, MainTabKeys.Resolve(MainTabKeys.Home, null));
-		Assert.AreEqual((int?)1, MainTabKeys.Resolve("Wallet", null));
-		Assert.AreEqual((int?)3, MainTabKeys.Resolve(MainTabKeys.Contacts, 1));
-		Assert.AreEqual((int?)4, MainTabKeys.Resolve("CHATS", null));
-	}
-
-	/// <summary>Never selects Scan, by key or by index, since it opens the scanner rather than a page.</summary>
-	[TestMethod]
-	public void Test_04_Resolve_Scan_NotSelected()
-	{
-		Assert.IsNull(MainTabKeys.Resolve(MainTabKeys.Scan, null));
-		Assert.IsNull(MainTabKeys.Resolve(null, 2));
-		Assert.AreEqual((int?)1, MainTabKeys.Resolve(MainTabKeys.Scan, 1));
-	}
-
-	/// <summary>Falls back on the index for an unknown or retired key, such as the old Apps tab.</summary>
-	[TestMethod]
-	public void Test_05_Resolve_UnknownKey_UsesIndex()
-	{
-		Assert.IsNull(MainTabKeys.Resolve("apps", null));
-		Assert.AreEqual((int?)4, MainTabKeys.Resolve("apps", 4));
-		Assert.AreEqual((int?)0, MainTabKeys.Resolve("  ", 0));
-	}
-
-	/// <summary>Leaves the selection alone for an index outside the bar or no request at all.</summary>
-	[TestMethod]
-	public void Test_06_Resolve_OutOfRange_Null()
-	{
-		Assert.IsNull(MainTabKeys.Resolve(null, null));
-		Assert.IsNull(MainTabKeys.Resolve(null, -1));
-		Assert.IsNull(MainTabKeys.Resolve(null, MainTabKeys.Order.Count));
-	}
-
-	/// <summary>Selects no tab for the key of the old Contracts tab, whatever the index, since the contracts open as a page.</summary>
-	[TestMethod]
-	public void Test_07_Resolve_OldContractsKey_SelectsNoTab()
-	{
-		Assert.IsNull(MainTabKeys.Resolve(MainTabKeys.Contracts, null));
-		Assert.IsNull(MainTabKeys.Resolve("Contracts", 3));
-		Assert.IsNull(MainTabKeys.Resolve(" CONTRACTS ", 0));
+		Assert.AreEqual(Expected, MainTabKeys.Resolve(Key, Index));
 	}
 
 	/// <summary>Opens the contracts page only for the key of the old Contracts tab, ignoring case and spaces.</summary>

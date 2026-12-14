@@ -56,29 +56,26 @@ public sealed class FormSubmitRulesTests
 		Assert.IsFalse(FormSubmitRules.IsSerialized(false, true));
 	}
 
-	/// <summary>Sets and sends a changed answer in both modes.</summary>
+	/// <summary>Selects which values to send for complete and incremental submissions.</summary>
+	/// <param name="Role">The part the field plays.</param>
+	/// <param name="ReadOnly">If the field is marked read-only.</param>
+	/// <param name="NotSame">If the field is marked uncertain now.</param>
+	/// <param name="OriginallyNotSame">If the field came marked uncertain.</param>
+	/// <param name="Changed">If the user changed the answer.</param>
+	/// <param name="Mode">How the form is sent.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_05_Changed_IsSent()
+	[DataRow(FormFieldRole.Editable, false, false, false, true, FormSendMode.WholeForm, FormFieldAction.Send)]
+	[DataRow(FormFieldRole.Editable, false, true, true, true, FormSendMode.ChangedOnly, FormFieldAction.Send)]
+	[DataRow(FormFieldRole.Editable, false, true, true, false, FormSendMode.ChangedOnly, FormFieldAction.Exclude)]
+	[DataRow(FormFieldRole.Editable, false, false, true, false, FormSendMode.ChangedOnly, FormFieldAction.Exclude)]
+	[DataRow(FormFieldRole.Editable, false, false, false, false, FormSendMode.ChangedOnly, FormFieldAction.Exclude)]
+	[DataRow(FormFieldRole.Editable, false, false, false, false, FormSendMode.WholeForm, FormFieldAction.Leave)]
+	[DataRow(FormFieldRole.Editable, false, false, true, false, FormSendMode.WholeForm, FormFieldAction.Exclude)]
+	public void Test_05_ActionFor(FormFieldRole Role, bool ReadOnly, bool NotSame, bool OriginallyNotSame,
+		bool Changed, FormSendMode Mode, FormFieldAction Expected)
 	{
-		Assert.AreEqual(FormFieldAction.Send, FormSubmitRules.ActionFor(FormFieldRole.Editable, false, false, false, true, FormSendMode.WholeForm));
-		Assert.AreEqual(FormFieldAction.Send, FormSubmitRules.ActionFor(FormFieldRole.Editable, false, true, true, true, FormSendMode.ChangedOnly));
-	}
-
-	/// <summary>Excludes every unchanged answer when only changes are sent.</summary>
-	[TestMethod]
-	public void Test_06_ChangedOnly_ExcludesUnchanged()
-	{
-		Assert.AreEqual(FormFieldAction.Exclude, FormSubmitRules.ActionFor(FormFieldRole.Editable, false, true, true, false, FormSendMode.ChangedOnly));
-		Assert.AreEqual(FormFieldAction.Exclude, FormSubmitRules.ActionFor(FormFieldRole.Editable, false, false, true, false, FormSendMode.ChangedOnly));
-		Assert.AreEqual(FormFieldAction.Exclude, FormSubmitRules.ActionFor(FormFieldRole.Editable, false, false, false, false, FormSendMode.ChangedOnly));
-	}
-
-	/// <summary>Sends an unchanged answer as it came when the whole form is sent, unless it came marked uncertain.</summary>
-	[TestMethod]
-	public void Test_07_WholeForm_LeavesUnchanged()
-	{
-		Assert.AreEqual(FormFieldAction.Leave, FormSubmitRules.ActionFor(FormFieldRole.Editable, false, false, false, false, FormSendMode.WholeForm));
-		Assert.AreEqual(FormFieldAction.Exclude, FormSubmitRules.ActionFor(FormFieldRole.Editable, false, false, true, false, FormSendMode.WholeForm));
+		Assert.AreEqual(Expected, FormSubmitRules.ActionFor(Role, ReadOnly, NotSame, OriginallyNotSame, Changed, Mode));
 	}
 
 	/// <summary>Leaves read-only answers, fixed text and images to the serializer.</summary>

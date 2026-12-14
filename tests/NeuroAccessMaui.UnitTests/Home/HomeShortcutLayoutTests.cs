@@ -6,29 +6,20 @@ namespace NeuroAccessMaui.UnitTests.Home;
 [TestClass, TestCategory("Unit")]
 public sealed class HomeShortcutLayoutTests
 {
-	/// <summary>Uses two columns at normal and slightly larger text sizes.</summary>
+	/// <summary>Switches to one column at the large text threshold.</summary>
+	/// <param name="TextScale">The phone's text size, as a multiple of the normal size.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_NormalText_TwoColumns()
+	[DataRow(0.85, 2)]
+	[DataRow(1.0, 2)]
+	[DataRow(1.15, 2)]
+	[DataRow(HomeShortcutLayout.OneColumnFromScale, 1)]
+	[DataRow(1.3, 1)]
+	[DataRow(2.0, 1)]
+	[DataRow(double.NaN, 2)]
+	[DataRow(double.PositiveInfinity, 2)]
+	public void Test_01_ColumnsFor(double TextScale, int Expected)
 	{
-		Assert.AreEqual(2, HomeShortcutLayout.ColumnsFor(0.85));
-		Assert.AreEqual(2, HomeShortcutLayout.ColumnsFor(1.0));
-		Assert.AreEqual(2, HomeShortcutLayout.ColumnsFor(1.15));
-	}
-
-	/// <summary>Uses one column from 1.2 times the normal text size, up to the largest sizes.</summary>
-	[TestMethod]
-	public void Test_02_LargeText_OneColumn()
-	{
-		Assert.AreEqual(1, HomeShortcutLayout.ColumnsFor(HomeShortcutLayout.OneColumnFromScale));
-		Assert.AreEqual(1, HomeShortcutLayout.ColumnsFor(1.3));
-		Assert.AreEqual(1, HomeShortcutLayout.ColumnsFor(2.0));
-	}
-
-	/// <summary>Counts an unknown text size as normal.</summary>
-	[TestMethod]
-	public void Test_03_UnknownScale_TwoColumns()
-	{
-		Assert.AreEqual(2, HomeShortcutLayout.ColumnsFor(double.NaN));
-		Assert.AreEqual(2, HomeShortcutLayout.ColumnsFor(double.PositiveInfinity));
+		Assert.AreEqual(Expected, HomeShortcutLayout.ColumnsFor(TextScale));
 	}
 }

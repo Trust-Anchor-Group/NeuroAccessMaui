@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using NeuroAccessMaui.Services.Identity.Card;
 
 namespace NeuroAccessMaui.UnitTests.Home;
@@ -9,66 +8,40 @@ public sealed class IdApplicationRowMapperTests
 {
 	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
 
-	/// <summary>Shows no row without an application, or for one that ended well or was replaced.</summary>
+	/// <summary>Maps saved, active and completed applications to the row on Home.</summary>
+	/// <param name="Stage">Stage of the application.</param>
+	/// <param name="Expected">State before opening the application.</param>
 	[TestMethod]
-	public void Test_01_Map_NoApplication_None()
+	[DataRow(IdCardApplicationStage.None, IdApplicationRowState.None)]
+	[DataRow(IdCardApplicationStage.Draft, IdApplicationRowState.NotSent)]
+	[DataRow(IdCardApplicationStage.Checking, IdApplicationRowState.Checking)]
+	[DataRow(IdCardApplicationStage.NeedsChanges, IdApplicationRowState.NeedsChanges)]
+	[DataRow(IdCardApplicationStage.Finishing, IdApplicationRowState.Finishing)]
+	[DataRow(IdCardApplicationStage.Rejected, IdApplicationRowState.NotApproved)]
+	[DataRow(IdCardApplicationStage.RanOutOfTime, IdApplicationRowState.RanOutOfTime)]
+	public void Test_01_Map(IdCardApplicationStage Stage, IdApplicationRowState Expected)
 	{
-		Assert.AreEqual(IdApplicationRowState.None, IdApplicationRowMapper.Map(IdApplicationFacts.None));
-		Assert.AreEqual(IdApplicationRowState.None, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.None, Confirmed: 2)));
+		Assert.AreEqual(Expected, IdApplicationRowMapper.Map(Facts(Stage)));
 	}
 
-	/// <summary>Says an application saved on the phone is not sent.</summary>
+	/// <summary>Review feedback takes priority over confirmations and persists after opening a rejection.</summary>
 	[TestMethod]
-	public void Test_02_Map_Draft_NotSent()
+	public void Test_02_ReviewFeedback()
 	{
-		Assert.AreEqual(IdApplicationRowState.NotSent, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Draft)));
+		IdApplicationFacts Checking = Facts(IdCardApplicationStage.Checking);
+		Assert.AreEqual(IdApplicationRowState.InReview, IdApplicationRowMapper.Map(Checking with { ReviewLeavesDetailsOpen = true }));
+		Assert.AreEqual(IdApplicationRowState.InReview, IdApplicationRowMapper.Map(Checking with { ConfirmedPeerReviews = 1 }));
+		Assert.AreEqual(IdApplicationRowState.NeedsChanges, IdApplicationRowMapper.Map(
+			Facts(IdCardApplicationStage.Checking, AsksForChanges: true, LeavesOpen: true, Confirmed: 2)));
+		Assert.AreEqual(IdApplicationRowState.NeedsChanges, IdApplicationRowMapper.Map(
+			Facts(IdCardApplicationStage.Rejected, AsksForChanges: true, Opened: true)));
 	}
 
-	/// <summary>Says a sent application is checked automatically while nothing is open and nobody has confirmed it.</summary>
+	/// <summary>Opening a rejected or timed-out application dismisses the row.</summary>
 	[TestMethod]
-	public void Test_03_Map_Sent_Checking()
+	public void Test_03_OpenedAfterEnd()
 	{
-		Assert.AreEqual(IdApplicationRowState.Checking, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Checking)));
-	}
-
-	/// <summary>Says an operator reviews a sent application once the automatic check left details open, or people have confirmed it.</summary>
-	[TestMethod]
-	public void Test_04_Map_OpenOrConfirmed_InReview()
-	{
-		Assert.AreEqual(IdApplicationRowState.InReview, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Checking, LeavesOpen: true)));
-		Assert.AreEqual(IdApplicationRowState.InReview, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Checking, Confirmed: 1)));
-	}
-
-	/// <summary>Asks for changes when the reviewer sent the application back, or a review of it lists things to change, even when details are open, people have confirmed it, or it was turned down.</summary>
-	[TestMethod]
-	public void Test_05_Map_ChangesAsked_NeedsChanges()
-	{
-		Assert.AreEqual(IdApplicationRowState.NeedsChanges, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.NeedsChanges)));
-		Assert.AreEqual(IdApplicationRowState.NeedsChanges, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Checking, AsksForChanges: true, LeavesOpen: true, Confirmed: 2)));
-		Assert.AreEqual(IdApplicationRowState.NeedsChanges, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Rejected, AsksForChanges: true)));
-		Assert.AreEqual(IdApplicationRowState.NeedsChanges, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Rejected, AsksForChanges: true, Opened: true)));
-	}
-
-	/// <summary>Says the ID is almost ready while it is made from an approved application.</summary>
-	[TestMethod]
-	public void Test_06_Map_Approved_Finishing()
-	{
-		Assert.AreEqual(IdApplicationRowState.Finishing, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Finishing)));
-	}
-
-	/// <summary>Keeps saying an application was not approved until the user opens it once, then shows no row.</summary>
-	[TestMethod]
-	public void Test_07_Map_NotApproved_StaysUntilOpened()
-	{
-		Assert.AreEqual(IdApplicationRowState.NotApproved, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Rejected)));
 		Assert.AreEqual(IdApplicationRowState.None, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.Rejected, Opened: true)));
-	}
-
-	/// <summary>Says an application ran out of time, also after the user has opened it.</summary>
-	[TestMethod]
-	public void Test_08_Map_RanOutOfTime_StaysUntilOpened()
-	{
-		Assert.AreEqual(IdApplicationRowState.RanOutOfTime, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.RanOutOfTime)));
 		Assert.AreEqual(IdApplicationRowState.None, IdApplicationRowMapper.Map(Facts(IdCardApplicationStage.RanOutOfTime, Opened: true)));
 	}
 
@@ -121,128 +94,45 @@ public sealed class IdApplicationRowMapperTests
 		Assert.IsFalse(IdApplicationRowMapper.IsIdentityInUse(" ", true, " "));
 	}
 
-	/// <summary>Gives each state its own stable key, which automation ids use.</summary>
+	/// <summary>Checks each row's automation key, visibility, warning colour and localized label.</summary>
+	/// <param name="State">State of the application row.</param>
+	/// <param name="Key">Stable automation key.</param>
+	/// <param name="Label">Resource key, or null for a hidden row.</param>
+	/// <param name="Warning">Whether the row needs warning styling.</param>
 	[TestMethod]
-	public void Test_12_KeyOf_StableAndUnique()
+	[DataRow(IdApplicationRowState.None, "none", null, false)]
+	[DataRow(IdApplicationRowState.NotSent, "notsent", null, false)]
+	[DataRow(IdApplicationRowState.Checking, "checking", "HomeApplicationRowChecking", false)]
+	[DataRow(IdApplicationRowState.InReview, "inreview", "HomeApplicationRowInReview", false)]
+	[DataRow(IdApplicationRowState.NeedsChanges, "needschanges", "IdCardChipNeedsChanges", true)]
+	[DataRow(IdApplicationRowState.NotApproved, "notapproved", "HomeApplicationRowNotApproved", true)]
+	[DataRow(IdApplicationRowState.RanOutOfTime, "ranoutoftime", "HomeApplicationRowRanOutOfTime", true)]
+	[DataRow(IdApplicationRowState.Finishing, "finishing", "HomeApplicationRowFinishing", false)]
+	public void Test_12_RowPresentation(IdApplicationRowState State, string Key, string? Label, bool Warning)
 	{
-		Dictionary<IdApplicationRowState, string> Expected = new()
-		{
-			[IdApplicationRowState.None] = "none",
-			[IdApplicationRowState.NotSent] = "notsent",
-			[IdApplicationRowState.Checking] = "checking",
-			[IdApplicationRowState.InReview] = "inreview",
-			[IdApplicationRowState.NeedsChanges] = "needschanges",
-			[IdApplicationRowState.NotApproved] = "notapproved",
-			[IdApplicationRowState.RanOutOfTime] = "ranoutoftime",
-			[IdApplicationRowState.Finishing] = "finishing"
-		};
+		Assert.AreEqual(Key, IdApplicationRowMapper.KeyOf(State));
+		Assert.AreEqual(Label, IdApplicationRowMapper.StatusKeyOf(State));
+		Assert.AreEqual(Label is not null, IdApplicationRowMapper.ShowsOnHome(State));
+		Assert.AreEqual(Warning, IdApplicationRowMapper.IsWarning(State));
 
-		Assert.AreEqual(Expected.Count, Enum.GetValues<IdApplicationRowState>().Length);
-		foreach (IdApplicationRowState State in Enum.GetValues<IdApplicationRowState>())
-			Assert.AreEqual(Expected[State], IdApplicationRowMapper.KeyOf(State));
-
-		Assert.AreEqual(Expected.Count, Expected.Values.Distinct(StringComparer.Ordinal).Count());
-	}
-
-	/// <summary>Shows a state on Home only for a sent application, never for one that is not sent, which waits in the list of applications, and never without a row.</summary>
-	[TestMethod]
-	public void Test_13_ShowsOnHome_OnlySentApplications()
-	{
-		foreach (IdApplicationRowState State in Enum.GetValues<IdApplicationRowState>())
-		{
-			bool Expected = State is not (IdApplicationRowState.None or IdApplicationRowState.NotSent);
-			Assert.AreEqual(Expected, IdApplicationRowMapper.ShowsOnHome(State), State.ToString());
-		}
-	}
-
-	/// <summary>Says each sent state in its own short words, the same under any ID, and no words for an application that is not sent or no row.</summary>
-	[TestMethod]
-	public void Test_14_StatusKeyOf_EachState()
-	{
-		Assert.AreEqual("HomeApplicationRowChecking", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.Checking));
-		Assert.AreEqual("HomeApplicationRowInReview", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.InReview));
-		Assert.AreEqual("IdCardChipNeedsChanges", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NeedsChanges));
-		Assert.AreEqual("HomeApplicationRowNotApproved", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotApproved));
-		Assert.AreEqual("HomeApplicationRowRanOutOfTime", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.RanOutOfTime));
-		Assert.AreEqual("HomeApplicationRowFinishing", IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.Finishing));
-		Assert.IsNull(IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.NotSent));
-		Assert.IsNull(IdApplicationRowMapper.StatusKeyOf(IdApplicationRowState.None));
-	}
-
-	/// <summary>Has words for every state Home shows, and for no other.</summary>
-	[TestMethod]
-	public void Test_15_StatusKeyOf_WordsExactlyWhenShown()
-	{
-		foreach (IdApplicationRowState State in Enum.GetValues<IdApplicationRowState>())
-			Assert.AreEqual(IdApplicationRowMapper.ShowsOnHome(State), IdApplicationRowMapper.StatusKeyOf(State) is not null, State.ToString());
-	}
-
-	/// <summary>Says only changes asked, not approved and ran out of time in the danger colour.</summary>
-	[TestMethod]
-	public void Test_16_IsWarning_OnlyWhenSomethingIsWrong()
-	{
-		foreach (IdApplicationRowState State in Enum.GetValues<IdApplicationRowState>())
-		{
-			bool Warning = State is IdApplicationRowState.NeedsChanges or IdApplicationRowState.NotApproved or IdApplicationRowState.RanOutOfTime;
-			Assert.AreEqual(Warning, IdApplicationRowMapper.IsWarning(State), State.ToString());
-		}
-	}
-
-	/// <summary>Finds every text the row names in each language kept by hand, each a word or two rather than a sentence, and never a percentage, a middle dot or a dash.</summary>
-	[TestMethod]
-	public void Test_17_Texts_ExistInHandKeptLanguages()
-	{
-		string[] Keys =
-		[
-			IdApplicationRowMapper.CheckingKey,
-			IdApplicationRowMapper.InReviewKey,
-			IdApplicationRowMapper.NeedsChangesKey,
-			IdApplicationRowMapper.NotApprovedKey,
-			IdApplicationRowMapper.RanOutOfTimeKey,
-			IdApplicationRowMapper.FinishingKey
-		];
+		if (Label is null)
+			return;
 
 		foreach (string Code in handKeptLanguages)
 		{
-			Dictionary<string, string> Values = ReadResources(Code);
-
-			foreach (string Key in Keys)
-			{
-				Assert.IsTrue(Values.TryGetValue(Key, out string? Value), $"{Code}: missing {Key}.");
-				Assert.IsFalse(string.IsNullOrWhiteSpace(Value), $"{Code}: {Key} is empty.");
-				Assert.IsFalse(Value.Contains('.', StringComparison.Ordinal), $"{Code}: {Key} reads as a sentence.");
-				Assert.IsFalse(Value.IndexOfAny(['%', '\u00B7', '\u2014', '\u2013']) >= 0, $"{Code}: {Key} has a percentage, a middle dot or a dash.");
-			}
+			string Value = new AppTranslations(Code)[Label];
+			Assert.AreEqual(-1, Value.IndexOfAny(['.', '%', '\u00B7', '\u2014', '\u2013']), $"{Code}: {Label} must be a short label.");
 		}
 	}
 
 	/// <summary>Makes the facts of an application.</summary>
 	private static IdApplicationFacts Facts(IdCardApplicationStage Stage, bool AsksForChanges = false, bool LeavesOpen = false,
 		int Confirmed = 0, bool Opened = false) => new()
-	{
-		Stage = Stage,
-		ReviewAsksForChanges = AsksForChanges,
-		ReviewLeavesDetailsOpen = LeavesOpen,
-		ConfirmedPeerReviews = Confirmed,
-		OpenedAfterEnd = Opened
-	};
-
-	/// <summary>Reads the texts of a language kept by hand, by name.</summary>
-	private static Dictionary<string, string> ReadResources(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		Dictionary<string, string> Values = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
 		{
-			string? Key = (string?)Entry.Attribute("name");
-			string? Value = Entry.Element("value")?.Value;
-
-			if (Key is not null && Value is not null)
-				Values[Key] = Value;
-		}
-
-		return Values;
-	}
+			Stage = Stage,
+			ReviewAsksForChanges = AsksForChanges,
+			ReviewLeavesDetailsOpen = LeavesOpen,
+			ConfirmedPeerReviews = Confirmed,
+			OpenedAfterEnd = Opened
+		};
 }

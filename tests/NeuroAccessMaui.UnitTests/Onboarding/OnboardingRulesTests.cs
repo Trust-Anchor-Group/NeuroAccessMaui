@@ -213,30 +213,22 @@ public sealed class OnboardingRulesTests
 		Assert.IsFalse(OnboardingRules.HasTitleInHeader(OnboardingStep.Welcome));
 	}
 
-	/// <summary>Keeps the number on file when a sign-up resumes with an account, or the identity is confirmed again.</summary>
+	/// <summary>Keeps the existing phone only for applicable account flows.</summary>
+	/// <param name="Scenario">The scenario.</param>
+	/// <param name="HasAccount">If the profile has an account.</param>
+	/// <param name="StoredNumber">The number on file, if any.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_23_KeepsStoredPhoneNumber_ResumeOrReverify()
+	[DataRow(OnboardingScenario.FullSetup, true, "+46701234567", true)]
+	[DataRow(OnboardingScenario.ReverifyIdentity, false, "+46701234567", true)]
+	[DataRow(OnboardingScenario.FullSetup, false, null, false)]
+	[DataRow(OnboardingScenario.FullSetup, false, "+46701234567", false)]
+	[DataRow(OnboardingScenario.FullSetup, true, null, false)]
+	[DataRow(OnboardingScenario.FullSetup, true, "", false)]
+	[DataRow(OnboardingScenario.ReverifyIdentity, false, " ", false)]
+	public void Test_23_KeepsStoredPhoneNumber(OnboardingScenario Scenario, bool HasAccount, string? StoredNumber, bool Expected)
 	{
-		Assert.IsTrue(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, true, "+46701234567"));
-		Assert.IsTrue(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.ReverifyIdentity, false, "+46701234567"));
-	}
-
-	/// <summary>Lets a new sign-up type the number, also when an earlier attempt left a number on file.</summary>
-	[TestMethod]
-	public void Test_24_KeepsStoredPhoneNumber_NewSignUp_Editable()
-	{
-		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, false, null));
-		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, false, "+46701234567"));
-	}
-
-	/// <summary>Lets the number be typed when there is none on file, as after an account was moved from an old phone, so the
-	/// field is never locked and empty.</summary>
-	[TestMethod]
-	public void Test_25_KeepsStoredPhoneNumber_NoNumber_Editable()
-	{
-		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, true, null));
-		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.FullSetup, true, string.Empty));
-		Assert.IsFalse(OnboardingRules.KeepsStoredPhoneNumber(OnboardingScenario.ReverifyIdentity, false, " "));
+		Assert.AreEqual(Expected, OnboardingRules.KeepsStoredPhoneNumber(Scenario, HasAccount, StoredNumber));
 	}
 
 	/// <summary>Goes on to the phone step after an invitation, since sign-up goes on from the welcome step and not from the

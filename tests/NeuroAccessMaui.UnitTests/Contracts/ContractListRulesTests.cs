@@ -83,39 +83,29 @@ public sealed class ContractListRulesTests
 		Assert.AreEqual("99+", ContractListRules.CountText(150, true, Culture));
 	}
 
-	/// <summary>Says Invitation for an open invitation, and Sign now for anything else that needs the user.</summary>
+	/// <summary>Chooses the chip for each contract group and invitation state.</summary>
+	/// <param name="Group">The group the contract is listed under.</param>
+	/// <param name="IsLoaded">If the contract has been read, so its state is known.</param>
+	/// <param name="HasOpenInvitation">If the user is invited to sign and hasn't answered.</param>
+	/// <param name="IsDeletedOnServer">If the contract was deleted on the server.</param>
+	/// <param name="IsClosed">If the contract's state ended it: withdrawn, failed, rejected or deleted.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_08_ChipKind_NeedsYou()
+	[DataRow(ContractListGroup.NeedsAction, false, true, false, false, ContractChipKind.Invitation)]
+	[DataRow(ContractListGroup.NeedsAction, true, true, false, false, ContractChipKind.Invitation)]
+	[DataRow(ContractListGroup.NeedsAction, true, false, false, false, ContractChipKind.SignNow)]
+	[DataRow(ContractListGroup.InProgress, true, false, false, false, ContractChipKind.State)]
+	[DataRow(ContractListGroup.InProgress, false, false, false, false, ContractChipKind.None)]
+	[DataRow(ContractListGroup.Signed, true, false, false, false, ContractChipKind.Signed)]
+	[DataRow(ContractListGroup.Ended, true, false, true, false, ContractChipKind.Deleted)]
+	[DataRow(ContractListGroup.Ended, false, false, true, false, ContractChipKind.Deleted)]
+	[DataRow(ContractListGroup.Ended, true, false, false, true, ContractChipKind.State)]
+	[DataRow(ContractListGroup.Ended, true, false, false, false, ContractChipKind.Expired)]
+	[DataRow(ContractListGroup.Ended, false, false, false, false, ContractChipKind.None)]
+	public void Test_08_GetChipKind(ContractListGroup Group, bool IsLoaded, bool HasOpenInvitation, bool IsDeletedOnServer,
+		bool IsClosed, ContractChipKind Expected)
 	{
-		Assert.AreEqual(ContractChipKind.Invitation, ContractListRules.GetChipKind(ContractListGroup.NeedsAction, false, true, false, false));
-		Assert.AreEqual(ContractChipKind.Invitation, ContractListRules.GetChipKind(ContractListGroup.NeedsAction, true, true, false, false));
-		Assert.AreEqual(ContractChipKind.SignNow, ContractListRules.GetChipKind(ContractListGroup.NeedsAction, true, false, false, false));
-	}
-
-	/// <summary>Shows the state of a contract that waits for others, once it has been read.</summary>
-	[TestMethod]
-	public void Test_09_ChipKind_WaitingForOthers()
-	{
-		Assert.AreEqual(ContractChipKind.State, ContractListRules.GetChipKind(ContractListGroup.InProgress, true, false, false, false));
-		Assert.AreEqual(ContractChipKind.None, ContractListRules.GetChipKind(ContractListGroup.InProgress, false, false, false, false));
-	}
-
-	/// <summary>Says Signed for an active contract.</summary>
-	[TestMethod]
-	public void Test_10_ChipKind_Active()
-	{
-		Assert.AreEqual(ContractChipKind.Signed, ContractListRules.GetChipKind(ContractListGroup.Signed, true, false, false, false));
-	}
-
-	/// <summary>Tells deleted, closed and expired contracts apart among the ended ones.</summary>
-	[TestMethod]
-	public void Test_11_ChipKind_Ended()
-	{
-		Assert.AreEqual(ContractChipKind.Deleted, ContractListRules.GetChipKind(ContractListGroup.Ended, true, false, true, false));
-		Assert.AreEqual(ContractChipKind.Deleted, ContractListRules.GetChipKind(ContractListGroup.Ended, false, false, true, false));
-		Assert.AreEqual(ContractChipKind.State, ContractListRules.GetChipKind(ContractListGroup.Ended, true, false, false, true));
-		Assert.AreEqual(ContractChipKind.Expired, ContractListRules.GetChipKind(ContractListGroup.Ended, true, false, false, false));
-		Assert.AreEqual(ContractChipKind.None, ContractListRules.GetChipKind(ContractListGroup.Ended, false, false, false, false));
+		Assert.AreEqual(Expected, ContractListRules.GetChipKind(Group, IsLoaded, HasOpenInvitation, IsDeletedOnServer, IsClosed));
 	}
 
 	/// <summary>Tints chips teal for signed, blue for answers, orange while waiting and grey once ended.</summary>

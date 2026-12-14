@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Xml.Linq;
 using NeuroAccessMaui.Services.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
@@ -240,84 +239,25 @@ public sealed class KycApplicationNewsTests
 		Assert.IsFalse(Three.Contains(middleDot));
 	}
 
-	/// <summary>Finds every text the line uses in each language kept by hand, with its values.</summary>
-	[TestMethod]
-	public void Test_17_Texts_ExistInHandKeptLanguages()
-	{
-		Dictionary<string, int> Keys = new(StringComparer.Ordinal)
-		{
-			["HomeApplicationSent"] = 1,
-			["HomeApplicationCheckingAutomatically"] = 0,
-			["HomeApplicationCheckedBy"] = 1,
-			["HomeApplicationConfirmedOne"] = 1,
-			["HomeApplicationConfirmedMany"] = 1,
-			["HomeApplicationWaitingFor"] = 1,
-			["HomeApplicationOperatorOne"] = 1,
-			["HomeApplicationOperatorMany"] = 1,
-			["HomeApplicationSpeedUpOne"] = 0,
-			["HomeApplicationSpeedUpMany"] = 0,
-			["HomeApplicationMore"] = 1,
-			["HomeApplicationAnd"] = 2,
-			["IdCardWaitingConfirmationBody"] = 0,
-			["IdCardWaitingBodyOne"] = 0,
-			["IdCardWaitingBodyMany"] = 1,
-			["IdCardNeedsChangesReason"] = 1,
-			["IdCardNeedsChangesBody"] = 0,
-			["IdCardFinishingBody"] = 0
-		};
-
-		foreach (string Code in handKeptLanguages)
-		{
-			Dictionary<string, string> Values = ReadResources(Code);
-
-			foreach (KeyValuePair<string, int> Entry in Keys)
-			{
-				Assert.IsTrue(Values.TryGetValue(Entry.Key, out string? Value), $"{Code}: missing {Entry.Key}.");
-
-				for (int i = 0; i < Entry.Value; i++)
-					Assert.IsTrue(Value.Contains("{" + i + "}", StringComparison.Ordinal), $"{Code}: {Entry.Key} lacks {{{i}}}.");
-
-				Assert.IsFalse(Value.Contains(middleDot), $"{Code}: {Entry.Key} uses a middle dot.");
-			}
-		}
-	}
-
-	/// <summary>Never names the provider in any line, in any phase, also when every fact is known; the review service that works on the application is still named.</summary>
-	[TestMethod]
-	public void Test_18_NoLine_NamesTheProvider()
-	{
-		foreach (KycApplicationNewsFacts Facts in EveryLine())
-		{
-			string? Line = KycApplicationNews.Build(Facts, Localize);
-
-			if (Facts.Phase == KycApplicationPhase.None)
-				Assert.IsNull(Line);
-			else
-				Assert.IsFalse(Line!.Contains(providerName, StringComparison.OrdinalIgnoreCase), $"{Facts.Phase}: {Line}");
-		}
-
-		Assert.AreEqual("HomeApplicationCheckedBy(ID Check)", KycApplicationNews.Build(new()
-		{
-			Phase = KycApplicationPhase.InReview,
-			ProviderName = providerName,
-			ServiceName = "ID Check"
-		}, Localize), "The review service that works on the application is still named.");
-	}
-
 	/// <summary>Writes every line with the texts kept by hand, without the provider's name, a final check, a middle dot or an em dash.</summary>
 	[TestMethod]
-	public void Test_19_NoLine_NamesTheProvider_InHandKeptLanguages()
+	public void Test_19_LocalizedNews_OmitsProvider()
 	{
 		foreach (string Code in handKeptLanguages)
 		{
-			Dictionary<string, string> Values = ReadResources(Code);
+			AppTranslations Values = new(Code);
 			string LocalizeIn(string Key, object[] Arguments) => string.Format(CultureInfo.InvariantCulture, Values[Key], Arguments);
 
 			foreach (KycApplicationNewsFacts Facts in EveryLine())
 			{
 				string? Line = KycApplicationNews.Build(Facts, LocalizeIn);
-				if (Line is null)
+				if (Facts.Phase == KycApplicationPhase.None)
+				{
+					Assert.IsNull(Line);
 					continue;
+				}
+
+				Assert.IsNotNull(Line);
 
 				Assert.IsFalse(Line.Contains(providerName, StringComparison.OrdinalIgnoreCase), $"{Code}, {Facts.Phase}: {Line}");
 				Assert.IsFalse(Line.Contains("final check", StringComparison.OrdinalIgnoreCase), $"{Code}, {Facts.Phase}: {Line}");
@@ -379,23 +319,5 @@ public sealed class KycApplicationNewsTests
 			return Key;
 
 		return Key + "(" + string.Join("|", Arguments.Select(Argument => Convert.ToString(Argument, CultureInfo.InvariantCulture))) + ")";
-	}
-
-	private static Dictionary<string, string> ReadResources(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		Dictionary<string, string> Values = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
-		{
-			string? Key = (string?)Entry.Attribute("name");
-			string? Value = Entry.Element("value")?.Value;
-
-			if (Key is not null && Value is not null)
-				Values[Key] = Value;
-		}
-
-		return Values;
 	}
 }

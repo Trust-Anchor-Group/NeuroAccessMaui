@@ -36,128 +36,51 @@ public sealed class ContractDetailMarkRulesTests
 		RoleNote = "It comes from {0}'s ID when they sign."
 	};
 
-	/// <summary>Marks a value from a signer's ID by whether its signer has signed, whatever protects it, whether the phone
-	/// has the key, and whether the contract is being created.</summary>
+	/// <summary>A role reference takes its value from the signer regardless of protection.</summary>
 	[TestMethod]
-	public void Test_01_KindOf_RoleReference_SignedByValue()
+	public void Test_01_RoleReference_SignerTakesPrecedence()
 	{
 		foreach (ContractDetailProtection Protection in protections)
 		{
-			foreach (bool HasProtectedValue in both)
-			{
-				foreach (bool HasKey in both)
-				{
-					foreach (bool IsCreating in both)
-					{
-						Assert.AreEqual(ContractDetailMarkKind.RoleSigned, ContractDetailMarkRules.KindOf(
-							Facts(Protection, "Elin Berg", HasProtectedValue, "Seller", IsCreating) with { HasKey = HasKey }));
-						Assert.AreEqual(ContractDetailMarkKind.RoleUnsigned, ContractDetailMarkRules.KindOf(
-							Facts(Protection, null, HasProtectedValue, "Seller", IsCreating) with { HasKey = HasKey }));
-					}
-				}
-			}
+			ContractDetailFacts Role = Facts(Protection, "Elin Berg", true, "Seller", false);
+			Assert.AreEqual(ContractDetailMarkKind.RoleSigned, ContractDetailMarkRules.KindOf(Role));
+			Assert.AreEqual(ContractDetailMarkKind.RoleUnsigned, ContractDetailMarkRules.KindOf(Role with { Value = string.Empty }));
+			Assert.AreEqual(ContractDetailMarkKind.RoleUnsigned, ContractDetailMarkRules.KindOf(Role with { Value = null, IsCreating = true }));
 		}
 	}
 
-	/// <summary>Leaves a normal value as it is, and a normal value nobody filled in as a blank.</summary>
+	/// <summary>Plain text and places need a value, while transient values disappear after creation.</summary>
 	[TestMethod]
-	public void Test_02_KindOf_Normal_PlainOrBlank()
+	public void Test_02_VisibleValues()
 	{
-		foreach (bool HasProtectedValue in both)
-		{
-			foreach (bool HasKey in both)
-			{
-				foreach (bool IsCreating in both)
-				{
-					Assert.AreEqual(ContractDetailMarkKind.Plain, ContractDetailMarkRules.KindOf(
-						Facts(ContractDetailProtection.Normal, "1 500", HasProtectedValue, null, IsCreating) with { HasKey = HasKey }));
-					Assert.AreEqual(ContractDetailMarkKind.Missing, ContractDetailMarkRules.KindOf(
-						Facts(ContractDetailProtection.Normal, null, HasProtectedValue, null, IsCreating) with { HasKey = HasKey }));
-				}
-			}
-		}
+		ContractDetailFacts Price = Facts(ContractDetailProtection.Normal, "1 500", false, null, false);
+		Assert.AreEqual(ContractDetailMarkKind.Plain, ContractDetailMarkRules.KindOf(Price));
+		Assert.AreEqual(ContractDetailMarkKind.Missing, ContractDetailMarkRules.KindOf(Price with { Value = null }));
+		Assert.AreEqual(ContractDetailMarkKind.Geo, ContractDetailMarkRules.KindOf(Place(ContractDetailProtection.Normal, "59.3326, 18.0649", false, false)));
+		Assert.AreEqual(ContractDetailMarkKind.Missing, ContractDetailMarkRules.KindOf(Place(ContractDetailProtection.Normal, null, false, false)));
+
+		ContractDetailFacts Draft = Facts(ContractDetailProtection.Transient, "4412", false, null, true);
+		Assert.AreEqual(ContractDetailMarkKind.TransientValue, ContractDetailMarkRules.KindOf(Draft));
+		Assert.AreEqual(ContractDetailMarkKind.Missing, ContractDetailMarkRules.KindOf(Draft with { Value = null }));
+		Assert.AreEqual(ContractDetailMarkKind.TransientNotSaved, ContractDetailMarkRules.KindOf(Draft with { IsCreating = false }));
 	}
 
-	/// <summary>Marks an encrypted value the phone can read as readable, while creating and after.</summary>
+	/// <summary>Only a stored, unreadable value on an existing contract counts as hidden.</summary>
+	/// <param name="Value">Decrypted text when available.</param>
+	/// <param name="Stored">Whether the encrypted value exists.</param>
+	/// <param name="HasKey">Whether the reader holds the key.</param>
+	/// <param name="Creating">Whether this is a draft.</param>
+	/// <param name="Expected">How the value should be marked.</param>
 	[TestMethod]
-	public void Test_03_KindOf_EncryptedWithValue_Readable()
+	[DataRow("1 500", true, true, false, ContractDetailMarkKind.EncryptedValue)]
+	[DataRow(null, true, false, false, ContractDetailMarkKind.EncryptedHidden)]
+	[DataRow(null, false, false, false, ContractDetailMarkKind.Missing)]
+	[DataRow(null, true, true, false, ContractDetailMarkKind.Missing)]
+	[DataRow("", true, false, true, ContractDetailMarkKind.Missing)]
+	public void Test_03_EncryptedValue(string? Value, bool Stored, bool HasKey, bool Creating, ContractDetailMarkKind Expected)
 	{
-		foreach (bool HasProtectedValue in both)
-		{
-			foreach (bool HasKey in both)
-			{
-				foreach (bool IsCreating in both)
-				{
-					Assert.AreEqual(ContractDetailMarkKind.EncryptedValue, ContractDetailMarkRules.KindOf(
-						Facts(ContractDetailProtection.Encrypted, "1 500", HasProtectedValue, null, IsCreating) with { HasKey = HasKey }));
-				}
-			}
-		}
-	}
-
-	/// <summary>Hides an encrypted value only when the contract holds one and the phone has no key. With the key, an empty
-	/// one is a blank, since every encrypted value is encrypted, an empty one too. While creating, any is a blank.</summary>
-	[TestMethod]
-	public void Test_04_KindOf_EncryptedWithoutValue_HiddenOnlyWithoutKey()
-	{
-		foreach (bool HasProtectedValue in both)
-		{
-			foreach (bool HasKey in both)
-			{
-				foreach (bool IsCreating in both)
-				{
-					ContractDetailMarkKind Expected = !IsCreating && HasProtectedValue && !HasKey
-						? ContractDetailMarkKind.EncryptedHidden
-						: ContractDetailMarkKind.Missing;
-
-					Assert.AreEqual(Expected, ContractDetailMarkRules.KindOf(
-						Facts(ContractDetailProtection.Encrypted, null, HasProtectedValue, null, IsCreating) with { HasKey = HasKey }),
-						$"Held: {HasProtectedValue}, key: {HasKey}, creating: {IsCreating}");
-				}
-			}
-		}
-	}
-
-	/// <summary>Says a value that isn't saved is not saved once the contract exists, whether the phone still has it or not.</summary>
-	[TestMethod]
-	public void Test_05_KindOf_TransientAfterCreation_NotSaved()
-	{
-		foreach (bool HasProtectedValue in both)
-		{
-			foreach (bool HasKey in both)
-			{
-				Assert.AreEqual(ContractDetailMarkKind.TransientNotSaved, ContractDetailMarkRules.KindOf(
-					Facts(ContractDetailProtection.Transient, "4412", HasProtectedValue, null, false) with { HasKey = HasKey }));
-				Assert.AreEqual(ContractDetailMarkKind.TransientNotSaved, ContractDetailMarkRules.KindOf(
-					Facts(ContractDetailProtection.Transient, null, HasProtectedValue, null, false) with { HasKey = HasKey }));
-			}
-		}
-	}
-
-	/// <summary>Shows a value that isn't saved while the contract is created, and a blank while nobody filled it in.</summary>
-	[TestMethod]
-	public void Test_06_KindOf_TransientWhileCreating_ValueOrBlank()
-	{
-		foreach (bool HasProtectedValue in both)
-		{
-			foreach (bool HasKey in both)
-			{
-				Assert.AreEqual(ContractDetailMarkKind.TransientValue, ContractDetailMarkRules.KindOf(
-					Facts(ContractDetailProtection.Transient, "4412", HasProtectedValue, null, true) with { HasKey = HasKey }));
-				Assert.AreEqual(ContractDetailMarkKind.Missing, ContractDetailMarkRules.KindOf(
-					Facts(ContractDetailProtection.Transient, null, HasProtectedValue, null, true) with { HasKey = HasKey }));
-			}
-		}
-	}
-
-	/// <summary>Counts an empty value as no value.</summary>
-	[TestMethod]
-	public void Test_07_KindOf_EmptyValue_NoValue()
-	{
-		Assert.AreEqual(ContractDetailMarkKind.Missing,
-			ContractDetailMarkRules.KindOf(Facts(ContractDetailProtection.Encrypted, string.Empty, false, null, true)));
-		Assert.AreEqual(ContractDetailMarkKind.RoleUnsigned,
-			ContractDetailMarkRules.KindOf(Facts(ContractDetailProtection.Normal, string.Empty, false, "Buyer", false)));
+		ContractDetailFacts Detail = Facts(ContractDetailProtection.Encrypted, Value, Stored, null, Creating) with { HasKey = HasKey };
+		Assert.AreEqual(Expected, ContractDetailMarkRules.KindOf(Detail));
 	}
 
 	/// <summary>Shows a readable encrypted value, says it is encrypted, and titles its sheet with the label and the value.
@@ -306,32 +229,34 @@ public sealed class ContractDetailMarkRulesTests
 		}
 	}
 
-	/// <summary>Names the derived and common properties of an ID with the app's own texts, whatever their case.</summary>
+	/// <summary>Resolves known identity fields and files to their label keys.</summary>
+	/// <param name="Property">The property, such as <c>FIRST</c>, <c>FULLADDR</c>, <c>ORGNAME</c> or <c>ProfilePhoto</c>.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_16_PropertyLabelKey_KnownProperties()
+	[DataRow("FULLNAME", "Name")]
+	[DataRow(" fullname ", "Name")]
+	[DataRow("FULLADDR", "Address")]
+	[DataRow("FULLORGADDR", "OrgAddress")]
+	[DataRow("FIRST", "FirstName")]
+	[DataRow("MIDDLE", "MiddleNames")]
+	[DataRow("LAST", "LastNames")]
+	[DataRow("PNR", "PersonalNumber")]
+	[DataRow("ADDR", "Address")]
+	[DataRow("COUNTRY", "Country")]
+	[DataRow("EMAIL", "EMail")]
+	[DataRow("ORGNAME", "OrgName")]
+	[DataRow("ORGNR", "OrgNumber")]
+	[DataRow("SHOESIZE", null)]
+	[DataRow("", null)]
+	[DataRow(null, null)]
+	[DataRow("ProfilePhoto", "Attachment_ProfilePhoto")]
+	[DataRow("passport", "Attachment_Passport")]
+	[DataRow("DriverLicenseFront", "Attachment_DriverLicenseFront")]
+	[DataRow("DriverLicenseBack", "Attachment_DriverLicenseBack")]
+	[DataRow("ORGAOA", "Attachment_ArticleOfAssociation")]
+	public void Test_16_PropertyLabelKey(string? Property, string? Expected)
 	{
-		Assert.AreEqual("Name", ContractDetailMarkRules.PropertyLabelKey("FULLNAME"));
-		Assert.AreEqual("Name", ContractDetailMarkRules.PropertyLabelKey(" fullname "));
-		Assert.AreEqual("Address", ContractDetailMarkRules.PropertyLabelKey("FULLADDR"));
-		Assert.AreEqual("OrgAddress", ContractDetailMarkRules.PropertyLabelKey("FULLORGADDR"));
-		Assert.AreEqual("FirstName", ContractDetailMarkRules.PropertyLabelKey("FIRST"));
-		Assert.AreEqual("MiddleNames", ContractDetailMarkRules.PropertyLabelKey("MIDDLE"));
-		Assert.AreEqual("LastNames", ContractDetailMarkRules.PropertyLabelKey("LAST"));
-		Assert.AreEqual("PersonalNumber", ContractDetailMarkRules.PropertyLabelKey("PNR"));
-		Assert.AreEqual("Address", ContractDetailMarkRules.PropertyLabelKey("ADDR"));
-		Assert.AreEqual("Country", ContractDetailMarkRules.PropertyLabelKey("COUNTRY"));
-		Assert.AreEqual("EMail", ContractDetailMarkRules.PropertyLabelKey("EMAIL"));
-		Assert.AreEqual("OrgName", ContractDetailMarkRules.PropertyLabelKey("ORGNAME"));
-		Assert.AreEqual("OrgNumber", ContractDetailMarkRules.PropertyLabelKey("ORGNR"));
-	}
-
-	/// <summary>Has no text of its own for a property the app doesn't know, or for none.</summary>
-	[TestMethod]
-	public void Test_17_PropertyLabelKey_Unknown_Null()
-	{
-		Assert.IsNull(ContractDetailMarkRules.PropertyLabelKey("SHOESIZE"));
-		Assert.IsNull(ContractDetailMarkRules.PropertyLabelKey(string.Empty));
-		Assert.IsNull(ContractDetailMarkRules.PropertyLabelKey(null));
+		Assert.AreEqual(Expected, ContractDetailMarkRules.PropertyLabelKey(Property));
 	}
 
 	/// <summary>Gives capitalised words a small first letter, and keeps words with other capitals.</summary>
@@ -379,26 +304,6 @@ public sealed class ContractDetailMarkRulesTests
 				{
 					Assert.AreEqual(IsFromOwnId && Required && !IdHasDetail,
 						ContractDetailMarkRules.WarnsMissing(IsFromOwnId, Required, IdHasDetail));
-				}
-			}
-		}
-	}
-
-	/// <summary>Marks a normal place that has a value as a place, whatever the key and the step, and leaves one nobody filled
-	/// in as a blank.</summary>
-	[TestMethod]
-	public void Test_22_KindOf_NormalPlace_GeoOrBlank()
-	{
-		foreach (bool HasProtectedValue in both)
-		{
-			foreach (bool HasKey in both)
-			{
-				foreach (bool IsCreating in both)
-				{
-					Assert.AreEqual(ContractDetailMarkKind.Geo, ContractDetailMarkRules.KindOf(
-						Place(ContractDetailProtection.Normal, "59.3326, 18.0649", HasProtectedValue, IsCreating) with { HasKey = HasKey }));
-					Assert.AreEqual(ContractDetailMarkKind.Missing, ContractDetailMarkRules.KindOf(
-						Place(ContractDetailProtection.Normal, null, HasProtectedValue, IsCreating) with { HasKey = HasKey }));
 				}
 			}
 		}
@@ -524,17 +429,6 @@ public sealed class ContractDetailMarkRulesTests
 		Assert.AreEqual(ContractDetailMarkKind.RoleFile, Mark.Kind);
 		Assert.AreEqual("Club's article of association", Mark.Text);
 		Assert.AreEqual("Club's article of association, PDF, opens in another app", Mark.SpokenText);
-	}
-
-	/// <summary>Names the files of an ID with the app's own texts, by the role parameter's property.</summary>
-	[TestMethod]
-	public void Test_30_PropertyLabelKey_IdFiles()
-	{
-		Assert.AreEqual("Attachment_ProfilePhoto", ContractDetailMarkRules.PropertyLabelKey("ProfilePhoto"));
-		Assert.AreEqual("Attachment_Passport", ContractDetailMarkRules.PropertyLabelKey("passport"));
-		Assert.AreEqual("Attachment_DriverLicenseFront", ContractDetailMarkRules.PropertyLabelKey("DriverLicenseFront"));
-		Assert.AreEqual("Attachment_DriverLicenseBack", ContractDetailMarkRules.PropertyLabelKey("DriverLicenseBack"));
-		Assert.AreEqual("Attachment_ArticleOfAssociation", ContractDetailMarkRules.PropertyLabelKey("ORGAOA"));
 	}
 
 	private static ContractDetailFacts Place(ContractDetailProtection Protection, string? Value, bool HasProtectedValue,

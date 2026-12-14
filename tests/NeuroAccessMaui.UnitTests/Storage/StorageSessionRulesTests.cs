@@ -9,35 +9,20 @@ namespace NeuroAccessMaui.UnitTests.Storage;
 [TestClass, TestCategory("Unit")]
 public sealed class StorageSessionRulesTests
 {
-	/// <summary>No note yet, as after an update or a fresh install: the database's own start and stop times decide.</summary>
+	/// <summary>Selects a repair strategy from the saved session note.</summary>
+	/// <param name="Note">The note the app kept, or null when there is none.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_NoNote_AsksDatabase()
+	[DataRow(null, StorageRepair.AskDatabase)]
+	[DataRow(StorageSessionRules.OpenNote, StorageRepair.Full)]
+	[DataRow(StorageSessionRules.ClosedNote, StorageRepair.None)]
+	[DataRow(StorageSessionRules.ClosedNote + "\r\n", StorageRepair.None)]
+	[DataRow("", StorageRepair.Full)]
+	[DataRow("closed", StorageRepair.Full)]
+	[DataRow("Clo", StorageRepair.Full)]
+	public void Test_01_ChooseRepair(string? Note, StorageRepair Expected)
 	{
-		Assert.AreEqual(StorageRepair.AskDatabase, StorageSessionRules.ChooseRepair(null));
-	}
-
-	/// <summary>The app stopped while it used the database, so every collection is repaired.</summary>
-	[TestMethod]
-	public void Test_02_OpenNote_FullRepair()
-	{
-		Assert.AreEqual(StorageRepair.Full, StorageSessionRules.ChooseRepair(StorageSessionRules.OpenNote));
-	}
-
-	/// <summary>The app saved everything and nothing was found damaged, so nothing is repaired, also with a line break.</summary>
-	[TestMethod]
-	public void Test_03_ClosedNote_NoRepair()
-	{
-		Assert.AreEqual(StorageRepair.None, StorageSessionRules.ChooseRepair(StorageSessionRules.ClosedNote));
-		Assert.AreEqual(StorageRepair.None, StorageSessionRules.ChooseRepair(StorageSessionRules.ClosedNote + "\r\n"));
-	}
-
-	/// <summary>A note that cannot be understood, such as an empty or damaged one, counts as open.</summary>
-	[TestMethod]
-	public void Test_04_DamagedNote_FullRepair()
-	{
-		Assert.AreEqual(StorageRepair.Full, StorageSessionRules.ChooseRepair(string.Empty));
-		Assert.AreEqual(StorageRepair.Full, StorageSessionRules.ChooseRepair("closed"));
-		Assert.AreEqual(StorageRepair.Full, StorageSessionRules.ChooseRepair("Clo"));
+		Assert.AreEqual(Expected, StorageSessionRules.ChooseRepair(Note));
 	}
 
 	/// <summary>A collection found damaged during the session keeps the note open, so the next start repairs it.</summary>

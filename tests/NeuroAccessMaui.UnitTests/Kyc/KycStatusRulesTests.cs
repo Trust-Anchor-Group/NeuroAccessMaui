@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Xml.Linq;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
@@ -13,7 +12,6 @@ namespace NeuroAccessMaui.UnitTests.Kyc;
 public sealed class KycStatusRulesTests
 {
 	private static readonly CultureInfo english = CultureInfo.GetCultureInfo("en");
-	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
 
 	/// <summary>Says an application that is saved but not sent, or only reserved for the chip read, is not sent.</summary>
 	[TestMethod]
@@ -343,8 +341,6 @@ public sealed class KycStatusRulesTests
 		string Summary = KycStatusRules.DetailsSummary(new[] { "Name", "Birth date", "Passport", "Nationality", "Photo of you" }, english, Localize);
 
 		Assert.AreEqual("Name, birth date, passport and more", Summary);
-		Assert.IsFalse(Summary.Any(char.IsDigit), "The row gives no count.");
-		Assert.AreEqual(3, KycStatusRules.MaxSummaryNames);
 	}
 
 	/// <summary>Counts the confirmations the server counts, never more than the provider asks for, and never below none.</summary>
@@ -402,19 +398,6 @@ public sealed class KycStatusRulesTests
 		CollectionAssert.AreEqual(new[] { "FIRST", "LAST" }, Confirmed.Select(Row => Row.Mapping).ToArray());
 		Assert.IsTrue(Confirmed.All(Row => Row.ShowsDivider));
 		Assert.AreEqual(0, KycStatusRules.RowsOf(Array.Empty<KycReviewDetailItem>(), false).Count);
-	}
-
-	/// <summary>Finds the text that ends a list of confirmed details in each language kept by hand, with its value.</summary>
-	[TestMethod]
-	public void Test_21_ConfirmedSummaryText_ExistsInHandKeptLanguages()
-	{
-		foreach (string Code in handKeptLanguages)
-		{
-			Dictionary<string, string> Values = ReadResources(Code);
-
-			Assert.IsTrue(Values.TryGetValue("KycConfirmedAndMore", out string? Value), $"{Code}: missing KycConfirmedAndMore.");
-			Assert.IsTrue(Value.Contains("{0}", StringComparison.Ordinal), $"{Code}: KycConfirmedAndMore lacks {{0}}.");
-		}
 	}
 
 	/// <summary>Shows an application whose automatic check left details open in review: the card of open details, the Already
@@ -556,26 +539,8 @@ public sealed class KycStatusRulesTests
 		return Key switch
 		{
 			"HomeApplicationAnd" => string.Format(CultureInfo.InvariantCulture, "{0} and {1}", Arguments),
-			"KycConfirmedAndMore" => string.Format(CultureInfo.InvariantCulture, "{0} and more", Arguments),
+			"KycConfirmedAndMore" => string.Format(english, new AppTranslations("en")[Key], Arguments),
 			_ => Key
 		};
-	}
-
-	private static Dictionary<string, string> ReadResources(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		Dictionary<string, string> Values = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
-		{
-			string? Key = (string?)Entry.Attribute("name");
-			string? Value = Entry.Element("value")?.Value;
-
-			if (Key is not null && Value is not null)
-				Values[Key] = Value;
-		}
-
-		return Values;
 	}
 }

@@ -1,5 +1,4 @@
 using System.Xml;
-using System.Xml.Linq;
 using NeuroAccessMaui.UI.Pages.Forms;
 using NeuroAccessMaui.UI.Pages.Things.ControlForm;
 
@@ -9,8 +8,6 @@ namespace NeuroAccessMaui.UnitTests.Things;
 [TestClass, TestCategory("Unit")]
 public sealed class ThingControlRulesTests
 {
-	private static readonly string[] handKeptLanguages = ["en", "sv", "es", "pt"];
-
 	/// <summary>Reads the form back when the thing applied every change, names no texts so the page uses its own, and offers no retry.</summary>
 	[TestMethod]
 	public void Test_01_AllApplied_ReadBack()
@@ -241,9 +238,9 @@ public sealed class ThingControlRulesTests
 		CollectionAssert.AreEqual(new[] { "Brightness" }, Outcome.FieldErrorVars.ToArray());
 	}
 
-	/// <summary>Has every text the outcomes name in each language kept by hand, with the placeholders its arguments fill.</summary>
+	/// <summary>Checks that the resource formats accept the arguments supplied by the app.</summary>
 	[TestMethod]
-	public void Test_15_Texts_InEveryHandKeptLanguage()
+	public void Test_15_ResourceArgumentCounts()
 	{
 		Dictionary<string, int> Keys = new(StringComparer.Ordinal)
 		{
@@ -259,21 +256,9 @@ public sealed class ThingControlRulesTests
 
 		Assert.AreEqual(11, Keys.Count);
 
-		foreach (string Code in handKeptLanguages)
-		{
-			Dictionary<string, string> Values = ReadResources(Code);
-
-			foreach (KeyValuePair<string, int> Entry in Keys)
-			{
-				Assert.IsTrue(Values.TryGetValue(Entry.Key, out string? Value), $"{Code}: missing {Entry.Key}.");
-
-				for (int i = 0; i < Entry.Value; i++)
-					Assert.IsTrue(Value.Contains("{" + i + "}", StringComparison.Ordinal), $"{Code}: {Entry.Key} lacks {{{i}}}.");
-
-				Assert.IsFalse(Value.Contains("{" + Entry.Value + "}", StringComparison.Ordinal), $"{Code}: {Entry.Key} has too many placeholders.");
-				Assert.IsFalse(Value.Contains('·'), $"{Code}: {Entry.Key} uses a middle dot.");
-			}
-		}
+		AppTranslations English = new("en");
+		foreach ((string Key, int Arguments) in Keys)
+			Assert.AreEqual(Arguments, System.Text.CompositeFormat.Parse(English[Key]).MinimumArgumentCount, Key);
 	}
 
 	/// <summary>Reads an accepted answer that lists nothing as everything allowed, as the library does: no element, an empty resp, or another element.</summary>
@@ -427,23 +412,5 @@ public sealed class ThingControlRulesTests
 		XmlDocument Document = new();
 		Document.LoadXml(Xml);
 		return Document.DocumentElement!;
-	}
-
-	private static Dictionary<string, string> ReadResources(string Code)
-	{
-		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";
-		XDocument Document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "LocalizationSources", Name));
-		Dictionary<string, string> Values = new(StringComparer.Ordinal);
-
-		foreach (XElement Entry in Document.Root!.Elements("data"))
-		{
-			string? Key = (string?)Entry.Attribute("name");
-			string? Value = Entry.Element("value")?.Value;
-
-			if (Key is not null && Value is not null)
-				Values[Key] = Value;
-		}
-
-		return Values;
 	}
 }

@@ -12,22 +12,26 @@ public sealed class KycWithdrawRulesTests
 	private const string otherId = "77b0e4@legal.example.org";
 	private const string previewId = "a81d33@legal.example.org";
 
-	/// <summary>Lets the user withdraw a sent application, or a sent preview, that the profile holds while it waits for review.</summary>
+	/// <summary>Allows withdrawal only while a sent application is still eligible.</summary>
+	/// <param name="Status">The application's status, as the KYC service resolves it.</param>
+	/// <param name="IsDirectApplication">Whether the application was sent without a preview.</param>
+	/// <param name="SentApplicationId">The sent application ID if it matches the one being viewed.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_MayWithdraw_SentAndWaitingForReview()
+	[DataRow(IdCardApplicationStatus.PendingReview, false, sentId, true)]
+	[DataRow(IdCardApplicationStatus.PreviewPendingReview, false, sentId, true)]
+	[DataRow(IdCardApplicationStatus.FinalizationInProgress, false, sentId, false)]
+	[DataRow(IdCardApplicationStatus.Finalizing, false, sentId, false)]
+	[DataRow(IdCardApplicationStatus.FinalPendingApproval, false, sentId, false)]
+	[DataRow(IdCardApplicationStatus.PendingReview, false, null, false)]
+	[DataRow(IdCardApplicationStatus.PreviewPendingReview, false, " ", false)]
+	[DataRow(IdCardApplicationStatus.None, false, sentId, false)]
+	[DataRow(IdCardApplicationStatus.ReservedPreview, false, sentId, false)]
+	[DataRow(IdCardApplicationStatus.Rejected, false, sentId, false)]
+	[DataRow(IdCardApplicationStatus.Approved, false, sentId, false)]
+	public void Test_01_MayWithdraw(IdCardApplicationStatus Status, bool IsDirectApplication, string? SentApplicationId, bool Expected)
 	{
-		Assert.IsTrue(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.PendingReview, false, sentId));
-		Assert.IsTrue(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.PreviewPendingReview, false, sentId));
-	}
-
-	/// <summary>Never withdraws while the approved preview is being made into the ID, the same guard for the form and the
-	/// status page.</summary>
-	[TestMethod]
-	public void Test_02_MayWithdraw_NotWhileTheIdIsMade()
-	{
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.FinalizationInProgress, false, sentId));
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.Finalizing, false, sentId));
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.FinalPendingApproval, false, sentId));
+		Assert.AreEqual(Expected, KycWithdrawRules.MayWithdraw(Status, IsDirectApplication, SentApplicationId));
 	}
 
 	/// <summary>Lets the user withdraw an application sent without a preview, which the provider still checks although the KYC
@@ -39,24 +43,6 @@ public sealed class KycWithdrawRulesTests
 		Assert.AreEqual(IdCardApplicationStatus.PendingReview, KycStatusRules.StatusOf(IdCardApplicationStatus.FinalPendingApproval, true));
 		Assert.AreEqual(IdCardApplicationStatus.FinalPendingApproval, KycStatusRules.StatusOf(IdCardApplicationStatus.FinalPendingApproval, false));
 		Assert.AreEqual(IdCardApplicationStatus.FinalizationInProgress, KycStatusRules.StatusOf(IdCardApplicationStatus.FinalizationInProgress, true));
-	}
-
-	/// <summary>Offers nothing when the profile holds no application, or another one than the page shows.</summary>
-	[TestMethod]
-	public void Test_04_MayWithdraw_NotWithoutTheSentApplication()
-	{
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.PendingReview, false, null));
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.PreviewPendingReview, false, " "));
-	}
-
-	/// <summary>Offers nothing for an application that ended or was never sent.</summary>
-	[TestMethod]
-	public void Test_05_MayWithdraw_NotWhenEndedOrNotSent()
-	{
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.None, false, sentId));
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.ReservedPreview, false, sentId));
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.Rejected, false, sentId));
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.Approved, false, sentId));
 	}
 
 	/// <summary>Withdraws after the PIN when the application is the one confirmed and still waits for review, on the phone

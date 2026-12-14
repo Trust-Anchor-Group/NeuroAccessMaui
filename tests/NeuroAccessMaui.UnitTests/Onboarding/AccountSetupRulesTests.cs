@@ -6,39 +6,21 @@ namespace NeuroAccessMaui.UnitTests.Onboarding;
 [TestClass, TestCategory("Unit")]
 public sealed class AccountSetupRulesTests
 {
-	/// <summary>Shows the app at work while nothing else is known.</summary>
+	/// <summary>Prioritizes errors, connectivity and approval over slow setup.</summary>
+	/// <param name="HasFailed">If the application could not be sent, or the provider turned it down.</param>
+	/// <param name="IsOnline">If the phone is online.</param>
+	/// <param name="IsWaitingForApproval">If the application is sent and waits for the provider.</param>
+	/// <param name="IsTakingLong">Whether setup has reached the slow connection threshold.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_Working()
+	[DataRow(false, true, false, false, AccountSetupState.Working)]
+	[DataRow(false, true, false, true, AccountSetupState.Slow)]
+	[DataRow(false, true, true, true, AccountSetupState.Waiting)]
+	[DataRow(false, false, true, true, AccountSetupState.Offline)]
+	[DataRow(true, false, true, true, AccountSetupState.Failed)]
+	public void Test_01_StateOf(bool HasFailed, bool IsOnline, bool IsWaitingForApproval, bool IsTakingLong, AccountSetupState Expected)
 	{
-		Assert.AreEqual(AccountSetupState.Working, AccountSetupRules.StateOf(false, true, false, false));
-	}
-
-	/// <summary>Shows that it takes longer than usual once the time limit has passed.</summary>
-	[TestMethod]
-	public void Test_02_Slow()
-	{
-		Assert.AreEqual(AccountSetupState.Slow, AccountSetupRules.StateOf(false, true, false, true));
-	}
-
-	/// <summary>Shows the provider checking the application, rather than taking long, once it is sent.</summary>
-	[TestMethod]
-	public void Test_03_Waiting_BeforeSlow()
-	{
-		Assert.AreEqual(AccountSetupState.Waiting, AccountSetupRules.StateOf(false, true, true, true));
-	}
-
-	/// <summary>Shows offline before waiting or taking long, since nothing can arrive.</summary>
-	[TestMethod]
-	public void Test_04_Offline_BeforeWaiting()
-	{
-		Assert.AreEqual(AccountSetupState.Offline, AccountSetupRules.StateOf(false, false, true, true));
-	}
-
-	/// <summary>Shows a problem before anything else.</summary>
-	[TestMethod]
-	public void Test_05_Failed_First()
-	{
-		Assert.AreEqual(AccountSetupState.Failed, AccountSetupRules.StateOf(true, false, true, true));
+		Assert.AreEqual(Expected, AccountSetupRules.StateOf(HasFailed, IsOnline, IsWaitingForApproval, IsTakingLong));
 	}
 
 	/// <summary>Offers Try again when it takes long, when offline and after a problem, not while it works or waits.</summary>

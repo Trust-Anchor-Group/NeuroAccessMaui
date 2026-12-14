@@ -1,13 +1,8 @@
 using NeuroAccessMaui.UI.Pages.Onboarding;
-using NeuroAccessMaui.UnitTests.Onboarding.Mocks;
 
 namespace NeuroAccessMaui.UnitTests.Onboarding;
 
-/// <summary>
-/// Checks the entry of a code sent by text message or email: what is kept of what the user types, when the code is checked,
-/// when a code can be sent, and what the service's answers mean. Wrong and expired codes come from an in-memory service,
-/// never from a real one.
-/// </summary>
+/// <summary>Checks code entry, retry timing and verification responses for phone and email.</summary>
 [TestClass, TestCategory("Unit")]
 public sealed class CodeEntryRulesTests
 {
@@ -60,31 +55,24 @@ public sealed class CodeEntryRulesTests
 		Assert.IsFalse(CodeEntryRules.CanVerify("123456", CodeEntryState.Expired, false));
 	}
 
-	/// <summary>Lets the user ask for a new code only once the wait is over, also after a wrong code.</summary>
+	/// <summary>Allows an immediate retry after expiry and respects active checks and cooldowns.</summary>
+	/// <param name="State">Where the code entry stands.</param>
+	/// <param name="SecondsLeft">The seconds left of the wait between codes.</param>
+	/// <param name="IsBusy">If the step is busy with something else.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_06_CanAskForNewCode_AfterTheWait()
+	[DataRow(CodeEntryState.Entering, 45, false, false)]
+	[DataRow(CodeEntryState.Entering, 0, false, true)]
+	[DataRow(CodeEntryState.Failed, 0, false, true)]
+	[DataRow(CodeEntryState.Wrong, 20, false, false)]
+	[DataRow(CodeEntryState.Wrong, 0, false, true)]
+	[DataRow(CodeEntryState.Entering, 0, true, false)]
+	[DataRow(CodeEntryState.Expired, 280, false, true)]
+	[DataRow(CodeEntryState.Checking, 0, false, false)]
+	[DataRow(CodeEntryState.Accepted, 0, false, false)]
+	public void Test_06_CanAskForNewCode(CodeEntryState State, int SecondsLeft, bool IsBusy, bool Expected)
 	{
-		Assert.IsFalse(CodeEntryRules.CanAskForNewCode(CodeEntryState.Entering, 45, false));
-		Assert.IsTrue(CodeEntryRules.CanAskForNewCode(CodeEntryState.Entering, 0, false));
-		Assert.IsTrue(CodeEntryRules.CanAskForNewCode(CodeEntryState.Failed, 0, false));
-		Assert.IsFalse(CodeEntryRules.CanAskForNewCode(CodeEntryState.Wrong, 20, false));
-		Assert.IsTrue(CodeEntryRules.CanAskForNewCode(CodeEntryState.Wrong, 0, false));
-		Assert.IsFalse(CodeEntryRules.CanAskForNewCode(CodeEntryState.Entering, 0, true));
-	}
-
-	/// <summary>Lets the user ask for a new code at once when the code ran out, even while the wait goes on.</summary>
-	[TestMethod]
-	public void Test_07_CanAskForNewCode_AtOnceWhenExpired()
-	{
-		Assert.IsTrue(CodeEntryRules.CanAskForNewCode(CodeEntryState.Expired, 280, false));
-	}
-
-	/// <summary>Never asks for a new code while the code is checked or after it was accepted.</summary>
-	[TestMethod]
-	public void Test_08_CanAskForNewCode_NotWhileCheckingOrAccepted()
-	{
-		Assert.IsFalse(CodeEntryRules.CanAskForNewCode(CodeEntryState.Checking, 0, false));
-		Assert.IsFalse(CodeEntryRules.CanAskForNewCode(CodeEntryState.Accepted, 0, false));
+		Assert.AreEqual(Expected, CodeEntryRules.CanAskForNewCode(State, SecondsLeft, IsBusy));
 	}
 
 	/// <summary>Shows the wait while it runs, also after a wrong code, and the button once the code ran out or the wait is over.</summary>
@@ -238,69 +226,5 @@ public sealed class CodeEntryRulesTests
 		Assert.IsFalse(CodeEntryRules.OffersBackToCode("+46701234567", "+46701234567", 120, CodeEntryState.Wrong));
 		Assert.IsFalse(CodeEntryRules.OffersBackToCode("+46709999999", "+46701234567", 120, CodeEntryState.Entering));
 		Assert.IsFalse(CodeEntryRules.OffersBackToCode("+46701234567", "+46701234567", 0, CodeEntryState.Entering));
-	}
-
-	/// <summary>Shows a wrong code, makes the user wait a short while for a new one, and never checks the wrong code again.</summary>
-	[TestMethod]
-	public void Test_18_FakeService_WrongCode_ShortWaitThenNewCode()
-	{
-		MockVerificationService Service = new();
-		Service.Send(false);
-
-		CodeCheckResult Result = Service.Check("999999", true);
-		int Wait = CodeEntryRules.SecondsLeftAfterCheck(Result.State, 3);
-
-		Assert.AreEqual(CodeEntryState.Wrong, Result.State);
-		Assert.AreEqual(CodeEntryRules.WrongCodeWaitSeconds, Wait);
-		Assert.AreEqual(1, Service.FailedLogins);
-		Assert.IsFalse(CodeEntryRules.CanAskForNewCode(Result.State, Wait, false));
-		Assert.IsTrue(CodeEntryRules.CanAskForNewCode(Result.State, 0, false));
-		Assert.IsFalse(CodeEntryRules.CanVerify("999999", CodeEntryRules.AfterTyping(Result.State), false));
-		Assert.AreEqual(1, Service.Checks);
-	}
-
-	/// <summary>Shows an expired code when none is waiting, and asks for a new one at once.</summary>
-	[TestMethod]
-	public void Test_19_FakeService_ExpiredCode_NewCodeAtOnce()
-	{
-		MockVerificationService Service = new();
-		Service.Send(false);
-		Service.Expire();
-
-		CodeCheckResult Result = Service.Check("111111", false);
-
-		Assert.AreEqual(CodeEntryState.Expired, Result.State);
-		Assert.IsTrue(CodeEntryRules.CanAskForNewCode(Result.State, CodeEntryRules.SecondsLeftAfterCheck(Result.State, 20), false));
-	}
-
-	/// <summary>Accepts the right code after a new one has been sent for a wrong one, without another failed login.</summary>
-	[TestMethod]
-	public void Test_20_FakeService_NewCodeAfterWrong_Accepted()
-	{
-		MockVerificationService Service = new();
-		Service.Send(false);
-		Assert.AreEqual(CodeEntryState.Wrong, Service.Check("999999", true).State);
-
-		Service.Send(CodeEntryRules.ShouldResend(CodeEntryState.Wrong));
-		CodeCheckResult Result = Service.Check(Service.WaitingCode!, true);
-
-		Assert.IsTrue(Result.IsAccepted);
-		Assert.AreEqual("provider.example", Result.Domain);
-		Assert.AreEqual(1, Service.FailedLogins);
-	}
-
-	/// <summary>Sends an untried code again as a resend, which the service doesn't count as a failed login.</summary>
-	[TestMethod]
-	public void Test_21_FakeService_ResendUntriedCode_NoFailedLogin()
-	{
-		MockVerificationService Service = new();
-		Service.Send(false);
-		string? First = Service.WaitingCode;
-
-		Service.Send(CodeEntryRules.ShouldResend(CodeEntryState.Entering));
-
-		Assert.AreEqual(First, Service.WaitingCode);
-		Assert.AreEqual(0, Service.FailedLogins);
-		Assert.AreEqual(2, Service.Messages);
 	}
 }

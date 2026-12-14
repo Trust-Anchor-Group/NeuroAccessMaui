@@ -8,74 +8,44 @@ public sealed class ContactPickerRulesTests
 {
 	private const string filterLine = "Only contacts with a digital ID are listed.";
 
-	/// <summary>Says nothing when the caller gives no purpose and all contacts are listed.</summary>
+	/// <summary>Joins the purpose and filter with appropriate punctuation.</summary>
+	/// <param name="Purpose">What the pick is for, as the caller wrote it, or null.</param>
+	/// <param name="FilterLine">The sentence that says which contacts are listed, or null when all are.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_SubtextOf_Nothing_Null()
+	[DataRow(null, null, null)]
+	[DataRow("  ", " ", null)]
+	[DataRow(" Choose who gets the credits. ", null, "Choose who gets the credits.")]
+	[DataRow(null, filterLine, filterLine)]
+	[DataRow("They confirm the details that are still open.", filterLine, "They confirm the details that are still open. " + filterLine)]
+	[DataRow("Who signs?", filterLine, "Who signs? " + filterLine)]
+	[DataRow("Rental agreement", filterLine, "Rental agreement. " + filterLine)]
+	public void Test_01_SubtextOf(string? Purpose, string? FilterLine, string? Expected)
 	{
-		Assert.IsNull(ContactPickerRules.SubtextOf(null, null));
-		Assert.IsNull(ContactPickerRules.SubtextOf("  ", " "));
+		Assert.AreEqual(Expected, ContactPickerRules.SubtextOf(Purpose, FilterLine));
 	}
 
-	/// <summary>Shows the caller's purpose alone, trimmed, when all contacts are listed.</summary>
+	/// <summary>Chooses guidance for an empty list based on search, requests and picker mode.</summary>
+	/// <param name="ShownCount">The number of contacts shown.</param>
+	/// <param name="ShowsOnlyRequests">If the list shows only requests, which say nothing when there are none.</param>
+	/// <param name="IsSearching">If the user searches for someone.</param>
+	/// <param name="IsFiltered">If a filter other than All is on.</param>
+	/// <param name="IsPicking">Whether the user is choosing a contact.</param>
+	/// <param name="OnlyDigitalIds">If only contacts with a digital ID are listed.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_02_SubtextOf_PurposeOnly_Purpose()
+	[DataRow(3, false, true, false, true, true, ContactListEmptyKind.None)]
+	[DataRow(0, true, false, true, false, false, ContactListEmptyKind.None)]
+	[DataRow(0, false, true, false, true, true, ContactListEmptyKind.NoMatch)]
+	[DataRow(0, false, true, false, false, false, ContactListEmptyKind.NoMatch)]
+	[DataRow(0, false, false, true, false, false, ContactListEmptyKind.NoMatch)]
+	[DataRow(0, false, false, false, false, false, ContactListEmptyKind.AddFirst)]
+	[DataRow(0, false, false, false, true, true, ContactListEmptyKind.NoDigitalIds)]
+	[DataRow(0, false, false, false, true, false, ContactListEmptyKind.NoContacts)]
+	public void Test_06_EmptyKindOf(int ShownCount, bool ShowsOnlyRequests, bool IsSearching, bool IsFiltered,
+		bool IsPicking, bool OnlyDigitalIds, ContactListEmptyKind Expected)
 	{
-		Assert.AreEqual("Choose who gets the credits.", ContactPickerRules.SubtextOf(" Choose who gets the credits. ", null));
-	}
-
-	/// <summary>Shows only which contacts are listed when the caller gives no purpose.</summary>
-	[TestMethod]
-	public void Test_03_SubtextOf_FilterOnly_Filter()
-	{
-		Assert.AreEqual(filterLine, ContactPickerRules.SubtextOf(null, filterLine));
-	}
-
-	/// <summary>Joins a purpose that is a sentence and the filter line with a space.</summary>
-	[TestMethod]
-	public void Test_04_SubtextOf_SentenceAndFilter_JoinedWithSpace()
-	{
-		Assert.AreEqual("They confirm the details that are still open. " + filterLine,
-			ContactPickerRules.SubtextOf("They confirm the details that are still open.", filterLine));
-		Assert.AreEqual("Who signs? " + filterLine, ContactPickerRules.SubtextOf("Who signs?", filterLine));
-	}
-
-	/// <summary>Puts a full stop after a purpose that is a name, such as a contract's, before the filter line.</summary>
-	[TestMethod]
-	public void Test_05_SubtextOf_NameAndFilter_FullStopAdded()
-	{
-		Assert.AreEqual("Rental agreement. " + filterLine, ContactPickerRules.SubtextOf("Rental agreement", filterLine));
-	}
-
-	/// <summary>Says nothing while contacts show, or when only requests are shown.</summary>
-	[TestMethod]
-	public void Test_06_EmptyKindOf_ContactsOrRequests_None()
-	{
-		Assert.AreEqual(ContactListEmptyKind.None, ContactPickerRules.EmptyKindOf(3, false, true, false, true, true));
-		Assert.AreEqual(ContactListEmptyKind.None, ContactPickerRules.EmptyKindOf(0, true, false, true, false, false));
-	}
-
-	/// <summary>Says a search or a filter finds no one, when picking and in the user's own contacts.</summary>
-	[TestMethod]
-	public void Test_07_EmptyKindOf_SearchOrFilter_NoMatch()
-	{
-		Assert.AreEqual(ContactListEmptyKind.NoMatch, ContactPickerRules.EmptyKindOf(0, false, true, false, true, true));
-		Assert.AreEqual(ContactListEmptyKind.NoMatch, ContactPickerRules.EmptyKindOf(0, false, true, false, false, false));
-		Assert.AreEqual(ContactListEmptyKind.NoMatch, ContactPickerRules.EmptyKindOf(0, false, false, true, false, false));
-	}
-
-	/// <summary>Offers to add the first contact in the user's own contacts.</summary>
-	[TestMethod]
-	public void Test_08_EmptyKindOf_OwnContactsEmpty_AddFirst()
-	{
-		Assert.AreEqual(ContactListEmptyKind.AddFirst, ContactPickerRules.EmptyKindOf(0, false, false, false, false, false));
-	}
-
-	/// <summary>Says no contact has a digital ID when a pick lists only those, and that there are no contacts otherwise.</summary>
-	[TestMethod]
-	public void Test_09_EmptyKindOf_PickWithNoOne_ByFilter()
-	{
-		Assert.AreEqual(ContactListEmptyKind.NoDigitalIds, ContactPickerRules.EmptyKindOf(0, false, false, false, true, true));
-		Assert.AreEqual(ContactListEmptyKind.NoContacts, ContactPickerRules.EmptyKindOf(0, false, false, false, true, false));
+		Assert.AreEqual(Expected, ContactPickerRules.EmptyKindOf(ShownCount, ShowsOnlyRequests, IsSearching, IsFiltered, IsPicking, OnlyDigitalIds));
 	}
 
 	/// <summary>Shows the one-line card for every kind but none and the user's own empty contacts.</summary>

@@ -6,42 +6,33 @@ namespace NeuroAccessMaui.UnitTests.Scan;
 [TestClass, TestCategory("Unit")]
 public sealed class ScanCodeKindsTests
 {
-	/// <summary>Tells each of the app's own schemes apart, in any letter case.</summary>
+	/// <summary>Classifies app links, external addresses and ordinary text.</summary>
+	/// <param name="Text">The text.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_FromText_AppSchemes()
+	[DataRow("tagsign:legal.lab.tagroot.io,8f3e", ScanCodeKind.SignIn)]
+	[DataRow("iotid:abc@legal.lab.tagroot.io", ScanCodeKind.Person)]
+	[DataRow("IOTSC:abc@legal.lab.tagroot.io", ScanCodeKind.Contract)]
+	[DataRow("iotdisco:R=registry.lab.tagroot.io", ScanCodeKind.Thing)]
+	[DataRow("edaler:id=1;am=10", ScanCodeKind.Payment)]
+	[DataRow("nfeat:abc@edaler.lab.tagroot.io", ScanCodeKind.Token)]
+	[DataRow("xmpp:alice@lab.tagroot.io", ScanCodeKind.Chat)]
+	[DataRow("obinfo:id.tagroot.io:a:b:c", ScanCodeKind.Invitation)]
+	[DataRow("neuroaccess:payment", ScanCodeKind.AppReturn)]
+	[DataRow("aes256:a:b", ScanCodeKind.Encrypted)]
+	[DataRow("https://example.com", ScanCodeKind.WebLink)]
+	[DataRow("  HTTP://example.com  ", ScanCodeKind.WebLink)]
+	[DataRow("mailto:alice@example.com", ScanCodeKind.Email)]
+	[DataRow("SN 4F7-221-90A, Model HX-200", ScanCodeKind.Other)]
+	[DataRow("Model: HX-200", ScanCodeKind.Other)]
+	[DataRow("1abc:def", ScanCodeKind.Other)]
+	[DataRow(":abc", ScanCodeKind.Other)]
+	[DataRow("spotify:track:6rqh", ScanCodeKind.Other)]
+	[DataRow("", ScanCodeKind.Other)]
+	[DataRow(null, ScanCodeKind.Other)]
+	public void Test_01_FromText(string? Text, ScanCodeKind Expected)
 	{
-		Assert.AreEqual(ScanCodeKind.SignIn, ScanCodeKinds.FromText("tagsign:legal.lab.tagroot.io,8f3e"));
-		Assert.AreEqual(ScanCodeKind.Person, ScanCodeKinds.FromText("iotid:abc@legal.lab.tagroot.io"));
-		Assert.AreEqual(ScanCodeKind.Contract, ScanCodeKinds.FromText("IOTSC:abc@legal.lab.tagroot.io"));
-		Assert.AreEqual(ScanCodeKind.Thing, ScanCodeKinds.FromText("iotdisco:R=registry.lab.tagroot.io"));
-		Assert.AreEqual(ScanCodeKind.Payment, ScanCodeKinds.FromText("edaler:id=1;am=10"));
-		Assert.AreEqual(ScanCodeKind.Token, ScanCodeKinds.FromText("nfeat:abc@edaler.lab.tagroot.io"));
-		Assert.AreEqual(ScanCodeKind.Chat, ScanCodeKinds.FromText("xmpp:alice@lab.tagroot.io"));
-		Assert.AreEqual(ScanCodeKind.Invitation, ScanCodeKinds.FromText("obinfo:id.tagroot.io:a:b:c"));
-		Assert.AreEqual(ScanCodeKind.AppReturn, ScanCodeKinds.FromText("neuroaccess:payment"));
-		Assert.AreEqual(ScanCodeKind.Encrypted, ScanCodeKinds.FromText("aes256:a:b"));
-	}
-
-	/// <summary>Tells web and e-mail links apart.</summary>
-	[TestMethod]
-	public void Test_02_FromText_WebAndEmail()
-	{
-		Assert.AreEqual(ScanCodeKind.WebLink, ScanCodeKinds.FromText("https://example.com"));
-		Assert.AreEqual(ScanCodeKind.WebLink, ScanCodeKinds.FromText("  HTTP://example.com  "));
-		Assert.AreEqual(ScanCodeKind.Email, ScanCodeKinds.FromText("mailto:alice@example.com"));
-	}
-
-	/// <summary>Takes text without a valid scheme, and unknown schemes, as other text.</summary>
-	[TestMethod]
-	public void Test_03_FromText_NoScheme_Other()
-	{
-		Assert.AreEqual(ScanCodeKind.Other, ScanCodeKinds.FromText("SN 4F7-221-90A, Model HX-200"));
-		Assert.AreEqual(ScanCodeKind.Other, ScanCodeKinds.FromText("Model: HX-200"));
-		Assert.AreEqual(ScanCodeKind.Other, ScanCodeKinds.FromText("1abc:def"));
-		Assert.AreEqual(ScanCodeKind.Other, ScanCodeKinds.FromText(":abc"));
-		Assert.AreEqual(ScanCodeKind.Other, ScanCodeKinds.FromText("spotify:track:6rqh"));
-		Assert.AreEqual(ScanCodeKind.Other, ScanCodeKinds.FromText(string.Empty));
-		Assert.AreEqual(ScanCodeKind.Other, ScanCodeKinds.FromText(null));
+		Assert.AreEqual(Expected, ScanCodeKinds.FromText(Text));
 	}
 
 	/// <summary>Reads the scheme in lower case, and nothing for text without one.</summary>

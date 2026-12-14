@@ -8,29 +8,23 @@ namespace NeuroAccessMaui.UnitTests.Things;
 [TestClass, TestCategory("Unit")]
 public sealed class ThingDisplayRulesTests
 {
-	/// <summary>Shows a thing that was last seen online as online, whatever else is known.</summary>
+	/// <summary>Determines presence from contact membership and visibility.</summary>
+	/// <param name="IsInContacts">If the thing is among the app's contacts, so the app follows it.</param>
+	/// <param name="CanSeeOnline">If the thing lets the user see when it is online.</param>
+	/// <param name="IsAsking">If the user asked to see when it is online, and that is not answered yet.</param>
+	/// <param name="IsOnline">If the thing was last seen online.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_Online_WinsOverAll()
+	[DataRow(true, true, false, true, ThingStatus.Online)]
+	[DataRow(true, false, true, true, ThingStatus.Online)]
+	[DataRow(true, true, false, false, ThingStatus.Offline)]
+	[DataRow(true, false, true, false, ThingStatus.WaitingForOwner)]
+	[DataRow(true, false, false, false, ThingStatus.NotConnected)]
+	[DataRow(false, false, false, false, ThingStatus.NotConnected)]
+	[DataRow(false, true, true, false, ThingStatus.NotConnected)]
+	public void Test_01_Decide(bool IsInContacts, bool CanSeeOnline, bool IsAsking, bool IsOnline, ThingStatus Expected)
 	{
-		Assert.AreEqual(ThingStatus.Online, ThingStatusRules.Decide(true, true, false, true));
-		Assert.AreEqual(ThingStatus.Online, ThingStatusRules.Decide(true, false, true, true));
-	}
-
-	/// <summary>Shows a followed thing as offline, or as waiting while its owner has not answered.</summary>
-	[TestMethod]
-	public void Test_02_Followed_OfflineOrWaiting()
-	{
-		Assert.AreEqual(ThingStatus.Offline, ThingStatusRules.Decide(true, true, false, false));
-		Assert.AreEqual(ThingStatus.WaitingForOwner, ThingStatusRules.Decide(true, false, true, false));
-		Assert.AreEqual(ThingStatus.NotConnected, ThingStatusRules.Decide(true, false, false, false));
-	}
-
-	/// <summary>Shows a thing the app does not follow as not connected, since its state can't be known.</summary>
-	[TestMethod]
-	public void Test_03_NotFollowed_NotConnected()
-	{
-		Assert.AreEqual(ThingStatus.NotConnected, ThingStatusRules.Decide(false, false, false, false));
-		Assert.AreEqual(ThingStatus.NotConnected, ThingStatusRules.Decide(false, true, true, false));
+		Assert.AreEqual(Expected, ThingStatusRules.Decide(IsInContacts, CanSeeOnline, IsAsking, IsOnline));
 	}
 
 	/// <summary>Says every state in words, on a chip coloured teal when online and orange while waiting.</summary>

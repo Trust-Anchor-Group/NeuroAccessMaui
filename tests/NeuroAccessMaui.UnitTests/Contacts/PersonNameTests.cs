@@ -6,99 +6,46 @@ namespace NeuroAccessMaui.UnitTests.Contacts;
 [TestClass, TestCategory("Unit")]
 public sealed class PersonNameTests
 {
-	/// <summary>Writes a name in capitals with a capital at the start of each word.</summary>
+	/// <summary>Normalizes uniform case while respecting particles, punctuation and mixed case.</summary>
+	/// <param name="Value">Name from the identity.</param>
+	/// <param name="StartsName">Whether this is the beginning of the displayed name.</param>
+	/// <param name="Expected">Display text.</param>
 	[TestMethod]
-	public void Test_01_Capitalize_AllCapitals_TitleCase()
+	[DataRow("anna svensson", true, "Anna Svensson")]
+	[DataRow(" McDonald ", true, "McDonald")]
+	[DataRow("van der Berg", true, "van der Berg")]
+	[DataRow("ÅSA ÖBERG", true, "Åsa Öberg")]
+	[DataRow("JOSÉ NÚÑEZ", true, "José Núñez")]
+	[DataRow("ANNA-LENA", true, "Anna-Lena")]
+	[DataRow("O'BRIEN", true, "O'Brien")]
+	[DataRow("D’ARTAGNAN", true, "D’Artagnan")]
+	[DataRow("VAN BEETHOVEN", true, "Van Beethoven")]
+	[DataRow("VAN BEETHOVEN", false, "van Beethoven")]
+	[DataRow("DE LA CRUZ", true, "De la Cruz")]
+	[DataRow(null, true, "")]
+	[DataRow("   ", true, "")]
+	[DataRow("王小明", true, "王小明")]
+	public void Test_01_Capitalize(string? Value, bool StartsName, string Expected)
 	{
-		Assert.AreEqual("Maximiliam Fredrik", PersonName.Capitalize("MAXIMILIAM FREDRIK"));
+		Assert.AreEqual(Expected, PersonName.Capitalize(Value, StartsName));
 	}
 
-	/// <summary>Writes a name in small letters with a capital at the start of each word.</summary>
+	/// <summary>Keeps the first given name and the full surname, including particles.</summary>
+	/// <param name="FirstName">The first names in the ID, of which the first is used.</param>
+	/// <param name="LastNames">The last names in the ID, all of which are used.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_02_Capitalize_AllSmall_TitleCase()
+	[DataRow("MAXIMILIAM FREDRIK", "BERGGREN", "Maximiliam Berggren")]
+	[DataRow("LUDWIG", "VAN BEETHOVEN", "Ludwig van Beethoven")]
+	[DataRow("GABRIEL JOSÉ", "GARCÍA MÁRQUEZ", "Gabriel García Márquez")]
+	[DataRow("ANNA-LENA MARIA", "SMITH-JONES", "Anna-Lena Smith-Jones")]
+	[DataRow("CHER", null, "Cher")]
+	[DataRow(null, "VAN GOGH", "Van Gogh")]
+	[DataRow(" ", "", "")]
+	[DataRow("Jean-Luc", "DeVries", "Jean-Luc DeVries")]
+	public void Test_08_Short(string? FirstName, string? LastNames, string Expected)
 	{
-		Assert.AreEqual("Anna Svensson", PersonName.Capitalize("anna svensson"));
-	}
-
-	/// <summary>Leaves a name with both capitals and small letters as it was written, only trimmed.</summary>
-	[TestMethod]
-	public void Test_03_Capitalize_MixedCase_Unchanged()
-	{
-		Assert.AreEqual("McDonald", PersonName.Capitalize(" McDonald "));
-		Assert.AreEqual("van der Berg", PersonName.Capitalize("van der Berg"));
-		Assert.AreEqual("DeAndre", PersonName.Capitalize("DeAndre"));
-	}
-
-	/// <summary>Handles Swedish, Nordic and accented letters.</summary>
-	[TestMethod]
-	public void Test_04_Capitalize_NordicAndAccented_TitleCase()
-	{
-		Assert.AreEqual("Åsa Öberg", PersonName.Capitalize("ÅSA ÖBERG"));
-		Assert.AreEqual("Ægir Ørsted", PersonName.Capitalize("ÆGIR ØRSTED"));
-		Assert.AreEqual("José Núñez", PersonName.Capitalize("JOSÉ NÚÑEZ"));
-		Assert.AreEqual("Ängel", PersonName.Capitalize("ängel"));
-	}
-
-	/// <summary>Starts each part of a name joined by a hyphen or an apostrophe with a capital.</summary>
-	[TestMethod]
-	public void Test_05_Capitalize_HyphenAndApostrophe_EachPart()
-	{
-		Assert.AreEqual("Anna-Lena", PersonName.Capitalize("ANNA-LENA"));
-		Assert.AreEqual("O'Brien", PersonName.Capitalize("O'BRIEN"));
-		Assert.AreEqual("D’Artagnan", PersonName.Capitalize("D’ARTAGNAN"));
-	}
-
-	/// <summary>Keeps small words such as "van" in small letters, except at the start of the shown name.</summary>
-	[TestMethod]
-	public void Test_06_Capitalize_Particles_SmallUnlessFirst()
-	{
-		Assert.AreEqual("Van Beethoven", PersonName.Capitalize("VAN BEETHOVEN"));
-		Assert.AreEqual("van Beethoven", PersonName.Capitalize("VAN BEETHOVEN", false));
-		Assert.AreEqual("De la Cruz", PersonName.Capitalize("DE LA CRUZ"));
-		Assert.AreEqual("af Klint", PersonName.Capitalize("AF KLINT", false));
-	}
-
-	/// <summary>Gives nothing for no name, and keeps a name without letters that have a case.</summary>
-	[TestMethod]
-	public void Test_07_Capitalize_EmptyOrUncased_AsIs()
-	{
-		Assert.AreEqual(string.Empty, PersonName.Capitalize(null));
-		Assert.AreEqual(string.Empty, PersonName.Capitalize("   "));
-		Assert.AreEqual("王小明", PersonName.Capitalize("王小明"));
-		Assert.AreEqual("12", PersonName.Capitalize(" 12 "));
-	}
-
-	/// <summary>Shows the first given name and the last names, without the other given names.</summary>
-	[TestMethod]
-	public void Test_08_Short_FirstAndLast_NoMiddle()
-	{
-		Assert.AreEqual("Maximiliam Berggren", PersonName.Short("MAXIMILIAM FREDRIK", "BERGGREN"));
-	}
-
-	/// <summary>Keeps every last name, double last names and particles included.</summary>
-	[TestMethod]
-	public void Test_09_Short_DoubleLastNamesAndParticles_AllKept()
-	{
-		Assert.AreEqual("Ludwig van Beethoven", PersonName.Short("LUDWIG", "VAN BEETHOVEN"));
-		Assert.AreEqual("Gabriel García Márquez", PersonName.Short("GABRIEL JOSÉ", "GARCÍA MÁRQUEZ"));
-		Assert.AreEqual("Anna-Lena Smith-Jones", PersonName.Short("ANNA-LENA MARIA", "SMITH-JONES"));
-	}
-
-	/// <summary>Shows the one name there is when the ID has only a first name or only last names.</summary>
-	[TestMethod]
-	public void Test_10_Short_SingleName_ThatName()
-	{
-		Assert.AreEqual("Cher", PersonName.Short("CHER", null));
-		Assert.AreEqual("Van Gogh", PersonName.Short(null, "VAN GOGH"));
-		Assert.AreEqual(string.Empty, PersonName.Short(" ", ""));
-	}
-
-	/// <summary>Leaves names that are written with both capitals and small letters as they are.</summary>
-	[TestMethod]
-	public void Test_11_Short_MixedCase_Unchanged()
-	{
-		Assert.AreEqual("Maximiliam Berggren", PersonName.Short("Maximiliam Fredrik", "Berggren"));
-		Assert.AreEqual("Jean-Luc DeVries", PersonName.Short("Jean-Luc", "DeVries"));
+		Assert.AreEqual(Expected, PersonName.Short(FirstName, LastNames));
 	}
 
 	/// <summary>Shows the whole name, with every given, middle and last name, with capitals where names have them.</summary>

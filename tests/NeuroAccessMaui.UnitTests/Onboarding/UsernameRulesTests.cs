@@ -34,36 +34,22 @@ public sealed class UsernameRulesTests
 			Assert.AreEqual(UsernameCheck.NotAllowed, UsernameRules.Check(Name), Name);
 	}
 
-	/// <summary>Suggests the words in lower case, joined by dots, with a number of four digits at the end.</summary>
+	/// <summary>Builds a valid username with a four-digit suffix when a usable name exists.</summary>
+	/// <param name="Source">What the user typed.</param>
+	/// <param name="Number">A number from 0 to 9999, usually random, put at the end with four digits.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_04_Suggest_WordsJoinedWithNumber()
+	[DataRow("Elin Berg", 42, "elin.berg0042")]
+	[DataRow("anna@home", 7, "annahome0007")]
+	[DataRow("a..b c", 1, "a.b.c0001")]
+	[DataRow(null, 1, "")]
+	[DataRow("   ", 1, "")]
+	[DataRow("@ / :", 1, "")]
+	[DataRow("elin", 12345, "elin2345")]
+	[DataRow("elin", -5, "elin0000")]
+	public void Test_04_Suggest(string? Source, int Number, string Expected)
 	{
-		Assert.AreEqual("elin.berg0042", UsernameRules.Suggest("Elin Berg", 42));
-	}
-
-	/// <summary>Leaves out the characters a username can't have.</summary>
-	[TestMethod]
-	public void Test_05_Suggest_LeavesOutNotAllowed()
-	{
-		Assert.AreEqual("annahome0007", UsernameRules.Suggest("anna@home", 7));
-		Assert.AreEqual("a.b.c0001", UsernameRules.Suggest("a..b c", 1));
-	}
-
-	/// <summary>Suggests nothing when nothing usable was typed.</summary>
-	[TestMethod]
-	public void Test_06_Suggest_NothingUsable_Empty()
-	{
-		Assert.AreEqual(string.Empty, UsernameRules.Suggest(null, 1));
-		Assert.AreEqual(string.Empty, UsernameRules.Suggest("   ", 1));
-		Assert.AreEqual(string.Empty, UsernameRules.Suggest("@ / :", 1));
-	}
-
-	/// <summary>Keeps the number at four digits.</summary>
-	[TestMethod]
-	public void Test_07_Suggest_NumberAlwaysFourDigits()
-	{
-		Assert.AreEqual("elin2345", UsernameRules.Suggest("elin", 12345));
-		Assert.AreEqual("elin0000", UsernameRules.Suggest("elin", -5));
+		Assert.AreEqual(Expected, UsernameRules.Suggest(Source, Number));
 	}
 
 	/// <summary>Always suggests a username that can be asked for.</summary>

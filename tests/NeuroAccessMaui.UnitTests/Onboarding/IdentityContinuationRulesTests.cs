@@ -8,11 +8,29 @@ public sealed class IdentityContinuationRulesTests
 {
 	private const string sentId = "2c1f6a0e-7d5b-4c2a-9f1e-3b8d6a4e1c07@legal.example.org";
 
-	/// <summary>Continues the application the step sent, when it waits, the phone can sign for it, nothing else claims it, and it carries the confirmed details.</summary>
+	/// <summary>Resumes a pending application only during setup and adopts an approved one in either flow.</summary>
+	/// <param name="Scenario">Reason for onboarding.</param>
+	/// <param name="Pending">Expected handling of an application awaiting approval.</param>
 	[TestMethod]
-	public void Test_01_SentBefore_Waiting_Continued()
+	[DataRow(OnboardingScenario.FullSetup, IdentityContinuation.Continue)]
+	[DataRow(OnboardingScenario.ReverifyIdentity, IdentityContinuation.ApplyAgain)]
+	public void Test_01_SentApplication(OnboardingScenario Scenario, IdentityContinuation Pending)
 	{
-		Assert.AreEqual(IdentityContinuation.Continue, Decide(OnboardingScenario.FullSetup, sentId, CreateCandidate()));
+		Assert.AreEqual(Pending, Decide(Scenario, sentId, CreateCandidate()));
+		Assert.AreEqual(IdentityContinuation.TakeIn, Decide(Scenario, sentId, CreateApproved()));
+	}
+
+	/// <summary>Requires an unclaimed application that can be signed with the current keys.</summary>
+	/// <param name="Approved">Whether the provider already approved the application.</param>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void Test_01a_UnsuitableApplication_StartsOver(bool Approved)
+	{
+		WaitingApplication Candidate = Approved ? CreateApproved() : CreateCandidate();
+		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, Candidate with { HasOwner = true }));
+		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, Candidate with { HasPreviewLink = true }));
+		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, Candidate with { CanSignWithCurrentKeys = false }));
 	}
 
 	/// <summary>Matches the remembered application without its domain and without regard to case, as ID applications do.</summary>
@@ -22,13 +40,6 @@ public sealed class IdentityContinuationRulesTests
 		string Remembered = "2C1F6A0E-7D5B-4C2A-9F1E-3B8D6A4E1C07";
 
 		Assert.AreEqual(IdentityContinuation.Continue, Decide(OnboardingScenario.FullSetup, Remembered, CreateCandidate()));
-	}
-
-	/// <summary>Never continues a waiting application when the ID is confirmed again.</summary>
-	[TestMethod]
-	public void Test_03_ReverifyIdentity_Waiting_AppliedAgain()
-	{
-		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.ReverifyIdentity, sentId, CreateCandidate()));
 	}
 
 	/// <summary>Never uses an application the step didn't send, even one that is otherwise fine or approved.</summary>
@@ -57,28 +68,6 @@ public sealed class IdentityContinuationRulesTests
 		WaitingApplication Done = CreateCandidate() with { IsPending = false };
 
 		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, Done));
-	}
-
-	/// <summary>Never uses a foreign application, one the phone's keys can't sign for, waiting or approved.</summary>
-	[TestMethod]
-	public void Test_07_Foreign_CantSign_AppliedAgain()
-	{
-		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, CreateCandidate() with { CanSignWithCurrentKeys = false }));
-		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, CreateApproved() with { CanSignWithCurrentKeys = false }));
-	}
-
-	/// <summary>Never uses an application an ID application on the phone follows.</summary>
-	[TestMethod]
-	public void Test_08_FollowedByIdApplication_AppliedAgain()
-	{
-		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, CreateCandidate() with { HasOwner = true }));
-	}
-
-	/// <summary>Never uses an application linked to a preview, which belongs to whoever sent the preview.</summary>
-	[TestMethod]
-	public void Test_09_LinkedToPreview_AppliedAgain()
-	{
-		Assert.AreEqual(IdentityContinuation.ApplyAgain, Decide(OnboardingScenario.FullSetup, sentId, CreateCandidate() with { HasPreviewLink = true }));
 	}
 
 	/// <summary>Never uses an application with another phone number.</summary>
@@ -129,54 +118,6 @@ public sealed class IdentityContinuationRulesTests
 		ApplicationDetails Spaced = new(" +46701234567 ", "anna@example.org ", " SE");
 
 		Assert.IsTrue(IdentityContinuationRules.SameDetails(Spaced, CreateConfirmed()));
-	}
-
-	/// <summary>Uses the same check as ID applications: what that check would take in is what can be continued or taken in.</summary>
-	[TestMethod]
-	public void Test_15_FollowsAdoptionCheck()
-	{
-		bool[] Values = [false, true];
-
-		foreach (bool IsApproved in Values)
-		{
-			foreach (bool HasOwner in Values)
-			{
-				foreach (bool HasPreviewLink in Values)
-				{
-					foreach (bool CanSign in Values)
-					{
-						WaitingApplication Candidate = (IsApproved ? CreateApproved() : CreateCandidate()) with
-						{
-							HasOwner = HasOwner,
-							HasPreviewLink = HasPreviewLink,
-							CanSignWithCurrentKeys = CanSign
-						};
-						bool Adoptable = NeuroAccessMaui.UI.Pages.Kyc.KycAdoptionRules.Decide(HasOwner, HasPreviewLink, CanSign) ==
-							NeuroAccessMaui.UI.Pages.Kyc.KycAdoptionDecision.AttachToCurrent;
-						IdentityContinuation Expected = !Adoptable
-							? IdentityContinuation.ApplyAgain
-							: IsApproved ? IdentityContinuation.TakeIn : IdentityContinuation.Continue;
-
-						Assert.AreEqual(Expected, Decide(OnboardingScenario.FullSetup, sentId, Candidate),
-							$"Approved {IsApproved}, owner {HasOwner}, preview {HasPreviewLink}, can sign {CanSign}");
-					}
-				}
-			}
-		}
-	}
-
-	/// <summary>Takes in an application the provider approved meanwhile, as when the answer to marking it ready was lost, instead of replacing it.</summary>
-	[TestMethod]
-	public void Test_16_ApprovedMeanwhile_TakenIn()
-	{
-		Assert.AreEqual(IdentityContinuation.TakeIn, Decide(OnboardingScenario.FullSetup, sentId, CreateApproved()));
-	}
-
-	/// <summary>Takes in an approved application also when the ID is confirmed again, since it carries keys the phone holds.</summary>
-	[TestMethod]
-	public void Test_17_ReverifyIdentity_Approved_TakenIn()
-	{
-		Assert.AreEqual(IdentityContinuation.TakeIn, Decide(OnboardingScenario.ReverifyIdentity, sentId, CreateApproved()));
 	}
 
 	/// <summary>Never takes in an approved application with other details.</summary>

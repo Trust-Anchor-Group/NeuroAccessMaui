@@ -11,49 +11,43 @@ public sealed class IdentityViewRulesTests
 	private const string ownId = "2c6f4e0a-1111@legal.example.org";
 	private const string ownAddress = "elin@example.org";
 
-	/// <summary>Takes the ID the app uses for the user as the user's own ID.</summary>
+	/// <summary>Distinguishes the current identity from other identities on the same account.</summary>
+	/// <param name="IdentityId">The ID of the identity shown.</param>
+	/// <param name="IdentityAddress">The chat address in the identity shown, if any.</param>
+	/// <param name="OwnIdentityId">The ID of the identity the app uses for the user, if any.</param>
+	/// <param name="OwnAddress">The user's chat address, if known.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_ViewerOf_SameId_IsOwn()
+	[DataRow(ownId, ownAddress, ownId, ownAddress, IdentityViewer.Own)]
+	[DataRow("old@legal.example.org", ownAddress, ownId, ownAddress, IdentityViewer.OwnOther)]
+	[DataRow("old@legal.example.org", "Elin@Example.org", ownId, ownAddress, IdentityViewer.OwnOther)]
+	[DataRow("lucas@legal.example.org", "lucas@example.org", ownId, ownAddress, IdentityViewer.Other)]
+	[DataRow("lucas@legal.example.org", "lucas@example.org", null, null, IdentityViewer.Other)]
+	[DataRow("lucas@legal.example.org", null, ownId, ownAddress, IdentityViewer.Other)]
+	[DataRow(null, null, null, null, IdentityViewer.Other)]
+	public void Test_01_ViewerOf(string? IdentityId, string? IdentityAddress, string? OwnIdentityId,
+		string? OwnAddress, IdentityViewer Expected)
 	{
-		Assert.AreEqual(IdentityViewer.Own, IdentityViewRules.ViewerOf(ownId, ownAddress, ownId, ownAddress));
+		Assert.AreEqual(Expected, IdentityViewRules.ViewerOf(IdentityId, IdentityAddress, OwnIdentityId, OwnAddress));
 	}
 
-	/// <summary>Takes another ID with the user's chat address, such as an older one, as another ID of the user's.</summary>
+	/// <summary>Maps approval, expiry and terminal states to the identity card.</summary>
+	/// <param name="Status">The identity's state.</param>
+	/// <param name="IsExpired">If the identity has passed its last valid moment.</param>
+	/// <param name="HasName">If the identity has a person's name, or an organization's name.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_02_ViewerOf_SameAddressOtherId_IsOwnOther()
+	[DataRow(IdCardIdentityStatus.Approved, false, true, IdCardState.Verified)]
+	[DataRow(IdCardIdentityStatus.Approved, true, true, IdCardState.Expired)]
+	[DataRow(IdCardIdentityStatus.Approved, true, false, IdCardState.Expired)]
+	[DataRow(IdCardIdentityStatus.Created, false, true, IdCardState.Checking)]
+	[DataRow(IdCardIdentityStatus.Rejected, false, true, IdCardState.NotApproved)]
+	[DataRow(IdCardIdentityStatus.Obsoleted, false, true, IdCardState.Replaced)]
+	[DataRow(IdCardIdentityStatus.Compromised, false, true, IdCardState.Blocked)]
+	[DataRow(IdCardIdentityStatus.Compromised, true, true, IdCardState.Blocked)]
+	public void Test_04_StateOf(IdCardIdentityStatus Status, bool IsExpired, bool HasName, IdCardState Expected)
 	{
-		Assert.AreEqual(IdentityViewer.OwnOther, IdentityViewRules.ViewerOf("old@legal.example.org", ownAddress, ownId, ownAddress));
-	}
-
-	/// <summary>Compares chat addresses without regard to case, as chat addresses are.</summary>
-	[TestMethod]
-	public void Test_02a_ViewerOf_AddressCase_IsOwnOther()
-	{
-		Assert.AreEqual(IdentityViewer.OwnOther, IdentityViewRules.ViewerOf("old@legal.example.org", "Elin@Example.org", ownId, ownAddress));
-	}
-
-	/// <summary>Takes an ID with another chat address as someone else's.</summary>
-	[TestMethod]
-	public void Test_03_ViewerOf_OtherAddress_IsOther()
-	{
-		Assert.AreEqual(IdentityViewer.Other, IdentityViewRules.ViewerOf("lucas@legal.example.org", "lucas@example.org", ownId, ownAddress));
-	}
-
-	/// <summary>Takes an ID as someone else's when the app has no ID or address for the user, or the ID has no address.</summary>
-	[TestMethod]
-	public void Test_03a_ViewerOf_NothingKnown_IsOther()
-	{
-		Assert.AreEqual(IdentityViewer.Other, IdentityViewRules.ViewerOf("lucas@legal.example.org", "lucas@example.org", null, null));
-		Assert.AreEqual(IdentityViewer.Other, IdentityViewRules.ViewerOf("lucas@legal.example.org", null, ownId, ownAddress));
-		Assert.AreEqual(IdentityViewer.Other, IdentityViewRules.ViewerOf(null, null, null, null));
-	}
-
-	/// <summary>Shows an approved ID with a name that has not expired as verified, and one that has as expired.</summary>
-	[TestMethod]
-	public void Test_04_StateOf_ApprovedWithName()
-	{
-		Assert.AreEqual(IdCardState.Verified, IdentityViewRules.StateOf(IdCardIdentityStatus.Approved, false, true));
-		Assert.AreEqual(IdCardState.Expired, IdentityViewRules.StateOf(IdCardIdentityStatus.Approved, true, true));
+		Assert.AreEqual(Expected, IdentityViewRules.StateOf(Status, IsExpired, HasName));
 	}
 
 	/// <summary>Shows someone else's approved ID without a name, such as a basic ID that only confirms a phone number, as a
@@ -87,42 +81,6 @@ public sealed class IdentityViewRulesTests
 		}
 	}
 
-	/// <summary>Shows an expired ID as expired, with a name or without.</summary>
-	[TestMethod]
-	public void Test_04c_StateOf_ApprovedExpired_IsExpired()
-	{
-		Assert.AreEqual(IdCardState.Expired, IdentityViewRules.StateOf(IdCardIdentityStatus.Approved, true, false));
-	}
-
-	/// <summary>Shows an ID that waits for approval as being checked.</summary>
-	[TestMethod]
-	public void Test_05_StateOf_Created_IsChecking()
-	{
-		Assert.AreEqual(IdCardState.Checking, IdentityViewRules.StateOf(IdCardIdentityStatus.Created, false, true));
-	}
-
-	/// <summary>Shows an ID that was turned down as not approved.</summary>
-	[TestMethod]
-	public void Test_06_StateOf_Rejected_IsNotApproved()
-	{
-		Assert.AreEqual(IdCardState.NotApproved, IdentityViewRules.StateOf(IdCardIdentityStatus.Rejected, false, true));
-	}
-
-	/// <summary>Shows a revoked or replaced ID as replaced.</summary>
-	[TestMethod]
-	public void Test_07_StateOf_Obsoleted_IsReplaced()
-	{
-		Assert.AreEqual(IdCardState.Replaced, IdentityViewRules.StateOf(IdCardIdentityStatus.Obsoleted, false, true));
-	}
-
-	/// <summary>Shows an ID reported as misused as blocked, also after its last valid day.</summary>
-	[TestMethod]
-	public void Test_08_StateOf_Compromised_IsBlocked()
-	{
-		Assert.AreEqual(IdCardState.Blocked, IdentityViewRules.StateOf(IdCardIdentityStatus.Compromised, false, true));
-		Assert.AreEqual(IdCardState.Blocked, IdentityViewRules.StateOf(IdCardIdentityStatus.Compromised, true, true));
-	}
-
 	/// <summary>Never shows an ID whose state is not known as valid.</summary>
 	[TestMethod]
 	public void Test_09_StateOf_Unknown_IsNeverValid()
@@ -133,38 +91,24 @@ public sealed class IdentityViewRulesTests
 		Assert.IsFalse(IdentityViewRules.UsesAccentCard(State));
 	}
 
-	/// <summary>Calls the user's own ID with a name a Personal ID, in every state.</summary>
+	/// <summary>Labels the owner's identity kind unless the card already names it.</summary>
+	/// <param name="Viewer">Whose ID it is.</param>
+	/// <param name="State">The state the card shows.</param>
+	/// <param name="HasName">If the ID card service found the user's name in the ID, that is, if <c>IdCard.FullName</c> is set.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_10_KindOf_OwnWithName_IsPersonalId()
+	[DataRow(IdentityViewer.Own, IdCardState.Verified, true, IdKind.PersonalId)]
+	[DataRow(IdentityViewer.Own, IdCardState.Expired, true, IdKind.PersonalId)]
+	[DataRow(IdentityViewer.Own, IdCardState.Blocked, true, IdKind.PersonalId)]
+	[DataRow(IdentityViewer.Own, IdCardState.BasicId, false, IdKind.None)]
+	[DataRow(IdentityViewer.Own, IdCardState.Checking, false, IdKind.BasicId)]
+	[DataRow(IdentityViewer.Own, IdCardState.NeedsChanges, false, IdKind.BasicId)]
+	[DataRow(IdentityViewer.Own, IdCardState.Expired, false, IdKind.BasicId)]
+	[DataRow(IdentityViewer.Other, IdCardState.Verified, true, IdKind.None)]
+	[DataRow(IdentityViewer.OwnOther, IdCardState.Verified, true, IdKind.None)]
+	public void Test_10_KindOf(IdentityViewer Viewer, IdCardState State, bool HasName, IdKind Expected)
 	{
-		Assert.AreEqual(IdKind.PersonalId, IdentityViewRules.KindOf(IdentityViewer.Own, IdCardState.Verified, true));
-		Assert.AreEqual(IdKind.PersonalId, IdentityViewRules.KindOf(IdentityViewer.Own, IdCardState.Expired, true));
-		Assert.AreEqual(IdKind.PersonalId, IdentityViewRules.KindOf(IdentityViewer.Own, IdCardState.Blocked, true));
-	}
-
-	/// <summary>Leaves out the name of the basic ID when its chip already says "Basic ID".</summary>
-	[TestMethod]
-	public void Test_11_KindOf_OwnBasicState_NotSaidTwice()
-	{
-		Assert.AreEqual(IdKind.None, IdentityViewRules.KindOf(IdentityViewer.Own, IdCardState.BasicId, false));
-	}
-
-	/// <summary>Calls the user's own ID without a name the basic ID while an application or another state shows.</summary>
-	[TestMethod]
-	public void Test_11a_KindOf_OwnWithoutName_IsBasicId()
-	{
-		Assert.AreEqual(IdKind.BasicId, IdentityViewRules.KindOf(IdentityViewer.Own, IdCardState.Checking, false));
-		Assert.AreEqual(IdKind.BasicId, IdentityViewRules.KindOf(IdentityViewer.Own, IdCardState.NeedsChanges, false));
-		Assert.AreEqual(IdKind.BasicId, IdentityViewRules.KindOf(IdentityViewer.Own, IdCardState.Expired, false));
-	}
-
-	/// <summary>Never names someone else's ID, or another ID of the user's, since the ID card service does not describe
-	/// them.</summary>
-	[TestMethod]
-	public void Test_12_KindOf_NotOwn_IsNone()
-	{
-		Assert.AreEqual(IdKind.None, IdentityViewRules.KindOf(IdentityViewer.Other, IdCardState.Verified, true));
-		Assert.AreEqual(IdKind.None, IdentityViewRules.KindOf(IdentityViewer.OwnOther, IdCardState.Verified, true));
+		Assert.AreEqual(Expected, IdentityViewRules.KindOf(Viewer, State, HasName));
 	}
 
 	/// <summary>Offers every action on the user's own basic ID while it can be shown, starting over included.</summary>
@@ -545,42 +489,24 @@ public sealed class IdentityViewRulesTests
 		Assert.IsTrue(Actions.HasPhoneActions);
 	}
 
-	/// <summary>Also offers stopping a Personal ID that has expired, which stays approved but can't be shown.</summary>
+	/// <summary>Only approved Personal IDs can be stopped, including those too old to display.</summary>
+	/// <param name="Status">Current provider status.</param>
+	/// <param name="Personal">Whether the identity is a Personal ID.</param>
+	/// <param name="Stop">Whether to offer stopping instead of starting over.</param>
 	[TestMethod]
-	public void Test_41_ActionsFor_OwnExpiredPersonalId_Stop()
+	[DataRow(IdCardIdentityStatus.Approved, true, true)]
+	[DataRow(IdCardIdentityStatus.Approved, false, false)]
+	[DataRow(IdCardIdentityStatus.Created, true, false)]
+	[DataRow(IdCardIdentityStatus.Obsoleted, true, false)]
+	[DataRow(IdCardIdentityStatus.Compromised, true, false)]
+	[DataRow(IdCardIdentityStatus.Rejected, true, false)]
+	public void Test_41_OwnId_EndActions(IdCardIdentityStatus Status, bool Personal, bool Stop)
 	{
-		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, false, true, false,
-			IsPersonalId: true);
+		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, Status, false, true, false, IsPersonalId: Personal);
 
 		Assert.IsFalse(Actions.ShowsShowId);
-		Assert.IsTrue(Actions.ShowsStopPersonalId);
-		Assert.IsFalse(Actions.ShowsStartOver);
-	}
-
-	/// <summary>Keeps starting over, and offers no stopping, for the basic ID.</summary>
-	[TestMethod]
-	public void Test_42_ActionsFor_OwnBasicId_StartOverNotStop()
-	{
-		IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, IdCardIdentityStatus.Approved, true, true, false,
-			IsPersonalId: false);
-
-		Assert.IsFalse(Actions.ShowsStopPersonalId);
-		Assert.IsTrue(Actions.ShowsStartOver);
-	}
-
-	/// <summary>Offers no stopping for a Personal ID that waits for approval or has ended, and keeps starting over, which is
-	/// the way to a new ID.</summary>
-	[TestMethod]
-	public void Test_43_ActionsFor_OwnPersonalIdNotApproved_StartOverNotStop()
-	{
-		foreach (IdCardIdentityStatus Status in new[] { IdCardIdentityStatus.Created, IdCardIdentityStatus.Obsoleted,
-			IdCardIdentityStatus.Compromised, IdCardIdentityStatus.Rejected })
-		{
-			IdentityPageActions Actions = IdentityViewRules.ActionsFor(IdentityViewer.Own, Status, false, true, false, IsPersonalId: true);
-
-			Assert.IsFalse(Actions.ShowsStopPersonalId, Status.ToString());
-			Assert.IsTrue(Actions.ShowsStartOver, Status.ToString());
-		}
+		Assert.AreEqual(Stop, Actions.ShowsStopPersonalId);
+		Assert.AreEqual(!Stop, Actions.ShowsStartOver);
 	}
 
 	/// <summary>Offers neither stopping nor starting over without an ID, or for anyone else's ID.</summary>
@@ -598,15 +524,5 @@ public sealed class IdentityViewRulesTests
 		Assert.IsFalse(NoId.ShowsStartOver);
 		Assert.IsFalse(Other.ShowsStopPersonalId);
 		Assert.IsFalse(OwnOther.ShowsStopPersonalId);
-	}
-
-	/// <summary>Shows the stop action only for an approved Personal ID.</summary>
-	[TestMethod]
-	public void Test_45_ShowsStopPersonalId()
-	{
-		Assert.IsTrue(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.Approved, true));
-		Assert.IsFalse(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.Approved, false));
-		Assert.IsFalse(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.Created, true));
-		Assert.IsFalse(IdentityViewRules.ShowsStopPersonalId(IdCardIdentityStatus.None, true));
 	}
 }

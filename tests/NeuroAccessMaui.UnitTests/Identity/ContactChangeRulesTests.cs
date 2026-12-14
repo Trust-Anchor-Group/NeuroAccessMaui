@@ -168,31 +168,21 @@ namespace NeuroAccessMaui.UnitTests.Identity
 			Assert.IsFalse(ContactChangeRules.IsWaiting(ContactChangeStage.Rejected));
 		}
 
-		/// <summary>Marks a kept application ready when the app stopped before it did, and does nothing more while the
-		/// provider decides.</summary>
+		/// <summary>Chooses the next action from the saved stage and the server response.</summary>
+		/// <param name="Stage">How far the change has come.</param>
+		/// <param name="Server">What the server says about the application.</param>
+		/// <param name="Expected">Expected result for this case.</param>
 		[TestMethod]
-		public void Test_15_ActionOf_Waiting()
+		[DataRow(ContactChangeStage.Applied, ContactChangeServerState.Waiting, ContactChangeAction.MarkReady)]
+		[DataRow(ContactChangeStage.Sent, ContactChangeServerState.Waiting, ContactChangeAction.None)]
+		[DataRow(ContactChangeStage.Applied, ContactChangeServerState.Approved, ContactChangeAction.TakeIn)]
+		[DataRow(ContactChangeStage.Sent, ContactChangeServerState.Approved, ContactChangeAction.TakeIn)]
+		[DataRow(ContactChangeStage.Sent, ContactChangeServerState.Ended, ContactChangeAction.Reject)]
+		[DataRow(ContactChangeStage.Sent, ContactChangeServerState.Missing, ContactChangeAction.Reject)]
+		[DataRow(ContactChangeStage.Applied, ContactChangeServerState.Missing, ContactChangeAction.Reject)]
+		public void Test_15_ActionOf(ContactChangeStage Stage, ContactChangeServerState Server, ContactChangeAction Expected)
 		{
-			Assert.AreEqual(ContactChangeAction.MarkReady, ContactChangeRules.ActionOf(ContactChangeStage.Applied, ContactChangeServerState.Waiting));
-			Assert.AreEqual(ContactChangeAction.None, ContactChangeRules.ActionOf(ContactChangeStage.Sent, ContactChangeServerState.Waiting));
-		}
-
-		/// <summary>Takes an approved new ID into use, also when the app stopped before it was marked ready.</summary>
-		[TestMethod]
-		public void Test_16_ActionOf_Approved_TakeIn()
-		{
-			Assert.AreEqual(ContactChangeAction.TakeIn, ContactChangeRules.ActionOf(ContactChangeStage.Applied, ContactChangeServerState.Approved));
-			Assert.AreEqual(ContactChangeAction.TakeIn, ContactChangeRules.ActionOf(ContactChangeStage.Sent, ContactChangeServerState.Approved));
-		}
-
-		/// <summary>Ends a waiting change as turned down when the application ended without approval or is gone, so the ID in
-		/// use is never touched.</summary>
-		[TestMethod]
-		public void Test_17_ActionOf_EndedOrMissing_Reject()
-		{
-			Assert.AreEqual(ContactChangeAction.Reject, ContactChangeRules.ActionOf(ContactChangeStage.Sent, ContactChangeServerState.Ended));
-			Assert.AreEqual(ContactChangeAction.Reject, ContactChangeRules.ActionOf(ContactChangeStage.Sent, ContactChangeServerState.Missing));
-			Assert.AreEqual(ContactChangeAction.Reject, ContactChangeRules.ActionOf(ContactChangeStage.Applied, ContactChangeServerState.Missing));
+			Assert.AreEqual(Expected, ContactChangeRules.ActionOf(Stage, Server));
 		}
 
 		/// <summary>Marks the old ID as replaced once the new one is in use, and does nothing with an ended change.</summary>

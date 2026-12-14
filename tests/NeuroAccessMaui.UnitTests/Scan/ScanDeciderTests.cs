@@ -34,84 +34,45 @@ public sealed class ScanDeciderTests
 		Assert.AreEqual(ScanCodeKind.SignIn, Decision.Kind);
 	}
 
-	/// <summary>Opens a person's ID code with a valid ID, and asks for an ID without one.</summary>
+	/// <summary>Protected codes open with a valid ID and otherwise explain which ID is needed.</summary>
+	/// <param name="Code">Text read by the scanner.</param>
+	/// <param name="Kind">Expected code classification.</param>
+	/// <param name="Status">Reason the current ID is unusable.</param>
 	[TestMethod]
-	public void Test_02_Person_OpensWithIdAndNeedsOneWithout()
+	[DataRow(personCode, ScanCodeKind.Person, ScanIdStatus.Missing)]
+	[DataRow(contractCode, ScanCodeKind.Contract, ScanIdStatus.Expired)]
+	[DataRow(thingCode, ScanCodeKind.Thing, ScanIdStatus.BeingChecked)]
+	[DataRow(paymentCode, ScanCodeKind.Payment, ScanIdStatus.Missing)]
+	[DataRow(tokenCode, ScanCodeKind.Token, ScanIdStatus.Missing)]
+	[DataRow(chatCode, ScanCodeKind.Chat, ScanIdStatus.Missing)]
+	public void Test_02_ProtectedCode(string Code, ScanCodeKind Kind, ScanIdStatus Status)
 	{
-		Assert.AreEqual(ScanOutcome.Open, ScanDecider.Decide(personCode, GeneralWithId()).Outcome);
+		Assert.AreEqual(ScanOutcome.Open, ScanDecider.Decide(Code, GeneralWithId()).Outcome);
 
-		ScanDecision Decision = ScanDecider.Decide(personCode, GeneralWithoutId(ScanIdStatus.Missing));
+		ScanDecision Decision = ScanDecider.Decide(Code, GeneralWithoutId(Status));
 		Assert.AreEqual(ScanOutcome.NeedsId, Decision.Outcome);
-		Assert.AreEqual(ScanCodeKind.Person, Decision.Kind);
-		Assert.AreEqual(ScanIdStatus.Missing, Decision.IdStatus);
-		Assert.IsNull(Decision.IdExpiredOn);
+		Assert.AreEqual(Kind, Decision.Kind);
+		Assert.AreEqual(Status, Decision.IdStatus);
+		Assert.AreEqual(Status == ScanIdStatus.Expired ? expiredOn : (DateTime?)null, Decision.IdExpiredOn);
 	}
 
-	/// <summary>Opens a contract code with a valid ID, and asks to renew an ID that has expired, with its end date.</summary>
+	/// <summary>The general scanner hides sensitive payloads even when the user has a valid ID.</summary>
+	/// <param name="Code">Text that the general scanner cannot open.</param>
+	/// <param name="Kind">Expected code classification.</param>
+	/// <param name="ShowsText">Whether the user can see and copy the payload.</param>
 	[TestMethod]
-	public void Test_03_Contract_OpensWithIdAndAsksToRenewExpired()
+	[DataRow(invitationCode, ScanCodeKind.Invitation, false)]
+	[DataRow(appReturnCode, ScanCodeKind.AppReturn, false)]
+	[DataRow(encryptedCode, ScanCodeKind.Encrypted, false)]
+	[DataRow(webCode, ScanCodeKind.WebLink, true)]
+	[DataRow("HTTP://EXAMPLE.COM", ScanCodeKind.WebLink, true)]
+	[DataRow(emailCode, ScanCodeKind.Email, true)]
+	[DataRow(plainText, ScanCodeKind.Other, true)]
+	[DataRow(unknownSchemeCode, ScanCodeKind.Other, true)]
+	public void Test_08_CannotOpen(string Code, ScanCodeKind Kind, bool ShowsText)
 	{
-		Assert.AreEqual(ScanOutcome.Open, ScanDecider.Decide(contractCode, GeneralWithId()).Outcome);
-
-		ScanDecision Decision = ScanDecider.Decide(contractCode, GeneralWithoutId(ScanIdStatus.Expired));
-		Assert.AreEqual(ScanOutcome.NeedsId, Decision.Outcome);
-		Assert.AreEqual(ScanCodeKind.Contract, Decision.Kind);
-		Assert.AreEqual(ScanIdStatus.Expired, Decision.IdStatus);
-		Assert.AreEqual<DateTime?>(expiredOn, Decision.IdExpiredOn);
-	}
-
-	/// <summary>Opens a thing's code with a valid ID, and says the ID is being checked when it is.</summary>
-	[TestMethod]
-	public void Test_04_Thing_OpensWithIdAndWaitsForCheckedId()
-	{
-		Assert.AreEqual(ScanOutcome.Open, ScanDecider.Decide(thingCode, GeneralWithId()).Outcome);
-
-		ScanDecision Decision = ScanDecider.Decide(thingCode, GeneralWithoutId(ScanIdStatus.BeingChecked));
-		Assert.AreEqual(ScanOutcome.NeedsId, Decision.Outcome);
-		Assert.AreEqual(ScanCodeKind.Thing, Decision.Kind);
-		Assert.AreEqual(ScanIdStatus.BeingChecked, Decision.IdStatus);
-		Assert.IsNull(Decision.IdExpiredOn);
-	}
-
-	/// <summary>Opens a payment code with a valid ID, and asks for an ID without one.</summary>
-	[TestMethod]
-	public void Test_05_Payment_OpensWithIdAndNeedsOneWithout()
-	{
-		Assert.AreEqual(ScanOutcome.Open, ScanDecider.Decide(paymentCode, GeneralWithId()).Outcome);
-
-		ScanDecision Decision = ScanDecider.Decide(paymentCode, GeneralWithoutId(ScanIdStatus.Missing));
-		Assert.AreEqual(ScanOutcome.NeedsId, Decision.Outcome);
-		Assert.AreEqual(ScanCodeKind.Payment, Decision.Kind);
-	}
-
-	/// <summary>Opens a token code with a valid ID, and asks for an ID without one.</summary>
-	[TestMethod]
-	public void Test_06_Token_OpensWithIdAndNeedsOneWithout()
-	{
-		Assert.AreEqual(ScanOutcome.Open, ScanDecider.Decide(tokenCode, GeneralWithId()).Outcome);
-
-		ScanDecision Decision = ScanDecider.Decide(tokenCode, GeneralWithoutId(ScanIdStatus.Missing));
-		Assert.AreEqual(ScanOutcome.NeedsId, Decision.Outcome);
-		Assert.AreEqual(ScanCodeKind.Token, Decision.Kind);
-	}
-
-	/// <summary>Opens a chat address with a valid ID, and asks for an ID without one.</summary>
-	[TestMethod]
-	public void Test_07_Chat_OpensWithIdAndNeedsOneWithout()
-	{
-		Assert.AreEqual(ScanOutcome.Open, ScanDecider.Decide(chatCode, GeneralWithId()).Outcome);
-
-		ScanDecision Decision = ScanDecider.Decide(chatCode, GeneralWithoutId(ScanIdStatus.Missing));
-		Assert.AreEqual(ScanOutcome.NeedsId, Decision.Outcome);
-		Assert.AreEqual(ScanCodeKind.Chat, Decision.Kind);
-	}
-
-	/// <summary>Says an invitation can't be opened in the general scanner, without showing its text, which holds its key.</summary>
-	[TestMethod]
-	public void Test_08_Invitation_CantOpenInGeneralScanAndHidesText()
-	{
-		AssertCantOpen(invitationCode, ScanCodeKind.Invitation, false, GeneralWithId());
-		AssertCantOpen(invitationCode, ScanCodeKind.Invitation, false, GeneralWithoutId(ScanIdStatus.Missing));
+		AssertCantOpen(Code, Kind, ShowsText, GeneralWithId());
+		AssertCantOpen(Code, Kind, ShowsText, GeneralWithoutId(ScanIdStatus.Missing));
 	}
 
 	/// <summary>Opens an invitation in the scan for invitations, as onboarding uses it.</summary>
@@ -122,50 +83,6 @@ public sealed class ScanDeciderTests
 
 		Assert.AreEqual(ScanOutcome.Open, Decision.Outcome);
 		Assert.AreEqual(ScanCodeKind.Invitation, Decision.Kind);
-	}
-
-	/// <summary>Says a link back from a payment page can't be opened by scanning it, without showing its text.</summary>
-	[TestMethod]
-	public void Test_10_AppReturn_CantOpenAndHidesText()
-	{
-		AssertCantOpen(appReturnCode, ScanCodeKind.AppReturn, false, GeneralWithId());
-	}
-
-	/// <summary>Says encrypted data can't be opened by scanning it, without showing its text.</summary>
-	[TestMethod]
-	public void Test_11_Encrypted_CantOpenAndHidesText()
-	{
-		AssertCantOpen(encryptedCode, ScanCodeKind.Encrypted, false, GeneralWithId());
-	}
-
-	/// <summary>Says a web link can't be opened, as the general scanner never opened web links, and shows the link.</summary>
-	[TestMethod]
-	public void Test_12_WebLink_CantOpenAndShowsText()
-	{
-		AssertCantOpen(webCode, ScanCodeKind.WebLink, true, GeneralWithId());
-		AssertCantOpen("HTTP://EXAMPLE.COM", ScanCodeKind.WebLink, true, GeneralWithoutId(ScanIdStatus.Missing));
-	}
-
-	/// <summary>Says an e-mail link can't be opened, and shows it.</summary>
-	[TestMethod]
-	public void Test_13_Email_CantOpenAndShowsText()
-	{
-		AssertCantOpen(emailCode, ScanCodeKind.Email, true, GeneralWithId());
-	}
-
-	/// <summary>Says plain text, such as a serial number, can't be opened, and shows it, also without an ID.</summary>
-	[TestMethod]
-	public void Test_14_PlainText_CantOpenAndShowsText()
-	{
-		AssertCantOpen(plainText, ScanCodeKind.Other, true, GeneralWithId());
-		AssertCantOpen(plainText, ScanCodeKind.Other, true, GeneralWithoutId(ScanIdStatus.Missing));
-	}
-
-	/// <summary>Says a link of another app can't be opened, and shows it.</summary>
-	[TestMethod]
-	public void Test_15_UnknownScheme_CantOpenAndShowsText()
-	{
-		AssertCantOpen(unknownSchemeCode, ScanCodeKind.Other, true, GeneralWithId());
 	}
 
 	/// <summary>Gives other codes the short line in a scan for one kind of code, as before, and never a sheet.</summary>

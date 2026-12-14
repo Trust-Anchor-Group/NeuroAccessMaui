@@ -12,31 +12,25 @@ public sealed class ServerRefusalTextTests
 
 	private static readonly TimeSpan cet = TimeSpan.FromHours(1);
 
-	/// <summary>Reads the XMPP server's pause, in English only.</summary>
+	/// <summary>Distinguishes temporary and permanent account refusals from unrelated errors.</summary>
+	/// <param name="Text">The server's words, or null.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_KindOf_XmppPause_Paused()
+	[DataRow(xmppPause, ServerRefusalKind.Paused)]
+	[DataRow(xmppBlock, ServerRefusalKind.Blocked)]
+	[DataRow("Denna slutpunkt (85.228.12.34:443) har blockerats från systemet.", ServerRefusalKind.Blocked)]
+	[DataRow("Este ponto de extremidade (85.228.12.34:443) foi bloqueado do sistema.", ServerRefusalKind.Blocked)]
+	[DataRow("Este punto final (85.228.12.34:443) ha sido bloqueado del sistema.", ServerRefusalKind.Blocked)]
+	[DataRow("Too many failed login attempts in a row registered. Try again after 14:05:00.", ServerRefusalKind.Paused)]
+	[DataRow("För många misslyckade inloggningsförsök i rad registrerade. Försök igen efter 14:05:00.", ServerRefusalKind.Paused)]
+	[DataRow("Muitas tentativas de login com falha foram registradas consecutivamente. Tente novamente após 14:05:00.", ServerRefusalKind.Paused)]
+	[DataRow("Se han registrado demasiados intentos fallidos de inicio de sesión consecutivos. Inténtalo de nuevo después de 14:05:00.", ServerRefusalKind.Paused)]
+	[DataRow("Not authorized.", ServerRefusalKind.None)]
+	[DataRow("", ServerRefusalKind.None)]
+	[DataRow(null, ServerRefusalKind.None)]
+	public void Test_01_KindOf(string? Text, ServerRefusalKind Expected)
 	{
-		Assert.AreEqual(ServerRefusalKind.Paused, ServerRefusalText.KindOf(xmppPause));
-	}
-
-	/// <summary>Reads a block in each language the server uses.</summary>
-	[TestMethod]
-	public void Test_02_KindOf_BlockInEachLanguage_Blocked()
-	{
-		Assert.AreEqual(ServerRefusalKind.Blocked, ServerRefusalText.KindOf(xmppBlock));
-		Assert.AreEqual(ServerRefusalKind.Blocked, ServerRefusalText.KindOf("Denna slutpunkt (85.228.12.34:443) har blockerats från systemet."));
-		Assert.AreEqual(ServerRefusalKind.Blocked, ServerRefusalText.KindOf("Este ponto de extremidade (85.228.12.34:443) foi bloqueado do sistema."));
-		Assert.AreEqual(ServerRefusalKind.Blocked, ServerRefusalText.KindOf("Este punto final (85.228.12.34:443) ha sido bloqueado del sistema."));
-	}
-
-	/// <summary>Reads the code service's pause in each language it uses.</summary>
-	[TestMethod]
-	public void Test_03_KindOf_CodeServicePauseInEachLanguage_Paused()
-	{
-		Assert.AreEqual(ServerRefusalKind.Paused, ServerRefusalText.KindOf("Too many failed login attempts in a row registered. Try again after 14:05:00."));
-		Assert.AreEqual(ServerRefusalKind.Paused, ServerRefusalText.KindOf("För många misslyckade inloggningsförsök i rad registrerade. Försök igen efter 14:05:00."));
-		Assert.AreEqual(ServerRefusalKind.Paused, ServerRefusalText.KindOf("Muitas tentativas de login com falha foram registradas consecutivamente. Tente novamente após 14:05:00."));
-		Assert.AreEqual(ServerRefusalKind.Paused, ServerRefusalText.KindOf("Se han registrado demasiados intentos fallidos de inicio de sesión consecutivos. Inténtalo de nuevo después de 14:05:00."));
+		Assert.AreEqual(Expected, ServerRefusalText.KindOf(Text));
 	}
 
 	/// <summary>Reads a turned-off account, on a sign-in and on a request of a session that stays open.</summary>
@@ -48,15 +42,6 @@ public sealed class ServerRefusalTextTests
 		Assert.IsTrue(ServerRefusalText.IsAccountDisabled("Account has been disabled."));
 		Assert.IsFalse(ServerRefusalText.IsAccountDisabled("Not authorized."));
 		Assert.IsFalse(ServerRefusalText.IsAccountDisabled(null));
-	}
-
-	/// <summary>Leaves other answers alone.</summary>
-	[TestMethod]
-	public void Test_05_KindOf_Other_None()
-	{
-		Assert.AreEqual(ServerRefusalKind.None, ServerRefusalText.KindOf("Not authorized."));
-		Assert.AreEqual(ServerRefusalKind.None, ServerRefusalText.KindOf(string.Empty));
-		Assert.AreEqual(ServerRefusalKind.None, ServerRefusalText.KindOf(null));
 	}
 
 	/// <summary>Finds the network address after "Remote Endpoint:" and in a block's brackets, without the port.</summary>

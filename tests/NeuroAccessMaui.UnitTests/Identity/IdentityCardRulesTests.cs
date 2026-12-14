@@ -11,27 +11,20 @@ public sealed class IdentityCardRulesTests
 {
 	private const string provider = "example.org";
 
-	/// <summary>Says who verified a verified ID that was checked now, as the user's own ID always is.</summary>
+	/// <summary>Only credits the provider for a checked and usable identity.</summary>
+	/// <param name="State">The state of the ID.</param>
+	/// <param name="Check">Identity check result, treating the user's own ID as checked.</param>
+	/// <param name="ProviderName">The name of the provider that verified the ID, if the ID names one.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_ShowsVerifiedBy_VerifiedChecked_True()
+	[DataRow(IdCardState.Verified, IdCheck.Checked, provider, true)]
+	[DataRow(IdCardState.ExpiresSoon, IdCheck.Checked, provider, true)]
+	[DataRow(IdCardState.Verified, IdCheck.Checked, null, false)]
+	[DataRow(IdCardState.Verified, IdCheck.Checked, "", false)]
+	[DataRow(IdCardState.Verified, IdCheck.Checked, "  ", false)]
+	public void Test_01_ShowsVerifiedBy(IdCardState State, IdCheck Check, string? ProviderName, bool Expected)
 	{
-		Assert.IsTrue(IdentityCardRules.ShowsVerifiedBy(IdCardState.Verified, IdCheck.Checked, provider));
-	}
-
-	/// <summary>Says who verified an ID that expires soon, since it can still be used.</summary>
-	[TestMethod]
-	public void Test_02_ShowsVerifiedBy_ExpiresSoon_True()
-	{
-		Assert.IsTrue(IdentityCardRules.ShowsVerifiedBy(IdCardState.ExpiresSoon, IdCheck.Checked, provider));
-	}
-
-	/// <summary>Says nothing about who verified an ID that names no provider.</summary>
-	[TestMethod]
-	public void Test_03_ShowsVerifiedBy_NoProvider_False()
-	{
-		Assert.IsFalse(IdentityCardRules.ShowsVerifiedBy(IdCardState.Verified, IdCheck.Checked, null));
-		Assert.IsFalse(IdentityCardRules.ShowsVerifiedBy(IdCardState.Verified, IdCheck.Checked, string.Empty));
-		Assert.IsFalse(IdentityCardRules.ShowsVerifiedBy(IdCardState.Verified, IdCheck.Checked, "  "));
+		Assert.AreEqual(Expected, IdentityCardRules.ShowsVerifiedBy(State, Check, ProviderName));
 	}
 
 	/// <summary>Never says who verified an ID that was found authentic only before, could not be checked, or may be forged.</summary>

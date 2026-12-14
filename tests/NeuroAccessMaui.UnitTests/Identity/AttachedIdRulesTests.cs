@@ -6,37 +6,23 @@ namespace NeuroAccessMaui.UnitTests.Identity;
 [TestClass, TestCategory("Unit")]
 public sealed class AttachedIdRulesTests
 {
-	/// <summary>Refuses someone else's valid ID attached by a sender on another server: the ID's address is not the
-	/// sender's.</summary>
+	/// <summary>Requires valid signatures and a matching bare sender address.</summary>
+	/// <param name="SignaturesValid">If the ID's signatures were checked and found valid.</param>
+	/// <param name="IdentityAddress">The chat address in the ID, if any.</param>
+	/// <param name="SenderAddress">The address the message came from.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_01_IsChecked_SomeoneElsesId_False()
+	[DataRow(true, "alice@example.org", "mallory@evil.example", false)]
+	[DataRow(true, "alice@example.org", "alice@example.org.evil.example", false)]
+	[DataRow(true, "alice@example.org", "alice@example.org", true)]
+	[DataRow(true, "Alice@Example.org", "alice@example.org/phone", true)]
+	[DataRow(true, null, "alice@example.org", false)]
+	[DataRow(true, " ", "alice@example.org", false)]
+	[DataRow(true, "alice@example.org", null, false)]
+	[DataRow(false, "alice@example.org", "alice@example.org", false)]
+	public void Test_01_IsChecked(bool SignaturesValid, string? IdentityAddress, string? SenderAddress, bool Expected)
 	{
-		Assert.IsFalse(AttachedIdRules.IsChecked(true, "alice@example.org", "mallory@evil.example"));
-		Assert.IsFalse(AttachedIdRules.IsChecked(true, "alice@example.org", "alice@example.org.evil.example"));
-	}
-
-	/// <summary>Accepts a valid ID whose address is the sender's, without regard to case or the device part.</summary>
-	[TestMethod]
-	public void Test_02_IsChecked_Matching_True()
-	{
-		Assert.IsTrue(AttachedIdRules.IsChecked(true, "alice@example.org", "alice@example.org"));
-		Assert.IsTrue(AttachedIdRules.IsChecked(true, "Alice@Example.org", "alice@example.org/phone"));
-	}
-
-	/// <summary>Refuses an ID without an address, which belongs to nobody.</summary>
-	[TestMethod]
-	public void Test_03_IsChecked_NoAddress_False()
-	{
-		Assert.IsFalse(AttachedIdRules.IsChecked(true, null, "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsChecked(true, " ", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsChecked(true, "alice@example.org", null));
-	}
-
-	/// <summary>Refuses an ID whose signatures are not valid, even with the sender's address.</summary>
-	[TestMethod]
-	public void Test_04_IsChecked_InvalidSignatures_False()
-	{
-		Assert.IsFalse(AttachedIdRules.IsChecked(false, "alice@example.org", "alice@example.org"));
+		Assert.AreEqual(Expected, AttachedIdRules.IsChecked(SignaturesValid, IdentityAddress, SenderAddress));
 	}
 
 	/// <summary>Takes a stored ID as a contact's only when its address is the contact's.</summary>
@@ -48,29 +34,36 @@ public sealed class AttachedIdRulesTests
 		Assert.IsFalse(AttachedIdRules.IsOwnedBy("/res", "/res"));
 	}
 
-	/// <summary>Believes an ID numbered in its provider's address, whose provider is <c>legal.</c> and a server, and whose chat
-	/// address is an account on that server, without regard to case. An ID without an address holds too.</summary>
+	/// <summary>Validates the issuer against the identity and address domains.</summary>
+	/// <param name="IdentityId">The ID's number.</param>
+	/// <param name="Provider">The provider named in the ID, which signed it.</param>
+	/// <param name="IdentityAddress">The chat address in the ID, if any.</param>
+	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	public void Test_06_IsIssuedBy_Matching_True()
+	[DataRow("2c6f@legal.example.org", "legal.example.org", "alice@example.org", true)]
+	[DataRow("2c6f@LEGAL.example.org", "legal.EXAMPLE.org", "Alice@Example.ORG", true)]
+	[DataRow("2c6f@legal.example.org", "legal.example.org", null, true)]
+	[DataRow("2c6f@legal.lab.example.org", "legal.lab.example.org", "elin@lab.example.org", true)]
+	[DataRow("2c6f@legal.bank.example", "legal.evil.example", "mallory@evil.example", false)]
+	[DataRow("2c6f@legal.evil.example", "legal.evil.example", "alice@bank.example", false)]
+	[DataRow("2c6f@legal.notevil.example", "legal.notevil.example", "mallory@evil.example", false)]
+	[DataRow("2c6f@legal.example.org", null, "alice@example.org", false)]
+	[DataRow("2c6f", "legal.example.org", "alice@example.org", false)]
+	[DataRow("a@b@legal.example.org", "legal.example.org", "alice@example.org", false)]
+	[DataRow("2c6f@legal.example.org", "legal.example.org", "example.org", false)]
+	[DataRow("g@evil.example/x.example.org", "evil.example/x.example.org", "alice@example.org", false)]
+	[DataRow("g@legal.example.org/x", "legal.example.org/x", "alice@example.org", false)]
+	[DataRow("g@legal.example.org", "legal.example.org", "alice@example.org/phone", false)]
+	[DataRow("g@legal.example.org:5222", "legal.example.org:5222", "alice@example.org", false)]
+	[DataRow("g@legal..example.org", "legal..example.org", "alice@.example.org", false)]
+	[DataRow("g@legal.example.org ", "legal.example.org ", "alice@example.org", false)]
+	[DataRow("g h@legal.example.org", "legal.example.org", "alice@example.org", false)]
+	[DataRow("g@legal.x.example.org", "legal.x.example.org", "alice@example.org", false)]
+	[DataRow("g@x.example.org", "x.example.org", "alice@example.org", false)]
+	[DataRow("g@legal.example.org", "legal.example.org", "alice@sub.example.org", false)]
+	public void Test_06_IsIssuedBy(string? IdentityId, string? Provider, string? IdentityAddress, bool Expected)
 	{
-		Assert.IsTrue(AttachedIdRules.IsIssuedBy("2c6f@legal.example.org", "legal.example.org", "alice@example.org"));
-		Assert.IsTrue(AttachedIdRules.IsIssuedBy("2c6f@LEGAL.example.org", "legal.EXAMPLE.org", "Alice@Example.ORG"));
-		Assert.IsTrue(AttachedIdRules.IsIssuedBy("2c6f@legal.example.org", "legal.example.org", null));
-		Assert.IsTrue(AttachedIdRules.IsIssuedBy("2c6f@legal.lab.example.org", "legal.lab.example.org", "elin@lab.example.org"));
-	}
-
-	/// <summary>Doesn't believe an ID signed by a provider that gives it another provider's number, or an address on another
-	/// server, as a forged ID in a chat message might.</summary>
-	[TestMethod]
-	public void Test_07_IsIssuedBy_OtherServer_False()
-	{
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("2c6f@legal.bank.example", "legal.evil.example", "mallory@evil.example"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("2c6f@legal.evil.example", "legal.evil.example", "alice@bank.example"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("2c6f@legal.notevil.example", "legal.notevil.example", "mallory@evil.example"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("2c6f@legal.example.org", null, "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("2c6f", "legal.example.org", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("a@b@legal.example.org", "legal.example.org", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("2c6f@legal.example.org", "legal.example.org", "example.org"));
+		Assert.AreEqual(Expected, AttachedIdRules.IsIssuedBy(IdentityId, Provider, IdentityAddress));
 	}
 
 	/// <summary>Takes an ID as genuine only when it validated and holds together with its provider.</summary>
@@ -80,31 +73,6 @@ public sealed class AttachedIdRulesTests
 		Assert.IsTrue(AttachedIdRules.IsGenuine(true, "2c6f@legal.example.org", "legal.example.org", "alice@example.org"));
 		Assert.IsFalse(AttachedIdRules.IsGenuine(false, "2c6f@legal.example.org", "legal.example.org", "alice@example.org"));
 		Assert.IsFalse(AttachedIdRules.IsGenuine(true, "2c6f@legal.bank.example", "legal.evil.example", "alice@bank.example"));
-	}
-
-	/// <summary>A rogue provider that puts a device part in the number and the provider, so a request for its key goes to its
-	/// own server while the parts look like another's, is not believed.</summary>
-	[TestMethod]
-	public void Test_09_IsIssuedBy_ResourcePart_False()
-	{
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@evil.example/x.example.org", "evil.example/x.example.org", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@legal.example.org/x", "legal.example.org/x", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@legal.example.org", "legal.example.org", "alice@example.org/phone"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@legal.example.org:5222", "legal.example.org:5222", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@legal..example.org", "legal..example.org", "alice@.example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@legal.example.org ", "legal.example.org ", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g h@legal.example.org", "legal.example.org", "alice@example.org"));
-	}
-
-	/// <summary>A provider vouches only for accounts on its own server, never on a parent domain: <c>legal.x.example.org</c>,
-	/// the provider of <c>x.example.org</c>, can't claim <c>alice@example.org</c>, and <c>x.example.org</c> is not a provider
-	/// at all.</summary>
-	[TestMethod]
-	public void Test_10_IsIssuedBy_ParentDomain_False()
-	{
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@legal.x.example.org", "legal.x.example.org", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@x.example.org", "x.example.org", "alice@example.org"));
-		Assert.IsFalse(AttachedIdRules.IsIssuedBy("g@legal.example.org", "legal.example.org", "alice@sub.example.org"));
 	}
 
 	/// <summary>Finds the server of a provider, and only of a provider: <c>legal.</c> followed by a plain domain name.</summary>
