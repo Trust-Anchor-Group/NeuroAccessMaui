@@ -421,7 +421,7 @@
     <value>Säkerhetskopia av kontakter</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>Den innehåller namn, telefonnummer, e-postadresser, adresser, anteckningar och etiketter. Foton ingår inte.</value>
+    <value>Kontaktuppgifter, anteckningar, etiketter, blockerade kontakter och delningsbegränsningar ingår. Foton ingår inte.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Använd den för att få tillbaka dina kontakter på en ny telefon. Den uppdateras varje gång dina kontakter ändras.</value>
@@ -613,7 +613,7 @@
     <value>Ny, med {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Ingen av kontakterna i filen har en chattadress, så ingen kan importeras.</value>
+    <value>Korten saknar uppgifter eller har motstridiga uppgifter. Kontrollera filen och försök igen.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>Filen har inga kontakter som kan importeras.</value>
@@ -634,10 +634,10 @@
     <value>vald</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>{0} kontakter utelämnas eftersom de saknar chattadress.</value>
+    <value>{0} kort har hoppats över på grund av saknade eller motstridiga uppgifter.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 kontakt utelämnas eftersom den saknar chattadress.</value>
+    <value>1 kort har hoppats över på grund av saknade eller motstridiga uppgifter.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Importera kontakter</value>
@@ -11863,5 +11863,44 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Hela ditt ID</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Det gick inte att kontrollera kopian. Försök igen när du är ansluten.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>Säkerhetskopian är ofullständig eller skadad. Dina kontakter finns kvar.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>Det finns inga kontakter att säkerhetskopiera. Tidigare kopior sparas.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>Kopian på servern har ändrats. Återställ den för att slå ihop kontakterna innan du säkerhetskopierar igen.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Referens till juridiskt ID</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Ta med etiketter</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Ta med referenser till juridiska ID:n</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Välj färre kontakter eller utelämna foton för en mindre fil.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>Säkerhetskopiering är avstängd. Kontaktuppgifter som bara finns på den här telefonen stannar här. Du kan säkerhetskopiera dem innan du flyttar ditt ID.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Det gick inte att säkerhetskopiera de senaste kontakterna. De kan saknas på din nya telefon.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Fortsätt flytten</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Visa säkerhetskopia</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>Den senaste säkerhetskopian är skadad. Du kan återställa den tidigare kopian som visas här.</value>
   </data>
 </root>

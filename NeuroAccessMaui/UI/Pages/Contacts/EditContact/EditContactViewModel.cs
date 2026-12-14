@@ -87,6 +87,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 		public bool IsNew => this.existing is null;
 
 		/// <summary>
+		/// Whether this entry can be linked to a chat address.
+		/// </summary>
+		public bool CanSetAddress => this.existing?.CanChat != true;
+
+		/// <summary>
 		/// The new contact's chat address.
 		/// </summary>
 		[ObservableProperty]
@@ -255,9 +260,9 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 			{
 				string? NewChatAddress = null;
 
-				if (this.IsNew)
+				if (this.CanSetAddress && !string.IsNullOrWhiteSpace(this.ChatAddress))
 				{
-					NewChatAddress = ContactStore.ParseChatAddress(this.ChatAddress);
+					NewChatAddress = ContactCardRules.ParseChatAddress(this.ChatAddress);
 					if (NewChatAddress is null)
 					{
 						await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactCheckAddressTitle)],
@@ -282,11 +287,11 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 					return;
 				}
 
-				Contact Contact = this.existing ?? new Contact();
+				Contact Contact = this.existing ?? new Contact { OwnerBareJid = ContactStore.Owner };
 				VCard Card = this.existing?.GetCard() ?? new VCard();
 
 				if (NewChatAddress is not null)
-					Card.AddImpp(ContactStore.ChatLinkOf(NewChatAddress));
+					Card.AddImpp(ContactCardRules.ChatLinkOf(NewChatAddress));
 
 				string Name = this.FullName.Trim();
 				if (Name.Length > 0)
@@ -322,6 +327,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.EditContact
 				Card.Categories = [.. this.Labels.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
 					.Distinct(StringComparer.CurrentCultureIgnoreCase)];
 
+				Contact.AutomaticName = Name.Length == 0;
 				await ContactStore.SaveAsync(Contact, Card);
 				this.saved = true;
 

@@ -57,6 +57,12 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
+		/// The bare JID of the account that owns this record.
+		/// </summary>
+		[DefaultValueStringEmpty]
+		public string OwnerBareJid { get; set; } = string.Empty;
+
+		/// <summary>
 		/// Bare JID of contact.
 		/// </summary>
 		public CaseInsensitiveString BareJid
@@ -220,7 +226,9 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <returns>Contact information, if found.</returns>
 		public static Task<ContactInfo> FindByBareJid(string BareJid)
 		{
-			return Database.FindFirstIgnoreRest<ContactInfo>(new FilterFieldEqualTo("BareJid", BareJid));
+			return Database.FindFirstIgnoreRest<ContactInfo>(new FilterAnd(
+				new FilterFieldEqualTo("BareJid", BareJid),
+				new FilterOr(new FilterFieldEqualTo("IsThing", true), ContactStore.OwnerFilter())));
 		}
 
 		/// <summary>
@@ -247,7 +255,8 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <returns>Contact information, if found.</returns>
 		public static async Task<ContactInfo?> FindByLegalId(string LegalId)
 		{
-			return await Database.FindFirstIgnoreRest<ContactInfo>(new FilterFieldEqualTo("LegalId", LegalId));
+			return await Database.FindFirstIgnoreRest<ContactInfo>(new FilterAnd(
+				ContactStore.OwnerFilter(), new FilterFieldEqualTo("LegalId", LegalId)));
 		}
 
 		/// <summary>

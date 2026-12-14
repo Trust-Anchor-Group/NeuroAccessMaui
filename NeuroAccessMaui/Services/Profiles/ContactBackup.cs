@@ -1,8 +1,9 @@
-using System.Globalization;
 using System.Text;
 using System.Xml;
+using System.Xml.Linq;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Contacts;
-using Waher.Content.Xml;
+using NeuroAccessMaui.Services.Contacts.VCard;
 using Waher.Networking.XMPP.StanzaErrors;
 using Waher.Runtime.Settings;
 using Contact = NeuroAccessMaui.Services.Contacts.Contact;
@@ -16,18 +17,10 @@ namespace NeuroAccessMaui.Services.Profiles
 	/// </summary>
 	public static class ContactBackup
 	{
-		/// <summary>
-		/// The namespace of the backup element in private storage.
-		/// </summary>
-		public const string Namespace = "urn:neuroaccess:contacts:backup:1";
-
-		private const string privateStorageNamespace = "jabber:iq:private";
-		private const string elementName = "contacts";
-		private const string enabledSetting = "CONTACTS.BACKUP_ENABLED";
-		private const string lastSetting = "CONTACTS.BACKUP_LAST";
-		private const string changedSetting = "CONTACTS.BACKUP_CHANGED";
-		private const string restoreAskedSetting = "CONTACTS.RESTORE_ASKED";
-
+		private const string enabled = "CONTACTS.BACKUP_ENABLED.";
+		private const string last = "CONTACTS.BACKUP_LAST.";
+		private const string revision = "CONTACTS.BACKUP_REVISION.";
+		private const string offered = "CONTACTS.RESTORE_OFFERED.";
 		private static readonly TimeSpan backupDelay = TimeSpan.FromSeconds(30);
 		private static readonly SemaphoreSlim backupLock = new(1, 1);
 		private static CancellationTokenSource? pendingBackup;
@@ -50,88 +43,100 @@ namespace NeuroAccessMaui.Services.Profiles
 			AccountConnection.Connected += AccountConnection_Connected;
 		}
 
-		#region Settings
-
-		/// <summary>
-		/// If the user has turned the backup on.
-		/// </summary>
-		/// <returns>If the backup is on.</returns>
-		public static Task<bool> IsEnabledAsync()
+		internal static async Task MigrateSettingsAsync(string Account)
 		{
-			return RuntimeSettings.GetAsync(enabledSetting, false);
+			if (await RuntimeSettings.GetAsync("CONTACTS.BACKUP_ENABLED", false))
+				await RuntimeSettings.SetAsync(enabled + Account, true);
+
+			DateTime Last = await RuntimeSettings.GetAsync("CONTACTS.BACKUP_LAST", DateTime.MinValue);
+			if (Last != DateTime.MinValue)
+				await RuntimeSettings.SetAsync(last + Account, Last);
 		}
 
-		/// <summary>
-		/// Turns the backup on or off. Turning it on backs up the contacts at once.
-		/// </summary>
-		/// <param name="Enabled">If the backup is on.</param>
+		/// <summary>Whether this account has opted in on this device.</summary>
+		/// <returns>The local switch setting.</returns>
+		public static Task<bool> IsEnabledAsync()
+		{
+			return RuntimeSettings.GetAsync(enabled + ContactStore.Owner, false);
+		}
+
+		/// <summary>When this device last verified an upload for this account.</summary>
+		/// <returns>UTC upload time or the minimum date.</returns>
+		public static Task<DateTime> GetLastBackupAsync()
+		{
+			return RuntimeSettings.GetAsync(last + ContactStore.Owner, DateTime.MinValue);
+		}
+
+		/// <summary>Starts a protected backup or stops pending uploads without deleting server data.</summary>
+		/// <param name="Enabled">Whether to back up changes.</param>
+		/// <returns>A task that completes after saving the choice.</returns>
 		public static async Task SetEnabledAsync(bool Enabled)
 		{
-			await RuntimeSettings.SetAsync(enabledSetting, Enabled);
-
+			string Account = ContactStore.Owner;
+			ContactStore.CheckOwner(Account);
+			CancelPending();
+			await RuntimeSettings.SetAsync(enabled + Account, Enabled);
 			if (Enabled)
-			{
-				// If the app is offline now, the backup is made when it connects.
-				await RuntimeSettings.SetAsync(changedSetting, true);
-				await BackupAsync();
-			}
+				await UploadAsync(Account);
 			else
 				RaiseChanged();
 		}
 
-		/// <summary>
-		/// When the contacts were last backed up from this phone.
-		/// </summary>
-		/// <returns>The time in UTC, or <see cref="DateTime.MinValue"/> if they have not been.</returns>
-		public static Task<DateTime> GetLastBackupAsync()
+		/// <summary>Backs up this account, checking the previous revision before writing.</summary>
+		/// <returns>The number of contacts protected.</returns>
+		public static Task<int> BackupAsync()
 		{
-			return RuntimeSettings.GetAsync(lastSetting, DateTime.MinValue);
+			return UploadAsync(ContactStore.Owner);
 		}
 
-		#endregion
+		internal static async Task<bool> NeedsReviewAsync(ContactBackupInfo Info)
+		{
+			return Info.Exists && Info.Revision != await RuntimeSettings.GetAsync(revision + ContactStore.Owner, string.Empty);
+		}
 
-		#region Backup, restore and delete
-
-		/// <summary>
-		/// Backs up all contacts now, as one contact file without photos.
-		/// </summary>
-		/// <returns>How many contacts were backed up.</returns>
-		/// <exception cref="InvalidOperationException">If the app is not connected.</exception>
-		public static async Task<int> BackupAsync()
+		private static async Task<int> UploadAsync(string Account)
 		{
 			await backupLock.WaitAsync();
-
 			try
 			{
-				IReadOnlyList<Contact> Contacts = await ContactStore.GetAllAsync();
-				string Text = ContactStore.Export(Contacts, false, true);
+				ContactStore.CheckOwner(Account);
+				if (!await RuntimeSettings.GetAsync(enabled + Account, false) || !await ContactStore.IsReadyAsync(Account))
+					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ContactBackupUnavailable)]);
+
+				IReadOnlyList<Contact> Contacts = await ContactStore.GetSnapshotAsync();
+				if (Contacts.Count == 0)
+					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ContactBackupEmpty)]);
+
 				DateTime Now = DateTime.UtcNow;
-				StringBuilder Xml = new();
+				XElement Element = MakeSnapshot(Account, Contacts, Now);
+				string Next = (string?)Element.Attribute("revision") ?? throw new InvalidDataException();
+				ContactBackupInfo Remote = await ReadAsync(Account);
+				string Known = await RuntimeSettings.GetAsync(revision + Account, string.Empty);
+				if (Next != Remote.Revision)
+				{
+					if (Known != Remote.Revision)
+						throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ContactBackupReview)]);
 
-				Xml.Append("<query xmlns='");
-				Xml.Append(privateStorageNamespace);
-				Xml.Append("'><");
-				Xml.Append(elementName);
-				Xml.Append(" xmlns='");
-				Xml.Append(Namespace);
-				Xml.Append("' updated='");
-				Xml.Append(XML.Encode(Now));
-				Xml.Append("' count='");
-				Xml.Append(Contacts.Count.ToString(CultureInfo.InvariantCulture));
-				Xml.Append("'>");
-				Xml.Append(XML.Encode(Text));
-				Xml.Append("</");
-				Xml.Append(elementName);
-				Xml.Append("></query>");
+					// Keep the last readable copy until the replacement has been read back. Version one
+					// already occupies a different slot and is never overwritten by the new writer.
+					if (Remote.PreviousCopy is not null)
+					{
+						await RequestAsync(Account, true, Remote.PreviousCopy);
+						if ((await ReadSlotAsync(Account, ContactBackupInfo.Current)).Revision != Known)
+							throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ContactBackupReview)]);
+					}
 
-				await AccountConnection.RequestOwnAccountAsync(true, Xml.ToString());
+					if (!await RuntimeSettings.GetAsync(enabled + Account, false))
+						return 0;
 
-				await RuntimeSettings.SetAsync(lastSetting, Now);
-				await RuntimeSettings.SetAsync(changedSetting, false);
+					await RequestAsync(Account, true, Element);
+					if ((await ReadAsync(Account)).Revision != Next)
+						throw new InvalidDataException(ServiceRef.Localizer[nameof(AppResources.ContactBackupUnavailable)]);
+				}
 
-				ServiceRef.LogService.LogInformational("ContactsBackedUp", new KeyValuePair<string, object?>("Count", Contacts.Count));
+				await RuntimeSettings.SetAsync(revision + Account, Next);
+				await RuntimeSettings.SetAsync(last + Account, Next == Remote.Revision ? Remote.Updated : Now);
 				RaiseChanged();
-
 				return Contacts.Count;
 			}
 			finally
@@ -140,192 +145,222 @@ namespace NeuroAccessMaui.Services.Profiles
 			}
 		}
 
-		/// <summary>
-		/// Reads what the backup holds. If there is no backup, says so instead of failing.
-		/// </summary>
-		/// <returns>What the backup holds.</returns>
-		/// <exception cref="InvalidOperationException">If the app is not connected.</exception>
-		public static async Task<ContactBackupInfo> GetInfoAsync()
+		private static XElement MakeSnapshot(string Account, IReadOnlyList<Contact> Contacts, DateTime Now)
 		{
-			XmlElement? Answer;
+			StringBuilder Text = new();
+			StringBuilder Flags = new();
+			HashSet<string> Uids = [];
+			foreach (Contact Contact in Contacts)
+			{
+				if (Contact.OwnerBareJid != Account)
+					throw new InvalidOperationException();
 
+				VCard Card = Contact.GetCard();
+				if (string.IsNullOrWhiteSpace(Card.Uid) || !Uids.Add(Card.Uid))
+					throw new InvalidDataException(ServiceRef.Localizer[nameof(AppResources.ContactBackupInvalid)]);
+
+				Text.Append(ContactCardRules.Export(Card, false, true, true, true));
+				if (Text.Length > ContactStore.MaxImportLength)
+					throw new InvalidDataException(ServiceRef.Localizer[nameof(AppResources.ContactImportTooLarge)]);
+
+				Flags.Append((char)('0' + (Contact.IsBlocked ? 1 : 0) + (Contact.StoppedSharing ? 2 : 0) +
+					(Contact.AutomaticName ? 4 : 0)));
+			}
+
+			return ContactBackupInfo.Create(Account, Text.ToString(), Flags.ToString(), Now);
+		}
+
+		private static Task<XmlElement?> RequestAsync(string Account, bool Set, XElement Element)
+		{
+			XElement Query = new(XName.Get("query", ContactBackupInfo.Storage), Element);
+			return AccountConnection.RequestOwnAccountAsync(Account, Set, Query.ToString(SaveOptions.DisableFormatting));
+		}
+
+		/// <summary>Reads the current format first and falls back to the original photo-free file.</summary>
+		/// <returns>The server copy, if present.</returns>
+		public static Task<ContactBackupInfo> GetInfoAsync()
+		{
+			return ReadAsync(ContactStore.Owner, true);
+		}
+
+		private static async Task<ContactBackupInfo> ReadAsync(string Account, bool AllowPrevious = false)
+		{
 			try
 			{
-				Answer = await AccountConnection.RequestOwnAccountAsync(false, "<query xmlns='" + privateStorageNamespace + "'><" + elementName +
-					" xmlns='" + Namespace + "'/></query>");
+				ContactBackupInfo Info = await ReadSlotAsync(Account, ContactBackupInfo.Current);
+				if (Info.Exists)
+					return Info;
+
+				ContactBackupInfo Previous = await ReadSlotAsync(Account, ContactBackupInfo.Previous);
+				return Previous.Exists ? Previous : await ReadSlotAsync(Account, ContactBackupInfo.Legacy);
+			}
+			catch (InvalidDataException Ex)
+			{
+				if (AllowPrevious)
+				{
+					ContactBackupInfo Previous = await ReadSlotAsync(Account, ContactBackupInfo.Previous);
+					if (Previous.Exists)
+						return Previous;
+
+					ContactBackupInfo Legacy = await ReadSlotAsync(Account, ContactBackupInfo.Legacy);
+					if (Legacy.Exists)
+						return Legacy with { IsPrevious = true };
+				}
+
+				throw new InvalidDataException(ServiceRef.Localizer[nameof(AppResources.ContactBackupInvalid)], Ex);
+			}
+		}
+
+		private static async Task<ContactBackupInfo> ReadSlotAsync(string Account, string Namespace)
+		{
+			try
+			{
+				XmlElement? Answer = await RequestAsync(Account, false, new XElement(XName.Get("contacts", Namespace)));
+				ContactStore.CheckOwner(Account);
+				return ContactBackupInfo.Read(Answer, Account, Namespace);
 			}
 			catch (ItemNotFoundException)
 			{
 				return ContactBackupInfo.None;
 			}
-
-			if (Answer is null)
-				return ContactBackupInfo.None;
-
-			foreach (XmlNode N in Answer.ChildNodes)
-			{
-				if (N is not XmlElement E || E.LocalName != elementName || E.NamespaceURI != Namespace)
-					continue;
-
-				string Text = E.InnerText;
-				if (string.IsNullOrWhiteSpace(Text))
-					return ContactBackupInfo.None;
-
-				int Count = XML.Attribute(E, "count", 0);
-				DateTime Updated = XML.TryParse(XML.Attribute(E, "updated"), out DateTime Parsed) ? Parsed.ToUniversalTime() : DateTime.MinValue;
-
-				return new ContactBackupInfo(true, Count, Updated, Text);
-			}
-
-			return ContactBackupInfo.None;
 		}
 
-		/// <summary>
-		/// Imports the contacts in the backup. Contacts already on the phone get what the backup adds; the others are added.
-		/// They are never marked as verified.
-		/// </summary>
-		/// <returns>How many contacts were added or changed.</returns>
-		/// <exception cref="InvalidOperationException">If the app is not connected.</exception>
+		/// <summary>Restores a complete validated copy, retaining local details and privacy restrictions.</summary>
+		/// <returns>The number of contacts inserted or updated.</returns>
 		public static async Task<int> RestoreAsync()
 		{
-			ContactBackupInfo Info = await GetInfoAsync();
-			if (!Info.Exists)
-				return 0;
-
-			ContactImportPreview Preview = await ContactStore.PreviewImportAsync(Info.Text);
-			List<ContactImportItem> Items = [.. Preview.Items.Where(Item => Item.Kind is ContactImportKind.New or ContactImportKind.Update)];
-
-			int Count = Items.Count == 0 ? 0 : await ContactStore.ImportAsync(Items);
-
-			await RuntimeSettings.SetAsync(restoreAskedSetting, true);
-			ServiceRef.LogService.LogInformational("ContactsRestored", new KeyValuePair<string, object?>("Count", Count));
-			RaiseChanged();
-
-			return Count;
-		}
-
-		/// <summary>
-		/// Deletes the backup from the account's private storage, and turns the backup off.
-		/// </summary>
-		/// <exception cref="InvalidOperationException">If the app is not connected.</exception>
-		public static async Task DeleteAsync()
-		{
+			string Account = ContactStore.Owner;
 			await backupLock.WaitAsync();
-
 			try
 			{
-				pendingBackup?.Cancel();
+				ContactBackupInfo Info = await ReadAsync(Account, true);
+				if (!Info.Exists)
+					return 0;
 
-				// An element with no content and no attributes deletes the stored one.
-				await AccountConnection.RequestOwnAccountAsync(true, "<query xmlns='" + privateStorageNamespace + "'><" + elementName +
-					" xmlns='" + Namespace + "'/></query>");
+				ContactImportPreview Preview = await ContactStore.PreviewImportAsync(Info.Text);
+				ContactStore.CheckOwner(Account);
+				if (Preview.SkippedCount != 0 || Preview.Items.Count != Info.Count)
+					throw new InvalidDataException(ServiceRef.Localizer[nameof(AppResources.ContactBackupInvalid)]);
 
-				await RuntimeSettings.SetAsync(enabledSetting, false);
-				await RuntimeSettings.SetAsync(lastSetting, DateTime.MinValue);
+				int Count = await ContactStore.ImportAsync(Preview.Items, Info);
+				if (!Info.IsPrevious)
+					await RuntimeSettings.SetAsync(revision + Account, Info.Revision);
+				await RuntimeSettings.SetAsync(offered + Account, Info.Revision);
+				await ContactStore.SyncAsync();
+				Schedule(backupDelay);
+				RaiseChanged();
+				return Count;
 			}
 			finally
 			{
 				backupLock.Release();
 			}
-
-			RaiseChanged();
 		}
 
-		/// <summary>
-		/// If the user should be offered to restore the backup: the phone has no contacts, there is a backup, and the user
-		/// has not been asked before. Never fails.
-		/// </summary>
-		/// <returns>If a restore should be offered.</returns>
-		public static async Task<bool> ShouldOfferRestoreAsync()
+		/// <summary>Deletes both backup formats and disables automatic writes.</summary>
+		/// <returns>A task that completes once the copy is gone.</returns>
+		public static async Task DeleteAsync()
 		{
+			string Account = ContactStore.Owner;
+			await backupLock.WaitAsync();
 			try
 			{
-				if (await RuntimeSettings.GetAsync(restoreAskedSetting, false) || !AccountConnection.IsConnected)
-					return false;
+				CancelPending();
+				await RuntimeSettings.SetAsync(enabled + Account, false);
+				foreach (string Namespace in new[] { ContactBackupInfo.Previous, ContactBackupInfo.Legacy, ContactBackupInfo.Current })
+					await RequestAsync(Account, true, new XElement(XName.Get("contacts", Namespace)));
 
-				if ((await ContactStore.GetAllAsync()).Count > 0)
-					return false;
-
-				return (await GetInfoAsync()).Exists;
+				await RuntimeSettings.SetAsync(last + Account, DateTime.MinValue);
+				await RuntimeSettings.SetAsync(revision + Account, string.Empty);
+				await RuntimeSettings.SetAsync(offered + Account, string.Empty);
 			}
-			catch (Exception Ex)
+			finally
 			{
-				ServiceRef.LogService.LogException(Ex);
-				return false;
+				backupLock.Release();
+				RaiseChanged();
 			}
 		}
 
-		/// <summary>
-		/// Notes that the user has been asked to restore the backup, so they are not asked again.
-		/// </summary>
-		public static Task MarkRestoreOfferedAsync()
+		/// <summary>Looks for a server revision this installation has neither written nor reviewed.</summary>
+		/// <returns>The revision to offer, or null.</returns>
+		internal static async Task<string?> RestoreOfferAsync()
 		{
-			return RuntimeSettings.SetAsync(restoreAskedSetting, true);
+			string Account = ContactStore.Owner;
+			if (!ContactStore.IsConnectedAs(Account))
+				return null;
+
+			ContactBackupInfo Info = await ReadAsync(Account, true);
+			if (Info.Count == 0 || !await NeedsReviewAsync(Info) ||
+				Info.Revision == await RuntimeSettings.GetAsync(offered + Account, string.Empty))
+				return null;
+
+			return Info.Revision;
 		}
 
-		#endregion
+		internal static Task MarkRestoreOfferedAsync(string Account, string Revision)
+		{
+			return RuntimeSettings.SetAsync(offered + Account, Revision);
+		}
 
-		#region Following changes
+		internal static void CancelPending()
+		{
+			Interlocked.Exchange(ref pendingBackup, null)?.Cancel();
+		}
 
 		private static void ContactStore_Changed(object? Sender, EventArgs e)
 		{
-			_ = OnContactsChangedAsync();
-		}
-
-		/// <summary>
-		/// Notes that the contacts have changed, and backs them up a while after the last change, if the backup is on.
-		/// </summary>
-		private static async Task OnContactsChangedAsync()
-		{
-			try
-			{
-				if (!await IsEnabledAsync())
-					return;
-
-				await RuntimeSettings.SetAsync(changedSetting, true);
-
-				pendingBackup?.Cancel();
-				CancellationTokenSource Delay = new();
-				pendingBackup = Delay;
-
-				await Task.Delay(backupDelay, Delay.Token);
-				await BackupIfChangedAsync();
-			}
-			catch (TaskCanceledException)
-			{
-				// A later change backs up instead.
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
+			Schedule(backupDelay);
 		}
 
 		private static void AccountConnection_Connected(object? Sender, EventArgs e)
 		{
-			_ = Task.Run(BackupIfChangedAsync);
+			Schedule(TimeSpan.Zero);
+		}
+
+		private static void Schedule(TimeSpan Delay)
+		{
+			CancellationTokenSource Pending = new();
+			Interlocked.Exchange(ref pendingBackup, Pending)?.Cancel();
+			_ = BackupAfterAsync(ContactStore.Owner, Delay, Pending.Token);
 		}
 
 		/// <summary>
-		/// Backs up the contacts if the backup is on, the app is connected, and the contacts have changed since the last
-		/// backup.
+		/// Compare the complete snapshot on reconnect. An edit during an upload schedules another pass
+		/// and cannot be lost when the earlier request finishes.
 		/// </summary>
-		private static async Task BackupIfChangedAsync()
+		/// <param name="Account">Owner at the time the change was made.</param>
+		/// <param name="Delay">Time for further edits to arrive.</param>
+		/// <param name="Token">Cancelled by a later edit or disconnect.</param>
+		/// <returns>A task that completes when the scheduled check finishes.</returns>
+		private static async Task BackupAfterAsync(string Account, TimeSpan Delay, CancellationToken Token)
 		{
 			try
 			{
-				if (!AccountConnection.IsConnected || !await IsEnabledAsync() || !await RuntimeSettings.GetAsync(changedSetting, false))
+				await Task.Delay(Delay, Token);
+				if (!ContactStore.IsConnectedAs(Account) || !await RuntimeSettings.GetAsync(enabled + Account, false))
 					return;
 
-				await BackupAsync();
+				Token.ThrowIfCancellationRequested();
+				try
+				{
+					await UploadAsync(Account);
+				}
+				catch (Exception Ex) when (Ex is TimeoutException or IOException)
+				{
+					await Task.Delay(backupDelay, Token);
+					await UploadAsync(Account);
+				}
+			}
+			catch (OperationCanceledException) when (Token.IsCancellationRequested)
+			{
+				// A later change or reconnect checks the latest snapshot.
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
+				RaiseChanged();
 			}
 		}
-
-		#endregion
 
 		private static void RaiseChanged()
 		{

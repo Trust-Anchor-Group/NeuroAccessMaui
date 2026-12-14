@@ -49,6 +49,8 @@ namespace NeuroAccessMaui.Services.Profiles
 			}
 
 			ProfileService.Changed -= ProfileService_Changed;
+			lock (pathByAddress)
+				pathByAddress.Clear();
 		}
 
 		/// <summary>
@@ -67,6 +69,7 @@ namespace NeuroAccessMaui.Services.Profiles
 					return Known;
 			}
 
+			AvatarClient? Session = attached;
 			string? Path = null;
 
 			try
@@ -95,7 +98,8 @@ namespace NeuroAccessMaui.Services.Profiles
 
 			lock (pathByAddress)
 			{
-				pathByAddress[Address] = Path;
+				if (Session == attached && Path is not null)
+					pathByAddress[Address] = Path;
 			}
 
 			return Path;

@@ -17,8 +17,6 @@ using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
 using Waher.Networking.XMPP.Contracts;
-using Waher.Persistence;
-using Waher.Persistence.Filters;
 
 namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 {
@@ -190,7 +188,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				if (this.Part.LegalId == ServiceRef.TagProfile.TrustProviderId && !string.IsNullOrEmpty(ServiceRef.TagProfile.Domain))
 					return ServiceRef.TagProfile.Domain;
 
-				ContactInfo Info = await Database.FindFirstIgnoreRest<ContactInfo>(new FilterFieldEqualTo("LegalId", this.Part.LegalId));
+				ContactInfo? Info = await ContactInfo.FindByLegalId(this.Part.LegalId);
 				if (Info is not null && !string.IsNullOrEmpty(Info.FriendlyName))
 					return Info.FriendlyName;
 

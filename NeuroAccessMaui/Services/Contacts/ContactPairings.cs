@@ -9,7 +9,6 @@ namespace NeuroAccessMaui.Services.Contacts
 	/// </summary>
 	public static class ContactPairings
 	{
-		private const string settingsKey = "Contacts.Pairings";
 		private static readonly SemaphoreSlim gate = new(1, 1);
 
 		/// <summary>
@@ -21,14 +20,15 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <returns>A task that completes when the yes is kept.</returns>
 		public static async Task AddAsync(string BareJid, string LegalId, string SharedId)
 		{
+			string SettingsKey = "Contacts.Pairings." + ContactStore.Owner;
 			await gate.WaitAsync();
 			try
 			{
 				DateTime Now = DateTime.UtcNow;
-				List<ContactPairing> Kept = ContactPairingRules.Parse(await ServiceRef.SettingsService.RestoreStringState(settingsKey));
+				List<ContactPairing> Kept = ContactPairingRules.Parse(await ServiceRef.SettingsService.RestoreStringState(SettingsKey));
 				List<ContactPairing> Next = ContactPairingRules.Add(Kept, new ContactPairing(BareJid, LegalId, Now, SharedId), Now);
 
-				await ServiceRef.SettingsService.SaveState(settingsKey, ContactPairingRules.Serialize(Next));
+				await ServiceRef.SettingsService.SaveState(SettingsKey, ContactPairingRules.Serialize(Next));
 			}
 			finally
 			{
@@ -44,16 +44,17 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <returns>A task that completes when the yes is dropped.</returns>
 		public static async Task RemoveAsync(string BareJid)
 		{
+			string SettingsKey = "Contacts.Pairings." + ContactStore.Owner;
 			await gate.WaitAsync();
 			try
 			{
-				List<ContactPairing> Kept = ContactPairingRules.Parse(await ServiceRef.SettingsService.RestoreStringState(settingsKey));
+				List<ContactPairing> Kept = ContactPairingRules.Parse(await ServiceRef.SettingsService.RestoreStringState(SettingsKey));
 				if (Kept.Count == 0)
 					return;
 
 				List<ContactPairing> Left = ContactPairingRules.Without(Kept, BareJid, DateTime.UtcNow);
 				if (Left.Count != Kept.Count)
-					await ServiceRef.SettingsService.SaveState(settingsKey, ContactPairingRules.Serialize(Left));
+					await ServiceRef.SettingsService.SaveState(SettingsKey, ContactPairingRules.Serialize(Left));
 			}
 			finally
 			{
@@ -76,10 +77,11 @@ namespace NeuroAccessMaui.Services.Contacts
 
 			bool IsCurrent = ReceivedIdCheck.IsCurrent(CheckedIdentity);
 
+			string SettingsKey = "Contacts.Pairings." + ContactStore.Owner;
 			await gate.WaitAsync();
 			try
 			{
-				List<ContactPairing> Kept = ContactPairingRules.Parse(await ServiceRef.SettingsService.RestoreStringState(settingsKey));
+				List<ContactPairing> Kept = ContactPairingRules.Parse(await ServiceRef.SettingsService.RestoreStringState(SettingsKey));
 				if (Kept.Count == 0)
 					return null;
 
@@ -87,7 +89,7 @@ namespace NeuroAccessMaui.Services.Contacts
 					out List<ContactPairing> Left);
 
 				if (Left.Count != Kept.Count)
-					await ServiceRef.SettingsService.SaveState(settingsKey, ContactPairingRules.Serialize(Left));
+					await ServiceRef.SettingsService.SaveState(SettingsKey, ContactPairingRules.Serialize(Left));
 
 				return Found;
 			}

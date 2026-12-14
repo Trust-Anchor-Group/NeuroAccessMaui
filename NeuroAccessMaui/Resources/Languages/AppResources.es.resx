@@ -421,7 +421,7 @@
     <value>Copia de seguridad de contactos</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>Incluye nombres, números de teléfono, correos electrónicos, direcciones, notas y etiquetas. Las fotos no se incluyen.</value>
+    <value>Incluye datos de contacto, notas, etiquetas, contactos bloqueados y restricciones de uso compartido. Se excluyen las fotos.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Úsala para recuperar tus contactos en un teléfono nuevo. Se actualiza cada vez que cambian tus contactos.</value>
@@ -613,7 +613,7 @@
     <value>Nuevo, con {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Ninguno de los contactos del archivo tiene dirección de chat, así que no se puede importar ninguno.</value>
+    <value>Faltan datos o hay conflictos en las tarjetas. Comprueba el archivo e inténtalo de nuevo.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>El archivo no tiene contactos que se puedan importar.</value>
@@ -634,10 +634,10 @@
     <value>seleccionado</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>Se omiten {0} contactos porque no tienen dirección de chat.</value>
+    <value>Se omitieron {0} tarjetas por datos incompletos o contradictorios.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>Se omite 1 contacto porque no tiene dirección de chat.</value>
+    <value>Se omitió 1 tarjeta por datos incompletos o contradictorios.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Importar contactos</value>
@@ -11863,5 +11863,44 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Tu ID completo</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>No se pudo consultar la copia. Inténtalo de nuevo cuando tengas conexión.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>La copia está incompleta o dañada. Se han conservado tus contactos.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>No hay contactos para copiar. Se conserva la copia anterior.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>La copia del servidor ha cambiado. Restáurala para combinar tus contactos antes de hacer otra copia.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Referencia de identidad legal</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Incluir etiquetas</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Incluir referencias de identidad legal</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Elige menos contactos o excluye las fotos para reducir el tamaño del archivo.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>La copia está desactivada. Los datos guardados solo en este teléfono se quedarán aquí. Puedes hacer una copia antes de trasladar tu identidad.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>No se pudieron copiar tus últimos contactos. Es posible que falten en tu nuevo teléfono.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Continuar traslado</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Revisar copia</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>La copia más reciente está dañada. Puedes restaurar la copia anterior que se muestra aquí.</value>
   </data>
 </root>

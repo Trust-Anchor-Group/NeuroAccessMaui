@@ -23,6 +23,17 @@ namespace NeuroAccessMaui.Services.Contacts
 		public static event EventHandler? Changed;
 
 		/// <summary>
+		/// Drops requests tied to a closed XMPP session.
+		/// </summary>
+		internal static void Clear()
+		{
+			lock (pending)
+				pending.Clear();
+
+			RaiseChanged();
+		}
+
+		/// <summary>
 		/// The requests that wait for an answer, oldest first.
 		/// </summary>
 		public static IReadOnlyList<ContactRequest> Pending

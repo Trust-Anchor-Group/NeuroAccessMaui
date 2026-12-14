@@ -152,6 +152,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 			Add(Parts, Changes, ContactFields.Labels, nameof(AppResources.ContactImportFieldLabels));
 			Add(Parts, Changes, ContactFields.Birthday, nameof(AppResources.ContactImportFieldBirthday));
 			Add(Parts, Changes, ContactFields.ChatAddress, nameof(AppResources.ContactImportFieldChatAddress));
+			Add(Parts, Changes, ContactFields.LegalId, nameof(AppResources.ContactExportLegalId));
 
 			return string.Join(", ", Parts);
 		}

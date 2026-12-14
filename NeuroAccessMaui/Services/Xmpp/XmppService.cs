@@ -33,8 +33,8 @@ using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Things;
 using NeuroAccessMaui.Services.Notification.Xmpp;
-using NeuroAccessMaui.Services.Push;
 using NeuroAccessMaui.Services.Profiles;
+using NeuroAccessMaui.Services.Push;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.Services.Wallet;
@@ -1033,8 +1033,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 					if (this.pushNotificationClient is null && ServiceRef.TagProfile.SupportsPushNotification)
 						this.pushNotificationClient = new PushNotificationClient(this.xmppClient);
 
-					// The contacts are moved to contact cards once, and people on the server's contact list get a card.
-					_ = Task.Run(ContactStore.SyncAsync);
+					_ = ContactStore.SyncAsync();
 
 					if (this.pepClient is null && !string.IsNullOrWhiteSpace(ServiceRef.TagProfile.PubSubJid))
 					{
@@ -2458,6 +2457,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 					{
 						Info = new ContactInfo()
 						{
+							OwnerBareJid = ContactStore.Owner,
 							AllowSubscriptionFrom = true,
 							BareJid = e.FromBareJID,
 							FriendlyName = string.IsNullOrWhiteSpace(e.NickName) ? e.FromBareJID : e.NickName,
@@ -2527,6 +2527,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 						{
 							Info = new ContactInfo()
 							{
+								OwnerBareJid = ContactStore.Owner,
 								AllowSubscriptionFrom = false,
 								BareJid = e.FromBareJID,
 								FriendlyName = string.IsNullOrWhiteSpace(e.NickName) ? e.FromBareJID : e.NickName,
@@ -3268,7 +3269,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Item">Item to add.</param>
 		public void AddRosterItem(RosterItem Item)
 		{
-			this.XmppClient.AddRosterItem(Item);
+			SafeFireAndForget(this.XmppClient.AddRosterItem(Item));
 		}
 
 		/// <summary>
@@ -3277,11 +3278,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="BareJid">Bare JID of the roster item.</param>
 		public void RemoveRosterItem(string BareJid)
 		{
-			this.XmppClient.RemoveRosterItem(BareJid);
+			SafeFireAndForget(this.XmppClient.RemoveRosterItem(BareJid));
 		}
 
 		private async Task XmppClient_OnRosterItemAdded(object? Sender, RosterItem Item)
 		{
+			if (ReferenceEquals(Sender, this.xmppClient))
+				_ = ContactStore.SyncAsync(Item);
+
 			await this.OnRosterItemAdded.Raise(this, Item);
 		}
 
@@ -3292,6 +3296,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task XmppClient_OnRosterItemUpdated(object? Sender, RosterItem Item)
 		{
+			if (ReferenceEquals(Sender, this.xmppClient))
+				_ = ContactStore.SyncAsync(Item);
+
 			await this.OnRosterItemUpdated.Raise(this, Item);
 		}
 
@@ -3302,6 +3309,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		private async Task XmppClient_OnRosterItemRemoved(object? Sender, RosterItem Item)
 		{
+			if (ReferenceEquals(Sender, this.xmppClient))
+				_ = ContactStore.SyncAsync(Item, Removed: true);
+
 			await this.OnRosterItemRemoved.Raise(this, Item);
 		}
 

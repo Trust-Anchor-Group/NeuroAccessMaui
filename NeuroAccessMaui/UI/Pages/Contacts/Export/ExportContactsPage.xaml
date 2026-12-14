@@ -100,10 +100,22 @@
 								 Title="{l:Localize ContactExportIncludePhotos}" />
 					<kit:ListRow Accessory="Switch"
 								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportNotes}"
-								 CardPosition="Last"
+								 CardPosition="Middle"
 								 DividerInset="16"
 								 IsToggled="{Binding IncludeNotes, Mode=TwoWay}"
 								 Title="{l:Localize ContactExportIncludeNotes}" />
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportLabels}"
+								 CardPosition="Middle"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludeLabels, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludeLabels}" />
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportLegalId}"
+								 CardPosition="Last"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludeLegalId, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludeLegalId}" />
 				</VerticalStackLayout>
 			</CollectionView.Header>
 			<CollectionView.Footer>

@@ -920,7 +920,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task AskContactAsync()
 		{
-			IEnumerable<ContactInfo> All = await Database.Find<ContactInfo>();
+			IEnumerable<ContactInfo> All = await Database.Find<ContactInfo>(ContactStore.OwnerFilter());
 			List<ContactInfo> WithId = All.Where(Contact => !string.IsNullOrEmpty(Contact.LegalId?.Value)).ToList();
 
 			TaskCompletionSource<ContactInfoModel?> Selected = new();

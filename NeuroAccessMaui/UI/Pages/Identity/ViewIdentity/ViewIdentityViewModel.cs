@@ -1204,6 +1204,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 			{
 				Info = new ContactInfo()
 				{
+					OwnerBareJid = ContactStore.Owner,
 					BareJid = BareJid,
 					LegalId = Identity.Id,
 					LegalIdentity = Identity,
@@ -1266,7 +1267,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 				}
 
 				RosterItem? Item = ServiceRef.XmppService.GetRosterItem(BareJid);
-				if (Item is not null)
+				if (Card is null && Item is not null)
 					ServiceRef.XmppService.RemoveRosterItem(BareJid);
 
 				await MainThread.InvokeOnMainThreadAsync(() =>

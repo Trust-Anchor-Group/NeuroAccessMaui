@@ -9,7 +9,10 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Identity.ContactChange;
+using NeuroAccessMaui.Services.Profiles;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup;
 using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -108,6 +111,9 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 
 				try
 				{
+					if (!await PrepareContactsAsync())
+						return;
+
 					string? Url = await CreateTransferLinkAsync(Password);
 
 					if (Url is null)
@@ -130,6 +136,35 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertIdMoveFailedTitle)]);
 			}
+		}
+
+		private static async Task<bool> PrepareContactsAsync()
+		{
+			if ((await ContactStore.GetAllAsync()).Count == 0)
+				return true;
+
+			string Message = nameof(AppResources.ContactTransferOff);
+			if (await ContactBackup.IsEnabledAsync())
+			{
+				try
+				{
+					await ContactBackup.BackupAsync();
+					return true;
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					Message = nameof(AppResources.ContactTransferFailed);
+				}
+			}
+
+			if (await ServiceRef.AlertService.AskAsync(ServiceRef.Localizer[nameof(AppResources.ContactBackupTitle)],
+				ServiceRef.Localizer[Message], ServiceRef.Localizer[nameof(AppResources.ContactTransferContinue)],
+				ServiceRef.Localizer[nameof(AppResources.ContactTransferReview)]))
+				return true;
+
+			await ServiceRef.NavigationService.GoToAsync(nameof(BackupPage), BackMethod.Pop);
+			return false;
 		}
 
 		/// <summary>

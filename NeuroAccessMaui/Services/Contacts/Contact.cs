@@ -11,10 +11,10 @@ namespace NeuroAccessMaui.Services.Contacts
 	/// </summary>
 	[CollectionName("Contacts")]
 	[TypeName(TypeNameSerialization.None)]
-	[Index("SortKey")]
-	[Index("ChatAddress")]
-	[Index("LegalId")]
-	[Index("Uid")]
+	[Index("OwnerBareJid", "SortKey")]
+	[Index("OwnerBareJid", "ChatAddress")]
+	[Index("OwnerBareJid", "LegalId")]
+	[Index("OwnerBareJid", "Uid")]
 	public sealed class Contact
 	{
 		/// <summary>
@@ -29,6 +29,18 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// </summary>
 		[ObjectId]
 		public string? ObjectId { get; set; }
+
+		/// <summary>
+		/// The bare JID of the account that owns this record.
+		/// </summary>
+		[DefaultValueStringEmpty]
+		public string OwnerBareJid { get; set; } = string.Empty;
+
+		/// <summary>
+		/// Whether the name comes from the roster or a generated fallback and may be improved.
+		/// </summary>
+		[DefaultValue(false)]
+		public bool AutomaticName { get; set; }
 
 		/// <summary>
 		/// The card's unique ID, as in its UID property. It matches the card when a file with it is imported again.
@@ -106,7 +118,7 @@ namespace NeuroAccessMaui.Services.Contacts
 		public DateTime Updated { get; set; } = DateTime.MinValue;
 
 		/// <summary>
-		/// If the contact has a chat address. Every saved contact has one, so this is false only for a contact being made.
+		/// Whether messaging is available for this contact.
 		/// </summary>
 		public bool CanChat => !string.IsNullOrEmpty(this.ChatAddress?.Value);
 

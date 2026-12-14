@@ -39,12 +39,13 @@ namespace NeuroAccessMaui.Services.Profiles
 		/// <returns>The card.</returns>
 		public static async Task<MyProfile> GetAsync()
 		{
-			if (cached is not null)
+			if (cached?.OwnerBareJid == ContactStore.Owner)
 				return cached;
 
-			MyProfile? Stored = await Database.FindFirstIgnoreRest<MyProfile>();
+			MyProfile? Stored = await Database.FindFirstIgnoreRest<MyProfile>(ContactStore.OwnerFilter());
 			cached = Stored ?? new MyProfile()
 			{
+				OwnerBareJid = ContactStore.Owner,
 				Name = DefaultName()
 			};
 
@@ -61,6 +62,7 @@ namespace NeuroAccessMaui.Services.Profiles
 
 			try
 			{
+				ContactStore.CheckOwner(Profile.OwnerBareJid);
 				Profile.Updated = DateTime.UtcNow;
 
 				if (string.IsNullOrEmpty(Profile.ObjectId))
@@ -101,10 +103,10 @@ namespace NeuroAccessMaui.Services.Profiles
 				MyProfile Profile = await GetAsync();
 				bool SharesPhoto = Profile.SharePhoto && Profile.Photo is not null;
 
-				await AccountConnection.RequestOwnAccountAsync(true, CardXml(Profile, SharesPhoto));
+				await AccountConnection.RequestOwnAccountAsync(Profile.OwnerBareJid, true, CardXml(Profile, SharesPhoto));
 
 				AvatarClient? Avatars = AccountConnection.Avatars;
-				if (Avatars is not null)
+				if (Avatars is not null && ContactStore.IsConnectedAs(Profile.OwnerBareJid))
 				{
 					Avatar Default = Avatars.DefaultAvatar;
 					byte[] Photo = SharesPhoto ? Profile.Photo! : Default.Binary;

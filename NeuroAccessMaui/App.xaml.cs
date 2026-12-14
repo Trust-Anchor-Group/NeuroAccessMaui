@@ -7,22 +7,24 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls.Internals;
+using NeuroAccess.Nfc.TravelDocuments.PACE;
 using NeuroAccessMaui.Animations;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Localization;
-using NeuroAccessMaui.Services.Storage;
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Crypto;
 using NeuroAccessMaui.Services.EventLog;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Startup;
-using NeuroAccessMaui.Services.Theme;
-using NeuroAccessMaui.Services.Xmpp;
+using NeuroAccessMaui.Services.Storage;
 using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.Services.Theme;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Xml;
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
@@ -101,16 +103,15 @@ using NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory;
 using NeuroAccessMaui.UI.Pages.Wallet.XmlViewer;
 using Waher.Content;
 using Waher.Events;
+using Waher.Layout;
 using Waher.Networking.XMPP.P2P;
 using Waher.Persistence;
 using Waher.Runtime.Text;
-using Waher.Security.LoginMonitor;
-using Waher.Layout;
-using NeuroAccess.Nfc.TravelDocuments.PACE;
 using Waher.Security;
+using Waher.Security.E2EE;
 using Waher.Security.EllipticCurves;
 using Waher.Security.EllipticCurves.E2EE;
-using Waher.Security.E2EE;
+using Waher.Security.LoginMonitor;
 
 namespace NeuroAccessMaui
 {
@@ -364,7 +365,8 @@ namespace NeuroAccessMaui
                 await logging.Load(false, CancellationToken.None);
                 storage = ServiceRef.StorageService;
                 await storage.Init(CancellationToken.None);
-                await CreateOrRestoreConfigurationAsync();
+				await CreateOrRestoreConfigurationAsync();
+				await ContactStore.MigrateAsync();
                 // The theme only needs the local profile, so it is applied before the session starts. Applying it again
                 // later does nothing unless it changed.
                 ServiceRef.ThemeService.SetTheme(ServiceRef.TagProfile.Theme);

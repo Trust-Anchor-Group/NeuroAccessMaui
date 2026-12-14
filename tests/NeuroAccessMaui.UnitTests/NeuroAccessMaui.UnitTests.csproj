@@ -340,6 +340,10 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactListEmptyKind.cs" Link="Contacts/Sources/ContactListEmptyKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/MyContacts/ContactPickerRules.cs" Link="Contacts/Sources/ContactPickerRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contacts/Chat/ChatPageCursor.cs" Link="Contacts/Sources/ChatPageCursor.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Contacts/VCard/*.cs" Link="Contacts/Sources/%(Filename)%(Extension)" />
+    <Compile Include="../../NeuroAccessMaui/Services/Contacts/ContactCardRules.cs" Link="Contacts/Sources/%(Filename)%(Extension)" />
+    <Compile Include="../../NeuroAccessMaui/Services/Contacts/ContactFields.cs" Link="Contacts/Sources/%(Filename)%(Extension)" />
+    <Compile Include="../../NeuroAccessMaui/Services/Profiles/ContactBackupInfo.cs" Link="Contacts/Sources/%(Filename)%(Extension)" />
     <Compile Include="../../NeuroAccessMaui/Services/Contacts/PersonName.cs" Link="Contacts/Sources/PersonName.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Contacts/ContactPairing.cs" Link="Contacts/Sources/ContactPairing.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Contacts/ContactPairingRules.cs" Link="Contacts/Sources/ContactPairingRules.cs" />

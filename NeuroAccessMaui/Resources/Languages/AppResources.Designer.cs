@@ -2076,6 +2076,71 @@ namespace NeuroAccessMaui.Resources.Languages {
             }
         }
         
+		/// <summary>
+		/// Could not check the backup. Try again when connected.
+		/// </summary>
+		public static string ContactBackupUnavailable => ResourceManager.GetString("ContactBackupUnavailable", resourceCulture);
+
+		/// <summary>
+		/// The backup is incomplete or damaged. Your contacts have been kept.
+		/// </summary>
+		public static string ContactBackupInvalid => ResourceManager.GetString("ContactBackupInvalid", resourceCulture);
+
+		/// <summary>
+		/// There are no contacts to back up. Any existing backup is kept.
+		/// </summary>
+		public static string ContactBackupEmpty => ResourceManager.GetString("ContactBackupEmpty", resourceCulture);
+
+		/// <summary>
+		/// The server backup has changed. Restore it to merge your contacts before backing up again.
+		/// </summary>
+		public static string ContactBackupReview => ResourceManager.GetString("ContactBackupReview", resourceCulture);
+
+		/// <summary>
+		/// Legal ID reference
+		/// </summary>
+		public static string ContactExportLegalId => ResourceManager.GetString("ContactExportLegalId", resourceCulture);
+
+		/// <summary>
+		/// Include labels
+		/// </summary>
+		public static string ContactExportIncludeLabels => ResourceManager.GetString("ContactExportIncludeLabels", resourceCulture);
+
+		/// <summary>
+		/// Include legal ID references
+		/// </summary>
+		public static string ContactExportIncludeLegalId => ResourceManager.GetString("ContactExportIncludeLegalId", resourceCulture);
+
+		/// <summary>
+		/// Choose fewer contacts or exclude photos to make a smaller file.
+		/// </summary>
+		public static string ContactExportTooLarge => ResourceManager.GetString("ContactExportTooLarge", resourceCulture);
+
+		/// <summary>
+		/// Backup is off. Contact details saved only on this phone will stay here. You can back them up before moving your ID.
+		/// </summary>
+		public static string ContactTransferOff => ResourceManager.GetString("ContactTransferOff", resourceCulture);
+
+		/// <summary>
+		/// Your latest contacts could not be backed up. They may be missing on your new phone.
+		/// </summary>
+		public static string ContactTransferFailed => ResourceManager.GetString("ContactTransferFailed", resourceCulture);
+
+		/// <summary>
+		/// Continue move
+		/// </summary>
+		public static string ContactTransferContinue => ResourceManager.GetString("ContactTransferContinue", resourceCulture);
+
+		/// <summary>
+		/// Review backup
+		/// </summary>
+		public static string ContactTransferReview => ResourceManager.GetString("ContactTransferReview", resourceCulture);
+
+		/// <summary>
+		/// The latest backup is damaged. You can restore the previous copy shown here.
+		/// </summary>
+		public static string ContactBackupPrevious => ResourceManager.GetString("ContactBackupPrevious", resourceCulture);
+
         /// <summary>
         ///   Looks up a localized string similar to No backup found..
         /// </summary>

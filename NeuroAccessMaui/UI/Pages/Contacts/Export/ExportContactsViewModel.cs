@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Contacts.VCard;
+using NeuroAccessMaui.Services.Profiles;
 using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.Export
@@ -49,6 +51,18 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 		/// </summary>
 		[ObservableProperty]
 		private bool includeNotes;
+
+		/// <summary>
+		/// Whether personal labels should be shared.
+		/// </summary>
+		[ObservableProperty]
+		private bool includeLabels;
+
+		/// <summary>
+		/// Whether the legal ID reference should be shared.
+		/// </summary>
+		[ObservableProperty]
+		private bool includeLegalId;
 
 		/// <summary>
 		/// The number of contacts chosen.
@@ -162,14 +176,28 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 			try
 			{
 				List<Contact> Chosen = [.. this.Items.Where(Item => Item.IsSelected).Select(Item => Item.Contact)];
-				bool Photos = this.IncludePhotos;
-				bool Notes = this.IncludeNotes;
+				if (Chosen.Count == 0)
+					return;
 
-				string Text = await Task.Run(() => ContactStore.Export(Chosen, Photos, Notes));
-				string FileName = Chosen.Count == 1 ? SafeFileName(Chosen[0].DisplayName) + ".vcf" : "contacts.vcf";
-				string FilePath = Path.Combine(FileSystem.CacheDirectory, FileName);
+				string Folder = Path.Combine(FileSystem.CacheDirectory, "ContactExports");
+				Directory.CreateDirectory(Folder);
+				foreach (string OldFile in Directory.EnumerateFiles(Folder, "*.vcf"))
+				{
+					if (File.GetLastWriteTimeUtc(OldFile) < DateTime.UtcNow.AddDays(-1))
+						File.Delete(OldFile);
+				}
 
-				await File.WriteAllTextAsync(FilePath, Text, new UTF8Encoding(false));
+				string FilePath = Path.Combine(Folder, $"contacts-{Guid.NewGuid():N}.vcf");
+				try
+				{
+					await this.WriteFileAsync(Chosen, FilePath);
+					ContactStore.CheckOwner(Chosen[0].OwnerBareJid);
+				}
+				catch
+				{
+					File.Delete(FilePath);
+					throw;
+				}
 
 				await Share.Default.RequestAsync(new ShareFileRequest()
 				{
@@ -188,15 +216,35 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Export
 			}
 		}
 
-		/// <summary>
-		/// A file name made from a contact's name, without characters that file names can't have.
-		/// </summary>
-		private static string SafeFileName(string Name)
+		private async Task WriteFileAsync(List<Contact> Chosen, string FilePath)
 		{
-			char[] Invalid = Path.GetInvalidFileNameChars();
-			string Result = new([.. Name.Trim().Select(Ch => Array.IndexOf(Invalid, Ch) >= 0 ? '_' : Ch)]);
+			bool Photos = this.IncludePhotos;
+			bool Notes = this.IncludeNotes;
+			bool Labels = this.IncludeLabels;
+			bool LegalId = this.IncludeLegalId;
+			int Length = 0;
+			await using StreamWriter Writer = new(FilePath, false, new UTF8Encoding(false));
+			foreach (Contact Contact in Chosen)
+			{
+				ContactStore.CheckOwner(Contact.OwnerBareJid);
+				VCard Card = Contact.GetCard();
+				if (Photos && Card.Photo is null && Contact.CanChat &&
+					await PhotoCache.GetPathAsync(Contact.ChatAddress) is string Path && File.Exists(Path))
+				{
+					byte[] Bytes = await File.ReadAllBytesAsync(Path);
+					if (Bytes is [0xff, 0xd8, ..])
+						Card.SetPhoto(Bytes, "image/jpeg");
+					else if (Bytes is [0x89, 0x50, 0x4e, 0x47, ..])
+						Card.SetPhoto(Bytes, "image/png");
+				}
 
-			return string.IsNullOrWhiteSpace(Result) ? "contact" : Result;
+				string Text = ContactCardRules.Export(Card, Photos, Notes, Labels, LegalId);
+				Length += Text.Length;
+				if (Length > ContactStore.MaxImportLength)
+					throw new InvalidOperationException(ServiceRef.Localizer[nameof(AppResources.ContactExportTooLarge)]);
+
+				await Writer.WriteAsync(Text);
+			}
 		}
 	}
 }

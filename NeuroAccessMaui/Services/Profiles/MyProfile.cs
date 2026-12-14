@@ -17,6 +17,12 @@ namespace NeuroAccessMaui.Services.Profiles
 		public string? ObjectId { get; set; }
 
 		/// <summary>
+		/// The bare JID of the account that owns this record.
+		/// </summary>
+		[DefaultValueStringEmpty]
+		public string OwnerBareJid { get; set; } = string.Empty;
+
+		/// <summary>
 		/// The name others see.
 		/// </summary>
 		[DefaultValueStringEmpty]

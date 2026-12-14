@@ -421,7 +421,7 @@
     <value>Contacts backup</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>It holds names, phone numbers, email addresses, addresses, notes and labels. Photos are not included.</value>
+    <value>Includes contact details, notes, labels, blocked contacts and sharing restrictions. Photos are excluded.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Use it to get your contacts back on a new phone. It is updated each time your contacts change.</value>
@@ -613,7 +613,7 @@
     <value>New, with {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>None of the contacts in the file have a chat address, so none can be imported.</value>
+    <value>The cards have missing or conflicting details. Check the file and try again.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>The file has no contacts that can be imported.</value>
@@ -634,10 +634,10 @@
     <value>selected</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>{0} contacts are left out, because they have no chat address.</value>
+    <value>{0} cards skipped due to missing or conflicting details.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 contact is left out, because it has no chat address.</value>
+    <value>1 card skipped due to missing or conflicting details.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Import contacts</value>
@@ -11767,5 +11767,44 @@ Document read. You can move your iPhone.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Your whole ID</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Could not check the backup. Try again when connected.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>The backup is incomplete or damaged. Your contacts have been kept.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>There are no contacts to back up. Any existing backup is kept.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>The server backup has changed. Restore it to merge your contacts before backing up again.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Legal ID reference</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Include labels</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Include legal ID references</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Choose fewer contacts or exclude photos to make a smaller file.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>Backup is off. Contact details saved only on this phone will stay here. You can back them up before moving your ID.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Your latest contacts could not be backed up. They may be missing on your new phone.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Continue move</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Review backup</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>The latest backup is damaged. You can restore the previous copy shown here.</value>
   </data>
 </root>

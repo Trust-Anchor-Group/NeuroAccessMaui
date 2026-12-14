@@ -107,7 +107,7 @@
 								 Spacing="18">
 
 				<!-- Chat address, needed for a new contact -->
-				<VerticalStackLayout IsVisible="{Binding IsNew}">
+				<VerticalStackLayout IsVisible="{Binding CanSetAddress}">
 					<Label Text="{l:Localize ContactChatAddress}"
 						   Style="{StaticResource FieldLabel}" />
 					<Border Style="{StaticResource FieldFrame}">

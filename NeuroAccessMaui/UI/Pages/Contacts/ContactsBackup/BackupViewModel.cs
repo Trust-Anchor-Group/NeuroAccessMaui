@@ -6,6 +6,7 @@ using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using Waher.Networking.XMPP;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 {
@@ -17,6 +18,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 	{
 		private bool showing;
 		private bool initialized;
+		private int refreshVersion;
 
 		#region Properties
 
@@ -24,6 +26,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 		/// If the backup is on.
 		/// </summary>
 		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(BackupNowCommand))]
 		private bool isEnabled;
 
 		/// <summary>
@@ -78,6 +81,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 
 			this.initialized = true;
 			ContactBackup.Changed += this.ContactBackup_Changed;
+			ServiceRef.XmppService.ConnectionStateChanged += this.ConnectionChangedAsync;
 		}
 
 		/// <inheritdoc/>
@@ -94,9 +98,18 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 			{
 				this.initialized = false;
 				ContactBackup.Changed -= this.ContactBackup_Changed;
+				ServiceRef.XmppService.ConnectionStateChanged -= this.ConnectionChangedAsync;
 			}
 
 			return base.OnDisposeAsync();
+		}
+
+		private Task ConnectionChangedAsync(object? Sender, XmppState State)
+		{
+			if (State is XmppState.Connected or XmppState.Offline or XmppState.Error)
+				MainThread.BeginInvokeOnMainThread(() => _ = this.RefreshAsync());
+
+			return Task.CompletedTask;
 		}
 
 		private void ContactBackup_Changed(object? Sender, EventArgs e)
@@ -115,25 +128,34 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 		{
 			try
 			{
+				int Version = Interlocked.Increment(ref this.refreshVersion);
 				bool Enabled = await ContactBackup.IsEnabledAsync();
 				DateTime Last = await ContactBackup.GetLastBackupAsync();
 				bool Online = AccountConnection.IsConnected;
 				ContactBackupInfo? Info = null;
+				bool Review = false;
+				string Problem = nameof(AppResources.ContactBackupUnavailable);
 
 				if (Online)
 				{
 					try
 					{
 						Info = await ContactBackup.GetInfoAsync();
+						Review = await ContactBackup.NeedsReviewAsync(Info);
 					}
 					catch (Exception Ex)
 					{
 						ServiceRef.LogService.LogException(Ex);
+						if (Ex is InvalidDataException)
+							Problem = nameof(AppResources.ContactBackupInvalid);
 					}
 				}
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
+					if (Version != this.refreshVersion)
+						return;
+
 					this.showing = true;
 
 					try
@@ -153,13 +175,18 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 					this.HasBackup = Info?.Exists ?? false;
 
 					if (Info is null)
-						this.BackupText = ServiceRef.Localizer[nameof(AppResources.GroupsOffline)];
+						this.BackupText = ServiceRef.Localizer[Online ? Problem : nameof(AppResources.GroupsOffline)];
 					else if (!Info.Exists)
 						this.BackupText = ServiceRef.Localizer[nameof(AppResources.ContactBackupNone)];
 					else if (Info.Count == 1)
 						this.BackupText = ServiceRef.Localizer[nameof(AppResources.ContactBackupFoundOne), MomentOf(Info.Updated)];
 					else
 						this.BackupText = ServiceRef.Localizer[nameof(AppResources.ContactBackupFoundMany), Info.Count, MomentOf(Info.Updated)];
+
+					if (Info?.IsPrevious == true)
+						this.BackupText += "\n" + ServiceRef.Localizer[nameof(AppResources.ContactBackupPrevious)];
+					else if (Review)
+						this.BackupText += "\n" + ServiceRef.Localizer[nameof(AppResources.ContactBackupReview)];
 				});
 			}
 			catch (Exception Ex)
@@ -205,7 +232,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup
 					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.ContactBackupLater)]);
 				else
 					await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[Enabled ?
-						nameof(AppResources.AlertContactBackupOnFailedTitle) : nameof(AppResources.AlertContactBackupOffFailedTitle)]);
+						nameof(AppResources.AlertContactBackupFailedTitle) : nameof(AppResources.AlertContactBackupOffFailedTitle)]);
 			}
 			finally
 			{

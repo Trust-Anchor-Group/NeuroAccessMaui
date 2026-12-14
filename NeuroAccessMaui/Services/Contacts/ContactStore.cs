@@ -1,11 +1,14 @@
 using System.Globalization;
 using NeuroAccessMaui.Services.Contacts.VCard;
+using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Profiles;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
 using Waher.Persistence.Filters;
 using Waher.Runtime.Settings;
 using Waher.Security;
+using static NeuroAccessMaui.Services.Contacts.ContactCardRules;
 
 namespace NeuroAccessMaui.Services.Contacts
 {
@@ -16,19 +19,9 @@ namespace NeuroAccessMaui.Services.Contacts
 	public static class ContactStore
 	{
 		/// <summary>
-		/// The extension property that holds a contact's legal ID in a card.
-		/// </summary>
-		public const string LegalIdProperty = "X-NEURO-LEGAL-ID";
-
-		/// <summary>
 		/// The largest contact file that is read, in characters.
 		/// </summary>
-		public const int MaxImportLength = 8 * 1024 * 1024;
-
-		private const string chatScheme = "xmpp:";
-		private const string pendingCardIds = Constants.Settings.ContactsMovedToCards + ".PendingIds";
-
-		private static readonly string[] olderChatAddressProperties = ["X-JABBER", "X-XMPP"];
+		public const int MaxImportLength = MaxLength;
 
 		private static readonly SemaphoreSlim syncLock = new(1, 1);
 
@@ -36,6 +29,19 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// Raised when a contact has been added, changed or removed.
 		/// </summary>
 		public static event EventHandler? Changed;
+
+		internal static string Owner => OwnIdReading.OwnAddress()?.ToLowerInvariant() ?? string.Empty;
+
+		internal static FilterFieldEqualTo OwnerFilter()
+		{
+			return new FilterFieldEqualTo(nameof(Contact.OwnerBareJid), Owner.Length == 0 ? "-" : Owner);
+		}
+
+		internal static void CheckOwner(string Account)
+		{
+			if (Account.Length == 0 || Account != Owner)
+				throw new InvalidOperationException("The contact account changed.");
+		}
 
 		#region Finding
 
@@ -45,7 +51,7 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <returns>The contacts.</returns>
 		public static async Task<IReadOnlyList<Contact>> GetAllAsync()
 		{
-			IEnumerable<Contact> Found = await Database.Find<Contact>("SortKey");
+			IEnumerable<Contact> Found = await Database.Find<Contact>(OwnerFilter(), "SortKey");
 			return [.. Found];
 		}
 
@@ -59,7 +65,7 @@ namespace NeuroAccessMaui.Services.Contacts
 			if (string.IsNullOrWhiteSpace(ChatAddress))
 				return null;
 
-			return await Database.FindFirstIgnoreRest<Contact>(new FilterFieldEqualTo("ChatAddress", new CaseInsensitiveString(ChatAddress)));
+			return await Database.FindFirstIgnoreRest<Contact>(new FilterAnd(OwnerFilter(), new FilterFieldEqualTo("ChatAddress", new CaseInsensitiveString(ChatAddress))));
 		}
 
 		/// <summary>
@@ -72,7 +78,7 @@ namespace NeuroAccessMaui.Services.Contacts
 			if (string.IsNullOrWhiteSpace(LegalId))
 				return null;
 
-			return await Database.FindFirstIgnoreRest<Contact>(new FilterFieldEqualTo("LegalId", new CaseInsensitiveString(LegalId)));
+			return await Database.FindFirstIgnoreRest<Contact>(new FilterAnd(OwnerFilter(), new FilterFieldEqualTo("LegalId", new CaseInsensitiveString(LegalId))));
 		}
 
 		/// <summary>
@@ -85,7 +91,7 @@ namespace NeuroAccessMaui.Services.Contacts
 			if (string.IsNullOrWhiteSpace(Uid))
 				return null;
 
-			return await Database.FindFirstIgnoreRest<Contact>(new FilterFieldEqualTo("Uid", Uid));
+			return await Database.FindFirstIgnoreRest<Contact>(new FilterAnd(OwnerFilter(), new FilterFieldEqualTo("Uid", Uid)));
 		}
 
 		/// <summary>
@@ -119,20 +125,43 @@ namespace NeuroAccessMaui.Services.Contacts
 
 		/// <summary>
 		/// Saves a contact with its card. The card's unique ID and change time are set, and the contact's derived fields are
-		/// updated from it. Every contact has a chat address, so a card without one is not saved.
+		/// updated from it. Imported address book entries can be local to the phone.
 		/// </summary>
 		/// <param name="Contact">The contact, new or stored.</param>
 		/// <param name="Card">The contact's card.</param>
-		/// <exception cref="ArgumentException">If the card has no chat address.</exception>
+		/// <returns>A task that completes when the card is saved.</returns>
 		public static async Task SaveAsync(Contact Contact, VCard.VCard Card)
 		{
-			string ChatAddress = EnsureChatLink(Card) ?? throw new ArgumentException("A contact needs a chat address.", nameof(Card));
+			await syncLock.WaitAsync();
+			try
+			{
+				await SaveCardAsync(Contact, Card);
+				if (Contact.CanChat)
+					await RuntimeSettings.SetAsync(RemovalKey(Contact.OwnerBareJid, Contact.ChatAddress), false);
+			}
+			finally
+			{
+				syncLock.Release();
+			}
+
+			RaiseChanged();
+		}
+
+		private static async Task SaveCardAsync(Contact Contact, VCard.VCard Card)
+		{
+			CheckOwner(Contact.OwnerBareJid);
+			string ChatAddress = EnsureChatLink(Card) ?? string.Empty;
 
 			if (string.IsNullOrWhiteSpace(Card.Uid))
 				Card.Uid = "urn:uuid:" + Guid.NewGuid().ToString();
 
 			if (string.IsNullOrWhiteSpace(Card.FormattedName))
+			{
+				if (ChatAddress.Length > 0 && string.IsNullOrWhiteSpace(Card.DisplayName) && Card.Emails.Count == 0 && Card.Telephones.Count == 0)
+					Contact.AutomaticName = true;
+
 				Card.FormattedName = NameOf(Card);
+			}
 
 			DateTime Now = DateTime.UtcNow;
 			Card.Rev = Now.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
@@ -153,31 +182,43 @@ namespace NeuroAccessMaui.Services.Contacts
 			}
 			else
 				await Database.Update(Contact);
-
-			RaiseChanged();
 		}
 
 		/// <summary>
-		/// Removes a contact from the phone.
+		/// Removes a contact and remembers to remove its roster entry even if the phone is offline.
 		/// </summary>
 		/// <param name="Contact">The contact.</param>
+		/// <returns>A task that completes when the local removal is saved.</returns>
 		public static async Task DeleteAsync(Contact Contact)
 		{
-			if (!string.IsNullOrEmpty(Contact.ObjectId))
-				await Database.Delete(Contact);
+			await syncLock.WaitAsync();
+			try
+			{
+				CheckOwner(Contact.OwnerBareJid);
+				if (Contact.CanChat)
+				{
+					await ContactPairings.RemoveAsync(Contact.ChatAddress);
+					await RuntimeSettings.SetAsync(RemovalKey(Contact.OwnerBareJid, Contact.ChatAddress), true);
+				}
 
-			// A yes to their contact request, given when the user shared their ID with them, goes with them.
-			if (!string.IsNullOrEmpty(Contact.ChatAddress))
-				await ContactPairings.RemoveAsync(Contact.ChatAddress);
+				if (!string.IsNullOrEmpty(Contact.ObjectId))
+					await Database.Delete(Contact);
+			}
+			finally
+			{
+				syncLock.Release();
+			}
 
 			RaiseChanged();
+			if (Contact.CanChat && AccountConnection.IsConnected)
+				await SyncAsync();
 		}
 
 		/// <summary>
 		/// Adds a person as a contact, or updates their contact, from what is known about them: their ID, their chat address
 		/// and the name they gave. Fields the user has typed are kept.
 		/// </summary>
-		/// <param name="ChatAddress">Their chat address. Every contact has one.</param>
+		/// <param name="ChatAddress">Their chat address.</param>
 		/// <param name="Identity">Their ID, if known. It should have been checked by the app.</param>
 		/// <param name="Name">The name they gave, if any, such as in a request.</param>
 		/// <returns>The contact.</returns>
@@ -187,23 +228,47 @@ namespace NeuroAccessMaui.Services.Contacts
 			if (string.IsNullOrWhiteSpace(ChatAddress))
 				throw new ArgumentException("A contact needs a chat address.", nameof(ChatAddress));
 
-			Contact Contact = await FindAsync(ChatAddress, Identity?.Id) ?? new Contact();
-			VCard.VCard Card = string.IsNullOrEmpty(Contact.ObjectId) ? new VCard.VCard() : Contact.GetCard();
-
-			if (Identity is not null)
+			string Account = Owner;
+			await syncLock.WaitAsync();
+			Contact Contact;
+			try
 			{
-				FillFromIdentity(Card, Identity);
-				Contact.LegalIdentity = Identity;
-				Contact.IsVerified = Identity.State == IdentityState.Approved;
+				CheckOwner(Account);
+				Contact = await FindByChatAddressAsync(ChatAddress) ?? new Contact { OwnerBareJid = Account };
+				VCard.VCard Card = string.IsNullOrEmpty(Contact.ObjectId) ? new VCard.VCard() : Contact.GetCard();
+
+				if (Identity is not null)
+				{
+					bool FromIdentity = Contact.LegalIdentity is not null && Card.Name is VCardName Parts &&
+						PersonName.IsWholeName(Card.FormattedName, Parts.Given, Parts.Additional, Parts.Family);
+					string? Alias = Contact.AutomaticName || FromIdentity ? null : Card.FormattedName;
+					FillFromIdentity(Card, Identity);
+					if (Alias is not null)
+						Card.FormattedName = Alias;
+
+					Contact.AutomaticName = false;
+					Contact.LegalIdentity = Identity;
+					Contact.IsVerified = Identity.State == IdentityState.Approved;
+				}
+
+				if (ChatAddressOf(Card) is null)
+					Card.AddImpp(ChatScheme + XmppClient.GetBareJID(ChatAddress.Trim()));
+
+				if ((Contact.AutomaticName || string.IsNullOrWhiteSpace(Card.DisplayName)) && !string.IsNullOrWhiteSpace(Name))
+				{
+					Card.FormattedName = Name.Trim();
+					Contact.AutomaticName = false;
+				}
+
+				await SaveCardAsync(Contact, Card);
+				await RuntimeSettings.SetAsync(RemovalKey(Account, ChatAddress), false);
+			}
+			finally
+			{
+				syncLock.Release();
 			}
 
-			if (ChatAddressOf(Card) is null)
-				Card.AddImpp(chatScheme + XmppClient.GetBareJID(ChatAddress.Trim()));
-
-			if (string.IsNullOrWhiteSpace(Card.DisplayName) && !string.IsNullOrWhiteSpace(Name))
-				Card.FormattedName = Name.Trim();
-
-			await SaveAsync(Contact, Card);
+			RaiseChanged();
 			return Contact;
 		}
 
@@ -310,104 +375,10 @@ namespace NeuroAccessMaui.Services.Contacts
 			return "?";
 		}
 
-		/// <summary>
-		/// The chat address in a card: its xmpp: link, or else the X-JABBER or X-XMPP value older contact files use.
-		/// </summary>
-		/// <param name="Card">The card.</param>
-		/// <returns>The chat address, or null.</returns>
-		public static string? ChatAddressOf(VCard.VCard Card)
-		{
-			foreach (string Link in Card.Impp)
-			{
-				if (!Link.StartsWith(chatScheme, StringComparison.OrdinalIgnoreCase))
-					continue;
-
-				string? Address = ParseChatAddress(Link[chatScheme.Length..]);
-				if (Address is not null)
-					return Address;
-			}
-
-			foreach (string PropertyName in olderChatAddressProperties)
-			{
-				string? Address = ParseChatAddress(Card.GetValue(PropertyName));
-				if (Address is not null)
-					return Address;
-			}
-
-			return null;
-		}
-
-		/// <summary>
-		/// Makes sure a card has its chat address as an xmpp: link, which is where the app keeps it. Cards from older contact
-		/// files may only have it in an X-JABBER or X-XMPP value.
-		/// </summary>
-		/// <param name="Card">The card.</param>
-		/// <returns>The chat address, or null if the card has none.</returns>
-		public static string? EnsureChatLink(VCard.VCard Card)
-		{
-			string? Address = ChatAddressOf(Card);
-			if (Address is null)
-				return null;
-
-			bool HasLink = Card.Impp.Any(Link => Link.StartsWith(chatScheme, StringComparison.OrdinalIgnoreCase) &&
-				string.Equals(ParseChatAddress(Link[chatScheme.Length..]), Address, StringComparison.OrdinalIgnoreCase));
-
-			if (!HasLink)
-				Card.AddImpp(chatScheme + Address);
-
-			return Address;
-		}
-
-		/// <summary>
-		/// The xmpp: link for a chat address, as a card holds it.
-		/// </summary>
-		/// <param name="ChatAddress">The chat address.</param>
-		/// <returns>The link.</returns>
-		public static string ChatLinkOf(string ChatAddress)
-		{
-			return chatScheme + ChatAddress;
-		}
-
-		/// <summary>
-		/// Reads a chat address, as typed or as the part of an xmpp: link after the scheme. A query after it is left out.
-		/// </summary>
-		/// <param name="Value">The text.</param>
-		/// <returns>The chat address, or null if the text isn't one.</returns>
-		public static string? ParseChatAddress(string? Value)
-		{
-			if (string.IsNullOrWhiteSpace(Value))
-				return null;
-
-			Value = Value.Trim();
-			if (Value.StartsWith(chatScheme, StringComparison.OrdinalIgnoreCase))
-				Value = Value[chatScheme.Length..];
-
-			int i = Value.IndexOf('?');
-			if (i >= 0)
-				Value = Value[..i];
-
-			Value = Uri.UnescapeDataString(Value.Trim());
-			int At = Value.IndexOf('@');
-			if (At <= 0 || At == Value.Length - 1 || Value.Any(char.IsWhiteSpace))
-				return null;
-
-			return XmppClient.GetBareJID(Value);
-		}
-
 		private static string SortKeyOf(string Name)
 		{
 			string Key = Name.Trim();
 			return Key.Length == 0 ? "~" : Key.ToUpper(CultureInfo.InvariantCulture);
-		}
-
-		private static bool SamePhone(string A, string B)
-		{
-			return string.Equals(DigitsOf(A), DigitsOf(B), StringComparison.Ordinal);
-		}
-
-		private static string DigitsOf(string Phone)
-		{
-			return new string([.. Phone.Where(char.IsDigit)]);
 		}
 
 		private static void RaiseChanged()
@@ -424,29 +395,204 @@ namespace NeuroAccessMaui.Services.Contacts
 
 		#endregion
 
-		#region Keeping in step
+		#region Upgrade and roster
+
+		private const string legacyOwner = "CONTACTS.LEGACY_OWNER";
+		private const string upgradeComplete = "CONTACTS.CARDS_V2";
 
 		/// <summary>
-		/// Moves the people in the old contact list to contact cards the first time it runs, and makes a card for each person
-		/// on the server's contact list who has none. Called when the app has connected.
+		/// Binds the old device-wide collections to the profile present at upgrade. An empty profile must never
+		/// give its abandoned rows to the next account. A row is marked only after its card has been saved.
 		/// </summary>
-		public static async Task SyncAsync()
+		/// <returns>A task that completes after local conversion, without requiring XMPP.</returns>
+		internal static async Task MigrateAsync()
+		{
+			if (await RuntimeSettings.GetAsync(upgradeComplete, false))
+				return;
+
+			string Account = Owner;
+			string Original = await RuntimeSettings.GetAsync(legacyOwner, string.Empty);
+			if (Original.Length == 0)
+			{
+				Original = Account.Length == 0 ? "-" : Account;
+				await RuntimeSettings.SetAsync(legacyOwner, Original);
+				await Database.Provider.Flush();
+			}
+
+			if (Account != Original)
+				return;
+
+			foreach (MyProfile Profile in await Database.Find<MyProfile>())
+			{
+				if (string.IsNullOrEmpty(Profile.OwnerBareJid))
+				{
+					Profile.OwnerBareJid = Account;
+					await Database.Update(Profile);
+				}
+			}
+
+			foreach (Contact Contact in await Database.Find<Contact>())
+			{
+				if (!string.IsNullOrEmpty(Contact.OwnerBareJid))
+					continue;
+
+				Contact.OwnerBareJid = Account;
+				VCard.VCard Card = Contact.GetCard();
+				Contact.DisplayName = NameOf(Card);
+				Contact.SortKey = SortKeyOf(Contact.DisplayName);
+				Contact.AutomaticName = IsFallback(Card, Contact.ChatAddress);
+				await Database.Update(Contact);
+			}
+
+			bool AlreadyMoved = await RuntimeSettings.GetAsync(Constants.Settings.ContactsMovedToCards, false);
+			string Pending = await RuntimeSettings.GetAsync(Constants.Settings.ContactsMovedToCards + ".PendingIds", string.Empty);
+			HashSet<string> Failed = new(Pending.Split(',', StringSplitOptions.RemoveEmptyEntries));
+			bool Complete = true;
+			List<ContactInfo> Converted = [];
+			foreach (ContactInfo Info in await Database.Find<ContactInfo>())
+			{
+				if (!string.IsNullOrEmpty(Info.OwnerBareJid) || IsThing(Info))
+					continue;
+
+				try
+				{
+					// Early card builds left the source row behind even after the user removed its card.
+					bool CanCreate = !AlreadyMoved && (Failed.Count == 0 || Failed.Contains(Info.ObjectId ?? string.Empty));
+					await MigrateRowAsync(Account, Info, CanCreate);
+					Converted.Add(Info);
+				}
+				catch (Exception Ex)
+				{
+					Complete = false;
+					ServiceRef.LogService.LogException(Ex);
+				}
+			}
+
+			// Persist the cards before marking any source rows. A restart can safely repeat a merge.
+			await Database.Provider.Flush();
+			foreach (ContactInfo Info in Converted)
+			{
+				Info.OwnerBareJid = Account;
+				await Database.Update(Info);
+			}
+
+			if (Complete)
+			{
+				await ContactBackup.MigrateSettingsAsync(Account);
+				await Database.Provider.Flush();
+				await RuntimeSettings.SetAsync(upgradeComplete, true);
+			}
+		}
+
+		/// <summary>Waits for an in-progress merge or roster update before taking the backup snapshot.</summary>
+		/// <returns>The contacts after the current batch finishes.</returns>
+		internal static async Task<IReadOnlyList<Contact>> GetSnapshotAsync()
 		{
 			await syncLock.WaitAsync();
-
 			try
 			{
-				HashSet<string>? PendingAddresses = null;
-				if (!await RuntimeSettings.GetAsync(Constants.Settings.ContactsMovedToCards, false))
-					PendingAddresses = await MoveOldContactsAsync();
+				return await GetAllAsync();
+			}
+			finally
+			{
+				syncLock.Release();
+			}
+		}
 
-				if (!await RuntimeSettings.GetAsync(Constants.Settings.ContactNamesShortened, false))
+		internal static async Task<bool> IsReadyAsync(string Account)
+		{
+			return await RuntimeSettings.GetAsync(upgradeComplete, false) ||
+				await RuntimeSettings.GetAsync(legacyOwner, string.Empty) != Account;
+		}
+
+		private static async Task MigrateRowAsync(string Account, ContactInfo Info, bool CanCreate)
+		{
+			string? Address = ParseChatAddress(Info.BareJid?.Value) ??
+				ParseChatAddress(Info.LegalIdentity?[Constants.XmppProperties.Jid]);
+			string? Id = Info.LegalId?.Value;
+			string Uid = "urn:neuroaccess:legacy:" + Info.ObjectId;
+			Contact? Existing = Address is null ? await FindByUidAsync(Uid) : await FindByChatAddressAsync(Address);
+			if (Existing is null && Address is not null && !CanCreate && !string.IsNullOrWhiteSpace(Info.BareJid))
+				return;
+
+			VCard.VCard Source = new() { Uid = Uid };
+			if (Info.LegalIdentity is not null)
+				FillFromIdentity(Source, Info.LegalIdentity);
+			ApplyLegacyFields(Source, Address, Id, Info.FriendlyName, Info.BareJid);
+
+			Contact Target = Existing ?? new Contact { OwnerBareJid = Account };
+			VCard.VCard Card = Existing?.GetCard() ?? Source;
+			if (Existing is not null)
+				Merge(Card, Source, Target.AutomaticName);
+
+			Target.AutomaticName = string.IsNullOrWhiteSpace(Card.DisplayName) || IsFallback(Card, Address);
+			Target.IsBlocked |= Info.AllowSubscriptionFrom is false;
+			if (Target.LegalIdentity is null && Info.LegalIdentity is LegalIdentity Identity &&
+				string.Equals(Identity.Id, Card.GetValue(LegalIdProperty), StringComparison.OrdinalIgnoreCase))
+			{
+				Target.LegalIdentity = Identity;
+				Target.IsVerified = Identity.State == IdentityState.Approved &&
+					string.Equals(Identity[Constants.XmppProperties.Jid], Address, StringComparison.OrdinalIgnoreCase) && Address is not null;
+			}
+
+			await SaveCardAsync(Target, Card);
+		}
+
+		private static bool IsThing(ContactInfo Info)
+		{
+			return Info.IsThing is true || !string.IsNullOrEmpty(Info.NodeId) ||
+				!string.IsNullOrEmpty(Info.SourceId) || !string.IsNullOrEmpty(Info.Partition);
+		}
+
+		private static string RemovalKey(string Account, string Address)
+		{
+			return "CONTACTS.REMOVE." + Account + "/" + Address.ToLowerInvariant();
+		}
+
+		/// <summary>
+		/// Reconciles roster changes without granting presence or replacing names chosen by the user.
+		/// </summary>
+		/// <param name="Item">One pushed change, or null for the full roster.</param>
+		/// <param name="Removed">Whether the server confirmed removal of the pushed item.</param>
+		/// <returns>A task that completes when the available roster has been processed.</returns>
+		internal static async Task SyncAsync(RosterItem? Item = null, bool Removed = false)
+		{
+			string Account = Owner;
+			await syncLock.WaitAsync();
+			try
+			{
+				if (!IsConnectedAs(Account))
+					return;
+
+				if (!await IsReadyAsync(Account))
 				{
-					await RenameFromCardsAsync();
-					await RuntimeSettings.SetAsync(Constants.Settings.ContactNamesShortened, true);
+					await MigrateAsync();
+					if (!await IsReadyAsync(Account))
+						return;
 				}
 
-				await AddServerListCardsAsync(PendingAddresses);
+				bool Changed = false;
+				RosterItem[] Items = Item is null ? ServiceRef.XmppService.Roster : [Item];
+				foreach (RosterItem Entry in Items)
+				{
+					if (!IsConnectedAs(Account))
+						return;
+
+					try
+					{
+						if (Removed || Entry.State == SubscriptionState.Remove)
+							await RuntimeSettings.SetAsync(RemovalKey(Account, Entry.BareJid), false);
+						else
+							Changed |= await ReconcileAsync(Account, Entry);
+					}
+					catch (Exception Ex)
+					{
+						ServiceRef.LogService.LogException(Ex);
+					}
+				}
+
+				if (Changed)
+					RaiseChanged();
 			}
 			catch (Exception Ex)
 			{
@@ -458,201 +604,56 @@ namespace NeuroAccessMaui.Services.Contacts
 			}
 		}
 
-		/// <summary>
-		/// Gives each contact the name its card shows now, for contacts saved before names from IDs were shortened to the name
-		/// a person goes by. The cards themselves are not changed.
-		/// </summary>
-		private static async Task RenameFromCardsAsync()
+		internal static bool IsConnectedAs(string Account)
 		{
-			bool Changed = false;
-
-			foreach (Contact Contact in await Database.Find<Contact>())
-			{
-				string Name = NameOf(Contact.GetCard());
-				if (string.Equals(Name, Contact.DisplayName, StringComparison.Ordinal))
-					continue;
-
-				Contact.DisplayName = Name;
-				Contact.SortKey = SortKeyOf(Name);
-				await Database.Update(Contact);
-				Changed = true;
-			}
-
-			if (Changed)
-				RaiseChanged();
+			return Account.Length > 0 && Account == Owner && AccountConnection.IsConnected &&
+				string.Equals(Account, AccountConnection.OwnAddress, StringComparison.OrdinalIgnoreCase);
 		}
 
-		/// <summary>
-		/// Moves people to cards, keeping the old rows intact. Retry only failed rows so a card removed by the user
-		/// after a partial migration stays removed.
-		/// </summary>
-		/// <returns>Addresses reserved for a retry, so roster sync cannot replace a blocked contact with a blank card.</returns>
-		private static async Task<HashSet<string>> MoveOldContactsAsync()
+		private static async Task<bool> ReconcileAsync(string Account, RosterItem Entry)
 		{
-			string Pending = await RuntimeSettings.GetAsync(pendingCardIds, string.Empty);
-			HashSet<string> PendingAddresses = new(StringComparer.OrdinalIgnoreCase);
-			List<string> FailedIds = [];
-			List<ContactInfo> Rows = await LoadOldContactsAsync(Pending, FailedIds);
-			HashSet<string> Things = new(StringComparer.OrdinalIgnoreCase);
-			foreach (ContactInfo Info in Rows)
-			{
-				if (Info?.BareJid?.Value is string Address && IsThing(Info))
-					Things.Add(Address);
-			}
-
-			int Moved = 0;
-
-			foreach (ContactInfo Info in Rows)
-			{
-				if (Info is null)
-					continue;
-
-				string? BareJid = Info.BareJid?.Value;
-				if (string.IsNullOrWhiteSpace(BareJid) || Things.Contains(BareJid))
-					continue;
-
-				try
-				{
-					if (await MoveOldContactAsync(Info, BareJid))
-						Moved++;
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-					PendingAddresses.Add(BareJid);
-					if (!string.IsNullOrEmpty(Info.ObjectId))
-						FailedIds.Add(Info.ObjectId);
-				}
-			}
-
-			if (FailedIds.Count == 0)
-				await RuntimeSettings.SetAsync(Constants.Settings.ContactsMovedToCards, true);
-
-			if (FailedIds.Count > 0 || Pending.Length > 0)
-				await RuntimeSettings.SetAsync(pendingCardIds, string.Join(',', FailedIds));
-
-			ServiceRef.LogService.LogInformational("ContactsMovedToCards", new KeyValuePair<string, object?>("Count", Moved),
-				new KeyValuePair<string, object?>("Failed", FailedIds.Count));
-			return PendingAddresses;
-		}
-
-		private static async Task<List<ContactInfo>> LoadOldContactsAsync(string Pending, List<string> FailedIds)
-		{
-			if (Pending.Length == 0)
-				return [.. await Database.Find<ContactInfo>()];
-
-			List<ContactInfo> Rows = [];
-			foreach (string Id in Pending.Split(',', StringSplitOptions.RemoveEmptyEntries))
-			{
-				try
-				{
-					ContactInfo? Info = await Database.TryLoadObject<ContactInfo>(Id);
-					if (Info is not null)
-						Rows.Add(Info);
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-					FailedIds.Add(Id);
-				}
-			}
-
-			return Rows;
-		}
-
-		private static async Task<bool> MoveOldContactAsync(ContactInfo Info, string BareJid)
-		{
-			string LegalId = Info.LegalId?.Value ?? string.Empty;
-			if (await FindAsync(BareJid, LegalId) is not null)
+			string Address = Entry.BareJid;
+			if (string.Equals(Address, Account, StringComparison.OrdinalIgnoreCase) || ParseChatAddress(Address) is null)
 				return false;
 
-			VCard.VCard Card = new();
-			Contact Contact = new() { IsBlocked = Info.AllowSubscriptionFrom is false };
-
-			if (Info.LegalIdentity is not null)
+			Contact? Card = await FindByChatAddressAsync(Address);
+			if (Card is null)
 			{
-				FillFromIdentity(Card, Info.LegalIdentity);
-				Contact.LegalIdentity = Info.LegalIdentity;
-				Contact.IsVerified = Info.LegalIdentity.State == IdentityState.Approved;
+				if (await RuntimeSettings.GetAsync(RemovalKey(Account, Address), false))
+				{
+					if (IsConnectedAs(Account) && ServiceRef.XmppService.GetRosterItem(Address) is not null)
+						ServiceRef.XmppService.RemoveRosterItem(Address);
+
+					return false;
+				}
+
+				IEnumerable<ContactInfo> Records = await Database.Find<ContactInfo>(new FilterFieldEqualTo("BareJid", Address));
+				if (Records.Any(IsThing))
+					return false;
+
+				Card = new Contact { OwnerBareJid = Account, AutomaticName = true };
+			}
+			else
+			{
+				if (Card.IsBlocked || Card.StoppedSharing)
+				{
+					if (Entry.State is SubscriptionState.Both or SubscriptionState.From && IsConnectedAs(Account))
+						ServiceRef.XmppService.RequestRevokePresenceSubscription(Address);
+
+					if (Card.IsBlocked && Entry.State is SubscriptionState.Both or SubscriptionState.To && IsConnectedAs(Account))
+						ServiceRef.XmppService.RequestPresenceUnsubscription(Address);
+				}
+
+				if (!Card.AutomaticName || string.IsNullOrWhiteSpace(Entry.Name) || Entry.Name.Trim() == Card.DisplayName)
+					return false;
 			}
 
-			if (!string.IsNullOrWhiteSpace(Info.FriendlyName) && !string.Equals(Info.FriendlyName, BareJid, StringComparison.OrdinalIgnoreCase))
-				Card.FormattedName ??= Info.FriendlyName;
-
-			Card.AddImpp(chatScheme + BareJid);
-
-			if (!string.IsNullOrEmpty(LegalId))
-				Card.SetSingle(LegalIdProperty, LegalId);
-
-			await SaveAsync(Contact, Card);
+			VCard.VCard Data = Card.GetCard();
+			if (string.IsNullOrEmpty(Card.ObjectId))
+				Data.AddImpp(ChatLinkOf(Address));
+			Data.FormattedName = Entry.Name?.Trim();
+			await SaveCardAsync(Card, Data);
 			return true;
-		}
-
-		/// <summary>
-		/// Makes a card, with just a name, for each person on the server's contact list who has none. Smart things and the
-		/// user's own address are left out.
-		/// </summary>
-		/// <param name="PendingAddresses">Addresses awaiting conversion from the old contact list.</param>
-		/// <returns>A task that completes when missing cards have been added.</returns>
-		private static async Task AddServerListCardsAsync(HashSet<string>? PendingAddresses)
-		{
-			RosterItem[] Items;
-
-			try
-			{
-				Items = ServiceRef.XmppService.Roster;
-			}
-			catch (Exception)
-			{
-				return;
-			}
-
-			if (Items.Length == 0)
-				return;
-
-			IReadOnlyList<Contact> Contacts = await GetAllAsync();
-			HashSet<string> Known = PendingAddresses ?? new(StringComparer.OrdinalIgnoreCase);
-			foreach (Contact Contact in Contacts)
-			{
-				if (Contact?.ChatAddress?.Value is string Address)
-					Known.Add(Address);
-			}
-
-			string Own = ServiceRef.XmppService.BareJid ?? string.Empty;
-
-			foreach (RosterItem Item in Items)
-			{
-				if (Item is null || Known.Contains(Item.BareJid) || string.Equals(Item.BareJid, Own, StringComparison.OrdinalIgnoreCase))
-					continue;
-
-				try
-				{
-					ContactInfo? Thing = await Database.FindFirstIgnoreRest<ContactInfo>(new FilterAnd(
-						new FilterFieldEqualTo("BareJid", Item.BareJid),
-						new FilterFieldEqualTo("IsThing", true)));
-
-					if (Thing is not null)
-						continue;
-
-					VCard.VCard Card = new();
-					if (!string.IsNullOrWhiteSpace(Item.Name))
-						Card.FormattedName = Item.Name.Trim();
-
-					Card.AddImpp(chatScheme + Item.BareJid);
-
-					await SaveAsync(new Contact(), Card);
-					Known.Add(Item.BareJid);
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-				}
-			}
-		}
-
-		private static bool IsThing(ContactInfo Info)
-		{
-			return (Info.IsThing.HasValue && Info.IsThing.Value) || !string.IsNullOrEmpty(Info.NodeId) || !string.IsNullOrEmpty(Info.SourceId);
 		}
 
 		#endregion
@@ -660,259 +661,162 @@ namespace NeuroAccessMaui.Services.Contacts
 		#region Import and export
 
 		/// <summary>
-		/// Reads a contact file and works out what importing each card in it would do. Nothing in the file is trusted:
-		/// imported contacts are never marked as verified. Every contact has a chat address, so cards without one are skipped
-		/// and only counted.
+		/// Previews usable cards, consolidating repeated entries before presenting the selection.
 		/// </summary>
-		/// <remarks>
-		/// A card matches a contact by its unique ID, then by chat address, then by legal ID, then by the same name and a phone
-		/// number or email address in common.
-		/// </remarks>
-		/// <param name="Text">The contact file's text.</param>
-		/// <returns>The cards that can be imported, with what importing each one does, and how many were skipped.</returns>
+		/// <param name="Text">The contents of the contact file.</param>
+		/// <returns>Import actions and the number of skipped or conflicting entries.</returns>
 		public static async Task<ContactImportPreview> PreviewImportAsync(string Text)
 		{
 			if (Text.Length > MaxImportLength)
-				Text = Text[..MaxImportLength];
+				throw new InvalidDataException();
 
-			IReadOnlyList<VCard.VCard> Cards = VCardReader.Parse(Text);
+			string Account = Owner;
 			IReadOnlyList<Contact> Contacts = await GetAllAsync();
+			CheckOwner(Account);
 			List<ContactImportItem> Result = [];
-			Dictionary<Contact, VCard.VCard> Parsed = [];
+			Dictionary<string, VCard.VCard> Seen = new(StringComparer.Ordinal);
+			Dictionary<string, VCard.VCard> ByUid = new(StringComparer.Ordinal);
 			int Skipped = 0;
 
-			foreach (VCard.VCard Card in Cards)
+			foreach (VCard.VCard Card in VCardReader.Parse(Text))
 			{
-				if (EnsureChatLink(Card) is null)
+				string? Address = EnsureChatLink(Card);
+				if (Address is null && string.IsNullOrWhiteSpace(Card.DisplayName) &&
+					Card.Emails.Count == 0 && Card.Telephones.Count == 0 && Card.GetValue(LegalIdProperty) is null)
 				{
 					Skipped++;
 					continue;
 				}
 
-				Contact? Existing = Match(Card, Contacts, Parsed);
-				if (Existing is null)
+				Contact? Existing = Match(Card, Contacts);
+				if (Existing is not null && (Conflicts(Existing.ChatAddress, Address) ||
+					Conflicts(Existing.LegalId, Card.GetValue(LegalIdProperty))))
 				{
-					Result.Add(new ContactImportItem(Card, null, ContactImportKind.New, ContactFields.None));
+					Skipped++;
 					continue;
 				}
 
-				VCard.VCard Merged = Existing.GetCard();
-				ContactFields Changes = Merge(Merged, Card);
-				Result.Add(new ContactImportItem(Card, Existing, Changes == ContactFields.None ? ContactImportKind.Unchanged : ContactImportKind.Update, Changes));
+				string Key = Existing is not null ? "stored:" + Existing.ObjectId : ImportKey(Card);
+				if (Seen.TryGetValue(Key, out VCard.VCard? Previous) ||
+					Card.Uid is string Id && ByUid.TryGetValue(Id, out Previous))
+				{
+					if (Conflicts(ChatAddressOf(Previous), Address) ||
+						Conflicts(Previous.GetValue(LegalIdProperty), Card.GetValue(LegalIdProperty)))
+						Skipped++;
+					else
+						Merge(Previous, Card);
+
+					continue;
+				}
+
+				if (!string.IsNullOrEmpty(Card.Uid))
+					ByUid.Add(Card.Uid, Card);
+				Seen.Add(Key, Card);
+				Result.Add(new ContactImportItem(Card, Existing, ContactImportKind.New, ContactFields.None) { Owner = Account });
+			}
+
+			for (int i = 0; i < Result.Count; i++)
+			{
+				ContactImportItem Item = Result[i];
+				if (Item.Existing is not Contact Existing)
+					continue;
+
+				ContactFields Changes = Merge(Existing.GetCard(), Item.Card, Existing.AutomaticName);
+				Result[i] = Item with
+				{
+					Kind = Changes == ContactFields.None ? ContactImportKind.Unchanged : ContactImportKind.Update,
+					Changes = Changes
+				};
 			}
 
 			return new ContactImportPreview(Result, Skipped);
 		}
 
 		/// <summary>
-		/// Imports cards read with <see cref="PreviewImportAsync"/>: new cards become contacts, and matching contacts get
-		/// what the card adds. The legal ID in a card is kept, but the contact is not marked as verified.
+		/// Rechecks matches under the write lock so a roster update during the preview cannot create duplicates.
+		/// Only account recovery can supply private preferences.
 		/// </summary>
-		/// <param name="Items">The cards to import.</param>
-		/// <returns>The number of contacts added or changed.</returns>
-		public static async Task<int> ImportAsync(IEnumerable<ContactImportItem> Items)
+		/// <param name="Items">Chosen cards.</param>
+		/// <param name="Backup">Account preferences when restoring.</param>
+		/// <returns>The number of inserted or updated contacts.</returns>
+		internal static async Task<int> ImportAsync(IEnumerable<ContactImportItem> Items, ContactBackupInfo? Backup = null)
 		{
 			int Count = 0;
-
-			foreach (ContactImportItem Item in Items)
+			await syncLock.WaitAsync();
+			try
 			{
-				if (Item.Kind == ContactImportKind.Unchanged)
-					continue;
-
-				if (Item.Existing is null)
+				List<Contact> Contacts = [.. await GetAllAsync()];
+				foreach (ContactImportItem Item in Items)
 				{
-					VCard.VCard Card = Item.Card;
-					Card.Version = "4.0";
-					await SaveAsync(new Contact(), Card);
-				}
-				else
-				{
-					VCard.VCard Card = Item.Existing.GetCard();
-					Merge(Card, Item.Card);
-					await SaveAsync(Item.Existing, Card);
+					CheckOwner(Item.Owner);
+					Contact? Existing = Match(Item.Card, Contacts);
+					if (Existing is not null && (Conflicts(Existing.ChatAddress, ChatAddressOf(Item.Card)) ||
+						Conflicts(Existing.LegalId, Item.Card.GetValue(LegalIdProperty))))
+						throw new InvalidDataException();
+
+					Contact Contact = Existing ?? new Contact { OwnerBareJid = Item.Owner };
+					VCard.VCard Card = Existing?.GetCard() ?? Item.Card;
+					bool Changed = Existing is null;
+					string Uid = Item.Card.Uid ?? string.Empty;
+					if (Existing is not null)
+					{
+						ContactFields Fields = Merge(Card, Item.Card, Contact.AutomaticName);
+						if ((Fields & ContactFields.Name) != 0)
+							Contact.AutomaticName = false;
+
+						Changed = Fields != ContactFields.None;
+					}
+
+					if (Backup is not null)
+					{
+						Changed |= !Contact.IsBlocked && Backup.Blocked.Contains(Uid) ||
+							!Contact.StoppedSharing && Backup.Stopped.Contains(Uid);
+						Contact.IsBlocked |= Backup.Blocked.Contains(Uid);
+						Contact.StoppedSharing |= Backup.Stopped.Contains(Uid);
+						if (Existing is null)
+							Contact.AutomaticName = Backup.Automatic.Contains(Uid);
+					}
+
+					if (!Changed)
+						continue;
+
+					await SaveCardAsync(Contact, Card);
+					if (Existing is null)
+						Contacts.Add(Contact);
+
+					Count++;
 				}
 
-				Count++;
+				return Count;
 			}
-
-			return Count;
+			finally
+			{
+				syncLock.Release();
+				if (Count > 0)
+					RaiseChanged();
+			}
 		}
 
-		/// <summary>
-		/// Writes contacts to a contact file, as vCard 4.0 cards one after another.
-		/// </summary>
-		/// <param name="Contacts">The contacts.</param>
-		/// <param name="IncludePhotos">If photos are included.</param>
-		/// <param name="IncludeNotes">If the user's notes are included.</param>
-		/// <returns>The file's text.</returns>
-		public static string Export(IEnumerable<Contact> Contacts, bool IncludePhotos, bool IncludeNotes)
-		{
-			List<VCard.VCard> Cards = [];
-
-			foreach (Contact Contact in Contacts)
-			{
-				VCard.VCard Card = Contact.GetCard();
-
-				if (!IncludePhotos)
-					Card.RemovePhoto();
-
-				if (!IncludeNotes)
-					Card.Note = null;
-
-				Cards.Add(Card);
-			}
-
-			return VCardWriter.Write(Cards);
-		}
-
-		private static Contact? Match(VCard.VCard Card, IReadOnlyList<Contact> Contacts, Dictionary<Contact, VCard.VCard> Parsed)
+		private static Contact? Match(VCard.VCard Card, IReadOnlyList<Contact> Contacts)
 		{
 			string? Uid = Card.Uid;
-			if (!string.IsNullOrWhiteSpace(Uid))
-			{
-				Contact? ByUid = Contacts.FirstOrDefault(C => string.Equals(C.Uid, Uid, StringComparison.Ordinal));
-				if (ByUid is not null)
-					return ByUid;
-			}
+			if (!string.IsNullOrEmpty(Uid) && Contacts.FirstOrDefault(C => C.Uid == Uid) is Contact ByUid)
+				return ByUid;
 
-			string? ChatAddress = ChatAddressOf(Card);
-			if (!string.IsNullOrEmpty(ChatAddress))
-			{
-				Contact? ByChat = Contacts.FirstOrDefault(C => string.Equals(C.ChatAddress.Value, ChatAddress, StringComparison.OrdinalIgnoreCase));
-				if (ByChat is not null)
-					return ByChat;
-			}
+			string? Address = ChatAddressOf(Card);
+			if (Address is not null)
+				return Contacts.FirstOrDefault(C => string.Equals(C.ChatAddress.Value, Address, StringComparison.OrdinalIgnoreCase));
 
-			string? LegalId = Card.GetValue(LegalIdProperty)?.Trim();
-			if (!string.IsNullOrEmpty(LegalId))
-			{
-				Contact? ById = Contacts.FirstOrDefault(C => string.Equals(C.LegalId.Value, LegalId, StringComparison.OrdinalIgnoreCase));
-				if (ById is not null)
-					return ById;
-			}
+			string? Id = Card.GetValue(LegalIdProperty);
+			if (!string.IsNullOrWhiteSpace(Id))
+				return Contacts.FirstOrDefault(C => string.Equals(C.LegalId.Value, Id, StringComparison.OrdinalIgnoreCase));
+
+			if (!string.IsNullOrEmpty(Uid))
+				return null;
 
 			string Name = NameOf(Card);
-			foreach (Contact Contact in Contacts)
-			{
-				if (!string.Equals(Contact.DisplayName, Name, StringComparison.OrdinalIgnoreCase))
-					continue;
-
-				if (!Parsed.TryGetValue(Contact, out VCard.VCard? Other))
-				{
-					Other = Contact.GetCard();
-					Parsed[Contact] = Other;
-				}
-
-				if (Card.Telephones.Any(T => Other.Telephones.Any(O => SamePhone(T.Value, O.Value))) ||
-					Card.Emails.Any(E => Other.Emails.Any(O => string.Equals(E.Value, O.Value, StringComparison.OrdinalIgnoreCase))))
-				{
-					return Contact;
-				}
-			}
-
-			return null;
-		}
-
-		/// <summary>
-		/// Adds to a card what another card has and it does not: phone numbers, email addresses, postal addresses and labels
-		/// are added, and a name, organization, birthday, photo, notes and chat address are filled in where missing.
-		/// </summary>
-		/// <returns>What was added or changed.</returns>
-		private static ContactFields Merge(VCard.VCard Target, VCard.VCard Source)
-		{
-			ContactFields Changes = ContactFields.None;
-
-			if (string.IsNullOrWhiteSpace(Target.DisplayName) && !string.IsNullOrWhiteSpace(Source.DisplayName))
-			{
-				Target.FormattedName = Source.DisplayName;
-				if (Source.Name is not null)
-					Target.Name = Source.Name;
-
-				Changes |= ContactFields.Name;
-			}
-
-			foreach (VCardTypedValue Phone in Source.Telephones)
-			{
-				if (!Target.Telephones.Any(T => SamePhone(T.Value, Phone.Value)))
-				{
-					Target.AddTelephone(Phone.Value, [.. Phone.Types]);
-					Changes |= ContactFields.Phone;
-				}
-			}
-
-			foreach (VCardTypedValue Email in Source.Emails)
-			{
-				if (!Target.Emails.Any(T => string.Equals(T.Value, Email.Value, StringComparison.OrdinalIgnoreCase)))
-				{
-					Target.AddEmail(Email.Value, [.. Email.Types]);
-					Changes |= ContactFields.Email;
-				}
-			}
-
-			foreach (VCardAddress Address in Source.Addresses)
-			{
-				string Line = Address.ToSingleLine();
-				if (!Target.Addresses.Any(T => string.Equals(T.ToSingleLine(), Line, StringComparison.OrdinalIgnoreCase)))
-				{
-					Target.AddAddress(Address);
-					Changes |= ContactFields.Address;
-				}
-			}
-
-			if (Target.Organization.Count == 0 && Source.Organization.Count > 0)
-			{
-				Target.SetOrganization([.. Source.Organization]);
-				Changes |= ContactFields.Organization;
-			}
-
-			if (string.IsNullOrWhiteSpace(Target.Title) && !string.IsNullOrWhiteSpace(Source.Title))
-			{
-				Target.Title = Source.Title;
-				Changes |= ContactFields.Organization;
-			}
-
-			if (string.IsNullOrWhiteSpace(Target.Birthday) && !string.IsNullOrWhiteSpace(Source.Birthday))
-			{
-				Target.Birthday = Source.Birthday;
-				Changes |= ContactFields.Birthday;
-			}
-
-			if (Target.Photo is null && Source.Photo is VCardPhoto Photo && Photo.Data is not null && !string.IsNullOrEmpty(Photo.MediaType))
-			{
-				Target.SetPhoto(Photo.Data, Photo.MediaType);
-				Changes |= ContactFields.Photo;
-			}
-
-			if (string.IsNullOrWhiteSpace(Target.Note) && !string.IsNullOrWhiteSpace(Source.Note))
-			{
-				Target.Note = Source.Note;
-				Changes |= ContactFields.Notes;
-			}
-
-			List<string> Labels = [.. Target.Categories];
-			foreach (string Label in Source.Categories)
-			{
-				if (!Labels.Contains(Label, StringComparer.CurrentCultureIgnoreCase))
-				{
-					Labels.Add(Label);
-					Changes |= ContactFields.Labels;
-				}
-			}
-
-			if ((Changes & ContactFields.Labels) != 0)
-				Target.Categories = Labels;
-
-			string? ChatAddress = ChatAddressOf(Source);
-			if (ChatAddressOf(Target) is null && ChatAddress is not null)
-			{
-				Target.AddImpp(chatScheme + ChatAddress);
-				Changes |= ContactFields.ChatAddress;
-			}
-
-			if (string.IsNullOrWhiteSpace(Target.GetValue(LegalIdProperty)) && !string.IsNullOrWhiteSpace(Source.GetValue(LegalIdProperty)))
-				Target.SetSingle(LegalIdProperty, Source.GetValue(LegalIdProperty));
-
-			return Changes;
+			return Contacts.FirstOrDefault(C => !C.CanChat && string.Equals(C.DisplayName, Name, StringComparison.OrdinalIgnoreCase) &&
+				SameDetails(Card, C.GetCard()));
 		}
 
 		#endregion

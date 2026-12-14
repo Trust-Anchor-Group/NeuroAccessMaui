@@ -37,6 +37,9 @@ namespace NeuroAccessMaui.Services.Contacts
 		Birthday = 256,
 
 		/// <summary>Chat address.</summary>
-		ChatAddress = 512
+		ChatAddress = 512,
+
+		/// <summary>The legal identity reference.</summary>
+		LegalId = 1024
 	}
 }

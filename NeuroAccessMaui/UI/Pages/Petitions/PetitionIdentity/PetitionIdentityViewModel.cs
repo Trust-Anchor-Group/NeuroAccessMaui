@@ -388,6 +388,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				{
 					Info = new ContactInfo()
 					{
+						OwnerBareJid = ContactStore.Owner,
 						BareJid = BareJid,
 						LegalId = this.RequestorIdentity.Id,
 						LegalIdentity = this.RequestorIdentity,
@@ -460,7 +461,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				}
 
 				RosterItem? Item = ServiceRef.XmppService.GetRosterItem(BareJid);
-				if (Item is not null)
+				if (Card is null && Item is not null)
 					ServiceRef.XmppService.RemoveRosterItem(BareJid);
 
 				this.ThirdPartyInContacts = false;

@@ -1098,6 +1098,14 @@ public static class AutomationIds
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
     public const string InputContactsExportNotes = "input_contacts_export_notes";
 
+    /// <summary>Identifies the switch that includes labels in the export.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string InputContactsExportLabels = "input_contacts_export_labels";
+
+    /// <summary>Identifies the switch that includes legal ID references in the export.</summary>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
+    public const string InputContactsExportLegalId = "input_contacts_export_legal_id";
+
     /// <summary>Namespaces contacts to export by contact card UID.</summary>
     /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contacts/Export/ExportContactsPage.xaml.</remarks>
     public const string ItemContactsExportContact = "item_contacts_export_contact";

@@ -1,4 +1,5 @@
 using System.Xml;
+using NeuroAccessMaui.Services.Contacts;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Avatar;
 
@@ -51,6 +52,9 @@ namespace NeuroAccessMaui.Services.Profiles
 
 			if (Old is not null)
 				Old.OnStateChanged -= Client_OnStateChanged;
+
+			ContactRequests.Clear();
+			ContactBackup.CancelPending();
 		}
 
 		/// <summary>
@@ -98,12 +102,13 @@ namespace NeuroAccessMaui.Services.Profiles
 		/// <summary>
 		/// Sends a request to the user's own account on the server, and waits for the answer.
 		/// </summary>
+		/// <param name="Owner">Account for which the request was prepared.</param>
 		/// <param name="Set">If the request changes something, rather than reading it.</param>
 		/// <param name="Xml">The request.</param>
-		/// <returns>The first element of the answer, or null if the answer was empty.</returns>
+		/// <returns>The complete IQ response.</returns>
 		/// <exception cref="InvalidOperationException">If the app is not connected.</exception>
 		/// <exception cref="Exception">The error the server answered with.</exception>
-		public static async Task<XmlElement?> RequestOwnAccountAsync(bool Set, string Xml)
+		public static async Task<XmlElement?> RequestOwnAccountAsync(string Owner, bool Set, string Xml)
 		{
 			XmppClient Client;
 
@@ -111,6 +116,10 @@ namespace NeuroAccessMaui.Services.Profiles
 			{
 				if (client is null || client.State != XmppState.Connected)
 					throw new InvalidOperationException("Not connected.");
+
+				ContactStore.CheckOwner(Owner);
+				if (!string.Equals(Owner, client.BareJID, StringComparison.OrdinalIgnoreCase))
+					throw new InvalidOperationException("The account connection changed.");
 
 				Client = client;
 			}

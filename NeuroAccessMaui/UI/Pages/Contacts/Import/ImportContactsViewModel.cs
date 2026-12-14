@@ -87,13 +87,13 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 		private bool hasUnchanged;
 
 		/// <summary>
-		/// How many cards in the file were skipped because they have no chat address.
+		/// How many cards in the file were skipped because of conflicts or missing details.
 		/// </summary>
 		[ObservableProperty]
 		private string skippedText = string.Empty;
 
 		/// <summary>
-		/// If any cards in the file were skipped because they have no chat address.
+		/// If any cards in the file were skipped because of conflicts or missing details.
 		/// </summary>
 		[ObservableProperty]
 		private bool hasSkipped;
@@ -157,26 +157,23 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.Import
 					return;
 				}
 
-				string Text;
-
-				using (Stream Input = await Picked.OpenReadAsync())
+				using Stream Input = await Picked.OpenReadAsync();
+				using StreamReader Reader = new(Input, Encoding.UTF8, true);
+				StringBuilder Contents = new();
+				char[] Buffer = new char[16384];
+				int Read;
+				while ((Read = await Reader.ReadAsync(Buffer)) > 0)
 				{
-					if (Input.CanSeek && Input.Length > ContactStore.MaxImportLength * 4L)
+					if (Contents.Length + Read > ContactStore.MaxImportLength)
 					{
 						await this.ShowProblemAsync(nameof(AppResources.ContactImportTooLarge));
 						return;
 					}
 
-					using StreamReader Reader = new(Input, Encoding.UTF8, true);
-					Text = await Reader.ReadToEndAsync();
+					Contents.Append(Buffer, 0, Read);
 				}
 
-				if (Text.Length > ContactStore.MaxImportLength)
-				{
-					await this.ShowProblemAsync(nameof(AppResources.ContactImportTooLarge));
-					return;
-				}
-
+				string Text = Contents.ToString();
 				await this.ShowFileAsync(Picked.FileName, Text);
 			}
 			catch (Exception Ex)

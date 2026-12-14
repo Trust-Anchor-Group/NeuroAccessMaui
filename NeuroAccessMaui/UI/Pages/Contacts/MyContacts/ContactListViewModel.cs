@@ -27,6 +27,7 @@ using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Popups.Contacts;
+using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Events;
 using Waher.Persistence;
@@ -75,6 +76,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		private readonly bool onlyDigitalIds;
 		private CancellationTokenSource? searchDelay;
 		private bool reloadPending;
+		private bool checkingRestore;
 
 		/// <summary>
 		/// Creates the view model of the contacts list.
@@ -310,8 +312,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			ContactRequests.Changed += this.ContactRequests_Changed;
 			PhotoCache.Changed += this.PhotoCache_Changed;
 
+			ServiceRef.XmppService.ConnectionStateChanged += this.ConnectionChangedAsync;
 			await this.LoadAsync();
-			await this.OfferRestoreAsync();
 		}
 
 		/// <inheritdoc/>
@@ -326,6 +328,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			}
 
 			this.SelectedContact = null;
+			_ = this.OfferRestoreAsync();
 
 			if (this.reloadPending)
 			{
@@ -341,6 +344,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			ServiceRef.NotificationService.OnNewNotification -= this.NotificationService_OnNewNotification;
 			ServiceRef.NotificationService.OnNotificationsDeleted -= this.NotificationService_OnNotificationsDeleted;
 			ContactStore.Changed -= this.ContactStore_Changed;
+			ServiceRef.XmppService.ConnectionStateChanged -= this.ConnectionChangedAsync;
 			ContactRequests.Changed -= this.ContactRequests_Changed;
 			PhotoCache.Changed -= this.PhotoCache_Changed;
 
@@ -388,7 +392,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 				{
 					foreach (Contact Card in Cards)
 					{
-						if (Card.IsBlocked && !this.IsViewMode)
+						if (!this.IsViewMode && (Card.IsBlocked || !Card.CanChat))
 							continue;
 
 						Rows.Add(new ContactInfoModel(Card, EventsOf(Card.ChatAddress)));
@@ -747,25 +751,33 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		}
 
 		/// <summary>
-		/// On a phone with no contacts, offers once to restore the contacts backup, if there is one.
+		/// Offers an unreviewed backup even when the roster has already supplied local contacts.
 		/// </summary>
 		private async Task OfferRestoreAsync()
 		{
+			if (!this.IsViewMode || !this.IsAppearing || this.checkingRestore)
+				return;
+
+			this.checkingRestore = true;
+			string Account = ContactStore.Owner;
+			bool Restoring = false;
 			try
 			{
-				if (!this.IsViewMode || !await ContactBackup.ShouldOfferRestoreAsync())
+				string? Revision = await ContactBackup.RestoreOfferAsync();
+				if (Revision is null || !this.IsAppearing || Account != ContactStore.Owner)
 					return;
-
-				await ContactBackup.MarkRestoreOfferedAsync();
 
 				if (!await ServiceRef.AlertService.AskAsync(ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreTitle)],
 					ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreOfferBody)],
 					ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreAction)],
 					ServiceRef.Localizer[nameof(AppResources.AlertNotNowAction)]))
 				{
+					await ContactBackup.MarkRestoreOfferedAsync(Account, Revision);
 					return;
 				}
 
+				ContactStore.CheckOwner(Account);
+				Restoring = true;
 				int Count = await ContactBackup.RestoreAsync();
 				await ServiceRef.ToastService.ShowTextAsync(Count == 1 ?
 					ServiceRef.Localizer[nameof(AppResources.ContactBackupRestoredOne)] :
@@ -774,8 +786,21 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreFailedTitle)]);
+				if (Restoring)
+					await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertContactRestoreFailedTitle)]);
 			}
+			finally
+			{
+				this.checkingRestore = false;
+			}
+		}
+
+		private Task ConnectionChangedAsync(object? Sender, XmppState State)
+		{
+			if (State == XmppState.Connected)
+				MainThread.BeginInvokeOnMainThread(() => _ = this.OfferRestoreAsync());
+
+			return Task.CompletedTask;
 		}
 
 		/// <summary>

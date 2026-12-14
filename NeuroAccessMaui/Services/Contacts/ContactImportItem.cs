@@ -9,6 +9,8 @@ namespace NeuroAccessMaui.Services.Contacts
 	/// <param name="Changes">What importing the card adds to or changes in the existing contact.</param>
 	public sealed record ContactImportItem(VCard.VCard Card, Contact? Existing, ContactImportKind Kind, ContactFields Changes)
 	{
+		internal string Owner { get; init; } = string.Empty;
+
 		/// <summary>
 		/// The name to show for the card.
 		/// </summary>

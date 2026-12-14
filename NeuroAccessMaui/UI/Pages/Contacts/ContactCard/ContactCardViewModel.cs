@@ -17,6 +17,7 @@ using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Contacts.EditContact;
+using NeuroAccessMaui.UI.Pages.Contacts.Export;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Wallet;
@@ -890,17 +891,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 
 			try
 			{
-				string Text = ContactStore.Export([this.contact], true, true);
-				string FileName = FileNameOf(this.contact.DisplayName) + ".vcf";
-				string FilePath = Path.Combine(FileSystem.CacheDirectory, FileName);
-
-				await File.WriteAllTextAsync(FilePath, Text, new UTF8Encoding(false));
-
-				await Share.Default.RequestAsync(new ShareFileRequest()
-				{
-					Title = this.contact.DisplayName,
-					File = new ShareFile(FilePath, "text/vcard")
-				});
+				if (this.contact.ObjectId is string Id)
+					await ServiceRef.NavigationService.GoToAsync(nameof(ExportContactsPage), new ExportContactsNavigationArgs([Id]), BackMethod.Pop);
 			}
 			catch (Exception Ex)
 			{
@@ -1070,9 +1062,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 
 				await ContactStore.DeleteAsync(this.contact);
 
-				if (this.contact.CanChat && ServiceRef.XmppService.GetRosterItem(this.contact.ChatAddress.Value) is not null)
-					ServiceRef.XmppService.RemoveRosterItem(this.contact.ChatAddress.Value);
-
 				await this.GoBack();
 			}
 			catch (Exception Ex)
@@ -1081,20 +1070,6 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.ContactCard
 				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
 					ServiceRef.Localizer[nameof(AppResources.AlertContactRemoveFailedTitle), this.Name]);
 			}
-		}
-
-		/// <summary>
-		/// A file name made from a name, without characters that files can't have.
-		/// </summary>
-		private static string FileNameOf(string Name)
-		{
-			StringBuilder Result = new();
-			char[] Invalid = Path.GetInvalidFileNameChars();
-
-			foreach (char ch in Name.Trim())
-				Result.Append(Array.IndexOf(Invalid, ch) >= 0 ? '_' : ch);
-
-			return Result.Length > 0 ? Result.ToString() : "contact";
 		}
 
 		#endregion
