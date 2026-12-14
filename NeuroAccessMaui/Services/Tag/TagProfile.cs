@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 using EDaler;
 using NeuroAccessMaui.Extensions;
-using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Storage;
@@ -1181,28 +1180,12 @@ namespace NeuroAccessMaui.Services.Tag
 		/// <param name="RemoveOldAttachments">If old attachments should be removed.</param>
 		public async Task SetLegalIdentity(LegalIdentity? Identity, bool RemoveOldAttachments)
 		{
-			bool ScanIdUnlocked =
-				this.legalIdentity is not null &&
-				!this.legalIdentity.HasApprovedPersonalInformation() &&
-				Identity is not null &&
-				Identity.HasApprovedPersonalInformation();
-
 			Attachment[]? OldAttachments = this.SetLegalIdentityInternal(Identity);
 
 			this.LastIdentityUpdate = DateTime.UtcNow;
 
 			if (RemoveOldAttachments)
 				await ServiceRef.AttachmentCacheService.RemoveAttachments(OldAttachments);
-
-			if (ScanIdUnlocked)
-			{
-				MainThread.BeginInvokeOnMainThread(() =>
-				{
-					_ = ServiceRef.AlertService.ShowNoticeAsync(
-						ServiceRef.Localizer[nameof(AppResources.AlertAppIdScanUnlockedTitle)],
-						ServiceRef.Localizer[nameof(AppResources.AlertAppIdScanUnlockedBody)]);
-				});
-			}
 		}
 
 		private Attachment[]? SetLegalIdentityInternal(LegalIdentity? Identity)
@@ -1817,4 +1800,3 @@ namespace NeuroAccessMaui.Services.Tag
 	}
 
 }
-

@@ -20566,7 +20566,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to To use it, you need a valid ID..
+        ///   Looks up a localized string similar to You need a valid Basic ID or Personal ID to use it..
         /// </summary>
         public static string ScanNeedsIdMissing {
             get {
@@ -29710,7 +29710,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your confirmed phone number and email..
+        ///   Looks up a localized string similar to Your phone number and email are verified. A Personal ID also lets you prove your name..
         /// </summary>
         public static string IdCardBasicIdBody {
             get {
@@ -35002,7 +35002,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You need an approved ID before you can open this kind of link..
+        ///   Looks up a localized string similar to You need a valid Basic ID or Personal ID to open this link..
         /// </summary>
         public static string AlertLinkNeedsIdBody {
             get {

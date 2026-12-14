@@ -6951,7 +6951,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Este código abre un chat.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>Para usarlo necesitas un ID válido.</value>
+    <value>Para usarlo necesitas una identificación básica o personal válida.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>Para usarlo necesitas un ID válido, y el tuyo caducó el {0}.</value>
@@ -10002,7 +10002,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Tu identificación básica</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Tu teléfono y tu correo confirmados.</value>
+    <value>Tu teléfono y tu correo están verificados. Con una identificación personal también puedes acreditar tu nombre.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Vuelve a confirmar tu teléfono y tu correo para seguir usándola.</value>
@@ -11766,7 +11766,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>La app no reconoce este tipo de código o enlace.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Necesitas un ID aprobado para poder abrir este tipo de enlace.</value>
+    <value>Para abrir este enlace necesitas una identificación básica o personal válida.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>La app no pudo llegar a lo que apunta el enlace. Inténtalo de nuevo en un momento.</value>

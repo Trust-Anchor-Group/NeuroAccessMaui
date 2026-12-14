@@ -6951,7 +6951,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Koden öppnar en chatt.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>För att använda den behöver du ett giltigt ID.</value>
+    <value>Du behöver ett giltigt grundläggande ID eller personligt ID för att använda den.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>För att använda den behöver du ett giltigt ID, och ditt gick ut {0}.</value>
@@ -10002,7 +10002,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Ditt grundläggande ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Ditt bekräftade telefonnummer och din e-postadress.</value>
+    <value>Ditt telefonnummer och din e-postadress är verifierade. Med ett personligt ID kan du också styrka ditt namn.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Bekräfta ditt telefonnummer och din e-postadress igen för att fortsätta använda det.</value>
@@ -11766,7 +11766,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Appen känner inte igen den här sortens kod eller länk.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Du behöver ett godkänt ID innan du kan öppna den här sortens länk.</value>
+    <value>Du behöver ett giltigt grundläggande ID eller personligt ID för att öppna länken.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>Appen nådde inte det som länken pekar på. Försök igen om en stund.</value>

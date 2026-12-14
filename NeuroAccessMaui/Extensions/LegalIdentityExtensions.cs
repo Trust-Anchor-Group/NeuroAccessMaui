@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Services.UI.QR;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
 using Waher.Security;
@@ -33,56 +34,16 @@ namespace NeuroAccessMaui.Extensions
 		}
 
 		/// <summary>
-		/// If the Legal Identity has an approved identity with personal information.
+		/// Gets the access an ID gives to app links and the general scanner. Individual actions check any additional details.
 		/// </summary>
-		/// <param name="Identity">Identity</param>
-		/// <returns>If an approved identity with personal information.</returns>
-		public static bool HasApprovedPersonalInformation(this LegalIdentity? Identity)
+		/// <param name="Identity">The current Basic or Personal ID, if any.</param>
+		/// <param name="HasPendingApplication">Whether an application is being reviewed.</param>
+		/// <returns>The ID status for opening links.</returns>
+		public static ScanIdStatus GetScanIdStatus(this LegalIdentity? Identity, bool HasPendingApplication = false)
 		{
-			if (Identity is null)
-				return false;
-
-			if (Identity?.Attachments is null)
-				return false;
-
-			if (!Identity.IsApproved())
-				return false;
-
-			bool HasFullName = false;
-			bool HasFirstName = false;
-			bool HasLastName = false;
-			bool HasPersonalNumber = false;
-
-			foreach (Property P in Identity.Properties)
-			{
-				switch (P.Name)
-				{
-					case Constants.XmppProperties.FirstName:
-						HasFirstName = true;
-						break;
-
-					case Constants.XmppProperties.LastNames:
-						HasLastName = true;
-						break;
-
-					case Constants.XmppProperties.PersonalNumber:
-						HasPersonalNumber = true;
-						break;
-
-					case Constants.XmppProperties.FullName:
-						HasFullName = true;
-						break;
-				}
-			}
-
-			if (!(((HasFirstName && HasLastName) || HasFullName) && HasPersonalNumber))
-				return false;
-
-			Attachment? Photo = Identity.Attachments.GetFirstImageAttachment();
-			if (Photo is null)
-				return false;
-
-			return true;
+			// A rejected or compromised ID's end date is not a reason to offer renewal.
+			DateTime? ValidTo = Identity?.State is IdentityState.Approved or IdentityState.Obsoleted ? Identity.To : null;
+			return ScanDecider.ClassifyId(Identity?.State == IdentityState.Approved, HasPendingApplication, ValidTo, DateTime.UtcNow, Identity?.From);
 		}
 
 		/// <summary>
@@ -141,7 +102,7 @@ namespace NeuroAccessMaui.Extensions
 			return !string.IsNullOrWhiteSpace(Jid) ? Jid : defaultValueIfNotFound;
 		}
 
-			/// <summary>
+		/// <summary>
 		/// Gets personal information from an identity.
 		/// </summary>
 		/// <returns>Personal information</returns>

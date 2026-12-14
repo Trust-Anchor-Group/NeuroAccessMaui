@@ -3,11 +3,11 @@ using NeuroAccessMaui.UITests.Workflows;
 
 namespace NeuroAccessMaui.UITests.Tests.Kyc;
 
-/// <summary>Submits an identity and waits for real manual approval and the exact Unlocked notification.</summary>
+/// <summary>Checks that the approved Personal ID appears after an administrator approves the application.</summary>
 [TestClass, TestCategory("Kyc"), TestCategory("KycApproval")]
 public sealed class PersonalIdApprovalFlowTests : BaseUiTest
 {
-	/// <summary>Submits an identity and waits for real manual approval and the exact Unlocked notification.</summary>
+	/// <summary>Checks that the approved Personal ID appears after an administrator approves the application.</summary>
 	[TestMethod]
 	public void Test_01_SubmitAndWaitForManualApproval()
 	{

@@ -22,8 +22,6 @@ public sealed class ScanDeciderTests
 	private const string plainText = "SN 4F7-221-90A, Model HX-200";
 	private const string unknownSchemeCode = "spotify:track:6rqhFgbbKwnb9MLmUQDhG6";
 
-	private static readonly string[] schemesWithId = ["tagsign", "iotid", "iotsc", "iotdisco", "xmpp", "edaler", "nfeat"];
-	private static readonly string[] schemesWithoutId = ["tagsign"];
 	private static readonly DateTime expiredOn = new(2028, 3, 14);
 
 	/// <summary>Opens a code that signs in to a website, also without an ID, as the general scanner always has.</summary>
@@ -253,12 +251,12 @@ public sealed class ScanDeciderTests
 
 	private static ScanRequest GeneralWithId()
 	{
-		return ScanRequest.ForGeneralScan(schemesWithId, ScanIdStatus.Valid, null);
+		return ScanRequest.ForGeneralScan(ScanCodeKinds.AllowedSchemes(ScanIdStatus.Valid), ScanIdStatus.Valid, null);
 	}
 
 	private static ScanRequest GeneralWithoutId(ScanIdStatus Status)
 	{
-		return ScanRequest.ForGeneralScan(schemesWithoutId, Status, Status == ScanIdStatus.Expired ? expiredOn : null);
+		return ScanRequest.ForGeneralScan(ScanCodeKinds.AllowedSchemes(Status), Status, Status == ScanIdStatus.Expired ? expiredOn : null);
 	}
 
 	private static void AssertCantOpen(string Code, ScanCodeKind Kind, bool ShowsText, ScanRequest Request)

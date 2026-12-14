@@ -7,6 +7,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.EventLog;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI.Alerts;
+using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Xmpp;
 using Waher.Networking.XMPP.StanzaErrors;
 using Waher.Runtime.Inventory;
@@ -71,19 +72,7 @@ namespace NeuroAccessMaui.Links
 		/// <inheritdoc/>
 		public string[] GetAllowedSchemes()
 		{
-			List<string> AllowedSchemes = [Constants.UriSchemes.TagSign];
-
-			if (this.tagProfile.LegalIdentity?.HasApprovedPersonalInformation() ?? false)
-			{
-				AllowedSchemes.Add(Constants.UriSchemes.IotId);
-				AllowedSchemes.Add(Constants.UriSchemes.IotSc);
-				AllowedSchemes.Add(Constants.UriSchemes.IotDisco);
-				AllowedSchemes.Add(Constants.UriSchemes.Xmpp);
-				AllowedSchemes.Add(Constants.UriSchemes.EDaler);
-				AllowedSchemes.Add(Constants.UriSchemes.NeuroFeature);
-			}
-
-			return [.. AllowedSchemes];
+			return ScanCodeKinds.AllowedSchemes(this.tagProfile.LegalIdentity.GetScanIdStatus());
 		}
 
 		/// <inheritdoc/>

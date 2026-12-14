@@ -6,12 +6,12 @@ namespace NeuroAccessMaui.Services.UI.QR
 	public enum ScanIdStatus
 	{
 		/// <summary>
-		/// The user has an approved ID with personal details, so every code opens.
+		/// The user has a valid, approved Basic or Personal ID.
 		/// </summary>
 		Valid,
 
 		/// <summary>
-		/// The user has no approved ID with personal details yet, or only a basic one.
+		/// The user has no approved ID in effect.
 		/// </summary>
 		Missing,
 

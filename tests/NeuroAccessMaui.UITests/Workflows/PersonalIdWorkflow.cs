@@ -80,14 +80,11 @@ internal sealed class PersonalIdWorkflow
 	}
 
 	/// <summary>Waits for an administrator to approve the submitted application, then checks it shows as approved.</summary>
-	internal void WaitForApproval(string Instruction, bool ExpectUnlockedDialog = true)
+	internal void WaitForApproval(string Instruction)
 	{
 		TimeSpan Timeout = this.session.Settings.ApprovalTimeout;
 		this.context.WriteLine(Instruction);
 		this.context.WriteLine($"Waiting up to {Timeout.TotalMinutes} minutes for an administrator to approve the application.");
-		if (ExpectUnlockedDialog)
-			this.session.Ui.Dialog(this.session.Text["AlertAppIdScanUnlockedTitle"], Value => Value == this.session.Text["AlertAppIdScanUnlockedBody"],
-				this.session.Text["Close"], Timeout.TotalSeconds);
 		// An approved application takes the app to Home, where the new ID's card is.
 		this.session.Ui.Until(() => this.session.Ui.Visible(AutomationIds.ScreenMainHome),
 			"the approved application to return to Home", Timeout.TotalSeconds);

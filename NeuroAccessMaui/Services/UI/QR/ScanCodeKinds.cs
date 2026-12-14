@@ -112,12 +112,20 @@ namespace NeuroAccessMaui.Services.UI.QR
 		}
 
 		/// <summary>
-		/// Checks whether the general scanner opens a kind of code only for someone with an approved ID.
+		/// Gets the schemes accepted by app links and the general scanner. A sign-in request can always open
+		/// so the sign-in screen can explain its own requirements.
 		/// </summary>
-		/// <remarks>
-		/// The same rule as <c>LinkService.GetAllowedSchemes</c>: signing in to a website works without an ID, and people,
-		/// contracts, things, payments, tokens and chat addresses need one.
-		/// </remarks>
+		/// <param name="Status">The current ID status.</param>
+		/// <returns>The schemes available to the user.</returns>
+		public static string[] AllowedSchemes(ScanIdStatus Status)
+		{
+			return [.. kindsByScheme.Where(Pair => Pair.Value == ScanCodeKind.SignIn ||
+				(Status == ScanIdStatus.Valid && NeedsApprovedId(Pair.Value))).Select(Pair => Pair.Key)];
+		}
+
+		/// <summary>
+		/// Checks whether a kind of code requires a valid Basic or Personal ID.
+		/// </summary>
 		/// <param name="Kind">The kind of code.</param>
 		/// <returns>Whether the kind needs an approved ID.</returns>
 		public static bool NeedsApprovedId(ScanCodeKind Kind)

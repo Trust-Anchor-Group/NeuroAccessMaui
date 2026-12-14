@@ -8,12 +8,37 @@ public sealed class ScanIdStatusTests
 {
 	private static readonly DateTime now = new(2028, 6, 1, 12, 0, 0);
 
-	/// <summary>Takes an approved ID with personal details as valid, also after its end date, as the scanner always has.</summary>
+	/// <summary>A valid Basic ID keeps all its links while a Personal ID is being checked.</summary>
 	[TestMethod]
-	public void Test_01_ApprovedId_Valid()
+	public void Test_01_ApprovedId_AllSchemesWithOrWithoutPendingApplication()
+	{
+		string[] Expected = ["tagsign", "iotid", "iotsc", "iotdisco", "xmpp", "edaler", "nfeat"];
+		foreach (bool Pending in new[] { false, true })
+		{
+			ScanIdStatus Status = ScanDecider.ClassifyId(true, Pending, now.AddYears(1), now);
+			Assert.AreEqual(ScanIdStatus.Valid, Status);
+			CollectionAssert.AreEquivalent(Expected, ScanCodeKinds.AllowedSchemes(Status));
+		}
+	}
+
+	/// <summary>Both ends of the validity period are inclusive. An absent end date does not expire an ID.</summary>
+	[TestMethod]
+	public void Test_01a_ApprovedId_ValidityBoundaries()
 	{
 		Assert.AreEqual(ScanIdStatus.Valid, ScanDecider.ClassifyId(true, false, null, now));
-		Assert.AreEqual(ScanIdStatus.Valid, ScanDecider.ClassifyId(true, true, now.AddYears(-1), now));
+		Assert.AreEqual(ScanIdStatus.Valid, ScanDecider.ClassifyId(true, false, DateTime.MinValue, now));
+		Assert.AreEqual(ScanIdStatus.Valid, ScanDecider.ClassifyId(true, false, now, now, now));
+		Assert.AreEqual(ScanIdStatus.Missing, ScanDecider.ClassifyId(true, false, null, now, now.AddTicks(1)));
+		Assert.AreEqual(ScanIdStatus.Expired, ScanDecider.ClassifyId(true, false, now.AddTicks(-1), now));
+		Assert.AreEqual(ScanIdStatus.BeingChecked, ScanDecider.ClassifyId(true, true, now.AddTicks(-1), now));
+	}
+
+	/// <summary>Only the sign-in request can open without a valid ID. Sign-in itself has its own check.</summary>
+	[TestMethod]
+	public void Test_01b_NoValidId_OnlySignInScheme()
+	{
+		foreach (ScanIdStatus Status in new[] { ScanIdStatus.Missing, ScanIdStatus.Expired, ScanIdStatus.BeingChecked })
+			CollectionAssert.AreEqual(new[] { "tagsign" }, ScanCodeKinds.AllowedSchemes(Status));
 	}
 
 	/// <summary>Says the ID is being checked while an application waits.</summary>

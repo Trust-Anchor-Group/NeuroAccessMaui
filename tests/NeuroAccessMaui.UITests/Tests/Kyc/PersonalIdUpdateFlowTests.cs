@@ -1,7 +1,7 @@
 using NeuroAccessMaui.UITests.Models;
-using NeuroAccessMaui.UITests.Workflows;
 using NeuroAccessMaui.UITests.Screens;
 using NeuroAccessMaui.UITests.Screens.Kyc;
+using NeuroAccessMaui.UITests.Workflows;
 
 namespace NeuroAccessMaui.UITests.Tests.Kyc;
 
@@ -27,7 +27,7 @@ public sealed class PersonalIdUpdateFlowTests : BaseUiTest
 		Card.AssertIdentity(Oscar.FirstName, OriginalId);
 		Card.Close(AutomationIds.ScreenApplicationsCatalog);
 		Workflow.SubmitFromApplications(Albin);
-		Workflow.WaitForApproval("Approve the second application for Albin in admin.", ExpectUnlockedDialog: false);
+		Workflow.WaitForApproval("Approve the second application for Albin in admin.");
 		string UpdatedId = Workflow.ReadApprovedId();
 		Assert.AreNotEqual(OriginalId, UpdatedId, "The approved second application must create a different identity ID.");
 		Applications.ReturnHome();

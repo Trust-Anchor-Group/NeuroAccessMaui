@@ -6951,7 +6951,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Este código abre uma conversa.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>Para usá-lo, você precisa de uma identidade válida.</value>
+    <value>Para usá-lo, você precisa de um ID básico ou de pessoa física válido.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>Para usá-lo, você precisa de uma identidade válida, e a sua expirou em {0}.</value>
@@ -10002,7 +10002,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Seu ID básico</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Seu telefone e seu e-mail confirmados.</value>
+    <value>Seu telefone e seu e-mail foram verificados. Com um ID de pessoa física, você também pode comprovar seu nome.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Confirme seu telefone e seu e-mail novamente para continuar usando-o.</value>
@@ -11766,7 +11766,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>O app não reconhece este tipo de código ou link.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Você precisa de um ID aprovado para abrir este tipo de link.</value>
+    <value>Para abrir este link, você precisa de um ID básico ou de pessoa física válido.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>O app não conseguiu acessar o destino do link. Tente de novo daqui a pouco.</value>

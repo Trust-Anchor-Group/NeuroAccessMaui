@@ -1,3 +1,5 @@
+using NeuroAccessMaui.Services.Identity.Card;
+
 namespace NeuroAccessMaui.Services.UI.QR
 {
 	/// <summary>
@@ -87,29 +89,28 @@ namespace NeuroAccessMaui.Services.UI.QR
 		}
 
 		/// <summary>
-		/// Decides whether the user's ID lets the general scanner open codes that need one, and if not, why.
+		/// Checks the validity period of an approved Basic or Personal ID for app links and scans.
+		/// A pending application only affects the message when there is no usable ID.
 		/// </summary>
-		/// <remarks>
-		/// An approved ID with personal details is enough, as it always has been, also after its end date. Otherwise an ID that is
-		/// being checked comes first, then one whose end date has passed.
-		/// </remarks>
-		/// <param name="HasApprovedId">Whether the user has an approved ID with personal details.</param>
+		/// <param name="HasApprovedId">Whether the current ID is approved.</param>
 		/// <param name="HasPendingApplication">Whether the user has applied for an ID that is being checked.</param>
-		/// <param name="ValidTo">When the user's latest approved ID ends, if it has an end date.</param>
-		/// <param name="Now">The current time, in the same time zone as <paramref name="ValidTo"/>.</param>
-		/// <returns>The status.</returns>
-		public static ScanIdStatus ClassifyId(bool HasApprovedId, bool HasPendingApplication, DateTime? ValidTo, DateTime Now)
+		/// <param name="ValidTo">The last valid moment, or null or the minimum date if unknown.</param>
+		/// <param name="Now">The current time.</param>
+		/// <param name="ValidFrom">The first valid moment, if known.</param>
+		/// <returns>The status for opening links and explaining unavailable codes.</returns>
+		public static ScanIdStatus ClassifyId(bool HasApprovedId, bool HasPendingApplication, DateTime? ValidTo, DateTime Now,
+			DateTime? ValidFrom = null)
 		{
-			if (HasApprovedId)
+			DateTime UtcNow = IdCardStateMapper.ToUtc(Now);
+			bool Expired = ValidTo.HasValue && ValidTo.Value != DateTime.MinValue && IdCardStateMapper.ToUtc(ValidTo.Value) < UtcNow;
+
+			if (HasApprovedId && !Expired && (!ValidFrom.HasValue || IdCardStateMapper.ToUtc(ValidFrom.Value) <= UtcNow))
 				return ScanIdStatus.Valid;
 
 			if (HasPendingApplication)
 				return ScanIdStatus.BeingChecked;
 
-			if (ValidTo.HasValue && ValidTo.Value < Now)
-				return ScanIdStatus.Expired;
-
-			return ScanIdStatus.Missing;
+			return Expired ? ScanIdStatus.Expired : ScanIdStatus.Missing;
 		}
 
 		/// <summary>

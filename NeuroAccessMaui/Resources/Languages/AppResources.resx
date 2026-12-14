@@ -6855,7 +6855,7 @@ Document read. You can move your iPhone.</value>
     <value>This code opens a chat.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>To use it, you need a valid ID.</value>
+    <value>You need a valid Basic ID or Personal ID to use it.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>To use it, you need a valid ID, and yours expired on {0}.</value>
@@ -9906,7 +9906,7 @@ Document read. You can move your iPhone.</value>
     <value>Your basic ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Your confirmed phone number and email.</value>
+    <value>Your phone number and email are verified. A Personal ID also lets you prove your name.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Confirm your phone number and email again to keep using it.</value>
@@ -11670,7 +11670,7 @@ Document read. You can move your iPhone.</value>
     <value>The app doesn't know this kind of code or link.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>You need an approved ID before you can open this kind of link.</value>
+    <value>You need a valid Basic ID or Personal ID to open this link.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>The app couldn't reach what the link points to. Try again in a moment.</value>

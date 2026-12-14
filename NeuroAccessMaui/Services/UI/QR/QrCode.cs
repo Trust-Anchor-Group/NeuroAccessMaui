@@ -43,7 +43,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 		/// <returns>A task representing scanning and the code's action.</returns>
 		public static Task ScanQrCodeAndHandleResult()
 		{
-			return ScanQrCodeAndHandleResult(nameof(AppResources.ScanTitle), GetAllowedSchemas());
+			return GetQrService().ScanAndOpenAsync(nameof(AppResources.ScanTitle));
 		}
 
 		/// <summary>

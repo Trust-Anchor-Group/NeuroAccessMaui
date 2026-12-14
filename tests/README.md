@@ -77,7 +77,7 @@ After a PIN change, swap `PIN` and `NEW_PIN` before the next run. Keep biometric
 
 ### KYC scenarios
 
-Start each KYC scenario on Home of a prepared account with no pending application. Approval, update and replacement need an account that has not had a personal identity approved yet, so the app shows its first Unlocked notification. An administrator approves each application by hand within `MANUAL_APPROVAL_TIMEOUT_MINUTES` (default 10, 1 to 60). Use the automation build (below), English app and English (United States) device locale, and biometrics off.
+Start each KYC scenario on Home of a prepared account with no pending application. After approval, the tests wait for Home and check the approved ID in Applications. An administrator approves each application by hand within `MANUAL_APPROVAL_TIMEOUT_MINUTES` (default 10, 1 to 60). Use the automation build (below), English app and English (United States) device locale, and biometrics off.
 
 | Setting | Meaning |
 |---|---|

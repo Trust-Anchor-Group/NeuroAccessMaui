@@ -4,6 +4,7 @@ using NeuroAccessMaui.Models;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.EventLog;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
@@ -11,7 +12,6 @@ using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Main.QR;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using Waher.Networking.XMPP.Contracts;
-using Waher.Security;
 
 namespace NeuroAccessMaui.Services.UI.QR
 {
@@ -88,12 +88,15 @@ namespace NeuroAccessMaui.Services.UI.QR
 		/// </remarks>
 		public async Task ScanAndOpenAsync(string Title, string[]? AllowedSchemes = null)
 		{
-			string[] Schemes = AllowedSchemes ?? this.linkService.GetAllowedSchemes();
+			LegalIdentity? Identity = this.tagProfile.LegalIdentity;
+			ScanIdStatus Status = Identity.GetScanIdStatus();
+			IdentityApplicationGateDecision? Gate = Status == ScanIdStatus.Valid ? null : await this.EvaluateGateAsync();
+			if (IsBeingChecked(Gate))
+				Status = Identity.GetScanIdStatus(true);
 
-			// Where the user's ID application stands is read once, so the needs-ID sheet's words and where its button goes agree.
-			bool HasApprovedId = this.tagProfile.LegalIdentity.HasApprovedPersonalInformation();
-			IdentityApplicationGateDecision? Gate = HasApprovedId ? null : await this.EvaluateGateAsync();
-			ScanRequest Request = this.CreateGeneralRequest(Schemes, HasApprovedId, Gate);
+			string[] Schemes = AllowedSchemes ?? ScanCodeKinds.AllowedSchemes(Status);
+			DateTime? ExpiredOn = Status == ScanIdStatus.Expired && Identity is not null ? IdCardStateMapper.ToUtc(Identity.To).ToLocalTime() : null;
+			ScanRequest Request = ScanRequest.ForGeneralScan(Schemes, Status, ExpiredOn);
 
 			PreparedLink? Link = await this.ScanAsync(Title, Request,
 				(Text, Token) => this.linkService.PrepareAsync(Text, Schemes, Token), Gate);
@@ -209,31 +212,6 @@ namespace NeuroAccessMaui.Services.UI.QR
 		}
 
 		/// <summary>
-		/// Creates the request of the general scanner, with what the user's ID allows.
-		/// </summary>
-		/// <param name="AllowedSchemes">The schemes enabled for the user's profile.</param>
-		/// <param name="HasApprovedId">Whether the user has an approved ID with personal details.</param>
-		/// <param name="Gate">Where the user's ID application stands, or <c>null</c> if it wasn't read.</param>
-		/// <returns>The request.</returns>
-		private ScanRequest CreateGeneralRequest(string[] AllowedSchemes, bool HasApprovedId, IdentityApplicationGateDecision? Gate)
-		{
-			LegalIdentity? CurrentIdentity = this.tagProfile.LegalIdentity;
-			bool HasPendingApplication = IsBeingChecked(Gate);
-
-			// Only an ID that was approved can have expired. An end date on a rejected or revoked ID says nothing.
-			DateTime? ValidTo = null;
-			if (CurrentIdentity is not null && (CurrentIdentity.State is IdentityState.Approved or IdentityState.Obsoleted) &&
-				CurrentIdentity.To != DateTime.MinValue)
-			{
-				ValidTo = CurrentIdentity.To;
-			}
-
-			ScanIdStatus Status = ScanDecider.ClassifyId(HasApprovedId, HasPendingApplication, ValidTo, DateTime.Now);
-
-			return ScanRequest.ForGeneralScan(AllowedSchemes, Status, Status == ScanIdStatus.Expired ? ValidTo : null);
-		}
-
-		/// <summary>
 		/// Reads where the user's ID application stands.
 		/// </summary>
 		/// <returns>The decision, or <c>null</c> if it couldn't be read.</returns>
@@ -286,11 +264,14 @@ namespace NeuroAccessMaui.Services.UI.QR
 					{
 						await this.navigationService.GoToAsync(nameof(KycApplicationStatusPage), new KycProcessNavigationArgs(Reference));
 					}
-					else
+					else if (!ShowsApplication && this.tagProfile.LegalIdentity is LegalIdentity Current &&
+						Current.GetScanIdStatus() == ScanIdStatus.Expired && !OwnIdReading.HasPersonName(Current))
 					{
-						// An approved basic ID is not enough to open these codes, so its page is not shown here.
-						await this.navigationService.GoToAsync(nameof(ApplicationsPage));
+						await this.navigationService.GoToAsync(nameof(OnboardingPage),
+							new OnboardingNavigationArgs { Scenario = OnboardingScenario.ReverifyIdentity });
 					}
+					else
+						await this.navigationService.GoToAsync(nameof(ApplicationsPage));
 				});
 			}
 			catch (Exception Ex)
