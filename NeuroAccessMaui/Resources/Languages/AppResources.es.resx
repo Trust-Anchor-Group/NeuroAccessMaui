@@ -11909,4 +11909,34 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="AlertContractSavedBody" xml:space="preserve">
     <value>Se guardó tu contrato. {0}</value>
   </data>
+  <data name="ParameterAboveBelow" xml:space="preserve">
+    <value>Más de {0} y menos de {1}</value>
+  </data>
+  <data name="ParameterAboveThrough" xml:space="preserve">
+    <value>Más de {0} y hasta {1}</value>
+  </data>
+  <data name="ParameterAtLeastBelow" xml:space="preserve">
+    <value>Al menos {0} y menos de {1}</value>
+  </data>
+  <data name="ParameterAfterBefore" xml:space="preserve">
+    <value>Después de {0} y antes de {1}</value>
+  </data>
+  <data name="ParameterAfterThrough" xml:space="preserve">
+    <value>Después de {0} y hasta {1} inclusive</value>
+  </data>
+  <data name="ParameterFromBefore" xml:space="preserve">
+    <value>Desde {0} y antes de {1}</value>
+  </data>
+  <data name="ParameterOneCharacter" xml:space="preserve">
+    <value>1 carácter</value>
+  </data>
+  <data name="ParameterAtLeastOneCharacter" xml:space="preserve">
+    <value>Al menos 1 carácter</value>
+  </data>
+  <data name="ParameterAtMostOneCharacter" xml:space="preserve">
+    <value>Como máximo 1 carácter</value>
+  </data>
+  <data name="ParameterExactLength" xml:space="preserve">
+    <value>Exactamente {0} caracteres</value>
+  </data>
 </root>

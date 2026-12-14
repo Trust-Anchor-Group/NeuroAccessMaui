@@ -35372,5 +35372,55 @@ namespace NeuroAccessMaui.Resources.Languages {
 		/// Looks up a localized string similar to Your contract was saved. {0}.
 		/// </summary>
 		public static string AlertContractSavedBody => ResourceManager.GetString("AlertContractSavedBody", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to More than {0} and less than {1}.
+		/// </summary>
+		public static string ParameterAboveBelow => ResourceManager.GetString("ParameterAboveBelow", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to More than {0} and up to {1}.
+		/// </summary>
+		public static string ParameterAboveThrough => ResourceManager.GetString("ParameterAboveThrough", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to At least {0} and less than {1}.
+		/// </summary>
+		public static string ParameterAtLeastBelow => ResourceManager.GetString("ParameterAtLeastBelow", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to After {0} and before {1}.
+		/// </summary>
+		public static string ParameterAfterBefore => ResourceManager.GetString("ParameterAfterBefore", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to After {0}, up to and including {1}.
+		/// </summary>
+		public static string ParameterAfterThrough => ResourceManager.GetString("ParameterAfterThrough", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to From {0} to just before {1}.
+		/// </summary>
+		public static string ParameterFromBefore => ResourceManager.GetString("ParameterFromBefore", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 1 character.
+		/// </summary>
+		public static string ParameterOneCharacter => ResourceManager.GetString("ParameterOneCharacter", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to At least 1 character.
+		/// </summary>
+		public static string ParameterAtLeastOneCharacter => ResourceManager.GetString("ParameterAtLeastOneCharacter", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Up to 1 character.
+		/// </summary>
+		public static string ParameterAtMostOneCharacter => ResourceManager.GetString("ParameterAtMostOneCharacter", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Exactly {0} characters.
+		/// </summary>
+		public static string ParameterExactLength => ResourceManager.GetString("ParameterExactLength", resourceCulture);
     }
 }

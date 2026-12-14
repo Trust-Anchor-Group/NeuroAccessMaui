@@ -62,13 +62,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 						: ServiceRef.Localizer[nameof(AppResources.ParameterMustBeLessThan), Limits.Max];
 
 				case ParameterErrorReason.TooShort:
-					if (Parameter is StringParameter { MinLength: int MinLength })
-						return ServiceRef.Localizer[nameof(AppResources.ParameterTooShort), MinLength];
-					break;
-
 				case ParameterErrorReason.TooLong:
-					if (Parameter is StringParameter { MaxLength: int MaxLength })
-						return ServiceRef.Localizer[nameof(AppResources.ParameterTooLong), MaxLength];
+					if (Parameter is StringParameter Text)
+					{
+						string Hint = GetLengthHint(Text.MinLength, Text.MaxLength);
+						if (Hint.Length > 0)
+							return Hint;
+					}
 					break;
 
 				case ParameterErrorReason.RegularExpressionRejection:
@@ -123,7 +123,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 			Limits Limits = GetLimits(Parameter);
 
 			if (Limits.Min is not null && Limits.Max is not null)
-				return ServiceRef.Localizer[nameof(AppResources.ParameterRangeBetween), Limits.Min, Limits.Max];
+			{
+				string Key = (Limits.MinIncluded, Limits.MaxIncluded) switch
+				{
+					(true, true) => nameof(AppResources.ParameterRangeBetween),
+					(true, false) => Limits.IsTime ? nameof(AppResources.ParameterFromBefore) : nameof(AppResources.ParameterAtLeastBelow),
+					(false, true) => Limits.IsTime ? nameof(AppResources.ParameterAfterThrough) : nameof(AppResources.ParameterAboveThrough),
+					_ => Limits.IsTime ? nameof(AppResources.ParameterAfterBefore) : nameof(AppResources.ParameterAboveBelow)
+				};
+				return ServiceRef.Localizer[Key, Limits.Min, Limits.Max];
+			}
 
 			if (Limits.Min is not null)
 			{
@@ -164,8 +173,21 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 		/// <returns>The localized hint, or an empty string.</returns>
 		private static string GetLengthHint(int? MinLength, int? MaxLength)
 		{
-			if (MinLength.HasValue && MaxLength.HasValue)
+			if (MinLength.HasValue && MinLength == MaxLength)
+			{
+				return MinLength == 1
+					? ServiceRef.Localizer[nameof(AppResources.ParameterOneCharacter)]
+					: ServiceRef.Localizer[nameof(AppResources.ParameterExactLength), MinLength.Value];
+			}
+
+			if (MinLength is > 0 && MaxLength.HasValue)
 				return ServiceRef.Localizer[nameof(AppResources.ParameterLengthRange), MinLength.Value, MaxLength.Value];
+
+			if (MaxLength == 1)
+				return ServiceRef.Localizer[nameof(AppResources.ParameterAtMostOneCharacter)];
+
+			if (MinLength == 1)
+				return ServiceRef.Localizer[nameof(AppResources.ParameterAtLeastOneCharacter)];
 
 			if (MaxLength.HasValue)
 				return ServiceRef.Localizer[nameof(AppResources.ParameterLengthAtMost), MaxLength.Value];
