@@ -863,7 +863,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				IReadOnlyList<ContractSigningBlocker> Blockers = await ContractSigningGuard.CheckAsync(ToSign, RoleName);
 				if (Blockers.Count > 0)
 				{
-					await this.ShowSignResultAsync(null, string.Join(Environment.NewLine, Blockers.Select(Blocker => Blocker.Message)));
+					await SigningBlockersViewModel.ShowAsync(Blockers);
 					return;
 				}
 
@@ -1026,7 +1026,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				if (this.Contract is null)
 					return;
 
-				string? RoleName = string.IsNullOrEmpty(this.ProposalRole) ? null : this.ProposalRole;
+				string? RoleName = this.SelectedRole?.Name ?? (this.SignableRoles.Count == 1 ? this.SignableRoles[0].Name : null);
 				IReadOnlyList<ContractSigningBlocker> Blockers = await ContractSigningGuard.CheckAsync(this.Contract.Contract, RoleName);
 
 				if (Blockers.Count > 0)

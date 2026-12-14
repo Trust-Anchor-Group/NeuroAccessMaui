@@ -5316,7 +5316,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Du är inte en av parterna som anges i det här kontraktet.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>Ditt ID måste innehålla {0} för att du ska kunna skriva under.</value>
+    <value>Ditt ID saknar ”{0}”.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
     <value>Du kan inte skriva under med ditt ID på den här enheten. Använd enheten där du skapade ditt ID.</value>
@@ -6237,7 +6237,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Du behöver ett godkänt ID för att signera kontrakt.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Öppna mitt ID</value>
+    <value>Visa mitt ID</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Du har redan signerat kontraktet i den här rollen.</value>
@@ -9774,7 +9774,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Från ditt ID, lades till när du skrev under {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>Ditt ID behöver {0} för att du ska kunna skriva under som {1}.</value>
+    <value>För att skriva under som {1} behöver du ”{0}” i ditt ID.</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Välj fil</value>
@@ -11938,5 +11938,8 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   </data>
   <data name="ParameterExactLength" xml:space="preserve">
     <value>Exakt {0} tecken</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>Saknas i ditt ID</value>
   </data>
 </root>

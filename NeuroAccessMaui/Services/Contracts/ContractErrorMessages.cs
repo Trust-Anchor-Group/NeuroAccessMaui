@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using System.Reflection;
-using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
@@ -100,7 +99,7 @@ namespace NeuroAccessMaui.Services.Contracts
 				if (Property.EndsWith(MissingPropertySuffix, StringComparison.Ordinal))
 					Property = Property[..^MissingPropertySuffix.Length];
 
-				return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), ContractExtensions.FriendlyPropertyLabel(Property) ?? Property.Trim()];
+				return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), ContractSigningGuard.DetailLabel(Property.Trim())];
 			}
 
 			if (Text.StartsWith(InvalidParameterPrefix, StringComparison.Ordinal))

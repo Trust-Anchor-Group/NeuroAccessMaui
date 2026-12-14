@@ -1415,8 +1415,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				if (Reference.RefersToAttachment)
 					return ContractSigningGuard.MissingFileText(Reference);
 
-				string? Property = Reference.Property;
-				string Detail = ContractExtensions.FriendlyPropertyLabel(Property) ?? Property ?? this.Label;
+				string Detail = ContractSigningGuard.DetailLabel(Reference.Property);
 
 				return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), Detail];
 			}

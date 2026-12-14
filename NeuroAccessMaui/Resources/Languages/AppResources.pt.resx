@@ -5316,7 +5316,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Você não é uma das partes indicadas neste contrato.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>Seu ID precisa incluir {0} para você assinar.</value>
+    <value>Falta “{0}” na sua identidade.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
     <value>Você não pode assinar com seu ID neste dispositivo. Use o dispositivo onde configurou seu ID.</value>
@@ -6237,7 +6237,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Você precisa de um ID aprovado para assinar contratos.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Abrir meu ID</value>
+    <value>Ver minha identidade</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Você já assinou este contrato neste papel.</value>
@@ -9774,7 +9774,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Do seu ID, adicionado quando você assinou em {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>Para assinar como {1}, seu ID precisa incluir {0}.</value>
+    <value>Para assinar como {1}, sua identidade precisa incluir “{0}”.</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Escolher arquivo</value>
@@ -11938,5 +11938,8 @@ Documento lido. Você pode mover seu iPhone.</value>
   </data>
   <data name="ParameterExactLength" xml:space="preserve">
     <value>Exatamente {0} caracteres</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>Falta na sua identidade</value>
   </data>
 </root>

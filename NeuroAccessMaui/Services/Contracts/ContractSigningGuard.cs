@@ -2,6 +2,7 @@ using System.Globalization;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.UI.Pages.Contracts;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
@@ -100,8 +101,7 @@ namespace NeuroAccessMaui.Services.Contracts
 			if (Identity is not null && Blockers.Count == 0)
 			{
 				// A new contract has no signatures, so the creator is first in each role.
-				foreach (string Role in Roles)
-					CheckRequiredProperties(Template, Role, 1, Identity, Blockers);
+				CheckRequiredProperties(Template, Roles, 1, Identity, Blockers);
 			}
 
 			return Blockers;
@@ -120,26 +120,41 @@ namespace NeuroAccessMaui.Services.Contracts
 				Blockers.Add(new ContractSigningBlocker(ServiceRef.Localizer[nameof(AppResources.ContractErrorNoKeysOnDevice)]));
 		}
 
-		private static void CheckRequiredProperties(Contract Contract, string RoleName, int NextIndex, LegalIdentity Identity,
+		private static void CheckRequiredProperties(Contract Contract, string[] Roles, int NextIndex, LegalIdentity Identity,
 			List<ContractSigningBlocker> Blockers)
 		{
+			List<string> Missing = [];
 			foreach (Parameter Parameter in Contract.Parameters ?? [])
 			{
-				if (Parameter is RoleParameter RoleParameter &&
-					RoleParameter.Required &&
-					RoleParameter.Role == RoleName &&
-					RoleParameter.Index == NextIndex &&
-					!HasProperty(Identity, RoleParameter))
+				if (Parameter is not RoleParameter Detail || !Detail.Required || Detail.Index != NextIndex ||
+					!Roles.Contains(Detail.Role) || HasProperty(Identity, Detail))
 				{
-					string Message = RoleParameter.RefersToAttachment
-						? MissingFileText(RoleParameter)
-						: ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty),
-							ContractExtensions.FriendlyPropertyLabel(RoleParameter.Property) ?? RoleParameter.Property];
-
-					if (!Blockers.Any(Blocker => Blocker.Message == Message))
-						Blockers.Add(new ContractSigningBlocker(Message));
+					continue;
 				}
+
+				string Label = DetailLabel(Detail.Property);
+				if (!Missing.Contains(Label))
+					Missing.Add(Label);
 			}
+
+			if (Missing.Count > 0)
+			{
+				string Message = ServiceRef.Localizer[nameof(AppResources.ContractMissingIdDetails)] +
+					Environment.NewLine + "• " + string.Join(Environment.NewLine + "• ", Missing);
+				Blockers.Add(new ContractSigningBlocker(Message, ServiceRef.Localizer[nameof(AppResources.ContractGuardOpenIdentity)],
+					OpenIdentityAsync));
+			}
+		}
+
+		/// <summary>
+		/// Names an ID detail using the same label as the ID screen.
+		/// </summary>
+		/// <param name="Property">The property requested by the contract.</param>
+		/// <returns>The translated label or a readable name for a custom property.</returns>
+		internal static string DetailLabel(string Property)
+		{
+			string? Key = ContractDetailMarkRules.PropertyLabelKey(Property);
+			return Key is null ? TokenText.ToWords(Property) : ServiceRef.Localizer[Key];
 		}
 
 		/// <summary>
@@ -182,7 +197,7 @@ namespace NeuroAccessMaui.Services.Contracts
 				Blockers.Add(new ContractSigningBlocker(ServiceRef.Localizer[nameof(AppResources.ContractErrorNotAPart)]));
 
 			// 5. Required properties, for the index the next signature of the role gets.
-			CheckRequiredProperties(Contract, RoleName, RoleSignatureCount + 1, Identity, Blockers);
+			CheckRequiredProperties(Contract, [RoleName], RoleSignatureCount + 1, Identity, Blockers);
 
 			return Blockers;
 		}
@@ -355,15 +370,13 @@ namespace NeuroAccessMaui.Services.Contracts
 		}
 
 		/// <summary>
-		/// Says that the user's ID lacks a file a role requires, such as "Your ID has no photo of face, and this contract needs
-		/// one. You can't sign as Member with this ID."
+		/// Explains which file is missing from the signer's ID.
 		/// </summary>
 		/// <param name="Parameter">The role parameter, which refers to a file.</param>
 		/// <returns>The sentence.</returns>
 		public static string MissingFileText(RoleParameter Parameter)
 		{
-			string? Property = Parameter.Property;
-			string Detail = ContractExtensions.FriendlyPropertyLabel(Property) ?? Property ?? string.Empty;
+			string Detail = DetailLabel(Parameter.Property);
 
 			return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingFile), Detail, Parameter.Role ?? string.Empty];
 		}
@@ -468,11 +481,12 @@ namespace NeuroAccessMaui.Services.Contracts
 
 			foreach (Property Property in Identity.Properties ?? [])
 			{
-				if (string.Equals(Property.Name, Name, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(Property.Value))
+				if (string.Equals(Property.Name, Name, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(Property.Value))
 					return Property.Value;
 			}
 
-			return Identity[Name.ToUpperInvariant()] ?? string.Empty;
+			string? Value = Identity[Name.ToUpperInvariant()];
+			return string.IsNullOrWhiteSpace(Value) ? string.Empty : Value;
 		}
 
 		/// <summary>

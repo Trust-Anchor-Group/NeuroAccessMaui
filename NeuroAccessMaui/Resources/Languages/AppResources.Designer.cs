@@ -15843,7 +15843,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID needs to include {0} before you can sign..
+        ///   Looks up a localized string similar to Your ID is missing “{0}”.
         /// </summary>
         public static string ContractErrorMissingProperty {
             get {
@@ -18606,7 +18606,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open my ID.
+        ///   Looks up a localized string similar to View my ID.
         /// </summary>
         public static string ContractGuardOpenIdentity {
             get {
@@ -29091,7 +29091,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your ID needs to include “{0}” to sign as {1}..
+        ///   Looks up a localized string similar to To sign as {1}, your ID needs “{0}”.
         /// </summary>
         public static string ContractErrorMissingFile {
             get {
@@ -35422,5 +35422,10 @@ namespace NeuroAccessMaui.Resources.Languages {
 		/// Looks up a localized string similar to Exactly {0} characters.
 		/// </summary>
 		public static string ParameterExactLength => ResourceManager.GetString("ParameterExactLength", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Missing from your ID.
+		/// </summary>
+		public static string ContractMissingIdDetails => ResourceManager.GetString("ContractMissingIdDetails", resourceCulture);
     }
 }
