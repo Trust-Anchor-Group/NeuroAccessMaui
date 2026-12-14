@@ -201,6 +201,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		public string ChooseText => ServiceRef.Localizer[nameof(AppResources.ContractChooseWhoSignsAs), this.Name];
 
 		/// <summary>
+		/// Whether this role is selected for the next signature. The user can be named in several roles.
+		/// </summary>
+		[ObservableProperty]
+		private bool isSelectedForSigning;
+
+		/// <summary>
 		/// If the user is a part in the role.
 		/// </summary>
 		public bool IsMyRole => this.Parts.Any(Part => Part.IsMe);

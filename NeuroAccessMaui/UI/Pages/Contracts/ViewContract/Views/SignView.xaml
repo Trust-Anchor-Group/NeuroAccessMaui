@@ -119,7 +119,7 @@
 												StrokeShape="RoundRectangle 11"
 												StrokeThickness="2">
 											<Border.Triggers>
-												<DataTrigger Binding="{Binding IsSelectedByMe}"
+												<DataTrigger Binding="{Binding IsSelectedForSigning}"
 															 TargetType="Border"
 															 Value="True">
 													<Setter Property="Stroke" Value="{DynamicResource ContentAccessWL}" />
@@ -128,7 +128,7 @@
 											</Border.Triggers>
 											<Path HeightRequest="10"
 												  WidthRequest="10"
-												  IsVisible="{Binding IsSelectedByMe}"
+												  IsVisible="{Binding IsSelectedForSigning}"
 												  Aspect="Uniform"
 												  Data="{x:Static ui:Geometries.SuccessCheckmarkPath}"
 												  Fill="{DynamicResource SurfaceElevation1WL}" />

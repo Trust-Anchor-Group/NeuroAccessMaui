@@ -761,13 +761,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		private bool AlreadySigned => this.Contract?.Roles.Any(r => r.Parts.Any(p => p.IsMe && p.HasSigned)) == true;
 
 		/// <summary>
-		/// If signing is offered. Follows <see cref="ContractActionRules.CanSign"/>, and the user must not have signed already.
+		/// Whether the user can sign. A named part can still have another role to sign in.
 		/// </summary>
 		public bool CanSign =>
 			this.HasSignableRoles &&
-			!this.AlreadySigned &&
 			!this.IsDeletedOnServer &&
 			this.Contract is not null &&
+			(this.Contract.Contract.PartsMode == ContractParts.ExplicitlyDefined || !this.AlreadySigned) &&
 			ContractActionRules.CanSign(this.Contract.Contract, ServiceRef.TagProfile.LegalIdentity?.Id, DateTime.UtcNow,
 				this.rolesSignableAsEarlierIdentity);
 
@@ -781,15 +781,20 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 		partial void OnSelectedRoleChanged(ObservableRole? oldValue, ObservableRole? newValue)
 		{
-			var MyLegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
-			if (string.IsNullOrEmpty(MyLegalId))
-				return;
+			if (oldValue is not null)
+				oldValue.IsSelectedForSigning = false;
+			if (newValue is not null)
+				newValue.IsSelectedForSigning = true;
 
-			oldValue?.RemovePart(MyLegalId);
-			_ = newValue?.AddPart(MyLegalId);
+			string? MyLegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
+			if (this.Contract?.Contract.PartsMode == ContractParts.Open && !string.IsNullOrEmpty(MyLegalId))
+			{
+				oldValue?.RemovePart(MyLegalId);
+				_ = newValue?.AddPart(MyLegalId);
+			}
 
-			OnPropertyChanged(nameof(ReadyToSign));
-			SignCommand.NotifyCanExecuteChanged();
+			this.OnPropertyChanged(nameof(this.ReadyToSign));
+			this.SignCommand.NotifyCanExecuteChanged();
 		}
 
 		/// <summary>
@@ -1970,26 +1975,17 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		private void PrepareSignableRoles()
 		{
 			this.SignableRoles.Clear();
-			if (this.Contract is null)
+			string? LegalId = ServiceRef.TagProfile.LegalIdentity?.Id;
+			if (this.Contract is null || string.IsNullOrEmpty(LegalId))
 				return;
 
-			if (!string.IsNullOrEmpty(this.ProposalRole))
+			foreach (ObservableRole Role in this.Contract.Roles)
 			{
-				ObservableRole? Role = this.Contract.Roles.FirstOrDefault(r => r.Name == this.ProposalRole);
-				if (Role is not null)
+				if (!string.IsNullOrEmpty(this.ProposalRole) && Role.Name != this.ProposalRole)
+					continue;
+
+				if (ContractActionRules.CanSignInRole(this.Contract.Contract, Role.Role, LegalId, this.rolesSignableAsEarlierIdentity))
 					this.SignableRoles.Add(Role);
-			}
-			else if (this.Contract.Contract.PartsMode == ContractParts.Open)
-			{
-				foreach (ObservableRole Role in this.Contract.Roles)
-					if (!Role.HasReachedMaxCount)
-						this.SignableRoles.Add(Role);
-			}
-			else
-			{
-				foreach (ObservableRole Role in this.Contract.Roles)
-					if (Role.Parts.Any(p => p.IsMe) || this.rolesSignableAsEarlierIdentity.Contains(Role.Name))
-						this.SignableRoles.Add(Role);
 			}
 		}
 

@@ -140,7 +140,7 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// <param name="LegalId">The user's legal identity ID.</param>
 		/// <param name="RolesSignableAsEarlierIdentity">Roles the user can sign for an earlier identity of theirs, or null.</param>
 		/// <returns>If the user can sign in the role.</returns>
-		private static bool CanSignInRole(Contract Contract, Role Role, string LegalId,
+		internal static bool CanSignInRole(Contract Contract, Role Role, string LegalId,
 			IReadOnlyCollection<string>? RolesSignableAsEarlierIdentity)
 		{
 			int Count = 0;
