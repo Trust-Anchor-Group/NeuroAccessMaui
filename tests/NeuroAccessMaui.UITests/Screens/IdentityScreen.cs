@@ -21,7 +21,7 @@ internal sealed class IdentityScreen
 		this.Ui.LabelMatches(AutomationIds.LabelIdentityCardState, Value => Approved.Contains(Value), "an approved ID's state", Screen);
 	}
 
-	internal string ReadId()
+	internal string ReadId(string? ExpectedState = null)
 	{
 		if (this.OnShowId)
 			this.OpenOwnIdPage();
@@ -29,6 +29,11 @@ internal sealed class IdentityScreen
 		this.Ui.Reveal(AutomationIds.ButtonIdentityCardTechnical, AutomationIds.ScreenIdentityCard);
 		this.Ui.Click(AutomationIds.ButtonIdentityCardTechnical, AutomationIds.ScreenIdentityCard);
 		this.Ui.Find(AutomationIds.PopupIdentityCardTechnical);
+		if (ExpectedState is not null)
+		{
+			string State = AutomationIds.ForKey(AutomationIds.LabelIdentityCardFieldvalue, "IDENTITY_STATE");
+			Assert.AreEqual(ExpectedState, this.Ui.Read(State, AutomationIds.PopupIdentityCardTechnical));
+		}
 		string Name = AutomationIds.ForKey(AutomationIds.LabelIdentityCardFieldname, "IDENTITY_ID");
 		string Value = AutomationIds.ForKey(AutomationIds.LabelIdentityCardFieldvalue, "IDENTITY_ID");
 		this.Ui.Find(Name, AutomationIds.PopupIdentityCardTechnical);
@@ -45,7 +50,7 @@ internal sealed class IdentityScreen
 		string Screen = this.OnShowId ? AutomationIds.ScreenIdentityShowid : AutomationIds.ScreenIdentityCard;
 		this.Ui.LabelMatches(AutomationIds.LabelIdentityCardName,
 			Value => Value == FirstName || Value.StartsWith(FirstName + " ", StringComparison.Ordinal), $"a name starting with '{FirstName}'", Screen);
-		Assert.AreEqual(ExpectedId, this.ReadId(), "The identity card shows another identity.");
+		Assert.AreEqual(ExpectedId, this.ReadId("Approved"), "The identity card shows another identity.");
 	}
 
 	/// <summary>Closes Show my ID or the ID page, and goes back from Profile too when the ID page was opened from there.</summary>

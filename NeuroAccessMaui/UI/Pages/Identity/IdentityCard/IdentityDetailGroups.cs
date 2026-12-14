@@ -72,8 +72,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 		public IReadOnlyList<IdentityFieldItem> About { get; }
 
 		/// <summary>
-		/// The technical details: the ID's number, the chat address, the provider, when the ID was made and last changed, and
-		/// the phone it was made on. Its state, and when it is valid until, show on the card.
+		/// The ID's exact state, number, chat address, provider, creation and update times, and device ID.
 		/// </summary>
 		public IReadOnlyList<IdentityFieldItem> Technical { get; }
 
@@ -91,12 +90,16 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 			// An ID for a service, which names a domain, has no person to describe.
 			bool IsForDomain = !string.IsNullOrEmpty(Identity.GetDomain());
 
+			// Use the state of this ID even when the card describes its expiry or a property has the same key.
+			IdentitySummaryFormatter.DisplayField State = new(Constants.CustomXmppProperties.State,
+				ServiceRef.Localizer[nameof(AppResources.State)].Value, Identity.State.ToString(), false);
+
 			return new IdentityDetailGroups(
 				IsForDomain ? [] : ItemsOf(Groups.Personal),
 				ItemsOf(Groups.Organization),
 				ItemsOf(Groups.Other),
 				AboutItemsOf(Identity),
-				ItemsOf(Groups.Technical.Where(Field => IsTechnicalField(Field.Key))));
+				ItemsOf(Groups.Technical.Where(Field => IsTechnicalField(Field.Key)).Prepend(State)));
 		}
 
 		/// <summary>
@@ -139,8 +142,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.IdentityCard
 		}
 
 		/// <summary>
-		/// Gets if a detail of the group of technical details shows among the technical details. Its state shows on the card,
-		/// and when it is valid until on the card too.
+		/// Selects the technical fields to show after the raw state. Validity dates stay on the card.
 		/// </summary>
 		/// <param name="Key">The detail's schema key.</param>
 		/// <returns>If the detail shows among the technical details.</returns>

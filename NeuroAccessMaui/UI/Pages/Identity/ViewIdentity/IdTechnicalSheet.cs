@@ -11,9 +11,7 @@ using NeuroAccessMaui.UI.Popups;
 namespace NeuroAccessMaui.UI.Pages.Identity.ViewIdentity
 {
 	/// <summary>
-	/// A sheet, opened from "Technical details" on the ID page, with the ID's technical details: its number, the chat
-	/// address, the provider, when it was made and last changed, and the phone it was made on. The number, the chat address
-	/// and the phone's ID each have a button that copies them.
+	/// Shows the ID's exact state and technical details. The ID number, chat address and device ID each have a copy button.
 	/// </summary>
 	public sealed class IdTechnicalSheet : BottomSheetPopup
 	{
