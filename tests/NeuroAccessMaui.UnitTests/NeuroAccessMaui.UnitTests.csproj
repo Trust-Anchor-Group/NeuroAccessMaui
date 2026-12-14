@@ -10,6 +10,7 @@
     <None Include="../../NeuroAccessMaui/Resources/Languages/AppResources*.resx" Link="LocalizationSources/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/ActionButtonSizing.cs" Link="Kit/Sources/ActionButtonSizing.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/Tint.cs" Link="Kit/Sources/Tint.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/TintKeys.cs" Link="Kit/Sources/TintKeys.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/AvatarPalette.cs" Link="Kit/Sources/AvatarPalette.cs" />

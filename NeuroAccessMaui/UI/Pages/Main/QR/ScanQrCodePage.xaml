@@ -131,7 +131,7 @@
 								   LineBreakMode="WordWrap"
 								   Text="{Binding FeedbackDescription}"
 								   TextColor="{Binding FeedbackColor}" />
-							<controls:TextButton HorizontalOptions="Center"
+							<controls:TextButton HorizontalOptions="Fill"
 												 IsVisible="{Binding ShowPreparationRetry}"
 												 Command="{Binding RetryPreparationCommand}"
 												 Style="{DynamicResource FilledTextButton}"
@@ -157,12 +157,12 @@
 									   LineBreakMode="WordWrap"
 									   Text="{l:Localize QrScannerCameraUnavailable}"
 									   TextColor="{DynamicResource ContentWhitefixed}" />
-								<controls:TextButton HorizontalOptions="Center"
+								<controls:TextButton HorizontalOptions="Fill"
 													 Command="{Binding OpenSettingsCommand}"
 													 Style="{DynamicResource FilledTextButton}"
 													 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanSettings}"
 													 LabelData="{l:Localize GoToSettings}" />
-								<controls:TextButton HorizontalOptions="Center"
+								<controls:TextButton HorizontalOptions="Fill"
 													 Command="{Binding RetryCameraCommand}"
 													 Style="{DynamicResource OutlinedTextButton}"
 													 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanRetrycamera}"
@@ -241,7 +241,7 @@
 									</DataTemplate>
 								</BindableLayout.ItemTemplate>
 							</VerticalStackLayout>
-							<controls:TextButton HorizontalOptions="Start"
+							<controls:TextButton HorizontalOptions="Fill"
 												 Margin="0,8,0,0"
 												 Command="{Binding SwitchModeCommand}"
 												 Style="{DynamicResource OutlinedTextButton}"
@@ -279,7 +279,7 @@
 													 AutomationId="{x:Static automation:AutomationIds.InputMainQrscanPayload}"
 													 EntryData="{Binding ManualText}" />
 						</VerticalStackLayout>
-						<controls:TextButton HorizontalOptions="Start"
+						<controls:TextButton HorizontalOptions="Fill"
 											 Command="{Binding OpenUrlCommand}"
 											 Style="{DynamicResource FilledTextButton}"
 											 AutomationId="{x:Static automation:AutomationIds.ButtonMainQrscanOpen}"
@@ -308,7 +308,7 @@
 							   LineBreakMode="WordWrap"
 							   Text="{Binding FeedbackDescription}"
 							   TextColor="{DynamicResource ContentPrimaryWL}" />
-						<controls:TextButton HorizontalOptions="Center"
+						<controls:TextButton HorizontalOptions="Fill"
 											 IsVisible="{Binding ShowPreparationRetry}"
 											 Command="{Binding RetryPreparationCommand}"
 											 Style="{DynamicResource OutlinedTextButton}"

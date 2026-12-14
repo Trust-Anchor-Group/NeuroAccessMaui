@@ -17,14 +17,12 @@
 				   Text="{l:Localize OnboardingContactSupportTitle}"
 				   VerticalOptions="Center" />
 			<controls:SvgButton Grid.Column="1"
-							Command="{Binding CloseCommand}"
-							SvgSource="close.svg"
-							Style="{DynamicResource IconButton}"
-							SemanticProperties.Description="{l:Localize Close}"
-							WidthRequest="44"
-							HeightRequest="44"
-							HorizontalOptions="End"
-							VerticalOptions="Center" />
+								VerticalOptions="Center"
+								HorizontalOptions="End"
+								Command="{Binding CloseCommand}"
+								Style="{DynamicResource IconButton}"
+								SvgSource="close.svg"
+								SemanticProperties.Description="{l:Localize Close}" />
 		</Grid>
 
 		<ScrollView Grid.Row="1"

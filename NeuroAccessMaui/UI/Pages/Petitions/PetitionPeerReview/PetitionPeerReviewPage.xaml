@@ -210,7 +210,7 @@
 							   LineBreakMode="WordWrap"
 							   Text="{Binding DoneText}"
 							   TextColor="{DynamicResource ContentPrimaryWL}" />
-						<controls:TextButton HorizontalOptions="Start"
+						<controls:TextButton HorizontalOptions="Fill"
 											 MinimumHeightRequest="48"
 											 MinimumWidthRequest="48"
 											 Command="{Binding CloseCommand}"

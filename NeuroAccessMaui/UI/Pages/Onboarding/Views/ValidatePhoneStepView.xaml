@@ -152,7 +152,7 @@
 										  SemanticProperties.Description="{l:Localize ServerEmailSupport}">
 					<Border InputTransparent="True"
 							Style="{DynamicResource FilledTextButtonBorder}">
-						<Grid ColumnDefinitions="Auto,Auto"
+						<Grid ColumnDefinitions="Auto,*"
 							  HorizontalOptions="Center"
 							  ColumnSpacing="8">
 							<Path Grid.Column="0"
@@ -171,7 +171,7 @@
 						</Grid>
 					</Border>
 				</controls:TemplatedButton>
-				<controls:TextButton HorizontalOptions="Center"
+				<controls:TextButton HorizontalOptions="Fill"
 									 IsVisible="{Binding IsCodesBlocked}"
 									 Command="{Binding CopyDetailsCommand}"
 									 Style="{DynamicResource TransparentTextButton}"
@@ -186,7 +186,7 @@
 									 LabelData="{Binding LocalizedSendCodeText}" />
 
 				<!-- Back to the code that went to this number, while the wait for a new one runs -->
-				<controls:TextButton HorizontalOptions="Center"
+				<controls:TextButton HorizontalOptions="Fill"
 									 IsVisible="{Binding IsBackToCodeOffered}"
 									 Command="{Binding BackToCodeCommand}"
 									 Style="{DynamicResource SecondTextButton}"

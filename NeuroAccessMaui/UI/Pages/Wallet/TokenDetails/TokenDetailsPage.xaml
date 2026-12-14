@@ -758,7 +758,7 @@
 											  IsVisible="{Binding CanDestroy}"
 											  Margin="0,20,0,0"
 											  SemanticProperties.Description="{l:Localize DestroyToken}">
-						<Border HeightRequest="48"
+						<Border MinimumHeightRequest="48"
 								BackgroundColor="Transparent"
 								Stroke="{DynamicResource ButtonDangerPrimarybgWL}"
 								StrokeThickness="1.5"

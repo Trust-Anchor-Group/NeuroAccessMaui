@@ -90,27 +90,22 @@
 								   Text="{Binding ResultText}"
 								   Title="{Binding ResultTitle}"
 								   Tone="{Binding ResultTone}" />
-				<FlexLayout Margin="0,-8,-8,0"
-							IsVisible="{Binding HasResultActions}"
-							Direction="Row"
-							Wrap="Wrap">
-					<controls:TextButton Margin="0,8,8,0"
-										 MinimumHeightRequest="48"
+				<controls:ActionButtonGroup IsVisible="{Binding HasResultActions}">
+					<controls:TextButton MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 IsVisible="{Binding ShowsRetry}"
 										 Command="{Binding RetryCommand}"
 										 Style="{DynamicResource SecondTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonFormsFormRetry}"
 										 LabelData="{l:Localize TryAgain}" />
-					<controls:TextButton Margin="0,8,8,0"
-										 MinimumHeightRequest="48"
+					<controls:TextButton MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 IsVisible="{Binding ShowsFallback}"
 										 Command="{Binding FallbackCommand}"
 										 Style="{DynamicResource SecondTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonFormsFormFallback}"
 										 LabelData="{Binding FallbackText}" />
-				</FlexLayout>
+				</controls:ActionButtonGroup>
 
 				<!-- One tab for each page of the form -->
 				<Border Padding="4"

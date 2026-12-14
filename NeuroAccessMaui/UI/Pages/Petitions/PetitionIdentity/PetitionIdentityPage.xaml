@@ -100,8 +100,8 @@
 				</Border>
 
 				<!-- Check who asks first; and remove them again, when they are a contact -->
-				<VerticalStackLayout HorizontalOptions="Start">
-					<controls:TextButton HorizontalOptions="Start"
+				<VerticalStackLayout Spacing="8">
+					<controls:TextButton HorizontalOptions="Fill"
 										 MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 IsVisible="{Binding HasRequestorIdentity}"
@@ -109,7 +109,7 @@
 										 Style="{DynamicResource TransparentTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonPetitionsIdentitySeeid}"
 										 LabelData="{l:Localize PetitionSeeTheirId}" />
-					<controls:TextButton HorizontalOptions="Start"
+					<controls:TextButton HorizontalOptions="Fill"
 										 MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 IsVisible="{Binding ThirdPartyInContacts}"

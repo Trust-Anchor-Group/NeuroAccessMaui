@@ -47,7 +47,7 @@
                 SafeAreaEdges="None">
         <VerticalStackLayout Spacing="18">
             <!-- The command's name and what it does, with a close button -->
-            <Grid ColumnDefinitions="*,44"
+			<Grid ColumnDefinitions="*,Auto"
                   ColumnSpacing="12">
                 <VerticalStackLayout Grid.Column="0"
                                      Spacing="4">
@@ -63,14 +63,12 @@
                            TextColor="{DynamicResource ContentSecondaryWL}"
                            LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
-                <controls:SvgButton Grid.Column="1"
-                                    SvgSource="close.svg"
-                                    Style="{DynamicResource IconButton}"
-                                    Command="{Binding CancelCommand}"
-                                    WidthRequest="44"
-                                    HeightRequest="44"
-                                    VerticalOptions="Start"
-                                    SemanticProperties.Description="{l:Localize Cancel}" />
+				<controls:SvgButton Grid.Column="1"
+									VerticalOptions="Start"
+									Command="{Binding CancelCommand}"
+									Style="{DynamicResource IconButton}"
+									SvgSource="close.svg"
+									SemanticProperties.Description="{l:Localize Cancel}" />
             </Grid>
 
             <!-- Parameters. Their editors come with their own side margins, so the stack makes up for them, and the cards

@@ -348,39 +348,39 @@
 			<VerticalStackLayout Padding="16,12,16,16"
 								 Spacing="8">
 				<!-- Deny is the kit's danger button. Allow shows a lock, since it asks for the PIN. -->
-				<Grid ColumnDefinitions="*,2*"
-					  ColumnSpacing="8">
-					<controls:TextButton Grid.Column="0"
-										 MinimumHeightRequest="48"
+				<controls:ActionButtonGroup>
+					<controls:TextButton MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 Command="{Binding DenyCommand}"
 										 Style="{DynamicResource FilledTextButtonDecline}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessDeny}"
 										 LabelData="{l:Localize ThingAccessDeny}" />
-					<controls:TemplatedButton Grid.Column="1"
-											  MinimumHeightRequest="48"
+					<controls:TemplatedButton MinimumHeightRequest="48"
 											  MinimumWidthRequest="48"
 											  Command="{Binding AllowCommand}"
 											  AutomationId="{x:Static automation:AutomationIds.ButtonThingsAccessAllow}"
 											  SemanticProperties.Description="{l:Localize ThingAccessAllow}">
 						<Border InputTransparent="True"
 								Style="{DynamicResource FilledTextButtonBorder}">
-							<HorizontalStackLayout HorizontalOptions="Center"
-												   Spacing="8">
+							<Grid ColumnDefinitions="Auto,*"
+								  HorizontalOptions="Center"
+								  ColumnSpacing="8">
 								<Path VerticalOptions="Center"
 									  Style="{StaticResource KitLineIcon}"
 									  AutomationProperties.IsInAccessibleTree="False"
 									  Data="{x:Static kit:KitIcons.Lock}"
 									  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
 									  kit:LineIcon.Size="18" />
-								<Label VerticalOptions="Center"
+								<Label Grid.Column="1"
+									   VerticalOptions="Center"
+									   HorizontalTextAlignment="Center"
 									   Style="{DynamicResource FilledTextButtonLabel}"
 									   LineBreakMode="WordWrap"
 									   Text="{l:Localize ThingAccessAllow}" />
-							</HorizontalStackLayout>
+							</Grid>
 						</Border>
 					</controls:TemplatedButton>
-				</Grid>
+				</controls:ActionButtonGroup>
 			</VerticalStackLayout>
 		</VerticalStackLayout>
 	</Grid>

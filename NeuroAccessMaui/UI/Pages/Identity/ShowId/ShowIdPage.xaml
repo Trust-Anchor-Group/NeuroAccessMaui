@@ -241,7 +241,7 @@
 			</Image>
 
 			<controls:TextButton Grid.Row="1"
-								 HorizontalOptions="Center"
+								 HorizontalOptions="Fill"
 								 MinimumHeightRequest="48"
 								 MinimumWidthRequest="48"
 								 Command="{Binding HideLargeCodeCommand}"

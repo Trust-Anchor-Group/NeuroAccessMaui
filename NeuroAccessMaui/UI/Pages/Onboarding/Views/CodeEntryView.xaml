@@ -224,7 +224,7 @@
 		</Grid>
 
 		<controls:TextButton x:Name="ResendButton"
-							 HorizontalOptions="Start"
+							 HorizontalOptions="Fill"
 							 IsVisible="{Binding IsNewCodeOffered}"
 							 Command="{Binding ResendCodeCommand}"
 							 Style="{DynamicResource SecondTextButton}"

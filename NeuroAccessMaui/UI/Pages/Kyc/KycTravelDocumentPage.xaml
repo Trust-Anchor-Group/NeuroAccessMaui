@@ -223,7 +223,7 @@
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelScan}"
 									 LabelData="{l:Localize KycTravelDocumentPrimaryScanButton}" />
 				<!-- Going on without the chip is offered only when the provider does not require it -->
-				<controls:TextButton HorizontalOptions="Center"
+				<controls:TextButton HorizontalOptions="Fill"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
 									 IsVisible="{Binding ShowNoChipAction}"
@@ -252,7 +252,7 @@
 									 Style="{DynamicResource FilledTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelRetry}"
 									 LabelData="{Binding PrimaryRecoveryText}" />
-				<controls:TextButton HorizontalOptions="Center"
+				<controls:TextButton HorizontalOptions="Fill"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
 									 IsVisible="{Binding ShowSecondaryRecoveryAction}"
@@ -260,7 +260,7 @@
 									 Style="{DynamicResource OutlinedTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelRecover}"
 									 LabelData="{Binding SecondaryRecoveryText}" />
-				<controls:TextButton HorizontalOptions="Center"
+				<controls:TextButton HorizontalOptions="Fill"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
 									 IsVisible="{Binding ShowRescanAction}"
@@ -268,7 +268,7 @@
 									 Style="{DynamicResource OutlinedTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonKycTravelRescan}"
 									 LabelData="{l:Localize KycTravelDocumentRescanButton}" />
-				<controls:TextButton HorizontalOptions="Center"
+				<controls:TextButton HorizontalOptions="Fill"
 									 MinimumHeightRequest="48"
 									 MinimumWidthRequest="48"
 									 IsVisible="{Binding ShowManualFallback}"

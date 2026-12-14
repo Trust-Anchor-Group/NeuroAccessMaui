@@ -122,7 +122,7 @@
 										  SemanticProperties.Description="{l:Localize ServerEmailSupport}">
 					<Border InputTransparent="True"
 							Style="{DynamicResource FilledTextButtonBorder}">
-						<Grid ColumnDefinitions="Auto,Auto"
+						<Grid ColumnDefinitions="Auto,*"
 							  HorizontalOptions="Center"
 							  ColumnSpacing="8">
 							<Path Grid.Column="0"
@@ -141,7 +141,7 @@
 						</Grid>
 					</Border>
 				</controls:TemplatedButton>
-				<controls:TextButton HorizontalOptions="Center"
+				<controls:TextButton HorizontalOptions="Fill"
 									 Command="{Binding CopyDetailsCommand}"
 									 Style="{DynamicResource TransparentTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingUsernameCopydetails}"

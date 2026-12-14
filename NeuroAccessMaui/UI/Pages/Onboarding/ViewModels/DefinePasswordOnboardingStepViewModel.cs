@@ -133,6 +133,9 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		partial void OnPasswordText2Changed(string? value)
 		{
 			this.UpdateCanContinue();
+
+			if (this.CanContinue)
+				ServiceRef.PlatformSpecific.HideKeyboard();
 		}
 
 		private void UpdateSecurityScore()

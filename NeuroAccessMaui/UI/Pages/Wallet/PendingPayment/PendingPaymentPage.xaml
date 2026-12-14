@@ -103,22 +103,18 @@
 								Tint="Orange" />
 
 				<!-- The payment's code: show it, so the recipient can scan it, and share it. They work offline. -->
-				<FlexLayout IsVisible="{Binding IsPendingWaiting}"
-							Direction="Row"
-							Wrap="Wrap">
-					<controls:TextButton Margin="0,0,8,8"
-										 Command="{Binding ShowCodeCommand}"
+				<controls:ActionButtonGroup IsVisible="{Binding IsPendingWaiting}">
+					<controls:TextButton Command="{Binding ShowCodeCommand}"
 										 Style="{DynamicResource FilledTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonWalletPendingShowcode}"
 										 LabelData="{l:Localize WalletShowCode}" />
 					<controls:TextButton x:Name="ShareButton"
-										 Margin="0,0,8,8"
 										 IsVisible="{Binding HasQrCode}"
 										 Command="{Binding ShareCommand}"
-										 Style="{DynamicResource SecondaryButton}"
+										 Style="{DynamicResource SecondTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonWalletPendingShare}"
 										 LabelData="{l:Localize Share}" />
-				</FlexLayout>
+				</controls:ActionButtonGroup>
 
 				<Image x:Name="QrCode"
 					   HorizontalOptions="Center"
@@ -133,7 +129,7 @@
 				<!-- Sending the payment again, for the recipient to pick up. It needs a connection. -->
 				<VerticalStackLayout Spacing="4"
 									 IsVisible="{Binding IsPendingWaiting}">
-					<controls:TextButton HorizontalOptions="Start"
+					<controls:TextButton HorizontalOptions="Fill"
 										 MinimumHeightRequest="48"
 										 Command="{Binding SubmitCommand}"
 										 Style="{DynamicResource TransparentTextButton}"

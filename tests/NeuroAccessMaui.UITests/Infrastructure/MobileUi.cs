@@ -144,12 +144,17 @@ internal sealed class MobileUi
 		return VisibleBounds.Height >= InputBounds.Height * 0.9 && VisibleBounds.Width >= InputBounds.Width * 0.9;
 	}
 
-	internal void Enter(string Id, string Text, string? Scope = null)
+	internal void Enter(string Id, string Text, string? Scope = null, bool ExpectKeyboardDismissal = false)
 	{
 		IWebElement Input = this.Input(Id, Scope);
 		Input.Clear();
+		if (ExpectKeyboardDismissal)
+			Input.Click();
 		Input.SendKeys(Text);
-		this.HideKeyboard();
+		if (ExpectKeyboardDismissal)
+			this.Until(() => !this.IsKeyboardShown(), $"the keyboard to close automatically after entering {Id}", 5);
+		else
+			this.HideKeyboard();
 		if (this.Platform.IsSecure(Input))
 		{
 			// Secure fields hold PINs, so the failure message leaves the value out.
@@ -161,9 +166,11 @@ internal sealed class MobileUi
 			this.Input(Id, Scope, Expected: Text);
 	}
 
+	private bool IsKeyboardShown() => Convert.ToBoolean(this.session.Execute("isKeyboardShown"), CultureInfo.InvariantCulture);
+
 	internal void HideKeyboard()
 	{
-		if (Convert.ToBoolean(this.session.Execute("isKeyboardShown"), CultureInfo.InvariantCulture))
+		if (this.IsKeyboardShown())
 			this.Platform.HideKeyboard(this.session);
 	}
 

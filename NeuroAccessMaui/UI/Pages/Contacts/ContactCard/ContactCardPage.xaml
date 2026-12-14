@@ -72,6 +72,8 @@
 			   TargetType="Label">
 			<Setter Property="VerticalOptions"
 					Value="Center" />
+			<Setter Property="HorizontalTextAlignment"
+					Value="Center" />
 			<Setter Property="FontFamily"
 					Value="HaasGroteskMedium" />
 			<Setter Property="FontSize"
@@ -429,12 +431,8 @@
 					</Border>
 				</VerticalStackLayout>
 
-				<!-- Block or unblock, and remove: sized to their text, in the danger colour -->
-				<FlexLayout Wrap="Wrap"
-							AlignItems="Center"
-							JustifyContent="Start">
-					<controls:TemplatedButton Margin="0,0,8,8"
-											  Command="{Binding ToggleBlockCommand}"
+				<controls:ActionButtonGroup>
+					<controls:TemplatedButton Command="{Binding ToggleBlockCommand}"
 											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardBlock}"
 											  SemanticProperties.Description="{Binding BlockText}">
 						<Border InputTransparent="True"
@@ -445,8 +443,7 @@
 								   Style="{StaticResource DangerLabel}" />
 						</Border>
 					</controls:TemplatedButton>
-					<controls:TemplatedButton Margin="0,0,8,8"
-											  Command="{Binding RemoveCommand}"
+					<controls:TemplatedButton Command="{Binding RemoveCommand}"
 											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardRemove}"
 											  SemanticProperties.Description="{l:Localize ContactRemove}">
 						<Border InputTransparent="True"
@@ -456,7 +453,7 @@
 								   Style="{StaticResource DangerLabel}" />
 						</Border>
 					</controls:TemplatedButton>
-				</FlexLayout>
+				</controls:ActionButtonGroup>
 			</VerticalStackLayout>
 		</ScrollView>
 	</Grid>

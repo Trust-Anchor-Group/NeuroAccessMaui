@@ -116,7 +116,7 @@
 											   IsVisible="{Binding IsWorking}"
 											   Color="{DynamicResource ContentPrimaryWL}"
 											   IsRunning="{Binding IsWorking}" />
-							<controls:TextButton HorizontalOptions="Start"
+							<controls:TextButton HorizontalOptions="Fill"
 												 IsVisible="{Binding HasBackup}"
 												 Command="{Binding RestoreCommand}"
 												 Style="{DynamicResource FilledTextButton}"
@@ -126,8 +126,8 @@
 					</Border>
 				</VerticalStackLayout>
 
-				<!-- Delete the backup: sized to its text, in the danger colour -->
-				<controls:TemplatedButton HorizontalOptions="Start"
+				<!-- Keep the destructive action separate from the restore card. -->
+				<controls:TemplatedButton HorizontalOptions="Fill"
 										  IsVisible="{Binding HasBackup}"
 										  Command="{Binding DeleteCommand}"
 										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsBackupDelete}"
@@ -148,6 +148,7 @@
 							<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
 						</Border.StrokeShape>
 						<Label VerticalOptions="Center"
+							   HorizontalTextAlignment="Center"
 							   FontFamily="HaasGroteskMedium"
 							   FontSize="{StaticResource FontSizeMd}"
 							   LineBreakMode="WordWrap"

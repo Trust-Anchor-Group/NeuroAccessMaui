@@ -45,7 +45,7 @@
 				   Text="{Binding BodyText}" />
 		</VerticalStackLayout>
 
-		<controls:TextButton HorizontalOptions="Center"
+		<controls:TextButton HorizontalOptions="Fill"
 							 Command="{Binding ShowBiometricsInfoCommand}"
 							 Style="{DynamicResource TransparentTextButton}"
 							 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsInfo}"
@@ -57,7 +57,7 @@
 								 Style="{DynamicResource FilledTextButton}"
 								 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsEnable}"
 								 LabelData="{Binding TurnOnText}" />
-			<controls:TextButton HorizontalOptions="Center"
+			<controls:TextButton HorizontalOptions="Fill"
 								 Command="{Binding LaterCommand}"
 								 Style="{DynamicResource SecondTextButton}"
 								 AutomationId="{x:Static automation:AutomationIds.ButtonOnboardingBiometricsLater}"

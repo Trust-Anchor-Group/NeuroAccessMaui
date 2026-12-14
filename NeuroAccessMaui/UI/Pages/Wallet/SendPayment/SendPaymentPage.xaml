@@ -123,7 +123,12 @@
 												</controls:SvgView>
 											</Border>
 											<Label Text="{Binding ToContact.FriendlyName}" Grid.Column="1" LineBreakMode="TailTruncation" VerticalOptions="Center" FontSize="{StaticResource FontSizeSm}"/>
-											<controls:SvgButton SemanticProperties.Description="{l:Localize Clear}" SvgSource="close.svg" Grid.Column="2" HeightRequest="32" WidthRequest="32" Command="{Binding ClearRecipientCommand}"/>
+											<controls:SvgButton Grid.Column="2"
+																VerticalOptions="Center"
+																Command="{Binding ClearRecipientCommand}"
+																Style="{DynamicResource IconButtonOnBackground}"
+																SvgSource="close.svg"
+																SemanticProperties.Description="{l:Localize Clear}" />
 										</Grid>
 									</Border>
 								</controls:ConditionView.True>

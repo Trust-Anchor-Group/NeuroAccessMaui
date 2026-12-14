@@ -253,7 +253,7 @@
 										 Style="{DynamicResource FilledTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactLeave}"
 										 LabelData="{l:Localize Close}" />
-					<controls:TextButton HorizontalOptions="Center"
+					<controls:TextButton HorizontalOptions="Fill"
 										 MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 Command="{Binding StopCommand}"
@@ -296,7 +296,7 @@
 										 Style="{DynamicResource FilledTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityChangecontactTryagain}"
 										 LabelData="{l:Localize TryAgain}" />
-					<controls:TextButton HorizontalOptions="Center"
+					<controls:TextButton HorizontalOptions="Fill"
 										 MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 Command="{Binding DoneCommand}"

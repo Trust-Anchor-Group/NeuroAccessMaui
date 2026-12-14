@@ -507,30 +507,34 @@
 				</Border>
 
 				<!-- Nothing chosen yet: a dashed row to choose one -->
-				<Border controls:ButtonRole.IsButton="True" StrokeShape="RoundRectangle 12"
-						StrokeThickness="1"
-						StrokeDashArray="4,3"
+				<Border Padding="12,0"
+						MinimumHeightRequest="48"
+						MinimumWidthRequest="48"
+						IsVisible="{Binding HasContract, Converter={mct:InvertedBoolConverter}}"
 						Stroke="{DynamicResource InputFieldsSurfaceStroke}"
-						HeightRequest="48"
-						Padding="12,0"
-						IsVisible="{Binding HasContract, Converter={mct:InvertedBoolConverter}}">
+						StrokeDashArray="4,3"
+						StrokeShape="RoundRectangle 12"
+						StrokeThickness="1"
+						controls:ButtonRole.IsButton="True">
 					<Border.GestureRecognizers>
 						<TapGestureRecognizer Command="{Binding PickContractReferenceCommand}" />
 					</Border.GestureRecognizers>
-					<HorizontalStackLayout Spacing="10"
-										   VerticalOptions="Center">
+					<Grid ColumnDefinitions="Auto,*"
+						  VerticalOptions="Center"
+						  ColumnSpacing="10">
 						<Path Data="{x:Static ui:Geometries.ContractPath}"
 							  Fill="{DynamicResource ContentAccessWL}"
 							  Aspect="Uniform"
 							  WidthRequest="18"
 							  HeightRequest="18"
 							  VerticalOptions="Center" />
-						<Label Text="{l:Localize SelectContract}"
+						<Label Grid.Column="1"
+							   Text="{l:Localize SelectContract}"
 							   FontFamily="HaasGroteskMedium"
 							   FontSize="{StaticResource FontSizeMd}"
 							   TextColor="{DynamicResource ContentAccessWL}"
 							   VerticalOptions="Center" />
-					</HorizontalStackLayout>
+					</Grid>
 				</Border>
 
 				<!-- "Optional", and a link to paste the contract's ID -->

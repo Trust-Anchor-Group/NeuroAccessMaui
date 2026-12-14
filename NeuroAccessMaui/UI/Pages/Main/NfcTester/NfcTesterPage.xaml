@@ -16,16 +16,14 @@
 		<controls:Background Grid.RowSpan="3" />
 
 		<Grid Padding="16,8"
-			  ColumnDefinitions="44,*"
+			  ColumnDefinitions="Auto,*"
 			  ColumnSpacing="12">
-			<controls:SvgButton Command="{Binding GoBackCommand}"
-							SvgSource="close.svg"
-							Style="{DynamicResource IconButton}"
-							SemanticProperties.Description="{l:Localize Close}"
-							WidthRequest="44"
-							HeightRequest="44"
-							HorizontalOptions="Start"
-							VerticalOptions="Center" />
+			<controls:SvgButton VerticalOptions="Center"
+								HorizontalOptions="Start"
+								Command="{Binding GoBackCommand}"
+								Style="{DynamicResource IconButton}"
+								SvgSource="close.svg"
+								SemanticProperties.Description="{l:Localize Close}" />
 			<Label Grid.Column="1"
 				   Style="{DynamicResource PageTitleLabel}"
 				   Text="{l:Localize NfcTesterTitle}"

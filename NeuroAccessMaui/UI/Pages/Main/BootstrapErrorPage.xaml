@@ -61,7 +61,7 @@
 									 AutomationId="{x:Static automation:AutomationIds.ButtonStartupErrorRetry}"
 									 LabelData="{l:Localize TryAgain}" />
 
-				<controls:TextButton HorizontalOptions="Start"
+				<controls:TextButton HorizontalOptions="Fill"
 									 Command="{Binding CopyToClipboardCommand}"
 									 Style="{DynamicResource TransparentTextButton}"
 									 AutomationId="{x:Static automation:AutomationIds.ButtonStartupErrorCopy}"

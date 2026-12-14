@@ -283,7 +283,7 @@ namespace NeuroAccessMaui.UI.Controls
 
 			Border FitButton = new()
 			{
-				HeightRequest = 48,
+				MinimumHeightRequest = 48,
 				MinimumWidthRequest = 48,
 				Padding = new Thickness(16, 0),
 				StrokeThickness = 0,

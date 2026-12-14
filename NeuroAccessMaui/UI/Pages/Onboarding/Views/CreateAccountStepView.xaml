@@ -150,7 +150,7 @@
 								   Text="{l:Localize SignUpDetails}" />
 							<Label Style="{StaticResource KitQuietLabel}"
 								   Text="{Binding ErrorDetails}" />
-							<controls:TextButton HorizontalOptions="Start"
+							<controls:TextButton HorizontalOptions="Fill"
 												 MinimumHeightRequest="48"
 												 MinimumWidthRequest="48"
 												 Command="{Binding CopyDetailsCommand}"

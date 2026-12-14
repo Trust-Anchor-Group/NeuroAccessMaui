@@ -84,7 +84,7 @@
 							</VerticalStackLayout>
 						</Grid>
 
-						<controls:TextButton HorizontalOptions="Start"
+						<controls:TextButton HorizontalOptions="Fill"
 											 MinimumHeightRequest="48"
 											 MinimumWidthRequest="48"
 											 Command="{Binding FreeUpCommand}"
@@ -139,21 +139,15 @@
 							</VerticalStackLayout>
 						</Grid>
 
-						<!-- Continue, and Delete in the danger colour. The negative margin takes back the space under the last line
-							 of buttons. -->
-						<FlexLayout Margin="0,0,0,-8"
-									AlignItems="Start"
-									Wrap="Wrap">
-							<controls:TextButton Margin="0,0,8,8"
-												 MinimumHeightRequest="48"
+						<controls:ActionButtonGroup>
+							<controls:TextButton MinimumHeightRequest="48"
 												 MinimumWidthRequest="48"
 												 Command="{Binding ContinueApplicationCommand}"
 												 Style="{DynamicResource SecondTextButton}"
 												 AutomationId="{x:Static automation:AutomationIds.ButtonMainFreespaceContinue}"
 												 LabelData="{l:Localize Continue}" />
 
-							<controls:TemplatedButton Margin="0,0,8,8"
-													  MinimumHeightRequest="48"
+							<controls:TemplatedButton MinimumHeightRequest="48"
 													  MinimumWidthRequest="48"
 													  Command="{Binding DeleteApplicationCommand}"
 													  AutomationId="{x:Static automation:AutomationIds.ButtonMainFreespaceDelete}"
@@ -171,22 +165,25 @@
 									<Border.StrokeShape>
 										<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
 									</Border.StrokeShape>
-									<HorizontalStackLayout VerticalOptions="Center"
-														   Spacing="8">
+									<Grid ColumnDefinitions="Auto,*"
+										  HorizontalOptions="Center"
+										  ColumnSpacing="8">
 										<Path VerticalOptions="Center"
 											  Style="{StaticResource KitLineIcon}"
 											  Data="{x:Static kit:KitIcons.Trash}"
 											  Stroke="{DynamicResource TnPDangerContentWL}"
 											  kit:LineIcon.Size="20" />
-										<Label VerticalOptions="Center"
+										<Label Grid.Column="1"
+											   VerticalOptions="Center"
+											   HorizontalTextAlignment="Center"
 											   FontFamily="HaasGroteskMedium"
 											   FontSize="{StaticResource FontSizeMd}"
 											   Text="{l:Localize FreeSpaceDeleteApplication}"
 											   TextColor="{DynamicResource TnPDangerContentWL}" />
-									</HorizontalStackLayout>
+									</Grid>
 								</Border>
 							</controls:TemplatedButton>
-						</FlexLayout>
+						</controls:ActionButtonGroup>
 					</VerticalStackLayout>
 				</Border>
 			</VerticalStackLayout>

@@ -197,8 +197,7 @@
 												   Text="{Binding Text}"
 												   TextColor="{DynamicResource ContentPrimaryWL}" />
 										</Grid>
-										<HorizontalStackLayout HorizontalOptions="End"
-															   Spacing="8">
+										<controls:ActionButtonGroup>
 											<controls:TextButton Command="{Binding DeclineGroupCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ChatsViewModel}}, x:DataType=viewmodel:ChatsViewModel}"
 																 CommandParameter="{Binding .}"
 																 Style="{DynamicResource TransparentTextButton}"
@@ -209,7 +208,7 @@
 																 Style="{DynamicResource FilledTextButton}"
 																 AutomationId="{Binding GroupAddress, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonMainChatsJoin}}}"
 																 LabelData="{l:Localize GroupsJoin}" />
-										</HorizontalStackLayout>
+										</controls:ActionButtonGroup>
 									</VerticalStackLayout>
 								</Border>
 							</DataTemplate>

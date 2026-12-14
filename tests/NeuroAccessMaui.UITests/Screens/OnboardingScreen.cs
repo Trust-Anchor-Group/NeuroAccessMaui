@@ -123,7 +123,7 @@ internal sealed class OnboardingScreen
 		this.Ui.Input(AutomationIds.InputOnboardingPasswordConfirmation, Screen);
 		this.Ui.Enabled(AutomationIds.ButtonOnboardingPasswordCreate, false, Screen);
 		this.Ui.Enter(AutomationIds.InputOnboardingPasswordValue, Pin, Screen);
-		this.Ui.Enter(AutomationIds.InputOnboardingPasswordConfirmation, Pin, Screen);
+		this.Ui.Enter(AutomationIds.InputOnboardingPasswordConfirmation, Pin, Screen, ExpectKeyboardDismissal: true);
 		this.Ui.Click(AutomationIds.ButtonOnboardingPasswordCreate, Screen);
 		if (TemporaryWarning)
 			this.Ui.Dialog(this.Text["AlertOnboardingTestCodeTitle"], Value => Value == this.Text["AlertOnboardingTestCodeBody"], this.Text["Close"]);

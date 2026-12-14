@@ -69,10 +69,11 @@
 																	  StrokeColor="{DynamicResource SurfaceDividerWL}" />
 											<VerticalStackLayout>
 												<!-- The template. A tap uses its newest version. -->
-												<Grid controls:ButtonRole.IsButton="True" ColumnDefinitions="44,*,44"
+												<Grid ColumnDefinitions="44,*,Auto"
 													  ColumnSpacing="14"
 													  Padding="16,14,6,14"
 													  MinimumHeightRequest="76"
+													  controls:ButtonRole.IsButton="True"
 													  SemanticProperties.Description="{Binding AccessibleDescription}">
 													<Grid.GestureRecognizers>
 														<TapGestureRecognizer Command="{Binding TemplateSelectedCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
@@ -161,14 +162,12 @@
 													</VerticalStackLayout>
 
 													<controls:SvgButton Grid.Column="2"
-																		SvgSource="share.svg"
-																		Style="{DynamicResource IconButtonSmall}"
-																		WidthRequest="44"
-																		HeightRequest="44"
 																		VerticalOptions="Center"
+																		IsVisible="{Binding CanShareTemplate, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
 																		Command="{Binding ShareTemplateQRCommand, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
 																		CommandParameter="{Binding .}"
-																		IsVisible="{Binding CanShareTemplate, Source={RelativeSource AncestorType={x:Type viewmodel:MyContractsViewModel}}, x:DataType=viewmodel:MyContractsViewModel}"
+																		Style="{DynamicResource IconButtonSmall}"
+																		SvgSource="share.svg"
 																		SemanticProperties.Description="{Binding ShareDescription}" />
 												</Grid>
 

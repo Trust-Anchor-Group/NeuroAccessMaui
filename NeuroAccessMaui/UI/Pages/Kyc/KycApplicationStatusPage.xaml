@@ -248,7 +248,7 @@
 												   AutomationProperties.IsInAccessibleTree="False"
 												   Color="{DynamicResource ButtonAccessPrimarybgWL}" />
 							</Grid>
-							<controls:TextButton HorizontalOptions="Start"
+							<controls:TextButton HorizontalOptions="Fill"
 												 MinimumHeightRequest="48"
 												 MinimumWidthRequest="48"
 												 IsVisible="{Binding CanOpenServiceAgain}"
@@ -256,7 +256,7 @@
 												 Style="{DynamicResource SecondTextButton}"
 												 AutomationId="{x:Static automation:AutomationIds.ButtonKycStatusServiceopen}"
 												 LabelData="{Binding OpenServiceAgainText}" />
-							<controls:TextButton HorizontalOptions="Start"
+							<controls:TextButton HorizontalOptions="Fill"
 												 MinimumHeightRequest="48"
 												 MinimumWidthRequest="48"
 												 Command="{Binding CancelServiceCommand}"

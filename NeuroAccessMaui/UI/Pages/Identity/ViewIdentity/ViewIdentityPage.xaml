@@ -174,35 +174,29 @@
 				</Grid>
 
 				<!-- For someone else's ID: message them, and add or remove them as a contact -->
-				<FlexLayout Margin="0,0,0,-8"
-							IsVisible="{Binding Actions.HasContactActions}"
-							AlignItems="Start"
-							Wrap="Wrap">
-					<controls:TextButton Margin="0,0,8,8"
-										 MinimumHeightRequest="48"
+				<controls:ActionButtonGroup IsVisible="{Binding Actions.HasContactActions}">
+					<controls:TextButton MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 IsVisible="{Binding Actions.ShowsMessage}"
 										 Command="{Binding MessageCommand}"
 										 Style="{DynamicResource FilledTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardChat}"
 										 LabelData="{l:Localize Message}" />
-					<controls:TextButton Margin="0,0,8,8"
-										 MinimumHeightRequest="48"
+					<controls:TextButton MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 IsVisible="{Binding Actions.ShowsAddContact}"
 										 Command="{Binding AddContactCommand}"
 										 Style="{DynamicResource SecondTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardAddcontact}"
 										 LabelData="{l:Localize AddContact}" />
-					<controls:TextButton Margin="0,0,8,8"
-										 MinimumHeightRequest="48"
+					<controls:TextButton MinimumHeightRequest="48"
 										 MinimumWidthRequest="48"
 										 IsVisible="{Binding Actions.ShowsRemoveContact}"
 										 Command="{Binding RemoveContactCommand}"
 										 Style="{DynamicResource OutlinedTextButton}"
 										 AutomationId="{x:Static automation:AutomationIds.ButtonIdentityCardRemovecontact}"
 										 LabelData="{l:Localize ContactRemove}" />
-				</FlexLayout>
+				</controls:ActionButtonGroup>
 
 				<!-- The photos in the ID. Tapping one shows it large. -->
 				<VerticalStackLayout Spacing="8"
