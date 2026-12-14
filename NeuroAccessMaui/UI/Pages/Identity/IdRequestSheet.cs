@@ -45,14 +45,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			if (Shared is not null)
 				this.Add(Shared);
 
-			// Sending the request is the one main action, and fills the width.
 			TextButton Continue = CreateButton(ServiceRef.Localizer[nameof(AppResources.IdRequestSend)], "FilledTextButton",
 				new AsyncRelayCommand(this.ContinueAsync));
 			this.Add(Continue);
 
 			TextButton Cancel = CreateButton(ServiceRef.Localizer[nameof(AppResources.Cancel)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			Cancel.HorizontalOptions = LayoutOptions.Center;
 			this.Add(Cancel);
 
 			if (ForPayment)

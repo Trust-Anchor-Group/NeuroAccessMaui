@@ -343,7 +343,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ChangeContact
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task SelectPhoneCodeAsync()
 		{
-			ISO_3166_Country? Country = await PickCountryAsync();
+			ISO_3166_Country? Country = await SelectPhoneCodePopup.PickAsync(this.SelectedCountry);
 			if (Country is not null)
 				this.SelectedCountry = Country;
 		}
@@ -355,7 +355,7 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ChangeContact
 		[RelayCommand(AllowConcurrentExecutions = false)]
 		private async Task ChooseCountryAsync()
 		{
-			ISO_3166_Country? Country = await PickCountryAsync();
+			ISO_3166_Country? Country = await SelectPhoneCodePopup.PickAsync(this.ChosenCountry);
 			if (Country is null)
 				return;
 
@@ -853,17 +853,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ChangeContact
 		private static string CountryName(string Code)
 		{
 			return ISO_3166_1.TryGetCountryByCode(Code, out ISO_3166_Country? Country) ? Country.Name : Code;
-		}
-
-		/// <summary>
-		/// Lets the user pick a country from the list of countries and their calling codes.
-		/// </summary>
-		/// <returns>The country, or null when none was picked.</returns>
-		private static async Task<ISO_3166_Country?> PickCountryAsync()
-		{
-			SelectPhoneCodePopup Popup = new();
-			await ServiceRef.PopupService.PushAsync(Popup);
-			return await Popup.Result;
 		}
 
 		/// <summary>

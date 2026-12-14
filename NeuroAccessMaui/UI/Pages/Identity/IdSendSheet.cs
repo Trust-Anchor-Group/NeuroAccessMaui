@@ -40,7 +40,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				this.Add(Shared);
 			}
 
-			// Going on is the one main action, and fills the width.
 			TextButton Continue = CreateButton(ServiceRef.Localizer[nameof(AppResources.Continue)], "FilledTextButton",
 				new AsyncRelayCommand(this.ContinueAsync));
 			Continue.AutomationId = AutomationIds.ButtonIdentitySendContinue;
@@ -48,7 +47,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 
 			TextButton Cancel = CreateButton(ServiceRef.Localizer[nameof(AppResources.Cancel)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			Cancel.HorizontalOptions = LayoutOptions.Center;
 			Cancel.AutomationId = AutomationIds.ButtonIdentitySendCancel;
 			this.Add(Cancel);
 		}

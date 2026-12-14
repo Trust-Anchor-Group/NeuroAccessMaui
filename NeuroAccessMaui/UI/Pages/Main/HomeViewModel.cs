@@ -11,7 +11,6 @@ using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Notification;
-using NeuroAccessMaui.Services.Profiles;
 using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Toasts;
@@ -35,9 +34,8 @@ using Waher.Networking.XMPP.Contracts.EventArguments;
 namespace NeuroAccessMaui.UI.Pages.Main
 {
 	/// <summary>
-	/// Home: the user's picture, the cog and notifications, the ID card, the requests that need the user, four shortcuts, the rest of the
-	/// app, and the banner of the provider of the user's ID. The ID card always shows the ID the user has now. The latest
-	/// application for a Personal ID is one row at the bottom of the card.
+	/// Shows the user's current ID, the latest Personal ID application, requests, shortcuts and the provider banner on Home.
+	/// The header opens settings and notifications.
 	/// </summary>
 	public partial class HomeViewModel : QrXmppViewModel
 	{
@@ -110,11 +108,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		private bool isStarted;
 
 		/// <summary>
-		/// The file of the photo in <see cref="ProfilePhoto"/>, so the photo is only replaced when it changed.
-		/// </summary>
-		private string? profilePhotoPath;
-
-		/// <summary>
 		/// Creates the view model of Home.
 		/// </summary>
 		public HomeViewModel()
@@ -123,27 +116,11 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			this.notificationService = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
 			this.idCardService = ServiceRef.Provider.GetRequiredService<IIdCardService>();
 
-			// Until the user's card is read, the picture's initials come from the first given name in the user's ID.
-			string LegalFirstName = PersonName.FirstGiven(ServiceRef.TagProfile.LegalIdentity?[Constants.XmppProperties.FirstName]);
-			this.ProfileName = LegalFirstName.Length > 0 ? LegalFirstName : null;
-
 			if (Application.Current is not null)
 				Application.Current.RequestedThemeChanged += this.Application_RequestedThemeChanged;
 		}
 
 		#region Header
-
-		/// <summary>
-		/// The user's name, whose initials the picture that opens Profile shows when there is no photo.
-		/// </summary>
-		[ObservableProperty]
-		private string? profileName;
-
-		/// <summary>
-		/// The user's photo on the picture that opens Profile, or null to show the initials.
-		/// </summary>
-		[ObservableProperty]
-		private ImageSource? profilePhoto;
 
 		/// <summary>
 		/// The number of unread notifications, on the bell.
@@ -369,8 +346,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 			this.Subscribe();
 
-			// The header, the card and the requests are stored on the phone, so they do not wait for the connection below.
-			_ = this.LoadProfileHeaderAsync();
+			// The ID card and requests are stored on the phone and can load before the connection is ready.
 			_ = this.ShowBannerWhenThemeLoadedAsync();
 			await this.RefreshAsync();
 
@@ -442,9 +418,8 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			if (this.isSubscribed)
 				return;
 
-			ProfileService.Changed += this.ProfileService_Changed;
-			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityApplicationChanged;
-			ServiceRef.XmppService.LegalIdentityChanged += this.XmppService_LegalIdentityChanged;
+			ServiceRef.XmppService.IdentityApplicationChanged += this.XmppService_IdentityChangedAsync;
+			ServiceRef.XmppService.LegalIdentityChanged += this.XmppService_IdentityChangedAsync;
 			ServiceRef.TagProfile.OnPropertiesChanged += this.TagProfile_OnPropertiesChanged;
 			ServiceRef.TagProfile.Changed += this.TagProfile_Changed;
 			ServiceRef.KycService.ApplicationReviewUpdated += this.KycService_ApplicationReviewUpdated;
@@ -462,9 +437,8 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			if (!this.isSubscribed)
 				return;
 
-			ProfileService.Changed -= this.ProfileService_Changed;
-			ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityApplicationChanged;
-			ServiceRef.XmppService.LegalIdentityChanged -= this.XmppService_LegalIdentityChanged;
+			ServiceRef.XmppService.IdentityApplicationChanged -= this.XmppService_IdentityChangedAsync;
+			ServiceRef.XmppService.LegalIdentityChanged -= this.XmppService_IdentityChangedAsync;
 			ServiceRef.TagProfile.OnPropertiesChanged -= this.TagProfile_OnPropertiesChanged;
 			ServiceRef.TagProfile.Changed -= this.TagProfile_Changed;
 			ServiceRef.KycService.ApplicationReviewUpdated -= this.KycService_ApplicationReviewUpdated;
@@ -669,43 +643,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Reads the user's card, for the picture that opens Profile.
-		/// </summary>
-		private async Task LoadProfileHeaderAsync()
-		{
-			try
-			{
-				MyProfile Profile = await ProfileService.GetAsync();
-				LegalIdentity? Identity = ServiceRef.TagProfile.LegalIdentity;
-				string? LegalFirstName = PersonName.FirstGiven(Identity?[Constants.XmppProperties.FirstName]);
-				if (LegalFirstName.Length == 0)
-					LegalFirstName = null;
-
-				// A name on the card that is the whole name in the ID gives way to the ID's first given name, with capitals
-				// where names have them. A name the user wrote themselves is used as they wrote it.
-				string? CardName = string.IsNullOrWhiteSpace(Profile.Name) || (LegalFirstName is not null &&
-					PersonName.IsWholeName(Profile.Name, Identity?[Constants.XmppProperties.FirstName],
-					Identity?[Constants.XmppProperties.MiddleNames], Identity?[Constants.XmppProperties.LastNames])) ? null : Profile.Name;
-				string? PhotoPath = Profile.Photo is null ? null : await PhotoCache.StoreAsync(Profile.Photo);
-
-				MainThread.BeginInvokeOnMainThread(() =>
-				{
-					this.ProfileName = CardName ?? LegalFirstName;
-
-					if (PhotoPath != this.profilePhotoPath)
-					{
-						this.profilePhotoPath = PhotoPath;
-						this.ProfilePhoto = PhotoPath is null ? null : ImageSource.FromFile(PhotoPath);
-					}
-				});
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-			}
-		}
-
-		/// <summary>
 		/// Shows the provider banner once branding has loaded, without delaying the rest of the page.
 		/// </summary>
 		private async Task ShowBannerWhenThemeLoadedAsync()
@@ -798,11 +735,6 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			this.OnPropertyChanged(nameof(this.BannerUri));
 		}
 
-		private void ProfileService_Changed(object? Sender, EventArgs Args)
-		{
-			_ = this.LoadProfileHeaderAsync();
-		}
-
 		private void TagProfile_OnPropertiesChanged(object? Sender, EventArgs Args)
 		{
 			_ = this.LoadIdCardAsync();
@@ -819,15 +751,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			}
 		}
 
-		private Task XmppService_IdentityApplicationChanged(object? Sender, LegalIdentityEventArgs Args)
+		private Task XmppService_IdentityChangedAsync(object? Sender, LegalIdentityEventArgs Args)
 		{
 			return this.LoadIdCardAsync();
-		}
-
-		private async Task XmppService_LegalIdentityChanged(object? Sender, LegalIdentityEventArgs Args)
-		{
-			await this.LoadIdCardAsync();
-			await this.LoadProfileHeaderAsync();
 		}
 
 		private void KycService_ApplicationReviewUpdated(object? Sender, ApplicationReviewEventArgs Args)
@@ -1213,7 +1139,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		}
 
 		/// <summary>
-		/// Opens Profile and settings, from the user's picture.
+		/// Opens Profile and settings from the Home header.
 		/// </summary>
 		[RelayCommand]
 		private static async Task ShowSettingsAsync()

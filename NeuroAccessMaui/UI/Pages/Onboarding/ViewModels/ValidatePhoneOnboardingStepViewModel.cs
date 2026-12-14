@@ -356,9 +356,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 		[RelayCommand(CanExecute = nameof(CanSelectPhoneCode))]
 		private async Task SelectPhoneCodeAsync()
 		{
-			SelectPhoneCodePopup Popup = new();
-			await ServiceRef.PopupService.PushAsync(Popup);
-			ISO_3166_Country? Result = await Popup.Result;
+			ISO_3166_Country? Result = await SelectPhoneCodePopup.PickAsync(this.SelectedCountry);
 			if (Result is not null)
 				this.SelectedCountry = Result;
 		}

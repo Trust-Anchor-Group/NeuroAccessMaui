@@ -10428,7 +10428,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Käytä myös kirjaimia</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Numeroasi ja sähköpostiasi käytetään vain sinun tavoittamiseesi ja sen todistamiseen, että tunnus on sinun.</value>
+    <value>Puhelinnumerosi ja sähköpostiosoitteesi ovat osa digitaalista henkilöllisyystodistustasi. Ne voivat näkyä muille, kun jaat henkilöllisyystodistuksesi tai allekirjoitat sopimuksen.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Tämä koodi valitsee tunnuksesi palveluntarjoajan. Se tarkistaa henkilöllisyytesi ja ylläpitää tiliäsi.</value>

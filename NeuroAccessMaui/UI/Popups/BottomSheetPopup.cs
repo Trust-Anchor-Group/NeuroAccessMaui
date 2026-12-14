@@ -99,6 +99,38 @@ namespace NeuroAccessMaui.UI.Popups
 		}
 
 		/// <summary>
+		/// An optional body that handles its own scrolling, such as a country list. The handle and any views added with
+		/// <see cref="Add"/> stay above it so the list has a bounded viewport and can recycle its rows.
+		/// </summary>
+		public View? ScrollingBody
+		{
+			get;
+			set
+			{
+				if (this.sheet.Content is Grid Previous)
+					Previous.Clear();
+
+				field = value;
+				if (value is null)
+				{
+					this.scroller.Content = this.content;
+					this.sheet.Content = this.scroller;
+					return;
+				}
+
+				this.scroller.Content = null;
+				Grid Layout = new()
+				{
+					RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) },
+					RowSpacing = this.content.Spacing
+				};
+				Layout.Add(this.content, 0, 0);
+				Layout.Add(value, 0, 1);
+				this.sheet.Content = Layout;
+			}
+		}
+
+		/// <summary>
 		/// If the sheet keeps the height it opened with when its content gets shorter, such as a list that a search narrows,
 		/// so its top edge, with the handle, the title and the search field, stays in place. It still never grows past its
 		/// height limit, which shrinks while the keyboard is open. Off by default, so a sheet follows its content.
@@ -109,9 +141,9 @@ namespace NeuroAccessMaui.UI.Popups
 		public override Task OnAppearingAsync()
 		{
 			// The sheet has been laid out and has slid in by now, so its height is the one it opened with.
-			if (this.KeepsOpeningHeight && this.openedHeight <= 0 && this.scroller.Height > 0)
+			if (this.KeepsOpeningHeight && this.openedHeight <= 0 && this.sheet.Content is View { Height: > 0 } Body)
 			{
-				this.openedHeight = this.scroller.Height;
+				this.openedHeight = Body.Height;
 				this.UpdateKeptHeight();
 			}
 
@@ -208,19 +240,19 @@ namespace NeuroAccessMaui.UI.Popups
 		}
 
 		/// <summary>
-		/// Gives the scroll view of a sheet that keeps its opening height that height as its least height, within the height
-		/// limit, as <see cref="BottomSheetSizing.KeptScrollHeight"/> works out.
+		/// Keeps the sheet's content at its opening height within the limit calculated by
+		/// <see cref="BottomSheetSizing.KeptScrollHeight"/>.
 		/// </summary>
 		private void UpdateKeptHeight()
 		{
-			if (!this.KeepsOpeningHeight || this.openedHeight <= 0)
+			if (!this.KeepsOpeningHeight || this.openedHeight <= 0 || this.sheet.Content is not View Body)
 				return;
 
 			double KeptHeight = BottomSheetSizing.KeptScrollHeight(this.openedHeight, this.Height, this.CardMaxHeightFraction,
 				this.sheet.Padding.VerticalThickness);
 
-			if (Math.Abs(this.scroller.MinimumHeightRequest - KeptHeight) > 0.5)
-				this.scroller.MinimumHeightRequest = KeptHeight;
+			if (Math.Abs(Body.MinimumHeightRequest - KeptHeight) > 0.5)
+				Body.MinimumHeightRequest = KeptHeight;
 		}
 
 		/// <summary>
@@ -457,8 +489,7 @@ namespace NeuroAccessMaui.UI.Popups
 		}
 
 		/// <summary>
-		/// A button with text, sized to its text unless it is placed to fill its space, in one of the shared text button
-		/// styles.
+		/// Creates a full-width sheet action with a localized label and command.
 		/// </summary>
 		/// <param name="Text">The text.</param>
 		/// <param name="StyleKey">The style, such as <c>FilledTextButton</c> for the sheet's main action, or
@@ -467,14 +498,23 @@ namespace NeuroAccessMaui.UI.Popups
 		/// <returns>The button.</returns>
 		protected static TextButton CreateButton(string Text, string StyleKey, ICommand Command)
 		{
-			TextButton Button = new()
-			{
-				LabelData = Text,
-				Command = Command
-			};
-			Button.SetDynamicResource(VisualElement.StyleProperty, StyleKey);
+			TextButton Button = CreateButton(StyleKey);
+			Button.LabelData = Text;
+			Button.Command = Command;
 			SemanticProperties.SetDescription(Button, Text);
 
+			return Button;
+		}
+
+		/// <summary>
+		/// Creates a full-width sheet action whose label and command can be bound separately.
+		/// </summary>
+		/// <param name="StyleKey">The shared text button style.</param>
+		/// <returns>The button.</returns>
+		protected static TextButton CreateButton(string StyleKey)
+		{
+			TextButton Button = new() { HorizontalOptions = LayoutOptions.Fill };
+			Button.SetDynamicResource(VisualElement.StyleProperty, StyleKey);
 			return Button;
 		}
 

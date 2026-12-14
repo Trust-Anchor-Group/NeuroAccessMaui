@@ -10428,7 +10428,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Folosiți și litere</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Numărul și adresa de e-mail sunt folosite doar pentru a vă contacta și pentru a ajuta la dovedirea faptului că ID-ul vă aparține.</value>
+    <value>Numărul tău de telefon și adresa de email fac parte din ID-ul tău digital. Ele pot fi vizibile pentru alții atunci când îți împărtășești ID-ul sau semnezi un contract.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Acest cod alege furnizorul dvs. de ID. Acesta verifică cine sunteți și vă păstrează contul.</value>

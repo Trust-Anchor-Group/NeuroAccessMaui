@@ -8478,7 +8478,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Använd bokstäver också</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Ditt nummer och din e-post används bara för att nå dig och för att visa att ditt ID är ditt.</value>
+    <value>Ditt telefonnummer och din e-postadress ingår i ditt digitala ID. Andra kan se dem när du delar ditt ID eller skriver under ett avtal.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Den här koden väljer din ID-leverantör. Den kontrollerar vem du är och har hand om ditt konto.</value>

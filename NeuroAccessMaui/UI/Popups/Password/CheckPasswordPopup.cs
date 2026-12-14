@@ -1,5 +1,4 @@
 using Microsoft.Maui.Controls.Shapes;
-using Microsoft.Maui.Layouts;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Automation;
@@ -38,7 +37,8 @@ namespace NeuroAccessMaui.UI.Popups.Password
 					this.CreatePasswordField(),
 					CreateError(),
 					CreateEnterButton(),
-					CreateOtherActions(),
+					CreateBiometricsButton(),
+					CreateCancelButton(),
 					CreateForgotPinButton()
 				}
 			};
@@ -300,17 +300,13 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		}
 
 		/// <summary>
-		/// The main button, Unlock or Sign, the only full-width action on the sheet. It is off until a PIN is typed.
+		/// The Unlock or Sign button, disabled until a PIN is typed.
 		/// </summary>
 		/// <returns>The button.</returns>
 		private static View CreateEnterButton()
 		{
-			TextButton Button = new()
-			{
-				AutomationId = AutomationIds.ButtonSecurityPasswordEnter,
-				HorizontalOptions = LayoutOptions.Fill
-			};
-			Button.SetDynamicResource(StyleProperty, "FilledTextButton");
+			TextButton Button = CreateButton("FilledTextButton");
+			Button.AutomationId = AutomationIds.ButtonSecurityPasswordEnter;
 			Button.SetBinding(TextButton.LabelDataProperty, new Binding(nameof(CheckPasswordViewModel.EnterText)));
 			Button.SetBinding(TemplatedButton.CommandProperty, new Binding(nameof(CheckPasswordViewModel.EnterPasswordCommand)));
 
@@ -318,37 +314,32 @@ namespace NeuroAccessMaui.UI.Popups.Password
 		}
 
 		/// <summary>
-		/// The fingerprint button, when offered, and Cancel, sized to their text. They wrap onto two lines with large text.
+		/// The optional button for fingerprint or face recognition.
 		/// </summary>
-		/// <returns>The row of buttons.</returns>
-		private static View CreateOtherActions()
+		/// <returns>The button.</returns>
+		private static View CreateBiometricsButton()
 		{
-			TextButton Biometrics = new()
-			{
-				AutomationId = AutomationIds.ButtonSecurityPasswordBiometrics,
-				Margin = new Thickness(4)
-			};
-			Biometrics.SetDynamicResource(StyleProperty, "TransparentTextButton");
+			TextButton Biometrics = CreateButton("TransparentTextButton");
+			Biometrics.AutomationId = AutomationIds.ButtonSecurityPasswordBiometrics;
 			Biometrics.SetBinding(TextButton.LabelDataProperty, new Binding(nameof(CheckPasswordViewModel.BiometricsActionText)));
 			Biometrics.SetBinding(TemplatedButton.CommandProperty, new Binding(nameof(CheckPasswordViewModel.UseBiometricsCommand)));
 			Biometrics.SetBinding(VisualElement.IsVisibleProperty, new Binding(nameof(CheckPasswordViewModel.OffersBiometrics)));
 
-			TextButton Cancel = new()
-			{
-				AutomationId = AutomationIds.ButtonSecurityPasswordCancel,
-				Margin = new Thickness(4),
-				LabelData = ServiceRef.Localizer[nameof(AppResources.Cancel)]
-			};
-			Cancel.SetDynamicResource(StyleProperty, "OutlinedTextButton");
+			return Biometrics;
+		}
+
+		/// <summary>
+		/// The button that cancels the PIN request.
+		/// </summary>
+		/// <returns>The button.</returns>
+		private static View CreateCancelButton()
+		{
+			TextButton Cancel = CreateButton("OutlinedTextButton");
+			Cancel.AutomationId = AutomationIds.ButtonSecurityPasswordCancel;
+			Cancel.LabelData = ServiceRef.Localizer[nameof(AppResources.Cancel)];
 			Cancel.SetBinding(TemplatedButton.CommandProperty, new Binding(nameof(CheckPasswordViewModel.CancelCommand)));
 
-			return new FlexLayout
-			{
-				AlignItems = FlexAlignItems.Center,
-				JustifyContent = FlexJustify.Center,
-				Wrap = FlexWrap.Wrap,
-				Children = { Biometrics, Cancel }
-			};
+			return Cancel;
 		}
 
 		/// <summary>

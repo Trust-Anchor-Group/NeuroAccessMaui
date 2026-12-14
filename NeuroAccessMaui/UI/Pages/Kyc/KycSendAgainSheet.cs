@@ -46,19 +46,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			Note.Padding = new Thickness(4, 0);
 			this.Add(Note);
 
-			// Going ahead is the one main action, and fills the width, in the warning colour.
 			TextButton Confirm = CreateButton(ServiceRef.Localizer[nameof(AppResources.KycSendAgainConfirmButton)], "FilledTextButtonWarning",
 				new AsyncRelayCommand(this.ConfirmAsync));
-			Confirm.MinimumHeightRequest = 48;
-			Confirm.MinimumWidthRequest = 48;
 			Confirm.AutomationId = AutomationIds.ButtonKycSendagainConfirm;
 			this.Add(Confirm);
 
 			TextButton Cancel = CreateButton(ServiceRef.Localizer[nameof(AppResources.Cancel)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			Cancel.HorizontalOptions = LayoutOptions.Center;
-			Cancel.MinimumHeightRequest = 48;
-			Cancel.MinimumWidthRequest = 48;
 			Cancel.AutomationId = AutomationIds.ButtonKycSendagainCancel;
 			this.Add(Cancel);
 		}

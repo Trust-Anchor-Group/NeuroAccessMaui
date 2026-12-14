@@ -55,7 +55,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 			Card.SetDynamicResource(VisualElement.StyleProperty, "KitCard");
 			this.Add(Card);
 
-			// Starting over is the one main action, and fills the width.
 			TextButton StartOver = CreateButton(ServiceRef.Localizer[nameof(AppResources.SignUpStartOverButton)], "FilledTextButton",
 				new AsyncRelayCommand(this.ConfirmAsync));
 			StartOver.AutomationId = AutomationIds.ButtonOnboardingStartoverConfirm;
@@ -63,7 +62,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 
 			TextButton Cancel = CreateButton(ServiceRef.Localizer[nameof(AppResources.Cancel)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			Cancel.HorizontalOptions = LayoutOptions.Center;
 			Cancel.AutomationId = AutomationIds.ButtonOnboardingStartoverCancel;
 			this.Add(Cancel);
 		}

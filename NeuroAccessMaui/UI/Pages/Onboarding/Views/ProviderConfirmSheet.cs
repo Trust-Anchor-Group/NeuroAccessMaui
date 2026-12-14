@@ -33,17 +33,17 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 			string HeaderText = IsTransfer
 				? ServiceRef.Localizer[nameof(AppResources.SignUpTransferTitle)]
 				: ServiceRef.Localizer[nameof(AppResources.SignUpProviderTitle), Domain];
-			string BodyText = !IsTransfer
-				? ServiceRef.Localizer[nameof(AppResources.SignUpProviderBody)]
-				: string.IsNullOrEmpty(ReplacedAccount)
-					? ServiceRef.Localizer[nameof(AppResources.SignUpTransferBody)]
-					: ServiceRef.Localizer[nameof(AppResources.SignUpTransferReplaceBody), ReplacedAccount];
-
 			this.Add(this.CreateHeader(HeaderText, null));
 
-			Label BodyLabel = CreateText(BodyText, "FontSizeMd", false);
-			BodyLabel.Padding = new Thickness(4, 0);
-			this.Add(BodyLabel);
+			if (IsTransfer)
+			{
+				string BodyText = string.IsNullOrEmpty(ReplacedAccount)
+					? ServiceRef.Localizer[nameof(AppResources.SignUpTransferBody)]
+					: ServiceRef.Localizer[nameof(AppResources.SignUpTransferReplaceBody), ReplacedAccount];
+				Label BodyLabel = CreateText(BodyText, "FontSizeMd", false);
+				BodyLabel.Padding = new Thickness(4, 0);
+				this.Add(BodyLabel);
+			}
 
 			// What the code sets up, named before anything is applied
 			DetailRow ProviderRow = new()
@@ -72,7 +72,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 			Card.SetDynamicResource(VisualElement.StyleProperty, "KitCard");
 			this.Add(Card);
 
-			// Going on is the one main action, and fills the width.
 			TextButton Continue = CreateButton(ServiceRef.Localizer[nameof(AppResources.Continue)], "FilledTextButton",
 				new AsyncRelayCommand(this.ConfirmAsync));
 			Continue.AutomationId = AutomationIds.ButtonOnboardingProviderConfirmContinue;
@@ -80,7 +79,6 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.Views
 
 			TextButton Cancel = CreateButton(ServiceRef.Localizer[nameof(AppResources.Cancel)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			Cancel.HorizontalOptions = LayoutOptions.Center;
 			Cancel.AutomationId = AutomationIds.ButtonOnboardingProviderConfirmCancel;
 			this.Add(Cancel);
 		}

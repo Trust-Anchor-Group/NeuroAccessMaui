@@ -61,7 +61,6 @@ namespace NeuroAccessMaui.UI.Popups.Scan
 			BodyLabel.Padding = new Thickness(4, 0);
 			this.Add(BodyLabel);
 
-			// The way to the ID is the one main action, and fills the width.
 			TextButton OpenId = CreateButton(ServiceRef.Localizer[ActionKey(Decision.IdStatus)], "FilledTextButton",
 				new AsyncRelayCommand(this.OpenIdAsync));
 			OpenId.AutomationId = AutomationIds.ButtonScanNeedsidGetid;
@@ -69,7 +68,6 @@ namespace NeuroAccessMaui.UI.Popups.Scan
 
 			TextButton NotNow = CreateButton(ServiceRef.Localizer[nameof(AppResources.ContactRequestNotNow)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			NotNow.HorizontalOptions = LayoutOptions.Center;
 			NotNow.AutomationId = AutomationIds.ButtonScanNeedsidNotnow;
 			this.Add(NotNow);
 		}

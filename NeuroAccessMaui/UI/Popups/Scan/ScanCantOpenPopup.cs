@@ -31,7 +31,6 @@ namespace NeuroAccessMaui.UI.Popups.Scan
 
 			this.Add(CreateTitle(ServiceRef.Localizer[nameof(AppResources.ScanCantOpenTitle)]));
 
-			// Scan again is the one main action, and fills the width.
 			TextButton ScanAgain = CreateButton(ServiceRef.Localizer[nameof(AppResources.ScanAgain)], "FilledTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
 			ScanAgain.AutomationId = AutomationIds.ButtonScanCantopenAgain;
@@ -44,7 +43,6 @@ namespace NeuroAccessMaui.UI.Popups.Scan
 
 				TextButton Copy = CreateButton(ServiceRef.Localizer[nameof(AppResources.ScanCopyText)], "OutlinedTextButton",
 					new AsyncRelayCommand(this.CopyAsync));
-				Copy.HorizontalOptions = LayoutOptions.Center;
 				Copy.AutomationId = AutomationIds.ButtonScanCantopenCopy;
 				this.Add(Copy);
 			}

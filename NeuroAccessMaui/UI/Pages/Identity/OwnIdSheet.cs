@@ -28,13 +28,8 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 			if (IdDetail.SharedBy(Identity).Count == 0)
 				return null;
 
-			TextButton Link = CreateButton(ServiceRef.Localizer[nameof(AppResources.IdSeeWhatYouShare)], "TransparentTextButton",
+			return CreateButton(ServiceRef.Localizer[nameof(AppResources.IdSeeWhatYouShare)], "TransparentTextButton",
 				new AsyncRelayCommand(() => OwnIdDetailsSheet.ShowAsync(Identity)));
-			Link.HorizontalOptions = LayoutOptions.Start;
-			Link.MinimumHeightRequest = 48;
-			Link.MinimumWidthRequest = 48;
-
-			return Link;
 		}
 
 		/// <summary>

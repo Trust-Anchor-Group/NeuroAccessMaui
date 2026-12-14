@@ -10428,7 +10428,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Koristi i slova</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Vaš broj i e-pošta koriste se samo da bismo vas kontaktirali i da pomognu u dokazivanju da je ID vaš.</value>
+    <value>Vaš broj telefona i email su deo vašeg digitalnog ID-a. Mogu biti vidljivi drugima kada podelite ID ili potpišete ugovor.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Ovaj kôd bira vašeg dobavljača ID-a. On proverava ko ste i čuva vaš nalog.</value>

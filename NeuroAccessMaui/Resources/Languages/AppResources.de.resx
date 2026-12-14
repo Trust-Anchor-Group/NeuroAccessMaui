@@ -10428,7 +10428,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Auch Buchstaben verwenden</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Ihre Nummer und E-Mail werden nur verwendet, um Sie zu erreichen und um nachzuweisen, dass Ihre ID Ihnen gehört.</value>
+    <value>Ihre Telefonnummer und Ihre E-Mail-Adresse sind Teil Ihrer digitalen ID. Sie können für andere sichtbar sein, wenn Sie Ihren Ausweis teilen oder einen Vertrag unterschreiben.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Dieser Code wählt Ihren ID-Anbieter. Er prüft, wer Sie sind, und führt Ihr Konto.</value>

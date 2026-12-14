@@ -267,12 +267,8 @@ namespace NeuroAccessMaui.UI.Popups.Connection
 		{
 			View Copy;
 			if (AsLink)
-			{
-				TextButton Link = CreateButton(ServiceRef.Localizer[nameof(AppResources.ServerCopyDetailsForSupport)], "TransparentTextButton",
+				Copy = CreateButton(ServiceRef.Localizer[nameof(AppResources.ServerCopyDetailsForSupport)], "TransparentTextButton",
 					new AsyncRelayCommand(this.CopyDetailsAsync));
-				Link.HorizontalOptions = LayoutOptions.Center;
-				Copy = Link;
-			}
 			else
 				Copy = CreateIconButton(KitIcons.Copy, nameof(AppResources.ServerCopyDetails), false, new AsyncRelayCommand(this.CopyDetailsAsync));
 
@@ -290,8 +286,6 @@ namespace NeuroAccessMaui.UI.Popups.Connection
 		{
 			TextButton CheckAgain = CreateButton(string.Empty, AsLink ? "TransparentTextButton" : "SecondTextButton",
 				new AsyncRelayCommand(this.CheckAgainAsync));
-			if (AsLink)
-				CheckAgain.HorizontalOptions = LayoutOptions.Center;
 
 			CheckAgain.AutomationId = AutomationIds.ButtonMainRefusalCheckagain;
 			this.checkAgainButton = CheckAgain;

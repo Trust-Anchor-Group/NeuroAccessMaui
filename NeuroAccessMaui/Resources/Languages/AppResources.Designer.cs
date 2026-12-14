@@ -25138,7 +25138,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your number and email are only used to reach you and to help prove your ID is yours..
+        ///   Looks up a localized string similar to Your phone number and email are part of your digital ID. They may be visible to others when you share your ID or sign a contract.
         /// </summary>
         public static string SignUpPrivacyNote {
             get {

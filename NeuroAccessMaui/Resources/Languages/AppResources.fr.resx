@@ -10428,7 +10428,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Utiliser aussi des lettres</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Votre numéro et votre adresse e-mail servent uniquement à vous joindre et à aider à prouver que votre ID vous appartient.</value>
+    <value>Votre numéro de téléphone et votre adresse e-mail font partie de votre ID numérique. Ils peuvent être visibles pour d’autres lorsque vous partagez votre ID ou signez un contrat.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Ce code choisit votre fournisseur d’ID. Il vérifie qui vous êtes et gère votre compte.</value>

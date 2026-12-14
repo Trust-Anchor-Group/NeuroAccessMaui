@@ -49,8 +49,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.continues = true;
 					return this.CloseAsync();
 				}));
-			Continue.HorizontalOptions = LayoutOptions.Fill;
-			Continue.MinimumHeightRequest = 48;
 			Continue.AutomationId = AutomationIds.ButtonKycServiceContinue;
 			this.Add(Continue);
 
@@ -58,9 +56,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ServiceRef.Localizer[nameof(AppResources.KycServiceSheetNotNow)],
 				"OutlinedTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			NotNow.HorizontalOptions = LayoutOptions.Center;
-			NotNow.MinimumHeightRequest = 48;
-			NotNow.MinimumWidthRequest = 48;
 			NotNow.AutomationId = AutomationIds.ButtonKycServiceNotnow;
 			this.Add(NotNow);
 		}

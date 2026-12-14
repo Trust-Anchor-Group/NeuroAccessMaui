@@ -39,14 +39,12 @@ namespace NeuroAccessMaui.UI.Pages.Identity
 				this.Add(NoteLabel);
 			}
 
-			// Going ahead is the one main action, and fills the width.
 			TextButton Confirm = CreateButton(ActionText, IsDanger ? "FilledTextButtonDecline" : "FilledTextButton",
 				new AsyncRelayCommand(this.ConfirmAsync));
 			this.Add(Confirm);
 
 			TextButton Cancel = CreateButton(ServiceRef.Localizer[nameof(AppResources.Cancel)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			Cancel.HorizontalOptions = LayoutOptions.Center;
 			this.Add(Cancel);
 
 			switch (Kind)

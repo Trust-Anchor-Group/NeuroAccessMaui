@@ -42,8 +42,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.adds = true;
 					return this.CloseAsync();
 				}));
-			AddButton.HorizontalOptions = LayoutOptions.Fill;
-			AddButton.MinimumHeightRequest = 48;
 			AddButton.AutomationId = AutomationIds.ButtonKycAddreviewAdd;
 			this.Add(AddButton);
 
@@ -51,9 +49,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				ServiceRef.Localizer[nameof(AppResources.Later)],
 				"TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync()));
-			Later.HorizontalOptions = LayoutOptions.Center;
-			Later.MinimumHeightRequest = 48;
-			Later.MinimumWidthRequest = 48;
 			Later.AutomationId = AutomationIds.ButtonKycAddreviewLater;
 			this.Add(Later);
 		}

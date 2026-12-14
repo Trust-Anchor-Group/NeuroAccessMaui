@@ -8478,7 +8478,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Usar letras também</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Seu número e seu e-mail só são usados para falar com você e para ajudar a provar que sua identidade é sua.</value>
+    <value>Seu número de telefone e seu e-mail fazem parte da sua identidade digital. Outras pessoas podem vê-los quando você compartilha sua identidade ou assina um contrato.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Este código escolhe seu provedor de identidade. Ele confirma quem você é e guarda sua conta.</value>

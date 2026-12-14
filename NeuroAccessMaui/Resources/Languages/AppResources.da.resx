@@ -10428,7 +10428,7 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
     <value>Brug også bogstaver</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Dit nummer og din e-mail bruges kun til at kontakte dig og til at hjælpe med at bevise, at dit ID er dit.</value>
+    <value>Dit telefonnummer og din e-mail er en del af dit digitale ID. De kan være synlige for andre, når du deler dit ID eller underskriver en kontrakt.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>Denne kode vælger din ID-udbyder. Udbyderen kontrollerer, hvem du er, og passer på din konto.</value>

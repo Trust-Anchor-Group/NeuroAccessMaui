@@ -48,7 +48,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 			BodyLabel.Padding = new Thickness(4, 0);
 			this.Add(BodyLabel);
 
-			// Sharing the code is the one main action, and fills the width.
 			TextButton ShareButton = CreateButton(ServiceRef.Localizer[nameof(AppResources.IdShareCode)], "FilledTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync(this.ShareCodeAsync)));
 			ShareButton.AutomationId = AutomationIds.ButtonIdentityShareSend;
@@ -56,7 +55,6 @@ namespace NeuroAccessMaui.UI.Pages.Identity.ShowId
 
 			TextButton CopyButton = CreateButton(ServiceRef.Localizer[nameof(AppResources.CopyLink)], "TransparentTextButton",
 				new AsyncRelayCommand(() => this.CloseAsync(this.CopyLinkAsync)));
-			CopyButton.HorizontalOptions = LayoutOptions.Center;
 			CopyButton.AutomationId = AutomationIds.ButtonIdentityShareCopy;
 			this.Add(CopyButton);
 		}

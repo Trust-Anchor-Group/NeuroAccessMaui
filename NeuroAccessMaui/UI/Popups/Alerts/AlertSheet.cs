@@ -152,32 +152,15 @@ namespace NeuroAccessMaui.UI.Popups.Alerts
 			if (HasMain)
 			{
 				string MainStyle = Request.Kind == AlertKind.Confirm ? "FilledTextButtonDecline" : "FilledTextButton";
-				TextButton Main = CreateWideButton(Request.AcceptText ?? string.Empty, MainStyle, new RelayCommand(this.Accept));
+				TextButton Main = CreateButton(Request.AcceptText ?? string.Empty, MainStyle, new RelayCommand(this.Accept));
 				Main.AutomationId = AutomationIds.ButtonSharedAlertAccept;
 				this.Add(Main);
 			}
 
-			TextButton Plain = CreateWideButton(PlainText, HasMain ? "TransparentTextButton" : "FilledTextButton",
+			TextButton Plain = CreateButton(PlainText, HasMain ? "TransparentTextButton" : "FilledTextButton",
 				new RelayCommand(this.Cancel));
 			Plain.AutomationId = AutomationIds.ButtonSharedAlertCancel;
 			this.Add(Plain);
-		}
-
-		/// <summary>
-		/// A button that fills the width, and is never less than 48 by 48.
-		/// </summary>
-		/// <param name="Text">The text.</param>
-		/// <param name="StyleKey">The shared text button style.</param>
-		/// <param name="Command">What a tap does.</param>
-		/// <returns>The button.</returns>
-		private static TextButton CreateWideButton(string Text, string StyleKey, RelayCommand Command)
-		{
-			TextButton Button = CreateButton(Text, StyleKey, Command);
-			Button.HorizontalOptions = LayoutOptions.Fill;
-			Button.MinimumHeightRequest = 48;
-			Button.MinimumWidthRequest = 48;
-
-			return Button;
 		}
 
 		/// <summary>
@@ -328,9 +311,6 @@ namespace NeuroAccessMaui.UI.Popups.Alerts
 			TextButton Button = CreateButton(ServiceRef.Localizer[nameof(AppResources.AlertCopyDetails)], "TransparentTextButton",
 				new AsyncRelayCommand(() => CopyAsync(SupportDetails)));
 			Button.AutomationId = AutomationIds.ButtonSharedAlertCopydetails;
-			Button.HorizontalOptions = LayoutOptions.Center;
-			Button.MinimumHeightRequest = 48;
-			Button.MinimumWidthRequest = 48;
 
 			return Button;
 		}

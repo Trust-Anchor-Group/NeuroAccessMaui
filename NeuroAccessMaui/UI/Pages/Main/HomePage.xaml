@@ -18,22 +18,9 @@
 			<VerticalStackLayout Padding="16,16,16,24"
 								 Spacing="16">
 
-				<!-- Your picture, the title, the cog, and notifications with the unread count. The picture and the cog both open
-					 Profile and settings. -->
-				<Grid ColumnDefinitions="Auto,*,Auto"
+				<Grid ColumnDefinitions="*,Auto"
 					  ColumnSpacing="12">
-					<controls:TemplatedButton VerticalOptions="Center"
-											  Command="{Binding ShowSettingsCommand}"
-											  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeProfile}"
-											  SemanticProperties.Description="{l:Localize HomeProfileAndSettings}">
-						<kit:Avatar ColorKey="{Binding ProfileColorKey}"
-									Name="{Binding ProfileName}"
-									Photo="{Binding ProfilePhoto}"
-									Size="Large" />
-					</controls:TemplatedButton>
-
-					<Label Grid.Column="1"
-						   VerticalOptions="Center"
+					<Label VerticalOptions="Center"
 						   FontFamily="SpaceGroteskBold"
 						   FontSize="{StaticResource FontSize6xl}"
 						   LineBreakMode="WordWrap"
@@ -41,7 +28,7 @@
 						   Text="{l:Localize Home}"
 						   TextColor="{DynamicResource ContentPrimaryWL}" />
 
-					<HorizontalStackLayout Grid.Column="2"
+					<HorizontalStackLayout Grid.Column="1"
 										   VerticalOptions="Center"
 										   Spacing="8">
 						<kit:HeaderButton Command="{Binding ShowSettingsCommand}"

@@ -8382,7 +8382,7 @@ Document read. You can move your iPhone.</value>
     <value>Use letters too</value>
   </data>
   <data name="SignUpPrivacyNote" xml:space="preserve">
-    <value>Your number and email are only used to reach you and to help prove your ID is yours.</value>
+    <value>Your phone number and email are part of your digital ID. They may be visible to others when you share your ID or sign a contract.</value>
   </data>
   <data name="SignUpProviderBody" xml:space="preserve">
     <value>This code chooses your ID provider. They check who you are and keep your account.</value>
