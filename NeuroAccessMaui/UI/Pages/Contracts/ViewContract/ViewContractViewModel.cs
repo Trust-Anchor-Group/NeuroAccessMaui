@@ -2151,7 +2151,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 			ServiceRef.LogService.LogDebug($"RefreshContractAsync start for {this.Contract.ContractId}");
 			bool PreviousStateChange = this.CanStateChange;
-			ViewContractStep? StepToRestore = null;
 
 			try
 			{
@@ -2227,7 +2226,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 				ObservableContract Previous = this.Contract;
 				ObservableContract Wrapper = new ObservableContract(NewContract);
-				ViewContractStep CurrentStep = Enum.Parse<ViewContractStep>(this.CurrentState);
 
 				await MainThread.InvokeOnMainThreadAsync(async () =>
 				{
@@ -2250,7 +2248,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 				_ = this.MarkViewedAsync(NewContract.ContractId);
 
-				StepToRestore = CurrentStep;
 				ServiceRef.LogService.LogDebug($"RefreshContractAsync completed for {this.Contract.ContractId}");
 			}
 			catch (Exception Ex)
@@ -2274,18 +2271,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 							Parameter.IsLoadingValue = false;
 					}
 				});
-			}
-
-			if (StepToRestore.HasValue)
-			{
-				try
-				{
-					await this.GoToStateAsync(StepToRestore.Value);
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-				}
 			}
 		}
 
