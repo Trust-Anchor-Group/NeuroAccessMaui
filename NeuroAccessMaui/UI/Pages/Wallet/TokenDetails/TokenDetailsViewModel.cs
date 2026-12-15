@@ -521,6 +521,8 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 						Rows.Add(new TokenTagItem(Label, File));
 					}
+					else if (Tag.Value is DateTime Date)
+						Rows.Add(new TokenTagItem(Label, FormatDate(Date)));
 					else
 						Rows.Add(new TokenTagItem(Label, Tag.Value?.ToString() ?? string.Empty));
 				}
@@ -657,9 +659,13 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			if (Value == DateTime.MinValue || Value == DateTime.MaxValue)
 				return;
 
-			DateTime Local = Value.Kind == DateTimeKind.Local ? Value : DateTime.SpecifyKind(Value, DateTimeKind.Utc).ToLocalTime();
+			Rows.Add(new TokenPropertyItem(Label, FormatDate(Value), TokenPropertyKind.Text));
+		}
 
-			Rows.Add(new TokenPropertyItem(Label, Local.ToString("g", LocalizationManager.Current.CurrentCulture), TokenPropertyKind.Text));
+		private static string FormatDate(DateTime Value)
+		{
+			DateTime Local = Value.Kind == DateTimeKind.Local ? Value : DateTime.SpecifyKind(Value, DateTimeKind.Utc).ToLocalTime();
+			return Local.ToString("g", LocalizationManager.Current.CurrentCulture);
 		}
 
 		private static void AddYesNo(List<TokenPropertyItem> Rows, string Label, bool Value)
