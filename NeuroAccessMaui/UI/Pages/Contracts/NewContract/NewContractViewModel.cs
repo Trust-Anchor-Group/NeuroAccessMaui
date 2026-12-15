@@ -1562,6 +1562,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					SigningRole = null;
 				}
 
+				// The overview behind the invitation should already show the user's signatures.
+				this.postCreateCompletion?.TrySetResult(CreatedContract);
+
 				// One sheet invites everyone, with one message. Access is only granted to those the user sends to.
 				List<ObservablePart> Unreachable = [];
 				IReadOnlyList<InviteRecipient> Recipients = await InvitePartsViewModel.GetRecipientsAsync(this.Contract,
@@ -1586,7 +1589,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			}
 			finally
 			{
-				// Always complete the post-create TCS, with the latest version of the contract, so ViewContract never waits forever.
+				// Also release the overview if signing failed.
 				this.lastCreatedContract = CreatedContract;
 				this.postCreateCompletion?.TrySetResult(CreatedContract);
 				this.postCreateCompletion = null;
