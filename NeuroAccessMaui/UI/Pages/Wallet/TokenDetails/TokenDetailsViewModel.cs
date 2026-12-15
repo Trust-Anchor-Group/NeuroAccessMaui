@@ -312,7 +312,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 		/// <summary>
 		/// Draws the certificate of a token without a flow, from the layout in its definition, and shows it at the top of the
-		/// page. Nothing is shown there when drawing fails.
+		/// page. If drawing fails, the rest of the token stays available.
 		/// </summary>
 		/// <param name="Item">The token.</param>
 		private async Task LoadCertificatePictureAsync(TokenItem Item)
@@ -328,10 +328,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
-					this.IsPictureLoading = false;
-
 					if (Data is not null && !this.isClosed)
 						this.ShowPicture(Data, false);
+
+					this.IsPictureLoading = false;
 				});
 			}
 			catch (Exception Ex)
@@ -1777,6 +1777,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowsPictureCard))]
+		[NotifyPropertyChangedFor(nameof(ShowsPictureError))]
 		private bool hasPicture;
 
 		/// <summary>
@@ -1800,6 +1801,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		/// </summary>
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(ShowsPictureCard))]
+		[NotifyPropertyChangedFor(nameof(ShowsPictureError))]
 		private bool isPictureLoading;
 
 		/// <summary>
@@ -1812,6 +1814,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 		/// If the picture's card is shown: while the certificate is drawn, and once there is a picture.
 		/// </summary>
 		public bool ShowsPictureCard => this.HasPicture || this.IsPictureLoading;
+
+		/// <summary>
+		/// Whether the token has an embedded picture that could not be displayed.
+		/// </summary>
+		public bool ShowsPictureError => this.HasEmbeddedLayout && !this.IsPictureLoading && !this.HasPicture;
 
 		/// <summary>
 		/// What screen readers say for the picture, such as "Club vote, picture".

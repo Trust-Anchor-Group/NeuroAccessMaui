@@ -176,6 +176,13 @@
 							   TextColor="{DynamicResource TnPInfoContentWL}" />
 					</Border>
 
+					<Border IsVisible="{Binding ShowsPictureError}"
+							Style="{DynamicResource IdentityFlowInfoCard}"
+							Margin="0,0,0,12">
+						<Label Text="{l:Localize PictureCannotBeShown}"
+							   TextColor="{DynamicResource TnPInfoContentWL}" />
+					</Border>
+
 					<!-- The token's picture comes first: the certificate drawn from its definition, or the live picture of its
 						 flow. A tap on it, or on the round button on its corner, opens it full size. The code-behind sizes the
 						 picture to the card's width, and holds its place while the certificate is drawn. -->
