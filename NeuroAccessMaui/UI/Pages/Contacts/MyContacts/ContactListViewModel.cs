@@ -1107,8 +1107,14 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 		private void ContactStore_Changed(object? Sender, EventArgs e)
 		{
-			// The list reloads when it shows again, so a page on top of it, such as a contact card, isn't slowed down.
-			this.reloadPending = true;
+			MainThread.BeginInvokeOnMainThread(() =>
+			{
+				// Accepting a request closes a sheet without making the page appear again.
+				if (this.IsAppearing)
+					_ = this.LoadAsync();
+				else
+					this.reloadPending = true;
+			});
 		}
 
 		private void ContactRequests_Changed(object? Sender, EventArgs e)
