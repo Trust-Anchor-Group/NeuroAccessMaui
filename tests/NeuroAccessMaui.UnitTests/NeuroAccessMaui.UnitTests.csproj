@@ -10,6 +10,11 @@
     <None Include="../../NeuroAccessMaui/Resources/Languages/AppResources*.resx" Link="LocalizationSources/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../DevTestPlatform/Catalog/CatalogRegistry.cs" Link="DevTestPlatform/Sources/CatalogRegistry.cs" />
+    <Compile Include="../../DevTestPlatform/Catalog/ScreenDefinition.cs" Link="DevTestPlatform/Sources/ScreenDefinition.cs" />
+    <Compile Include="../../DevTestPlatform/Catalog/ScenarioDefinition.cs" Link="DevTestPlatform/Sources/ScenarioDefinition.cs" />
+    <Compile Include="../../DevTestPlatform/Fixtures/OnboardingFixtures.cs" Link="DevTestPlatform/Sources/OnboardingFixtures.cs" />
+    <Compile Include="../../DevTestPlatform/Fixtures/VerificationFixture.cs" Link="DevTestPlatform/Sources/VerificationFixture.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/ActionButtonSizing.cs" Link="Kit/Sources/ActionButtonSizing.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/Tint.cs" Link="Kit/Sources/Tint.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/TintKeys.cs" Link="Kit/Sources/TintKeys.cs" />

@@ -19,6 +19,8 @@ public sealed class DevShell : CustomShell
     /// <inheritdoc/>
     protected override bool OnBackButtonPressed()
     {
+        if (this.HasOpenAlert)
+            return base.OnBackButtonPressed();
         if (this.navigation.CurrentPage is PreviewPage Page)
         {
             Page.ViewModel<DevTestPlatform.UI.ViewModels.PreviewViewModel>().BackCommand.Execute(null);

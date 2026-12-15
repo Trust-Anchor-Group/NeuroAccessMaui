@@ -1,5 +1,6 @@
 using DevTestPlatform.Catalog;
 using DevTestPlatform.UI.Pages;
+using DevTestPlatform.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Pages;
@@ -46,6 +47,7 @@ public sealed class DevNavigationService : INavigationService, IDisposable
             await Page.OnDisposeAsync();
             throw;
         }
+        await Page.ViewModel<PreviewViewModel>().ShowScenarioAlertAsync();
     }
 
     /// <inheritdoc/>

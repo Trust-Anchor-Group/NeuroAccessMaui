@@ -50,18 +50,17 @@ namespace NeuroAccessMaui
 			// Build the Waher type inventory in parallel with MAUI startup instead of inside the App constructor.
 			RuntimeTypeInventory.EnsureStarted();
 
-			InitMauiControlsHandlers();
-
 			MauiAppBuilder Builder = MauiApp.CreateBuilder();
 
 			Builder.UseMauiApp<App>();
+			ConfigureControls(Builder);
 
 			Builder.ConfigureMauiHandlers(handlers =>
 			{
-				#if IOS || MACCATALYST
+#if IOS || MACCATALYST
 				handlers.AddHandler<Microsoft.Maui.Controls.CollectionView, Microsoft.Maui.Controls.Handlers.Items2.CollectionViewHandler2>();
 				handlers.AddHandler<Microsoft.Maui.Controls.CarouselView, Microsoft.Maui.Controls.Handlers.Items2.CarouselViewHandler2>();
-				#endif
+#endif
 				handlers.AddHandler<AutoHeightSKCanvasView, SKCanvasViewHandler>();
 				handlers.AddHandler(typeof(AspectRatioLayout), typeof(LayoutHandler));
 				handlers.AddHandler<NeuroAccessMaui.Camera.CameraView, NeuroAccessMaui.Camera.CameraViewHandler>();
@@ -100,17 +99,6 @@ namespace NeuroAccessMaui
 			Builder.Logging.AddDebug();
 #endif
 
-			Builder.ConfigureFonts(fonts =>
-			{
-				fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
-				fonts.AddFont("SpaceGrotesk-SemiBold.ttf", "SpaceGroteskSemiBold");
-				fonts.AddFont("SpaceGrotesk-Medium.ttf", "SpaceGroteskMedium");
-				fonts.AddFont("SpaceGrotesk-Regular.ttf", "SpaceGroteskRegular");
-				fonts.AddFont("NHaasGroteskTXPro-75Bd.ttf", "HaasGroteskBold");
-				fonts.AddFont("NHaasGroteskTXPro-65Md.ttf", "HaasGroteskMedium");
-				fonts.AddFont("NHaasGroteskTXPro-55Rg.ttf", "HaasGroteskRegular");
-			});
-
 			// NuGets
 #if DEBUG
 			Builder.UseMauiCommunityToolkit();
@@ -148,6 +136,26 @@ namespace NeuroAccessMaui
 		/// </summary>
 		public static MauiApp? Current => instance;
 
+		/// <summary>
+		/// Configures the fonts and native control mappings shared by hosts of the production views.
+		/// </summary>
+		/// <param name="Builder">The application hosting the controls.</param>
+		public static void ConfigureControls(MauiAppBuilder Builder)
+		{
+			Builder.ConfigureFonts(Fonts =>
+			{
+				Fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
+				Fonts.AddFont("SpaceGrotesk-SemiBold.ttf", "SpaceGroteskSemiBold");
+				Fonts.AddFont("SpaceGrotesk-Medium.ttf", "SpaceGroteskMedium");
+				Fonts.AddFont("SpaceGrotesk-Regular.ttf", "SpaceGroteskRegular");
+				Fonts.AddFont("NHaasGroteskTXPro-75Bd.ttf", "HaasGroteskBold");
+				Fonts.AddFont("NHaasGroteskTXPro-65Md.ttf", "HaasGroteskMedium");
+				Fonts.AddFont("NHaasGroteskTXPro-55Rg.ttf", "HaasGroteskRegular");
+			});
+
+			InitMauiControlsHandlers();
+		}
+
 		private static void InitMauiControlsHandlers()
 		{
 			// Views marked as buttons get the button role for screen readers, again each time their semantics are set.
@@ -158,7 +166,7 @@ namespace NeuroAccessMaui
 			foreach (string Property in NumberInput.KeyboardMappings)
 				EntryHandler.Mapper.AppendToMapping(Property, (Handler, View) => NumberInput.Apply(Handler, View));
 
-			    // Layouts (Grid, StackLayout, etc.)
+			// Layouts (Grid, StackLayout, etc.)
 			LayoutHandler.Mapper.AppendToMapping("GlobalIgnoreSafeArea", (handler, view) =>
 			{
 				// Sets once at handler creation. CustomShell applies safe-area insets itself, so MAUI must not add its own.

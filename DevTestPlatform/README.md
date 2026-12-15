@@ -36,7 +36,7 @@ Choose the device ABI when building an APK for direct installation. The develope
 2. Filter by area, subject or category, or search by name, stable key or tags.
 3. Open a scenario to create a fresh production view and view model.
 4. Switch to fullscreen to hide scenario chrome. The preview exit action returns to framed mode first, then to the catalog.
-5. Use Simulate to display a synthetic outcome in developer diagnostics.
+5. Use Simulate to display a synthetic outcome in developer diagnostics. The phone send-error scenarios show the app’s error sheet when opened and again on Simulate.
 
 Developer labels use `DevResources.resx` with Swedish translations. Production previews retain production resources.
 
@@ -50,7 +50,7 @@ Developer labels use `DevResources.resx` with Swedish translations. Production p
 | `verification.email-code` | `default`, `empty`, `invalid`, `verifying`, `verified`, `wrong`, `expired`, `backend-error` |
 | `onboarding.email` | `default`, `empty`, `valid`, `invalid` |
 | `onboarding.username` | `empty`, `valid`, `invalid` (suggestion) |
-| `onboarding.account` | `creating` |
+| `onboarding.account` | `creating`, `backend-error` |
 | `onboarding.pin` | `empty`, `matching`, `mismatch` |
 | `onboarding.biometrics` | `default` |
 | `onboarding.finalize` | `default` |
@@ -62,6 +62,8 @@ Developer labels use `DevResources.resx` with Swedish translations. Production p
 ## Preview behavior and limits
 
 [ProductionScreenAdapter](ProductionAdapters/ProductionScreenAdapter.cs) creates real views with fixture values. [PreviewViewModel](UI/ViewModels/PreviewViewModel.cs) hosts them without replacing their binding contexts or invoking the production page initialization/appearance lifecycle.
+
+The preview follows the device theme. Onboarding previews use the sign-up header and show the code entry inside the phone or email step. The destination, code and remaining wait are fixed fixtures.
 
 Screen previews are input-transparent visual previews. Component previews allow local interaction; the sample button uses a no-op command. Home, KYC, contacts, chat and complete registration flows are outside the current catalog.
 
@@ -78,7 +80,8 @@ Production controls retain production IDs. Developer chrome and sample controls 
 | Catalog | `dev_screen_platform_catalog` |
 | Preview | `dev_screen_platform_preview` |
 | Production phone view | `screen_onboarding_phone` |
-| Production verification view | `screen_security_verifycode` |
+| Phone code entry | `control_onboarding_phone_code` |
+| Email code entry | `control_onboarding_email_code` |
 
 Catalog rows identify both subject and scenario:
 

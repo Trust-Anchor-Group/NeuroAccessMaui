@@ -45,10 +45,10 @@ public partial class CatalogViewModel : BaseViewModel
     public IReadOnlyList<string> Categories { get; } = [DevText.Get("All"), DevText.Get("Default"), DevText.Get("HappyPaths"), DevText.Get("Validation"), DevText.Get("Loading"), DevText.Get("Errors"), DevText.Get("EdgeCases")];
     /// <summary>Gets whether the current filter has no matching entries.</summary>
     public bool HasNoResults => this.Items.Count == 0;
-    partial void OnSearchTextChanged(string Value) => this.Refresh();
-    partial void OnSelectedSectionChanged(string Value) => this.ResetSubject();
-    partial void OnSelectedAreaChanged(string Value) => this.ResetSubject();
-    partial void OnSelectedSubjectChanged(string Value) => this.Refresh();
+    partial void OnSearchTextChanged(string value) => this.Refresh();
+    partial void OnSelectedSectionChanged(string value) => this.ResetSubject();
+    partial void OnSelectedAreaChanged(string value) => this.ResetSubject();
+    partial void OnSelectedSubjectChanged(string value) => this.Refresh();
 
     private void ResetSubject()
     {
@@ -62,7 +62,7 @@ public partial class CatalogViewModel : BaseViewModel
         bool MatchesSection = this.SelectedSection == DevText.Get("Scenarios") || Screen.IsComponent == (this.SelectedSection == DevText.Get("Components"));
         return MatchesSection && (this.SelectedArea == DevText.Get("All") || this.SelectedArea == DevText.Get(Screen.AreaKey));
     }
-    partial void OnSelectedCategoryChanged(string Value) => this.Refresh();
+    partial void OnSelectedCategoryChanged(string value) => this.Refresh();
 
     private void Refresh()
     {

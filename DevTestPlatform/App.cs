@@ -15,6 +15,7 @@ public sealed partial class App : Application
     /// <inheritdoc/>
     protected override Window CreateWindow(IActivationState? ActivationState)
     {
+        ServiceRef.ThemeService.SetLocalTheme(AppTheme.Unspecified);
         DevShell Shell = ServiceRef.Provider.GetRequiredService<DevShell>();
         ServiceRef.Provider.GetRequiredService<DevNavigationService>().Attach(Shell);
         return new Window(Shell);

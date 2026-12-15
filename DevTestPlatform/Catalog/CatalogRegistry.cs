@@ -64,7 +64,7 @@ public sealed class CatalogRegistry
         Add("onboarding.email", "invalid", "Invalid", "Validation", "not-an-email");
         Add("onboarding.username", "empty", "Empty");
         Add("onboarding.username", "valid", "Valid", "HappyPaths", OnboardingFixtures.username);
-        Add("onboarding.username", "invalid", "Suggestion", "Validation", "alex!");
+        Add("onboarding.username", "invalid", "Suggestion", "Validation", "alex smith");
         Add("onboarding.account", "creating", "CreatingIdentity", "Loading", "", true);
         Add("onboarding.account", "backend-error", "BackendError", "Errors", "", false, "BackendFailure");
         Add("onboarding.pin", "empty", "Empty");

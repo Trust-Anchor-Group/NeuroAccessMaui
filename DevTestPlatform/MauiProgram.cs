@@ -7,12 +7,12 @@ using DevTestPlatform.UI.Pages;
 using DevTestPlatform.UI.ViewModels;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Handlers;
-using NeuroAccessMaui.Animations;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Localization;
-using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.Services.Network;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.Controls;
 using SkiaSharp.Views.Maui.Controls.Hosting;
 using SkiaSharp.Views.Maui.Handlers;
@@ -35,30 +35,14 @@ public static class MauiProgram
             Handlers.AddHandler<AutoHeightSKCanvasView, SKCanvasViewHandler>();
             Handlers.AddHandler(typeof(AspectRatioLayout), typeof(LayoutHandler));
         });
-        Builder.ConfigureFonts(Fonts =>
-        {
-            Fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
-            Fonts.AddFont("SpaceGrotesk-SemiBold.ttf", "SpaceGroteskSemiBold");
-            Fonts.AddFont("SpaceGrotesk-Medium.ttf", "SpaceGroteskMedium");
-            Fonts.AddFont("SpaceGrotesk-Regular.ttf", "SpaceGroteskRegular");
-            Fonts.AddFont("NHaasGroteskTXPro-75Bd.ttf", "HaasGroteskBold");
-            Fonts.AddFont("NHaasGroteskTXPro-55Rg.ttf", "HaasGroteskRegular");
-        });
+        NeuroAccessMaui.MauiProgram.ConfigureControls(Builder);
 #if DEBUG
         Builder.Logging.AddDebug();
 #endif
-        Builder.Services.AddSingleton<ITagProfile, TagProfile>();
+        Builder.RegisterShellServices();
         Builder.Services.AddSingleton<IPlatformSpecific, NeuroAccessMaui.Services.PlatformSpecific>();
         Builder.Services.AddSingleton<IKeyboardInsetsService, KeyboardInsetsService>();
-        Builder.Services.AddSingleton<IMotionSettings, MotionSettings>();
-        Builder.Services.AddSingleton<IAnimationRegistry>(_ =>
-        {
-            AnimationRegistry Registry = new AnimationRegistry();
-            AnimationCatalog.RegisterDefaults(Registry);
-            return Registry;
-        });
-        Builder.Services.AddSingleton<IAnimationContextProvider, AnimationContextProvider>();
-        Builder.Services.AddSingleton<IAnimationCoordinator, AnimationCoordinator>();
+        Builder.Services.AddSingleton<INetworkService, PreviewNetworkService>();
         // The production views ask for these; previews never scan, read or open anything.
         Builder.Services.AddSingleton<NeuroAccessMaui.Services.UI.QR.IQrService, PreviewQrService>();
         Builder.Services.AddSingleton<NeuroAccessMaui.Links.ILinkService, PreviewLinkService>();

@@ -2,10 +2,10 @@ using CommunityToolkit.Mvvm.Input;
 using DevTestPlatform.Catalog;
 using DevTestPlatform.Fixtures;
 using DevTestPlatform.Rendering;
+using DevTestPlatform.Resources;
 using NeuroAccessMaui.Resources.Languages;
-using NeuroAccessMaui.Services.Data;
+using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Controls;
-using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroAccessMaui.UI.Pages.Onboarding.ViewModels;
 using NeuroAccessMaui.UI.Pages.Onboarding.Views;
@@ -27,26 +27,26 @@ public sealed class ProductionScreenAdapter
                 WelcomeOnboardingStepViewModel Welcome = new WelcomeOnboardingStepViewModel { IsLoading = false };
                 return new RenderSession(new WelcomeStepView(Welcome), Welcome);
             case "onboarding.phone":
-                ValidatePhoneOnboardingStepViewModel Phone = new ValidatePhoneOnboardingStepViewModel
-                {
-                    SelectedCountry = ISO_3166_1.Countries.First(Country => Country.Alpha2 == (Scenario.Key == "country-se" ? "SE" : "US")),
-                    PhoneNumber = Scenario.Value,
-                    IsBusy = Scenario.IsBusy,
-                    IsPhoneReadOnly = Scenario.Key == "read-only"
-                };
-                return new RenderSession(Offline(new ValidatePhoneStepView(Phone)), Phone);
+            case "verification.phone-code":
+                PreviewPhoneStep Phone = new(Scenario);
+                ApplyVerification(Phone, Scenario);
+                return new RenderSession(new ValidatePhoneStepView(Phone), Phone);
             case "onboarding.email":
-                ValidateEmailOnboardingStepViewModel Email = new ValidateEmailOnboardingStepViewModel { EmailText = Scenario.Value, IsBusy = Scenario.IsBusy };
-                return new RenderSession(Offline(new ValidateEmailStepView(Email)), Email);
+            case "verification.email-code":
+                PreviewEmailStep Email = new(Scenario);
+                ApplyVerification(Email, Scenario);
+                return new RenderSession(new ValidateEmailStepView(Email), Email);
             case "onboarding.username":
                 NameEntryOnboardingStepViewModel Username = new NameEntryOnboardingStepViewModel { Username = Scenario.Value };
+                if (Username.IsUsernameNotAllowed)
+                    Username.AlternativeName = UsernameRules.Suggest(Scenario.Value, 42);
                 return new RenderSession(new NameEntryStepView(Username), Username);
             case "onboarding.account":
                 CreateAccountOnboardingStepViewModel Account = new CreateAccountOnboardingStepViewModel { IsBusy = Scenario.IsBusy };
                 if (Scenario.Key == "backend-error")
                 {
-                    Account.ErrorMessage = "Please try again.";
-                    Account.ErrorDetails = "Step: CreateAccount" + Environment.NewLine + "TimeoutException: The request timed out.";
+                    Account.ErrorMessage = ServiceRef.Localizer[nameof(AppResources.SignUpSetupFailedTitle)];
+                    Account.ErrorDetails = nameof(OnboardingStep.CreateAccount) + Environment.NewLine + nameof(TimeoutException);
                     Account.SetupState = AccountSetupState.Failed;
                 }
                 return new RenderSession(new CreateAccountStepView(Account), Account);
@@ -63,22 +63,10 @@ public sealed class ProductionScreenAdapter
             case "onboarding.finalize":
                 FinalizeOnboardingStepViewModel Finalize = new FinalizeOnboardingStepViewModel();
                 return new RenderSession(new FinalizeStepView(Finalize), Finalize);
-            case "verification.phone-code":
-                ValidatePhoneOnboardingStepViewModel PhoneCode = new ValidatePhoneOnboardingStepViewModel
-                {
-                    SelectedCountry = ISO_3166_1.Countries.First(Country => Country.Alpha2 == "US"),
-                    PhoneNumber = OnboardingFixtures.phone
-                };
-                ShowCode(PhoneCode, Scenario);
-                return new RenderSession(Offline(new ValidatePhoneStepView(PhoneCode)), PhoneCode);
-            case "verification.email-code":
-                ValidateEmailOnboardingStepViewModel EmailCode = new ValidateEmailOnboardingStepViewModel { EmailText = OnboardingFixtures.email };
-                ShowCode(EmailCode, Scenario);
-                return new RenderSession(Offline(new ValidateEmailStepView(EmailCode)), EmailCode);
             case "components.text-button":
                 TextButton Button = new TextButton
                 {
-                    LabelData = AppResources.SendCode,
+                    LabelData = Scenario.IsBusy ? DevText.Get("Loading") : ServiceRef.Localizer[nameof(AppResources.SendCode)],
                     IsEnabled = Scenario.Key != "disabled" && !Scenario.IsBusy,
                     Command = new RelayCommand(() => { }),
                     AutomationId = NeuroAccessMaui.UI.Automation.AutomationIds.DevButtonComponentsTextbuttonSample
@@ -101,33 +89,18 @@ public sealed class ProductionScreenAdapter
         }
     }
 
-    /// <summary>Makes a step that would talk to the live verification service look only: sending a code, checking one and
-    /// asking for a new one go to the real service, so the preview takes no taps or typing.</summary>
-    /// <param name="View">The step's view.</param>
-    /// <returns>The same view.</returns>
-    private static View Offline(View View)
-    {
-        View.InputTransparent = true;
-        return View;
-    }
-
     /// <summary>Opens a code step's code entry in a scenario's state. No code is ever checked: the code is set before the entry
     /// is shown, and a code is only checked when its last digit is typed into a shown entry.</summary>
     /// <param name="Step">The phone or email step.</param>
     /// <param name="Scenario">The controlled visual state.</param>
-    private static void ShowCode(CodeStepViewModel Step, ScenarioDefinition Scenario)
+    private static void ApplyVerification(CodeStepViewModel Step, ScenarioDefinition Scenario)
     {
-        Step.CodeText = Scenario.Value;
+        if (VerificationFixture.For(Scenario) is not VerificationFixture Fixture)
+            return;
+
+        Step.CodeText = Fixture.Digits;
+        Step.CodeState = Fixture.State;
+        Step.CountDownSeconds = Fixture.SecondsLeft;
         Step.IsCodeSent = true;
-        Step.CountDownSeconds = Scenario.Key == "empty" ? 0 : 30;
-        Step.CodeState = Scenario.Key switch
-        {
-            "verifying" => CodeEntryState.Checking,
-            "verified" => CodeEntryState.Accepted,
-            "wrong" => CodeEntryState.Wrong,
-            "expired" => CodeEntryState.Expired,
-            "backend-error" => CodeEntryState.Failed,
-            _ => CodeEntryState.Entering
-        };
     }
 }

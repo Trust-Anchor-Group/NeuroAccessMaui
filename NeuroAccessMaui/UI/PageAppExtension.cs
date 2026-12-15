@@ -135,6 +135,27 @@ namespace NeuroAccessMaui.UI
 	public static class PageAppExtension
 	{
 		/// <summary>
+		/// Registers the services needed to display the shell and its views without starting a connected session.
+		/// </summary>
+		/// <param name="Builder">The application hosting the shell.</param>
+		public static void RegisterShellServices(this MauiAppBuilder Builder)
+		{
+			Builder.Services.AddSingleton<ITagProfile, TagProfile>();
+			Builder.Services.AddSingleton<ILogService, LogService>();
+			Builder.Services.AddSingleton<IThemeService, ThemeService>();
+			Builder.Services.AddSingleton<IAlertService, AlertService>();
+			Builder.Services.AddSingleton<IMotionSettings, MotionSettings>();
+			Builder.Services.AddSingleton<IAnimationRegistry>((_) =>
+			{
+				AnimationRegistry Registry = new();
+				AnimationCatalog.RegisterDefaults(Registry);
+				return Registry;
+			});
+			Builder.Services.AddSingleton<IAnimationContextProvider, AnimationContextProvider>();
+			Builder.Services.AddSingleton<IAnimationCoordinator, AnimationCoordinator>();
+		}
+
+		/// <summary>
 		/// Registers core application services and infrastructure singletons.
 		/// </summary>
 		/// <param name="Builder">MAUI application builder.</param>
@@ -144,8 +165,7 @@ namespace NeuroAccessMaui.UI
 			// Services are registered with their implementation types instead of being created through the Waher type inventory,
 			// so resolving them never depends on the inventory, which is built in the background during startup. Resolve them by
 			// interface: HybridServiceProvider maps a request for an implementation type to the registered singleton.
-			Builder.Services.AddSingleton<ITagProfile, TagProfile>();
-			Builder.Services.AddSingleton<ILogService, LogService>();
+			Builder.RegisterShellServices();
 			Builder.Services.AddSingleton<ICryptoService, CryptoService>();
 			Builder.Services.AddSingleton<INetworkService, NetworkService>();
 			Builder.Services.AddSingleton<IStorageService, StorageService>();
@@ -203,23 +223,12 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddSingleton<INotificationService, NotificationService>();
 			Builder.Services.AddSingleton<IIntentService, IntentService>();
 			Builder.Services.AddSingleton<IXmlSchemaValidationService, XmlSchemaValidationService>();
-			Builder.Services.AddSingleton<IThemeService, ThemeService>();
 			Builder.Services.AddSingleton<INavigationService, NavigationService>();
 			Builder.Services.AddSingleton<IPermissionService, PermissionService>();
 			Builder.Services.AddSingleton<ILinkService, LinkService>();
 			Builder.Services.AddSingleton<IQrService, QrService>();
 			Builder.Services.AddSingleton<IPopupService, PopupService>();
 			Builder.Services.AddSingleton<IToastService, ToastService>();
-			Builder.Services.AddSingleton<IAlertService, AlertService>();
-			Builder.Services.AddSingleton<IMotionSettings, MotionSettings>();
-			Builder.Services.AddSingleton<IAnimationRegistry>((_) =>
-			{
-				AnimationRegistry Registry = new AnimationRegistry();
-				AnimationCatalog.RegisterDefaults(Registry);
-				return Registry;
-			});
-			Builder.Services.AddSingleton<IAnimationContextProvider, AnimationContextProvider>();
-			Builder.Services.AddSingleton<IAnimationCoordinator, AnimationCoordinator>();
 
 			return Builder;
 		}
