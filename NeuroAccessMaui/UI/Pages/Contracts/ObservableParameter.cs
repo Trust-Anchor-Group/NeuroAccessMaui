@@ -1676,10 +1676,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			}
 		}
 
-		public ObservableContractReferenceParameter(ContractReferenceParameter parameter) : base(parameter)
+		/// <summary>
+		/// Loads the title of a contract already selected in the parameter.
+		/// </summary>
+		/// <param name="Parameter">The contract reference to display.</param>
+		public ObservableContractReferenceParameter(ContractReferenceParameter Parameter) : base(Parameter)
 		{
-			// A value set here also looks up the contract, through the change of the value.
-			this.InitializeValue(parameter.ObjectValue);
+			// The base constructor sets the initial value without raising a change notification.
+			if (this.HasContract && !this.IsValueHidden)
+				_ = this.LoadReferencedContractAsync();
 		}
 
 		public string ContractReferenceValue
@@ -1731,9 +1736,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		/// <summary>
 		/// The chosen contract's name, or its ID when the phone doesn't have it.
 		/// </summary>
-		public string ContractTitle => this.ReferencedContract is ContractModel Model && !string.IsNullOrEmpty(Model.NameOrCategory)
-			? Model.NameOrCategory
-			: this.ContractReferenceValue;
+		public string ContractTitle => this.ReferencedContract?.DisplayName ?? this.ContractReferenceValue;
 
 		/// <summary>
 		/// The chosen contract's state and when it last changed, such as "Signed, 12 Nov", when the phone has it.
