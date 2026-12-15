@@ -48,7 +48,6 @@ using NeuroAccessMaui.UI.Pages.Contracts.ChooseSigner;
 using NeuroAccessMaui.UI.Pages.Contracts.InviteParts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
-using NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using NeuroAccessMaui.UI.Pages.Forms;
 using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
@@ -361,7 +360,6 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<OnboardingHelpPopup>();
 			Builder.Services.AddTransient<OnboardingHelpViewModel>();
 			Builder.Services.AddTransient<InvitePartsPopup>();
-			Builder.Services.AddTransient<SigningBlockersPopup>();
 			Builder.Services.AddTransient<ChooseSignerPopup>();
 
 			// Xmpp

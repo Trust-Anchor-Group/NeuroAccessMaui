@@ -35,7 +35,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers
 		public static async Task<bool> ShowAsync(IEnumerable<ContractSigningBlocker> Blockers)
 		{
 			SigningBlockersViewModel ViewModel = new(Blockers);
-			return await ServiceRef.PopupService.PushAsync<SigningBlockersPopup, SigningBlockersViewModel, bool>(ViewModel);
+			await SigningBlockersPopup.ShowAsync(ViewModel);
+			return await ViewModel.Result;
 		}
 
 		/// <summary>
@@ -59,16 +60,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers
 			{
 				ServiceRef.LogService.LogException(Ex);
 			}
-		}
-
-		/// <summary>
-		/// Closes the sheet.
-		/// </summary>
-		[RelayCommand]
-		private async Task CloseAsync()
-		{
-			this.TrySetResult(false);
-			await ServiceRef.PopupService.PopAsync();
 		}
 
 		/// <inheritdoc/>
