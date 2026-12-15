@@ -47,6 +47,18 @@ namespace NeuroAccessMaui.UI.Popups.Password
 			this.Loaded += this.OnLoaded;
 		}
 
+		/// <inheritdoc/>
+		public override Task OnDisappearingAsync()
+		{
+			if (this.passwordEntry.IsFocused)
+			{
+				this.passwordEntry.Unfocus();
+				ServiceRef.PlatformSpecific.HideKeyboard();
+			}
+
+			return base.OnDisappearingAsync();
+		}
+
 		/// <summary>
 		/// Picks the keyboard for the kind of PIN the user has, and puts the cursor in the PIN.
 		/// </summary>
