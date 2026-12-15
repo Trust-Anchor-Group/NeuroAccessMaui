@@ -188,15 +188,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 				if (this.Part.LegalId == ServiceRef.TagProfile.TrustProviderId && !string.IsNullOrEmpty(ServiceRef.TagProfile.Domain))
 					return ServiceRef.TagProfile.Domain;
 
-				ContactInfo? Info = await ContactInfo.FindByLegalId(this.Part.LegalId);
-				if (Info is not null && !string.IsNullOrEmpty(Info.FriendlyName))
-					return Info.FriendlyName;
+				Services.Contacts.Contact? Info = await ContactStore.FindByLegalIdAsync(this.Part.LegalId);
+				if (Info is not null && !string.IsNullOrEmpty(Info.DisplayName))
+					return Info.DisplayName;
 
 				if (this.identity is not null)
 					return ContactInfo.GetFriendlyName(this.identity);
 
-				if (Info is not null && !string.IsNullOrEmpty(Info.BareJid))
-					return Info.BareJid;
+				if (Info is not null && !string.IsNullOrEmpty(Info.ChatAddress))
+					return Info.ChatAddress;
 
 				if (this.Signature is not null)
 					return this.Signature.BareJid;

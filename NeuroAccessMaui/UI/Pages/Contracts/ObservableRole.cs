@@ -303,6 +303,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			TaskCompletionSource TaskCompletionSource = new();
 			MainThread.BeginInvokeOnMainThread(() =>
 			{
+				ObservablePart.PropertyChanged += this.Part_PropertyChanged;
 				this.Parts.Add(ObservablePart);
 				this.OnPropertyChanged(nameof(this.HasReachedMaxCount));
 				this.OnPropertyChanged(nameof(this.HasReachedMinCount));
@@ -364,6 +365,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 			{
 				MainThread.BeginInvokeOnMainThread(() =>
 				{
+					Part.PropertyChanged -= this.Part_PropertyChanged;
 					this.Parts.Remove(Part);
 					Part.Dispose();
 					this.OnPropertyChanged(nameof(this.HasReachedMaxCount));
@@ -382,6 +384,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ObjectModel
 		public void RemovePart(Part part)
 		{
 			this.RemovePart(part.LegalId);
+		}
+
+		private void Part_PropertyChanged(object? Sender, PropertyChangedEventArgs e)
+		{
+			if (e.PropertyName == nameof(ObservablePart.FriendlyName))
+				this.OnPropertyChanged(nameof(this.Parts));
 		}
 
 		/// <summary>

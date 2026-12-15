@@ -484,13 +484,18 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 				foreach (ObservablePart Part in Role.Parts)
 				{
-					if (!Part.HasSigned && !Part.IsMe && !string.IsNullOrEmpty(Part.FriendlyName))
-						Names.Add(Part.FriendlyName + " (" + Role.Name + ")");
+					string? Name = Part.FriendlyName;
+					if (!Part.HasSigned && !Part.IsMe && !string.IsNullOrWhiteSpace(Name) &&
+						!Name.Contains('@') && !string.Equals(Name, Part.LegalId, StringComparison.OrdinalIgnoreCase))
+						Names.Add(Name + " (" + Role.Name + ")");
 				}
 			}
 
 			if (Names.Count > 0 && Names.Count >= Missing)
 				return ServiceRef.Localizer[nameof(AppResources.ContractWaitingForNames), string.Join(", ", Names)];
+
+			if (Missing == 1)
+				return ServiceRef.Localizer[nameof(AppResources.ContractSignResultWaitingOne)];
 
 			if (Missing > 0)
 				return ServiceRef.Localizer[nameof(AppResources.ContractWaitingForCount), Missing];
