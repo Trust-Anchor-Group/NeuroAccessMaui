@@ -5685,7 +5685,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Persoanele de pe același server ca și creatorul, precum și persoanele din contract, îl pot vedea.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Doar persoanele din contract îl pot vedea.</value>
+    <value>Toți cei care au acces la acest contract pot vedea datele pe care le partajați.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Nu poate fi anulat după ce toți au semnat.</value>

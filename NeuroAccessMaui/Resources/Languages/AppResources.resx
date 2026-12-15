@@ -5589,7 +5589,7 @@ Document read. You can move your iPhone.</value>
     <value>People on the same server as the creator, and the people in the contract, can see it.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Only the people in the contract can see it.</value>
+    <value>Everyone with access to this contract can see the details you share.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>It can't be undone once everyone has signed.</value>

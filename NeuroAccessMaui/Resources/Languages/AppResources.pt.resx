@@ -5673,7 +5673,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Pessoas no mesmo servidor do criador e as pessoas do contrato podem vê-lo.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Somente as pessoas do contrato podem vê-lo.</value>
+    <value>Todas as pessoas com acesso a este contrato podem ver os dados que você compartilha.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Não pode ser desfeito depois que todos assinarem.</value>

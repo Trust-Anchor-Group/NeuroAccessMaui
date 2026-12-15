@@ -16590,7 +16590,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Only the people in the contract can see it.
+        ///   Looks up a localized string similar to Everyone with access to this contract can see the details you share.
         /// </summary>
         public static string ContractSeenByParts {
             get {

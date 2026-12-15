@@ -5685,7 +5685,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Sopimuksen luojan kanssa samalla palvelimella olevat henkilöt ja sopimuksen osapuolet voivat nähdä sen.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Vain sopimuksen osapuolet voivat nähdä sen.</value>
+    <value>Kaikki, joilla on pääsy tähän sopimukseen, näkevät jakamasi tiedot.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Tätä ei voi perua, kun kaikki ovat allekirjoittaneet.</value>

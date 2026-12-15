@@ -5685,7 +5685,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Personen auf demselben Server wie der Ersteller sowie die Personen im Vertrag können ihn sehen.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Nur die Personen im Vertrag können ihn sehen.</value>
+    <value>Alle, die Zugriff auf diesen Vertrag haben, können die Angaben sehen, die Sie teilen.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Sobald alle unterschrieben haben, kann dies nicht rückgängig gemacht werden.</value>

@@ -5673,7 +5673,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Personer på samma server som skaparen, och personerna i kontraktet, kan se det.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Bara personerna i kontraktet kan se det.</value>
+    <value>Alla som har tillgång till avtalet kan se uppgifterna du delar.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Det går inte att ångra när alla har signerat.</value>

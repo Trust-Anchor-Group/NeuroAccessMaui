@@ -5685,7 +5685,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Les personnes sur le même serveur que le créateur, ainsi que les personnes du contrat, peuvent le voir.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Seules les personnes du contrat peuvent le voir.</value>
+    <value>Toutes les personnes ayant accès à ce contrat peuvent voir les informations que vous partagez.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Il est irréversible une fois que tout le monde a signé.</value>

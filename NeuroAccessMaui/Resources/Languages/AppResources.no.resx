@@ -5685,7 +5685,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Personer på samme server som den som opprettet den, og personene i kontrakten, kan se den.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Bare personene i kontrakten kan se den.</value>
+    <value>Alle med tilgang til avtalen kan se opplysningene du deler.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Den kan ikke angres når alle har signert.</value>

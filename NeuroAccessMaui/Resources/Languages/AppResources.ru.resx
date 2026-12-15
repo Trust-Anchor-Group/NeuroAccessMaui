@@ -5685,7 +5685,7 @@
     <value>Его видят люди на том же сервере, что и создатель, а также участники контракта.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Его видят только участники контракта.</value>
+    <value>Все, у кого есть доступ к этому договору, видят данные, которыми вы делитесь.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>После того как все подпишут, это нельзя отменить.</value>

@@ -5685,7 +5685,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Mogu da ga vide osobe na istom serveru kao kreator i osobe u ugovoru.</value>
   </data>
   <data name="ContractSeenByParts" xml:space="preserve">
-    <value>Mogu da ga vide samo osobe u ugovoru.</value>
+    <value>Svi koji imaju pristup ovom ugovoru mogu da vide podatke koje delite.</value>
   </data>
   <data name="ContractCantUndo" xml:space="preserve">
     <value>Ne može da se opozove kada svi potpišu.</value>
