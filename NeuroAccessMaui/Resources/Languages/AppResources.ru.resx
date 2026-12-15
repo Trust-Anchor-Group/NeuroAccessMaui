@@ -745,7 +745,7 @@
     <value>{0} теперь в ваших контактах</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Если вы примете запрос, вы сможете общаться в чате и видеть, когда собеседник в сети. Вы можете прекратить это в любой момент.</value>
+    <value>Если вы примете запрос, вы сможете общаться в чате, а собеседник увидит, когда вы в сети. Вы можете в любой момент скрыть свой статус в сети.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Нажмите, чтобы принять или отклонить.</value>

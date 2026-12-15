@@ -745,7 +745,7 @@
     <value>{0} är nu en kontakt</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Om du godkänner kan ni chatta och se när den andra är online. Du kan sluta dela när som helst.</value>
+    <value>Om du godkänner kan ni chatta och personen kan se när du är online. Du kan när som helst dölja din onlinestatus.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Tryck för att godkänna eller avböja.</value>

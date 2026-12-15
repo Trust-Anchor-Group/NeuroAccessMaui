@@ -745,7 +745,7 @@
     <value>{0} ist jetzt ein Kontakt</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Wenn Sie annehmen, können Sie chatten und sehen, wann die andere Person online ist. Sie können das Teilen jederzeit beenden.</value>
+    <value>Wenn Sie die Anfrage annehmen, können Sie miteinander chatten. Die Person sieht, wann Sie online sind. Sie können Ihren Onlinestatus jederzeit verbergen.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Tippen Sie, um anzunehmen oder abzulehnen.</value>

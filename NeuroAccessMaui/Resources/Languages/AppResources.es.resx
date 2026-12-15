@@ -745,7 +745,7 @@
     <value>{0} ahora es un contacto</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Si aceptas, podrán chatear y ver cuándo la otra persona está en línea. Puedes dejar de compartirlo cuando quieras.</value>
+    <value>Si aceptas, podrán chatear y esa persona podrá ver cuándo estás en línea. Puedes ocultar tu estado en línea cuando quieras.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Toca para aceptar o rechazar.</value>

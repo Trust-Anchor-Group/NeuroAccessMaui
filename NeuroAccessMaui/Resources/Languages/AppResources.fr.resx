@@ -745,7 +745,7 @@
     <value>{0} est maintenant un contact</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Si vous acceptez, vous pouvez discuter et voir quand l’autre est en ligne. Vous pouvez arrêter le partage à tout moment.</value>
+    <value>Si vous acceptez, vous pourrez discuter et cette personne verra quand vous êtes en ligne. Vous pouvez masquer votre statut en ligne à tout moment.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Appuyez pour accepter ou refuser.</value>

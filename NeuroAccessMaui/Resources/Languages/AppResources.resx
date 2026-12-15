@@ -745,7 +745,7 @@
     <value>{0} is now a contact</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>If you accept, you can chat and see when the other is online. You can stop sharing at any time.</value>
+    <value>If you accept, you can chat and they can see when you're online. You can hide your online status at any time.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Tap to accept or decline.</value>

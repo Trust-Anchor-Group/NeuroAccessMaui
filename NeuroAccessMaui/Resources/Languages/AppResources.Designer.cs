@@ -3213,7 +3213,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to If you accept, you can chat and see when the other is online. You can stop sharing at any time..
+        ///   Looks up a localized string similar to If you accept, you can chat and they can see when you're online. You can hide your online status at any time.
         /// </summary>
         public static string ContactRequestExplanation {
             get {

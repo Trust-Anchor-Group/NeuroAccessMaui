@@ -745,7 +745,7 @@
     <value>{0} je sada vaš kontakt</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Ako prihvatite, možete da ćaskate i vidite kada je druga osoba na mreži. Deljenje možete da prekinete u bilo kom trenutku.</value>
+    <value>Ako prihvatite, moći ćete da ćaskate, a druga osoba će videti kada ste na mreži. U svakom trenutku možete da sakrijete svoj status na mreži.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Dodirnite da prihvatite ili odbijete.</value>

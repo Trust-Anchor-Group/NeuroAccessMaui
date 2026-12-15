@@ -745,7 +745,7 @@
     <value>{0} on nyt yhteystietosi</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Jos hyväksyt, voitte keskustella ja nähdä, milloin toinen on verkossa. Voit lopettaa jakamisen milloin tahansa.</value>
+    <value>Jos hyväksyt pyynnön, voitte keskustella ja toinen näkee, milloin olet paikalla. Voit piilottaa paikallaolotietosi milloin tahansa.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Hyväksy tai kieltäydy napauttamalla.</value>

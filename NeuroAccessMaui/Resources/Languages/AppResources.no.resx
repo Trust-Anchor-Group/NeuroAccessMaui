@@ -745,7 +745,7 @@
     <value>{0} er nå en kontakt</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Hvis du godtar, kan dere chatte og se når den andre er på nett. Du kan slutte å dele når som helst.</value>
+    <value>Hvis du godtar, kan dere chatte, og personen kan se når du er på nett. Du kan når som helst skjule nettstatusen din.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Trykk for å godta eller avslå.</value>

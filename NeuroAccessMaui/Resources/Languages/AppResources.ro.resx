@@ -745,7 +745,7 @@
     <value>{0} este acum un contact</value>
   </data>
   <data name="ContactRequestExplanation" xml:space="preserve">
-    <value>Dacă acceptați, puteți conversa și vă puteți vedea reciproc când sunteți online. Puteți opri partajarea oricând.</value>
+    <value>Dacă acceptați, veți putea discuta, iar persoana va vedea când sunteți online. Puteți ascunde oricând starea online.</value>
   </data>
   <data name="ContactRequestNotificationBody" xml:space="preserve">
     <value>Atingeți pentru a accepta sau a refuza.</value>
