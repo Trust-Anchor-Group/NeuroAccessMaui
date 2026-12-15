@@ -508,6 +508,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 			{
 				foreach (TokenTag Tag in Item.Tags)
 				{
+					string Name = Tag.Name;
+					string Label = Name.Contains(' ') ? Name : TokenText.ToWords(Name);
+
 					// A file is shown from the bytes the token holds, under the token's name when it is opened.
 					if (Tag is AttachmentTokenTag FileTag && FileTag.Encoded is byte[] Bytes)
 					{
@@ -516,10 +519,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenDetails
 							Subtitle = this.FriendlyName
 						};
 
-						Rows.Add(new TokenTagItem(Tag.Name, File));
+						Rows.Add(new TokenTagItem(Label, File));
 					}
 					else
-						Rows.Add(new TokenTagItem(Tag.Name, Tag.Value?.ToString() ?? string.Empty));
+						Rows.Add(new TokenTagItem(Label, Tag.Value?.ToString() ?? string.Empty));
 				}
 			}
 
