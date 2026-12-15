@@ -139,7 +139,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 			StringBuilder Xml = new();
 			Paragraph.Serialize(Xml);
 
-			XmlDocument Doc = new() { XmlResolver = null };
+			// A space between two parameter values can be a text element of its own.
+			XmlDocument Doc = new() { XmlResolver = null, PreserveWhitespace = true };
 			try
 			{
 				Doc.LoadXml(Xml.ToString());
