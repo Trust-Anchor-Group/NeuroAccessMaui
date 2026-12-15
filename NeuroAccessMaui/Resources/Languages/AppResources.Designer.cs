@@ -6948,24 +6948,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to All applications.
-        /// </summary>
-        public static string KycAllApplicationsButton {
-            get {
-                return ResourceManager.GetString("KycAllApplicationsButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Verified with your ID chip.
-        /// </summary>
-        public static string KycChipVerifiedTitle {
-            get {
-                return ResourceManager.GetString("KycChipVerifiedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Remove pending details.
         /// </summary>
         public static string KycClearUnvalidatedButton {
@@ -6980,15 +6962,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycConfirmRemovePending {
             get {
                 return ResourceManager.GetString("KycConfirmRemovePending", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Continue application.
-        /// </summary>
-        public static string KycContinueApplicationButton {
-            get {
-                return ResourceManager.GetString("KycContinueApplicationButton", resourceCulture);
             }
         }
         
@@ -7182,15 +7155,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Done.
-        /// </summary>
-        public static string KycDoneButton {
-            get {
-                return ResourceManager.GetString("KycDoneButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Fix issues and edit form.
         /// </summary>
         public static string KycFixInvalidClaimsButton {
@@ -7223,15 +7187,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycImageEmptyHint {
             get {
                 return ResourceManager.GetString("KycImageEmptyHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Replace.
-        /// </summary>
-        public static string KycImageReplaceButton {
-            get {
-                return ResourceManager.GetString("KycImageReplaceButton", resourceCulture);
             }
         }
         
@@ -7295,33 +7250,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycOpenFailedText {
             get {
                 return ResourceManager.GetString("KycOpenFailedText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Open my ID.
-        /// </summary>
-        public static string KycOpenIdButton {
-            get {
-                return ResourceManager.GetString("KycOpenIdButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} of {1} reviews received.
-        /// </summary>
-        public static string KycPeerReviewProgressFormat {
-            get {
-                return ResourceManager.GetString("KycPeerReviewProgressFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ask someone to review.
-        /// </summary>
-        public static string KycPeerReviewTitle {
-            get {
-                return ResourceManager.GetString("KycPeerReviewTitle", resourceCulture);
             }
         }
         
@@ -7407,69 +7335,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Revoke application.
-        /// </summary>
-        public static string KycRevokeApplicationButton {
-            get {
-                return ResourceManager.GetString("KycRevokeApplicationButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Make sure your whole face is visible, sharp, and well lit..
-        /// </summary>
-        public static string KycSelfieReviewHint {
-            get {
-                return ResourceManager.GetString("KycSelfieReviewHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check your photo.
-        /// </summary>
-        public static string KycSelfieReviewTitle {
-            get {
-                return ResourceManager.GetString("KycSelfieReviewTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use even light and remove sunglasses or hats..
-        /// </summary>
-        public static string KycSelfieTip {
-            get {
-                return ResourceManager.GetString("KycSelfieTip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Take your photo.
-        /// </summary>
-        public static string KycSelfieTitle {
-            get {
-                return ResourceManager.GetString("KycSelfieTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use photo.
-        /// </summary>
-        public static string KycSelfieUsePhotoButton {
-            get {
-                return ResourceManager.GetString("KycSelfieUsePhotoButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send application.
-        /// </summary>
-        public static string KycSendApplicationButton {
-            get {
-                return ResourceManager.GetString("KycSendApplicationButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Sending your application….
         /// </summary>
         public static string KycSendingApplication {
@@ -7479,182 +7344,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to We'll notify you as soon as it has been reviewed. You can close this page in the meantime..
-        /// </summary>
-        public static string KycSentDescription {
-            get {
-                return ResourceManager.GetString("KycSentDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Application sent.
-        /// </summary>
-        public static string KycSentTitle {
-            get {
-                return ResourceManager.GetString("KycSentTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your digital ID has been approved and is ready to use..
-        /// </summary>
-        public static string KycStatusApprovedDescription {
-            get {
-                return ResourceManager.GetString("KycStatusApprovedDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Your ID is ready.
         /// </summary>
         public static string KycStatusApprovedTitle {
             get {
                 return ResourceManager.GetString("KycStatusApprovedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to What needs attention.
-        /// </summary>
-        public static string KycStatusAttentionTitle {
-            get {
-                return ResourceManager.GetString("KycStatusAttentionTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your details are saved. Continue where you left off..
-        /// </summary>
-        public static string KycStatusDraftDescription {
-            get {
-                return ResourceManager.GetString("KycStatusDraftDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Finish your application.
-        /// </summary>
-        public static string KycStatusDraftTitle {
-            get {
-                return ResourceManager.GetString("KycStatusDraftTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to It is no longer valid. Start a new application to get a new ID..
-        /// </summary>
-        public static string KycStatusExpiredDescription {
-            get {
-                return ResourceManager.GetString("KycStatusExpiredDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Expired.
-        /// </summary>
-        public static string KycStatusExpiredStage {
-            get {
-                return ResourceManager.GetString("KycStatusExpiredStage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID has expired.
-        /// </summary>
-        public static string KycStatusExpiredTitle {
-            get {
-                return ResourceManager.GetString("KycStatusExpiredTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your details have been approved. Your digital ID is being created..
-        /// </summary>
-        public static string KycStatusFinalizingDescription {
-            get {
-                return ResourceManager.GetString("KycStatusFinalizingDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Almost done.
-        /// </summary>
-        public static string KycStatusFinalizingTitle {
-            get {
-                return ResourceManager.GetString("KycStatusFinalizingTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This can take a little while. We'll notify you as soon as there is an update..
-        /// </summary>
-        public static string KycStatusPendingDescription {
-            get {
-                return ResourceManager.GetString("KycStatusPendingDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your application is being reviewed.
-        /// </summary>
-        public static string KycStatusPendingTitle {
-            get {
-                return ResourceManager.GetString("KycStatusPendingTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Step {0} of {1}.
-        /// </summary>
-        public static string KycStepCaptionFormat {
-            get {
-                return ResourceManager.GetString("KycStepCaptionFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Details.
-        /// </summary>
-        public static string KycStepDetails {
-            get {
-                return ResourceManager.GetString("KycStepDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ID ready.
-        /// </summary>
-        public static string KycStepIdReady {
-            get {
-                return ResourceManager.GetString("KycStepIdReady", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Review.
-        /// </summary>
-        public static string KycStepReview {
-            get {
-                return ResourceManager.GetString("KycStepReview", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check that everything is correct before you send it. Tap a detail to change it..
-        /// </summary>
-        public static string KycSummaryDescription {
-            get {
-                return ResourceManager.GetString("KycSummaryDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Review your application.
-        /// </summary>
-        public static string KycSummaryTitle {
-            get {
-                return ResourceManager.GetString("KycSummaryTitle", resourceCulture);
             }
         }
         
@@ -8249,24 +7943,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycUnvalidatedPhotosHeader {
             get {
                 return ResourceManager.GetString("KycUnvalidatedPhotosHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to View application.
-        /// </summary>
-        public static string KycViewApplicationButton {
-            get {
-                return ResourceManager.GetString("KycViewApplicationButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your details.
-        /// </summary>
-        public static string KycYourDetailsTitle {
-            get {
-                return ResourceManager.GetString("KycYourDetailsTitle", resourceCulture);
             }
         }
         
@@ -35437,5 +35113,155 @@ namespace NeuroAccessMaui.Resources.Languages {
 		/// Looks up a localized string similar to We didn’t get a reply. Check the contract before trying again.
 		/// </summary>
 		public static string ContractErrorNoReply => ResourceManager.GetString("ContractErrorNoReply", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan another document.
+		/// </summary>
+		public static string KycDocumentMrzScannerAnotherDocumentAction => ResourceManager.GetString("KycDocumentMrzScannerAnotherDocumentAction", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Use good light, avoid glare and hold the phone parallel to the document.
+		/// </summary>
+		public static string KycDocumentMrzScannerHelpDetail => ResourceManager.GetString("KycDocumentMrzScannerHelpDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Having trouble?.
+		/// </summary>
+		public static string KycDocumentMrzScannerHelpStatus => ResourceManager.GetString("KycDocumentMrzScannerHelpStatus", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Document details captured.
+		/// </summary>
+		public static string KycDocumentMrzScannerSuccessDetail => ResourceManager.GetString("KycDocumentMrzScannerSuccessDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Got it.
+		/// </summary>
+		public static string KycDocumentMrzScannerSuccessStatus => ResourceManager.GetString("KycDocumentMrzScannerSuccessStatus", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Keep the document flat and the bottom lines sharp.
+		/// </summary>
+		public static string KycDocumentMrzScannerTryAgainDetail => ResourceManager.GetString("KycDocumentMrzScannerTryAgainDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Nothing was read. Try again when you're ready.
+		/// </summary>
+		public static string KycTravelDocumentNfcCancelledDescription => ResourceManager.GetString("KycTravelDocumentNfcCancelledDescription", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan cancelled.
+		/// </summary>
+		public static string KycTravelDocumentNfcCancelledTitle => ResourceManager.GetString("KycTravelDocumentNfcCancelledTitle", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Checking your document….
+		/// </summary>
+		public static string KycTravelDocumentNfcCheckingDocument => ResourceManager.GetString("KycTravelDocumentNfcCheckingDocument", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Checking document security….
+		/// </summary>
+		public static string KycTravelDocumentNfcCheckingSecurity => ResourceManager.GetString("KycTravelDocumentNfcCheckingSecurity", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Chip found.
+		/// </summary>
+		public static string KycTravelDocumentNfcDetected => ResourceManager.GetString("KycTravelDocumentNfcDetected", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Couldn't read the chip.
+		/// </summary>
+		public static string KycTravelDocumentNfcErrorTitle => ResourceManager.GetString("KycTravelDocumentNfcErrorTitle", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Can't find the chip? Remove any phone case and slide the card slowly across the back of your phone.
+		/// </summary>
+		public static string KycTravelDocumentNfcHelpIdCard => ResourceManager.GetString("KycTravelDocumentNfcHelpIdCard", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Can't find the chip? Remove any phone case and try the front cover, back cover, or photo page.
+		/// </summary>
+		public static string KycTravelDocumentNfcHelpPassport => ResourceManager.GetString("KycTravelDocumentNfcHelpPassport", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Getting ready.
+		/// </summary>
+		public static string KycTravelDocumentNfcPreparingTitle => ResourceManager.GetString("KycTravelDocumentNfcPreparingTitle", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Hold your ID card against the back of your phone.
+		/// </summary>
+		public static string KycTravelDocumentNfcReadyIdCard => ResourceManager.GetString("KycTravelDocumentNfcReadyIdCard", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Hold your passport against the back of your phone.
+		/// </summary>
+		public static string KycTravelDocumentNfcReadyPassport => ResourceManager.GetString("KycTravelDocumentNfcReadyPassport", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Opening a secure connection….
+		/// </summary>
+		public static string KycTravelDocumentNfcSecuring => ResourceManager.GetString("KycTravelDocumentNfcSecuring", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan cancelled.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcCancelled => ResourceManager.GetString("TravelDocumentScan_IosNfcCancelled", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 ⚪ Checking your document. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcCheckingDocument => ResourceManager.GetString("TravelDocumentScan_IosNfcCheckingDocument", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 ⚪ Checking document security. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcCheckingSecurity => ResourceManager.GetString("TravelDocumentScan_IosNfcCheckingSecurity", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Connection lost. Keep your iPhone against the document and try again.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcConnectionLost => ResourceManager.GetString("TravelDocumentScan_IosNfcConnectionLost", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 ⚪ ⚪ Chip found. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcDetected => ResourceManager.GetString("TravelDocumentScan_IosNfcDetected", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Could not read your document. Please try again.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcFailed => ResourceManager.GetString("TravelDocumentScan_IosNfcFailed", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to ⚪ ⚪ ⚪ Hold the top of your iPhone against the ID card.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcIntroIdCard => ResourceManager.GetString("TravelDocumentScan_IosNfcIntroIdCard", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to ⚪ ⚪ ⚪ Hold the top of your iPhone against the passport cover.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcIntroPassport => ResourceManager.GetString("TravelDocumentScan_IosNfcIntroPassport", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 ⚪ Reading your document. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcReading => ResourceManager.GetString("TravelDocumentScan_IosNfcReading", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Trying another scan method. Keep your document ready.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcRetrying => ResourceManager.GetString("TravelDocumentScan_IosNfcRetrying", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 🔵 Document read. You can move your iPhone.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcSuccess => ResourceManager.GetString("TravelDocumentScan_IosNfcSuccess", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan timed out. Keep your iPhone against the document and try again.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcTimedOut => ResourceManager.GetString("TravelDocumentScan_IosNfcTimedOut", resourceCulture);
     }
 }
