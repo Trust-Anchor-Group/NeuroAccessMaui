@@ -421,7 +421,7 @@
     <value>Yhteystietojen varmuuskopio</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>Se sisältää nimet, puhelinnumerot, sähköpostiosoitteet, osoitteet, muistiinpanot ja tunnisteet. Kuvat eivät sisälly siihen.</value>
+    <value>Sisältää yhteystiedot, muistiinpanot, tunnisteet, estetyt yhteystiedot ja jakamisrajoitukset. Valokuvat on jätetty pois.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Sen avulla saat yhteystietosi takaisin uuteen puhelimeen. Se päivitetään aina, kun yhteystietosi muuttuvat.</value>
@@ -613,7 +613,7 @@
     <value>Uusi, mukana {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Yhdelläkään tiedoston yhteystiedolla ei ole chat-osoitetta, joten mitään ei voi tuoda.</value>
+    <value>Korteista puuttuvat tiedot tai ne ovat ristiriitaisia. Tarkista tiedosto ja yritä uudelleen.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>Tiedostossa ei ole tuotavia yhteystietoja.</value>
@@ -634,10 +634,10 @@
     <value>valittu</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>{0} yhteystietoa jätetään pois, koska niillä ei ole chat-osoitetta.</value>
+    <value>{0} kortit ohitettiin puuttuvien tai ristiriitaisten tietojen vuoksi.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 yhteystieto jätetään pois, koska sillä ei ole chat-osoitetta.</value>
+    <value>1 kortti ohitettiin puuttuvien tai ristiriitaisten tietojen vuoksi.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Tuo yhteystiedot</value>
@@ -5328,10 +5328,10 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Et ole yksi tämän sopimuksen nimetyistä osapuolista.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>Tunnuksesi ei sisällä tietoa {0}, jota tämä rooli edellyttää.</value>
+    <value>Tunnuksestasi puuttuu ”{0}”.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>Hyväksytty tunnuksesi ja sen avaimet eivät ole tässä laitteessa, joten et voi allekirjoittaa täällä.</value>
+    <value>Allekirjoita laitteella, jolla otit tunnuksesi käyttöön.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Vain sopimuksen luonut henkilö voi tehdä tämän.</value>
@@ -5355,16 +5355,16 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Tämä sopimus on poistettu.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Tämä sopimus on epäonnistunut, eikä sitä voi enää allekirjoittaa.</value>
+    <value>Tätä sopimusta ei voitu toteuttaa. Ota yhteyttä henkilöön, joka sen lähetti, tai pyydä apua tukeen.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Tämä sopimus on hylätty.</value>
+    <value>Tämä sopimus hylättiin. Et voi enää allekirjoittaa sitä.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Tätä sopimusta ei ole vielä hyväksytty allekirjoitettavaksi.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Kentän {0} arvo ei kelpaa.</value>
+    <value>Tarkista ”{0}” ja yritä uudelleen.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Sopimusta ei löytynyt. Se on ehkä poistettu.</value>
@@ -6249,7 +6249,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Tarvitset hyväksytyn tunnuksen sopimusten allekirjoittamiseen.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Avaa tunnukseni</value>
+    <value>Näytä tunnukseni</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Olet jo allekirjoittanut tämän sopimuksen tässä roolissa.</value>
@@ -6270,7 +6270,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Allekirjoitit sopimuksen</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>Sopimusta ei allekirjoitettu</value>
+    <value>Sopimuksen allekirjoitus epäonnistui</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>Sopimuksella on nyt kaikki tarvittavat allekirjoitukset.</value>
@@ -6951,7 +6951,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Tämä koodi avaa keskustelun.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>Sen käyttämiseen tarvitset voimassa olevan tunnuksen.</value>
+    <value>Tarvitset voimassa olevan perustunnuksen tai henkilökohtaisen tunnuksen käyttääksesi sitä.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>Sen käyttämiseen tarvitset voimassa olevan tunnuksen, ja omasi vanheni {0}.</value>
@@ -7182,7 +7182,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Perustunnuksesi</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Vahvistettu puhelinnumerosi ja sähköpostisi.</value>
+    <value>Puhelinnumerosi ja sähköpostiosoitteesi vahvistetaan. Henkilökohtainen henkilöllisyystodistus mahdollistaa myös nimesi todistamisen.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Vahvista puhelinnumerosi ja sähköpostisi uudelleen, jotta voit jatkaa sen käyttöä.</value>
@@ -7782,7 +7782,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Sopimusta ei luotu</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>Sopimus luotiin, mutta sitä ei viimeistelty</value>
+    <value>Sopimusta ei voitu viimeistellä</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Allekirjoittajaa ei voitu lisätä</value>
@@ -8946,7 +8946,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Sovellus ei tunne tällaista koodia tai linkkiä.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Tarvitset hyväksytyn tunnuksen, ennen kuin voit avata tällaisen linkin.</value>
+    <value>Tarvitset kelvollisen perustunnuksen tai henkilökohtaisen tunnuksen avataksesi tämän linkin.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>Sovellus ei tavoittanut sitä, mihin linkki osoittaa. Yritä hetken kuluttua uudelleen.</value>
@@ -11724,7 +11724,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Tunnuksestasi, lisätty allekirjoittaessasi {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>Tunnuksessasi ei ole tiedostoa {0}, ja tämä sopimus tarvitsee sen. Et voi allekirjoittaa roolissa {1} tällä tunnuksella.</value>
+    <value>Roolissa {1} allekirjoittaminen edellyttää, että henkilöllisyystodistuksessasi on ”{0}”.</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Valitse tiedosto</value>
@@ -11811,10 +11811,10 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>{0}, tiedosto puuttuu</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Tiedostoa ei voitu avata. Tarkista yhteytesi ja yritä uudelleen.</value>
+    <value>Tarkista yhteytesi tai pyydä lähettäjältä kopio.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>Sovellus ei voinut varmistaa, että tämä sopimus tulee sen palveluntarjoajalta, joten se ei avaa sen tiedostoja.</value>
+    <value>Emme voineet vahvistaa tätä sopimusta. Turvallisuutesi vuoksi sen tiedostot on estetty.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>{0} lisättiin.</value>
@@ -11863,5 +11863,89 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Koko tunnuksesi</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Varmuuskopiota ei voitu tarkistaa. Yritä uudelleen, kun olet yhteydessä.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>Varmuuskopio on puutteellinen tai vaurioitunut. Yhteystietosi on säilytetty.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>Varmuuskopioitavia kontakteja ei ole. Kaikki olemassa olevat varmuuskopiot säilytetään.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>Palvelinvarmuuskopio on muuttunut. Palauta se yhdistääksesi yhteystietosi ennen varmuuskopiointia uudelleen.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Laillisen henkilöllisyyden viite</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Sisällytä tarrat</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Sisällytä viittaukset virallisiin tunnuksiin</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Valitse vähemmän yhteystietoja tai jätä kuvat pois pienemmän tiedoston muodostamiseksi.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>Varmuuskopio on pois päältä. Yhteystiedot, jotka tallennetaan vain tähän puhelimeen, säilyvät täällä. Voit varmuuskopioida ne ennen henkilöllisyystodistuksen siirtoa.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Viimeisimpiä yhteystietojasi ei voitu varmuuskopioida. Ne saattavat puuttua uudesta puhelimestasi.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Jatka siirtoa</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Tarkista varmuuskopiointi</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>Uusin varmuuskopio on vahingoittunut. Voit palauttaa tässä näkyvän aiemman kopion.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Sopimuksesi on tallennettu. {0}</value>
+  </data>
+  <data name="ParameterAboveBelow" xml:space="preserve">
+    <value>Yli {0} ja alle {1}</value>
+  </data>
+  <data name="ParameterAboveThrough" xml:space="preserve">
+    <value>Yli {0} ja enintään {1}</value>
+  </data>
+  <data name="ParameterAtLeastBelow" xml:space="preserve">
+    <value>Vähintään {0} ja alle {1}</value>
+  </data>
+  <data name="ParameterAfterBefore" xml:space="preserve">
+    <value>{0} jälkeen ja ennen {1}</value>
+  </data>
+  <data name="ParameterAfterThrough" xml:space="preserve">
+    <value>Ajankohdan {0} jälkeen, viimeistään {1}</value>
+  </data>
+  <data name="ParameterFromBefore" xml:space="preserve">
+    <value>Alkaen {0}, ennen {1}</value>
+  </data>
+  <data name="ParameterOneCharacter" xml:space="preserve">
+    <value>1 merkki</value>
+  </data>
+  <data name="ParameterAtLeastOneCharacter" xml:space="preserve">
+    <value>Vähintään 1 merkki</value>
+  </data>
+  <data name="ParameterAtMostOneCharacter" xml:space="preserve">
+    <value>Enintään 1 merkki</value>
+  </data>
+  <data name="ParameterExactLength" xml:space="preserve">
+    <value>Täsmälleen {0} merkkiä</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>Tunnuksestasi puuttuu</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Tarkista tunnuksesi tieto ”{0}”.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Yritä myöhemmin uudelleen. Jos ongelma jatkuu, ota yhteyttä tukeen.</value>
+  </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Emme saaneet vastausta. Tarkista sopimus ennen kuin yrität uudelleen.</value>
   </data>
 </root>

@@ -421,7 +421,7 @@
     <value>Rezervna kopija kontakata</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>Sadrži imena, brojeve telefona, adrese e-pošte, adrese, beleške i oznake. Fotografije nisu uključene.</value>
+    <value>Uključuje kontakt podatke, beleške, oznake, blokirane kontakte i ograničenja deljenja. Fotografije su isključene.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Koristite je da vratite kontakte na novom telefonu. Ažurira se svaki put kada se vaši kontakti promene.</value>
@@ -613,7 +613,7 @@
     <value>Novi, uključuje: {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Nijedan kontakt u datoteci nema adresu za ćaskanje, pa nijedan ne može da se uveze.</value>
+    <value>Kartice imaju nedostajuće ili kontradiktorne podatke. Proverite fajl i pokušajte ponovo.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>Datoteka nema kontakte koji mogu da se uvezu.</value>
@@ -634,10 +634,10 @@
     <value>izabrano</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>Izostavljeno je kontakata: {0}, jer nemaju adresu za ćaskanje.</value>
+    <value>{0} karte su preskačene zbog nedostajućih ili kontradiktornih detalja.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 kontakt je izostavljen jer nema adresu za ćaskanje.</value>
+    <value>1 kartica je preskočena zbog nedostajućih ili kontradiktornih podataka.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Uvezi kontakte</value>
@@ -5328,10 +5328,10 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Niste jedna od strana navedenih u ovom ugovoru.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>Vaš ID ne sadrži podatak {0}, koji je potreban ovoj ulozi.</value>
+    <value>U vašem ID-u nedostaje „{0}“.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>Vaš odobreni ID i njegovi ključevi nisu na ovom uređaju, pa ovde ne možete da potpišete.</value>
+    <value>Potpišite na uređaju na kojem ste podesili svoj ID.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Ovo može da uradi samo osoba koja je kreirala ovaj ugovor.</value>
@@ -5355,16 +5355,16 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Ovaj ugovor je izbrisan.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Ovaj ugovor nije uspeo i više ne može da se potpiše.</value>
+    <value>Ovaj ugovor nije mogao biti završen. Kontaktirajte osobu koja ga je poslala ili zatražite pomoć od podrške.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Ovaj ugovor je odbijen.</value>
+    <value>Ovaj ugovor je odbijen. Više ga ne možete potpisati.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Ovaj ugovor još nije odobren za potpisivanje.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Vrednost za {0} nije važeća.</value>
+    <value>Proverite „{0}“ i pokušajte ponovo.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Ovaj ugovor nije pronađen. Možda je izbrisan.</value>
@@ -6249,7 +6249,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Za potpisivanje ugovora potreban vam je odobren ID.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Otvori moj ID</value>
+    <value>Prikaži moj ID</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Već ste potpisali ovaj ugovor u ovoj ulozi.</value>
@@ -6270,7 +6270,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Potpisali ste ugovor</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>Ugovor nije potpisan</value>
+    <value>Potpisivanje ugovora nije uspelo</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>Ugovor sada ima sve potrebne potpise.</value>
@@ -6951,7 +6951,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Ovaj kôd otvara ćaskanje.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>Da biste ga koristili, potreban vam je važeći ID.</value>
+    <value>Potreban vam je važeći Basic ID ili lični ID da biste ga koristili.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>Da biste ga koristili, potreban vam je važeći ID, a vaš je istekao {0}.</value>
@@ -7182,7 +7182,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Vaš osnovni ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Vaš potvrđeni broj telefona i e-pošta.</value>
+    <value>Vaš broj telefona i email su verifikovani. Lični ID vam takođe omogućava da dokažete svoje ime.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Ponovo potvrdite broj telefona i e-poštu da biste nastavili da ga koristite.</value>
@@ -7782,7 +7782,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Ugovor nije kreiran</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>Ugovor je kreiran, ali nije završen</value>
+    <value>Nije moguće dovršiti pripremu ugovora</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Nije moguće dodati potpisnika</value>
@@ -8946,7 +8946,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Aplikacija ne poznaje ovu vrstu koda ili veze.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Potreban vam je odobren ID da biste mogli da otvorite ovu vrstu veze.</value>
+    <value>Potreban vam je važeći Basic ID ili lični ID da biste otvorili ovaj link.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>Aplikacija nije mogla da dođe do onoga na šta veza upućuje. Pokušajte ponovo za trenutak.</value>
@@ -11724,7 +11724,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Iz vašeg ID-a, dodato kada ste potpisali {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>Vaš ID nema {0}, a ovom ugovoru je potreban. Sa ovim ID-om ne možete da potpišete kao {1}.</value>
+    <value>Da biste potpisali kao {1}, vaš ID mora da sadrži „{0}“.</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Izaberi datoteku</value>
@@ -11811,10 +11811,10 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>{0}, datoteka nedostaje</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Datoteka nije mogla da se otvori. Proverite vezu i pokušajte ponovo.</value>
+    <value>Proverite svoju vezu ili zamolite pošiljaoca za kopiju.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>Aplikacija nije mogla da potvrdi da ovaj ugovor potiče od svog dobavljača usluga, pa ne otvara njegove datoteke.</value>
+    <value>Nismo mogli da proverimo ovaj ugovor. Radi vaše bezbednosti, fajlovi su blokirani.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>Datoteka {0} je dodata.</value>
@@ -11863,5 +11863,89 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Ceo vaš ID</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Nije moguće proveriti rezervnu kopiju. Pokušajte ponovo kada ste povezani.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>Rezervna kopija je nepotpuna ili oštećena. Vaši kontakti su sačuvani.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>Nema kontakata za bekap. Svaka postojeća rezervna kopija se čuva.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>Rezervna kopija servera je promenjena. Vratite je da spojite kontakte pre ponovnog pravljenja rezervne kopije.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Referenca pravnog ID-a</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Uključite oznake</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Uključite reference na pravni identitet</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Izaberite manje kontakata ili isključite fotografije da biste napravili manji fajl.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>Rezervna kopija je isključena. Kontakt podaci sačuvani samo na ovom telefonu ostaju ovde. Možete ih sačuvati pre nego što prebacite svoju ličnu kartu.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Vaši najnoviji kontakti nisu mogli biti sačuvani. Možda nedostaju na vašem novom telefonu.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Nastavi prenos</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Pregled rezervne kopije</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>Najnovija rezervna kopija je oštećena. Možete vratiti prethodnu kopiju prikazanu ovde.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Vaš ugovor je sačuvan. {0}</value>
+  </data>
+  <data name="ParameterAboveBelow" xml:space="preserve">
+    <value>Više od {0} i manje od {1}</value>
+  </data>
+  <data name="ParameterAboveThrough" xml:space="preserve">
+    <value>Više od {0} i do {1}</value>
+  </data>
+  <data name="ParameterAtLeastBelow" xml:space="preserve">
+    <value>Bar {0} i manje od {1}</value>
+  </data>
+  <data name="ParameterAfterBefore" xml:space="preserve">
+    <value>Posle {0} i pre {1}</value>
+  </data>
+  <data name="ParameterAfterThrough" xml:space="preserve">
+    <value>Nakon {0}, do i uključujući {1}</value>
+  </data>
+  <data name="ParameterFromBefore" xml:space="preserve">
+    <value>Od {0} do neposredno pre {1}</value>
+  </data>
+  <data name="ParameterOneCharacter" xml:space="preserve">
+    <value>1 znak</value>
+  </data>
+  <data name="ParameterAtLeastOneCharacter" xml:space="preserve">
+    <value>Najmanje 1 znak</value>
+  </data>
+  <data name="ParameterAtMostOneCharacter" xml:space="preserve">
+    <value>Najviše 1 znak</value>
+  </data>
+  <data name="ParameterExactLength" xml:space="preserve">
+    <value>Tačno {0} znakova</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>Nedostaje u vašem ID-u</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Proverite „{0}“ u svom ID-u.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Pokušajte ponovo kasnije. Ako se problem nastavi, kontaktirajte podršku.</value>
+  </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Nismo dobili odgovor. Proverite ugovor pre nego što pokušate ponovo.</value>
   </data>
 </root>

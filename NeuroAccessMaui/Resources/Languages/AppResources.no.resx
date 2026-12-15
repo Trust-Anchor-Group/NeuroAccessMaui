@@ -421,7 +421,7 @@
     <value>Sikkerhetskopi av kontakter</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>Den inneholder navn, telefonnumre, e-postadresser, adresser, notater og etiketter. Bilder er ikke med.</value>
+    <value>Inkluderer kontaktdetaljer, notater, etiketter, blokkerte kontakter og delingsbegrensninger. Bilder er unntatt.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Bruk den til å få kontaktene tilbake på en ny telefon. Den oppdateres hver gang kontaktene dine endres.</value>
@@ -613,7 +613,7 @@
     <value>Ny, med {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Ingen av kontaktene i filen har en chatadresse, så ingen kan importeres.</value>
+    <value>Kortene mangler eller har motstridende detaljer. Sjekk filen og prøv igjen.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>Filen har ingen kontakter som kan importeres.</value>
@@ -634,10 +634,10 @@
     <value>valgt</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>{0} kontakter utelates fordi de ikke har noen chatadresse.</value>
+    <value>{0} kort ble hoppet over på grunn av manglende eller motstridende detaljer.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 kontakt utelates fordi den ikke har noen chatadresse.</value>
+    <value>1 kort hoppet over på grunn av manglende eller motstridende detaljer.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Importer kontakter</value>
@@ -5328,10 +5328,10 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Du er ikke en av partene i denne kontrakten.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>ID-en din inneholder ikke {0}, som denne rollen krever.</value>
+    <value>ID-en din mangler «{0}».</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>Den godkjente ID-en din og nøklene til den er ikke på denne enheten, så du kan ikke signere her.</value>
+    <value>Bruk enheten der du opprettet ID-en din for å signere.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Bare den som opprettet denne kontrakten, kan gjøre dette.</value>
@@ -5355,16 +5355,16 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Denne kontrakten er slettet.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Denne kontrakten har mislyktes og kan ikke lenger signeres.</value>
+    <value>Denne kontrakten kunne ikke fullføres. Kontakt personen som sendte den eller be support om hjelp.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Denne kontrakten er avslått.</value>
+    <value>Denne kontrakten ble avslått. Du kan ikke lenger signere den.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Denne kontrakten er ikke godkjent for signering ennå.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Verdien for {0} er ikke gyldig.</value>
+    <value>Sjekk «{0}» og prøv igjen.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Fant ikke denne kontrakten. Den kan ha blitt slettet.</value>
@@ -6249,7 +6249,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Du trenger en godkjent ID for å signere kontrakter.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Åpne ID-en min</value>
+    <value>Vis ID-en min</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Du har allerede signert denne kontrakten i denne rollen.</value>
@@ -6270,7 +6270,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Du signerte kontrakten</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>Kontrakten ble ikke signert</value>
+    <value>Kunne ikke signere kontrakten</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>Kontrakten har nå alle signaturene den trenger.</value>
@@ -6951,7 +6951,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Denne koden åpner en chat.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>For å bruke den trenger du en gyldig ID.</value>
+    <value>Du trenger en gyldig Basic ID eller personlig ID for å bruke den.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>For å bruke den trenger du en gyldig ID, og din utløp {0}.</value>
@@ -7182,7 +7182,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Den enkle ID-en din</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Det bekreftede telefonnummeret og e-postadressen din.</value>
+    <value>Telefonnummeret og e-posten din blir verifisert. En personlig ID lar deg også bevise navnet ditt.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Bekreft telefonnummeret og e-postadressen din på nytt for å fortsette å bruke den.</value>
@@ -7782,7 +7782,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Kontrakten ble ikke opprettet</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>Kontrakten ble opprettet, men ikke fullført</value>
+    <value>Kunne ikke fullføre kontrakten</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Kunne ikke legge til signereren</value>
@@ -8946,7 +8946,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Appen kjenner ikke denne typen kode eller lenke.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Du trenger en godkjent ID før du kan åpne denne typen lenke.</value>
+    <value>Du trenger en gyldig Basic ID eller personlig ID for å åpne denne lenken.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>Appen kunne ikke nå det lenken peker til. Prøv igjen om et øyeblikk.</value>
@@ -11724,7 +11724,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Fra ID-en din, lagt til da du signerte {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>ID-en din har ikke {0}, og denne kontrakten trenger det. Du kan ikke signere som {1} med denne ID-en.</value>
+    <value>For å signere som {1} må ID-en din inneholde «{0}».</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Velg fil</value>
@@ -11811,10 +11811,10 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>{0}, filen mangler</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Filen kunne ikke åpnes. Sjekk tilkoblingen og prøv igjen.</value>
+    <value>Sjekk tilkoblingen din eller be avsenderen om en kopi.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>Appen kunne ikke bekrefte at denne kontrakten kommer fra leverandøren sin, så den åpner ikke filene.</value>
+    <value>Vi kunne ikke verifisere denne kontrakten. For din sikkerhet er filene blokkert.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>{0} ble lagt til.</value>
@@ -11863,5 +11863,89 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Hele ID-en din</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Kunne ikke sjekke sikkerhetskopien. Prøv igjen når du er tilkoblet.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>Sikkerhetskopien er ufullstendig eller skadet. Kontaktene dine er beholdt.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>Det finnes ingen kontakter å sikkerhetskopiere. Enhver eksisterende sikkerhetskopi blir beholdt.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>Serversikkerhetskopien har endret seg. Gjenopprett den for å slå sammen kontaktene dine før du sikkerhetskopierer på nytt.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Juridisk ID-referanse</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Inkluder etiketter</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Inkluder juridiske ID-referanser</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Velg færre kontakter eller ekskluder bilder for å lage en mindre fil.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>Backup er av. Kontaktinformasjon som kun er lagret på denne telefonen vil bli liggende her. Du kan ta sikkerhetskopi av dem før du flytter ID-en din.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Dine siste kontakter kunne ikke sikkerhetskopieres. De kan mangle på den nye telefonen din.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Fortsett overføringen</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Gjennomgå sikkerhetskopi</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>Den nyeste sikkerhetskopien er skadet. Du kan gjenopprette den forrige kopien som vises her.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Kontrakten din er lagret. {0}</value>
+  </data>
+  <data name="ParameterAboveBelow" xml:space="preserve">
+    <value>Mer enn {0} og mindre enn {1}</value>
+  </data>
+  <data name="ParameterAboveThrough" xml:space="preserve">
+    <value>Mer enn {0} og opp til {1}</value>
+  </data>
+  <data name="ParameterAtLeastBelow" xml:space="preserve">
+    <value>Minst {0} og mindre enn {1}</value>
+  </data>
+  <data name="ParameterAfterBefore" xml:space="preserve">
+    <value>Etter {0} og før {1}</value>
+  </data>
+  <data name="ParameterAfterThrough" xml:space="preserve">
+    <value>Etter {0}, opp til og med {1}</value>
+  </data>
+  <data name="ParameterFromBefore" xml:space="preserve">
+    <value>Fra {0} til like før {1}</value>
+  </data>
+  <data name="ParameterOneCharacter" xml:space="preserve">
+    <value>1 tegn</value>
+  </data>
+  <data name="ParameterAtLeastOneCharacter" xml:space="preserve">
+    <value>Minst 1 tegn</value>
+  </data>
+  <data name="ParameterAtMostOneCharacter" xml:space="preserve">
+    <value>Opptil 1 tegn</value>
+  </data>
+  <data name="ParameterExactLength" xml:space="preserve">
+    <value>Nøyaktig {0} tegn</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>Mangler på ID-en din</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Sjekk «{0}» på ID-en din.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Prøv igjen senere. Hvis problemet fortsetter, kontakt kundestøtte.</value>
+  </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Vi fikk ikke noe svar. Sjekk kontrakten før du prøver igjen.</value>
   </data>
 </root>

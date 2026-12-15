@@ -421,7 +421,7 @@
     <value>Copie de rezervă a contactelor</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>Conține nume, numere de telefon, adrese de e-mail, adrese, notițe și etichete. Fotografiile nu sunt incluse.</value>
+    <value>Include detalii de contact, note, etichete, contacte blocate și restricții de partajare. Fotografiile sunt excluse.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Folosiți-o pentru a vă recupera contactele pe un telefon nou. Se actualizează de fiecare dată când contactele se schimbă.</value>
@@ -613,7 +613,7 @@
     <value>Nou, cu {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Niciunul dintre contactele din fișier nu are adresă de chat, deci niciunul nu poate fi importat.</value>
+    <value>Cardurile au detalii lipsă sau contradictorii. Verifică fișierul și încearcă din nou.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>Fișierul nu conține contacte care pot fi importate.</value>
@@ -634,10 +634,10 @@
     <value>selectat</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>{0} contacte sunt omise, deoarece nu au adresă de chat.</value>
+    <value>{0} cărți sărite din cauza unor detalii lipsă sau contradictorii.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 contact este omis, deoarece nu are adresă de chat.</value>
+    <value>1 card a fost sărită din cauza unor detalii lipsă sau contradictorii.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Importați contacte</value>
@@ -5328,10 +5328,10 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Nu sunteți una dintre părțile numite în acest contract.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>ID-ul dvs. nu include {0}, pe care acest rol îl cere.</value>
+    <value>Din actul tău de identitate lipsește „{0}”.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>ID-ul dvs. aprobat și cheile sale nu sunt pe acest dispozitiv, așa că nu puteți semna aici.</value>
+    <value>Semnează de pe dispozitivul pe care ți-ai configurat ID-ul.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Doar persoana care a creat acest contract poate face asta.</value>
@@ -5355,16 +5355,16 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Acest contract a fost șters.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Acest contract a eșuat și nu mai poate fi semnat.</value>
+    <value>Contractul nu a putut fi finalizat. Contactează expeditorul sau cere ajutor echipei de asistență.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Acest contract a fost respins.</value>
+    <value>Contractul a fost refuzat. Nu îl mai poți semna.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Acest contract nu a fost încă aprobat pentru semnare.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Valoarea pentru {0} nu este validă.</value>
+    <value>Verifică „{0}” și încearcă din nou.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Acest contract nu a putut fi găsit. Este posibil să fi fost șters.</value>
@@ -6249,7 +6249,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Aveți nevoie de un ID aprobat pentru a semna contracte.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Deschideți ID-ul meu</value>
+    <value>Vezi ID-ul meu</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Ați semnat deja acest contract în acest rol.</value>
@@ -6270,7 +6270,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Ați semnat contractul</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>Contractul nu a fost semnat</value>
+    <value>Nu s-a putut semna contractul</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>Contractul are acum toate semnăturile necesare.</value>
@@ -6951,7 +6951,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Acest cod deschide o conversație.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>Pentru a-l folosi, aveți nevoie de un ID valabil.</value>
+    <value>Ai nevoie de un ID de bază valid sau un ID personal pentru a-l folosi.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>Pentru a-l folosi, aveți nevoie de un ID valabil, iar al dvs. a expirat pe {0}.</value>
@@ -7182,7 +7182,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>ID-ul dvs. de bază</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Numărul de telefon și adresa de e-mail confirmate.</value>
+    <value>Numărul tău de telefon și adresa de email sunt verificate. Un ID personal îți permite, de asemenea, să dovedești numele tău.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Confirmați din nou numărul de telefon și adresa de e-mail pentru a-l folosi în continuare.</value>
@@ -7782,7 +7782,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Contractul nu a fost creat</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>Contractul a fost creat, dar nu și finalizat</value>
+    <value>Nu s-a putut finaliza contractul</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Nu s-a putut adăuga semnatarul</value>
@@ -8946,7 +8946,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Aplicația nu cunoaște acest tip de cod sau link.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Aveți nevoie de un ID aprobat pentru a putea deschide acest tip de link.</value>
+    <value>Aveți nevoie de un ID de bază valid sau un ID personal pentru a deschide acest link.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>Aplicația nu a putut accesa ținta linkului. Încercați din nou peste un moment.</value>
@@ -11724,7 +11724,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Din ID-ul dvs., adăugat la semnare, pe {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>ID-ul dvs. nu are {0}, iar acest contract are nevoie de așa ceva. Nu puteți semna ca {1} cu acest ID.</value>
+    <value>Pentru a semna ca {1}, actul tău de identitate trebuie să includă „{0}”.</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Alegeți fișierul</value>
@@ -11811,10 +11811,10 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>{0}, fișier lipsă</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Fișierul nu a putut fi deschis. Verificați conexiunea și încercați din nou.</value>
+    <value>Verifică conexiunea sau cere o copie de la expeditor.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>Aplicația nu a putut confirma că acest contract provine de la furnizorul său, așa că nu îi deschide fișierele.</value>
+    <value>Nu am putut verifica acest contract. Pentru siguranța ta, fișierele sunt blocate.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>{0} a fost adăugat.</value>
@@ -11863,5 +11863,89 @@ Document citit. Puteți muta iPhone-ul.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Întregul dvs. ID</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Nu s-a putut verifica backup-ul. Încearcă din nou când ești conectat.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>Backup-ul este incomplet sau deteriorat. Contactele tale au fost păstrate.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>Nu există contacte de făcut backup. Orice backup existent este păstrat.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>Backup-ul serverului s-a schimbat. Restaurați-l pentru a îmbina contactele înainte de a face backup din nou.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Referință de identitate legală</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Include etichete</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Includeți referințe de identitate legală</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Alege mai puține contacte sau exclude fotografiile pentru a crea un fișier mai mic.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>Backup-ul este dezactivat. Datele de contact salvate doar pe acest telefon vor rămâne aici. Le poți face backup înainte să îți muți ID-ul.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Cele mai recente contacte nu au putut fi salvate în backup. Ele pot lipsi pe noul tău telefon.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Continuă transferul</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Revizuiește backup-ul</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>Cel mai recent backup este deteriorat. Puteți restaura copia anterioară prezentată aici.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Contractul tău a fost salvat. {0}</value>
+  </data>
+  <data name="ParameterAboveBelow" xml:space="preserve">
+    <value>Mai mult de {0} și mai puțin de {1}</value>
+  </data>
+  <data name="ParameterAboveThrough" xml:space="preserve">
+    <value>Mai mult decât {0} și până la {1}</value>
+  </data>
+  <data name="ParameterAtLeastBelow" xml:space="preserve">
+    <value>Cel puțin {0} și mai puțin de {1}</value>
+  </data>
+  <data name="ParameterAfterBefore" xml:space="preserve">
+    <value>După {0} și înainte de {1}</value>
+  </data>
+  <data name="ParameterAfterThrough" xml:space="preserve">
+    <value>După {0}, până la și inclusiv {1}</value>
+  </data>
+  <data name="ParameterFromBefore" xml:space="preserve">
+    <value>De la {0} până chiar înainte de {1}</value>
+  </data>
+  <data name="ParameterOneCharacter" xml:space="preserve">
+    <value>1 caracter</value>
+  </data>
+  <data name="ParameterAtLeastOneCharacter" xml:space="preserve">
+    <value>Cel puțin 1 caracter</value>
+  </data>
+  <data name="ParameterAtMostOneCharacter" xml:space="preserve">
+    <value>Până la 1 caracter</value>
+  </data>
+  <data name="ParameterExactLength" xml:space="preserve">
+    <value>Exact {0} caractere</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>Ce lipsește din actul tău de identitate</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Verifică „{0}” în actul tău de identitate.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Încearcă din nou mai târziu. Dacă problema continuă, contactează suportul.</value>
+  </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Nu am primit niciun răspuns. Verifică contractul înainte să încerci din nou.</value>
   </data>
 </root>

@@ -421,7 +421,7 @@
     <value>Sauvegarde des contacts</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>Elle contient les noms, numéros de téléphone, adresses e-mail, adresses, notes et étiquettes. Les photos ne sont pas incluses.</value>
+    <value>Inclut les coordonnées, les notes, les étiquettes, les contacts bloqués et les restrictions de partage. Les photos sont exclues.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>Utilisez-la pour récupérer vos contacts sur un nouveau téléphone. Elle est mise à jour chaque fois que vos contacts changent.</value>
@@ -613,7 +613,7 @@
     <value>Nouveau, avec {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Aucun des contacts du fichier n’a d’adresse de discussion, aucun ne peut donc être importé.</value>
+    <value>Les cartes ont des détails manquants ou contradictoires. Vérifiez le fichier et réessayez.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>Le fichier ne contient aucun contact pouvant être importé.</value>
@@ -634,10 +634,10 @@
     <value>sélectionné</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>{0} contacts sont laissés de côté, car ils n’ont pas d’adresse de discussion.</value>
+    <value>{0} cartes ont été sautées en raison de détails manquants ou contradictoires.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 contact est laissé de côté, car il n’a pas d’adresse de discussion.</value>
+    <value>1 carte sautée en raison de détails manquants ou contradictoires.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Importer des contacts</value>
@@ -5328,10 +5328,10 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Vous ne faites pas partie des parties nommées dans ce contrat.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>Votre ID ne contient pas {0}, que ce rôle exige.</value>
+    <value>« {0} » manque sur votre pièce d’identité.</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>Votre ID approuvé et ses clés ne sont pas sur cet appareil, vous ne pouvez donc pas signer ici.</value>
+    <value>Utilisez l’appareil sur lequel vous avez configuré votre identité pour signer.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Seule la personne qui a créé ce contrat peut faire cela.</value>
@@ -5355,16 +5355,16 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Ce contrat a été supprimé.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Ce contrat a échoué et ne peut plus être signé.</value>
+    <value>Ce contrat n’a pas pu être finalisé. Contactez la personne qui l’a envoyé ou demandez de l’aide au support.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Ce contrat a été rejeté.</value>
+    <value>Ce contrat a été refusé. Vous ne pouvez plus le signer.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Ce contrat n’a pas encore été approuvé pour la signature.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>La valeur de {0} n’est pas valide.</value>
+    <value>Vérifiez « {0} » et réessayez.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Ce contrat est introuvable. Il a peut-être été supprimé.</value>
@@ -6249,7 +6249,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Vous avez besoin d’un ID approuvé pour signer des contrats.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Ouvrir mon ID</value>
+    <value>Voir mon ID</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Vous avez déjà signé ce contrat dans ce rôle.</value>
@@ -6270,7 +6270,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Vous avez signé le contrat</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>Le contrat n’a pas été signé</value>
+    <value>Impossible de signer le contrat</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>Le contrat a maintenant toutes les signatures nécessaires.</value>
@@ -6951,7 +6951,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Ce code ouvre une discussion.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>Pour l’utiliser, vous avez besoin d’un ID valide.</value>
+    <value>Il faut une pièce d’identité de base valide ou une carte d’identité personnelle pour l’utiliser.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>Pour l’utiliser, vous avez besoin d’un ID valide, et le vôtre a expiré le {0}.</value>
@@ -7182,7 +7182,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Votre ID de base</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Votre numéro de téléphone et votre adresse e-mail confirmés.</value>
+    <value>Votre numéro de téléphone et votre adresse e-mail sont vérifiés. Une carte d’identité personnelle vous permet également de prouver votre nom.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Confirmez à nouveau votre numéro de téléphone et votre adresse e-mail pour continuer à l’utiliser.</value>
@@ -7782,7 +7782,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Le contrat n’a pas été créé</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>Le contrat a été créé, mais pas terminé</value>
+    <value>Impossible de finaliser le contrat</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Impossible d’ajouter le signataire</value>
@@ -8946,7 +8946,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>L’application ne connaît pas ce type de code ou de lien.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Vous avez besoin d’un ID approuvé pour ouvrir ce type de lien.</value>
+    <value>Vous avez besoin d’un ID de base ou d’un ID personnel valide pour ouvrir ce lien.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>L’application n’a pas pu joindre la cible du lien. Réessayez dans un instant.</value>
@@ -11724,7 +11724,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Depuis votre ID, ajouté lors de votre signature le {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>Votre ID ne contient pas l’élément {0}, exigé par ce contrat. Vous ne pouvez pas signer en tant que {1} avec cet ID.</value>
+    <value>Pour signer en tant que {1}, votre pièce d’identité doit inclure « {0} ».</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Choisir un fichier</value>
@@ -11811,10 +11811,10 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>{0}, fichier manquant</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Le fichier n’a pas pu être ouvert. Vérifiez votre connexion et réessayez.</value>
+    <value>Vérifiez votre connexion ou demandez à l’expéditeur une copie.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>L’application n’a pas pu confirmer que ce contrat provient de son fournisseur, elle n’ouvre donc pas ses fichiers.</value>
+    <value>Nous n’avons pas pu vérifier ce contrat. Pour votre sécurité, ses fichiers sont bloqués.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>{0} a été ajouté.</value>
@@ -11863,5 +11863,89 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Votre ID en entier</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Impossible de vérifier la sauvegarde. Réessayez lorsque vous êtes connecté.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>La sauvegarde est incomplète ou endommagée. Vos contacts ont été conservés.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>Il n’y a pas de contacts à sauvegarder. Toute sauvegarde existante est conservée.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>La sauvegarde du serveur a changé. Restaurez-la pour fusionner vos contacts avant de sauvegarder à nouveau.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Référence d’identification légale</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Inclure les étiquettes</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Inclure des références d’identification légales</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Choisissez moins de contacts ou excluez les photos pour créer un fichier plus petit.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>La sauvegarde est désactivée. Les coordonnées enregistrées uniquement sur ce téléphone resteront ici. Vous pouvez les sauvegarder avant de déplacer votre pièce d’identité.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Vos derniers contacts n’ont pas pu être sauvegardés. Ils pourraient manquer sur votre nouveau téléphone.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Continuer le transfert</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Examiner la sauvegarde</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>La dernière sauvegarde est endommagée. Vous pouvez restaurer la copie précédente présentée ici.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Votre contrat a été enregistré. {0}</value>
+  </data>
+  <data name="ParameterAboveBelow" xml:space="preserve">
+    <value>Plus de {0} et moins de {1}</value>
+  </data>
+  <data name="ParameterAboveThrough" xml:space="preserve">
+    <value>Plus que {0} et jusqu’à {1}</value>
+  </data>
+  <data name="ParameterAtLeastBelow" xml:space="preserve">
+    <value>Au moins {0} et moins de {1}</value>
+  </data>
+  <data name="ParameterAfterBefore" xml:space="preserve">
+    <value>Après {0} et avant {1}</value>
+  </data>
+  <data name="ParameterAfterThrough" xml:space="preserve">
+    <value>Après {0} et jusqu’à {1} inclus</value>
+  </data>
+  <data name="ParameterFromBefore" xml:space="preserve">
+    <value>De {0} jusqu’à juste avant {1}</value>
+  </data>
+  <data name="ParameterOneCharacter" xml:space="preserve">
+    <value>1 caractère</value>
+  </data>
+  <data name="ParameterAtLeastOneCharacter" xml:space="preserve">
+    <value>Au moins 1 caractère</value>
+  </data>
+  <data name="ParameterAtMostOneCharacter" xml:space="preserve">
+    <value>Jusqu’à 1 caractère</value>
+  </data>
+  <data name="ParameterExactLength" xml:space="preserve">
+    <value>Exactement {0} caractères</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>Informations manquantes sur votre pièce d’identité</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Vérifiez « {0} » sur votre pièce d’identité.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Réessayez plus tard. Si le problème persiste, contactez le support.</value>
+  </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Nous n’avons pas eu de réponse. Vérifiez le contrat avant d’essayer à nouveau.</value>
   </data>
 </root>

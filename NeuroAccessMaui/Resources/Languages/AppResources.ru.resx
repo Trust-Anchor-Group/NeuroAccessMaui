@@ -421,7 +421,7 @@
     <value>Резервная копия контактов</value>
   </data>
   <data name="ContactBackupWhat" xml:space="preserve">
-    <value>В ней хранятся имена, номера телефонов, адреса эл. почты, адреса, заметки и метки. Фото не сохраняются.</value>
+    <value>Включает контактные данные, заметки, метки, заблокированные контакты и ограничения на обмен. Фотографии исключены.</value>
   </data>
   <data name="ContactBackupWhy" xml:space="preserve">
     <value>С ее помощью можно вернуть контакты на новом телефоне. Она обновляется при каждом изменении контактов.</value>
@@ -613,7 +613,7 @@
     <value>Новый, содержит: {0}</value>
   </data>
   <data name="ContactImportNoChatAddresses" xml:space="preserve">
-    <value>Ни у одного контакта в файле нет адреса чата, поэтому импортировать нечего.</value>
+    <value>На карточках отсутствуют или противоречивые данные. Проверьте файл и попробуйте снова.</value>
   </data>
   <data name="ContactImportNoContacts" xml:space="preserve">
     <value>В файле нет контактов, которые можно импортировать.</value>
@@ -634,10 +634,10 @@
     <value>выбран</value>
   </data>
   <data name="ContactImportSkippedMany" xml:space="preserve">
-    <value>Пропущено контактов без адреса чата: {0}.</value>
+    <value>{0} карты были пропущены из-за отсутствия или противоречивых деталей.</value>
   </data>
   <data name="ContactImportSkippedOne" xml:space="preserve">
-    <value>1 контакт пропущен, так как у него нет адреса чата.</value>
+    <value>1 карта пропущена из-за отсутствия или противоречивых данных.</value>
   </data>
   <data name="ContactImportTitle" xml:space="preserve">
     <value>Импорт контактов</value>
@@ -5328,10 +5328,10 @@
     <value>Вас нет среди участников этого контракта.</value>
   </data>
   <data name="ContractErrorMissingProperty" xml:space="preserve">
-    <value>В вашем ID нет поля {0}, которое требуется для этой роли.</value>
+    <value>В вашем удостоверении личности нет поля «{0}».</value>
   </data>
   <data name="ContractErrorNoKeysOnDevice" xml:space="preserve">
-    <value>Вашего одобренного ID и его ключей нет на этом устройстве, поэтому здесь подписать нельзя.</value>
+    <value>Подпишите договор на устройстве, где вы настроили свой ID.</value>
   </data>
   <data name="ContractErrorCreatorOnly" xml:space="preserve">
     <value>Это может сделать только создатель контракта.</value>
@@ -5355,16 +5355,16 @@
     <value>Этот контракт удален.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Этот контракт не состоялся, и его больше нельзя подписать.</value>
+    <value>Не удалось завершить оформление договора. Обратитесь к отправителю или в службу поддержки.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
-    <value>Этот контракт отклонен.</value>
+    <value>Договор отклонён. Подписать его больше нельзя.</value>
   </data>
   <data name="ContractErrorNotApproved" xml:space="preserve">
     <value>Этот контракт еще не одобрен для подписания.</value>
   </data>
   <data name="ContractErrorInvalidParameter" xml:space="preserve">
-    <value>Значение {0} недопустимо.</value>
+    <value>Проверьте поле «{0}» и попробуйте ещё раз.</value>
   </data>
   <data name="ContractErrorNotFound" xml:space="preserve">
     <value>Контракт не найден. Возможно, он был удален.</value>
@@ -6249,7 +6249,7 @@
     <value>Чтобы подписывать контракты, нужен одобренный ID.</value>
   </data>
   <data name="ContractGuardOpenIdentity" xml:space="preserve">
-    <value>Открыть мой ID</value>
+    <value>Просмотреть мой ID</value>
   </data>
   <data name="ContractGuardAlreadySigned" xml:space="preserve">
     <value>Вы уже подписали этот контракт в этой роли.</value>
@@ -6270,7 +6270,7 @@
     <value>Вы подписали контракт</value>
   </data>
   <data name="ContractSignResultFailedTitle" xml:space="preserve">
-    <value>Контракт не подписан</value>
+    <value>Не удалось подписать договор</value>
   </data>
   <data name="ContractSignResultSigned" xml:space="preserve">
     <value>Теперь у контракта есть все нужные подписи.</value>
@@ -6951,7 +6951,7 @@
     <value>Этот код открывает чат.</value>
   </data>
   <data name="ScanNeedsIdMissing" xml:space="preserve">
-    <value>Чтобы использовать его, нужен действующий ID.</value>
+    <value>Для использования вам нужен действующий базовый или личный ID.</value>
   </data>
   <data name="ScanNeedsIdExpired" xml:space="preserve">
     <value>Чтобы использовать его, нужен действующий ID, а срок вашего истек {0}.</value>
@@ -7182,7 +7182,7 @@
     <value>Ваш базовый ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Ваши подтвержденные номер телефона и эл. почта.</value>
+    <value>Ваш номер телефона и электронная почта подтверждены. Персональный идентификатор также позволяет подтвердить своё имя.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Подтвердите номер телефона и эл. почту снова, чтобы продолжать им пользоваться.</value>
@@ -7782,7 +7782,7 @@
     <value>Контракт не создан</value>
   </data>
   <data name="AlertContractNotFinishedTitle" xml:space="preserve">
-    <value>Контракт создан, но не завершен</value>
+    <value>Не удалось завершить оформление договора</value>
   </data>
   <data name="AlertContractSignerNotAddedTitle" xml:space="preserve">
     <value>Не удалось добавить подписанта</value>
@@ -8946,7 +8946,7 @@
     <value>Приложение не знает такой вид кода или ссылки.</value>
   </data>
   <data name="AlertLinkNeedsIdBody" xml:space="preserve">
-    <value>Чтобы открывать такие ссылки, нужен одобренный ID.</value>
+    <value>Для открытия этой ссылки требуется действующее базовое или личное удостоверение.</value>
   </data>
   <data name="AlertLinkUnreachableBody" xml:space="preserve">
     <value>Приложению не удалось получить то, на что указывает ссылка. Повторите попытку через минуту.</value>
@@ -11724,7 +11724,7 @@
     <value>Из вашего ID, добавлено при подписании {0}</value>
   </data>
   <data name="ContractErrorMissingFile" xml:space="preserve">
-    <value>В вашем ID отсутствует: {0}. Это нужно для контракта, поэтому с этим ID нельзя подписать как {1}.</value>
+    <value>Для подписания в роли «{1}» в вашем удостоверении личности должно быть поле «{0}».</value>
   </data>
   <data name="ContractFileChoose" xml:space="preserve">
     <value>Выбрать файл</value>
@@ -11811,10 +11811,10 @@
     <value>{0}, файл отсутствует</value>
   </data>
   <data name="ContractFileCantOpen" xml:space="preserve">
-    <value>Не удалось открыть файл. Проверьте подключение и повторите попытку.</value>
+    <value>Проверьте соединение или попросите отправителя предоставить копию.</value>
   </data>
   <data name="ContractFileNotChecked" xml:space="preserve">
-    <value>Приложению не удалось подтвердить, что этот контракт получен от его провайдера, поэтому файлы контракта не открываются.</value>
+    <value>Не удалось проверить договор. В целях безопасности файлы заблокированы.</value>
   </data>
   <data name="ContractFileAdded" xml:space="preserve">
     <value>Файл {0} добавлен.</value>
@@ -11863,5 +11863,89 @@
   </data>
   <data name="PetitionIdentityWholeId" xml:space="preserve">
     <value>Ваш ID целиком</value>
+  </data>
+  <data name="ContactBackupUnavailable" xml:space="preserve">
+    <value>Не удалось проверить резервную копию. Попробуйте снова при подключении.</value>
+  </data>
+  <data name="ContactBackupInvalid" xml:space="preserve">
+    <value>Резервная копия неполна или повреждена. Ваши контакты сохранены.</value>
+  </data>
+  <data name="ContactBackupEmpty" xml:space="preserve">
+    <value>Нет контактов для резервного копирования. Все существующие резервные копии сохраняются.</value>
+  </data>
+  <data name="ContactBackupReview" xml:space="preserve">
+    <value>Резервная копия сервера изменилась. Восстановите её, чтобы объединить контакты перед повторным резервным копированием.</value>
+  </data>
+  <data name="ContactExportLegalId" xml:space="preserve">
+    <value>Ссылка на юридический идентификатор</value>
+  </data>
+  <data name="ContactExportIncludeLabels" xml:space="preserve">
+    <value>Включать этикетки</value>
+  </data>
+  <data name="ContactExportIncludeLegalId" xml:space="preserve">
+    <value>Включить ссылки на юридические идентификаторы</value>
+  </data>
+  <data name="ContactExportTooLarge" xml:space="preserve">
+    <value>Выберите меньше контактов или исключите фотографии, чтобы сделать файл меньше.</value>
+  </data>
+  <data name="ContactTransferOff" xml:space="preserve">
+    <value>Резервное копирование отключено. Контактные данные, сохранённые только на этом телефоне, останутся здесь. Вы можете сделать резервную копию перед перемещением удостоверения личности.</value>
+  </data>
+  <data name="ContactTransferFailed" xml:space="preserve">
+    <value>Ваши последние контакты не удалось сохранить резервную копию. Возможно, они отсутствуют на вашем новом телефоне.</value>
+  </data>
+  <data name="ContactTransferContinue" xml:space="preserve">
+    <value>Продолжить перенос</value>
+  </data>
+  <data name="ContactTransferReview" xml:space="preserve">
+    <value>Просмотр резервной копии</value>
+  </data>
+  <data name="ContactBackupPrevious" xml:space="preserve">
+    <value>Последняя резервная копия повреждена. Вы можете восстановить предыдущую копию, показанную здесь.</value>
+  </data>
+  <data name="AlertContractSavedBody" xml:space="preserve">
+    <value>Ваш договор сохранён. {0}</value>
+  </data>
+  <data name="ParameterAboveBelow" xml:space="preserve">
+    <value>Больше {0} и меньше {1}</value>
+  </data>
+  <data name="ParameterAboveThrough" xml:space="preserve">
+    <value>Более чем {0} и до {1}</value>
+  </data>
+  <data name="ParameterAtLeastBelow" xml:space="preserve">
+    <value>Как минимум {0} и меньше {1}</value>
+  </data>
+  <data name="ParameterAfterBefore" xml:space="preserve">
+    <value>После {0} и до {1}</value>
+  </data>
+  <data name="ParameterAfterThrough" xml:space="preserve">
+    <value>После {0} — до и включая {1}</value>
+  </data>
+  <data name="ParameterFromBefore" xml:space="preserve">
+    <value>Начиная с {0} и строго до {1}</value>
+  </data>
+  <data name="ParameterOneCharacter" xml:space="preserve">
+    <value>1 символ</value>
+  </data>
+  <data name="ParameterAtLeastOneCharacter" xml:space="preserve">
+    <value>Как минимум 1 символ</value>
+  </data>
+  <data name="ParameterAtMostOneCharacter" xml:space="preserve">
+    <value>До 1 символа</value>
+  </data>
+  <data name="ParameterExactLength" xml:space="preserve">
+    <value>Ровно {0} символов</value>
+  </data>
+  <data name="ContractMissingIdDetails" xml:space="preserve">
+    <value>В удостоверении личности не хватает данных</value>
+  </data>
+  <data name="ContractErrorInvalidIdDetail" xml:space="preserve">
+    <value>Проверьте поле «{0}» в своём удостоверении личности.</value>
+  </data>
+  <data name="ContractErrorTryLater" xml:space="preserve">
+    <value>Попробуйте позже. Если проблема продолжится, свяжитесь с поддержкой.</value>
+  </data>
+  <data name="ContractErrorNoReply" xml:space="preserve">
+    <value>Ответ не получен. Проверьте договор перед повторной попыткой.</value>
   </data>
 </root>
