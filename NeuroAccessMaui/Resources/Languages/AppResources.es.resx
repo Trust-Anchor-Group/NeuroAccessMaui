@@ -4322,7 +4322,7 @@ Continúa solo si confías en su origen.</value>
     <value>ID</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Hola, me gustaría proponer un contrato contigo. Por favor, revísalo y acepta la propuesta si estás de acuerdo.</value>
+    <value>Revisa el contrato y fírmalo si estás de acuerdo.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>¿Te gustaría añadir esta identidad a tus contactos?</value>
@@ -5460,7 +5460,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Invitar a firmar</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Elige a quién invitar. Todos reciben el mismo mensaje y pueden leer el contrato cuando se envíe.</value>
+    <value>Elige a quién invitar. Todos los invitados podrán leer el contrato y recibirán el mismo mensaje.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Se aceptó tu solicitud para ver el contrato.</value>

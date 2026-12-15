@@ -4676,7 +4676,7 @@ Only continue if you trust where it came from.</value>
     <value>ID</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Hi, I would like to propose a contract with you. Please review and accept the proposal if you agree.</value>
+    <value>Please review the contract and sign if you agree.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>Would you like to add this identity to your contacts?</value>
@@ -5376,7 +5376,7 @@ Document read. You can move your iPhone.</value>
     <value>Invite to sign</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Choose who to invite. Everyone gets the same message, and can read the contract once it's sent.</value>
+    <value>Choose who to invite. Everyone you invite can read the contract and gets the same message.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Your request to see the contract was accepted.</value>

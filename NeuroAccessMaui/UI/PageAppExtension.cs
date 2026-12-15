@@ -45,7 +45,6 @@ using NeuroAccessMaui.UI.Pages.Contacts.Import;
 using NeuroAccessMaui.UI.Pages.Contacts.MyCard;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.ChooseSigner;
-using NeuroAccessMaui.UI.Pages.Contracts.InviteParts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
@@ -359,7 +358,6 @@ namespace NeuroAccessMaui.UI
 			Builder.Services.AddTransient<CheckPasswordViewModel>();
 			Builder.Services.AddTransient<OnboardingHelpPopup>();
 			Builder.Services.AddTransient<OnboardingHelpViewModel>();
-			Builder.Services.AddTransient<InvitePartsPopup>();
 			Builder.Services.AddTransient<ChooseSignerPopup>();
 
 			// Xmpp

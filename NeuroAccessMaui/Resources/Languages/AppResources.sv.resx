@@ -4322,7 +4322,7 @@ Fortsätt bara om du litar på var den kommer ifrån.</value>
     <value>ID</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Hej, jag vill föreslå ett kontrakt med dig. Vänligen granska innehållet och godkänn förslaget om du samtycker.</value>
+    <value>Läs igenom avtalet och skriv under om du godkänner det.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>Vill du lägga till denna identitet i dina kontakter?</value>
@@ -5460,7 +5460,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Bjud in att signera</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Välj vilka du vill bjuda in. Alla får samma meddelande och kan läsa kontraktet när det har skickats.</value>
+    <value>Välj vilka du vill bjuda in. Alla du bjuder in kan läsa avtalet och får samma meddelande.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Din förfrågan om att se kontraktet har godkänts.</value>

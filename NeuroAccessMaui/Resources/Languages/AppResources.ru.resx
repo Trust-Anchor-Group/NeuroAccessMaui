@@ -4772,7 +4772,7 @@
     <value>ID</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Здравствуйте, предлагаю вам заключить контракт. Ознакомьтесь с предложением и примите его, если вы согласны.</value>
+    <value>Прочитайте договор и подпишите его, если согласны.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>Добавить этот ID в контакты?</value>
@@ -5472,7 +5472,7 @@
     <value>Пригласить подписать</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Выберите, кого пригласить. Все получат одинаковое сообщение и смогут прочитать контракт после отправки.</value>
+    <value>Выберите, кого пригласить. Все приглашённые смогут прочитать договор и получат одно и то же сообщение.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Ваш запрос на просмотр контракта принят.</value>

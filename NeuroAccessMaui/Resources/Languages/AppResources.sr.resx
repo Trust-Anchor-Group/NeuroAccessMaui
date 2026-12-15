@@ -4772,7 +4772,7 @@ Nastavite samo ako verujete izvoru.</value>
     <value>ID</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Zdravo, želeo bih da predložim ugovor sa vama. Molimo vas da pregledate i prihvatite predlog ako se slažete.</value>
+    <value>Pročitajte ugovor i potpišite ga ako se slažete.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>Da li želite da dodate ovaj identitet svojim kontaktima?</value>
@@ -5472,7 +5472,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Pozovi na potpisivanje</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Izaberite koga ćete pozvati. Svi dobijaju istu poruku i mogu da pročitaju ugovor kada se pošalje.</value>
+    <value>Izaberite koga želite da pozovete. Svi pozvani mogu da pročitaju ugovor i dobijaju istu poruku.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Vaš zahtev da vidite ugovor je prihvaćen.</value>

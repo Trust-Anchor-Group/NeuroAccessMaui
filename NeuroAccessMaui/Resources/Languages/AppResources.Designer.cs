@@ -11529,7 +11529,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hi, I would like to propose a contract with you. Please review and accept the proposal if you agree..
+        ///   Looks up a localized string similar to Please review the contract and sign if you agree..
         /// </summary>
         public static string ProposalDefaultMessage {
             get {
@@ -15951,7 +15951,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Choose who to invite. Everyone gets the same message, and can read the contract once it's sent..
+        ///   Looks up a localized string similar to Choose who to invite. Everyone you invite can read the contract and gets the same message..
         /// </summary>
         public static string InviteToSignInfo {
             get {

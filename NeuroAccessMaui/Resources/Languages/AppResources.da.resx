@@ -4772,7 +4772,7 @@ Fortsæt kun, hvis du stoler på, hvor det kommer fra.</value>
     <value>ID</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Hej, jeg vil gerne foreslå en kontrakt med dig. Gennemgå og accepter forslaget, hvis du er enig.</value>
+    <value>Læs kontrakten, og underskriv den, hvis du er enig.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>Vil du tilføje denne identitet til dine kontakter?</value>
@@ -5472,7 +5472,7 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
     <value>Inviter til underskrift</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Vælg, hvem du vil invitere. Alle får den samme besked og kan læse kontrakten, når den er sendt.</value>
+    <value>Vælg, hvem du vil invitere. Alle inviterede kan læse kontrakten og får den samme besked.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Din anmodning om at se kontrakten blev accepteret.</value>

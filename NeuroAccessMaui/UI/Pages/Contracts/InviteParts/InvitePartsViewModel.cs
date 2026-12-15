@@ -107,7 +107,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.InviteParts
 		public static async Task<int> ShowAsync(Contract Contract, IEnumerable<InviteRecipient> Recipients)
 		{
 			InvitePartsViewModel ViewModel = new(Contract, Recipients);
-			return await ServiceRef.PopupService.PushAsync<InvitePartsPopup, InvitePartsViewModel, int>(ViewModel);
+			await InvitePartsPopup.ShowAsync(ViewModel);
+			return await ViewModel.Result;
 		}
 
 		/// <summary>

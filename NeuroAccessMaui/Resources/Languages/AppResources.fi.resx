@@ -4772,7 +4772,7 @@ Jatka vain, jos luotat sen lähteeseen.</value>
     <value>Tunnus</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Hei, haluaisin ehdottaa sopimusta kanssasi. Tarkista ja hyväksy ehdotus, jos olet samaa mieltä.</value>
+    <value>Lue sopimus ja allekirjoita se, jos hyväksyt sen.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>Haluatko lisätä tämän identiteetin yhteystietoihisi?</value>
@@ -5472,7 +5472,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Kutsu allekirjoittamaan</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Valitse, keitä kutsut. Kaikki saavat saman viestin ja voivat lukea sopimuksen, kun se on lähetetty.</value>
+    <value>Valitse kutsuttavat. Kaikki kutsutut voivat lukea sopimuksen ja saavat saman viestin.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Pyyntösi nähdä sopimus hyväksyttiin.</value>

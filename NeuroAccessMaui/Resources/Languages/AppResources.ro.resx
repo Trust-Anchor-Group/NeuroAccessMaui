@@ -4772,7 +4772,7 @@ Continuați doar dacă aveți încredere în sursa lui.</value>
     <value>ID</value>
   </data>
   <data name="ProposalDefaultMessage" xml:space="preserve">
-    <value>Bună, aș dori să vă propun un contract. Vă rugăm să revizuiți și să acceptați propunerea dacă sunteți de acord.</value>
+    <value>Citește contractul și semnează-l dacă ești de acord.</value>
   </data>
   <data name="WouldYouLikeToAddThisIdentityToYourContacts" xml:space="preserve">
     <value>Doriți să adăugați această identitate la contactele dvs.?</value>
@@ -5472,7 +5472,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Invitați la semnare</value>
   </data>
   <data name="InviteToSignInfo" xml:space="preserve">
-    <value>Alegeți pe cine invitați. Toți primesc același mesaj și pot citi contractul după ce este trimis.</value>
+    <value>Alege pe cine inviți. Toți cei invitați pot citi contractul și primesc același mesaj.</value>
   </data>
   <data name="NotificationContractAccessGrantedBody" xml:space="preserve">
     <value>Cererea dvs. de a vedea contractul a fost acceptată.</value>
