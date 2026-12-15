@@ -119,8 +119,6 @@
 							   SemanticProperties.Description="{l:Localize ContactChatAddress}"
 							   SemanticProperties.Hint="{l:Localize ContactChatAddressHint}" />
 					</Border>
-					<Label Text="{l:Localize ContactChatAddressHint}"
-						   Style="{StaticResource FieldHint}" />
 				</VerticalStackLayout>
 
 				<!-- Name -->
