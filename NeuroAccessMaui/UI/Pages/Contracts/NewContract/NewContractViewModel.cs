@@ -1547,17 +1547,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				return;
 			}
 
-			string ErrorTitle = nameof(AppResources.AlertContractNotFinishedTitle);
+			string? SigningRole = null;
 			try
 			{
 				await this.OpenCreatedContract();
 				if (MyRoles.Length > 0 && MyId == ServiceRef.TagProfile.LegalIdentity?.Id)
 				{
-					ErrorTitle = nameof(AppResources.ContractSignResultFailedTitle);
 					foreach (string Role in MyRoles)
+					{
+						SigningRole = Role;
 						CreatedContract = await ServiceRef.XmppService.SignContract(CreatedContract, Role, false);
+					}
 
-					ErrorTitle = nameof(AppResources.AlertContractNotFinishedTitle);
+					SigningRole = null;
 				}
 
 				// One sheet invites everyone, with one message. Access is only granted to those the user sends to.
@@ -1574,9 +1576,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
+				string ErrorTitle = SigningRole is null
+					? nameof(AppResources.AlertContractNotFinishedTitle)
+					: nameof(AppResources.ContractSignResultFailedTitle);
 				await ServiceRef.AlertService.ShowErrorAsync(
 					ServiceRef.Localizer[ErrorTitle],
-					ServiceRef.Localizer[nameof(AppResources.AlertContractSavedBody), ContractErrorMessages.GetMessage(Ex, CreatedContract)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContractSavedBody), ContractErrorMessages.GetMessage(Ex, CreatedContract, SigningRole)],
 					SupportDetails: AlertRules.SupportText(Ex));
 			}
 			finally

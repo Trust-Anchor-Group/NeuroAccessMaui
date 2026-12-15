@@ -878,7 +878,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 				catch (Exception Ex)
 				{
 					ServiceRef.LogService.LogException(Ex);
-					ErrorText = ContractErrorMessages.GetMessage(Ex, ToSign);
+					ErrorText = ContractErrorMessages.GetMessage(Ex, ToSign, RoleName);
 				}
 				finally
 				{

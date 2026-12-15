@@ -5,6 +5,7 @@ using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.StanzaErrors;
+using Waher.Script.Model;
 
 namespace NeuroAccessMaui.Services.Contracts
 {
@@ -60,8 +61,9 @@ namespace NeuroAccessMaui.Services.Contracts
 		/// </summary>
 		/// <param name="Error">The exception that was raised.</param>
 		/// <param name="Contract">The contract the action was performed on, if known. Its signing window is shown in local time.</param>
+		/// <param name="SigningRole">The role being signed, if this was a signing request.</param>
 		/// <returns>A localized message to show to the user.</returns>
-		public static string GetMessage(Exception Error, Contract? Contract)
+		public static string GetMessage(Exception Error, Contract? Contract, string? SigningRole = null)
 		{
 			Exception Inner = Unwrap(Error);
 
@@ -95,14 +97,11 @@ namespace NeuroAccessMaui.Services.Contracts
 			if (ServerRefusalText.InvalidContractParameter(Text) is string Name)
 			{
 				Parameter? Field = Contract?.Parameters?.FirstOrDefault(Item => Item.Name == Name);
-				if (Field is null or CalcParameter)
+				if (Contract is null || Field is null)
 					return ServiceRef.Localizer[nameof(AppResources.ContractErrorTryLater)];
 
-				if (Field is RoleParameter Detail)
-				{
-					return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidIdDetail),
-						ContractSigningGuard.DetailLabel(Detail.Property)];
-				}
+				if (Field is CalcParameter or RoleParameter)
+					return DescribeIdOrCalculationError(Contract, Field, SigningRole);
 
 				string Label = ObservableParameter.LabelOf(null, Field.Guide, Field.Name);
 				return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidParameter), Label];
@@ -121,6 +120,52 @@ namespace NeuroAccessMaui.Services.Contracts
 				return ServiceRef.Localizer[nameof(AppResources.AlertContractOfflineBody)];
 
 			return ServiceRef.Localizer[nameof(AppResources.ContractErrorTryLater)];
+		}
+
+		// An optional ID detail may be used in a calculation with a fallback. Only check it if that calculation failed.
+		private static string DescribeIdOrCalculationError(Contract Contract, Parameter Field, string? SigningRole)
+		{
+			string Retry = ServiceRef.Localizer[nameof(AppResources.ContractErrorTryLater)];
+			if (SigningRole is null || ServiceRef.TagProfile.LegalIdentity is not LegalIdentity Identity)
+				return Retry;
+
+			int Index = (Contract.ClientSignatures?.Count(Signature => Signature.Role == SigningRole) ?? 0) + 1;
+			HashSet<string> Inputs = new(StringComparer.Ordinal);
+			if (Field is CalcParameter Calculation)
+			{
+				try
+				{
+					// Inspect variable references without evaluating contract code or matching quoted text.
+					Calculation.Parsed.ForAll((ScriptNode Node, out ScriptNode? Replacement, object State) =>
+					{
+						Replacement = null;
+						if (Node is VariableReference Reference)
+							Inputs.Add(Reference.VariableName);
+
+						return true;
+					}, null, SearchMethod.TreeOrder);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					return Retry;
+				}
+			}
+
+			foreach (RoleParameter Detail in Contract.Parameters.OfType<RoleParameter>())
+			{
+				if (Detail.Role != SigningRole || Detail.Index != Index || (Detail != Field && !Inputs.Contains(Detail.Name)))
+					continue;
+
+				string Label = ContractSigningGuard.DetailLabel(Detail.Property);
+				if (ContractSigningGuard.GetShownValue(Identity, Detail) is null)
+					return ServiceRef.Localizer[nameof(AppResources.ContractErrorMissingProperty), Label];
+
+				if (Detail == Field)
+					return ServiceRef.Localizer[nameof(AppResources.ContractErrorInvalidIdDetail), Label];
+			}
+
+			return Retry;
 		}
 
 		/// <summary>
