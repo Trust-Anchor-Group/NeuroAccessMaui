@@ -1891,11 +1891,11 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 
 			try
 			{
-				ContactInfo? Info = await ContactInfo.FindByBareJid(FromJid);
+				Services.Contacts.Contact? Info = await ContactStore.FindByChatAddressAsync(FromJid);
 				if (Info is null)
 					return ServiceRef.Localizer[nameof(AppResources.InvitationSenderNotContact), FromJid];
 
-				return string.IsNullOrEmpty(Info.FriendlyName) ? FromJid : Info.FriendlyName;
+				return string.IsNullOrWhiteSpace(Info.DisplayName) ? FromJid : Info.DisplayName;
 			}
 			catch (Exception Ex)
 			{

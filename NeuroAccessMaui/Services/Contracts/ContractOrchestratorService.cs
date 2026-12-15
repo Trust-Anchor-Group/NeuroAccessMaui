@@ -1432,8 +1432,8 @@ namespace NeuroAccessMaui.Services.Contracts
 			{
 				if (!string.IsNullOrEmpty(BareJid))
 				{
-					ContactInfo? Info = await ContactInfo.FindByBareJid(BareJid);
-					string? Name = Info?.FriendlyName;
+					Contact? Info = await ContactStore.FindByChatAddressAsync(BareJid);
+					string? Name = Info?.DisplayName;
 
 					if (Accepts(Name, LegalId))
 						return Name;
@@ -1441,8 +1441,8 @@ namespace NeuroAccessMaui.Services.Contracts
 
 				if (!string.IsNullOrEmpty(LegalId))
 				{
-					ContactInfo? Info = await ContactInfo.FindByLegalId(LegalId);
-					string? Name = Info?.FriendlyName;
+					Contact? Info = await ContactStore.FindByLegalIdAsync(LegalId);
+					string? Name = Info?.DisplayName;
 
 					if (Accepts(Name, LegalId))
 						return Name;
