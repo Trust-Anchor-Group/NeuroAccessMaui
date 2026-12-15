@@ -169,7 +169,11 @@ namespace NeuroAccessMaui.UI.Pages.Notifications
 			string? Subtitle;
 
 			if (Request?.Purpose is not null)
-				Subtitle = ServiceRef.Localizer[nameof(AppResources.NotificationsForPurpose), Request.Purpose].Value;
+			{
+				Subtitle = Kind == NotificationRequestKind.ContractInvitation
+					? Request.Purpose
+					: ServiceRef.Localizer[nameof(AppResources.NotificationsForPurpose), Request.Purpose].Value;
+			}
 			else
 				Subtitle = string.IsNullOrWhiteSpace(Record.Body) ? null : Record.Body.Trim();
 

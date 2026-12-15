@@ -101,6 +101,18 @@ public sealed class NotificationRequestsTests
 		Assert.IsTrue(Request.StaysUntilAnswered);
 	}
 
+	/// <summary>A blank invitation message leaves the notification free to show the sender and role.</summary>
+	[TestMethod]
+	public void Test_06a_ContractInvitation_BlankMessageHasNoPurpose()
+	{
+		string Extras = "{\"kind\":\"invitation\",\"message\":\"  \"}";
+		NotificationRequest? Request = Describe(NotificationAction.OpenContract, "Contracts", "c2", "c2", Extras);
+
+		Assert.IsNotNull(Request);
+		Assert.AreEqual(NotificationRequestKind.ContractInvitation, Request.Kind);
+		Assert.IsNull(Request.Purpose);
+	}
+
 	/// <summary>Reads a contact request and an access request for a thing, which both wait until answered.</summary>
 	[TestMethod]
 	public void Test_07_PresenceRequests_ContactAndThing()
