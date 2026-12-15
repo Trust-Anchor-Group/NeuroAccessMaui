@@ -5355,7 +5355,7 @@ Document lu. Vous pouvez déplacer votre iPhone.</value>
     <value>Ce contrat a été supprimé.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Ce contrat n’a pas pu être finalisé. Contactez la personne qui l’a envoyé ou demandez de l’aide au support.</value>
+    <value>Le contrat n’a pas pu être finalisé. Consultez vos messages pour en savoir plus.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Ce contrat a été refusé. Vous ne pouvez plus le signer.</value>

@@ -5355,7 +5355,7 @@
     <value>Этот контракт удален.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Не удалось завершить оформление договора. Обратитесь к отправителю или в службу поддержки.</value>
+    <value>Не удалось завершить оформление договора. Проверьте сообщения, чтобы узнать подробности.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Договор отклонён. Подписать его больше нельзя.</value>

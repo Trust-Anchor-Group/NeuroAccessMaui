@@ -5355,7 +5355,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Dieser Vertrag wurde gelöscht.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Dieser Vertrag konnte nicht abgeschlossen werden. Kontaktieren Sie die Person, die ihn geschickt hat, oder bitten Sie den Support um Hilfe.</value>
+    <value>Der Vertrag konnte nicht abgeschlossen werden. Weitere Informationen findest du in deinen Nachrichten.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Dieser Vertrag wurde abgelehnt. Sie können ihn nicht mehr unterschreiben.</value>

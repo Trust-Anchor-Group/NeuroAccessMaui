@@ -5355,7 +5355,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Tämä sopimus on poistettu.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Tätä sopimusta ei voitu toteuttaa. Ota yhteyttä henkilöön, joka sen lähetti, tai pyydä apua tukeen.</value>
+    <value>Sopimusta ei voitu viimeistellä. Tarkista viestisi saadaksesi lisätietoja.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Tämä sopimus hylättiin. Et voi enää allekirjoittaa sitä.</value>

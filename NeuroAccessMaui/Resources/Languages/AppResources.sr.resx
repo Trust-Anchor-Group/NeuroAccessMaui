@@ -5355,7 +5355,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Ovaj ugovor je izbrisan.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Ovaj ugovor nije mogao biti završen. Kontaktirajte osobu koja ga je poslala ili zatražite pomoć od podrške.</value>
+    <value>Ugovor nije mogao da se zaključi. Proverite poruke za više informacija.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Ovaj ugovor je odbijen. Više ga ne možete potpisati.</value>

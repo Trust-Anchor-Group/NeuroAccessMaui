@@ -5355,7 +5355,7 @@ Dokumentet er lest. Du kan flytte iPhone.</value>
     <value>Denne kontrakten er slettet.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Denne kontrakten kunne ikke fullføres. Kontakt personen som sendte den eller be support om hjelp.</value>
+    <value>Avtalen kunne ikke fullføres. Sjekk meldingene dine for mer informasjon.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Denne kontrakten ble avslått. Du kan ikke lenger signere den.</value>

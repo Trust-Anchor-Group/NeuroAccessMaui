@@ -5259,7 +5259,7 @@ Document read. You can move your iPhone.</value>
     <value>This contract has been deleted.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>This contract couldn't be completed. Contact the person who sent it or ask support for help.</value>
+    <value>This contract couldn’t be completed. Check your messages for more information.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>This contract was declined. You can no longer sign it.</value>

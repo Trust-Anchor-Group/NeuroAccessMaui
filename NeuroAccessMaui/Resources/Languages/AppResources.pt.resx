@@ -5343,7 +5343,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Este contrato foi excluído.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Não foi possível concluir o contrato. Contacte quem o enviou ou o suporte.</value>
+    <value>Não foi possível concluir o contrato. Consulte as suas mensagens para saber mais.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Este contrato foi recusado. Já não o pode assinar.</value>

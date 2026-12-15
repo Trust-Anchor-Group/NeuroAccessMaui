@@ -15600,7 +15600,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This contract couldn't be completed. Contact the person who sent it or ask support for help..
+        ///   Looks up a localized string similar to This contract couldn’t be completed. Check your messages for more information..
         /// </summary>
         public static string ContractErrorFailed {
             get {

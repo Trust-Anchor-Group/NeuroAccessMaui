@@ -5355,7 +5355,7 @@ Document citit. Puteți muta iPhone-ul.</value>
     <value>Acest contract a fost șters.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Contractul nu a putut fi finalizat. Contactează expeditorul sau cere ajutor echipei de asistență.</value>
+    <value>Contractul nu a putut fi finalizat. Verifică mesajele pentru mai multe informații.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Contractul a fost refuzat. Nu îl mai poți semna.</value>

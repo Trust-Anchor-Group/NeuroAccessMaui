@@ -5343,7 +5343,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Kontraktet har tagits bort.</value>
   </data>
   <data name="ContractErrorFailed" xml:space="preserve">
-    <value>Avtalet kunde inte slutföras. Kontakta avsändaren eller supporten.</value>
+    <value>Det gick inte att slutföra avtalet. Läs dina meddelanden för mer information.</value>
   </data>
   <data name="ContractErrorRejected" xml:space="preserve">
     <value>Avtalet avvisades. Du kan inte längre skriva under det.</value>
