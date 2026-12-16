@@ -255,7 +255,7 @@ namespace NeuroAccessMaui.UI.Controls
 			 // Add the Unit Label to the left of the CompositeEntry
 			DurationLabel UnitLabel = new()
 			{
-				Text = ServiceRef.Localizer[Unit.ToString() + "Capitalized"],
+				Text = DurationInput.GetUnitName(Unit),
 				HorizontalTextAlignment = TextAlignment.Start,
 				VerticalTextAlignment = TextAlignment.Center,
 				Style = AppStyles.SectionTitleLabel,

@@ -20,7 +20,7 @@ namespace NeuroAccessMaui.UI.Popups.Duration
 			{
 				this.Buttons.Add(new TextButton
 				{
-					LabelData = ServiceRef.Localizer[Unit.ToString() + "Capitalized"],
+					LabelData = DurationInput.GetUnitName(Unit),
 					Command = new AsyncRelayCommand(async () => await this.SelectUnitAsync(Unit))
 				});
 			}

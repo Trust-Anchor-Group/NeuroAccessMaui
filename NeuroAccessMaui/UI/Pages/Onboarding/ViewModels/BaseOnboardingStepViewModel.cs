@@ -1,5 +1,7 @@
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
 
 namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 {
@@ -37,9 +39,11 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding.ViewModels
 
 		public virtual string Description => string.Empty;
 
-		public virtual string NextButtonText => "Continue";
+		/// <summary>Default button label for advancing to the next step.</summary>
+		public virtual string NextButtonText => ServiceRef.Localizer[nameof(AppResources.Continue)];
 
-		public virtual string BackButtonText => "Back";
+		/// <summary>Default button label for returning to the previous step.</summary>
+		public virtual string BackButtonText => ServiceRef.Localizer[nameof(AppResources.Back)];
 
 		internal virtual Task<bool> OnNextAsync()
 		{

@@ -107,6 +107,41 @@ public sealed class LocalizationResourceTests
 		CollectionAssert.AreEquivalent(ReadResources("en").Keys.ToArray(), Properties);
 	}
 
+	/// <summary>Checks the resource names used by Localize markup extensions in app XAML.</summary>
+	[TestMethod]
+	public void Test_06_ResolveXamlLocalizationKeys()
+	{
+		DirectoryInfo? Folder = new(AppContext.BaseDirectory);
+		while (Folder is not null && !File.Exists(Path.Combine(Folder.FullName, "NeuroAccessMaui.sln")))
+			Folder = Folder.Parent;
+
+		if (Folder is null)
+			Assert.Inconclusive("The repository is not above the test output.");
+
+		string App = Path.Combine(Folder.FullName, "NeuroAccessMaui");
+		Dictionary<string, string> Resources = ReadResources("en");
+		Regex Localize = new(@"\{\w+:Localize\s+(?:Path=)?([^\s,}]+)");
+		int Count = 0;
+		foreach (string FileName in Directory.EnumerateFiles(App, "*.xaml", SearchOption.AllDirectories))
+		{
+			if (Path.GetRelativePath(App, FileName).Split(Path.DirectorySeparatorChar)[0] is "bin" or "obj")
+				continue;
+
+			foreach (XAttribute Attribute in XDocument.Load(FileName).Descendants().Attributes())
+			{
+				foreach (Match Reference in Localize.Matches(Attribute.Value))
+				{
+					string Key = Reference.Groups[1].Value;
+					Assert.IsTrue(Resources.ContainsKey(Key), $"{FileName}: unknown localization key {Key}.");
+					Count++;
+				}
+			}
+		}
+
+		Assert.IsTrue(Count > 0, "No Localize markup extensions found.");
+		this.TestContext.WriteLine($"Checked {Count} XAML localization keys.");
+	}
+
 	private static Dictionary<string, string> ReadResources(string Code)
 	{
 		string Name = Code == "en" ? "AppResources.resx" : $"AppResources.{Code}.resx";

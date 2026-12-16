@@ -1,7 +1,7 @@
 using System.Threading;
+using CoreFoundation;
 using CoreNFC;
 using Foundation;
-using CoreFoundation;
 using Microsoft.Maui.ApplicationModel;
 using NeuroAccess.Nfc;
 using NeuroAccess.Nfc.Exceptions;

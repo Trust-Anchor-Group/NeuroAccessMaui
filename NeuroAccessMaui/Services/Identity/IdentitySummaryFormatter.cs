@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Microsoft.Extensions.Localization;
+using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Kyc.Domain;
@@ -299,7 +300,7 @@ namespace NeuroAccessMaui.Services.Identity
 
 			AddField(Constants.CustomXmppProperties.Neuro_Id, Identity.Id ?? string.Empty);
 			AddField(Constants.CustomXmppProperties.Provider, Identity.Provider ?? string.Empty);
-			AddField(Constants.CustomXmppProperties.State, ServiceRef.Localizer["IdentityState_" + Identity.State.ToString()]);
+			AddField(Constants.CustomXmppProperties.State, Identity.State.ToDisplayText());
 			AddField(Constants.CustomXmppProperties.Created, Identity.Created.ToString("g", Culture));
 			AddField(Constants.CustomXmppProperties.Updated, Identity.Updated.ToString("g", Culture));
 			AddField(Constants.CustomXmppProperties.From, Identity.From.ToString("d", Culture));

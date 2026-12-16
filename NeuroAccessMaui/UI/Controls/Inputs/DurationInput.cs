@@ -368,9 +368,22 @@ namespace NeuroAccessMaui.UI.Controls
 		/// <summary>
 		/// Gets the name of a unit, for the unit picker.
 		/// </summary>
-		private static string GetUnitName(DurationUnits Unit)
+		/// <param name="Unit">The duration unit to display.</param>
+		/// <returns>The localized unit name.</returns>
+		internal static string GetUnitName(DurationUnits Unit)
 		{
-			return ServiceRef.Localizer[Unit.ToString() + "Capitalized"];
+			string Key = Unit switch
+			{
+				DurationUnits.Years => nameof(AppResources.YearsCapitalized),
+				DurationUnits.Months => nameof(AppResources.MonthsCapitalized),
+				DurationUnits.Days => nameof(AppResources.DaysCapitalized),
+				DurationUnits.Hours => nameof(AppResources.HoursCapitalized),
+				DurationUnits.Minutes => nameof(AppResources.MinutesCapitalized),
+				DurationUnits.Seconds => nameof(AppResources.SecondsCapitalized),
+				_ => throw new ArgumentOutOfRangeException(nameof(Unit))
+			};
+
+			return ServiceRef.Localizer[Key];
 		}
 
 		/// <summary>

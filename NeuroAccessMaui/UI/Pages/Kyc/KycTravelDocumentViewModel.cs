@@ -1,7 +1,7 @@
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using System.Globalization;
 using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.ApplicationModel;
 using NeuroAccess.Nfc;
 using NeuroAccess.Nfc.TravelDocuments;
@@ -12,13 +12,13 @@ using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Data.PersonalNumbers;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Kyc.Models;
+using NeuroAccessMaui.Services.Kyc.ViewModels;
 using NeuroAccessMaui.Services.Nfc;
 using NeuroAccessMaui.Services.TravelDocuments;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Controls;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Runtime.Inventory;
-using NeuroAccessMaui.Services.Kyc.ViewModels;
 
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {

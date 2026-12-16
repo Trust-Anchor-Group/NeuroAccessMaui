@@ -406,7 +406,28 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			if (Reason == TravelDocumentCertificateValidationReason.None)
 				return null;
 
-			return ServiceRef.Localizer["NfcTesterCertificateReason" + Reason];
+			string ResourceKey = Reason switch
+			{
+				TravelDocumentCertificateValidationReason.AuthenticationFailed => nameof(AppResources.NfcTesterCertificateReasonAuthenticationFailed),
+				TravelDocumentCertificateValidationReason.LdsApplicationNotFound => nameof(AppResources.NfcTesterCertificateReasonLdsApplicationNotFound),
+				TravelDocumentCertificateValidationReason.ApplicationInformationReadFailed => nameof(AppResources.NfcTesterCertificateReasonApplicationInformationReadFailed),
+				TravelDocumentCertificateValidationReason.ApplicationInformationParseFailed => nameof(AppResources.NfcTesterCertificateReasonApplicationInformationParseFailed),
+				TravelDocumentCertificateValidationReason.SecurityObjectReadFailed => nameof(AppResources.NfcTesterCertificateReasonSecurityObjectReadFailed),
+				TravelDocumentCertificateValidationReason.SecurityObjectParseFailed => nameof(AppResources.NfcTesterCertificateReasonSecurityObjectParseFailed),
+				TravelDocumentCertificateValidationReason.NoCertificate => nameof(AppResources.NfcTesterCertificateReasonNoCertificate),
+				TravelDocumentCertificateValidationReason.MultipleCertificates => nameof(AppResources.NfcTesterCertificateReasonMultipleCertificates),
+				TravelDocumentCertificateValidationReason.InvalidCertificate => nameof(AppResources.NfcTesterCertificateReasonInvalidCertificate),
+				TravelDocumentCertificateValidationReason.RevokedCertificate => nameof(AppResources.NfcTesterCertificateReasonRevokedCertificate),
+				TravelDocumentCertificateValidationReason.RevocationStatusUnknown => nameof(AppResources.NfcTesterCertificateReasonRevocationStatusUnknown),
+				TravelDocumentCertificateValidationReason.CertificateNotYetValid => nameof(AppResources.NfcTesterCertificateReasonCertificateNotYetValid),
+				TravelDocumentCertificateValidationReason.CertificateExpired => nameof(AppResources.NfcTesterCertificateReasonCertificateExpired),
+				TravelDocumentCertificateValidationReason.DataGroupHashMismatch => nameof(AppResources.NfcTesterCertificateReasonDataGroupHashMismatch),
+				TravelDocumentCertificateValidationReason.DataGroupReadFailed => nameof(AppResources.NfcTesterCertificateReasonDataGroupReadFailed),
+				TravelDocumentCertificateValidationReason.DataGroupParseFailed => nameof(AppResources.NfcTesterCertificateReasonDataGroupParseFailed),
+				_ => nameof(AppResources.NfcTesterCertificateReasonUnexpectedError)
+			};
+
+			return ServiceRef.Localizer[ResourceKey];
 		}
 
 		private string? FormatCertificateDate(DateTimeOffset? Value)

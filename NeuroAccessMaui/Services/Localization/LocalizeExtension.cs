@@ -1,11 +1,11 @@
-﻿using Microsoft.Extensions.Localization;
-using NeuroAccessMaui.Resources.Languages;
-using NeuroAccessMaui.UI.Converters;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Microsoft.Extensions.Localization;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.UI.Converters;
 using Waher.Events;
 
 namespace NeuroAccessMaui.Services.Localization
