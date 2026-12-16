@@ -1,18 +1,14 @@
-[Neuro-Access](../README.md) / [Handbook](README.md)
+# Open a page and handle Back
 
-# Pages, popups and back navigation
+Use `ServiceRef.NavigationService` to open a screen. The app's `CustomShell` manages the page stack and shows popups and toasts over the current page.
 
-The window has one MAUI page, [CustomShell](../NeuroAccessMaui/Services/UI/CustomShell.cs). The screens inside it are views. Pick the service that owns the interaction and let the shell display it.
-
-| The user needs to… | Call through `ServiceRef` | What happens next |
-| --- | --- | --- |
-| Open a detail screen | [NavigationService.GoToAsync](#go-to-a-page-with-arguments) | Back returns through the existing stack. |
-| Finish sign-up | [NavigationService.SetRootAsync](#the-navigation-api) | The previous stack is discarded. |
-| Make a choice in a custom view | [PopupService.PushAsync](#show-a-popup-and-await-its-result) | The task completes when the popup closes. |
-| Answer a question or read an error | [AlertService](#alerts-and-prompts) | The app presents one question at a time. |
-| See that an action succeeded | [ToastService.ShowDoneAsync](#toasts) | A short confirmation replaces any current toast. |
-
-[Page lifecycle](#page-lifecycle) / [Back handling](#back-handling) / [Safe areas and keyboard](#safe-areas-and-the-keyboard) / [Known issues](#known-issues)
+| What the user needs | How to present it |
+| --- | --- |
+| A detail screen with a way back | [Navigate with arguments](#go-to-a-page-with-arguments) |
+| A fresh start after sign-up | [Replace the root](#the-navigation-api) |
+| A choice that returns a value | [Show a popup](development/popups.md#show-a-popup-and-await-its-result) |
+| A confirmation or error | [Show an alert](development/popups.md#alerts-and-prompts) |
+| Brief feedback after an action | [Show a toast](development/popups.md#toasts) |
 
 ## Adding a page
 
@@ -104,7 +100,7 @@ How the arguments reach the page:
 
 `GoToAsync` completes when the transition has finished. The new page's `OnInitializeAsync` may still be running, and `OnAppearingAsync` runs after that. To wait until the page has appeared, await `Args.GetNavigationCompletionTask()` on the arguments you passed. It completes for the route-based `GoToAsync` and `SetRootAsync<TArgs>` overloads.
 
-There is no built-in "page result". The pattern in the app is to put a `TaskCompletionSource` on the arguments, await it after navigating, and let the page's view model set it before it goes back. [`QrService`](../NeuroAccessMaui/Services/UI/QR/QrService.cs) does this with [`ScanQrCodeNavigationArgs.QrCodeScanned`](../NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodeNavigationArgs.cs), and [`VerifyCodeViewModel`](../NeuroAccessMaui/UI/Pages/Main/VerifyCode/VerifyCodeViewModel.cs) sets its result when the page closes. For a short choice, a popup that returns a value is usually simpler (see [Show a popup and await its result](#show-a-popup-and-await-its-result)).
+There is no built-in "page result". The pattern in the app is to put a `TaskCompletionSource` on the arguments, await it after navigating, and let the page's view model set it before it goes back. [`QrService`](../NeuroAccessMaui/Services/UI/QR/QrService.cs) does this with [`ScanQrCodeNavigationArgs.QrCodeScanned`](../NeuroAccessMaui/UI/Pages/Main/QR/ScanQrCodeNavigationArgs.cs), and [`VerifyCodeViewModel`](../NeuroAccessMaui/UI/Pages/Main/VerifyCode/VerifyCodeViewModel.cs) sets its result when the page closes. For a short choice, a popup that returns a value is usually simpler (see [Show a popup and await its result](development/popups.md#show-a-popup-and-await-its-result)).
 
 ### Back methods
 
@@ -242,289 +238,9 @@ Navigation and popups each serialize their work. A callback that waits for anoth
 
 Prefer initiating the next operation from a command or after the first operation completes. A command that awaits `PushAsync` stays busy for the entire popup lifetime. Set placement and margins in `PopupOptions` because those values replace the XAML defaults.
 
-## Popups
+## Layout and transitions
 
-### Building blocks
-
-| Type | Role |
-| --- | --- |
-| [`BasePopupView`](../NeuroAccessMaui/UI/Popups/BasePopupView.cs) | A full-screen surface that places its `PopupContent` by `Placement`, `AnchorPoint`, `PopupMargin` and `PopupPadding`, and raises `BackgroundTapped` for taps outside the content. Implements `ILifeCycleView`. |
-| [`BasicPopup`](../NeuroAccessMaui/UI/Popups/BasicPopup.cs) | A `BasePopupView` with a card (`Border` with the `PopupBorder` style). Its XAML content goes in the card. `CardWidthFraction` (default 0.875) and `CardMaxHeightFraction` (default 0.8) size it. |
-| [`BasePopup`](../NeuroAccessMaui/UI/Popups/BasePopup.cs) | A `BasicPopup` kept from the move away from Mopups. It only adds `CustomContent` as another name for the card content. All popups in the app use it. |
-| [`BasePopupViewModel`](../NeuroAccessMaui/UI/Popups/BasePopupViewModel.cs) | Base view model. `OnPopAsync` runs when the popup is dismissed for any reason, and the `Popped` task completes after it. |
-| [`ReturningPopupViewModel<TReturn>`](../NeuroAccessMaui/UI/Popups/ReturningPopupViewModel.cs) | A popup view model with a result. Set it with `TrySetResult`. If the popup closes without a result, the result is `default`. |
-| [`PopupOptions`](../NeuroAccessMaui/Services/UI/Popups/PopupOptions.cs) | How a popup is shown and dismissed. |
-| [`PopupPlacement`](../NeuroAccessMaui/UI/Popups/PopupPlacement.cs) | `Center`, `Top`, `Bottom`, `Left`, `Right`, `Anchor`, `Fill` and the four corners. |
-
-A minimal popup in XAML, with its content inside the card:
-
-```xml
-<base:BasePopup
-	x:Class="NeuroAccessMaui.UI.Popups.Receipt.ReceiptPopup"
-	x:DataType="viewmodel:ReceiptPopupViewModel"
-	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-	xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-	xmlns:base="clr-namespace:NeuroAccessMaui.UI.Popups"
-	xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Popups.Receipt"
-	xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls">
-	<VerticalStackLayout
-		Spacing="{DynamicResource MediumSpacing}">
-		<Label
-			Style="{DynamicResource PageTitleLabel}"
-			Text="{l:Localize Confirm}" />
-		<controls:TextButton
-			Command="{Binding CloseCommand}"
-			Style="{DynamicResource FilledTextButton}"
-			LabelData="{l:Localize Close}" />
-	</VerticalStackLayout>
-</base:BasePopup>
-```
-
-### Showing a popup
-
-[`IPopupService`](../NeuroAccessMaui/Services/UI/Popups/IPopupService.cs) has these overloads:
-
-| Overload | Creates |
-| --- | --- |
-| `PushAsync<TPopup>(Options)` | The view from dependency injection. |
-| `PushAsync<TPopup, TViewModel>(Options)` | The view and the view model from dependency injection. |
-| `PushAsync<TPopup, TViewModel>(ViewModel, Options)` | The view from dependency injection, bound to your view model. |
-| `PushAsync<TPopup, TViewModel, TReturn>(Options)` and `PushAsync<TPopup, TViewModel, TReturn>(ViewModel, Options)` | The same, for a `ReturningPopupViewModel<TReturn>`. Returns the result. |
-| `PushAsync(ContentView Popup, Options)` | Nothing. Shows the instance you pass. |
-
-Types that the service resolves must be registered in `RegisterPages` in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs), under the popups section.
-
-The overloads without a result complete when the popup is closed, not when it is shown. If you do not want to wait, discard the task on purpose: `_ = ServiceRef.PopupService.PushAsync(Popup);`. The overloads with a result complete as soon as the view model sets its result, which is usually just before it pops.
-
-To close the top popup, call `PopAsync`. When a popup closes itself after asynchronous work, call `PopIfTopAsync(this)` from its view model instead, so it never closes another popup that was pushed on top in the meantime. `HasOpenPopups` and the `PopupStackChanged` event tell you whether any popup is open.
-
-### Show a popup and await its result
-
-The view model derives from `ReturningPopupViewModel<TReturn>`, sets the result, then pops. A static helper keeps the call site short. This is trimmed from [`SigningBlockersViewModel`](../NeuroAccessMaui/UI/Pages/Contracts/SigningBlockers/SigningBlockersViewModel.cs):
-
-```csharp
-public partial class SigningBlockersViewModel : ReturningPopupViewModel<bool>
-{
-	/// <summary>
-	/// Shows the sheet, and waits until the user closes it or chooses an action.
-	/// </summary>
-	/// <param name="Blockers">What stops the user from signing.</param>
-	/// <returns>True if the user chose an action.</returns>
-	public static async Task<bool> ShowAsync(IEnumerable<ContractSigningBlocker> Blockers)
-	{
-		SigningBlockersViewModel ViewModel = new(Blockers);
-		return await ServiceRef.PopupService.PushAsync<SigningBlockersPopup, SigningBlockersViewModel, bool>(ViewModel);
-	}
-
-	[RelayCommand]
-	private async Task CloseAsync()
-	{
-		this.TrySetResult(false);
-		await ServiceRef.PopupService.PopAsync();
-	}
-}
-```
-
-The caller then writes `bool ActionChosen = await SigningBlockersViewModel.ShowAsync(Blockers);`. If the user dismisses the popup with the back button or a background tap, the result is `default`, which is `false` here. Override `OnPopAsync` if a dismissal needs another result. Setting the result does not close the popup by itself.
-
-### Popup options
-
-| Option | Default | Effect |
-| --- | --- | --- |
-| `ShowTransition` | `Scale` | `None`, `Fade`, `Scale` or `SlideUp`. |
-| `HideTransition` | `Fade` | The same values. |
-| `OverlayOpacity` | 0.7 | Opacity of the black backdrop, clamped to 0 to 1. |
-| `CloseOnBackgroundTap` | `true` | A tap outside the content closes the popup. |
-| `DisableBackgroundTap` | `false` | Turns background taps off, whatever `CloseOnBackgroundTap` says. |
-| `CloseOnBackButton` | `true` | The hardware back button closes the popup. |
-| `IsBlocking` | `false` | See below. |
-| `Placement`, `AnchorPoint`, `Margin`, `Padding` | `Center`, none, 0, 0 | Where the content sits. Copied onto the `BasePopupView` when the popup is pushed. |
-
-The service copies `Placement`, `AnchorPoint`, `Margin`, `Padding` and the background tap setting onto every `BasePopupView` when it is pushed, so values set in the popup's XAML or constructor are replaced. Set them in the options:
-
-```csharp
-PopupOptions Options = new()
-{
-	Placement = PopupPlacement.Bottom,
-	ShowTransition = PopupTransition.SlideUp,
-	HideTransition = PopupTransition.SlideUp
-};
-
-await ServiceRef.PopupService.PushAsync(new NoteCommandPopup(ViewModel), Options);
-```
-
-`PopupOptions.CreateModal(overlayOpacity, closeOnBackButton)` returns options for a blocking popup. A blocking popup:
-
-- Closes every popup that is already open, blocking or not, before it is shown.
-- Never closes on a background tap.
-- Gets an overlay opacity of at least 0.3 (lower values become 0.7).
-- Still closes on the back button unless `CloseOnBackButton` is `false`.
-
-A popup pushed while a blocking popup is open is stacked on top of it as usual.
-
-### Popup lifecycle
-
-When a popup is pushed, the service calls `OnInitializeAsync` on the view and the view model, shows the popup, then calls `OnAppearingAsync` on both. When it is dismissed (by `PopAsync`, a background tap or the back button), it calls `OnDisappearingAsync` on both, then the view model's `OnPopAsync`, plays the hide transition, then calls `OnDisposeAsync` on both and disposes the view model if it is disposable. Popup view models do not get `RestoreState` and `SaveState`.
-
-### Alerts and prompts
-
-For a message, question or prompt, use [`IAlertService`](../NeuroAccessMaui/Services/UI/Alerts/IAlertService.cs) through `ServiceRef.AlertService`: `AskAsync`, `ConfirmAsync`, `ShowNoticeAsync`, `ShowErrorAsync`, `ShowExceptionAsync` and `PromptAsync`. Alerts show one at a time in the app's own sheet in `CustomShell`, above the page and any popup, and do not go through `PopupService`. For a short note that something was done or copied, use the `ShowDoneAsync` toast instead. See [Services](services.md).
-
-## Toasts
-
-A toast is a short message over the current page. Only one is shown at a time. Showing a new toast replaces the current one.
-
-### Show a toast
-
-For a text message, use the `ShowTextAsync` extension in [`ToastServiceExtensions`](../NeuroAccessMaui/Services/UI/Toasts/ToastServiceExtensions.cs). It creates a [`NotificationToastView`](../NeuroAccessMaui/UI/Controls/Toasts/NotificationToastView.xaml.cs) on the main thread, logs errors instead of throwing, and does nothing while no page is shown yet:
-
-```csharp
-await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.TokenCreated)]);
-```
-
-The optional second parameter is a `Func<Task>` to run when the user taps the toast. The toast is hidden first.
-
-To show your own view or change the options, call `ShowAsync` on [`IToastService`](../NeuroAccessMaui/Services/UI/Toasts/IToastService.cs). Create the view on the main thread. [`ContractOrchestratorService`](../NeuroAccessMaui/Services/Contracts/ContractOrchestratorService.cs) does this for notification toasts:
-
-```csharp
-await ServiceRef.ToastService.ShowAsync(Toast, new ToastOptions()
-{
-	Duration = TimeSpan.FromSeconds(6)
-});
-```
-
-| [`ToastOptions`](../NeuroAccessMaui/Services/UI/Toasts/ToastOptions.cs) | Default | Effect |
-| --- | --- | --- |
-| `ShowTransition`, `HideTransition` | `SlideFromTop` | `Fade`, `SlideFromTop` or `SlideFromBottom`. `SlideFromTop` on a bottom toast slides from the bottom. |
-| `Placement` | `Top` | `Top` or `Bottom`. |
-| `AutoDismiss` | `true` | Hide the toast after `Duration`. |
-| `Duration` | 3 seconds | How long the toast stays. |
-
-`ShowAsync` completes when the toast is shown. `HideAsync` hides it early. `HasActiveToast` and the `ToastChanged` event report the current state. When no popup is open, the hardware back button hides a visible toast instead of going back.
-
-## Safe areas and the keyboard
-
-`CustomShell` turns off MAUI's own safe-area handling (it sets `SafeAreaEdges` to `None`) and pads the page slot itself. Never hard-code safe-area margins, and do not use MAUI's `SafeAreaEdges` on pages.
-
-### Safe areas
-
-Set the [`SafeArea`](../NeuroAccessMaui/UI/SafeArea.cs) attached properties on the page root. The shell reads them only from the page, not from views inside it.
-
-| `SafeArea.Mode` | Padding |
-| --- | --- |
-| `Default` (not set) or `All` | All four insets. |
-| `Top`, `Bottom`, `TopAndBottom`, `Left`, `Right`, `RightAndLeft` | Only those edges. |
-| `Ignore` | None. The page draws under the system bars. |
-| `Custom` | The `SafeArea.CustomPadding` value. |
-
-A page that leaves an edge to its own layout can place single elements with [`SafeInsetsExtension`](../NeuroAccessMaui/MarkupExtensions/SafeInsetsExtension.cs), which returns a `Thickness` for the edges you name (`Top`, `Bottom`, `TopAndBottom` (the default), `Left`, `Right`, `RightAndLeft` or `All`):
-
-```xml
-<base:BaseContentPage
-	x:Class="NeuroAccessMaui.UI.Pages.Kyc.KycProfilePhotoCameraPage"
-	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-	xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-	xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-	xmlns:ext="clr-namespace:NeuroAccessMaui.MarkupExtensions"
-	ui:KeyboardInsets.Mode="Ignore"
-	ui:SafeArea.Mode="Ignore">
-	<Grid>
-		<!-- The camera preview fills the whole screen. -->
-		<Grid
-			VerticalOptions="Start"
-			Margin="{ext:SafeInsets Type=Top}" />
-	</Grid>
-</base:BaseContentPage>
-```
-
-`SafeInsetsExtension` reads the insets once, when the XAML loads. The shell's own padding is applied again on every navigation and size change.
-
-### Keyboard insets
-
-[`KeyboardInsetsService`](../NeuroAccessMaui/Services/UI/KeyboardInsetsService.cs) (`ServiceRef.KeyboardInsetsService`) turns the platform's keyboard events into a `KeyboardHeight`, an `IsKeyboardVisible` flag and a `KeyboardInsetChanged` event, raised on the main thread. `CustomShell` listens to it and adds the keyboard height to the bottom padding of the page, the popup overlay and the toast layer, with a short animation. On iOS it first subtracts the bottom safe area, which the reported keyboard height already includes. Tapping outside an entry hides the keyboard.
-
-Set [`KeyboardInsets.Mode`](../NeuroAccessMaui/UI/KeyboardInsets.cs) on the page root to change this for a page:
-
-| `KeyboardInsets.Mode` | Effect |
-| --- | --- |
-| `Automatic` (default) | The shell adds the keyboard height to the page's bottom padding. |
-| `Manual` | The shell does not pad the page. The page handles the keyboard itself. |
-| `Ignore` | The shell does not pad the page. |
-
-`Manual` and `Ignore` behave the same in the shell. Use `Manual` to say that the page reacts to the keyboard itself. To react, implement [`IKeyboardInsetAware`](../NeuroAccessMaui/UI/KeyboardInsets.cs) on the page or its view model. The shell calls `OnKeyboardInsetChanged` on the current page and its binding context, on each open popup and its binding context, and on the active toast, whatever the mode. [`KycProcessViewModel`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessViewModel.cs) uses it to hide its bottom bar while the keyboard is open:
-
-Popups and toasts sit in their own layers above the page. On Android the shell measures the keyboard for those layers from the bottom of the screen, system bar included, so a popup clears the keyboard also on pages without a bottom safe area, such as the main page and its tabs.
-
-```csharp
-/// <inheritdoc/>
-public void OnKeyboardInsetChanged(KeyboardInsetChangedEventArgs Args)
-{
-	bool Visible = Args.IsVisible;
-	if (this.isKeyboardVisible == Visible)
-		return;
-
-	this.isKeyboardVisible = Visible;
-	this.OnPropertyChanged(nameof(this.IsKeyboardVisible));
-	this.OnPropertyChanged(nameof(this.ShowBottomBar));
-}
-```
-
-For a view inside a page that should follow the keyboard on its own, [`KeyboardInsetsPaddingBehavior`](../NeuroAccessMaui/UI/Behaviors/KeyboardInsetsPaddingBehavior.cs) adds the keyboard height to that view's bottom padding. Nothing uses it yet.
-
-Popups and toasts already move above the keyboard, so leave that alone unless you have a clear reason.
-
-## Top and bottom bars
-
-`CustomShell` has a top bar row above the page and a bottom bar row below it. After each navigation it calls `UpdateBars` for the new page, which reads two attached properties from [`NavigationBars`](../NeuroAccessMaui/Services/UI/CustomShell.cs) (`TopBarVisible` and `NavBarVisible`, both `false` by default) and, if the page implements `IBarContentProvider`, takes the bar content from its `TopBarContent` and `NavBarContent`. The shell pads the top bar with the top safe area and the bottom bar with the bottom safe area.
-
-Pages draw their own headers and usually bind Back to `GoBackCommand`. [MainPage](../NeuroAccessMaui/UI/Pages/Main/MainPage.xaml) also draws a connection bar and its own bottom tabs. Scan opens an action. Home, Wallet, Contacts and Chats select views in a `ViewSwitcher`.
-
-- **From another page**, pass [MainNavigationArgs](../NeuroAccessMaui/UI/Pages/Main/MainNavigationArgs.cs). Set `TargetTabKey` to a [MainTabKeys](../NeuroAccessMaui/UI/Pages/Main/MainTabKeys.cs) value or use `TargetTabIndex`. The page reads these in `OnAppearingAsync`.
-- **From a view inside MainPage**, call `MainViewModel.SelectTab`.
-
-Contracts are not a tab. They open as a page of their own, with Back, from the top of "More in the app" on Home: navigate to `MyContractsPage` with `new MyContractsNavigationArgs(ContractsListMode.Contracts)` and `BackMethod.Pop`. The old key `contracts` still works: the main page opens that page over the tabs instead of selecting a tab (`MainTabKeys.OpensContracts`). The contacts list and the contracts list each have an internal constructor that takes their arguments, for a host that shows them without navigating; the Contacts tab uses it and turns the Back button off (`ContactListViewModel.ShowsBackButton`).
-
-## How the presentation layer fits together
-
-The app does not use MAUI `Shell` or `NavigationPage`. The window's root page is [`CustomShell`](../NeuroAccessMaui/Services/UI/CustomShell.cs), a `ContentPage` that implements [`IShellPresenter`](../NeuroAccessMaui/Services/UI/IShellPresenter.cs). It hosts every screen of the app in one layout. A "page" in this app is a [`BaseContentPage`](../NeuroAccessMaui/UI/Pages/BaseContentPage.cs), which derives from `ContentView`, not from `Page`.
-
-Three services decide what is shown, and `CustomShell` draws it:
-
-| Component | Role |
-| --- | --- |
-| [`NavigationService`](../NeuroAccessMaui/Services/UI/NavigationService.cs) (`ServiceRef.NavigationService`) | Keeps the stack of pages and their navigation arguments, runs page lifecycle callbacks and handles back presses. |
-| [`PopupService`](../NeuroAccessMaui/Services/UI/Popups/PopupService.cs) (`ServiceRef.PopupService`) | Keeps a stack of popups, creates them from dependency injection, applies [`PopupOptions`](../NeuroAccessMaui/Services/UI/Popups/PopupOptions.cs) and returns popup results. |
-| [`ToastService`](../NeuroAccessMaui/Services/UI/Toasts/ToastService.cs) (`ServiceRef.ToastService`) | Shows one toast at a time and hides it after a delay. |
-| [`CustomShell`](../NeuroAccessMaui/Services/UI/CustomShell.cs) | The visual host. Plays transitions through the [animation system](animations.md), applies safe-area and keyboard insets, and routes the hardware back button. |
-| [`IShellPresenter`](../NeuroAccessMaui/Services/UI/IShellPresenter.cs) | The contract between the services and the host: `ShowScreen`, `ShowPopup`, `HidePopup`, `ShowToast`, `HideToast`, `UpdateBars`, and the `PopupBackgroundTapped` and `PopupBackRequested` events. |
-| [`UiPageResolver`](../NeuroAccessMaui/Services/UI/UiPageResolver.cs) | Finds the presenter from the current window. The services use it instead of the obsolete `Application.MainPage`. |
-
-```mermaid
-flowchart TD
-    Callers[View models and services] --> Nav[NavigationService]
-    Callers --> Pop[PopupService]
-    Callers --> Toast[ToastService]
-    Nav --> Presenter[IShellPresenter]
-    Pop --> Presenter
-    Toast --> Presenter
-    Presenter --> Shell[CustomShell]
-    Keyboard[KeyboardInsetsService] --> Shell
-    Shell --> Anim[IAnimationCoordinator]
-```
-
-`CustomShell` stacks these layers in one grid, from back to front:
-
-1. A top bar row, two page slots that take turns holding the current page (so the old and new page can cross-fade), and a bottom bar row.
-2. The popup overlay: a black backdrop whose opacity follows the top popup, and a host that holds the popup views.
-3. The toast layer, with a row at the top and a row at the bottom.
-
-Always go through the services. Never set `Window.Page`, push a MAUI page, or call the presenter directly. Each service runs its work through its own queue on the main thread, one operation at a time, so overlapping transitions cannot happen and the services can be called from any thread.
-
-### Startup
-
-`App.CreateWindow` resolves `CustomShell` from dependency injection, where it is a singleton (a `BootstrapErrorPage` takes its place if startup failed). The shell shows [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) directly, outside the navigation stack. When services are ready, `LoadingPage` calls `SetRootAsync` with `OnboardingPage` or `MainPage`. Until that first call, `ServiceRef.NavigationService.CurrentPage` is `null`.
+Use [safe areas and keyboard insets](development/layout.md) for the page and its overlays. The [shell reference](reference/presentation.md) explains how requests become visible pages. For transitions, see [Animations](animations.md).
 
 ## Known issues
 
@@ -533,4 +249,6 @@ Always go through the services. Never set `Window.Page`, push a MAUI page, or ca
 - Hardware Back can hide the toast before the service's timer updates `HasActiveToast`. Avoid using that flag to decide whether a page can navigate.
 - `IShellPresenter.ShowScreen` and the concrete shell have different default transitions. Pass an explicit transition when calling the presenter directly.
 
-[Back to the handbook](README.md)
+---
+
+[All documentation](README.md)

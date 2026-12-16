@@ -1,10 +1,6 @@
-[Neuro-Access](../README.md) / [Handbook](README.md)
+# Contributing to Neuro-Access
 
-# Contribute to Neuro-Access
-
-A good pull request lets a reviewer reproduce one change. Describe the starting state, what to do and what should happen. For a UI change, include the platform, theme and text size you tried.
-
-[Report a bug](#reporting-issues) / [Start a branch](#start-a-branch) / [Translate text](#translations) / [Run checks](#check-your-change) / [Open a pull request](#open-a-pull-request)
+Code, tests, translations and documentation are welcome. For a small documentation change, check the instructions against the app and open the links you touched. For an app change, [run it locally](getting-started.md) and include the steps you used to verify it.
 
 ## Reporting issues
 
@@ -37,37 +33,19 @@ git switch -c fix/contract-search upstream/dev
 
 ## Make a focused change
 
-Read the [guide for the feature](README.md#change-a-feature) and the [repository rules](../AGENTS.md). Local variables and parameters use PascalCase. Use explicit types and `this.` on instance members. The [style exceptions](../AGENTS.md#code-style) cover test and automation code.
+Read the [guide for the feature](README.md#features) and the [repository rules](../AGENTS.md). Local variables and parameters use PascalCase. Use explicit types and `this.` on instance members. The [style exceptions](../AGENTS.md#code-style) cover test and automation code.
 
 | Change | Where it belongs |
 | --- | --- |
 | Layout or visual behavior | [Page XAML and code-behind](../NeuroAccessMaui/UI/Pages) or a [shared control](../NeuroAccessMaui/UI/Controls) |
 | State and actions | The page's view model. Bind to observable properties and commands. |
-| Shared behavior, network or storage | Check the [service catalog](services.md#service-catalog) before adding a service. |
+| Shared behavior, network or storage | Check the [service catalog](reference/services.md) before adding a service. |
 | Plain .NET rule | Test the production type directly. The [unit project](../tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj) can link files without MAUI dependencies. |
 | UI test selector | Add a stable key to [AutomationIds.cs](../NeuroAccessMaui/UI/Automation/AutomationIds.cs) and follow the [ID contract](../tests/contracts/automation-ids.md). |
 
 ## Translations
 
-Keep these files in [Resources/Languages](../NeuroAccessMaui/Resources/Languages) together in the same change.
-
-1. Add or edit the English entry in `AppResources.resx`.
-2. Update the same key by hand in `AppResources.sv.resx`, `AppResources.es.resx` and `AppResources.pt.resx`. Keep format placeholders consistent.
-3. Check that `AppResources.Designer.cs` exposes the matching property. Visual Studio can regenerate it. In other editors, add the property by hand.
-4. Reference the key as `ServiceRef.Localizer[nameof(AppResources.MyKey)]` in C# or `{l:Localize MyKey}` in XAML.
-
-Run the [localization checks](../tests/NeuroAccessMaui.UnitTests/Localization/LocalizationResourceTests.cs) in isolation while editing.
-
-```sh
-dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj --filter FullyQualifiedName~LocalizationResourceTests
-```
-
-<details>
-<summary>Generating the other eight app translations</summary>
-
-[TranslateResources.bat](../Translation/TranslateResources.bat) generates Danish, Finnish, French, German, Norwegian, Romanian, Russian and Serbian. Run it from the `Translation` folder on Windows with the translation utility built in a sibling [IoT Gateway](https://github.com/PeterWaher/IoTGateway) checkout. The script also updates iOS permission resources. Review the resulting diff separately.
-
-</details>
+Follow [Add or change app text](development/localization.md) for the language files, generated properties and resource tests.
 
 ## Check your change
 
@@ -96,3 +74,7 @@ The [test workflow](../.github/workflows/tests.yml) runs the app unit suite and 
 For example, a user-facing fix might read “Fixed the message field moving twice when the keyboard opens on iOS.”
 
 After merge to `dev`, the [changelog workflow](../.github/workflows/aggregate-changelog.yml) opens a follow-up pull request for the Unreleased section of [CHANGELOG.md](../CHANGELOG.md). Leave that file to the workflow.
+
+---
+
+[All documentation](README.md)

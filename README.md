@@ -16,9 +16,9 @@
 </p>
 
 <p align="center">
-	<a href="docs/onboarding.md">Get started</a> &nbsp; / &nbsp;
+	<a href="docs/guides/registration.md">Get started</a> &nbsp; / &nbsp;
 	<a href="#development">Run it locally</a> &nbsp; / &nbsp;
-	<a href="docs/README.md">Handbook</a> &nbsp; / &nbsp;
+	<a href="docs/README.md">Docs</a> &nbsp; / &nbsp;
 	<a href="CHANGELOG.md">What's new</a>
 </p>
 
@@ -34,9 +34,9 @@
 
 ## About Neuro-Access
 
-Neuro-Access brings your digital ID, contracts and wallet together in one app. Once you [verify your identity](docs/kyc.md), you can choose which details to share, sign in to websites with a QR code and sign smart contracts.
+Neuro-Access brings your digital ID, contracts and wallet together in one app. Once you [verify your identity](docs/guides/identity-verification.md), you can choose which details to share, sign in to websites with a QR code and sign smart contracts.
 
-Your wallet lets you send and request eDaler payments and manage Neuro-Feature tokens. You can also chat with your contacts and decide who can access your connected devices.
+Your wallet lets you send and request eDaler payments and manage Neuro-Feature tokens. You can chat with your contacts, too. The [Smart things preview](docs/features/devices.md) lets you choose who can access your connected devices.
 
 ## How Neuro works
 
@@ -66,12 +66,12 @@ You can also [run the app's unit tests](docs/getting-started.md#run-the-tests) w
 
 ## Documentation
 
-- [Developer handbook](docs/README.md)
+- [All documentation](docs/README.md)
 - [App architecture](docs/architecture.md)
-- [Testing](tests/README.md)
+- [Testing](docs/development/testing.md)
 - [Android UI catalog](DevTestPlatform/README.md)
 
-If you run a Neuron, you can [publish identity verification forms](docs/kyc.md#publish-a-form) and [add your organization's branding](docs/branding.md#publish-banners) to the app.
+If you run a Neuron, you can [publish identity verification forms](docs/configuration/identity-templates.md) and [display your organization's banner on Home](docs/branding.md#publish-banners).
 
 ## Contributing
 

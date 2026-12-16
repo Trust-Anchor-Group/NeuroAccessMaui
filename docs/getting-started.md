@@ -1,8 +1,6 @@
-[Neuro-Access](../README.md) / [Handbook](README.md)
+# Run Neuro-Access locally
 
-# Run Neuro-Access from source
-
-Choose the smallest setup that answers your question. The [unit tests](#run-the-tests) exercise app rules on a desktop. The [UI catalog](#preview-a-screen) shows individual screens with sample data. The [app](#build-and-run) connects to a provider for real sign-up, contracts and payments.
+To try the app, [get the code](#get-the-code), then choose [Android](#android), [iOS](#ios) or [Windows](#windows). To work on app logic, you can [run the unit tests](#run-the-tests) with just the .NET SDK.
 
 ## Get the code
 
@@ -15,23 +13,6 @@ dotnet --version
 ```
 
 Expect `11.0.100` or a later stable patch in the `11.0.1xx` band. A newer feature band alone won't satisfy `latestPatch`. Run the remaining commands from this directory.
-
-## Run the tests
-
-Start with the app suite. It compiles selected production files into a plain .NET test project. You can run it without MAUI, a device or a provider account.
-
-```sh
-dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj
-```
-
-For document readers and image processing, run the two library suites. Some NFC tests fetch certificate revocation lists from external servers.
-
-```sh
-dotnet test NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj
-dotnet test IdApp.Cv.Test/IdApp.Cv.Test.csproj
-```
-
-For a test that actually taps through the app, use the [Appium setup and smoke test](../tests/README.md#ui-tests). Use a dedicated test device and account. Some scenarios change account state or clear app data.
 
 ## Build and run
 
@@ -67,15 +48,6 @@ Start a simulator on the Mac and run the following command there.
 dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net11.0-ios -t:Run
 ```
 
-For a physical device, the project defaults to Trust Anchor Group's development signing settings for `com.trustanchorgroup.NeuroAccess`. Supply your own matching certificate and profile with `-p:CodesignKey="…" -p:CodesignProvision="…"` on the command line.
-
-<details>
-<summary>Checks still needed on a Mac and iPhone</summary>
-
-Record the SDK and Xcode versions. Check launch on a simulator and a phone, status bar contrast in both themes, invitation and `iotid:` links, Firebase delivery on CoreCLR, and NFC document reading on hardware. Check that the chat composer and ordinary forms move only once when the keyboard opens. If removing the CommunityToolkit.Maui trimmer root, repeat the launch check on a trimmed build.
-
-</details>
-
 ### Windows
 
 ```sh
@@ -90,9 +62,19 @@ In Visual Studio, open [NeuroAccessMaui.sln](../NeuroAccessMaui.sln), select **N
 
 ## Check the first launch
 
-On a fresh profile, the welcome screen asks **How do you want to start?**. Reaching it is enough to confirm the app launched. You can stop here without requesting a code. A returning profile can [resume sign-up or go straight to Home](architecture.md#choosing-onboarding-or-the-main-page).
+On a fresh profile, the welcome screen asks **How do you want to start?** Reaching it is enough to confirm the app launched. You can stop here without requesting a code. A returning profile can [resume sign-up or go straight to Home](architecture/application-lifecycle.md#choosing-onboarding-or-the-main-page).
 
-### Preview a screen
+## Run the tests
+
+Start with the app suite. It compiles selected production files into a plain .NET test project. You can run it without MAUI, a device or a provider account.
+
+```sh
+dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj
+```
+
+See [Testing](development/testing.md) for library tests, device tests and the Android UI catalog.
+
+## Preview a screen
 
 On Android, run the catalog alongside the app. It has a separate package ID.
 
@@ -102,16 +84,9 @@ dotnet build DevTestPlatform/DevTestPlatform.csproj -f net11.0-android -t:Run
 
 Open **Screens**, search for `onboarding.phone` and compare `empty`, `valid` and `backend-error`. The catalog uses production views with fixed data. [See the available scenarios and limits](../DevTestPlatform/README.md#current-catalog).
 
-### Enable push notifications
+## Enable push notifications
 
-Firebase configuration is optional for building. For push tests, place the matching file beside the app's project file and rebuild. Keep both files out of Git.
-
-| Platform | File |
-| --- | --- |
-| Android | `NeuroAccessMaui/google-services.json` |
-| iOS | `NeuroAccessMaui/GoogleService-Info.plist` |
-
-Check that the [broker supports push](notifications.md#broker-support) and uses the same Firebase project. Windows has no Firebase push delivery.
+You can build the app without Firebase credentials. For push tests on Android and iOS, follow [Set up push notifications](configuration/push-notifications.md).
 
 ## Troubleshooting
 
@@ -124,4 +99,8 @@ Check that the [broker supports push](notifications.md#broker-support) and uses 
 | An Android build asks for a Mac | Check that the command includes `-f net11.0-android`. |
 | A notification appears only in the app | Check [OS permissions and display rules](notifications.md#troubleshooting). |
 
-[Explore the code](architecture.md) / [Prepare a change](contributing.md) / [Handbook](README.md)
+Next, [follow a tap through the app](architecture.md#follow-a-notification-tap) or [prepare a contribution](contributing.md).
+
+---
+
+[All documentation](README.md)
