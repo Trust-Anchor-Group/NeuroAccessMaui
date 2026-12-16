@@ -263,7 +263,7 @@ namespace NeuroAccessMaui.UI.Pages.Forms.Fields
 
 			foreach ((FormOptionItem Option, View Row, Border _, View _) in this.rows)
 			{
-				bool Shown = FormOptionSearch.Matches(Option.Label, Query, LocalizationManager.Current.CurrentCulture);
+				bool Shown = FormListDisplay.MatchesLabel(Option.Label, Query, LocalizationManager.Current.CurrentCulture);
 				Row.IsVisible = Shown;
 				Any |= Shown;
 			}

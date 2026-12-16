@@ -430,28 +430,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 			this.IsAnswering = true;
 			try
 			{
-				bool Succeeded = await ServiceRef.NetworkService.TryRequest(async () =>
-				{
-					byte[] Signature = Approve ? await ServiceRef.XmppService.Sign(Content, SignWith.LatestApprovedId) : [];
-
-					await ServiceRef.XmppService.SendPetitionSignatureResponse(RequestedIdentityId, Content, Signature, PetitionId,
-						RequestorFullJid, Approve);
-				});
-
-				if (Succeeded)
-				{
-					try
-					{
-						await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(NotificationRequestKind.PeerReview,
-							RequestorFullJid, PetitionId, CancellationToken.None);
-					}
-					catch (Exception Ex)
-					{
-						ServiceRef.LogService.LogException(Ex);
-					}
-				}
-
-				return Succeeded;
+				return await PetitionSignatureAnswer.SendAsync(NotificationRequestKind.PeerReview, Approve, RequestedIdentityId,
+					Content, PetitionId, RequestorFullJid);
 			}
 			finally
 			{

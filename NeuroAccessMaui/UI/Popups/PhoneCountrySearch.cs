@@ -26,7 +26,7 @@ namespace NeuroAccessMaui.UI.Popups
 			return DialCode.Contains(Query, StringComparison.Ordinal) ||
 				Alpha2.Equals(Query, StringComparison.OrdinalIgnoreCase) ||
 				Alpha3.Equals(Query, StringComparison.OrdinalIgnoreCase) ||
-				FormOptionSearch.Matches(Name, Query, Culture);
+				FormListDisplay.MatchesLabel(Name, Query, Culture);
 		}
 	}
 }

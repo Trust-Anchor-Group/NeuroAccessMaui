@@ -37,11 +37,11 @@ public sealed class FormListDisplayTests
 	{
 		CultureInfo Culture = CultureInfo.GetCultureInfo("sv-SE");
 
-		Assert.IsTrue(FormOptionSearch.Matches("Sweden", null, Culture));
-		Assert.IsTrue(FormOptionSearch.Matches("Sweden", "  ", Culture));
-		Assert.IsTrue(FormOptionSearch.Matches("Sweden", "wed", Culture));
-		Assert.IsTrue(FormOptionSearch.Matches("Sweden", "SWE", Culture));
-		Assert.IsTrue(FormOptionSearch.Matches("Curaçao", "curacao", Culture));
-		Assert.IsFalse(FormOptionSearch.Matches("Sweden", "Norway", Culture));
+		Assert.IsTrue(FormListDisplay.MatchesLabel("Sweden", null, Culture));
+		Assert.IsTrue(FormListDisplay.MatchesLabel("Sweden", "  ", Culture));
+		Assert.IsTrue(FormListDisplay.MatchesLabel("Sweden", "wed", Culture));
+		Assert.IsTrue(FormListDisplay.MatchesLabel("Sweden", "SWE", Culture));
+		Assert.IsTrue(FormListDisplay.MatchesLabel("Curaçao", "curacao", Culture));
+		Assert.IsFalse(FormListDisplay.MatchesLabel("Sweden", "Norway", Culture));
 	}
 }

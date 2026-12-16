@@ -6,6 +6,7 @@ using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Data;
+using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Photos;
 using NeuroAccessMaui.UI.Controls.Kit;
@@ -440,7 +441,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 			this.IsAnswering = true;
 			try
 			{
-				return await PetitionSignatureAnswer.SendAsync(Sign, SignatoryIdentityId, Content, PetitionId, RequestorFullJid, true);
+				return await PetitionSignatureAnswer.SendAsync(NotificationRequestKind.Signature, Sign, SignatoryIdentityId,
+					Content, PetitionId, RequestorFullJid);
 			}
 			finally
 			{

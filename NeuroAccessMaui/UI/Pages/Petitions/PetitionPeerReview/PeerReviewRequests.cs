@@ -40,7 +40,8 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 
 			if (!PeerReviewPolicy.HasOnlyShownContent(Properties, AttachmentTypes))
 			{
-				await DeclineAsync(RequestorFullJid, SignatoryIdentityId ?? string.Empty, PetitionId, ContentToSign);
+				await PetitionSignatureAnswer.SendAsync(NotificationRequestKind.PeerReview, false, SignatoryIdentityId ?? string.Empty,
+					ContentToSign, PetitionId, RequestorFullJid, DisplayAlert: false);
 				return false;
 			}
 
@@ -64,34 +65,6 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview
 			{
 				ServiceRef.LogService.LogException(Ex);
 				return null;
-			}
-		}
-
-		/// <summary>
-		/// Declines a request without signing, and marks it answered once the answer is sent. The user's key is never used
-		/// without a fresh PIN or strong check, and a declined answer carries no signature.
-		/// </summary>
-		/// <param name="RequestorFullJid">The address of the one who applies.</param>
-		/// <param name="SignatoryIdentityId">The ID the user is asked to sign with.</param>
-		/// <param name="PetitionId">The petition ID.</param>
-		/// <param name="ContentToSign">The content to sign.</param>
-		private static async Task DeclineAsync(string RequestorFullJid, string SignatoryIdentityId, string PetitionId, byte[] ContentToSign)
-		{
-			bool Declined = await ServiceRef.NetworkService.TryRequest(() =>
-				ServiceRef.XmppService.SendPetitionSignatureResponse(SignatoryIdentityId, ContentToSign, [], PetitionId, RequestorFullJid, false),
-				displayAlert: false);
-
-			if (!Declined)
-				return;
-
-			try
-			{
-				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(NotificationRequestKind.PeerReview,
-					RequestorFullJid, PetitionId, CancellationToken.None);
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 	}
