@@ -1,7 +1,7 @@
 namespace NeuroAccessMaui.Services.Kyc
 {
 	/// <summary>
-	/// What a review message from the server is taken for, see <see cref="KycReviewRouting"/>.
+	/// What a review message from the server is taken for, see <see cref="KycReviewFacts.Route"/>.
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI, so unit tests can link it.

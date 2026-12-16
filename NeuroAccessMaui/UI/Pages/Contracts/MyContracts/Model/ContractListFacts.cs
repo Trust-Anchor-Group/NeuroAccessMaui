@@ -1,7 +1,7 @@
 namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 {
 	/// <summary>
-	/// What the list of contracts knows when it decides what to show, see <see cref="ContractListStates.Evaluate"/>.
+	/// What the list of contracts knows when it decides what to show, see <see cref="Evaluate"/>.
 	/// </summary>
 	public sealed class ContractListFacts
 	{
@@ -66,5 +66,41 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model
 		/// flip back to loading.
 		/// </summary>
 		public bool WasOffline { get; init; }
+
+		/// <summary>
+		/// Decides what the list shows.
+		/// </summary>
+		/// <returns>The state to show.</returns>
+		public ContractListState Evaluate()
+		{
+			if (this.RowCount > 0)
+				return ContractListState.List;
+
+			if (!this.HasLoaded)
+				return ContractListState.Loading;
+
+			if (this.LoadFailed)
+				return ContractListState.Failed;
+
+			if (this.IsSearching)
+				return ContractListState.NoMatches;
+
+			if (!this.CanSync || this.HasSynced)
+				return ContractListState.Empty;
+
+			if (this.IsSyncing)
+				return ContractListState.Loading;
+
+			if (!this.HasInternet)
+				return ContractListState.Offline;
+
+			if (!this.IsConnected)
+				return this.WasOffline || !this.IsConnecting ? ContractListState.Offline : ContractListState.Loading;
+
+			if (this.SyncFailed)
+				return ContractListState.Failed;
+
+			return ContractListState.Loading;
+		}
 	}
 }

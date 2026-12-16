@@ -10,20 +10,20 @@ public sealed class ContractListStatesTests
 	[TestMethod]
 	public void Test_01_CachedRowsRemainVisible()
 	{
-		Assert.AreEqual(ContractListState.List, ContractListStates.Evaluate(new() { RowCount = 1, IsSearching = true }));
-		Assert.AreEqual(ContractListState.List, ContractListStates.Evaluate(new() { RowCount = 1, IsSyncing = true }));
-		Assert.AreEqual(ContractListState.List, ContractListStates.Evaluate(new() { RowCount = 1, SyncFailed = true }));
+		Assert.AreEqual(ContractListState.List, new ContractListFacts { RowCount = 1, IsSearching = true }.Evaluate());
+		Assert.AreEqual(ContractListState.List, new ContractListFacts { RowCount = 1, IsSyncing = true }.Evaluate());
+		Assert.AreEqual(ContractListState.List, new ContractListFacts { RowCount = 1, SyncFailed = true }.Evaluate());
 	}
 
 	/// <summary>Distinguishes local read failures, searches and completed empty lists.</summary>
 	[TestMethod]
 	public void Test_02_NoRows_LocalState()
 	{
-		Assert.AreEqual(ContractListState.Loading, ContractListStates.Evaluate(new()));
-		Assert.AreEqual(ContractListState.Failed, ContractListStates.Evaluate(new() { HasLoaded = true, LoadFailed = true }));
-		Assert.AreEqual(ContractListState.NoMatches, ContractListStates.Evaluate(new() { HasLoaded = true, IsSearching = true, CanSync = true }));
-		Assert.AreEqual(ContractListState.Empty, ContractListStates.Evaluate(new() { HasLoaded = true }));
-		Assert.AreEqual(ContractListState.Empty, ContractListStates.Evaluate(new() { HasLoaded = true, CanSync = true, HasSynced = true }));
+		Assert.AreEqual(ContractListState.Loading, new ContractListFacts().Evaluate());
+		Assert.AreEqual(ContractListState.Failed, new ContractListFacts { HasLoaded = true, LoadFailed = true }.Evaluate());
+		Assert.AreEqual(ContractListState.NoMatches, new ContractListFacts { HasLoaded = true, IsSearching = true, CanSync = true }.Evaluate());
+		Assert.AreEqual(ContractListState.Empty, new ContractListFacts { HasLoaded = true }.Evaluate());
+		Assert.AreEqual(ContractListState.Empty, new ContractListFacts { HasLoaded = true, CanSync = true, HasSynced = true }.Evaluate());
 	}
 
 	/// <summary>Distinguishes a pending first sync from an offline or failed one.</summary>
@@ -42,7 +42,7 @@ public sealed class ContractListStatesTests
 	[DataRow(true, true, false, false, false, ContractListState.Loading)]
 	public void Test_03_FirstSync(bool Internet, bool Connected, bool Connecting, bool WasOffline, bool Failed, ContractListState Expected)
 	{
-		Assert.AreEqual(Expected, ContractListStates.Evaluate(new()
+		Assert.AreEqual(Expected, new ContractListFacts()
 		{
 			HasLoaded = true,
 			CanSync = true,
@@ -51,13 +51,13 @@ public sealed class ContractListStatesTests
 			IsConnecting = Connecting,
 			WasOffline = WasOffline,
 			SyncFailed = Failed
-		}));
+		}.Evaluate());
 	}
 
 	/// <summary>The first sync keeps the loading indicator while the connection changes.</summary>
 	[TestMethod]
 	public void Test_04_FirstSync_InProgress()
 	{
-		Assert.AreEqual(ContractListState.Loading, ContractListStates.Evaluate(new() { HasLoaded = true, CanSync = true, IsSyncing = true }));
+		Assert.AreEqual(ContractListState.Loading, new ContractListFacts { HasLoaded = true, CanSync = true, IsSyncing = true }.Evaluate());
 	}
 }

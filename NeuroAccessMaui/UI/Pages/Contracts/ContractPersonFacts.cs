@@ -14,5 +14,37 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 	/// <param name="HasChatAddress">If the person's chat address is known.</param>
 	/// <param name="HasLegalId">If the person's legal ID is known.</param>
 	public sealed record ContractPersonFacts(bool IsMe, bool HasIdentity, bool IsIdentityRequested, bool CanRequestIdentity,
-		bool CanViewSignature, bool CanSendProposal, bool CanManageParts, bool HasChatAddress, bool HasLegalId);
+		bool CanViewSignature, bool CanSendProposal, bool CanManageParts, bool HasChatAddress, bool HasLegalId)
+	{
+		/// <summary>
+		/// The actions the sheet offers, in the order it lists them: the ID first (view it, or ask for it), then the signature
+		/// or sending the contract again, then a message and copying the legal ID.
+		/// </summary>
+		/// <returns>The actions, or none for the user's own row.</returns>
+		public IReadOnlyList<ContractPersonAction> GetActions()
+		{
+			List<ContractPersonAction> Actions = new();
+
+			if (this.IsMe)
+				return Actions;
+
+			if (this.HasIdentity)
+				Actions.Add(ContractPersonAction.ViewId);
+			else if (this.CanRequestIdentity && !this.IsIdentityRequested)
+				Actions.Add(ContractPersonAction.AskForId);
+
+			if (this.CanViewSignature)
+				Actions.Add(ContractPersonAction.SignatureDetails);
+			else if (this.CanSendProposal && this.CanManageParts)
+				Actions.Add(ContractPersonAction.SendAgain);
+
+			if (this.HasChatAddress)
+				Actions.Add(ContractPersonAction.Message);
+
+			if (this.HasLegalId)
+				Actions.Add(ContractPersonAction.CopyLegalId);
+
+			return Actions;
+		}
+	}
 }

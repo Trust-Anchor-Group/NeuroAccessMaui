@@ -238,7 +238,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task<IReadOnlyList<string>> GetWithdrawnApplicationIdsAsync();
 
 		/// <summary>
-		/// Receives a review message from the server, and decides what it is (<see cref="KycReviewRouting"/>): the automatic
+		/// Receives a review message from the server, and decides what it is (<see cref="KycReviewFacts.Route"/>): the automatic
 		/// result of an application, sent by the provider's legal component, stored with it or held until the app records the
 		/// application as sent; or the answer of the review service that works on the application, sent from the address that
 		/// holds the service's legal ID, which never replaces the automatic result. Anything else is only logged.

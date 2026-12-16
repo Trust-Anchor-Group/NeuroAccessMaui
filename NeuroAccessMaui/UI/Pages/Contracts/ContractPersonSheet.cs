@@ -17,7 +17,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 	/// <summary>
 	/// A sheet about a person in a contract, opened from their row in the contract's list of people. It shows their name, role,
 	/// what the role is for, and whether and when they signed. It offers what can be done with them, as
-	/// <see cref="ContractPersonRules"/> decides: view their ID or ask to see it, see their signature or send them the
+	/// <see cref="ContractPersonFacts.GetActions"/> decides: view their ID or ask to see it, see their signature or send them the
 	/// contract again, message them, and copy their legal ID.
 	/// </summary>
 	/// <remarks>
@@ -88,7 +88,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 					HasChatAddress: !string.IsNullOrWhiteSpace(ChatAddress),
 					HasLegalId: !string.IsNullOrWhiteSpace(Part.LegalId));
 
-				IReadOnlyList<ContractPersonAction> Actions = ContractPersonRules.ActionsFor(Facts);
+				IReadOnlyList<ContractPersonAction> Actions = Facts.GetActions();
 
 				await MainThread.InvokeOnMainThreadAsync(() =>
 					ShowSheetAsync(new ContractPersonSheet(Part, RoleDescription, ChatAddress, Actions, SendAgain)));

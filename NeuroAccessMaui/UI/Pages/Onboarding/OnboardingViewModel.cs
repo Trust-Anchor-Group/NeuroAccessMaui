@@ -983,7 +983,7 @@ namespace NeuroAccessMaui.UI.Pages.Onboarding
 
 			SignUpPosition Position = this.scenario == OnboardingScenario.ChangePin
 				? SignUpPosition.None
-				: SignUpProgress.Of(Step, this.activeSequence, this.IsStepCounted);
+				: SignUpPosition.Of(Step, this.activeSequence, this.IsStepCounted);
 
 			if (!Position.IsShown)
 			{

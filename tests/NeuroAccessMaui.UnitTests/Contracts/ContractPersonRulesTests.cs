@@ -21,7 +21,7 @@ public sealed class ContractPersonRulesTests
 			ContractPersonAction.SignatureDetails,
 			ContractPersonAction.Message,
 			ContractPersonAction.CopyLegalId
-		}, ContractPersonRules.ActionsFor(Facts).ToArray());
+		}, Facts.GetActions().ToArray());
 	}
 
 	/// <summary>Someone who hasn't shared their ID gets the request instead of the ID.</summary>
@@ -35,7 +35,7 @@ public sealed class ContractPersonRulesTests
 			ContractPersonAction.AskForId,
 			ContractPersonAction.Message,
 			ContractPersonAction.CopyLegalId
-		}, ContractPersonRules.ActionsFor(Facts).ToArray());
+		}, Facts.GetActions().ToArray());
 	}
 
 	/// <summary>A request already sent isn't offered again; the sheet says it was sent.</summary>
@@ -44,7 +44,7 @@ public sealed class ContractPersonRulesTests
 	{
 		ContractPersonFacts Facts = Person(IsIdentityRequested: true, CanRequestIdentity: true);
 
-		CollectionAssert.DoesNotContain(ContractPersonRules.ActionsFor(Facts).ToArray(), ContractPersonAction.AskForId);
+		CollectionAssert.DoesNotContain(Facts.GetActions().ToArray(), ContractPersonAction.AskForId);
 	}
 
 	/// <summary>Someone who hasn't signed can be sent the contract again, only by the user who manages the parts.</summary>
@@ -59,8 +59,8 @@ public sealed class ContractPersonRulesTests
 			ContractPersonAction.ViewId,
 			ContractPersonAction.SendAgain,
 			ContractPersonAction.CopyLegalId
-		}, ContractPersonRules.ActionsFor(Managing).ToArray());
-		CollectionAssert.DoesNotContain(ContractPersonRules.ActionsFor(NotManaging).ToArray(), ContractPersonAction.SendAgain);
+		}, Managing.GetActions().ToArray());
+		CollectionAssert.DoesNotContain(NotManaging.GetActions().ToArray(), ContractPersonAction.SendAgain);
 	}
 
 	/// <summary>A signer is never offered to be sent the contract again, even when the user manages the parts.</summary>
@@ -69,7 +69,7 @@ public sealed class ContractPersonRulesTests
 	{
 		ContractPersonFacts Facts = Person(HasIdentity: true, CanViewSignature: true, CanSendProposal: true, CanManageParts: true);
 
-		CollectionAssert.DoesNotContain(ContractPersonRules.ActionsFor(Facts).ToArray(), ContractPersonAction.SendAgain);
+		CollectionAssert.DoesNotContain(Facts.GetActions().ToArray(), ContractPersonAction.SendAgain);
 	}
 
 	/// <summary>Without a known chat address there's no Message.</summary>
@@ -78,18 +78,16 @@ public sealed class ContractPersonRulesTests
 	{
 		ContractPersonFacts Facts = Person(HasIdentity: true, HasChatAddress: false);
 
-		CollectionAssert.DoesNotContain(ContractPersonRules.ActionsFor(Facts).ToArray(), ContractPersonAction.Message);
+		CollectionAssert.DoesNotContain(Facts.GetActions().ToArray(), ContractPersonAction.Message);
 	}
 
-	/// <summary>The user's own row opens Your ID, not a sheet, so it has no actions.</summary>
+	/// <summary>The user's own row has no sheet actions.</summary>
 	[TestMethod]
-	public void Test_07_OwnRow_OpensYourIdNotSheet()
+	public void Test_07_OwnRow_HasNoActions()
 	{
 		ContractPersonFacts Facts = Person(IsMe: true, HasIdentity: true, CanViewSignature: true, HasChatAddress: true);
 
-		Assert.IsFalse(ContractPersonRules.OpensSheet(Facts));
-		Assert.AreEqual(0, ContractPersonRules.ActionsFor(Facts).Count);
-		Assert.IsTrue(ContractPersonRules.OpensSheet(Person()));
+		Assert.AreEqual(0, Facts.GetActions().Count);
 	}
 
 	/// <summary>Builds the facts about a person, with a known legal ID and everything else off unless given.</summary>

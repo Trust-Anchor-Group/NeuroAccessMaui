@@ -15,7 +15,7 @@ public sealed class ScannedRecipientTests
 	[TestMethod]
 	public void Test_01_Confirmed_ScannedIdBecomesRecipient()
 	{
-		RecipientChoice Choice = ScannedRecipient.AfterPrompt(new RecipientChoice(null, false, false), scannedId, true);
+		RecipientChoice Choice = new RecipientChoice(null, false, false).AfterPrompt(scannedId, true);
 
 		Assert.AreEqual(scannedId, Choice.To);
 		Assert.IsTrue(Choice.IsId);
@@ -27,7 +27,7 @@ public sealed class ScannedRecipientTests
 	public void Test_02_Cancelled_RecipientKept()
 	{
 		RecipientChoice Current = new("alice@example.org", false, false);
-		RecipientChoice Choice = ScannedRecipient.AfterPrompt(Current, scannedId, false);
+		RecipientChoice Choice = Current.AfterPrompt(scannedId, false);
 
 		Assert.AreEqual("alice@example.org", Choice.To);
 		Assert.IsFalse(Choice.IsId);
@@ -38,7 +38,7 @@ public sealed class ScannedRecipientTests
 	[TestMethod]
 	public void Test_03_CancelledWithoutRecipient_StillNone()
 	{
-		RecipientChoice Choice = ScannedRecipient.AfterPrompt(new RecipientChoice(null, false, false), scannedId, false);
+		RecipientChoice Choice = new RecipientChoice(null, false, false).AfterPrompt(scannedId, false);
 
 		Assert.IsNull(Choice.To);
 		Assert.IsFalse(Choice.AsksForIdentity);
@@ -48,7 +48,7 @@ public sealed class ScannedRecipientTests
 	[TestMethod]
 	public void Test_04_Confirmed_EarlierRecipientReplaced()
 	{
-		RecipientChoice Choice = ScannedRecipient.AfterPrompt(new RecipientChoice("bob@example.org", false, false), scannedId, true);
+		RecipientChoice Choice = new RecipientChoice("bob@example.org", false, false).AfterPrompt(scannedId, true);
 
 		Assert.AreEqual(scannedId, Choice.To);
 		Assert.IsTrue(Choice.IsId);
@@ -59,7 +59,7 @@ public sealed class ScannedRecipientTests
 	public void Test_05_EmptyId_RecipientKept()
 	{
 		RecipientChoice Current = new("bob@example.org", false, false);
-		RecipientChoice Choice = ScannedRecipient.AfterPrompt(Current, string.Empty, true);
+		RecipientChoice Choice = Current.AfterPrompt(string.Empty, true);
 
 		Assert.AreEqual(Current with { AsksForIdentity = false }, Choice);
 	}

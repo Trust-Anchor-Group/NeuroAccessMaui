@@ -1417,7 +1417,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet
 				ContactInfo? Known = await ContactInfo.FindByLegalId(NeuroId);
 				bool Confirmed = await OwnIdActions.ConfirmIdRequestAsync(this.authenticationService, false, Known?.FriendlyName, 1, NeuroId);
 				RecipientChoice Current = new(this.To, this.ToType == EntityType.LegalId, false);
-				RecipientChoice Choice = ScannedRecipient.AfterPrompt(Current, NeuroId, Confirmed);
+				RecipientChoice Choice = Current.AfterPrompt(NeuroId, Confirmed);
 
 				if (!Choice.AsksForIdentity)
 					return;

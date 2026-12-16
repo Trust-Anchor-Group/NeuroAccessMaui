@@ -1381,7 +1381,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				Reference = await this.FindReferenceByIdentityIdAsync(ApplicationId).ConfigureAwait(false);
 			}
 
-			KycReviewRoute Route = KycReviewRouting.Route(new KycReviewFacts
+			KycReviewFacts Facts = new()
 			{
 				ApplicationId = ApplicationId,
 				Code = Review.Code,
@@ -1390,7 +1390,8 @@ namespace NeuroAccessMaui.Services.Kyc
 				HasReference = Reference is not null,
 				HasStoredReview = Reference?.ApplicationReview is not null,
 				ServiceWasUsed = ServiceWasUsed
-			});
+			};
+			KycReviewRoute Route = Facts.Route();
 
 			switch (Route)
 			{

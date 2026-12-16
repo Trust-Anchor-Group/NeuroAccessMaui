@@ -32,7 +32,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 	/// </summary>
 	/// <remarks>
 	/// The contracts list shows its rows, or a state in their place: loading, empty, no matches, offline, or an error, as
-	/// <see cref="ContractListStates"/> decides. A list that is empty waits for the contracts to be read from the server
+	/// <see cref="ContractListFacts.Evaluate"/> decides. A list that is empty waits for the contracts to be read from the server
 	/// before it says there are none.
 	/// </remarks>
 	public partial class MyContractsViewModel : BaseViewModel, IDisposable
@@ -874,7 +874,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 			bool InGrace = DateTime.UtcNow - this.graceStart < offlineGrace;
 			XmppState State = ServiceRef.XmppService.State;
 
-			this.ListState = ContractListStates.Evaluate(new ContractListFacts()
+			ContractListFacts Facts = new()
 			{
 				HasLoaded = this.isLoaded,
 				LoadFailed = this.loadFailed,
@@ -888,7 +888,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 				IsConnected = ServiceRef.XmppService.IsOnline,
 				IsConnecting = InGrace || State is not (XmppState.Offline or XmppState.Error or XmppState.Connected),
 				WasOffline = !InGrace && this.ListState == ContractListState.Offline
-			});
+			};
+			this.ListState = Facts.Evaluate();
 		}
 
 		/// <summary>

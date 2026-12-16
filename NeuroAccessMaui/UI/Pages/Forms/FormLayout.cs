@@ -90,8 +90,8 @@ namespace NeuroAccessMaui.UI.Pages.Forms
 				Outline.Add((Page.Label, Blocks.Count > 0));
 			}
 
-			IReadOnlyList<FormTabPlan> Plan = FormTabRules.Plan(Outline);
-			string? Heading = FormTabRules.SinglePageHeading(Plan);
+			IReadOnlyList<FormTabPlan> Plan = FormTabPlan.Create(Outline);
+			string? Heading = FormTabPlan.SinglePageHeading(Plan);
 
 			foreach (FormTabPlan Tab in Plan)
 			{

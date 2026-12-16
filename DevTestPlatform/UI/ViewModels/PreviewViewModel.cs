@@ -98,7 +98,7 @@ public partial class PreviewViewModel : BaseViewModel
         }
 
         this.HeaderTitle = OnboardingRules.HasTitleInHeader(Step.Step) ? Step.Title : string.Empty;
-        this.Position = SignUpProgress.Of(Step.Step, OnboardingRules.BaseSequence(OnboardingScenario.FullSetup), _ => true);
+        this.Position = SignUpPosition.Of(Step.Step, OnboardingRules.BaseSequence(OnboardingScenario.FullSetup), _ => true);
         this.HeaderCaption = this.Position.IsShown
             ? ServiceRef.Localizer[nameof(AppResources.SignUpStepOf), this.Position.Index, this.Position.Count]
             : string.Empty;

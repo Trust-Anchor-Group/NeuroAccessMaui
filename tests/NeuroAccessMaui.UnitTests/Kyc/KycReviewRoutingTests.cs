@@ -18,8 +18,8 @@ public sealed class KycReviewRoutingTests
 	[TestMethod]
 	public void Test_01_FirstMessageFromComponent_IsAutomaticResult()
 	{
-		Assert.AreEqual(KycReviewRoute.AutomaticResult, KycReviewRouting.Route(Facts()));
-		Assert.AreEqual(KycReviewRoute.AutomaticResult, KycReviewRouting.Route(Facts(Code: "ServiceFailed")),
+		Assert.AreEqual(KycReviewRoute.AutomaticResult, Facts().Route());
+		Assert.AreEqual(KycReviewRoute.AutomaticResult, Facts(Code: "ServiceFailed").Route(),
 			"An automatic result with a service error still leaves details open.");
 	}
 
@@ -27,7 +27,7 @@ public sealed class KycReviewRoutingTests
 	[TestMethod]
 	public void Test_02_UnrecordedApplication_IsHeld()
 	{
-		Assert.AreEqual(KycReviewRoute.Held, KycReviewRouting.Route(Facts(HasReference: false)));
+		Assert.AreEqual(KycReviewRoute.Held, Facts(HasReference: false).Route());
 	}
 
 	/// <summary>Takes a message from the service that works on the application, once the automatic result is stored, for the
@@ -36,11 +36,11 @@ public sealed class KycReviewRoutingTests
 	public void Test_03_FromWaitingService_IsServiceResult()
 	{
 		Assert.AreEqual(KycReviewRoute.ServiceResult,
-			KycReviewRouting.Route(Facts(FromLegalComponent: false, FromWaitingService: true, HasStoredReview: true, Code: "UnableReview")));
+			Facts(FromLegalComponent: false, FromWaitingService: true, HasStoredReview: true, Code: "UnableReview").Route());
 		Assert.AreEqual(KycReviewRoute.ServiceResult,
-			KycReviewRouting.Route(Facts(FromLegalComponent: false, FromWaitingService: true, HasStoredReview: true, Code: "PNrMismatch")));
+			Facts(FromLegalComponent: false, FromWaitingService: true, HasStoredReview: true, Code: "PNrMismatch").Route());
 		Assert.AreEqual(KycReviewRoute.Ignored,
-			KycReviewRouting.Route(Facts(FromLegalComponent: false, FromWaitingService: true, HasStoredReview: false)),
+			Facts(FromLegalComponent: false, FromWaitingService: true, HasStoredReview: false).Route(),
 			"A service is offered only after the automatic result.");
 	}
 
@@ -49,10 +49,10 @@ public sealed class KycReviewRoutingTests
 	[TestMethod]
 	public void Test_04_LaterOrServiceMessages_AreIgnored()
 	{
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(HasStoredReview: true)));
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(ServiceWasUsed: true)));
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(Code: "unablereview")));
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(HasReference: false, Code: "UnableReview")));
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(HasStoredReview: true).Route());
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(ServiceWasUsed: true).Route());
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(Code: "unablereview").Route());
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(HasReference: false, Code: "UnableReview").Route());
 	}
 
 	/// <summary>Takes nothing from another address: not an automatic result unless it comes from the legal component, and not
@@ -60,18 +60,18 @@ public sealed class KycReviewRoutingTests
 	[TestMethod]
 	public void Test_04a_OtherSenders_AreIgnored()
 	{
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(FromLegalComponent: false)));
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(FromLegalComponent: false, HasReference: false)));
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(FromLegalComponent: false).Route());
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(FromLegalComponent: false, HasReference: false).Route());
 		Assert.AreEqual(KycReviewRoute.Ignored,
-			KycReviewRouting.Route(Facts(FromLegalComponent: false, FromWaitingService: false, HasStoredReview: true)));
+			Facts(FromLegalComponent: false, FromWaitingService: false, HasStoredReview: true).Route());
 	}
 
 	/// <summary>Drops a message that names no application.</summary>
 	[TestMethod]
 	public void Test_04b_NoApplication_IsIgnored()
 	{
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(ApplicationId: "")));
-		Assert.AreEqual(KycReviewRoute.Ignored, KycReviewRouting.Route(Facts(ApplicationId: null)));
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(ApplicationId: "").Route());
+		Assert.AreEqual(KycReviewRoute.Ignored, Facts(ApplicationId: null).Route());
 	}
 
 	/// <summary>Turns an application down only for wrong details or photos, or a mistake in what the user sent; never for a

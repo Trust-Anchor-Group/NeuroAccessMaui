@@ -13,15 +13,15 @@ public sealed class FormListRangeRulesTests
 	[TestMethod]
 	public void Test_01_NoneOrOne()
 	{
-		Assert.IsTrue(FormListRangeRules.TryCombine([], out int? Min, out int? Max));
+		Assert.IsTrue(FormFieldChecks.TryCombineRanges([], out int? Min, out int? Max));
 		Assert.IsNull(Min);
 		Assert.IsNull(Max);
 
-		Assert.IsTrue(FormListRangeRules.TryCombine([(1, 3)], out Min, out Max));
+		Assert.IsTrue(FormFieldChecks.TryCombineRanges([(1, 3)], out Min, out Max));
 		Assert.AreEqual(1, Min);
 		Assert.AreEqual(3, Max);
 
-		Assert.IsTrue(FormListRangeRules.TryCombine([(0, int.MaxValue)], out Min, out Max));
+		Assert.IsTrue(FormFieldChecks.TryCombineRanges([(0, int.MaxValue)], out Min, out Max));
 		Assert.IsNull(Min);
 		Assert.IsNull(Max);
 	}
@@ -30,11 +30,11 @@ public sealed class FormListRangeRulesTests
 	[TestMethod]
 	public void Test_02_Nested_AllApply()
 	{
-		Assert.IsTrue(FormListRangeRules.TryCombine([(1, 5), (2, 10)], out int? Min, out int? Max));
+		Assert.IsTrue(FormFieldChecks.TryCombineRanges([(1, 5), (2, 10)], out int? Min, out int? Max));
 		Assert.AreEqual(2, Min);
 		Assert.AreEqual(5, Max);
 
-		Assert.IsTrue(FormListRangeRules.TryCombine([(0, int.MaxValue), (0, 4), (3, int.MaxValue)], out Min, out Max));
+		Assert.IsTrue(FormFieldChecks.TryCombineRanges([(0, int.MaxValue), (0, 4), (3, int.MaxValue)], out Min, out Max));
 		Assert.AreEqual(3, Min);
 		Assert.AreEqual(4, Max);
 	}
@@ -45,13 +45,13 @@ public sealed class FormListRangeRulesTests
 	{
 		List<(int Min, int Max)> Ranges = [];
 
-		for (int i = 0; i < FormListRangeRules.MaxDepth; i++)
+		for (int i = 0; i < FormFieldChecks.MaxRangeDepth; i++)
 			Ranges.Add((0, int.MaxValue));
 
-		Assert.IsTrue(FormListRangeRules.TryCombine(Ranges, out _, out _));
+		Assert.IsTrue(FormFieldChecks.TryCombineRanges(Ranges, out _, out _));
 
 		Ranges.Add((0, int.MaxValue));
-		Assert.IsFalse(FormListRangeRules.TryCombine(Ranges, out int? Min, out int? Max));
+		Assert.IsFalse(FormFieldChecks.TryCombineRanges(Ranges, out int? Min, out int? Max));
 		Assert.IsNull(Min);
 		Assert.IsNull(Max);
 	}

@@ -706,7 +706,7 @@ The states are the values of `KycIdentityApplicationStage` in [`KycReference`](.
 
 ### Review messages
 
-The broker sends the result of its automatic check as an XMPP client message from the legal component, `ContractsClient.ComponentAddress`. A review service the user asked answers from the address that holds the service's legal ID. `XmppService` drops a message that names no application, turns the rest into an application review, and passes it to `KycService.ReceiveApplicationReviewAsync` with the sender. [`KycReviewRouting`](../NeuroAccessMaui/Services/Kyc/KycReviewRouting.cs) decides what the message is taken for:
+The broker sends the result of its automatic check as an XMPP client message from the legal component, `ContractsClient.ComponentAddress`. A review service the user asked answers from the address that holds the service's legal ID. `XmppService` drops a message that names no application, turns the rest into an application review, and passes it to `KycService.ReceiveApplicationReviewAsync` with the sender. [`KycReviewFacts`](../NeuroAccessMaui/Services/Kyc/KycReviewFacts.cs) decides what the message is taken for:
 
 | Message | Taken for |
 | --- | --- |

@@ -2884,7 +2884,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		/// <summary>
 		/// Receives a review message about one of the user's applications: the automatic result of an application, or the
-		/// answer of a review service the user chose. The KYC service decides which it is (<see cref="KycReviewRouting"/>), so
+		/// answer of a review service the user chose. The KYC service decides which it is (<see cref="KycReviewFacts.Route"/>), so
 		/// a service that could not confirm the user never replaces the automatic result or turns the application down. The
 		/// whole result is kept, also what was confirmed, and it names the application it is for.
 		/// </summary>

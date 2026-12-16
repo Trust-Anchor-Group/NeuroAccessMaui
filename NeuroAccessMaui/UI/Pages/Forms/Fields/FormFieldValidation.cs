@@ -11,7 +11,7 @@ namespace NeuroAccessMaui.UI.Pages.Forms.Fields
 	/// <remarks>
 	/// A form can wrap a field's validation in several list ranges, each around the one before. The page unwraps them all, so
 	/// it always finds a pattern inside and checks it with a time limit. A field wrapped deeper than
-	/// <see cref="FormListRangeRules.MaxDepth"/>, or with a validation the page doesn't know, can't be checked: the page then
+	/// <see cref="FormFieldChecks.MaxRangeDepth"/>, or with a validation the page doesn't know, can't be checked: the page then
 	/// never asks the form parser to check it either, since the parser would run whatever is inside without a time limit.
 	/// </remarks>
 	internal sealed class FormFieldValidation
@@ -80,13 +80,13 @@ namespace NeuroAccessMaui.UI.Pages.Forms.Fields
 				Ranges.Add((ListRange.Min, ListRange.Max));
 
 				// Walking further would only collect ranges the page refuses anyway.
-				if (Ranges.Count > FormListRangeRules.MaxDepth)
+				if (Ranges.Count > FormFieldChecks.MaxRangeDepth)
 					break;
 
 				Method = ListRange.Additional;
 			}
 
-			if (!FormListRangeRules.TryCombine(Ranges, out int? MinCount, out int? MaxCount) || !IsKnown(Method))
+			if (!FormFieldChecks.TryCombineRanges(Ranges, out int? MinCount, out int? MaxCount) || !IsKnown(Method))
 				return new FormFieldValidation(false, null, null, null, null, null);
 
 			string? Pattern = Method is RegexValidation PatternMethod && !string.IsNullOrEmpty(PatternMethod.Pattern)

@@ -22,28 +22,28 @@ public sealed class FormTabRulesTests
 			(string.Empty, true)
 		];
 
-		IReadOnlyList<FormTabPlan> Tabs = FormTabRules.Plan(Pages);
+		IReadOnlyList<FormTabPlan> Tabs = FormTabPlan.Create(Pages);
 
 		Assert.AreEqual(3, Tabs.Count);
 		Assert.AreEqual(new FormTabPlan(1, 2, 1, "Settings"), Tabs[0]);
 		Assert.AreEqual(new FormTabPlan(2, 3, 2, null), Tabs[1]);
 		Assert.AreEqual(new FormTabPlan(4, 5, 3, null), Tabs[2]);
-		Assert.IsNull(FormTabRules.SinglePageHeading(Tabs));
+		Assert.IsNull(FormTabPlan.SinglePageHeading(Tabs));
 	}
 
 	/// <summary>Shows the label of a form's only shown page as a heading, and nothing for a page without a label.</summary>
 	[TestMethod]
 	public void Test_02_SinglePage_LabelIsHeading()
 	{
-		IReadOnlyList<FormTabPlan> Tabs = FormTabRules.Plan([(" Lamp ", true), ("Empty", false)]);
+		IReadOnlyList<FormTabPlan> Tabs = FormTabPlan.Create([(" Lamp ", true), ("Empty", false)]);
 
 		Assert.AreEqual(1, Tabs.Count);
-		Assert.AreEqual("Lamp", FormTabRules.SinglePageHeading(Tabs));
+		Assert.AreEqual("Lamp", FormTabPlan.SinglePageHeading(Tabs));
 
-		Tabs = FormTabRules.Plan([(null, true)]);
-		Assert.IsNull(FormTabRules.SinglePageHeading(Tabs));
+		Tabs = FormTabPlan.Create([(null, true)]);
+		Assert.IsNull(FormTabPlan.SinglePageHeading(Tabs));
 
-		Assert.AreEqual(0, FormTabRules.Plan([]).Count);
-		Assert.IsNull(FormTabRules.SinglePageHeading([]));
+		Assert.AreEqual(0, FormTabPlan.Create([]).Count);
+		Assert.IsNull(FormTabPlan.SinglePageHeading([]));
 	}
 }

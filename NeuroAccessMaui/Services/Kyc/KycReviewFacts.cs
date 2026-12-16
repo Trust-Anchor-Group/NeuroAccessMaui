@@ -1,7 +1,7 @@
 namespace NeuroAccessMaui.Services.Kyc
 {
 	/// <summary>
-	/// What the app knows about a review message from the server, which decides what it is (<see cref="KycReviewRouting"/>).
+	/// What the app knows about a review message from the server, which decides what it is (<see cref="KycReviewFacts.Route"/>).
 	/// </summary>
 	/// <remarks>
 	/// Plain .NET without MAUI, so unit tests can link it.
@@ -44,5 +44,34 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// automatic result.
 		/// </summary>
 		public bool ServiceWasUsed { get; init; }
+
+		/// <summary>
+		/// The code a review service's answer has when it could not confirm the user.
+		/// </summary>
+		private const string unableReviewCode = "UnableReview";
+
+		/// <summary>
+		/// Distinguishes the initial automatic review from a requested service response.
+		/// A requested review can only follow the automatic result. An early automatic result waits for its application.
+		/// </summary>
+		/// <returns>What the message is.</returns>
+		public KycReviewRoute Route()
+		{
+			if (string.IsNullOrWhiteSpace(this.ApplicationId))
+				return KycReviewRoute.Ignored;
+
+			if (this.FromWaitingService && this.HasStoredReview)
+				return KycReviewRoute.ServiceResult;
+
+			if (!this.FromLegalComponent ||
+				string.Equals(this.Code?.Trim(), unableReviewCode, StringComparison.OrdinalIgnoreCase) ||
+				this.HasStoredReview ||
+				this.ServiceWasUsed)
+			{
+				return KycReviewRoute.Ignored;
+			}
+
+			return this.HasReference ? KycReviewRoute.AutomaticResult : KycReviewRoute.Held;
+		}
 	}
 }
