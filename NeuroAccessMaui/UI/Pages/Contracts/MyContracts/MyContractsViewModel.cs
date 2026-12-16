@@ -12,9 +12,11 @@ using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Wallet.Tokens;
+using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.Model;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
+using NeuroAccessMaui.UI.Popups;
 using NeuroAccessMaui.UI.Popups.QR;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
@@ -583,7 +585,12 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.MyContracts
 		{
 			try
 			{
-				await ContractsExplainerPopup.ShowAsync();
+				ExplainerPopup Sheet = new(nameof(AppResources.ContractsWhatAreThey),
+					nameof(AppResources.ContractsExplanation), nameof(AppResources.ContractsListExplanation))
+				{
+					AutomationId = AutomationIds.PopupContractsListExplain
+				};
+				await Sheet.ShowAsync();
 			}
 			catch (Exception Ex)
 			{

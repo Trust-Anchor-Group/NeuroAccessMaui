@@ -13,6 +13,7 @@ using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.Wallet.Tokens;
+using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.MVVM;
 using NeuroAccessMaui.UI.Pages.Wallet.AccountEvent;
 using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
@@ -23,6 +24,7 @@ using NeuroAccessMaui.UI.Pages.Wallet.PendingPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.RequestPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.SellEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory;
+using NeuroAccessMaui.UI.Popups;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
 using Waher.Persistence;
@@ -477,6 +479,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 
 		#endregion
 
+		/// <summary>
+		/// Controls both the Cash out tile and its command. The current provider does not offer payouts.
+		/// </summary>
+		public static bool IsCashOutEnabled => false;
+
 		#region Commands
 
 		/// <summary>
@@ -487,7 +494,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 		{
 			try
 			{
-				await WalletExplainerPopup.ShowAsync();
+				ExplainerPopup Sheet = new(nameof(AppResources.WalletWhatIsIt),
+					nameof(AppResources.WalletExplanation), nameof(AppResources.WalletReservedExplanation))
+				{
+					AutomationId = AutomationIds.PopupWalletMainExplain
+				};
+				await Sheet.ShowAsync();
 			}
 			catch (Exception Ex)
 			{
@@ -523,12 +535,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet
 
 		/// <summary>
 		/// Opens Cash out, where the user moves credits out of the wallet through a payment service. Does nothing while
-		/// <see cref="WalletFeatures.IsCashOutEnabled"/> switches Cash out off.
+		/// <see cref="IsCashOutEnabled"/> switches Cash out off.
 		/// </summary>
 		[RelayCommand]
 		private async Task CashOutAsync()
 		{
-			if (!WalletFeatures.IsCashOutEnabled)
+			if (!IsCashOutEnabled)
 				return;
 
 			try

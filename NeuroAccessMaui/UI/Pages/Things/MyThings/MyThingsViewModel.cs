@@ -10,10 +10,12 @@ using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Things;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.QR;
+using NeuroAccessMaui.UI.Automation;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using NeuroAccessMaui.UI.Pages.Things.ViewClaimThing;
 using NeuroAccessMaui.UI.Pages.Things.ViewThing;
+using NeuroAccessMaui.UI.Popups;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Events;
@@ -295,7 +297,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.MyThings
 		{
 			try
 			{
-				await ThingsExplainerPopup.ShowAsync();
+				ExplainerPopup Sheet = new(nameof(AppResources.ThingsWhatAreThey),
+					nameof(AppResources.ThingsExplanation), nameof(AppResources.ThingsAccessExplanation))
+				{
+					AutomationId = AutomationIds.PopupThingsListExplain
+				};
+				await Sheet.ShowAsync();
 			}
 			catch (Exception Ex)
 			{

@@ -10,7 +10,6 @@
 					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
 					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
-					  xmlns:model="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.Model"
 					  xmlns:objectmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels"
 					  xmlns:tokenviews="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.MyTokens.Views"
 					  AutomationId="{x:Static automation:AutomationIds.ScreenWalletMain}">
@@ -41,7 +40,7 @@
 									 Spacing="20">
 
 					<!-- The balance, what the server reserves, the payment codes waiting to be picked up, and Add, Send and
-						 Request. Cash out shows only while WalletFeatures switches it on. -->
+						 Request. Cash out appears only when payouts are enabled. -->
 					<Border Padding="20"
 							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
 							Stroke="{DynamicResource SurfaceDividerWL}"
@@ -143,7 +142,7 @@
 												Icon="{x:Static kit:KitIcons.Add}"
 												Text="{l:Localize WalletAdd}" />
 								<kit:ActionTile Grid.Column="1"
-												IsVisible="{x:Static model:WalletFeatures.IsCashOutEnabled}"
+												IsVisible="{x:Static viewmodel:WalletViewModel.IsCashOutEnabled}"
 												Command="{Binding CashOutCommand}"
 												AutomationId="{x:Static automation:AutomationIds.ButtonWalletMainCashout}"
 												Icon="{x:Static kit:KitIcons.Bank}"

@@ -1755,7 +1755,7 @@ public static class AutomationIds
     public const string ButtonWalletMainExplain = "button_wallet_main_explain";
 
     /// <summary>Identifies the sheet that says what the wallet is for.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletExplainerPopup.cs.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Wallet/MyWallet/WalletViewModel.cs.</remarks>
     public const string PopupWalletMainExplain = "popup_wallet_main_explain";
 
     /// <summary>Identifies the wallet's content, which is pulled down to load it again.</summary>
@@ -2343,7 +2343,7 @@ public static class AutomationIds
     public const string ButtonContractsListEnded = "button_contracts_list_ended";
 
     /// <summary>Identifies the sheet that explains contracts.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/ContractsExplainerPopup.cs.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Contracts/MyContracts/MyContractsViewModel.cs.</remarks>
     public const string PopupContractsListExplain = "popup_contracts_list_explain";
 
     /// <summary>Identifies a contract in the list.</summary>
@@ -2991,7 +2991,7 @@ public static class AutomationIds
     public const string ButtonThingsListEmptyadd = "button_things_list_emptyadd";
 
     /// <summary>Identifies the sheet that explains smart things.</summary>
-    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/ThingsExplainerPopup.cs.</remarks>
+    /// <remarks>Owner: NeuroAccessMaui/UI/Pages/Things/MyThings/MyThingsViewModel.cs.</remarks>
     public const string PopupThingsListExplain = "popup_things_list_explain";
 
     /// <summary>Identifies a thing's page.</summary>
