@@ -103,6 +103,9 @@ One exception keeps merges from the test-suite work clean: files under `tests/` 
 ### Comments and structure
 
 - Use clear, descriptive names and keep methods short, with one responsibility each.
+- Keep logic in the model, view model or service that owns it. Use a private method for a simple mapping, calculation or one-off decision when it needs a name.
+- Extract a separate type when it has a distinct responsibility, serves multiple callers or captures business rules worth testing independently. Avoid static helper classes for trivial operations, wrappers that only forward calls and duplicate enums.
+- Look for an existing implementation before adding shared code. Consolidate duplicate logic where practical before introducing another abstraction.
 - Comment only where the logic is complex or the reason is not obvious.
 - Comments must make sense from the code alone. Do not mention requirement or task IDs, plan documents, tickets or chat context.
 
@@ -180,7 +183,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc.References
 - **MVVM.** Logic and state live in view models that derive from `BaseViewModel`. Pages derive from `BaseContentPage` and section views from `BaseContentView`. Code-behind holds only purely visual work, such as animations.
 - **Bindings.** Use `[ObservableProperty]` and `[RelayCommand]` from CommunityToolkit.Mvvm, and bind commands in XAML instead of adding event handlers.
 - **Navigation.** Change screens with `ServiceRef.NavigationService`, which is backed by `CustomShell`. Never push MAUI pages directly. Show popups with `ServiceRef.PopupService` and toasts with `ServiceRef.ToastService`. See `docs/navigation.md`.
-- **Localization.** All user-facing text is localized: `ServiceRef.Localizer[nameof(AppResources.Key)]` in C# and `{l:Localize Key}` in XAML. For every new or changed key, update `AppResources.resx` (English), `AppResources.sv.resx`, `AppResources.es.resx` and `AppResources.pt.resx` by hand so the four keep the same keys, and add the matching property to `AppResources.Designer.cs`, which only Visual Studio regenerates. The other eight languages (da, de, fi, fr, no, ro, ru, sr) are filled in by `Translation/TranslateResources.bat`; leave them to it.
+- **Localization.** Localize all user-facing text with `ServiceRef.Localizer[nameof(AppResources.Key)]` in C# and `{l:Localize Key}` in XAML.
+  - Use `nameof(AppResources.Key)` for every fixed C# resource key, including constants, constructor arguments, delegate calls and switch expressions.
+  - Map known values such as enum members explicitly to resource keys. Build keys at runtime only when external data determines the key, such as a message code received from the server.
+  - For every new or changed key, update `AppResources.resx` (English), `AppResources.sv.resx`, `AppResources.es.resx` and `AppResources.pt.resx` by hand so the four keep the same keys, and add the matching property to `AppResources.Designer.cs`, which only Visual Studio regenerates. The other eight languages (da, de, fi, fr, no, ro, ru, sr) are filled in by `Translation/TranslateResources.bat`; leave them to it.
 - **Main thread.** Update bound properties and UI on the main thread, with `MainThread.BeginInvokeOnMainThread()` or `Dispatcher.Dispatch()`, whenever the code can run off it, such as in service events, timers and `Task.Run`. Use `MainThread.InvokeOnMainThreadAsync()` when the caller must wait for the UI update.
 - **Errors.** Catch, log with `ServiceRef.LogService.LogException(Ex)`, and show with `ServiceRef.AlertService.ShowExceptionAsync(Ex, Title)` when the user should know, with a title that names what failed.
 - **Alerts.** Questions, confirms, notices, errors and prompts go through `ServiceRef.AlertService`. Titles say what happened or what is asked, and buttons are verbs, never Yes, No or OK. A short note that something was done or copied is a toast, with `ServiceRef.ToastService.ShowDoneAsync`.
@@ -196,8 +202,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc.References
 
 ## Tests
 
-Add unit tests wherever they help verify a change. They do not need asking first. When you add them:
+Add unit tests wherever they help verify a change. They do not need asking first.
 
+- Test production types directly where possible. Avoid copying production logic into tests or moving it into a separate helper file solely to make it testable.
+- When consolidating code, keep coverage of the behavior that remains. Move relevant cases to the surviving implementation and remove obsolete or duplicate tests.
 - Use MSTest (the `MSTest` package) in `NeuroAccess.Nfc.Test` or `IdApp.Cv.Test` for the libraries, and in `tests/NeuroAccessMaui.UnitTests` for the app. They target `net11.0` without MAUI. A source file with no MAUI dependencies can be linked in with `<Compile Include="..." Link="..." />`.
 - `tests/NeuroAccessMaui.UITests` holds the UI tests. `tests/NeuroAccessMaui.Testing` is shared test support, not a runnable suite or an app dependency. `tests/README.md` describes how the tests are organized and run.
 - Test classes have `[TestClass]`, end in `Tests`, and cover one logical area each.
@@ -241,5 +249,6 @@ Never:
 2. Run the style and whitespace checks on the files you changed and fix what they report. If you could not run them, say so.
 3. If you changed C# or XAML in the app, build it for Android and fix any errors. If you changed a library that has tests, run them.
 4. Make sure every new or changed user-facing string is in `AppResources.resx`, `AppResources.sv.resx`, `AppResources.es.resx` and `AppResources.pt.resx`, and has its property in `AppResources.Designer.cs`.
-5. Make sure no unrelated files changed.
-6. Report what you changed, what you ran and its result, and anything left open.
+5. Review each new file, type and abstraction. Check for existing code you can reuse and remove unused code, obsolete wrappers and redundant helpers within the scope of the change.
+6. Make sure no unrelated files changed.
+7. Report what you changed, what you ran and its result, and anything left open.
