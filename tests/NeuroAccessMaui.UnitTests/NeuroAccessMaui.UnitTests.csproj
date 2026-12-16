@@ -92,7 +92,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouKind.cs" Link="Home/Sources/NeedsYouKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/NeedsYouClassifier.cs" Link="Home/Sources/NeedsYouClassifier.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationAction.cs" Link="Home/Sources/NotificationAction.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Identity/Card/IdCardApplicationStatus.cs" Link="Home/Sources/IdCardApplicationStatus.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationStatusKind.cs" Link="Kyc/Sources/KycApplicationStatusKind.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/ApplicationReview.cs" Link="Home/Sources/ApplicationReview.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/HomeShortcutLayout.cs" Link="Home/Sources/HomeShortcutLayout.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Contracts/ContractListGroup.cs" Link="Contracts/Sources/ContractListGroup.cs" />
@@ -360,7 +360,6 @@
     <Compile Include="../../NeuroAccessMaui.Camera/CloseFocusRules.cs" Link="Scan/Sources/CloseFocusRules.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationPhase.cs" Link="Kyc/Sources/KycApplicationPhase.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs" Link="Kyc/Sources/KycApplicationProgress.cs" />
-    <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNewsFacts.cs" Link="Kyc/Sources/KycApplicationNewsFacts.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationNews.cs" Link="Kyc/Sources/KycApplicationNews.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycDetailNames.cs" Link="Kyc/Sources/KycDetailNames.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/UI/BackMethod.cs" Link="Navigation/Sources/BackMethod.cs" />

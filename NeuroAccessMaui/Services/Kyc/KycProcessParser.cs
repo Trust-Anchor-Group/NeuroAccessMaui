@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
@@ -34,7 +33,7 @@ namespace NeuroAccessMaui.Services.Kyc
             if (Doc.Root is not null)
             {
                 Process.Name = ParseLocalizedText(Doc.Root.Element("Name"));
-				Process.ApplicationPolicy = ParseApplicationPolicy(Doc.Root.Element("IdentityApplication"));
+				Process.ApplicationPolicy = KycApplicationPolicyParser.Parse(Doc.Root.Element("IdentityApplication"));
 				Process.EvidencePolicy = ParseEvidencePolicy(Doc.Root.Element("Evidence"));
             }
 
@@ -82,11 +81,6 @@ namespace NeuroAccessMaui.Services.Kyc
 			return Task.FromResult(Process);
 		}
 
-		private static KycApplicationPolicy ParseApplicationPolicy(XElement? IdentityApplicationEl)
-		{
-			return KycApplicationPolicyParser.Parse(IdentityApplicationEl);
-		}
-
 		private static KycEvidencePolicy ParseEvidencePolicy(XElement? EvidenceEl)
 		{
 			KycEvidencePolicy Policy = new KycEvidencePolicy();
@@ -102,60 +96,18 @@ namespace NeuroAccessMaui.Services.Kyc
 				return Policy;
 			}
 
-			Policy.TravelDocument.Required = ReadBooleanAttribute(TravelDocumentEl, "required", false);
+			Policy.TravelDocument.Required = KycApplicationPolicyParser.ReadBooleanAttribute(TravelDocumentEl, "required", false);
 
 			XElement? NfcEl = TravelDocumentEl.Element("Nfc");
 			if (NfcEl is not null)
 			{
-				Policy.TravelDocument.Nfc.Enabled = ReadBooleanAttribute(NfcEl, "enabled", false);
-				Policy.TravelDocument.Nfc.Required = ReadBooleanAttribute(NfcEl, "required", false);
-				Policy.TravelDocument.Nfc.AttachmentName = ReadStringAttribute(NfcEl, "attachmentName") ?? KycNfcEvidencePolicy.DefaultAttachmentName;
-				Policy.TravelDocument.Nfc.ContentType = ReadStringAttribute(NfcEl, "contentType") ?? KycNfcEvidencePolicy.DefaultContentType;
+				Policy.TravelDocument.Nfc.Enabled = KycApplicationPolicyParser.ReadBooleanAttribute(NfcEl, "enabled", false);
+				Policy.TravelDocument.Nfc.Required = KycApplicationPolicyParser.ReadBooleanAttribute(NfcEl, "required", false);
+				Policy.TravelDocument.Nfc.AttachmentName = KycApplicationPolicyParser.ReadStringAttribute(NfcEl, "attachmentName") ?? KycNfcEvidencePolicy.DefaultAttachmentName;
+				Policy.TravelDocument.Nfc.ContentType = KycApplicationPolicyParser.ReadStringAttribute(NfcEl, "contentType") ?? KycNfcEvidencePolicy.DefaultContentType;
 			}
 
 			return Policy;
-		}
-
-		private static void AddDistinctValue(Collection<string> Values, string Value)
-		{
-			if (!Values.Any(Item => string.Equals(Item, Value, StringComparison.OrdinalIgnoreCase)))
-			{
-				Values.Add(Value);
-			}
-		}
-
-		private static bool ReadBooleanAttribute(XElement Element, string AttributeName, bool DefaultValue)
-		{
-			string? Value = ReadStringAttribute(Element, AttributeName);
-
-			if (Value is null)
-			{
-				return DefaultValue;
-			}
-
-			if (bool.TryParse(Value, out bool ParsedValue))
-			{
-				return ParsedValue;
-			}
-
-			if (Value == "1")
-			{
-				return true;
-			}
-
-			if (Value == "0")
-			{
-				return false;
-			}
-
-			throw new FormatException($"Attribute '{AttributeName}' on '{Element.Name.LocalName}' must be true or false.");
-		}
-
-		private static string? ReadStringAttribute(XElement Element, string AttributeName)
-		{
-			string? Value = (string?)Element.Attribute(AttributeName);
-
-			return string.IsNullOrWhiteSpace(Value) ? null : Value.Trim();
 		}
 
 		private static KycPageMetadata? ParsePageMetadata(XElement? MetadataEl)
@@ -176,7 +128,7 @@ namespace NeuroAccessMaui.Services.Kyc
 
 				if (RequiredEvidence is not null)
 				{
-					AddDistinctValue(Metadata.RequiredEvidenceKeys, RequiredEvidence);
+					KycApplicationPolicyParser.AddDistinctValue(Metadata.RequiredEvidenceKeys, RequiredEvidence);
 				}
 			}
 

@@ -1,4 +1,5 @@
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Pages.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
@@ -18,18 +19,18 @@ public sealed class KycWithdrawRulesTests
 	/// <param name="SentApplicationId">The sent application ID if it matches the one being viewed.</param>
 	/// <param name="Expected">Expected result for this case.</param>
 	[TestMethod]
-	[DataRow(IdCardApplicationStatus.PendingReview, false, sentId, true)]
-	[DataRow(IdCardApplicationStatus.PreviewPendingReview, false, sentId, true)]
-	[DataRow(IdCardApplicationStatus.FinalizationInProgress, false, sentId, false)]
-	[DataRow(IdCardApplicationStatus.Finalizing, false, sentId, false)]
-	[DataRow(IdCardApplicationStatus.FinalPendingApproval, false, sentId, false)]
-	[DataRow(IdCardApplicationStatus.PendingReview, false, null, false)]
-	[DataRow(IdCardApplicationStatus.PreviewPendingReview, false, " ", false)]
-	[DataRow(IdCardApplicationStatus.None, false, sentId, false)]
-	[DataRow(IdCardApplicationStatus.ReservedPreview, false, sentId, false)]
-	[DataRow(IdCardApplicationStatus.Rejected, false, sentId, false)]
-	[DataRow(IdCardApplicationStatus.Approved, false, sentId, false)]
-	public void Test_01_MayWithdraw(IdCardApplicationStatus Status, bool IsDirectApplication, string? SentApplicationId, bool Expected)
+	[DataRow(KycApplicationStatusKind.PendingReview, false, sentId, true)]
+	[DataRow(KycApplicationStatusKind.PreviewPendingReview, false, sentId, true)]
+	[DataRow(KycApplicationStatusKind.FinalizationInProgress, false, sentId, false)]
+	[DataRow(KycApplicationStatusKind.Finalizing, false, sentId, false)]
+	[DataRow(KycApplicationStatusKind.FinalPendingApproval, false, sentId, false)]
+	[DataRow(KycApplicationStatusKind.PendingReview, false, null, false)]
+	[DataRow(KycApplicationStatusKind.PreviewPendingReview, false, " ", false)]
+	[DataRow(KycApplicationStatusKind.None, false, sentId, false)]
+	[DataRow(KycApplicationStatusKind.ReservedPreview, false, sentId, false)]
+	[DataRow(KycApplicationStatusKind.Rejected, false, sentId, false)]
+	[DataRow(KycApplicationStatusKind.Approved, false, sentId, false)]
+	public void Test_01_MayWithdraw(KycApplicationStatusKind Status, bool IsDirectApplication, string? SentApplicationId, bool Expected)
 	{
 		Assert.AreEqual(Expected, KycWithdrawRules.MayWithdraw(Status, IsDirectApplication, SentApplicationId));
 	}
@@ -39,10 +40,10 @@ public sealed class KycWithdrawRulesTests
 	[TestMethod]
 	public void Test_03_MayWithdraw_DirectApplicationWaitsForReview()
 	{
-		Assert.IsTrue(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.FinalPendingApproval, true, sentId));
-		Assert.AreEqual(IdCardApplicationStatus.PendingReview, KycStatusRules.StatusOf(IdCardApplicationStatus.FinalPendingApproval, true));
-		Assert.AreEqual(IdCardApplicationStatus.FinalPendingApproval, KycStatusRules.StatusOf(IdCardApplicationStatus.FinalPendingApproval, false));
-		Assert.AreEqual(IdCardApplicationStatus.FinalizationInProgress, KycStatusRules.StatusOf(IdCardApplicationStatus.FinalizationInProgress, true));
+		Assert.IsTrue(KycWithdrawRules.MayWithdraw(KycApplicationStatusKind.FinalPendingApproval, true, sentId));
+		Assert.AreEqual(KycApplicationStatusKind.PendingReview, IdCardStateMapper.StatusOfDirect(KycApplicationStatusKind.FinalPendingApproval, true));
+		Assert.AreEqual(KycApplicationStatusKind.FinalPendingApproval, IdCardStateMapper.StatusOfDirect(KycApplicationStatusKind.FinalPendingApproval, false));
+		Assert.AreEqual(KycApplicationStatusKind.FinalizationInProgress, IdCardStateMapper.StatusOfDirect(KycApplicationStatusKind.FinalizationInProgress, true));
 	}
 
 	/// <summary>Withdraws after the PIN when the application is the one confirmed and still waits for review, on the phone
@@ -51,9 +52,9 @@ public sealed class KycWithdrawRulesTests
 	public void Test_06_CheckAfterConfirmation_SameAndWaiting_Withdraws()
 	{
 		Assert.AreEqual(KycWithdrawCheck.Withdraw,
-			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, true, true, IdCardApplicationStatus.PreviewPendingReview, false));
+			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, true, true, KycApplicationStatusKind.PreviewPendingReview, false));
 		Assert.AreEqual(KycWithdrawCheck.Withdraw,
-			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId.ToUpperInvariant(), true, null, IdCardApplicationStatus.PendingReview, false));
+			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId.ToUpperInvariant(), true, null, KycApplicationStatusKind.PendingReview, false));
 	}
 
 	/// <summary>Does nothing when the provider approved the preview during the PIN, so its ID is being made.</summary>
@@ -61,7 +62,7 @@ public sealed class KycWithdrawRulesTests
 	public void Test_07_CheckAfterConfirmation_ApprovedDuringPin_Changed()
 	{
 		Assert.AreEqual(KycWithdrawCheck.Changed,
-			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, true, true, IdCardApplicationStatus.FinalizationInProgress, false));
+			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, true, true, KycApplicationStatusKind.FinalizationInProgress, false));
 	}
 
 	/// <summary>Does nothing when the profile holds another application now, or none, such as after the final application of
@@ -70,11 +71,11 @@ public sealed class KycWithdrawRulesTests
 	public void Test_08_CheckAfterConfirmation_OtherApplication_Changed()
 	{
 		Assert.AreEqual(KycWithdrawCheck.Changed,
-			KycWithdrawRules.CheckAfterConfirmation(sentId, otherId, true, true, IdCardApplicationStatus.PendingReview, false));
+			KycWithdrawRules.CheckAfterConfirmation(sentId, otherId, true, true, KycApplicationStatusKind.PendingReview, false));
 		Assert.AreEqual(KycWithdrawCheck.Changed,
-			KycWithdrawRules.CheckAfterConfirmation(sentId, null, true, true, IdCardApplicationStatus.PendingReview, false));
+			KycWithdrawRules.CheckAfterConfirmation(sentId, null, true, true, KycApplicationStatusKind.PendingReview, false));
 		Assert.AreEqual(KycWithdrawCheck.Changed,
-			KycWithdrawRules.CheckAfterConfirmation(null, sentId, true, true, IdCardApplicationStatus.PendingReview, false));
+			KycWithdrawRules.CheckAfterConfirmation(null, sentId, true, true, KycApplicationStatusKind.PendingReview, false));
 	}
 
 	/// <summary>Does nothing when the application no longer waits for review, as the profile's copy or the server has it,
@@ -83,9 +84,9 @@ public sealed class KycWithdrawRulesTests
 	public void Test_09_CheckAfterConfirmation_DecidedOnPhoneOrServer_Changed()
 	{
 		Assert.AreEqual(KycWithdrawCheck.Changed,
-			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, false, true, IdCardApplicationStatus.PendingReview, false));
+			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, false, true, KycApplicationStatusKind.PendingReview, false));
 		Assert.AreEqual(KycWithdrawCheck.Changed,
-			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, true, false, IdCardApplicationStatus.PendingReview, false));
+			KycWithdrawRules.CheckAfterConfirmation(sentId, sentId, true, false, KycApplicationStatusKind.PendingReview, false));
 	}
 
 	/// <summary>Clears the submission after the withdrawal unless the profile now holds another application. A profile the
@@ -126,8 +127,8 @@ public sealed class KycWithdrawRulesTests
 	{
 		bool IsDirect = KycWithdrawRules.IsDirectApplication(previewId, null, null);
 
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.FinalPendingApproval, IsDirect, sentId));
-		Assert.IsFalse(KycWithdrawRules.MayWithdraw(IdCardApplicationStatus.FinalPendingApproval,
+		Assert.IsFalse(KycWithdrawRules.MayWithdraw(KycApplicationStatusKind.FinalPendingApproval, IsDirect, sentId));
+		Assert.IsFalse(KycWithdrawRules.MayWithdraw(KycApplicationStatusKind.FinalPendingApproval,
 			KycWithdrawRules.IsDirectApplication(null, null, "a81d33"), sentId));
 	}
 }

@@ -26,7 +26,7 @@ namespace NeuroAccessMaui.Services.Identity.Card
 			bool IsDirectApplication = Reference is not null && string.IsNullOrWhiteSpace(Reference.PreviewIdentityId) &&
 				string.IsNullOrWhiteSpace(Reference.ReservedPreviewIdentityId) &&
 				string.IsNullOrWhiteSpace(ServiceRef.TagProfile.IdentityApplication?[Constants.XmppProperties.Preview]);
-			IdCardApplicationStatus Status = IdCardStateMapper.StatusOfDirect(IdCardStateMapper.StatusFromName(Application.Kind.ToString()),
+			KycApplicationStatusKind Status = IdCardStateMapper.StatusOfDirect(Application.Kind,
 				IsDirectApplication);
 			bool NeverSent = Reference is not null && IdCardStateMapper.IsUnsent(Reference.IdentityStage != KycIdentityApplicationStage.None,
 				Reference.CreatedIdentityId, Reference.PreviewIdentityId, Reference.FinalIdentityId);

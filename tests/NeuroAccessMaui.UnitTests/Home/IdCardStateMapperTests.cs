@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Home;
 
@@ -226,53 +227,33 @@ public sealed class IdCardStateMapperTests
 		Assert.IsFalse(IdCardStateMapper.IsUsable(new IdCardFacts { Now = now }));
 	}
 
-	/// <summary>Reads every application status the KYC service names, and nothing else.</summary>
-	[TestMethod]
-	public void Test_16_StatusFromName_EveryKind()
-	{
-		string[] Names =
-		[
-			"None", "ReservedPreview", "PendingReview", "PreviewPendingReview", "PreviewRejected", "Finalizing",
-			"FinalizationInProgress", "FinalPendingApproval", "Approved", "Rejected", "Obsoleted", "Compromised", "Expired",
-			"RanOutOfTime"
-		];
-
-		CollectionAssert.AreEqual(Names, Enum.GetNames<IdCardApplicationStatus>());
-		foreach (string Name in Names)
-			Assert.AreEqual(Name, IdCardStateMapper.StatusFromName(Name).ToString());
-
-		Assert.AreEqual(IdCardApplicationStatus.None, IdCardStateMapper.StatusFromName(null));
-		Assert.AreEqual(IdCardApplicationStatus.None, IdCardStateMapper.StatusFromName("NoSuchStatus"));
-		Assert.AreEqual(IdCardApplicationStatus.None, IdCardStateMapper.StatusFromName("99"));
-	}
-
 	/// <summary>Gives every application status its stage, and treats a stored application that was never sent as a draft.</summary>
 	[TestMethod]
 	public void Test_17_StageOf_EveryStatus()
 	{
-		Dictionary<IdCardApplicationStatus, IdCardApplicationStage> Expected = new()
+		Dictionary<KycApplicationStatusKind, IdCardApplicationStage> Expected = new()
 		{
-			[IdCardApplicationStatus.None] = IdCardApplicationStage.None,
-			[IdCardApplicationStatus.ReservedPreview] = IdCardApplicationStage.Draft,
-			[IdCardApplicationStatus.PendingReview] = IdCardApplicationStage.Checking,
-			[IdCardApplicationStatus.PreviewPendingReview] = IdCardApplicationStage.Checking,
-			[IdCardApplicationStatus.PreviewRejected] = IdCardApplicationStage.NeedsChanges,
-			[IdCardApplicationStatus.Finalizing] = IdCardApplicationStage.Finishing,
-			[IdCardApplicationStatus.FinalizationInProgress] = IdCardApplicationStage.Finishing,
-			[IdCardApplicationStatus.FinalPendingApproval] = IdCardApplicationStage.Finishing,
-			[IdCardApplicationStatus.Approved] = IdCardApplicationStage.None,
-			[IdCardApplicationStatus.Rejected] = IdCardApplicationStage.Rejected,
-			[IdCardApplicationStatus.Obsoleted] = IdCardApplicationStage.None,
-			[IdCardApplicationStatus.Compromised] = IdCardApplicationStage.None,
-			[IdCardApplicationStatus.Expired] = IdCardApplicationStage.None,
-			[IdCardApplicationStatus.RanOutOfTime] = IdCardApplicationStage.RanOutOfTime
+			[KycApplicationStatusKind.None] = IdCardApplicationStage.None,
+			[KycApplicationStatusKind.ReservedPreview] = IdCardApplicationStage.Draft,
+			[KycApplicationStatusKind.PendingReview] = IdCardApplicationStage.Checking,
+			[KycApplicationStatusKind.PreviewPendingReview] = IdCardApplicationStage.Checking,
+			[KycApplicationStatusKind.PreviewRejected] = IdCardApplicationStage.NeedsChanges,
+			[KycApplicationStatusKind.Finalizing] = IdCardApplicationStage.Finishing,
+			[KycApplicationStatusKind.FinalizationInProgress] = IdCardApplicationStage.Finishing,
+			[KycApplicationStatusKind.FinalPendingApproval] = IdCardApplicationStage.Finishing,
+			[KycApplicationStatusKind.Approved] = IdCardApplicationStage.None,
+			[KycApplicationStatusKind.Rejected] = IdCardApplicationStage.Rejected,
+			[KycApplicationStatusKind.Obsoleted] = IdCardApplicationStage.None,
+			[KycApplicationStatusKind.Compromised] = IdCardApplicationStage.None,
+			[KycApplicationStatusKind.Expired] = IdCardApplicationStage.None,
+			[KycApplicationStatusKind.RanOutOfTime] = IdCardApplicationStage.RanOutOfTime
 		};
 
-		foreach (IdCardApplicationStatus Status in Enum.GetValues<IdCardApplicationStatus>())
+		foreach (KycApplicationStatusKind Status in Enum.GetValues<KycApplicationStatusKind>())
 			Assert.AreEqual(Expected[Status], IdCardStateMapper.StageOf(Status, false), Status.ToString());
 
-		Assert.AreEqual(IdCardApplicationStage.Draft, IdCardStateMapper.StageOf(IdCardApplicationStatus.None, true));
-		Assert.AreEqual(IdCardApplicationStage.Checking, IdCardStateMapper.StageOf(IdCardApplicationStatus.PendingReview, true));
+		Assert.AreEqual(IdCardApplicationStage.Draft, IdCardStateMapper.StageOf(KycApplicationStatusKind.None, true));
+		Assert.AreEqual(IdCardApplicationStage.Checking, IdCardStateMapper.StageOf(KycApplicationStatusKind.PendingReview, true));
 	}
 
 	/// <summary>Counts a stored application as never sent only without a stage and without any identity made from it.</summary>

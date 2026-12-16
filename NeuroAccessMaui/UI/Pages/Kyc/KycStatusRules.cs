@@ -46,21 +46,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private const string andMoreKey = "KycConfirmedAndMore";
 
 		/// <summary>
-		/// Gets the status the Personal ID pages work with. An application sent directly, without a preview, is recorded by
-		/// the KYC service as a final application waiting for approval, but the provider is still checking it, so it counts
-		/// as waiting for review. A final application made from an approved preview is being finished.
-		/// </summary>
-		/// <param name="Status">The application's status, as the KYC service resolves it.</param>
-		/// <param name="IsDirectApplication">If the application was sent without a preview.</param>
-		/// <returns>The status to show and act on.</returns>
-		public static IdCardApplicationStatus StatusOf(IdCardApplicationStatus Status, bool IsDirectApplication)
-		{
-			return IsDirectApplication && Status == IdCardApplicationStatus.FinalPendingApproval
-				? IdCardApplicationStatus.PendingReview
-				: Status;
-		}
-
-		/// <summary>
 		/// Gets how many people have confirmed the application shown. The profile counts confirmations only for the
 		/// application it holds, so another application shows none.
 		/// </summary>
@@ -96,7 +81,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// application (<see cref="IdCardStateMapper.IsFor"/>).</param>
 		/// <param name="ConfirmedPeerReviews">How many people have confirmed the user's details.</param>
 		/// <returns>The state.</returns>
-		public static KycStatusState StateOf(IdCardApplicationStatus Status, ApplicationReview? Review, int ConfirmedPeerReviews)
+		public static KycStatusState StateOf(KycApplicationStatusKind Status, ApplicationReview? Review, int ConfirmedPeerReviews)
 		{
 			bool AsksForChanges = IdCardStateMapper.AsksForChanges(Review);
 
@@ -128,10 +113,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			return Status switch
 			{
-				IdCardApplicationStatus.Approved => KycStatusState.Approved,
-				IdCardApplicationStatus.Expired => KycStatusState.Expired,
-				IdCardApplicationStatus.Obsoleted => KycStatusState.Replaced,
-				IdCardApplicationStatus.Compromised => KycStatusState.Blocked,
+				KycApplicationStatusKind.Approved => KycStatusState.Approved,
+				KycApplicationStatusKind.Expired => KycStatusState.Expired,
+				KycApplicationStatusKind.Obsoleted => KycStatusState.Replaced,
+				KycApplicationStatusKind.Compromised => KycStatusState.Blocked,
 				_ => KycStatusState.NotSent
 			};
 		}
@@ -148,7 +133,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// application (<see cref="IdCardStateMapper.IsFor"/>).</param>
 		/// <param name="ConfirmedPeerReviews">How many people have confirmed the user's details.</param>
 		/// <returns>The state.</returns>
-		public static KycStatusState StatusPageStateOf(IdCardApplicationStatus Status, ApplicationReview? Review, int ConfirmedPeerReviews)
+		public static KycStatusState StatusPageStateOf(KycApplicationStatusKind Status, ApplicationReview? Review, int ConfirmedPeerReviews)
 		{
 			KycStatusState State = StateOf(Status, Review, ConfirmedPeerReviews);
 
@@ -423,10 +408,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <param name="Status">The application's status, as the KYC service resolves it.</param>
 		/// <param name="HasPendingApplication">If the profile holds the application shown, as it was sent.</param>
 		/// <returns>If the page offers to withdraw it.</returns>
-		public static bool CanWithdraw(IdCardApplicationStatus Status, bool HasPendingApplication)
+		public static bool CanWithdraw(KycApplicationStatusKind Status, bool HasPendingApplication)
 		{
 			return HasPendingApplication &&
-				Status is IdCardApplicationStatus.PendingReview or IdCardApplicationStatus.PreviewPendingReview;
+				Status is KycApplicationStatusKind.PendingReview or KycApplicationStatusKind.PreviewPendingReview;
 		}
 
 		/// <summary>

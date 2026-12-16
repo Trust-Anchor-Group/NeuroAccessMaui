@@ -1,4 +1,4 @@
-using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Pages.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
@@ -40,8 +40,8 @@ public sealed class KycConfirmedCountTests
 	{
 		int Confirmed = KycStatusRules.ConfirmedCountFor(shownId, otherId, 3);
 
-		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, null, Confirmed));
+		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, null, Confirmed));
 		Assert.AreEqual(KycStatusState.WaitingForPeople,
-			KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, null, KycStatusRules.ConfirmedCountFor(shownId, shownId, 3)));
+			KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, null, KycStatusRules.ConfirmedCountFor(shownId, shownId, 3)));
 	}
 }

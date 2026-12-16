@@ -1,5 +1,6 @@
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Kyc;
 
@@ -17,10 +18,10 @@ public sealed class KycContactStatusTests
 	[TestMethod]
 	public void Test_01_StatusPageStateOf_OnlyContactRejection_ContactNotConfirmed()
 	{
-		foreach (IdCardApplicationStatus Status in new[]
+		foreach (KycApplicationStatusKind Status in new[]
 		{
-			IdCardApplicationStatus.Rejected, IdCardApplicationStatus.PreviewRejected, IdCardApplicationStatus.PendingReview,
-			IdCardApplicationStatus.PreviewPendingReview
+			KycApplicationStatusKind.Rejected, KycApplicationStatusKind.PreviewRejected, KycApplicationStatusKind.PendingReview,
+			KycApplicationStatusKind.PreviewPendingReview
 		})
 		{
 			Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(Status, ContactRejection(), 0), Status.ToString());
@@ -35,7 +36,7 @@ public sealed class KycContactStatusTests
 		ApplicationReview WithAddress = ContactRejection();
 		WithAddress.InvalidClaims = ["PHONE", "EMAIL", "ADDR"];
 
-		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StatusPageStateOf(IdCardApplicationStatus.Rejected, WithAddress, 0));
+		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StatusPageStateOf(KycApplicationStatusKind.Rejected, WithAddress, 0));
 	}
 
 	/// <summary>Shows every other application as before.</summary>
@@ -48,7 +49,7 @@ public sealed class KycContactStatusTests
 			InvalidClaimDetails = [new ApplicationReviewClaimDetail("ADDR", "Wrong", "en", "Mismatch", null)]
 		};
 
-		foreach (IdCardApplicationStatus Status in Enum.GetValues<IdCardApplicationStatus>())
+		foreach (KycApplicationStatusKind Status in Enum.GetValues<KycApplicationStatusKind>())
 		{
 			foreach (ApplicationReview? Review in new[] { null, OtherChanges, new ApplicationReview { UnvalidatedClaims = ["ADDR"] } })
 			{
@@ -57,7 +58,7 @@ public sealed class KycContactStatusTests
 			}
 		}
 
-		Assert.AreEqual(KycStatusState.Approved, KycStatusRules.StatusPageStateOf(IdCardApplicationStatus.Approved, ContactRejection(), 0),
+		Assert.AreEqual(KycStatusState.Approved, KycStatusRules.StatusPageStateOf(KycApplicationStatusKind.Approved, ContactRejection(), 0),
 			"An approved application is not turned down by an old review.");
 	}
 

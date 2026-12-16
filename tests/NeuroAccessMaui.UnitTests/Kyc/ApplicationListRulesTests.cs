@@ -1,4 +1,5 @@
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Kyc;
@@ -42,7 +43,7 @@ public sealed class ApplicationListRulesTests
 	[TestMethod]
 	public void Test_02a_WithdrawnApplication_ServerRejectsIt()
 	{
-		KycStatusState Current = KycStatusRules.StateOf(IdCardApplicationStatus.Rejected, null, 0);
+		KycStatusState Current = KycStatusRules.StateOf(KycApplicationStatusKind.Rejected, null, 0);
 
 		Assert.AreEqual(KycStatusState.NotApproved, Current, "The server turns a withdrawn application into a rejected one.");
 		Assert.AreEqual(ApplicationListState.Withdrawn, ApplicationListRules.StateOf(Current, true));

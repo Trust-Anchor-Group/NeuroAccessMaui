@@ -755,7 +755,7 @@ namespace NeuroAccessMaui.UI.Pages.Applications.Applications
 			LegalIdentity? ProfileApplication = ServiceRef.TagProfile.IdentityApplication;
 			LegalIdentity? InUse = ServiceRef.TagProfile.LegalIdentity;
 			KycApplicationStatus Status = KycApplicationStatusResolver.Resolve(Reference, InUse, ProfileApplication);
-			IdCardApplicationStatus ApplicationStatus = KycStatusRules.StatusOf(IdCardStateMapper.StatusFromName(Status.Kind.ToString()),
+			KycApplicationStatusKind ApplicationStatus = IdCardStateMapper.StatusOfDirect(Status.Kind,
 				KycApplicationWithdrawal.IsDirectApplication(Reference));
 			int Confirmed = KycStatusRules.ConfirmedCountFor(Status.ActiveIdentityId, ProfileApplication?.Id, ServiceRef.TagProfile.NrReviews);
 			ApplicationReview? Review = IdCardStateMapper.IsFor(Reference.ApplicationReview, Status.ActiveIdentityId) ? Reference.ApplicationReview : null;

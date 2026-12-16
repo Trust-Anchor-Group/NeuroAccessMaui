@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
-using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.UI.Toasts;
 using Waher.Networking.XMPP.Contracts;
@@ -68,14 +67,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		/// <param name="Reference">The application on the phone.</param>
 		/// <returns>The status.</returns>
-		public static IdCardApplicationStatus StatusOf(KycReference? Reference)
+		public static KycApplicationStatusKind StatusOf(KycReference? Reference)
 		{
 			KycApplicationStatus Status = KycApplicationStatusResolver.Resolve(
 				Reference,
 				ServiceRef.TagProfile.LegalIdentity,
 				ServiceRef.TagProfile.IdentityApplication);
 
-			return IdCardStateMapper.StatusFromName(Status.Kind.ToString());
+			return Status.Kind;
 		}
 
 		/// <summary>

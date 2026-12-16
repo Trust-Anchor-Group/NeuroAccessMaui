@@ -1,3 +1,5 @@
+using NeuroAccessMaui.Services.Kyc;
+
 namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
@@ -30,20 +32,8 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <param name="Status">The application's status.</param>
 		/// <param name="IsDirectApplication">If it was sent without a preview, a reserved preview or a link to a preview.</param>
 		/// <returns>The status to show.</returns>
-		public static IdCardApplicationStatus StatusOfDirect(IdCardApplicationStatus Status, bool IsDirectApplication) =>
-			IsDirectApplication && Status == IdCardApplicationStatus.FinalPendingApproval ? IdCardApplicationStatus.PendingReview : Status;
-
-		/// <summary>
-		/// Reads an application status by its name, as the KYC service names it.
-		/// </summary>
-		/// <param name="Name">The name of the status, such as <c>PendingReview</c>.</param>
-		/// <returns>The status, or <see cref="IdCardApplicationStatus.None"/> if the name is unknown.</returns>
-		public static IdCardApplicationStatus StatusFromName(string? Name)
-		{
-			return Enum.TryParse(Name, false, out IdCardApplicationStatus Status) && Enum.IsDefined(Status)
-				? Status
-				: IdCardApplicationStatus.None;
-		}
+		public static KycApplicationStatusKind StatusOfDirect(KycApplicationStatusKind Status, bool IsDirectApplication) =>
+			IsDirectApplication && Status == KycApplicationStatusKind.FinalPendingApproval ? KycApplicationStatusKind.PendingReview : Status;
 
 		/// <summary>
 		/// Gets where an application is, as the ID card sees it. An application that was approved, or whose identity was
@@ -52,32 +42,32 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <param name="Status">The application's status.</param>
 		/// <param name="NeverSent">If a stored application exists that was never sent, from <see cref="IsUnsent"/>.</param>
 		/// <returns>The stage.</returns>
-		public static IdCardApplicationStage StageOf(IdCardApplicationStatus Status, bool NeverSent)
+		public static IdCardApplicationStage StageOf(KycApplicationStatusKind Status, bool NeverSent)
 		{
 			switch (Status)
 			{
-				case IdCardApplicationStatus.None:
+				case KycApplicationStatusKind.None:
 					return NeverSent ? IdCardApplicationStage.Draft : IdCardApplicationStage.None;
 
-				case IdCardApplicationStatus.ReservedPreview:
+				case KycApplicationStatusKind.ReservedPreview:
 					return IdCardApplicationStage.Draft;
 
-				case IdCardApplicationStatus.PendingReview:
-				case IdCardApplicationStatus.PreviewPendingReview:
+				case KycApplicationStatusKind.PendingReview:
+				case KycApplicationStatusKind.PreviewPendingReview:
 					return IdCardApplicationStage.Checking;
 
-				case IdCardApplicationStatus.PreviewRejected:
+				case KycApplicationStatusKind.PreviewRejected:
 					return IdCardApplicationStage.NeedsChanges;
 
-				case IdCardApplicationStatus.Finalizing:
-				case IdCardApplicationStatus.FinalizationInProgress:
-				case IdCardApplicationStatus.FinalPendingApproval:
+				case KycApplicationStatusKind.Finalizing:
+				case KycApplicationStatusKind.FinalizationInProgress:
+				case KycApplicationStatusKind.FinalPendingApproval:
 					return IdCardApplicationStage.Finishing;
 
-				case IdCardApplicationStatus.Rejected:
+				case KycApplicationStatusKind.Rejected:
 					return IdCardApplicationStage.Rejected;
 
-				case IdCardApplicationStatus.RanOutOfTime:
+				case KycApplicationStatusKind.RanOutOfTime:
 					return IdCardApplicationStage.RanOutOfTime;
 
 				default:

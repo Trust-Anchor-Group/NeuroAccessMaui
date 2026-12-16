@@ -115,13 +115,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.Home
 		private static NeedsYouItem NeedsYouItemOf(IdCard Card)
 		{
 			ApplicationReview? Review = Card.Reference?.ApplicationReview;
-			KycApplicationNewsFacts Facts = new()
-			{
-				Phase = KycApplicationPhase.NeedsChanges,
-				Reason = ReasonOf(Review)
-			};
-
-			string? News = KycApplicationNews.Build(Facts, Localize);
+			string News = KycApplicationNews.NeedsChanges(ReasonOf(Review), Localize);
 
 			return NeedsYouItem.ForApplication(ServiceRef.Localizer[nameof(AppResources.IdCardNeedsChangesTitle)], News, Review?.ReceivedUtc);
 		}

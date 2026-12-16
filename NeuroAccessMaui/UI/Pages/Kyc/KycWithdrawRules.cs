@@ -1,5 +1,6 @@
 using System;
 using NeuroAccessMaui.Services.Identity.Card;
+using NeuroAccessMaui.Services.Kyc;
 
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
@@ -46,10 +47,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <param name="SentApplicationId">The identifier of the application the profile holds, when it is the one shown,
 		/// or null when the profile holds none or another one.</param>
 		/// <returns>If the application may be withdrawn.</returns>
-		public static bool MayWithdraw(IdCardApplicationStatus Status, bool IsDirectApplication, string? SentApplicationId)
+		public static bool MayWithdraw(KycApplicationStatusKind Status, bool IsDirectApplication, string? SentApplicationId)
 		{
 			return KycStatusRules.CanWithdraw(
-				KycStatusRules.StatusOf(Status, IsDirectApplication),
+				IdCardStateMapper.StatusOfDirect(Status, IsDirectApplication),
 				!string.IsNullOrWhiteSpace(SentApplicationId));
 		}
 
@@ -68,7 +69,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <param name="IsDirectApplication">If the application was sent without a preview.</param>
 		/// <returns>If the application is withdrawn, or nothing is done.</returns>
 		public static KycWithdrawCheck CheckAfterConfirmation(string? ConfirmedApplicationId, string? SentApplicationId, bool SentIsPending,
-			bool? PendingOnServer, IdCardApplicationStatus Status, bool IsDirectApplication)
+			bool? PendingOnServer, KycApplicationStatusKind Status, bool IsDirectApplication)
 		{
 			if (string.IsNullOrWhiteSpace(ConfirmedApplicationId) ||
 				!SameApplication(ConfirmedApplicationId, SentApplicationId) ||

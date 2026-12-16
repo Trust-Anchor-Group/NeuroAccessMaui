@@ -17,24 +17,24 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_01_NotSent_DraftOrReserved()
 	{
-		Assert.AreEqual(KycStatusState.NotSent, KycStatusRules.StateOf(IdCardApplicationStatus.None, null, 0));
-		Assert.AreEqual(KycStatusState.NotSent, KycStatusRules.StateOf(IdCardApplicationStatus.ReservedPreview, null, 0));
+		Assert.AreEqual(KycStatusState.NotSent, KycStatusRules.StateOf(KycApplicationStatusKind.None, null, 0));
+		Assert.AreEqual(KycStatusState.NotSent, KycStatusRules.StateOf(KycApplicationStatusKind.ReservedPreview, null, 0));
 	}
 
 	/// <summary>Says a sent application, or a sent preview, is being checked while nobody has confirmed it.</summary>
 	[TestMethod]
 	public void Test_02_Checking_SentApplication()
 	{
-		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, null, 0));
-		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(IdCardApplicationStatus.PreviewPendingReview, null, 0));
+		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, null, 0));
+		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(KycApplicationStatusKind.PreviewPendingReview, null, 0));
 	}
 
 	/// <summary>Waits for confirmation once at least one person has confirmed the user, as the ID card does.</summary>
 	[TestMethod]
 	public void Test_03_WaitingForPeople_AfterFirstConfirmation()
 	{
-		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, null, 1));
-		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(IdCardApplicationStatus.PreviewPendingReview, null, 2));
+		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, null, 1));
+		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(KycApplicationStatusKind.PreviewPendingReview, null, 2));
 	}
 
 	/// <summary>Waits for confirmation when the automatic check left details open with nothing wrong, and keeps checking
@@ -45,10 +45,10 @@ public sealed class KycStatusRulesTests
 		ApplicationReview Open = new() { Code = "ManualReview", UnvalidatedClaims = ["ADDR"], ValidatedClaims = ["FIRST"] };
 		ApplicationReview NothingOpen = new() { Code = "ManualReview" };
 
-		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, Open, 0));
-		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(IdCardApplicationStatus.PreviewPendingReview, Open, 0));
-		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, NothingOpen, 0));
-		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, null, 0));
+		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, Open, 0));
+		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(KycApplicationStatusKind.PreviewPendingReview, Open, 0));
+		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, NothingOpen, 0));
+		Assert.AreEqual(KycStatusState.Checking, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, null, 0));
 	}
 
 	/// <summary>Never shows an application as needing changes or not approved because a review service could not confirm
@@ -63,11 +63,11 @@ public sealed class KycStatusRulesTests
 			Errors = [new ApplicationReviewError("Service", "Service failed to process request", "ServiceFailed", null, "en")]
 		};
 
-		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, ServiceFailed, 0));
+		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, ServiceFailed, 0));
 		Assert.AreEqual(KycStatusState.Checking,
-			KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, new ApplicationReview { Code = "UnableReview" }, 0));
+			KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, new ApplicationReview { Code = "UnableReview" }, 0));
 		Assert.AreEqual(KycStatusState.Checking,
-			KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, new ApplicationReview { UnvalidatedClaims = ["JID", "DEVICE_ID"] }, 0),
+			KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, new ApplicationReview { UnvalidatedClaims = ["JID", "DEVICE_ID"] }, 0),
 			"The chat address and the device are not details left open.");
 	}
 
@@ -78,8 +78,8 @@ public sealed class KycStatusRulesTests
 	{
 		ApplicationReview Review = new() { InvalidClaims = ["ADDR"] };
 
-		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, Review, 0));
-		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, Review, 1));
+		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, Review, 0));
+		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, Review, 1));
 	}
 
 	/// <summary>Asks for changes when a turned down application names details or photos, and says it was not approved when
@@ -90,35 +90,35 @@ public sealed class KycStatusRulesTests
 		ApplicationReview Photos = new() { InvalidPhotos = ["ProfilePhoto.jpg"] };
 		ApplicationReview MessageOnly = new() { Message = "The passport has expired.", Code = "Rejected" };
 
-		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(IdCardApplicationStatus.Rejected, Photos, 0));
-		Assert.AreEqual(KycStatusState.NotApproved, KycStatusRules.StateOf(IdCardApplicationStatus.Rejected, MessageOnly, 0));
-		Assert.AreEqual(KycStatusState.NotApproved, KycStatusRules.StateOf(IdCardApplicationStatus.Rejected, null, 0));
+		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(KycApplicationStatusKind.Rejected, Photos, 0));
+		Assert.AreEqual(KycStatusState.NotApproved, KycStatusRules.StateOf(KycApplicationStatusKind.Rejected, MessageOnly, 0));
+		Assert.AreEqual(KycStatusState.NotApproved, KycStatusRules.StateOf(KycApplicationStatusKind.Rejected, null, 0));
 	}
 
 	/// <summary>Asks for changes when the preview was turned down, as the ID card does.</summary>
 	[TestMethod]
 	public void Test_06_PreviewRejected_NeedsChanges()
 	{
-		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(IdCardApplicationStatus.PreviewRejected, null, 0));
+		Assert.AreEqual(KycStatusState.NeedsChanges, KycStatusRules.StateOf(KycApplicationStatusKind.PreviewRejected, null, 0));
 	}
 
 	/// <summary>Says the ID is being made while the approved preview becomes the final ID.</summary>
 	[TestMethod]
 	public void Test_07_Finishing_WhileFinalIdIsMade()
 	{
-		Assert.AreEqual(KycStatusState.Finishing, KycStatusRules.StateOf(IdCardApplicationStatus.Finalizing, null, 0));
-		Assert.AreEqual(KycStatusState.Finishing, KycStatusRules.StateOf(IdCardApplicationStatus.FinalizationInProgress, null, 0));
-		Assert.AreEqual(KycStatusState.Finishing, KycStatusRules.StateOf(IdCardApplicationStatus.FinalPendingApproval, null, 0));
+		Assert.AreEqual(KycStatusState.Finishing, KycStatusRules.StateOf(KycApplicationStatusKind.Finalizing, null, 0));
+		Assert.AreEqual(KycStatusState.Finishing, KycStatusRules.StateOf(KycApplicationStatusKind.FinalizationInProgress, null, 0));
+		Assert.AreEqual(KycStatusState.Finishing, KycStatusRules.StateOf(KycApplicationStatusKind.FinalPendingApproval, null, 0));
 	}
 
 	/// <summary>Leaves the application to the ID it made once it was approved, expired, replaced or blocked.</summary>
 	[TestMethod]
 	public void Test_08_Ended_FollowsTheId()
 	{
-		Assert.AreEqual(KycStatusState.Approved, KycStatusRules.StateOf(IdCardApplicationStatus.Approved, null, 0));
-		Assert.AreEqual(KycStatusState.Expired, KycStatusRules.StateOf(IdCardApplicationStatus.Expired, null, 0));
-		Assert.AreEqual(KycStatusState.Replaced, KycStatusRules.StateOf(IdCardApplicationStatus.Obsoleted, null, 0));
-		Assert.AreEqual(KycStatusState.Blocked, KycStatusRules.StateOf(IdCardApplicationStatus.Compromised, null, 0));
+		Assert.AreEqual(KycStatusState.Approved, KycStatusRules.StateOf(KycApplicationStatusKind.Approved, null, 0));
+		Assert.AreEqual(KycStatusState.Expired, KycStatusRules.StateOf(KycApplicationStatusKind.Expired, null, 0));
+		Assert.AreEqual(KycStatusState.Replaced, KycStatusRules.StateOf(KycApplicationStatusKind.Obsoleted, null, 0));
+		Assert.AreEqual(KycStatusState.Blocked, KycStatusRules.StateOf(KycApplicationStatusKind.Compromised, null, 0));
 	}
 
 	/// <summary>Says an application whose preview the server removed ran out of time: red, no step bar or timeline, and the
@@ -126,7 +126,7 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_08a_RanOutOfTime_ApplyAgain()
 	{
-		KycStatusState State = KycStatusRules.StateOf(IdCardApplicationStatus.RanOutOfTime, null, 0);
+		KycStatusState State = KycStatusRules.StateOf(KycApplicationStatusKind.RanOutOfTime, null, 0);
 
 		Assert.AreEqual(KycStatusState.RanOutOfTime, State);
 		Assert.AreEqual(Tint.Red, KycStatusRules.TintOf(State));
@@ -134,7 +134,7 @@ public sealed class KycStatusRulesTests
 		Assert.AreEqual("ranoutoftime", KycStatusRules.KeyOf(State));
 		Assert.IsFalse(KycStatusRules.ShowsStepBar(State));
 		Assert.AreEqual(0, KycStatusRules.TimelineOf(State).Count);
-		Assert.IsFalse(KycStatusRules.CanWithdraw(IdCardApplicationStatus.RanOutOfTime, true));
+		Assert.IsFalse(KycStatusRules.CanWithdraw(KycApplicationStatusKind.RanOutOfTime, true));
 	}
 
 	/// <summary>Gives every state a status chip tint, the same as Home's application card: needs changes in red, like the other states that stop the application.</summary>
@@ -218,7 +218,7 @@ public sealed class KycStatusRulesTests
 	{
 		Assert.IsFalse(KycStatusRules.ShowsPeerReview(KycStatusState.WaitingForPeople, false, true, 2));
 		Assert.IsFalse(KycStatusRules.ShowsServices(KycStatusState.WaitingForPeople, false, 2));
-		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(IdCardApplicationStatus.PendingReview, null, 1),
+		Assert.AreEqual(KycStatusState.WaitingForPeople, KycStatusRules.StateOf(KycApplicationStatusKind.PendingReview, null, 1),
 			"The page still waits for people; it only doesn't offer ways.");
 	}
 
@@ -226,14 +226,14 @@ public sealed class KycStatusRulesTests
 	[TestMethod]
 	public void Test_12_CanWithdraw_OnlyWhileChecked()
 	{
-		Assert.IsTrue(KycStatusRules.CanWithdraw(IdCardApplicationStatus.PendingReview, true));
-		Assert.IsTrue(KycStatusRules.CanWithdraw(IdCardApplicationStatus.PreviewPendingReview, true));
-		Assert.IsFalse(KycStatusRules.CanWithdraw(IdCardApplicationStatus.PendingReview, false), "The profile doesn't hold the application shown.");
+		Assert.IsTrue(KycStatusRules.CanWithdraw(KycApplicationStatusKind.PendingReview, true));
+		Assert.IsTrue(KycStatusRules.CanWithdraw(KycApplicationStatusKind.PreviewPendingReview, true));
+		Assert.IsFalse(KycStatusRules.CanWithdraw(KycApplicationStatusKind.PendingReview, false), "The profile doesn't hold the application shown.");
 
-		foreach (IdCardApplicationStatus Status in new[] { IdCardApplicationStatus.None, IdCardApplicationStatus.ReservedPreview,
-			IdCardApplicationStatus.PreviewRejected, IdCardApplicationStatus.Finalizing, IdCardApplicationStatus.FinalizationInProgress,
-			IdCardApplicationStatus.FinalPendingApproval, IdCardApplicationStatus.Approved, IdCardApplicationStatus.Rejected,
-			IdCardApplicationStatus.Obsoleted, IdCardApplicationStatus.Compromised, IdCardApplicationStatus.Expired })
+		foreach (KycApplicationStatusKind Status in new[] { KycApplicationStatusKind.None, KycApplicationStatusKind.ReservedPreview,
+			KycApplicationStatusKind.PreviewRejected, KycApplicationStatusKind.Finalizing, KycApplicationStatusKind.FinalizationInProgress,
+			KycApplicationStatusKind.FinalPendingApproval, KycApplicationStatusKind.Approved, KycApplicationStatusKind.Rejected,
+			KycApplicationStatusKind.Obsoleted, KycApplicationStatusKind.Compromised, KycApplicationStatusKind.Expired })
 		{
 			Assert.IsFalse(KycStatusRules.CanWithdraw(Status, true), Status.ToString());
 		}

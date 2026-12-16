@@ -126,13 +126,13 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 				AddDistinctValue(Tags, Tag);
 		}
 
-		private static void AddDistinctValue(Collection<string> Values, string Value)
+		internal static void AddDistinctValue(Collection<string> Values, string Value)
 		{
 			if (!Values.Any(Item => string.Equals(Item, Value, StringComparison.OrdinalIgnoreCase)))
 				Values.Add(Value);
 		}
 
-		private static bool ReadBooleanAttribute(XElement Element, string AttributeName, bool DefaultValue)
+		internal static bool ReadBooleanAttribute(XElement Element, string AttributeName, bool DefaultValue)
 		{
 			string? Value = ReadStringAttribute(Element, AttributeName);
 
@@ -151,7 +151,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 			throw new FormatException($"Attribute '{AttributeName}' on '{Element.Name.LocalName}' must be true or false.");
 		}
 
-		private static string? ReadStringAttribute(XElement Element, string AttributeName)
+		internal static string? ReadStringAttribute(XElement Element, string AttributeName)
 		{
 			string? Value = (string?)Element.Attribute(AttributeName);
 
