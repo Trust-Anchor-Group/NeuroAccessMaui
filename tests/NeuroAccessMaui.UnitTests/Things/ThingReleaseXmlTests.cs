@@ -49,8 +49,5 @@ public sealed class ThingReleaseXmlTests
 	{
 		Assert.AreEqual("ThingReleaseNotConfirmed", ThingReleaseXml.FailureKey(null));
 		Assert.AreEqual("ThingReleaseNotConfirmed", ThingReleaseXml.FailureKey("recipient-unavailable"));
-		Assert.IsTrue(ThingReleaseXml.IsUnconfirmed(null));
-		Assert.IsTrue(ThingReleaseXml.IsUnconfirmed("recipient-unavailable"));
-		Assert.IsFalse(ThingReleaseXml.IsUnconfirmed("not-allowed"));
 	}
 }

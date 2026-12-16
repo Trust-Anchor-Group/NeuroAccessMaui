@@ -5,8 +5,7 @@ using System.Linq;
 namespace NeuroAccessMaui.UI.Pages.Kyc
 {
 	/// <summary>
-	/// Puts together the card at the top of "Check and send": the name from the standard name details, and the kind of
-	/// document whose chip was read.
+	/// Formats the name and details for the card at the top of "Check and send".
 	/// </summary>
 	/// <remarks>
 	/// The card uses only the standard legal ID details, such as <c>FIRST</c>, <c>MIDDLE</c> and <c>LAST</c>, never a field of
@@ -28,29 +27,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				.Select(Part => Part!.Trim());
 
 			return string.Join(" ", Parts);
-		}
-
-		/// <summary>
-		/// Gets if a scanned document is a passport, from the first letter of its machine-readable lines.
-		/// </summary>
-		/// <param name="Mrz">The machine-readable lines of the document.</param>
-		/// <returns>If the document is a passport. A document without lines is not.</returns>
-		public static bool IsPassport(string? Mrz)
-		{
-			string Text = Mrz?.TrimStart() ?? string.Empty;
-			return Text.Length > 0 && char.ToUpperInvariant(Text[0]) == 'P';
-		}
-
-		/// <summary>
-		/// Gets if a scanned document is an ID card, from the first letter of its machine-readable lines: <c>I</c>, <c>A</c> or
-		/// <c>C</c>, as on ID cards with two or three lines.
-		/// </summary>
-		/// <param name="Mrz">The machine-readable lines of the document.</param>
-		/// <returns>If the document is an ID card. A document without lines is not.</returns>
-		public static bool IsIdCard(string? Mrz)
-		{
-			string Text = Mrz?.TrimStart() ?? string.Empty;
-			return Text.Length > 0 && char.ToUpperInvariant(Text[0]) is 'I' or 'A' or 'C';
 		}
 
 		/// <summary>

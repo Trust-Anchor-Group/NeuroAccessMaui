@@ -213,35 +213,6 @@ public sealed class UnlockPolicyTests
 		Assert.IsFalse(UnlockPolicy.OffersForgotPin(false, false));
 	}
 
-	/// <summary>Uses the signing texts for every purpose that signs something, and the unlock texts otherwise.</summary>
-	[TestMethod]
-	public void Test_16_GetPromptKind()
-	{
-		AuthenticationPurpose[] Signing =
-		[
-			AuthenticationPurpose.SignContract,
-			AuthenticationPurpose.SignPetition,
-			AuthenticationPurpose.SignApplication,
-			AuthenticationPurpose.RequestPeerReview,
-			AuthenticationPurpose.TagSignature,
-			AuthenticationPurpose.PetitionForSignatureReceived,
-			AuthenticationPurpose.AcceptPeerReview,
-			AuthenticationPurpose.DeclinePeerReview,
-			AuthenticationPurpose.AuthenticateReviewer,
-			AuthenticationPurpose.AcceptPetitionRequest,
-			AuthenticationPurpose.ProposeContract,
-			AuthenticationPurpose.PayOnline,
-			AuthenticationPurpose.PayOffline,
-			AuthenticationPurpose.SendPayment
-		];
-
-		foreach (AuthenticationPurpose Purpose in Enum.GetValues<AuthenticationPurpose>())
-		{
-			AuthenticationPromptKind Expected = Signing.Contains(Purpose) ? AuthenticationPromptKind.Sign : AuthenticationPromptKind.Unlock;
-			Assert.AreEqual(Expected, UnlockPolicy.GetPromptKind(Purpose), Purpose.ToString());
-		}
-	}
-
 	/// <summary>Asks again after the window, when forced, and when the clock went back.</summary>
 	[TestMethod]
 	public void Test_17_NeedsAuthentication()

@@ -1,5 +1,4 @@
 ﻿using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
 using NeuroFeatures;
 
 namespace NeuroAccessMaui.Services.Wallet.Tokens
@@ -22,17 +21,6 @@ namespace NeuroAccessMaui.Services.Wallet.Tokens
 				return;
 
 			this.names[Token.TokenId] = Token.FriendlyName;
-		}
-
-		/// <summary>
-		/// Gets the remembered name of a token.
-		/// </summary>
-		/// <param name="TokenId">Token ID.</param>
-		/// <param name="Name">The name, if remembered.</param>
-		/// <returns>If a name is remembered for the token.</returns>
-		public bool TryGetName(string TokenId, [NotNullWhen(true)] out string? Name)
-		{
-			return this.names.TryGetValue(TokenId, out Name);
 		}
 
 		/// <summary>

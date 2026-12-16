@@ -145,46 +145,6 @@ namespace NeuroAccessMaui.Services.Forms
 		}
 
 		/// <summary>
-		/// Checks the answer to a request for a form: its status, its media type and its body.
-		/// </summary>
-		/// <param name="StatusCode">The HTTP status code.</param>
-		/// <param name="MediaType">The media type, without its parameters, if any.</param>
-		/// <param name="Body">The body, or null when it was larger than <see cref="ServiceFormLimits.MaxBodyBytes"/>.</param>
-		/// <param name="Document">The form, when the body is one that passed the structure check, even one the app doesn't
-		/// show.</param>
-		/// <returns><see cref="ServiceFormCheck.Form"/> when the app can show the form, or why not.</returns>
-		public static ServiceFormCheck CheckAnswer(int StatusCode, string? MediaType, byte[]? Body, out ServiceFormDocument? Document)
-		{
-			Document = null;
-
-			if (!IsSuccess(StatusCode))
-				return ServiceFormCheck.NotSuccess;
-
-			return CheckContent(MediaType, Body, out Document);
-		}
-
-		/// <summary>
-		/// Checks the media type and the body of an answer, whatever its status.
-		/// </summary>
-		/// <param name="MediaType">The media type, without its parameters, if any.</param>
-		/// <param name="Body">The body, or null when it was larger than <see cref="ServiceFormLimits.MaxBodyBytes"/>.</param>
-		/// <param name="Document">The form, when the body is one that passed the structure check, even one the app doesn't
-		/// show.</param>
-		/// <returns><see cref="ServiceFormCheck.Form"/> when the body is a form the app can show, or why not.</returns>
-		public static ServiceFormCheck CheckContent(string? MediaType, byte[]? Body, out ServiceFormDocument? Document)
-		{
-			Document = null;
-
-			if (!IsFormMediaType(MediaType))
-				return ServiceFormCheck.NotXmpp;
-
-			if (Body is null || Body.Length > ServiceFormLimits.MaxBodyBytes)
-				return ServiceFormCheck.TooLarge;
-
-			return CheckBody(Body, out Document);
-		}
-
-		/// <summary>
 		/// Checks a body: that it is UTF-8, passes the structure check, is a form to fill in, and has nothing the app leaves
 		/// to the browser.
 		/// </summary>

@@ -57,24 +57,6 @@ public sealed class KycApplicationProgressTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => KycApplicationProgress.StepNameKey(5));
 	}
 
-	/// <summary>Gives each phase a stable automation key and the ID card's chip text, and no chip without an application.</summary>
-	[TestMethod]
-	public void Test_06_KeysAndChips_ByPhase()
-	{
-		Assert.AreEqual("checking", KycApplicationProgress.KeyOf(KycApplicationPhase.Checking));
-		Assert.AreEqual("inreview", KycApplicationProgress.KeyOf(KycApplicationPhase.InReview));
-		Assert.AreEqual("needschanges", KycApplicationProgress.KeyOf(KycApplicationPhase.NeedsChanges));
-		Assert.AreEqual("finishing", KycApplicationProgress.KeyOf(KycApplicationPhase.Finishing));
-		Assert.AreEqual("none", KycApplicationProgress.KeyOf(KycApplicationPhase.None));
-
-		Assert.AreEqual("IdCardChipChecking", KycApplicationProgress.ChipKey(KycApplicationPhase.Checking));
-		Assert.AreEqual("IdCardChipWaitingConfirmation", KycApplicationProgress.ChipKey(KycApplicationPhase.InReview));
-		Assert.AreEqual("IdCardChipNeedsChanges", KycApplicationProgress.ChipKey(KycApplicationPhase.NeedsChanges));
-		Assert.AreEqual("IdCardChipFinishing", KycApplicationProgress.ChipKey(KycApplicationPhase.Finishing));
-		Assert.IsNull(KycApplicationProgress.ChipKey(KycApplicationPhase.None));
-		Assert.IsNull(KycApplicationProgress.SpokenStepNameKey(KycApplicationPhase.None));
-	}
-
 	/// <summary>Checks that the resource formats accept the arguments supplied by the app.</summary>
 	[TestMethod]
 	public void Test_07_ResourceArgumentCounts()
@@ -89,9 +71,9 @@ public sealed class KycApplicationProgressTests
 
 		foreach (KycApplicationPhase Phase in Enum.GetValues<KycApplicationPhase>())
 		{
-			string? Chip = KycApplicationProgress.ChipKey(Phase);
-			if (Chip is not null)
-				Keys[Chip] = 0;
+			string? StepName = KycApplicationProgress.SpokenStepNameKey(Phase);
+			if (StepName is not null)
+				Keys[StepName] = 0;
 		}
 
 		AppTranslations English = new("en");

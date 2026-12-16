@@ -12,7 +12,6 @@ namespace NeuroAccessMaui.UnitTests.Forms;
 [TestClass, TestCategory("Unit")]
 public sealed class ServiceFormRulesTests
 {
-	private const string formMediaType = "application/xmpp+xml";
 	private const string validateNamespace = "http://jabber.org/protocol/xdata-validate";
 	private const string pixel = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
@@ -20,7 +19,7 @@ public sealed class ServiceFormRulesTests
 	[TestMethod]
 	public void Test_01_PlainForm_IsShown()
 	{
-		ServiceFormCheck Check = ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(
+		ServiceFormCheck Check = ServiceFormRules.CheckBody(Utf8(Form(
 			"<field var='token' type='hidden'><value>eyJ0eXAi.J9 &amp; more</value></field>" +
 			"<field var='phone' type='text-single' label='Phone number for the call'><required/></field>")),
 			out ServiceFormDocument? Document);
@@ -38,13 +37,14 @@ public sealed class ServiceFormRulesTests
 	[TestMethod]
 	public void Test_02_Status_Only2xx()
 	{
-		byte[] Body = Utf8(Form(string.Empty));
-
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType, Body, out _));
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(203, formMediaType, Body, out _));
-		Assert.AreEqual(ServiceFormCheck.NotSuccess, ServiceFormRules.CheckAnswer(302, formMediaType, Body, out _));
-		Assert.AreEqual(ServiceFormCheck.NotSuccess, ServiceFormRules.CheckAnswer(406, formMediaType, Body, out _));
-		Assert.AreEqual(ServiceFormCheck.NotSuccess, ServiceFormRules.CheckAnswer(500, formMediaType, Body, out _));
+		Assert.IsFalse(ServiceFormRules.IsSuccess(199));
+		Assert.IsTrue(ServiceFormRules.IsSuccess(200));
+		Assert.IsTrue(ServiceFormRules.IsSuccess(203));
+		Assert.IsTrue(ServiceFormRules.IsSuccess(299));
+		Assert.IsFalse(ServiceFormRules.IsSuccess(300));
+		Assert.IsFalse(ServiceFormRules.IsSuccess(302));
+		Assert.IsFalse(ServiceFormRules.IsSuccess(406));
+		Assert.IsFalse(ServiceFormRules.IsSuccess(500));
 	}
 
 	/// <summary>Takes only the media type of a form, in any case and whatever its charset; a web page goes to the
@@ -57,10 +57,9 @@ public sealed class ServiceFormRulesTests
 		Assert.IsFalse(ServiceFormRules.IsFormMediaType("text/html"));
 		Assert.IsFalse(ServiceFormRules.IsFormMediaType("application/xml"));
 		Assert.IsFalse(ServiceFormRules.IsFormMediaType(null));
-		Assert.AreEqual(ServiceFormCheck.NotXmpp, ServiceFormRules.CheckAnswer(200, "text/html", Utf8(Form(string.Empty)), out _));
 	}
 
-	/// <summary>Reads at most 256 KiB, by the length the server gives and by what was read.</summary>
+	/// <summary>Accepts a declared length of at most 256 KiB.</summary>
 	[TestMethod]
 	public void Test_04_Size_AtMost256KiB()
 	{
@@ -68,8 +67,6 @@ public sealed class ServiceFormRulesTests
 		Assert.IsTrue(ServiceFormRules.IsAcceptableLength(256 * 1024));
 		Assert.IsFalse(ServiceFormRules.IsAcceptableLength(256 * 1024 + 1));
 		Assert.IsFalse(ServiceFormRules.IsAcceptableLength(-1));
-		Assert.AreEqual(ServiceFormCheck.TooLarge, ServiceFormRules.CheckAnswer(200, formMediaType, null, out _));
-		Assert.AreEqual(ServiceFormCheck.TooLarge, ServiceFormRules.CheckAnswer(200, formMediaType, new byte[256 * 1024 + 1], out _));
 	}
 
 	/// <summary>Takes only UTF-8, with or without a byte order mark.</summary>
@@ -81,10 +78,10 @@ public sealed class ServiceFormRulesTests
 		byte[] Broken = Utf8(Form("<field var='a' type='text-single'><value>X</value></field>"));
 		Broken[Array.IndexOf(Broken, (byte)'X')] = 0xC3;
 
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType, WithMark, out _));
-		Assert.AreEqual(ServiceFormCheck.NotUtf8, ServiceFormRules.CheckAnswer(200, formMediaType, Broken, out _));
-		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckAnswer(200, formMediaType, Array.Empty<byte>(), out _));
-		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8("<x xmlns='jabber:x:data'"), out _));
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(WithMark, out _));
+		Assert.AreEqual(ServiceFormCheck.NotUtf8, ServiceFormRules.CheckBody(Broken, out _));
+		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckBody(Array.Empty<byte>(), out _));
+		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckBody(Utf8("<x xmlns='jabber:x:data'"), out _));
 	}
 
 	/// <summary>Refuses a document type, so no entity is ever expanded or loaded from outside.</summary>
@@ -95,8 +92,8 @@ public sealed class ServiceFormRulesTests
 			"<x xmlns='jabber:x:data' type='form'><title>&b;</title></x>";
 		string Outside = "<?xml version='1.0'?><!DOCTYPE x SYSTEM 'https://evil.example.org/x.dtd'><x xmlns='jabber:x:data' type='form'/>";
 
-		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Laughs), out _));
-		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Outside), out _));
+		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckBody(Utf8(Laughs), out _));
+		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckBody(Utf8(Outside), out _));
 	}
 
 	/// <summary>Refuses a form past the limits of depth, elements, fields, options and lengths.</summary>
@@ -110,14 +107,14 @@ public sealed class ServiceFormRulesTests
 		string LongLabel = "<field var='t' type='text-single' label='" + new string('a', 4097) + "'/>";
 		string Elements = string.Concat(Enumerable.Repeat("<instructions/>", 4000));
 
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(
 			Utf8(Form(string.Concat(Enumerable.Repeat("<a>", 15)) + string.Concat(Enumerable.Repeat("</a>", 15)))), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Deep)), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Fields)), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Options)), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(LongText)), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(LongLabel)), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Elements)), out _));
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(Utf8(Form(Deep)), out _));
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(Utf8(Form(Fields)), out _));
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(Utf8(Form(Options)), out _));
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(Utf8(Form(LongText)), out _));
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(Utf8(Form(LongLabel)), out _));
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(Utf8(Form(Elements)), out _));
 	}
 
 	/// <summary>Shows only a form to fill in: the root is an x element of jabber:x:data with the type form, and no two fields
@@ -125,15 +122,15 @@ public sealed class ServiceFormRulesTests
 	[TestMethod]
 	public void Test_08_Root_FormToFillIn()
 	{
-		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckBody(
 			Utf8("<x xmlns='jabber:x:data' type='result'/>"), out _));
-		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckBody(
 			Utf8("<x xmlns='urn:example:other' type='form'/>"), out _));
-		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckBody(
 			Utf8("<form xmlns='jabber:x:data' type='form'/>"), out _));
-		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.NotForm, ServiceFormRules.CheckBody(
 			Utf8(Form("<field var='a' type='text-single'/><field var='a' type='hidden'/>")), out _));
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(
 			Utf8(Form("<field type='fixed'><value>One</value></field><field type='fixed'><value>Two</value></field>")), out _));
 	}
 
@@ -143,22 +140,22 @@ public sealed class ServiceFormRulesTests
 	{
 		string Field = "<field var='country' type='list-single'><xdd:postBack xmlns:xdd='urn:xmpp:xdata:dynamic'/></field>";
 
-		Assert.AreEqual(ServiceFormCheck.PostBack, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Field)), out _));
+		Assert.AreEqual(ServiceFormCheck.PostBack, ServiceFormRules.CheckBody(Utf8(Form(Field)), out _));
 	}
 
 	/// <summary>Shows only images carried in the form; any other media goes to the browser and is never fetched.</summary>
 	[TestMethod]
 	public void Test_10_Media_OnlyInlineImages()
 	{
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(
 			Utf8(Form(Media("data:image/png;base64," + pixel))), out _));
-		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckBody(
 			Utf8(Form(Media("https://review.example.org/face.png"))), out _));
-		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckBody(
 			Utf8(Form(Media("cid:sha1+8f35fef110ffc5df08d579a50083ff9308fb6242@bob.xmpp.org"))), out _));
-		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckBody(
 			Utf8(Form(Media("data:image/svg+xml;base64,PHN2Zy8+"))), out _));
-		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Media, ServiceFormRules.CheckBody(
 			Utf8(Form(string.Concat(Enumerable.Range(0, 9).Select(i => Media("data:image/png;base64," + pixel, "m" + i))))), out _));
 
 		Assert.IsTrue(ServiceFormRules.IsInlineImage("data:image/jpeg;base64," + pixel));
@@ -175,10 +172,10 @@ public sealed class ServiceFormRulesTests
 	[TestMethod]
 	public void Test_11_Patterns_OnlySafe()
 	{
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Pattern("p", @"^\+?[0-9 ]{6,20}$"))), out _));
-		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Pattern("p", "(a+)+$"))), out _));
-		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Pattern("p", "[a-"))), out _));
-		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(Utf8(Form(Pattern("p", @"^\+?[0-9 ]{6,20}$"))), out _));
+		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckBody(Utf8(Form(Pattern("p", "(a+)+$"))), out _));
+		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckBody(Utf8(Form(Pattern("p", "[a-"))), out _));
+		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckBody(
 			Utf8(Form(string.Concat(Enumerable.Range(0, 21).Select(i => Pattern("p" + i, "^a$"))))), out _));
 
 		Assert.IsFalse(ServiceFormRules.IsSafePattern(new string('a', 1025), Array.Empty<string>()));
@@ -194,7 +191,7 @@ public sealed class ServiceFormRulesTests
 		string Fields = "<field var='phone' type='text-single'><value>12</value><xdd:error xmlns:xdd='urn:xmpp:xdata:dynamic'> Too short. </xdd:error></field>" +
 			"<field var='slot' type='list-single'><value>a</value></field>";
 
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form(Fields)), out ServiceFormDocument? Document);
+		ServiceFormRules.CheckBody(Utf8(Form(Fields)), out ServiceFormDocument? Document);
 
 		Assert.IsNotNull(Document);
 		Assert.AreEqual(1, Document.FieldErrors.Count);
@@ -220,8 +217,8 @@ public sealed class ServiceFormRulesTests
 	[TestMethod]
 	public void Test_14_ClassifyPost_Results()
 	{
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form("<field var='a' type='text-single'/>")), out ServiceFormDocument? Next);
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form("<field var='a' type='text-single'><error>Wrong.</error></field>")),
+		ServiceFormRules.CheckBody(Utf8(Form("<field var='a' type='text-single'/>")), out ServiceFormDocument? Next);
+		ServiceFormRules.CheckBody(Utf8(Form("<field var='a' type='text-single'><error>Wrong.</error></field>")),
 			out ServiceFormDocument? Errors);
 		HashSet<string> Shown = new(StringComparer.Ordinal) { "a" };
 
@@ -266,9 +263,9 @@ public sealed class ServiceFormRulesTests
 		string Options = "<field var='o' type='list-single'>" + string.Concat(Enumerable.Repeat("<option label='a'><value>a</value></option>", 60)) +
 			"</field>";
 
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Fifty)), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(FiftyOne)), out _));
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Options)), out _));
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(Utf8(Form(Fifty)), out _));
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(Utf8(Form(FiftyOne)), out _));
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(Utf8(Form(Options)), out _));
 	}
 
 	/// <summary>Tests a pattern on the first three values of its field only, each cut to 1 KiB.</summary>
@@ -285,9 +282,9 @@ public sealed class ServiceFormRulesTests
 		Assert.AreEqual("a", Samples[0]);
 		Assert.AreEqual(new string('b', 1024), Samples[1]);
 		Assert.AreEqual("c", Samples[2]);
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(
 			Utf8(Form(Pattern("p", "^(x+x+)+y$", "y", "y", "y", Slow))), out _));
-		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.UnsafePattern, ServiceFormRules.CheckBody(
 			Utf8(Form(Pattern("p", "^(x+x+)+y$", Slow))), out _));
 	}
 
@@ -300,7 +297,7 @@ public sealed class ServiceFormRulesTests
 		string Fields = string.Concat(Enumerable.Range(0, 20).Select(i => Pattern("p" + i, "^(x+x+)+y$", Enumerable.Repeat(Slow, 50).ToArray())));
 		Stopwatch Watch = Stopwatch.StartNew();
 
-		ServiceFormCheck Check = ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Fields)), out _);
+		ServiceFormCheck Check = ServiceFormRules.CheckBody(Utf8(Form(Fields)), out _);
 		Watch.Stop();
 
 		Assert.AreEqual(ServiceFormCheck.UnsafePattern, Check);
@@ -335,18 +332,18 @@ public sealed class ServiceFormRulesTests
 		string Split = "<field var='p' type='text-multi'><validate xmlns='" + validateNamespace + "' datatype='xs:string'><regex>^a$</regex>" +
 			"<list-range/></validate><validate xmlns='" + validateNamespace + "'><list-range/></validate></field>";
 
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(One)), out _));
-		Assert.AreEqual(ServiceFormCheck.UnsupportedValidation, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Two)), out _));
-		Assert.AreEqual(ServiceFormCheck.UnsupportedValidation, ServiceFormRules.CheckAnswer(200, formMediaType, Utf8(Form(Split)), out _));
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(Utf8(Form(One)), out _));
+		Assert.AreEqual(ServiceFormCheck.UnsupportedValidation, ServiceFormRules.CheckBody(Utf8(Form(Two)), out _));
+		Assert.AreEqual(ServiceFormCheck.UnsupportedValidation, ServiceFormRules.CheckBody(Utf8(Form(Split)), out _));
 	}
 
 	/// <summary>Leaves a form with records to the browser, since the form page doesn't show them.</summary>
 	[TestMethod]
 	public void Test_21_Records_ToBrowser()
 	{
-		Assert.AreEqual(ServiceFormCheck.Records, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Records, ServiceFormRules.CheckBody(
 			Utf8(Form("<reported><field var='a' type='text-single'/></reported>")), out _));
-		Assert.AreEqual(ServiceFormCheck.Records, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Records, ServiceFormRules.CheckBody(
 			Utf8(Form("<item><field var='a'><value>1</value></field></item>")), out _));
 	}
 
@@ -357,13 +354,13 @@ public sealed class ServiceFormRulesTests
 	{
 		string Half = new('a', 9 * 1024);
 
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(
 			Utf8(Form("<field var='t' type='text-single'><value>" + Half + "<![CDATA[" + Half + "]]></value></field>")), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(
 			Utf8(Form("<field var='t' type='text-single'><value>" + Half + "<!-- split -->" + Half + "</value></field>")), out _));
-		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.TooComplex, ServiceFormRules.CheckBody(
 			Utf8(Form("<instructions><a>" + Half + "</a><b>" + Half + "</b></instructions>")), out _));
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(
 			Utf8(Form("<field var='t' type='text-multi'><value>" + Half + "</value><value>" + Half + "</value></field>")), out _));
 	}
 
@@ -372,11 +369,11 @@ public sealed class ServiceFormRulesTests
 	[TestMethod]
 	public void Test_23_ForbiddenCharacters_Refused()
 	{
-		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckBody(
 			Utf8(Form("<field var='t' type='hidden'><value>a&#1;b</value></field>")), out _));
-		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Malformed, ServiceFormRules.CheckBody(
 			Utf8(Form("<field var='t' type='hidden'><value>a\u0001b</value></field>")), out _));
-		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckAnswer(200, formMediaType,
+		Assert.AreEqual(ServiceFormCheck.Form, ServiceFormRules.CheckBody(
 			Utf8(Form("<field var='t' type='hidden'><value>a&#x9;b</value></field>")), out _));
 	}
 
@@ -406,8 +403,8 @@ public sealed class ServiceFormRulesTests
 		string Pages = "<page xmlns='http://jabber.org/protocol/xdata-layout' label='One'><fieldref var='phone'/>" +
 			"<section label='More'><fieldref var='token'/></section></page>";
 
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form(Fields)), out ServiceFormDocument? Plain);
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form(Fields + Pages)), out ServiceFormDocument? Laid);
+		ServiceFormRules.CheckBody(Utf8(Form(Fields)), out ServiceFormDocument? Plain);
+		ServiceFormRules.CheckBody(Utf8(Form(Fields + Pages)), out ServiceFormDocument? Laid);
 
 		Assert.IsNotNull(Plain);
 		Assert.IsNotNull(Laid);
@@ -420,11 +417,11 @@ public sealed class ServiceFormRulesTests
 	[TestMethod]
 	public void Test_26_FieldErrors_OnlyOnShownAnswers()
 	{
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form("<field var='token' type='hidden'><value>t</value><error>Expired.</error></field>")),
+		ServiceFormRules.CheckBody(Utf8(Form("<field var='token' type='hidden'><value>t</value><error>Expired.</error></field>")),
 			out ServiceFormDocument? OnHidden);
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form("<field var='other' type='text-single'><error>Wrong.</error></field>")),
+		ServiceFormRules.CheckBody(Utf8(Form("<field var='other' type='text-single'><error>Wrong.</error></field>")),
 			out ServiceFormDocument? OnUnknown);
-		ServiceFormRules.CheckContent(formMediaType, Utf8(Form("<field var='phone' type='text-single'><error>Too short.</error></field>" +
+		ServiceFormRules.CheckBody(Utf8(Form("<field var='phone' type='text-single'><error>Too short.</error></field>" +
 			"<field var='token' type='hidden'><error>Expired.</error></field>")), out ServiceFormDocument? Mixed);
 		HashSet<string> Shown = new(StringComparer.Ordinal) { "phone" };
 

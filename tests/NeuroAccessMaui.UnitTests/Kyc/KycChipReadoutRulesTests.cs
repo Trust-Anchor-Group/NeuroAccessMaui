@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using NeuroAccessMaui.Services.Kyc.Models;
-using NeuroAccessMaui.UI.Pages.Kyc;
 
 namespace NeuroAccessMaui.UnitTests.Kyc;
 
@@ -233,19 +232,9 @@ public sealed class KycChipReadoutRulesTests
 		Assert.AreEqual(KycChipDocument.Unknown, KycChipReadoutRules.DocumentOf("V<SWE1234567"));
 		Assert.AreEqual(KycChipDocument.Unknown, KycChipReadoutRules.DocumentOf(null));
 		Assert.AreEqual(KycChipDocument.Unknown, KycChipReadoutRules.DocumentOf(" "));
-	}
-
-	/// <summary>The texts and the summary's card read the kind of document the same way.</summary>
-	[TestMethod]
-	public void Test_20_DocumentOf_AgreesWithSummaryCard()
-	{
-		foreach (string? Mrz in new[] { "P<SWE", "PO<SWE", "I<SWE", "ID<SWE", "A<SWE", "C<SWE", "V<SWE", "X", " p<SWE", string.Empty, null })
-		{
-			KycChipDocument Expected = KycSummaryHeader.IsPassport(Mrz)
-				? KycChipDocument.Passport
-				: KycSummaryHeader.IsIdCard(Mrz) ? KycChipDocument.IdCard : KycChipDocument.Unknown;
-
-			Assert.AreEqual(Expected, KycChipReadoutRules.DocumentOf(Mrz), Mrz ?? "null");
-		}
+		Assert.AreEqual(KycChipDocument.Unknown, KycChipReadoutRules.DocumentOf(string.Empty));
+		Assert.AreEqual(KycChipDocument.Passport, KycChipReadoutRules.DocumentOf(" p<SWE"));
+		Assert.AreEqual(KycChipDocument.Passport, KycChipReadoutRules.DocumentOf("PO<SWE"));
+		Assert.AreEqual(KycChipDocument.IdCard, KycChipReadoutRules.DocumentOf("C<SWE"));
 	}
 }

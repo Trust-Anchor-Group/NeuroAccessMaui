@@ -60,16 +60,6 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		}
 
 		/// <summary>
-		/// Gets if a release whose answer never came in time may still go through, so the app says it is not confirmed.
-		/// </summary>
-		/// <param name="Condition">The error condition, or null if no answer came in time.</param>
-		/// <returns>If the release is not confirmed, rather than refused.</returns>
-		public static bool IsUnconfirmed(string? Condition)
-		{
-			return Condition is null or "recipient-unavailable";
-		}
-
-		/// <summary>
 		/// Adds an attribute when it has a value. The attribute before it is still open.
 		/// </summary>
 		/// <param name="Xml">The request so far.</param>

@@ -98,41 +98,6 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <summary>
-		/// Gets the stable key of a phase, for automation ids and logs. Keys never change, also if the phases are renamed.
-		/// </summary>
-		/// <param name="Phase">The phase.</param>
-		/// <returns>The key, in lower case letters.</returns>
-		public static string KeyOf(KycApplicationPhase Phase)
-		{
-			return Phase switch
-			{
-				KycApplicationPhase.None => "none",
-				KycApplicationPhase.Checking => "checking",
-				KycApplicationPhase.InReview => "inreview",
-				KycApplicationPhase.NeedsChanges => "needschanges",
-				KycApplicationPhase.Finishing => "finishing",
-				_ => throw new ArgumentOutOfRangeException(nameof(Phase), Phase, "No key is defined for the phase.")
-			};
-		}
-
-		/// <summary>
-		/// Gets the text of the state chip.
-		/// </summary>
-		/// <param name="Phase">The phase.</param>
-		/// <returns>The name of the text, or null when no application is running.</returns>
-		public static string? ChipKey(KycApplicationPhase Phase)
-		{
-			return Phase switch
-			{
-				KycApplicationPhase.Checking => "IdCardChipChecking",
-				KycApplicationPhase.InReview => "IdCardChipWaitingConfirmation",
-				KycApplicationPhase.NeedsChanges => "IdCardChipNeedsChanges",
-				KycApplicationPhase.Finishing => "IdCardChipFinishing",
-				_ => null
-			};
-		}
-
-		/// <summary>
 		/// Gets the name of a step, as screen readers say it.
 		/// </summary>
 		/// <param name="Step">The step, from <see cref="SentStep"/> to <see cref="ReadyStep"/>.</param>

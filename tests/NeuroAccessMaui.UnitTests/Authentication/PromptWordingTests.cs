@@ -82,24 +82,4 @@ public sealed class PromptWordingTests
 			Assert.AreEqual(PromptWording.Kind.Payment, PromptWording.For(Purpose), Purpose.ToString());
 		}
 	}
-
-	/// <summary>
-	/// Speaks of a signature for every purpose the app signs for, and only for those: each one confirmed as a signature is
-	/// one the app treats as signing, except a payment and asking for someone's ID, which signs a petition.
-	/// </summary>
-	[TestMethod]
-	public void Test_04_Signatures_FollowSigningPurposes()
-	{
-		foreach (AuthenticationPurpose Purpose in Enum.GetValues<AuthenticationPurpose>())
-		{
-			bool Signs = UnlockPolicy.GetPromptKind(Purpose) == AuthenticationPromptKind.Sign;
-			PromptWording.Kind Wording = PromptWording.For(Purpose);
-
-			if (Wording == PromptWording.Kind.Signature && Purpose != AuthenticationPurpose.PetitionIdentity)
-				Assert.IsTrue(Signs, Purpose.ToString());
-
-			if (Signs && Wording != PromptWording.Kind.Payment)
-				Assert.AreEqual(PromptWording.Kind.Signature, Wording, Purpose.ToString());
-		}
-	}
 }

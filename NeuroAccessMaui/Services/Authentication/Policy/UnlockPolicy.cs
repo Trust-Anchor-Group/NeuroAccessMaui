@@ -279,34 +279,6 @@ namespace NeuroAccessMaui.Services.Authentication.Policy
 		}
 
 		/// <summary>
-		/// Gets the kind of prompt for a purpose, which decides its texts.
-		/// </summary>
-		/// <param name="Purpose">Why the user is asked to confirm who they are.</param>
-		/// <returns><see cref="AuthenticationPromptKind.Sign"/> when the user signs something, otherwise
-		/// <see cref="AuthenticationPromptKind.Unlock"/>.</returns>
-		public static AuthenticationPromptKind GetPromptKind(AuthenticationPurpose Purpose)
-		{
-			return Purpose switch
-			{
-				AuthenticationPurpose.SignContract or
-				AuthenticationPurpose.SignPetition or
-				AuthenticationPurpose.SignApplication or
-				AuthenticationPurpose.RequestPeerReview or
-				AuthenticationPurpose.TagSignature or
-				AuthenticationPurpose.PetitionForSignatureReceived or
-				AuthenticationPurpose.AcceptPeerReview or
-				AuthenticationPurpose.DeclinePeerReview or
-				AuthenticationPurpose.AuthenticateReviewer or
-				AuthenticationPurpose.AcceptPetitionRequest or
-				AuthenticationPurpose.ProposeContract or
-				AuthenticationPurpose.PayOnline or
-				AuthenticationPurpose.PayOffline or
-				AuthenticationPurpose.SendPayment => AuthenticationPromptKind.Sign,
-				_ => AuthenticationPromptKind.Unlock
-			};
-		}
-
-		/// <summary>
 		/// Gets if the user must confirm who they are again, or if the last confirmation still holds. The window is fixed: it
 		/// starts when a prompt succeeds and is not moved by later requests.
 		/// </summary>

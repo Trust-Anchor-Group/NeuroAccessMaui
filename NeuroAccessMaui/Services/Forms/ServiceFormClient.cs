@@ -104,7 +104,7 @@ namespace NeuroAccessMaui.Services.Forms
 		/// <param name="Address">The <c>https</c> address, see <see cref="ServiceFormRules.MayAskForForm"/>.</param>
 		/// <param name="Language">The app's language, such as <c>sv</c>, or null to send none.</param>
 		/// <param name="Cancel">Stops the request when the user leaves.</param>
-		/// <returns>The answer, as checked with <see cref="ServiceFormRules.CheckAnswer"/>.</returns>
+		/// <returns>The answer after checking the status, media type and form body.</returns>
 		public async Task<ServiceFormAnswer> FetchAsync(Uri Address, string? Language, CancellationToken Cancel)
 		{
 			using HttpRequestMessage Request = new(HttpMethod.Get, Address);
@@ -120,7 +120,7 @@ namespace NeuroAccessMaui.Services.Forms
 		/// <param name="Body">The submission, see <see cref="ServiceFormSubmitBody"/>.</param>
 		/// <param name="Language">The app's language, such as <c>sv</c>, or null to send none.</param>
 		/// <param name="Cancel">Stops the request when the user leaves.</param>
-		/// <returns>The answer, with its media type and body checked with <see cref="ServiceFormRules.CheckContent"/>,
+		/// <returns>The answer after checking the media type and form body,
 		/// whatever its status. See <see cref="ServiceFormRules.ClassifyPost"/>.</returns>
 		public async Task<ServiceFormAnswer> SendAsync(Uri Address, string Body, string? Language, CancellationToken Cancel)
 		{
