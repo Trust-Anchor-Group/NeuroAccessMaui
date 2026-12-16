@@ -1,6 +1,5 @@
 using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Pages.Things;
-using NeuroAccessMaui.UI.Pages.Things.ViewThing;
 
 namespace NeuroAccessMaui.UnitTests.Things;
 
@@ -68,24 +67,24 @@ public sealed class ThingDisplayRulesTests
 	[TestMethod]
 	public void Test_07_Tiles_TwoPerRowWithLargeText()
 	{
-		Assert.AreEqual(4, ThingTileLayout.PerRowFor(1.0));
-		Assert.AreEqual(4, ThingTileLayout.PerRowFor(1.15));
-		Assert.AreEqual(2, ThingTileLayout.PerRowFor(1.2));
-		Assert.AreEqual(2, ThingTileLayout.PerRowFor(2.0));
-		Assert.AreEqual(4, ThingTileLayout.PerRowFor(double.NaN));
+		Assert.AreEqual(4, TileLayout.ActionLimit(1.0));
+		Assert.AreEqual(4, TileLayout.ActionLimit(1.15));
+		Assert.AreEqual(2, TileLayout.ActionLimit(1.2));
+		Assert.AreEqual(2, TileLayout.ActionLimit(2.0));
+		Assert.AreEqual(4, TileLayout.ActionLimit(double.NaN));
 	}
 
 	/// <summary>Puts all the tiles that show in one row while their words fit, else two in a row, and a lone tile alone.</summary>
 	[TestMethod]
 	public void Test_08_Tiles_ColumnsFollowWordsAndCount()
 	{
-		Assert.AreEqual(4, ThingTileLayout.ColumnsFor(4, 1.0, true));
-		Assert.AreEqual(3, ThingTileLayout.ColumnsFor(3, 1.0, true));
-		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(4, 1.0, false));
-		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(3, 1.0, false));
-		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(4, 2.0, true));
-		Assert.AreEqual(2, ThingTileLayout.ColumnsFor(2, 2.0, false));
-		Assert.AreEqual(1, ThingTileLayout.ColumnsFor(1, 1.0, false));
-		Assert.AreEqual(1, ThingTileLayout.ColumnsFor(0, 1.0, true));
+		Assert.AreEqual(4, TileLayout.ColumnsFor(4, true, TileLayout.ActionLimit(1.0)));
+		Assert.AreEqual(3, TileLayout.ColumnsFor(3, true, TileLayout.ActionLimit(1.0)));
+		Assert.AreEqual(2, TileLayout.ColumnsFor(4, false, TileLayout.ActionLimit(1.0)));
+		Assert.AreEqual(2, TileLayout.ColumnsFor(3, false, TileLayout.ActionLimit(1.0)));
+		Assert.AreEqual(2, TileLayout.ColumnsFor(4, true, TileLayout.ActionLimit(2.0)));
+		Assert.AreEqual(2, TileLayout.ColumnsFor(2, false, TileLayout.ActionLimit(2.0)));
+		Assert.AreEqual(1, TileLayout.ColumnsFor(1, false, TileLayout.ActionLimit(1.0)));
+		Assert.AreEqual(1, TileLayout.ColumnsFor(0, true, TileLayout.ActionLimit(1.0)));
 	}
 }

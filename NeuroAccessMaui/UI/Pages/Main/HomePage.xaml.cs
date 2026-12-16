@@ -1,5 +1,5 @@
+using NeuroAccessMaui.UI.Controls.Kit;
 using NeuroAccessMaui.UI.Controls.Tabs;
-using NeuroAccessMaui.UI.Pages.Main.Home;
 
 namespace NeuroAccessMaui.UI.Pages.Main
 {
@@ -27,7 +27,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 		/// <param name="TextScale">The phone's text size, as a multiple of the normal size.</param>
 		private void ArrangeShortcuts(double TextScale)
 		{
-			if (HomeShortcutLayout.ColumnsFor(TextScale) > 1)
+			if (TileLayout.ShortcutColumns(TextScale) > 1)
 				return;
 
 			this.Shortcuts.ColumnDefinitions.Clear();

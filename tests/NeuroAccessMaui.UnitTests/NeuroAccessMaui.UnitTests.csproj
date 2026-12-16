@@ -94,7 +94,6 @@
     <Compile Include="../../NeuroAccessMaui/Services/Notification/NotificationAction.cs" Link="Home/Sources/NotificationAction.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/KycApplicationStatusKind.cs" Link="Kyc/Sources/KycApplicationStatusKind.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Identity/ApplicationReview.cs" Link="Home/Sources/ApplicationReview.cs" />
-    <Compile Include="../../NeuroAccessMaui/UI/Pages/Main/Home/HomeShortcutLayout.cs" Link="Home/Sources/HomeShortcutLayout.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Contracts/ContractListGroup.cs" Link="Contracts/Sources/ContractListGroup.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Contracts/StoredContractRules.cs" Link="Contracts/Sources/StoredContractRules.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Contracts/MyContracts/Model/*.cs" Link="Contracts/Sources/%(Filename)%(Extension)" />
@@ -183,7 +182,7 @@
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingPlace.cs" Link="Things/Sources/ThingPlace.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingReadingQuality.cs" Link="Things/Sources/ThingReadingQuality.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ThingReadingQualities.cs" Link="Things/Sources/ThingReadingQualities.cs" />
-    <Compile Include="../../NeuroAccessMaui/UI/Pages/Things/ViewThing/ThingTileLayout.cs" Link="Things/Sources/ThingTileLayout.cs" />
+    <Compile Include="../../NeuroAccessMaui/UI/Controls/Kit/TileLayout.cs" Link="Kit/Sources/TileLayout.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdentityViewer.cs" Link="Identity/Sources/IdentityViewer.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdKind.cs" Link="Identity/Sources/IdKind.cs" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/ViewIdentity/IdentityPageActions.cs" Link="Identity/Sources/IdentityPageActions.cs" />

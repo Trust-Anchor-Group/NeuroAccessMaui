@@ -30,6 +30,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			string.Empty,
 			propertyChanged: OnTextChanged);
 
+		private const double textPadding = 4;
 		private readonly Microsoft.Maui.Controls.Shapes.Path iconPath;
 		private readonly Label label;
 
@@ -55,7 +56,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 			Border Tile = new()
 			{
-				Padding = new Thickness(4, 12),
+				Padding = new Thickness(textPadding, 12),
 				MinimumHeightRequest = 72,
 				StrokeThickness = 0,
 				StrokeShape = KitShapes.Rounded("LargeCornerRadius"),
@@ -112,6 +113,93 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 
 			Tile.label.Text = Text;
 			SemanticProperties.SetDescription(Tile, Text);
+		}
+
+		/// <summary>
+		/// Arranges a fixed set of actions again when the grid changes width or a tile becomes visible or hidden.
+		/// A tile may be wrapped in a layout to hold a badge.
+		/// </summary>
+		/// <param name="Host">The grid containing the actions and measurement label.</param>
+		/// <param name="Probe">A hidden label using the action font.</param>
+		/// <param name="MaxColumns">The page's column limit.</param>
+		internal static void ArrangeGrid(Grid Host, Label Probe, int MaxColumns = int.MaxValue)
+		{
+			View[] Tiles = [.. Host.Children.OfType<View>().Where(Child => !ReferenceEquals(Child, Probe))];
+			int CurrentColumns = 0;
+
+			foreach (View Tile in Tiles)
+				Tile.PropertyChanged += OnVisibilityChanged;
+
+			Host.SizeChanged += (Sender, Args) => PlaceTiles(false);
+			PlaceTiles(true);
+
+			void OnVisibilityChanged(object? Sender, PropertyChangedEventArgs Args)
+			{
+				if (Args.PropertyName == IsVisibleProperty.PropertyName)
+					PlaceTiles(true);
+			}
+
+			void PlaceTiles(bool VisibilityChanged)
+			{
+				int Count = Tiles.Count(Tile => Tile.IsVisible);
+				int Columns = TileLayout.ColumnsFor(Count, WordsFit(Host, Probe, Tiles, Count), MaxColumns);
+				if (!VisibilityChanged && CurrentColumns == Columns)
+					return;
+
+				CurrentColumns = Columns;
+				Host.ColumnDefinitions.Clear();
+				for (int i = 0; i < Columns; i++)
+					Host.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+
+				int Rows = Math.Max(1, TileLayout.RowsFor(Count, Columns));
+				Host.RowDefinitions.Clear();
+				for (int i = 0; i < Rows; i++)
+					Host.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+
+				int Index = 0;
+				foreach (View Tile in Tiles)
+				{
+					(int Row, int Column, int Span) = Tile.IsVisible ? TileLayout.CellOf(Index++, Count, Columns) : (0, 0, 1);
+					Grid.SetRow(Tile, Row);
+					Grid.SetColumn(Tile, Column);
+					Grid.SetColumnSpan(Tile, Span);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Measures individual words because labels can wrap at spaces.
+		/// </summary>
+		/// <param name="Host">The grid sharing its width among the actions.</param>
+		/// <param name="Probe">The measurement label.</param>
+		/// <param name="Tiles">The actions in display order.</param>
+		/// <param name="Count">Number of visible actions.</param>
+		/// <returns>Whether every word fits in a single row of actions.</returns>
+		private static bool WordsFit(Grid Host, Label Probe, View[] Tiles, int Count)
+		{
+			if (Host.Width <= 0 || Count == 0)
+				return true;
+
+			double Width = (Host.Width - (Count - 1) * Host.ColumnSpacing) / Count - 2 * textPadding;
+			double Longest = 0;
+			foreach (View Tile in Tiles)
+			{
+				if (!Tile.IsVisible)
+					continue;
+
+				ActionTile? Action = Tile as ActionTile ?? (Tile as Layout)?.Children.OfType<ActionTile>().FirstOrDefault();
+				if (string.IsNullOrEmpty(Action?.Text))
+					continue;
+
+				foreach (string Word in Action.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+				{
+					Probe.Text = Word;
+					Longest = Math.Max(Longest, Probe.Measure(double.PositiveInfinity, double.PositiveInfinity).Width);
+				}
+			}
+
+			Probe.Text = string.Empty;
+			return Longest <= Width;
 		}
 	}
 }

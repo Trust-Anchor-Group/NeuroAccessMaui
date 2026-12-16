@@ -1,4 +1,4 @@
-using NeuroAccessMaui.UI.Pages.Main.Home;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UnitTests.Home;
 
@@ -13,13 +13,13 @@ public sealed class HomeShortcutLayoutTests
 	[DataRow(0.85, 2)]
 	[DataRow(1.0, 2)]
 	[DataRow(1.15, 2)]
-	[DataRow(HomeShortcutLayout.OneColumnFromScale, 1)]
+	[DataRow(TileLayout.LargeTextScale, 1)]
 	[DataRow(1.3, 1)]
 	[DataRow(2.0, 1)]
 	[DataRow(double.NaN, 2)]
 	[DataRow(double.PositiveInfinity, 2)]
 	public void Test_01_ColumnsFor(double TextScale, int Expected)
 	{
-		Assert.AreEqual(Expected, HomeShortcutLayout.ColumnsFor(TextScale));
+		Assert.AreEqual(Expected, TileLayout.ShortcutColumns(TextScale));
 	}
 }
